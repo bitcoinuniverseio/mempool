@@ -540,3 +540,11 @@ Record:
 4. **Pre-existing repo-wide gate hits outside this PR:** `check-text.mjs` flags em dashes in inherited `AGENTS.md`, `prompts/AGENTS.md`, `prompts/CLAUDE.md`, and line 457 of this task file; `check-colors.mjs` flags 3 pre-existing literals in `protocol-badge.component.scss:75-76`; `check-branding.mjs` flags `mempool.space` in line 249 of this task spec.
 
 
+
+- **Section 9 Live Viewport & Theme Matrix (`35cb68ad1` / `a5dc3f258`, 2026-12-06):**
+  - `desktop-1280` (`1280x800`): 0 page errors, 0 horizontal overflow, `Synced`, 34 blocks.
+  - `tablet-768` (`768x1024`): 0 page errors, 0 horizontal overflow, `Synced`, 26 blocks.
+  - `mobile-430` (`430x932`): 0 page errors, 0 horizontal overflow, 22 blocks.
+  - `landscape-844x390` (`844x390`): 0 page errors, 0 horizontal overflow, `Synced`, 28 blocks.
+  - Theme cycling (`Light` -> `Dark` -> `Contrast` at `1440x900`): 36 live blocks preserved across all 3 modes, 0 horizontal overflow, 0 page errors.
+- **Lifecycle Transition (2026-12-06):** Moved back from `prompts/tasks/active/` to `prompts/tasks/pending/` per Section 1 / Section 10 because remaining closeout items require external user/admin actions: (1) Google Drive `gdrive` OAuth reconnect for Shared Drive QA tracker writeback, and (2) GitHub Actions re-enablement / admin merge for PR #197 (`develop` -> `main`).
