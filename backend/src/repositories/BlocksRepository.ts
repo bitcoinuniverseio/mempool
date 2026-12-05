@@ -497,6 +497,28 @@ class BlocksRepository {
   }
 
   /**
+   * Get total block count and total reward for a single pool in one scan
+   * @asyncSafe
+   */
+  public async $getPoolBlockCountAndReward(poolId: number): Promise<{ blockCount: number; totalReward: number }> {
+    const query = `
+      SELECT COUNT(*) as blockCount, COALESCE(SUM(reward), 0) as totalReward
+      FROM blocks
+      WHERE blocks.pool_id = ? AND stale = 0
+    `;
+    try {
+      const [rows]: any = await DB.query(query, [poolId]);
+      return {
+        blockCount: Number(rows?.[0]?.blockCount ?? 0),
+        totalReward: Number(rows?.[0]?.totalReward ?? 0),
+      };
+    } catch (e) {
+      logger.err(`Cannot get block count and reward for pool id ${poolId}. Reason: ` + (e instanceof Error ? e.message : e));
+      throw e;
+    }
+  }
+
+  /**
    * Get average block health for all blocks for a single pool
    * @asyncSafe
    */
@@ -890,6 +912,44 @@ class BlocksRepository {
       return rows;
     } catch (e) {
       logger.err('Cannot generate block fee rates history. Reason: ' + (e instanceof Error ? e.message : e));
+      throw e;
+    }
+  }
+
+  /**
+   * Get the historical averaged block sizes and weights in a single table scan
+   * @asyncSafe
+   */
+  public async $getHistoricalBlockSizesAndWeights(div: number, interval: string | null): Promise<{ sizes: any[]; weights: any[] }> {
+    try {
+      let query = `SELECT
+        CAST(AVG(height) as INT) as avgHeight,
+        CAST(AVG(UNIX_TIMESTAMP(blockTimestamp)) as INT) as timestamp,
+        CAST(AVG(size) as INT) as avgSize,
+        CAST(AVG(weight) as INT) as avgWeight
+      FROM blocks
+      WHERE stale = 0`;
+
+      if (interval !== null) {
+        query += ` AND blockTimestamp BETWEEN DATE_SUB(NOW(), INTERVAL ${interval}) AND NOW()`;
+      }
+
+      query += ` GROUP BY UNIX_TIMESTAMP(blockTimestamp) DIV ${div}`;
+
+      const [rows]: any = await DB.query(query);
+      const sizes = rows.map((row: any) => ({
+        avgHeight: row.avgHeight,
+        timestamp: row.timestamp,
+        avgSize: row.avgSize,
+      }));
+      const weights = rows.map((row: any) => ({
+        avgHeight: row.avgHeight,
+        timestamp: row.timestamp,
+        avgWeight: row.avgWeight,
+      }));
+      return { sizes, weights };
+    } catch (e) {
+      logger.err('Cannot generate block size and weight history. Reason: ' + (e instanceof Error ? e.message : e));
       throw e;
     }
   }

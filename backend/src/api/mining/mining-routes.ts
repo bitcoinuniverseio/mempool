@@ -303,9 +303,10 @@ class MiningRoutes {
 
   private async $getHistoricalBlockSizeAndWeight(req: Request, res: Response) {
     try {
-      const blockSizes = await mining.$getHistoricalBlockSizes(req.params.interval);
-      const blockWeights = await mining.$getHistoricalBlockWeights(req.params.interval);
-      const blockCount = await BlocksRepository.$blockCount(null, null);
+      const [{ sizes: blockSizes, weights: blockWeights }, blockCount] = await Promise.all([
+        mining.$getHistoricalBlockSizesAndWeights(req.params.interval),
+        BlocksRepository.$blockCount(null, null),
+      ]);
       res.header('Pragma', 'public');
       res.header('Cache-control', 'public');
       res.header('X-total-count', blockCount.toString());

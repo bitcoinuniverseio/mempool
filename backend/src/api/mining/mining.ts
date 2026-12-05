@@ -26,8 +26,13 @@ interface DifficultyBlock {
 class Mining {
   private static readonly POOLS_HASHRATE_BUDGET_MS = 5000;
   private static readonly POOLS_STATS_CACHE_TTL_MS = 30_000;
+  private static readonly MINING_QUERY_CACHE_TTL_MS = 60_000;
   private poolsStatsCache = new Map<string, { value: object; expiresAt: number }>();
   private poolsStatsInflight = new Map<string, Promise<object>>();
+  private poolStatCache = new Map<string, { value: object; expiresAt: number }>();
+  private poolStatInflight = new Map<string, Promise<object>>();
+  private blockSizeWeightCache = new Map<string, { value: { sizes: any[]; weights: any[] }; expiresAt: number }>();
+  private blockSizeWeightInflight = new Map<string, Promise<{ sizes: any[]; weights: any[] }>>();
 
   private blocksPriceIndexingRunning = false;
   public lastHashrateIndexingDate: number | null = null;
@@ -91,6 +96,35 @@ class Mining {
       this.getTimeRange(interval),
       Common.getSqlInterval(interval)
     );
+  }
+
+  /**
+   * Get historical block sizes and weights in one cached scan
+   */
+  public async $getHistoricalBlockSizesAndWeights(interval: string | null = null): Promise<{ sizes: any[]; weights: any[] }> {
+    const key = interval ?? '__all__';
+    const cached = this.blockSizeWeightCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.value;
+    }
+    const inflight = this.blockSizeWeightInflight.get(key);
+    if (inflight) {
+      return inflight;
+    }
+    const job = BlocksRepository.$getHistoricalBlockSizesAndWeights(
+      this.getTimeRange(interval),
+      Common.getSqlInterval(interval)
+    ).then((value) => {
+      this.blockSizeWeightCache.set(key, {
+        value,
+        expiresAt: Date.now() + Mining.MINING_QUERY_CACHE_TTL_MS,
+      });
+      return value;
+    }).finally(() => {
+      this.blockSizeWeightInflight.delete(key);
+    });
+    this.blockSizeWeightInflight.set(key, job);
+    return job;
   }
 
   /**
@@ -217,39 +251,63 @@ class Mining {
    * Get all mining pool stats for a pool
    */
   public async $getPoolStat(slug: string): Promise<object> {
+    const cached = this.poolStatCache.get(slug);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.value;
+    }
+    const inflight = this.poolStatInflight.get(slug);
+    if (inflight) {
+      return inflight;
+    }
+    const job = this.$computePoolStat(slug).finally(() => {
+      this.poolStatInflight.delete(slug);
+    });
+    this.poolStatInflight.set(slug, job);
+    return job;
+  }
+
+  private async $computePoolStat(slug: string): Promise<object> {
     const pool = await PoolsRepository.$getPool(slug);
     if (!pool) {
       throw new Error('This mining pool does not exist');
     }
 
     const [
-      blockCount,
+      poolTotals,
       totalBlock,
       blockCount24h,
       totalBlock24h,
       blockCount1w,
       totalBlock1w,
       avgHealth,
-      totalReward,
     ] = await Promise.all([
-      BlocksRepository.$blockCount(pool.id),
+      BlocksRepository.$getPoolBlockCountAndReward(pool.id),
       BlocksRepository.$blockCount(null, null),
       BlocksRepository.$blockCount(pool.id, '24h'),
       BlocksRepository.$blockCount(null, '24h'),
       BlocksRepository.$blockCount(pool.id, '1w'),
       BlocksRepository.$blockCount(null, '1w'),
       BlocksRepository.$getAvgBlockHealthPerPoolId(pool.id),
-      BlocksRepository.$getTotalRewardForPoolId(pool.id),
     ]);
+    const blockCount = poolTotals.blockCount;
+    const totalReward = poolTotals.totalReward;
 
     let currentEstimatedHashrate = 0;
+    let timer: NodeJS.Timeout | undefined;
     try {
-      currentEstimatedHashrate = await bitcoinClient.getNetworkHashPs(totalBlock24h);
+      currentEstimatedHashrate = await Promise.race([
+        bitcoinClient.getNetworkHashPs(totalBlock24h),
+        new Promise<number>((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Hashrate estimate exceeded its budget')), Mining.POOLS_HASHRATE_BUDGET_MS);
+        }),
+      ]);
     } catch (e) {
       logger.debug('Bitcoin Core is not available, using zeroed value for current hashrate', logger.tags.mining);
+    } finally {
+      clearTimeout(timer);
     }
 
-    return {
+    const result = {
       pool: pool,
       blockCount: {
         'all': blockCount,
@@ -266,6 +324,12 @@ class Mining {
       avgBlockHealth: avgHealth,
       totalReward: totalReward,
     };
+
+    this.poolStatCache.set(slug, {
+      value: result,
+      expiresAt: Date.now() + Mining.MINING_QUERY_CACHE_TTL_MS,
+    });
+    return result;
   }
 
   /**
