@@ -229,6 +229,7 @@ const CONTENT_TYPES = new Map(Object.entries({
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
   '.xml': 'application/xml; charset=utf-8',
@@ -899,6 +900,20 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  if (pathname === '/api/docs' || pathname === '/api/docs/') {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405, withSecurityHeaders({ allow: 'GET, HEAD' }, false));
+      response.end();
+      return;
+    }
+    response.writeHead(301, withSecurityHeaders({
+      location: '/docs/api/rest',
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end();
+    return;
+  }
+
   const route = routeFor(pathname, request.url,
     request.method === 'GET' && (request.headers.accept || '').includes('text/html'));
   if (route) {
@@ -977,7 +992,66 @@ server.on('upgrade', (request, socket, head) => {
     return;
   }
   const upstream = route.upstream;
-  const connected = () => {
+  const secure = upstream.protocol === 'https:';
+  const options = {
+    host: upstream.hostname,
+    port: Number(upstream.port || (secure ? 443 : 80)),
+  };
+  const wsRetryDelays = [250, 500, 1000];
+  let wsAttempt = 0;
+  let clientClosed = false;
+  let activeProxied = null;
+  let retryTimer = null;
+
+  const cleanup = () => {
+    clientClosed = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    activeProxied?.destroy();
+    socket.destroy();
+  };
+  socket.on('error', cleanup);
+  socket.on('close', () => {
+    clientClosed = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  });
+
+  const connectUpgrade = () => {
+    if (clientClosed) return;
+    let opened = false;
+    const proxied = secure
+      ? tls.connect({ ...options, servername: net.isIP(upstream.hostname) ? undefined : upstream.hostname }, () => {
+        opened = true;
+        connected(proxied);
+      })
+      : net.connect(options, () => {
+        opened = true;
+        connected(proxied);
+      });
+    activeProxied = proxied;
+    proxied.on('error', (err) => {
+      if (!opened && !clientClosed && upstreamIsRestarting(err) && wsAttempt < wsRetryDelays.length) {
+        const delay = wsRetryDelays[wsAttempt++];
+        proxied.destroy();
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
+          connectUpgrade();
+        }, delay);
+        return;
+      }
+      cleanup();
+    });
+  };
+  const connected = (proxied) => {
+    if (clientClosed) {
+      proxied.destroy();
+      return;
+    }
     const lines = [`${request.method} ${route.path} HTTP/1.1`];
     for (const [name, value] of Object.entries(request.headers)) {
       if (name.toLowerCase() === 'host') continue;
@@ -991,20 +1065,7 @@ server.on('upgrade', (request, socket, head) => {
     proxied.pipe(socket);
     socket.pipe(proxied);
   };
-  const secure = upstream.protocol === 'https:';
-  const options = {
-    host: upstream.hostname,
-    port: Number(upstream.port || (secure ? 443 : 80)),
-  };
-  const proxied = secure
-    ? tls.connect({ ...options, servername: net.isIP(upstream.hostname) ? undefined : upstream.hostname }, connected)
-    : net.connect(options, connected);
-  const close = () => {
-    socket.destroy();
-    proxied.destroy();
-  };
-  proxied.on('error', close);
-  socket.on('error', close);
+  connectUpgrade();
 });
 
 server.headersTimeout = 60_000;

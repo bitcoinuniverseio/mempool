@@ -258,7 +258,7 @@
       </dl>
     </section>
 
-    <section class="panel warning" *ngIf="tx.replacedByTxid || tx.conflicts.length || tx.expiry"
+    <section class="panel warning" *ngIf="!tx.block && (tx.replacedByTxid || tx.conflicts.length || tx.expiry)"
              aria-labelledby="tx-warning-heading">
       <h2 id="tx-warning-heading" i18n="universe.chain.tx-warning-title">Why this transaction may never confirm</h2>
       <p *ngIf="tx.replacedByTxid">

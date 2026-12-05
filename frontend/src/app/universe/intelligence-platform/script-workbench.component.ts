@@ -226,7 +226,10 @@ import { IntelligenceApiService } from './intelligence-api.service';
         </section>
       </div>
       <section *ngIf="activeTab === 'transaction'" class="card p-4 mb-4">
-        <h2 class="h5">Verify a transaction input against owned previous outputs</h2>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h2 class="h5 mb-0">Verify a transaction input against owned previous outputs</h2>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTransaction()">Load Sample</button>
+        </div>
         <label for="transaction-context-hex">Signed transaction hexadecimal</label>
         <textarea id="transaction-context-hex" class="form-control font-monospace" rows="5" [(ngModel)]="transactionInput" (ngModelChange)="invalidateResults()"></textarea>
         <label for="transaction-context-index" class="mt-3">Input index (zero-based)</label>
@@ -236,7 +239,10 @@ import { IntelligenceApiService } from './intelligence-api.service';
         <div *ngIf="transactionResult"><h3 class="h6">{{transactionResult.results[0].script_valid ? 'Selected input script passed' : 'Selected input script failed'}}</h3><p>{{transactionResult.scope}}</p><p *ngIf="transactionResult.results[0].error" role="alert">{{transactionResult.results[0].error}}</p><pre>{{transactionResult | json}}</pre></div>
       </section>
       <section *ngIf="activeTab === 'simulate'" class="card p-4 mb-4">
-        <h2 class="h5">Script execution and stack trace</h2>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h2 class="h5 mb-0">Script execution and stack trace</h2>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleSimulation()">Load Sample</button>
+        </div>
         <label for="execution-script">Script hex</label>
         <input id="execution-script" class="form-control font-monospace" [(ngModel)]="scriptInput" (ngModelChange)="invalidateResults()">
         <label for="execution-witness" class="mt-3">Initial stack items (one hexadecimal item per line)</label>
@@ -251,7 +257,10 @@ import { IntelligenceApiService } from './intelligence-api.service';
         <ol *ngIf="simulationResult"><li *ngFor="let step of simulationResult.steps"><code>{{ step.opcode }}</code>: [{{ step.stack_before.join(', ') }}] → [{{ step.stack_after.join(', ') }}] <span>{{ step.description }}</span></li></ol>
       </section>
       <section *ngIf="activeTab === 'miniscript'" class="card p-4 mb-4">
-        <h2 class="h5">Compile Miniscript policy</h2>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h2 class="h5 mb-0">Compile Miniscript policy</h2>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleMiniscript()">Load Sample</button>
+        </div>
         <label for="miniscript-policy">Policy using public keys</label>
         <textarea id="miniscript-policy" class="form-control font-monospace" [(ngModel)]="policyInput" (ngModelChange)="invalidateResults()"></textarea>
         <button class="btn btn-primary mt-3" [disabled]="loading || !policyInput.trim()" (click)="compile()">Compile policy</button>
@@ -265,7 +274,10 @@ import { IntelligenceApiService } from './intelligence-api.service';
         </div>
       </section>
       <section *ngIf="activeTab === 'taproot'" class="card p-4 mb-4">
-        <h2 class="h5">Taproot descriptor and tree</h2>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h2 class="h5 mb-0">Taproot descriptor and tree</h2>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTaproot()">Load Sample</button>
+        </div>
         <label for="taproot-descriptor">Public tr(...) descriptor</label>
         <textarea id="taproot-descriptor" class="form-control font-monospace" [(ngModel)]="descriptorInput" (ngModelChange)="invalidateResults()"></textarea>
         <button class="btn btn-primary mt-3" [disabled]="loading || !descriptorInput.trim()" (click)="parseDescriptor()">Inspect Taproot descriptor</button>
@@ -365,6 +377,26 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
     this.invalidateResults();
     // Unsigned offline example with no UTXO data; its fee is unknown.
     this.psbtInput = 'cHNidP8BAD0CAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAD/////AQAAAAAAAAAAAWoAAAAAAAAA';
+  }
+  loadSampleTransaction(): void {
+    this.invalidateResults();
+    // Minimal well-formed raw Bitcoin transaction example for syntax reference.
+    this.transactionInput = '020000000100000000000000000000000000000000000000000000000000000000000000000000000000ffffffff010000000000000000016a00000000';
+    this.transactionIndex = 0;
+  }
+  loadSampleSimulation(): void {
+    this.invalidateResults();
+    // OP_ADD OP_5 OP_EQUAL with stack items 2 and 3.
+    this.scriptInput = '935587';
+    this.witnessInput = '02\n03';
+  }
+  loadSampleMiniscript(): void {
+    this.invalidateResults();
+    this.policyInput = 'or(pk(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798),and(pk(02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5),older(144)))';
+  }
+  loadSampleTaproot(): void {
+    this.invalidateResults();
+    this.descriptorInput = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)';
   }
 
   private request(source: Observable<any>, accept: (result: any) => void): void {

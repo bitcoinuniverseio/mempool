@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, ParamMap, RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, Subscription, catchError, map, of, startWith, switchMap } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
@@ -53,6 +53,7 @@ const VOUT = /^(0|[1-9][0-9]{0,9})$/;
 })
 export class OutpointComponent implements OnInit, OnDestroy {
   vm$: Observable<OutpointViewModel>;
+  copiedKey: string | null = null;
 
   private visitSubscription?: Subscription;
 
@@ -63,13 +64,30 @@ export class OutpointComponent implements OnInit, OnDestroy {
     private api: UniverseApiService,
     private local: UniverseLocalService,
     private seo: SeoService,
+    private cdr: ChangeDetectorRef,
   ) {}
+
+  private extractOutpoint(params: ParamMap): { txid: string; vout: string } {
+    const directTxid = (params.get('txid') || '').trim().toLowerCase();
+    const directVout = (params.get('vout') || '').trim();
+    if (directTxid && directVout) {
+      return { txid: directTxid, vout: directVout };
+    }
+    const combined = (params.get('outpoint') || '').trim();
+    const colon = combined.indexOf(':');
+    if (colon > 0) {
+      return {
+        txid: combined.slice(0, colon).toLowerCase(),
+        vout: combined.slice(colon + 1),
+      };
+    }
+    return { txid: '', vout: '' };
+  }
 
   ngOnInit(): void {
     this.vm$ = this.route.paramMap.pipe(
       switchMap((params): Observable<OutpointViewModel> => {
-        const txid = (params.get('txid') || '').toLowerCase();
-        const vout = params.get('vout') || '';
+        const { txid, vout } = this.extractOutpoint(params);
         if (!TXID.test(txid) || !VOUT.test(vout)) {
           return of<OutpointViewModel>({ kind: 'invalid' });
         }
@@ -113,8 +131,7 @@ export class OutpointComponent implements OnInit, OnDestroy {
     );
 
     this.visitSubscription = this.route.paramMap.subscribe((params) => {
-      const txid = (params.get('txid') || '').toLowerCase();
-      const vout = params.get('vout') || '';
+      const { txid, vout } = this.extractOutpoint(params);
       if (!TXID.test(txid) || !VOUT.test(vout)) {return;}
       this.local.recordVisit({
         kind: 'outpoint',
@@ -167,6 +184,44 @@ export class OutpointComponent implements OnInit, OnDestroy {
       default:
         return 'neutral';
     }
+  }
+
+  assetRoute(position: ExplorerOutpointPosition): string[] | null {
+    const id = position.asset?.assetId?.trim();
+    if (!id) {
+      return null;
+    }
+    const protocol = (position.asset?.protocolId || '').toLowerCase();
+    const kind = (position.asset?.assetKind || '').toLowerCase();
+    if (protocol === 'ordinals' || kind.includes('inscription')) {
+      return ['/inscription', id];
+    }
+    if (protocol === 'runes' || kind.includes('rune')) {
+      return ['/rune', id];
+    }
+    if (protocol === 'sats' || kind === 'sat') {
+      return ['/sat', id];
+    }
+    if (protocol) {
+      return ['/protocols', protocol];
+    }
+    return null;
+  }
+
+  copyValue(key: string, value: string): void {
+    if (!value || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      return;
+    }
+    navigator.clipboard.writeText(value).then(() => {
+      this.copiedKey = key;
+      this.cdr.markForCheck();
+      setTimeout(() => {
+        if (this.copiedKey === key) {
+          this.copiedKey = null;
+          this.cdr.markForCheck();
+        }
+      }, 1500);
+    }).catch(() => {});
   }
 
   trackByPosition(index: number, position: ExplorerOutpointPosition): string {

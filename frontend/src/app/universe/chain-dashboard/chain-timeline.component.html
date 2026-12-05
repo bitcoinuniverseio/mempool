@@ -19,11 +19,12 @@
           <span class="cube-height placeholder" *ngIf="!slot.height" i18n="universe.timeline.height-unknown">height pending</span>
           <div class="cube-block" [style.background]="cubeBackground(slot.cube)"></div>
           <div class="cube-readings">
-            <span class="cube-median" *ngIf="slot.cube.medianFee">~{{ slot.cube.medianFee }}</span>
-            <span class="cube-unit">{{ strip.unit }}</span>
-            <span class="cube-span" *ngIf="slot.cube.feeSpan" i18n="universe.timeline.fee-span">{{ slot.cube.feeSpan.low }} to {{ slot.cube.feeSpan.high }}</span>
-            <span class="cube-count" *ngIf="slot.cube.txCount" [attr.title]="slot.cube.txCount.exact"
-                  i18n="universe.timeline.tx-count">{{ slot.cube.txCount.display }} transactions</span>
+            <span class="cube-median" *ngIf="slot.cube.medianFee" [attr.title]="slot.cube.medianFee">~{{ formatCompactFee(slot.cube.medianFee) }}</span>
+            <span class="cube-unit" *ngIf="slot.cube.medianFee">{{ strip.unit }}</span>
+            <span class="cube-span" *ngIf="slot.cube.feeSpan" i18n="universe.timeline.fee-span">{{ formatCompactFee(slot.cube.feeSpan.low) }} to {{ formatCompactFee(slot.cube.feeSpan.high) }}</span>
+            <span class="cube-count" *ngIf="slot.cube.txCount" [attr.title]="slot.cube.txCount.exact">
+              {{ slot.cube.txCount.display }} {{ slot.cube.txCount.exact === '1' ? 'transaction' : 'transactions' }}
+            </span>
             <span class="cube-eta" *ngIf="slot.targetMinutes !== null"
                   title="Target spacing, not a promise"
                   i18n-title="universe.timeline.eta-title"
@@ -60,11 +61,12 @@
              [style.background]="confirmedBackground(block)"
              [attr.aria-label]="'Block ' + block.height.exact"></a>
           <div class="cube-readings">
-            <span class="cube-median" *ngIf="block.medianFeeRate">~{{ block.medianFeeRate }}</span>
-            <span class="cube-unit">{{ strip.unit }}</span>
+            <span class="cube-median" *ngIf="block.medianFeeRate" [attr.title]="block.medianFeeRate">~{{ formatCompactFee(block.medianFeeRate) }}</span>
+            <span class="cube-unit" *ngIf="block.medianFeeRate">{{ strip.unit }}</span>
             <span class="cube-count" *ngIf="block.totalFees" [attr.title]="block.totalFees.exact">{{ block.totalFees.display }} {{ ticker }}</span>
-            <span class="cube-count" *ngIf="block.txCount" [attr.title]="block.txCount.exact"
-                  i18n="universe.timeline.block-tx-count">{{ block.txCount.display }} transactions</span>
+            <span class="cube-count" *ngIf="block.txCount" [attr.title]="block.txCount.exact">
+              {{ block.txCount.display }} {{ block.txCount.exact === '1' ? 'transaction' : 'transactions' }}
+            </span>
             <span class="cube-eta" [attr.title]="block.timeExact">{{ block.age }}</span>
           </div>
           <div class="cube-caption miner-caption">

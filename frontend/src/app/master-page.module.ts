@@ -957,6 +957,11 @@ export const masterPageRoutes: Routes = [
         data: { networkSpecific: true, networks: ['bitcoin'] },
       },
       {
+        path: 'outpoint/:outpoint',
+        loadComponent: () => import('@app/universe/outpoint/outpoint.component').then(m => m.OutpointComponent),
+        data: { networkSpecific: true, networks: ['bitcoin'] },
+      },
+      {
         // Where one transaction's value came from and went, drawn and
         // stated as a table, with replacement and package edges the node
         // actually reported.
@@ -1042,6 +1047,26 @@ export const masterPageRoutes: Routes = [
         path: 'saved',
         loadComponent: () => import('@app/universe/saved/saved.component').then(m => m.SavedComponent),
         data: { networks: ['bitcoin'] },
+      },
+      {
+        path: 'bookmarks',
+        redirectTo: 'saved',
+        pathMatch: 'full',
+      },
+      {
+        path: 'agents',
+        loadComponent: () => import('@app/universe/agents/agents-hub.component').then(m => m.AgentsHubComponent),
+        data: { networks: ['bitcoin'] },
+      },
+      {
+        path: 'system-status',
+        loadComponent: () => import('@app/universe/system-status/system-status.component').then(m => m.SystemStatusComponent),
+        data: { networks: ['bitcoin'] },
+      },
+      {
+        path: 'about',
+        redirectTo: 'docs/faq',
+        pathMatch: 'full',
       },
       {
         // Captured by the service worker at install, so it opens with no

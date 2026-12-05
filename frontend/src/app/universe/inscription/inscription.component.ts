@@ -7,6 +7,7 @@ import {
 } from '../names-explorer-asset';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   OnDestroy,
   OnInit,
@@ -77,6 +78,9 @@ export class InscriptionComponent implements OnInit, OnDestroy {
   readonly utc = utcFromSeconds;
   readonly amount = formatAtomicAmount;
 
+  previewFailed = false;
+  copiedId = false;
+
   private readonly namesRetryTrigger$ = new Subject<void>();
   private readonly retryTrigger$ = new Subject<void>();
   private visitSubscription?: Subscription;
@@ -86,7 +90,8 @@ export class InscriptionComponent implements OnInit, OnDestroy {
     public api: UniverseApiService,
     private local: UniverseLocalService,
     private seo: SeoService,
-    @Optional() private router?: Router
+    @Optional() private router?: Router,
+    @Optional() private cdr?: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -288,5 +293,39 @@ export class InscriptionComponent implements OnInit, OnDestroy {
 
   charmLabel(charm: string): string {
     return charm.replace(/[_-]+/g, ' ');
+  }
+
+  /**
+   * Inert raster preview URL only for safe raster formats (PNG, JPEG, WebP,
+   * GIF, BMP, AVIF). Never renders SVG, HTML, or executable content inline.
+   */
+  safeRasterPreviewUrl(inscription: OrdInscriptionView): string | null {
+    if (this.previewFailed || !inscription?.contentType) {
+      return null;
+    }
+    const baseType = inscription.contentType.split(';')[0].trim().toLowerCase();
+    if (!/^image\/(png|jpe?g|webp|gif|bmp|avif)$/.test(baseType)) {
+      return null;
+    }
+    return this.api.inscriptionPreviewUrl('bitcoin', this.api.network, inscription.id);
+  }
+
+  onPreviewError(): void {
+    this.previewFailed = true;
+    this.cdr?.markForCheck();
+  }
+
+  copyInscriptionId(id: string): void {
+    if (!id || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      return;
+    }
+    navigator.clipboard.writeText(id).then(() => {
+      this.copiedId = true;
+      this.cdr?.markForCheck();
+      setTimeout(() => {
+        this.copiedId = false;
+        this.cdr?.markForCheck();
+      }, 1500);
+    }).catch(() => {});
   }
 }

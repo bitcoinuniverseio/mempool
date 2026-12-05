@@ -26,9 +26,11 @@ export class DataStudioComponent implements OnInit, OnDestroy {
   selectedFields = '';
   private read?: Subscription;
   private query?: Subscription;
+  private mcpSub?: Subscription;
   private generation = 0;
   private state = new BehaviorSubject<any>({ kind: 'loading' });
   readonly vm$: Observable<any> = this.state.asObservable();
+  mcpResults: Record<string, { running: boolean; response?: string; error?: string; durationMs?: number; copied?: string }> = {};
   constructor(
     @Inject(DataStudioApiService) public api: DataStudioApiService,
     @Inject(SeoService) private seo: SeoService
@@ -117,8 +119,81 @@ export class DataStudioComponent implements OnInit, OnDestroy {
       this.runQuery();
     }
   }
+  formatSampleCall(raw: unknown): string {
+    if (typeof raw === 'string') {
+      try {
+        return JSON.stringify(JSON.parse(raw), null, 2);
+      } catch {
+        return raw;
+      }
+    }
+    try {
+      return JSON.stringify(raw, null, 2);
+    } catch {
+      return String(raw ?? '');
+    }
+  }
+  copyMcpPayload(tool: any, mode: 'json' | 'curl', endpoint: string): void {
+    const formatted = this.formatSampleCall(tool?.sampleCall);
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://explorer.bitcoinuniverse.io';
+    const text = mode === 'curl'
+      ? `curl -sS -X POST "${origin}${endpoint || '/api/v1/data/mcp/rpc'}" -H "Content-Type: application/json" -d '${formatted.replace(/\s+/g, ' ').trim()}'`
+      : formatted;
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => undefined);
+    }
+    this.mcpResults = {
+      ...this.mcpResults,
+      [tool.name]: { ...(this.mcpResults[tool.name] || { running: false }), copied: mode === 'curl' ? 'Copied curl' : 'Copied JSON' },
+    };
+    this.state.next({ ...this.state.value });
+  }
+  runMcpTool(tool: any): void {
+    const name = tool?.name;
+    if (!name) return;
+    let payload: unknown;
+    try {
+      payload = typeof tool.sampleCall === 'string' ? JSON.parse(tool.sampleCall) : tool.sampleCall;
+    } catch {
+      this.mcpResults = {
+        ...this.mcpResults,
+        [name]: { running: false, error: 'Sample payload is not valid JSON.' },
+      };
+      this.state.next({ ...this.state.value });
+      return;
+    }
+    const started = performance.now();
+    this.mcpSub?.unsubscribe();
+    this.mcpResults = { ...this.mcpResults, [name]: { running: true } };
+    this.state.next({ ...this.state.value });
+    this.mcpSub = this.api.mcpRpc$(payload).subscribe({
+      next: (res) => {
+        this.mcpResults = {
+          ...this.mcpResults,
+          [name]: {
+            running: false,
+            durationMs: Math.round(performance.now() - started),
+            response: JSON.stringify(res, null, 2),
+          },
+        };
+        this.state.next({ ...this.state.value });
+      },
+      error: (err) => {
+        this.mcpResults = {
+          ...this.mcpResults,
+          [name]: {
+            running: false,
+            durationMs: Math.round(performance.now() - started),
+            error: err?.error?.error?.message || err?.error?.error || 'MCP endpoint could not complete this read-only call.',
+          },
+        };
+        this.state.next({ ...this.state.value });
+      },
+    });
+  }
   ngOnDestroy() {
     this.invalidateQuery();
+    this.mcpSub?.unsubscribe();
     this.read?.unsubscribe();
   }
 }

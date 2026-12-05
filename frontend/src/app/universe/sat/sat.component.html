@@ -10,7 +10,7 @@
       kind="sat"
       [value]="state.result.value.numberAtomic"
       [path]="'/sat/' + state.result.value.numberAtomic"
-      [label]="'Sat ' + state.result.value.numberAtomic"
+      [label]="state.result.value.name ? ('Sat ' + state.result.value.numberAtomic + ' (' + state.result.value.name + ')') : ('Sat ' + state.result.value.numberAtomic)"
     ></app-universe-bookmark-button>
   </header>
 

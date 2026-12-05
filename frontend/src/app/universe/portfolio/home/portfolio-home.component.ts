@@ -59,17 +59,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       .home { display: flex; justify-content: center; padding: 8vh 8px 8px; }
       .panel {
         max-width: 460px; width: 100%; padding: 28px; border-radius: 14px;
-        background: var(--u-surface, #fff);
-        border: 1px solid var(--u-separator, rgba(0,0,0,0.08));
+        background: var(--u-surface-raised);
+        color: var(--u-text-primary);
+        border: 1px solid var(--u-border);
       }
-      h1 { margin: 0 0 8px; font-size: 22px; }
+      h1 { margin: 0 0 8px; font-size: 22px; color: var(--u-text-primary); }
       .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-      a { padding: 10px 16px; border-radius: 9px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); min-height: 44px; display: inline-flex; align-items: center; }
-      a.primary { background: var(--u-brand, #c40059); color: #fff; border: none; font-weight: 600; }
-      label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 13px; }
-      input { padding: 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.16)); min-height: 44px; }
+      a { padding: 10px 16px; border-radius: 9px; border: 1px solid var(--u-border-strong); color: var(--u-text-primary); min-height: 44px; display: inline-flex; align-items: center; }
+      a.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; font-weight: 600; }
+      label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 13px; color: var(--u-text-primary); }
+      input { padding: 10px; border-radius: 8px; border: 1px solid var(--u-border-strong); background: var(--u-surface-page); color: var(--u-text-primary); min-height: 44px; }
       .error { color: #a02020; font-size: 13px; }
-      button.primary { background: var(--u-brand, #c40059); color: #fff; border: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; min-height: 44px; cursor: pointer; }
+      button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; min-height: 44px; cursor: pointer; }
       @media (max-width: 599px) {
         .home { padding-top: 24px; }
         .panel { padding: 22px; }

@@ -112,6 +112,13 @@ const BLOCK_DB_FIELDS = `
 
 class BlocksRepository {
   static version = 1;
+  private static readonly TOTAL_BLOCK_COUNT_TTL_MS = 60_000;
+  private totalBlockCountCache: { value: number; expiresAt: number } | null = null;
+  private totalBlockCountInflight: Promise<number> | null = null;
+
+  public invalidateBlockCountCache(): void {
+    this.totalBlockCountCache = null;
+  }
 
   /**
    * Save indexed block data in the database
@@ -199,6 +206,7 @@ class BlocksRepository {
       ];
 
       await DB.query(query, params);
+      this.invalidateBlockCountCache();
     } catch (e: any) {
       if (e.errno === 1062) { // ER_DUP_ENTRY - This scenario is possible upon node backend restart or if a stale block is reconnected
         if (!block.stale) {
@@ -314,7 +322,7 @@ class BlocksRepository {
     interval = Common.getSqlInterval(interval);
 
     const params: any[] = [];
-    let query = `SELECT count(height) as count, pools.id as poolId
+    let query = `SELECT COUNT(*) as count, pools.id as poolId
       FROM blocks
       JOIN pools on pools.id = blocks.pool_id
       WHERE tx_count = 1 AND stale = 0`;
@@ -360,8 +368,36 @@ class BlocksRepository {
   public async $blockCount(poolId: number | null, interval: string | null = null): Promise<number> {
     interval = Common.getSqlInterval(interval);
 
+    if (poolId === null && interval === null) {
+      const now = Date.now();
+      if (this.totalBlockCountCache && this.totalBlockCountCache.expiresAt > now) {
+        return this.totalBlockCountCache.value;
+      }
+      if (this.totalBlockCountInflight) {
+        return this.totalBlockCountInflight;
+      }
+      const pending = (async (): Promise<number> => {
+        const [rows] = await DB.query('SELECT COUNT(*) as blockCount FROM blocks WHERE stale = 0');
+        const value = Number(rows[0]?.blockCount ?? 0);
+        this.totalBlockCountCache = {
+          value,
+          expiresAt: Date.now() + BlocksRepository.TOTAL_BLOCK_COUNT_TTL_MS,
+        };
+        return value;
+      })().finally(() => {
+        this.totalBlockCountInflight = null;
+      });
+      this.totalBlockCountInflight = pending;
+      try {
+        return await pending;
+      } catch (e) {
+        logger.err(`Cannot count blocks for this pool (using offset). Reason: ` + (e instanceof Error ? e.message : e));
+        throw e;
+      }
+    }
+
     const params: any[] = [];
-    let query = `SELECT count(height) as blockCount
+    let query = `SELECT COUNT(*) as blockCount
       FROM blocks
       WHERE stale = 0`;
 
@@ -456,6 +492,28 @@ class BlocksRepository {
       return Math.round(rows[0].avg_match_rate * 100) / 100;
     } catch (e) {
       logger.err(`Cannot get average block health for pool id ${poolId}. Reason: ` + (e instanceof Error ? e.message : e));
+      throw e;
+    }
+  }
+
+  /**
+   * Get total block count and total reward for a single pool in one scan
+   * @asyncSafe
+   */
+  public async $getPoolBlockCountAndReward(poolId: number): Promise<{ blockCount: number; totalReward: number }> {
+    const query = `
+      SELECT COUNT(*) as blockCount, COALESCE(SUM(reward), 0) as totalReward
+      FROM blocks
+      WHERE blocks.pool_id = ? AND stale = 0
+    `;
+    try {
+      const [rows]: any = await DB.query(query, [poolId]);
+      return {
+        blockCount: Number(rows?.[0]?.blockCount ?? 0),
+        totalReward: Number(rows?.[0]?.totalReward ?? 0),
+      };
+    } catch (e) {
+      logger.err(`Cannot get block count and reward for pool id ${poolId}. Reason: ` + (e instanceof Error ? e.message : e));
       throw e;
     }
   }
@@ -859,6 +917,44 @@ class BlocksRepository {
   }
 
   /**
+   * Get the historical averaged block sizes and weights in a single table scan
+   * @asyncSafe
+   */
+  public async $getHistoricalBlockSizesAndWeights(div: number, interval: string | null): Promise<{ sizes: any[]; weights: any[] }> {
+    try {
+      let query = `SELECT
+        CAST(AVG(height) as INT) as avgHeight,
+        CAST(AVG(UNIX_TIMESTAMP(blockTimestamp)) as INT) as timestamp,
+        CAST(AVG(size) as INT) as avgSize,
+        CAST(AVG(weight) as INT) as avgWeight
+      FROM blocks
+      WHERE stale = 0`;
+
+      if (interval !== null) {
+        query += ` AND blockTimestamp BETWEEN DATE_SUB(NOW(), INTERVAL ${interval}) AND NOW()`;
+      }
+
+      query += ` GROUP BY UNIX_TIMESTAMP(blockTimestamp) DIV ${div}`;
+
+      const [rows]: any = await DB.query(query);
+      const sizes = rows.map((row: any) => ({
+        avgHeight: row.avgHeight,
+        timestamp: row.timestamp,
+        avgSize: row.avgSize,
+      }));
+      const weights = rows.map((row: any) => ({
+        avgHeight: row.avgHeight,
+        timestamp: row.timestamp,
+        avgWeight: row.avgWeight,
+      }));
+      return { sizes, weights };
+    } catch (e) {
+      logger.err('Cannot generate block size and weight history. Reason: ' + (e instanceof Error ? e.message : e));
+      throw e;
+    }
+  }
+
+  /**
    * Get the historical averaged block sizes
    * @asyncSafe
    */
@@ -1210,6 +1306,7 @@ class BlocksRepository {
     if (hash) queries.push({query: 'UPDATE blocks SET stale = 0 WHERE hash = ?', params: [hash]});
     queries.push({query: 'UPDATE blocks SET stale = 1 WHERE height = ? AND hash != ?', params: [height, hash ?? '']});
     await DB.$atomicQuery(queries);
+    this.invalidateBlockCountCache();
   }
   /**
    * Convert a mysql row block into a BlockExtended. Note that you

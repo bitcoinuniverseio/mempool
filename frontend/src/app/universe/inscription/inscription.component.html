@@ -45,13 +45,42 @@
     </div>
 
     <ng-container *ngSwitchCase="'ready'">
+      <section class="panel preview-panel" *ngIf="state.result.value.contentType as contentType">
+        <div class="preview-frame" *ngIf="safeRasterPreviewUrl(state.result.value) as previewUrl; else metadataPreview">
+          <img
+            [src]="previewUrl"
+            [alt]="'Inscription #' + state.result.value.numberAtomic + ' raster preview'"
+            class="preview-img"
+            loading="lazy"
+            decoding="async"
+            (error)="onPreviewError()"
+          />
+          <p class="preview-note" i18n="universe.inscription.preview-raster-note">
+            Inert raster thumbnail served via first-party preview endpoint.
+          </p>
+        </div>
+        <ng-template #metadataPreview>
+          <div class="preview-fallback">
+            <span class="preview-mime">{{ contentType }}</span>
+            <p class="preview-note" i18n="universe.inscription.preview-sandbox-note">
+              Non-raster or interactive content is not executed inside the explorer origin for security.
+            </p>
+          </div>
+        </ng-template>
+      </section>
+
       <section class="panel identity">
         <dl>
           <dt i18n="universe.inscription.field-number">Inscription number</dt>
           <dd>{{ state.result.value.numberAtomic }}</dd>
 
           <dt i18n="universe.inscription.field-id">Inscription id</dt>
-          <dd class="identifier">{{ state.result.value.id }}</dd>
+          <dd class="identifier copy-row">
+            <span>{{ state.result.value.id }}</span>
+            <button type="button" class="copy-chip" (click)="copyInscriptionId(state.result.value.id)">
+              {{ copiedId ? 'Copied' : 'Copy' }}
+            </button>
+          </dd>
 
           <ng-container *ngIf="revealTxid(state.result.value.id) as txid">
             <dt i18n="universe.inscription.field-reveal">Revealed by</dt>

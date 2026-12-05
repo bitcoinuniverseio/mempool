@@ -41,6 +41,16 @@
 
         <p class="doc-welcome-note">Below is a reference for the {{ network.val === '' ? 'Bitcoin' : network.val.charAt(0).toUpperCase() + network.val.slice(1) }} <ng-container i18n="api-docs.title">REST API service</ng-container>.</p>
         <p class="doc-welcome-note api-note">Rate limits apply. Exceeding them returns HTTP 429; repeatedly exceeding them can get a client blocked. Cache what you can and keep request rates reasonable.</p>
+        <div class="doc-welcome-note api-note" style="margin-bottom: 1rem;">
+          <strong>Universe APIs &amp; Agent Access:</strong>
+          <a [routerLink]="['/agents']">Agent &amp; MCP Hub</a> ·
+          <a [routerLink]="['/data']">Data Studio &amp; MCP RPC</a> ·
+          <a [routerLink]="['/protocols']">Bitcoin Protocols API</a> ·
+          <a [routerLink]="['/dogecoin/docs/api']">Dogecoin API</a> ·
+          <a [routerLink]="['/zcash/docs/api']">Zcash API</a> ·
+          <a href="/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a> ·
+          <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+        </div>
 
         <div class="doc-item-container" *ngFor="let item of restDocs">
           <div *ngIf="!item.hasOwnProperty('options') || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('officialOnly') && item.options.officialOnly && officialMempoolInstance ) || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('electrsOnly') && item.options.electrsOnly && runningElectrs )">

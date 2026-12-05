@@ -89,7 +89,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       .manage { max-width: 760px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 14px; }
       .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
       h1 { margin: 0; font-size: 20px; }
-      a.primary { background: var(--u-brand, #c40059); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+      a.primary { background: var(--u-brand); color: var(--u-brand-contrast); text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
       .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
       .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; border: 1px solid var(--u-separator, rgba(0,0,0,0.08)); border-radius: 12px; padding: 12px 14px; }
       .info strong { font-size: 14.5px; }
@@ -101,7 +101,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       input { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.16)); font: inherit; }
       .warning { font-size: 12.5px; color: #8a6100; margin: 6px 4px 0; }
       .dialog { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-      .dialog-panel { background: var(--u-surface, #fff); border-radius: 14px; padding: 22px; max-width: 460px; }
+      .dialog-panel { background: var(--u-surface-raised); color: var(--u-text-primary); border: 1px solid var(--u-border); border-radius: 14px; padding: 22px; max-width: 460px; }
       .dialog h2 { margin: 0 0 8px; font-size: 16px; }
       .actions { display: flex; gap: 10px; margin-top: 14px; }
       .actions button { border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); background: transparent; padding: 8px 14px; cursor: pointer; min-height: 44px; }

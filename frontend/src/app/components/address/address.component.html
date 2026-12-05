@@ -15,6 +15,14 @@
         <app-clipboard [text]="addressString" [size]="isMobile ? 'large' : 'normal'"></app-clipboard>
       </app-truncate>
     </div>
+    <app-universe-bookmark-button
+      *ngIf="addressString"
+      class="ms-auto"
+      kind="address"
+      [value]="addressString"
+      [path]="'/address/' + addressString"
+      [label]="addressString.slice(0, 10) + '…' + addressString.slice(-6)"
+    ></app-universe-bookmark-button>
   </div>
 
   <div class="clearfix"></div>

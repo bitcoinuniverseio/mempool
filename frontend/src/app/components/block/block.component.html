@@ -31,6 +31,15 @@
 
     <div class="grow"></div>
 
+    <app-universe-bookmark-button
+      *ngIf="blockHash"
+      class="me-2"
+      kind="block"
+      [value]="blockHash"
+      [path]="'/block/' + blockHash"
+      [label]="blockHeight != null ? ('Block #' + blockHeight) : ('Block ' + blockHash.slice(0, 10))"
+    ></app-universe-bookmark-button>
+
     <button *ngIf="block?.stale" type="button" class="btn btn-sm btn-danger container-button" i18n="block.stale|Stale block state">Stale</button>
 
     <button [routerLink]="['/' | relativeUrl]" class="btn btn-sm btn-close-page" i18n-aria-label="shared.close-and-return" aria-label="Close and return to the dashboard" i18n-title="shared.close-and-return" title="Close and return to the dashboard"><span aria-hidden="true">&#10005;</span></button>

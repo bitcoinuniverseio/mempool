@@ -53,6 +53,9 @@ export class DataStudioApiService {
       return value;
     }));
   }
+  mcpRpc$(payload: unknown): Observable<any> {
+    return this.http.post<any>(this.prefix + '/api/v1/data/mcp/rpc', payload);
+  }
   exportUrl(id: string, dataset: string, format: string) {
     return (
       this.prefix +

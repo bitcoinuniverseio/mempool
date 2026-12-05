@@ -43,7 +43,8 @@
 
   // The browser default control belongs to no palette here and reads as an
   // unfinished surface next to the panels around it.
-  select {
+  select,
+  input[type='search'] {
     min-width: 10rem;
     background: var(--u-surface-raised);
     border: 1px solid var(--u-border-strong);
@@ -65,6 +66,10 @@
       outline: 2px solid var(--u-focus-ring);
       outline-offset: 2px;
     }
+  }
+
+  .search-filter {
+    flex: 1 1 14rem;
   }
 }
 

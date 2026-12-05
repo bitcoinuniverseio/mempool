@@ -68,6 +68,10 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
     return this.universeOffset + (this.results?.universe?.length || 0);
   }
 
+  get universeExamplesOffset(): number {
+    return this.universeRecentOffset + (this.results?.universeRecent?.length || 0);
+  }
+
   ngOnDestroy(): void {
     this.addressIndexSubscription?.unsubscribe();
   }
@@ -81,7 +85,7 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
         .subscribe((capability) => { this.addressIndex = capability; });
     }
     if (this.results) {
-      this.resultsFlattened = [...(this.results.hashQuickMatch ? [this.results.searchText] : []), ...this.results.addresses, ...this.results.pools, ...this.results.nodes, ...this.results.channels, ...this.results.otherNetworks, ...(this.results.universe || []), ...(this.results.universeRecent || [])];
+      this.resultsFlattened = [...(this.results.hashQuickMatch ? [this.results.searchText] : []), ...this.results.addresses, ...this.results.pools, ...this.results.nodes, ...this.results.channels, ...this.results.otherNetworks, ...(this.results.universe || []), ...(this.results.universeRecent || []), ...(this.results.universeExamples || [])];
       // If searchText is a public key corresponding to a node, select it by default
       if (this.results.publicKey && this.results.nodes.length > 0) {
         this.activeIdx = 1;

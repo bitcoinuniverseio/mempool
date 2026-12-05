@@ -12,6 +12,10 @@ import AccelerationRepository from '../../repositories/AccelerationRepository';
 import accelerationApi from '../services/acceleration';
 import { handleError } from '../../utils/api';
 
+const HASHRATE_OBS_TIMEOUT_MS = 5000;
+const HASHRATE_CACHE_TTL_MS = 60_000;
+const hashrateCache = new Map<string, { body: object; blockCount: number; expiresAt: number }>();
+
 class MiningRoutes {
   public initRoutes(app: Application) {
     app
@@ -181,32 +185,57 @@ class MiningRoutes {
   }
 
   private async $getHistoricalHashrate(req: Request, res: Response) {
+    const intervalKey = String(req.params?.interval ?? '__all__');
+    const cached = hashrateCache.get(intervalKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      res.header('Pragma', 'public');
+      res.header('Cache-control', 'public');
+      res.header('X-total-count', cached.blockCount.toString());
+      res.setHeader('Expires', new Date(cached.expiresAt).toUTCString());
+      res.json(cached.body);
+      return;
+    }
+
     let currentHashrate: number, currentDifficulty: number;
+    let timer: NodeJS.Timeout | undefined;
     try {
-      currentHashrate = await bitcoinClient.getNetworkHashPs(1008);
-      currentDifficulty = await bitcoinClient.getDifficulty();
+      const deadline = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Mining observations timeout')), HASHRATE_OBS_TIMEOUT_MS);
+      });
+      currentHashrate = await Promise.race([Promise.resolve().then(() => bitcoinClient.getNetworkHashPs(1008)), deadline]);
+      currentDifficulty = await Promise.race([Promise.resolve().then(() => bitcoinClient.getDifficulty()), deadline]);
       if (!Number.isFinite(currentHashrate) || currentHashrate < 0 || !Number.isFinite(currentDifficulty) || currentDifficulty <= 0) {
         throw new Error('Invalid current mining observations');
       }
     } catch (e) {
       handleError(req, res, 503, 'Current mining observations unavailable');
       return;
+    } finally {
+      clearTimeout(timer);
     }
 
     try {
-      const hashrates = await HashratesRepository.$getNetworkDailyHashrate(req.params.interval);
-      const difficulty = await DifficultyAdjustmentsRepository.$getAdjustments(req.params.interval, false);
-      const blockCount = await BlocksRepository.$blockCount(null, null);
-      res.header('Pragma', 'public');
-      res.header('Cache-control', 'public');
-      res.header('X-total-count', blockCount.toString());
-      res.setHeader('Expires', new Date(Date.now() + 1000 * 300).toUTCString());
-      res.json({
+      const [hashrates, difficulty, blockCount] = await Promise.all([
+        HashratesRepository.$getNetworkDailyHashrate(req.params.interval),
+        DifficultyAdjustmentsRepository.$getAdjustments(req.params.interval, false),
+        BlocksRepository.$blockCount(null, null),
+      ]);
+      const body = {
         hashrates: hashrates,
         difficulty: difficulty,
         currentHashrate: currentHashrate,
         currentDifficulty: currentDifficulty,
+      };
+      hashrateCache.set(intervalKey, {
+        body,
+        blockCount,
+        expiresAt: Date.now() + HASHRATE_CACHE_TTL_MS,
       });
+      res.header('Pragma', 'public');
+      res.header('Cache-control', 'public');
+      res.header('X-total-count', blockCount.toString());
+      res.setHeader('Expires', new Date(Date.now() + 1000 * 300).toUTCString());
+      res.json(body);
     } catch (e) {
       handleError(req, res, 500, 'Failed to get historical hashrate');
     }
@@ -274,9 +303,10 @@ class MiningRoutes {
 
   private async $getHistoricalBlockSizeAndWeight(req: Request, res: Response) {
     try {
-      const blockSizes = await mining.$getHistoricalBlockSizes(req.params.interval);
-      const blockWeights = await mining.$getHistoricalBlockWeights(req.params.interval);
-      const blockCount = await BlocksRepository.$blockCount(null, null);
+      const [{ sizes: blockSizes, weights: blockWeights }, blockCount] = await Promise.all([
+        mining.$getHistoricalBlockSizesAndWeights(req.params.interval),
+        BlocksRepository.$blockCount(null, null),
+      ]);
       res.header('Pragma', 'public');
       res.header('Cache-control', 'public');
       res.header('X-total-count', blockCount.toString());

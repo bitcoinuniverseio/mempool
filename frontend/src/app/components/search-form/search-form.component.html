@@ -4,19 +4,21 @@
   <div class="search-row">
     <div class="search-box-container">
       <input #searchInput id="universal-search"
-        (focus)="focus$.next($any($event).target.value)"
-        (click)="click$.next($any($event).target.value)"
+        (focus)="isFocused = true; focus$.next($any($event).target.value)"
+        (blur)="isFocused = false"
+        (click)="dropdownHidden = false; click$.next($any($event).target.value)"
+        (input)="dropdownHidden = false"
         formControlName="searchText" type="text" class="form-control search-input"
         [class.has-text]="hasSearchText"
         autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
         enterkeyhint="search"
-        i18n-placeholder="search-form.searchbar-placeholder"
-        [placeholder]="activeChain === 'bitcoin' ? 'Search a transaction, block, address, or asset' : 'Search ' + activeChain">
+        [placeholder]="placeholderText">
+      <kbd *ngIf="!hasSearchText && !isFocused && !isCompactViewport" class="search-shortcut" aria-hidden="true">/</kbd>
       <button *ngIf="hasSearchText" type="button" class="search-clear" (click)="clearSearch()"
         i18n-aria-label="search-form.clear" aria-label="Clear the search field">
         <fa-icon [icon]="['fas', 'xmark']" [fixedWidth]="true"></fa-icon>
       </button>
-      <app-search-results #searchResults [hidden]="dropdownHidden" [results]="typeAhead$ | async" (selectedResult)="selectedResult($event)"></app-search-results>
+      <app-search-results #searchResults [hidden]="dropdownHidden" [class.d-none]="dropdownHidden" [results]="typeAhead$ | async" (selectedResult)="selectedResult($event)"></app-search-results>
     </div>
     <button [disabled]="isSearching" type="submit" class="search-submit"
       i18n-aria-label="search-form.search-title" aria-label="Search">

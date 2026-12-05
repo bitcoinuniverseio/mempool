@@ -38,6 +38,7 @@ import { BlockHealthGraphComponent } from '@components/block-health-graph/block-
 import { AddressComponent } from '@components/address/address.component';
 import { AddressAssetsComponent } from '@app/universe/address-assets/address-assets.component';
 import { AssetInventoryComponent } from '@app/universe/asset-inventory/asset-inventory.component';
+import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
 import { UtxoReconstructionComponent } from '@components/address/utxo-reconstruction.component';
 import { ProtocolStripComponent } from '@app/universe/protocol-strip/protocol-strip.component';
 import { WalletComponent } from '@components/wallet/wallet.component';
@@ -108,6 +109,7 @@ import { AsmStylerPipe } from '@app/shared/pipes/asm-styler/asm-styler.pipe';
     GraphsRoutingModule,
     AddressAssetsComponent,
     AssetInventoryComponent,
+    BookmarkButtonComponent,
     UtxoReconstructionComponent,
     ProtocolStripComponent,
     NgxEchartsModule.forRoot({

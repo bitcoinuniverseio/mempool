@@ -1,5 +1,16 @@
 
-<div *ngFor="let item of tabData">
+<div class="mb-2">
+  <input
+    type="search"
+    class="form-control form-control-sm"
+    placeholder="Filter docs..."
+    aria-label="Filter API documentation topics"
+    [value]="filterQuery"
+    (input)="filterQuery = $any($event.target).value"
+    autocomplete="off"
+  />
+</div>
+<div *ngFor="let item of filteredTabData">
   <p *ngIf="( item.type === 'category' ) && ( item.showConditions.indexOf(network.val) > -1 ) && ( !item.hasOwnProperty('options') || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('officialOnly') && item.options.officialOnly && officialMempoolInstance ))">{{ item.title }}</p>
   <a *ngIf="( item.type !== 'category' ) && ( item.showConditions.indexOf(network.val) > -1 ) && ( !item.hasOwnProperty('options') || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('officialOnly') && item.options.officialOnly && officialMempoolInstance ) || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('auditOnly') && item.options.auditOnly && auditEnabled ) || ( !item.hasOwnProperty('options') || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('electrsOnly') && item.options.electrsOnly && runningElectrs) ) )" (click)="navLinkClick($event, item.fragment)">{{ item.title }}</a>
 </div>

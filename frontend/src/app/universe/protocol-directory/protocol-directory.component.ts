@@ -67,6 +67,7 @@ const FAMILY_ORDER = ['ORDINALS', 'RUNES', 'ALKANES', 'STAMPS', 'ATOMICALS', 'OP
 export class ProtocolDirectoryComponent implements OnInit {
   vm$: Observable<DirectoryViewModel>;
   skeletonRows = new Array(6);
+  statusFilter: 'all' | 'readable' | 'unavailable' = 'all';
   private retry$ = new BehaviorSubject<number>(0);
 
   constructor(
@@ -391,7 +392,11 @@ export class ProtocolDirectoryComponent implements OnInit {
       parts.push($localize`:@@universe.protocols.detail-lag-unknown:Distance to the chain tip unknown`);
     }
     if (source.consecutiveFailures) {
-      parts.push($localize`:@@universe.protocols.detail-failures:${source.consecutiveFailures}:failures: checks failed in a row`);
+      if (source.consecutiveFailures === 1) {
+        parts.push($localize`:@@universe.protocols.detail-failure-single:1 check failed`);
+      } else {
+        parts.push($localize`:@@universe.protocols.detail-failures:${source.consecutiveFailures}:failures: checks failed in a row`);
+      }
     }
     return parts.length ? parts.join(' \u00b7 ') : null;
   }
@@ -422,6 +427,28 @@ export class ProtocolDirectoryComponent implements OnInit {
   onRetry(): void {
     this.universeApiService.invalidateProtocols('bitcoin');
     this.retry$.next(this.retry$.value + 1);
+  }
+
+  setStatusFilter(filter: 'all' | 'readable' | 'unavailable'): void {
+    this.statusFilter = filter;
+  }
+
+  filteredGroups(vm: DirectoryViewModel): FamilyGroup[] {
+    if (!vm.groups) {
+      return [];
+    }
+    if (this.statusFilter === 'all') {
+      return vm.groups;
+    }
+    return vm.groups
+      .map((group) => ({
+        ...group,
+        protocols: group.protocols.filter((protocol) => {
+          const live = this.isLive(protocol, vm.sourcesByAuthority ?? null);
+          return this.statusFilter === 'readable' ? live : !live;
+        }),
+      }))
+      .filter((group) => group.protocols.length > 0);
   }
 
   trackByProtocol(index: number, protocol: ExplorerProtocolDefinition): string {

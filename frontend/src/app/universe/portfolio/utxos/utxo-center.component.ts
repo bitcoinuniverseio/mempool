@@ -6,6 +6,7 @@
  */
 
 import { ChangeDetectionStrategy, Component, effect, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { concatMap, from, of } from 'rxjs';
 import { accountReadScope } from '../data/account-read-scope';
 import { readUtxoPages } from '../data/read-utxo-pages';
@@ -20,7 +21,7 @@ import type { PortfolioUtxo } from '@app/shared/universe-portfolio-v2.types';
 @Component({
   selector: 'app-utxo-center',
   standalone: true,
-  imports: [PortfolioDataStateComponent],
+  imports: [PortfolioDataStateComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="utxo">
@@ -39,9 +40,15 @@ import type { PortfolioUtxo } from '@app/shared/universe-portfolio-v2.types';
       @for (warning of warnings(); track $index) { <p role="note">{{ warning }}</p> }
       @for (read of reads(); track read.key) { <p>{{ read.scope }}: {{ read.status }}</p> }
       @if (utxos().length === 0) {
-        <p class="soft" i18n="@@universe.portfolio.utxo.empty">
-          No UTXO rows are available in this read. Account coverage and read failures are shown above.
-        </p>
+        @if (isManualOnly()) {
+          <p class="soft" i18n="@@universe.portfolio.utxo.manual-only">
+            This portfolio tracks manual positions only. UTXO analysis applies to watch-only on-chain accounts, which you can add under <a routerLink="../sources">Sources</a>.
+          </p>
+        } @else {
+          <p class="soft" i18n="@@universe.portfolio.utxo.empty">
+            No UTXO rows are available in this read. Account coverage and read failures are shown above.
+          </p>
+        }
       } @else {
         <div class="table-wrap">
           <table>
@@ -107,6 +114,14 @@ export class UtxoCenterComponent {
   readonly session = inject(PortfolioSessionService);
   private readonly api = inject(PortfolioV2ApiService);
   readonly portfolioId = input<string>('');
+
+  readonly isManualOnly = computed(() => {
+    const id = this.portfolioId();
+    const portfolio = this.store.portfolios().find((p) => p.id === id) ?? this.store.activePortfolio();
+    if (!portfolio) return false;
+    const hasWatched = portfolio.accounts.some((a) => a.kind !== 'manual');
+    return !hasWatched && portfolio.manualEntries.length > 0;
+  });
 
   readonly feeRate = signal('10');
   readonly dustThreshold = signal('1000');

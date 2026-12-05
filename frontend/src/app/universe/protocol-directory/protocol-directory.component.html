@@ -14,14 +14,23 @@
       <p *ngIf="vm.sourcesByAuthority !== null; else statusUnknown" class="registry-summary" role="status" i18n="universe.protocols.live-count">
         {{ vm.liveCount }} of {{ vm.totalCount }} Bitcoin protocols can be read right now.
       </p>
-      <p *ngIf="vm.sourcesByAuthority !== null && vm.liveCount < vm.totalCount" class="registry-summary">
-        <button type="button" class="btn btn-sm btn-outline-primary" (click)="onRetry()" i18n="universe.protocols.check-again">Check again</button>
-      </p>
+      <div class="status-filter-bar" role="group" aria-label="Filter protocols by availability">
+        <button type="button" class="filter-pill" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">
+          All ({{ vm.totalCount }})
+        </button>
+        <button type="button" class="filter-pill" [class.active]="statusFilter === 'readable'" (click)="setStatusFilter('readable')">
+          Readable now ({{ vm.liveCount }})
+        </button>
+        <button type="button" class="filter-pill" [class.active]="statusFilter === 'unavailable'" (click)="setStatusFilter('unavailable')">
+          Unavailable ({{ (vm.totalCount || 0) - (vm.liveCount || 0) }})
+        </button>
+        <button *ngIf="vm.sourcesByAuthority !== null && vm.liveCount < vm.totalCount" type="button" class="btn btn-sm btn-outline-primary ms-auto" (click)="onRetry()" i18n="universe.protocols.check-again">Check again</button>
+      </div>
       <ng-template #statusUnknown>
         <p class="registry-summary" role="status" i18n="universe.protocols.status-unknown">Current status is unavailable for {{ vm.totalCount }} Bitcoin protocols.</p>
       </ng-template>
 
-      <section *ngFor="let group of vm.groups; trackBy: trackByGroup" class="family-group">
+      <section *ngFor="let group of filteredGroups(vm); trackBy: trackByGroup" class="family-group">
         <h2>{{ group.label }}</h2>
         <ul class="protocol-list">
           <li *ngFor="let protocol of group.protocols; trackBy: trackByProtocol" class="protocol-row">
@@ -40,14 +49,11 @@
                 [ngClass]="availabilityClass(availability(protocol, vm.sourcesByAuthority))"
               >{{ availabilityLabel(availability(protocol, vm.sourcesByAuthority)) }}</span>
               <span class="state-chip chip-neutral">{{ capabilityLabel(protocol) }}</span>
-              <span
-                class="state-chip"
-                [ngClass]="coverageKnown(protocol, vm.registry, vm.network) ? 'chip-neutral' : 'chip-unknown'"
-              >{{ coverageLabel(protocol, vm.registry, vm.network) }}</span>
             </div>
-            <details class="protocol-evidence" *ngIf="registryCoverageLabel(protocol) as declaration">
+            <details class="protocol-evidence">
               <summary i18n="universe.protocols.evidence">History details</summary>
-              <p>{{ declaration }}</p>
+              <p>{{ coverageLabel(protocol, vm.registry, vm.network) }}</p>
+              <p *ngIf="registryCoverageLabel(protocol) as declaration">{{ declaration }}</p>
             </details>
             <p class="protocol-evidence" *ngIf="sourceFor(protocol, vm.sourcesByAuthority) as source">
               <span *ngIf="sourceDetail(source) as detail">{{ detail }}</span>
