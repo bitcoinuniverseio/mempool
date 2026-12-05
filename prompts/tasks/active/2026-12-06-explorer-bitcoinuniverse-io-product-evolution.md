@@ -465,3 +465,65 @@ Record:
 - Exact next steps and relevant links.
 - Shared Drive tracker updates and issue IDs that remain open.
 
+---
+
+### Execution Handoff (2026-12-06, active)
+
+- **Timestamp:** `2026-12-05T19:37:04Z` (2026-12-06 UTC+7)
+- **Lifecycle state:** Remains in `prompts/tasks/active/` (not moved to `completed/` because PR merge into `develop`/`main`, Shared Drive QA tracker writeback, and cross-repo overlay/indexer items remain open).
+- **PR & Branch:** https://github.com/bitcoinuniverseio/mempool/pull/197 (`feat/2026-12-06-explorer-product-evolution` -> `develop`)
+- **Commits:**
+  - `9e4f57ab2` (on `develop`): claimed task from `prompts/tasks/pending/` to `prompts/tasks/active/`
+  - `8d8c6921f`: core Explorer reliability, agent discovery, search, Portfolio Intelligence, Multi-Chain, navigation, theming, and mobile Safari fixes
+  - `e8b9f65a6`: keep search dropdown closed on initial homepage load until user interaction
+- **Live deployment on `idx1` (`https://explorer.bitcoinuniverse.io`):**
+  - Deployed release: `e8b9f65a6` (`e8b9f65a616b2122384a671e213ee8b902b35e1e`)
+  - Immutable backend/gateway path: `/var/lib/universe-restore-indexers1/runtime-staging/explorer-backend-overlay/releases/mempool-e8b9f65a616b2122384a671e213ee8b902b35e1e`
+  - Immutable frontend path: `/var/lib/universe-restore-indexers1/runtime-staging/explorer-frontend-releases/mempool-e8b9f65a6`
+  - Rollback backup saved at `/root/rollback-20261206-explorer-evolution/{backend/zzzzzzzz-ordinal-assets-release.conf,gateway/zzzz-x-frontend-75115fb14.conf}` (previous live commits `7fc7a9167` / `75115fb14`).
+  - Live release identity verified matching across frontend and backend: `Running v3.3.1 e8b9f65a6` and `/api/v1/backend-info` `gitCommit: "e8b9f65a6"` (`EXP-HP-009`).
+  - Protocol indexers, `universe-explorer-overlay`, and Bitcoin Core were not restarted.
+
+#### Completed & Live-Verified Work
+1. **Backend & Gateway Reliability:**
+   - Guarded `@mempool/electrum-client` `onMessage`/`onRecv` with 16 MiB frame/buffer cap and exception handling (`backend/src/api/bitcoin/electrum-api.ts`) so Genesis address `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa` fails cleanly (HTTP 502 in 1.59s) with zero backend crash or WebSocket drop, while standard addresses (`1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3`) return HTTP 200 (`electrum: true`) (`EXP-WEB-001`, `EXP-HP-013`).
+   - Added 5s RPC deadline + 60s cache on `/api/v1/mining/hashrate/:interval` (live `/api/v1/mining/hashrate/1m` now returns HTTP 200 in 0.79s vs prior >30s timeout) and parallelized DB queries + 30s TTL cache on `$getPoolsStats` (`EXP-WEB-008` partial; see blockers below for `mining/pools/*`).
+   - Added deterministic local `bitcoinjs-lib` script disassembly/output-template fallback in `workbench.service.ts` when `decodescript` RPC is restricted on the read-only relay (`POST /api/v1/intelligence/workbench/script/analyze` live HTTP 200, `EXP-WEB-005`, `EXP-WEB-048`) and fixed unfinalized PSBT `completion_scope` in `psbt-analysis.ts` (`EXP-WEB-023`).
+   - Gateway (`scripts/universe/gateway.mjs`): added `.md` MIME type (`text/markdown; charset=utf-8`), HTTP 301 `/api/docs` -> `/docs/api/rest`, and short `ECONNREFUSED` WebSocket upgrade retry (`EXP-HP-005`, `EXP-HP-013`).
+2. **Read-Only Agent Discovery & Integrations (Zero In-App Inference):**
+   - Shipped `/llms.txt` (HTTP 200, 2,963 B), `/AGENTS.md` (HTTP 200, 5,078 B), `/openapi.json` (HTTP 200, 8,418 B), `/api/docs` (HTTP 301 -> `/docs/api/rest`), lazy-loaded `/agents` (`AgentsHubComponent`), and lazy-loaded `/system-status` (`SystemStatusComponent`) (`EXP-HP-005`, `EXP-HP-017`).
+   - Upgraded Data Studio (`/data`) with Universe-token form styling, typo fixes (`Last 20`, `last 64`), and an interactive read-only MCP playground (`POST /api/v1/data/mcp/rpc`, live HTTP 200) with wrapped dark/high-contrast JSON, `Copy JSON`, and `Copy curl` (`EXP-WEB-013`, `EXP-WEB-026`, `EXP-WEB-041`, `EXP-IOS-008`).
+3. **Core Explorer, Search, Portfolio, Multi-Chain, Navigation, Themes & Mobile Safari:**
+   - WebSocket HTTP fallback (`/api/v1/init-data`), fiat collapse when unavailable & disabled Fiat selector (`EXP-HP-001`), tablet fee header alignment (`EXP-HP-002`), shipped-only language selector (`EXP-HP-014`), absolute PNG OG/Twitter card (`EXP-HP-008`), Bitcoin/sats calculator fix (`EXP-WEB-012`), RBF banner contained & suppressed on confirmed txs (`EXP-WEB-003`, `EXP-IOS-001`), `.badge-ord` contrast fix (`EXP-WEB-014`).
+   - Deterministic `TxExplainerComponent` on `/tx/:id` (`EXP-WEB-017`), bookmarks on Tx/Block/Address + `/bookmarks` alias + search on `/saved` + unified `Sat <n> (<name>)` labels (`EXP-HP-016`, `EXP-WEB-037`), `/outpoint/:txid:vout` alias + clickable asset links + copy buttons (`EXP-WEB-025`), Genesis Rune formatting & unlimited cap (`EXP-WEB-011`), inert raster Inscription previews + copy ID (`EXP-WEB-007`), Protocol Directory status filter pills & singular `1 check failed` (`EXP-WEB-016`), `/graphs/mempool` timeframe tab switching fix (`EXP-WEB-015`), raw tx hex validation & RPC error hints (`EXP-WEB-022`), `/pulse` HTTP recent-mempool seeding + pause/resume + pinned protocol filter chips (`EXP-HP-004`, `EXP-WEB-035`), docs sidebar search filter + Universe API links (`EXP-WEB-031`), and `Load Sample` buttons on all Script Workbench tabs (`EXP-WEB-023`).
+   - Universal search (`EXP-HP-010`, `012`, `015`, `EXP-WEB-006`, `040`): truthful Quick Navigation vs Verified labels, merged `All chains` Bitcoin protocol matching, client-side transparent Dogecoin/Zcash routing, Zcash shielded prefix explanation, deterministic Ask Explorer intent routing (zero in-app inference), quick examples on click, explicit no-match feedback, responsive placeholder, capitalized chain placeholder, and `/` focus hotkey.
+   - Portfolio Intelligence (`EXP-WEB-024`, `027`, `030`, `033`, `038`, `047`, `EXP-IOS-008`): UTXO page limit `100` -> `50`, relative Overview card links (`../utxos`, `../holdings`, `../sources`), `/portfolio/p/:id/manage` route, Universe dark/high-contrast surface tokens (`var(--u-surface-raised)`), restore backup CTA on `/portfolio/new`, inline unlock + restore + confirm passphrase in `/portfolio/settings`, wrapping mobile toolbar.
+   - Multi-Chain (`EXP-WEB-009`, `010`, `019`, `020`, `028`, `041`, `042`, `043`, `046`, `EXP-IOS-007`): replaced `forkJoin` with `combineLatest` in `chain-chart.component.ts` (verified live on `/zcash/graphs/mempool`: 3 ECharts SVGs rendered, 0 stuck `.chart-skeleton`!), bounded Universe Lens treemap height/overflow, compact fee units + `1 transaction` singularization, suppressed `"may never confirm"` on confirmed Zcash txs, added `/zcash/docs/api/*` subroute redirect, normalized `zrc-20` -> `zrc20`, and immediate dashboard loading skeleton.
+   - Navigation, Themes, Footer & Mobile Safari (`EXP-HP-006`, `007`, `010`, `015`, `016`, `018`, `EXP-WEB-018`, `050`, `EXP-IOS-002`, `004`, `006`): removed dead `Network`/`Labs` top nav tabs, renamed `/pulse` tab to `Pulse` on Bitcoin, added skip-to-main link and single `<h1>` on Homepage, `Escape` closes Chain Selector, header Saved/Theme/Ecosystem utilities, fixed `ThemeService.initialLoad`, chain-aware footer + 2-column mobile footer selects, visible mobile `Average block time`, and updated `/privacy-policy` & `/terms-of-service`.
+   - **Section 5.4 Chrome Extension Audit:** Verified via `gh repo list bitcoinuniverseio --limit 500` and full `mempool` repository scan that no Explorer Chrome Extension repository or manifest exists (`bitcoinuniverseio/wallet` is strictly Universe Wallet; `Chrome Extension/to_do.md` in Shared Drive is an empty 147-byte template). Recommendation: do not create a second extension; if companion Explorer quick-links are desired later, expose lightweight deep-link actions from Universe Wallet or a bookmarklet/search engine OpenSearch XML pointing to `https://explorer.bitcoinuniverse.io`.
+   - **Section 2.4 Prior Session Audit:** Searched Mac48 `~/.claude/projects` and OVH `~/.claude-accounts`; no domain-matched Explorer/mempool Claude transcript exists.
+
+#### Verification Results
+- **OVH Node 24.19.0 builds:** `backend` `npm run build` PASS; `frontend` `npm run build:universe` PASS (initial estimated transfer 400.34 kB / gzip 479.3 kB <= 480 kB budget).
+- **Focused automated tests:**
+  - `node --test scripts/universe/gateway.test.mjs`: 41/41 PASS
+  - `node scripts/universe/protocol-contract.mjs --check`: PASS
+  - `check-text.mjs`, `check-branding.mjs`, `check-origins.mjs` on `frontend/dist` and changed sources: PASS
+  - `check-palettes.mjs`: 347/347 PASS; `check-fills.mjs`: 69/69 PASS
+  - Backend focused Jest (4 suites: `mining-pools-stats-deadline`, `electrum-address-ownership`, `workbench.test.ts`, `platform-observation-boundaries`): 46/46 PASS
+  - Frontend focused Vitest (60+ test files across `universe-identifier`, `protocol-directory`, `chain-dashboard`, `chain-graphs`, `multichain-explorer`, `portfolio`, `inscription`, `data-studio`, `intelligence-platform`, `push-transaction`, `test-transactions`, `master-page`): 100% PASS
+- **Live Playwright verification against `https://explorer.bitcoinuniverse.io` (`e8b9f65a6`):**
+  - 12-route audit across desktop (`1440x900`), mobile (`390x844`), and landscape (`844x390`): 0 page errors, 0 horizontal overflow on all 12 routes; `/zcash/graphs/mempool` rendered 3 SVGs (`hasSkeleton: 0`); `/agents`, `/system-status`, `/data`, `/dogecoin`, `/portfolio/new`, `/saved`, `/rune/UNCOMMONGOODS` all rendered cleanly.
+  - Interactive check on `/` (`e8b9f65a6`): `footer: "Running v3.3.1 e8b9f65a6"`, `initialDropdown: false` -> click -> `clickedDropdown: true` -> Escape -> `escapedDropdown: false`, header `Light` -> `Dark` preserved 36 live blocks, mobile `390x844` `mobileDropdown: false`, `mobileOverflow: false`, `pageErrors: 0`.
+
+#### Open Blockers & Exact Next Steps
+1. **Google Drive OAuth reconnect required for Shared Drive QA trackers:** `gdrive/google` OAuth expired mid-session (`list_plugin_accounts` reports `not connected`). Reconnect `gdrive`, re-read the three live trackers (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`, `1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`, `1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`), and append dated completion/disposition entries preserving all original metadata.
+2. **GitHub Actions disabled on `bitcoinuniverseio/mempool` (`HTTP 422: Actions has been disabled for this repository`):** PR #197 (`e8b9f65a6`) is `MERGEABLE` but `BLOCKED` by 5 required status checks on `develop` because Actions cannot run. Re-enable Actions on the repository (or approve/merge via authorized repository admin after reviewing OVH verification evidence), then promote `develop` -> `main` per `docs/operations/RELEASING.md`.
+3. **Cross-repo `bitcoinuniverseio/backend-apis` & live indexer/DB items:**
+   - `EXP-HP-003`: `backend-apis` overlay rejects `backend-info.chainSync.chain === "main"` (Bitcoin Core mainnet string) as malformed (`bitcoin ready=false`). Patch `backend-apis` to accept `"main"` -> `"mainnet"`.
+   - `EXP-WEB-002`, `004`, `021`, `029`, `032`, `039`: Dogecoin confirmed-history indexer, Zcash address indexer, and 19/25 Bitcoin protocol indexers are offline/stale on the indexer fleet (frontend now communicates unavailability honestly without blanking or fabricating data).
+   - `EXP-WEB-008` (partial): Live `/api/v1/mining/hashrate/1m` now returns HTTP 200 in 0.79s, while `/api/v1/mining/pools/24h` and `1w` still hit the 30s gateway proxy timeout on MariaDB queries over the dependency tunnel; add DB indexing or a precomputed/materialized pool stats cache on `idx1`.
+   - `EXP-WEB-003` (partial): Frontend RBF warning banner is contained and suppressed on confirmed transactions, while `universe-explorer-backend` still logs `RBF retained history unavailable (snapshot-restore-failed)` due to the corrupt/incompatible RBF disk snapshot on `idx1`.
+4. **Pre-existing repo-wide gate hits outside this PR:** `check-text.mjs` flags em dashes in inherited `AGENTS.md`, `prompts/AGENTS.md`, `prompts/CLAUDE.md`, and line 457 of this task file; `check-colors.mjs` flags 3 pre-existing literals in `protocol-badge.component.scss:75-76`; `check-branding.mjs` flags `mempool.space` in line 249 of this task spec. Keep `check-branding.mjs` allowlist updated or adjust once `prompts/tasks/` is handled cleanly.
+
+
