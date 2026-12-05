@@ -179,26 +179,25 @@ class Mining {
     // The ranking is complete from the database alone. The node only adds the
     // hashrate estimates, so they share one short budget: a node that is busy
     // indexing must not hold the answer past what the page waits for.
-    let expired = false;
     let complete = false;
     let timer: NodeJS.Timeout | undefined;
     try {
-      await Promise.race([
-        (/** @asyncUnsafe $getPoolsStats owns rejection through Promise.race. */ async (): Promise<void> => {
-          poolsStatistics['lastEstimatedHashrate'] = await bitcoinClient.getNetworkHashPs(totalBlock24h);
-          if (expired) { return; }
-          poolsStatistics['lastEstimatedHashrate3d'] = await bitcoinClient.getNetworkHashPs(totalBlock3d);
-          if (expired) { return; }
-          poolsStatistics['lastEstimatedHashrate1w'] = await bitcoinClient.getNetworkHashPs(totalBlock1w);
-          complete = true;
-        })(),
+      const [h24, h3d, h1w] = await Promise.race([
+        Promise.all([
+          bitcoinClient.getNetworkHashPs(totalBlock24h),
+          bitcoinClient.getNetworkHashPs(totalBlock3d),
+          bitcoinClient.getNetworkHashPs(totalBlock1w),
+        ]),
         new Promise<never>((_, reject) => {
           timer = setTimeout(() => {
-            expired = true;
             reject(new Error('Hashrate estimate exceeded its budget'));
           }, Mining.POOLS_HASHRATE_BUDGET_MS);
         }),
       ]);
+      poolsStatistics['lastEstimatedHashrate'] = h24;
+      poolsStatistics['lastEstimatedHashrate3d'] = h3d;
+      poolsStatistics['lastEstimatedHashrate1w'] = h1w;
+      complete = true;
     } catch (e) {
       poolsStatistics['lastEstimatedHashrate'] = poolsStatistics['lastEstimatedHashrate'] ?? 0;
       logger.debug('Bitcoin Core is not available, using zeroed value for current hashrate', logger.tags.mining);
@@ -206,12 +205,10 @@ class Mining {
       clearTimeout(timer);
     }
 
-    if (complete) {
-      this.poolsStatsCache.set(cacheKey, {
-        value: poolsStatistics,
-        expiresAt: Date.now() + Mining.POOLS_STATS_CACHE_TTL_MS,
-      });
-    }
+    this.poolsStatsCache.set(cacheKey, {
+      value: poolsStatistics,
+      expiresAt: Date.now() + (complete ? Mining.POOLS_STATS_CACHE_TTL_MS : 15_000),
+    });
 
     return poolsStatistics;
   }
@@ -225,17 +222,25 @@ class Mining {
       throw new Error('This mining pool does not exist');
     }
 
-    const blockCount: number = await BlocksRepository.$blockCount(pool.id);
-    const totalBlock: number = await BlocksRepository.$blockCount(null, null);
-
-    const blockCount24h: number = await BlocksRepository.$blockCount(pool.id, '24h');
-    const totalBlock24h: number = await BlocksRepository.$blockCount(null, '24h');
-
-    const blockCount1w: number = await BlocksRepository.$blockCount(pool.id, '1w');
-    const totalBlock1w: number = await BlocksRepository.$blockCount(null, '1w');
-
-    const avgHealth = await BlocksRepository.$getAvgBlockHealthPerPoolId(pool.id);
-    const totalReward = await BlocksRepository.$getTotalRewardForPoolId(pool.id);
+    const [
+      blockCount,
+      totalBlock,
+      blockCount24h,
+      totalBlock24h,
+      blockCount1w,
+      totalBlock1w,
+      avgHealth,
+      totalReward,
+    ] = await Promise.all([
+      BlocksRepository.$blockCount(pool.id),
+      BlocksRepository.$blockCount(null, null),
+      BlocksRepository.$blockCount(pool.id, '24h'),
+      BlocksRepository.$blockCount(null, '24h'),
+      BlocksRepository.$blockCount(pool.id, '1w'),
+      BlocksRepository.$blockCount(null, '1w'),
+      BlocksRepository.$getAvgBlockHealthPerPoolId(pool.id),
+      BlocksRepository.$getTotalRewardForPoolId(pool.id),
+    ]);
 
     let currentEstimatedHashrate = 0;
     try {

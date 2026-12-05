@@ -35,6 +35,7 @@ class BitcoinApi implements AbstractBitcoinApi {
   private batchedMempoolEntries = new Map<string, IBitcoinApi.MempoolEntry>();
   protected bitcoindClient: any;
   private outspendSource: OutspendSource | null = null;
+  private genesisBlockPromise: Promise<{ hash: string; time: number; tx: IBitcoinApi.Transaction } | null> | null = null;
 
   constructor(bitcoinClient: any) {
     this.bitcoindClient = bitcoinClient;
@@ -107,9 +108,13 @@ class BitcoinApi implements AbstractBitcoinApi {
         }
         return this.$convertTransaction(transaction, addPrevout, lazyPrevouts);
       })
-      .catch((e: Error) => {
-        if (e.message.startsWith('The genesis block coinbase')) {
-          return this.$returnCoinbaseTransaction();
+      .catch(async (e: Error) => {
+        if (e?.message?.startsWith('The genesis block coinbase')) {
+          return this.$returnCoinbaseTransaction(skipConversion);
+        }
+        const genesis = await this.$getGenesisBlockCoinbase();
+        if (genesis && genesis.tx?.txid === txId) {
+          return this.$returnCoinbaseTransaction(skipConversion, genesis);
         }
         throw e;
       });
@@ -188,6 +193,13 @@ class BitcoinApi implements AbstractBitcoinApi {
     return this.bitcoindClient.getRawTransaction(txId, true)
       .then((transaction: IBitcoinApi.Transaction) => {
         return transaction.hex;
+      })
+      .catch(async (e: Error) => {
+        const genesis = await this.$getGenesisBlockCoinbase();
+        if (genesis && genesis.tx?.txid === txId && typeof genesis.tx.hex === 'string') {
+          return genesis.tx.hex;
+        }
+        throw e;
       });
   }
 
@@ -583,18 +595,50 @@ class BitcoinApi implements AbstractBitcoinApi {
     return transaction;
   }
 
-  protected $returnCoinbaseTransaction(): Promise<IEsploraApi.Transaction> {
-    return this.bitcoindClient.getBlockHash(0).then((hash: string) =>
-      this.bitcoindClient.getBlock(hash, 2)
-        .then((block: IBitcoinApi.Block) => {
-          return this.$convertTransaction(block.tx[0], false, false, false, {
-            confirmed: true,
-            block_height: 0,
-            block_hash: hash,
-            block_time: block.time,
-          });
-        })
-    );
+  protected $getGenesisBlockCoinbase(): Promise<{ hash: string; time: number; tx: IBitcoinApi.Transaction } | null> {
+    if (this.genesisBlockPromise) {
+      return this.genesisBlockPromise;
+    }
+    const pending = this.bitcoindClient.getBlockHash(0)
+      .then((hash: string) => this.bitcoindClient.getBlock(hash, 2).then((block: IBitcoinApi.VerboseBlock) => {
+        const tx = Array.isArray(block?.tx) ? block.tx[0] : null;
+        if (!tx || typeof tx.txid !== 'string') {
+          return null;
+        }
+        return { hash, time: block.time, tx };
+      }))
+      .catch(() => {
+        this.genesisBlockPromise = null;
+        return null;
+      });
+    this.genesisBlockPromise = pending;
+    return pending;
+  }
+
+  protected async $returnCoinbaseTransaction(
+    skipConversion = false,
+    preloaded?: { hash: string; time: number; tx: IBitcoinApi.Transaction } | null,
+  ): Promise<IEsploraApi.Transaction> {
+    const genesis = preloaded ?? await this.$getGenesisBlockCoinbase();
+    if (!genesis) {
+      throw new Error('Failed to load genesis block coinbase transaction');
+    }
+    if (skipConversion) {
+      const cloned: IBitcoinApi.Transaction = {
+        ...genesis.tx,
+        vout: genesis.tx.vout.map((vout) => ({
+          ...vout,
+          value: Math.round(vout.value * 100000000),
+        })),
+      };
+      return cloned as unknown as IEsploraApi.Transaction;
+    }
+    return this.$convertTransaction(genesis.tx, false, false, false, {
+      confirmed: true,
+      block_height: 0,
+      block_hash: genesis.hash,
+      block_time: genesis.time,
+    });
   }
 
   private $getMempoolEntry(txid: string): Promise<IBitcoinApi.MempoolEntry> {
