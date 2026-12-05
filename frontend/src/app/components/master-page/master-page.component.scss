@@ -691,3 +691,78 @@ main {
   color: var(--u-text-primary);
   white-space: normal;
 }
+
+.skip-to-main {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  padding: 0.5rem 1rem;
+  background: var(--u-brand);
+  color: var(--u-brand-contrast);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 0 0 8px 0;
+
+  &:focus {
+    left: 0;
+  }
+}
+
+.header-utilities {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+
+  @media (min-width: 768px) {
+    display: inline-flex;
+  }
+}
+
+.header-util-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0 0.65rem;
+  border-radius: var(--u-radius-md);
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-sunken);
+  color: var(--u-text-secondary);
+  font-size: var(--u-text-xs);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--u-surface-hover);
+    border-color: var(--u-border-strong);
+    color: var(--u-text-primary);
+  }
+
+  &::after {
+    display: none;
+  }
+}
+
+.util-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--u-brand);
+  color: var(--u-brand-contrast);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ecosystem-menu {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 10px;
+}

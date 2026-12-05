@@ -105,7 +105,29 @@ export class RuneComponent implements OnInit, OnDestroy {
   }
 
   progress(rune: OrdRuneView): number | null {
+    if (this.isUnlimitedCap(rune.terms?.capAtomic)) {
+      return null;
+    }
     return mintProgressPercent(rune.mintsAtomic, rune.terms?.capAtomic);
+  }
+
+  isGenesisTxid(txid?: string | null): boolean {
+    return !!txid && /^0{64}$/.test(txid.trim());
+  }
+
+  isGenesisTimestamp(timestamp?: string | null): boolean {
+    return timestamp === '0' || (!!timestamp && /^0+$/.test(timestamp.trim()));
+  }
+
+  isUnlimitedCap(capAtomic?: string | null): boolean {
+    if (!capAtomic || !/^\d+$/.test(capAtomic)) {
+      return false;
+    }
+    try {
+      return BigInt(capAtomic) >= (1n << 127n);
+    } catch {
+      return false;
+    }
   }
 
   mintStateLabel(rune: OrdRuneView): string {

@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, LOCALE_ID, Inject, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UntypedFormGroup, UntypedFormBuilder } from '@angular/forms';
 import { BehaviorSubject, Observable, Subscription, combineLatest, of } from 'rxjs';
 import { distinctUntilChanged, map, startWith } from 'rxjs/operators';
@@ -85,6 +85,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
     @Inject(LOCALE_ID) private locale: string,
     private formBuilder: UntypedFormBuilder,
     private route: ActivatedRoute,
+    private router: Router,
     private websocketService: WebsocketService,
     private apiService: ApiService,
     public stateService: StateService,
@@ -109,8 +110,13 @@ export class StatisticsComponent implements OnInit, OnDestroy {
 
     this.subscriptions.push(
       this.route.fragment.subscribe((fragment) => {
+        if (!fragment) {
+          return;
+        }
         const span = DATE_SPANS.includes(fragment as DateSpan) ? fragment as DateSpan : '2h';
-        this.radioGroupForm.controls.dateSpan.setValue(span, { emitEvent: false });
+        if (this.radioGroupForm.controls.dateSpan.value !== span) {
+          this.radioGroupForm.controls.dateSpan.setValue(span, { emitEvent: true });
+        }
       }),
     );
 
@@ -274,6 +280,21 @@ export class StatisticsComponent implements OnInit, OnDestroy {
       labels: labels,
       series: [mempoolStats.map((stats) => [stats.added * 1000, stats.vbytes_per_second])],
     };
+  }
+
+  selectDateSpan(span: DateSpan): void {
+    if (!DATE_SPANS.includes(span)) {
+      return;
+    }
+    this.storageService.setValue('graphWindowPreference', span);
+    if (this.radioGroupForm.controls.dateSpan.value !== span) {
+      this.radioGroupForm.controls.dateSpan.setValue(span, { emitEvent: true });
+    }
+    this.router.navigate([], {
+      relativeTo: this.route,
+      fragment: span,
+      replaceUrl: true,
+    });
   }
 
   saveGraphPreference(): void {

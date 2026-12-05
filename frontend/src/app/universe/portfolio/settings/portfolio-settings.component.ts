@@ -21,8 +21,9 @@ import { PortfolioVaultService } from '../stores/vault.service';
         @if (store.vaultKind() === 'unlocked') {
           <details>
             <summary i18n="@@universe.portfolio.settings.change-passphrase">Change passphrase</summary>
-            <label><span i18n="@@universe.portfolio.settings.new-passphrase">New passphrase</span><input #newPass type="password" autocomplete="new-password" /></label>
-            <button type="button" (click)="changePassphrase(newPass.value)" i18n="@@universe.portfolio.settings.change">Change</button>
+            <label for="settings-new-pass"><span i18n="@@universe.portfolio.settings.new-passphrase">New passphrase</span><input id="settings-new-pass" #newPass type="password" autocomplete="new-password" placeholder="At least 8 characters" /></label>
+            <label for="settings-confirm-pass"><span i18n="@@universe.portfolio.settings.confirm-passphrase">Confirm new passphrase</span><input id="settings-confirm-pass" #confirmPass type="password" autocomplete="new-password" placeholder="Repeat new passphrase" /></label>
+            <button type="button" (click)="changePassphrase(newPass.value, confirmPass.value)" i18n="@@universe.portfolio.settings.change">Change</button>
           </details>
           <div class="row">
             <button type="button" (click)="exportBackup()" i18n="@@universe.portfolio.settings.export">Export encrypted backup (.universe-portfolio)</button>
@@ -47,7 +48,24 @@ import { PortfolioVaultService } from '../stores/vault.service';
             <button type="button" class="danger" (click)="wipe()" i18n="@@universe.portfolio.settings.delete-confirm">Delete all local portfolio data</button>
           </details>
         } @else {
-          <p class="soft" i18n="@@universe.portfolio.settings.locked">Unlock the vault to manage settings.</p>
+          <p class="soft" i18n="@@universe.portfolio.settings.locked">Unlock the vault to manage settings, or restore an encrypted backup file below.</p>
+          @if (store.vaultKind() === 'locked') {
+            <form class="row" (submit)="unlockFromSettings($event, unlockPass.value)">
+              <label for="settings-unlock-pass">
+                <span i18n="@@universe.portfolio.home.passphrase">Passphrase</span>
+                <input id="settings-unlock-pass" #unlockPass type="password" autocomplete="current-password" required />
+              </label>
+              <button type="submit" class="primary" i18n="@@universe.portfolio.home.unlock">Unlock</button>
+            </form>
+          }
+          <div class="row">
+            <label for="settings-restore-file">
+              <span i18n="@@universe.portfolio.settings.import-file">Restore encrypted backup</span>
+              <input id="settings-restore-file" type="file" accept=".universe-portfolio,.json" (change)="importFile($event)" />
+            </label>
+            <label for="settings-restore-pass"><span i18n="@@universe.portfolio.settings.import-passphrase">Backup passphrase</span><input id="settings-restore-pass" #restorePass type="password" /></label>
+            <button type="button" (click)="importBackup(restorePass.value)" i18n="@@universe.portfolio.settings.import">Validate and import</button>
+          </div>
         }
       </section>
 
@@ -60,15 +78,16 @@ import { PortfolioVaultService } from '../stores/vault.service';
     `
       .settings { max-width: 640px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 14px; }
       h1 { margin: 0; font-size: 20px; }
-      .panel { border: 1px solid var(--u-separator, rgba(0,0,0,0.08)); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
-      h2 { margin: 0; font-size: 15px; }
+      .panel { border: 1px solid var(--u-border); background: var(--u-surface-raised); color: var(--u-text-primary); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+      h2 { margin: 0; font-size: 15px; color: var(--u-text-primary); }
       details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 13.5px; }
-      label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
-      input { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.16)); font: inherit; }
-      button { border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); background: transparent; padding: 8px 14px; cursor: pointer; min-height: 44px; }
-      button.danger { color: #fff; background: #a02020; border: none; }
+      label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--u-text-primary); }
+      input { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--u-border-strong); background: var(--u-surface-page); color: var(--u-text-primary); font: inherit; }
+      button { border-radius: 8px; border: 1px solid var(--u-border-strong); background: var(--u-surface-raised); color: var(--u-text-primary); padding: 8px 14px; cursor: pointer; min-height: 44px; }
+      button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; font-weight: 600; }
+      button.danger { color: var(--u-brand-contrast); background: #a02020; border: none; }
       .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
-      .soft { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
+      .soft { font-size: 12.5px; color: var(--u-text-muted); }
       .danger { color: #a02020; }
       .status { font-size: 13px; color: #1c7c31; }
     `,
@@ -107,9 +126,23 @@ export class PortfolioSettingsComponent {
     return this.downloadNameValue;
   }
 
-  protected async changePassphrase(value: string): Promise<void> {
+  protected async unlockFromSettings(event: Event, passphrase: string): Promise<void> {
+    event.preventDefault();
+    const ok = await this.store.unlock(passphrase);
+    this.messageSignal.set(
+      ok
+        ? 'Vault unlocked.'
+        : 'Passphrase did not unlock the vault.',
+    );
+  }
+
+  protected async changePassphrase(value: string, confirm?: string): Promise<void> {
     if (value.length < 8) {
       this.messageSignal.set($localize`:@@universe.portfolio.settings.passphrase-short:Use at least 8 characters.`);
+      return;
+    }
+    if (confirm !== undefined && value !== confirm) {
+      this.messageSignal.set('New passphrase and confirmation do not match.');
       return;
     }
     try {

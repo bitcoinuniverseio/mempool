@@ -90,6 +90,10 @@ function addressContext(address: string): { chain: string; network: string } | n
               <strong i18n="@@universe.portfolio.onboarding.ephemeral">Open one address without saving</strong>
               <span i18n="@@universe.portfolio.onboarding.ephemeral-copy">No vault, no record, no history.</span>
             </button>
+            <button type="button" [disabled]="preparingManual()" (click)="openRestore()">
+              <strong i18n="@@universe.portfolio.onboarding.restore">Restore encrypted backup (.universe-portfolio)</strong>
+              <span i18n="@@universe.portfolio.onboarding.restore-copy">Import an existing encrypted portfolio backup file in Portfolio Settings.</span>
+            </button>
           </section>
           @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
           @if (preparingManual()) { <p class="soft" role="status" i18n="@@universe.portfolio.onboarding.manual-preparing">Preparing your manual portfolio…</p> }
@@ -101,13 +105,13 @@ function addressContext(address: string): { chain: string; network: string } | n
               Choose a passphrase. It derives the encryption key in this browser and is never stored
               or sent. Losing it means losing local access to these definitions - the blockchain is untouched.
             </p>
-            <label>
+            <label for="vault-passphrase">
               <span i18n="@@universe.portfolio.onboarding.passphrase">Passphrase</span>
-              <input #passInput type="password" autocomplete="new-password" required minlength="8" />
+              <input id="vault-passphrase" #passInput type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8" />
             </label>
-            <label>
+            <label for="vault-passphrase-repeat">
               <span i18n="@@universe.portfolio.onboarding.passphrase-repeat">Repeat passphrase</span>
-              <input #repeatInput type="password" autocomplete="new-password" required />
+              <input id="vault-passphrase-repeat" #repeatInput type="password" autocomplete="new-password" placeholder="Repeat passphrase" required />
             </label>
             @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
             <div class="actions">
@@ -158,12 +162,12 @@ function addressContext(address: string): { chain: string; network: string } | n
               </select>
               <p class="soft">Select the exact source network. Test-family public key encoding does not distinguish Testnet, Signet and Testnet4.</p>
             }
-            <label>
+            <label for="onboarding-material">
               <span>{{ inputLabel() }}</span>
               @if (stepChoice() === 'watch-only') {
-                <textarea [disabled]="saving()" #materialInput rows="3" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
+                <textarea id="onboarding-material" [disabled]="saving()" #materialInput rows="3" placeholder="xpub..., ypub..., zpub..., or output descriptor" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
               } @else {
-                <textarea #materialInput rows="4" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
+                <textarea id="onboarding-material" #materialInput rows="4" placeholder="bc1q..., 1..., 3..., D..., or t1..." (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
               }
             </label>
             @if (rejection(); as message) { <p class="error" role="alert">{{ message }}</p> }
@@ -198,22 +202,36 @@ function addressContext(address: string): { chain: string; network: string } | n
     `
       .wrap { max-width: 560px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 16px; }
       .choices { display: flex; flex-direction: column; gap: 10px; }
-      .choices button, .panel { text-align: left; padding: 16px; border-radius: 12px; border: 1px solid var(--u-separator, rgba(0,0,0,0.1)); background: var(--u-surface, #fff); cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-height: 44px; }
-      .choices button strong { font-size: 14.5px; }
-      .choices button span { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
+      .choices button, .choices a.choice-link, .panel {
+        text-align: left; padding: 16px; border-radius: 12px;
+        border: 1px solid var(--u-border);
+        background: var(--u-surface-raised);
+        color: var(--u-text-primary);
+        text-decoration: none;
+        cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-height: 44px;
+      }
+      .choices button:hover, .choices a.choice-link:hover { border-color: var(--u-brand); }
+      .choices button strong, .choices a.choice-link strong { font-size: 14.5px; color: var(--u-text-primary); }
+      .choices button span, .choices a.choice-link span { font-size: 12.5px; color: var(--u-text-muted); }
       .panel { cursor: default; }
-      h1 { margin: 0; font-size: 20px; }
-      h2 { margin: 0 0 8px; font-size: 16px; }
-      label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; }
-      input, textarea, select { padding: 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.16)); font: inherit; }
+      h1 { margin: 0; font-size: 20px; color: var(--u-text-primary); }
+      h2 { margin: 0 0 8px; font-size: 16px; color: var(--u-text-primary); }
+      label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; color: var(--u-text-primary); }
+      input, textarea, select {
+        padding: 10px; border-radius: 8px;
+        border: 1px solid var(--u-border-strong);
+        background: var(--u-surface-page);
+        color: var(--u-text-primary);
+        font: inherit;
+      }
       textarea { font-family: monospace; font-size: 12.5px; }
-      .actions { display: flex; gap: 10px; margin-top: 8px; }
-      button.primary, button { border-radius: 9px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); background: transparent; padding: 10px 16px; min-height: 44px; cursor: pointer; }
-      button.primary { background: var(--u-brand, #c40059); color: #fff; border: none; font-weight: 600; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+      button.primary, button { border-radius: 9px; border: 1px solid var(--u-border-strong); background: var(--u-surface-raised); color: var(--u-text-primary); padding: 10px 16px; min-height: 44px; cursor: pointer; }
+      button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; font-weight: 600; }
       button:disabled { opacity: 0.5; cursor: not-allowed; }
-      .error { color: #a02020; font-size: 13px; }
-      .ok { color: #1c7c31; font-size: 13px; }
-      .soft { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
+      .error { color: var(--u-danger, #d93025); font-size: 13px; }
+      .ok { color: var(--u-success, #1c7c31); font-size: 13px; }
+      .soft { font-size: 12.5px; color: var(--u-text-muted); }
     `,
   ],
 })
@@ -228,6 +246,10 @@ export class OnboardingComponent implements OnInit {
   readonly creatingVault = signal(false);
   readonly saving = signal(false);
   readonly unlockingVault = signal(false);
+
+  protected openRestore(): void {
+    void this.router.navigate(['/portfolio/settings']);
+  }
   readonly preparingManual = signal(false);
   readonly rejection = signal('');
   readonly validation = signal('');

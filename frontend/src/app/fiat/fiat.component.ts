@@ -18,6 +18,7 @@ export class FiatComponent implements OnInit, OnDestroy {
   @Input() value: number;
   @Input() digitsInfo = '1.2-2';
   @Input() unavailableLabel = '-';
+  @Input() hideWhenUnavailable = false;
   @Input() addPlus = false;
   @Input() blockConversion: Price;
   /**

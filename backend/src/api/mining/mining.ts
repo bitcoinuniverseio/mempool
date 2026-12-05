@@ -25,6 +25,9 @@ interface DifficultyBlock {
 
 class Mining {
   private static readonly POOLS_HASHRATE_BUDGET_MS = 5000;
+  private static readonly POOLS_STATS_CACHE_TTL_MS = 30_000;
+  private poolsStatsCache = new Map<string, { value: object; expiresAt: number }>();
+  private poolsStatsInflight = new Map<string, Promise<object>>();
 
   private blocksPriceIndexingRunning = false;
   public lastHashrateIndexingDate: number | null = null;
@@ -114,10 +117,41 @@ class Mining {
    * Generate high level overview of the pool ranks and general stats
    */
   public async $getPoolsStats(interval: string | null): Promise<object> {
-    const poolsStatistics = {};
+    const cacheKey = interval ?? '__all__';
+    const now = Date.now();
+    const cached = this.poolsStatsCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      return cached.value;
+    }
+    const inflight = this.poolsStatsInflight.get(cacheKey);
+    if (inflight) {
+      return inflight;
+    }
+    const job = this.$computePoolsStats(interval, cacheKey).finally(() => {
+      this.poolsStatsInflight.delete(cacheKey);
+    });
+    this.poolsStatsInflight.set(cacheKey, job);
+    return job;
+  }
 
-    const poolsInfo: PoolInfo[] = await PoolsRepository.$getPoolsInfo(interval);
-    const emptyBlocks: any[] = await BlocksRepository.$countEmptyBlocks(null, interval);
+  private async $computePoolsStats(interval: string | null, cacheKey: string): Promise<object> {
+    const poolsStatistics: Record<string, any> = {};
+
+    const [
+      poolsInfo,
+      emptyBlocks,
+      blockCount,
+      totalBlock24h,
+      totalBlock3d,
+      totalBlock1w,
+    ] = await Promise.all([
+      PoolsRepository.$getPoolsInfo(interval),
+      BlocksRepository.$countEmptyBlocks(null, interval),
+      BlocksRepository.$blockCount(null, interval),
+      BlocksRepository.$blockCount(null, '24h'),
+      BlocksRepository.$blockCount(null, '3d'),
+      BlocksRepository.$blockCount(null, '1w'),
+    ]);
 
     const poolsStats: PoolStats[] = [];
     let rank = 1;
@@ -140,18 +174,13 @@ class Mining {
     });
 
     poolsStatistics['pools'] = poolsStats;
-
-    const blockCount: number = await BlocksRepository.$blockCount(null, interval);
     poolsStatistics['blockCount'] = blockCount;
-
-    const totalBlock24h: number = await BlocksRepository.$blockCount(null, '24h');
-    const totalBlock3d: number = await BlocksRepository.$blockCount(null, '3d');
-    const totalBlock1w: number = await BlocksRepository.$blockCount(null, '1w');
 
     // The ranking is complete from the database alone. The node only adds the
     // hashrate estimates, so they share one short budget: a node that is busy
     // indexing must not hold the answer past what the page waits for.
     let expired = false;
+    let complete = false;
     let timer: NodeJS.Timeout | undefined;
     try {
       await Promise.race([
@@ -161,6 +190,7 @@ class Mining {
           poolsStatistics['lastEstimatedHashrate3d'] = await bitcoinClient.getNetworkHashPs(totalBlock3d);
           if (expired) { return; }
           poolsStatistics['lastEstimatedHashrate1w'] = await bitcoinClient.getNetworkHashPs(totalBlock1w);
+          complete = true;
         })(),
         new Promise<never>((_, reject) => {
           timer = setTimeout(() => {
@@ -174,6 +204,13 @@ class Mining {
       logger.debug('Bitcoin Core is not available, using zeroed value for current hashrate', logger.tags.mining);
     } finally {
       clearTimeout(timer);
+    }
+
+    if (complete) {
+      this.poolsStatsCache.set(cacheKey, {
+        value: poolsStatistics,
+        expiresAt: Date.now() + Mining.POOLS_STATS_CACHE_TTL_MS,
+      });
     }
 
     return poolsStatistics;

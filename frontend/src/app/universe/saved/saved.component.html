@@ -15,6 +15,16 @@
       this device last touched an entry, not how fresh the chain index is.
     </p>
     <div class="filters">
+      <label class="search-filter">
+        <ng-container i18n="universe.saved.filter-search">Search saved items</ng-container>
+        <input
+          type="search"
+          [value]="searchQuery"
+          (input)="updateSearchQuery($any($event.target).value)"
+          placeholder="Filter by label, txid, address, or asset..."
+          autocomplete="off"
+        />
+      </label>
       <label>
         <ng-container i18n="universe.saved.filter-chain">Chain</ng-container>
         <select [value]="chainFilter" (change)="updateChainFilter($any($event.target).value)">

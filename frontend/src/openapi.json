@@ -1,0 +1,225 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Universe Explorer Public Read API",
+    "version": "1.0.0",
+    "summary": "First-party multi-chain block, mempool, and asset-protocol read API for Bitcoin, Dogecoin, and Zcash.",
+    "description": "Public read-only API served through https://explorer.bitcoinuniverse.io. Inspect /api/v1/capabilities, /api/v1/chains, and /api/v1/universe/sources for live readiness and coverage. Monetary and token quantities on Universe endpoints are decimal strings. Public endpoints are rate-limited; HTTP 503 indicates an unavailable authority, never an empty result.",
+    "license": {
+      "name": "GNU Affero General Public License v3.0 or later",
+      "url": "https://explorer.bitcoinuniverse.io/source"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://explorer.bitcoinuniverse.io",
+      "description": "Production Universe Explorer origin"
+    }
+  ],
+  "paths": {
+    "/api/v1/capabilities": {
+      "get": {
+        "operationId": "getCapabilities",
+        "summary": "Get deployment feature readiness and address index status",
+        "responses": {
+          "200": { "description": "Capability manifest (schema universe-explorer-capabilities-v1)" }
+        }
+      }
+    },
+    "/api/v1/backend-info": {
+      "get": {
+        "operationId": "getBackendInfo",
+        "summary": "Get Bitcoin Core sync state, checkpoint, and backend commit identity",
+        "responses": {
+          "200": { "description": "Backend info document" }
+        }
+      }
+    },
+    "/api/v1/chains": {
+      "get": {
+        "operationId": "listChains",
+        "summary": "List chain capability documents for Bitcoin, Dogecoin, and Zcash",
+        "responses": {
+          "200": { "description": "Array of universe-chain-capability-v1 documents" }
+        }
+      }
+    },
+    "/api/v1/{chain}/status": {
+      "get": {
+        "operationId": "getChainStatus",
+        "summary": "Get live status, tip height, coverage, and degraded reasons for a chain",
+        "parameters": [
+          { "name": "chain", "in": "path", "required": true, "schema": { "type": "string", "enum": ["bitcoin", "dogecoin", "zcash"] } },
+          { "name": "network", "in": "query", "required": false, "schema": { "type": "string", "default": "mainnet" } }
+        ],
+        "responses": {
+          "200": { "description": "Chain capability document" },
+          "400": { "description": "Unsupported chain or network" }
+        }
+      }
+    },
+    "/api/v1/fees/recommended": {
+      "get": {
+        "operationId": "getRecommendedFees",
+        "summary": "Get Bitcoin recommended fee rates in sat/vB",
+        "responses": {
+          "200": { "description": "Recommended fee rate tiers" },
+          "503": { "description": "Fee estimates temporarily unavailable" }
+        }
+      }
+    },
+    "/api/v1/fees/mempool-blocks": {
+      "get": {
+        "operationId": "getProjectedMempoolBlocks",
+        "summary": "Get Bitcoin projected next mempool blocks",
+        "responses": {
+          "200": { "description": "Projected mempool blocks array" }
+        }
+      }
+    },
+    "/api/v1/blocks": {
+      "get": {
+        "operationId": "getRecentBlocks",
+        "summary": "Get recent confirmed Bitcoin blocks",
+        "responses": {
+          "200": { "description": "Recent blocks array" }
+        }
+      }
+    },
+    "/api/tx/{txid}": {
+      "get": {
+        "operationId": "getBitcoinTransaction",
+        "summary": "Get a Bitcoin transaction by txid",
+        "parameters": [
+          { "name": "txid", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" } }
+        ],
+        "responses": {
+          "200": { "description": "Bitcoin transaction object" },
+          "404": { "description": "Transaction not found" }
+        }
+      }
+    },
+    "/api/address/{address}": {
+      "get": {
+        "operationId": "getBitcoinAddress",
+        "summary": "Get Bitcoin address summary statistics",
+        "parameters": [
+          { "name": "address", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Address stats" },
+          "400": { "description": "Invalid address" },
+          "502": { "description": "Address index temporarily unavailable" },
+          "503": { "description": "Address backend unavailable" }
+        }
+      }
+    },
+    "/api/v1/universe/protocols": {
+      "get": {
+        "operationId": "listProtocols",
+        "summary": "Get the Universe protocol registry manifest",
+        "parameters": [
+          { "name": "chain", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Protocol manifest (universe-explorer-protocol-manifest-v1)" }
+        }
+      }
+    },
+    "/api/v1/universe/sources": {
+      "get": {
+        "operationId": "listProtocolSources",
+        "summary": "Get live status and checkpoints for all configured protocol authorities",
+        "responses": {
+          "200": { "description": "Protocol source status list" }
+        }
+      }
+    },
+    "/api/v1/universe/transactions/{txid}": {
+      "get": {
+        "operationId": "getTransactionAssetFlow",
+        "summary": "Get authoritative protocol asset flow and provenance evidence for a transaction",
+        "parameters": [
+          { "name": "txid", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" } },
+          { "name": "chain", "in": "query", "required": false, "schema": { "type": "string", "default": "bitcoin" } },
+          { "name": "network", "in": "query", "required": false, "schema": { "type": "string", "default": "mainnet" } }
+        ],
+        "responses": {
+          "200": { "description": "Transaction asset flow with source evidence and checkpoint" }
+        }
+      }
+    },
+    "/api/v1/universe/outpoints/{txid}/{vout}": {
+      "get": {
+        "operationId": "getOutpointAssets",
+        "summary": "Get protocol asset positions and notable sats attached to an outpoint",
+        "parameters": [
+          { "name": "txid", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" } },
+          { "name": "vout", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 0 } }
+        ],
+        "responses": {
+          "200": { "description": "Outpoint asset positions with source evidence" }
+        }
+      }
+    },
+    "/api/v1/data/catalog": {
+      "get": {
+        "operationId": "getDataCatalog",
+        "summary": "Get read-only Data Studio datasets and schema limits",
+        "responses": {
+          "200": { "description": "Data Studio catalog" }
+        }
+      }
+    },
+    "/api/v1/data/query": {
+      "post": {
+        "operationId": "queryDataStudio",
+        "summary": "Execute a bounded read-only Data Studio dataset query",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dataset": { "type": "string" },
+                  "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+                },
+                "required": ["dataset"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Bounded query rows and metadata" }
+        }
+      }
+    },
+    "/api/v1/data/mcp/rpc": {
+      "post": {
+        "operationId": "callReadOnlyMcpRpc",
+        "summary": "Execute a read-only MCP JSON-RPC request (tools/list, tools/call for data_catalog or data_query)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jsonrpc": { "type": "string", "const": "2.0" },
+                  "id": { "type": ["string", "integer"] },
+                  "method": { "type": "string", "enum": ["initialize", "tools/list", "tools/call"] },
+                  "params": { "type": "object" }
+                },
+                "required": ["jsonrpc", "method"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JSON-RPC 2.0 response" }
+        }
+      }
+    }
+  }
+}

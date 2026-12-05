@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   classifyUniverseQuery,
+  detectChainAddressHint,
   identifierKindLabel,
+  matchExplorerIntent,
   matchProtocols,
 } from '@app/universe/universe-identifier';
 
@@ -140,9 +142,39 @@ describe('identifierKindLabel', () => {
       'rune-id',
       'sat',
       'protocol',
+      'intent',
     ] as const;
     for (const kind of kinds) {
       expect(identifierKindLabel(kind).length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('detectChainAddressHint', () => {
+  it('routes transparent Dogecoin and Zcash addresses directly', () => {
+    const doge = detectChainAddressHint('DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L');
+    expect(doge?.kind).toBe('dogecoin-address');
+    expect(doge?.route).toEqual(['/dogecoin/address', 'DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L']);
+
+    const zec = detectChainAddressHint('t1Rv4exT7bqhZqi2j7xz8bUHDMxwosrjADU');
+    expect(zec?.kind).toBe('zcash-transparent');
+    expect(zec?.route).toEqual(['/zcash/address', 't1Rv4exT7bqhZqi2j7xz8bUHDMxwosrjADU']);
+  });
+
+  it('explains transparent-only scope for shielded Zcash prefixes', () => {
+    const sapling = detectChainAddressHint('zs1' + 'q'.repeat(75));
+    expect(sapling?.kind).toBe('zcash-shielded');
+    expect(sapling?.route).toBeUndefined();
+    expect(sapling?.notice).toContain('transparent');
+  });
+});
+
+describe('matchExplorerIntent', () => {
+  it('deterministically maps natural-language queries without in-app LLM inference', () => {
+    expect(matchExplorerIntent('current fees')[0]?.route).toEqual(['/']);
+    expect(matchExplorerIntent('agents')[0]?.route).toEqual(['/agents']);
+    expect(matchExplorerIntent('system status')[0]?.route).toEqual(['/system-status']);
+    expect(matchExplorerIntent('inscription 0')[0]?.route).toEqual(['/inscription', '0']);
+    expect(matchExplorerIntent('rune uncommon goods')[0]?.route).toEqual(['/rune', 'UNCOMMONGOODS']);
   });
 });

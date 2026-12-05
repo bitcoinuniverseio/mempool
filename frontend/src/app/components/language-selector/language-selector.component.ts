@@ -13,7 +13,8 @@ import { LanguageService } from '@app/services/language.service';
 })
 export class LanguageSelectorComponent implements OnInit {
   languageForm: UntypedFormGroup;
-  languages = languages;
+  // Universe production builds ship English only (without --localize); avoid advertising dead locales.
+  languages = languages.filter((lang) => lang.code === 'en');
 
   constructor(
     @Inject(DOCUMENT) private document: Document,

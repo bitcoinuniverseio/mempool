@@ -1,13 +1,13 @@
-@if (rbfHistoryRequested && rbfHistoryStatus === 'loading') {
-  <p role="status" class="container-xl">Loading replacement history...</p>
-}
-@if (rbfHistoryStatus === 'unavailable' || (rbfCachedUnavailable && !tx)) {
-  <div role="alert" class="container-xl">
-    <p>Replacement history is unavailable.</p>
-    <button type="button" class="btn btn-primary" [disabled]="rbfHistoryStatus === 'loading' || loadingCachedTx" (click)="retryRbfHistory()">Retry replacement history</button>
-  </div>
-}
 <div class="container-xl">
+  @if (rbfHistoryRequested && rbfHistoryStatus === 'loading' && !tx?.status?.confirmed) {
+    <p role="status" class="small text-muted mb-2">Loading replacement history...</p>
+  }
+  @if ((!tx || !tx.status?.confirmed) && (rbfHistoryStatus === 'unavailable' || (rbfCachedUnavailable && !tx))) {
+    <div role="alert" class="alert alert-secondary d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <span>Replacement history is currently unavailable.</span>
+      <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="rbfHistoryStatus === 'loading' || loadingCachedTx" (click)="retryRbfHistory()">Retry replacement history</button>
+    </div>
+  }
 
   <div class="title-block">
     <div *ngIf="rbfTransaction && !tx?.status?.confirmed" class="alert alert-mempool" role="alert">
@@ -26,7 +26,14 @@
         </span>
       </span>
 
-      <div class="container-buttons">
+      <div class="container-buttons d-flex align-items-center gap-2">
+        <app-universe-bookmark-button
+          *ngIf="txId"
+          kind="transaction"
+          [value]="txId"
+          [path]="'/tx/' + txId"
+          [label]="'Tx ' + txId.slice(0, 8) + '…' + txId.slice(-6)"
+        ></app-universe-bookmark-button>
         <app-confirmations
           *ngIf="tx"
           [chainTip]="latestBlock?.height"
@@ -84,6 +91,11 @@
       (accelerateClicked)="onAccelerateClicked()"
       (toggleCpfp$)="this.showCpfpDetails = !this.showCpfpDetails"
     ></app-transaction-details>
+    <app-universe-tx-explainer
+      *ngIf="tx && !isLoadingTx"
+      [tx]="tx"
+      [chainTipHeight]="latestBlock?.height"
+    ></app-universe-tx-explainer>
   }
 
   <ng-template [ngIf]="!isLoadingTx && !error">

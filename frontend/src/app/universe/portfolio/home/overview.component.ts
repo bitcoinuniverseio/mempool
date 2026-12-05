@@ -142,16 +142,16 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
         <section class="panel" aria-label="UTXO health">
           <h2 i18n="@@universe.portfolio.overview.utxo-health">UTXO health</h2>
           <p class="soft">
-            <a routerLink="utxos" i18n="@@universe.portfolio.overview.open-utxo">Open the UTXO center</a>
+            <a routerLink="../utxos" i18n="@@universe.portfolio.overview.open-utxo">Open the UTXO center</a>
             <span> · </span>
-            <a routerLink="holdings" i18n="@@universe.portfolio.overview.open-holdings">Holdings</a>
+            <a routerLink="../holdings" i18n="@@universe.portfolio.overview.open-holdings">Holdings</a>
           </p>
         </section>
 
         <section class="panel" aria-label="Source confidence">
           <h2 i18n="@@universe.portfolio.overview.sources">Data confidence</h2>
           <p class="soft">
-            <a routerLink="sources" i18n="@@universe.portfolio.overview.open-sources">What every source answered</a>
+            <a routerLink="../sources" i18n="@@universe.portfolio.overview.open-sources">What every source answered</a>
           </p>
         </section>
       </div>

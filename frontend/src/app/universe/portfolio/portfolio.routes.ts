@@ -32,6 +32,7 @@ export const PORTFOLIO_ROUTES: Routes = [
       { path: 'insights', loadComponent: () => import('./insights/insights.component').then((m) => m.InsightsComponent) },
       { path: 'sources', loadComponent: () => import('./sources/sources.component').then((m) => m.SourcesComponent) },
       { path: 'reports', loadComponent: () => import('./reports/report-builder.component').then((m) => m.ReportBuilderComponent) },
+      { path: 'manage', redirectTo: '/portfolio/manage', pathMatch: 'full' },
     ],
   },
   { path: 'share/:shareId', loadComponent: () => import('./share/share-view.component').then((m) => m.ShareViewComponent) },

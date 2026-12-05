@@ -16,7 +16,7 @@
     <p class="load-status-text">{{ message }}</p>
     <div class="load-status-actions">
       <button type="button" class="btn btn-sm btn-primary" *ngIf="canRetry" (click)="onRetry()" i18n="load.status.retry">Retry</button>
-      <a class="btn btn-sm btn-secondary" routerLink="/status" i18n="load.status.system">System status</a>
+      <a class="btn btn-sm btn-secondary" routerLink="/system-status" i18n="load.status.system">System status</a>
     </div>
   </ng-container>
 

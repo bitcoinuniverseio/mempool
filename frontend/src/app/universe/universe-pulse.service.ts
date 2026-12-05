@@ -1,4 +1,5 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, Optional } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subscription, firstValueFrom, timer } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { UniverseApiService, UNIVERSE_TRANSACTION_BATCH_LIMIT } from '@app/universe/universe-api.service';
@@ -107,11 +108,26 @@ export class UniversePulseService implements OnDestroy {
    */
   private generation = 0;
   private sampledNetwork: string | undefined;
+  private paused = false;
 
   constructor(
     private stateService: StateService,
     private api: UniverseApiService,
+    @Optional() private http?: HttpClient,
   ) {}
+
+  get isPaused(): boolean {
+    return this.paused;
+  }
+
+  togglePause(): boolean {
+    this.paused = !this.paused;
+    return this.paused;
+  }
+
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+  }
 
   /**
    * Reference counted: every surface that shows the pulse calls start on
@@ -199,6 +215,33 @@ export class UniversePulseService implements OnDestroy {
     if (this.arrivals) {
       this.subscriptions.add(this.arrivals);
     }
+
+    // Seed immediately from recent mempool transactions over HTTP so the
+    // homepage strip and /pulse resolve real observed protocol counts right
+    // away even before the WebSocket pushes a new arrival batch.
+    this.seedFromRecentMempool(this.generation);
+  }
+
+  private seedFromRecentMempool(generation: number): void {
+    if (!this.http) {
+      return;
+    }
+    const prefix = this.sampledNetwork ? '/' + this.sampledNetwork : '';
+    const sub = this.http.get<Array<{ txid?: string }>>(prefix + '/api/mempool/recent').subscribe({
+      next: (recent) => {
+        if (generation !== this.generation || !Array.isArray(recent)) {
+          return;
+        }
+        for (const item of recent.slice(0, 10)) {
+          this.enqueue(item?.txid);
+        }
+        void this.drain();
+      },
+      error: () => {
+        // Non-fatal: WebSocket arrivals continue normally.
+      },
+    });
+    this.subscriptions.add(sub);
   }
 
   private enqueue(txid: string | undefined): void {
@@ -215,7 +258,7 @@ export class UniversePulseService implements OnDestroy {
   }
 
   private async drain(): Promise<void> {
-    if (!this.consumers || this.inFlight || !this.queue.length) {return;}
+    if (!this.consumers || this.paused || this.inFlight || !this.queue.length) {return;}
     if (this.tabHidden) {return;}
     const current = this.stateSubject.value;
     if (current.checked >= SESSION_RESOLVE_CEILING) {

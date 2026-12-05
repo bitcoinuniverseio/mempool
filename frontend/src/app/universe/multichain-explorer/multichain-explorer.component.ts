@@ -697,12 +697,23 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       : 'zcash';
   }
 
+  private normalizeProtocolParam(raw: string): string {
+    const trimmed = raw.trim().toLowerCase();
+    if (trimmed === 'zrc-20') {
+      return 'zrc20';
+    }
+    if (trimmed === 'drc-20') {
+      return 'drc20';
+    }
+    return raw;
+  }
+
   private pageRequest$(
     context: RequestContext
   ): Observable<ChainExplorerPayload | null> {
     const txid = context.params.get('txid') ?? '';
     const reference = context.params.get('reference') ?? '';
-    const protocol = context.params.get('protocol') ?? '';
+    const protocol = this.normalizeProtocolParam(context.params.get('protocol') ?? '');
     switch (context.page) {
       case 'mempool':
         return this.api.getChainMempool$(this.chain);

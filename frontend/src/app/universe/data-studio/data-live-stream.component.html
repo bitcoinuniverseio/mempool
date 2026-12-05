@@ -23,19 +23,23 @@
           <p>{{ stream.resumeScope }}</p>
           <p>Message rate: {{ stream.messageRatePerSec === null ? 'Not measured' : stream.messageRatePerSec }}</p>
         </article>
-        <button
-          id="dataStreamConnect"
-          (click)="connect()"
-          [disabled]="vm.connection === 'connected' || vm.connection === 'connecting'"
-        >
-          Connect to owned stream
-        </button>
-        <button (click)="disconnect()">Disconnect</button>
-        <p id="dataStreamStatus" role="status">Connection: {{ vm.connection }}</p>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button
+            id="dataStreamConnect"
+            type="button"
+            class="btn btn-primary"
+            (click)="connect()"
+            [disabled]="vm.connection === 'connected' || vm.connection === 'connecting'"
+          >
+            Connect to owned stream
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="disconnect()">Disconnect</button>
+        </div>
+        <p id="dataStreamStatus" role="status" class="mt-2">Connection: {{ vm.connection }}</p>
         <p role="alert" *ngIf="vm.streamError">{{ vm.streamError }}</p>
       </section>
       <section class="panel">
-        <h2>Last20 observed events</h2>
+        <h2>Last 20 observed events</h2>
         <p *ngIf="!vm.events.length">No events received in this view.</p>
         <article *ngFor="let event of vm.events" class="data-stream-event">
           <h3>{{ event.kind }}</h3>
@@ -48,7 +52,7 @@
       <section class="panel">
         <h2>Coverage limits</h2>
         <p>
-          Only the last64 persisted observations from this network and writer can resume. Unknown, pruned or foreign
+          Only the last 64 persisted observations from this network and writer can resume. Unknown, pruned or foreign
           cursors fail explicitly. Intermediate node changes during downtime are unobserved; restart emits an
           observation_gap. Slow consumers are disconnected rather than buffered without limit.
         </p>

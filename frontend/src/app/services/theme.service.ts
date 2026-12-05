@@ -31,6 +31,14 @@ export class ThemeService {
     }
     this.themeState$ = new BehaviorSubject({ theme, loading: false });
     this.apply(theme);
+    this.initialLoad = false;
+  }
+
+  cycleTheme(): string {
+    const idx = ThemeService.PUBLIC_THEMES.indexOf(this.theme);
+    const next = ThemeService.PUBLIC_THEMES[(idx + 1) % ThemeService.PUBLIC_THEMES.length];
+    this.apply(next);
+    return next;
   }
 
   apply(theme: string): void {

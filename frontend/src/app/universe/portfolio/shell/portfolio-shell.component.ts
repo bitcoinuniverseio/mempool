@@ -135,9 +135,10 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
       .caret { font-size: 10px; opacity: 0.6; }
       .selector-menu {
         position: absolute; top: calc(100% + 4px); left: 0; z-index: 30;
-        min-width: 220px; background: var(--u-surface, #fff);
-        border: 1px solid var(--u-separator, rgba(0,0,0,0.1)); border-radius: 10px;
-        padding: 6px; margin: 0; list-style: none; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        min-width: 220px; background: var(--u-surface-raised);
+        color: var(--u-text-primary);
+        border: 1px solid var(--u-border); border-radius: 10px;
+        padding: 6px; margin: 0; list-style: none; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
       }
       .selector-menu a { display: block; padding: 8px 10px; border-radius: 6px; min-height: 44px; display: flex; align-items: center; }
       .selector-menu a:hover { background: var(--u-surface-raised, rgba(0,0,0,0.05)); }
@@ -150,11 +151,15 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
         background: var(--u-selected-bg, rgba(196, 0, 89, 0.09));
         color: var(--u-brand, var(--u-primary, inherit)); font-weight: 600;
       }
-      .controls { display: flex; gap: 6px; align-items: center; }
+      .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
       .control {
         min-height: 36px; padding: 4px 12px; border-radius: 8px;
-        border: 1px solid var(--u-separator, rgba(0,0,0,0.12)); background: transparent;
+        border: 1px solid var(--u-border); background: var(--u-surface-raised);
+        color: var(--u-text-primary);
         font-size: 12.5px; cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
       }
       .control:hover:not(:disabled) { background: var(--u-surface-raised, rgba(0,0,0,0.05)); }
       .control[aria-pressed='true'] { border-color: var(--u-brand, var(--u-primary, inherit)); color: var(--u-brand, var(--u-primary, inherit)); }

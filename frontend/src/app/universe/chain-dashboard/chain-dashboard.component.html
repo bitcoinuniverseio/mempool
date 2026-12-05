@@ -1,4 +1,4 @@
-<div class="container-xl chain-page" *ngIf="vm$ | async as vm">
+<div class="container-xl chain-page" *ngIf="vm$ | async as vm; else dashLoading">
   <header class="title-block">
     <span
       class="chain-mark"
@@ -601,3 +601,15 @@
     </div>
   </details>
 </div>
+
+<ng-template #dashLoading>
+  <div class="container-xl chain-page" aria-busy="true">
+    <header class="title-block">
+      <span class="chain-mark" [ngClass]="'chain-mark-' + chain" aria-hidden="true"></span>
+      <h1>{{ profile.name }} dashboard</h1>
+    </header>
+    <section class="panel timeline-panel">
+      <app-chain-timeline [chain]="chain" [ticker]="profile.ticker" [reading]="null" [loading]="true"></app-chain-timeline>
+    </section>
+  </div>
+</ng-template>

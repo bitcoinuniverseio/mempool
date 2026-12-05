@@ -83,7 +83,7 @@ export class SatComponent implements OnInit, OnDestroy {
         kind: 'sat',
         value: sat.numberAtomic,
         path: `/sat/${sat.numberAtomic}`,
-        label: sat.name ? `Sat ${sat.name}` : `Sat ${sat.numberAtomic}`,
+        label: sat.name ? `Sat ${sat.numberAtomic} (${sat.name})` : `Sat ${sat.numberAtomic}`,
       });
     });
   }

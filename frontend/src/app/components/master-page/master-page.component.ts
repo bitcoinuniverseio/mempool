@@ -1,11 +1,13 @@
-import { AfterViewInit, Component, ElementRef, OnInit, OnDestroy, Input, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, OnDestroy, Input, ViewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { NgbDropdown } from '@ng-bootstrap/ng-bootstrap';
 import { Env, StateService } from '@app/services/state.service';
 import { Observable, filter, map, merge, of, Subscription } from 'rxjs';
 import { LanguageService } from '@app/services/language.service';
 import { EnterpriseService } from '@app/services/enterprise.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { StorageService } from '@app/services/storage.service';
+import { ThemeService } from '@app/services/theme.service';
 import { ChainHealthService, ChainHealthState } from '@app/universe/chain-health.service';
 import { resolveChainNetwork } from '@app/universe/chain-network';
 import { healthServiceSummary, nodeHealthLabel, readHealth } from '@app/universe/multichain-explorer/chain-health';
@@ -33,6 +35,16 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() footerVisibleOverride: boolean | null = null;
 
   @ViewChild('navList') navList?: ElementRef<HTMLElement>;
+  @ViewChild('chainMenu') chainMenu?: NgbDropdown;
+
+  bookmarkCount$: Observable<number>;
+  currentTheme = 'default';
+  private themeSub?: Subscription;
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.chainMenu?.close();
+  }
 
   env: Env;
   network$: Observable<string>;
@@ -65,6 +77,7 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     private enterpriseService: EnterpriseService,
     private navigationService: NavigationService,
     private storageService: StorageService,
+    private themeService: ThemeService,
     private router: Router,
     public health: ChainHealthService,
     private universeLocal: UniverseLocalService,
@@ -110,6 +123,22 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.chainHealth$ = this.health.state$;
     this.chainCapabilities$ = this.chainHealth$.pipe(map(state => state.capabilities));
     this.mainReady$ = mainReady(this.chainHealth$, this.stateService.isBrowser);
+    this.bookmarkCount$ = this.universeLocal.bookmarks$.pipe(map((items) => items.length));
+    this.themeSub = this.themeService.themeState$.subscribe((state) => {
+      this.currentTheme = state.theme;
+    });
+  }
+
+  cycleTheme(): void {
+    this.themeService.cycleTheme();
+  }
+
+  get themeLabel(): string {
+    switch (this.currentTheme) {
+      case 'dark': return 'Dark';
+      case 'contrast': return 'Contrast';
+      default: return 'Light';
+    }
   }
 
   setDropdownVisibility(): void {
@@ -249,6 +278,9 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   chainState(capability: ChainCapabilityEnvelope | undefined): string {
+    if (!capability) {
+      return 'Checking…';
+    }
     return nodeHealthLabel(capability);
   }
 
@@ -299,6 +331,9 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (this.routeInfo$) {
       this.routeInfo$.unsubscribe();
+    }
+    if (this.themeSub) {
+      this.themeSub.unsubscribe();
     }
   }
 

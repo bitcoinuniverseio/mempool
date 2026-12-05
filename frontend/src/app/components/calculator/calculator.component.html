@@ -47,9 +47,12 @@
     <div class="row justify-content-center">
       <div class="bitcoin-satoshis-text">
         ₿
-         <span [innerHTML]="form.get('bitcoin').value | bitcoinsatoshis"></span> 
-        <span class="sats" i18n="shared.sats">sats</span>
+        <span [innerHTML]="form.get('bitcoin').value | bitcoinsatoshis"></span>
+        <span class="sats">BTC</span>
       </div>
+    </div>
+    <div class="row justify-content-center mt-1" *ngIf="form.get('satoshis')?.value">
+      <div class="small text-muted">{{ form.get('satoshis').value | number }} <span i18n="shared.sats">sats</span></div>
     </div>
 
     <div class="row justify-content-center">
