@@ -13,6 +13,7 @@ import {
 } from './pqsb.models';
 import {
   MariaDbPqsbStorage,
+  PqsbFeedCursor,
   PqsbStorage,
   decodePqsbCursor,
   deriveCoverage,
@@ -495,7 +496,7 @@ export class PqsbSegwitService {
       limit = parsed;
     }
 
-    let cursor = null;
+    let cursor: PqsbFeedCursor | null = null;
     if (params.cursorRaw !== undefined && params.cursorRaw !== '') {
       if (typeof params.cursorRaw !== 'string') {
         throw new PqsbValidationError('invalid-cursor', 'cursor must be a valid opaque pagination token.', 400);
