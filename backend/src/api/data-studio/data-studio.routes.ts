@@ -96,12 +96,28 @@ export class DataStudioRoutes {
         return false;
       }
     };
+    const applyAllowedOrigin = (req: Request, res: Response): void => {
+      const origin = req.get('origin');
+      if (origin) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+      }
+    };
+    app.options(prefix + 'mcp/rpc', (req, res) => {
+      if (!originAllowed(req)) return res.status(403).end();
+      applyAllowedOrigin(req, res);
+      res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+      res.status(204).end();
+    });
     app.get(prefix + 'mcp/rpc', (req, res) => {
       if (!originAllowed(req)) return res.status(403).end();
+      applyAllowedOrigin(req, res);
       res.status(405).end();
     });
     app.post(prefix + 'mcp/rpc', async (req, res) => {
       if (!originAllowed(req)) return res.status(403).json({ error: 'Origin rejected' });
+      applyAllowedOrigin(req, res);
       if (!req.accepts('application/json')) return res.status(406).end();
       const batch = Array.isArray(req.body) ? req.body : [req.body];
       if (batch.length === 0 || batch.length > 16) return res.status(400).json({ error: 'Invalid bounded batch' });
