@@ -769,3 +769,59 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
 - The local Google Antigravity archive now exposes the domain-matched conversation `e8d63167-3f20-4cad-8867-cd7007883aac` through step 1248. The earlier 0–140 review covered the missing-URL investigation. The subsequent goal, execution checkpoints, and final handoff cover PR #197, the deployment to the Universe indexer, targeted tests, desktop and mobile verification, and the transition back to pending. Use that execution record and the current release identities when deciding which fixes need retesting. A separate domain-matched Claude Desktop/code-mode session remains unconfirmed after searching local Claude Desktop storage, project JSONL, and Commander project records.
 - Use the evidence trail as the core workflow. A visitor should be able to search a transaction, address, or asset, see the chain and coverage immediately, open the relevant outpoint or checkpoint, and copy a durable source reference. An independent agent should be able to perform the same workflow using the public [OpenAPI contract](https://explorer.bitcoinuniverse.io/openapi.json) and [agent entry point](https://explorer.bitcoinuniverse.io/agents), with structured handling of stale or incomplete coverage. Measure the same lookup, fee, and provenance tasks in comparable explorers during execution. Use the results to prioritize work and keep production reads on Universe infrastructure.
 - Ship the reliability and correctness batch first, followed by the agent and provider integration batch, then the landing, web, and Wallet-companion UX batch. Record measured lookup completion, freshness, API latency, and mobile usability before and after each affected batch. For the web UI, verify keyboard completion, responsive layout, and explicit stale, unsupported, and retry states using the actual release bundle. For the Chrome integration, verify the Wallet-owned release and permission contract before claiming availability.
+
+---
+
+## 14. Execution Handoff (2026-12-06, Continuation #2, Pending External Blockers)
+
+- **Timestamp:** `2026-12-06T09:19:00Z` (2026-12-06 16:19 Asia/Bangkok)
+- **Lifecycle state:** Returned from `prompts/tasks/active/` to `prompts/tasks/pending/` on `develop` because remaining closeout actions require external owner/admin access (Google Drive OAuth reconnect for Shared Drive tracker writeback, GitHub org Actions/CI event delivery for PR #197 required checks, and cross-repo owners for `backend-apis` indexers and `wallet#399`).
+- **PR & Branch:** https://github.com/bitcoinuniverseio/mempool/pull/197 (`feat/2026-12-06-explorer-product-evolution` -> `develop`, head `d184dd0dd85cfa10f27ecc28f7adbd57bf0987a0`, `OPEN` / `BLOCKED`, `statusCheckRollup: []`).
+- **New Commits on PR #197 (since `f5dff1a67`):**
+  - `91d9c2337`: merged latest `develop` (Section 12 + 13 refresh) cleanly into feature branch.
+  - `1de6f9eb4`: fixed MCP origin allowlist and JSON-RPC 2.0 envelope (`EXP-WEB-060`), parallelized `/api/v1/capabilities` probes (`EXP-HP-022`), switched block rewards SQL to `LEFT JOIN` + single-flight cache + frontend error handling (`EXP-WEB-057`), isolated Script Workbench tab state and added `vendor/universe-workbench-engine` resolution without leaking Rust build instructions (`EXP-WEB-051`, `EXP-WEB-056`), fixed theme persistence and pre-boot stylesheet loading (`EXP-HP-020`), made `/system-status` non-blocking and truthful (`EXP-HP-021`), fixed `chain-chart-format.ts` trailing-zero truncation bug (`EXP-WEB-054`, `EXP-WEB-055`), added dedicated Mezcal/DUST-20 copy + newest-first activity ordering + single non-contradictory protocol availability badge (`EXP-WEB-064`), fixed Portfolio backup import immediate unlock + release stamp + current passphrase check + wipe + unpriced labeling (`EXP-WEB-058`, `EXP-WEB-059`, `EXP-WEB-062`, `EXP-WEB-063`), added accessible Copy actions and checked block height on Rune/Sat pages + Save button dark contrast (`EXP-WEB-065`), restored visible mobile header theme/ecosystem controls and Explorer Home link (`EXP-HP-023`), upgraded API docs dark-mode contrast (`EXP-WEB-061`), and added focused Jest/Vitest regressions.
+  - `4555cda5f`: echoed exact allowlisted `Access-Control-Allow-Origin` + `Vary: Origin` and handled `OPTIONS` preflight on `/api/v1/data/mcp/rpc` (`EXP-WEB-060`).
+  - `d184dd0dd`: kept `<link id="universe-theme-link">` after `styles.css` at the end of `<head>` on reload so dark and high-contrast themes win the CSS cascade (`EXP-HP-020`).
+- **Live Production Deployment on `idx1` (`https://explorer.bitcoinuniverse.io`):**
+  - Backend release: `4555cda5f6e8b6d9e9fbabe050ed6aa920494245` (`/var/lib/universe-restore-indexers1/runtime-staging/explorer-backend-overlay/releases/mempool-4555cda5f6e8b6d9e9fbabe050ed6aa920494245`), including newly compiled Linux x86_64 `rust-miniscript 12.3.7` binary at `backend/vendor/universe-workbench-engine` (`2.9M`).
+  - Frontend + gateway release: `d184dd0dd` (`/var/lib/universe-restore-indexers1/runtime-staging/explorer-frontend-releases/mempool-d184dd0dd`).
+  - Backend address HTTP config (`EXP-WEB-001` P0 root-cause fix): backed up `backend-live.json` to `/root/rollback-20261206-explorer-evolution/backend/backend-live.json.bak` and set `ELECTRUM.ADDRESS_HTTP_URL = "http://127.0.0.1:3301"` pointing to the existing authorized `universe-explorer-ordinal-assets-tunnel.service` loopback forward to shared Electrs on `idx3`. Cross-verified Fulcrum `127.0.0.1:50011` and Electrs `127.0.0.1:3301` balances match to the exact satoshi (`1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`: `5775121842` satoshis; `bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4`: `0` satoshis).
+  - Services verified `active`: `universe-explorer-backend.service`, `universe-explorer-gateway.service`, `universe-explorer-overlay.service`. Protocol indexers, overlay, and Bitcoin Core were not restarted.
+
+### 14.1 Independent Verification Results (OVH Builds, Focused Tests, Live HTTP & Playwright)
+
+- **OVH Node `24.19.0` & Rust `1.99.1` builds/tests:**
+  - `cargo build --release --manifest-path rust/workbench-engine/Cargo.toml`: PASS (`universe-workbench-engine`, `rust-miniscript 12.3.7`).
+  - `backend npm run build`: PASS.
+  - Backend focused Jest (`data-studio-transport.test.ts`, `bitcoin-api-genesis.test.ts`, `workbench.test.ts`): 3/3 suites, 26/26 tests PASS.
+  - Frontend focused Vitest (`chain-chart-format.spec.ts`, `protocol-activity-view.spec.ts`, `protocol-detail.component.spec.ts`, `data-studio.component.spec.ts`, `script-workbench.component.spec.ts`, `portfolio-settings.component.spec.ts`, `rune/`, `sat/`): 100% PASS.
+  - `frontend npm run build:universe`: PASS; initial gzip total `487,023` bytes (`475.6 KiB <= 480 KiB` budget).
+  - Static and dist gates (`check-origins`, `check-branding`, `check-text` on changed sources + `frontend/dist`, `check-palettes` 347/347, `check-fills` 69/69): ALL PASS.
+- **Live HTTP verification against `https://explorer.bitcoinuniverse.io` (`4555cda5f` / `d184dd0dd`):**
+  - `GET /api/v1/backend-info`: HTTP 200, `gitCommit: "4555cda5f"`, `blocks: 978992`.
+  - `EXP-WEB-001` (P0): All 4 representative Bitcoin address types returned HTTP 200 with dual-source Core + Electrs + Fulcrum verification:
+    - Genesis legacy `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`: HTTP 200 (`funded_txo_sum: 5775121842`, `tx_count: 67694`); `/txs` HTTP 200 in `2.50s` (10 transactions, 20,181 B).
+    - SegWit `bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4`: HTTP 200 (`tx_count: 249`; previously >15s timeout).
+    - Legacy `1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3`: HTTP 200 (`tx_count: 61`; previously 11s-13s).
+    - Taproot `bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr`: HTTP 200 (`tx_count: 30`).
+  - `EXP-WEB-060`: `POST /api/v1/data/mcp/rpc` with `Origin: https://explorer.bitcoinuniverse.io` returned HTTP 200 in `0.88s` with `access-control-allow-origin: https://explorer.bitcoinuniverse.io` and valid JSON-RPC 2.0 result; `Origin: https://attacker.example` returned HTTP 403 (`Origin rejected`); `/api/v1/data/catalog` `sampleCall` contains `jsonrpc: "2.0"` and `id: 1`.
+  - `EXP-HP-022`: `GET /api/v1/capabilities` returned HTTP 200 in `1.05s` and `0.82s` (down from 8.55s-48s), reporting `statistics`, `mining`, `addressLookup` (`lagBlocks: 0`, tip `978992`), and `mempoolIntelligence` all `ready`.
+  - `EXP-WEB-056`: `POST /api/v1/intelligence/workbench/miniscript/compile` returned HTTP 200 in `0.98s` with `engine: "rust-miniscript 12.3.7"` compiled descriptor and witness sizing.
+  - `EXP-WEB-057`: `GET /api/v1/mining/blocks/rewards/1m` returned HTTP 200 (`12.01s` cold, `1.51s` warm) with 1,363 BTC reward rows (`avgHeight: 974789..978992`).
+- **Live Playwright verification (`1440x900` desktop & `390x844` mobile, 0 page errors, 0 horizontal overflow):**
+  - `EXP-HP-020`: Light (`rgb(247, 244, 248)`) -> Dark (`rgb(14, 10, 19)`) -> full `page.reload()` preserved `rgb(14, 10, 19)`, `dataTheme: "dark"`, `linkIsLastStylesheet: true`, `btnText: "Dark"`.
+  - `EXP-WEB-001`: `/address/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa` rendered `57.75 BTC`, `67,694` txs, and `errorAlerts: []`.
+  - `EXP-WEB-060`: Clicking `Run MCP tool` on `/data` succeeded in-browser (`hasJsonRpc2: true`, `hasResultPayload: true`, `has403OrOriginErr: false`).
+  - `EXP-WEB-056` / `EXP-WEB-051`: `/tools/script` Miniscript tab loaded sample and compiled live (`hasRustMiniscript: true`, `leakedBuildInstruction: false`).
+  - `EXP-WEB-064`: `/protocols/mezcal` rendered Mezcal copy (`mezcalLeaksAlkanesCopy: false`); `/protocols/dust20` rendered single `UNAVAILABLE` chip (`dust20Chips: ["UNAVAILABLE"]`).
+  - `EXP-WEB-065`: `/rune/UNCOMMONGOODS` rendered 2 inline Copy buttons and `Checked at block`; `/sat/0` rendered 3 inline Copy buttons.
+  - `EXP-WEB-054` / `EXP-WEB-055` / `EXP-WEB-057`: `/dogecoin/graphs/mining` rendered 3 SVGs; `/graphs/mining/block-rewards` rendered chart with `rewardsSpinner: 0`.
+  - `EXP-HP-023` / Mobile `390x844`: `overflowX: false` (`390/390`), `themeBtnVisible: true`, `ecoBtnVisible: true`, `pageErrors: []`.
+
+### 14.2 Remaining Blockers & Next Steps
+
+1. **Google Drive OAuth (`gdrive`):** `list_plugin_accounts` still reports `gdrive/google: not connected`. Once reconnected by the user, update the 3 Shared Drive QA trackers (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`, `1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`, `1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`) with dated verification records for `EXP-WEB-001`, `EXP-HP-020..023`, `EXP-WEB-051`, `EXP-WEB-054..065`, preserving all original IDs, timestamps, and metadata.
+2. **GitHub Actions / Org Runner Event Delivery for `bitcoinuniverseio/mempool`:** Repo `actions/permissions` reports `enabled: true` and all 24 org runners (`actions.runner.bitcoinuniverseio.universe-1..24.service`) are `active` on OVH, yet `actions/runs` returns `total_count: 0` and PR #197 (`d184dd0dd`) has `statusCheckRollup: []` (`BLOCKED` on 5 required checks on `develop`). An org admin must check org-level Actions repository/runner-group eligibility for `bitcoinuniverseio/mempool`, let the 5 required checks run on `d184dd0dd`, merge PR #197 into `develop`, and promote `develop` -> `main`.
+3. **Cross-repo Ownership Items:**
+   - `EXP-WEB-002` (27/31 Bitcoin protocol indexers + Dogecoin confirmed history + Zcash NU7 ZIP-317): owned by `bitcoinuniverseio/backend-apis` and the indexer fleet.
+   - `EXP-EXT-001..008`: owned/gated by the Wallet maintainer via `bitcoinuniverseio/wallet#399` (do not modify `wallet` from this task or create a second extension).
