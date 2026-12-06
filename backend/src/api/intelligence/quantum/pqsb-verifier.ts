@@ -416,7 +416,7 @@ function extractDLengthsAndPubkey(
   ops: readonly ParsedOp[],
   positions: number
 ): { dLengths: number[]; ordinaryPubkey: Buffer; codeSepOffsets: number[] } | null {
-  if (ops.length < positions * 15 + 2) {
+  if (ops.length < positions * 14 + 2) {
     return null;
   }
   const lastOp = ops[ops.length - 1];
@@ -429,15 +429,15 @@ function extractDLengthsAndPubkey(
   }
   const ordinaryPubkey = pubOp.data;
 
-  // Locate the h distance-gate blocks working from the end (each gate has 15 ops).
-  const gateStart = ops.length - 2 - positions * 15;
+  // Locate the h distance-gate blocks working from the end (each gate has 14 ops).
+  const gateStart = ops.length - 2 - positions * 14;
   if (gateStart < 0) {
     return null;
   }
   const dLengths: number[] = [];
   const codeSepOffsets: number[] = [];
   for (let i = 0; i < positions; i++) {
-    const base = gateStart + i * 15;
+    const base = gateStart + i * 14;
     const lenOp = ops[base + 7];
     const dVal =
       lenOp.opcode === OP_0
