@@ -901,3 +901,29 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
    - `EXP-EXT-001..008` gated on Wallet maintainer approval in `bitcoinuniverseio/wallet#399`.
 4. **Remaining `mempool`-owned frontend items (`OPEN` for next iteration after CI unblocks or in follow-up pass):**
    - `EXP-WEB-006` (`All chains` BRC-20/Alkanes autocomplete), `EXP-WEB-009`/`010` (Dogecoin bare `koinu/kB` label), `EXP-WEB-024`/`027`/`034` (watch-only discovery source profile + populated manual portfolio CSV/link verification), `EXP-WEB-036` (`/mempool-block/0` Universe Lens filters), `EXP-WEB-043` (deduplicating multichain polling triggers), `EXP-WEB-046` (ZRC-20 Page 2 range label `"Showing 101-173 of 173"`), and `EXP-IOS-005` (native iOS/PWA scope).
+
+## 17. Execution Handoff (2026-12-06 10:28 UTC - Release `1a06e1a1e` Live, Shared Drive Synced to 77/104 `VERIFIED_FIXED`)
+
+### 17.1 Completed, Deployed Live on `idx1`, & Independently Verified
+
+- **PR #197 (`https://github.com/bitcoinuniverseio/mempool/pull/197`, branch `feat/2026-12-06-explorer-product-evolution` -> `develop`):**
+  - Latest head commit `1a06e1a1e` (`fix(explorer): resolve EXP-WEB-006 search, EXP-WEB-043 multichain dedupe/formatting, EXP-WEB-046 ZRC-20 range, EXP-WEB-034 share copy`) deployed live to `idx1` (`https://explorer.bitcoinuniverse.io`) alongside live backend `4555cda5f`.
+  - Focused Vitest (`universe-identifier`, `candidate-buckets`, `chain-dashboard`, `report-builder`): 4/4 suites, 62/62 PASS.
+  - Production build `npm run build:universe` (`1a06e1a1e`): PASS; initial gzip total `487,011 B (475.6 KiB) / 480 KiB limit`; origin, branding, and text dist gates all PASS; all 3 `idx1` services (`universe-explorer-backend`, `universe-explorer-gateway`, `universe-explorer-overlay`) verified `active`.
+  - Live Playwright verification (`1a06e1a1e`, `0` page errors):
+    - `EXP-WEB-006`: invalid query feedback (`true`), `ordi` -> BRC-20 (no Rune ORDI 404), `2:0` -> Alkanes (no Rune ID 2:0 404), `All chains` + `UNCOMMON•GOODS` -> `/rune/UNCOMMONGOODS` while preserving Bitcoin base search matchers.
+    - `EXP-WEB-010`: `/dogecoin` renders 13 timeline cubes with `orphanedUnits: 0` (zero bare `koinu/kB` labels), `rawFloats: false`, and `"Search Dogecoin"` placeholder.
+    - `EXP-WEB-034`: Populated Manual-only portfolio renders `Manual positions` table in Reports, enables `Download CSV` (`csvDisabled: false`), aligns `.options` `flex-end`, removes `"Load portfolio data first"`, and explains encrypted share vs CSV/PDF export.
+    - `EXP-WEB-043`: `/dogecoin/mempool` fires `1x` mempool + `1x` candidate-buckets request with compact formatted bucket fees (`~9,022,556`, `hasRawLongFloat: false`); `/dogecoin/protocols` fires `1x` request; `/zcash/mining` fires `1x` initial dashboard request.
+    - `EXP-WEB-046` (frontend ZRC-20 half): `/zcash/protocols/zrc20?page=2` renders `"Showing 101-173 of 173 tokens the authority reports."` (`1x` request) and accepts `?offset=` fallback.
+- **Shared Drive QA Trackers Updated & Verified (`77 VERIFIED_FIXED` / `27 OPEN` across 104 IDs):**
+  - `Homepage/LandingPage/to_do.md` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`): `20 VERIFIED_FIXED`, `3 OPEN`
+  - `Web App/to_do.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`): `57 VERIFIED_FIXED`, `16 OPEN` (`PATCH HTTP 200`, SHA-256 read-back match `dd9ec02ec528ff81`)
+  - `Chrome Extension/to_do.md` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`): `0 VERIFIED_FIXED`, `8 OPEN` (`bitcoinuniverseio/wallet#399`)
+- **PR #197 Comment Posted:** `https://github.com/bitcoinuniverseio/mempool/pull/197#issuecomment-7455875627`.
+
+### 17.2 Remaining External Blockers (Why Task Is `pending/`)
+
+1. **GitHub Actions Public-Fork Workflow Consent (`HTTP 422`):** Blocks required checks and PR #197 merge into `develop` until a repo admin clicks `"I understand my workflows, go ahead and enable them"` once at `https://github.com/bitcoinuniverseio/mempool/actions` (Mac48 OS `Screen Recording`/`Accessibility` and Chrome `Allow JavaScript from Apple Events` are not granted).
+2. **External `backend-apis` / `universe-explorer-overlay` / indexers:** `EXP-HP-001`/`004`/`013`, `EXP-WEB-002`/`003`/`004`/`014`/`019`/`021`/`029`/`032`/`039`/`045`, and Zerdinals `?cursor=`/`?order=newest` forwarding in `EXP-WEB-046`.
+3. **External Wallet Extension Approval:** `EXP-EXT-001..008` in `bitcoinuniverseio/wallet#399`.
