@@ -395,7 +395,11 @@ export class ProtocolDirectoryComponent implements OnInit {
       if (source.consecutiveFailures === 1) {
         parts.push($localize`:@@universe.protocols.detail-failure-single:1 check failed`);
       } else {
-        parts.push($localize`:@@universe.protocols.detail-failures:${source.consecutiveFailures}:failures: checks failed in a row`);
+        parts.push(
+          source.consecutiveFailures === 1
+            ? $localize`:@@universe.protocols.detail-failure-one:1 check failed in a row`
+            : $localize`:@@universe.protocols.detail-failures:${source.consecutiveFailures}:failures: checks failed in a row`
+        );
       }
     }
     return parts.length ? parts.join(' \u00b7 ') : null;
