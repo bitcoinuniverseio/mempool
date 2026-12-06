@@ -100,6 +100,70 @@
 
   <ng-template [ngIf]="!isLoadingTx && !error">
 
+    <!-- Verified Espresso PQSB-SegWit spend / funding outpoint evidence -->
+    <section
+      *ngIf="pqsbEvidence && (pqsbEvidence.hasRecognizedSpend || pqsbEvidence.hasFundingLink)"
+      class="box mb-3 pqsb-tx-banner"
+      aria-label="Verified PQSB-SegWit evidence"
+    >
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span
+            *ngIf="pqsbEvidence.hasRecognizedSpend"
+            class="badge"
+            style="background: var(--u-brand, #c40059); color: #ffffff;"
+          >
+            Contains a PQSB-SegWit input
+          </span>
+          <span
+            *ngIf="pqsbEvidence.hasFundingLink"
+            class="badge"
+            style="background: var(--u-brand, #c40059); color: #ffffff;"
+          >
+            Linked to a recognized PQSB spend
+          </span>
+          <span class="small text-muted">
+            Bitcoin mainnet · Rules <code>{{ pqsbEvidence.rulesRevision }}</code>
+          </span>
+        </div>
+        <a class="btn btn-sm btn-outline-primary" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">
+          Open PQSB-SegWit Feed
+        </a>
+      </div>
+
+      <div *ngFor="let spend of pqsbEvidence.spends" class="small mt-2 pt-2 border-top border-secondary-subtle">
+        <div>
+          <strong>Input #{{ spend.vin }}</strong> ·
+          <span class="badge" style="background: var(--u-brand, #c40059); color: #ffffff;">PQSB-SegWit · Experimental</span>
+          · {{ spend.layoutTitle || spend.layout }}
+          · Verified {{ spend.checks.signatureChecksPassed }}/{{ spend.checks.signatureChecksExpected }} BIP143 ECDSA checks
+          · Funding outpoint:
+          <a [routerLink]="['/tx/' | relativeUrl, spend.funding.txid]" [fragment]="'vout=' + spend.funding.vout">
+            {{ spend.funding.txid | slice:0:12 }}...{{ spend.funding.txid | slice:-6 }}:{{ spend.funding.vout }}
+          </a>
+        </div>
+        <div class="text-muted mt-1" *ngIf="spend.attributedEstimate as est">
+          Espresso research estimate: <strong>Level {{ est.classicalForgeryLevelBits }}</strong>
+          ({{ est.forgerBoundPerTry }} classical forgery work/try; experimental and unaudited; quantum search changes the cost model).
+        </div>
+      </div>
+
+      <div *ngFor="let link of pqsbEvidence.fundingLinks" class="small mt-2 pt-2 border-top border-secondary-subtle">
+        <strong>Output #{{ link.vout }}</strong> was spent by a verified {{ link.layoutTitle }} input in block
+        <a [routerLink]="['/block/' | relativeUrl, link.spendBlockHash]">{{ link.spendHeight | number }}</a>:
+        <a [routerLink]="['/tx/' | relativeUrl, link.spendTxid]" [fragment]="'vin=' + link.spendVin">
+          {{ link.spendTxid | slice:0:12 }}...{{ link.spendTxid | slice:-6 }} (input #{{ link.spendVin }})
+        </a>
+      </div>
+
+      <details class="small mt-2 text-muted">
+        <summary style="cursor: pointer;">Verification scope, Espresso research assumptions, and references</summary>
+        <p class="mt-2 mb-1">{{ pqsbEvidence.methodology.explorerVerified }}</p>
+        <p class="mb-1">{{ pqsbEvidence.methodology.espressoAttribution }}</p>
+        <p class="mb-0">{{ pqsbEvidence.methodology.exclusions }}</p>
+      </details>
+    </section>
+
     <!-- Universe protocol asset flow -->
     <app-universe-transaction-assets *ngIf="txId" [txid]="txId" chain="bitcoin"
       [statusRevision]="tx?.status?.block_hash || tx?.status?.confirmed || null"></app-universe-transaction-assets>
@@ -189,7 +253,7 @@
     </div>
 
 
-    <app-transactions-list #txList [transactions]="[tx]" [cached]="isCached" [errorUnblinded]="errorUnblinded" [inputIndex]="inputIndex" [outputIndex]="outputIndex" [transactionPage]="true"></app-transactions-list>
+    <app-transactions-list #txList [transactions]="[tx]" [cached]="isCached" [errorUnblinded]="errorUnblinded" [inputIndex]="inputIndex" [outputIndex]="outputIndex" [transactionPage]="true" [pqsbEvidence]="pqsbEvidence"></app-transactions-list>
 
     <div class="title text-left">
       <h2 i18n="transaction.details|Transaction Details">Details</h2>

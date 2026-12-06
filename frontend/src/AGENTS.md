@@ -63,6 +63,13 @@ Always inspect live readiness and coverage before relying on a chain or protocol
 - `GET /api/v1/data/live/snapshots`: Server-Sent Events stream of live chain snapshots.
 - `POST /api/v1/data/mcp/rpc`: read-only MCP JSON-RPC endpoint supporting `tools/list` and `tools/call` (`data_catalog`, `data_query`).
 
+### Quantum Readiness and Espresso PQSB-SegWit (Bitcoin mainnet)
+- `GET /api/v1/intelligence/quantum/pqsb` (alias `/api/v1/intelligence/quantum/pqsb/feed`): bounded cursor-paginated feed of locally verified Espresso PQSB-SegWit spends from block 978243 to tip (`?limit=25&layout=p2wsh-pins&cursor=...`), plus coverage status and summary totals.
+- `GET /api/v1/intelligence/quantum/pqsb/tx/:txid`: per-transaction PQSB-SegWit spend and reciprocal funding-outpoint evidence (returns empty arrays for non-PQSB, unknown-layout, and Legacy PQSB transactions).
+- `GET /api/v1/intelligence/quantum/pqsb/health`: verifier version, sync coverage (`978243..tip`), lag, and indexer health.
+- Example read: `curl -s "https://explorer.bitcoinuniverse.io/api/v1/intelligence/quantum/pqsb?limit=10"`
+- Security estimates reported in `securityEstimate` are attributed to Espresso Systems research; `verification` reflects what Universe Explorer verified locally from its own Bitcoin Core node.
+
 ## Error handling and rate limits
 
 - Public endpoints are rate-limited to protect shared indexing capacity. Use bounded concurrency, honor HTTP `429` with exponential backoff and jitter, and cache immutable confirmed blocks/transactions.

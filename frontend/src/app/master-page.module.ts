@@ -587,6 +587,11 @@ export const masterPageRoutes: Routes = [
         data: { networks: ['bitcoin'] },
       },
       {
+        path: 'intelligence/quantum/pqsb',
+        loadComponent: () => import('@app/universe/quantum/quantum-pqsb.component').then(m => m.QuantumPqsbComponent),
+        data: { networks: ['bitcoin'] },
+      },
+      {
         path: 'intelligence/quantum/exposure',
         loadComponent: () => import('@app/universe/quantum/quantum-exposure.component').then(m => m.QuantumExposureComponent),
         data: { networks: ['bitcoin'] },

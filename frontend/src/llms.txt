@@ -24,6 +24,7 @@
 - Blocks and transactions: `/api/v1/blocks`, `/api/block/:hash`, `/api/tx/:txid`, `/api/address/:address`, `/api/address/:address/utxo`
 - Asset evidence: `/api/v1/universe/transactions/:txid`, `/api/v1/universe/outpoints/:txid/:vout`, `/api/v1/universe/inscriptions/:id`, `/api/v1/universe/runes/:nameOrId`, `/api/v1/universe/sats/:sat`
 - Multi-chain: `/api/v1/dogecoin/{status,mempool,block/:hash,tx/:txid,address/:address}`, `/api/v1/zcash/{status,mempool,block/:hash,tx/:txid,address/:address}`
+- Quantum / PQSB-SegWit (Bitcoin mainnet, read-only): `/api/v1/intelligence/quantum/pqsb`, `/api/v1/intelligence/quantum/pqsb/tx/:txid`, `/api/v1/intelligence/quantum/pqsb/health` (UI: `https://explorer.bitcoinuniverse.io/intelligence/quantum/pqsb`)
 - Read-only MCP JSON-RPC: `POST /api/v1/data/mcp/rpc` (`data_catalog`, `data_query`)
 - Live streams: `wss://explorer.bitcoinuniverse.io/api/v1/ws`, `wss://explorer.bitcoinuniverse.io/api/v1/universe/ws`, `GET /api/v1/data/live/snapshots`
 

@@ -317,6 +317,7 @@ const EXPLORER_INTENT_RULES: readonly IntentRule[] = [
   { keywords: ['broadcast', 'push tx', 'send raw', 'push transaction'], label: 'Broadcast raw transaction', route: ['/tx/push'] },
   { keywords: ['calculator', 'sats to btc', 'btc to sats'], label: 'Bitcoin / Satoshis calculator', route: ['/tools/calculator'] },
   { keywords: ['workbench', 'psbt', 'script decoder', 'miniscript'], label: 'Script & PSBT Workbench', route: ['/tools/workbench'] },
+  { keywords: ['pqsb', 'pqsb-segwit', 'espresso', 'quantum safe', 'quantum readiness', 'quantum'], label: 'Espresso PQSB-SegWit Activity (Quantum Readiness)', route: ['/intelligence/quantum/pqsb'] },
 ];
 
 /**

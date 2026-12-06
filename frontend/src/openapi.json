@@ -162,6 +162,48 @@
         }
       }
     },
+    "/api/v1/intelligence/quantum/pqsb": {
+      "get": {
+        "operationId": "getPqsbSegwitFeed",
+        "summary": "Get locally verified Bitcoin mainnet Espresso PQSB-SegWit spend feed, coverage, and summary totals",
+        "parameters": [
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 25 } },
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "layout", "in": "query", "required": false, "schema": { "type": "string", "enum": ["p2wsh-first", "p2wsh-nopins-90", "p2wsh-nopins-121", "p2wsh-pins", "p2wsh-pins-88"] } },
+          { "name": "minBlockHeight", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0 } },
+          { "name": "maxBlockHeight", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0 } }
+        ],
+        "responses": {
+          "200": { "description": "PQSB-SegWit feed with coverage checkpoint, summary counts, and cursor pagination" },
+          "400": { "description": "Invalid query parameter" },
+          "503": { "description": "PQSB-SegWit indexer disabled or unavailable" }
+        }
+      }
+    },
+    "/api/v1/intelligence/quantum/pqsb/tx/{txid}": {
+      "get": {
+        "operationId": "getPqsbSegwitTransaction",
+        "summary": "Get per-transaction PQSB-SegWit verified spend inputs and reciprocal funding-outpoint links",
+        "parameters": [
+          { "name": "txid", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" } }
+        ],
+        "responses": {
+          "200": { "description": "Transaction PQSB-SegWit spend and funding evidence with index coverage metadata" },
+          "400": { "description": "Invalid transaction ID" },
+          "503": { "description": "PQSB-SegWit indexer disabled or unavailable" }
+        }
+      }
+    },
+    "/api/v1/intelligence/quantum/pqsb/health": {
+      "get": {
+        "operationId": "getPqsbSegwitHealth",
+        "summary": "Get PQSB-SegWit indexer health, verifier version, coverage window, and sync lag",
+        "responses": {
+          "200": { "description": "PQSB-SegWit indexer health and coverage status" },
+          "503": { "description": "PQSB-SegWit indexer disabled or unavailable" }
+        }
+      }
+    },
     "/api/v1/data/catalog": {
       "get": {
         "operationId": "getDataCatalog",
