@@ -6,25 +6,21 @@ import type { PqsbFeedResponse, QuantumApiService } from './quantum.service';
 
 function makeFeed(overrides: Partial<PqsbFeedResponse> = {}): PqsbFeedResponse {
   return {
-    schemaVersion: 'universe-explorer-pqsb-segwit-v1',
+    schemaVersion: 'universe-pqsb-segwit-feed-v1',
+    chain: 'bitcoin',
+    network: 'mainnet',
     rulesRevision: 'pqsb-segwit-v1',
-    protocol: {
-      name: 'Espresso PQSB-SegWit',
-      status: 'experimental',
-      scope: 'Bitcoin mainnet P2WSH spends matching documented Espresso PQSB-SegWit layouts',
-      researchAttribution: 'Security-level estimates are attributed to Espresso Systems research (commit d021ad90); Universe Explorer independently verifies on-chain script, commitment, pin, and BIP143 ECDSA checks.',
-    },
     coverage: {
-      network: 'bitcoin-mainnet',
       status: 'complete',
       startHeight: 978243,
       indexedTipHeight: 979040,
       indexedTipHash: '00'.repeat(32),
       observedTipHeight: 979040,
+      observedTipHash: '00'.repeat(32),
       lagBlocks: 0,
-      prunedGap: false,
-      gapNote: null,
       lastSyncedAt: '2026-12-07T00:00:00.000Z',
+      reorgCount: 0,
+      gapNote: null,
     },
     summary: {
       recognizedSpendInputs: 2,
@@ -34,41 +30,64 @@ function makeFeed(overrides: Partial<PqsbFeedResponse> = {}): PqsbFeedResponse {
         'p2wsh-pins': 1,
         'p2wsh-first': 1,
       },
-      latestSpendHeight: 978542,
-      latestSpendTime: 1744000000,
+      unknownSegwitCandidatesExcluded: 1,
     },
     items: [
       {
-        spendTxid: 'fa160ab0659890d7d6945f63fd84448b074f1592d476b4fed931254778cd57b4',
-        vinIndex: 0,
-        blockHeight: 978542,
+        eventKey: 'fa160ab0659890d7d6945f63fd84448b074f1592d476b4fed931254778cd57b4:0',
+        txid: 'fa160ab0659890d7d6945f63fd84448b074f1592d476b4fed931254778cd57b4',
+        vin: 0,
+        height: 978542,
         blockHash: '00'.repeat(32),
         blockTime: 1744000000,
-        fundingTxid: '0f48e4ae9a71dc1848fe33c69057a09d33b640bb22e38e91bcf74565cc14266a',
-        fundingVout: 11,
-        fundingValueSats: '50000',
-        layoutId: 'p2wsh-pins',
-        layoutLabel: 'PQSB-SegWit 4-pin P2WSH',
-        versionTag: 'v2-pins-4',
-        signatureCount: 37,
-        parameters: { h: 9, c: 2, t: 3, nPins: 4, tLength: 79, arrangementsLeft: 120 },
-        securityEstimate: {
-          workBits: 88,
-          label: 'Level 88 (Espresso research estimate)',
-          attribution: 'Espresso Systems research',
-          sourceRef: 'd021ad90',
+        status: 'confirmed',
+        funding: {
+          txid: '0f48e4ae9a71dc1848fe33c69057a09d33b640bb22e38e91bcf74565cc14266a',
+          vout: 11,
+          height: 978540,
         },
-        verification: {
-          status: 'verified',
-          rulesRevision: 'pqsb-segwit-v1',
-          checksPassed: ['p2wsh-v0-witness-script-sha256', 'bip143-ecdsa-all-signatures'],
+        inputValueSats: '50000',
+        txFeeSats: '4200',
+        txVsize: 1650,
+        txOutputTotalSats: '45800',
+        outcome: 'recognized_spend',
+        layout: 'p2wsh-pins',
+        layoutTitle: 'PQSB-SegWit 4-pin P2WSH',
+        layoutDetail: 'h=9, c=2, t=3, n_pins=4, |T|=79',
+        witnessScriptSha256: '11'.repeat(32),
+        witnessScriptBytes: 3420,
+        witnessItems: 52,
+        dLengths: [1, 2, 3],
+        checks: {
+          p2wshCommitmentVerified: true,
+          scriptLayoutVerified: true,
+          commitmentsVerified: true,
+          pinsVerified: true,
+          tLengthsVerified: true,
+          bip143SignaturesVerified: true,
+          signatureChecksPassed: 37,
+          signatureChecksExpected: 37,
+          relayStandard: true,
+          arrangementsChecked: true,
         },
+        attributedEstimate: {
+          classicalForgeryLevelBits: 88,
+          forgerBoundPerTry: '2^-88',
+          source: 'Espresso Systems research (commit d021ad90)',
+          sourceUrl: 'https://github.com/EspressoSystems/PQSB/blob/d021ad90/docs/security.md',
+          scopeNote: 'Classical forgery estimate attributed to Espresso research; Universe Explorer verifies on-chain script, commitment, pin, and BIP143 ECDSA checks.',
+          arrangementsLeft: 120,
+          arrangementsCutoff: 100,
+        },
+        rulesRevision: 'pqsb-segwit-v1',
       },
     ],
-    pagination: {
-      limit: 25,
-      hasMore: true,
-      nextCursor: 'cursor-page-2',
+    nextCursor: 'cursor-page-2',
+    methodology: {
+      explorerVerified: 'P2WSH commitment, layout reconstruction, HASH160/RIPEMD160 openings, T lengths, and BIP143 ECDSA signatures.',
+      espressoAttribution: 'Security-level estimates are attributed to Espresso Systems research.',
+      exclusions: 'Unknown layouts, ordinary P2WSH, and Legacy PQSB are excluded from recognized counts.',
+      references: [],
     },
     ...overrides,
   };
@@ -101,11 +120,11 @@ describe('QuantumPqsbComponent', () => {
       items: [
         {
           ...page1.items[0],
-          spendTxid: '9e663c2323a03d2f1aa9580739eeb1b0401c2fd8ee7ba8a5fefe806e8d478448',
-          layoutId: 'p2wsh-first',
+          txid: '9e663c2323a03d2f1aa9580739eeb1b0401c2fd8ee7ba8a5fefe806e8d478448',
+          layout: 'p2wsh-first',
         },
       ],
-      pagination: { limit: 25, hasMore: false, nextCursor: null },
+      nextCursor: null,
     });
     const getPqsbFeed$ = vi.fn()
       .mockReturnValueOnce(of(page1))
@@ -119,11 +138,11 @@ describe('QuantumPqsbComponent', () => {
 
     expect(comp.items).toHaveLength(2);
     expect(comp.nextCursor).toBeNull();
-    expect(getPqsbFeed$).toHaveBeenNthCalledWith(2, { limit: 25, layout: undefined, cursor: 'cursor-page-2' });
+    expect(getPqsbFeed$).toHaveBeenNthCalledWith(2, { limit: 25, layout: null, cursor: 'cursor-page-2' });
 
     comp.selectLayout('p2wsh-first');
     expect(comp.selectedLayout).toBe('p2wsh-first');
-    expect(getPqsbFeed$).toHaveBeenNthCalledWith(3, { limit: 25, layout: 'p2wsh-first', cursor: undefined });
+    expect(getPqsbFeed$).toHaveBeenNthCalledWith(3, { limit: 25, layout: 'p2wsh-first', cursor: null });
   });
 
   it('surfaces an explicit error state on HTTP 503 instead of showing zero items', () => {
