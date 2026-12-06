@@ -1268,19 +1268,20 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   private loadPqsbEvidence(txid: string): void {
     this.pqsbSubscription?.unsubscribe();
     this.pqsbEvidence = null;
-    this.pqsbDetailsExpanded = false;
-    if (!txid || !/^[0-9a-fA-F]{64}$/.test(txid) || this.network !== '') {
+    if (!this.quantumApi || !txid || !/^[0-9a-fA-F]{64}$/.test(txid) || this.network !== '') {
       return;
     }
-    this.pqsbSubscription = this.quantumService.getPqsbTx$(txid).subscribe({
+    this.pqsbSubscription = this.quantumApi.getPqsbTx$(txid).subscribe({
       next: (res) => {
         if (this.txId === txid) {
           this.pqsbEvidence = res;
+          this.cd.markForCheck();
         }
       },
       error: () => {
         if (this.txId === txid) {
           this.pqsbEvidence = null;
+          this.cd.markForCheck();
         }
       },
     });
