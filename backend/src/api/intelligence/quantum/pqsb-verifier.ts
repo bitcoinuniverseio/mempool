@@ -816,11 +816,11 @@ export function verifyPqsbSegwitInput(req: PqsbInputVerificationRequest): PqsbIn
   const posWitnesses: PositionWitness[] = new Array(h);
   let cursor = 1;
   for (let i = h - 1; i >= 0; i--) {
+    const tag = i < P ? witness[cursor++] : null;
     const T = witness[cursor++];
     const A = witness[cursor++];
     const Sigma = witness[cursor++];
     const B = witness[cursor++];
-    const tag = i < P ? witness[cursor++] : null;
     const idxBuf = witness[cursor++];
     const idx = decodeMinimalNonNegativeScriptNum(idxBuf);
     if (idx === null) {

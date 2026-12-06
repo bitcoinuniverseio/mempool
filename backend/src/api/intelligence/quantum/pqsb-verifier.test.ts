@@ -150,8 +150,8 @@ describe('verifyPqsbSegwitInput (deterministic PQSB-SegWit verifier)', () => {
   it('rejects tampered pin tag in witness', () => {
     const f = fixtures.pins_79_level88;
     const tamperedWitness = [...f.witness];
-    // Position 0 is at the top of the witness before witnessScript: (T, A, Sigma, B, tag, idx, ws)
-    const pos0TagIdx = tamperedWitness.length - 3;
+    // Position 0 is at the top of the witness before witnessScript: (tag, T, A, Sigma, B, idx, ws)
+    const pos0TagIdx = tamperedWitness.length - 7;
     const tagBuf = Buffer.from(tamperedWitness[pos0TagIdx], 'hex');
     tagBuf[0] ^= 0xff;
     tamperedWitness[pos0TagIdx] = tagBuf.toString('hex');
