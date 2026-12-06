@@ -866,3 +866,38 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
 3. **Cross-repo `EXP-EXT-001..008` (Chrome Extension):**
    - **Owner:** Wallet maintainer via `bitcoinuniverseio/wallet#399` (do not create a second extension or modify `wallet` from this task).
    - **Resume when:** Wallet owner approves and ships the agreed provider contract and host permissions in Universe Wallet MV3.
+
+
+## 16. Execution Handoff (2026-12-06 10:15 UTC - Release `937a1a1c3` Live, Shared Drive Synced to 73/104 `VERIFIED_FIXED`)
+
+### 16.1 Completed, Deployed Live on `idx1`, & Independently Verified
+
+- **PR #197 (`https://github.com/bitcoinuniverseio/mempool/pull/197`, branch `feat/2026-12-06-explorer-product-evolution` -> `develop`):**
+  - Latest head commit `937a1a1c3` (`fix(explorer): resolve EXP-WEB-034 Reports layout and EXP-WEB-050 Portfolio ARIA/landmarks`) deployed live to `idx1` (`https://explorer.bitcoinuniverse.io`) alongside live backend `4555cda5f`.
+  - Focused Vitest (`portfolio-shell`, `overview`, `report-builder`): 3/3 suites, 43/43 PASS.
+  - Production build `npm run build:universe` (`937a1a1c3`): PASS; initial gzip total `487,013 B (475.6 KiB) / 480 KiB limit`; origin, branding, and text dist gates all PASS.
+  - Services on `idx1`: `universe-explorer-backend.service`, `universe-explorer-gateway.service`, and `universe-explorer-overlay.service` all `active`.
+  - Live Playwright + curl verification on `https://explorer.bitcoinuniverse.io` (`937a1a1c3`, `0` page errors):
+    - `EXP-WEB-007`: `/inscription/6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0` renders `<img src="/api/v1/universe/inscriptions/.../preview?chain=bitcoin&network=mainnet">` returning `HTTP 200 image/png` (`793B`, `0.96s`), with copy button and `overflowX: false`.
+    - `EXP-WEB-023`: All 7 of 7 Script Workbench tabs (`Script Analyzer`, `Descriptor Engine`, `PSBT Inspector`, `Transaction input`, `Stack execution`, `Miniscript`, `Taproot tree`) provide working `Load Sample` buttons, and `PSBT Inspector` renders consistent non-contradictory finalization copy.
+    - `EXP-WEB-030`: Portfolio Overview card footer links resolve cleanly to `/portfolio/p/:id/utxos`, `/portfolio/p/:id/holdings`, and `/portfolio/p/:id/sources` via relative `../` routes (zero `/overview/*` double nesting).
+    - `EXP-WEB-033`: `/portfolio/new` offers direct `Restore encrypted backup (.universe-portfolio)` entry, `/portfolio/settings` embeds inline unlock/restore when locked, and passphrase change checks current passphrase + confirmation.
+    - `EXP-WEB-050`: All 9 Portfolio views (`new`, `overview`, `holdings`, `utxos`, `activity`, `reports`, `sources`, `manage`, `settings`) render exactly 1 `<h1>`, 1 `<main>`, and 1 top-level banner landmark with `Skip to main content` link; `[role="tab"]` range selector supports roving `tabindex` (`0`/`-1`) and `ArrowRight` keyboard switching (`30D` -> `90D`); locked vault clears stale `aria-current="page"`.
+    - `EXP-WEB-034` partial UI fix verified live (`optionsAlign: flex-end`); empty manual portfolio keeps export buttons disabled until a position is added, so `EXP-WEB-034` remains `OPEN` pending full manual-position export verification.
+  - Also probed `GET /api/v1/zcash/protocols/zerdinals?network=mainnet&limit=2&cursor=...` and `&order=newest` live: confirmed `universe-explorer-overlay` ignores `cursor`, `after`, and `order=newest` (returning identical `['1', '2']` sequence items), confirming the Zerdinals cursor part of `EXP-WEB-046` requires an overlay/backend-apis update before frontend cursor controls can advance pages.
+- **Shared Drive QA Trackers Updated & Verified (`73 VERIFIED_FIXED`, `31 OPEN` across 104 IDs):**
+  - Updated `Web App/to_do.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`) via Drive API v3 (`PATCH HTTP 200`, SHA-256 read-back match `c9e40e15c3828836`) for `EXP-WEB-007`, `023`, `030`, `033`, `050`.
+  - Current verified totals: `Homepage/LandingPage/to_do.md` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`) = `20 VERIFIED_FIXED`, `3 OPEN`; `Web App/to_do.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`) = `53 VERIFIED_FIXED`, `20 OPEN`; `Chrome Extension/to_do.md` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`) = `0 VERIFIED_FIXED`, `8 OPEN` (`bitcoinuniverseio/wallet#399`).
+- **PR #197 Comment Posted:** `https://github.com/bitcoinuniverseio/mempool/pull/197#issuecomment-7455706562`.
+
+### 16.2 Remaining External Blockers & Resume Conditions
+
+1. **GitHub Actions Fork-Workflow Consent on `bitcoinuniverseio/mempool` (blocks PR #197 merge):**
+   - Re-verified at `2026-12-06 10:14 UTC`: `POST /repos/bitcoinuniverseio/mempool/actions/workflows/342602352/dispatches` still returns `HTTP 422: Actions has been disabled for this repository` (`mergeStateStatus: BLOCKED`, `mergeable: MERGEABLE`, head `937a1a1c3`).
+   - **Resume when:** Repository admin clicks `"I understand my workflows, go ahead and enable them"` once at `https://github.com/bitcoinuniverseio/mempool/actions` (or grants Mac48 Accessibility/Screen Recording or Chrome `Allow JavaScript from Apple Events`), verified by `workflow_dispatch` returning `204` and all required checks passing on PR #197 (`937a1a1c3`), then merge PR #197 into `develop`.
+2. **Cross-repo `backend-apis` / `universe-explorer-overlay` / indexer items (`OPEN`):**
+   - `EXP-WEB-002` (27/31 Bitcoin protocol indexers), `EXP-HP-001` (live fiat feed), `EXP-HP-004` (protocol activity sampling), `EXP-HP-013` (WS upstream 502), `EXP-WEB-003` (`Network`/`Labs`/`RBF` 503), `EXP-WEB-004`/`014` (`ord` checkpoint), `EXP-WEB-019`/`032`/`045` (Zcash tx/address/NU7), `EXP-WEB-021`/`029`/`039` (Dogecoin confirmed history 503), and Zerdinals cursor/order forwarding in `EXP-WEB-046`.
+3. **Cross-repo Wallet Extension (`OPEN`):**
+   - `EXP-EXT-001..008` gated on Wallet maintainer approval in `bitcoinuniverseio/wallet#399`.
+4. **Remaining `mempool`-owned frontend items (`OPEN` for next iteration after CI unblocks or in follow-up pass):**
+   - `EXP-WEB-006` (`All chains` BRC-20/Alkanes autocomplete), `EXP-WEB-009`/`010` (Dogecoin bare `koinu/kB` label), `EXP-WEB-024`/`027`/`034` (watch-only discovery source profile + populated manual portfolio CSV/link verification), `EXP-WEB-036` (`/mempool-block/0` Universe Lens filters), `EXP-WEB-043` (deduplicating multichain polling triggers), `EXP-WEB-046` (ZRC-20 Page 2 range label `"Showing 101-173 of 173"`), and `EXP-IOS-005` (native iOS/PWA scope).
