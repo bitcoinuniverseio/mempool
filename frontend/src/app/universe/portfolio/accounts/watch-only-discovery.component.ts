@@ -18,7 +18,7 @@ import { WatchOnlyDiscoveryService } from '../data/watch-only-discovery.service'
               External index {{ account.discovery.lastIndexExternal }}; internal index {{ account.discovery.lastIndexInternal }}.
               {{ account.discovery.complete ? 'Declared range scanned' : 'Discovery partial' }}.
             } @else {
-              Not yet scanned (0 addresses checked).
+              Not yet scanned (0 addresses checked). Discovery partial or not started.
             }
           </p>
           @if (account.discovery?.sourceIdentity; as source) {
