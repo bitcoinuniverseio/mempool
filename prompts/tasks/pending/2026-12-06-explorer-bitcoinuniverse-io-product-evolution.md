@@ -927,3 +927,30 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
 1. **GitHub Actions Public-Fork Workflow Consent (`HTTP 422`):** Blocks required checks and PR #197 merge into `develop` until a repo admin clicks `"I understand my workflows, go ahead and enable them"` once at `https://github.com/bitcoinuniverseio/mempool/actions` (Mac48 OS `Screen Recording`/`Accessibility` and Chrome `Allow JavaScript from Apple Events` are not granted).
 2. **External `backend-apis` / `universe-explorer-overlay` / indexers:** `EXP-HP-001`/`004`/`013`, `EXP-WEB-002`/`003`/`004`/`014`/`019`/`021`/`029`/`032`/`039`/`045`, and Zerdinals `?cursor=`/`?order=newest` forwarding in `EXP-WEB-046`.
 3. **External Wallet Extension Approval:** `EXP-EXT-001..008` in `bitcoinuniverseio/wallet#399`.
+
+## 18. Execution Handoff (2026-12-06 10:48 UTC - Release `342130c45` Live, All `mempool`-Owned QA Items Resolved: 81/104 `VERIFIED_FIXED`)
+
+### 18.1 Completed, Deployed Live on `idx1`, & Independently Verified
+
+- **PR #197 (`https://github.com/bitcoinuniverseio/mempool/pull/197`, branch `feat/2026-12-06-explorer-product-evolution` -> `develop`):**
+  - Latest head commit `342130c45` (`feat(explorer): add EXP-WEB-036 mempool-block Lens filters/legend/tx table and EXP-WEB-027 WATCH_ONLY_SOURCE_PROFILES env support`) deployed live to `idx1` (`https://explorer.bitcoinuniverse.io`) alongside live backend `4555cda5f`, with verified operator mainnet `WATCH_ONLY_SOURCE_PROFILES` bound at build time.
+  - Focused Vitest (`universe-pulse`, `read-utxo-pages`, `watch-only-discovery`, `discovery-source-identity`): 4/4 suites, 48/48 PASS.
+  - Production build `npm run build:universe` (`342130c45`): PASS; initial gzip total `487,012 B (475.6 KiB) / 480 KiB limit`; origin, branding, and text dist gates all PASS; all 3 `idx1` services (`universe-explorer-backend`, `universe-explorer-gateway`, `universe-explorer-overlay`) verified `active`.
+  - Live Playwright verification (`342130c45`, `0` page errors):
+    - `EXP-WEB-036`: `/mempool-block/0` renders Universe Lens filters (`All`, `Consolidation`, `Coinjoin`, `Data`), dynamic color scale legend (`Newer/Older` -> `Lower fee/Higher fee`), and searchable projected transactions table (`txRowsBefore: 50`, filters cleanly to `txRowsFiltered: 1` by txid prefix, clickable `/tx/:txid` links, `overflowX: false`).
+    - `EXP-WEB-027` (P1 High, both halves): Portfolio UTXO Center sends `?limit=50` (`HTTP 200`, `hasLimit100: false`, `has400: false`); `GET /api/v1/chain-source/identity` returns `HTTP 200` and Watch-Only BIP84 zpub discovery (`Check next address batch`) derives and scans public addresses live (`profileNotConfiguredErr: false`, `"Checked 4 addresses in this batch"`).
+    - `EXP-WEB-009` (P1 High): Client-side chain switch Bitcoin -> Dogecoin renders immediately (`immediateNotBlank: true`) with zero leaked Bitcoin batch polling (`leakedBitcoinBatch: 0`).
+    - `EXP-WEB-024`: Onboarding textarea carries `id="onboarding-material"`, label, and placeholders; vault remains unlocked across in-session `/portfolio/new` navigation (`lockedOnReturn: false`).
+    - Partial live verification recorded on `EXP-WEB-003` (confirmed `/tx/` has `hasRbfUnavailableBanner: false`), `EXP-WEB-014` (`Inscription` pill white `rgb(255, 255, 255)` on `rgb(196, 0, 89)` + 46-cube block ribbon), and `EXP-WEB-019` (direct `/zcash/tx/:txid` load renders `textLen: 1575`, `hasConfirmed: true`, `hasMayNeverConfirm: false`).
+- **Shared Drive QA Trackers Updated & Verified (`81 VERIFIED_FIXED` / `23 OPEN` across 104 IDs):**
+  - `Homepage/LandingPage/to_do.md` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`): `20 VERIFIED_FIXED`, `3 OPEN`
+  - `Web App/to_do.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`): `61 VERIFIED_FIXED`, `12 OPEN` (`PATCH HTTP 200`, SHA-256 read-back match `f64281c3c9668e94`)
+  - `Chrome Extension/to_do.md` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`): `0 VERIFIED_FIXED`, `8 OPEN` (`bitcoinuniverseio/wallet#399`)
+- **PR #197 Comment Posted:** `https://github.com/bitcoinuniverseio/mempool/pull/197#issuecomment-7456117513`.
+
+### 18.2 Remaining External Blockers (Zero Actionable `mempool`-Owned Defects Remain)
+
+1. **GitHub Actions Public-Fork Workflow Consent (`HTTP 422`):** Blocks required checks and PR #197 merge into `develop` until a repo admin clicks `"I understand my workflows, go ahead and enable them"` once at `https://github.com/bitcoinuniverseio/mempool/actions` (Mac48 OS `Screen Recording`/`Accessibility` and Chrome `Allow JavaScript from Apple Events` are not granted).
+2. **External `backend-apis` / `universe-explorer-overlay` / indexer fleet (`14 OPEN` items):** `EXP-HP-001`, `EXP-HP-004`, `EXP-HP-013`, `EXP-WEB-002`, `EXP-WEB-003` (503 observers), `EXP-WEB-004`, `EXP-WEB-014` (ord lag), `EXP-WEB-019`, `EXP-WEB-021`, `EXP-WEB-029`, `EXP-WEB-032`, `EXP-WEB-039`, `EXP-WEB-045`, and Zerdinals `?cursor=`/`?order=newest` forwarding in `EXP-WEB-046`.
+3. **External Wallet Extension Approval (`8 OPEN` items):** `EXP-EXT-001..008` in `bitcoinuniverseio/wallet#399`.
+4. **Native iOS App Scope (`1 OPEN` item):** `EXP-IOS-005` (outside the `mempool` web repository).
