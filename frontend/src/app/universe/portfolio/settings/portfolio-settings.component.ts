@@ -5,6 +5,7 @@
  */
 
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { PortfoliosStore } from '../stores/portfolios.store';
 import { PortfolioVaultService } from '../stores/vault.service';
 
@@ -21,9 +22,10 @@ import { PortfolioVaultService } from '../stores/vault.service';
         @if (store.vaultKind() === 'unlocked') {
           <details>
             <summary i18n="@@universe.portfolio.settings.change-passphrase">Change passphrase</summary>
+            <label for="settings-current-pass"><span i18n="@@universe.portfolio.settings.current-passphrase">Current passphrase</span><input id="settings-current-pass" #currentPass type="password" autocomplete="current-password" placeholder="Enter current passphrase" /></label>
             <label for="settings-new-pass"><span i18n="@@universe.portfolio.settings.new-passphrase">New passphrase</span><input id="settings-new-pass" #newPass type="password" autocomplete="new-password" placeholder="At least 8 characters" /></label>
             <label for="settings-confirm-pass"><span i18n="@@universe.portfolio.settings.confirm-passphrase">Confirm new passphrase</span><input id="settings-confirm-pass" #confirmPass type="password" autocomplete="new-password" placeholder="Repeat new passphrase" /></label>
-            <button type="button" (click)="changePassphrase(newPass.value, confirmPass.value)" i18n="@@universe.portfolio.settings.change">Change</button>
+            <button type="button" (click)="changePassphrase(newPass.value, confirmPass.value, currentPass.value)" i18n="@@universe.portfolio.settings.change">Change</button>
           </details>
           <div class="row">
             <button type="button" (click)="exportBackup()" i18n="@@universe.portfolio.settings.export">Export encrypted backup (.universe-portfolio)</button>
@@ -70,7 +72,12 @@ import { PortfolioVaultService } from '../stores/vault.service';
       </section>
 
       @if (message(); as message) {
-        <p class="status" role="status">{{ message }}</p>
+        <div class="row">
+          <p class="status" role="status">{{ message }}</p>
+          @if (restoredReady()) {
+            <button type="button" class="primary" (click)="openRestoredPortfolio()">Open portfolio</button>
+          }
+        </div>
       }
     </div>
   `,
@@ -97,15 +104,18 @@ import { PortfolioVaultService } from '../stores/vault.service';
 export class PortfolioSettingsComponent {
   readonly store = inject(PortfoliosStore);
   private readonly vault = inject(PortfolioVaultService);
+  private readonly router = inject(Router, { optional: true });
 
   private readonly messageSignal = signal('');
   private readonly downloadUrlSignal = signal('');
+  private readonly restoredReadySignal = signal(false);
   private downloadNameValue = 'portfolio-backup.universe-portfolio';
   private pendingImport: unknown = null;
   private importFileVersion = 0;
 
   readonly message = this.messageSignal.asReadonly();
   readonly downloadUrl = this.downloadUrlSignal.asReadonly();
+  readonly restoredReady = this.restoredReadySignal.asReadonly();
 
   private readonly destroyRef = inject(DestroyRef);
   private exportVersion = 0;
@@ -136,7 +146,20 @@ export class PortfolioSettingsComponent {
     );
   }
 
-  protected async changePassphrase(value: string, confirm?: string): Promise<void> {
+  protected async changePassphrase(value: string, confirm?: string, current?: string): Promise<void> {
+    if (current !== undefined) {
+      if (!current) {
+        this.messageSignal.set('Enter your current passphrase before changing it.');
+        return;
+      }
+      if (typeof this.vault.unlock === 'function') {
+        const verified = await this.vault.unlock(current);
+        if (!verified) {
+          this.messageSignal.set('Current passphrase did not match. Your vault was not changed.');
+          return;
+        }
+      }
+    }
     if (value.length < 8) {
       this.messageSignal.set($localize`:@@universe.portfolio.settings.passphrase-short:Use at least 8 characters.`);
       return;
@@ -153,11 +176,18 @@ export class PortfolioSettingsComponent {
     }
   }
 
+  private applicationReleaseStamp(): string {
+    const env = typeof window !== 'undefined' ? (window as any).__env : undefined;
+    const version = typeof env?.PACKAGE_JSON_VERSION === 'string' && env.PACKAGE_JSON_VERSION ? env.PACKAGE_JSON_VERSION : '3.3.1';
+    const commit = typeof env?.GIT_COMMIT_HASH === 'string' && env.GIT_COMMIT_HASH ? env.GIT_COMMIT_HASH : '';
+    return commit ? `v${version}-${commit}` : `v${version}`;
+  }
+
   protected async exportBackup(): Promise<void> {
     this.clearDownload();
     const version = this.exportVersion;
     try {
-      const backup = await this.vault.exportEncrypted();
+      const backup = await this.vault.exportEncrypted(this.applicationReleaseStamp());
       if (version !== this.exportVersion || this.destroyRef.destroyed || this.store.vaultKind() !== 'unlocked') return;
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       this.downloadUrlSignal.set(URL.createObjectURL(blob));
@@ -171,6 +201,7 @@ export class PortfolioSettingsComponent {
   protected async importFile(event: Event): Promise<void> {
     const version = ++this.importFileVersion;
     this.pendingImport = null;
+    this.restoredReadySignal.set(false);
     this.messageSignal.set('');
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -193,19 +224,31 @@ export class PortfolioSettingsComponent {
       const result = await this.vault.importEncrypted(this.pendingImport, passphrase);
       this.pendingImport = null;
       await this.store.reload();
+      this.restoredReadySignal.set(true);
       this.messageSignal.set(
         $localize`:@@universe.portfolio.settings.import-ok:Imported ${result.importedRecords}:count: encrypted record(s); the vault was validated before replacing anything.`,
       );
     } catch (error) {
+      this.restoredReadySignal.set(false);
       this.messageSignal.set(
         error instanceof Error ? error.message : 'The import failed; local data is unchanged.',
       );
     }
   }
 
+  protected openRestoredPortfolio(): void {
+    const active = typeof this.store.activePortfolioId === 'function' ? this.store.activePortfolioId() : null;
+    void this.router?.navigate(active ? ['/portfolio', 'p', active] : ['/portfolio']);
+  }
+
   protected async wipe(): Promise<void> {
     await this.vault.wipe();
-    await this.store.reload();
+    this.restoredReadySignal.set(false);
+    if (typeof this.store.initialize === 'function') {
+      await this.store.initialize();
+    } else {
+      await this.store.reload();
+    }
     this.messageSignal.set($localize`:@@universe.portfolio.settings.deleted:All local portfolio data was deleted from this browser.`);
   }
 }

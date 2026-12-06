@@ -244,10 +244,10 @@ import { IntelligenceApiService } from './intelligence-api.service';
           <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleSimulation()">Load Sample</button>
         </div>
         <label for="execution-script">Script hex</label>
-        <input id="execution-script" class="form-control font-monospace" [(ngModel)]="scriptInput" (ngModelChange)="invalidateResults()">
+        <input id="execution-script" class="form-control font-monospace" [(ngModel)]="simulateScriptInput" (ngModelChange)="invalidateResults()">
         <label for="execution-witness" class="mt-3">Initial stack items (one hexadecimal item per line)</label>
         <textarea id="execution-witness" class="form-control font-monospace" [(ngModel)]="witnessInput" (ngModelChange)="invalidateResults()"></textarea>
-        <button class="btn btn-primary mt-3" [disabled]="loading || !scriptInput.trim()" (click)="simulate()">Run stack trace</button>
+        <button class="btn btn-primary mt-3" [disabled]="loading || !simulateScriptInput.trim()" (click)="simulate()">Run stack trace</button>
         <p class="mt-3">Standalone legacy stack tracing. Signatures, timelocks and wrapped output programs require transaction context and are rejected by this form.</p>
         <div *ngIf="simulationResult" class="mt-3">
           <p>{{ simulationResult.scope }}</p>
@@ -279,8 +279,8 @@ import { IntelligenceApiService } from './intelligence-api.service';
           <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTaproot()">Load Sample</button>
         </div>
         <label for="taproot-descriptor">Public tr(...) descriptor</label>
-        <textarea id="taproot-descriptor" class="form-control font-monospace" [(ngModel)]="descriptorInput" (ngModelChange)="invalidateResults()"></textarea>
-        <button class="btn btn-primary mt-3" [disabled]="loading || !descriptorInput.trim()" (click)="parseDescriptor()">Inspect Taproot descriptor</button>
+        <textarea id="taproot-descriptor" class="form-control font-monospace" [(ngModel)]="taprootDescriptorInput" (ngModelChange)="invalidateResults()"></textarea>
+        <button class="btn btn-primary mt-3" [disabled]="loading || !taprootDescriptorInput.trim()" (click)="parseTaprootDescriptor()">Inspect Taproot descriptor</button>
         <p class="mt-3">Derived addresses come from Bitcoin Core. Tree commitments are computed independently and compared with the derived output.</p>
         <div *ngIf="descriptorResult" class="text-break"><p>{{ descriptorResult.script_type }} · {{ descriptorResult.is_valid ? 'Valid descriptor' : 'Invalid' }}</p>
           <p *ngFor="let sample of descriptorResult.derived_samples"><code>{{ sample.address }}</code><br><code>{{ sample.script_pub_key }}</code></p>
@@ -322,7 +322,9 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   activeTab = 'script';
   readonly extraTabs = [{ id: 'transaction', label: 'Transaction input' }, { id: 'simulate', label: 'Stack execution' }, { id: 'miniscript', label: 'Miniscript' }, { id: 'taproot', label: 'Taproot tree' }];
   scriptInput = '';
+  simulateScriptInput = '';
   descriptorInput = '';
+  taprootDescriptorInput = '';
   psbtInput = '';
   witnessInput = '';
   policyInput = '';
@@ -387,7 +389,7 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   loadSampleSimulation(): void {
     this.invalidateResults();
     // OP_ADD OP_5 OP_EQUAL with stack items 2 and 3.
-    this.scriptInput = '935587';
+    this.simulateScriptInput = '935587';
     this.witnessInput = '02\n03';
   }
   loadSampleMiniscript(): void {
@@ -396,7 +398,7 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   }
   loadSampleTaproot(): void {
     this.invalidateResults();
-    this.descriptorInput = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)';
+    this.taprootDescriptorInput = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)';
   }
 
   private request(source: Observable<any>, accept: (result: any) => void): void {
@@ -424,10 +426,14 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   }
   parseDescriptor(): void {
     if (!this.descriptorInput.trim()) { this.invalidateResults(); return; }
-    if (this.activeTab === 'taproot' && !this.descriptorInput.trim().startsWith('tr(')) {
+    this.request(this.api.parseDescriptor$(this.descriptorInput.trim()), result => this.descriptorResult = result);
+  }
+  parseTaprootDescriptor(): void {
+    if (!this.taprootDescriptorInput.trim()) { this.invalidateResults(); return; }
+    if (!this.taprootDescriptorInput.trim().startsWith('tr(')) {
       this.invalidateResults(); this.loadError = 'Enter a public tr(...) descriptor.'; return;
     }
-    this.request(this.api.parseDescriptor$(this.descriptorInput.trim()), result => this.descriptorResult = result);
+    this.request(this.api.parseDescriptor$(this.taprootDescriptorInput.trim()), result => this.descriptorResult = result);
   }
   inspectPsbt(): void {
     if (!this.psbtInput.trim()) { this.invalidateResults(); return; }
@@ -443,9 +449,10 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
     });
   }
   simulate(): void {
-    if (!this.scriptInput.trim()) { this.invalidateResults(); return; }
+    const hex = this.simulateScriptInput.trim() || this.scriptInput.trim();
+    if (!hex) { this.invalidateResults(); return; }
     this.request(this.http.post('/api/v1/intelligence/workbench/script/simulate', {
-      script_hex: this.scriptInput.trim(), witness: this.witnessInput.trim() ? this.witnessInput.trim().split(/\r?\n/).map(item => item.trim()) : [],
+      script_hex: hex, witness: this.witnessInput.trim() ? this.witnessInput.trim().split(/\r?\n/).map(item => item.trim()) : [],
     }), result => this.simulationResult = result);
   }
   compile(): void {

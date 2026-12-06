@@ -71,18 +71,27 @@ export class DataStudioRoutes {
         fail(res, e);
       }
     });
+    const DEFAULT_FIRST_PARTY_MCP_ORIGINS = [
+      'https://explorer.bitcoinuniverse.io',
+      'https://dev.explorer.bitcoinuniverse.io',
+    ];
     const originAllowed = (req: Request) => {
       const origin = req.get('Origin');
       if (!origin) return true;
       try {
         const u = new URL(origin);
-        const allowed = (process.env.UNIVERSE_DATA_MCP_ORIGINS ?? '').split(',').filter(Boolean);
-        return (
-          allowed.includes(origin) ||
-          (['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) &&
-            u.host === req.get('host') &&
-            ['http:', 'https:'].includes(u.protocol))
-        );
+        if (!['http:', 'https:'].includes(u.protocol)) return false;
+        const allowed = new Set([
+          ...DEFAULT_FIRST_PARTY_MCP_ORIGINS,
+          ...(process.env.UNIVERSE_DATA_MCP_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+        ]);
+        if (allowed.has(origin)) return true;
+        const forwardedHost = (req.get('x-forwarded-host') ?? '').split(',')[0].trim();
+        const requestHost = req.get('host') ?? '';
+        if (['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) && u.host === requestHost) {
+          return true;
+        }
+        return Boolean(forwardedHost && u.host === forwardedHost && u.protocol === 'https:');
       } catch {
         return false;
       }

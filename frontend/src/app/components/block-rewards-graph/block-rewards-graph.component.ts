@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Inject, Input, LOCALE_ID, OnInit } from '@angular/core';
 import { echarts, EChartsOption } from '@app/graphs/echarts';
-import { Observable } from 'rxjs';
-import { map, share, startWith, switchMap, tap } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, map, share, startWith, switchMap, tap } from 'rxjs/operators';
 import { ApiService } from '@app/services/api.service';
 import { SeoService } from '@app/services/seo.service';
 import { formatNumber } from '@angular/common';
@@ -90,16 +90,22 @@ export class BlockRewardsGraphComponent implements OnInit {
           return this.apiService.getHistoricalBlockRewards$(timespan)
             .pipe(
               tap((response) => {
+                const body = Array.isArray(response?.body) ? response.body : [];
                 this.prepareChartOptions({
-                  blockRewards: response.body.map(val => [val.timestamp * 1000, val.avgRewards / 100000000, val.avgHeight]),
-                  blockRewardsFiat: response.body.filter(val => val[this.currency] > 0).map(val => [val.timestamp * 1000, val.avgRewards / 100000000 * val[this.currency], val.avgHeight]),
+                  blockRewards: body.map(val => [val.timestamp * 1000, val.avgRewards / 100000000, val.avgHeight]),
+                  blockRewardsFiat: body.filter(val => val[this.currency] > 0).map(val => [val.timestamp * 1000, val.avgRewards / 100000000 * val[this.currency], val.avgHeight]),
                 });
                 this.isLoading = false;
               }),
               map((response) => {
                 return {
-                  blockCount: parseInt(response.headers.get('x-total-count'), 10),
+                  blockCount: parseInt(response.headers.get('x-total-count'), 10) || 0,
                 };
+              }),
+              catchError(() => {
+                this.prepareChartOptions({ blockRewards: [], blockRewardsFiat: [] });
+                this.isLoading = false;
+                return of({ blockCount: 0 });
               }),
             );
         }),

@@ -1,6 +1,19 @@
 import { execFile } from 'child_process';
+import { existsSync } from 'fs';
 import { resolve } from 'path';
 import { isPointCompressed } from 'tiny-secp256k1';
+
+function resolveWorkbenchExecutable(): string {
+  if (process.env.UNIVERSE_WORKBENCH_ENGINE) {
+    return process.env.UNIVERSE_WORKBENCH_ENGINE;
+  }
+  const suffix = process.platform === 'win32' ? '.exe' : '';
+  const candidates = [
+    resolve(__dirname, `../../../../vendor/universe-workbench-engine${suffix}`),
+    resolve(__dirname, `../../../../../rust/workbench-engine/target/release/universe-workbench-engine${suffix}`),
+  ];
+  return candidates.find((candidate) => existsSync(candidate)) || candidates[candidates.length - 1];
+}
 
 export interface CompiledPolicy {
   miniscript: string;
@@ -22,7 +35,7 @@ let active = 0;
 export async function inspectTaprootTree(descriptor: string, index: number): Promise<any> {
   if (descriptor.length > 16000 || !Number.isSafeInteger(index) || index < 0 || index >= 0x80000000) throw new CompilerError('invalid-descriptor', 'Unsupported descriptor size or derivation index.', 400);
   if (active >= 2) throw new CompilerError('compiler-busy', 'The bounded descriptor engine is busy; retry shortly.', 429);
-  const executable = process.env.UNIVERSE_WORKBENCH_ENGINE || resolve(__dirname, '../../../../../rust/workbench-engine/target/release/universe-workbench-engine' + (process.platform === 'win32' ? '.exe' : ''));
+  const executable = resolveWorkbenchExecutable();
   active++;
   try {
     return await new Promise((accept, reject) => {
@@ -53,14 +66,14 @@ export async function compilePolicy(policy: string): Promise<CompiledPolicy> {
   }
   if (depth !== 0) throw new CompilerError('invalid-policy', 'Policy parentheses are unbalanced.', 400);
   if (active >= 2) throw new CompilerError('compiler-busy', 'The bounded policy compiler is busy; retry shortly.', 429);
-  const executable = process.env.UNIVERSE_WORKBENCH_ENGINE || resolve(__dirname, '../../../../../rust/workbench-engine/target/release/universe-workbench-engine' + (process.platform === 'win32' ? '.exe' : ''));
+  const executable = resolveWorkbenchExecutable();
   active++;
   try {
     return await new Promise<CompiledPolicy>((accept, reject) => {
       const child = execFile(executable, [], { windowsHide: true, timeout: 5000, maxBuffer: 64 * 1024 }, (error, stdout) => {
         if (error) {
           if ((error as { code?: unknown }).code === 2) return reject(new CompilerError('invalid-policy', 'The pinned compiler rejected this policy or its safety/resource constraints.', 400));
-          return reject(new CompilerError('unavailable-compiler', 'The pinned Miniscript compiler could not complete. Build rust/workbench-engine or configure its executable path.', 503));
+          return reject(new CompilerError('unavailable-compiler', 'Miniscript compilation is temporarily unavailable on this deployment.', 503));
         }
         try {
           const result = JSON.parse(stdout);

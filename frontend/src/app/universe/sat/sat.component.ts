@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, Optional } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, Subject, Subscription, catchError, combineLatest, defer, distinctUntilChanged, map, of, shareReplay, startWith, switchMap } from 'rxjs';
@@ -45,6 +45,8 @@ export class SatComponent implements OnInit, OnDestroy {
 
   private visitSubscription?: Subscription;
   private readonly retrySubject = new Subject<void>();
+  private copyTimer?: ReturnType<typeof setTimeout>;
+  copiedKey: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -52,6 +54,7 @@ export class SatComponent implements OnInit, OnDestroy {
     private local: UniverseLocalService,
     private seo: SeoService,
     @Optional() private router?: Router,
+    @Optional() private cdr?: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -94,6 +97,20 @@ export class SatComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.visitSubscription?.unsubscribe();
+    if (this.copyTimer) { clearTimeout(this.copyTimer); }
+  }
+
+  copyValue(key: string, value: string): void {
+    if (!value || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) { return; }
+    void navigator.clipboard.writeText(value).then(() => {
+      this.copiedKey = key;
+      this.cdr?.markForCheck();
+      if (this.copyTimer) { clearTimeout(this.copyTimer); }
+      this.copyTimer = setTimeout(() => {
+        this.copiedKey = null;
+        this.cdr?.markForCheck();
+      }, 1800);
+    }, () => {});
   }
 
   rarityLabel(rarity: string): string {

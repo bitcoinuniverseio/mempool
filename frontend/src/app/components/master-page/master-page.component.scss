@@ -710,10 +710,18 @@ main {
 }
 
 .header-utilities {
-  display: none;
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.3rem;
   flex-shrink: 0;
+
+  @media (min-width: 768px) {
+    gap: 0.4rem;
+  }
+}
+
+.header-util-saved {
+  display: none;
 
   @media (min-width: 768px) {
     display: inline-flex;
@@ -726,7 +734,7 @@ main {
   justify-content: center;
   gap: 0.3rem;
   min-height: 36px;
-  padding: 0 0.65rem;
+  padding: 0 0.5rem;
   border-radius: var(--u-radius-md);
   border: 1px solid var(--u-border);
   background: var(--u-surface-sunken);
@@ -735,6 +743,10 @@ main {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+
+  @media (min-width: 768px) {
+    padding: 0 0.65rem;
+  }
 
   &:hover {
     background: var(--u-surface-hover);

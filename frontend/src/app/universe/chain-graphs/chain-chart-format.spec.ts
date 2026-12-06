@@ -43,14 +43,20 @@ describe('formatAxisValue', () => {
   it('humanizes bytes', () => {
     expect(formatAxisValue(1_500_000, 'bytes', doge)).toBe('1.5 MB');
     expect(formatAxisValue(512, 'bytes', doge)).toBe('512 B');
+    expect(formatAxisValue(50_000, 'bytes', doge)).toBe('50 kB');
+    expect(formatAxisValue(20_000_000, 'bytes', doge)).toBe('20 MB');
   });
 
   it('writes amounts with the ticker', () => {
     expect(formatAxisValue(12_500, 'atomic-amount', doge)).toBe('12.5k DOGE');
+    expect(formatAxisValue(300, 'atomic-amount', doge)).toBe('300 DOGE');
+    expect(formatAxisValue(200_000, 'atomic-amount', doge)).toBe('200k DOGE');
   });
 
   it('writes rates in the unit the hashrate line stated', () => {
     expect(formatAxisValue(2_000_000_000_000, 'rate', doge)).toBe('2TH/s');
+    expect(formatAxisValue(200_000_000_000_000, 'rate', doge)).toBe('200TH/s');
+    expect(formatAxisValue(100_000_000_000, 'rate', doge)).toBe('100GH/s');
     expect(formatAxisValue(5_000, 'rate', zec)).toBe('5kSol/s');
   });
 

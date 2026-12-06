@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnDestro
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { forkJoin, of, Subscription } from 'rxjs';
+import { of, Subscription } from 'rxjs';
 import { catchError, timeout } from 'rxjs/operators';
 import { SeoService } from '@app/services/seo.service';
 import { StateService } from '@app/services/state.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { healthServiceSummary, nodeHealthLabel } from '../multichain-explorer/chain-health';
 
 @Component({
   selector: 'app-system-status',
@@ -53,13 +54,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <article class="status-card" *ngFor="let chain of chains">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h3 class="mb-0">{{ chain.chain | titlecase }} ({{ chain.network }})</h3>
-              <span class="pill" [ngClass]="chain.ready ? 'pill-ready' : (chain.sync?.state === 'ready' ? 'pill-degraded' : 'pill-unavailable')">
-                {{ chain.ready ? 'Ready' : (chain.sync?.state === 'ready' ? 'Partial' : 'Degraded') }}
+              <span class="pill" [ngClass]="chainBadgeClass(chain)">
+                {{ chainBadgeLabel(chain) }}
               </span>
             </div>
             <p class="mono small mb-1" *ngIf="chain.tip?.heightAtomic">Tip: block {{ chain.tip.heightAtomic }}</p>
-            <p class="small mb-1">Node sync: {{ chain.sync?.state || 'unknown' }}</p>
-            <p class="small mb-1" *ngIf="chain.coverage">
+            <p class="small mb-1">Node: {{ chainNodeLabel(chain) }} · Services: {{ chainServiceLabel(chain) }}</p>
+            <p class="small mb-1" *ngIf="chain.health">
+              Read paths: confirmed {{ chain.health.confirmed?.availability || 'unknown' }}, address {{ chain.health.address?.availability || 'unknown' }}, mempool {{ chain.health.mempool?.state || 'unknown' }}
+            </p>
+            <p class="small mb-1" *ngIf="!chain.health && chain.coverage">
               History: confirmed {{ chain.coverage.confirmedHistory || 'unknown' }}, address {{ chain.coverage.addressHistory || 'unknown' }}, protocols {{ chain.coverage.protocolHistory || 'unknown' }}
             </p>
             <p class="small text-muted mb-0" *ngIf="chain.degradedReasons?.length">
@@ -143,10 +147,38 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
   sources: any[] = [];
   capabilities: any = null;
   capabilityEntries: Array<{ label: string; state: string; detail: string | null; updated: string | null }> = [];
-  private sub?: Subscription;
+  private subs: Subscription[] = [];
+  private pendingProbes = 0;
 
   get readySourceCount(): number {
     return this.sources.filter((s) => s?.ready).length;
+  }
+
+  chainNodeLabel(chain: any): string {
+    return nodeHealthLabel(chain);
+  }
+
+  chainServiceLabel(chain: any): string {
+    return healthServiceSummary(chain);
+  }
+
+  chainBadgeClass(chain: any): string {
+    const node = nodeHealthLabel(chain);
+    const allHealthy = chain?.ready === true
+      && chain?.health?.summary?.servicesReady === true
+      && chain?.health?.address?.availability === 'ready'
+      && chain?.health?.confirmed?.availability === 'ready'
+      && node === 'Synced';
+    if (allHealthy) return 'pill-ready';
+    if (node === 'Synced' || node === 'Syncing') return 'pill-degraded';
+    return 'pill-unavailable';
+  }
+
+  chainBadgeLabel(chain: any): string {
+    const cls = this.chainBadgeClass(chain);
+    if (cls === 'pill-ready') return 'Ready';
+    if (cls === 'pill-degraded') return 'Node synced, services degraded';
+    return 'Unavailable';
   }
 
   constructor(
@@ -162,23 +194,41 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
     this.refresh();
   }
 
-  refresh(): void {
-    this.sub?.unsubscribe();
-    this.loading = true;
-    this.cdr.markForCheck();
-    this.sub = forkJoin({
-      chains: this.http.get<any[]>('/api/v1/chains').pipe(timeout({ first: 10000 }), catchError(() => of([]))),
-      sources: this.http.get<any>('/api/v1/universe/sources').pipe(timeout({ first: 10000 }), catchError(() => of({ sources: [] }))),
-      capabilities: this.http.get<any>('/api/v1/capabilities').pipe(timeout({ first: 10000 }), catchError(() => of(null))),
-    }).subscribe(({ chains, sources, capabilities }) => {
-      this.chains = Array.isArray(chains) ? chains : [];
-      this.sources = Array.isArray(sources?.sources) ? sources.sources : [];
-      this.capabilities = capabilities;
-      this.capabilityEntries = this.buildCapabilityEntries(capabilities);
-      this.checkedAt = new Date().toLocaleTimeString();
+  private clearSubs(): void {
+    for (const s of this.subs) s.unsubscribe();
+    this.subs = [];
+  }
+
+  private markProbeDone(): void {
+    this.pendingProbes = Math.max(0, this.pendingProbes - 1);
+    this.checkedAt = new Date().toLocaleTimeString();
+    if (this.pendingProbes === 0) {
       this.loading = false;
-      this.cdr.markForCheck();
-    });
+    }
+    this.cdr.markForCheck();
+  }
+
+  refresh(): void {
+    this.clearSubs();
+    this.loading = true;
+    this.pendingProbes = 3;
+    this.cdr.markForCheck();
+
+    this.subs.push(
+      this.http.get<any[]>('/api/v1/chains').pipe(timeout({ first: 8000 }), catchError(() => of([]))).subscribe((chains) => {
+        this.chains = Array.isArray(chains) ? chains : [];
+        this.markProbeDone();
+      }),
+      this.http.get<any>('/api/v1/universe/sources').pipe(timeout({ first: 8000 }), catchError(() => of({ sources: [] }))).subscribe((sources) => {
+        this.sources = Array.isArray(sources?.sources) ? sources.sources : [];
+        this.markProbeDone();
+      }),
+      this.http.get<any>('/api/v1/capabilities').pipe(timeout({ first: 8000 }), catchError(() => of(null))).subscribe((capabilities) => {
+        this.capabilities = capabilities;
+        this.capabilityEntries = this.buildCapabilityEntries(capabilities);
+        this.markProbeDone();
+      }),
+    );
   }
 
   private buildCapabilityEntries(cap: any): Array<{ label: string; state: string; detail: string | null; updated: string | null }> {
@@ -192,11 +242,11 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
       label: labels[key] || key,
       state: feat?.state || 'unknown',
       detail: feat?.degradedReason || (feat?.indexedTip != null ? `Indexed to block ${feat.indexedTip}` : null),
-      updated: feat?.lastSuccessfulUpdate || null,
+      updated: feat?.lastSuccessfulUpdate || cap?.generatedAt || null,
     }));
   }
 
   ngOnDestroy(): void {
-    this.sub?.unsubscribe();
+    this.clearSubs();
   }
 }

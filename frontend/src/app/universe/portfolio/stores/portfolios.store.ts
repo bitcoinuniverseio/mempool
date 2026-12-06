@@ -101,6 +101,9 @@ export class PortfoliosStore implements OnDestroy {
 
   async reload(): Promise<void> {
     const version = this.projectionVersion;
+    if (this.vault.isUnlocked() && this._vaultKind() !== 'unlocked') {
+      this._vaultKind.set('unlocked');
+    }
     const entries = await this.vault.listByType(PORTFOLIO_RECORD);
     const portfolios = entries
       .map((entry) => entry.value as LocalPortfolio)

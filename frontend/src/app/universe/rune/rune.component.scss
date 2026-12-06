@@ -69,4 +69,33 @@
   .mint dd {
     font-variant-numeric: tabular-nums;
   }
+
+  .copyable-value {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .copy-inline-btn {
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--u-radius-sm);
+    border: 1px solid var(--u-border-strong);
+    background: var(--u-surface-raised);
+    color: var(--u-text-primary);
+    font-size: var(--u-text-xs);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--u-brand);
+      color: var(--u-brand);
+    }
+  }
+
+  .mint-checked-height {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--u-text-primary);
+  }
 }

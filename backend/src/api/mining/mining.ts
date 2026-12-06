@@ -33,6 +33,8 @@ class Mining {
   private poolStatInflight = new Map<string, Promise<object>>();
   private blockSizeWeightCache = new Map<string, { value: { sizes: any[]; weights: any[] }; expiresAt: number }>();
   private blockSizeWeightInflight = new Map<string, Promise<{ sizes: any[]; weights: any[] }>>();
+  private blockRewardsCache = new Map<string, { value: any; expiresAt: number }>();
+  private blockRewardsInflight = new Map<string, Promise<any>>();
 
   private blocksPriceIndexingRunning = false;
   public lastHashrateIndexingDate: number | null = null;
@@ -82,10 +84,29 @@ class Mining {
    * Get historical block rewards
    */
   public async $getHistoricalBlockRewards(interval: string | null = null): Promise<any> {
-    return await BlocksRepository.$getHistoricalBlockRewards(
+    const key = interval ?? '__all__';
+    const cached = this.blockRewardsCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.value;
+    }
+    const inflight = this.blockRewardsInflight.get(key);
+    if (inflight) {
+      return inflight;
+    }
+    const job = BlocksRepository.$getHistoricalBlockRewards(
       this.getTimeRange(interval),
       Common.getSqlInterval(interval)
-    );
+    ).then((value) => {
+      this.blockRewardsCache.set(key, {
+        value,
+        expiresAt: Date.now() + Mining.MINING_QUERY_CACHE_TTL_MS,
+      });
+      return value;
+    }).finally(() => {
+      this.blockRewardsInflight.delete(key);
+    });
+    this.blockRewardsInflight.set(key, job);
+    return job;
   }
 
   /**

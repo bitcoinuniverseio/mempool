@@ -63,7 +63,7 @@
     <app-search-form class="site-search" location="top" [activeChain]="activeChain" (searchTriggered)="collapse()"></app-search-form>
 
     <div class="header-utilities">
-      <a class="header-util-btn" [routerLink]="['/saved']" aria-label="Saved bookmarks" title="Saved in this browser">
+      <a class="header-util-btn header-util-saved" [routerLink]="['/saved']" aria-label="Saved bookmarks" title="Saved in this browser">
         <span aria-hidden="true">★</span>
         <span class="util-badge" *ngIf="(bookmarkCount$ | async) as count">{{ count }}</span>
       </a>
@@ -77,7 +77,7 @@
           <span aria-hidden="true">⋮⋮⋮</span>
         </button>
         <div ngbDropdownMenu class="ecosystem-menu">
-          <a ngbDropdownItem href="https://explorer.bitcoinuniverse.io" rel="noopener">Universe Explorer (current)</a>
+          <a ngbDropdownItem [routerLink]="['/']">Universe Explorer (Home)</a>
           <a ngbDropdownItem href="https://bitcoinuniverse.io" target="_blank" rel="noopener">Bitcoin Universe Home</a>
           <a ngbDropdownItem [routerLink]="['/agents']">Agents &amp; MCP Hub</a>
           <a ngbDropdownItem [routerLink]="['/system-status']">System Status</a>

@@ -119,25 +119,37 @@ export class DataStudioComponent implements OnInit, OnDestroy {
       this.runQuery();
     }
   }
-  formatSampleCall(raw: unknown): string {
+  private normalizeMcpPayload(raw: unknown, id = 1): Record<string, unknown> | null {
+    let parsed: unknown = raw;
     if (typeof raw === 'string') {
       try {
-        return JSON.stringify(JSON.parse(raw), null, 2);
+        parsed = JSON.parse(raw);
       } catch {
-        return raw;
+        return null;
       }
     }
-    try {
-      return JSON.stringify(raw, null, 2);
-    } catch {
-      return String(raw ?? '');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null;
     }
+    const obj = parsed as Record<string, unknown>;
+    return {
+      jsonrpc: '2.0',
+      id: typeof obj['id'] === 'string' || typeof obj['id'] === 'number' ? obj['id'] : id,
+      ...obj,
+    };
+  }
+  formatSampleCall(raw: unknown): string {
+    const normalized = this.normalizeMcpPayload(raw);
+    if (normalized) {
+      return JSON.stringify(normalized, null, 2);
+    }
+    return typeof raw === 'string' ? raw : String(raw ?? '');
   }
   copyMcpPayload(tool: any, mode: 'json' | 'curl', endpoint: string): void {
     const formatted = this.formatSampleCall(tool?.sampleCall);
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://explorer.bitcoinuniverse.io';
     const text = mode === 'curl'
-      ? `curl -sS -X POST "${origin}${endpoint || '/api/v1/data/mcp/rpc'}" -H "Content-Type: application/json" -d '${formatted.replace(/\s+/g, ' ').trim()}'`
+      ? `curl -sS -X POST "${origin}${endpoint || '/api/v1/data/mcp/rpc'}" -H "Content-Type: application/json" -H "Accept: application/json" -d '${formatted.replace(/\s+/g, ' ').trim()}'`
       : formatted;
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).catch(() => undefined);
@@ -151,10 +163,8 @@ export class DataStudioComponent implements OnInit, OnDestroy {
   runMcpTool(tool: any): void {
     const name = tool?.name;
     if (!name) return;
-    let payload: unknown;
-    try {
-      payload = typeof tool.sampleCall === 'string' ? JSON.parse(tool.sampleCall) : tool.sampleCall;
-    } catch {
+    const payload = this.normalizeMcpPayload(tool.sampleCall, Date.now());
+    if (!payload) {
       this.mcpResults = {
         ...this.mcpResults,
         [name]: { running: false, error: 'Sample payload is not valid JSON.' },
