@@ -184,7 +184,7 @@ Work in verified batches. Reproduce current behavior before changing it. Priorit
 ### P2: finish and polish the full experience
 
 - Make typography, spacing, color, cards, data tables, charts, loading states, empty states, error states, tooltips, dialogs, menus, and responsive controls coherent.
-- Preserve the established Universe Explorer design system and exact visual semantics. Read \`docs/product/DESIGN-SYSTEM.md\` and \`frontend/src/styles/_universe-tokens.scss\`. Do not import the Bitcoin Universe Core palette or older Open Group themes without a product-approved reason.
+- Preserve the established Universe Explorer design system and exact visual semantics. Read \`docs/product/DESIGN-SYSTEM.md\` and \`frontend/src/styles/_universe-tokens.scss\`. Use the current shared pink-forward Universe design tokens in docs/product/DESIGN-SYSTEM.md and frontend/src/styles/_universe-tokens.scss. Do not introduce a separate ultramarine palette or revive older Open Group themes.
 - Maintain light, dark, and forced-contrast modes. Fix invisible text, low contrast, clipped controls, overflow, keyboard traps, missing headings/skip links, broken ARIA state, and inaccessible popovers.
 - Use authentic logos and official assets only. Do not fabricate official protocol, mining-pool, or partner branding.
 - Prefer meaningful visuals and concise labels over dense technical prose. Keep technical detail available in contextual disclosures and developer documentation.
@@ -282,7 +282,7 @@ Treat these as responsive mobile web issues only:
 
 ### 5.4 Chrome Extension
 
-The Chrome Extension Shared Drive tracker currently contains no issue records, only an empty template. During execution:
+Historical initial snapshot (superseded by Section 12): the first read found an empty template. The refreshed live tracker now contains eight open EXP-EXT records; preserve the earlier observation as history, but use the current tracker state below. During execution:
 
 1. Locate and identify the actual Explorer-related extension, its repository, store listing, release channel, owner, source version, permission model, and relationship to the Universe Wallet extension.
 2. Do not assume that the wallet extension is an Explorer extension. Do not create a second extension or duplicate an existing wallet feature.
@@ -548,3 +548,182 @@ Record:
   - `landscape-844x390` (`844x390`): 0 page errors, 0 horizontal overflow, `Synced`, 28 blocks.
   - Theme cycling (`Light` -> `Dark` -> `Contrast` at `1440x900`): 36 live blocks preserved across all 3 modes, 0 horizontal overflow, 0 page errors.
 - **Lifecycle Transition (2026-12-06):** Moved back from `prompts/tasks/active/` to `prompts/tasks/pending/` per Section 1 / Section 10 because remaining closeout items require external user/admin actions: (1) Google Drive `gdrive` OAuth reconnect for Shared Drive QA tracker writeback, and (2) GitHub Actions re-enablement / admin merge for PR #197 (`develop` -> `main`).
+
+
+## 12. Preparation refresh — 2026-12-06 14:10 Asia/Bangkok
+
+This append-only refresh supersedes the numerical QA snapshot in Sections 3.7 and 5.1–5.4. It preserves all earlier discoveries, IDs, timestamps, decisions, and execution handoffs. The three Shared Drive trackers remain the authoritative issue records. This preparation refresh did not change application code or write to the Shared Drive; Drive read access was available, but write permission remains unverified and the prior handoff reports that Drive OAuth must be reconnected before tracker updates.
+
+### 12.1 Current Shared Drive QA snapshot
+
+Current counts from the live tracker documents:
+
+- HomePage/LandingPage: 23 records; 15 OPEN and 8 VERIFIED FIXED.
+- Web App: 61 EXP-WEB records; 54 OPEN and 7 VERIFIED FIXED.
+- Mobile Safari/responsive web: 8 historical EXP-IOS records; 7 OPEN and 1 VERIFIED FIXED. There is no native iOS app in this product scope; treat these as mobile-web defects only.
+- Chrome Extension: 8 OPEN records and no verified fixes. The earlier statement that the tracker was empty is superseded.
+- Total: 84 OPEN records and 16 VERIFIED FIXED records. Open priority distribution: P0 = 2, P1 = 38, P2 = 37, P3 = 7.
+
+Verified-fixed IDs currently recorded in the trackers:
+
+- HomePage/LandingPage: EXP-HP-002, EXP-HP-005, EXP-HP-006, EXP-HP-010, EXP-HP-011, EXP-HP-014, EXP-HP-016, EXP-HP-017.
+- Web App: EXP-WEB-008, EXP-WEB-028, EXP-WEB-031, EXP-WEB-038, EXP-WEB-040, EXP-WEB-047, EXP-WEB-052.
+- Mobile Safari: EXP-IOS-003.
+- Chrome Extension: none.
+
+The two P0 blockers remain EXP-WEB-001 (Bitcoin address-index/read-path failures, including 502 evidence) and EXP-WEB-002 (27 of 31 protocol indexers reported unavailable). They must be treated as release blockers until the real user-facing paths and the relevant Universe-owned indexers are independently healthy.
+
+### 12.2 Newly added or corrected open records
+
+The original task backlog contains detailed descriptions for earlier IDs. Add these newer records to the implementation matrix; use each tracker entry for its original discovery timestamp, full reproduction steps, screenshots, and evidence.
+
+HomePage/LandingPage:
+
+- EXP-HP-019 — P3: correct the hero copy/spacing and eliminate the blank or unhelpful cold-load state with a lightweight first-paint skeleton.
+- EXP-HP-020 — P1: fix theme preference persistence and initial theme flash; apply the selected theme before application boot and keep the control usable on mobile and direct navigation.
+- EXP-HP-021 — P2: system status can report green while Bitcoin/Zcash address-index dependencies are failing. Readiness must reflect real user-facing read paths, freshness, and indexer state; stale or unavailable sources must never appear healthy.
+- EXP-HP-022 — P1: capabilities/status data is slow or unstable (tracker evidence includes 502 and 15–48 second responses). Remove serial blocking from the status page, parallelize independent probes, cache only with visible freshness, enforce bounded timeouts, and never expose raw internal provider keys or configuration.
+- EXP-HP-023 — P2: restore a clear mobile ecosystem switcher and correct cross-product/home destinations. Use official app icons and short labels; do not route the Explorer home action to an unrelated or incorrect destination.
+
+Web App:
+
+- EXP-WEB-051 — P1: Script Workbench state leaks between tabs/inputs and raw internal error/build details can reach the user. Isolate component state, return structured safe errors, and keep build/runtime instructions server-side.
+- EXP-WEB-052 — VERIFIED FIXED: retain the historical verification record; reopen only if a production regression is demonstrated.
+- EXP-WEB-053 — P2: improve Portfolio Intelligence layout, onboarding, portfolio switching, and privacy masking. Coordinate with the canonical Core portfolio task before adding new portfolio storage or account flows.
+- EXP-WEB-054 — P2: correct Dogecoin mining chart units, wording, and numeric precision; never label values with the wrong unit or silently round away meaningful values.
+- EXP-WEB-055 — P1: fix mining-chart axis formatting that can misstate values by 10×–100× and remove duplicate/incorrect interval labels. Validate chart values against the API payload, not just the visual appearance.
+- EXP-WEB-056 — P1: Miniscript/transaction workbench paths can return 503 because the required deterministic compiler/runtime is unavailable, and internal Rust build instructions can leak into user-facing errors. Ship or correctly gate the supported engine and return concise actionable errors.
+- EXP-WEB-057 — P1: mining size/weight chart paths can return 502 and block-reward charts can stall. Repair the root data path, bounded loading, empty/error states, and verify against live API data.
+- EXP-WEB-058 — P2: do not display unavailable portfolio prices as $0 or anonymous/unavailable rows as real values; make Zcash and other unsupported-source empty states explicit and honest.
+- EXP-WEB-059 — P2: repair Manage/Settings form styling, validation, persistence, and visible success/error states; do not simulate saves.
+- EXP-WEB-060 — P1: MCP Playground requests are rejected for the Explorer origin and the generated payload is not valid JSON-RPC 2.0 (missing required envelope fields/ID). Correct the client payload and exact origin allowlist; keep the endpoint read-only and aligned with the documented Streamable HTTP transport.
+- EXP-WEB-061 — P2: fix documentation dark-mode contrast, missing WebSocket endpoint guidance, heading/typography defects, and other readability issues without adding unnecessary prose.
+
+Chrome Extension:
+
+- EXP-EXT-001 — P1: there is no confirmed standalone Explorer extension. Decide on a companion experience inside the existing Universe Wallet Manifest V3 extension; do not create a second extension without an explicit product/owner decision.
+- EXP-EXT-002 — P1: add a versioned, user-initiated, read-only Wallet provider connection to Explorer where the supported provider contract permits it.
+- EXP-EXT-003 — P1: Explorer host permissions/origin allowlisting must be handled by the Wallet extension owner, not changed unilaterally in this repository.
+- EXP-EXT-004 — P2: normalize provider error semantics (locked, unsupported method, rejected permission, unavailable provider) and never present a failed connection as success.
+- EXP-EXT-005 — P3: improve quick lookup/shortcut and context-aware open-in-Explorer behavior while preserving the user's current tab and navigation.
+- EXP-EXT-006 — P2: support an explicit review handoff between Explorer's transaction/script workbench and Wallet's PSBT flow only if the Wallet owner approves. Signing and key operations remain inside Wallet with explicit user confirmation.
+- EXP-EXT-007 — P1: define explicit read-only scopes for Bitcoin, Dogecoin, Zcash, and supported protocol assets; do not infer permissions from a generic connected state.
+- EXP-EXT-008 — P1: add coherent Wallet-to-Explorer deep links and cross-product navigation in the Wallet extension, owned and released by the Wallet maintainer.
+
+### 12.3 Live production and repository state observed during this refresh
+
+A read-only production probe from the authorized Mac48 environment returned HTTP 200 for the root page, /system-status, /agents, /llms.txt, /AGENTS.md, /openapi.json, /api/v1/backend-info, and /api/docs (the API docs route resolves through its redirect). These responses confirm that the public app and machine-readable discovery surfaces are reachable; they do not prove that every feature or data provider is healthy.
+
+Important live observations:
+
+- GET /api/v1/backend-info reported backend commit a5dc3f258 and a Bitcoin node tip of 978983 blocks/headers, initialBlockDownload=false, and verificationProgress=1.
+- A separate GET /api/v1/chains/bitcoin?network=mainnet returned HTTP 200 but reported ready=false and sync.state=unavailable. This conflicts with the backend-info response and the earlier 10/10 readiness-poll handoff. It was a single probe, not a conclusive regression diagnosis: repeat bounded consecutive probes, inspect the source/indexer health, and reconcile both APIs before declaring the chain ready.
+- GET /api/v1/capabilities returned HTTP 200 but took approximately 8.55 seconds in this probe. That is still too slow for the status/landing experience and does not close EXP-HP-022.
+- The current Drive tracker still leaves EXP-WEB-001 and EXP-WEB-002 open. Do not close either based on a PR description or an earlier successful probe.
+
+Existing implementation and lifecycle state:
+
+- The Explorer application source repository is bitcoinuniverseio/mempool. The local authorized checkout is /Users/miguelmirpuricasal/Universe/mempool/mempool, on feat/2026-12-06-explorer-product-evolution at f5dff1a, with a clean working tree at inspection.
+- PR #197 is already open: https://github.com/bitcoinuniverseio/mempool/pull/197. It targets develop from feat/2026-12-06-explorer-product-evolution, is 9 commits ahead, and contains 135 changed files (+3,459 / -408). It is reported mergeable, but has no review approvals and its current status-check rollup/workflow-run view is empty.
+- PR comments report that GitHub Actions was disabled (HTTP 422) and that Google Drive OAuth needed reconnection. The current connected Drive integration allowed reading the trackers, but writeback was not tested; treat write permission as unverified. Restore the repository's authorized self-hosted CI and required checks before merge. Do not switch to GitHub-hosted runners.
+- PR comments report frontend deployment commit 35cb68ad1 and backend deployment commit a5dc3f258 on the production indexer host. The live backend-info response confirms a5dc3f258. The PR head f5dff1a is not thereby proven deployed or merged.
+- develop contains the pending-task handoff commit 19657ba; main remains at the older 6ec0fef snapshot. The task is currently PENDING in prompts/tasks/pending. The feature branch and PR already exist: do not create a duplicate branch, duplicate PR, or duplicate task. First reconcile PR #197, its complete diff, deployments, reviews, checks, and the latest handoff; continue that work where appropriate.
+- The previous execution handoff records a transition back to PENDING while awaiting Drive write OAuth and CI/PR merge. Preserve that dated history. Move the existing task to active only when the next execution pass actually resumes it and has reconciled the open PR.
+
+### 12.4 Cross-repository work, dependencies, and ownership boundaries
+
+The following are related tasks, not permission to duplicate their implementation:
+
+- Core has a sibling pending Explorer orchestration task: https://github.com/bitcoinuniverseio/core/blob/main/prompts/tasks/pending/2026-12-06-universe-explorer-evidence-first-agent-native-product-evolution.md. The mempool repository remains the source repository for Explorer application code. Coordinate shared product/API decisions with the Core task; do not create competing implementations.
+- Core owns the cross-product portfolio/workspace direction. Reconcile with https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/pending/2026-12-05-bitcoinuniverse-portfolio-workflows-integrations-and-web-chrome-evolution.md. Explorer should supply chain-specific, read-only evidence and deep links; do not create a second canonical portfolio, wallet vault, account system, or backup system.
+- Core's social share-card work is already active: https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/active/2026-11-30-bitcoinuniverse-social-share-cards-redesign.md. Reuse the shared renderer/assets and coordinate; do not build a competing OG/share-card system.
+- Core's Bitmap/OP-20 market and holder-recovery work is pending: https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/pending/2026-12-05-bitcoinuniverse-bitmap-market-op20-holders-recovery-and-agent-native-evolution.md. Explorer may present verified chain evidence and links, but must not duplicate its market/indexer ownership.
+- bitcoinuniverseio/backend-apis is the authoritative protocol overlay/provider registry for Explorer integrations. Its pending/active task folders did not show a separate implementation task during this review. Reuse its provider contracts and operational guidance; do not create a competing protocol overlay in mempool.
+- Wallet issue #399 remains the owner-controlled Chrome-extension integration gate: https://github.com/bitcoinuniverseio/wallet/issues/399. Wallet Pass20 and Pass21 are pending, and its final integration/payments/Chrome release task is active. The Wallet maintainer is King/Ordinal King. Do not modify the Wallet repository, manifest, permissions, provider API, or Chrome Web Store release from this Explorer task. Coordinate through the owner and issue #399.
+- The extension tracker references Wallet extension version 1.7.5.8, while current Wallet documentation/tasks refer to 2.0.14. Reconcile installed, submitted, and published versions and the actual provider contract before designing integration. The Wallet README reports that protocol authorization is still gated; do not claim support for any protocol/scope without current release evidence.
+- No native iOS app is in scope. Keep the seven open EXP-IOS items as mobile Safari/responsive-web QA only.
+
+### 12.5 Architecture, integration, data, and design corrections
+
+These rules are mandatory and supersede any conflicting older wording in this task:
+
+- Use Universe-owned nodes, indexers, databases, and backend-apis providers as the authoritative source for all blockchain and protocol data. Do not use Mempool.space, Blockstream Esplora, UniSat, Hiro, public Ordinals APIs, or other public explorers as production chain-data fallbacks. Third-party marketplace/metadata or fiat-price providers may be evaluated only as optional non-authoritative enrichment where explicitly permitted, licensed, cached, attributed, and labelled with source/freshness.
+- backend-apis is the protocol overlay and provider registry. Explorer must consume its stable contracts rather than duplicating its indexer clients, provider health model, or protocol registry inside the Mempool fork.
+- Keep the product agent-native without adding in-app LLM inference. Prefer deterministic, bounded, read-only APIs and tools with explicit permissions, progress, cancellation, provenance, and verifiable outcomes. No private keys, seeds, custody, or signing in Explorer.
+- MCP follows the documented 2025-03-26 Streamable HTTP transport: POST only, no GET transport and no server-initiated SSE. Use valid JSON-RPC 2.0 envelopes with IDs and exact origin allowlisting; do not use wildcard CORS. Align the UI, Copy JSON, Copy curl, and server contract with docs/product/DATA-STUDIO.md.
+- Evaluate A2A only through an approved shared agent-card/agent-directory contract; do not invent a competing protocol endpoint. Keep OpenAPI 3.1.1, /AGENTS.md, and /llms.txt accurate and versioned.
+- Follow the current shared pink-forward Universe design system and frontend token source. Avoid generic galaxy/space imagery, fabricated official logos, placeholder content, low-contrast dark-mode surfaces, and a separate arbitrary palette. Use official assets from the shared Universe media/B2 system.
+- Keep basic public exploration usable without an account. Monetization should be validated around developer/API access, reliable data products, and enterprise service levels; do not gate basic lookups, add custody, or introduce transaction fees. Any account-based demo/test flow must use isolated test data and never real funds or production credentials.
+
+### 12.6 Transcript and source review status
+
+- The existing preparation record identifies the Google Antigravity conversation e8d63167-3f20-4cad-8867-cd7007883aac and records that its complete indexed transcript (steps 0–140) was reviewed. Preserve the recorded decisions and do not repeat previously failed URL checks without new evidence. During this refresh, a text-file search on Mac48 did not resolve that exact ID to a local brain transcript; if execution needs further transcript detail, query the Antigravity conversation archive by exact ID using conversation_summaries.db and conversations/<conversation-id>.db.
+- No exact Explorer-domain Claude Desktop/code-mode transcript was positively identified in the current local project search. Three keyword-matching Claude JSONL sessions were unrelated OpenBot, Bitmap, and OpenClaw work and must not be treated as Explorer decisions. The sibling Core task references two historical Core sessions; consult them only for shared Core-owned work, not as a substitute for an Explorer-specific transcript.
+- The current task's repository docs and the canonical prompts AGENTS.md, CLAUDE.md, and GOOGLE.md were reviewed. Re-read them at execution start because the repositories and workflows may have changed.
+
+### 12.7 Required next execution sequence
+
+1. Read this complete task, all dated handoffs, and current pending/active/completed task directories. Reconcile the PENDING task file with PR #197 and its existing feature branch; do not duplicate work.
+2. Audit the full PR #197 diff, deployed commit identities, current production routes, and all current tracker entries. Map each of the 84 open records to existing implementation, verified fix, partial fix, or outstanding work.
+3. Resolve P0 address-index and protocol-indexer failures first. Then resolve the chain-readiness/capabilities mismatch and latency, MCP Playground contract/CORS defects, and workbench/mining/portfolio issues in priority order.
+4. Modernize the landing, web app, and mobile web against the shared pink-forward design system. Keep the Explorer evidence-first and read-only; coordinate portfolio, social cards, Bitmap/OP-20, and Wallet work with their owning tasks.
+5. For the Chrome Extension backlog, obtain Wallet-owner approval and implement only the agreed integration through the existing Wallet MV3 extension. If approval or release access is unavailable, document a precise owner handoff; do not create or publish a second extension.
+6. Restore authorized self-hosted CI and required status checks. Run targeted tests only; no full suites during deployment. Follow develop → main → production, preserve production data, and use rollback-safe releases.
+7. Independently verify every changed user flow on desktop and mobile web, every API/provider path, and any owner-approved extension flow. Only then update the matching Shared Drive tracker entries, preserving IDs, original discovery timestamps, historical evidence, and completion dates.
+8. If any blocker remains, keep the task PENDING with a dated, evidence-rich handoff. Do not clear an unverified tracker item or mark the task completed.
+
+### 12.8 Additional full reference URLs
+
+Shared Drive source of truth:
+- https://drive.google.com/drive/folders/16cfZVhOCuSdzTX1ZfEYywCp_xotw_LRu
+- https://docs.google.com/document/d/1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT/edit
+- https://docs.google.com/document/d/1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA/edit
+- https://docs.google.com/document/d/1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw/edit
+
+Explorer app, architecture, product, and operations:
+- https://github.com/bitcoinuniverseio/mempool
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/UPSTREAM.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/architecture/UNIVERSE-PROTOCOL-EXPLORER.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/architecture/ADR-PROTOCOL-OVERLAY.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/data/EXPLORER-AUTHORITY-READ-V1.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/data/ASSET-EVIDENCE.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/api/HTTP-API.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/security/THREAT-MODEL.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/operations/DEPLOYMENT.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/operations/RELEASING.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/product/EXPERIENCE-BRIEF.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/product/DESIGN-SYSTEM.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/product/PORTFOLIO-INTELLIGENCE.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/product/TRANSACTION-WORKBENCH.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/product/PROVENANCE-GRAPH.md
+- https://github.com/bitcoinuniverseio/mempool/blob/develop/docs/product/DATA-STUDIO.md
+
+Cross-repository owners and dependencies:
+- https://github.com/bitcoinuniverseio/backend-apis
+- https://github.com/bitcoinuniverseio/backend-apis/blob/main/docs/mempool-provider-operations.md
+- https://github.com/bitcoinuniverseio/core/blob/main/prompts/tasks/pending/2026-12-06-universe-explorer-evidence-first-agent-native-product-evolution.md
+- https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/pending/2026-12-05-bitcoinuniverse-portfolio-workflows-integrations-and-web-chrome-evolution.md
+- https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/active/2026-11-30-bitcoinuniverse-social-share-cards-redesign.md
+- https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/pending/2026-12-05-bitcoinuniverse-bitmap-market-op20-holders-recovery-and-agent-native-evolution.md
+- https://github.com/bitcoinuniverseio/wallet/issues/399
+- https://github.com/bitcoinuniverseio/wallet/blob/main/prompts/tasks/pending/2026-12-06-universe-wallet-pass20-product-experience-release-truth-and-ecosystem-integration.md
+- https://github.com/bitcoinuniverseio/wallet/blob/main/prompts/tasks/pending/2026-12-06-universe-wallet-pass21-unified-transaction-intent-agent-safety-and-cross-surface-experience.md
+- https://github.com/bitcoinuniverseio/wallet/blob/main/prompts/tasks/active/2026-11-29-universe-wallet-final-integration-payments-chrome-release.md
+- https://github.com/bitcoinuniverseio/mempool/pull/197
+
+Live Explorer and protocol standards:
+- https://explorer.bitcoinuniverse.io/
+- https://explorer.bitcoinuniverse.io/AGENTS.md
+- https://explorer.bitcoinuniverse.io/llms.txt
+- https://explorer.bitcoinuniverse.io/openapi.json
+- https://explorer.bitcoinuniverse.io/api/v1/backend-info
+- https://explorer.bitcoinuniverse.io/api/v1/capabilities
+- https://explorer.bitcoinuniverse.io/api/v1/chains/bitcoin?network=mainnet
+- https://explorer.bitcoinuniverse.io/api/v1/data/mcp/rpc
+- https://explorer.bitcoinuniverse.io/docs/api/rest
+- https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http
+- https://www.jsonrpc.org/specification
+- https://a2a-protocol.org/latest/specification/
+- https://spec.openapis.org/oas/v3.1.1
+- https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3
+- https://developer.chrome.com/docs/extensions/reference/api/sidePanel
