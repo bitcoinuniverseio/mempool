@@ -215,7 +215,7 @@ export class EphemeralPortfolioComponent implements OnInit {
   protected isUnpriced(summary: PortfolioV2SummaryResponse): boolean {
     const val = summary.valuation;
     if (!val || val.pricedValue === null || val.pricedValue === undefined) { return true; }
-    return (val.pricedValue === '0' || val.pricedValue === '0.00') && val.unknownValueBucket === 'present';
+    return val.state === 'unpriced' || (val.pricedHoldingCount === 0 && val.unpricedHoldingCount > 0);
   }
 
   protected eventTxid(event: PortfolioSemanticActivityPage['events'][number]): string | null {
