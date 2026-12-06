@@ -43,7 +43,7 @@ type ValueMode = 'absolute' | 'percentages';
         </label>
         <label>
           <span i18n="@@universe.portfolio.reports.values">Values</span>
-          <select #valueSelect (change)="valueMode.set($any(valueSelect.value))">
+          <select #valueSelect [value]="valueMode()" (change)="valueMode.set($any(valueSelect.value))">
             <option value="absolute" i18n="@@universe.portfolio.reports.absolute">Absolute</option>
             <option value="percentages" i18n="@@universe.portfolio.reports.pct">Percentages only</option>
           </select>
@@ -59,7 +59,7 @@ type ValueMode = 'absolute' | 'percentages';
           @if (manualRows().length > 0) {
             <p class="soft">No address-derived holdings loaded. Manual positions are listed separately below.</p>
           } @else {
-            <p class="soft" i18n="@@universe.portfolio.reports.no-data">Load portfolio data first.</p>
+            <p class="soft" i18n="@@universe.portfolio.reports.no-data">No holdings or manual positions are loaded yet. Add an account or manual position, then refresh.</p>
           }
         } @else {
           <table>
@@ -152,7 +152,7 @@ type ValueMode = 'absolute' | 'percentages';
       .builder { max-width: 720px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 14px; }
       h1 { margin: 0; font-size: 20px; }
       h2 { margin: 0 0 8px; font-size: 14px; }
-      .options { display: flex; gap: 16px; flex-wrap: wrap; }
+      .options { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
       label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
       select, button { min-height: 40px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); font: inherit; background: transparent; }
       button { cursor: pointer; }
@@ -190,6 +190,11 @@ export class ReportBuilderComponent {
   readonly savedShares = signal<PortfolioShareSummary[]>([]);
 
   constructor() {
+    effect(() => {
+      if (this.session.valuesHidden()) {
+        this.valueMode.set('percentages');
+      }
+    });
     effect(() => {
       this.portfolioId();
       this.shareLink.set('');

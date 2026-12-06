@@ -79,13 +79,16 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
       <!-- Primary region: history chart with ranges. -->
       <section class="chart-region" aria-label="Net value history">
         <div class="range-picker" role="tablist" aria-label="Chart range">
-          @for (range of ranges; track range) {
+          @for (range of ranges; track range; let idx = $index) {
             <button
               type="button"
               role="tab"
+              [attr.tabindex]="selectedRange() === range ? 0 : -1"
               [attr.aria-selected]="selectedRange() === range"
               [class.active]="selectedRange() === range"
               (click)="selectedRange.set(range)"
+              (keydown.arrowright)="stepRange($event, idx + 1)"
+              (keydown.arrowleft)="stepRange($event, idx - 1)"
             >{{ range.toUpperCase() }}</button>
           }
         </div>
@@ -339,6 +342,16 @@ export class OverviewComponent {
       ],
     };
   });
+
+  protected stepRange(event: Event, nextIndex: number): void {
+    event.preventDefault();
+    const len = this.ranges.length;
+    const target = ((nextIndex % len) + len) % len;
+    this.selectedRange.set(this.ranges[target]);
+    const list = (event.currentTarget as HTMLElement | null)?.parentElement;
+    const buttons = list?.querySelectorAll<HTMLButtonElement>('button[role="tab"]');
+    buttons?.[target]?.focus();
+  }
 
   protected masked(): string {
     return maskedValue();

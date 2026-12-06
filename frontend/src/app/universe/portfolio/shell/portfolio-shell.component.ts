@@ -23,7 +23,7 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shell" [class.privacy]="session.valuesHidden()">
-      <header class="shell-header">
+      <div class="shell-header">
         <div class="identity">
           <button
             type="button"
@@ -57,8 +57,8 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
             <a
               [routerLink]="['/portfolio/p' | relativeUrl, portfolioId(), section.path]"
               class="section-link"
-              [class.active]="session.activeSection() === section.path"
-              [attr.aria-current]="session.activeSection() === section.path ? 'page' : null"
+              [class.active]="selectedPortfolio() && session.activeSection() === section.path"
+              [attr.aria-current]="selectedPortfolio() && session.activeSection() === section.path ? 'page' : null"
             >
               {{ section.label }}
             </a>
@@ -97,7 +97,7 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
           <a class="control" [routerLink]="'/portfolio/settings' | relativeUrl" i18n="@@universe.portfolio.shell.settings">Settings</a>
           <button type="button" class="control" (click)="session.lockNow()" i18n="@@universe.portfolio.shell.lock">Lock</button>
         </div>
-      </header>
+      </div>
 
       @if (data().loading && data().aggregation) {
         <div class="refresh-strip" role="status" i18n="@@universe.portfolio.shell.refreshing-hint">
@@ -105,15 +105,19 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
         </div>
       }
 
-      <main class="shell-main">
-        @if (selectedPortfolio()) {
-          @if (hasWatchOnlyAccounts()) { <app-watch-only-discovery [portfolio]="selectedPortfolio()" /> }
+      <section class="shell-main">
+        @if (selectedPortfolio(); as portfolio) {
+          @if (session.activeSection() !== 'reports') {
+            <h1 class="visually-hidden">{{ portfolio.name }} - {{ activeSectionLabel() }}</h1>
+          }
+          @if (hasWatchOnlyAccounts()) { <app-watch-only-discovery [portfolio]="portfolio" /> }
           <router-outlet />
         } @else {
+          <h1 class="visually-hidden">Portfolio Intelligence</h1>
           <p role="status">{{ store.vaultKind() === 'unlocked' ? 'This portfolio is not available in this vault.' : 'Unlock the portfolio vault to open this portfolio.' }}</p>
           <a [routerLink]="'/portfolio' | relativeUrl" [queryParams]="{ portfolioId: portfolioId() }">Open portfolios</a>
         }
-      </main>
+      </section>
     </div>
   `,
   styles: [
@@ -169,6 +173,7 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
         border-radius: 6px; padding: 4px 10px;
       }
       .shell-main { flex: 1; padding-top: 8px; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       .local-state { font-size: 12px; white-space: nowrap; }
       .privacy .control[aria-pressed='true'] { background: rgba(196, 0, 89, 0.08); }
       @media (max-width: 767px) {
@@ -209,6 +214,11 @@ export class PortfolioShellComponent {
     { path: 'sources', label: $localize`:@@universe.portfolio.section.sources:Sources` },
     { path: 'reports', label: $localize`:@@universe.portfolio.section.reports:Reports` },
   ];
+
+  readonly activeSectionLabel = computed(() => {
+    const active = this.session.activeSection();
+    return this.sections.find((s) => s.path === active)?.label ?? 'Overview';
+  });
 
   constructor() {
     effect(() => {
