@@ -1,14 +1,15 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { detectWebGL } from '@app/shared/graphs.utils';
 import { StateService } from '@app/services/state.service';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { switchMap, map, tap, filter } from 'rxjs/operators';
 import { MempoolBlock } from '@interfaces/websocket.interface';
 import { TransactionStripped } from '@interfaces/node-api.interface';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, Subscription, combineLatest } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import { seoDescriptionNetwork } from '@app/shared/common.utils';
 import { WebsocketService } from '@app/services/websocket.service';
+import { ActiveFilter, FilterMode, GradientMode, toFlags } from '@app/shared/filters.utils';
 
 @Component({
   selector: 'app-mempool-block',
@@ -22,9 +23,24 @@ export class MempoolBlockComponent implements OnInit, OnDestroy {
   mempoolBlockIndex: number;
   mempoolBlock$: Observable<MempoolBlock>;
   mempoolBlockTransactions$: Observable<TransactionStripped[]>;
+  filteredTransactions$: Observable<{ total: number; rows: TransactionStripped[]; hasMore: boolean }>;
   ordinal$: BehaviorSubject<string> = new BehaviorSubject('');
+  txSearch$ = new BehaviorSubject<string>('');
+  txLimit$ = new BehaviorSubject<number>(50);
   previewTx: TransactionStripped | void;
   webGlEnabled: boolean;
+
+  lensCycle: { index: number; name: string; mode: FilterMode; filters: string[]; gradient: GradientMode }[] = [
+    { index: 0, name: $localize`:@@dfc3c34e182ea73c5d784ff7c8135f087992dac1:All`, mode: 'and', filters: [], gradient: 'age' },
+    { index: 1, name: $localize`Consolidation`, mode: 'and', filters: ['consolidation'], gradient: 'fee' },
+    { index: 2, name: $localize`Coinjoin`, mode: 'and', filters: ['coinjoin'], gradient: 'fee' },
+    { index: 3, name: $localize`Data`, mode: 'or', filters: ['inscription', 'fake_pubkey', 'fake_scripthash', 'op_return'], gradient: 'fee' },
+  ];
+  lensFlags = 0n;
+  lensMode: FilterMode = 'and';
+  gradientMode: GradientMode = 'age';
+  lensIndex = 0;
+  private filterSubscription?: Subscription;
 
   constructor(
     private route: ActivatedRoute,
@@ -37,6 +53,22 @@ export class MempoolBlockComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.websocketService.want(['blocks', 'mempool-blocks']);
+
+    this.filterSubscription = this.stateService.activeLens$.subscribe((active: ActiveFilter) => {
+      const activeFilters = [...active.filters].sort().join(',');
+      for (const lens of this.lensCycle) {
+        if (lens.mode === active.mode && [...lens.filters].sort().join(',') === activeFilters) {
+          this.lensIndex = lens.index;
+          this.lensFlags = toFlags(lens.filters);
+          this.lensMode = lens.mode;
+          this.gradientMode = active.gradient;
+          return;
+        }
+      }
+      this.lensFlags = toFlags(active.filters);
+      this.lensMode = active.mode;
+      this.gradientMode = active.gradient;
+    });
 
     this.mempoolBlock$ = this.route.paramMap
       .pipe(
@@ -70,14 +102,63 @@ export class MempoolBlockComponent implements OnInit, OnDestroy {
         })
       );
 
-    this.mempoolBlockTransactions$ = this.stateService.liveMempoolBlockTransactions$.pipe(map(({transactions}) => Object.values(transactions)));
+    this.mempoolBlockTransactions$ = this.stateService.liveMempoolBlockTransactions$.pipe(
+      map(({ transactions }) => Object.values(transactions))
+    );
+
+    this.filteredTransactions$ = combineLatest([
+      this.mempoolBlockTransactions$,
+      this.txSearch$,
+      this.txLimit$,
+    ]).pipe(
+      map(([txs, query, limit]) => {
+        const needle = query.trim().toLowerCase();
+        const matched = needle
+          ? txs.filter((tx) => tx.txid.toLowerCase().includes(needle))
+          : txs;
+        const sorted = [...matched].sort((a, b) => (b.rate ?? (b.fee / (b.vsize || 1))) - (a.rate ?? (a.fee / (a.vsize || 1))));
+        return {
+          total: sorted.length,
+          rows: sorted.slice(0, limit),
+          hasMore: sorted.length > limit,
+        };
+      })
+    );
 
     this.network$ = this.stateService.networkChanged$;
   }
 
   ngOnDestroy(): void {
+    this.filterSubscription?.unsubscribe();
     this.stateService.markBlock$.next({});
     this.websocketService.stopTrackMempoolBlock();
+  }
+
+  setFilter(index: number): void {
+    const selected = this.lensCycle[index];
+    if (selected) {
+      this.stateService.activeLens$.next(selected);
+    }
+  }
+
+  onSearchInput(value: string): void {
+    this.txLimit$.next(50);
+    this.txSearch$.next(value);
+  }
+
+  showMoreTransactions(): void {
+    this.txLimit$.next(this.txLimit$.value + 50);
+  }
+
+  txFeeRate(tx: TransactionStripped): number {
+    if (typeof tx.rate === 'number' && Number.isFinite(tx.rate)) {
+      return tx.rate;
+    }
+    return tx.vsize > 0 ? tx.fee / tx.vsize : 0;
+  }
+
+  trackByTxid(_index: number, tx: TransactionStripped): string {
+    return tx.txid;
   }
 
   getOrdinal(mempoolBlock: MempoolBlock): string {

@@ -72,6 +72,15 @@ try {
   throw new Error(e);
 }
 
+if (process.env.WATCH_ONLY_SOURCE_PROFILES && !configContent.WATCH_ONLY_SOURCE_PROFILES) {
+  try {
+    configContent.WATCH_ONLY_SOURCE_PROFILES = JSON.parse(process.env.WATCH_ONLY_SOURCE_PROFILES);
+    console.log('Loaded WATCH_ONLY_SOURCE_PROFILES from environment');
+  } catch (e) {
+    console.log('Warning: Invalid WATCH_ONLY_SOURCE_PROFILES JSON in environment:', e.message);
+  }
+}
+
 for (const setting in configContent) {
   settings.push({
     key: setting,
