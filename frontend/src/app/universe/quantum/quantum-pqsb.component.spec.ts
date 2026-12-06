@@ -110,7 +110,7 @@ describe('QuantumPqsbComponent', () => {
     expect(comp.formatBtcFromSats('123456789')).toBe('1.23456789');
     expect(comp.formatBtcFromSats('50000')).toBe('0.00050000');
     expect(comp.formatSats('123456789')).toBe('123,456,789');
-    expect(comp.coverageLabel('complete')).toBe('Complete');
+    expect(comp.coverageLabel('complete')).toBe('Indexed to tip');
     expect(comp.coverageLabel('syncing')).toBe('Syncing');
   });
 
