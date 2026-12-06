@@ -121,6 +121,9 @@ type ValueMode = 'absolute' | 'percentages';
           <button type="button" (click)="createShare()" [disabled]="shareBusy() || data().loading || !data().completedAt || reportRows().length === 0" i18n="@@universe.portfolio.reports.create-share">Create encrypted link</button>
           <button type="button" (click)="refreshShares()" [disabled]="shareBusy()" i18n="@@universe.portfolio.reports.refresh-shares">Refresh saved shares</button>
         </div>
+        @if (manualRows().length > 0 && reportRows().length === 0) {
+          <p class="soft">Encrypted share links summarize priced chain-verified allocation percentages. Use Download CSV or Print / save PDF above to export manual-only positions.</p>
+        }
         @if (shareMessage()) { <p role="status" class="soft">{{ shareMessage() }}</p> }
         @if (shareLink()) {
           <label>

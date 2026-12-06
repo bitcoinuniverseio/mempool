@@ -99,13 +99,14 @@ import {
   catchError,
   combineLatest,
   defer,
+  distinctUntilChanged,
   map,
   of,
   switchMap,
   takeUntil,
+  throttleTime,
   timer,
   merge,
-  auditTime,
 } from 'rxjs';
 
 type MultichainPage =
@@ -170,11 +171,14 @@ interface RequestContext {
 /** Rows a paged list requests at a time. Also the offset step. */
 const LIST_PAGE_SIZE = 100;
 
-function listPageFrom(value: string | null): number {
-  if (!value || !/^[1-9][0-9]{0,5}$/.test(value)) {
-    return 1;
+function listPageFrom(pageParam: string | null, offsetParam: string | null = null): number {
+  if (pageParam && /^[1-9][0-9]{0,5}$/.test(pageParam)) {
+    return Number(pageParam);
   }
-  return Number(value);
+  if (offsetParam && /^(0|[1-9][0-9]{0,6})$/.test(offsetParam)) {
+    return Math.floor(Number(offsetParam) / LIST_PAGE_SIZE) + 1;
+  }
+  return 1;
 }
 
 const PAGE_KINDS: Partial<Record<MultichainPage, UniverseEntryKind>> = {
@@ -280,8 +284,15 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         page: data.page as MultichainPage,
         params,
         ruleset: queryParams.get('ruleset') ?? undefined,
-        listPage: listPageFrom(queryParams.get('page')),
-      }))
+        listPage: listPageFrom(queryParams.get('page'), queryParams.get('offset')),
+      })),
+      distinctUntilChanged((prev, next) =>
+        prev.page === next.page
+        && prev.ruleset === next.ruleset
+        && prev.listPage === next.listPage
+        && prev.params.keys.length === next.params.keys.length
+        && prev.params.keys.every((k) => prev.params.get(k) === next.params.get(k))
+      )
     );
 
     this.vm$ = context$.pipe(
@@ -294,8 +305,13 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         this.seo.setTitle(this.pageTitle(context));
         this.seo.setDescription(this.pageDescription(context));
         this.recordVisit(context);
-        return merge(timer(0, 15_000), this.live.stream$(this.chain)).pipe(
-          auditTime(100),
+        const isStaticProtocolView = context.page.startsWith('protocol');
+        const triggers$ = isStaticProtocolView
+          ? timer(0, 30_000)
+          : merge(timer(0, 15_000), this.live.stream$(this.chain)).pipe(
+              throttleTime(3000, undefined, { leading: true, trailing: true })
+            );
+        return triggers$.pipe(
           switchMap(() =>
             combineLatest([
               this.health.state$.pipe(map(status => ({
@@ -609,6 +625,36 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       return false;
     }
     return list.shownCount < Number(list.totalExact);
+  }
+
+  /** 1-based inclusive range shown on the current ruleset list page (e.g. "101-173"). */
+  rulesetListRange(list: RulesetAssetListReading): string {
+    const page = list.paging?.page ?? 1;
+    const start = (page - 1) * LIST_PAGE_SIZE + 1;
+    const end = start + Math.max(0, list.shownCount - 1);
+    return list.shownCount > 0 ? `${start}-${end}` : '0';
+  }
+
+  /** Compact human-readable fee rate for bucket cubes, preserving exact values in tooltips. */
+  formatCompactFee(raw: string | null | undefined): string {
+    if (!raw) {
+      return '';
+    }
+    const trimmed = raw.trim();
+    if (!/^\d+(?:\.\d+)?$/.test(trimmed)) {
+      return trimmed;
+    }
+    const num = Number(trimmed);
+    if (!Number.isFinite(num)) {
+      return trimmed;
+    }
+    if (num >= 1000) {
+      return Math.round(num).toLocaleString('en-US');
+    }
+    if (num >= 1) {
+      return num.toFixed(2).replace(/\.?0+$/, '');
+    }
+    return num.toPrecision(3).replace(/\.?0+$/, '');
   }
 
   /** The cube's background, from its own quantiles and the theme ramp. */

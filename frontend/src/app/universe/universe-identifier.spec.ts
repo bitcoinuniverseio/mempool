@@ -70,14 +70,22 @@ describe('classifyUniverseQuery', () => {
     expect(candidate.value).toBe('DOGPEPE');
   });
 
-  it('ignores rune names shorter than three letters', () => {
+  it('ignores rune names shorter than five letters and routes known BRC-20 tickers to brc20', () => {
     expect(classifyUniverseQuery('AB').map((c) => c.kind)).not.toContain('rune-name');
+    const ordi = classifyUniverseQuery('ordi');
+    expect(ordi.map((c) => c.kind)).not.toContain('rune-name');
+    expect(ordi[0]).toMatchObject({ kind: 'protocol', value: 'brc20', route: ['/protocols', 'brc20'] });
   });
 
-  it('recognises a rune id', () => {
+  it('recognises a rune id at or after block 840000 and routes lower block:tx pairs to alkanes', () => {
     const [candidate] = classifyUniverseQuery('840000:1');
     expect(candidate.kind).toBe('rune-id');
     expect(candidate.route).toEqual(['/rune', '840000:1']);
+
+    const [alkane] = classifyUniverseQuery('2:0');
+    expect(alkane.kind).toBe('protocol');
+    expect(alkane.value).toBe('alkanes');
+    expect(alkane.route).toEqual(['/protocols', 'alkanes']);
   });
 
   it('requires an explicit prefix for a satoshi', () => {

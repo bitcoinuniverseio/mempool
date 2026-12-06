@@ -287,12 +287,12 @@ export class SearchFormComponent implements OnInit {
           // Do not show date and timestamp results for liquid
           const isNetworkBitcoin = this.network === '' || this.network === 'testnet' || this.network === 'testnet4' || this.network === 'signet';
 
-          const matchesBlockHeight = !remoteUniverse && this.regexBlockheight.test(searchText) && parseInt(searchText) <= this.stateService.latestBlockHeight;
-          const matchesDateTime = !remoteUniverse && this.regexDate.test(searchText) && new Date(searchText).toString() !== 'Invalid Date' && new Date(searchText).getTime() <= Date.now() && isNetworkBitcoin;
-          const matchesUnixTimestamp = !remoteUniverse && this.regexUnixTimestamp.test(searchText) && parseInt(searchText) <= Math.floor(Date.now() / 1000) && isNetworkBitcoin;
-          const matchesTxId = !remoteUniverse && this.regexTransaction.test(searchText) && !this.regexBlockhash.test(searchText);
-          const matchesBlockHash = !remoteUniverse && this.regexBlockhash.test(searchText);
-          const matchesAddress = !remoteUniverse && !matchesTxId && this.regexAddress.test(searchText);
+          const matchesBlockHeight = !alternateChain && this.regexBlockheight.test(searchText) && parseInt(searchText) <= this.stateService.latestBlockHeight;
+          const matchesDateTime = !alternateChain && this.regexDate.test(searchText) && new Date(searchText).toString() !== 'Invalid Date' && new Date(searchText).getTime() <= Date.now() && isNetworkBitcoin;
+          const matchesUnixTimestamp = !alternateChain && this.regexUnixTimestamp.test(searchText) && parseInt(searchText) <= Math.floor(Date.now() / 1000) && isNetworkBitcoin;
+          const matchesTxId = !alternateChain && this.regexTransaction.test(searchText) && !this.regexBlockhash.test(searchText);
+          const matchesBlockHash = !alternateChain && this.regexBlockhash.test(searchText);
+          const matchesAddress = !alternateChain && !matchesTxId && this.regexAddress.test(searchText);
           const publicKey = matchesAddress && searchText.startsWith('0');
           const otherNetworks = findOtherNetworks(searchText, this.network as any || 'mainnet', this.env);
           const liquidAsset = this.assets ? (this.assets[searchText] || []) : [];
@@ -576,6 +576,27 @@ export class SearchFormComponent implements OnInit {
             if (localFallback) {
               this.navigateUniverse(localFallback.universeRoute);
               return;
+            }
+            if (this.activeChain === 'bitcoin' && this.searchAllChains) {
+              if (!this.regexTransaction.test(searchText) && this.regexAddress.test(searchText)) {
+                this.navigate('/address/', searchText);
+                return;
+              }
+              if (this.regexBlockhash.test(searchText)) {
+                this.navigate('/block/', searchText);
+                return;
+              }
+              if (this.regexBlockheight.test(searchText) && parseInt(searchText) <= this.stateService.latestBlockHeight) {
+                this.navigate('/block/', searchText);
+                return;
+              }
+              if (this.regexTransaction.test(searchText)) {
+                const matches = this.regexTransaction.exec(searchText);
+                if (matches) {
+                  this.navigate('/tx/', matches[0]);
+                  return;
+                }
+              }
             }
             const chainLabel = this.activeChain.charAt(0).toUpperCase() + this.activeChain.slice(1);
             if (!response || response.failures?.length) {

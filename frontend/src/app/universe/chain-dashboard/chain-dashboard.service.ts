@@ -2,7 +2,6 @@ import { ChainHealthService } from '../chain-health.service';
 import { Injectable } from '@angular/core';
 import {
   Observable,
-  auditTime,
   catchError,
   map,
   merge,
@@ -10,6 +9,7 @@ import {
   scan,
   shareReplay,
   switchMap,
+  throttleTime,
   timer,
 } from 'rxjs';
 import { UniverseApiService } from '@app/universe/universe-api.service';
@@ -96,6 +96,7 @@ export class ChainDashboardService {
         scan((previous: ChainDashboardState, next: ChainDashboardState): ChainDashboardState =>
           next.error && previous.view ? { ...next, view: previous.view } : next,
         { view: null, error: null }),
+        shareReplay({ bufferSize: 1, refCount: true }),
       );
       this.dashboards.set(chain, stream);
     }
@@ -128,6 +129,7 @@ export class ChainDashboardService {
         scan((previous: ChainPendingState, next: ChainPendingState): ChainPendingState =>
           next.error && previous.payload ? { ...next, payload: previous.payload } : next,
         { payload: null, error: null }),
+        shareReplay({ bufferSize: 1, refCount: true }),
       );
       this.pending.set(chain, stream);
     }
@@ -139,7 +141,7 @@ export class ChainDashboardService {
     request: () => Observable<T>
   ): Observable<T> {
     return merge(timer(0, POLL_MS), this.live.stream$(chain)).pipe(
-      auditTime(150),
+      throttleTime(3000, undefined, { leading: true, trailing: true }),
       switchMap(() => request()),
       shareReplay({ bufferSize: 1, refCount: true })
     );

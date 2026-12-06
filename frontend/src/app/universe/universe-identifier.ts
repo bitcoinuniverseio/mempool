@@ -96,21 +96,35 @@ function inscriptionNumberOf(text: string): UniverseIdentifier | null {
   };
 }
 
+/** Bitcoin Runes activated at block 840,000; lower block:tx pairs (e.g. 2:0) belong to Alkanes. */
+const RUNES_ACTIVATION_BLOCK = 840_000n;
+const BRC20_KNOWN_TICKERS = new Set([
+  'ORDI', 'SATS', 'RATS', 'WZRD', 'PIZA', 'MUBI', 'TRAC', 'BTCS', 'MEME', 'PEPE', 'PUPS', 'NODE',
+]);
+
 function runeIdOf(text: string): UniverseIdentifier | null {
   const parts = text.split(':');
   if (parts.length !== 2) {return null;}
   const [block, index] = parts;
   if (!UNSIGNED.test(block) || !UNSIGNED.test(index)) {return null;}
   const value = `${block}:${index}`;
+  if (BigInt(block) < RUNES_ACTIVATION_BLOCK) {
+    return { kind: 'protocol', value: 'alkanes', route: ['/protocols', 'alkanes'], rank: 1 };
+  }
   return { kind: 'rune-id', value, route: ['/rune', value], rank: 0 };
+}
+
+function brc20TickerOf(text: string): UniverseIdentifier | null {
+  if (!BRC20_KNOWN_TICKERS.has(text)) {return null;}
+  return { kind: 'protocol', value: 'brc20', route: ['/protocols', 'brc20'], rank: 1 };
 }
 
 function runeNameOf(text: string): UniverseIdentifier | null {
   const letters = text.replace(RUNE_SPACERS, '');
   if (!RUNE_LETTERS.test(letters)) {return null;}
-  // A single letter is far more likely to be a typo than a rune lookup, and
-  // very short names would drown out every other candidate.
-  if (letters.length < 3) {return null;}
+  // Short names (< 5 letters) cannot be Bitcoin mainnet Runes yet and collide
+  // with 4-letter BRC-20 tickers (e.g. ORDI, SATS) and English words.
+  if (letters.length < 5) {return null;}
   return {
     kind: 'rune-name',
     value: letters,
@@ -204,6 +218,7 @@ export function classifyUniverseQuery(
   push(inscriptionNumberOf(query));
   push(runeIdOf(query));
   push(satOf(lower));
+  push(brc20TickerOf(upper));
   // Rune names are case insensitive to type but always display uppercase.
   push(runeNameOf(upper));
   candidates.push(...matchProtocols(query, protocols));
