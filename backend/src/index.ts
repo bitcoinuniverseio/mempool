@@ -113,6 +113,7 @@ import rgbRoutes from './api/intelligence/rgb/rgb.routes';
 import ecashRoutes from './api/intelligence/ecash/ecash.routes';
 import consensusRoutes from './api/intelligence/consensus/consensus.routes';
 import quantumRoutes from './api/intelligence/quantum/quantum.routes';
+import { pqsbSegwitService } from './api/intelligence/quantum/pqsb-indexer';
 import blockspaceRoutes from './api/intelligence/blockspace/blockspace.routes';
 import reservesRoutes from './api/intelligence/reserves/reserves.routes';
 import dlcRoutes from './api/intelligence/dlc/dlc.routes';
@@ -367,6 +368,10 @@ class Server {
     }
 
     this.timers.add(setInterval(() => { if (!this.shuttingDown) this.healthCheck(); }, 2500));
+
+    if (pqsbSegwitService.isEnabled()) {
+      pqsbSegwitService.start();
+    }
 
     if (config.LIGHTNING.ENABLED) {
       void this.$runLightningBackend();
@@ -782,6 +787,7 @@ class Server {
     /** @asyncSafe A refusal is recorded instead of rejecting. */
     const drainDatabase = async (): Promise<void> => {
       try {
+        await track('pqsb-indexer', pqsbSegwitService.stop());
         await track('database', DB.drain());
       } catch (error) {
         if (databaseRefusal === undefined) {
