@@ -129,6 +129,38 @@
       </div>
     </div>
 
+      <section
+        *ngIf="pqsbEvidence && (pqsbEvidence.hasRecognizedSpend || pqsbEvidence.hasFundingLink)"
+        class="panel mt-2"
+        aria-label="Verified PQSB-SegWit evidence"
+      >
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span *ngIf="pqsbEvidence.hasRecognizedSpend" class="badge" style="background: var(--u-brand, #c40059); color: #ffffff;">
+              Contains a PQSB-SegWit input
+            </span>
+            <span *ngIf="pqsbEvidence.hasFundingLink" class="badge" style="background: var(--u-brand, #c40059); color: #ffffff;">
+              Linked to a recognized PQSB spend
+            </span>
+          </div>
+          <a class="small" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">PQSB-SegWit Feed</a>
+        </div>
+        <div *ngFor="let spend of pqsbEvidence.spends" class="small mt-1">
+          <span class="badge" style="background: var(--u-brand, #c40059); color: #ffffff; margin-right: 4px;">PQSB-SegWit · Experimental</span>
+          Input #{{ spend.vin }} · {{ spend.layoutTitle || spend.layout }}
+          · Funding:
+          <a [routerLink]="['/tx/' | relativeUrl, spend.funding.txid]" [queryParams]="{ mode: 'details' }" [fragment]="'vout=' + spend.funding.vout">
+            {{ spend.funding.txid | slice:0:10 }}...{{ spend.funding.txid | slice:-6 }}:{{ spend.funding.vout }}
+          </a>
+        </div>
+        <div *ngFor="let link of pqsbEvidence.fundingLinks" class="small mt-1">
+          Output #{{ link.vout }} spent by verified {{ link.layoutTitle }} input:
+          <a [routerLink]="['/tx/' | relativeUrl, link.spendTxid]" [queryParams]="{ mode: 'details' }" [fragment]="'vin=' + link.spendVin">
+            {{ link.spendTxid | slice:0:10 }}...{{ link.spendTxid | slice:-6 }} #{{ link.spendVin }}
+          </a>
+        </div>
+      </section>
+
       <app-universe-transaction-assets *ngIf="txId && tx && !waitingForTransaction" [txid]="txId" chain="bitcoin"
         [statusRevision]="tx?.status?.block_hash || replaced || null"></app-universe-transaction-assets>
     </div>

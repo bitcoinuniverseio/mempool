@@ -1,5 +1,5 @@
 import { scopedRbfRead$, validRbfHistory } from '@app/services/rbf-history-state';
-import { Component, OnInit, OnDestroy, HostListener, Inject, ChangeDetectorRef, ChangeDetectionStrategy, NgZone } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, Inject, Optional, ChangeDetectorRef, ChangeDetectionStrategy, NgZone } from '@angular/core';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import {
@@ -34,6 +34,7 @@ import { MiningService, MiningStats } from '@app/services/mining.service';
 import { ETA, EtaService } from '@app/services/eta.service';
 import { getTransactionFlags, getUnacceleratedFeeRate } from '@app/shared/transaction.utils';
 import { StorageService } from '@app/services/storage.service';
+import { PqsbTxLookupResponse, QuantumApiService } from '@app/universe/quantum/quantum.service';
 
 
 interface Pool {
@@ -94,6 +95,8 @@ export class TrackerComponent implements OnInit, OnDestroy {
   rbfCachedUnavailable = false;
   rbfHistoryStatus: 'loading' | 'ready' | 'unavailable' = 'loading';
   rbfInfo: RbfTree;
+  pqsbEvidence: PqsbTxLookupResponse | null = null;
+  private pqsbSubscription?: Subscription;
   cpfpInfo: CpfpInfo | null;
   hasCpfp: boolean = false;
   accelerationInfo: Acceleration | null = null;
@@ -155,6 +158,7 @@ export class TrackerComponent implements OnInit, OnDestroy {
     private zone: NgZone,
     private storageService: StorageService,
     @Inject(ZONE_SERVICE) private zoneService: any,
+    @Optional() private quantumApi?: QuantumApiService,
   ) {}
 
   ngOnInit() {
@@ -446,6 +450,7 @@ export class TrackerComponent implements OnInit, OnDestroy {
           const seoDescription = seoDescriptionNetwork(this.stateService.network);
           this.seoService.setDescription($localize`:@@meta.description.bitcoin.transaction:Get real-time status, addresses, fees, script info, and more for ${network}${seoDescription} transaction with txid ${this.txId}.`);
           this.resetTransaction();
+          this.loadPqsbEvidence(this.txId);
           return merge(
             of(true),
             this.stateService.connectionState$.pipe(
@@ -883,8 +888,31 @@ export class TrackerComponent implements OnInit, OnDestroy {
     this.mempoolBlocksSubscription.unsubscribe();
     this.blocksSubscription.unsubscribe();
     this.miningSubscription?.unsubscribe();
+    this.pqsbSubscription?.unsubscribe();
     this.currencyChangeSubscription?.unsubscribe();
     this.enterpriseInfo$?.unsubscribe();
     this.leaveTransaction();
+  }
+
+  private loadPqsbEvidence(txid: string): void {
+    this.pqsbSubscription?.unsubscribe();
+    this.pqsbEvidence = null;
+    if (!this.quantumApi || !txid || !/^[0-9a-fA-F]{64}$/.test(txid) || this.network !== '') {
+      return;
+    }
+    this.pqsbSubscription = this.quantumApi.getPqsbTx$(txid).subscribe({
+      next: (res) => {
+        if (this.txId === txid) {
+          this.pqsbEvidence = res;
+          this.cd.markForCheck();
+        }
+      },
+      error: () => {
+        if (this.txId === txid) {
+          this.pqsbEvidence = null;
+          this.cd.markForCheck();
+        }
+      },
+    });
   }
 }

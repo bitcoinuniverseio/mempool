@@ -181,7 +181,7 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
                     </div>
                   </td>
                   <td class="mono-cell">
-                    <a [routerLink]="['/tx/' | relativeUrl, item.txid]" [title]="item.txid">
+                    <a [routerLink]="['/tx/' | relativeUrl, item.txid]" [queryParams]="{ mode: 'details' }" [fragment]="'vin=' + item.vin" [title]="item.txid">
                       {{ shortHash(item.txid) }}
                     </a>
                     <span class="small text-muted"> #{{ item.vin }}</span>
@@ -190,7 +190,7 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
                     </div>
                   </td>
                   <td class="mono-cell">
-                    <a [routerLink]="['/tx/' | relativeUrl, item.funding.txid]" [title]="item.funding.txid + ':' + item.funding.vout">
+                    <a [routerLink]="['/tx/' | relativeUrl, item.funding.txid]" [queryParams]="{ mode: 'details' }" [fragment]="'vout=' + item.funding.vout" [title]="item.funding.txid + ':' + item.funding.vout">
                       {{ shortHash(item.funding.txid) }}:{{ item.funding.vout }}
                     </a>
                     <div class="small text-muted" *ngIf="item.funding.height !== null">

@@ -138,7 +138,7 @@
           · {{ spend.layoutTitle || spend.layout }}
           · Verified {{ spend.checks.signatureChecksPassed }}/{{ spend.checks.signatureChecksExpected }} BIP143 ECDSA checks
           · Funding outpoint:
-          <a [routerLink]="['/tx/' | relativeUrl, spend.funding.txid]" [fragment]="'vout=' + spend.funding.vout">
+          <a [routerLink]="['/tx/' | relativeUrl, spend.funding.txid]" [queryParams]="{ mode: 'details' }" [fragment]="'vout=' + spend.funding.vout">
             {{ spend.funding.txid | slice:0:12 }}...{{ spend.funding.txid | slice:-6 }}:{{ spend.funding.vout }}
           </a>
         </div>
@@ -151,7 +151,7 @@
       <div *ngFor="let link of pqsbEvidence.fundingLinks" class="small mt-2 pt-2 border-top border-secondary-subtle">
         <strong>Output #{{ link.vout }}</strong> was spent by a verified {{ link.layoutTitle }} input in block
         <a [routerLink]="['/block/' | relativeUrl, link.spendBlockHash]">{{ link.spendHeight | number }}</a>:
-        <a [routerLink]="['/tx/' | relativeUrl, link.spendTxid]" [fragment]="'vin=' + link.spendVin">
+        <a [routerLink]="['/tx/' | relativeUrl, link.spendTxid]" [queryParams]="{ mode: 'details' }" [fragment]="'vin=' + link.spendVin">
           {{ link.spendTxid | slice:0:12 }}...{{ link.spendTxid | slice:-6 }} (input #{{ link.spendVin }})
         </a>
       </div>
