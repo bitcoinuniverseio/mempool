@@ -99,7 +99,7 @@ if (process.env.DOCKER_COMMIT_HASH) {
 }
 
 const themeBootSnippet = themeFiles
-  ? `\n    window.__env.THEME_FILES = ${JSON.stringify(themeFiles)};\n    try { var t = window.localStorage && window.localStorage.getItem('theme-preference'); if (t && window.__env.THEME_FILES[t] && typeof document !== 'undefined' && document.head && !document.getElementById('universe-theme-link')) { var l = document.createElement('link'); l.id = 'universe-theme-link'; l.rel = 'stylesheet'; l.href = '/' + window.__env.THEME_FILES[t]; document.head.appendChild(l); document.documentElement.dataset.theme = t; } } catch (e) {}`
+  ? `\n    window.__env.THEME_FILES = ${JSON.stringify(themeFiles)};\n    try { var t = window.localStorage && window.localStorage.getItem('theme-preference'); if (t && window.__env.THEME_FILES[t] && typeof document !== 'undefined' && document.head && !document.getElementById('universe-theme-link')) { var l = document.createElement('link'); l.id = 'universe-theme-link'; l.rel = 'stylesheet'; l.href = '/' + window.__env.THEME_FILES[t]; document.head.appendChild(l); document.documentElement.dataset.theme = t; document.addEventListener('DOMContentLoaded', function () { if (l.parentNode === document.head) { document.head.appendChild(l); } }, { once: true }); } } catch (e) {}`
   : '';
 
 const newConfig = `(function (window) {

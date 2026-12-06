@@ -86,8 +86,10 @@ export class ThemeService {
         this.style = document.createElement('link');
         this.style.id = 'universe-theme-link';
         this.style.rel = 'stylesheet';
-        document.head.appendChild(this.style);
       }
+      // Keep the active theme link at the end of <head> so its custom properties
+      // always win the cascade over the base styles.css bundle on reload.
+      document.head.appendChild(this.style);
 
       const finish = () => {
         if (this.style) {
