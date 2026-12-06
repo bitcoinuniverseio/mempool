@@ -126,7 +126,9 @@ export function formatAxisValue(
     case 'atomic-amount':
       return `${compact(value)} ${ctx.ticker}`;
     case 'seconds':
-      return value < 90 ? `${Math.round(value)} s` : `${Math.round(value / 60)} min`;
+      return value < 90
+        ? `${Math.round(value)} s`
+        : `${trimFractionalZeros((value / 60).toFixed(1))} min`;
     case 'rate':
       return `${compact(value)}${rateSuffix(ctx.rateUnit)}`;
     case 'share':

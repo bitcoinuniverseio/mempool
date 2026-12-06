@@ -214,11 +214,16 @@ export class OverviewComponent {
   readonly pricedTotalLabel = computed(() => {
     if (this.localOnly()) { return '-'; }
     const total = this.aggregation()?.pricedTotal ?? null;
-    if (total === null) return '-';
+    if (total === null) return $localize`:@@universe.portfolio.overview.unpriced-value:Unpriced`;
     return formatExact(total, 'en');
   });
 
-  readonly quote = computed(() => this.localOnly() ? '' : this.aggregation()?.quoteCurrency ?? 'USD');
+  readonly quote = computed(() => {
+    if (this.localOnly()) { return ''; }
+    const total = this.aggregation()?.pricedTotal ?? null;
+    if (total === null) { return ''; }
+    return this.aggregation()?.quoteCurrency ?? 'USD';
+  });
 
   readonly state = computed(() => this.aggregation()?.state ?? 'pending');
 
@@ -276,13 +281,14 @@ export class OverviewComponent {
     if (aggregation === null) return [];
     const drivers: { label: string; value: string }[] = [];
     for (const flow of aggregation.nativeFlows ?? []) {
+      const chainTag = this.chainTicker(flow.asset);
       drivers.push({
-        label: $localize`:@@universe.portfolio.overview.driver-inflow:External inflows`,
-        value: `${flow.inflow === null ? 'Unknown' : formatExact(atomicToDisplay(flow.inflow, flow.decimals), 'en')} ${flow.asset} (${flow.network}; ${flow.state})`,
+        label: `${chainTag} ` + $localize`:@@universe.portfolio.overview.driver-inflow:External inflows`,
+        value: `${flow.inflow === null ? 'Unknown' : formatExact(atomicToDisplay(flow.inflow, flow.decimals), 'en')} ${chainTag} (${flow.network}; ${flow.state})`,
       });
       drivers.push({
-        label: $localize`:@@universe.portfolio.overview.driver-outflow:External outflows`,
-        value: `${flow.outflow === null ? 'Unknown' : formatExact(atomicToDisplay(flow.outflow, flow.decimals), 'en')} ${flow.asset} (${flow.network}; ${flow.state})`,
+        label: `${chainTag} ` + $localize`:@@universe.portfolio.overview.driver-outflow:External outflows`,
+        value: `${flow.outflow === null ? 'Unknown' : formatExact(atomicToDisplay(flow.outflow, flow.decimals), 'en')} ${chainTag} (${flow.network}; ${flow.state})`,
       });
     }
     drivers.push({
@@ -336,5 +342,13 @@ export class OverviewComponent {
 
   protected masked(): string {
     return maskedValue();
+  }
+
+  private chainTicker(raw: string): string {
+    const normalized = (raw || '').trim().toLowerCase();
+    if (normalized === 'bitcoin' || normalized === 'btc') return 'BTC';
+    if (normalized === 'dogecoin' || normalized === 'doge') return 'DOGE';
+    if (normalized === 'zcash' || normalized === 'zec') return 'ZEC';
+    return (raw || '').toUpperCase();
   }
 }

@@ -60,9 +60,12 @@ describe('formatAxisValue', () => {
     expect(formatAxisValue(5_000, 'rate', zec)).toBe('5kSol/s');
   });
 
-  it('writes seconds as seconds and longer spans as minutes', () => {
+  it('writes seconds as seconds and longer spans as distinct minutes without duplicates', () => {
     expect(formatAxisValue(61, 'seconds', doge)).toBe('61 s');
-    expect(formatAxisValue(150, 'seconds', doge)).toBe('3 min');
+    expect(formatAxisValue(90, 'seconds', doge)).toBe('1.5 min');
+    expect(formatAxisValue(120, 'seconds', doge)).toBe('2 min');
+    expect(formatAxisValue(150, 'seconds', doge)).toBe('2.5 min');
+    expect(formatAxisValue(180, 'seconds', doge)).toBe('3 min');
   });
 
   it('writes shares as percent', () => {
