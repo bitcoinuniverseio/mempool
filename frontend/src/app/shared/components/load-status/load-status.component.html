@@ -26,8 +26,7 @@
   <span i18n="load.status.stale">Showing the last known values.</span>
   <span class="load-status-text">{{ message }}</span>
   <span class="load-status-text" *ngIf="observedAt">
-    <ng-container i18n="load.status.stale-observed">Observed</ng-container>
-    <app-time kind="since" [time]="observedAt / 1000"></app-time>
+    <ng-container i18n="load.status.stale-observed">Observed</ng-container>:&nbsp;<app-time kind="since" [time]="observedAt / 1000"></app-time>
   </span>
   <button type="button" class="btn btn-sm btn-primary" *ngIf="canRetry" (click)="onRetry()" i18n="load.status.retry">Retry</button>
 </div>

@@ -92,7 +92,7 @@ import type { PortfolioUtxo } from '@app/shared/universe-portfolio-v2.types';
   `,
   styles: [
     `
-      .utxo { display: flex; flex-direction: column; gap: 14px; }
+      .utxo { display: flex; flex-direction: column; gap: 14px; padding: 0 12px; }
       .toolbar { display: flex; gap: 16px; flex-wrap: wrap; }
       label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--u-fg-soft, inherit); }
       input { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); width: 130px; font: inherit; }

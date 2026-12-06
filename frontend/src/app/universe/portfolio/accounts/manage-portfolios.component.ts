@@ -34,8 +34,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="row">
               <div class="info">
                 @if (renaming() === portfolio.id) {
-                  <input #renameInput type="text" [value]="portfolio.name" (keydown.enter)="confirmRename(portfolio.id, renameInput.value)" />
-                  <button type="button" (click)="confirmRename(portfolio.id, renameInput.value)" i18n="@@universe.portfolio.manage.save">Save</button>
+                  <div class="rename-inline">
+                    <input #renameInput type="text" [value]="portfolio.name" (keydown.enter)="confirmRename(portfolio.id, renameInput.value)" (keydown.escape)="cancelRename()" />
+                    <button type="button" (click)="confirmRename(portfolio.id, renameInput.value)" i18n="@@universe.portfolio.manage.save">Save</button>
+                    <button type="button" (click)="cancelRename()" i18n="@@universe.portfolio.manage.cancel">Cancel</button>
+                  </div>
+                  @if (renameError()) {
+                    <p class="warning" role="alert">{{ renameError() }}</p>
+                  }
                 } @else {
                   <strong>{{ portfolio.name }}</strong>
                   <span class="meta">
@@ -106,6 +112,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       .actions { display: flex; gap: 10px; margin-top: 14px; }
       .actions button { border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); background: transparent; padding: 8px 14px; cursor: pointer; min-height: 44px; }
       .actions .danger { color: #fff; background: #a02020; border: none; }
+      .rename-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .rename-inline button { min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--u-border); background: var(--u-surface-sunken); color: var(--u-text-primary); cursor: pointer; font-size: 12.5px; }
       .soft { color: var(--u-fg-soft, inherit); font-size: 13px; }
     `,
   ],
@@ -115,6 +123,7 @@ export class ManagePortfoliosComponent {
   private readonly router = inject(Router);
 
   readonly renaming = signal('');
+  readonly renameError = signal('');
   readonly deleting = signal('');
   readonly deleteBusy = signal(false);
   readonly deleteError = signal('');
@@ -129,9 +138,18 @@ export class ManagePortfoliosComponent {
     return $localize`:@@universe.portfolio.manage.restore:Restore`;
   }
 
+  protected cancelRename(): void {
+    this.renameError.set('');
+    this.renaming.set('');
+  }
+
   protected async confirmRename(id: string, name: string): Promise<void> {
     const trimmed = name.trim();
-    if (trimmed.length === 0) return;
+    if (trimmed.length === 0) {
+      this.renameError.set($localize`:@@universe.portfolio.manage.rename-blank:Portfolio name cannot be blank.`);
+      return;
+    }
+    this.renameError.set('');
     await this.store.updatePortfolio(id, (portfolio) => ({ ...portfolio, name: trimmed }));
     this.renaming.set('');
   }

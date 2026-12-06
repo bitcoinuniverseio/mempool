@@ -48,6 +48,7 @@ import type {
             <p class="label" i18n="@@universe.portfolio.ephemeral.value">Priced value</p>
             <p class="value">
               @if (session.valuesHidden()) { <span class="masked">{{ masked() }}</span> }
+              @else if (isUnpriced(summary)) { <span i18n="@@universe.portfolio.ephemeral.unpriced">Unpriced</span> }
               @else { {{ formatExact(summary.valuation.pricedValue, 'en') }} <span class="quote">{{ summary.valuation.quoteCurrency }}</span> }
             </p>
           </div>
@@ -71,7 +72,7 @@ import type {
                   <tr>
                     <td>{{ entry.holding.displayName ?? entry.holding.assetKey }}</td>
                     <td>{{ session.valuesHidden() ? masked() : quantityLabel(entry.holding.quantityAtomic, entry.holding.decimals) }}</td>
-                    <td>{{ session.valuesHidden() ? masked() : (entry.holding.value !== undefined ? formatExact(entry.holding.value, 'en') : '-') }}</td>
+                    <td>{{ session.valuesHidden() ? masked() : (entry.holding.value !== undefined ? formatExact(entry.holding.value, 'en') : 'Unpriced') }}</td>
                     <td><app-portfolio-data-state [state]="entry.holding.sourceState" /></td>
                   </tr>
                 }
@@ -82,18 +83,30 @@ import type {
 
         <section aria-label="Recent activity">
           <h2 i18n="@@universe.portfolio.ephemeral.activity">Recent activity</h2>
-          <p role="note">The latest ten accepted events are shown. Source or continuation limits are disclosed above.</p>
           @if (activity(); as activity) {
-            <ul class="events">
-              @for (event of activity.events.slice(0, 10); track event.eventId) {
-                <li>
-                  <span class="event-desc">{{ describe(event) }}</span>
-                  @if (event.timestamp !== null) {
-                    <time class="event-time">{{ event.timestamp }}</time>
-                  }
-                </li>
-              }
-            </ul>
+            @if (activity.events.length > 0) {
+              <p role="note">The latest ten accepted events are shown. Source or continuation limits are disclosed above.</p>
+              <ul class="events">
+                @for (event of activity.events.slice(0, 10); track event.eventId) {
+                  <li>
+                    <span class="event-desc">
+                      {{ describe(event) }}
+                      @if (eventTxid(event); as txid) {
+                        <span> · </span>
+                        <a class="mono" [routerLink]="txRoute(txid)">{{ shortTxid(txid) }}</a>
+                      }
+                    </span>
+                    @if (event.timestamp !== null) {
+                      <time class="event-time">{{ formatTimestamp(event.timestamp) }}</time>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="soft" i18n="@@universe.portfolio.ephemeral.no-activity">No recent activity is available for this address.</p>
+            }
+          } @else {
+            <p class="soft" i18n="@@universe.portfolio.ephemeral.no-activity">No recent activity is available for this address.</p>
           }
           <p class="soft" i18n="@@universe.portfolio.ephemeral.save-hint">
             Want this address tracked with labels, history, and a vault? <a [routerLink]="'/portfolio/new' | relativeUrl">Create a portfolio</a>.
@@ -142,12 +155,14 @@ export class EphemeralPortfolioComponent implements OnInit {
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly address = signal('');
+  private readonly chain = signal('bitcoin');
 
   ngOnInit(): void {
     this.route.paramMap.pipe(
       map(params => ({ chain: params.get('chain') ?? '', network: params.get('network') ?? '', address: params.get('address') ?? '' })),
       distinctUntilChanged((a, b) => a.chain === b.chain && a.network === b.network && a.address === b.address),
       switchMap(({ chain, network, address }) => {
+        this.chain.set(chain || 'bitcoin');
         this.address.set(address);
         this.summarySignal.set(null);
         this.holdingsSignal.set(null);
@@ -195,6 +210,33 @@ export class EphemeralPortfolioComponent implements OnInit {
       default:
         return $localize`:@@universe.portfolio.ephemeral.unknown:Activity recorded.`;
     }
+  }
+
+  protected isUnpriced(summary: PortfolioV2SummaryResponse): boolean {
+    const val = summary.valuation;
+    if (!val || val.pricedValue === null || val.pricedValue === undefined) { return true; }
+    return (val.pricedValue === '0' || val.pricedValue === '0.00') && val.unknownValueBucket === 'present';
+  }
+
+  protected eventTxid(event: PortfolioSemanticActivityPage['events'][number]): string | null {
+    const candidate = (event as { txid?: unknown; transactionId?: unknown }).txid
+      ?? (event as { transactionId?: unknown }).transactionId
+      ?? (typeof event.eventId === 'string' ? event.eventId.split(':')[0] : null);
+    return typeof candidate === 'string' && /^[0-9a-f]{64}$/i.test(candidate) ? candidate : null;
+  }
+
+  protected txRoute(txid: string): string[] {
+    const c = this.chain();
+    return c === 'dogecoin' || c === 'zcash' ? ['/', c, 'tx', txid] : ['/tx', txid];
+  }
+
+  protected shortTxid(txid: string): string {
+    return truncateIdentifier(txid, 8, 6);
+  }
+
+  protected formatTimestamp(value: string): string {
+    const ms = Date.parse(value);
+    return Number.isNaN(ms) ? value : new Date(ms).toLocaleString();
   }
 
   protected masked(): string {
