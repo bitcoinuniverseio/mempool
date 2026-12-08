@@ -394,12 +394,14 @@ function coverageRow(
   names: ReadonlyMap<string, string>,
   requiredBlockHeight?: number | null,
 ): CoverageRow {
+  const checkpointHeight = entry.checkpoint && /^\d+$/.test(entry.checkpoint.heightAtomic)
+    ? BigInt(entry.checkpoint.heightAtomic)
+    : null;
   const behindBlock = typeof requiredBlockHeight === 'number'
     && Number.isFinite(requiredBlockHeight)
     && requiredBlockHeight > 0
-    && entry.checkpoint !== null
-    && typeof entry.checkpoint.height === 'number'
-    && entry.checkpoint.height < requiredBlockHeight;
+    && checkpointHeight !== null
+    && checkpointHeight < BigInt(Math.trunc(requiredBlockHeight));
   const effectiveState: InventoryCoverageState = behindBlock && entry.state === 'complete'
     ? 'stale'
     : entry.state;
