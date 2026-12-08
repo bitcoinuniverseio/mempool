@@ -1,8 +1,6 @@
 import { Component, Inject, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { Observable, Subscription } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -12,7 +10,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
 @Component({
   selector: 'app-script-workbench',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
+  imports: [CommonModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -163,7 +161,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
             <p *ngIf="descriptorResult.derivation_note">{{ descriptorResult.derivation_note }}</p>
             <ul class="text-break"><li *ngFor="let sample of descriptorResult.derived_samples">
               Index {{ sample.index }}<span *ngIf="sample.branch !== undefined">, branch {{ sample.branch }}</span>:
-              <a [routerLink]="['/address' | relativeUrl, sample.address]" class="font-monospace">{{ sample.address }}</a>
+              <a [href]="addressHref(sample.address)" class="font-monospace">{{ sample.address }}</a>
               <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-2" (click)="copyText(sample.address)">Copy</button>
               <br>Script: <code>{{ sample.script_pub_key }}</code>
             </li></ul>
@@ -288,7 +286,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
         <p class="mt-3">Derived addresses come from Bitcoin Core. Tree commitments are computed independently and compared with the derived output.</p>
         <div *ngIf="descriptorResult" class="text-break"><p>{{ descriptorResult.script_type }} · {{ descriptorResult.is_valid ? 'Valid descriptor' : 'Invalid' }}</p>
           <p *ngFor="let sample of descriptorResult.derived_samples">
-            <a [routerLink]="['/address' | relativeUrl, sample.address]" class="font-monospace">{{ sample.address }}</a>
+            <a [href]="addressHref(sample.address)" class="font-monospace">{{ sample.address }}</a>
             <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-2" (click)="copyText(sample.address)">Copy</button>
             <br><code>{{ sample.script_pub_key }}</code>
           </p>
@@ -409,6 +407,11 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   loadSampleTaproot(): void {
     this.invalidateResults();
     this.taprootDescriptorInput = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798,{pk(02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5),and_v(v:pk(02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9),older(144))})';
+  }
+  addressHref(address: string): string {
+    const net = this.state.network || '';
+    const prefix = net && net !== this.state.env?.ROOT_NETWORK ? `/${net}` : '';
+    return `${prefix}/address/${encodeURIComponent(address)}`;
   }
   copyText(value: string): void {
     if (value && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
