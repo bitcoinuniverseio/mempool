@@ -290,7 +290,7 @@ class BitcoinRoutes {
     });
   }
 
-  private isTransactionNotFoundError(e: unknown): boolean {
+  private static isTransactionNotFoundError(e: unknown): boolean {
     if (!e) { return false; }
     const msg = (e instanceof Error ? e.message : String(e)).toLowerCase();
     const code = typeof (e as { code?: unknown }).code === 'number' ? (e as { code: number }).code : null;
@@ -315,7 +315,7 @@ class BitcoinRoutes {
       const transaction = await transactionUtils.$getTransactionExtended(req.params.txId, true, false, false, true);
       res.json(transaction);
     } catch (e) {
-      if (this.isTransactionNotFoundError(e)) {
+      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
         handleError(req, res, 404, 'Transaction not found');
         return;
       }
@@ -333,7 +333,7 @@ class BitcoinRoutes {
       res.setHeader('content-type', 'text/plain');
       res.send(transaction.hex);
     } catch (e) {
-      if (this.isTransactionNotFoundError(e)) {
+      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
         handleError(req, res, 404, 'Transaction not found');
         return;
       }
