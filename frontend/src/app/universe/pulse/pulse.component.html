@@ -9,10 +9,16 @@
           authority and grouped by what they actually do.
         </p>
       </div>
-      <button type="button" class="pause-btn" (click)="togglePause()">
+      <button type="button" class="pause-btn" [attr.aria-pressed]="isPaused" (click)="togglePause()">
         {{ isPaused ? 'Resume live feed' : 'Pause live feed' }}
       </button>
     </div>
+    <p class="small text-muted mt-2 mb-0" *ngIf="isPaused" role="status">
+      Live feed paused. Counters and recent transactions are frozen until resumed.
+    </p>
+    <p class="small text-muted mt-2 mb-0" *ngIf="selectedProtocol" role="status">
+      Filtering recent transactions by {{ vm.names.get(selectedProtocol) || selectedProtocol }}.
+    </p>
     <div class="filter-chips" *ngIf="vm.pinnedProtocols.length || vm.shares.length" role="group" aria-label="Filter recent protocol transactions">
       <button type="button" class="filter-chip" [class.active]="selectedProtocol === null" (click)="selectProtocol(null)">
         All protocols

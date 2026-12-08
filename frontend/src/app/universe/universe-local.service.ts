@@ -137,8 +137,8 @@ export class UniverseLocalService {
       } catch {
         // ignore
       }
-      if (key === BOOKMARK_KEY) {
-        this.storageWarningSubject.next('Corrupted local bookmark storage was reset so new bookmarks can be saved.');
+      if (key === BOOKMARK_KEY || key === LEGACY_BOOKMARK_KEY || key === RECENT_KEY || key === PREFERENCE_KEY) {
+        this.storageWarningSubject.next('Corrupted local browser storage was recovered and reset so new items can be saved.');
       }
       return null;
     }

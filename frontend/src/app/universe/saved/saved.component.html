@@ -6,6 +6,9 @@
       This list lives only on this device. The explorer never sends it anywhere and
       keeps no account for you.
     </p>
+    <p *ngIf="vm.storageWarning" class="alert alert-warning mt-3 mb-0" role="status">
+      {{ vm.storageWarning }}
+    </p>
   </header>
 
   <section class="panel" aria-labelledby="saved-filters-heading">

@@ -22,7 +22,7 @@ import type { PortfolioPerformanceReport } from '@app/shared/universe-portfolio-
     <div class="performance">
       @if (loading()) { <p role="status">Reading performance evidence…</p> }
       @for (warning of warnings(); track $index) { <p role="note">{{ warning }}</p> }
-      @for (read of reads(); track read.key) { <p>{{ read.scope }}: {{ read.status }}</p> }
+      @for (read of reads(); track read.key) { <p>{{ read.prefix }} · {{ session.valuesHidden() ? masked() : read.address }}: {{ read.status }}</p> }
       @if (reports().length === 0) {
         <p class="soft" i18n="@@universe.portfolio.performance.empty">
           Performance needs complete proven history. Bitcoin mainnet accounts report FIFO
@@ -33,7 +33,7 @@ import type { PortfolioPerformanceReport } from '@app/shared/universe-portfolio-
       @for (report of reports(); track report.chain + ":" + report.network + ":" + report.address) {
         <section class="report">
           <header>
-            <h2 class="mono">{{ report.chain }}/{{ report.network }} · {{ report.address.slice(0, 14) }}…</h2>
+            <h2 class="mono">{{ report.chain }}/{{ report.network }} · {{ session.valuesHidden() ? masked() : (report.address.slice(0, 14) + '…') }}</h2>
             <app-portfolio-data-state [state]="report.sourceState" />
           </header>
           <dl class="stats">
@@ -84,14 +84,14 @@ export class PerformanceComponent {
   readonly reports = this.reportsSignal.asReadonly();
   readonly loading = signal(false);
   readonly warnings = signal<readonly string[]>([]);
-  readonly reads = signal<readonly { key: string; scope: string; status: string }[]>([]);
+  readonly reads = signal<readonly { key: string; prefix: string; address: string; status: string }[]>([]);
 
   constructor() {
     effect(cleanup => {
       const scope = accountReadScope(this.store.activePortfolio());
       this.reportsSignal.set([]);
       this.warnings.set(scope.warnings);
-      this.reads.set(scope.targets.map(target => ({ key: target.key, scope: target.accounts.join(', ') + ' · ' + target.chain + '/' + target.network + ' · ' + target.address, status: 'Pending' })));
+      this.reads.set(scope.targets.map(target => ({ key: target.key, prefix: target.accounts.join(', ') + ' · ' + target.chain + '/' + target.network, address: target.address, status: 'Pending' })));
       this.loading.set(scope.targets.length > 0);
       const sub = from(scope.targets).pipe(concatMap(target => this.api.getPerformance$(target.chain, target.network, target.address).pipe(
         take(1), timeout(15000),

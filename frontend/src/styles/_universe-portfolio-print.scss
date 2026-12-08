@@ -4,13 +4,20 @@
 // Always switch to the light token palette for paper contrast regardless of active dark/contrast theme,
 // hide fixed/sticky navigation chrome and banners, and prevent horizontal overflow clipping on US Letter.
 @media print {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+  }
+
   html,
   body {
     height: auto !important;
     min-height: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    overflow-x: visible !important;
+    overflow-x: hidden !important;
   }
 
   body {
@@ -79,6 +86,13 @@
       box-shadow: none !important;
     }
 
+    table {
+      width: 100% !important;
+      max-width: 100% !important;
+      table-layout: fixed !important;
+      border-collapse: collapse !important;
+    }
+
     table,
     th,
     td {
@@ -86,16 +100,45 @@
       color: #16101c !important;
       border-color: #d5ccd9 !important;
       word-break: break-word !important;
+      overflow-wrap: anywhere !important;
     }
 
-    .table-responsive {
+    pre,
+    code,
+    .mono,
+    .identifier,
+    .txid {
+      white-space: pre-wrap !important;
+      word-break: break-all !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    button,
+    .btn,
+    .badge {
+      background: #ffffff !important;
+      color: #16101c !important;
+      border: 1px solid #8a7f96 !important;
+      box-shadow: none !important;
+    }
+
+    .table-responsive,
+    .table-wrap {
       overflow: visible !important;
       max-width: 100% !important;
+    }
+
+    svg,
+    canvas,
+    img {
+      max-width: 100% !important;
+      height: auto !important;
     }
 
     a {
       color: #16101c !important;
       text-decoration: underline !important;
+      overflow-wrap: anywhere !important;
     }
   }
 }

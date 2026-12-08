@@ -44,6 +44,7 @@ export class BlockFeesGraphComponent implements OnInit {
 
   statsObservable$: Observable<any>;
   isLoading = true;
+  lastBlockCount = 0;
   formatNumber = formatNumber;
   timespan = '';
   chartInstance: any = undefined;
@@ -100,14 +101,19 @@ export class BlockFeesGraphComponent implements OnInit {
                 this.isLoading = false;
               }),
               map((response) => {
+                const parsed = parseInt(response.headers.get('x-total-count'), 10);
+                if (Number.isFinite(parsed) && parsed > 0) {
+                  this.lastBlockCount = parsed;
+                }
                 return {
-                  blockCount: parseInt(response.headers.get('x-total-count'), 10),
+                  blockCount: this.lastBlockCount,
                 };
               }),
               catchError(() => {
                 this.isLoading = false;
-                return of({ blockCount: 0 });
+                return of({ blockCount: this.lastBlockCount });
               }),
+              startWith({ blockCount: this.lastBlockCount }),
             );
         }),
         share()

@@ -38,7 +38,7 @@ import type { PortfolioUtxo } from '@app/shared/universe-portfolio-v2.types';
 
       @if (loading()) { <p role="status">Reading UTXO pages…</p> }
       @for (warning of warnings(); track $index) { <p role="note">{{ warning }}</p> }
-      @for (read of reads(); track read.key) { <p>{{ read.scope }}: {{ read.status }}</p> }
+      @for (read of reads(); track read.key) { <p>{{ read.prefix }} · {{ session.valuesHidden() ? masked() : read.address }}: {{ read.status }}</p> }
       @if (utxos().length === 0) {
         @if (isManualOnly()) {
           <p class="soft" i18n="@@universe.portfolio.utxo.manual-only">
@@ -129,14 +129,14 @@ export class UtxoCenterComponent {
   readonly utxos = this.utxoSignal.asReadonly();
   readonly loading = signal(false);
   readonly warnings = signal<readonly string[]>([]);
-  readonly reads = signal<readonly { key: string; scope: string; status: string }[]>([]);
+  readonly reads = signal<readonly { key: string; prefix: string; address: string; status: string }[]>([]);
 
   constructor() {
     effect(cleanup => {
       const scope = accountReadScope(this.store.activePortfolio());
       this.utxoSignal.set([]);
       this.warnings.set(scope.warnings);
-      this.reads.set(scope.targets.map(t => ({ key: t.key, scope: `${t.accounts.join(', ')} · ${t.chain}/${t.network} · ${t.address}`, status: 'Pending' })));
+      this.reads.set(scope.targets.map(t => ({ key: t.key, prefix: `${t.accounts.join(', ')} · ${t.chain}/${t.network}`, address: t.address, status: 'Pending' })));
       this.loading.set(scope.targets.length > 0);
       const all = new Map<string, PortfolioUtxo>();
       const sub = from(scope.targets).pipe(concatMap(target => all.size >= 10000 ? of({ target, utxos: [], status: 'Not requested: total inventory read limit', warnings: ['Inventory limit reached; account coverage is partial.'] }) : readUtxoPages(this.api, target))).subscribe({

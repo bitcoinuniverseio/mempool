@@ -46,6 +46,7 @@ export class BlockFeeRatesGraphComponent implements OnInit {
   hrStatsObservable$: Observable<any>;
   statsObservable$: Observable<any>;
   isLoading = true;
+  lastBlockCount = 0;
   formatNumber = formatNumber;
   timespan = '';
   chartInstance: any = undefined;
@@ -198,16 +199,21 @@ export class BlockFeeRatesGraphComponent implements OnInit {
                 this.cd.markForCheck();
               }),
               map((response) => {
+                const parsed = parseInt(response.headers.get('x-total-count'), 10);
+                if (Number.isFinite(parsed) && parsed > 0) {
+                  this.lastBlockCount = parsed;
+                }
                 return {
-                  blockCount: parseInt(response.headers.get('x-total-count'), 10),
+                  blockCount: this.lastBlockCount,
                   avgMedianRate: response.body.length ? response.body.reduce((acc, rate) => acc + rate.avgFee_50, 0) / response.body.length : 0,
                 };
               }),
               catchError(() => {
                 this.isLoading = false;
                 this.cd.markForCheck();
-                return of({ blockCount: 0, avgMedianRate: 0 });
+                return of({ blockCount: this.lastBlockCount, avgMedianRate: 0 });
               }),
+              startWith({ blockCount: this.lastBlockCount, avgMedianRate: 0 }),
             );
         }),
         share()

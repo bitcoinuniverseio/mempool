@@ -36,6 +36,18 @@ export class ThemeService {
     }
     this.apply(theme);
     this.initialLoad = false;
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('storage', (event: StorageEvent) => {
+        if (this.stateService.env.customize?.theme) { return; }
+        if (event.key !== 'theme-preference') { return; }
+        const nextTheme = event.newValue && ThemeService.PUBLIC_THEMES.includes(event.newValue)
+          ? event.newValue
+          : 'default';
+        if (nextTheme !== this.theme) {
+          this.apply(nextTheme);
+        }
+      });
+    }
   }
 
   cycleTheme(): string {

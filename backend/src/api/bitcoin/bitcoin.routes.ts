@@ -297,12 +297,14 @@ class BitcoinRoutes {
     const status = (e as { response?: { status?: number }; status?: number }).response?.status ?? (e as { status?: number }).status;
     return (
       code === -5 ||
+      code === -8 ||
       status === 404 ||
       msg.includes('no such mempool or blockchain transaction') ||
       msg.includes('no such transaction') ||
       msg.includes('transaction not found') ||
       msg.includes('missing transaction') ||
-      msg.includes('not found')
+      msg.includes('not found') ||
+      (msg.includes('daemon error') && (msg.includes('-5') || msg.includes('no such')))
     );
   }
 
@@ -411,7 +413,7 @@ class BitcoinRoutes {
 
   private async getTransactionStatus(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
     try {
@@ -466,7 +468,7 @@ class BitcoinRoutes {
 
   private async getBlock(req: Request, res: Response) {
     if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
-      handleError(req, res, 501, `Invalid block hash`);
+      handleError(req, res, 400, `Invalid block hash`);
       return;
     }
     try {
@@ -499,7 +501,7 @@ class BitcoinRoutes {
 
   private async getBlockHeader(req: Request, res: Response) {
     if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
-      handleError(req, res, 501, `Invalid block hash`);
+      handleError(req, res, 400, `Invalid block hash`);
       return;
     }
     try {
@@ -513,7 +515,7 @@ class BitcoinRoutes {
 
   private async getBlockAuditSummary(req: Request, res: Response) {
     if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
-      handleError(req, res, 501, `Invalid block hash`);
+      handleError(req, res, 400, `Invalid block hash`);
       return;
     }
     try {
@@ -689,7 +691,7 @@ class BitcoinRoutes {
 
   private async getBlockTransactions(req: Request, res: Response) {
     if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
-      handleError(req, res, 501, `Invalid block hash`);
+      handleError(req, res, 400, `Invalid block hash`);
       return;
     }
     const startingIndex = req.params.index === undefined ? 0 : readUnsignedInteger(req.params.index);
@@ -721,7 +723,8 @@ class BitcoinRoutes {
       const blockHash = await bitcoinApi.$getBlockHash(height);
       res.send(blockHash);
     } catch (e) {
-      handleError(req, res, sourceNotFound(e) ? 404 : 503, 'Block at height is unavailable');
+      const notFound = sourceNotFound(e);
+      handleError(req, res, notFound ? 404 : 503, notFound ? 'Block not found at requested height' : 'Block at height is unavailable');
     }
   }
 
