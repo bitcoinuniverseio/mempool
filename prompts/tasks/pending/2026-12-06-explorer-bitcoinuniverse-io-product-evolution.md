@@ -991,3 +991,48 @@ Preserve [PQSB specification PR #198](https://github.com/bitcoinuniverseio/mempo
 The requested [Open Group AGENTS](https://github.com/open-group-ai/prompts/blob/main/AGENTS.md), [CLAUDE](https://github.com/open-group-ai/prompts/blob/main/CLAUDE.md) and [GOOGLE](https://github.com/open-group-ai/prompts/blob/main/GOOGLE.md) are general workflow references for this brief. The [Explorer repository instructions](https://github.com/bitcoinuniverseio/mempool/blob/develop/AGENTS.md) point to the [Bitcoin Universe AGENTS](https://github.com/bitcoinuniverseio/prompts/blob/main/AGENTS.md), which governs this product's authority, data sources, credentials, hosts and release gates. Follow the stricter applicable project controls. Keep the two organizations separate and reutilize compatible capabilities only through authorized interfaces.
 
 Run targeted regressions and incremental builds. Preserve protected CI and deployment gates, execute the desktop/mobile and applicable native/MV3 release checks, and update only fully verified QA items. Put the task back into pending with precise owner, attempted fixes and resume criteria if any required release surface or dependency remains open.
+
+
+## 16. Execution Handoff (2026-12-08 10:50 UTC)
+
+### Summary of delivered and live-verified work
+
+- **Live production release (`idx1`):** Deployed immutable matched backend and frontend build `v3.3.1` commit `37b561c40` (`37b561c4067e470f8db7116cd562bd168d19b60a`) from `feat/explorer-pqsb-segwit` (which merges all Dec 08 Explorer product evolution fixes from `feat/2026-12-06-explorer-product-evolution` commit `49d05ea3e` while preserving live Espresso PQSB-SegWit visibility).
+- **Compiled and staged deterministic native engines on `idx1`:**
+  - `backend/vendor/script-trace` (`btcd txscript 1c55c7c18179`, Go `1.23.6`, `go test ./...` passed).
+  - `backend/vendor/universe-workbench-engine` (`rust-miniscript 12.3.7`, `cargo test` 2/2 passed; fixed `max_witness_size` to `148 bytes <= 152 WU`).
+- **Automated unit & bundle verification on OVH `inference-and-runners-universe`:**
+  - Backend Jest focused suites: `5/5` suites, `63/63` tests passed (Data Studio, Workbench, Owned Transaction Verifier, PQSB-SegWit Verifier and Service).
+  - Frontend Vitest focused suites: `10/10` suites, `126/126` tests passed (`universe-identifier`, `universe-local`, `connectivity-banner`, `share-target`, `share-receiver`, `report-builder`, `asset-inventory.view`, `asset-inventory.component`, `data-studio`, `script-workbench`).
+  - Production `build:universe`: initial transfer budget `476.3 KiB` gzip (`<= 480 KiB` gate), `check-origins.mjs` passed with zero third-party data origins, zero em-dash or banned-term violations in modified code.
+- **Independent live verification on `https://explorer.bitcoinuniverse.io` (`37b561c40`):**
+  - Verified desktop (`1440x900`), mobile (`390x844`), narrow (`320x568`), landscape (`844x390`), 200% zoom (`640x360`), and `@media print` with `0` page errors and `0px` horizontal overflow.
+  - Verified PQSB-SegWit regression gate: `/api/v1/intelligence/quantum/pqsb` HTTP `200`, `coverage.status: "complete"`, `indexedTipHeight: 979271 / 979271`, `lagBlocks: 0`, and `/intelligence/quantum/pqsb` live UI renders Espresso attribution (`11,585` chars).
+  - **30 QA items independently live-verified and synchronized to Shared Drive (`VERIFIED_FIXED` with SHA-256 read-back):**
+    - Homepage tracker (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`, SHA-256 `28c723655bcb27dc`): `EXP-HP-024`, `EXP-HP-026`, `EXP-HP-027` (`3` fixed; `EXP-HP-025` kept `OPEN` with progress note).
+    - Web App tracker (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`, SHA-256 `dcca7674195d7286`): `EXP-WEB-065`, `EXP-WEB-066`, `EXP-WEB-068`, `EXP-WEB-070`, `EXP-WEB-073`, `EXP-WEB-077`, `EXP-WEB-080`, `EXP-WEB-084`, `EXP-WEB-085`, `EXP-WEB-086`, `EXP-WEB-091`, `EXP-WEB-097`, `EXP-WEB-098`, `EXP-WEB-102`, `EXP-WEB-103`, `EXP-WEB-105`, `EXP-WEB-106`, `EXP-WEB-108`, `EXP-WEB-109`, `EXP-WEB-110`, `EXP-WEB-111`, `EXP-WEB-112`, `EXP-WEB-113`, `EXP-WEB-116`, `EXP-WEB-117`, `EXP-WEB-118`, `EXP-WEB-119` (`27` fixed; `EXP-WEB-056`, `067`, `092`, `114` kept `OPEN` with dated progress notes).
+
+### Surface status inventory (honest release surface classification)
+
+- **Landing page & Web App (`https://explorer.bitcoinuniverse.io`):** Deployed and live-verified on `v3.3.1` (`37b561c40`).
+- **Mobile Web / PWA (`EXP-IOS-005` web/PWA scope):** Live-verified responsive web + PWA manifest/service worker + `/share` target + compact install-banner dismissal on `390x844`, `320x568`, and `844x390` (`0px` overflow, `0` errors).
+- **Native iOS & Android (`EXP-IOS-005` native scope, Android tracker `1jCuzKKwAITJiC1JycCKTWuOJkEuniVGo`):** **Pending provisioning.** Audited all 50 active `bitcoinuniverseio` repositories; zero native iOS or Android Explorer repository, bundle ID, signing identity, or App Store / Google Play record exists. Android SDK/emulator (`adb`/`emulator`) is not installed on Mac48. Do not claim native delivery until target repos, signing, store records, and real device/emulator artifacts exist.
+- **Chrome Extension MV3 (`EXP-EXT-001` through `EXP-EXT-008`):** **Owner-managed integration (`OPEN`).** Coordinated under `bitcoinuniverseio/wallet#399` (`OPEN`); no duplicate Explorer extension created and `wallet` was not modified unilaterally.
+
+### Open blockers and remaining scope
+
+1. **GitHub branch protection / public-fork Actions consent (`develop` merge gate):** `bitcoinuniverseio/mempool` has `0` GitHub Actions runs (public fork Actions consent gate still returns HTTP 422 on workflow enablement). PR #197, PR #198, PR #199, and PR #200 remain open with protected merge rules preserved (no bypass).
+2. **External / backend infrastructure items kept `OPEN`:**
+   - `EXP-WEB-002`, `003`, `004`, `019`, `021`, `029`, `039`, `045`, `046` (protocol indexer coverage, fiat feed, and upstream service owners).
+   - `EXP-HP-025` edge `/robots.txt` override (`X-Powered-By` stripped and `/sitemap.xml` HTTP 200 are live; edge proxy still returns `Allow: /` for `/robots.txt`).
+   - `EXP-WEB-114` missing valid-hex txid HTTP 500 via Fulcrum (invalid txid HTTP 400 is live; missing valid-hex txid needs Fulcrum error-message inspection).
+   - `EXP-WEB-072`, `074`, `075`, `076`, `088`, `089`, `094`, `099`, `101`, `104`, `107`, `115` and remaining open Web App / Homepage items (`EXP-HP-001`, `004`, `009`, `013`).
+   - `EXP-WEB-056` transaction input sample (standalone stack execution is HTTP 200 live; `Load Sample` on Transaction input tab still uses a synthetic coinbase hex).
+3. **Operational note for `idx1` backend restarts:** `/var/lib/universe-explorer/cache/` contains `151,326` retained `rbf-body-*.json` files, causing `universe-explorer-backend.service` cold startup to take ~11 minutes while `universe-explorer-backend-health.timer` runs every 2 minutes (entering backoff after consecutive probes). Preserve retained evidence files and account for the warmup window during deployments.
+
+### Resume when
+
+- Resume PR merges when a repository administrator enables GitHub Actions on the `bitcoinuniverseio/mempool` fork (clearing required check gates on PR #197, PR #198, PR #199, and PR #200).
+- Resume native iOS/Android delivery when native Explorer repository, bundle/package IDs, signing ownership, store channels, and Android/iOS device or emulator targets are provisioned.
+- Resume Chrome MV3 companion verification when `bitcoinuniverseio/wallet#399` publishes an authorized release candidate exposing read-only Explorer scopes.
+- Resume next Web App reliability wave for remaining open items (`EXP-WEB-114` Fulcrum 404 match, `EXP-HP-025` edge `/robots.txt`, `EXP-WEB-056` mainnet tx/verify sample, `EXP-WEB-072`/`074`/`088`/`089`/`099`).
