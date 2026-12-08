@@ -292,7 +292,18 @@ class BitcoinRoutes {
 
   private static isTransactionNotFoundError(e: unknown): boolean {
     if (!e) { return false; }
-    const msg = (e instanceof Error ? e.message : String(e)).toLowerCase();
+    let raw = '';
+    if (e instanceof Error) {
+      raw = e.message || '';
+    } else if (typeof e === 'string') {
+      raw = e;
+    } else if (typeof e === 'object') {
+      const rec = e as Record<string, unknown>;
+      raw = typeof rec.message === 'string' ? rec.message : JSON.stringify(e);
+    } else {
+      raw = String(e);
+    }
+    const msg = raw.toLowerCase();
     const code = typeof (e as { code?: unknown }).code === 'number' ? (e as { code: number }).code : null;
     const status = (e as { response?: { status?: number }; status?: number }).response?.status ?? (e as { status?: number }).status;
     return (
@@ -719,6 +730,11 @@ class BitcoinRoutes {
   private async getBlockHeight(req: Request, res: Response) {
     const height = readUnsignedInteger(req.params.height);
     if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
+    const currentTip = blocks.getCurrentBlockHeight();
+    if (currentTip > 0 && height > currentTip) {
+      handleError(req, res, 404, 'Block not found at requested height');
+      return;
+    }
     try {
       const blockHash = await bitcoinApi.$getBlockHash(height);
       res.send(blockHash);
