@@ -99,7 +99,7 @@ export class ManualPositionsComponent {
     const portfolio = this.store.activePortfolio();
     if (!portfolio) { return; }
     const error = manualPositionError(this.draft);
-    if (error) { this.error.set(error); return; }
+    if (error) { this.message.set(''); this.error.set(error); return; }
     const editing = this.editing();
     const existing = portfolio.manualEntries.find(entry => entry.id === editing);
     const entry: LocalManualEntry = {
@@ -130,6 +130,6 @@ export class ManualPositionsComponent {
   }
 
   private emptyDraft(): ManualPositionDraft {
-    return { name: '', kind: 'asset', quantity: '', unitPrice: '', quoteCurrency: '', effectiveAt: new Date().toISOString().slice(0, 10) };
+    return { name: '', kind: 'asset', quantity: '', unitPrice: '', quoteCurrency: 'USD', effectiveAt: new Date().toISOString().slice(0, 10) };
   }
 }

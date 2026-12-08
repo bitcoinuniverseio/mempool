@@ -73,7 +73,8 @@ export class MempoolBlockComponent implements OnInit, OnDestroy {
     this.mempoolBlock$ = this.route.paramMap
       .pipe(
         switchMap((params: ParamMap) => {
-          this.mempoolBlockIndex = parseInt(params.get('id'), 10) || 0;
+          const parsedIndex = parseInt(params.get('id') || '0', 10);
+          this.mempoolBlockIndex = Number.isFinite(parsedIndex) && parsedIndex >= 0 ? parsedIndex : 0;
           return this.stateService.mempoolBlocks$
             .pipe(
               map((blocks) => {
@@ -84,8 +85,10 @@ export class MempoolBlockComponent implements OnInit, OnDestroy {
               }),
               filter((mempoolBlocks) => mempoolBlocks.length > 0),
               map((mempoolBlocks) => {
-                while (!mempoolBlocks[this.mempoolBlockIndex]) {
-                  this.mempoolBlockIndex--;
+                if (!Number.isFinite(this.mempoolBlockIndex) || this.mempoolBlockIndex < 0) {
+                  this.mempoolBlockIndex = 0;
+                } else if (this.mempoolBlockIndex >= mempoolBlocks.length) {
+                  this.mempoolBlockIndex = mempoolBlocks.length - 1;
                 }
                 const ordinal = this.getOrdinal(mempoolBlocks[this.mempoolBlockIndex]);
                 this.ordinal$.next(ordinal);
@@ -110,12 +113,21 @@ export class MempoolBlockComponent implements OnInit, OnDestroy {
       this.mempoolBlockTransactions$,
       this.txSearch$,
       this.txLimit$,
+      this.stateService.activeLens$,
     ]).pipe(
-      map(([txs, query, limit]) => {
+      map(([txs, query, limit, activeLens]) => {
         const needle = query.trim().toLowerCase();
+        const flags = toFlags(activeLens?.filters || []);
+        const mode = activeLens?.mode || 'and';
+        const lensMatched = flags === 0n
+          ? txs
+          : txs.filter((tx) => {
+              const txFlags = BigInt(tx.flags ?? 0);
+              return mode === 'or' ? (txFlags & flags) !== 0n : (txFlags & flags) === flags;
+            });
         const matched = needle
-          ? txs.filter((tx) => tx.txid.toLowerCase().includes(needle))
-          : txs;
+          ? lensMatched.filter((tx) => tx.txid.toLowerCase().includes(needle))
+          : lensMatched;
         const sorted = [...matched].sort((a, b) => (b.rate ?? (b.fee / (b.vsize || 1))) - (a.rate ?? (a.fee / (a.vsize || 1))));
         return {
           total: sorted.length,

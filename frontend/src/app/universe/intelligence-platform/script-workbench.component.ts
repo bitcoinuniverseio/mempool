@@ -1,6 +1,8 @@
 import { Component, Inject, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { Observable, Subscription } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -10,7 +12,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
 @Component({
   selector: 'app-script-workbench',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -25,7 +27,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
       </header>
 
       <!-- Tab Navigation -->
-      <ul class="nav nav-tabs mb-4" role="tablist">
+      <ul class="nav nav-tabs workbench-tabs mb-4" role="tablist">
         <li class="nav-item" role="presentation">
           <button class="nav-link" [class.active]="activeTab === 'script'" (click)="selectTab('script')" role="tab" [attr.aria-selected]="activeTab === 'script'">Script Analyzer</button>
         </li>
@@ -161,7 +163,9 @@ import { IntelligenceApiService } from './intelligence-api.service';
             <p *ngIf="descriptorResult.derivation_note">{{ descriptorResult.derivation_note }}</p>
             <ul class="text-break"><li *ngFor="let sample of descriptorResult.derived_samples">
               Index {{ sample.index }}<span *ngIf="sample.branch !== undefined">, branch {{ sample.branch }}</span>:
-              <code>{{ sample.address }}</code><br>Script: <code>{{ sample.script_pub_key }}</code>
+              <a [routerLink]="['/address' | relativeUrl, sample.address]" class="font-monospace">{{ sample.address }}</a>
+              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-2" (click)="copyText(sample.address)">Copy</button>
+              <br>Script: <code>{{ sample.script_pub_key }}</code>
             </li></ul>
           </div>
         </section>
@@ -265,9 +269,9 @@ import { IntelligenceApiService } from './intelligence-api.service';
         <textarea id="miniscript-policy" class="form-control font-monospace" [(ngModel)]="policyInput" (ngModelChange)="invalidateResults()"></textarea>
         <button class="btn btn-primary mt-3" [disabled]="loading || !policyInput.trim()" (click)="compile()">Compile policy</button>
         <div *ngIf="compileResult" class="text-break mt-3">
-          <p>Miniscript: <code>{{ compileResult.miniscript }}</code></p>
-          <p>Descriptor: <code>{{ compileResult.descriptor }}</code></p>
-          <p>Script hex: <code>{{ compileResult.script_hex }}</code></p>
+          <p>Miniscript: <code>{{ compileResult.miniscript }}</code> <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-1" (click)="copyText(compileResult.miniscript)">Copy</button></p>
+          <p>Descriptor: <code>{{ compileResult.descriptor }}</code> <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-1" (click)="copyText(compileResult.descriptor)">Copy</button></p>
+          <p>Script hex: <code>{{ compileResult.script_hex }}</code> <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-1" (click)="copyText(compileResult.script_hex)">Copy</button></p>
           <p>Maximum witness size: {{ compileResult.max_witness_size }} bytes</p>
           <p>Worst-case satisfaction weight: {{ compileResult.worst_case_satisfaction_weight }} WU</p>
           <p>{{ compileResult.scope }}</p>
@@ -283,7 +287,11 @@ import { IntelligenceApiService } from './intelligence-api.service';
         <button class="btn btn-primary mt-3" [disabled]="loading || !taprootDescriptorInput.trim()" (click)="parseTaprootDescriptor()">Inspect Taproot descriptor</button>
         <p class="mt-3">Derived addresses come from Bitcoin Core. Tree commitments are computed independently and compared with the derived output.</p>
         <div *ngIf="descriptorResult" class="text-break"><p>{{ descriptorResult.script_type }} · {{ descriptorResult.is_valid ? 'Valid descriptor' : 'Invalid' }}</p>
-          <p *ngFor="let sample of descriptorResult.derived_samples"><code>{{ sample.address }}</code><br><code>{{ sample.script_pub_key }}</code></p>
+          <p *ngFor="let sample of descriptorResult.derived_samples">
+            <a [routerLink]="['/address' | relativeUrl, sample.address]" class="font-monospace">{{ sample.address }}</a>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-2" (click)="copyText(sample.address)">Copy</button>
+            <br><code>{{ sample.script_pub_key }}</code>
+          </p>
           <p *ngIf="descriptorResult.taproot_tree_note">{{ descriptorResult.taproot_tree_note }}</p>
           <section *ngFor="let tree of descriptorResult.taproot_trees" class="border rounded p-3 mt-3">
             <h3 class="h6">Branch {{ tree.branch }}, derivation index {{ tree.index }}</h3>
@@ -316,6 +324,8 @@ import { IntelligenceApiService } from './intelligence-api.service';
     .badge-warning { background-color: var(--bs-warning, #ffc107); color: #000; }
     .badge-danger { background-color: var(--bs-danger, #dc3545); color: #fff; }
     .bg-dark-subtle { background-color: var(--bs-dark-bg-subtle, rgba(255,255,255,0.05)); }
+    .workbench-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .workbench-tabs .nav-link { white-space: nowrap; }
   `],
 })
 export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
@@ -398,7 +408,12 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   }
   loadSampleTaproot(): void {
     this.invalidateResults();
-    this.taprootDescriptorInput = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)';
+    this.taprootDescriptorInput = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798,{pk(02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5),and_v(v:pk(02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9),older(144))})';
+  }
+  copyText(value: string): void {
+    if (value && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(value).catch(() => undefined);
+    }
   }
 
   private request(source: Observable<any>, accept: (result: any) => void): void {

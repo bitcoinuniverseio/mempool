@@ -31,6 +31,7 @@ export class DataStudioComponent implements OnInit, OnDestroy {
   private state = new BehaviorSubject<any>({ kind: 'loading' });
   readonly vm$: Observable<any> = this.state.asObservable();
   mcpResults: Record<string, { running: boolean; response?: string; error?: string; durationMs?: number; copied?: string }> = {};
+  mcpDrafts: Record<string, string> = {};
   constructor(
     @Inject(DataStudioApiService) public api: DataStudioApiService,
     @Inject(SeoService) private seo: SeoService
@@ -38,16 +39,69 @@ export class DataStudioComponent implements OnInit, OnDestroy {
     seo.setTitle('Universe Data Studio');
   }
   ngOnInit() {
+    this.loadCatalog();
+  }
+  loadCatalog() {
+    this.read?.unsubscribe();
+    this.state.next({ kind: 'loading' });
     this.read = this.api.watchCatalog$().subscribe((catalog) => {
       this.invalidateQuery();
       if (catalog.kind === 'ready') {
         const selected = catalog.datasets.find((d) => d.id === this.selectedDatasetId) ?? catalog.datasets[0];
         this.selectedDatasetId = selected?.id ?? '';
         this.resetControls(selected);
+        for (const tool of catalog.mcpTools ?? []) {
+          if (tool?.name && !(tool.name in this.mcpDrafts)) {
+            this.mcpDrafts[tool.name] = this.formatSampleCall(tool.sampleCall);
+          }
+        }
         this.state.next({ ...catalog, selectedDataset: selected, executing: false });
         if (selected) this.runQuery();
       } else this.state.next(catalog);
     });
+  }
+  datasetFieldPlaceholder(dataset: any): string {
+    const names = (dataset?.fields ?? []).slice(0, 3).map((f: any) => f.name).filter(Boolean);
+    return names.length ? names.join(', ') : 'height, hash, time';
+  }
+  exportFiltered(format: 'csv' | 'json'): void {
+    const result = this.state.value?.queryResult;
+    if (!result || !Array.isArray(result.columns) || !Array.isArray(result.rows)) return;
+    let body: string;
+    let mime: string;
+    if (format === 'json') {
+      const records = result.rows.map((row: unknown[]) => {
+        const obj: Record<string, unknown> = {};
+        result.columns.forEach((col: string, idx: number) => {
+          obj[col] = row[idx];
+        });
+        return obj;
+      });
+      body = JSON.stringify(records, null, 2);
+      mime = 'application/json;charset=utf-8';
+    } else {
+      const esc = (v: unknown) => {
+        const s = v === null || v === undefined ? '' : String(v);
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      body = [result.columns.map(esc).join(','), ...result.rows.map((r: unknown[]) => r.map(esc).join(','))].join('\n') + '\n';
+      mime = 'text/csv;charset=utf-8';
+    }
+    if (typeof document === 'undefined' || typeof URL === 'undefined') return;
+    const blob = new Blob([body], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${this.selectedDatasetId || 'query'}-filtered.${format}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  resetMcpDraft(tool: any): void {
+    if (!tool?.name) return;
+    this.mcpDrafts = { ...this.mcpDrafts, [tool.name]: this.formatSampleCall(tool.sampleCall) };
+    this.state.next({ ...this.state.value });
   }
   private resetControls(dataset: any) {
     this.queryOffset = 0;
@@ -146,7 +200,8 @@ export class DataStudioComponent implements OnInit, OnDestroy {
     return typeof raw === 'string' ? raw : String(raw ?? '');
   }
   copyMcpPayload(tool: any, mode: 'json' | 'curl', endpoint: string): void {
-    const formatted = this.formatSampleCall(tool?.sampleCall);
+    const draft = tool?.name && this.mcpDrafts[tool.name] ? this.mcpDrafts[tool.name] : tool?.sampleCall;
+    const formatted = this.formatSampleCall(draft);
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://explorer.bitcoinuniverse.io';
     const text = mode === 'curl'
       ? `curl -sS -X POST "${origin}${endpoint || '/api/v1/data/mcp/rpc'}" -H "Content-Type: application/json" -H "Accept: application/json" -d '${formatted.replace(/\s+/g, ' ').trim()}'`
@@ -163,11 +218,12 @@ export class DataStudioComponent implements OnInit, OnDestroy {
   runMcpTool(tool: any): void {
     const name = tool?.name;
     if (!name) return;
-    const payload = this.normalizeMcpPayload(tool.sampleCall, Date.now());
+    const draft = this.mcpDrafts[name] ?? tool.sampleCall;
+    const payload = this.normalizeMcpPayload(draft, Date.now());
     if (!payload) {
       this.mcpResults = {
         ...this.mcpResults,
-        [name]: { running: false, error: 'Sample payload is not valid JSON.' },
+        [name]: { running: false, error: 'Request payload is not valid JSON.' },
       };
       this.state.next({ ...this.state.value });
       return;

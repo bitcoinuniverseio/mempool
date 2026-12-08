@@ -287,7 +287,7 @@ export class SearchFormComponent implements OnInit {
           // Do not show date and timestamp results for liquid
           const isNetworkBitcoin = this.network === '' || this.network === 'testnet' || this.network === 'testnet4' || this.network === 'signet';
 
-          const matchesBlockHeight = !alternateChain && this.regexBlockheight.test(searchText) && parseInt(searchText) <= this.stateService.latestBlockHeight;
+          const matchesBlockHeight = !alternateChain && this.regexBlockheight.test(searchText) && (this.stateService.latestBlockHeight < 0 || parseInt(searchText, 10) <= this.stateService.latestBlockHeight);
           const matchesDateTime = !alternateChain && this.regexDate.test(searchText) && new Date(searchText).toString() !== 'Invalid Date' && new Date(searchText).getTime() <= Date.now() && isNetworkBitcoin;
           const matchesUnixTimestamp = !alternateChain && this.regexUnixTimestamp.test(searchText) && parseInt(searchText) <= Math.floor(Date.now() / 1000) && isNetworkBitcoin;
           const matchesTxId = !alternateChain && this.regexTransaction.test(searchText) && !this.regexBlockhash.test(searchText);
@@ -525,7 +525,7 @@ export class SearchFormComponent implements OnInit {
     }
     if (typeof result === 'string') {
       this.search(result);
-    } else if (typeof result === 'number' && result <= this.stateService.latestBlockHeight) {
+    } else if (typeof result === 'number' && (this.stateService.latestBlockHeight < 0 || result <= this.stateService.latestBlockHeight)) {
       this.navigate('/block/', result.toString());
     } else if (result.alias) {
       this.navigate('/lightning/node/', result.public_key);
@@ -586,7 +586,7 @@ export class SearchFormComponent implements OnInit {
                 this.navigate('/block/', searchText);
                 return;
               }
-              if (this.regexBlockheight.test(searchText) && parseInt(searchText) <= this.stateService.latestBlockHeight) {
+              if (this.regexBlockheight.test(searchText) && (this.stateService.latestBlockHeight < 0 || parseInt(searchText, 10) <= this.stateService.latestBlockHeight)) {
                 this.navigate('/block/', searchText);
                 return;
               }
@@ -619,15 +619,25 @@ export class SearchFormComponent implements OnInit {
         return;
       }
 
+      if (/^(?:[xyzXYZ]pub|[tuvTUV]pub)[1-9A-HJ-NP-Za-km-z]{80,120}$/.test(searchText)) {
+        this.isSearching = false;
+        this.router.navigate([this.relativeUrlPipe.transform('/portfolio/new')], {
+          queryParams: { import: 'watch-only' },
+        });
+        return;
+      }
+
       if (!this.regexTransaction.test(searchText) && this.regexAddress.test(searchText)) {
         this.navigate('/address/', searchText);
       } else if (this.regexBlockhash.test(searchText)) {
         this.navigate('/block/', searchText);
       } else if (this.regexBlockheight.test(searchText)) {
-        if (parseInt(searchText) <= this.stateService.latestBlockHeight) {
+        const parsedHeight = parseInt(searchText, 10);
+        const knownTip = this.stateService.latestBlockHeight;
+        if (knownTip < 0 || parsedHeight <= knownTip) {
           this.navigate('/block/', searchText);
         } else {
-          this.searchFeedback$.next(`Block height ${searchText} is above the current chain tip (${this.stateService.latestBlockHeight}).`);
+          this.searchFeedback$.next(`Block height ${searchText} is above the current chain tip (${knownTip.toLocaleString()}).`);
           this.isSearching = false;
         }
       } else if (this.regexTransaction.test(searchText)) {

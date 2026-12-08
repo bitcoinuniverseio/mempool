@@ -1056,7 +1056,8 @@ html:lang(ru) .card-title {
 .fees-wrapper-tooltip-chart-advanced,
 .tx-wrapper-tooltip-chart-advanced {
   width: 300px;
-  background: rgba($bg, 0.98);
+  background: var(--u-surface-raised);
+  color: var(--u-text-secondary);
 
   thead {
     th {

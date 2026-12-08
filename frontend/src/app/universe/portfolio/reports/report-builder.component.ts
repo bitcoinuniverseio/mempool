@@ -11,7 +11,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, map } from 'rxjs';
 import { PortfolioDataService } from '../data/portfolio-data.service';
 import { PortfolioSessionService } from '../stores/session.service';
-import { formatExact, truncateIdentifier } from '../shared/exact';
+import { atomicToDisplay, formatExact, truncateIdentifier } from '../shared/exact';
 import { PortfolioShareService, PortfolioShareSummary } from '../share/portfolio-share.service';
 import { PortfoliosStore } from '../stores/portfolios.store';
 import { manualPositionValue } from '../manual/manual-positions';
@@ -289,15 +289,25 @@ export class ReportBuilderComponent {
     const aggregation = this.data().aggregation;
     if (aggregation === null) {return [];}
     const total = aggregation.pricedTotal;
+    const hideAmounts = this.session.valuesHidden() || this.valueMode() === 'percentages';
     return aggregation.holdings.map((holding) => {
-      const asset = holding.displayName ?? holding.assetKey.split(':').pop() ?? holding.assetKey;
-      const holdingText =
+      const chainLabel = holding.chain === 'bitcoin' ? 'BTC' : holding.chain === 'dogecoin' ? 'DOGE' : holding.chain === 'zcash' ? 'ZEC' : holding.chain.toUpperCase();
+      const asset = holding.displayName ?? holding.ticker ?? (holding.protocol === 'native' ? chainLabel : holding.assetKey.split(':').pop() ?? holding.assetKey);
+      const decimals = holding.decimals ?? (holding.protocol === 'native' ? 8 : 0);
+      const unitSymbol = holding.ticker ?? (holding.protocol === 'native' ? chainLabel : '');
+      const quantityText = hideAmounts
+        ? 'Hidden'
+        : holding.quantityAtomic !== null
+          ? `${formatExact(atomicToDisplay(holding.quantityAtomic, decimals), 'en')}${unitSymbol ? ` ${unitSymbol}` : ''}`
+          : 'Unavailable';
+      const locationsText =
         this.addressMode() === 'removed'
           ? ''
           : holding.locations
               .map((location) => this.renderAddress(location.address))
               .filter((value) => value.length > 0)
               .join(', ');
+      const holdingText = locationsText ? `${quantityText} (${locationsText})` : quantityText;
       const value =
         holding.pricedValue === null
           ? $localize`:@@universe.portfolio.reports.unpriced:Unpriced`

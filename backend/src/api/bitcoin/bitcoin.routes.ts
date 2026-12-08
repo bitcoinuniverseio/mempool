@@ -290,28 +290,42 @@ class BitcoinRoutes {
     });
   }
 
+  private isTransactionNotFoundError(e: unknown): boolean {
+    if (!e) { return false; }
+    const msg = (e instanceof Error ? e.message : String(e)).toLowerCase();
+    const code = typeof (e as { code?: unknown }).code === 'number' ? (e as { code: number }).code : null;
+    const status = (e as { response?: { status?: number }; status?: number }).response?.status ?? (e as { status?: number }).status;
+    return (
+      code === -5 ||
+      status === 404 ||
+      msg.includes('no such mempool or blockchain transaction') ||
+      msg.includes('no such transaction') ||
+      msg.includes('transaction not found') ||
+      msg.includes('missing transaction') ||
+      msg.includes('not found')
+    );
+  }
+
   private async getTransaction(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
     try {
       const transaction = await transactionUtils.$getTransactionExtended(req.params.txId, true, false, false, true);
       res.json(transaction);
     } catch (e) {
-      let statusCode = 500;
-      if (e instanceof Error && e instanceof Error && e.message && e.message.indexOf('No such mempool or blockchain transaction') > -1) {
-        statusCode = 404;
-        handleError(req, res, statusCode, 'No such mempool or blockchain transaction');
+      if (this.isTransactionNotFoundError(e)) {
+        handleError(req, res, 404, 'Transaction not found');
         return;
       }
-      handleError(req, res, statusCode, 'Failed to get transaction');
+      handleError(req, res, 500, 'Failed to get transaction');
     }
   }
 
   private async getRawTransaction(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
     try {
@@ -319,13 +333,11 @@ class BitcoinRoutes {
       res.setHeader('content-type', 'text/plain');
       res.send(transaction.hex);
     } catch (e) {
-      let statusCode = 500;
-      if (e instanceof Error && e.message && e.message.indexOf('No such mempool or blockchain transaction') > -1) {
-        statusCode = 404;
-        handleError(req, res, statusCode, 'No such mempool or blockchain transaction');
+      if (this.isTransactionNotFoundError(e)) {
+        handleError(req, res, 404, 'Transaction not found');
         return;
       }
-      handleError(req, res, statusCode, 'Failed to get raw transaction');
+      handleError(req, res, 500, 'Failed to get raw transaction');
     }
   }
 

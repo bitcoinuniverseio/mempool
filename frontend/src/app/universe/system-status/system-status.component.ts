@@ -38,10 +38,10 @@ import { healthServiceSummary, nodeHealthLabel } from '../multichain-explorer/ch
           <button type="button" class="btn btn-sm btn-primary" (click)="refresh()" [disabled]="loading">
             {{ loading ? 'Refreshing...' : 'Refresh status' }}
           </button>
-          <span class="small text-muted" *ngIf="checkedAt">Last checked: {{ checkedAt }}</span>
           <a class="btn btn-sm btn-outline-secondary" [routerLink]="'/source' | relativeUrl">Build &amp; source identity</a>
           <a class="btn btn-sm btn-outline-secondary" [routerLink]="'/agents' | relativeUrl">Agent discovery</a>
         </div>
+        <p class="small text-muted mt-2 mb-0" *ngIf="checkedAt">Last checked: {{ checkedAt }}</p>
       </header>
 
       <section class="panel" *ngIf="loading && !checkedAt" role="status">
@@ -237,9 +237,17 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
       statistics: 'Mempool statistics',
       mining: 'Mining & block index',
       addressLookup: 'Bitcoin address index',
+      lightning: 'Lightning Network',
+      mempoolIntelligence: 'Mempool intelligence',
+      prices: 'Fiat price feed',
+      audit: 'Block template audit',
+      rbf: 'RBF replacement history',
+      pqsb: 'Espresso PQSB-SegWit feed',
     };
+    const humanize = (key: string) =>
+      key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
     return Object.entries(cap.features).map(([key, feat]: [string, any]) => ({
-      label: labels[key] || key,
+      label: labels[key] || humanize(key),
       state: feat?.state || 'unknown',
       detail: feat?.degradedReason || (feat?.indexedTip != null ? `Indexed to block ${feat.indexedTip}` : null),
       updated: feat?.lastSuccessfulUpdate || cap?.generatedAt || null,

@@ -290,6 +290,16 @@ export const masterPageRoutes: Routes = [
         data: { networks: ['bitcoin'] },
       },
       {
+        path: 'tools',
+        pathMatch: 'full',
+        redirectTo: 'tools/workbench',
+      },
+      {
+        path: 'tools/fee-estimator',
+        pathMatch: 'full',
+        redirectTo: 'tools/calculator',
+      },
+      {
         path: 'tools/script',
         loadComponent: () => import('@app/universe/script-studio/script-studio.component').then(m => m.ScriptStudioComponent),
         data: { networks: ['bitcoin'] },

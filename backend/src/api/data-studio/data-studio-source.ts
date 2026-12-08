@@ -108,28 +108,19 @@ export class OwnedDataSource implements DataSource {
     const datasets: DataSnapshot['datasets'] = { 'bitcoin.blocks': headers.reverse() },
       unavailable: Record<string, string> = {};
     let mempoolSequence: string | null = null;
+    let mempoolTruncated = false;
     try {
-      const poolInfo = await this.client.getMempoolInfo();
-      if (integer(poolInfo.size) > LIMITS.mempool)
-        throw new DataStudioEvidenceError(
-          'data-mempool-bound',
-          'Mempool exceeds the complete10000-row snapshot bound.'
-        );
       const pool = await this.client.getRawMemPool(false, true);
       if (!Array.isArray(pool?.txids) || !Number.isSafeInteger(pool.mempool_sequence) || pool.mempool_sequence < 0)
         throw Error('Mempool sequence unsupported');
-      if (pool.txids.length > LIMITS.mempool)
-        throw new DataStudioEvidenceError(
-          'data-mempool-bound',
-          'Mempool exceeds the complete10000-row snapshot bound.'
-        );
-      if (
-        pool.txids.some((id) => typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id)) ||
-        new Set(pool.txids).size !== pool.txids.length
-      )
+      if (pool.txids.some((id) => typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id)))
         throw Error('Invalid mempool IDs');
+      const uniqueSorted = Array.from(new Set(pool.txids)).sort();
+      if (uniqueSorted.length > LIMITS.mempool) {
+        mempoolTruncated = true;
+      }
       mempoolSequence = String(pool.mempool_sequence);
-      datasets['bitcoin.mempool'] = pool.txids.sort().map((txid) => ({ txid }));
+      datasets['bitcoin.mempool'] = uniqueSorted.slice(0, LIMITS.mempool).map((txid) => ({ txid }));
     } catch (e) {
       unavailable['bitcoin.mempool'] =
         e instanceof DataStudioEvidenceError ? e.code : 'data-mempool-source-unavailable';
@@ -156,8 +147,9 @@ export class OwnedDataSource implements DataSource {
       mempoolSequence,
       datasets,
       unavailable,
-      scope:
-        'Latest32 canonical block headers and, when available, the complete bounded owned mempool transaction-ID set at the recorded observation. Not a full blockchain or protocol catalog.',
+      scope: mempoolTruncated
+        ? `Latest 32 verified block headers and a deterministic bounded sample of the first ${LIMITS.mempool.toLocaleString()} sorted mempool transaction IDs at the recorded observation. Not a full blockchain or protocol catalog.`
+        : 'Latest 32 verified block headers and, when available, the complete bounded owned mempool transaction-ID set at the recorded observation. Not a full blockchain or protocol catalog.',
     };
     return { ...body, id: snapshotDigest(body) };
   }

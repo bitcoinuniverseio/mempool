@@ -43,9 +43,12 @@
   <section class="panel" aria-labelledby="saved-bookmarks-heading">
     <h2 id="saved-bookmarks-heading" i18n="universe.saved.bookmarks-title">Saved pages</h2>
 
-    <p class="empty" *ngIf="!visibleEntries(vm.bookmarks).length" i18n="universe.saved.bookmarks-empty">
+    <p class="empty" *ngIf="!vm.bookmarks.length" i18n="universe.saved.bookmarks-empty">
       Nothing saved yet. Use the save button on a transaction, output, address, or
       protocol page and it appears here.
+    </p>
+    <p class="empty" *ngIf="vm.bookmarks.length && !visibleEntries(vm.bookmarks).length">
+      No saved items match your current filter.
     </p>
 
     <ul class="entry-list" *ngIf="visibleEntries(vm.bookmarks) as bookmarks">
@@ -65,8 +68,11 @@
   <section class="panel" aria-labelledby="saved-recent-heading">
     <h2 id="saved-recent-heading" i18n="universe.saved.recent-title">Recently viewed</h2>
 
-    <p class="empty" *ngIf="!visibleEntries(vm.recent).length" i18n="universe.saved.recent-empty">
+    <p class="empty" *ngIf="!vm.recent.length" i18n="universe.saved.recent-empty">
       Nothing viewed yet in this browser.
+    </p>
+    <p class="empty" *ngIf="vm.recent.length && !visibleEntries(vm.recent).length">
+      No recently viewed items match your current filter.
     </p>
 
     <ul class="entry-list" *ngIf="visibleEntries(vm.recent) as recent">

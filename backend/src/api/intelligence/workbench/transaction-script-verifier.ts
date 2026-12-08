@@ -1,6 +1,18 @@
 import { execFile } from 'child_process';
+import { existsSync } from 'fs';
 import { resolve } from 'path';
 import { CompilerError } from './miniscript-compiler';
+
+function resolveScriptTraceExecutable(): string {
+  const ext = process.platform === 'win32' ? '.exe' : '';
+  const candidates = [
+    process.env.UNIVERSE_SCRIPT_TRACE_ENGINE,
+    resolve(__dirname, '../../../../vendor/script-trace' + ext),
+    resolve(__dirname, '../../../../../backend/vendor/script-trace' + ext),
+    resolve(__dirname, '../../../../../rust/script-trace/script-trace' + ext),
+  ].filter((p): p is string => typeof p === 'string' && p.length > 0);
+  return candidates.find((p) => existsSync(p)) ?? candidates[candidates.length - 1];
+}
 
 export type TransactionScriptContext = { transaction_hex: string; previous_script_hex: string; previous_amount_sats: number } | {
   transaction_hex: string; input_index: number;
@@ -14,7 +26,7 @@ export async function verifyTransactionScripts(transactions: TransactionScriptCo
   active++;
   try {
     return await new Promise<{ engine: string; scope: string; results: Array<{ script_valid: boolean; error?: string }> }>((accept, reject) => {
-      const executable = process.env.UNIVERSE_SCRIPT_TRACE_ENGINE || resolve(__dirname, '../../../../../rust/script-trace/script-trace' + (process.platform === 'win32' ? '.exe' : ''));
+      const executable = resolveScriptTraceExecutable();
       const child = execFile(executable, ['--transactions'], { windowsHide: true, timeout: 5000, maxBuffer: 256 * 1024 }, (error, stdout) => {
         if (error) return reject(new CompilerError(error.code === 2 ? 'invalid-transaction-context' : 'unavailable-script-engine', error.code === 2 ? 'The native engine rejected the supplied transaction contexts.' : 'The transaction script engine is unavailable.', error.code === 2 ? 400 : 503));
         try {
