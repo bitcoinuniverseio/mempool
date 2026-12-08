@@ -299,7 +299,7 @@ export class ReportBuilderComponent {
         ? 'Hidden'
         : typeof holding.quantityAtomic === 'string' && holding.quantityAtomic.length > 0
           ? `${formatExact(atomicToDisplay(holding.quantityAtomic, decimals), 'en')}${unitSymbol ? ` ${unitSymbol}` : ''}`
-          : 'Unavailable';
+          : '';
       const locationsText =
         this.addressMode() === 'removed'
           ? ''
@@ -307,7 +307,9 @@ export class ReportBuilderComponent {
               .map((location) => this.renderAddress(location.address))
               .filter((value) => value.length > 0)
               .join(', ');
-      const holdingText = locationsText ? `${quantityText} (${locationsText})` : quantityText;
+      const holdingText = quantityText && locationsText
+        ? `${quantityText} (${locationsText})`
+        : quantityText || locationsText || 'Unavailable';
       const value =
         holding.pricedValue === null
           ? $localize`:@@universe.portfolio.reports.unpriced:Unpriced`

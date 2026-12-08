@@ -9,15 +9,15 @@ export interface ManualPositionDraft {
   effectiveAt: string;
 }
 
-const DECIMAL = /^\d{1,15}(?:\.\d{1,18})?$/;
+const DECIMAL = /^\d{1,18}(?:\.\d{1,18})?$/;
 
 export function manualPositionError(draft: ManualPositionDraft): string | null {
   if (!draft.name.trim() || draft.name.trim().length > 120) { return 'Enter a position name of up to 120 characters.'; }
   if (draft.kind !== 'asset' && draft.kind !== 'liability') { return 'Choose asset or liability.'; }
   const qty = draft.quantity.trim();
-  if (!DECIMAL.test(qty) || !/[1-9]/.test(qty)) { return 'Enter a positive quantity up to 15 integer digits and 18 decimal places.'; }
+  if (!DECIMAL.test(qty) || !/[1-9]/.test(qty)) { return 'Enter a positive quantity up to 18 integer digits and 18 decimal places.'; }
   const price = draft.unitPrice.trim();
-  if (price && !DECIMAL.test(price)) { return 'Enter a nonnegative unit price up to 15 integer digits and 18 decimal places, or leave it blank.'; }
+  if (price && !DECIMAL.test(price)) { return 'Enter a nonnegative unit price up to 18 integer digits and 18 decimal places, or leave it blank.'; }
   if (price && !/^[A-Z][A-Z0-9]{1,11}$/.test(draft.quoteCurrency.trim().toUpperCase())) {
     return 'Enter the currency of your unit price, such as USD.';
   }
