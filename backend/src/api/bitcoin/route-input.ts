@@ -5,8 +5,20 @@ export function readUnsignedInteger(value: unknown, maximum = Number.MAX_SAFE_IN
   return Number.isSafeInteger(number) && number <= maximum ? number : null;
 }
 
+function errorText(error: unknown): string {
+  if (!error) return '';
+  if (error instanceof Error) return error.message || '';
+  if (typeof error === 'string') return error;
+  if (typeof error === 'object') {
+    const record = error as Record<string, unknown>;
+    if (typeof record.message === 'string') return record.message;
+    try { return JSON.stringify(error); } catch { return String(error); }
+  }
+  return String(error);
+}
+
 export function sourceNotFound(error: any): boolean {
-  const msg = String(error?.message || '').toLowerCase();
+  const msg = errorText(error).toLowerCase();
   const code = typeof error?.code === 'number' ? error.code : null;
   return error?.response?.status === 404
     || code === -5

@@ -509,11 +509,14 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   }
   verifyTransaction(): void {
     this.invalidateResults();
-    const network=this.state.network || this.state.env.ROOT_NETWORK;
-    const prefix=network===this.state.env.ROOT_NETWORK?'':'/'+network;
-    this.request(this.http.post(prefix+'/api/v1/intelligence/workbench/transaction/verify',{transaction_hex:this.transactionInput.trim(),input_index:this.transactionIndex}),result=>{
-      if(result?.source?.network!==network || !Array.isArray(result.results) || result.results.length!==1 || typeof result.results[0]?.script_valid!=='boolean' || result.whole_transaction_valid!==null || result.spendable_now!==null){this.loadError='Transaction verifier returned invalid or mis-scoped evidence.';return;}
-      this.transactionResult=result;
+    const network = this.state.network || this.state.env.ROOT_NETWORK || 'mainnet';
+    const prefix = !this.state.network || this.state.network === this.state.env.ROOT_NETWORK ? '' : '/' + this.state.network;
+    this.request(this.http.post(prefix + '/api/v1/intelligence/workbench/transaction/verify', { transaction_hex: this.transactionInput.trim(), input_index: this.transactionIndex }), result => {
+      if (result?.source?.network !== network || !Array.isArray(result.results) || result.results.length !== 1 || typeof result.results[0]?.script_valid !== 'boolean' || result.whole_transaction_valid !== null || result.spendable_now !== null) {
+        this.loadError = 'Transaction verifier returned invalid or mis-scoped evidence.';
+        return;
+      }
+      this.transactionResult = result;
     });
   }
   simulate(): void {
