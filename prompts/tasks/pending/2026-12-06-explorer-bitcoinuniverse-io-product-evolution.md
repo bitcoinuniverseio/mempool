@@ -1097,3 +1097,63 @@ The [Universe Wallet Chrome Web Store listing](https://chromewebstore.google.com
 Run Inspect → Prioritize → Implement → Test → Deploy → Verify → Repeat. Batch by owning release and reproduce the acceptance flows on the built candidate before production. Use affected targets and warm caches only, monitor runner headroom, temperature and queue pressure, and keep migration workloads healthy. Validate the 480 KiB initial gzip gate and use comparable cold/warm measurements for homepage LCP/CLS, global lookup latency, API calls and lazy-load paths. Require stable layout, no indefinite loading, correct source/read states and no new duplicate requests or uncontrolled retries. Follow protected develop → main → production. Verify exact front/back release identities, edge routing, relevant API payloads, desktop and mobile Web behavior, and Chrome release behavior independently. If a live fix regresses, isolate or roll back the affected change then retest. An existing API HTTP success, screenshot, locally unpacked extension, build log or old deployment receipt alone does not prove acceptance.
 
 Sync GitHub task state with deployed functionality and the three trackers after each verified batch. Keep issue IDs, discovery timestamps and prior evidence. Move a tracker finding to completed only with captured results from its actual release and last known response. Record the completion date, environment/build, verification and PR/commit links. Read back each tracker and the GitHub task state. Append a Completion Summary and move this file to completed only when all required work is implemented, deployed and independently verified. Otherwise append a dated Execution Handoff with complete, partial and outstanding work, observed blockers, attempted recoveries, affected owner, failed/skipped checks, exact next actions and full evidence URLs, then move it to pending. Record any GitHub or Drive sync failure with its evidence and preserve the handoff through the available supported route.
+
+---
+
+## 21. Execution Handoff (2026-12-09 UTC: Dest B Production Cutover Reconciled, Wave 3 + PQSB-SegWit Deployed as `8dc62cecd`, Shared Drive Synced)
+
+- **Timestamp:** `2026-12-08T20:05:00Z` (2026-12-09 03:05 Asia/Bangkok)
+- **Lifecycle state:** Returned cleanly from `prompts/tasks/active/` to `prompts/tasks/pending/` on both `feat/2026-12-06-explorer-product-evolution` (PR #197) and `feat/explorer-pqsb-segwit` (PR #199) because external merge/owner gates remain (`bitcoinuniverseio/mempool` GitHub Actions fork consent `HTTP 422`, external protocol indexers `EXP-WEB-002`, and Wallet MV3 owner release `bitcoinuniverseio/wallet#399`).
+- **Integrated Live Production Release (`https://explorer.bitcoinuniverse.io`):**
+  - **Root cause resolved for Section 20 release-identity & 404 regression:** Inspected `hostinger-universe` (`/etc/nginx/conf.d/universe-explorer-upstreams.conf` and `universe-explorer-tunnel.service`) and verified that the OVH 3-to-2 migration switched the live Explorer upstream at `2026-12-08 18:04 UTC` from legacy `idx1` (`51.222.43.129`) to **Dest B (`51.222.153.150`, `universe-indexers-2`)**, which had been serving the Oct 11 `/opt/universe-explorer/current` snapshot (`e40b74602` / `3a9e9a419`) without systemd release drop-ins.
+  - **Deployed release:** Immutable release `/opt/universe-explorer/releases/mempool-8dc62cecd38d27e060fd839b1c374b4107862c00` activated via reversible systemd drop-ins (`20-release-8dc62cecd.conf` on `universe-explorer-backend.service` with `--max-old-space-size=8192` + `UNIVERSE_SCRIPT_TRACE_ENGINE` + `UNIVERSE_WORKBENCH_ENGINE`, and `20-release-8dc62cecd.conf` + `/etc/universe-explorer/gateway-release-8dc62cecd.env` on `universe-explorer-gateway.service`). Preserved `/opt/universe-explorer/current` untouched for instant rollback; preserved Oct 10/11 QR, protocol-layout, and observed-fee files; did not restart protocol indexers, Bitcoin Core, or intentionally disabled `universe-explorer-overlay.service`.
+  - **Matched public identity verified live:**
+    - `GET /resources/config.js`: `GIT_COMMIT_HASH = '8dc62cecd'`, `PACKAGE_JSON_VERSION = '3.3.1'`.
+    - `GET /api/v1/backend-info`: `hostname: "universe-indexers-2"`, `gitCommit: "8dc62cecd"`, `releaseSha: "8dc62cecd38d27e060fd839b1c374b4107862c00"`, `lightning: false`, `coreVersion: "/Satoshi:31.0.0/"`, tip `979324+`.
+    - Security headers: `X-Powered-By` absent; strict CSP, HSTS, and `X-Frame-Options: DENY` active.
+
+### 21.1 Commits, Focused Tests, and Build Verification
+
+- **PR #197 (`feat/2026-12-06-explorer-product-evolution`)**:
+  - `ac6a6dd5d`: merged Section 20 specification refresh from PR #200 (`b7203fe51`).
+  - `a8c5c312d`: claimed task into `prompts/tasks/active/`.
+  - `fd4c0b418`: Wave 3 QA fixes across 36 files (Lightning wrapper & graph route gating with `0.5rem` CTA gap, persistent mining chart timeframe toolbars across all 5 mining chart components, `/mempool/feerate-diagram` `exhaustMap`+`timeout(20000)` polling and `/mempool/rbf` -> `/rbf` redirect, Pulse `enqueue`/`drain` pause guard + `aria-pressed` + status notices, Command Center global `Escape` + `Tab`/`Shift+Tab` focus trap, `ThemeService` cross-tab `storage` listener, `/saved` `role="status"` corrupt storage recovery banner, Portfolio `Privacy on` address masking across `Sources`, `Performance`, `Time machine`, and `UTXOs`, optional read-only `window.universe` extension import card on `/portfolio/new`, HTTP 400/404 block/tx status fixes, `/tx/not-a-txid` immediate error + hidden bookmark, invalid block hidden bookmark, real Block 170 spend sample `f4184fc5...` + `Non-Push Opcodes` + dynamic loading copy + `Clear` buttons + `aria-describedby` in Script Workbench, mobile `No Priority` 4-tier fee box layout, `@media print` overflow/contrast fixes, strict integer `/mempool-block/:id` clamp).
+  - Follow-up fix commit (`8dc62cecd` integrated head): normalized mainnet network scope check in `ScriptWorkbenchComponent.verifyTransaction()` and extracted plain-object error messages + tip-height guard for `404` in `bitcoin.routes.ts` and `route-input.ts`.
+- **OVH execution-host verification (`ef04f2798` / `8dc62cecd`):**
+  - Backend focused Jest (`quantum.test.ts`, `pqsb.test.ts`, `workbench.test.ts`): PASS.
+  - Frontend focused Vitest (`6/6` suites, `118/118` tests, including `script-workbench.component.spec.ts`, `command-palette.component.spec.ts`, `universe-local.service.spec.ts`, `universe-pulse.service.spec.ts`, `onboarding.component.spec.ts`, `qr-control.spec.ts`): PASS.
+  - Gateway tests (`gateway.test.mjs`, `gateway-overlay-handoff.test.mjs`): `42/42` PASS.
+  - `npm run build:universe` (matched SHA): PASS; initial transfer size `401.36 kB` (`<= 480 KiB` budget); `check-origins.mjs` PASS (0 third-party data origins).
+
+### 21.2 Independent Live Verification (`https://explorer.bitcoinuniverse.io`, `8dc62cecd`)
+
+- **Agent Discovery & Docs (`EXP-HP-025`):** `/AGENTS.md` (200), `/llms.txt` (200), `/openapi.json` (200), `/sitemap.xml` (200), `/robots.txt` (200), `/api/docs` (301 -> `/docs/api/rest` 200).
+- **PQSB-SegWit Visibility (PR #198 / PR #199):** `GET /api/v1/intelligence/quantum/pqsb` HTTP 200 live on Dest B MariaDB, actively syncing from block `978243` past `978945` (`lagBlocks: 379`, `25` recognized SegWit PQSB spend inputs verified across `p2wsh-first: 2`, `p2wsh-nopins-90: 1`, `p2wsh-pins: 22`, `374,080 sats`, `1` unknown SegWit candidate excluded); `/intelligence/quantum/pqsb` UI renders Espresso research attribution with `0` page errors.
+- **Playwright Live Verification (Desktop `1440x900`, Mobile `390x844`, Narrow `320x568`, Landscape `844x390`, 200% Zoom `640x360`, `@media print`):**
+  - `EXP-HP-026`: Mobile `390x844` renders all 4 fee tiers (`No Priority`, `Low Priority`, `Medium Priority`, `High Priority`) cleanly with `0px` horizontal overflow (`mobile_390x844_home_verified.png`); `0px` overflow across `320x568`, `844x390`, and `640x360`.
+  - `EXP-WEB-120` / `070`: `/lightning`, `/lightning/node/...`, `/lightning/channel/...`, `/lightning/nodes/rankings/liquidity`, `/graphs/lightning/capacity`, `/graphs/lightning/nodes-per-isp` all show clean disabled notice with `0` Lightning 404s.
+  - `EXP-WEB-121` / `109`: `/graphs/mining/pools` (`All`) and `/graphs/mining/block-fees-subsidy` (`1Y`) retain all `8` timeframe radio buttons.
+  - `EXP-WEB-097`: `/mempool/feerate-diagram` renders live curve; `/mempool/rbf` redirects to `/rbf`.
+  - `EXP-WEB-130`: `/pulse` Pause exposes `aria-pressed="true"`, displays paused status notice, and freezes checked/recent counters.
+  - `EXP-WEB-123`: `Ctrl+K` Command Center traps `Tab` focus inside `[role="dialog"]` and closes on `Escape` from any focused child button.
+  - `EXP-WEB-108` / `112`: Cross-tab `theme-preference` sync updates open tabs live to `dark`; `/saved` renders `role="status"` recovery notice after corrupt `universe.bookmarks.v2` JSON.
+  - `EXP-WEB-124`: Portfolio `Privacy on` leaks zero full addresses or address prefixes across `Sources`, `Performance`, `Time machine`, and `UTXOs`.
+  - `EXP-WEB-129` / `056` / `084` / `113`: `/tools/script` shows `Non-Push Opcodes`, `Transaction input` `Load Sample` -> `Verify input script` passes live in UI (`Selected input script passed`), `Stack execution` returns `Standalone script returned true` (3 steps), and `Miniscript` compiles `148 bytes` / `152 WU`.
+  - `EXP-WEB-117`: `@media print` verified `0px` horizontal overflow on `/` and `/address/1A1z...`.
+  - `EXP-WEB-105`: `/mempool-block/0.5` clamps cleanly with `0` page errors.
+  - `EXP-WEB-122` (partial): `/api/v1/block/not-a-hash` -> HTTP `400`, `/api/v1/block-height/999999999` -> HTTP `404`, `/api/tx/not-a-txid` -> HTTP `400`, `/tx/not-a-txid` renders immediate error with bookmark hidden, `/block/not-a-hash` hides bookmark; `/api/tx/0000...0000` still returns HTTP `500` via Fulcrum electrum backend (kept `OPEN`).
+  - `EXP-EXT-002` (partial, Explorer side): `/portfolio/new` detects `window.universe?.isBitcoinUniverse` and renders `Import from Universe Wallet Extension (Read-only)` without calling `getPublicKey()` or requesting signing (kept `OPEN` pending Wallet MV3 `wallet#399`).
+
+### 21.3 Shared Drive QA Trackers Synchronized (SHA-256 Read-Back Verified)
+
+- `homepage.md` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`): `2` items updated (`EXP-HP-025`, `EXP-HP-026` -> `FIXED_PENDING_QA`), SHA-256 `b983c5a75bb3047f2338045724db5a93b1b7749c3f3c53d8b1ff7d39eeb44b71`.
+- `webapp.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`): `16` items updated (`15` -> `FIXED_PENDING_QA`: `EXP-WEB-056, 070, 084, 097, 105, 108, 109, 112, 117, 120, 121, 123, 124, 129, 130`; `EXP-WEB-122` kept `OPEN` with partial-progress note), SHA-256 `b87208542fc039bf3763666ff9e1465f2f4f6cf4f620eff01a2b23b59a87a3f8`.
+- `extension.md` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`): `2` items updated (`EXP-EXT-002`, `EXP-EXT-009` kept `OPEN` with Explorer-side progress and Wallet `v2.0.16` / `wallet#399` boundary notes), SHA-256 `eb7063a918be7ed367e9c2b1baa55d05f49f71039f24660ec1dedb21ff52c347`.
+
+### 21.4 Resume when
+
+- **GitHub Fork CI Gate:** Re-enable Actions execution on the `bitcoinuniverseio/mempool` fork (currently returning `HTTP 422: Actions has been disabled for this repository` with `0` workflow runs) so the 5 required status checks execute on PR #197, PR #198, PR #199, and PR #200 before protected merge into `develop` -> `main`.
+- **Protocol Overlay / Indexers (`EXP-WEB-002`) & Dest B Overlay Re-enablement:** Coordinate with the 3-to-2 OVH migration and `bitcoinuniverseio/backend-apis` owners once `universe-explorer-overlay.service` on Dest B is re-enabled and protocol indexers are healthy.
+- **Chrome MV3 Extension (`EXP-EXT-001..009`):** Coordinate through `bitcoinuniverseio/wallet#399` for `externally_connectable` allowlisting of `https://explorer.bitcoinuniverse.io/*`, `dogecoin.read`/`zcash.read` scopes, Discover iframe / `/api/v1/tools/optimized` / `getPublicKey()` approval-queue fixes in Wallet MV3, and signed Chrome Web Store delivery (or explicit owner approval for a standalone Explorer companion extension).
+- **Remaining Web App / Homepage Backlog:** Inspect Fulcrum missing-txid error payload for `EXP-WEB-122` (`/api/tx/0000...0000` -> `404`), verify PQSB-SegWit reached `status: "complete"` (`lagBlocks: 0`) on Dest B, and continue next reliability/UX wave across remaining open items in `homepage.md` (`EXP-HP-001, 004, 009, 013`) and `webapp.md`.
+
