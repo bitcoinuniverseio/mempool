@@ -70,6 +70,12 @@ function addressContext(address: string): { chain: string; network: string } | n
       @switch (step()) {
         @case ('choose') {
           <section class="choices" aria-label="Entry choices">
+            @if (hasUniverseExtension()) {
+              <button type="button" [disabled]="preparingManual() || importingExtension()" (click)="importFromUniverseWallet()">
+                <strong>Import from Universe Wallet Extension (Read-only)</strong>
+                <span>Reads public addresses only. Explorer never requests signing or private keys.</span>
+              </button>
+            }
             <button type="button" [disabled]="preparingManual()" (click)="choose('address')">
               <strong i18n="@@universe.portfolio.onboarding.from-address">Create from one address</strong>
               <span i18n="@@universe.portfolio.onboarding.from-address-copy">Track one public address with labels and history.</span>
@@ -167,7 +173,7 @@ function addressContext(address: string): { chain: string; network: string } | n
               @if (stepChoice() === 'watch-only') {
                 <textarea id="onboarding-material" [disabled]="saving()" #materialInput rows="3" placeholder="xpub..., ypub..., zpub..., or output descriptor" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
               } @else {
-                <textarea id="onboarding-material" #materialInput rows="4" placeholder="bc1q..., 1..., 3..., D..., or t1..." (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
+                <textarea id="onboarding-material" #materialInput rows="4" [value]="prefilledMaterial()" placeholder="bc1q..., 1..., 3..., D..., or t1..." (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
               }
             </label>
             @if (rejection(); as message) { <p class="error" role="alert">{{ message }}</p> }
@@ -247,10 +253,71 @@ export class OnboardingComponent implements OnInit {
   readonly saving = signal(false);
   readonly unlockingVault = signal(false);
 
+  protected hasUniverseExtension(): boolean {
+    if (typeof window === 'undefined') return false;
+    const provider = (window as any).universe ?? (window as any).bitcoinUniverse;
+    return Boolean(provider && (provider.isBitcoinUniverse || typeof provider.requestAccounts === 'function' || typeof provider.getAccounts === 'function'));
+  }
+
+  protected async importFromUniverseWallet(): Promise<void> {
+    if (this.importingExtension() || typeof window === 'undefined') return;
+    const provider = (window as any).universe ?? (window as any).bitcoinUniverse;
+    if (!provider) {
+      this.error.set('Universe Wallet extension is not available in this browser tab.');
+      return;
+    }
+    this.error.set('');
+    this.importingExtension.set(true);
+    try {
+      const candidates: string[] = [];
+      const readList = (value: unknown): void => {
+        if (typeof value === 'string' && value.trim()) {
+          candidates.push(value.trim());
+        } else if (Array.isArray(value)) {
+          for (const item of value) {
+            if (typeof item === 'string' && item.trim()) candidates.push(item.trim());
+            else if (item && typeof item === 'object' && typeof (item as any).address === 'string') candidates.push((item as any).address.trim());
+          }
+        } else if (value && typeof value === 'object' && typeof (value as any).address === 'string') {
+          candidates.push((value as any).address.trim());
+        }
+      };
+
+      if (typeof provider.requestAccounts === 'function') {
+        readList(await provider.requestAccounts());
+      } else if (typeof provider.getAccounts === 'function') {
+        readList(await provider.getAccounts());
+      }
+      if (typeof provider.getDogecoinAccount === 'function') {
+        try { readList(await provider.getDogecoinAccount()); } catch { /* Optional chain scope may be unavailable. */ }
+      }
+      if (typeof provider.getZcashAccount === 'function') {
+        try { readList(await provider.getZcashAccount()); } catch { /* Optional chain scope may be unavailable. */ }
+      }
+
+      const uniqueValid = Array.from(new Set(candidates)).filter((addr) => addressContext(addr) !== null);
+      if (!uniqueValid.length) {
+        this.error.set('Universe Wallet did not return a recognized public Bitcoin, Dogecoin, or Zcash address. Unlock the extension or paste your public address below.');
+        return;
+      }
+      const joined = uniqueValid.join('\n');
+      this.choose('list', joined);
+    } catch (err: any) {
+      const msg = err && typeof err === 'object' && typeof err.message === 'string' && err.message.trim()
+        ? err.message.trim()
+        : 'Unable to read public accounts from Universe Wallet extension.';
+      this.error.set(`Universe Wallet read-only import did not complete: ${msg}`);
+    } finally {
+      this.importingExtension.set(false);
+    }
+  }
+
   protected openRestore(): void {
     void this.router.navigate(['/portfolio/settings']);
   }
   readonly preparingManual = signal(false);
+  readonly importingExtension = signal(false);
+  readonly prefilledMaterial = signal('');
   readonly rejection = signal('');
   readonly validation = signal('');
   readonly valid = signal(false);
@@ -265,11 +332,12 @@ export class OnboardingComponent implements OnInit {
     if (this.route?.snapshot.queryParamMap.get('mode') === 'ephemeral') {this.choose('ephemeral');}
   }
 
-  protected choose(choice: EntryChoice): void {
+  protected choose(choice: EntryChoice, initialMaterial = ''): void {
     if (this.preparingManual() || this.saving()) {return;}
     this.error.set('');
     this.stepChoice.set(choice);
-    this.validateMaterial('');
+    this.prefilledMaterial.set(initialMaterial);
+    this.validateMaterial(initialMaterial);
     if (choice === 'ephemeral') {
       this.step.set('input');
       return;

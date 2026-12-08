@@ -21,7 +21,7 @@ import {
   distinctUntilChanged
 } from 'rxjs/operators';
 import { Transaction } from '@interfaces/electrs.interface';
-import { of, merge, Subscription, Observable, Subject, from, throwError, combineLatest, BehaviorSubject, timer } from 'rxjs';
+import { EMPTY, of, merge, Subscription, Observable, Subject, from, throwError, combineLatest, BehaviorSubject, timer } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { CacheService } from '@app/services/cache.service';
 import { WebsocketService } from '@app/services/websocket.service';
@@ -648,6 +648,15 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
           );
         }),
         switchMap(() => {
+          if (!/^[a-fA-F0-9]{64}$/.test(this.txId || '')) {
+            this.error = { status: 400, statusText: 'Bad Request', error: 'Invalid transaction ID. Expected a 64-character hexadecimal txid.' };
+            this.isLoadingTx = false;
+            this.loadingCachedTx = false;
+            this.waitingForTransaction = false;
+            this.seoService.logSoft404();
+            this.cd.markForCheck();
+            return EMPTY;
+          }
           let transactionObservable$: Observable<Transaction>;
           const cached = this.cacheService.getTxFromCache(this.txId);
           if (cached && cached.fee !== -1) {

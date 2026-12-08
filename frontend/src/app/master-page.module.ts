@@ -64,6 +64,10 @@ export const masterPageRoutes: Routes = [
         path: 'rbf',
         component: RbfList,
       },
+      {
+        path: 'mempool/rbf',
+        redirectTo: 'rbf',
+      },
       ...(browserWindowEnv.STRATUM_ENABLED ? [{
         path: 'stratum',
         component: StartComponent,

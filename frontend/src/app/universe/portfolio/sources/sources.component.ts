@@ -8,8 +8,9 @@ import { catchError, concatMap, from, map, of, timeout } from 'rxjs';
 import { accountReadScope, matchesAccount } from '../data/account-read-scope';
 import { PortfolioV2ApiService } from '../data/portfolio-v2-api.service';
 import { PortfoliosStore } from '../stores/portfolios.store';
+import { PortfolioSessionService } from '../stores/session.service';
 import { PortfolioDataStateComponent } from '../shared/data-state.component';
-import { truncateIdentifier } from '../shared/exact';
+import { maskedValue, truncateIdentifier } from '../shared/exact';
 import type { PortfolioV2CoverageEntry } from '@app/shared/universe-portfolio-v2.types';
 
 @Component({
@@ -22,16 +23,16 @@ import type { PortfolioV2CoverageEntry } from '@app/shared/universe-portfolio-v2
       @if (loading()) { <p role="status">Reading source coverage…</p> }
       @for (warning of warnings(); track $index) { <p role="note">{{ warning }}</p> }
       @for (read of reads(); track read.key) {
-        <p>{{ read.accounts.join(', ') }} · {{ chainTicker(read.chain) }} ({{ read.network }}) · {{ read.address }}: {{ read.status }}</p>
+        <p>{{ read.accounts.join(', ') }} · {{ chainTicker(read.chain) }} ({{ read.network }}) · {{ displayAddress(read.address) }}: {{ read.status }}</p>
       }
       @if (groups().length === 0) {
         <p class="soft" i18n="@@universe.portfolio.sources.empty">
           No source roster is available in the current read. See account coverage above.
         </p>
       } @else {
-        @for (group of groups(); track group.scope) {
+        @for (group of groups(); track group.key) {
           <section class="source-group">
-            <h3>{{ group.scope }}</h3>
+            <h3>{{ group.prefix }} · {{ displayAddress(group.address) }}</h3>
             <table>
               <caption class="visually-hidden" i18n="@@universe.portfolio.sources.caption">
                 Source coverage per protocol with state and checkpoints
@@ -90,19 +91,20 @@ import type { PortfolioV2CoverageEntry } from '@app/shared/universe-portfolio-v2
 })
 export class SourcesComponent {
   readonly store = inject(PortfoliosStore);
+  readonly session = inject(PortfolioSessionService);
   private readonly api = inject(PortfolioV2ApiService);
   readonly portfolioId = input<string>('');
 
-  private readonly entriesSignal = signal<readonly (PortfolioV2CoverageEntry & { scope: string })[]>([]);
+  private readonly entriesSignal = signal<readonly (PortfolioV2CoverageEntry & { key: string; prefix: string; address: string })[]>([]);
   readonly entries = this.entriesSignal.asReadonly();
   readonly groups = computed(() => {
-    const grouped = new Map<string, (PortfolioV2CoverageEntry & { scope: string })[]>();
+    const grouped = new Map<string, { key: string; prefix: string; address: string; entries: PortfolioV2CoverageEntry[] }>();
     for (const entry of this.entriesSignal()) {
-      const list = grouped.get(entry.scope) ?? [];
-      list.push(entry);
-      grouped.set(entry.scope, list);
+      const existing = grouped.get(entry.key) ?? { key: entry.key, prefix: entry.prefix, address: entry.address, entries: [] };
+      existing.entries.push(entry);
+      grouped.set(entry.key, existing);
     }
-    return Array.from(grouped.entries()).map(([scope, entries]) => ({ scope, entries }));
+    return Array.from(grouped.values());
   });
   readonly loading = signal(false);
   readonly warnings = signal<readonly string[]>([]);
@@ -125,7 +127,7 @@ export class SourcesComponent {
       ))).subscribe({
         next: ({ target, coverage }) => {
           this.reads.update(rows => rows.map(row => row.key === target.key ? { ...row, status: coverage ? 'Answered; see each source state' : 'Unavailable; coverage unknown' } : row));
-          if (coverage) this.entriesSignal.update(rows => [...rows, ...coverage.roster.map(entry => ({ ...entry, scope: `${target.accounts.join(', ')} · ${this.chainTicker(target.chain)} (${target.network}) · ${target.address}` }))]);
+          if (coverage) this.entriesSignal.update(rows => [...rows, ...coverage.roster.map(entry => ({ ...entry, key: target.key, prefix: `${target.accounts.join(', ')} · ${this.chainTicker(target.chain)} (${target.network})`, address: target.address }))]);
         },
         complete: () => this.loading.set(false),
       });
@@ -139,6 +141,10 @@ export class SourcesComponent {
     if (normalized === 'dogecoin') return 'DOGE';
     if (normalized === 'zcash') return 'ZEC';
     return (chain || '').toUpperCase();
+  }
+
+  protected displayAddress(address: string): string {
+    return this.session.valuesHidden() ? maskedValue() : address;
   }
 
   protected height(value: string): string {

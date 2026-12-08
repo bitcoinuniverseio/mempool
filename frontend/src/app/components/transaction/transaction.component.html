@@ -28,7 +28,7 @@
 
       <div class="container-buttons d-flex align-items-center gap-2">
         <app-universe-bookmark-button
-          *ngIf="txId"
+          *ngIf="txId && !error && !isLoadingTx"
           kind="transaction"
           [value]="txId"
           [path]="'/tx/' + txId"

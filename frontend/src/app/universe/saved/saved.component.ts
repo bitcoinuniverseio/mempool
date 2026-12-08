@@ -17,6 +17,7 @@ interface SavedViewModel {
   readonly bookmarks: readonly UniverseEntry[];
   readonly recent: readonly UniverseEntry[];
   readonly pinnedProtocols: readonly string[];
+  readonly storageWarning: string | null;
 }
 
 /**
@@ -67,11 +68,13 @@ export class SavedComponent implements OnInit {
       this.local.bookmarks$,
       this.local.recent$,
       this.local.preferences$,
+      this.local.storageWarning$,
     ]).pipe(
-      map(([bookmarks, recent, preferences]): SavedViewModel => ({
+      map(([bookmarks, recent, preferences, storageWarning]): SavedViewModel => ({
         bookmarks,
         recent,
         pinnedProtocols: preferences.pinnedProtocols,
+        storageWarning,
       })),
     );
   }

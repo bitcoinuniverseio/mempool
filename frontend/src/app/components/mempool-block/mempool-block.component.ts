@@ -73,7 +73,8 @@ export class MempoolBlockComponent implements OnInit, OnDestroy {
     this.mempoolBlock$ = this.route.paramMap
       .pipe(
         switchMap((params: ParamMap) => {
-          const parsedIndex = parseInt(params.get('id') || '0', 10);
+          const rawId = (params.get('id') || '0').trim();
+          const parsedIndex = /^\d+$/.test(rawId) ? parseInt(rawId, 10) : 0;
           this.mempoolBlockIndex = Number.isFinite(parsedIndex) && parsedIndex >= 0 ? parsedIndex : 0;
           return this.stateService.mempoolBlocks$
             .pipe(

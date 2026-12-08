@@ -245,6 +245,7 @@ export class UniversePulseService implements OnDestroy {
   }
 
   private enqueue(txid: string | undefined): void {
+    if (this.paused) {return;}
     if (typeof txid !== 'string' || !/^[0-9a-f]{64}$/.test(txid)) {return;}
     if (this.seen.has(txid)) {return;}
     this.seen.add(txid);
@@ -273,10 +274,10 @@ export class UniversePulseService implements OnDestroy {
     this.inFlight = true;
     try {
       const response = await firstValueFrom(this.api.getTransactionFlows$(batch));
-      if (generation !== this.generation) {return;}
+      if (generation !== this.generation || this.paused) {return;}
       this.apply(response?.results ?? []);
     } catch {
-      if (generation !== this.generation) {return;}
+      if (generation !== this.generation || this.paused) {return;}
       this.noteFailure(false);
     } finally {
       if (generation === this.generation) {

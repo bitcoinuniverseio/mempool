@@ -47,6 +47,8 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
   data: any;
   subsidies: { [key: number]: number } = {};
   isLoading = true;
+  lastBlockCount = 0;
+  loadError = false;
   formatNumber = formatNumber;
   timespan = '';
   chartInstance: any = undefined;
@@ -108,6 +110,7 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
         startWith(this.radioGroupForm.controls.dateSpan.value),
         switchMap((timespan) => {
           this.isLoading = true;
+          this.loadError = false;
           this.storageService.setValue('miningWindowPreference', timespan);
           this.timespan = timespan;
           this.zoomTimeSpan = timespan;
@@ -127,16 +130,24 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
 
                 this.prepareChartOptions();
                 this.isLoading = false;
+                this.cd.markForCheck();
               }),
               map((response) => {
+                const parsed = parseInt(response.headers.get('x-total-count'), 10);
+                if (Number.isFinite(parsed) && parsed > 0) {
+                  this.lastBlockCount = parsed;
+                }
                 return {
-                  blockCount: parseInt(response.headers.get('x-total-count'), 10),
+                  blockCount: this.lastBlockCount,
                 };
               }),
               catchError(() => {
                 this.isLoading = false;
-                return of({ blockCount: 0 });
+                this.loadError = true;
+                this.cd.markForCheck();
+                return of({ blockCount: this.lastBlockCount });
               }),
+              startWith({ blockCount: this.lastBlockCount }),
             );
         }),
         share()
