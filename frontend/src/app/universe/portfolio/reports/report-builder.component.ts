@@ -291,13 +291,13 @@ export class ReportBuilderComponent {
     const total = aggregation.pricedTotal;
     const hideAmounts = this.session.valuesHidden() || this.valueMode() === 'percentages';
     return aggregation.holdings.map((holding) => {
-      const chainLabel = holding.chain === 'bitcoin' ? 'BTC' : holding.chain === 'dogecoin' ? 'DOGE' : holding.chain === 'zcash' ? 'ZEC' : holding.chain.toUpperCase();
-      const asset = holding.displayName ?? holding.ticker ?? (holding.protocol === 'native' ? chainLabel : holding.assetKey.split(':').pop() ?? holding.assetKey);
+      const chainLabel = holding.chain === 'bitcoin' ? 'BTC' : holding.chain === 'dogecoin' ? 'DOGE' : holding.chain === 'zcash' ? 'ZEC' : (holding.chain ? holding.chain.toUpperCase() : '');
+      const asset = holding.displayName ?? holding.ticker ?? (holding.protocol === 'native' && chainLabel ? chainLabel : holding.assetKey.split(':').pop() ?? holding.assetKey);
       const decimals = holding.decimals ?? (holding.protocol === 'native' ? 8 : 0);
-      const unitSymbol = holding.ticker ?? (holding.protocol === 'native' ? chainLabel : '');
+      const unitSymbol = holding.ticker ?? (holding.protocol === 'native' && chainLabel ? chainLabel : '');
       const quantityText = hideAmounts
         ? 'Hidden'
-        : holding.quantityAtomic !== null
+        : typeof holding.quantityAtomic === 'string' && holding.quantityAtomic.length > 0
           ? `${formatExact(atomicToDisplay(holding.quantityAtomic, decimals), 'en')}${unitSymbol ? ` ${unitSymbol}` : ''}`
           : 'Unavailable';
       const locationsText =
