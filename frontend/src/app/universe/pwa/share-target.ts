@@ -67,8 +67,19 @@ export function routeForSharedValue(
     };
   }
 
-  if (getRegex('address', context.network).test(value)) {
+  const normalizedNetwork: Network = ((context.network as string) || 'mainnet') as Network;
+  if (getRegex('address', normalizedNetwork).test(value)) {
     return { kind: 'route', path: `/address/${value}`, label: 'address' };
+  }
+
+  // Dogecoin mainnet/testnet addresses (D..., A..., 9...)
+  if (/^[DA9][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(value)) {
+    return { kind: 'route', path: `/dogecoin/address/${value}`, label: 'Dogecoin address' };
+  }
+
+  // Zcash transparent (t1/t3) or shielded (zs1/u1) addresses
+  if (/^(?:t1|t3)[a-km-zA-HJ-NP-Z1-9]{33}$/.test(value) || /^(?:zs1|u1)[0-9a-z]{50,200}$/i.test(value)) {
+    return { kind: 'route', path: `/zcash/address/${value}`, label: 'Zcash address' };
   }
 
   if (HASH_64.test(value)) {

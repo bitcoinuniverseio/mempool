@@ -255,7 +255,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stateService.networkChanged$.subscribe(
       (network) => {
         this.network = network;
-        this.acceleratorAvailable = this.stateService.env.ACCELERATOR_BUTTON && this.stateService.network === '';
+        this.acceleratorAvailable = this.stateService.isMempoolSpaceBuild && this.stateService.env.ACCELERATOR_BUTTON && this.stateService.network === '';
       }
     );
 

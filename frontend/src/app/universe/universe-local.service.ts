@@ -87,13 +87,26 @@ export class UniverseLocalService {
   readonly recent$: Observable<readonly UniverseEntry[]> = this.recentSubject.asObservable();
   readonly bookmarks$: Observable<readonly UniverseEntry[]> = this.bookmarkSubject.asObservable();
   readonly preferences$: Observable<UniversePreferences> = this.preferenceSubject.asObservable();
+  private storageWarningSubject = new BehaviorSubject<string | null>(null);
+  readonly storageWarning$: Observable<string | null> = this.storageWarningSubject.asObservable();
 
   constructor(private stateService: StateService) {
     if (this.available()) {
-      this.recentSubject.next(this.readEntries(RECENT_KEY, LEGACY_RECENT_KEY, MAXIMUM_RECENT));
-      this.bookmarkSubject.next(this.readEntries(BOOKMARK_KEY, LEGACY_BOOKMARK_KEY, MAXIMUM_BOOKMARKS));
-      this.preferenceSubject.next(this.readPreferences());
+      this.reloadFromStorage();
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('storage', (event: StorageEvent) => {
+          if (!event.key || event.key === BOOKMARK_KEY || event.key === RECENT_KEY || event.key === PREFERENCE_KEY) {
+            this.reloadFromStorage();
+          }
+        });
+      }
     }
+  }
+
+  private reloadFromStorage(): void {
+    this.recentSubject.next(this.readEntries(RECENT_KEY, LEGACY_RECENT_KEY, MAXIMUM_RECENT));
+    this.bookmarkSubject.next(this.readEntries(BOOKMARK_KEY, LEGACY_BOOKMARK_KEY, MAXIMUM_BOOKMARKS));
+    this.preferenceSubject.next(this.readPreferences());
   }
 
   private available(): boolean {
@@ -118,6 +131,15 @@ export class UniverseLocalService {
       const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : null;
     } catch {
+      // Self-heal corrupted localStorage JSON so future reads/writes succeed cleanly.
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // ignore
+      }
+      if (key === BOOKMARK_KEY) {
+        this.storageWarningSubject.next('Corrupted local bookmark storage was reset so new bookmarks can be saved.');
+      }
       return null;
     }
   }
@@ -218,9 +240,10 @@ export class UniverseLocalService {
     const sanitized = this.newEntry(entry);
     if (!sanitized) {return;}
     const id = entryKey(sanitized);
+    const latest = this.readEntries(RECENT_KEY, LEGACY_RECENT_KEY, MAXIMUM_RECENT);
     const next = [
       sanitized,
-      ...this.recentSubject.value.filter((item) => entryKey(item) !== id),
+      ...latest.filter((item) => entryKey(item) !== id),
     ].slice(0, MAXIMUM_RECENT);
     this.recentSubject.next(next);
     this.write(RECENT_KEY, next);
@@ -246,13 +269,13 @@ export class UniverseLocalService {
     return this.bookmarkSubject.value.some((item) => entryKey(item) === id);
   }
 
-  /** Adds or removes a bookmark. Returns the state after the change. */
+  /** Adds or removes a bookmark. Re-reads live storage first so multi-tab updates never clobber each other. */
   toggleBookmark(entry: UniverseEntryInput): boolean {
     if (!this.available()) {return false;}
     const sanitized = this.newEntry(entry);
     if (!sanitized) {return false;}
     const id = entryKey(sanitized);
-    const existing = this.bookmarkSubject.value;
+    const existing = this.readEntries(BOOKMARK_KEY, LEGACY_BOOKMARK_KEY, MAXIMUM_BOOKMARKS);
     const without = existing.filter((item) => entryKey(item) !== id);
     const added = without.length === existing.length;
     const next = added ? [sanitized, ...without].slice(0, MAXIMUM_BOOKMARKS) : without;
@@ -268,7 +291,10 @@ export class UniverseLocalService {
     network: ExplorerNetwork = 'mainnet',
   ): void {
     const id = entryKey({ chain, network, kind, value });
-    const next = this.bookmarkSubject.value.filter(
+    const existing = this.available()
+      ? this.readEntries(BOOKMARK_KEY, LEGACY_BOOKMARK_KEY, MAXIMUM_BOOKMARKS)
+      : this.bookmarkSubject.value;
+    const next = existing.filter(
       (item) => entryKey(item) !== id,
     );
     this.bookmarkSubject.next(next);
@@ -276,10 +302,11 @@ export class UniverseLocalService {
   }
 
   setPreferences(patch: Partial<UniversePreferences>): void {
+    const base = this.available() ? this.readPreferences() : this.preferenceSubject.value;
     const next: UniversePreferences = {
-      ...this.preferenceSubject.value,
+      ...base,
       ...patch,
-      pinnedProtocols: (patch.pinnedProtocols ?? this.preferenceSubject.value.pinnedProtocols)
+      pinnedProtocols: (patch.pinnedProtocols ?? base.pinnedProtocols)
         .slice(0, 24),
     };
     this.preferenceSubject.next(next);

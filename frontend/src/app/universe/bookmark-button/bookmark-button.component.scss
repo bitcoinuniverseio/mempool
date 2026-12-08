@@ -6,9 +6,9 @@
   gap: 0.35em;
   padding: 0.2em 0.6em;
   border-radius: 0.25rem;
-  border: 1px solid var(--u-border-strong);
-  background: var(--u-surface-raised);
-  color: var(--u-text-primary);
+  border: 1px solid var(--u-border-strong, var(--border));
+  background: var(--u-surface-raised, var(--box-bg)) !important;
+  color: var(--u-text-primary, var(--fg)) !important;
   font-size: 0.8rem;
   line-height: 1.6;
   cursor: pointer;
@@ -16,13 +16,14 @@
 
   &:hover,
   &:focus-visible {
-    border-color: var(--u-border-strong);
-    color: var(--u-text-primary);
+    border-color: var(--u-brand, var(--u-border-strong));
+    background: var(--u-surface-sunken, var(--box-bg)) !important;
+    color: var(--u-text-primary, var(--fg)) !important;
   }
 
   &.saved {
-    border-color: var(--u-state-partial);
-    color: var(--u-state-partial);
+    border-color: var(--u-brand, var(--u-state-partial));
+    color: var(--u-brand, var(--u-state-partial)) !important;
   }
 
   .mark {

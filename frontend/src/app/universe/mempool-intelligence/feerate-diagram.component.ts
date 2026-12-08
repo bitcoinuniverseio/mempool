@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription, timer } from 'rxjs';
@@ -59,6 +59,7 @@ export class FeerateDiagramComponent implements OnInit, OnDestroy {
   constructor(
     private api: UniverseApiService,
     private seo: SeoService,
+    private cd: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -81,10 +82,12 @@ export class FeerateDiagramComponent implements OnInit, OnDestroy {
           this.rowsTruncated = Math.max(0, layout.real.length - TABLE_ROWS);
           this.error = null;
           this.loading = false;
+          this.cd.markForCheck();
         },
         error: () => {
           this.error = $localize`:@@mempool.diagram.error:The fee rate diagram could not be loaded from this node.`;
           this.loading = false;
+          this.cd.markForCheck();
         },
       });
   }

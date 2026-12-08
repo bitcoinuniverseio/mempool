@@ -108,6 +108,10 @@ function runeIdOf(text: string): UniverseIdentifier | null {
   const [block, index] = parts;
   if (!UNSIGNED.test(block) || !UNSIGNED.test(index)) {return null;}
   const value = `${block}:${index}`;
+  // Genesis Rune UNCOMMON•GOODS has Rune ID 1:0; other pre-840,000 block:tx pairs (e.g. 2:0) belong to Alkanes.
+  if (value === '1:0') {
+    return { kind: 'rune-id', value, route: ['/rune', value], rank: 0 };
+  }
   if (BigInt(block) < RUNES_ACTIVATION_BLOCK) {
     return { kind: 'protocol', value: 'alkanes', route: ['/protocols', 'alkanes'], rank: 1 };
   }

@@ -409,7 +409,7 @@
       >Details</button>
     </div>
 
-    @defer (on viewport) {
+    @defer (on immediate) {
       @if (!block?.stale) {
       <app-universe-block-assets chain="bitcoin" [reference]="block?.id"></app-universe-block-assets>
       <app-universe-asset-inventory scope="block" chain="bitcoin" [key]="block?.id"></app-universe-asset-inventory>

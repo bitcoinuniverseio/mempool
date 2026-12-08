@@ -36,6 +36,10 @@
 
     </div>
 
+    <div class="row justify-content-center mt-2" *ngIf="inputError">
+      <div class="alert alert-danger" role="alert">{{ inputError }}</div>
+    </div>
+
     <div class="row justify-content-center mt-3" *ngIf="isMaxSupply">
       <div class="alert alert-warning" role="alert" i18n="calculator.max-supply-warning|Max supply warning message">
         Values were capped at the max supply of 21M BTC
@@ -51,8 +55,12 @@
         <span class="sats">BTC</span>
       </div>
     </div>
-    <div class="row justify-content-center mt-1" *ngIf="form.get('satoshis')?.value">
-      <div class="small text-muted">{{ form.get('satoshis').value | number }} <span i18n="shared.sats">sats</span></div>
+    <div class="row justify-content-center mt-1" *ngIf="form.get('satoshis')?.value !== null && form.get('satoshis')?.value !== ''">
+      <div class="small text-muted">
+        {{ form.get('satoshis').value | number }}
+        <span *ngIf="+form.get('satoshis').value === 1; else pluralSats">sat</span>
+        <ng-template #pluralSats><span i18n="shared.sats">sats</span></ng-template>
+      </div>
     </div>
 
     <div class="row justify-content-center">

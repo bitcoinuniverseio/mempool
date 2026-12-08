@@ -11,7 +11,10 @@
   </nav>
   <ng-container *ngIf="vm$ | async as vm"
     ><section class="panel" role="status" *ngIf="vm.kind === 'loading'">Loading datasets…</section>
-    <section class="panel" role="alert" *ngIf="vm.kind === 'error'">{{ vm.message }}</section>
+    <section class="panel" role="alert" *ngIf="vm.kind === 'error'">
+      <p class="mb-2">{{ vm.message }}</p>
+      <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadCatalog()">Retry</button>
+    </section>
     <ng-container *ngIf="vm.kind === 'ready'"
       ><section class="panel">
         <h2>Data source</h2>
@@ -72,7 +75,7 @@
         </div>
         <div class="field-group">
           <label for="queryFields" class="form-label">Projection fields (comma separated; blank means all)</label>
-          <input id="queryFields" class="form-control ds-control" [(ngModel)]="selectedFields" (ngModelChange)="invalidateQuery()" placeholder="height, hash, timestamp" />
+          <input id="queryFields" class="form-control ds-control" [(ngModel)]="selectedFields" (ngModelChange)="invalidateQuery()" [placeholder]="datasetFieldPlaceholder(vm.selectedDataset)" />
         </div>
         <div class="query-controls">
           <div>
@@ -105,6 +108,7 @@
       <section class="panel" *ngIf="vm.queryError" role="alert">
         <h2>Query not answered</h2>
         <p>{{ vm.queryError }}</p>
+        <button type="button" class="btn btn-sm btn-outline-primary" (click)="runQuery()" [disabled]="vm.executing">Retry query</button>
       </section>
       <section class="panel" id="dataQueryResults" *ngIf="vm.queryResult">
         <h2>{{ vm.queryResult.rowCount }} returned rows of {{ vm.queryResult.totalAvailable }} filtered rows</h2>
@@ -124,7 +128,11 @@
             </tbody>
           </table>
         </div>
-        <button type="button" class="btn btn-outline-secondary mt-3" *ngIf="vm.queryResult.nextOffset !== null" (click)="nextPage()">Next page</button>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="vm.queryResult.nextOffset !== null" (click)="nextPage()">Next page</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="exportFiltered('csv')">Export filtered CSV</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="exportFiltered('json')">Export filtered JSON</button>
+        </div>
       </section>
       <section class="panel" *ngIf="vm.selectedDataset">
         <h2>Download exact full snapshot dataset</h2>
@@ -151,13 +159,20 @@
         <article *ngFor="let tool of vm.mcpTools" class="mcp-tool-card">
           <h3>{{ tool.name }}</h3>
           <p>{{ tool.description }}</p>
-          <pre class="mono mcp-code-block">{{ formatSampleCall(tool.sampleCall) }}</pre>
+          <label [attr.for]="'mcp-payload-' + tool.name" class="form-label small text-muted">JSON-RPC request payload (editable)</label>
+          <textarea
+            [id]="'mcp-payload-' + tool.name"
+            class="form-control mono mcp-code-block mb-2"
+            rows="6"
+            [(ngModel)]="mcpDrafts[tool.name]"
+          ></textarea>
           <div class="mcp-actions">
             <button type="button" class="btn btn-sm btn-primary" [disabled]="mcpResults[tool.name]?.running" (click)="runMcpTool(tool)">
               {{ mcpResults[tool.name]?.running ? 'Running…' : 'Run MCP tool' }}
             </button>
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyMcpPayload(tool, 'json', vm.mcpEndpoint)">Copy JSON</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyMcpPayload(tool, 'curl', vm.mcpEndpoint)">Copy curl</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="resetMcpDraft(tool)">Reset</button>
             <span class="ds-meta" role="status" *ngIf="mcpResults[tool.name]?.copied">{{ mcpResults[tool.name]?.copied }}</span>
           </div>
           <div *ngIf="mcpResults[tool.name]?.error" class="alert alert-danger mt-2 mb-0" role="alert">

@@ -170,6 +170,7 @@
               "src/favicon.ico",
               "src/resources",
               "src/robots.txt",
+              "src/sitemap.xml",
               "src/AGENTS.md",
               "src/llms.txt",
               "src/openapi.json",
@@ -206,6 +207,7 @@
               "assets": [
                 "src/favicon.ico",
                 "src/robots.txt",
+              "src/sitemap.xml",
                 "src/AGENTS.md",
                 "src/llms.txt",
                 "src/openapi.json",

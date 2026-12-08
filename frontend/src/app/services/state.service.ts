@@ -13,6 +13,7 @@ import { LoadState } from '@app/shared/load-state';
 import { StorageService } from '@app/services/storage.service';
 import { hasTouchScreen } from '@app/shared/pipes/bytes-pipe/utils';
 import { ActiveFilter } from '@app/shared/filters.utils';
+import { fiatCurrencies, timezones } from '@app/app.constants';
 
 /** Restore the independently accepted URL only for the latest failed navigation. */
 export function networkRouteUrls$(router: Router): Observable<string> {
@@ -517,8 +518,15 @@ export class StateService {
       this.storageService.setValue('audit-preference', hide ? 'hide' : 'show');
     });
 
-    const fiatPreference = this.storageService.getValue('fiat-preference');
-    this.fiatCurrency$ = new BehaviorSubject<string>(fiatPreference || 'USD');
+    const rawFiatPreference = this.storageService.getValue('fiat-preference');
+    const allowedFiat = this.env.ADDITIONAL_CURRENCIES
+      ? Object.keys(fiatCurrencies)
+      : ['AUD', 'CAD', 'EUR', 'JPY', 'GBP', 'CHF', 'USD'];
+    const fiatPreference = rawFiatPreference && allowedFiat.includes(rawFiatPreference) ? rawFiatPreference : 'USD';
+    if (rawFiatPreference && rawFiatPreference !== fiatPreference) {
+      this.storageService.setValue('fiat-preference', fiatPreference);
+    }
+    this.fiatCurrency$ = new BehaviorSubject<string>(fiatPreference);
 
     const rateUnitPreference = this.storageService.getValue('rate-unit-preference');
     this.rateUnits$ = new BehaviorSubject<string>(rateUnitPreference || 'vb');
@@ -526,11 +534,23 @@ export class StateService {
     const blockDisplayModePreference = this.storageService.getValue('block-display-mode-preference');
     this.blockDisplayMode$ = new BehaviorSubject<string>(blockDisplayModePreference || 'fees');
 
-    const viewAmountModePreference = this.storageService.getValue('view-amount-mode') as 'btc' | 'sats' | 'fiat';
-    this.viewAmountMode$ = new BehaviorSubject<'btc' | 'sats' | 'fiat'>(viewAmountModePreference || 'btc');
+    const rawAmountMode = this.storageService.getValue('view-amount-mode');
+    const viewAmountModePreference: 'btc' | 'sats' | 'fiat' =
+      rawAmountMode === 'btc' || rawAmountMode === 'sats' || rawAmountMode === 'fiat' ? rawAmountMode : 'btc';
+    if (rawAmountMode && rawAmountMode !== viewAmountModePreference) {
+      this.storageService.setValue('view-amount-mode', viewAmountModePreference);
+    }
+    this.viewAmountMode$ = new BehaviorSubject<'btc' | 'sats' | 'fiat'>(viewAmountModePreference);
 
-    const timezonePreference = this.storageService.getValue('timezone-preference');
-    this.timezone$ = new BehaviorSubject<string>(timezonePreference || 'local');
+    const rawTimezonePreference = this.storageService.getValue('timezone-preference');
+    const allowedTimezones = new Set<string>(['local', '+0', ...timezones.map((tz) => tz.offset)]);
+    const timezonePreference = rawTimezonePreference && allowedTimezones.has(rawTimezonePreference)
+      ? rawTimezonePreference
+      : 'local';
+    if (rawTimezonePreference && rawTimezonePreference !== timezonePreference) {
+      this.storageService.setValue('timezone-preference', timezonePreference);
+    }
+    this.timezone$ = new BehaviorSubject<string>(timezonePreference);
 
     this.backend$.subscribe(backend => {
       this.backend = backend;

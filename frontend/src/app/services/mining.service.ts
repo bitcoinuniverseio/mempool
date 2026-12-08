@@ -104,17 +104,27 @@ export class MiningService {
   }
 
   /**
-   * Get the default selection timespan, cap with `min`
+   * Get the default selection timespan, clamped between `min` and optional `max`.
+   * Heals invalid or corrupted localStorage values back to a safe interval.
    */
-  public getDefaultTimespan(min: string): string {
+  public getDefaultTimespan(min: string, max?: string): string {
     const timespans = [
       '24h', '3d', '1w', '1m', '3m', '6m', '1y', '2y', '3y', 'all'
     ];
-    const preference = this.storageService.getValue('miningWindowPreference') ?? '1w';
-    if (timespans.indexOf(preference) < timespans.indexOf(min)) {
-      return min;
+    const raw = this.storageService.getValue('miningWindowPreference') ?? '1w';
+    const prefIdx = timespans.indexOf(raw);
+    const minIdx = Math.max(0, timespans.indexOf(min));
+    const maxIdx = max ? timespans.indexOf(max) : -1;
+    if (prefIdx === -1) {
+      return timespans[minIdx];
     }
-    return preference;
+    if (prefIdx < minIdx) {
+      return timespans[minIdx];
+    }
+    if (maxIdx >= 0 && prefIdx > maxIdx) {
+      return timespans[maxIdx];
+    }
+    return raw;
   }
 
   private generateMiningStats(response): MiningStats {

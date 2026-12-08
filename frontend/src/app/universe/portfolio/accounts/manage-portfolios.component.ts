@@ -3,10 +3,10 @@
  * delete with an explicit explanation, switch, set default.
  */
 
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { PortfoliosStore } from '../stores/portfolios.store';
-import { findDuplicateAddresses } from '../stores/portfolio-model';
+import { findDuplicateAddresses, newLocalId } from '../stores/portfolio-model';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
@@ -23,9 +23,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </header>
 
       @if (store.vaultKind() !== 'unlocked') {
-        <p class="soft" i18n="@@universe.portfolio.manage.locked">
-          The vault is locked. Unlock from the portfolio home to manage stored portfolios.
-        </p>
+        <div class="locked-banner">
+          <p class="soft" i18n="@@universe.portfolio.manage.locked">
+            The vault is locked. Unlock your vault to view or manage stored portfolios.
+          </p>
+          <a class="primary" [routerLink]="'/portfolio/settings' | relativeUrl" i18n="@@universe.portfolio.manage.unlock-link">Unlock vault</a>
+        </div>
       }
 
       <ul class="list">
@@ -74,9 +77,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       @if (deleting(); as id) {
         <div class="dialog" role="alertdialog" aria-labelledby="delete-title">
           <div class="dialog-panel">
-            <h2 id="delete-title" i18n="@@universe.portfolio.manage.delete-title">Delete this portfolio?</h2>
+            <h2 id="delete-title" i18n="@@universe.portfolio.manage.delete-title">Delete "{{ deletingPortfolioName() }}"?</h2>
             <p i18n="@@universe.portfolio.manage.delete-copy">
-              This removes the local portfolio definition, its accounts, labels, views, and
+              This removes the local portfolio definition for <strong>{{ deletingPortfolioName() }}</strong>, its accounts, labels, views, and
               snapshots from the encrypted vault on this device. Your blockchain assets are
               untouched - this deletes only what this browser stored.
             </p>
@@ -125,6 +128,10 @@ export class ManagePortfoliosComponent {
   readonly renaming = signal('');
   readonly renameError = signal('');
   readonly deleting = signal('');
+  readonly deletingPortfolioName = computed(() => {
+    const id = this.deleting();
+    return this.store.portfolios().find((p) => p.id === id)?.name ?? 'this portfolio';
+  });
   readonly deleteBusy = signal(false);
   readonly deleteError = signal('');
 
@@ -157,15 +164,27 @@ export class ManagePortfoliosComponent {
   protected async duplicate(portfolio: { id: string; name: string }): Promise<void> {
     const source = this.store.portfolios().find((candidate) => candidate.id === portfolio.id);
     if (source === undefined) return;
-    // Duplicate settings only - no account data unless the user selects it later.
     const copy = await this.store.createPortfolio(`${source.name} - copy`);
+    const clonedAccounts = source.accounts.map((account) => ({
+      ...account,
+      id: newLocalId(),
+      addresses: [...account.addresses],
+      tags: [...account.tags],
+    }));
+    const clonedManualEntries = (source.manualEntries ?? []).map((entry) => ({
+      ...entry,
+      id: newLocalId(),
+    }));
     await this.store.updatePortfolio(copy.id, (current) => ({
       ...current,
-      groups: source.groups,
-      tags: source.tags,
+      accounts: clonedAccounts,
+      manualEntries: clonedManualEntries,
+      annotations: { ...source.annotations },
+      groups: [...source.groups],
+      tags: [...source.tags],
       quoteCurrency: source.quoteCurrency,
-      privacy: source.privacy,
-      snapshotPolicy: source.snapshotPolicy,
+      privacy: { ...source.privacy },
+      snapshotPolicy: { ...source.snapshotPolicy },
     }));
   }
 

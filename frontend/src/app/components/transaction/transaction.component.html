@@ -1,9 +1,9 @@
 <div class="container-xl">
-  @if (rbfHistoryRequested && rbfHistoryStatus === 'loading' && !tx?.status?.confirmed) {
+  @if (rbfHistoryRequested && rbfHistoryStatus === 'loading' && tx && !tx.status?.confirmed) {
     <p role="status" class="small text-muted mb-2">Loading replacement history...</p>
   }
-  @if ((!tx || !tx.status?.confirmed) && (rbfHistoryStatus === 'unavailable' || (rbfCachedUnavailable && !tx))) {
-    <div role="alert" class="alert alert-secondary d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  @if ((tx && !tx.status?.confirmed && rbfHistoryStatus === 'unavailable') || (!tx && !isLoadingTx && rbfCachedUnavailable)) {
+    <div role="alert" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 p-3 rounded" style="background: var(--u-surface-raised); color: var(--u-text-primary); border: 1px solid var(--u-border-strong);">
       <span>Replacement history is currently unavailable.</span>
       <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="rbfHistoryStatus === 'loading' || loadingCachedTx" (click)="retryRbfHistory()">Retry replacement history</button>
     </div>
@@ -171,6 +171,7 @@
     <!-- Summary, inventory and detailed flow share one status revision (block hash,
          confirmation, replacement) so a confirmation, RBF or reorg refreshes all three. -->
     <app-universe-asset-inventory *ngIf="txId" scope="transaction" [key]="txId" chain="bitcoin"
+      [blockHeight]="tx?.status?.block_height ?? null"
       [revision]="(tx?.status?.block_hash || tx?.status?.confirmed || 'unconfirmed') + (replaced ? ':replaced' : '')"></app-universe-asset-inventory>
 
     <app-universe-asset-flow *ngIf="txId" [txid]="txId"
