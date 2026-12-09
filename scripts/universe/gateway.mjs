@@ -286,8 +286,8 @@ const CONTENT_SECURITY_POLICY_PARTS = [
  * policy with 'unsafe-inline', its hash is allowed by name. Anything else
  * inline stays blocked.
  */
-function inlineScriptHashes() {
-  const index = join(ROOT, 'index.html');
+function inlineScriptHashes(documentFile = join(ROOT, 'index.html')) {
+  const index = documentFile || join(ROOT, 'index.html');
   if (!existsSync(index)) return [];
   let html;
   try {
@@ -329,8 +329,8 @@ function inlineScriptHashes() {
  * kilobytes and this is the same file the response is about to serve, so the
  * saving was never worth the class of bug it kept open.
  */
-export function contentSecurityPolicy() {
-  const hashes = inlineScriptHashes();
+export function contentSecurityPolicy(documentFile = join(ROOT, 'index.html')) {
+  const hashes = inlineScriptHashes(documentFile);
   return CONTENT_SECURITY_POLICY_PARTS.map((part) =>
     part.startsWith('script-src') && hashes.length
       ? `${part} ${hashes.join(' ')}`
@@ -338,14 +338,33 @@ export function contentSecurityPolicy() {
   ).join('; ');
 }
 
-function withSecurityHeaders(headers, isDocument) {
+function withSecurityHeaders(headers, isDocument, documentFile = join(ROOT, 'index.html')) {
   const merged = { ...headers, ...SECURITY_HEADERS };
-  if (isDocument) merged['content-security-policy'] = contentSecurityPolicy();
+  if (isDocument) merged['content-security-policy'] = contentSecurityPolicy(documentFile);
   return merged;
 }
 
+/** Shipped localized sub-paths served alongside the English root bundle. */
+const LOCALE_PREFIXES = ['es', 'pt', 'zh'];
+const LOCALE_BARE_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})$`);
+const LOCALE_SEGMENT_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})(?:/|$)`);
+
+export function localeRedirectFor(pathname) {
+  const match = pathname.match(LOCALE_BARE_PATH);
+  return match ? `/${match[1]}/` : null;
+}
+
+export function spaFallbackFor(pathname, root = ROOT) {
+  const match = pathname.match(LOCALE_SEGMENT_PATH);
+  if (match) {
+    const localized = join(root, match[1], 'index.html');
+    if (existsSync(localized)) return localized;
+  }
+  return join(root, 'index.html');
+}
+
 /** Requests for a mining pool logo the build does not carry. */
-const MINING_POOL_LOGO = /^\/resources\/mining-pools\/[A-Za-z0-9._-]+\.svg$/;
+const MINING_POOL_LOGO = /^\/(?:(?:es|pt|zh)\/)?resources\/mining-pools\/[A-Za-z0-9._-]+\.svg$/;
 
 /** Build output is content hashed, so it can be cached hard. Entry points cannot. */
 const HASHED_ASSET = /\.[0-9a-f]{16,}\.(?:js|css|woff2?|ttf|png|jpe?g|svg|webp|avif|wasm)$/i;
@@ -854,9 +873,10 @@ function serveFile(response, file, status = 200) {
     response.end('Not found');
     return;
   }
+  const isHtml = headers['content-type'].startsWith('text/html');
   response.writeHead(
     status,
-    withSecurityHeaders(headers, headers['content-type'].startsWith('text/html')),
+    withSecurityHeaders(headers, isHtml, isHtml ? file : undefined),
   );
   const stream = createReadStream(file);
   stream.on('error', () => response.destroy());
@@ -938,6 +958,17 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  const localeRedirect = localeRedirectFor(pathname);
+  if (localeRedirect) {
+    const parsed = new URL(request.url, 'http://gateway.invalid');
+    response.writeHead(301, withSecurityHeaders({
+      location: `${localeRedirect}${parsed.search}`,
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end();
+    return;
+  }
+
   const file = staticFile(pathname);
   if (file) {
     serveFile(response, file);
@@ -958,13 +989,13 @@ const server = http.createServer((request, response) => {
   // Single page application: an unknown path is a client route, not a 404,
   // unless it looks like a missing asset request.
   // Peer addresses contain dots but are application identifiers, not assets.
-  const peerPage = /^\/(?:(?:signet|testnet|testnet4)\/)?network\/global\/node\/[^/]+\/?$/.test(pathname);
+  const peerPage = /^\/(?:(?:es|pt|zh)\/)?(?:(?:signet|testnet|testnet4)\/)?network\/global\/node\/[^/]+\/?$/.test(pathname);
   if (extname(pathname) && !peerPage) {
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     response.end('Not found');
     return;
   }
-  const index = join(ROOT, 'index.html');
+  const index = spaFallbackFor(pathname);
   if (existsSync(index)) {
     serveFile(response, index);
     return;

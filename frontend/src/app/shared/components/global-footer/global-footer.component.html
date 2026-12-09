@@ -38,10 +38,10 @@
         </ng-container>
         <ng-template #altChainExplore>
           <p><a [routerLink]="['/' + activeChain]">{{ activeChain === 'dogecoin' ? 'Dogecoin dashboard' : 'Zcash dashboard' }}</a></p>
-          <p><a [routerLink]="['/' + activeChain + '/mining']">Mining</a></p>
-          <p><a [routerLink]="['/' + activeChain + '/graphs']">Charts</a></p>
+          <p><a [routerLink]="['/' + activeChain + '/mining']" i18n="mining.mining-dashboard">Mining</a></p>
+          <p><a [routerLink]="['/' + activeChain + '/graphs']" i18n="footer.charts">Charts</a></p>
           <p><a [routerLink]="['/' + activeChain + '/mempool']">Mempool</a></p>
-          <p><a [routerLink]="['/' + activeChain + '/protocols']">Protocols</a></p>
+          <p><a [routerLink]="['/' + activeChain + '/protocols']" i18n="master-page.nav-protocols">Protocols</a></p>
         </ng-template>
       </div>
 
@@ -49,16 +49,16 @@
         <h2 class="category" i18n="footer.universe">Universe</h2>
         <p><a [routerLink]="['/protocols' | relativeUrl]" i18n="master-page.nav-protocols">Protocols</a></p>
         <p><a [routerLink]="['/pulse' | relativeUrl]" i18n="master-page.nav-pulse">Live protocol activity</a></p>
-        <p><a [routerLink]="['/saved']">Saved in this browser</a></p>
-        <p><a [routerLink]="['/system-status']">System status</a></p>
-        <p><a [routerLink]="['/agents']">Agents &amp; MCP</a></p>
+        <p><a [routerLink]="['/saved']" i18n="@@universe.footer.saved">Saved in this browser</a></p>
+        <p><a [routerLink]="['/system-status']" i18n="@@universe.footer.system-status">System status</a></p>
+        <p><a [routerLink]="['/agents']" i18n="@@universe.footer.agents-mcp">Agents &amp; MCP</a></p>
         <p><a [routerLink]="['/docs/faq' | relativeUrl]" i18n="footer.how-it-reads">How this explorer reads assets</a></p>
       </div>
 
       <div class="links">
         <h2 class="category" i18n="footer.tools">Tools</h2>
         <p><a [routerLink]="activeChain === 'bitcoin' ? ('/docs/api' | relativeUrl) : ('/' + activeChain + '/docs/api')" i18n="footer.api-documentation">API documentation</a></p>
-        <p><a [routerLink]="['/data']">Data Studio &amp; MCP</a></p>
+        <p><a [routerLink]="['/data']" i18n="@@universe.footer.data-studio">Data Studio &amp; MCP</a></p>
         <p><a [routerLink]="['/tx/push' | relativeUrl]" i18n="shared.broadcast-transaction|Broadcast Transaction">Broadcast a transaction</a></p>
         <p><a [routerLink]="['/tx/test' | relativeUrl]" i18n="shared.test-transaction|Test Transaction">Test a transaction</a></p>
         <p><a [routerLink]="['/tools/calculator']" i18n="calculator.amount-converter">Amount converter</a></p>
