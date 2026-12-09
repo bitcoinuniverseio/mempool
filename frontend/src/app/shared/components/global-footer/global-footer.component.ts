@@ -1,8 +1,10 @@
 import { Input, ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnChanges, SimpleChanges, Inject, LOCALE_ID, OnDestroy } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { Observable, merge, of, Subject, Subscription } from 'rxjs';
-import { tap, takeUntil } from 'rxjs/operators';
+import { filter, tap, takeUntil } from 'rxjs/operators';
 import { Env, StateService } from '@app/services/state.service';
+import { ExplorerChain } from '@app/universe/universe.types';
+import { explorerChainFromUrl } from '@app/universe/universe-chain-routing';
 import { IBackendInfo } from '@interfaces/websocket.interface';
 import { LanguageService } from '@app/services/language.service';
 import { NavigationService } from '@app/services/navigation.service';
@@ -36,6 +38,7 @@ export class GlobalFooterComponent implements OnInit, OnDestroy, OnChanges {
   currentNetwork = '';
   urlSubscription: Subscription;
   isServicesPage = false;
+  activeChain: ExplorerChain = 'bitcoin';
 
   enterpriseInfo: any;
   enterpriseInfo$: Subscription;
@@ -55,6 +58,14 @@ export class GlobalFooterComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnInit(): void {
     this.isServicesPage = this.router.url.includes('/services/');
+    this.activeChain = explorerChainFromUrl(this.router.url);
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      takeUntil(this.destroy$),
+    ).subscribe((e) => {
+      this.activeChain = explorerChainFromUrl(e.urlAfterRedirects);
+      this.cd.markForCheck();
+    });
 
     this.env = this.stateService.env;
     this.backendInfo$ = this.stateService.backendInfo$;

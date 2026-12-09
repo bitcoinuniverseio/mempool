@@ -1,5 +1,6 @@
 import { scopedRbfRead$, validRbfHistory } from '@app/services/rbf-history-state';
-import { Component, OnInit, AfterViewInit, OnDestroy, HostListener, ViewChild, ElementRef, Inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, HostListener, ViewChild, ElementRef, Inject, ChangeDetectorRef, Optional } from '@angular/core';
+import { PqsbTxLookupResponse, QuantumApiService } from '@app/universe/quantum/quantum.service';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TransactionsListComponent } from '@components/transactions-list/transactions-list.component';
@@ -20,7 +21,7 @@ import {
   distinctUntilChanged
 } from 'rxjs/operators';
 import { Transaction } from '@interfaces/electrs.interface';
-import { of, merge, Subscription, Observable, Subject, from, throwError, combineLatest, BehaviorSubject, timer } from 'rxjs';
+import { EMPTY, of, merge, Subscription, Observable, Subject, from, throwError, combineLatest, BehaviorSubject, timer } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { CacheService } from '@app/services/cache.service';
 import { WebsocketService } from '@app/services/websocket.service';
@@ -114,6 +115,8 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   rbfCachedUnavailable = false;
   rbfHistoryStatus: 'loading' | 'ready' | 'unavailable' = 'loading';
   rbfInfo: RbfTree;
+  pqsbEvidence: PqsbTxLookupResponse | null = null;
+  private pqsbSubscription?: Subscription;
   cpfpInfo: CpfpInfo | null;
   hasCpfp: boolean = false;
   accelerationInfo: Acceleration | null = null;
@@ -221,6 +224,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     private etaService: EtaService,
     private cd: ChangeDetectorRef,
     @Inject(ZONE_SERVICE) private zoneService: any,
+    @Optional() private quantumApi?: QuantumApiService,
   ) {}
 
   ngOnInit() {
@@ -251,7 +255,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stateService.networkChanged$.subscribe(
       (network) => {
         this.network = network;
-        this.acceleratorAvailable = this.stateService.env.ACCELERATOR_BUTTON && this.stateService.network === '';
+        this.acceleratorAvailable = this.stateService.isMempoolSpaceBuild && this.stateService.env.ACCELERATOR_BUTTON && this.stateService.network === '';
       }
     );
 
@@ -632,6 +636,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
           const seoDescription = seoDescriptionNetwork(this.stateService.network);
           this.seoService.setDescription($localize`:@@meta.description.bitcoin.transaction:Get real-time status, addresses, fees, script info, and more for ${network}${seoDescription} transaction with txid ${this.txId}.`);
           this.resetTransaction();
+          this.loadPqsbEvidence(this.txId);
 
           return merge(
             of(true),
@@ -643,6 +648,15 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
           );
         }),
         switchMap(() => {
+          if (!/^[a-fA-F0-9]{64}$/.test(this.txId || '')) {
+            this.error = { status: 400, statusText: 'Bad Request', error: 'Invalid transaction ID. Expected a 64-character hexadecimal txid.' };
+            this.isLoadingTx = false;
+            this.loadingCachedTx = false;
+            this.waitingForTransaction = false;
+            this.seoService.logSoft404();
+            this.cd.markForCheck();
+            return EMPTY;
+          }
           let transactionObservable$: Observable<Transaction>;
           const cached = this.cacheService.getTxFromCache(this.txId);
           if (cached && cached.fee !== -1) {
@@ -1074,6 +1088,8 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   resetTransaction() {
+    this.pqsbSubscription?.unsubscribe();
+    this.pqsbEvidence = null;
     this.rbfContextChanged$.next(this.stateService.network);
     this.rbfHistoryStatus = 'loading';
     this.rbfHistoryRequested = false;
@@ -1251,9 +1267,32 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mempoolPositionSubscription.unsubscribe();
     this.blocksSubscription.unsubscribe();
     this.miningSubscription?.unsubscribe();
+    this.pqsbSubscription?.unsubscribe();
     this.auditSubscription?.unsubscribe();
     this.txConfirmedSubscription?.unsubscribe();
     this.currencyChangeSubscription?.unsubscribe();
     this.leaveTransaction();
+  }
+
+  private loadPqsbEvidence(txid: string): void {
+    this.pqsbSubscription?.unsubscribe();
+    this.pqsbEvidence = null;
+    if (!this.quantumApi || !txid || !/^[0-9a-fA-F]{64}$/.test(txid) || this.network !== '') {
+      return;
+    }
+    this.pqsbSubscription = this.quantumApi.getPqsbTx$(txid).subscribe({
+      next: (res) => {
+        if (this.txId === txid) {
+          this.pqsbEvidence = res;
+          this.cd.markForCheck();
+        }
+      },
+      error: () => {
+        if (this.txId === txid) {
+          this.pqsbEvidence = null;
+          this.cd.markForCheck();
+        }
+      },
+    });
   }
 }

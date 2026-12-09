@@ -41,6 +41,7 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
   @HostBinding('attr.dir') dir = 'ltr';
 
   state: LoadState<MiningStats> = { status: 'loading' };
+  lastTotalBlockCount = 0;
 
   private retry$ = new BehaviorSubject<number>(0);
   private subscriptions: Subscription[] = [];
@@ -120,6 +121,9 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
       ).subscribe((state) => {
         this.state = state;
         if (state.status === 'data' || state.status === 'stale') {
+          if (state.value?.totalBlockCount > 0) {
+            this.lastTotalBlockCount = state.value.totalBlockCount;
+          }
           this.prepareChartOptions(state.value);
         }
         this.cd.markForCheck();

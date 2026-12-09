@@ -6,6 +6,7 @@ import { BlockTransactionsComponent } from '@components/block/block-transactions
 import { SharedModule } from '@app/shared/shared.module';
 import { BlockAssetsComponent } from '@app/universe/block-assets/block-assets.component';
 import { AssetInventoryComponent } from '@app/universe/asset-inventory/asset-inventory.component';
+import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
 
 const routes: Routes = [
   {
@@ -34,6 +35,7 @@ export class BlockRoutingModule { }
     SharedModule,
     BlockAssetsComponent,
     AssetInventoryComponent,
+    BookmarkButtonComponent,
   ],
   declarations: [
     BlockComponent,

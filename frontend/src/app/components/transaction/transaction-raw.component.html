@@ -8,12 +8,17 @@
       <div class="mb-3">
         <textarea formControlName="txRaw" class="form-control" rows="5" i18n-placeholder="transaction.hex-and-psbt" placeholder="Transaction hex or base64 encoded PSBT"></textarea>
       </div>
-      <button [disabled]="isLoading" type="submit" class="btn btn-primary mr-2" i18n="shared.preview|Preview">Preview</button>
-      <input type="checkbox" [checked]="!offlineMode" id="offline-mode" (change)="onOfflineModeChange($event)">
-      <label class="label" for="offline-mode">
-        <span i18n="transaction.fetch-prevout-data">Fetch missing prevouts</span>
-      </label>
-      <p *ngIf="error" class="red-color d-inline" i18n="transaction.error-decoding">Error decoding transaction, reason: {{ error }}</p>
+      <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
+        <button [disabled]="isLoading" type="submit" class="btn btn-primary" i18n="shared.preview|Preview">Preview</button>
+        <div class="form-check m-0">
+          <input type="checkbox" class="form-check-input" [checked]="!offlineMode" id="offline-mode" (change)="onOfflineModeChange($event)">
+          <label class="form-check-label" for="offline-mode">
+            <span i18n="transaction.fetch-prevout-data">Fetch missing prevouts</span>
+            <span class="small text-muted ml-1">(opt-in: queries server for input TXIDs)</span>
+          </label>
+        </div>
+      </div>
+      <div *ngIf="error" class="alert alert-danger mt-3 mb-0" role="alert" i18n="transaction.error-decoding">Error decoding transaction: {{ error }}</div>
     </form>
   }
 
@@ -34,7 +39,7 @@
       </span>
 
       <div class="container-buttons">
-        <button class="btn btn-sm" style="margin-left: 10px; padding: 0;" (click)="resetForm()">&#10005;</button>
+        <button type="button" class="btn btn-sm" style="margin-left: 10px; padding: 4px 8px;" aria-label="Clear preview and start over" (click)="resetForm()">&#10005;</button>
       </div>
 
     </div>

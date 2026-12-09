@@ -12,14 +12,18 @@ const command = process.argv[2];
 
 if (command === 'copy') {
   const themeFiles = fs.readdirSync(STAGING_DIR).filter(f => f.endsWith('.css'));
+  for (const file of themeFiles) {
+    fs.copyFileSync(path.join(STAGING_DIR, file), path.join(DIST_DIR, file));
+  }
+  const NON_LOCALE_DIRS = new Set(['resources', 'assets', 'media']);
   for (const dir of fs.readdirSync(DIST_DIR, { withFileTypes: true })) {
-    if (dir.isDirectory()) {
+    if (dir.isDirectory() && !NON_LOCALE_DIRS.has(dir.name)) {
       for (const file of themeFiles) {
         fs.copyFileSync(path.join(STAGING_DIR, file), path.join(DIST_DIR, dir.name, file));
       }
     }
   }
-  console.log(`Copied ${themeFiles.length} theme files to all locale directories`);
+  console.log(`Copied ${themeFiles.length} theme files to root and all locale directories`);
 } else {
   fs.rmSync(STAGING_DIR, { recursive: true, force: true });
   fs.mkdirSync(STAGING_DIR, { recursive: true });

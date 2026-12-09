@@ -116,16 +116,16 @@
       <div class="candidate-cube" *ngFor="let cube of buckets.cubes; trackBy: trackByIndex">
         <div class="cube-block" [style.background]="cubeBackground(cube)">
           <div class="cube-body">
-            <span class="cube-median" *ngIf="cube.medianFee">
-              ~{{ cube.medianFee }}
+            <span class="cube-median" *ngIf="cube.medianFee" [attr.title]="cube.medianFee">
+              ~{{ formatCompactFee(cube.medianFee) }}
             </span>
           </div>
         </div>
         <div class="cube-metrics">
-          <span class="cube-unit">{{ buckets.unit }}</span>
-          <span class="cube-span" *ngIf="cube.feeSpan" i18n="universe.buckets.fee-span">{{ cube.feeSpan.low }} to {{ cube.feeSpan.high }}</span>
+          <span class="cube-unit" *ngIf="cube.medianFee || cube.feeSpan">{{ buckets.unit }}</span>
+          <span class="cube-span" *ngIf="cube.feeSpan" [attr.title]="cube.feeSpan.low + ' to ' + cube.feeSpan.high" i18n="universe.buckets.fee-span">{{ formatCompactFee(cube.feeSpan.low) }} to {{ formatCompactFee(cube.feeSpan.high) }}</span>
           <span class="cube-count" *ngIf="cube.txCount" [attr.title]="cube.txCount.exact"
-                i18n="universe.buckets.tx-count">{{ cube.txCount.display }} transactions</span>
+                i18n="universe.buckets.tx-count">{{ cube.txCount.display }} {{ cube.txCount.exact === '1' ? 'transaction' : 'transactions' }}</span>
           <span class="cube-size" *ngIf="cube.totalSize" [attr.title]="cube.totalSize.exact"
                 i18n="universe.buckets.size">{{ cube.totalSize.display }} bytes</span>
         </div>
@@ -258,7 +258,7 @@
       </dl>
     </section>
 
-    <section class="panel warning" *ngIf="tx.replacedByTxid || tx.conflicts.length || tx.expiry"
+    <section class="panel warning" *ngIf="!tx.block && (tx.replacedByTxid || tx.conflicts.length || tx.expiry)"
              aria-labelledby="tx-warning-heading">
       <h2 id="tx-warning-heading" i18n="universe.chain.tx-warning-title">Why this transaction may never confirm</h2>
       <p *ngIf="tx.replacedByTxid">
@@ -757,7 +757,7 @@
     </p>
     <p class="panel-lede" *ngIf="rulesetListTruncated(list)"
        i18n="universe.chain.ruleset-list-truncated">
-      Showing the first {{ list.shownCount }} of {{ list.totalExact }} tokens the authority reports.
+      Showing {{ rulesetListRange(list) }} of {{ list.totalExact }} tokens the authority reports.
     </p>
     <p class="panel-lede" *ngIf="list.hiddenFigureFields.length"
        i18n="universe.chain.ruleset-list-hidden">

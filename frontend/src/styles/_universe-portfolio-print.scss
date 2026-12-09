@@ -1,28 +1,52 @@
 @use "universe-tokens" as universe;
 
-// The report is a document. Its screen ancestors reserve viewport space for
-// navigation and the footer; retaining those reservations prints a blank page.
-// Scope every override to the mounted report so other route printing is unchanged.
+// Print layout for all Universe Explorer routes (reports, addresses, blocks, transactions).
+// Always switch to the light token palette for paper contrast regardless of active dark/contrast theme,
+// hide fixed/sticky navigation chrome and banners, and prevent horizontal overflow clipping on US Letter.
 @media print {
-  html:has(app-report-builder),
-  body:has(app-report-builder) {
-    height: auto !important;
-    min-height: 0 !important;
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
   }
 
-  // A printed page is paper, so the report prints on the light palette whatever
-  // theme the reader is viewing in. Restating the light tokens here keeps the
-  // ink and the surfaces on the same measured pairs the screen theme uses,
-  // rather than introducing print-only literals no contrast test covers.
-  body:has(app-report-builder) {
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  body {
     @include universe.universe-light-tokens;
 
     margin: 0 !important;
     padding: 0 !important;
-    background: var(--u-surface-raised) !important;
-    color: var(--u-text-primary) !important;
-    --u-fg-soft: var(--u-text-muted);
+    background: #ffffff !important;
+    color: #16101c !important;
+    --u-fg-soft: #544761;
+    --u-surface-page: #ffffff;
+    --u-surface-raised: #ffffff;
+    --u-surface-sunken: #f7f4f8;
+    --u-text-primary: #16101c;
+    --u-text-secondary: #3f334a;
+    --u-text-muted: #544761;
+    --bg: #ffffff;
+    --transparent-fg: #16101c;
+    --fg: #16101c;
+    --box-bg: #ffffff;
+    --table-bg: #ffffff;
+    --table-hover-bg: #f7f4f8;
+    --border: #d5ccd9;
 
+    header,
+    .site-header,
+    .main-header,
+    .mobile-bottom-nav,
+    .bottom-nav,
     app-master-page > .site-header,
     app-master-page .empty-sidenav,
     app-master-page app-global-footer,
@@ -30,8 +54,10 @@
     app-master-page app-universe-chain-sync-notice,
     app-master-page app-universe-connectivity-banner,
     app-master-page app-universe-command-palette,
+    app-master-page app-universe-mobile-nav,
     app-master-page .page-column > .flex-grow-1,
-    app-portfolio-shell .shell-header {
+    app-portfolio-shell .shell-header,
+    app-blockchain-blocks {
       display: none !important;
     }
 
@@ -40,13 +66,79 @@
     app-master-page #main-content,
     app-portfolio-shell,
     app-portfolio-shell .shell,
-    app-portfolio-shell .shell-main {
+    app-portfolio-shell .shell-main,
+    .container,
+    .container-xl,
+    .container-fluid,
+    .box,
+    .card {
       display: block !important;
       height: auto !important;
       min-height: 0 !important;
+      max-width: 100% !important;
+      width: 100% !important;
       margin: 0 !important;
-      padding: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
       overflow: visible !important;
+      background: #ffffff !important;
+      color: #16101c !important;
+      box-shadow: none !important;
+    }
+
+    table {
+      width: 100% !important;
+      max-width: 100% !important;
+      table-layout: fixed !important;
+      border-collapse: collapse !important;
+    }
+
+    table,
+    th,
+    td {
+      background: #ffffff !important;
+      color: #16101c !important;
+      border-color: #d5ccd9 !important;
+      word-break: break-word !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    pre,
+    code,
+    .mono,
+    .identifier,
+    .txid {
+      white-space: pre-wrap !important;
+      word-break: break-all !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    button,
+    .btn,
+    .badge {
+      background: #ffffff !important;
+      color: #16101c !important;
+      border: 1px solid #8a7f96 !important;
+      box-shadow: none !important;
+    }
+
+    .table-responsive,
+    .table-wrap {
+      overflow: visible !important;
+      max-width: 100% !important;
+    }
+
+    svg,
+    canvas,
+    img {
+      max-width: 100% !important;
+      height: auto !important;
+    }
+
+    a {
+      color: #16101c !important;
+      text-decoration: underline !important;
+      overflow-wrap: anywhere !important;
     }
   }
 }

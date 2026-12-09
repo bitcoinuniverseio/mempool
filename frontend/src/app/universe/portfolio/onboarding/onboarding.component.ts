@@ -70,6 +70,12 @@ function addressContext(address: string): { chain: string; network: string } | n
       @switch (step()) {
         @case ('choose') {
           <section class="choices" aria-label="Entry choices">
+            @if (hasUniverseExtension()) {
+              <button type="button" [disabled]="preparingManual() || importingExtension()" (click)="importFromUniverseWallet()">
+                <strong>Import from Universe Wallet Extension (Read-only)</strong>
+                <span>Reads public addresses only. Explorer never requests signing or private keys.</span>
+              </button>
+            }
             <button type="button" [disabled]="preparingManual()" (click)="choose('address')">
               <strong i18n="@@universe.portfolio.onboarding.from-address">Create from one address</strong>
               <span i18n="@@universe.portfolio.onboarding.from-address-copy">Track one public address with labels and history.</span>
@@ -90,6 +96,10 @@ function addressContext(address: string): { chain: string; network: string } | n
               <strong i18n="@@universe.portfolio.onboarding.ephemeral">Open one address without saving</strong>
               <span i18n="@@universe.portfolio.onboarding.ephemeral-copy">No vault, no record, no history.</span>
             </button>
+            <button type="button" [disabled]="preparingManual()" (click)="openRestore()">
+              <strong i18n="@@universe.portfolio.onboarding.restore">Restore encrypted backup (.universe-portfolio)</strong>
+              <span i18n="@@universe.portfolio.onboarding.restore-copy">Import an existing encrypted portfolio backup file in Portfolio Settings.</span>
+            </button>
           </section>
           @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
           @if (preparingManual()) { <p class="soft" role="status" i18n="@@universe.portfolio.onboarding.manual-preparing">Preparing your manual portfolio…</p> }
@@ -101,13 +111,13 @@ function addressContext(address: string): { chain: string; network: string } | n
               Choose a passphrase. It derives the encryption key in this browser and is never stored
               or sent. Losing it means losing local access to these definitions - the blockchain is untouched.
             </p>
-            <label>
+            <label for="vault-passphrase">
               <span i18n="@@universe.portfolio.onboarding.passphrase">Passphrase</span>
-              <input #passInput type="password" autocomplete="new-password" required minlength="8" />
+              <input id="vault-passphrase" #passInput type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8" />
             </label>
-            <label>
+            <label for="vault-passphrase-repeat">
               <span i18n="@@universe.portfolio.onboarding.passphrase-repeat">Repeat passphrase</span>
-              <input #repeatInput type="password" autocomplete="new-password" required />
+              <input id="vault-passphrase-repeat" #repeatInput type="password" autocomplete="new-password" placeholder="Repeat passphrase" required />
             </label>
             @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
             <div class="actions">
@@ -158,12 +168,12 @@ function addressContext(address: string): { chain: string; network: string } | n
               </select>
               <p class="soft">Select the exact source network. Test-family public key encoding does not distinguish Testnet, Signet and Testnet4.</p>
             }
-            <label>
+            <label for="onboarding-material">
               <span>{{ inputLabel() }}</span>
               @if (stepChoice() === 'watch-only') {
-                <textarea [disabled]="saving()" #materialInput rows="3" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
+                <textarea id="onboarding-material" [disabled]="saving()" #materialInput rows="3" placeholder="xpub..., ypub..., zpub..., or output descriptor" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
               } @else {
-                <textarea #materialInput rows="4" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
+                <textarea id="onboarding-material" #materialInput rows="4" [value]="prefilledMaterial()" placeholder="bc1q..., 1..., 3..., D..., or t1..." (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
               }
             </label>
             @if (rejection(); as message) { <p class="error" role="alert">{{ message }}</p> }
@@ -198,22 +208,36 @@ function addressContext(address: string): { chain: string; network: string } | n
     `
       .wrap { max-width: 560px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 16px; }
       .choices { display: flex; flex-direction: column; gap: 10px; }
-      .choices button, .panel { text-align: left; padding: 16px; border-radius: 12px; border: 1px solid var(--u-separator, rgba(0,0,0,0.1)); background: var(--u-surface, #fff); cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-height: 44px; }
-      .choices button strong { font-size: 14.5px; }
-      .choices button span { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
+      .choices button, .choices a.choice-link, .panel {
+        text-align: left; padding: 16px; border-radius: 12px;
+        border: 1px solid var(--u-border);
+        background: var(--u-surface-raised);
+        color: var(--u-text-primary);
+        text-decoration: none;
+        cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-height: 44px;
+      }
+      .choices button:hover, .choices a.choice-link:hover { border-color: var(--u-brand); }
+      .choices button strong, .choices a.choice-link strong { font-size: 14.5px; color: var(--u-text-primary); }
+      .choices button span, .choices a.choice-link span { font-size: 12.5px; color: var(--u-text-muted); }
       .panel { cursor: default; }
-      h1 { margin: 0; font-size: 20px; }
-      h2 { margin: 0 0 8px; font-size: 16px; }
-      label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; }
-      input, textarea, select { padding: 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.16)); font: inherit; }
+      h1 { margin: 0; font-size: 20px; color: var(--u-text-primary); }
+      h2 { margin: 0 0 8px; font-size: 16px; color: var(--u-text-primary); }
+      label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; color: var(--u-text-primary); }
+      input, textarea, select {
+        padding: 10px; border-radius: 8px;
+        border: 1px solid var(--u-border-strong);
+        background: var(--u-surface-page);
+        color: var(--u-text-primary);
+        font: inherit;
+      }
       textarea { font-family: monospace; font-size: 12.5px; }
-      .actions { display: flex; gap: 10px; margin-top: 8px; }
-      button.primary, button { border-radius: 9px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); background: transparent; padding: 10px 16px; min-height: 44px; cursor: pointer; }
-      button.primary { background: var(--u-brand, #c40059); color: #fff; border: none; font-weight: 600; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+      button.primary, button { border-radius: 9px; border: 1px solid var(--u-border-strong); background: var(--u-surface-raised); color: var(--u-text-primary); padding: 10px 16px; min-height: 44px; cursor: pointer; }
+      button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; font-weight: 600; }
       button:disabled { opacity: 0.5; cursor: not-allowed; }
-      .error { color: #a02020; font-size: 13px; }
-      .ok { color: #1c7c31; font-size: 13px; }
-      .soft { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
+      .error { color: var(--u-danger, #d93025); font-size: 13px; }
+      .ok { color: var(--u-success, #1c7c31); font-size: 13px; }
+      .soft { font-size: 12.5px; color: var(--u-text-muted); }
     `,
   ],
 })
@@ -228,7 +252,72 @@ export class OnboardingComponent implements OnInit {
   readonly creatingVault = signal(false);
   readonly saving = signal(false);
   readonly unlockingVault = signal(false);
+
+  protected hasUniverseExtension(): boolean {
+    if (typeof window === 'undefined') return false;
+    const provider = (window as any).universe ?? (window as any).bitcoinUniverse;
+    return Boolean(provider && (provider.isBitcoinUniverse || typeof provider.requestAccounts === 'function' || typeof provider.getAccounts === 'function'));
+  }
+
+  protected async importFromUniverseWallet(): Promise<void> {
+    if (this.importingExtension() || typeof window === 'undefined') return;
+    const provider = (window as any).universe ?? (window as any).bitcoinUniverse;
+    if (!provider) {
+      this.error.set('Universe Wallet extension is not available in this browser tab.');
+      return;
+    }
+    this.error.set('');
+    this.importingExtension.set(true);
+    try {
+      const candidates: string[] = [];
+      const readList = (value: unknown): void => {
+        if (typeof value === 'string' && value.trim()) {
+          candidates.push(value.trim());
+        } else if (Array.isArray(value)) {
+          for (const item of value) {
+            if (typeof item === 'string' && item.trim()) candidates.push(item.trim());
+            else if (item && typeof item === 'object' && typeof (item as any).address === 'string') candidates.push((item as any).address.trim());
+          }
+        } else if (value && typeof value === 'object' && typeof (value as any).address === 'string') {
+          candidates.push((value as any).address.trim());
+        }
+      };
+
+      if (typeof provider.requestAccounts === 'function') {
+        readList(await provider.requestAccounts());
+      } else if (typeof provider.getAccounts === 'function') {
+        readList(await provider.getAccounts());
+      }
+      if (typeof provider.getDogecoinAccount === 'function') {
+        try { readList(await provider.getDogecoinAccount()); } catch { /* Optional chain scope may be unavailable. */ }
+      }
+      if (typeof provider.getZcashAccount === 'function') {
+        try { readList(await provider.getZcashAccount()); } catch { /* Optional chain scope may be unavailable. */ }
+      }
+
+      const uniqueValid = Array.from(new Set(candidates)).filter((addr) => addressContext(addr) !== null);
+      if (!uniqueValid.length) {
+        this.error.set('Universe Wallet did not return a recognized public Bitcoin, Dogecoin, or Zcash address. Unlock the extension or paste your public address below.');
+        return;
+      }
+      const joined = uniqueValid.join('\n');
+      this.choose('list', joined);
+    } catch (err: any) {
+      const msg = err && typeof err === 'object' && typeof err.message === 'string' && err.message.trim()
+        ? err.message.trim()
+        : 'Unable to read public accounts from Universe Wallet extension.';
+      this.error.set(`Universe Wallet read-only import did not complete: ${msg}`);
+    } finally {
+      this.importingExtension.set(false);
+    }
+  }
+
+  protected openRestore(): void {
+    void this.router.navigate(['/portfolio/settings']);
+  }
   readonly preparingManual = signal(false);
+  readonly importingExtension = signal(false);
+  readonly prefilledMaterial = signal('');
   readonly rejection = signal('');
   readonly validation = signal('');
   readonly valid = signal(false);
@@ -243,11 +332,12 @@ export class OnboardingComponent implements OnInit {
     if (this.route?.snapshot.queryParamMap.get('mode') === 'ephemeral') {this.choose('ephemeral');}
   }
 
-  protected choose(choice: EntryChoice): void {
+  protected choose(choice: EntryChoice, initialMaterial = ''): void {
     if (this.preparingManual() || this.saving()) {return;}
     this.error.set('');
     this.stepChoice.set(choice);
-    this.validateMaterial('');
+    this.prefilledMaterial.set(initialMaterial);
+    this.validateMaterial(initialMaterial);
     if (choice === 'ephemeral') {
       this.step.set('input');
       return;

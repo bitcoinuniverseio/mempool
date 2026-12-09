@@ -30,15 +30,50 @@ export class ThemeService {
       this.storageService.setValue('theme-preference', 'default');
     }
     this.themeState$ = new BehaviorSubject({ theme, loading: false });
+    if (typeof document !== 'undefined') {
+      this.style = document.getElementById('universe-theme-link') as HTMLLinkElement | null;
+      document.documentElement.dataset.theme = theme;
+    }
     this.apply(theme);
+    this.initialLoad = false;
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('storage', (event: StorageEvent) => {
+        if (this.stateService.env.customize?.theme) { return; }
+        if (event.key !== 'theme-preference') { return; }
+        const nextTheme = event.newValue && ThemeService.PUBLIC_THEMES.includes(event.newValue)
+          ? event.newValue
+          : 'default';
+        if (nextTheme !== this.theme) {
+          this.apply(nextTheme);
+        }
+      });
+    }
+  }
+
+  cycleTheme(): string {
+    const idx = ThemeService.PUBLIC_THEMES.indexOf(this.theme);
+    const next = ThemeService.PUBLIC_THEMES[(idx + 1) % ThemeService.PUBLIC_THEMES.length];
+    this.apply(next);
+    return next;
   }
 
   apply(theme: string): void {
-    if (this.theme === theme) {
+    const preloadedHref = this.style?.getAttribute('href') || '';
+    const targetHref = theme === 'default' ? '' : this.getThemeFile(theme);
+    if (this.theme === theme && (theme === 'default' ? !this.style : preloadedHref.endsWith(targetHref))) {
+      if (this.style && this.style.media !== 'all') {
+        this.style.media = 'all';
+      }
+      if (typeof document !== 'undefined') {
+        document.documentElement.dataset.theme = theme;
+      }
       return;
     }
 
     this.theme = theme;
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.theme = theme;
+    }
     if (theme === 'default') {
       if (this.style) {
         this.style.remove();
@@ -54,31 +89,35 @@ export class ThemeService {
     }
 
     // Load theme stylesheet
+    if (!this.stateService.env.customize?.theme) {
+      this.storageService.setValue('theme-preference', theme);
+    }
     this.themeState$.next({ theme, loading: true });
     try {
       if (!this.style) {
         this.style = document.createElement('link');
+        this.style.id = 'universe-theme-link';
         this.style.rel = 'stylesheet';
-        if (this.initialLoad) {
-          this.style.media = 'print'; // Prevent white flash and other CSS issues when using custom theme on initial app load in Safari
-        }
-        document.head.appendChild(this.style); // load the css now
       }
+      // Keep the active theme link at the end of <head> so its custom properties
+      // always win the cascade over the base styles.css bundle on reload.
+      document.head.appendChild(this.style);
 
-      this.style.onload = () => {
-        if (this.initialLoad) {
+      const finish = () => {
+        if (this.style) {
           this.style.media = 'all';
-          this.initialLoad = false;
         }
+        this.initialLoad = false;
         this.mempoolFeeColors = theme === 'contrast' ? contrastMempoolFeeColors : defaultMempoolFeeColors;
         invalidateChartChrome();
         this.themeState$.next({ theme, loading: false });
       };
+      this.style.onload = finish;
       this.style.onerror = () => this.apply('default');
-      this.style.href = this.getThemeFile(theme);
-
-      if (!this.stateService.env.customize?.theme) {
-        this.storageService.setValue('theme-preference', theme);
+      if (preloadedHref.endsWith(targetHref) && (this.style as any).sheet) {
+        finish();
+      } else {
+        this.style.href = targetHref;
       }
     } catch (err) {
       console.log('failed to apply theme stylesheet: ', err);

@@ -115,6 +115,12 @@
                         <div>
                           <app-address-labels  [vin]="vin" [channel]="tx._channels && tx._channels.inputs[vindex] ? tx._channels.inputs[vindex] : null"></app-address-labels>
                         </div>
+                        <div class="mt-1" *ngIf="pqsbSpendForInput(tx.txid, vindex) as pqsbSpend">
+                          <span class="badge" style="background: var(--u-brand, #c40059); color: #ffffff; margin-right: 6px;">PQSB-SegWit · Experimental</span>
+                          <a class="small" [routerLink]="['/tx/' | relativeUrl, pqsbSpend.funding.txid]" [queryParams]="{ mode: 'details' }" [fragment]="'vout=' + pqsbSpend.funding.vout">
+                            Funding {{ pqsbSpend.funding.txid | slice:0:8 }}...{{ pqsbSpend.funding.txid | slice:-4 }}:{{ pqsbSpend.funding.vout }}
+                          </a>
+                        </div>
                       </ng-template>
                     </ng-container>
                   </div>
@@ -339,6 +345,12 @@
                   </ng-template>
                   <div>
                     <app-address-labels [vout]="vout" [channel]="tx._channels && tx._channels.outputs[vindex] ? tx._channels.outputs[vindex] : null"></app-address-labels>
+                  </div>
+                  <div class="mt-1" *ngIf="pqsbFundingForOutput(tx.txid, vindex) as pqsbLink">
+                    <span class="badge" style="background: var(--u-brand, #c40059); color: #ffffff; margin-right: 6px;">Linked to a recognized PQSB spend</span>
+                    <a class="small" [routerLink]="['/tx/' | relativeUrl, pqsbLink.spendTxid]" [queryParams]="{ mode: 'details' }" [fragment]="'vin=' + pqsbLink.spendVin">
+                      Spend {{ pqsbLink.spendTxid | slice:0:8 }}...{{ pqsbLink.spendTxid | slice:-4 }} #{{ pqsbLink.spendVin }}
+                    </a>
                   </div>
                   <ng-template #scriptpubkey_type>
                     <ng-template [ngIf]="vout.pegout" [ngIfElse]="defaultscriptpubkey_type">

@@ -3,6 +3,71 @@
 :host {
   @include page.universe-asset-page;
 
+  .preview-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .preview-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .preview-img {
+    max-width: min(320px, 100%);
+    max-height: 320px;
+    border-radius: 8px;
+    border: 1px solid var(--u-border);
+    background: var(--u-surface-inset);
+    object-fit: contain;
+    image-rendering: auto;
+  }
+
+  .preview-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .preview-mime {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: var(--u-surface-inset);
+    border: 1px solid var(--u-border);
+    font-family: var(--u-font-mono, monospace);
+    font-size: 0.82rem;
+    color: var(--u-text-primary);
+  }
+
+  .preview-note {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--u-text-muted);
+  }
+
+  .copy-row {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .copy-chip {
+    padding: 0.15rem 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid var(--u-border);
+    background: var(--u-surface-inset);
+    color: var(--u-text-primary);
+    cursor: pointer;
+  }
+
   .relations dd a + a {
     margin-left: 0.6rem;
   }

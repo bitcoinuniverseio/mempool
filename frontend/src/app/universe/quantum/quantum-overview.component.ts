@@ -27,12 +27,26 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/intelligence/quantum' | relativeUrl">Overview</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">PQSB-SegWit</a>
           <a class="nav-link" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Script Cohorts</a>
           <a class="nav-link" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Reveal Timeline</a>
           <a class="nav-link" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Public Audit</a>
           <a class="nav-link" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Migration Planner</a>
         </nav>
       </header>
+
+      <section class="card p-3 mb-4 bg-body-tertiary border d-flex flex-md-row align-items-md-center justify-content-between gap-3" aria-label="Espresso PQSB-SegWit live feed">
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h2 class="h6 m-0">Espresso PQSB-SegWit Mainnet Feed</h2>
+            <span class="badge" style="background: var(--u-brand, #c40059); color: #fff;">Experimental · Live</span>
+          </div>
+          <p class="small text-muted mb-0">
+            Browse verified Bitcoin mainnet P2WSH spends matching Espresso Systems PQSB-SegWit layouts with input-level cryptographic proof and funding outpoint links. Operates independently of the UTXO exposure index.
+          </p>
+        </div>
+        <a class="btn btn-sm btn-primary text-nowrap" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">Open PQSB-SegWit Feed</a>
+      </section>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>

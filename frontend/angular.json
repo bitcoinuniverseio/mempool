@@ -170,6 +170,10 @@
               "src/favicon.ico",
               "src/resources",
               "src/robots.txt",
+              "src/sitemap.xml",
+              "src/AGENTS.md",
+              "src/llms.txt",
+              "src/openapi.json",
               "src/config.js",
               "src/customize.js",
               "src/config.template.js",
@@ -203,6 +207,10 @@
               "assets": [
                 "src/favicon.ico",
                 "src/robots.txt",
+              "src/sitemap.xml",
+                "src/AGENTS.md",
+                "src/llms.txt",
+                "src/openapi.json",
                 "src/resources",
                 {
                   "glob": "*.css",
@@ -245,6 +253,14 @@
                   "type": "anyComponentStyle",
                   "maximumWarning": "6kb"
                 }
+              ]
+            },
+            "universe-locales": {
+              "localize": [
+                "en-US",
+                "es",
+                "pt",
+                "zh"
               ]
             }
           },

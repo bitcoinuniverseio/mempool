@@ -48,11 +48,21 @@
       <section class="panel identity">
         <h2 class="rune-name">
           <span class="symbol" *ngIf="state.result.value.symbol">{{ state.result.value.symbol }}</span>
-          {{ state.result.value.spacedRune }}
+          <span>{{ state.result.value.spacedRune }}</span>
+          <button type="button" class="copy-inline-btn" (click)="copyValue('name', state.result.value.spacedRune)"
+            [attr.aria-label]="'Copy rune name ' + state.result.value.spacedRune">
+            {{ copiedKey === 'name' ? 'Copied' : 'Copy' }}
+          </button>
         </h2>
         <dl>
           <dt i18n="universe.rune.field-id">Rune id</dt>
-          <dd>{{ state.result.value.id }}</dd>
+          <dd class="copyable-value">
+            <span>{{ state.result.value.id }}</span>
+            <button type="button" class="copy-inline-btn" (click)="copyValue('id', state.result.value.id)"
+              [attr.aria-label]="'Copy rune id ' + state.result.value.id">
+              {{ copiedKey === 'id' ? 'Copied' : 'Copy' }}
+            </button>
+          </dd>
 
           <ng-container *ngIf="state.result.value.numberAtomic as number">
             <dt i18n="universe.rune.field-number">Rune number</dt>
@@ -66,12 +76,22 @@
 
           <ng-container *ngIf="state.result.value.etchingTxid as txid">
             <dt i18n="universe.rune.field-etching">Etching transaction</dt>
-            <dd><a class="identifier" [routerLink]="['/tx' | relativeUrl, txid]">{{ txid }}</a></dd>
+            <dd *ngIf="isGenesisTxid(txid); else regularEtchingTx" i18n="universe.rune.genesis-etching">
+              Protocol genesis (hardcoded in Runes specification)
+            </dd>
+            <ng-template #regularEtchingTx>
+              <dd><a class="identifier" [routerLink]="['/tx' | relativeUrl, txid]">{{ txid }}</a></dd>
+            </ng-template>
           </ng-container>
 
           <ng-container *ngIf="state.result.value.timestampAtomic as timestamp">
             <dt i18n="universe.rune.field-time">Etched at</dt>
-            <dd>{{ utc(timestamp) }}</dd>
+            <dd *ngIf="isGenesisTimestamp(timestamp); else regularEtchingTime" i18n="universe.rune.genesis-time">
+              Protocol genesis (block {{ state.result.value.blockAtomic || '0' }})
+            </dd>
+            <ng-template #regularEtchingTime>
+              <dd>{{ utc(timestamp) }}</dd>
+            </ng-template>
           </ng-container>
 
           <dt i18n="universe.rune.field-divisibility">Divisibility</dt>
@@ -101,7 +121,12 @@
           </span>
         </div>
 
-        <p>{{ mintExplanation(state.result.value) }}</p>
+        <p>
+          {{ mintExplanation(state.result.value) }}
+          <span class="mint-checked-height" *ngIf="state.result.checkpoint as checkpoint">
+            Checked at block {{ checkpoint.heightAtomic }}.
+          </span>
+        </p>
 
         <ng-container *ngIf="state.result.value.terms as terms">
           <div class="mint-progress" *ngIf="progress(state.result.value) !== null">
@@ -117,6 +142,11 @@
           </div>
 
           <dl>
+            <ng-container *ngIf="terms.capAtomic as capAtomic">
+              <dt i18n="universe.rune.field-cap">Mint cap</dt>
+              <dd>{{ isUnlimitedCap(capAtomic) ? 'Unlimited (open mint)' : amount(capAtomic) }}</dd>
+            </ng-container>
+
             <ng-container *ngIf="terms.amountAtomic as amountPerMint">
               <dt i18n="universe.rune.field-per-mint">Amount per mint</dt>
               <dd>{{ scaled(amountPerMint, state.result.value) }}</dd>

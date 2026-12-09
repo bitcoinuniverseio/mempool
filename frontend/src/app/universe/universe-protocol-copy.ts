@@ -84,6 +84,14 @@ const PROTOCOL_COPY: Record<string, ProtocolCopy> = {
     summary: $localize`:@@universe.copy.alkanes:Alkanes runs WebAssembly contracts against Bitcoin outputs. Contract state is derived by an indexer replaying the chain, so results are reproducible from Bitcoin data alone.`,
     actions: ['deploy', 'call', 'transfer'],
   },
+  mezcal: {
+    summary: $localize`:@@universe.copy.mezcal:Mezcal is a Bitcoin token protocol encoded in transaction outputs and tracked by the first-party Mezcal indexer, with balances and events derived directly from confirmed Bitcoin blocks.`,
+    actions: ['etch', 'mint', 'transfer'],
+  },
+  dust20: {
+    summary: $localize`:@@universe.copy.dust20:DUST-20 tracks dust-sized Bitcoin output token deployments, mints, and transfers through its dedicated first-party indexer.`,
+    actions: ['deploy', 'mint', 'transfer'],
+  },
   arc20: {
     summary: $localize`:@@universe.copy.arc20:ARC-20 tokens are backed one unit per satoshi, so moving the token means moving the exact satoshis that carry it.`,
     actions: ['mint', 'transfer'],

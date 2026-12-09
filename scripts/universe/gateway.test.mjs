@@ -6,8 +6,14 @@ process.env.UNIVERSE_GATEWAY_NO_LISTEN = '1';
 // A media origin is configured so the content-addressed object route can be
 // exercised; the unconfigured case is asserted by its own route test.
 process.env.UNIVERSE_GATEWAY_MEDIA = 'http://127.0.0.1:8997';
-const { routeFor, websocketUpstreamFor, inheritedListenerFd, contentSecurityPolicy } =
-  await import('./gateway.mjs');
+const {
+  routeFor,
+  websocketUpstreamFor,
+  inheritedListenerFd,
+  contentSecurityPolicy,
+  localeRedirectFor,
+  spaFallbackFor,
+} = await import('./gateway.mjs');
 
 /**
  * The path rewrite is load bearing. The explorer backend registers every route
@@ -591,5 +597,32 @@ test('media ingestion and administration are refused at the edge, not proxied', 
     '/universe-media/internal/jobs',
   ]) {
     assert.deepEqual(routeFor(path, path), { upstream: null, status: 404 });
+  }
+});
+
+test('localized frontend routes redirect bare locale prefixes and resolve localized SPA shells', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+
+  assert.equal(localeRedirectFor('/es'), '/es/');
+  assert.equal(localeRedirectFor('/pt'), '/pt/');
+  assert.equal(localeRedirectFor('/zh'), '/zh/');
+  assert.equal(localeRedirectFor('/es/'), null);
+  assert.equal(localeRedirectFor('/tx/abc'), null);
+
+  const root = mkdtempSync(join(tmpdir(), 'universe-gw-locale-'));
+  try {
+    writeFileSync(join(root, 'index.html'), '<html lang="en"></html>');
+    for (const locale of ['es', 'pt', 'zh']) {
+      mkdirSync(join(root, locale), { recursive: true });
+      writeFileSync(join(root, locale, 'index.html'), `<html lang="${locale}"></html>`);
+      assert.equal(spaFallbackFor(`/${locale}/`, root), join(root, locale, 'index.html'));
+      assert.equal(spaFallbackFor(`/${locale}/protocols`, root), join(root, locale, 'index.html'));
+      assert.equal(routeFor(`/${locale}/`, `/${locale}/`, true), null);
+    }
+    assert.equal(spaFallbackFor('/protocols', root), join(root, 'index.html'));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

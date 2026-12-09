@@ -11,7 +11,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, map } from 'rxjs';
 import { PortfolioDataService } from '../data/portfolio-data.service';
 import { PortfolioSessionService } from '../stores/session.service';
-import { formatExact, truncateIdentifier } from '../shared/exact';
+import { atomicToDisplay, formatExact, truncateIdentifier } from '../shared/exact';
 import { PortfolioShareService, PortfolioShareSummary } from '../share/portfolio-share.service';
 import { PortfoliosStore } from '../stores/portfolios.store';
 import { manualPositionValue } from '../manual/manual-positions';
@@ -43,7 +43,7 @@ type ValueMode = 'absolute' | 'percentages';
         </label>
         <label>
           <span i18n="@@universe.portfolio.reports.values">Values</span>
-          <select #valueSelect (change)="valueMode.set($any(valueSelect.value))">
+          <select #valueSelect [value]="valueMode()" (change)="valueMode.set($any(valueSelect.value))">
             <option value="absolute" i18n="@@universe.portfolio.reports.absolute">Absolute</option>
             <option value="percentages" i18n="@@universe.portfolio.reports.pct">Percentages only</option>
           </select>
@@ -59,7 +59,7 @@ type ValueMode = 'absolute' | 'percentages';
           @if (manualRows().length > 0) {
             <p class="soft">No address-derived holdings loaded. Manual positions are listed separately below.</p>
           } @else {
-            <p class="soft" i18n="@@universe.portfolio.reports.no-data">Load portfolio data first.</p>
+            <p class="soft" i18n="@@universe.portfolio.reports.no-data">No holdings or manual positions are loaded yet. Add an account or manual position, then refresh.</p>
           }
         } @else {
           <table>
@@ -121,6 +121,9 @@ type ValueMode = 'absolute' | 'percentages';
           <button type="button" (click)="createShare()" [disabled]="shareBusy() || data().loading || !data().completedAt || reportRows().length === 0" i18n="@@universe.portfolio.reports.create-share">Create encrypted link</button>
           <button type="button" (click)="refreshShares()" [disabled]="shareBusy()" i18n="@@universe.portfolio.reports.refresh-shares">Refresh saved shares</button>
         </div>
+        @if (manualRows().length > 0 && reportRows().length === 0) {
+          <p class="soft">Encrypted share links summarize priced chain-verified allocation percentages. Use Download CSV or Print / save PDF above to export manual-only positions.</p>
+        }
         @if (shareMessage()) { <p role="status" class="soft">{{ shareMessage() }}</p> }
         @if (shareLink()) {
           <label>
@@ -152,7 +155,7 @@ type ValueMode = 'absolute' | 'percentages';
       .builder { max-width: 720px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 14px; }
       h1 { margin: 0; font-size: 20px; }
       h2 { margin: 0 0 8px; font-size: 14px; }
-      .options { display: flex; gap: 16px; flex-wrap: wrap; }
+      .options { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
       label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
       select, button { min-height: 40px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); font: inherit; background: transparent; }
       button { cursor: pointer; }
@@ -190,6 +193,11 @@ export class ReportBuilderComponent {
   readonly savedShares = signal<PortfolioShareSummary[]>([]);
 
   constructor() {
+    effect(() => {
+      if (this.session.valuesHidden()) {
+        this.valueMode.set('percentages');
+      }
+    });
     effect(() => {
       this.portfolioId();
       this.shareLink.set('');
@@ -281,15 +289,27 @@ export class ReportBuilderComponent {
     const aggregation = this.data().aggregation;
     if (aggregation === null) {return [];}
     const total = aggregation.pricedTotal;
+    const hideAmounts = this.session.valuesHidden() || this.valueMode() === 'percentages';
     return aggregation.holdings.map((holding) => {
-      const asset = holding.displayName ?? holding.assetKey.split(':').pop() ?? holding.assetKey;
-      const holdingText =
+      const chainLabel = holding.chain === 'bitcoin' ? 'BTC' : holding.chain === 'dogecoin' ? 'DOGE' : holding.chain === 'zcash' ? 'ZEC' : (holding.chain ? holding.chain.toUpperCase() : '');
+      const asset = holding.displayName ?? holding.ticker ?? (holding.protocol === 'native' && chainLabel ? chainLabel : holding.assetKey.split(':').pop() ?? holding.assetKey);
+      const decimals = holding.decimals ?? (holding.protocol === 'native' ? 8 : 0);
+      const unitSymbol = holding.ticker ?? (holding.protocol === 'native' && chainLabel ? chainLabel : '');
+      const quantityText = hideAmounts
+        ? 'Hidden'
+        : typeof holding.quantityAtomic === 'string' && holding.quantityAtomic.length > 0
+          ? `${formatExact(atomicToDisplay(holding.quantityAtomic, decimals), 'en')}${unitSymbol ? ` ${unitSymbol}` : ''}`
+          : '';
+      const locationsText =
         this.addressMode() === 'removed'
           ? ''
           : holding.locations
               .map((location) => this.renderAddress(location.address))
               .filter((value) => value.length > 0)
               .join(', ');
+      const holdingText = quantityText && locationsText
+        ? `${quantityText} (${locationsText})`
+        : quantityText || locationsText || 'Unavailable';
       const value =
         holding.pricedValue === null
           ? $localize`:@@universe.portfolio.reports.unpriced:Unpriced`

@@ -85,21 +85,12 @@ footer {
   .footer-settings {
     display: grid;
     gap: var(--u-space-2);
-    grid-template-areas:
-      'language currency timezone'
-      'amount theme .';
-    grid-template-columns: minmax(5.5rem, 1.15fr) minmax(3.75rem, 0.8fr) minmax(6.5rem, 1.2fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: var(--u-space-3);
 
     > * {
       min-width: 0;
     }
-
-    > :nth-child(1) { grid-area: language; }
-    > :nth-child(2) { grid-area: currency; }
-    > :nth-child(3) { grid-area: timezone; }
-    > :nth-child(4) { grid-area: amount; }
-    > :nth-child(5) { grid-area: theme; }
 
     ::ng-deep .selector-field,
     ::ng-deep .text-small {

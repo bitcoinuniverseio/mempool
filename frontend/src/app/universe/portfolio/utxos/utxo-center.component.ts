@@ -6,6 +6,7 @@
  */
 
 import { ChangeDetectionStrategy, Component, effect, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { concatMap, from, of } from 'rxjs';
 import { accountReadScope } from '../data/account-read-scope';
 import { readUtxoPages } from '../data/read-utxo-pages';
@@ -20,7 +21,7 @@ import type { PortfolioUtxo } from '@app/shared/universe-portfolio-v2.types';
 @Component({
   selector: 'app-utxo-center',
   standalone: true,
-  imports: [PortfolioDataStateComponent],
+  imports: [PortfolioDataStateComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="utxo">
@@ -37,11 +38,17 @@ import type { PortfolioUtxo } from '@app/shared/universe-portfolio-v2.types';
 
       @if (loading()) { <p role="status">Reading UTXO pages…</p> }
       @for (warning of warnings(); track $index) { <p role="note">{{ warning }}</p> }
-      @for (read of reads(); track read.key) { <p>{{ read.scope }}: {{ read.status }}</p> }
+      @for (read of reads(); track read.key) { <p>{{ read.prefix }} · {{ session.valuesHidden() ? masked() : read.address }}: {{ read.status }}</p> }
       @if (utxos().length === 0) {
-        <p class="soft" i18n="@@universe.portfolio.utxo.empty">
-          No UTXO rows are available in this read. Account coverage and read failures are shown above.
-        </p>
+        @if (isManualOnly()) {
+          <p class="soft" i18n="@@universe.portfolio.utxo.manual-only">
+            This portfolio tracks manual positions only. UTXO analysis applies to watch-only on-chain accounts, which you can add under <a routerLink="../sources">Sources</a>.
+          </p>
+        } @else {
+          <p class="soft" i18n="@@universe.portfolio.utxo.empty">
+            No UTXO rows are available in this read. Account coverage and read failures are shown above.
+          </p>
+        }
       } @else {
         <div class="table-wrap">
           <table>
@@ -85,7 +92,7 @@ import type { PortfolioUtxo } from '@app/shared/universe-portfolio-v2.types';
   `,
   styles: [
     `
-      .utxo { display: flex; flex-direction: column; gap: 14px; }
+      .utxo { display: flex; flex-direction: column; gap: 14px; padding: 0 12px; }
       .toolbar { display: flex; gap: 16px; flex-wrap: wrap; }
       label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--u-fg-soft, inherit); }
       input { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); width: 130px; font: inherit; }
@@ -108,20 +115,28 @@ export class UtxoCenterComponent {
   private readonly api = inject(PortfolioV2ApiService);
   readonly portfolioId = input<string>('');
 
+  readonly isManualOnly = computed(() => {
+    const id = this.portfolioId();
+    const portfolio = this.store.portfolios().find((p) => p.id === id) ?? this.store.activePortfolio();
+    if (!portfolio) return false;
+    const hasWatched = portfolio.accounts.some((a) => a.kind !== 'manual');
+    return !hasWatched && portfolio.manualEntries.length > 0;
+  });
+
   readonly feeRate = signal('10');
   readonly dustThreshold = signal('1000');
   private readonly utxoSignal = signal<readonly PortfolioUtxo[]>([]);
   readonly utxos = this.utxoSignal.asReadonly();
   readonly loading = signal(false);
   readonly warnings = signal<readonly string[]>([]);
-  readonly reads = signal<readonly { key: string; scope: string; status: string }[]>([]);
+  readonly reads = signal<readonly { key: string; prefix: string; address: string; status: string }[]>([]);
 
   constructor() {
     effect(cleanup => {
       const scope = accountReadScope(this.store.activePortfolio());
       this.utxoSignal.set([]);
       this.warnings.set(scope.warnings);
-      this.reads.set(scope.targets.map(t => ({ key: t.key, scope: `${t.accounts.join(', ')} · ${t.chain}/${t.network} · ${t.address}`, status: 'Pending' })));
+      this.reads.set(scope.targets.map(t => ({ key: t.key, prefix: `${t.accounts.join(', ')} · ${t.chain}/${t.network}`, address: t.address, status: 'Pending' })));
       this.loading.set(scope.targets.length > 0);
       const all = new Map<string, PortfolioUtxo>();
       const sub = from(scope.targets).pipe(concatMap(target => all.size >= 10000 ? of({ target, utxos: [], status: 'Not requested: total inventory read limit', warnings: ['Inventory limit reached; account coverage is partial.'] }) : readUtxoPages(this.api, target))).subscribe({

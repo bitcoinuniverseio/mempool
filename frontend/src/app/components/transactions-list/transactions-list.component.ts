@@ -19,6 +19,8 @@ import { processInputSignatures, Sighash, SigInfo, SighashLabels, parseTaproot }
 import { ActivatedRoute } from '@angular/router';
 import { SighashFlag } from '@app/shared/transaction.utils';
 
+import { PqsbFeedItem, PqsbTxFundingLink, PqsbTxLookupResponse } from '@app/universe/quantum/quantum.service';
+
 @Component({
   selector: 'app-transactions-list',
   templateUrl: './transactions-list.component.html',
@@ -46,6 +48,21 @@ export class TransactionsListComponent implements OnInit, OnChanges, OnDestroy {
   @Input() blockTime: number = 0; // Used for price calculation if all the transactions are in the same block
   @Input() txPreview = false;
   @Input() forceSignaturesMode: SignaturesMode = null;
+  @Input() pqsbEvidence: PqsbTxLookupResponse | null = null;
+
+  pqsbSpendForInput(txid: string, vin: number): PqsbFeedItem | null {
+    if (!this.pqsbEvidence || this.pqsbEvidence.txid !== txid?.toLowerCase()) {
+      return null;
+    }
+    return this.pqsbEvidence.spends.find((s) => s.vin === vin) || null;
+  }
+
+  pqsbFundingForOutput(txid: string, vout: number): PqsbTxFundingLink | null {
+    if (!this.pqsbEvidence || this.pqsbEvidence.txid !== txid?.toLowerCase()) {
+      return null;
+    }
+    return this.pqsbEvidence.fundingLinks.find((f) => f.vout === vout) || null;
+  }
 
   @Output() loadMore = new EventEmitter();
 

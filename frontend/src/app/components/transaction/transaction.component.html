@@ -1,13 +1,13 @@
-@if (rbfHistoryRequested && rbfHistoryStatus === 'loading') {
-  <p role="status" class="container-xl">Loading replacement history...</p>
-}
-@if (rbfHistoryStatus === 'unavailable' || (rbfCachedUnavailable && !tx)) {
-  <div role="alert" class="container-xl">
-    <p>Replacement history is unavailable.</p>
-    <button type="button" class="btn btn-primary" [disabled]="rbfHistoryStatus === 'loading' || loadingCachedTx" (click)="retryRbfHistory()">Retry replacement history</button>
-  </div>
-}
 <div class="container-xl">
+  @if (rbfHistoryRequested && rbfHistoryStatus === 'loading' && tx && !tx.status?.confirmed) {
+    <p role="status" class="small text-muted mb-2">Loading replacement history...</p>
+  }
+  @if ((tx && !tx.status?.confirmed && rbfHistoryStatus === 'unavailable') || (!tx && !isLoadingTx && rbfCachedUnavailable)) {
+    <div role="alert" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 p-3 rounded" style="background: var(--u-surface-raised); color: var(--u-text-primary); border: 1px solid var(--u-border-strong);">
+      <span>Replacement history is currently unavailable.</span>
+      <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="rbfHistoryStatus === 'loading' || loadingCachedTx" (click)="retryRbfHistory()">Retry replacement history</button>
+    </div>
+  }
 
   <div class="title-block">
     <div *ngIf="rbfTransaction && !tx?.status?.confirmed" class="alert alert-mempool" role="alert">
@@ -26,7 +26,14 @@
         </span>
       </span>
 
-      <div class="container-buttons">
+      <div class="container-buttons d-flex align-items-center gap-2">
+        <app-universe-bookmark-button
+          *ngIf="txId && !error && !isLoadingTx"
+          kind="transaction"
+          [value]="txId"
+          [path]="'/tx/' + txId"
+          [label]="'Tx ' + txId.slice(0, 8) + '…' + txId.slice(-6)"
+        ></app-universe-bookmark-button>
         <app-confirmations
           *ngIf="tx"
           [chainTip]="latestBlock?.height"
@@ -84,9 +91,78 @@
       (accelerateClicked)="onAccelerateClicked()"
       (toggleCpfp$)="this.showCpfpDetails = !this.showCpfpDetails"
     ></app-transaction-details>
+    <app-universe-tx-explainer
+      *ngIf="tx && !isLoadingTx"
+      [tx]="tx"
+      [chainTipHeight]="latestBlock?.height"
+    ></app-universe-tx-explainer>
   }
 
   <ng-template [ngIf]="!isLoadingTx && !error">
+
+    <!-- Verified Espresso PQSB-SegWit spend / funding outpoint evidence -->
+    <section
+      *ngIf="pqsbEvidence && (pqsbEvidence.hasRecognizedSpend || pqsbEvidence.hasFundingLink)"
+      class="box mb-3 pqsb-tx-banner"
+      aria-label="Verified PQSB-SegWit evidence"
+    >
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span
+            *ngIf="pqsbEvidence.hasRecognizedSpend"
+            class="badge"
+            style="background: var(--u-brand, #c40059); color: #ffffff;"
+          >
+            Contains a PQSB-SegWit input
+          </span>
+          <span
+            *ngIf="pqsbEvidence.hasFundingLink"
+            class="badge"
+            style="background: var(--u-brand, #c40059); color: #ffffff;"
+          >
+            Linked to a recognized PQSB spend
+          </span>
+          <span class="small text-muted">
+            Bitcoin mainnet · Rules <code>{{ pqsbEvidence.rulesRevision }}</code>
+          </span>
+        </div>
+        <a class="btn btn-sm btn-outline-primary" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">
+          Open PQSB-SegWit Feed
+        </a>
+      </div>
+
+      <div *ngFor="let spend of pqsbEvidence.spends" class="small mt-2 pt-2 border-top border-secondary-subtle">
+        <div>
+          <strong>Input #{{ spend.vin }}</strong> ·
+          <span class="badge" style="background: var(--u-brand, #c40059); color: #ffffff;">PQSB-SegWit · Experimental</span>
+          · {{ spend.layoutTitle || spend.layout }}
+          · Verified {{ spend.checks.signatureChecksPassed }}/{{ spend.checks.signatureChecksExpected }} BIP143 ECDSA checks
+          · Funding outpoint:
+          <a [routerLink]="['/tx/' | relativeUrl, spend.funding.txid]" [queryParams]="{ mode: 'details' }" [fragment]="'vout=' + spend.funding.vout">
+            {{ spend.funding.txid | slice:0:12 }}...{{ spend.funding.txid | slice:-6 }}:{{ spend.funding.vout }}
+          </a>
+        </div>
+        <div class="text-muted mt-1" *ngIf="spend.attributedEstimate as est">
+          Espresso research estimate: <strong>Level {{ est.classicalForgeryLevelBits }}</strong>
+          ({{ est.forgerBoundPerTry }} classical forgery work/try; experimental and unaudited; quantum search changes the cost model).
+        </div>
+      </div>
+
+      <div *ngFor="let link of pqsbEvidence.fundingLinks" class="small mt-2 pt-2 border-top border-secondary-subtle">
+        <strong>Output #{{ link.vout }}</strong> was spent by a verified {{ link.layoutTitle }} input in block
+        <a [routerLink]="['/block/' | relativeUrl, link.spendBlockHash]">{{ link.spendHeight | number }}</a>:
+        <a [routerLink]="['/tx/' | relativeUrl, link.spendTxid]" [queryParams]="{ mode: 'details' }" [fragment]="'vin=' + link.spendVin">
+          {{ link.spendTxid | slice:0:12 }}...{{ link.spendTxid | slice:-6 }} (input #{{ link.spendVin }})
+        </a>
+      </div>
+
+      <details class="small mt-2 text-muted">
+        <summary style="cursor: pointer;">Verification scope, Espresso research assumptions, and references</summary>
+        <p class="mt-2 mb-1">{{ pqsbEvidence.methodology.explorerVerified }}</p>
+        <p class="mb-1">{{ pqsbEvidence.methodology.espressoAttribution }}</p>
+        <p class="mb-0">{{ pqsbEvidence.methodology.exclusions }}</p>
+      </details>
+    </section>
 
     <!-- Universe protocol asset flow -->
     <app-universe-transaction-assets *ngIf="txId" [txid]="txId" chain="bitcoin"
@@ -95,6 +171,7 @@
     <!-- Summary, inventory and detailed flow share one status revision (block hash,
          confirmation, replacement) so a confirmation, RBF or reorg refreshes all three. -->
     <app-universe-asset-inventory *ngIf="txId" scope="transaction" [key]="txId" chain="bitcoin"
+      [blockHeight]="tx?.status?.block_height ?? null"
       [revision]="(tx?.status?.block_hash || tx?.status?.confirmed || 'unconfirmed') + (replaced ? ':replaced' : '')"></app-universe-asset-inventory>
 
     <app-universe-asset-flow *ngIf="txId" [txid]="txId"
@@ -177,7 +254,7 @@
     </div>
 
 
-    <app-transactions-list #txList [transactions]="[tx]" [cached]="isCached" [errorUnblinded]="errorUnblinded" [inputIndex]="inputIndex" [outputIndex]="outputIndex" [transactionPage]="true"></app-transactions-list>
+    <app-transactions-list #txList [transactions]="[tx]" [cached]="isCached" [errorUnblinded]="errorUnblinded" [inputIndex]="inputIndex" [outputIndex]="outputIndex" [transactionPage]="true" [pqsbEvidence]="pqsbEvidence"></app-transactions-list>
 
     <div class="title text-left">
       <h2 i18n="transaction.details|Transaction Details">Details</h2>

@@ -11,7 +11,10 @@
   </nav>
   <ng-container *ngIf="vm$ | async as vm"
     ><section class="panel" role="status" *ngIf="vm.kind === 'loading'">Loading datasets…</section>
-    <section class="panel" role="alert" *ngIf="vm.kind === 'error'">{{ vm.message }}</section>
+    <section class="panel" role="alert" *ngIf="vm.kind === 'error'">
+      <p class="mb-2">{{ vm.message }}</p>
+      <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadCatalog()">Retry</button>
+    </section>
     <ng-container *ngIf="vm.kind === 'ready'"
       ><section class="panel">
         <h2>Data source</h2>
@@ -22,18 +25,21 @@
       </section>
       <section class="panel">
         <h2>Explore a dataset</h2>
-        <label for="datasetSelect">Dataset</label
-        ><select id="datasetSelect" [ngModel]="selectedDatasetId" (ngModelChange)="onDatasetChange($event)">
-          <option *ngFor="let d of vm.datasets" [value]="d.id">{{ d.name }}, {{ d.rowCount }} exact rows</option>
-        </select>
-        <p *ngIf="vm.selectedDataset">
+        <div class="field-group">
+          <label for="datasetSelect" class="form-label">Dataset</label>
+          <select id="datasetSelect" class="form-control ds-control" [ngModel]="selectedDatasetId" (ngModelChange)="onDatasetChange($event)">
+            <option *ngFor="let d of vm.datasets" [value]="d.id">{{ d.name }}, {{ d.rowCount }} exact rows</option>
+          </select>
+        </div>
+        <p *ngIf="vm.selectedDataset" class="ds-meta">
           {{ vm.selectedDataset.sizeBytes }} exact NDJSON bytes. Coverage: {{ vm.selectedDataset.coverage | json }}
         </p>
         <div class="query-controls">
           <div>
-            <label for="queryLimitInput">Max rows</label
-            ><input
+            <label for="queryLimitInput" class="form-label">Max rows</label>
+            <input
               id="queryLimitInput"
+              class="form-control ds-control"
               type="number"
               [(ngModel)]="queryLimit"
               (ngModelChange)="invalidateQuery()"
@@ -42,9 +48,10 @@
             />
           </div>
           <div>
-            <label for="queryOffsetInput">Offset</label
-            ><input
+            <label for="queryOffsetInput" class="form-label">Offset</label>
+            <input
               id="queryOffsetInput"
+              class="form-control ds-control"
               type="number"
               [(ngModel)]="queryOffset"
               (ngModelChange)="invalidateQuery()"
@@ -53,42 +60,45 @@
             />
           </div>
           <div>
-            <label for="queryOrder">Order field</label
-            ><select id="queryOrder" [(ngModel)]="orderBy" (ngModelChange)="invalidateQuery()">
+            <label for="queryOrder" class="form-label">Order field</label>
+            <select id="queryOrder" class="form-control ds-control" [(ngModel)]="orderBy" (ngModelChange)="invalidateQuery()">
               <option *ngFor="let f of vm.selectedDataset?.fields" [value]="f.name">{{ f.name }}</option>
             </select>
           </div>
           <div>
-            <label for="queryDirection">Direction</label
-            ><select id="queryDirection" [(ngModel)]="orderDirection" (ngModelChange)="invalidateQuery()">
+            <label for="queryDirection" class="form-label">Direction</label>
+            <select id="queryDirection" class="form-control ds-control" [(ngModel)]="orderDirection" (ngModelChange)="invalidateQuery()">
               <option value="asc">Ascending</option>
               <option value="desc">Descending</option>
             </select>
           </div>
         </div>
-        <label for="queryFields">Projection fields (comma separated; blank means all)</label
-        ><input id="queryFields" [(ngModel)]="selectedFields" (ngModelChange)="invalidateQuery()" />
+        <div class="field-group">
+          <label for="queryFields" class="form-label">Projection fields (comma separated; blank means all)</label>
+          <input id="queryFields" class="form-control ds-control" [(ngModel)]="selectedFields" (ngModelChange)="invalidateQuery()" [placeholder]="datasetFieldPlaceholder(vm.selectedDataset)" />
+        </div>
         <div class="query-controls">
           <div>
-            <label for="queryFilterField">Filter field</label
-            ><select id="queryFilterField" [(ngModel)]="filterField" (ngModelChange)="invalidateQuery()">
+            <label for="queryFilterField" class="form-label">Filter field</label>
+            <select id="queryFilterField" class="form-control ds-control" [(ngModel)]="filterField" (ngModelChange)="invalidateQuery()">
               <option *ngFor="let f of vm.selectedDataset?.fields" [value]="f.name">{{ f.name }} ({{ f.type }})</option>
             </select>
           </div>
           <div>
-            <label for="queryFilterOperator">Comparison</label
-            ><select id="queryFilterOperator" [(ngModel)]="filterOperator" (ngModelChange)="invalidateQuery()">
+            <label for="queryFilterOperator" class="form-label">Comparison</label>
+            <select id="queryFilterOperator" class="form-control ds-control" [(ngModel)]="filterOperator" (ngModelChange)="invalidateQuery()">
               <option *ngFor="let op of ['eq', 'neq', 'gt', 'gte', 'lt', 'lte']" [value]="op">{{ op }}</option>
             </select>
           </div>
           <div>
-            <label for="queryFilterValue">Filter value (blank disables)</label
-            ><input id="queryFilterValue" [(ngModel)]="filterValue" (ngModelChange)="invalidateQuery()" />
+            <label for="queryFilterValue" class="form-label">Filter value (blank disables)</label>
+            <input id="queryFilterValue" class="form-control ds-control" [(ngModel)]="filterValue" (ngModelChange)="invalidateQuery()" placeholder="Optional value" />
           </div>
         </div>
         <button
           id="runDataQuery"
-          class="btn-primary"
+          type="button"
+          class="btn btn-primary"
           (click)="runQuery()"
           [disabled]="vm.executing || !vm.selectedDataset"
         >
@@ -98,12 +108,13 @@
       <section class="panel" *ngIf="vm.queryError" role="alert">
         <h2>Query not answered</h2>
         <p>{{ vm.queryError }}</p>
+        <button type="button" class="btn btn-sm btn-outline-primary" (click)="runQuery()" [disabled]="vm.executing">Retry query</button>
       </section>
       <section class="panel" id="dataQueryResults" *ngIf="vm.queryResult">
         <h2>{{ vm.queryResult.rowCount }} returned rows of {{ vm.queryResult.totalAvailable }} filtered rows</h2>
         <p>{{ vm.queryResult.executionTimeMs | number: '1.2-3' }} ms · {{ vm.queryResult.network }}</p>
         <p class="mono text-break">Snapshot {{ vm.queryResult.snapshotId }}</p>
-        <div class="query-results-scroll" tabindex="0" aria-label="Query result table">
+        <div class="query-results-scroll" tabindex="0" role="region" aria-label="Query result table" data-scroll-region="true">
           <table class="data-table mcp-tools-table">
             <thead>
               <tr>
@@ -117,28 +128,60 @@
             </tbody>
           </table>
         </div>
-        <button *ngIf="vm.queryResult.nextOffset !== null" (click)="nextPage()">Next page</button>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="vm.queryResult.nextOffset !== null" (click)="nextPage()">Next page</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="exportFiltered('csv')">Export filtered CSV</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="exportFiltered('json')">Export filtered JSON</button>
+        </div>
       </section>
       <section class="panel" *ngIf="vm.selectedDataset">
         <h2>Download exact full snapshot dataset</h2>
         <p>The download is the complete retained dataset, independent of the current query filter.</p>
         <p *ngFor="let format of vm.selectedDataset.supportedFormats">
           <a
+            class="btn btn-sm btn-outline-primary mr-2"
             [href]="api.exportUrl(vm.selectedDataset.snapshotId, vm.selectedDataset.id, format)"
             [attr.data-format]="format"
             >Download {{ format | uppercase }}</a
           >
-          , {{ vm.selectedDataset.exports[format].bytes }} bytes
+          <span>{{ vm.selectedDataset.exports[format].bytes | number }} bytes · </span>
           <span class="mono text-break">SHA256 {{ vm.selectedDataset.exports[format].sha256 }}</span>
         </p>
       </section>
       <section class="panel">
-        <h2>Executable read-only MCP tools</h2>
-        <p class="mono">{{ vm.mcpEndpoint }}</p>
-        <article *ngFor="let tool of vm.mcpTools">
+        <div class="mcp-header">
+          <div>
+            <h2>Executable read-only MCP playground</h2>
+            <p class="mono text-break mb-1">{{ vm.mcpEndpoint }}</p>
+            <p class="ds-meta mb-0">Read-only JSON-RPC 2.0 tools. No keys or write operations are exposed. <a [routerLink]="'/agents' | relativeUrl">Agent integration guide</a></p>
+          </div>
+        </div>
+        <article *ngFor="let tool of vm.mcpTools" class="mcp-tool-card">
           <h3>{{ tool.name }}</h3>
           <p>{{ tool.description }}</p>
-          <pre class="mono text-break">{{ tool.sampleCall }}</pre>
+          <label [attr.for]="'mcp-payload-' + tool.name" class="form-label small text-muted">JSON-RPC request payload (editable)</label>
+          <textarea
+            [id]="'mcp-payload-' + tool.name"
+            class="form-control mono mcp-code-block mb-2"
+            rows="6"
+            [(ngModel)]="mcpDrafts[tool.name]"
+          ></textarea>
+          <div class="mcp-actions">
+            <button type="button" class="btn btn-sm btn-primary" [disabled]="mcpResults[tool.name]?.running" (click)="runMcpTool(tool)">
+              {{ mcpResults[tool.name]?.running ? 'Running…' : 'Run MCP tool' }}
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyMcpPayload(tool, 'json', vm.mcpEndpoint)">Copy JSON</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyMcpPayload(tool, 'curl', vm.mcpEndpoint)">Copy curl</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="resetMcpDraft(tool)">Reset</button>
+            <span class="ds-meta" role="status" *ngIf="mcpResults[tool.name]?.copied">{{ mcpResults[tool.name]?.copied }}</span>
+          </div>
+          <div *ngIf="mcpResults[tool.name]?.error" class="alert alert-danger mt-2 mb-0" role="alert">
+            {{ mcpResults[tool.name]?.error }}
+          </div>
+          <div *ngIf="mcpResults[tool.name]?.response" class="mt-2">
+            <div class="ds-meta mb-1">Response ({{ mcpResults[tool.name]?.durationMs }} ms)</div>
+            <pre class="mono mcp-code-block mcp-response-block">{{ mcpResults[tool.name]?.response }}</pre>
+          </div>
         </article>
       </section>
       <section class="panel">

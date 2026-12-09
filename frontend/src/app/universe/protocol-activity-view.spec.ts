@@ -42,6 +42,17 @@ describe('readActivityRows', () => {
   it('reads an empty page as empty', () => {
     expect(readActivityRows([])).toEqual([]);
   });
+
+  it('orders activity rows newest-first by block height while preserving ties', () => {
+    const rows = readActivityRows([
+      { eventId: 'old', heightAtomic: '890000' },
+      { eventId: 'new-a', heightAtomic: '910000' },
+      { eventId: 'no-height' },
+      { eventId: 'new-b', heightAtomic: '910000' },
+      { eventId: 'mid', heightAtomic: '900000' },
+    ]);
+    expect(rows.map((row) => row.id)).toEqual(['new-a', 'new-b', 'mid', 'old', 'no-height']);
+  });
 });
 
 function page(overrides: Partial<ExplorerProtocolActivityPage> = {}): ExplorerProtocolActivityPage {

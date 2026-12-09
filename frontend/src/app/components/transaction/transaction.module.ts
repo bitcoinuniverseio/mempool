@@ -9,6 +9,8 @@ import { TransactionExtrasModule } from '@components/transaction/transaction-ext
 import { GraphsModule } from '@app/graphs/graphs.module';
 import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { AssetInventoryComponent } from '@app/universe/asset-inventory/asset-inventory.component';
+import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
+import { TxExplainerComponent } from '@app/universe/tx-explainer/tx-explainer.component';
 import { TransactionRawComponent } from '@components/transaction/transaction-raw.component';
 import { CpfpInfoComponent } from '@components/transaction/cpfp-info.component';
 import { StateService } from '@app/services/state.service';
@@ -52,6 +54,8 @@ export class TransactionRoutingModule { }
     GraphsModule,
     UniverseSharedModule,
     AssetInventoryComponent,
+    BookmarkButtonComponent,
+    TxExplainerComponent,
     TxBowtieModule,
     TransactionExtrasModule,
   ],

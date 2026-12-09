@@ -5,6 +5,7 @@ import { Observable, catchError, combineLatest, map, of } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import { WebsocketService } from '@app/services/websocket.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
+import { UniverseLocalService } from '@app/universe/universe-local.service';
 import { PulseEvent, PulseState, UniversePulseService } from '@app/universe/universe-pulse.service';
 import {
   ExplorerProtocolDefinition,
@@ -28,6 +29,7 @@ interface PulseViewModel {
   readonly shares: readonly ProtocolShare[];
   readonly names: ReadonlyMap<string, string>;
   readonly sources: readonly SourceEntry[] | null;
+  readonly pinnedProtocols: readonly string[];
 }
 
 /**
@@ -48,14 +50,35 @@ interface PulseViewModel {
 })
 export class PulseComponent implements OnInit, OnDestroy {
   vm$: Observable<PulseViewModel>;
+  selectedProtocol: string | null = null;
   readonly shorten = shortenIdentifier;
 
   constructor(
     private pulse: UniversePulseService,
     private api: UniverseApiService,
+    private local: UniverseLocalService,
     private websocketService: WebsocketService,
     private seo: SeoService,
   ) {}
+
+  get isPaused(): boolean {
+    return this.pulse.isPaused;
+  }
+
+  togglePause(): void {
+    this.pulse.togglePause();
+  }
+
+  selectProtocol(protocolId: string | null): void {
+    this.selectedProtocol = this.selectedProtocol === protocolId ? null : protocolId;
+  }
+
+  visibleEvents(events: readonly PulseEvent[]): readonly PulseEvent[] {
+    if (!this.selectedProtocol) {
+      return events;
+    }
+    return events.filter((event) => event.protocolIds.includes(this.selectedProtocol!));
+  }
 
   ngOnInit(): void {
     this.seo.setTitle('Live protocol activity');
@@ -73,11 +96,17 @@ export class PulseComponent implements OnInit, OnDestroy {
       catchError(() => of(null)),
     );
 
-    this.vm$ = combineLatest([this.pulse.state$, names$, sources$]).pipe(
-      map(([pulse, names, sources]): PulseViewModel => ({
+    this.vm$ = combineLatest([
+      this.pulse.state$,
+      names$,
+      sources$,
+      this.local.preferences$.pipe(map((prefs) => prefs.pinnedProtocols || [])),
+    ]).pipe(
+      map(([pulse, names, sources, pinnedProtocols]): PulseViewModel => ({
         pulse,
         names,
         sources,
+        pinnedProtocols,
         shares: sharesOf(pulse, names),
       })),
     );

@@ -19,7 +19,8 @@ export type UniverseIdentifierKind =
   | 'rune-name'
   | 'rune-id'
   | 'sat'
-  | 'protocol';
+  | 'protocol'
+  | 'intent';
 
 export interface UniverseIdentifier {
   readonly kind: UniverseIdentifierKind;
@@ -95,21 +96,39 @@ function inscriptionNumberOf(text: string): UniverseIdentifier | null {
   };
 }
 
+/** Bitcoin Runes activated at block 840,000; lower block:tx pairs (e.g. 2:0) belong to Alkanes. */
+const RUNES_ACTIVATION_BLOCK = 840_000n;
+const BRC20_KNOWN_TICKERS = new Set([
+  'ORDI', 'SATS', 'RATS', 'WZRD', 'PIZA', 'MUBI', 'TRAC', 'BTCS', 'MEME', 'PEPE', 'PUPS', 'NODE',
+]);
+
 function runeIdOf(text: string): UniverseIdentifier | null {
   const parts = text.split(':');
   if (parts.length !== 2) {return null;}
   const [block, index] = parts;
   if (!UNSIGNED.test(block) || !UNSIGNED.test(index)) {return null;}
   const value = `${block}:${index}`;
+  // Genesis Rune UNCOMMON•GOODS has Rune ID 1:0; other pre-840,000 block:tx pairs (e.g. 2:0) belong to Alkanes.
+  if (value === '1:0') {
+    return { kind: 'rune-id', value, route: ['/rune', value], rank: 0 };
+  }
+  if (BigInt(block) < RUNES_ACTIVATION_BLOCK) {
+    return { kind: 'protocol', value: 'alkanes', route: ['/protocols', 'alkanes'], rank: 1 };
+  }
   return { kind: 'rune-id', value, route: ['/rune', value], rank: 0 };
+}
+
+function brc20TickerOf(text: string): UniverseIdentifier | null {
+  if (!BRC20_KNOWN_TICKERS.has(text)) {return null;}
+  return { kind: 'protocol', value: 'brc20', route: ['/protocols', 'brc20'], rank: 1 };
 }
 
 function runeNameOf(text: string): UniverseIdentifier | null {
   const letters = text.replace(RUNE_SPACERS, '');
   if (!RUNE_LETTERS.test(letters)) {return null;}
-  // A single letter is far more likely to be a typo than a rune lookup, and
-  // very short names would drown out every other candidate.
-  if (letters.length < 3) {return null;}
+  // Short names (< 5 letters) cannot be Bitcoin mainnet Runes yet and collide
+  // with 4-letter BRC-20 tickers (e.g. ORDI, SATS) and English words.
+  if (letters.length < 5) {return null;}
   return {
     kind: 'rune-name',
     value: letters,
@@ -203,6 +222,7 @@ export function classifyUniverseQuery(
   push(inscriptionNumberOf(query));
   push(runeIdOf(query));
   push(satOf(lower));
+  push(brc20TickerOf(upper));
   // Rune names are case insensitive to type but always display uppercase.
   push(runeNameOf(upper));
   candidates.push(...matchProtocols(query, protocols));
@@ -227,7 +247,129 @@ export function identifierKindLabel(kind: UniverseIdentifierKind): string {
       return $localize`:@@universe.search.kind-sat:Sat`;
     case 'protocol':
       return $localize`:@@universe.search.kind-protocol:Protocol`;
+    case 'intent':
+      return $localize`:@@universe.search.kind-intent:Explorer`;
     default:
       return '';
   }
+}
+
+export interface ChainAddressHint {
+  readonly kind: 'dogecoin-address' | 'zcash-transparent' | 'zcash-shielded';
+  readonly value: string;
+  readonly route?: readonly string[];
+  readonly notice?: string;
+}
+
+const DOGECOIN_ADDRESS = /^[DA9][1-9A-HJ-NP-Za-km-z]{33}$/;
+const ZCASH_TRANSPARENT = /^t[13][1-9A-HJ-NP-Za-km-z]{33}$/;
+const ZCASH_SHIELDED = /^(?:zs1[0-9a-z]{60,}|u1[0-9a-z]{60,}|zc[1-9A-HJ-NP-Za-km-z]{80,})$/i;
+
+/**
+ * Deterministic client-side recognition for Dogecoin transparent addresses,
+ * Zcash transparent addresses, and Zcash shielded prefixes (transparent-only notice).
+ */
+export function detectChainAddressHint(rawQuery: string): ChainAddressHint | null {
+  const query = (rawQuery ?? '').trim();
+  if (!query || query.length > 256) {
+    return null;
+  }
+  if (ZCASH_SHIELDED.test(query)) {
+    return {
+      kind: 'zcash-shielded',
+      value: query,
+      notice: 'Zcash shielded addresses (zs1/u1/zc) are private and cannot be looked up on-chain. Universe Explorer supports transparent Zcash addresses (t1/t3) only.',
+    };
+  }
+  if (ZCASH_TRANSPARENT.test(query)) {
+    return {
+      kind: 'zcash-transparent',
+      value: query,
+      route: ['/zcash/address', query],
+    };
+  }
+  if (DOGECOIN_ADDRESS.test(query)) {
+    return {
+      kind: 'dogecoin-address',
+      value: query,
+      route: ['/dogecoin/address', query],
+    };
+  }
+  return null;
+}
+
+interface IntentRule {
+  readonly keywords: readonly string[];
+  readonly label: string;
+  readonly route: readonly string[];
+}
+
+const EXPLORER_INTENT_RULES: readonly IntentRule[] = [
+  { keywords: ['fee', 'fees', 'current fees', 'fee rate', 'next block fee', 'sat/vb'], label: 'Current Bitcoin fees & mempool', route: ['/'] },
+  { keywords: ['latest block', 'recent blocks', 'blocks', 'block list'], label: 'Recent Bitcoin blocks', route: ['/blocks'] },
+  { keywords: ['mempool graph', 'mempool charts', 'mempool status', 'mempool size'], label: 'Mempool size & fee charts', route: ['/graphs/mempool'] },
+  { keywords: ['mining', 'hashrate', 'mining pools', 'difficulty'], label: 'Mining pools & hashrate', route: ['/mining'] },
+  { keywords: ['status', 'system status', 'chain status', 'health', 'source health'], label: 'System & chain status', route: ['/system-status'] },
+  { keywords: ['agent', 'agents', 'mcp', 'llms', 'llms.txt', 'openapi', 'agent access'], label: 'Agent & MCP Hub (read-only)', route: ['/agents'] },
+  { keywords: ['data studio', 'mcp playground', 'sql', 'datasets'], label: 'Data Studio & MCP playground', route: ['/data'] },
+  { keywords: ['api docs', 'rest api', 'websocket api'], label: 'REST & WebSocket API documentation', route: ['/docs/api/rest'] },
+  { keywords: ['portfolio', 'utxo tracker', 'holdings'], label: 'Local Portfolio Intelligence', route: ['/portfolio'] },
+  { keywords: ['saved', 'bookmarks'], label: 'Saved pages & bookmarks', route: ['/saved'] },
+  { keywords: ['pulse', 'live protocol', 'protocol activity'], label: 'Live protocol activity (Pulse)', route: ['/pulse'] },
+  { keywords: ['dogecoin', 'doge'], label: 'Dogecoin explorer', route: ['/dogecoin'] },
+  { keywords: ['zcash', 'zec'], label: 'Zcash transparent explorer', route: ['/zcash'] },
+  { keywords: ['broadcast', 'push tx', 'send raw', 'push transaction'], label: 'Broadcast raw transaction', route: ['/tx/push'] },
+  { keywords: ['calculator', 'sats to btc', 'btc to sats'], label: 'Bitcoin / Satoshis calculator', route: ['/tools/calculator'] },
+  { keywords: ['workbench', 'psbt', 'script decoder', 'miniscript'], label: 'Script & PSBT Workbench', route: ['/tools/workbench'] },
+  { keywords: ['pqsb', 'pqsb-segwit', 'espresso', 'quantum safe', 'quantum readiness', 'quantum'], label: 'Espresso PQSB-SegWit Activity (Quantum Readiness)', route: ['/intelligence/quantum/pqsb'] },
+];
+
+/**
+ * Deterministic natural-language query router ("Ask Explorer").
+ * Runs 100% locally with zero in-app LLM inference.
+ */
+export function matchExplorerIntent(rawQuery: string): UniverseIdentifier[] {
+  const query = (rawQuery ?? '').trim().toLowerCase().replace(/[?!.]+$/g, '').trim();
+  if (query.length < 3 || query.length > 120) {
+    return [];
+  }
+
+  const results: UniverseIdentifier[] = [];
+
+  if (query === 'genesis' || query === 'genesis block' || query === 'block 0') {
+    results.push({ kind: 'intent', value: 'Genesis block (#0)', route: ['/block', '0'], rank: 1 });
+  }
+  const blockMatch = /^block\s+#?(\d{1,8})$/.exec(query);
+  if (blockMatch && blockMatch[1] !== '0') {
+    results.push({ kind: 'intent', value: `Bitcoin Block #${blockMatch[1]}`, route: ['/block', blockMatch[1]], rank: 1 });
+  }
+  const inscriptionMatch = /^inscription\s+#?(-?\d{1,10})$/.exec(query);
+  if (inscriptionMatch) {
+    results.push({ kind: 'intent', value: `Inscription #${inscriptionMatch[1]}`, route: ['/inscription', inscriptionMatch[1]], rank: 1 });
+  }
+  const satMatch = /^sat(?:oshi)?\s+#?(\d{1,16})$/.exec(query);
+  if (satMatch && BigInt(satMatch[1]) <= MAXIMUM_SAT) {
+    results.push({ kind: 'intent', value: `Satoshi ${satMatch[1]}`, route: ['/sat', satMatch[1]], rank: 1 });
+  }
+  const runeMatch = /^rune\s+([a-z•.\s]{3,36})$/.exec(query);
+  if (runeMatch) {
+    const clean = runeMatch[1].replace(/[\s•.]+/g, '').toUpperCase();
+    if (RUNE_LETTERS.test(clean) && clean.length >= 3) {
+      results.push({ kind: 'intent', value: `Rune ${clean}`, route: ['/rune', clean], rank: 1 });
+    }
+  }
+
+  for (const rule of EXPLORER_INTENT_RULES) {
+    const matched = rule.keywords.some((kw) => query === kw || (query.length >= 4 && kw.includes(query)) || (kw.length >= 4 && query.includes(kw)));
+    if (matched) {
+      results.push({
+        kind: 'intent',
+        value: rule.label,
+        route: rule.route,
+        rank: 4,
+      });
+    }
+  }
+
+  return results.slice(0, 4);
 }

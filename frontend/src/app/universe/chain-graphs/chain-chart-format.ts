@@ -46,13 +46,17 @@ const SI_STEPS: [number, string][] = [
   [1e3, 'k'],
 ];
 
-/** A number shrunk to axis width: 1234000 reads "1.23M". */
+function trimFractionalZeros(text: string): string {
+  return text.includes('.') ? text.replace(/\.?0+$/, '') : text;
+}
+
+/** A number shrunk to axis width: 1234000 reads "1.23M", 200000000000000 reads "200T". */
 function compact(value: number): string {
   const negative = value < 0;
   const magnitude = Math.abs(value);
   for (const [step, prefix] of SI_STEPS) {
     if (magnitude >= step) {
-      const scaled = (magnitude / step).toPrecision(3).replace(/\.?0+$/, '');
+      const scaled = trimFractionalZeros((magnitude / step).toPrecision(3));
       return (negative ? '-' : '') + scaled + prefix;
     }
   }
@@ -62,7 +66,7 @@ function compact(value: number): string {
   const small =
     magnitude >= 1
       ? String(Math.round(magnitude * 100) / 100)
-      : magnitude.toPrecision(2).replace(/\.?0+$/, '');
+      : trimFractionalZeros(magnitude.toPrecision(2));
   return (negative ? '-' : '') + small;
 }
 
@@ -77,7 +81,7 @@ function humanBytes(value: number): string {
   const magnitude = Math.abs(value);
   for (const [step, unit] of BYTE_STEPS) {
     if (magnitude >= step) {
-      return `${(value / step).toPrecision(3).replace(/\.?0+$/, '')} ${unit}`;
+      return `${trimFractionalZeros((value / step).toPrecision(3))} ${unit}`;
     }
   }
   return `${Math.round(value)} B`;
@@ -122,7 +126,9 @@ export function formatAxisValue(
     case 'atomic-amount':
       return `${compact(value)} ${ctx.ticker}`;
     case 'seconds':
-      return value < 90 ? `${Math.round(value)} s` : `${Math.round(value / 60)} min`;
+      return value < 90
+        ? `${Math.round(value)} s`
+        : `${trimFractionalZeros((value / 60).toFixed(1))} min`;
     case 'rate':
       return `${compact(value)}${rateSuffix(ctx.rateUnit)}`;
     case 'share':

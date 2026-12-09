@@ -1,5 +1,6 @@
 
 <div class="dashboard" *ngIf="(network$ | async) !== 'liquid'; else liquidDashboard">
+  <h1 class="sr-only" i18n="dashboard.page-heading">Bitcoin Mempool and Blockchain Explorer</h1>
   <!-- Rendered only when live data never arrived: the panel explains the
        skeletons below it instead of leaving them unexplained. -->
   @if (liveFeed$ | async; as liveFeed) {
