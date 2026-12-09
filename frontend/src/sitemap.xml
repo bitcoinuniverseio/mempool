@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://explorer.bitcoinuniverse.io/</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/blocks</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/mining</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/graphs</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/protocols</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/pulse</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/data</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/agents</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/docs/api/rest</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/docs/api/websocket</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/intelligence/quantum/pqsb</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/tools/script</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/tools/calculator</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/dogecoin</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/zcash</loc></url>
+  <url><loc>https://explorer.bitcoinuniverse.io/system-status</loc></url>
+</urlset>

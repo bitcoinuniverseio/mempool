@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Inject, Input, LOCALE_ID, OnInit } from '@angular/core';
 import { echarts, EChartsOption } from '@app/graphs/echarts';
-import { Observable } from 'rxjs';
-import { map, share, startWith, switchMap, tap } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, map, share, startWith, switchMap, tap } from 'rxjs/operators';
 import { ApiService } from '@app/services/api.service';
 import { SeoService } from '@app/services/seo.service';
 import { formatNumber } from '@angular/common';
@@ -44,6 +44,7 @@ export class BlockFeesGraphComponent implements OnInit {
 
   statsObservable$: Observable<any>;
   isLoading = true;
+  lastBlockCount = 0;
   formatNumber = formatNumber;
   timespan = '';
   chartInstance: any = undefined;
@@ -70,7 +71,7 @@ export class BlockFeesGraphComponent implements OnInit {
   ngOnInit(): void {
     this.seoService.setTitle($localize`:@@6c453b11fd7bd159ae30bc381f367bc736d86909:Block Fees`);
     this.seoService.setDescription($localize`:@@meta.description.bitcoin.graphs.block-fees:See the average mining fees earned per Bitcoin block visualized in BTC and USD over time.`);
-    this.miningWindowPreference = this.miningService.getDefaultTimespan('1m');
+    this.miningWindowPreference = this.miningService.getDefaultTimespan('1m', '3m');
     this.radioGroupForm = this.formBuilder.group({ dateSpan: this.miningWindowPreference });
     this.radioGroupForm.controls.dateSpan.setValue(this.miningWindowPreference);
 
@@ -100,10 +101,19 @@ export class BlockFeesGraphComponent implements OnInit {
                 this.isLoading = false;
               }),
               map((response) => {
+                const parsed = parseInt(response.headers.get('x-total-count'), 10);
+                if (Number.isFinite(parsed) && parsed > 0) {
+                  this.lastBlockCount = parsed;
+                }
                 return {
-                  blockCount: parseInt(response.headers.get('x-total-count'), 10),
+                  blockCount: this.lastBlockCount,
                 };
               }),
+              catchError(() => {
+                this.isLoading = false;
+                return of({ blockCount: this.lastBlockCount });
+              }),
+              startWith({ blockCount: this.lastBlockCount }),
             );
         }),
         share()

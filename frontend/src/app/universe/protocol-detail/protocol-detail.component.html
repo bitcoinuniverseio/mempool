@@ -33,7 +33,7 @@
               The release status follows as a qualifier, never as the headline.
             -->
             <span class="universe-chip" [ngClass]="'state-' + availabilityTone(vm.availability)">{{ availabilityLabel(vm.availability) }}</span>
-            <span class="universe-chip">{{ statusLabel(vm.protocol) }}</span>
+            <span class="universe-chip" *ngIf="vm.availability === 'available'">{{ statusLabel(vm.protocol) }}</span>
           </h1>
           <p class="summary">{{ vm.copy.summary }}</p>
         </div>
@@ -67,7 +67,7 @@
             <dd>{{ vm.protocol.indexerAuthority || notConfiguredLabel }}</dd>
 
             <ng-container *ngIf="vm.source?.checkpoint as checkpoint">
-              <dt i18n="universe.detail.field-checkpoint">Proven through</dt>
+              <dt i18n="universe.detail.field-checkpoint">{{ vm.availability === 'available' ? 'Proven through' : 'Last observed checkpoint' }}</dt>
               <dd>
                 <ng-container i18n="universe.detail.checkpoint-height">Block {{ checkpoint.heightAtomic }}</ng-container>
               </dd>

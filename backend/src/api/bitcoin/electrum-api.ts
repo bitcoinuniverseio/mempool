@@ -53,6 +53,8 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       electrumCallbacks
     );
 
+    this.guardElectrumClientTransport(this.electrumClient);
+
     this.electrumClient.initElectrum(electrumConfig, electrumPersistencePolicy)
       .then(() => { })
       .catch((err) => {
@@ -280,6 +282,68 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
   private encodeScriptHash(scriptPubKey: string): string {
     const addrScripthash = crypto.enc.Hex.stringify(crypto.SHA256(crypto.enc.Hex.parse(scriptPubKey)));
     return addrScripthash!.match(/.{2}/g)!.reverse().join('');
+  }
+
+  /**
+   * Prevents malformed, oversized, or late Electrum frames from throwing
+   * uncaught exceptions out of the TCP socket handler and crashing the backend.
+   */
+  private guardElectrumClientTransport(client: any): void {
+    const MAX_FRAME_BYTES = 16 * 1024 * 1024;
+    const resetParser = (reason: string): void => {
+      logger.warn(`Electrum transport frame guard triggered (${reason}); resetting connection`);
+      if (client.mp && typeof client.mp.buffer === 'string') {
+        client.mp.buffer = '';
+      }
+      try {
+        if (typeof client.onClose === 'function') {
+          client.onClose(new Error(reason));
+        }
+        if (client.conn && typeof client.conn.destroy === 'function') {
+          client.conn.destroy();
+        }
+      } catch {
+        // Ignore teardown errors; persistence policy reconnects cleanly.
+      }
+    };
+
+    if (typeof client?.onMessage === 'function') {
+      const originalOnMessage = client.onMessage.bind(client);
+      client.onMessage = (body: string, n: number): void => {
+        if (typeof body === 'string' && Buffer.byteLength(body, 'utf8') > MAX_FRAME_BYTES) {
+          resetParser('frame-exceeds-16MiB');
+          return;
+        }
+        try {
+          originalOnMessage(body, n);
+        } catch (err: any) {
+          const message = err instanceof Error ? err.message : String(err);
+          if (message.includes('Error getting callback while handling response')) {
+            logger.debug('Ignoring late Electrum response for timed-out request');
+            return;
+          }
+          resetParser(`malformed-json: ${message.slice(0, 160)}`);
+        }
+      };
+    }
+
+    if (typeof client?.onRecv === 'function') {
+      const originalOnRecv = client.onRecv.bind(client);
+      client.onRecv = (chunk: Buffer | string): void => {
+        const buffered = typeof client.mp?.buffer === 'string' ? client.mp.buffer.length : 0;
+        const incoming = typeof chunk === 'string' ? chunk.length : Buffer.isBuffer(chunk) ? chunk.length : 0;
+        if (buffered + incoming > MAX_FRAME_BYTES) {
+          resetParser('buffer-exceeds-16MiB');
+          return;
+        }
+        try {
+          originalOnRecv(chunk);
+        } catch (err: any) {
+          const message = err instanceof Error ? err.message : String(err);
+          resetParser(`recv-parse-error: ${message.slice(0, 160)}`);
+        }
+      };
+    }
   }
 
 }

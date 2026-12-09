@@ -74,6 +74,37 @@
   @include u.universe-identifier;
 }
 
+.copy-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.copy-chip {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-inset);
+  color: var(--u-text-primary);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--u-accent);
+  }
+}
+
+.asset-link {
+  color: var(--u-link, var(--u-accent));
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .universe-chip {
   @include u.universe-chip;
 }

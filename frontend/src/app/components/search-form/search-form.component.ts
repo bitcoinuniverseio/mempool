@@ -12,7 +12,13 @@ import { SearchResultsComponent } from '@components/search-form/search-results/s
 import { Network, findOtherNetworks, getRegex, getTargetUrl, needBaseModuleChange } from '@app/shared/regex.utils';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { UniverseLocalService } from '@app/universe/universe-local.service';
-import { UniverseIdentifier, classifyUniverseQuery, identifierKindLabel } from '@app/universe/universe-identifier';
+import {
+  UniverseIdentifier,
+  classifyUniverseQuery,
+  detectChainAddressHint,
+  identifierKindLabel,
+  matchExplorerIntent,
+} from '@app/universe/universe-identifier';
 import { ExplorerChain, ExplorerProtocolDefinition, UniverseSearchResponse } from '@app/universe/universe.types';
 
 @Component({
@@ -35,7 +41,44 @@ export class SearchFormComponent implements OnInit {
   isTypeaheading$ = new BehaviorSubject<boolean>(false);
   typeAhead$: Observable<any>;
   searchForm: UntypedFormGroup;
-  dropdownHidden = false;
+  dropdownHidden = true;
+  searchFeedback$ = new BehaviorSubject<string>('');
+  isFocused = false;
+  isCompactViewport = typeof window !== 'undefined' ? window.innerWidth < 1024 : false;
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (typeof window !== 'undefined') {
+      this.isCompactViewport = window.innerWidth < 1024;
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onGlobalKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && !this.dropdownHidden) {
+      this.dropdownHidden = true;
+      this.searchFeedback$.next('');
+      return;
+    }
+    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+    if (this.searchInput?.nativeElement) {
+      event.preventDefault();
+      this.dropdownHidden = false;
+      this.searchInput.nativeElement.focus();
+    }
+  }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event) {
@@ -44,6 +87,16 @@ export class SearchFormComponent implements OnInit {
     } else {
       this.dropdownHidden = true;
     }
+  }
+
+  get placeholderText(): string {
+    if (this.activeChain !== 'bitcoin') {
+      const chainLabel = this.activeChain.charAt(0).toUpperCase() + this.activeChain.slice(1);
+      return `Search ${chainLabel}`;
+    }
+    return this.isCompactViewport
+      ? 'Search tx, block, address, or asset'
+      : 'Search a transaction, block, address, or asset';
   }
 
   regexAddress = getRegex('address', 'mainnet'); // Default to mainnet
@@ -134,6 +187,7 @@ export class SearchFormComponent implements OnInit {
         return text.trim();
       }),
       tap((text) => {
+        this.searchFeedback$.next('');
         this.stateService.searchText$.next(text);
       }),
       distinctUntilChanged(),
@@ -182,7 +236,7 @@ export class SearchFormComponent implements OnInit {
 
     this.typeAhead$ = combineLatest(
       [
-        searchText$,
+        searchText$.pipe(startWith('')),
         searchResults$.pipe(
         startWith([
           [],
@@ -191,11 +245,13 @@ export class SearchFormComponent implements OnInit {
             channels: [],
           },
           this.pools
-        ]))
+        ])),
+        this.searchFeedback$,
       ]
       ).pipe(
         map((latestData) => {
           this.pools = latestData[1][2] || [];
+          const feedbackMessage = latestData[2] || '';
 
           let searchText = latestData[0];
           if (!searchText.length) {
@@ -212,9 +268,12 @@ export class SearchFormComponent implements OnInit {
               liquidAsset: [],
               pools: [],
               universe: [],
+              universeVerified: false,
               universeRecent: this.recentEntries(),
+              universeExamples: this.quickExamples(),
               universeFailures: [],
               universeNotice: '',
+              feedbackMessage: '',
             };
           }
 
@@ -223,16 +282,17 @@ export class SearchFormComponent implements OnInit {
           const lightningResults = result[1];
           const alternateChain = this.activeChain !== 'bitcoin';
           const remoteUniverse = alternateChain || this.searchAllChains;
+          const chainHint = detectChainAddressHint(searchText);
 
           // Do not show date and timestamp results for liquid
           const isNetworkBitcoin = this.network === '' || this.network === 'testnet' || this.network === 'testnet4' || this.network === 'signet';
 
-          const matchesBlockHeight = !remoteUniverse && this.regexBlockheight.test(searchText) && parseInt(searchText) <= this.stateService.latestBlockHeight;
-          const matchesDateTime = !remoteUniverse && this.regexDate.test(searchText) && new Date(searchText).toString() !== 'Invalid Date' && new Date(searchText).getTime() <= Date.now() && isNetworkBitcoin;
-          const matchesUnixTimestamp = !remoteUniverse && this.regexUnixTimestamp.test(searchText) && parseInt(searchText) <= Math.floor(Date.now() / 1000) && isNetworkBitcoin;
-          const matchesTxId = !remoteUniverse && this.regexTransaction.test(searchText) && !this.regexBlockhash.test(searchText);
-          const matchesBlockHash = !remoteUniverse && this.regexBlockhash.test(searchText);
-          const matchesAddress = !remoteUniverse && !matchesTxId && this.regexAddress.test(searchText);
+          const matchesBlockHeight = !alternateChain && this.regexBlockheight.test(searchText) && (this.stateService.latestBlockHeight < 0 || parseInt(searchText, 10) <= this.stateService.latestBlockHeight);
+          const matchesDateTime = !alternateChain && this.regexDate.test(searchText) && new Date(searchText).toString() !== 'Invalid Date' && new Date(searchText).getTime() <= Date.now() && isNetworkBitcoin;
+          const matchesUnixTimestamp = !alternateChain && this.regexUnixTimestamp.test(searchText) && parseInt(searchText) <= Math.floor(Date.now() / 1000) && isNetworkBitcoin;
+          const matchesTxId = !alternateChain && this.regexTransaction.test(searchText) && !this.regexBlockhash.test(searchText);
+          const matchesBlockHash = !alternateChain && this.regexBlockhash.test(searchText);
+          const matchesAddress = !alternateChain && !matchesTxId && this.regexAddress.test(searchText);
           const publicKey = matchesAddress && searchText.startsWith('0');
           const otherNetworks = findOtherNetworks(searchText, this.network as any || 'mainnet', this.env);
           const liquidAsset = this.assets ? (this.assets[searchText] || []) : [];
@@ -245,6 +305,17 @@ export class SearchFormComponent implements OnInit {
           if (publicKey) {
             otherNetworks.length = 0;
           }
+
+          const remoteItems = remoteUniverse
+            ? this.remoteUniverseMatches(result[3] as UniverseSearchResponse | null)
+            : [];
+          const localItems = this.localUniverseCandidates(searchText, chainHint);
+          const mergedUniverse = remoteUniverse
+            ? this.mergeCandidates(remoteItems, localItems)
+            : localItems;
+          const universeVerified = remoteItems.length > 0;
+          const zcashNotice = chainHint?.notice
+            || (remoteUniverse && result[3] ? (result[3] as UniverseSearchResponse).privacy.zcash : '');
 
           return {
             searchText: searchText,
@@ -262,16 +333,15 @@ export class SearchFormComponent implements OnInit {
             channels: lightningResults.channels,
             liquidAsset: liquidAsset,
             pools: pools,
-            universe: remoteUniverse
-              ? this.remoteUniverseMatches(result[3] as UniverseSearchResponse | null)
-              : this.universeMatches(searchText),
+            universe: mergedUniverse,
+            universeVerified,
             universeRecent: [],
+            universeExamples: [],
             universeFailures: remoteUniverse
               ? this.remoteUniverseFailures(result[3] as UniverseSearchResponse | null)
               : [],
-            universeNotice: remoteUniverse && result[3]
-              ? (result[3] as UniverseSearchResponse).privacy.zcash
-              : '',
+            universeNotice: zcashNotice,
+            feedbackMessage,
           };
         })
       );
@@ -300,7 +370,72 @@ export class SearchFormComponent implements OnInit {
         kind: identifier.kind,
         kindLabel: identifierKindLabel(identifier.kind),
         label: this.universeLabel(identifier),
+        verified: false,
       }));
+  }
+
+  private localUniverseCandidates(searchText: string, chainHint: ReturnType<typeof detectChainAddressHint>): any[] {
+    const out: any[] = [];
+    if (chainHint?.route) {
+      out.push({
+        universeRoute: chainHint.route,
+        kind: chainHint.kind,
+        kindLabel: chainHint.kind === 'dogecoin-address' ? 'Dogecoin address' : 'Zcash address',
+        label: chainHint.value,
+        verified: false,
+      });
+    }
+    if (this.activeChain === 'bitcoin' || this.searchAllChains) {
+      out.push(...this.universeMatches(searchText));
+    }
+    for (const intent of matchExplorerIntent(searchText)) {
+      out.push({
+        universeRoute: intent.route,
+        kind: intent.kind,
+        kindLabel: identifierKindLabel(intent.kind),
+        label: intent.value,
+        verified: false,
+      });
+    }
+    return this.mergeCandidates(out, []);
+  }
+
+  private mergeCandidates(primary: any[], secondary: any[]): any[] {
+    const seen = new Set<string>();
+    const merged: any[] = [];
+    for (const item of [...primary, ...secondary]) {
+      const key = Array.isArray(item.universeRoute) ? item.universeRoute.join('/') : String(item.label);
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      merged.push(item);
+      if (merged.length >= 8) {
+        break;
+      }
+    }
+    return merged;
+  }
+
+  private quickExamples(): any[] {
+    if (this.activeChain === 'dogecoin') {
+      return [
+        { universeRoute: ['/dogecoin'], kind: 'intent', kindLabel: 'Dogecoin', label: 'Dogecoin dashboard' },
+        { universeRoute: ['/dogecoin/protocols'], kind: 'intent', kindLabel: 'Protocols', label: 'Dogecoin protocols' },
+      ];
+    }
+    if (this.activeChain === 'zcash') {
+      return [
+        { universeRoute: ['/zcash'], kind: 'intent', kindLabel: 'Zcash', label: 'Zcash transparent dashboard' },
+        { universeRoute: ['/zcash/protocols'], kind: 'intent', kindLabel: 'Protocols', label: 'Zcash protocols' },
+      ];
+    }
+    return [
+      { universeRoute: ['/block', '0'], kind: 'intent', kindLabel: 'Example', label: 'Block 0 (Genesis)' },
+      { universeRoute: ['/inscription', '0'], kind: 'intent', kindLabel: 'Example', label: 'Inscription #0' },
+      { universeRoute: ['/rune', 'UNCOMMONGOODS'], kind: 'intent', kindLabel: 'Example', label: 'UNCOMMON•GOODS' },
+      { universeRoute: ['/agents'], kind: 'intent', kindLabel: 'Example', label: 'Agent & MCP Hub' },
+    ];
   }
 
   private universeLabel(identifier: UniverseIdentifier): string {
@@ -390,7 +525,7 @@ export class SearchFormComponent implements OnInit {
     }
     if (typeof result === 'string') {
       this.search(result);
-    } else if (typeof result === 'number' && result <= this.stateService.latestBlockHeight) {
+    } else if (typeof result === 'number' && (this.stateService.latestBlockHeight < 0 || result <= this.stateService.latestBlockHeight)) {
       this.navigate('/block/', result.toString());
     } else if (result.alias) {
       this.navigate('/lightning/node/', result.public_key);
@@ -414,6 +549,19 @@ export class SearchFormComponent implements OnInit {
     const searchText = result || this.searchForm.value.searchText.trim();
     if (searchText) {
       this.isSearching = true;
+      this.dropdownHidden = false;
+      this.searchFeedback$.next('');
+
+      const chainHint = detectChainAddressHint(searchText);
+      if (chainHint?.kind === 'zcash-shielded') {
+        this.searchFeedback$.next(chainHint.notice || 'Shielded Zcash addresses cannot be queried.');
+        this.isSearching = false;
+        return;
+      }
+      if (chainHint?.route && (this.activeChain !== 'bitcoin' || this.searchAllChains || chainHint.kind === 'zcash-transparent' || chainHint.kind === 'dogecoin-address')) {
+        this.navigateUniverse([...chainHint.route]);
+        return;
+      }
 
       if (this.activeChain !== 'bitcoin' || this.searchAllChains) {
         this.universeApiService.search$(searchText, this.activeChain, this.searchAllChains)
@@ -422,9 +570,41 @@ export class SearchFormComponent implements OnInit {
             const first = this.remoteUniverseMatches(response)[0];
             if (first) {
               this.navigateUniverse(first.universeRoute);
-            } else {
-              this.isSearching = false;
+              return;
             }
+            const localFallback = this.localUniverseCandidates(searchText, chainHint)[0];
+            if (localFallback) {
+              this.navigateUniverse(localFallback.universeRoute);
+              return;
+            }
+            if (this.activeChain === 'bitcoin' && this.searchAllChains) {
+              if (!this.regexTransaction.test(searchText) && this.regexAddress.test(searchText)) {
+                this.navigate('/address/', searchText);
+                return;
+              }
+              if (this.regexBlockhash.test(searchText)) {
+                this.navigate('/block/', searchText);
+                return;
+              }
+              if (this.regexBlockheight.test(searchText) && (this.stateService.latestBlockHeight < 0 || parseInt(searchText, 10) <= this.stateService.latestBlockHeight)) {
+                this.navigate('/block/', searchText);
+                return;
+              }
+              if (this.regexTransaction.test(searchText)) {
+                const matches = this.regexTransaction.exec(searchText);
+                if (matches) {
+                  this.navigate('/tx/', matches[0]);
+                  return;
+                }
+              }
+            }
+            const chainLabel = this.activeChain.charAt(0).toUpperCase() + this.activeChain.slice(1);
+            if (!response || response.failures?.length) {
+              this.searchFeedback$.next(`${chainLabel} search backend is currently unavailable for "${searchText}".`);
+            } else {
+              this.searchFeedback$.next(`No matching transaction, block, address, or asset found for "${searchText}".`);
+            }
+            this.isSearching = false;
           });
         return;
       }
@@ -439,12 +619,27 @@ export class SearchFormComponent implements OnInit {
         return;
       }
 
+      if (/^(?:[xyzXYZ]pub|[tuvTUV]pub)[1-9A-HJ-NP-Za-km-z]{80,120}$/.test(searchText)) {
+        this.isSearching = false;
+        this.router.navigate([this.relativeUrlPipe.transform('/portfolio/new')], {
+          queryParams: { import: 'watch-only' },
+        });
+        return;
+      }
+
       if (!this.regexTransaction.test(searchText) && this.regexAddress.test(searchText)) {
         this.navigate('/address/', searchText);
       } else if (this.regexBlockhash.test(searchText)) {
         this.navigate('/block/', searchText);
       } else if (this.regexBlockheight.test(searchText)) {
-        parseInt(searchText) <= this.stateService.latestBlockHeight ? this.navigate('/block/', searchText) : this.isSearching = false;
+        const parsedHeight = parseInt(searchText, 10);
+        const knownTip = this.stateService.latestBlockHeight;
+        if (knownTip < 0 || parsedHeight <= knownTip) {
+          this.navigate('/block/', searchText);
+        } else {
+          this.searchFeedback$.next(`Block height ${searchText} is above the current chain tip (${knownTip.toLocaleString()}).`);
+          this.isSearching = false;
+        }
       } else if (this.regexTransaction.test(searchText)) {
         const matches = this.regexTransaction.exec(searchText);
         if (this.network === 'liquid' || this.network === 'liquidtestnet') {
@@ -469,14 +664,25 @@ export class SearchFormComponent implements OnInit {
         this.regexDate.test(searchText) ? timestamp = Math.floor(new Date(searchText).getTime() / 1000) : timestamp = searchText;
         // Check if timestamp is too far in the future or before the genesis block
         if (timestamp > Math.floor(Date.now() / 1000)) {
+          this.searchFeedback$.next('Timestamp is in the future.');
           this.isSearching = false;
           return;
         }
         this.apiService.getBlockDataFromTimestamp$(timestamp).subscribe(
           (data) => { this.navigate('/block/', data.hash); },
-          (error) => { console.log(error); this.isSearching = false; }
+          (error) => {
+            console.log(error);
+            this.searchFeedback$.next('Could not resolve a block for that timestamp.');
+            this.isSearching = false;
+          }
         );
       } else {
+        const intent = matchExplorerIntent(searchText)[0];
+        if (intent) {
+          this.navigateUniverse([...intent.route]);
+          return;
+        }
+        this.searchFeedback$.next(`No matching transaction, block, address, or asset found for "${searchText}". Try a 64-char txid, block height, Bitcoin/Dogecoin/Zcash address, Rune name, or #inscription.`);
         this.isSearching = false;
       }
     }

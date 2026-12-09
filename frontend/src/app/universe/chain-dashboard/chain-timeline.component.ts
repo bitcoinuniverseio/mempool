@@ -60,6 +60,27 @@ export class ChainTimelineComponent {
     this.stateService.timeLtr.next(!this.stateService.timeLtr.value);
   }
 
+  formatCompactFee(raw: string | null | undefined): string {
+    if (!raw) {
+      return '';
+    }
+    const trimmed = raw.trim();
+    if (!/^\d+(?:\.\d+)?$/.test(trimmed)) {
+      return trimmed;
+    }
+    const num = Number(trimmed);
+    if (!Number.isFinite(num)) {
+      return trimmed;
+    }
+    if (num >= 1000) {
+      return Math.round(num).toLocaleString('en-US');
+    }
+    if (num >= 1) {
+      return num.toFixed(2).replace(/\.?0+$/, '');
+    }
+    return num.toPrecision(3).replace(/\.?0+$/, '');
+  }
+
   startDrag(event: PointerEvent): void {
     if (event.pointerType !== 'mouse' || event.button !== 0) {
       return;

@@ -17,6 +17,7 @@ interface SavedViewModel {
   readonly bookmarks: readonly UniverseEntry[];
   readonly recent: readonly UniverseEntry[];
   readonly pinnedProtocols: readonly string[];
+  readonly storageWarning: string | null;
 }
 
 /**
@@ -37,6 +38,7 @@ export class SavedComponent implements OnInit {
   confirmingReset = false;
   chainFilter: ExplorerChain | 'all' = 'all';
   kindFilter: UniverseEntryKind | 'all' = 'all';
+  searchQuery = '';
   readonly chainFilters: readonly (ExplorerChain | 'all')[] = [
     'all',
     'bitcoin',
@@ -66,11 +68,13 @@ export class SavedComponent implements OnInit {
       this.local.bookmarks$,
       this.local.recent$,
       this.local.preferences$,
+      this.local.storageWarning$,
     ]).pipe(
-      map(([bookmarks, recent, preferences]): SavedViewModel => ({
+      map(([bookmarks, recent, preferences, storageWarning]): SavedViewModel => ({
         bookmarks,
         recent,
         pinnedProtocols: preferences.pinnedProtocols,
+        storageWarning,
       })),
     );
   }
@@ -89,11 +93,17 @@ export class SavedComponent implements OnInit {
   }
 
   visibleEntries(entries: readonly UniverseEntry[]): readonly UniverseEntry[] {
+    const q = this.searchQuery.trim().toLowerCase();
     return entries.filter(
       (entry) =>
         (this.chainFilter === 'all' || entry.chain === this.chainFilter) &&
-        (this.kindFilter === 'all' || entry.kind === this.kindFilter),
+        (this.kindFilter === 'all' || entry.kind === this.kindFilter) &&
+        (!q || entry.label.toLowerCase().includes(q) || entry.value.toLowerCase().includes(q) || entry.kind.toLowerCase().includes(q)),
     );
+  }
+
+  updateSearchQuery(value: string): void {
+    this.searchQuery = value || '';
   }
 
   updateChainFilter(value: string): void {

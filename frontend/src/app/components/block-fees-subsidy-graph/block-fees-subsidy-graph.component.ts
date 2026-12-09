@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Inject, Input, LOCALE_ID, NgZone, OnInit } from '@angular/core';
 import { EChartsOption } from '@app/graphs/echarts';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError, map, share, startWith, switchMap, tap } from 'rxjs/operators';
 import { ApiService } from '@app/services/api.service';
 import { SeoService } from '@app/services/seo.service';
@@ -47,6 +47,8 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
   data: any;
   subsidies: { [key: number]: number } = {};
   isLoading = true;
+  lastBlockCount = 0;
+  loadError = false;
   formatNumber = formatNumber;
   timespan = '';
   chartInstance: any = undefined;
@@ -81,7 +83,7 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
     this.seoService.setTitle($localize`:@@41545303ec98792b738d6237adbd1f3b54a22196:Block Fees Vs Subsidy`);
     this.seoService.setDescription($localize`:@@meta.description.bitcoin.graphs.block-fees-subsidy:See the mining fees earned per Bitcoin block compared to the Bitcoin block subsidy, visualized in BTC and USD over time.`);
 
-    this.miningWindowPreference = this.miningService.getDefaultTimespan('24h');
+    this.miningWindowPreference = this.miningService.getDefaultTimespan('24h', '3m');
     this.radioGroupForm = this.formBuilder.group({ dateSpan: this.miningWindowPreference });
     this.radioGroupForm.controls.dateSpan.setValue(this.miningWindowPreference);
 
@@ -108,6 +110,7 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
         startWith(this.radioGroupForm.controls.dateSpan.value),
         switchMap((timespan) => {
           this.isLoading = true;
+          this.loadError = false;
           this.storageService.setValue('miningWindowPreference', timespan);
           this.timespan = timespan;
           this.zoomTimeSpan = timespan;
@@ -127,12 +130,24 @@ export class BlockFeesSubsidyGraphComponent implements OnInit {
 
                 this.prepareChartOptions();
                 this.isLoading = false;
+                this.cd.markForCheck();
               }),
               map((response) => {
+                const parsed = parseInt(response.headers.get('x-total-count'), 10);
+                if (Number.isFinite(parsed) && parsed > 0) {
+                  this.lastBlockCount = parsed;
+                }
                 return {
-                  blockCount: parseInt(response.headers.get('x-total-count'), 10),
+                  blockCount: this.lastBlockCount,
                 };
               }),
+              catchError(() => {
+                this.isLoading = false;
+                this.loadError = true;
+                this.cd.markForCheck();
+                return of({ blockCount: this.lastBlockCount });
+              }),
+              startWith({ blockCount: this.lastBlockCount }),
             );
         }),
         share()

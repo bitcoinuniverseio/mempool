@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Subscription, timer } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { Subscription, of, timer } from 'rxjs';
+import { catchError, exhaustMap, timeout } from 'rxjs/operators';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { DiagramResponse } from './mempool-intelligence.types';
@@ -59,14 +59,28 @@ export class FeerateDiagramComponent implements OnInit, OnDestroy {
   constructor(
     private api: UniverseApiService,
     private seo: SeoService,
+    private cd: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
     this.seo.setTitle($localize`:@@mempool.diagram.title:Fee rate diagram`);
     this.subscription = timer(0, REFRESH_MS)
-      .pipe(switchMap(() => this.api.getMempoolFeerateDiagram$()))
+      .pipe(
+        exhaustMap(() => this.api.getMempoolFeerateDiagram$().pipe(
+          timeout(20_000),
+          catchError(() => of(null)),
+        )),
+      )
       .subscribe({
         next: (response) => {
+          if (!response) {
+            if (!this.response) {
+              this.error = $localize`:@@mempool.diagram.error:The fee rate diagram could not be loaded from this node.`;
+            }
+            this.loading = false;
+            this.cd.markForCheck();
+            return;
+          }
           this.response = response;
           this.freshness = describeFreshness(response.freshness);
           const layout = layoutDiagram(
@@ -81,10 +95,12 @@ export class FeerateDiagramComponent implements OnInit, OnDestroy {
           this.rowsTruncated = Math.max(0, layout.real.length - TABLE_ROWS);
           this.error = null;
           this.loading = false;
+          this.cd.markForCheck();
         },
         error: () => {
           this.error = $localize`:@@mempool.diagram.error:The fee rate diagram could not be loaded from this node.`;
           this.loading = false;
+          this.cd.markForCheck();
         },
       });
   }

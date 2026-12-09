@@ -47,12 +47,82 @@
       </div>
       <div class="col-md chart-container">
         <div class="block-with-filters" *ngIf="webGlEnabled">
-          <app-mempool-block-overview [index]="mempoolBlockIndex" (txPreviewEvent)="setTxPreview($event)" [showFilters]="true"></app-mempool-block-overview>
+          <div class="lens-bar">
+            <div class="lens-filters" role="radiogroup" i18n-aria-label="dashboard.lens-choose" aria-label="Choose a lens">
+              <button type="button" role="radio" class="lens-option"
+                *ngFor="let filter of lensCycle"
+                [class.selected]="filter.index === lensIndex"
+                [attr.aria-checked]="filter.index === lensIndex"
+                (click)="setFilter(filter.index)">{{ filter.name }}</button>
+            </div>
+            <div class="lens-legend" aria-label="Block color scale">
+              <span class="legend-label">{{ gradientMode === 'age' ? 'Newer' : 'Lower fee' }}</span>
+              <span class="legend-bar" [class.age-scale]="gradientMode === 'age'"></span>
+              <span class="legend-label">{{ gradientMode === 'age' ? 'Older' : 'Higher fee' }}</span>
+            </div>
+          </div>
+          <app-mempool-block-overview
+            [index]="mempoolBlockIndex"
+            (txPreviewEvent)="setTxPreview($event)"
+            [showFilters]="true"
+            [filterFlags]="lensFlags"
+            [filterMode]="lensMode"
+            [gradientMode]="gradientMode"
+          ></app-mempool-block-overview>
         </div>
         <app-fee-distribution-graph *ngIf="!webGlEnabled" [transactions]="mempoolBlockTransactions$ | async" [feeRange]="mempoolBlock.isStack ? mempoolBlock.feeRange : []" [vsize]="mempoolBlock.blockVSize" ></app-fee-distribution-graph>
       </div>
     </div>
   </div>
+
+  <section class="box tx-explorer" *ngIf="filteredTransactions$ | async as list" aria-labelledby="projected-txs-heading">
+    <div class="tx-explorer-head">
+      <div>
+        <h2 id="projected-txs-heading">Projected transactions</h2>
+        <p class="tx-explorer-meta">Showing {{ list.rows.length }} of {{ list.total }} matching transactions, sorted by fee rate.</p>
+      </div>
+      <label class="tx-search-label">
+        <span class="sr-only">Filter projected transactions by txid</span>
+        <input
+          type="search"
+          class="form-control form-control-sm tx-search-input"
+          placeholder="Filter by txid..."
+          [value]="txSearch$ | async"
+          (input)="onSearchInput($any($event.target).value)"
+        />
+      </label>
+    </div>
+
+    <div class="table-responsive" *ngIf="list.rows.length; else noMatchingTxs">
+      <table class="table table-borderless table-striped tx-list-table">
+        <thead>
+          <tr>
+            <th scope="col">Transaction ID</th>
+            <th scope="col">Fee rate</th>
+            <th scope="col">Size</th>
+            <th scope="col">Fee</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tx of list.rows; trackBy: trackByTxid">
+            <td class="txid-cell">
+              <a [routerLink]="['/tx' | relativeUrl, tx.txid]">{{ tx.txid | shortenString : 18 }}</a>
+            </td>
+            <td>{{ txFeeRate(tx) | number : '1.1-2' }} sat/vB</td>
+            <td>{{ tx.vsize | number : '1.0-0' }} vB</td>
+            <td>{{ tx.fee | number : '1.0-0' }} sats</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noMatchingTxs>
+      <p class="tx-explorer-meta">No transactions match the current filter.</p>
+    </ng-template>
+
+    <div class="tx-more" *ngIf="list.hasMore">
+      <button type="button" class="btn btn-sm btn-outline-primary" (click)="showMoreTransactions()">Show more transactions</button>
+    </div>
+  </section>
 
   <br>
 

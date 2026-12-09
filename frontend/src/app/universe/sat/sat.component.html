@@ -10,7 +10,7 @@
       kind="sat"
       [value]="state.result.value.numberAtomic"
       [path]="'/sat/' + state.result.value.numberAtomic"
-      [label]="'Sat ' + state.result.value.numberAtomic"
+      [label]="state.result.value.name ? ('Sat ' + state.result.value.numberAtomic + ' (' + state.result.value.name + ')') : ('Sat ' + state.result.value.numberAtomic)"
     ></app-universe-bookmark-button>
   </header>
 
@@ -50,11 +50,23 @@
       <section class="panel identity">
         <dl>
           <dt i18n="universe.sat.field-number">Ordinal number</dt>
-          <dd>{{ amount(state.result.value.numberAtomic) }}</dd>
+          <dd class="copyable-value">
+            <span>{{ amount(state.result.value.numberAtomic) }}</span>
+            <button type="button" class="copy-inline-btn" (click)="copyValue('number', state.result.value.numberAtomic)"
+              [attr.aria-label]="'Copy sat number ' + state.result.value.numberAtomic">
+              {{ copiedKey === 'number' ? 'Copied' : 'Copy' }}
+            </button>
+          </dd>
 
           <ng-container *ngIf="state.result.value.name as name">
             <dt i18n="universe.sat.field-name">Name</dt>
-            <dd>{{ name }}</dd>
+            <dd class="copyable-value">
+              <span>{{ name }}</span>
+              <button type="button" class="copy-inline-btn" (click)="copyValue('name', name)"
+                [attr.aria-label]="'Copy sat name ' + name">
+                {{ copiedKey === 'name' ? 'Copied' : 'Copy' }}
+              </button>
+            </dd>
           </ng-container>
 
           <ng-container *ngIf="state.result.value.decimal as decimal">
@@ -104,7 +116,13 @@
         <dl>
           <ng-container *ngIf="outpointRoute(state.result.value.satpoint) as route">
             <dt i18n="universe.sat.field-output">Output</dt>
-            <dd><a class="identifier" [routerLink]="route">{{ state.result.value.satpoint }}</a></dd>
+            <dd class="copyable-value">
+              <a class="identifier" [routerLink]="route">{{ state.result.value.satpoint }}</a>
+              <button type="button" class="copy-inline-btn" (click)="copyValue('satpoint', state.result.value.satpoint)"
+                [attr.aria-label]="'Copy satpoint ' + state.result.value.satpoint">
+                {{ copiedKey === 'satpoint' ? 'Copied' : 'Copy' }}
+              </button>
+            </dd>
           </ng-container>
 
           <ng-container *ngIf="state.result.value.address as address">

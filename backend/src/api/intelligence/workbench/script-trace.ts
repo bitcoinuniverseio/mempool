@@ -1,7 +1,19 @@
 import { execFile } from 'child_process';
+import { existsSync } from 'fs';
 import { resolve } from 'path';
 import { script } from 'bitcoinjs-lib';
 import { CompilerError } from './miniscript-compiler';
+
+function resolveScriptTraceExecutable(): string {
+  const ext = process.platform === 'win32' ? '.exe' : '';
+  const candidates = [
+    process.env.UNIVERSE_SCRIPT_TRACE_ENGINE,
+    resolve(__dirname, '../../../../vendor/script-trace' + ext),
+    resolve(__dirname, '../../../../../backend/vendor/script-trace' + ext),
+    resolve(__dirname, '../../../../../rust/script-trace/script-trace' + ext),
+  ].filter((p): p is string => typeof p === 'string' && p.length > 0);
+  return candidates.find((p) => existsSync(p)) ?? candidates[candidates.length - 1];
+}
 
 export interface ScriptTrace {
   steps: Array<{ step: number; opcode: string; stack_before: string[]; stack_after: string[]; description: string }>;
@@ -27,13 +39,13 @@ export async function traceScript(scriptHex: string, witness: string[]): Promise
   const input = JSON.stringify({ script_hex: scriptHex, witness });
   if (input.length > 65536) throw new CompilerError('invalid-script', 'Combined script and initial stack exceed 64 KiB.', 400);
   if (active >= 2) throw new CompilerError('script-engine-busy', 'The bounded script engine is busy; retry shortly.', 429);
-  const executable = process.env.UNIVERSE_SCRIPT_TRACE_ENGINE || resolve(__dirname, '../../../../../rust/script-trace/script-trace' + (process.platform === 'win32' ? '.exe' : ''));
+  const executable = resolveScriptTraceExecutable();
   active++;
   try {
     return await new Promise((accept, reject) => {
       const child = execFile(executable, [], { windowsHide: true, timeout: 5000, maxBuffer: 256 * 1024 }, (error, stdout) => {
         if (error) return reject(new CompilerError((error as { code?: unknown }).code === 2 ? 'invalid-script' : 'unavailable-script-engine',
-          (error as { code?: unknown }).code === 2 ? 'The engine rejected the supplied standalone script.' : 'The pinned script tracer could not complete; build rust/script-trace or configure its executable path.',
+          (error as { code?: unknown }).code === 2 ? 'The engine rejected the supplied standalone script.' : 'The script execution engine is temporarily unavailable.',
           (error as { code?: unknown }).code === 2 ? 400 : 503));
         try {
           const result = JSON.parse(stdout);

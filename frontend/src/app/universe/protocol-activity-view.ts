@@ -44,21 +44,34 @@ function firstString(record: Record<string, unknown>, keys: readonly string[]): 
 export function readActivityRows(
   records: readonly Record<string, unknown>[],
 ): ProtocolActivityRow[] {
-  return records.map((record) => {
+  const mapped = records.map((record, index) => {
     const named = new Set([...IDENTITY_KEYS, ...KIND_KEYS, ...TXID_KEYS, ...HEIGHT_KEYS]);
     let unnamedFields = 0;
     for (const key of Object.keys(record)) {
       if (!named.has(key)) {unnamedFields += 1;}
     }
+    const heightAtomic = firstString(record, HEIGHT_KEYS);
+    const heightKey = heightAtomic && /^\d+$/.test(heightAtomic) ? BigInt(heightAtomic) : null;
     return {
-      id: firstString(record, IDENTITY_KEYS),
-      kind: firstString(record, KIND_KEYS),
-      txid: firstString(record, TXID_KEYS),
-      heightAtomic: firstString(record, HEIGHT_KEYS),
-      unnamedFields,
-      record,
+      index,
+      heightKey,
+      row: {
+        id: firstString(record, IDENTITY_KEYS),
+        kind: firstString(record, KIND_KEYS),
+        txid: firstString(record, TXID_KEYS),
+        heightAtomic,
+        unnamedFields,
+        record,
+      },
     };
   });
+  mapped.sort((a, b) => {
+    if (a.heightKey !== null && b.heightKey !== null && a.heightKey !== b.heightKey) {
+      return a.heightKey > b.heightKey ? -1 : 1;
+    }
+    return a.index - b.index;
+  });
+  return mapped.map((entry) => entry.row);
 }
 
 /**

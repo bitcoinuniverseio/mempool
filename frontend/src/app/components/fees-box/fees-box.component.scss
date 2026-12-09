@@ -28,9 +28,7 @@
     width: -webkit-fill-available;
     margin: 0 auto 0px;
     &:first-child {
-      @media (767px < width < 992px), (width < 576px) {
-        display: none
-      }
+      display: block;
     }
     &:last-child {
       margin-bottom: 0;
@@ -45,6 +43,9 @@
       width: fit-content;
       margin: auto;
       font-size: 20px;
+      @media (max-width: 575.98px) {
+        font-size: 15px;
+      }
     }
     .fiat {
       display: block;
@@ -109,22 +110,13 @@
   &.priority {
     width: 75%;
     border-radius: 0px 10px 10px 0px;
-    @media (767px < width < 992px), (width < 576px) {
-      width: 100%;
-      border-radius: 10px;
-    }
-  }
-  &:first-child {
-    @media (767px < width < 992px), (width < 576px) {
-      display: none
-    }
   }
 }
 
 .band-separator {
   width: 5%;
-  @media (767px < width < 992px), (width < 576px) {
-    display: none
+  @media (max-width: 575.98px) {
+    width: 2%;
   }
   // The gap between the two halves of the scale. A hatch rather than a solid
   // block, so it reads as "no band here" instead of as another fee level.
@@ -156,7 +148,10 @@
   // "Medium Priority" does not fit in eighty of them. It was being cut to
   // "Medium…", which names no band at all. Two short lines name it exactly.
   @media (max-width: 575.98px) {
+    font-size: 11px;
     line-height: var(--u-leading-tight);
+    padding-left: 2px;
+    padding-right: 2px;
     text-overflow: clip;
     white-space: normal;
   }
@@ -170,15 +165,6 @@
     outline-offset: 2px;
   }
 
-  @media (767px < width < 992px), (width < 576px) {
-    width: 33%;
-
-    &:first-child {
-      display: none;
-    }
-  }
-
-  // The three priority bands share the 75% half of the scale.
   &.prority {
     width: 25%;
   }

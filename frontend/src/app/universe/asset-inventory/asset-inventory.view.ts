@@ -388,13 +388,32 @@ function eventRow(event: InventoryEvent, assets: ReadonlyMap<string, InventoryAs
   };
 }
 
-function coverageRow(entry: InventoryCoverage, found: number, names: ReadonlyMap<string, string>): CoverageRow {
+function coverageRow(
+  entry: InventoryCoverage,
+  found: number,
+  names: ReadonlyMap<string, string>,
+  requiredBlockHeight?: number | null,
+): CoverageRow {
+  const checkpointHeight = entry.checkpoint && /^\d+$/.test(entry.checkpoint.heightAtomic)
+    ? BigInt(entry.checkpoint.heightAtomic)
+    : null;
+  const behindBlock = typeof requiredBlockHeight === 'number'
+    && Number.isFinite(requiredBlockHeight)
+    && requiredBlockHeight > 0
+    && checkpointHeight !== null
+    && checkpointHeight < BigInt(Math.trunc(requiredBlockHeight));
+  const effectiveState: InventoryCoverageState = behindBlock && entry.state === 'complete'
+    ? 'stale'
+    : entry.state;
+  const reasons = behindBlock && !entry.reasons.includes('authority-behind-transaction') && !entry.reasons.includes('ord-behind-transaction')
+    ? [...entry.reasons, 'authority-behind-transaction']
+    : entry.reasons;
   let findingLabel: string;
   if (found > 0) {
-    findingLabel = entry.state === 'complete'
+    findingLabel = effectiveState === 'complete'
       ? $localize`:@@universe.inventory.found:${found}:count: found`
       : $localize`:@@universe.inventory.found-at-least:${found}:count: found so far`;
-  } else if (entry.state === 'complete') {
+  } else if (effectiveState === 'complete') {
     findingLabel = $localize`:@@universe.inventory.none-proven:None, proven by the source`;
   } else {
     findingLabel = $localize`:@@universe.inventory.unknown:Unknown, not proven empty`;
@@ -402,13 +421,13 @@ function coverageRow(entry: InventoryCoverage, found: number, names: ReadonlyMap
   return {
     protocolId: entry.protocolId,
     name: protocolName(entry.protocolId, names),
-    state: entry.state,
-    stateLabel: coverageStateLabel(entry.state),
-    reasons: entry.reasons.map(coverageReasonLabel),
+    state: effectiveState,
+    stateLabel: coverageStateLabel(effectiveState),
+    reasons: reasons.map(coverageReasonLabel),
     sourceId: entry.sourceId,
     checkpoint: entry.checkpoint,
     findingLabel,
-    retryable: RETRYABLE.has(entry.state),
+    retryable: RETRYABLE.has(effectiveState),
   };
 }
 
@@ -446,6 +465,7 @@ function domId(value: string): string {
 export function buildInventoryView(
   inventory: AssetInventory,
   names: ReadonlyMap<string, string> = new Map(),
+  requiredBlockHeight: number | null = null,
 ): InventoryViewModel {
   const assets = new Map(inventory.assets.map((asset) => [asset.key, asset]));
   const placementsByAsset = new Map<string, InventoryPlacement[]>();
@@ -568,7 +588,7 @@ export function buildInventoryView(
       id: domId(protocolId),
       protocolId,
       name: protocolName(protocolId, names),
-      coverage: coverage ? coverageRow(coverage, keys.size, names) : null,
+      coverage: coverage ? coverageRow(coverage, keys.size, names, inventory.scope.kind === 'transaction' ? requiredBlockHeight : null) : null,
       subgroups,
       assetCount: keys.size,
       eventCount: events.length,
@@ -576,19 +596,21 @@ export function buildInventoryView(
     });
   }
 
-  const coverage = inventory.coverage.map((entry) => coverageRow(entry, foundByProtocol.get(entry.protocolId) ?? 0, names));
+  const txBlockHeight = inventory.scope.kind === 'transaction' ? requiredBlockHeight : null;
+  const coverage = inventory.coverage.map((entry) => coverageRow(entry, foundByProtocol.get(entry.protocolId) ?? 0, names, txBlockHeight));
+  const complete = inventory.complete && coverage.every((row) => row.state === 'complete');
   const distinctAssets = inventory.assets.length;
   let headline: string;
   if (distinctAssets === 0) {
-    headline = inventory.complete
+    headline = complete
       ? $localize`:@@universe.inventory.headline.none:No protocol assets. Every expected protocol proved it.`
       : $localize`:@@universe.inventory.headline.none-unproven:No protocol assets found so far. Some protocols could not prove absence.`;
   } else {
     headline = distinctAssets === 1
-      ? (inventory.complete
+      ? (complete
         ? $localize`:@@universe.inventory.headline.one:1 asset found`
         : $localize`:@@universe.inventory.headline.one-partial:1 asset found so far`)
-      : (inventory.complete
+      : (complete
         ? $localize`:@@universe.inventory.headline.complete:${distinctAssets}:count: assets found`
         : $localize`:@@universe.inventory.headline.partial:${distinctAssets}:count: assets found so far`);
   }
@@ -596,7 +618,7 @@ export function buildInventoryView(
     kind: inventory.scope.kind,
     sections,
     distinctAssets,
-    complete: inventory.complete,
+    complete,
     coverage,
     checkpoints: inventory.checkpoints,
     retryable: coverage.some((row) => row.retryable),

@@ -48,10 +48,20 @@
       <section class="panel identity">
         <dl>
           <dt i18n="universe.outpoint.field-outpoint">Output</dt>
-          <dd class="identifier">{{ vm.result.outpoint }}</dd>
+          <dd class="identifier copy-row">
+            <span>{{ vm.result.outpoint }}</span>
+            <button type="button" class="copy-chip" (click)="copyValue('outpoint', vm.result.outpoint)">
+              {{ copiedKey === 'outpoint' ? 'Copied' : 'Copy' }}
+            </button>
+          </dd>
 
           <dt i18n="universe.outpoint.field-transaction">Transaction</dt>
-          <dd><a class="identifier" [routerLink]="['/tx' | relativeUrl, vm.txid]">{{ vm.txid }}</a></dd>
+          <dd class="copy-row">
+            <a class="identifier" [routerLink]="['/tx' | relativeUrl, vm.txid]">{{ vm.txid }}</a>
+            <button type="button" class="copy-chip" (click)="copyValue('txid', vm.txid)">
+              {{ copiedKey === 'txid' ? 'Copied' : 'Copy' }}
+            </button>
+          </dd>
 
           <ng-container *ngIf="vm.result.checkpoint as checkpoint">
             <dt i18n="universe.outpoint.field-asof">Proven as of</dt>
@@ -84,7 +94,20 @@
           <ul class="position-list">
             <li *ngFor="let position of group.positions; trackBy: trackByPosition">
               <div class="asset-line">
-                <span class="asset-name">{{ position.asset?.displayName || position.asset?.ticker || position.asset?.assetId }}</span>
+                <a *ngIf="assetRoute(position) as route; else plainAsset"
+                   class="asset-name asset-link"
+                   [routerLink]="route">
+                  {{ position.asset?.displayName || position.asset?.ticker || position.asset?.assetId }}
+                </a>
+                <ng-template #plainAsset>
+                  <span class="asset-name">{{ position.asset?.displayName || position.asset?.ticker || position.asset?.assetId }}</span>
+                </ng-template>
+                <button *ngIf="position.asset?.assetId as assetId"
+                        type="button"
+                        class="copy-chip"
+                        (click)="copyValue('asset:' + assetId, assetId)">
+                  {{ copiedKey === 'asset:' + assetId ? 'Copied' : 'Copy ID' }}
+                </button>
                 <span class="asset-amount" *ngIf="quantityLabel(position) as amount">{{ amount }}</span>
               </div>
               <div class="asset-meta">
@@ -94,7 +117,7 @@
               <ul class="notable-sats" *ngIf="position.notableSats?.length">
                 <li *ngFor="let sat of position.notableSats">
                   <span class="rarity" [ngClass]="'rarity-' + sat.rarity">{{ rarityLabel(sat) }}</span>
-                  <span class="identifier">{{ sat.satAtomic }}</span>
+                  <a class="identifier" [routerLink]="['/sat' | relativeUrl, sat.satAtomic]">{{ sat.satAtomic }}</a>
                 </li>
               </ul>
               <p class="notable-truncated" *ngIf="position.notableSatsTruncated"

@@ -200,7 +200,39 @@ export class CommandPaletteComponent {
 
   @HostListener('document:keydown', ['$event'])
   onDocumentKey(event: KeyboardEvent): void {
-    if (this.open()) { return; }
+    if (this.open()) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.hide();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const dialog = this.dialogElement?.nativeElement;
+        if (!dialog) { return; }
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+        if (!focusables.length) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (event.shiftKey) {
+          if (!active || !dialog.contains(active) || active === first) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || !dialog.contains(active) || active === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
     if (shouldOpen(event.key, event.ctrlKey || event.metaKey, isEditable(event.target))) {
       event.preventDefault();
       this.show();

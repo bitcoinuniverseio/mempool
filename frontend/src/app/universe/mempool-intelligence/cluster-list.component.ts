@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription, timer } from 'rxjs';
@@ -56,6 +56,7 @@ export class ClusterListComponent implements OnInit, OnDestroy {
     private api: UniverseApiService,
     private seo: SeoService,
     private route: ActivatedRoute,
+    private cd: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -73,6 +74,7 @@ export class ClusterListComponent implements OnInit, OnDestroy {
   private load(): void {
     this.subscription?.unsubscribe();
     this.loading = true;
+    this.cd.markForCheck();
     this.subscription = timer(0, REFRESH_MS)
       .pipe(switchMap(() => this.api.getMempoolClusters$(
         this.offset, PAGE_SIZE, this.packagesOnly ? 2 : 1,
@@ -83,6 +85,7 @@ export class ClusterListComponent implements OnInit, OnDestroy {
           this.freshness = describeFreshness(response.freshness);
           this.error = null;
           this.loading = false;
+          this.cd.markForCheck();
         },
         error: () => {
           // The previous answer is kept on screen with its own age showing,
@@ -90,6 +93,7 @@ export class ClusterListComponent implements OnInit, OnDestroy {
           // page that says nothing.
           this.error = $localize`:@@mempool.clusters.error:The cluster list could not be loaded from this node.`;
           this.loading = false;
+          this.cd.markForCheck();
         },
       });
   }

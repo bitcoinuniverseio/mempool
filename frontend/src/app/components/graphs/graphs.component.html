@@ -54,4 +54,21 @@
   </div>
 </div>
 
-<router-outlet></router-outlet>
+<ng-container *ngIf="!isLightningRouteDisabled(); else lightningGraphDisabled">
+  <router-outlet></router-outlet>
+</ng-container>
+
+<ng-template #lightningGraphDisabled>
+  <div class="container-xl py-4">
+    <section class="card p-4" role="status">
+      <h1 class="h4 mb-2">Lightning charts are disabled on this deployment</h1>
+      <p class="text-muted mb-3">
+        Lightning network statistics are switched off on this instance. Explore live Mempool and Mining charts instead, or check subsystem availability on System Status.
+      </p>
+      <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+        <a class="btn btn-primary btn-sm" [routerLink]="['/graphs/mempool' | relativeUrl]">Open Mempool graph</a>
+        <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/system-status' | relativeUrl]">View system status</a>
+      </div>
+    </section>
+  </div>
+</ng-template>

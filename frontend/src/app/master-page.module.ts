@@ -64,6 +64,10 @@ export const masterPageRoutes: Routes = [
         path: 'rbf',
         component: RbfList,
       },
+      {
+        path: 'mempool/rbf',
+        redirectTo: 'rbf',
+      },
       ...(browserWindowEnv.STRATUM_ENABLED ? [{
         path: 'stratum',
         component: StartComponent,
@@ -288,6 +292,16 @@ export const masterPageRoutes: Routes = [
         path: 'mining/stratum-v2',
         loadComponent: () => import('@app/universe/stratum-v2/stratum-v2.component').then(m => m.StratumV2Component),
         data: { networks: ['bitcoin'] },
+      },
+      {
+        path: 'tools',
+        pathMatch: 'full',
+        redirectTo: 'tools/workbench',
+      },
+      {
+        path: 'tools/fee-estimator',
+        pathMatch: 'full',
+        redirectTo: 'tools/calculator',
       },
       {
         path: 'tools/script',
@@ -957,6 +971,11 @@ export const masterPageRoutes: Routes = [
         data: { networkSpecific: true, networks: ['bitcoin'] },
       },
       {
+        path: 'outpoint/:outpoint',
+        loadComponent: () => import('@app/universe/outpoint/outpoint.component').then(m => m.OutpointComponent),
+        data: { networkSpecific: true, networks: ['bitcoin'] },
+      },
+      {
         // Where one transaction's value came from and went, drawn and
         // stated as a table, with replacement and package edges the node
         // actually reported.
@@ -1042,6 +1061,26 @@ export const masterPageRoutes: Routes = [
         path: 'saved',
         loadComponent: () => import('@app/universe/saved/saved.component').then(m => m.SavedComponent),
         data: { networks: ['bitcoin'] },
+      },
+      {
+        path: 'bookmarks',
+        redirectTo: 'saved',
+        pathMatch: 'full',
+      },
+      {
+        path: 'agents',
+        loadComponent: () => import('@app/universe/agents/agents-hub.component').then(m => m.AgentsHubComponent),
+        data: { networks: ['bitcoin'] },
+      },
+      {
+        path: 'system-status',
+        loadComponent: () => import('@app/universe/system-status/system-status.component').then(m => m.SystemStatusComponent),
+        data: { networks: ['bitcoin'] },
+      },
+      {
+        path: 'about',
+        redirectTo: 'docs/faq',
+        pathMatch: 'full',
       },
       {
         // Captured by the service worker at install, so it opens with no
