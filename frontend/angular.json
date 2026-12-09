@@ -254,6 +254,14 @@
                   "maximumWarning": "6kb"
                 }
               ]
+            },
+            "universe-locales": {
+              "localize": [
+                "en-US",
+                "es",
+                "pt",
+                "zh"
+              ]
             }
           },
           "defaultConfiguration": ""

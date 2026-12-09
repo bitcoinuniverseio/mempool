@@ -4,6 +4,8 @@ import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { languages } from '@app/app.constants';
 import { LanguageService } from '@app/services/language.service';
 
+const SUPPORTED_UNIVERSE_LOCALES = new Set(['en', 'es', 'pt', 'zh']);
+
 @Component({
   selector: 'app-language-selector',
   templateUrl: './language-selector.component.html',
@@ -13,8 +15,7 @@ import { LanguageService } from '@app/services/language.service';
 })
 export class LanguageSelectorComponent implements OnInit {
   languageForm: UntypedFormGroup;
-  // Universe production builds ship English only (without --localize); avoid advertising dead locales.
-  languages = languages.filter((lang) => lang.code === 'en');
+  languages = languages.filter((lang) => SUPPORTED_UNIVERSE_LOCALES.has(lang.code));
 
   constructor(
     @Inject(DOCUMENT) private document: Document,
@@ -26,13 +27,16 @@ export class LanguageSelectorComponent implements OnInit {
     this.languageForm = this.formBuilder.group({
       language: ['en']
     });
-    this.languageForm.get('language').setValue(this.languageService.getLanguage());
+    const current = this.languageService.getLanguage();
+    this.languageForm.get('language').setValue(SUPPORTED_UNIVERSE_LOCALES.has(current) ? current : 'en');
   }
 
   changeLanguage() {
     const newLang = this.languageForm.get('language').value;
     this.languageService.setLanguage(newLang);
     const rawUrlPath = this.languageService.stripLanguageFromUrl(null);
-    this.document.location.href = (newLang !== 'en' ? `/${newLang}` : '') + rawUrlPath;
+    const normalizedPath = rawUrlPath.startsWith('/') ? rawUrlPath : `/${rawUrlPath}`;
+    const suffix = `${this.document.location.search || ''}${this.document.location.hash || ''}`;
+    this.document.location.href = (newLang !== 'en' ? `/${newLang}` : '') + normalizedPath + suffix;
   }
 }
