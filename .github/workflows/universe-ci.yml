@@ -156,7 +156,8 @@ jobs:
     concurrency:
       group: universe-ci-backend
       cancel-in-progress: false
-    timeout-minutes: 45
+    # A cold native build and the serialized Jest run can exceed 45 minutes.
+    timeout-minutes: 75
     env:
       COMPOSE_PROJECT_NAME: mempool-integration-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
       MEMPOOL_TEST_BASE_CONFIG_FILE: ${{ github.workspace }}/backend/mempool-config.test.json
