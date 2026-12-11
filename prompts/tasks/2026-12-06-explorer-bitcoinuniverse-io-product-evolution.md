@@ -257,7 +257,7 @@ All records below are currently open in the GitHub snapshot. Reproduce them agai
 - EXP-WEB-028: Zcash/Dogecoin time-series charts render blank despite API data.
 - EXP-WEB-029: Dogecoin pending transaction/protocol detail 503 and duplicate requests.
 - EXP-WEB-030: portfolio card links create malformed nested URLs.
-- EXP-WEB-031: REST/FAQ docs omit core APIs and chain/protocol coverage, lack search, and retain upstream mempool.space reference.
+- EXP-WEB-031: REST/FAQ docs omit core APIs and chain/protocol coverage, lack search, and retain reference to the upstream explorer hostname.
 - EXP-WEB-032: Zcash address detail 503 while header falsely says services ready.
 - EXP-WEB-033: encrypted portfolio backup restore and locked settings/passphrase-change workflow defects.
 - EXP-WEB-034: portfolio CSV/encrypted-link reports disabled for valid manual-only portfolios.
@@ -465,7 +465,7 @@ Record:
 - PRs and commits.
 - Any explicitly deferred items and approval/evidence.
 
-### Execution Handoff — Pending
+### Execution Handoff: Pending
 Record:
 - Date/time and current state.
 - Complete, partial, and outstanding work.
@@ -548,7 +548,7 @@ Record:
    - `EXP-WEB-002`, `004`, `021`, `029`, `032`, `039`, `045`: Dogecoin confirmed-history indexer, 27/31 Bitcoin protocol indexers, and Zcash NU7 branch `77190ad9` ZIP-317 recognition belong to `bitcoinuniverseio/backend-apis` and the indexer fleet.
    - `EXP-WEB-008` (single-pool all-time endpoint): `/mining/pools/24h`, `/1w`, `/hashrate/1m`, and `/blocks/sizes-weights/1m` now return HTTP 200 (<1.3s cached), while full-history single-pool `/mining/pool/foundryusa` still times out on all-time `blocks JOIN blocks_audits` scan under `idx1` MariaDB I/O contention.
    - `EXP-WEB-003` (RBF disk snapshot): Frontend RBF banner is contained and suppressed on confirmed txs, while `universe-explorer-backend` still logs `RBF retained history unavailable (snapshot-restore-failed)` on the legacy 1.7G `cache/` snapshot on `idx1`.
-4. **Pre-existing repo-wide gate hits outside this PR:** `check-text.mjs` flags em dashes in inherited `AGENTS.md`, `prompts/AGENTS.md`, `prompts/CLAUDE.md`, and line 457 of this task file; `check-colors.mjs` flags 3 pre-existing literals in `protocol-badge.component.scss:75-76`; `check-branding.mjs` flags `mempool.space` in line 249 of this task spec.
+4. **Pre-existing repo-wide gate hits outside this PR:** `check-text.mjs` flags em dashes in inherited `AGENTS.md`, `prompts/AGENTS.md`, `prompts/CLAUDE.md`, and line 457 of this task file; `check-colors.mjs` flags 3 pre-existing literals in `protocol-badge.component.scss:75-76`; `check-branding.mjs` flags the upstream explorer hostname in line 249 of this task spec.
 
 
 
@@ -561,7 +561,7 @@ Record:
 - Review the [QA evidence](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) and update the owning GitHub tasks after verification.
 
 
-## 12. Preparation refresh — 2026-12-06 14:10 Asia/Bangkok
+## 12. Preparation refresh: 2026-12-06 14:10 Asia/Bangkok
 
 Review the [QA evidence](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) and update the owning GitHub tasks after verification.
 
@@ -590,36 +590,36 @@ The original task backlog contains detailed descriptions for earlier IDs. Add th
 
 HomePage/LandingPage:
 
-- EXP-HP-019 — P3: correct the hero copy/spacing and eliminate the blank or unhelpful cold-load state with a lightweight first-paint skeleton.
-- EXP-HP-020 — P1: fix theme preference persistence and initial theme flash; apply the selected theme before application boot and keep the control usable on mobile and direct navigation.
-- EXP-HP-021 — P2: system status can report green while Bitcoin/Zcash address-index dependencies are failing. Readiness must reflect real user-facing read paths, freshness, and indexer state; stale or unavailable sources must never appear healthy.
-- EXP-HP-022 — P1: capabilities/status data is slow or unstable (tracker evidence includes 502 and 15–48 second responses). Remove serial blocking from the status page, parallelize independent probes, cache only with visible freshness, enforce bounded timeouts, and never expose raw internal provider keys or configuration.
-- EXP-HP-023 — P2: restore a clear mobile ecosystem switcher and correct cross-product/home destinations. Use official app icons and short labels; do not route the Explorer home action to an unrelated or incorrect destination.
+- EXP-HP-019: P3: correct the hero copy/spacing and eliminate the blank or unhelpful cold-load state with a lightweight first-paint skeleton.
+- EXP-HP-020: P1: fix theme preference persistence and initial theme flash; apply the selected theme before application boot and keep the control usable on mobile and direct navigation.
+- EXP-HP-021: P2: system status can report green while Bitcoin/Zcash address-index dependencies are failing. Readiness must reflect real user-facing read paths, freshness, and indexer state; stale or unavailable sources must never appear healthy.
+- EXP-HP-022: P1: capabilities/status data is slow or unstable (tracker evidence includes 502 and 15–48 second responses). Remove serial blocking from the status page, parallelize independent probes, cache only with visible freshness, enforce bounded timeouts, and never expose raw internal provider keys or configuration.
+- EXP-HP-023: P2: restore a clear mobile ecosystem switcher and correct cross-product/home destinations. Use official app icons and short labels; do not route the Explorer home action to an unrelated or incorrect destination.
 
 Web App:
 
-- EXP-WEB-051 — P1: Script Workbench state leaks between tabs/inputs and raw internal error/build details can reach the user. Isolate component state, return structured safe errors, and keep build/runtime instructions server-side.
-- EXP-WEB-052 — VERIFIED FIXED: retain the historical verification record; reopen only if a production regression is demonstrated.
-- EXP-WEB-053 — P2: improve Portfolio Intelligence layout, onboarding, portfolio switching, and privacy masking. Coordinate with the canonical Core portfolio task before adding new portfolio storage or account flows.
-- EXP-WEB-054 — P2: correct Dogecoin mining chart units, wording, and numeric precision; never label values with the wrong unit or silently round away meaningful values.
-- EXP-WEB-055 — P1: fix mining-chart axis formatting that can misstate values by 10×–100× and remove duplicate/incorrect interval labels. Validate chart values against the API payload, not just the visual appearance.
-- EXP-WEB-056 — P1: Miniscript/transaction workbench paths can return 503 because the required deterministic compiler/runtime is unavailable, and internal Rust build instructions can leak into user-facing errors. Ship or correctly gate the supported engine and return concise actionable errors.
-- EXP-WEB-057 — P1: mining size/weight chart paths can return 502 and block-reward charts can stall. Repair the root data path, bounded loading, empty/error states, and verify against live API data.
-- EXP-WEB-058 — P2: do not display unavailable portfolio prices as $0 or anonymous/unavailable rows as real values; make Zcash and other unsupported-source empty states explicit and honest.
-- EXP-WEB-059 — P2: repair Manage/Settings form styling, validation, persistence, and visible success/error states; do not simulate saves.
-- EXP-WEB-060 — P1: MCP Playground requests are rejected for the Explorer origin and the generated payload is not valid JSON-RPC 2.0 (missing required envelope fields/ID). Correct the client payload and exact origin allowlist; keep the endpoint read-only and aligned with the documented Streamable HTTP transport.
-- EXP-WEB-061 — P2: fix documentation dark-mode contrast, missing WebSocket endpoint guidance, heading/typography defects, and other readability issues without adding unnecessary prose.
+- EXP-WEB-051: P1: Script Workbench state leaks between tabs/inputs and raw internal error/build details can reach the user. Isolate component state, return structured safe errors, and keep build/runtime instructions server-side.
+- EXP-WEB-052: VERIFIED FIXED: retain the historical verification record; reopen only if a production regression is demonstrated.
+- EXP-WEB-053: P2: improve Portfolio Intelligence layout, onboarding, portfolio switching, and privacy masking. Coordinate with the canonical Core portfolio task before adding new portfolio storage or account flows.
+- EXP-WEB-054: P2: correct Dogecoin mining chart units, wording, and numeric precision; never label values with the wrong unit or silently round away meaningful values.
+- EXP-WEB-055: P1: fix mining-chart axis formatting that can misstate values by 10×–100× and remove duplicate/incorrect interval labels. Validate chart values against the API payload, not just the visual appearance.
+- EXP-WEB-056: P1: Miniscript/transaction workbench paths can return 503 because the required deterministic compiler/runtime is unavailable, and internal Rust build instructions can leak into user-facing errors. Ship or correctly gate the supported engine and return concise actionable errors.
+- EXP-WEB-057: P1: mining size/weight chart paths can return 502 and block-reward charts can stall. Repair the root data path, bounded loading, empty/error states, and verify against live API data.
+- EXP-WEB-058: P2: do not display unavailable portfolio prices as $0 or anonymous/unavailable rows as real values; make Zcash and other unsupported-source empty states explicit and honest.
+- EXP-WEB-059: P2: repair Manage/Settings form styling, validation, persistence, and visible success/error states; do not simulate saves.
+- EXP-WEB-060: P1: MCP Playground requests are rejected for the Explorer origin and the generated payload is not valid JSON-RPC 2.0 (missing required envelope fields/ID). Correct the client payload and exact origin allowlist; keep the endpoint read-only and aligned with the documented Streamable HTTP transport.
+- EXP-WEB-061: P2: fix documentation dark-mode contrast, missing WebSocket endpoint guidance, heading/typography defects, and other readability issues without adding unnecessary prose.
 
 Chrome Extension:
 
-- EXP-EXT-001 — P1: there is no confirmed standalone Explorer extension. Decide on a companion experience inside the existing Universe Wallet Manifest V3 extension; do not create a second extension without an explicit product/owner decision.
-- EXP-EXT-002 — P1: add a versioned, user-initiated, read-only Wallet provider connection to Explorer where the supported provider contract permits it.
-- EXP-EXT-003 — P1: Explorer host permissions/origin allowlisting must be handled by the Wallet extension owner, not changed unilaterally in this repository.
-- EXP-EXT-004 — P2: normalize provider error semantics (locked, unsupported method, rejected permission, unavailable provider) and never present a failed connection as success.
-- EXP-EXT-005 — P3: improve quick lookup/shortcut and context-aware open-in-Explorer behavior while preserving the user's current tab and navigation.
-- EXP-EXT-006 — P2: support an explicit review handoff between Explorer's transaction/script workbench and Wallet's PSBT flow only if the Wallet owner approves. Signing and key operations remain inside Wallet with explicit user confirmation.
-- EXP-EXT-007 — P1: define explicit read-only scopes for Bitcoin, Dogecoin, Zcash, and supported protocol assets; do not infer permissions from a generic connected state.
-- EXP-EXT-008 — P1: add coherent Wallet-to-Explorer deep links and cross-product navigation in the Wallet extension, owned and released by the Wallet maintainer.
+- EXP-EXT-001: P1: there is no confirmed standalone Explorer extension. Decide on a companion experience inside the existing Universe Wallet Manifest V3 extension; do not create a second extension without an explicit product/owner decision.
+- EXP-EXT-002: P1: add a versioned, user-initiated, read-only Wallet provider connection to Explorer where the supported provider contract permits it.
+- EXP-EXT-003: P1: Explorer host permissions/origin allowlisting must be handled by the Wallet extension owner, not changed unilaterally in this repository.
+- EXP-EXT-004: P2: normalize provider error semantics (locked, unsupported method, rejected permission, unavailable provider) and never present a failed connection as success.
+- EXP-EXT-005: P3: improve quick lookup/shortcut and context-aware open-in-Explorer behavior while preserving the user's current tab and navigation.
+- EXP-EXT-006: P2: support an explicit review handoff between Explorer's transaction/script workbench and Wallet's PSBT flow only if the Wallet owner approves. Signing and key operations remain inside Wallet with explicit user confirmation.
+- EXP-EXT-007: P1: define explicit read-only scopes for Bitcoin, Dogecoin, Zcash, and supported protocol assets; do not infer permissions from a generic connected state.
+- EXP-EXT-008: P1: add coherent Wallet-to-Explorer deep links and cross-product navigation in the Wallet extension, owned and released by the Wallet maintainer.
 
 ### 12.3 Live production and repository state observed during this refresh
 

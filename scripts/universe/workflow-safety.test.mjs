@@ -136,7 +136,7 @@ test('container gate: develop and main pull requests touching the templates buil
   // fleet job-started hook refuses fork code before checkout.
   const runnerLines = source.split('\n').filter(line => line.trim().startsWith('runs-on:'));
   assert.equal(runnerLines.length, 3);
-  assert.deepEqual(runnerLines, Array(3).fill('    runs-on: [self-hosted, universe-runners-1]'));
+  assert.deepEqual(runnerLines, Array(3).fill('    runs-on: [self-hosted, Linux, X64, universe]'));
   // The dispatched tag is validated before it reaches a shell or a registry.
   for (const block of [gate, publish, latest]) {
     assert.match(block, /case "\$DISPATCH_TAG" in\n\s+''\|\*\[!A-Za-z0-9\._-\]\*\)/);
