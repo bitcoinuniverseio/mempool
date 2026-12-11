@@ -8,6 +8,8 @@ NEXT: Read the retained requirements and latest handoff before taking the next a
 BLOCKER: none
 REF: [Previous task and checkpoints](https://github.com/bitcoinuniverseio/mempool/blob/d42c6094e8164a68bf6409f644339145e35c603b/prompts/tasks/pending/2026-12-06-explorer-bitcoinuniverse-io-product-evolution.md)
 
+Use the [Universe task lifecycle](https://github.com/bitcoinuniverseio/prompts/blob/main/AGENTS.md#mandatory-task-lifecycle--github-handoff) for status changes and handoffs. Older folder paths in the retained record are historical.
+
 ## Task record
 
 - Product: https://explorer.bitcoinuniverse.io
@@ -118,9 +120,9 @@ The \`bitcoinuniverseio/core\` repository is a separate product/repository and m
 
 Check current state and owners in:
 
-- https://github.com/bitcoinuniverseio/mempool/tree/develop/prompts/tasks/pending
-- https://github.com/bitcoinuniverseio/mempool/tree/develop/prompts/tasks/active
-- https://github.com/bitcoinuniverseio/mempool/tree/develop/prompts/tasks/completed
+- https://github.com/bitcoinuniverseio/mempool/tree/develop/prompts/tasks
+- https://github.com/bitcoinuniverseio/mempool/tree/develop/prompts/tasks
+- https://github.com/bitcoinuniverseio/mempool/tree/develop/prompts/tasks
 - https://github.com/bitcoinuniverseio/backend-apis
 - https://github.com/bitcoinuniverseio/core
 - https://github.com/bitcoinuniverseio/wallet
