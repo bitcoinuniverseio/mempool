@@ -1,5 +1,13 @@
 # Universe Explorer: autonomous AI-first product evolution, integrations, and web/Chrome UX
 
+STATUS: pending
+OWNER: none
+UPDATED: 2026-12-11T11:26:31Z
+DONE: See retained progress and requirements below.
+NEXT: Read the retained requirements and latest handoff before taking the next action.
+BLOCKER: none
+REF: [Previous task and checkpoints](https://github.com/bitcoinuniverseio/mempool/blob/d42c6094e8164a68bf6409f644339145e35c603b/prompts/tasks/pending/2026-12-06-explorer-bitcoinuniverse-io-product-evolution.md)
+
 ## Task record
 
 - Product: https://explorer.bitcoinuniverse.io
@@ -23,7 +31,7 @@ Read and follow these current organization instructions before implementation:
 - https://github.com/bitcoinuniverseio/mempool/blob/develop/AGENTS.md
 - https://github.com/bitcoinuniverseio/mempool/blob/develop/README.md
 
-Before changing code, refresh remote refs, branch protections, pending/active/completed tasks, PRs, handoffs, worktree ownership, local changes, CI state, deployment state, and all relevant Shared Drive trackers. Read the latest dated handoff for every overlapping task. Preserve concurrent work and avoid claiming files or services owned by another agent.
+Before changing code, refresh remote refs, branch protections, pending/active/completed tasks, PRs, handoffs, worktree ownership, local changes, CI state, deployment state, and all relevant GitHub trackers. Read the latest dated handoff for every overlapping task. Preserve concurrent work and avoid claiming files or services owned by another agent.
 
 Use this task lifecycle without exception:
 
@@ -98,7 +106,7 @@ A domain-matched Google Antigravity conversation was found and its complete inde
 - Indexed steps: 0–140 (143-step conversation record).
 - Last modified at the inspected snapshot: 2026-12-05 16:48:14 UTC.
 - Its main outcome was a blocked attempt to execute a task whose specification URL did not exist: https://github.com/bitcoinuniverseio/mempool/blob/task/2026-12-05-explorer-product-evolution/prompts/tasks/pending/2026-12-05-explorer-bitcoinuniverse-io-product-evolution.md (HTTP 404; missing branch/ref).
-- The prior agent checked the \`mempool\` branch/task directories, related GitHub locations, local workspaces, authorized Universe hosts, and the Shared Drive. It found the Explorer Shared Drive folder and its three surface trackers. It did not implement or deploy product changes.
+- The prior agent checked the \`mempool\` branch/task directories, related GitHub locations, local workspaces, authorized Universe hosts, and the GitHub. It found the Explorer GitHub folder and its three surface trackers. It did not implement or deploy product changes.
 - This file replaces the missing specification in the repository's actual \`develop\` pending folder. Do not recreate the missing task branch or repeat the failed URL checks as if they were unresolved prerequisites.
 - No domain-matched Claude Desktop/code-mode transcript was positively identified in the available metadata during preparation. Search the approved Claude session/project records again at execution start; if no matching transcript exists, record the exact search locations and proceed using this task and the Antigravity record. Do not invent a Claude transcript or interrupt another active chat to obtain one.
 
@@ -123,7 +131,7 @@ Check current state and owners in:
 
 Do not duplicate backend-apis protocol authorities, Core wallet/marketplace functionality, or wallet extension features. Any cross-repository work needs a scoped handoff/PR in the owning repo and verified contract compatibility.
 
-## 3. Shared Drive QA: required source of truth
+## 3. GitHub QA: required source of truth
 
 Application folder:
 
@@ -131,7 +139,7 @@ https://drive.google.com/drive/folders/1BUs3E2kE69kx9CWuqZNkZRih_NNf7jaN
 
 Apps root:
 
-https://drive.google.com/drive/folders/16cfZVhOCuSdzTX1ZfEYywCp_xotw_LRu
+https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io
 
 Read the complete current content of all three files at execution start and again before closing the task:
 
@@ -192,7 +200,7 @@ Work in verified batches. Reproduce current behavior before changing it. Priorit
 
 ## 5. Detailed QA backlog and acceptance scope
 
-All records below are currently open in the Shared Drive snapshot. Reproduce them against the live build before implementation and retain all original records.
+All records below are currently open in the GitHub snapshot. Reproduce them against the live build before implementation and retain all original records.
 
 ### 5.1 Homepage/LandingPage (EXP-HP-001 to EXP-HP-018)
 
@@ -287,7 +295,7 @@ Historical initial snapshot (superseded by Section 12): the first read found an 
 
 1. Locate and identify the actual Explorer-related extension, its repository, store listing, release channel, owner, source version, permission model, and relationship to the Universe Wallet extension.
 2. Do not assume that the wallet extension is an Explorer extension. Do not create a second extension or duplicate an existing wallet feature.
-3. If an Explorer extension exists, inspect every route, popup, side panel, context menu, toolbar action, content script, background worker, permissions, storage, messaging contract, and update path. Create reproducible QA findings with stable IDs in the Shared Drive tracker before fixes.
+3. If an Explorer extension exists, inspect every route, popup, side panel, context menu, toolbar action, content script, background worker, permissions, storage, messaging contract, and update path. Create reproducible QA findings with stable IDs in the GitHub tracker before fixes.
 4. Prioritize useful lightweight features: open current page identifier in Explorer, safe context-menu lookup for selected transaction/address/block identifiers, chain-aware deep links, recent local lookups, and optional read-only agent/API actions only when user value and permissions justify them.
 5. Keep permissions minimal, avoid broad host access, do not collect browsing history, never read or transmit page contents without explicit user action, and never request wallet seed/private-key access.
 6. If no existing Explorer extension can be identified, document evidence and recommend the smallest coherent route (for example, a minimal companion integration) rather than inventing a shipped product.
@@ -428,17 +436,17 @@ Read and follow:
 
 This task is complete only when:
 
-1. All P0 findings and every remaining accepted P1/P2 item in the three Shared Drive trackers have been implemented or explicitly dispositioned with evidence and owner-approved deferral. Nothing is silently dropped.
+1. All P0 findings and every remaining accepted P1/P2 item in the three GitHub trackers have been implemented or explicitly dispositioned with evidence and owner-approved deferral. Nothing is silently dropped.
 2. Homepage, Web App, and confirmed Chrome Extension experience are coherent, responsive, accessible, performant, and truthful across their supported states.
 3. All advertised chains/protocols/capabilities match live API authority and the published registry.
 4. Agent discovery, API docs, and MCP read-only playground work from an independent client without exposing internal services or secrets.
 5. Targeted automated tests, visual tests, and live desktop/mobile verification pass for each changed surface.
-6. Each completed Shared Drive issue preserves its original metadata and has dated completion evidence, commit/release identity, and reproduction verification.
+6. Each completed GitHub issue preserves its original metadata and has dated completion evidence, commit/release identity, and reproduction verification.
 7. Public docs, capability manifest, API examples, and operational docs match shipped behavior.
 8. All commits/PRs and deployment evidence are linked in a Completion Summary appended to this task.
 9. This file is moved from active to completed and the GitHub state is verified.
 
-If any criterion remains incomplete, keep the task pending with a dated Execution Handoff. Record completed, partial, and outstanding work; every blocker and its evidence; commands/tests attempted and results; deployment and verification gaps; precise next steps; relevant repo/branch/file/commit/PR/service/endpoint links. Update Shared Drive trackers without clearing unresolved items. Never include secrets.
+If any criterion remains incomplete, keep the task pending with a dated Execution Handoff. Record completed, partial, and outstanding work; every blocker and its evidence; commands/tests attempted and results; deployment and verification gaps; precise next steps; relevant repo/branch/file/commit/PR/service/endpoint links. Update GitHub trackers without clearing unresolved items. Never include secrets.
 
 ## 11. Completion Summary / Execution Handoff
 
@@ -448,7 +456,7 @@ Append one of the following before every lifecycle transition:
 Record:
 - Delivered product changes and user-visible outcomes.
 - Architecture and integrations added/changed.
-- Bugs fixed, with original Shared Drive issue IDs.
+- Bugs fixed, with original GitHub issue IDs.
 - Tests run and exact results.
 - Desktop/mobile/extension verification evidence.
 - Deployment release, deployed commit, rollback readiness, and live release identity.
@@ -464,14 +472,14 @@ Record:
 - Failed/skipped tests and why.
 - Deployment/verification gaps.
 - Exact next steps and relevant links.
-- Shared Drive tracker updates and issue IDs that remain open.
+- GitHub tracker updates and issue IDs that remain open.
 
 ---
 
 ### Execution Handoff (2026-12-06, active)
 
 - **Timestamp:** `2026-12-05T19:37:04Z` (2026-12-06 UTC+7)
-- **Lifecycle state:** Remains in `prompts/tasks/active/` (not moved to `completed/` because PR merge into `develop`/`main`, Shared Drive QA tracker writeback, and cross-repo overlay/indexer items remain open).
+- **Lifecycle state:** Remains in `prompts/tasks/active/` (not moved to `completed/` because PR merge into `develop`/`main`, GitHub QA tracker writeback, and cross-repo overlay/indexer items remain open).
 - **PR & Branch:** https://github.com/bitcoinuniverseio/mempool/pull/197 (`feat/2026-12-06-explorer-product-evolution` -> `develop`)
 - **Commits:**
   - `9e4f57ab2` (on `develop`): claimed task from `prompts/tasks/pending/` to `prompts/tasks/active/`
@@ -501,7 +509,7 @@ Record:
    - Portfolio Intelligence (`EXP-WEB-024`, `027`, `030`, `033`, `038`, `047`, `EXP-IOS-008`): UTXO page limit `100` -> `50`, relative Overview card links (`../utxos`, `../holdings`, `../sources`), `/portfolio/p/:id/manage` route, Universe dark/high-contrast surface tokens (`var(--u-surface-raised)`), restore backup CTA on `/portfolio/new`, inline unlock + restore + confirm passphrase in `/portfolio/settings`, wrapping mobile toolbar.
    - Multi-Chain (`EXP-WEB-009`, `010`, `019`, `020`, `028`, `041`, `042`, `043`, `046`, `EXP-IOS-007`): replaced `forkJoin` with `combineLatest` in `chain-chart.component.ts` (verified live on `/zcash/graphs/mempool`: 3 ECharts SVGs rendered, 0 stuck `.chart-skeleton`!), bounded Universe Lens treemap height/overflow, compact fee units + `1 transaction` singularization, suppressed `"may never confirm"` on confirmed Zcash txs, added `/zcash/docs/api/*` subroute redirect, normalized `zrc-20` -> `zrc20`, and immediate dashboard loading skeleton.
    - Navigation, Themes, Footer & Mobile Safari (`EXP-HP-006`, `007`, `010`, `015`, `016`, `018`, `EXP-WEB-018`, `050`, `EXP-IOS-002`, `004`, `006`): removed dead `Network`/`Labs` top nav tabs, renamed `/pulse` tab to `Pulse` on Bitcoin, added skip-to-main link and single `<h1>` on Homepage, `Escape` closes Chain Selector, header Saved/Theme/Ecosystem utilities, fixed `ThemeService.initialLoad`, chain-aware footer + 2-column mobile footer selects, visible mobile `Average block time`, and updated `/privacy-policy` & `/terms-of-service`.
-   - **Section 5.4 Chrome Extension Audit:** Verified via `gh repo list bitcoinuniverseio --limit 500` and full `mempool` repository scan that no Explorer Chrome Extension repository or manifest exists (`bitcoinuniverseio/wallet` is strictly Universe Wallet; `Chrome Extension/to_do.md` in Shared Drive is an empty 147-byte template). Recommendation: do not create a second extension; if companion Explorer quick-links are desired later, expose lightweight deep-link actions from Universe Wallet or a bookmarklet/search engine OpenSearch XML pointing to `https://explorer.bitcoinuniverse.io`.
+   - **Section 5.4 Chrome Extension Audit:** Verified via `gh repo list bitcoinuniverseio --limit 500` and full `mempool` repository scan that no Explorer Chrome Extension repository or manifest exists (`bitcoinuniverseio/wallet` is strictly Universe Wallet; `QA record` in historical QA is an empty 147-byte template). Recommendation: do not create a second extension; if companion Explorer quick-links are desired later, expose lightweight deep-link actions from Universe Wallet or a bookmarklet/search engine OpenSearch XML pointing to `https://explorer.bitcoinuniverse.io`.
    - **Section 2.4 Prior Session Audit:** Searched Mac48 `~/.claude/projects` and OVH `~/.claude-accounts`; no domain-matched Explorer/mempool Claude transcript exists.
 
 #### Verification Results
@@ -532,7 +540,7 @@ Record:
   - Sequential live Playwright across 19 desktop (`1440x900`) and mobile (`390x844`) checks: 0 page errors, 0 horizontal overflow.
 
 #### Open Blockers & Exact Next Steps
-1. **Google Drive OAuth reconnect required for Shared Drive QA trackers:** `gdrive/google` OAuth is disconnected (`list_plugin_accounts` reports `not connected`). Reconnect `gdrive`, re-read the three live trackers (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`, `1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`, `1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`), and append dated completion/disposition entries preserving all original metadata.
+1. Review the [QA evidence](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) and update the owning GitHub tasks after verification.
 2. **GitHub Actions blocked on `bitcoinuniverseio/mempool`:** PR #197 (`a5dc3f258`) is `OPEN` and `BLOCKED` by 5 required status checks on `develop` (`statusCheckRollup: []`, no workflow runs triggered). Re-enable Actions runs or merge via authorized repository admin after reviewing OVH verification evidence, then promote `develop` -> `main` per `docs/operations/RELEASING.md`.
 3. **Cross-repo `bitcoinuniverseio/backend-apis` & live indexer/DB items:**
    - `EXP-WEB-002`, `004`, `021`, `029`, `032`, `039`, `045`: Dogecoin confirmed-history indexer, 27/31 Bitcoin protocol indexers, and Zcash NU7 branch `77190ad9` ZIP-317 recognition belong to `bitcoinuniverseio/backend-apis` and the indexer fleet.
@@ -548,14 +556,14 @@ Record:
   - `mobile-430` (`430x932`): 0 page errors, 0 horizontal overflow, 22 blocks.
   - `landscape-844x390` (`844x390`): 0 page errors, 0 horizontal overflow, `Synced`, 28 blocks.
   - Theme cycling (`Light` -> `Dark` -> `Contrast` at `1440x900`): 36 live blocks preserved across all 3 modes, 0 horizontal overflow, 0 page errors.
-- **Lifecycle Transition (2026-12-06):** Moved back from `prompts/tasks/active/` to `prompts/tasks/pending/` per Section 1 / Section 10 because remaining closeout items require external user/admin actions: (1) Google Drive `gdrive` OAuth reconnect for Shared Drive QA tracker writeback, and (2) GitHub Actions re-enablement / admin merge for PR #197 (`develop` -> `main`).
+- Review the [QA evidence](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) and update the owning GitHub tasks after verification.
 
 
 ## 12. Preparation refresh — 2026-12-06 14:10 Asia/Bangkok
 
-This append-only refresh supersedes the numerical QA snapshot in Sections 3.7 and 5.1–5.4. It preserves all earlier discoveries, IDs, timestamps, decisions, and execution handoffs. The three Shared Drive trackers remain the authoritative issue records. This preparation refresh did not change application code or write to the Shared Drive; Drive read access was available, but write permission remains unverified and the prior handoff reports that Drive OAuth must be reconnected before tracker updates.
+Review the [QA evidence](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) and update the owning GitHub tasks after verification.
 
-### 12.1 Current Shared Drive QA snapshot
+### 12.1 Current GitHub QA snapshot
 
 Current counts from the live tracker documents:
 
@@ -620,7 +628,7 @@ Important live observations:
 - GET /api/v1/backend-info reported backend commit a5dc3f258 and a Bitcoin node tip of 978983 blocks/headers, initialBlockDownload=false, and verificationProgress=1.
 - A separate GET /api/v1/chains/bitcoin?network=mainnet returned HTTP 200 but reported ready=false and sync.state=unavailable. This conflicts with the backend-info response and the earlier 10/10 readiness-poll handoff. It was a single probe, not a conclusive regression diagnosis: repeat bounded consecutive probes, inspect the source/indexer health, and reconcile both APIs before declaring the chain ready.
 - GET /api/v1/capabilities returned HTTP 200 but took approximately 8.55 seconds in this probe. That is still too slow for the status/landing experience and does not close EXP-HP-022.
-- The current Drive tracker still leaves EXP-WEB-001 and EXP-WEB-002 open. Do not close either based on a PR description or an earlier successful probe.
+- The current GitHub task updates still leaves EXP-WEB-001 and EXP-WEB-002 open. Do not close either based on a PR description or an earlier successful probe.
 
 Existing implementation and lifecycle state:
 
@@ -635,10 +643,10 @@ Existing implementation and lifecycle state:
 
 The following are related tasks, not permission to duplicate their implementation:
 
-- Core has a sibling pending Explorer orchestration task: https://github.com/bitcoinuniverseio/core/blob/main/prompts/tasks/pending/2026-12-06-universe-explorer-evidence-first-agent-native-product-evolution.md. The mempool repository remains the source repository for Explorer application code. Coordinate shared product/API decisions with the Core task; do not create competing implementations.
-- Core owns the cross-product portfolio/workspace direction. Reconcile with https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/pending/2026-12-05-bitcoinuniverse-portfolio-workflows-integrations-and-web-chrome-evolution.md. Explorer should supply chain-specific, read-only evidence and deep links; do not create a second canonical portfolio, wallet vault, account system, or backup system.
-- Core's social share-card work is already active: https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/active/2026-11-30-bitcoinuniverse-social-share-cards-redesign.md. Reuse the shared renderer/assets and coordinate; do not build a competing OG/share-card system.
-- Core's Bitmap/OP-20 market and holder-recovery work is pending: https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/pending/2026-12-05-bitcoinuniverse-bitmap-market-op20-holders-recovery-and-agent-native-evolution.md. Explorer may present verified chain evidence and links, but must not duplicate its market/indexer ownership.
+- Core has a sibling pending Explorer orchestration task: https://github.com/bitcoinuniverseio/core/blob/main/prompts/tasks/2026-12-06-universe-explorer-evidence-first-agent-native-product-evolution.md. The mempool repository remains the source repository for Explorer application code. Coordinate shared product/API decisions with the Core task; do not create competing implementations.
+- Core owns the cross-product portfolio/workspace direction. Reconcile with https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/2026-12-05-bitcoinuniverse-portfolio-workflows-integrations-and-web-chrome-evolution.md. Explorer should supply chain-specific, read-only evidence and deep links; do not create a second canonical portfolio, wallet vault, account system, or backup system.
+- Core's social share-card work is already active: https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/2026-11-30-bitcoinuniverse-social-share-cards-redesign.md. Reuse the shared renderer/assets and coordinate; do not build a competing OG/share-card system.
+- Core's Bitmap/OP-20 market and holder-recovery work is pending: https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/2026-12-05-bitcoinuniverse-bitmap-market-op20-holders-recovery-and-agent-native-evolution.md. Explorer may present verified chain evidence and links, but must not duplicate its market/indexer ownership.
 - bitcoinuniverseio/backend-apis is the authoritative protocol overlay/provider registry for Explorer integrations. Its pending/active task folders did not show a separate implementation task during this review. Reuse its provider contracts and operational guidance; do not create a competing protocol overlay in mempool.
 - Wallet issue #399 remains the owner-controlled Chrome-extension integration gate: https://github.com/bitcoinuniverseio/wallet/issues/399. Wallet Pass20 and Pass21 are pending, and its final integration/payments/Chrome release task is active. The Wallet maintainer is King/Ordinal King. Do not modify the Wallet repository, manifest, permissions, provider API, or Chrome Web Store release from this Explorer task. Coordinate through the owner and issue #399.
 - The extension tracker references Wallet extension version 1.7.5.8, while current Wallet documentation/tasks refer to 2.0.14. Reconcile installed, submitted, and published versions and the actual provider contract before designing integration. The Wallet README reports that protocol authorization is still gated; do not claim support for any protocol/scope without current release evidence.
@@ -670,13 +678,13 @@ These rules are mandatory and supersede any conflicting older wording in this ta
 4. Modernize the landing, web app, and mobile web against the shared pink-forward design system. Keep the Explorer evidence-first and read-only; coordinate portfolio, social cards, Bitmap/OP-20, and Wallet work with their owning tasks.
 5. For the Chrome Extension backlog, obtain Wallet-owner approval and implement only the agreed integration through the existing Wallet MV3 extension. If approval or release access is unavailable, document a precise owner handoff; do not create or publish a second extension.
 6. Restore authorized self-hosted CI and required status checks. Run targeted tests only; no full suites during deployment. Follow develop → main → production, preserve production data, and use rollback-safe releases.
-7. Independently verify every changed user flow on desktop and mobile web, every API/provider path, and any owner-approved extension flow. Only then update the matching Shared Drive tracker entries, preserving IDs, original discovery timestamps, historical evidence, and completion dates.
+7. Independently verify every changed user flow on desktop and mobile web, every API/provider path, and any owner-approved extension flow. Only then update the matching historical QA tracker entries, preserving IDs, original discovery timestamps, historical evidence, and completion dates.
 8. If any blocker remains, keep the task PENDING with a dated, evidence-rich handoff. Do not clear an unverified tracker item or mark the task completed.
 
 ### 12.8 Additional full reference URLs
 
-Shared Drive source of truth:
-- https://drive.google.com/drive/folders/16cfZVhOCuSdzTX1ZfEYywCp_xotw_LRu
+GitHub source of truth:
+- https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io
 - https://docs.google.com/document/d/1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT/edit
 - https://docs.google.com/document/d/1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA/edit
 - https://docs.google.com/document/d/1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw/edit
@@ -702,14 +710,14 @@ Explorer app, architecture, product, and operations:
 Cross-repository owners and dependencies:
 - https://github.com/bitcoinuniverseio/backend-apis
 - https://github.com/bitcoinuniverseio/backend-apis/blob/main/docs/mempool-provider-operations.md
-- https://github.com/bitcoinuniverseio/core/blob/main/prompts/tasks/pending/2026-12-06-universe-explorer-evidence-first-agent-native-product-evolution.md
-- https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/pending/2026-12-05-bitcoinuniverse-portfolio-workflows-integrations-and-web-chrome-evolution.md
-- https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/active/2026-11-30-bitcoinuniverse-social-share-cards-redesign.md
-- https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/pending/2026-12-05-bitcoinuniverse-bitmap-market-op20-holders-recovery-and-agent-native-evolution.md
+- https://github.com/bitcoinuniverseio/core/blob/main/prompts/tasks/2026-12-06-universe-explorer-evidence-first-agent-native-product-evolution.md
+- https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/2026-12-05-bitcoinuniverse-portfolio-workflows-integrations-and-web-chrome-evolution.md
+- https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/2026-11-30-bitcoinuniverse-social-share-cards-redesign.md
+- https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/2026-12-05-bitcoinuniverse-bitmap-market-op20-holders-recovery-and-agent-native-evolution.md
 - https://github.com/bitcoinuniverseio/wallet/issues/399
-- https://github.com/bitcoinuniverseio/wallet/blob/main/prompts/tasks/pending/2026-12-06-universe-wallet-pass20-product-experience-release-truth-and-ecosystem-integration.md
-- https://github.com/bitcoinuniverseio/wallet/blob/main/prompts/tasks/pending/2026-12-06-universe-wallet-pass21-unified-transaction-intent-agent-safety-and-cross-surface-experience.md
-- https://github.com/bitcoinuniverseio/wallet/blob/main/prompts/tasks/active/2026-11-29-universe-wallet-final-integration-payments-chrome-release.md
+- https://github.com/bitcoinuniverseio/wallet/blob/main/prompts/tasks/2026-12-06-universe-wallet-pass20-product-experience-release-truth-and-ecosystem-integration.md
+- https://github.com/bitcoinuniverseio/wallet/blob/main/prompts/tasks/2026-12-06-universe-wallet-pass21-unified-transaction-intent-agent-safety-and-cross-surface-experience.md
+- https://github.com/bitcoinuniverseio/wallet/blob/main/prompts/tasks/2026-11-29-universe-wallet-final-integration-payments-chrome-release.md
 - https://github.com/bitcoinuniverseio/mempool/pull/197
 
 Live Explorer and protocol standards:
@@ -735,18 +743,18 @@ The task remains pending. Resume [PR #197](https://github.com/bitcoinuniverseio/
 
 ### 13.1 Current QA counts and additions
 
-The three [Explorer Shared Drive trackers](https://drive.google.com/drive/folders/1BUs3E2kE69kx9CWuqZNkZRih_NNf7jaN) contain 104 distinct IDs, with 88 OPEN and 16 VERIFIED_FIXED. The table below supersedes the counts in Section 12.1. The verified IDs in Section 12.1 still match the source.
+The three [Explorer historical QA trackers](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) contain 104 distinct IDs, with 88 OPEN and 16 VERIFIED_FIXED. The table below supersedes the counts in Section 12.1. The verified IDs in Section 12.1 still match the source.
 
 | Surface | Records | Open | Verified fixed |
 | --- | ---: | ---: | ---: |
-| [Homepage/LandingPage](https://drive.google.com/file/d/1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT/view) | 23 | 15 | 8 |
-| [Web App](https://drive.google.com/file/d/1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA/view) | 65 | 58 | 7 |
+| [Homepage/LandingPage](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) | 23 | 15 | 8 |
+| [Web App](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) | 65 | 58 | 7 |
 | Mobile Safari and responsive web, in the Web App tracker | 8 | 7 | 1 |
-| [Chrome Extension](https://drive.google.com/file/d/1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw/view) | 8 | 8 | 0 |
+| [Chrome Extension](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) | 8 | 8 | 0 |
 
 The current open priorities are P0 2, P1 40, P2 39, and P3 7. All four additions were discovered and last observed at 07:45 UTC on 2026-12-06. Preserve that evidence and timestamp in the source tracker.
 
-- **EXP-WEB-062, P1.** After a validated encrypted backup import, refresh the vault service immediately and let the user open the restored portfolio without a hard reload. A valid import must prevent duplicate setup from overwriting restored data. A failed or interrupted import must preserve the previous vault. Require the current passphrase before rotation and stamp exports with the actual application release. Verify fresh and existing vaults, incorrect passphrases, malformed backup data, and old/new passphrases after rotation. Coordinate with the [Core portfolio owner](https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/pending/2026-12-05-bitcoinuniverse-portfolio-workflows-integrations-and-web-chrome-evolution.md) to keep a single long-term portfolio design.
+- **EXP-WEB-062, P1.** After a validated encrypted backup import, refresh the vault service immediately and let the user open the restored portfolio without a hard reload. A valid import must prevent duplicate setup from overwriting restored data. A failed or interrupted import must preserve the previous vault. Require the current passphrase before rotation and stamp exports with the actual application release. Verify fresh and existing vaults, incorrect passphrases, malformed backup data, and old/new passphrases after rotation. Coordinate with the [Core portfolio owner](https://github.com/bitcoinuniverseio/core/blob/develop/prompts/tasks/2026-12-05-bitcoinuniverse-portfolio-workflows-integrations-and-web-chrome-evolution.md) to keep a single long-term portfolio design.
 - **EXP-WEB-063, P2.** Use consistent BTC, DOGE, and ZEC chain labels and per-chain change drivers. Label holdings without a price as unpriced. Group sources by chain/account and retain provenance and release details in a disclosure. Verify the nine-tab navigation and watch-only address import, holdings, and sources in a three-chain portfolio at desktop, tablet, and mobile widths.
 - **EXP-WEB-064, P1.** Fix the reused Alkanes description on Mezcal, newest-first activity ordering, and contradictory DUST-20 checkpoint and readability claims. Derive directory, detail, and status from the same health observation. Show a single availability state and link to supported example assets. Exercise Mezcal, DUST-20, Ordinals, Runes, and Rare Sats during healthy, stale, and unavailable authority states. Coordinate with [the backend-apis provider owner](https://github.com/bitcoinuniverseio/backend-apis/blob/main/docs/mempool-provider-operations.md) as part of EXP-WEB-002.
 - **EXP-WEB-065, P2.** Fix dark-mode Save icon contrast with semantic tokens. Add accessible copy actions for Rune IDs and names, Sat identifiers, and outpoints. Display the authority's checked height beside the Rune minting statement. Verify the inscription, rune, and sat details in light, dark, and contrast themes at desktop and mobile widths.
@@ -775,7 +783,7 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
 ## 14. Execution Handoff (2026-12-06, Continuation #2, Pending External Blockers)
 
 - **Timestamp:** `2026-12-06T09:19:00Z` (2026-12-06 16:19 Asia/Bangkok)
-- **Lifecycle state:** Returned from `prompts/tasks/active/` to `prompts/tasks/pending/` on `develop` because remaining closeout actions require external owner/admin access (Google Drive OAuth reconnect for Shared Drive tracker writeback, GitHub org Actions/CI event delivery for PR #197 required checks, and cross-repo owners for `backend-apis` indexers and `wallet#399`).
+- Review the [QA evidence](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) and update the owning GitHub tasks after verification.
 - **PR & Branch:** https://github.com/bitcoinuniverseio/mempool/pull/197 (`feat/2026-12-06-explorer-product-evolution` -> `develop`, head `d184dd0dd85cfa10f27ecc28f7adbd57bf0987a0`, `OPEN` / `BLOCKED`, `statusCheckRollup: []`).
 - **New Commits on PR #197 (since `f5dff1a67`):**
   - `91d9c2337`: merged latest `develop` (Section 12 + 13 refresh) cleanly into feature branch.
@@ -823,7 +831,7 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
 - **Additional commit & live frontend release (`622401ea9`):** Fixed duplicate rounded minute axis labels (`90s -> 1.5 min`, `150s -> 2.5 min`) in `chain-chart-format.ts` (`EXP-WEB-055`), labeled unpriced Portfolio hero totals honestly as `Unpriced` without dangling `USD` and prefixed per-chain `BTC`/`DOGE`/`ZEC` drivers in `overview.component.ts` (`EXP-WEB-058`, `EXP-WEB-063`), and grouped Portfolio Sources by chain/account with provenance details in a disclosure (`sources.component.ts`, `EXP-WEB-063`). Verified on OVH: focused Vitest 3/3 suites (28/28 tests PASS), frontend `build:universe` PASS (initial gzip `487,019 B = 475.6 KiB <= 480 KiB`), dist gates PASS, deployed to `idx1` (`mempool-622401ea9`), and verified live across Light (`rgb(247, 244, 248)`), Dark (`rgb(14, 10, 19)`, Save `rgb(246, 242, 248)`), and Contrast (`rgb(6, 4, 10)`, Save `rgb(255, 255, 255)`), `/docs/api/websocket` in Dark mode (`wss://explorer.bitcoinuniverse.io/api/v1/ws`, header/pre text `rgb(246, 242, 248)`), and mobile `390x844` (0 page errors, 0 horizontal overflow).
 - **Confirmed CI blocker detail:** `gh workflow run universe-ci.yml -R bitcoinuniverseio/mempool --ref feat/2026-12-06-explorer-product-evolution` returned `HTTP 422: Actions has been disabled for this repository` (even though `actions/permissions` reports `enabled: true` and `bitcoinuniverseio/core` runs actively on the same 24 self-hosted OVH runners).
 
-1. **Google Drive OAuth (`gdrive`):** `list_plugin_accounts` still reports `gdrive/google: not connected`. Once reconnected by the user, update the 3 Shared Drive QA trackers (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`, `1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`, `1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`) with dated verification records for `EXP-WEB-001`, `EXP-HP-020..023`, `EXP-WEB-051`, `EXP-WEB-054..065`, preserving all original IDs, timestamps, and metadata.
+1. Review the [QA evidence](https://github.com/bitcoinuniverseio/prompts/tree/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io) for `EXP-WEB-001`, `EXP-HP-020..023`, `EXP-WEB-051`, `EXP-WEB-054..065` and update the owning GitHub tasks after verification.
 2. **GitHub Actions / Org Runner Event Delivery for `bitcoinuniverseio/mempool`:** Re-enable Actions execution for `bitcoinuniverseio/mempool` at the GitHub organization policy level (currently returning `HTTP 422: Actions has been disabled for this repository`), let the 5 required checks run on `622401ea9`, merge PR #197 into `develop`, and promote `develop` -> `main`.
 3. **Cross-repo Ownership Items:**
    - `EXP-WEB-002` (27/31 Bitcoin protocol indexers + Dogecoin confirmed history + Zcash NU7 ZIP-317): owned by `bitcoinuniverseio/backend-apis` and the indexer fleet.
@@ -831,7 +839,7 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
 
 ---
 
-## 15. Execution Handoff (2026-12-06, Continuation #3: Shared Drive Sync Complete, Live `1677b0cae`, Pending Fork-CI Web Consent & Cross-Repo Owners)
+## 15. Execution Handoff (2026-12-06, Continuation #3: GitHub Sync Complete, Live `1677b0cae`, Pending Fork-CI Web Consent & Cross-Repo Owners)
 
 - **Timestamp:** `2026-12-06T09:49:00Z` (2026-12-06 16:49 Asia/Bangkok)
 - **Lifecycle state:** Returned from `prompts/tasks/active/` to `prompts/tasks/pending/` on `develop`. No abandoned tasks remain in `prompts/tasks/active/`.
@@ -846,11 +854,11 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
     - `/portfolio/zcash/mainnet/t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs`: `hasZeroUsd: false`, `hasContradictoryTenEvents: false` (`EXP-WEB-058`).
     - `/dogecoin/mining`: `hasOneTransactionsTypo: false`, `overflowX: false`, `pageErrors: []` (`EXP-WEB-054`).
 
-### 15.1 Permanent Blocker Eliminated: Shared Drive QA Tracker Write-Back Complete
+### 15.1 Permanent Blocker Eliminated: historical QA QA Tracker Write-Back Complete
 
-- Used the authorized 1Password Google Drive service account (`Automation / qucmpljobecvyfnutmgja4hiei`, `nsvx-drive-storage@clone-nsvx.iam.gserviceaccount.com`) via Google Drive API v3 (`supportsAllDrives=true`) to read, update, PATCH (`HTTP 200`), and SHA-256 read-back verify the live Shared Drive trackers while preserving all original IDs, discovery timestamps, descriptions, and evidence:
-  - **`Homepage/LandingPage/to_do.md` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`):** 12 live-verified entries transitioned `OPEN` -> `VERIFIED_FIXED` (`EXP-HP-003`, `007`, `008`, `009`, `012`, `015`, `018`, `019`, `020`, `021`, `022`, `023`); `PATCH HTTP 200`, read-back SHA-256 match `True` (`89,690` chars).
-  - **`Web App/to_do.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`):** 40 live-verified entries transitioned `OPEN` -> `VERIFIED_FIXED` including P0 `EXP-WEB-001` (`EXP-WEB-001`, `005`, `011`, `012`, `013`, `015`, `016`, `017`, `018`, `020`, `022`, `025`, `026`, `035`, `037`, `041`, `042`, `044`, `048`, `049`, `051`, `053`, `054`, `055`, `056`, `057`, `058`, `059`, `060`, `061`, `062`, `063`, `064`, `065`, `EXP-IOS-001`, `002`, `004`, `006`, `007`, `008`); `PATCH HTTP 200`, read-back SHA-256 match `True` (`311,647` chars). Total across all 3 trackers: 68 `VERIFIED_FIXED`, 36 `OPEN` (0 `mempool`-owned P0s remaining).
+- Used the authorized 1Password Google Drive service account (`Automation / qucmpljobecvyfnutmgja4hiei`, `nsvx-drive-storage@clone-nsvx.iam.gserviceaccount.com`) via Google Drive API v3 (`supportsAllDrives=true`) to read, update, PATCH (`HTTP 200`), and SHA-256 read-back verify the live historical QA trackers while preserving all original IDs, discovery timestamps, descriptions, and evidence:
+  - **`QA record` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`):** 12 live-verified entries transitioned `OPEN` -> `VERIFIED_FIXED` (`EXP-HP-003`, `007`, `008`, `009`, `012`, `015`, `018`, `019`, `020`, `021`, `022`, `023`); `PATCH HTTP 200`, read-back SHA-256 match `True` (`89,690` chars).
+  - **`QA record` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`):** 40 live-verified entries transitioned `OPEN` -> `VERIFIED_FIXED` including P0 `EXP-WEB-001` (`EXP-WEB-001`, `005`, `011`, `012`, `013`, `015`, `016`, `017`, `018`, `020`, `022`, `025`, `026`, `035`, `037`, `041`, `042`, `044`, `048`, `049`, `051`, `053`, `054`, `055`, `056`, `057`, `058`, `059`, `060`, `061`, `062`, `063`, `064`, `065`, `EXP-IOS-001`, `002`, `004`, `006`, `007`, `008`); `PATCH HTTP 200`, read-back SHA-256 match `True` (`311,647` chars). Total across all 3 trackers: 68 `VERIFIED_FIXED`, 36 `OPEN` (0 `mempool`-owned P0s remaining).
   - Additional live frontend release deployed on `idx1`: `b63c7e8bc` (singular `1 check failed in a row` in `protocol-directory.component.ts` + styled `WatchOnlyDiscoveryComponent` card eliminating raw `-1` indices; `protocol-directory` 44/44 + `portfolio-shell` 12/12 = 56/56 Vitest PASS; initial gzip `487,016 B = 475.6 KiB <= 480 KiB`; live Playwright `/protocols` `hasPluralBug: false`, `overflowX: false`, `pageErrors: []`).
   - Unverified or cross-repo items (`EXP-HP-001`, `EXP-WEB-002`, `EXP-WEB-003`, `EXP-WEB-004`, `EXP-WEB-045`, `EXP-WEB-046`, `EXP-EXT-001..008`, etc.) were intentionally kept `OPEN`.
 
@@ -868,7 +876,7 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
    - **Resume when:** Wallet owner approves and ships the agreed provider contract and host permissions in Universe Wallet MV3.
 
 
-## 16. Execution Handoff (2026-12-06 10:15 UTC - Release `937a1a1c3` Live, Shared Drive Synced to 73/104 `VERIFIED_FIXED`)
+## 16. Execution Handoff (2026-12-06 10:15 UTC - Release `937a1a1c3` Live, historical QA Synced to 73/104 `VERIFIED_FIXED`)
 
 ### 16.1 Completed, Deployed Live on `idx1`, & Independently Verified
 
@@ -885,9 +893,9 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
     - `EXP-WEB-050`: All 9 Portfolio views (`new`, `overview`, `holdings`, `utxos`, `activity`, `reports`, `sources`, `manage`, `settings`) render exactly 1 `<h1>`, 1 `<main>`, and 1 top-level banner landmark with `Skip to main content` link; `[role="tab"]` range selector supports roving `tabindex` (`0`/`-1`) and `ArrowRight` keyboard switching (`30D` -> `90D`); locked vault clears stale `aria-current="page"`.
     - `EXP-WEB-034` partial UI fix verified live (`optionsAlign: flex-end`); empty manual portfolio keeps export buttons disabled until a position is added, so `EXP-WEB-034` remains `OPEN` pending full manual-position export verification.
   - Also probed `GET /api/v1/zcash/protocols/zerdinals?network=mainnet&limit=2&cursor=...` and `&order=newest` live: confirmed `universe-explorer-overlay` ignores `cursor`, `after`, and `order=newest` (returning identical `['1', '2']` sequence items), confirming the Zerdinals cursor part of `EXP-WEB-046` requires an overlay/backend-apis update before frontend cursor controls can advance pages.
-- **Shared Drive QA Trackers Updated & Verified (`73 VERIFIED_FIXED`, `31 OPEN` across 104 IDs):**
-  - Updated `Web App/to_do.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`) via Drive API v3 (`PATCH HTTP 200`, SHA-256 read-back match `c9e40e15c3828836`) for `EXP-WEB-007`, `023`, `030`, `033`, `050`.
-  - Current verified totals: `Homepage/LandingPage/to_do.md` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`) = `20 VERIFIED_FIXED`, `3 OPEN`; `Web App/to_do.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`) = `53 VERIFIED_FIXED`, `20 OPEN`; `Chrome Extension/to_do.md` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`) = `0 VERIFIED_FIXED`, `8 OPEN` (`bitcoinuniverseio/wallet#399`).
+- **historical QA QA Trackers Updated & Verified (`73 VERIFIED_FIXED`, `31 OPEN` across 104 IDs):**
+  - Updated `QA record` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`) via Drive API v3 (`PATCH HTTP 200`, SHA-256 read-back match `c9e40e15c3828836`) for `EXP-WEB-007`, `023`, `030`, `033`, `050`.
+  - Current verified totals: `QA record` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`) = `20 VERIFIED_FIXED`, `3 OPEN`; `QA record` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`) = `53 VERIFIED_FIXED`, `20 OPEN`; `QA record` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`) = `0 VERIFIED_FIXED`, `8 OPEN` (`bitcoinuniverseio/wallet#399`).
 - **PR #197 Comment Posted:** `https://github.com/bitcoinuniverseio/mempool/pull/197#issuecomment-7455706562`.
 
 ### 16.2 Remaining External Blockers & Resume Conditions
@@ -902,7 +910,7 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
 4. **Remaining `mempool`-owned frontend items (`OPEN` for next iteration after CI unblocks or in follow-up pass):**
    - `EXP-WEB-006` (`All chains` BRC-20/Alkanes autocomplete), `EXP-WEB-009`/`010` (Dogecoin bare `koinu/kB` label), `EXP-WEB-024`/`027`/`034` (watch-only discovery source profile + populated manual portfolio CSV/link verification), `EXP-WEB-036` (`/mempool-block/0` Universe Lens filters), `EXP-WEB-043` (deduplicating multichain polling triggers), `EXP-WEB-046` (ZRC-20 Page 2 range label `"Showing 101-173 of 173"`), and `EXP-IOS-005` (native iOS/PWA scope).
 
-## 17. Execution Handoff (2026-12-06 10:28 UTC - Release `1a06e1a1e` Live, Shared Drive Synced to 77/104 `VERIFIED_FIXED`)
+## 17. Execution Handoff (2026-12-06 10:28 UTC - Release `1a06e1a1e` Live, historical QA Synced to 77/104 `VERIFIED_FIXED`)
 
 ### 17.1 Completed, Deployed Live on `idx1`, & Independently Verified
 
@@ -916,10 +924,10 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
     - `EXP-WEB-034`: Populated Manual-only portfolio renders `Manual positions` table in Reports, enables `Download CSV` (`csvDisabled: false`), aligns `.options` `flex-end`, removes `"Load portfolio data first"`, and explains encrypted share vs CSV/PDF export.
     - `EXP-WEB-043`: `/dogecoin/mempool` fires `1x` mempool + `1x` candidate-buckets request with compact formatted bucket fees (`~9,022,556`, `hasRawLongFloat: false`); `/dogecoin/protocols` fires `1x` request; `/zcash/mining` fires `1x` initial dashboard request.
     - `EXP-WEB-046` (frontend ZRC-20 half): `/zcash/protocols/zrc20?page=2` renders `"Showing 101-173 of 173 tokens the authority reports."` (`1x` request) and accepts `?offset=` fallback.
-- **Shared Drive QA Trackers Updated & Verified (`77 VERIFIED_FIXED` / `27 OPEN` across 104 IDs):**
-  - `Homepage/LandingPage/to_do.md` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`): `20 VERIFIED_FIXED`, `3 OPEN`
-  - `Web App/to_do.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`): `57 VERIFIED_FIXED`, `16 OPEN` (`PATCH HTTP 200`, SHA-256 read-back match `dd9ec02ec528ff81`)
-  - `Chrome Extension/to_do.md` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`): `0 VERIFIED_FIXED`, `8 OPEN` (`bitcoinuniverseio/wallet#399`)
+- **historical QA QA Trackers Updated & Verified (`77 VERIFIED_FIXED` / `27 OPEN` across 104 IDs):**
+  - `QA record` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`): `20 VERIFIED_FIXED`, `3 OPEN`
+  - `QA record` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`): `57 VERIFIED_FIXED`, `16 OPEN` (`PATCH HTTP 200`, SHA-256 read-back match `dd9ec02ec528ff81`)
+  - `QA record` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`): `0 VERIFIED_FIXED`, `8 OPEN` (`bitcoinuniverseio/wallet#399`)
 - **PR #197 Comment Posted:** `https://github.com/bitcoinuniverseio/mempool/pull/197#issuecomment-7455875627`.
 
 ### 17.2 Remaining External Blockers (Why Task Is `pending/`)
@@ -942,10 +950,10 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
     - `EXP-WEB-009` (P1 High): Client-side chain switch Bitcoin -> Dogecoin renders immediately (`immediateNotBlank: true`) with zero leaked Bitcoin batch polling (`leakedBitcoinBatch: 0`).
     - `EXP-WEB-024`: Onboarding textarea carries `id="onboarding-material"`, label, and placeholders; vault remains unlocked across in-session `/portfolio/new` navigation (`lockedOnReturn: false`).
     - Partial live verification recorded on `EXP-WEB-003` (confirmed `/tx/` has `hasRbfUnavailableBanner: false`), `EXP-WEB-014` (`Inscription` pill white `rgb(255, 255, 255)` on `rgb(196, 0, 89)` + 46-cube block ribbon), and `EXP-WEB-019` (direct `/zcash/tx/:txid` load renders `textLen: 1575`, `hasConfirmed: true`, `hasMayNeverConfirm: false`).
-- **Shared Drive QA Trackers Updated & Verified (`81 VERIFIED_FIXED` / `23 OPEN` across 104 IDs):**
-  - `Homepage/LandingPage/to_do.md` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`): `20 VERIFIED_FIXED`, `3 OPEN`
-  - `Web App/to_do.md` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`): `61 VERIFIED_FIXED`, `12 OPEN` (`PATCH HTTP 200`, SHA-256 read-back match `f64281c3c9668e94`)
-  - `Chrome Extension/to_do.md` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`): `0 VERIFIED_FIXED`, `8 OPEN` (`bitcoinuniverseio/wallet#399`)
+- **historical QA QA Trackers Updated & Verified (`81 VERIFIED_FIXED` / `23 OPEN` across 104 IDs):**
+  - `QA record` (`1q97QsEDoEhqQ75HxpVPHaxfmilGpFnGT`): `20 VERIFIED_FIXED`, `3 OPEN`
+  - `QA record` (`1CZLCv60yaYKuhYs7SOOhpk8bKM9WIlYA`): `61 VERIFIED_FIXED`, `12 OPEN` (`PATCH HTTP 200`, SHA-256 read-back match `f64281c3c9668e94`)
+  - `QA record` (`1r2heGmshHzIUAdK49TIeBUT2qHYyq2mw`): `0 VERIFIED_FIXED`, `8 OPEN` (`bitcoinuniverseio/wallet#399`)
 - **PR #197 Comment Posted:** `https://github.com/bitcoinuniverseio/mempool/pull/197#issuecomment-7456117513`.
 
 ### 18.2 Remaining External Blockers (Zero Actionable `mempool`-Owned Defects Remain)
@@ -954,3 +962,34 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
 2. **External `backend-apis` / `universe-explorer-overlay` / indexer fleet (`14 OPEN` items):** `EXP-HP-001`, `EXP-HP-004`, `EXP-HP-013`, `EXP-WEB-002`, `EXP-WEB-003` (503 observers), `EXP-WEB-004`, `EXP-WEB-014` (ord lag), `EXP-WEB-019`, `EXP-WEB-021`, `EXP-WEB-029`, `EXP-WEB-032`, `EXP-WEB-039`, `EXP-WEB-045`, and Zerdinals `?cursor=`/`?order=newest` forwarding in `EXP-WEB-046`.
 3. **External Wallet Extension Approval (`8 OPEN` items):** `EXP-EXT-001..008` in `bitcoinuniverseio/wallet#399`.
 4. **Native iOS App Scope (`1 OPEN` item):** `EXP-IOS-005` (outside the `mempool` web repository).
+
+## QA evidence for findings covered by this task
+
+- `EXP-EXT-001` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/chrome-extension.md#L8)
+- `EXP-EXT-002` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/chrome-extension.md#L33)
+- `EXP-EXT-003` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/chrome-extension.md#L56)
+- `EXP-EXT-004` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/chrome-extension.md#L80)
+- `EXP-EXT-005` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/chrome-extension.md#L105)
+- `EXP-EXT-006` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/chrome-extension.md#L126)
+- `EXP-EXT-007` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/chrome-extension.md#L148)
+- `EXP-EXT-008` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/chrome-extension.md#L177)
+- `EXP-HP-001` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/homepage.md#L7)
+- `EXP-HP-004` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/homepage.md#L73)
+- `EXP-HP-013` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/homepage.md#L274)
+- `EXP-IOS-005` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L1342)
+- `EXP-IOS-008` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L1411)
+- `EXP-WEB-002` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L33)
+- `EXP-WEB-003` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L62)
+- `EXP-WEB-004` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L87)
+- `EXP-WEB-019` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L436)
+- `EXP-WEB-021` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L488)
+- `EXP-WEB-022` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L510)
+- `EXP-WEB-029` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L682)
+- `EXP-WEB-035` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L832)
+- `EXP-WEB-039` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L927)
+- `EXP-WEB-045` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L1084)
+- `EXP-WEB-046` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L1110)
+- `EXP-WEB-057` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L1594)
+- `EXP-WEB-063` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L1756)
+- `EXP-WEB-064` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L1783)
+- `EXP-WEB-065` · [QA report 1](https://github.com/bitcoinuniverseio/prompts/blob/fd5fb610f57409bcf6556dda4aaa9d006d518f9f/findings/explorer.bitcoinuniverse.io/web.md#L1813)
