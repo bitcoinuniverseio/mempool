@@ -1,4 +1,4 @@
-# CLAUDE.md — canonical source
+# CLAUDE.md | Universe instructions
 
 Read and follow the current canonical instructions before working: https://github.com/bitcoinuniverseio/prompts/blob/main/CLAUDE.md
 
