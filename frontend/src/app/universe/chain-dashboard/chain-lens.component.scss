@@ -72,8 +72,13 @@
 .lens-canvas {
   position: relative;
   aspect-ratio: 16 / 10;
+
+  @media (min-width: 992px) {
+    aspect-ratio: 3 / 1;
+  }
   min-height: 240px;
-  max-height: 440px;
+  max-height: 340px;
+  border-radius: var(--u-radius-md);
   max-width: 100%;
   overflow: hidden;
   contain: layout style;

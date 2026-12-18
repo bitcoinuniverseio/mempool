@@ -51,6 +51,15 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   connectionState$: Observable<number>;
   navCollapsed = false;
   isMobile = window.innerWidth <= 767.98;
+
+  /** The bottom bar opens More upwards; the desktop bar opens it downwards. */
+  chainLogo(chain: ExplorerChain): string {
+    return chain === 'bitcoin' ? '/resources/universe/chains/bitcoin.svg' : `/resources/universe/chains/${chain}.png`;
+  }
+
+  get morePlacement(): string {
+    return window.innerWidth >= 992 ? 'bottom-end' : 'top-end';
+  }
   officialMempoolSpace = this.stateService.env.OFFICIAL_MEMPOOL_SPACE;
   officialMempoolSpaceBuild = this.stateService.isMempoolSpaceBuild;
   urlLanguage: string;

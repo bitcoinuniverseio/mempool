@@ -503,10 +503,21 @@
   @media (min-width: 992px) {
     gap: var(--u-space-5);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "fees diff"
+      "lens flow"
+      "proto proto"
+      "rbf recent";
 
-    // The Lens is the tallest thing here and the reason to come back, so it
-    // holds a column rather than being cropped into a row.
-    .panel-lens { grid-row: span 2; }
+    // Panels are paired by height: the two short figure panels, the Lens with
+    // the mempool chart, then the two six-row tables.
+    .panel-fees { grid-area: fees; }
+    .panel-lens { grid-area: lens; }
+    .panel-difficulty { grid-area: diff; }
+    .panel-protocols { grid-area: proto; }
+    .panel-replacements { grid-area: rbf; }
+    .panel-recent { grid-area: recent; }
+    .panel-flow { grid-area: flow; }
   }
 }
 
@@ -514,6 +525,7 @@
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
   border-radius: var(--u-radius-lg);
+  box-shadow: var(--u-shadow-sm);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -867,5 +879,34 @@
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
+  }
+}
+
+// Block size: the figure first, the fill as a slim meter beneath it. A full
+// pink slab with an 8px caption under it read as an error bar.
+.lastest-blocks-table .table-cell-size .progress {
+  background: var(--u-surface-inset);
+  border-radius: var(--u-radius-pill);
+  height: 6px;
+  margin-bottom: 0 !important;
+  margin-top: 20px;
+  max-width: 160px;
+  overflow: visible;
+  position: relative;
+
+  .progress-bar {
+    border-radius: var(--u-radius-pill);
+  }
+
+  .progress-text {
+    color: var(--u-text-secondary);
+    font-size: var(--u-text-xs);
+    font-variant-numeric: tabular-nums;
+    left: 0;
+    line-height: 1;
+    position: absolute;
+    text-align: left;
+    top: -16px;
+    width: auto;
   }
 }

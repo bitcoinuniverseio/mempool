@@ -21,75 +21,71 @@
 
     <ng-container *ngSwitchCase="'ready'">
 
-      <header class="page-head">
-        <div class="title-block">
-          <nav class="crumbs">
-            <a [routerLink]="['/protocols' | relativeUrl]" i18n="universe.detail.crumb">Protocols</a>
-          </nav>
-          <h1>
-            <span class="head-mark" aria-hidden="true" [ngClass]="logoFor(vm.protocol) ? 'tile-' + logoFor(vm.protocol).tile : 'monogram'">
-              <img *ngIf="logoFor(vm.protocol) as logo" [src]="logo.src" alt="" width="34" height="34" decoding="async">
-              <ng-container *ngIf="!logoFor(vm.protocol)">{{ monogram(vm.protocol) }}</ng-container>
-            </span>
-            {{ vm.protocol.displayName }}
-            <!--
-              Availability first: what the authority can answer for right now.
-              The release status follows as a qualifier, never as the headline.
-            -->
-            <span class="universe-chip" [ngClass]="'state-' + availabilityTone(vm.availability)">{{ availabilityLabel(vm.availability) }}</span>
-          </h1>
-          <p class="summary">{{ vm.copy.summary }}</p>
-        </div>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a [routerLink]="['/protocols' | relativeUrl]" i18n="universe.detail.crumb">Protocols</a>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <span aria-current="page">{{ vm.protocol.displayName }}</span>
+      </nav>
 
-        <div class="head-actions">
-          <button type="button" class="pin" [class.pinned]="vm.pinned"
-                  [attr.aria-pressed]="vm.pinned"
-                  (click)="togglePin(vm.protocol.id)">
-            <ng-container *ngIf="vm.pinned; else notPinned" i18n="universe.detail.unpin">Unpin</ng-container>
-            <ng-template #notPinned><ng-container i18n="universe.detail.pin">Pin to my filters</ng-container></ng-template>
-          </button>
+      <header class="detail-hero">
+        <span class="head-mark" aria-hidden="true" [ngClass]="logoFor(vm.protocol) ? 'tile-' + logoFor(vm.protocol).tile : 'monogram'">
+          <img *ngIf="logoFor(vm.protocol) as logo" [src]="logo.src" alt="" width="48" height="48" decoding="async">
+          <ng-container *ngIf="!logoFor(vm.protocol)">{{ monogram(vm.protocol) }}</ng-container>
+        </span>
+        <div class="detail-hero-text">
+          <h1>{{ vm.protocol.displayName }}</h1>
+          <p class="detail-status">
+            <span class="status-pill" [ngClass]="'state-' + availabilityTone(vm.availability)">
+              <span class="status-dot" aria-hidden="true"></span>{{ availabilityLabel(vm.availability) }}
+            </span>
+            <span class="status-note" *ngIf="limitation(vm) as note">{{ note }}</span>
+          </p>
         </div>
+        <button type="button" class="pin" [class.pinned]="vm.pinned"
+                [attr.aria-pressed]="vm.pinned"
+                [attr.title]="vm.pinned ? 'Remove from your filters' : 'Add to your filters'"
+                (click)="togglePin(vm.protocol.id)">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" [attr.fill]="vm.pinned ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          <ng-container *ngIf="vm.pinned; else notPinned" i18n="universe.detail.unpin">Saved</ng-container>
+          <ng-template #notPinned><ng-container i18n="universe.detail.pin">Save</ng-container></ng-template>
+        </button>
       </header>
 
       <div class="grid">
 
-        <section class="panel actions" aria-labelledby="detail-actions-heading">
-          <h2 id="detail-actions-heading" i18n="universe.detail.actions-title">Actions it creates</h2>
-          <ul class="action-list">
-            <li *ngFor="let action of vm.copy.actions">{{ action }}</li>
-          </ul>
+        <section class="panel about" aria-labelledby="detail-about-heading">
+          <h2 id="detail-about-heading" i18n="universe.detail.about-title">About</h2>
+          <p class="summary">{{ vm.copy.summary }}</p>
+          <p class="how" *ngIf="vm.copy.howToRead">{{ vm.copy.howToRead }}</p>
         </section>
 
-        <section class="panel authority" aria-labelledby="detail-authority-heading">
-          <h2 id="detail-authority-heading" i18n="universe.detail.authority-title">Status</h2>
+        <section class="panel facts" aria-label="Facts">
           <dl>
-            <dt i18n="universe.detail.field-chain">Chain</dt>
-            <dd>{{ vm.protocol.chain }}</dd>
-
-            <dt i18n="universe.detail.field-authority">Index</dt>
-            <dd>{{ vm.protocol.indexerAuthority || notConfiguredLabel }}</dd>
-
-            <ng-container *ngIf="vm.source?.checkpoint as checkpoint">
-              <dt i18n="universe.detail.field-checkpoint">{{ vm.availability === 'available' ? 'Verified to' : 'Indexed to' }}</dt>
-              <dd>
-                <ng-container i18n="universe.detail.checkpoint-height">Block {{ checkpoint.heightAtomic }}</ng-container>
+            <div class="fact">
+              <dt i18n="universe.detail.field-chain">Chain</dt>
+              <dd class="fact-chain">
+                <img [src]="vm.protocol.chain === 'bitcoin' ? '/resources/universe/chains/bitcoin.svg' : '/resources/universe/chains/' + vm.protocol.chain + '.png'" alt="" width="20" height="20">
+                {{ vm.protocol.chain | titlecase }}
               </dd>
-            </ng-container>
-
+            </div>
+            <div class="fact" *ngIf="vm.copy.actions?.length">
+              <dt i18n="universe.detail.actions-title">Actions</dt>
+              <dd>
+                <ul class="action-list">
+                  <li *ngFor="let action of vm.copy.actions">{{ action }}</li>
+                </ul>
+              </dd>
+            </div>
+            <div class="fact" *ngIf="vm.source?.checkpoint as checkpoint">
+              <dt i18n="universe.detail.field-checkpoint">Up to block</dt>
+              <dd>
+                <a [routerLink]="['/block' | relativeUrl, checkpoint.heightAtomic]">{{ checkpoint.heightAtomic | number }}</a>
+              </dd>
+            </div>
           </dl>
         </section>
 
       </div>
-
-      <section class="panel limitation" *ngIf="limitation(vm) as note" aria-labelledby="detail-limits-heading">
-        <h2 id="detail-limits-heading" i18n="universe.detail.limits-title">Availability</h2>
-        <p>{{ note }}</p>
-      </section>
-
-      <details class="panel how-to-read" *ngIf="vm.copy.howToRead">
-        <summary i18n="universe.detail.read-title">How to read it</summary>
-        <p>{{ vm.copy.howToRead }}</p>
-      </details>
 
       <section class="panel live" *ngIf="vm.live && vm.onThisChain" aria-labelledby="detail-live-heading">
         <h2 id="detail-live-heading" i18n="universe.detail.live-title">Live activity</h2>

@@ -45,9 +45,23 @@
   .dash-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 
-    // An odd panel count would leave the last one beside an empty cell.
-    .panel:last-child:nth-child(odd) {
+    // Fees and the waiting set pair up first; the Lens then takes the full
+    // row so the treemap reads wide instead of towering beside short panels.
+    > .panel {
+      order: 4;
+    }
+
+    > .panel:first-child {
+      order: 1;
+    }
+
+    > .mempool-panel {
+      order: 2;
+    }
+
+    > .lens-panel {
       grid-column: 1 / -1;
+      order: 3;
     }
   }
 }
@@ -321,4 +335,62 @@
   &[open] > summary {
     margin-bottom: var(--u-space-3);
   }
+}
+
+// Phones: drop the column the block cube already shows, so height, fees and
+// miner fit the card without a sideways scroll.
+@media (max-width: 575.98px) {
+  .col-optional {
+    display: none;
+  }
+
+  .table-wrap tbody td {
+    vertical-align: middle;
+  }
+}
+
+// The chain's own mark and name, large, instead of a coloured dot and a
+// status rail: what chain this is should be the only thing said up here.
+.chain-hero {
+  align-items: center;
+  display: flex;
+  gap: var(--u-space-4);
+  margin: var(--u-space-2) 0 var(--u-space-5);
+
+  h1 {
+    color: var(--u-text-primary);
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin: 0;
+  }
+}
+
+.chain-hero-logo {
+  border-radius: 50%;
+  box-shadow: var(--u-shadow-md);
+  flex: none;
+  height: 56px;
+  width: 56px;
+}
+
+.chain-hero-lede {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--u-text-base);
+  gap: var(--u-space-2);
+  margin: var(--u-space-1) 0 0;
+}
+
+.chain-hero-ticker {
+  background: var(--u-surface-inset);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-text-primary);
+  font-family: var(--u-font-data);
+  font-size: var(--u-text-xs);
+  font-weight: var(--u-weight-semibold);
+  padding: 2px 8px;
 }

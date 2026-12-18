@@ -1,5 +1,7 @@
 <app-indexing-progress *ngIf="showLoadingIndicator"></app-indexing-progress>
 
+<app-home-hero *ngIf="showHero"></app-home-hero>
+
 <ng-container *ngIf="specialEvent">
   <div class="pyro">
     <div class="inner a"></div>
@@ -46,9 +48,10 @@
       (mempoolOffsetChange)="onMempoolOffsetChange($event)"
     ></app-blockchain>
   </div>
-  <div class="reset-scroll" [class.hidden]="pageIndex === 0" (click)="resetScroll()">
-    <fa-icon [icon]="['fas', 'circle-left']" [fixedWidth]="true"></fa-icon>
-  </div>
+  <button type="button" class="reset-scroll" [class.hidden]="pageIndex === 0" [attr.tabindex]="pageIndex === 0 ? -1 : null"
+          (click)="resetScroll()" aria-label="Back to latest blocks" i18n-aria-label="blockchain.back-to-latest" title="Back to latest blocks" i18n-title="blockchain.back-to-latest">
+    <fa-icon [icon]="['fas', 'arrow-left']" [fixedWidth]="true"></fa-icon>
+  </button>
 </div>
 
 <ng-container *serverOnly>

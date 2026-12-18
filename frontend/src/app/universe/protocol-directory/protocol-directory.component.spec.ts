@@ -112,7 +112,7 @@ describe('ProtocolDirectoryComponent availability', () => {
 
   it('calls a protocol readable only when its authority is ready with a checkpoint', () => {
     expect(subject.availability(readable, sourcesWith(source()))).toBe('available');
-    expect(subject.availabilityLabel('available')).toBe('Readable now');
+    expect(subject.availabilityLabel('available')).toBe('Live');
     expect(subject.isLive(readable, sourcesWith(source()))).toBe(true);
   });
 

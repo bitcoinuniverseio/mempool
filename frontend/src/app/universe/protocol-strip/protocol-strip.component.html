@@ -2,8 +2,9 @@
   <div class="strip-head">
     <h2 class="strip-title">
       <span i18n="universe.strip.title">Protocols</span>
-      <span class="strip-state" [ngClass]="'state-' + vm.observation" role="img"
-        [attr.aria-label]="stateLabel(vm.observation)" [attr.title]="stateLabel(vm.observation)"></span>
+      <span class="strip-state" [ngClass]="'state-' + vm.observation" *ngIf="vm.observation === 'observed'">
+        <span class="strip-state-dot" aria-hidden="true"></span>{{ stateLabel(vm.observation) }}
+      </span>
     </h2>
     <a class="strip-link" [routerLink]="['/protocols' | relativeUrl]" i18n="universe.strip.all">View all</a>
   </div>
@@ -14,11 +15,14 @@
     <li *ngFor="let entry of vm.entries; trackBy: trackByEntry">
       <a class="strip-tile" [routerLink]="['/protocols' | relativeUrl, entry.protocolId]">
         <span class="strip-mark" [ngClass]="entry.logo ? 'tile-' + entry.logo.tile : 'monogram protocol-' + entry.protocolId" aria-hidden="true">
-          <img *ngIf="entry.logo as logo" [src]="logo.src" alt="" width="28" height="28" loading="lazy" decoding="async">
+          <img *ngIf="entry.logo as logo" [src]="logo.src" alt="" width="32" height="32" loading="lazy" decoding="async">
           <ng-container *ngIf="!entry.logo">{{ entry.monogram }}</ng-container>
         </span>
-        <span class="strip-name">{{ entry.displayName }}</span>
-        <span class="strip-count" *ngIf="entry.count !== null" [class.zero]="!entry.count">{{ entry.count | number }}</span>
+        <span class="strip-text">
+          <span class="strip-name">{{ entry.displayName }}</span>
+          <span class="strip-count" *ngIf="entry.count">{{ entry.count | number }} <span i18n="universe.strip.recent">recent</span></span>
+        </span>
+        <svg class="strip-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </a>
     </li>
   </ul>

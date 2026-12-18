@@ -1,6 +1,5 @@
 
 <div class="dashboard" *ngIf="(network$ | async) !== 'liquid'; else liquidDashboard">
-  <h1 class="sr-only" i18n="dashboard.page-heading">Bitcoin Mempool and Blockchain Explorer</h1>
   <!-- Rendered only when live data never arrived: the panel explains the
        skeletons below it instead of leaving them unexplained. -->
   @if (liveFeed$ | async; as liveFeed) {
@@ -26,8 +25,8 @@
     <!-- The signature view: the next block as it is actually being built. -->
     <section class="panel panel-lens" aria-labelledby="panel-lens-title">
       <div class="panel-head">
-        <h2 class="panel-title" id="panel-lens-title" i18n="dashboard.universe-lens">Universe Lens</h2>
-        <a class="panel-link" [routerLink]="['/mempool-block/0' | relativeUrl]" i18n="dashboard.open-projected-block">Open this block</a>
+        <h2 class="panel-title" id="panel-lens-title" i18n="dashboard.universe-lens">Next block</h2>
+        <a class="panel-link" [routerLink]="['/mempool-block/0' | relativeUrl]" i18n="dashboard.open-projected-block">Open</a>
       </div>
 
       <div class="lens-filters" role="radiogroup" i18n-aria-label="dashboard.lens-choose" aria-label="Choose a lens">
@@ -65,10 +64,10 @@
     <!-- How much is waiting, and how fast more is arriving. -->
     <section class="panel panel-flow" aria-labelledby="panel-flow-title">
       <div class="panel-head">
-        <h2 class="panel-title" id="panel-flow-title" i18n="dashboard.mempool-now">Waiting to confirm</h2>
+        <h2 class="panel-title" id="panel-flow-title" i18n="dashboard.mempool-now">Unconfirmed transactions</h2>
       </div>
       <ng-container *ngTemplateOutlet="mempoolTable; context: { $implicit: mempoolInfoData }"></ng-container>
-      <h3 class="panel-subtitle" i18n="dashboard.incoming-transactions">Incoming transactions</h3>
+      <h3 class="panel-subtitle" i18n="dashboard.incoming-transactions">Incoming per second</h3>
       <div class="mempool-graph" *ngIf="(mempoolStats$ | async) as mempoolStats">
         <app-incoming-transactions-graph
           [height]="incomingGraphHeight"
@@ -166,7 +165,7 @@
     <!-- Arriving now. -->
     <section class="panel panel-recent" aria-labelledby="panel-recent-title">
       <div class="panel-head">
-        <h2 class="panel-title" id="panel-recent-title" i18n="dashboard.recent-transactions">Arriving now</h2>
+        <h2 class="panel-title" id="panel-recent-title" i18n="dashboard.recent-transactions">Latest transactions</h2>
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="panel-recent-title">
         <table class="table latest-transactions">
@@ -316,7 +315,7 @@
   <div class="mempool-info-data">
     <div class="item">
       <h5 *ngIf="!mempoolInfoData.value || mempoolInfoData.value.memPoolInfo.mempoolminfee === mempoolInfoData.value.memPoolInfo.minrelaytxfee || (stateService.env.BASE_MODULE === 'liquid' && mempoolInfoData.value.memPoolInfo.mempoolminfee === 0.000001) else purgingText" class="card-title" i18n="dashboard.minimum-fee|Minimum mempool fee">Minimum fee</h5>
-      <ng-template #purgingText><h5 class="card-title" i18n="dashboard.purging|Purgin below fee">Purging</h5></ng-template>
+      <ng-template #purgingText><h5 class="card-title" i18n="dashboard.minimum-fee|Minimum mempool fee">Minimum fee</h5></ng-template>
       <p class="card-text" *ngIf="(isLoadingWebSocket$ | async) === false && mempoolInfoData.value; else loading">
         <ng-template [ngIf]="mempoolInfoData.value.memPoolInfo.mempoolminfee !== mempoolInfoData.value.memPoolInfo.minrelaytxfee">&lt; </ng-template><app-fee-rate [fee]="mempoolInfoData.value.memPoolInfo.mempoolminfee * 100000"></app-fee-rate>
       </p>

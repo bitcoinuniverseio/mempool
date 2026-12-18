@@ -190,8 +190,13 @@ footer {
 // --- Build line ------------------------------------------------------------
 
 .footer-build {
+  align-items: center;
   border-top: 1px solid var(--u-divider);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-2) var(--u-space-5);
   grid-column: 1 / -1;
+  justify-content: space-between;
   padding-top: var(--u-space-4);
 
   p {
@@ -202,10 +207,19 @@ footer {
 
   a {
     color: var(--u-text-secondary);
-    font-family: var(--u-font-data);
 
     &:hover {
       color: var(--u-brand);
     }
   }
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-4);
+}
+
+.footer-version a {
+  font-family: var(--u-font-data);
 }

@@ -8,6 +8,7 @@ import { Subject } from 'rxjs';
 import { SourcesComponent } from './sources.component';
 import { PortfolioV2ApiService } from '../data/portfolio-v2-api.service';
 import { PortfoliosStore } from '../stores/portfolios.store';
+import { PortfolioSessionService } from '../stores/session.service';
 import { accountReadScope } from '../data/account-read-scope';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting()));
@@ -19,7 +20,7 @@ function fixture() {
   const api = { getCoverage$: vi.fn((chain, network, address) => {
     const subject = new Subject<any>(); requests.push({ chain, network, address, subject }); return subject;
   }) };
-  TestBed.configureTestingModule({ providers: [{ provide: PortfoliosStore, useValue: { activePortfolio } }, { provide: PortfolioV2ApiService, useValue: api }] });
+  TestBed.configureTestingModule({ providers: [{ provide: PortfoliosStore, useValue: { activePortfolio } }, { provide: PortfolioSessionService, useValue: { valuesHidden: signal(false), identifiersHidden: signal(false) } }, { provide: PortfolioV2ApiService, useValue: api }] });
   TestBed.overrideComponent(SourcesComponent, { set: { template: '', imports: [] } });
   const view = TestBed.createComponent(SourcesComponent); view.detectChanges();
   return { view, component: view.componentInstance, activePortfolio, requests };

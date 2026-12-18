@@ -19,6 +19,8 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
   private momentumFrame: number | null = null;
   private momentumRevision = 0;
   @Input() showLoadingIndicator = false;
+  /** Set by the home route only: the hero sits above the block timeline. */
+  showHero = false;
 
   interval = 60;
   colors = [chartChrome().series[0], chartChrome().surface];
@@ -73,6 +75,7 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
   }
 
   ngOnInit() {
+    this.showHero = !!this.route.snapshot?.data?.['homeHero'];
     handleDemoRedirect(this.route, this.router);
 
     this.firstPageWidth = 40 + (this.blockWidth * this.dynamicBlocksAmount);

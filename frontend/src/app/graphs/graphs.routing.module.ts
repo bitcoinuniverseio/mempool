@@ -179,6 +179,7 @@ const routes: Routes = [
       {
         path: '',
         component: StartComponent,
+        data: { homeHero: !isCustomized },
         children: [{
           path: '',
           component: isCustomized ? CustomDashboardComponent : DashboardComponent,

@@ -433,6 +433,47 @@
 
 .nav-item-more {
   display: none;
+
+  @media (min-width: 992px) {
+    display: block;
+
+    .nav-icon { display: none; }
+    .nav-chevron { display: block; opacity: 0.7; }
+  }
+}
+
+.nav-chevron { display: none; }
+
+// Bootstrap's caret on the More toggle duplicated the chevron.
+.nav-item-more > .nav-link.dropdown-toggle::after {
+  border: 0;
+  content: none;
+}
+
+// Secondary destinations live under More at every width, so the bar keeps
+// the five that matter and nothing wraps to a second row.
+.nav-item-overflow {
+  display: none !important;
+}
+
+@media (min-width: 992px) {
+  .mobile-nav-more-menu {
+    background: var(--u-surface-raised);
+    border: 1px solid var(--u-border);
+    border-radius: var(--u-radius-md);
+    box-shadow: var(--u-shadow-lg);
+    min-width: 220px;
+    padding: var(--u-space-2);
+
+    .dropdown-item {
+      border-radius: var(--u-radius-sm);
+      color: var(--u-text-primary);
+      font-size: var(--u-text-sm);
+      padding: var(--u-space-2) var(--u-space-3);
+    }
+
+    .more-mobile-only { display: none; }
+  }
 }
 
 .nav-link {
@@ -676,22 +717,6 @@ main {
     min-height: 100lvh;
   }
 }
-.chain-option-title {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.chain-option-detail {
-  grid-column: 1 / -1;
-  overflow-wrap: anywhere;
-}
-
-.chain-health-error {
-  padding: var(--u-space-3);
-  color: var(--u-text-primary);
-  white-space: normal;
-}
-
 .skip-to-main {
   position: absolute;
   left: -9999px;

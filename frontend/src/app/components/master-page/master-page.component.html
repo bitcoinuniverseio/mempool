@@ -25,11 +25,7 @@
         [attr.aria-label]="'Blockchain: ' + chainName(activeChain) + ', ' + chainState(chainCapability(capabilities, activeChain))"
         [attr.title]="chainName(activeChain) + ' · ' + chainState(chainCapability(capabilities, activeChain))">
         <span class="chain-logo" [ngClass]="'chain-logo-' + activeChain" aria-hidden="true">
-          @if (activeChain === 'bitcoin') {
-            <app-svg-images name="bitcoin" width="22" height="22" viewBox="0 0 65 65"></app-svg-images>
-          } @else {
-            {{ chainTicker(activeChain).charAt(0) }}
-          }
+          <img [src]="chainLogo(activeChain)" alt="" width="22" height="22" decoding="async">
         </span>
         <span class="chain-name">{{ chainName(activeChain) }}</span>
         <span class="chain-dot" [ngClass]="'chain-dot-' + chainStateTone(chainCapability(capabilities, activeChain))" aria-hidden="true"></span>
@@ -38,12 +34,11 @@
       <div ngbDropdownMenu class="chain-menu" [ngClass]="{'dropdown-menu-right': isMobile}">
         <button ngbDropdownItem type="button" *ngFor="let chain of explorerChains" class="chain-option"
           [class.active]="activeChain === chain" (click)="switchChain(chain); chainMenu.close()">
-          <span class="chain-option-title">{{ chainName(chain) }} / {{ chainTicker(chain) }} · {{ chainNetwork(chain) }}</span>
-          <span class="chain-option-state">{{ chainState(chainCapability(capabilities, chain)) }}</span>
-          <span class="chain-option-detail">{{ chainDetail(chainCapability(capabilities, chain)) }}</span>
+          <img class="chain-option-logo" [src]="chainLogo(chain)" alt="" width="28" height="28" decoding="async">
+          <span class="chain-option-title">{{ chainName(chain) }}</span>
+          <span class="chain-option-ticker">{{ chainTicker(chain) }}</span>
+          <svg *ngIf="activeChain === chain" class="chain-option-check" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>
         </button>
-        <p class="chain-health-error" role="status" *ngIf="(chainHealth$ | async)?.error as error">{{ error }}</p>
-        <app-chain-health-details [capability]="chainCapability(capabilities, activeChain)"></app-chain-health-details>
       </div>
     </div>
 
@@ -154,30 +149,13 @@
           <span class="nav-label" i18n="master-page.nav-protocols">Protocols</span>
         </a>
       </li>
-      <li class="nav-item nav-item-more" routerLinkActive="active" ngbDropdown placement="top-end">
-        <button type="button" class="nav-link" ngbDropdownToggle aria-label="More sections">
-          <span class="nav-icon"><app-svg-images name="nav-cubes" width="21.59" height="100%"></app-svg-images></span>
-          <span class="nav-label" i18n="@@universe.nav.more">More</span>
-        </button>
-        <div ngbDropdownMenu class="mobile-nav-more-menu">
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/data" (click)="collapse()" i18n="@@universe.nav.data">Data</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/tools/workbench" (click)="collapse()" i18n="@@universe.nav.tools">Tools</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/portfolio" (click)="collapse()" i18n="master-page.nav-portfolio">Portfolio</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/saved" (click)="collapse()" i18n="@@universe.nav.saved">Saved</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/agents" (click)="collapse()" i18n="@@universe.footer.agents-mcp">Agents &amp; MCP</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/system-status" (click)="collapse()" i18n="@@universe.footer.system-status">System status</a>
-          <a ngbDropdownItem *ngIf="activeChain === 'bitcoin' && stateService.networkSupportsLightning()" [routerLink]="['/lightning' | relativeUrl]" (click)="collapse()" i18n="master-page.nav-lightning">Lightning</a>
-          <a ngbDropdownItem [routerLink]="activeChain === 'bitcoin' ? ('/graphs' | relativeUrl) : chainRoute('graphs')" (click)="collapse()" i18n="master-page.nav-graphs">Charts</a>
-          <a ngbDropdownItem [routerLink]="activeChain === 'bitcoin' ? ('/docs' | relativeUrl) : chainRoute('docs')" (click)="collapse()" i18n="master-page.nav-docs">Docs</a>
-        </div>
-      </li>
-      <li class="nav-item" routerLinkActive="active" id="btn-universe-data" *ngIf="network.val === ''">
+      <li class="nav-item nav-item-overflow" routerLinkActive="active" id="btn-universe-data" *ngIf="network.val === ''">
         <a class="nav-link" routerLink="/data" (click)="collapse()">
           <span class="nav-icon"><app-svg-images name="nav-book" width="21.59" height="100%"></app-svg-images></span>
           <span class="nav-label" i18n="@@universe.nav.data">Data</span>
         </a>
       </li>
-      <li class="nav-item" routerLinkActive="active" id="btn-universe-tools" *ngIf="network.val === ''">
+      <li class="nav-item nav-item-overflow" routerLinkActive="active" id="btn-universe-tools" *ngIf="network.val === ''">
         <a class="nav-link" routerLink="/tools/workbench" (click)="collapse()">
           <span class="nav-icon"><app-svg-images name="nav-pickaxe" width="21.59" height="100%"></app-svg-images></span>
           <span class="nav-label" i18n="@@universe.nav.tools">Tools</span>
@@ -189,13 +167,13 @@
           <span class="nav-label" i18n="master-page.nav-portfolio">Portfolio</span>
         </a>
       </li>
-      <li class="nav-item" routerLinkActive="active" id="btn-lightning" *ngIf="activeChain === 'bitcoin' && stateService.networkSupportsLightning()">
+      <li class="nav-item nav-item-overflow" routerLinkActive="active" id="btn-lightning" *ngIf="activeChain === 'bitcoin' && stateService.networkSupportsLightning()">
         <a class="nav-link" [routerLink]="['/lightning' | relativeUrl]" (click)="collapse()">
           <span class="nav-icon"><app-svg-images name="nav-bolt" width="21.59" height="100%"></app-svg-images></span>
           <span class="nav-label" i18n="master-page.nav-lightning">Lightning</span>
         </a>
       </li>
-      <li class="nav-item" routerLinkActive="active" id="btn-graphs">
+      <li class="nav-item nav-item-overflow" routerLinkActive="active" id="btn-graphs">
         <a class="nav-link" [routerLink]="activeChain === 'bitcoin' ? ('/graphs' | relativeUrl) : chainRoute('graphs')" (click)="collapse()">
           <span class="nav-icon"><app-svg-images name="nav-chart-area" width="21.59" height="100%"></app-svg-images></span>
           <span class="nav-label" i18n="master-page.nav-graphs">Charts</span>
@@ -204,11 +182,29 @@
       <!-- Docs stays inside the selected chain: a Dogecoin reader who opens
            Docs gets Dogecoin documentation, never the Bitcoin manual wearing
            the chain's name. -->
-      <li class="nav-item nav-item-secondary" routerLinkActive="active" id="btn-docs">
+      <li class="nav-item nav-item-secondary nav-item-overflow" routerLinkActive="active" id="btn-docs">
         <a class="nav-link" [routerLink]="activeChain === 'bitcoin' ? ('/docs' | relativeUrl) : chainRoute('docs')" (click)="collapse()">
           <span class="nav-icon"><app-svg-images name="nav-book" width="21.59" height="100%"></app-svg-images></span>
           <span class="nav-label" i18n="master-page.nav-docs">Docs</span>
         </a>
+      </li>
+      <li class="nav-item nav-item-more" routerLinkActive="active" ngbDropdown [placement]="morePlacement">
+        <button type="button" class="nav-link" ngbDropdownToggle aria-label="More sections">
+          <span class="nav-icon"><app-svg-images name="nav-cubes" width="21.59" height="100%"></app-svg-images></span>
+          <span class="nav-label" i18n="@@universe.nav.more">More</span>
+          <svg class="nav-chevron" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div ngbDropdownMenu class="mobile-nav-more-menu">
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/data" (click)="collapse()" i18n="@@universe.nav.data">Data</a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/tools/workbench" (click)="collapse()" i18n="@@universe.nav.tools">Tools</a>
+          <a ngbDropdownItem class="more-mobile-only" *ngIf="network.val === ''" routerLink="/portfolio" (click)="collapse()" i18n="master-page.nav-portfolio">Portfolio</a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/saved" (click)="collapse()" i18n="@@universe.nav.saved">Saved</a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/agents" (click)="collapse()" i18n="@@universe.footer.agents-mcp">Agents &amp; MCP</a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/system-status" (click)="collapse()" i18n="@@universe.footer.system-status">System status</a>
+          <a ngbDropdownItem *ngIf="activeChain === 'bitcoin' && stateService.networkSupportsLightning()" [routerLink]="['/lightning' | relativeUrl]" (click)="collapse()" i18n="master-page.nav-lightning">Lightning</a>
+          <a ngbDropdownItem [routerLink]="activeChain === 'bitcoin' ? ('/graphs' | relativeUrl) : chainRoute('graphs')" (click)="collapse()" i18n="master-page.nav-graphs">Charts</a>
+          <a ngbDropdownItem [routerLink]="activeChain === 'bitcoin' ? ('/docs' | relativeUrl) : chainRoute('docs')" (click)="collapse()" i18n="master-page.nav-docs">Docs</a>
+        </div>
       </li>
     </ul>
   </nav>

@@ -28,18 +28,29 @@
   font-weight: 650;
 }
 
-// One dot says whether the live sample is flowing: green live, amber paused,
-// red offline, grey waiting. The label is on the dot for screen readers.
+// Says "Live" only when the sample is flowing. Paused or waiting states are
+// not the visitor's problem and are logged, not shown.
 .strip-state {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--universe-state-neutral);
-
-  &.state-observed { background: var(--universe-state-proven); box-shadow: 0 0 0 3px var(--universe-state-proven-surface); }
-  &.state-stale { background: var(--universe-state-partial); }
-  &.state-unavailable { background: var(--universe-state-unavailable); }
+  align-items: center;
+  background: var(--u-state-proven-surface);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-state-proven);
+  display: inline-flex;
+  font-size: var(--u-text-xs);
+  font-weight: var(--u-weight-semibold);
+  gap: 6px;
+  padding: 2px 10px 2px 8px;
 }
+
+.strip-state-dot {
+  animation: strip-pulse 2s ease-in-out infinite;
+  background: currentColor;
+  border-radius: 50%;
+  height: 7px;
+  width: 7px;
+}
+
+@keyframes strip-pulse { 50% { opacity: 0.35; } }
 
 .strip-link {
   font-size: 0.85rem;
@@ -49,52 +60,56 @@
 
 .strip-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--u-space-3);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .strip-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.7rem 0.35rem 0.6rem;
-  border: 1px solid var(--u-border);
-  border-radius: 0.6rem;
-  color: var(--u-text);
+  background: var(--u-surface-sunken);
+  border: 1px solid transparent;
+  border-radius: var(--u-radius-lg);
+  color: var(--u-text-primary);
+  display: flex;
+  gap: var(--u-space-3);
+  min-height: 64px;
+  padding: var(--u-space-3) var(--u-space-4);
   text-decoration: none;
-  min-height: var(--u-touch-target);
 
   @include u.universe-motion;
 
   &:hover,
   &:focus-visible {
-    border-color: var(--universe-protocol-runes);
+    background: var(--u-surface-raised);
+    border-color: var(--u-brand-border);
+    box-shadow: var(--u-shadow-md, 0 6px 18px rgba(36, 26, 43, 0.08));
+    color: var(--u-text-primary);
     text-decoration: none;
-    transform: translateY(-1px);
+
+    .strip-arrow { color: var(--u-brand); transform: translateX(2px); }
   }
 }
 
 .strip-mark {
   display: inline-grid;
+  flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   overflow: hidden;
 
-  img { width: 28px; height: 28px; object-fit: contain; }
+  img { width: 32px; height: 32px; object-fit: contain; }
 
   &.tile-dark { background: #111; }
   &.tile-light { background: #fff; border: 1px solid var(--u-border); }
 
   &.monogram {
     --mark: var(--universe-protocol-fallback);
-    font-size: 0.78rem;
+    font-size: 0.85rem;
     font-weight: 750;
     letter-spacing: 0.02em;
     color: var(--mark);
@@ -110,28 +125,32 @@
   &.protocol-op_return, &.protocol-op_names, &.protocol-op_drop, &.protocol-drops { --mark: var(--universe-protocol-op-data); }
 }
 
+.strip-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .strip-name {
-  max-width: 100%;
+  font-size: var(--u-text-base);
+  font-weight: var(--u-weight-semibold);
+  line-height: 1.25;
   overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  text-align: center;
-  line-height: 1.2;
-  font-size: 0.78rem;
-  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .strip-count {
-  position: absolute;
-  top: 0.35rem;
-  right: 0.4rem;
-  font-size: 0.7rem;
+  color: var(--u-text-muted);
+  font-size: var(--u-text-xs);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  color: var(--universe-protocol-runes);
+}
 
-  &.zero { display: none; }
+.strip-arrow {
+  color: var(--u-text-faint);
+  flex: none;
+  transition: transform var(--u-duration-fast) var(--u-ease-out), color var(--u-duration-fast);
 }
 
 .strip-empty {
@@ -148,10 +167,10 @@
     animation: strip-shimmer 1.4s ease-in-out infinite;
     background: var(--u-surface-inset, rgba(127, 127, 127, 0.15));
   }
-  .sk-line { border-radius: 4px; display: block; height: 10px; width: 60%; }
+  .sk-line { border-radius: 4px; display: block; height: 12px; width: 50%; }
 }
 
 @keyframes strip-shimmer { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) {
-  .strip-tile.skeleton .strip-mark, .strip-tile.skeleton .sk-line { animation: none; }
+  .strip-tile.skeleton .strip-mark, .strip-tile.skeleton .sk-line, .strip-state-dot { animation: none; }
 }

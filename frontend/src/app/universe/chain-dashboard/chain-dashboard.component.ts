@@ -1,4 +1,3 @@
-import { ChainHealthDetailsComponent } from '../multichain-explorer/chain-health-details.component';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -56,7 +55,6 @@ import {
   readStatusRail,
 } from '@app/universe/multichain-explorer/multichain-view';
 import { ChainReasonReading, describeChainReasons } from '@app/universe/multichain-explorer/chain-reasons';
-import { ChainReasonListComponent } from '@app/universe/multichain-explorer/chain-reason-list.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 import {
@@ -166,8 +164,7 @@ const FEE_BASIS_LABELS: Record<string, string> = {
     RouterModule,
     ChainTimelineComponent,
     ChainLensComponent,
-    ChainHealthDetailsComponent,
-   ChainReasonListComponent],
+  ],
   templateUrl: './chain-dashboard.component.html',
   styleUrls: ['./chain-dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

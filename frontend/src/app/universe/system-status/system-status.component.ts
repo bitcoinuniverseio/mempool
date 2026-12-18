@@ -32,14 +32,14 @@ import { healthServiceSummary, nodeHealthLabel } from '../multichain-explorer/ch
       <header class="page-head">
         <h1>System status</h1>
         <p class="summary">
-          Live health across Bitcoin, Dogecoin, and Zcash nodes, Bitcoin backend features, and first-party protocol authorities.
+          Live health of every chain, service and protocol.
         </p>
         <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
           <button type="button" class="btn btn-sm btn-primary" (click)="refresh()" [disabled]="loading">
             {{ loading ? 'Refreshing...' : 'Refresh status' }}
           </button>
-          <a class="btn btn-sm btn-outline-secondary" [routerLink]="'/source' | relativeUrl">Build &amp; source identity</a>
-          <a class="btn btn-sm btn-outline-secondary" [routerLink]="'/agents' | relativeUrl">Agent discovery</a>
+          <a class="btn btn-sm btn-outline-secondary" [routerLink]="'/source' | relativeUrl">Build and source</a>
+          <a class="btn btn-sm btn-outline-secondary" [routerLink]="'/agents' | relativeUrl">Agents</a>
         </div>
         <p class="small text-muted mt-2 mb-0" *ngIf="checkedAt">Last checked: {{ checkedAt }}</p>
       </header>
@@ -65,9 +65,6 @@ import { healthServiceSummary, nodeHealthLabel } from '../multichain-explorer/ch
             </p>
             <p class="small mb-1" *ngIf="!chain.health && chain.coverage">
               History: confirmed {{ chain.coverage.confirmedHistory || 'unknown' }}, address {{ chain.coverage.addressHistory || 'unknown' }}, protocols {{ chain.coverage.protocolHistory || 'unknown' }}
-            </p>
-            <p class="small text-muted mb-0" *ngIf="chain.degradedReasons?.length">
-              Notes: {{ chain.degradedReasons.slice(0, 4).join(', ') }}
             </p>
           </article>
           <article class="status-card" *ngIf="!loading && !chains.length">
