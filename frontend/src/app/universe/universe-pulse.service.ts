@@ -22,7 +22,7 @@ import {
  *    without "out of how many transactions we checked", so the tally carries
  *    the exact number of transactions resolved since the page opened.
  * 2. Work is strictly bounded. One request at a time, at most
- *    UNIVERSE_TRANSACTION_BATCH_LIMIT transactions per request, nothing at all
+ *    PULSE_BATCH_LIMIT transactions per request, nothing at all
  *    while the tab is hidden, and a hard ceiling per session.
  * 3. Nothing is claimed before it is observed. The authority is "answering"
  *    only after it has resolved at least one transaction in this sample;
@@ -31,6 +31,13 @@ import {
  */
 
 const POLL_INTERVAL_MS = 2500;
+/**
+ * Transactions per request. The authority resolves a batch one transaction at
+ * a time, several seconds each, behind a gateway that gives up at 30 seconds;
+ * a full batch of UNIVERSE_TRANSACTION_BATCH_LIMIT never came back, so the
+ * page counted nothing at all. Small batches answer, and keep the feed moving.
+ */
+export const PULSE_BATCH_LIMIT = 3;
 const MAXIMUM_QUEUE = 400;
 const MAXIMUM_RECENT = 40;
 /** Ceiling on resolutions per page visit, so a long session cannot drift into unbounded work. */
@@ -270,7 +277,7 @@ export class UniversePulseService implements OnDestroy {
     }
 
     const generation = this.generation;
-    const batch = this.queue.splice(0, UNIVERSE_TRANSACTION_BATCH_LIMIT);
+    const batch = this.queue.splice(0, Math.min(PULSE_BATCH_LIMIT, UNIVERSE_TRANSACTION_BATCH_LIMIT));
     this.inFlight = true;
     try {
       const response = await firstValueFrom(this.api.getTransactionFlows$(batch));
