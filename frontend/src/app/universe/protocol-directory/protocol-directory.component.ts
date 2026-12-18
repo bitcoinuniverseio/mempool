@@ -11,7 +11,7 @@ import {
 } from '@app/universe/universe.types';
 import { SeoService } from '@app/services/seo.service';
 import { protocolCoverageView } from '../protocol-coverage';
-import { PROTOCOL_LOGOS } from '../protocol-badge/protocol-badge.component';
+import { protocolLogo } from '../protocol-badge/protocol-badge.component';
 import { monogramFor } from '../protocol-strip/protocol-strip.component';
 import {
   ProtocolAvailability,
@@ -304,7 +304,7 @@ export class ProtocolDirectoryComponent implements OnInit {
   }
 
   logoFor(protocol: ExplorerProtocolDefinition): { readonly src: string; readonly tile: 'light' | 'dark' } | null {
-    return PROTOCOL_LOGOS[(protocol.id || '').toLowerCase()] ?? null;
+    return protocolLogo(protocol.id);
   }
 
   monogram(protocol: ExplorerProtocolDefinition): string {

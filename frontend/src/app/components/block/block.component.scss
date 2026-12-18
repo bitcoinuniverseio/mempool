@@ -350,3 +350,9 @@ h1 {
     min-height: var(--u-touch-target);
   }
 }
+
+// On phones the bottom bar already returns to the dashboard; a lone close
+// button wrapping onto its own row only adds clutter.
+@media (max-width: 575.98px) {
+  .title-block .btn-close-page { display: none; }
+}

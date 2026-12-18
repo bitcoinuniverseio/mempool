@@ -22,12 +22,14 @@ export class DataLiveStreamComponent implements OnInit, OnDestroy {
     @Inject(DataStudioApiService) private api: DataStudioApiService,
     @Inject(SeoService) private seo: SeoService
   ) {
-    seo.setTitle('Owned Data Snapshot Stream Inspector');
+    seo.setTitle('Live data');
   }
   ngOnInit() {
     this.read = this.api.watchCatalog$().subscribe((catalog) => {
       this.disconnect();
       this.state.next({ ...catalog, events: [], connection: 'disconnected' });
+      // Live means live: connect as soon as the source is known.
+      if (catalog?.kind === 'ready' && typeof window !== 'undefined' && typeof EventSource !== 'undefined') this.connect();
     });
   }
   connect() {
@@ -45,7 +47,7 @@ export class DataLiveStreamComponent implements OnInit, OnDestroy {
         this.state.next({
           ...this.state.value,
           connection: 'disconnected',
-          streamError: e.message ?? 'Owned event source unavailable.',
+          streamError: e.message ?? 'Live data is unavailable right now.',
         }),
     });
   }
@@ -53,6 +55,17 @@ export class DataLiveStreamComponent implements OnInit, OnDestroy {
     this.stream?.unsubscribe();
     this.stream = undefined;
     this.state.next({ ...this.state.value, connection: 'disconnected' });
+  }
+  connectionLabel(connection: string): string {
+    return ({ connected: 'Live', connecting: 'Connecting', disconnected: 'Paused' } as Record<string, string>)[connection] ?? connection;
+  }
+  eventLabel(kind: string): string {
+    const k = String(kind ?? '').replace(/_/g, ' ');
+    return k === 'snapshot' ? 'New snapshot' : k.charAt(0).toUpperCase() + k.slice(1);
+  }
+  short(id: string): string {
+    const s = String(id ?? '');
+    return s.length > 20 ? s.slice(0, 8) + '…' + s.slice(-6) : s;
   }
   ngOnDestroy() {
     this.disconnect();

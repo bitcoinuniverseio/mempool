@@ -160,3 +160,17 @@ button {
 
   p { margin: 0 0.5rem 0 0; }
 }
+
+.empty-all {
+  align-items: center;
+  color: var(--u-text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+
+  svg { color: var(--u-brand); }
+  h2 { color: var(--u-text-primary); margin: 0.25rem 0 0; }
+  p { margin: 0; }
+}

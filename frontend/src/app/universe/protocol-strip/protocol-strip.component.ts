@@ -6,7 +6,7 @@ import { UniverseApiService } from '@app/universe/universe-api.service';
 import { PulseObservation, PulseState, UniversePulseService } from '@app/universe/universe-pulse.service';
 import { ExplorerProtocolDefinition, ProtocolsResponse } from '@app/universe/universe.types';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-import { PROTOCOL_LOGOS } from '@app/universe/protocol-badge/protocol-badge.component';
+import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
 
 interface StripEntry {
   readonly protocolId: string;
@@ -116,7 +116,7 @@ export function stripEntries(
       protocolId: protocol.id,
       displayName: protocol.displayName || protocol.shortName || protocol.id,
       count: sampled ? pulse.protocolCounts.get(protocol.id) ?? 0 : null,
-      logo: PROTOCOL_LOGOS[protocol.id.toLowerCase()] ?? null,
+      logo: protocolLogo(protocol.id),
       monogram: monogramFor(protocol.displayName || protocol.shortName || protocol.id),
     }))
     .sort((a, b) => (b.count ?? 0) - (a.count ?? 0) || a.displayName.localeCompare(b.displayName));

@@ -115,7 +115,7 @@ describe('Workbench rendered contract labels', () => {
     expect(html).toContain('Not evaluated'); expect(html).toContain('>7<');
     expect(html).toContain('Disassembly only'); expect(html).toContain('No spending transaction evaluated');
     expect(html).not.toContain('Non-Standard');
-    expect(html).toContain('Stack execution'); expect(html).toContain('Miniscript'); expect(html).toContain('Taproot tree');
+    expect(html).toContain('Stack trace'); expect(html).toContain('Miniscript'); expect(html).toContain('Taproot tree');
   });
 
   it('renders real descriptor validity and derivation', async () => {

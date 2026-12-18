@@ -36,7 +36,7 @@ export class DataStudioApiService {
             return { ...value, kind: 'ready' };
           }),
           catchError(() =>
-            of({ kind: 'error', message: 'Owned Data Studio evidence is unavailable for this backend.' })
+            of({ kind: 'error', message: 'Data is unavailable right now.' })
           ),
           startWith({ kind: 'loading' })
         );
