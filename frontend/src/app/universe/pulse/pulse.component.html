@@ -78,7 +78,7 @@
   <section class="panel feed" aria-labelledby="pulse-feed-heading">
     <h2 id="pulse-feed-heading" i18n="universe.pulse.feed-title-short">Recent</h2>
 
-    <p class="empty" *ngIf="!visibleEvents(vm.pulse.recent).length" i18n="universe.pulse.feed-empty-short">Nothing yet.</p>
+    <p class="empty" *ngIf="!visibleEvents(vm.pulse.recent).length" i18n="universe.pulse.feed-empty-short">Tokens, art and names show up here as they move.</p>
 
     <ul class="event-list" *ngIf="visibleEvents(vm.pulse.recent).length">
       <li *ngFor="let event of visibleEvents(vm.pulse.recent); trackBy: trackByEvent" class="event">
