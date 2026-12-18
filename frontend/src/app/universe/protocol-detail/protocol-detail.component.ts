@@ -16,6 +16,8 @@ import {
 } from '@app/universe/universe.types';
 import { shortenIdentifier } from '@app/universe/universe-evidence';
 import { protocolCoverageView } from '../protocol-coverage';
+import { protocolLogo } from '../protocol-badge/protocol-badge.component';
+import { monogramFor } from '../protocol-strip/protocol-strip.component';
 import {
   ProtocolAvailability,
   availabilityLabel,
@@ -439,6 +441,21 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
 
   trackByObject(index: number, row: ProtocolObjectRow): string {
     return row.id ?? `${index}`;
+  }
+
+  logoFor(protocol: ExplorerProtocolDefinition): { readonly src: string; readonly tile: 'light' | 'dark' } | null {
+    return protocolLogo(protocol.id);
+  }
+
+  monogram(protocol: ExplorerProtocolDefinition): string {
+    return monogramFor(protocol.displayName || protocol.shortName || protocol.id);
+  }
+
+  /** A panel is worth showing while it loads, on a retryable error, or when the index served a page. */
+  showFeedPanel(state: { kind: string; page?: { state?: string } } | null): boolean {
+    if (!state) {return false;}
+    if (state.kind !== 'loaded') {return true;}
+    return state.page?.state === 'served';
   }
 
   activitySummaryLabel(state: ProtocolActivityState): string | null {
