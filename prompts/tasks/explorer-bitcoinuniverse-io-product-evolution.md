@@ -2,11 +2,11 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-18T17:25:00Z
+UPDATED: 2026-12-18T17:50:00Z
 DONE: Live on explorer.bitcoinuniverse.io (idx2 gateway) as releases 67dcb1c2e, 5ab52c67c, a1095ac87 and 8bcdbb90a: plain status words (Syncing, Paused, Coming soon), official logos for every Bitcoin protocol, simpler protocol pages, ANIMA/PATINA/TANDEM removed from the UI. Backend: an SQLite index hint ended 7-13 s API stalls (backend-apis#280), a Dogecoin RPC bridge restored node and mempool health, names/bitmap/atomicals source ports fixed. 17 routes captured on desktop and mobile with no overflow.
-NEXT: Resolve the conflicts of mempool#199 with develop (it now carries #203, the code live in production) and merge it. Merge backend-apis#279 and #280, then redeploy the overlay from main with a pre-warmed page cache. Remove anima/patina/tandem from backend-apis and ecosystem-contracts. Stand up a Dogecoin Blockbook for confirmed and address history. Deploy op20, opinscriptions and brc20 indexers; repair the atomicals-nfts tunnel (:13015 to idx1 :3014). Move protocol icons to Universe B2.
+NEXT: Resolve the conflicts of mempool#199 with develop (it now carries #203, the code live in production) and merge it. Merge backend-apis#279, #280 and #281, then redeploy the overlay from main with a pre-warmed page cache. #281 guards anima/patina/tandem out of the explorer registry, objects directory and source config (stale index-patina/index-tandem overlay sources are ignored), and repairs main's build, which bdc111d broke; ecosystem-contracts is in-repo and already clean. Stand up a Dogecoin Blockbook for confirmed and address history. Deploy op20, opinscriptions and brc20 indexers; repair the atomicals-nfts tunnel (:13015 to idx1 :3014). Move protocol icons to Universe B2.
 BLOCKER: none
-REF: https://github.com/bitcoinuniverseio/mempool/pull/203, https://github.com/bitcoinuniverseio/backend-apis/pull/280, https://github.com/bitcoinuniverseio/backend-apis/pull/279, https://github.com/bitcoinuniverseio/mempool/commit/8bcdbb90aa4fc72bc2757f033396c190f01f9e2c, https://github.com/bitcoinuniverseio/mempool/pull/199
+REF: https://github.com/bitcoinuniverseio/mempool/pull/203, https://github.com/bitcoinuniverseio/backend-apis/pull/281, https://github.com/bitcoinuniverseio/backend-apis/pull/280, https://github.com/bitcoinuniverseio/backend-apis/pull/279, https://github.com/bitcoinuniverseio/mempool/commit/8bcdbb90aa4fc72bc2757f033396c190f01f9e2c, https://github.com/bitcoinuniverseio/mempool/pull/199
 
 ## Task record
 
