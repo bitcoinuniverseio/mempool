@@ -61,10 +61,37 @@ footer {
 // --- Settings --------------------------------------------------------------
 
 .footer-settings {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--u-space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: var(--u-space-4);
+  max-width: 320px;
+
+  > * {
+    min-width: 0;
+  }
+
+  // The time zone carries the longest label, so it gets the whole row and is
+  // never cut off mid-word.
+  > app-timezone-selector {
+    grid-column: 1 / -1;
+    order: 5;
+  }
+
+  > app-theme-selector {
+    order: 4;
+  }
+
+  ::ng-deep .selector-field,
+  ::ng-deep .text-small {
+    width: 100%;
+  }
+
+  ::ng-deep select.custom-select {
+    box-sizing: border-box;
+    max-width: 100%;
+    width: 100%;
+  }
 }
 
 // The desktop-sized select widths made the five footer preferences look like

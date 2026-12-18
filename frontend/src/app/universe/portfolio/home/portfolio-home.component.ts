@@ -20,9 +20,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       @switch (store.vaultKind()) {
         @case ('absent') {
           <section class="panel">
-            <h1 i18n="@@universe.portfolio.home.welcome">Portfolio Intelligence</h1>
+            <h1 i18n="@@universe.portfolio.home.welcome">Portfolio</h1>
             <p i18n="@@universe.portfolio.home.intro">
-              Track Bitcoin assets and UTXOs with exact values, kept private in this browser.
+              Track addresses and assets. Private to this browser.
             </p>
             <div class="actions">
               <a class="primary" [routerLink]="'/portfolio/new' | relativeUrl" i18n="@@universe.portfolio.home.get-started">Get started</a>

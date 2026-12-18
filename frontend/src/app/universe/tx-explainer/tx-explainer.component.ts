@@ -125,8 +125,8 @@ function formatScriptTypeLabel(raw?: string): string {
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.5rem;
+      gap: 0.75rem;
+      flex-wrap: nowrap;
     }
     .tx-explainer-title {
       font-size: var(--u-text-sm);
@@ -137,7 +137,7 @@ function formatScriptTypeLabel(raw?: string): string {
     .tx-explainer-headline {
       font-size: var(--u-text-base);
       color: var(--u-text-primary);
-      margin: 0 0 0.5rem;
+      margin: 0;
     }
     .tx-explainer-list {
       margin: 0 0 0.5rem;
@@ -154,16 +154,12 @@ function formatScriptTypeLabel(raw?: string): string {
   template: `
     <section class="tx-explainer-card" *ngIf="explanation as exp" aria-label="Plain-English transaction summary">
       <div class="tx-explainer-head">
-        <h2 class="tx-explainer-title">Plain-English summary</h2>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copy(exp.plainText)">
-          {{ copied ? 'Copied summary' : 'Copy summary' }}
+        <p class="tx-explainer-headline">{{ exp.headline }}</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copy(exp.plainText)"
+          [attr.aria-label]="copied ? 'Summary copied' : 'Copy summary'">
+          {{ copied ? 'Copied' : 'Copy' }}
         </button>
       </div>
-      <p class="tx-explainer-headline">{{ exp.headline }}</p>
-      <ul class="tx-explainer-list">
-        <li *ngFor="let bullet of exp.bullets">{{ bullet }}</li>
-      </ul>
-      <p class="tx-explainer-note">{{ exp.evidenceNote }}</p>
     </section>
   `,
 })

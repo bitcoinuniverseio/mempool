@@ -158,9 +158,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--u-surface-sunken);
-      border: 1px solid var(--u-border-strong);
-      color: var(--u-text-secondary);
+      background: color-mix(in srgb, var(--u-brand, #c2185b) 12%, transparent);
+      border: 0;
+      border-radius: 10px;
+      color: var(--u-brand, var(--u-text-secondary));
       font-size: 0.75rem;
       font-weight: var(--u-weight-bold);
       letter-spacing: 0.02em;
@@ -267,9 +268,9 @@
     min-height: 44px;
     margin-left: auto;
     background: transparent;
-    border: 1px solid var(--u-border);
-    border-radius: var(--u-radius-sm);
-    color: var(--u-text-primary);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--u-text-secondary);
     cursor: pointer;
     font: inherit;
     font-size: var(--u-text-md);

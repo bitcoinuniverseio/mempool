@@ -57,7 +57,7 @@ describe('Protocol detail pending reads', () => {
     expect(component.objects$.value.page?.protocolId).toBe('names');
     expect(activityRequests[1].observed).toBe(false);
     expect(objectRequests[1].observed).toBe(false);
-    component.loadActivity('stamps'); component.loadObjects('patina');
+    component.loadActivity('stamps'); component.loadObjects('witness_circles');
     component.ngOnDestroy();
     expect(activityRequests[2].observed).toBe(false);
     expect(objectRequests[2].observed).toBe(false);
@@ -311,9 +311,9 @@ describe('Protocol detail availability', () => {
     const component = routed({ registry: () => of(registryOf(definition())) }).component;
     expect(vm.availability).toBe('unreachable');
     expect(vm.live).toBe(false);
-    expect(component.availabilityLabel(vm.availability)).toBe('Unavailable');
-    expect(component.availabilityTone(vm.availability)).toBe('unavailable');
-    expect(component.limitation(vm)).toContain('not answering');
+    expect(component.availabilityLabel(vm.availability)).toBe('Paused');
+    expect(component.availabilityTone(vm.availability)).toBe('neutral');
+    expect(component.limitation(vm)).toContain('Paused');
     // The release status is still stated, as a qualifier.
     expect(component.statusLabel(vm.protocol)).toBe('Readable in this explorer');
   });
@@ -327,8 +327,8 @@ describe('Protocol detail availability', () => {
   });
 
   it.each([
-    ['stale', sourceEntry({ status: 'stale', lagBlocks: '653560' }), 'catching-up', 'catching up'],
-    ['no checkpoint', sourceEntry({ checkpoint: null }), 'degraded', 'without a checkpoint'],
+    ['stale', sourceEntry({ status: 'stale', lagBlocks: '653560' }), 'catching-up', 'Syncing with the latest'],
+    ['no checkpoint', sourceEntry({ checkpoint: null }), 'degraded', 'reaches the latest block'],
   ] as const)('explains a %s authority instead of returning nothing', (_name, entry, availability, note) => {
     const vm = readyVm(definition(), [entry]);
     const component = routed({ registry: () => of(registryOf(definition())) }).component;
@@ -341,10 +341,10 @@ describe('Protocol detail availability', () => {
     const component = routed({ registry: () => of(registryOf(definition())) }).component;
     const disabled = readyVm(definition({ releaseStatus: 'INTENTIONALLY DISABLED' }), [sourceEntry()]);
     expect(disabled.availability).toBe('disabled');
-    expect(component.limitation(disabled)).toContain('turned off');
+    expect(component.limitation(disabled)).toContain('Turned off');
     const unconfigured = readyVm(definition(), []);
     expect(unconfigured.availability).toBe('unconfigured');
-    expect(component.limitation(unconfigured)).toContain('No first-party authority');
+    expect(component.limitation(unconfigured)).toContain('Coming soon');
   });
 });
 

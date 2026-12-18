@@ -1,11 +1,11 @@
-<section class="asset-inventory" *ngIf="state" [attr.aria-labelledby]="'asset-inventory-title-' + scope" [attr.aria-busy]="state.phase === 'loading' || state.loadingMore">
+<section class="asset-inventory" *ngIf="state && !(state.phase === 'error' && state.error === 'not-found') && ((scope !== 'address' && scope !== 'transaction') || state.phase === 'ready')" [attr.aria-labelledby]="'asset-inventory-title-' + scope" [attr.aria-busy]="state.phase === 'loading' || state.loadingMore">
   <header class="inventory-header">
-    <h2 [id]="'asset-inventory-title-' + scope" i18n="universe.inventory.title">Asset inventory</h2>
+    <h2 [id]="'asset-inventory-title-' + scope" i18n="universe.inventory.title">Assets</h2>
     <span *ngIf="model as m" class="status-chip" [class.status-complete]="m.complete" [class.status-partial]="!m.complete">
       <ng-container *ngIf="m.complete" i18n="universe.inventory.status.complete">Complete</ng-container>
       <ng-container *ngIf="!m.complete" i18n="universe.inventory.status.partial">Not complete</ng-container>
     </span>
-    <button type="button" class="btn btn-outline-info btn-sm refresh" (click)="retry.emit()"
+    <button *ngIf="state.phase === 'error' || state.pageError" type="button" class="btn btn-outline-info btn-sm refresh" (click)="retry.emit()"
             [disabled]="state.phase === 'loading'" i18n="universe.inventory.retry">Retry</button>
   </header>
 
@@ -18,14 +18,14 @@
   <!-- Failure before anything could be shown: never an empty inventory -->
   <div *ngIf="state.phase === 'error'" class="panel unavailable" role="alert">
     <ng-container [ngSwitch]="state.error">
-      <p *ngSwitchCase="'not-found'" i18n="universe.inventory.error.not-found">The asset overlay does not know this item yet.</p>
-      <p *ngSwitchCase="'unconfigured'" i18n="universe.inventory.error.unconfigured">This deployment has no inventory source configured, so assets are not shown. This is not an empty result.</p>
-      <p *ngSwitchCase="'unavailable'" i18n="universe.inventory.error.unavailable">The inventory source could not be reached, so the assets here are unknown. This is not an empty result.</p>
-      <p *ngSwitchCase="'timeout'" i18n="universe.inventory.error.timeout">The inventory took too long to answer. The assets here are unknown until it does.</p>
+      <p *ngSwitchCase="'not-found'" i18n="universe.inventory.error.not-found">No indexed assets yet.</p>
+      <p *ngSwitchCase="'unconfigured'" i18n="universe.inventory.error.unconfigured">Assets are not available here.</p>
+      <p *ngSwitchCase="'unavailable'" i18n="universe.inventory.error.unavailable">Assets could not be loaded. Retry in a moment.</p>
+      <p *ngSwitchCase="'timeout'" i18n="universe.inventory.error.timeout">Assets are taking too long to load. Retry in a moment.</p>
       <p *ngSwitchCase="'wrong-network'" i18n="universe.inventory.error.wrong-network">This address does not belong to the selected network.</p>
-      <p *ngSwitchCase="'stale'" i18n="universe.inventory.error.stale">The sources kept moving while the inventory was read, so no consistent result could be shown. Retry to read it again from the first page.</p>
-      <p *ngSwitchCase="'invalid'" i18n="universe.inventory.error.invalid">The inventory answer did not match what was asked for, so it is not shown.</p>
-      <p *ngSwitchDefault i18n="universe.inventory.error.generic">The asset inventory could not be loaded. The assets here are unknown.</p>
+      <p *ngSwitchCase="'stale'" i18n="universe.inventory.error.stale">Assets changed while loading. Retry to refresh.</p>
+      <p *ngSwitchCase="'invalid'" i18n="universe.inventory.error.invalid">Assets could not be verified, so they are hidden.</p>
+      <p *ngSwitchDefault i18n="universe.inventory.error.generic">Assets could not be loaded.</p>
     </ng-container>
   </div>
 

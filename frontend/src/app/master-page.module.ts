@@ -164,9 +164,10 @@ export const masterPageRoutes: Routes = [
         data: { networks: ['bitcoin'], chain: 'zcash' },
       },
       {
+        // ANIMA was permanently removed from Bitcoin Universe; old links land on the directory.
         path: 'anima',
-        loadChildren: () => import('@app/universe/anima/anima.routes').then(m => m.ANIMA_ROUTES),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'prefix',
+        redirectTo: '/protocols',
       },
       {
         path: 'wildkin',

@@ -121,17 +121,48 @@ h1 {
   }
 }
 
+// Title row: heading, the address with its QR and copy controls, and the save
+// button, all on one centre line. On a phone the address takes its own row
+// under the heading and the save button stays beside the heading.
+.title-address {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+
+  h1 {
+    margin: 0;
+    order: 1;
+  }
+
+  app-universe-bookmark-button {
+    order: 2;
+  }
+
+  @media (min-width: 576px) {
+    flex-wrap: nowrap;
+
+    app-universe-bookmark-button { order: 3; }
+  }
+}
+
 .tx-link {
   display: block;
-  height: 100%;
-  top: 9px;
   position: relative;
-	@media (min-width: 576px) {
-    max-width: calc(100% - 180px);
-    top: 11px;
-	}
-  @media (min-width: 768px) {
-    top: 17px;
+  order: 3;
+  flex: 1 1 100%;
+  min-width: 0;
+  font-family: var(--u-font-data);
+
+  @media (min-width: 576px) {
+    order: 2;
+    flex: 1 1 auto;
+    padding-top: 0.35rem;
+  }
+
+  ::ng-deep .truncate {
+    align-items: center;
   }
 }
 

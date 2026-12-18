@@ -113,7 +113,7 @@ import { WatchOnlyDiscoveryComponent } from '../accounts/watch-only-discovery.co
           @if (hasWatchOnlyAccounts()) { <app-watch-only-discovery [portfolio]="portfolio" /> }
           <router-outlet />
         } @else {
-          <h1 class="visually-hidden">Portfolio Intelligence</h1>
+          <h1 class="visually-hidden">Portfolio</h1>
           <p role="status">{{ store.vaultKind() === 'unlocked' ? 'This portfolio is not available in this vault.' : 'Unlock the portfolio vault to open this portfolio.' }}</p>
           <a [routerLink]="'/portfolio' | relativeUrl" [queryParams]="{ portfolioId: portfolioId() }">Open portfolios</a>
         }

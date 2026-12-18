@@ -63,7 +63,7 @@ export class SavedComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.seo.setTitle('Saved in this browser');
+    this.seo.setTitle('Saved');
     this.vm$ = combineLatest([
       this.local.bookmarks$,
       this.local.recent$,

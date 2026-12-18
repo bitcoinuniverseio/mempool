@@ -16,24 +16,20 @@ import { IntelligenceApiService } from './intelligence-api.service';
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Bitcoin Script, Descriptor, Miniscript, and PSBT Workbench</h1>
-          <span class="badge badge-primary">Developer Tool</span>
+          <h1>Script tools</h1>
         </div>
-        <p class="subtitle">
-          Read script disassembly, derive public descriptors, request stack execution and Miniscript compilation, and inspect PSBT metadata. Each result states what was evaluated.
-        </p>
       </header>
 
       <!-- Tab Navigation -->
       <ul class="nav nav-tabs workbench-tabs mb-4" role="tablist">
         <li class="nav-item" role="presentation">
-          <button class="nav-link" [class.active]="activeTab === 'script'" (click)="selectTab('script')" role="tab" [attr.aria-selected]="activeTab === 'script'">Script Analyzer</button>
+          <button class="nav-link" [class.active]="activeTab === 'script'" (click)="selectTab('script')" role="tab" [attr.aria-selected]="activeTab === 'script'">Script</button>
         </li>
         <li class="nav-item" role="presentation">
-          <button class="nav-link" [class.active]="activeTab === 'descriptor'" (click)="selectTab('descriptor')" role="tab" [attr.aria-selected]="activeTab === 'descriptor'">Descriptor Engine</button>
+          <button class="nav-link" [class.active]="activeTab === 'descriptor'" (click)="selectTab('descriptor')" role="tab" [attr.aria-selected]="activeTab === 'descriptor'">Descriptor</button>
         </li>
         <li class="nav-item" role="presentation">
-          <button class="nav-link" [class.active]="activeTab === 'psbt'" (click)="selectTab('psbt')" role="tab" [attr.aria-selected]="activeTab === 'psbt'">PSBT Inspector</button>
+          <button class="nav-link" [class.active]="activeTab === 'psbt'" (click)="selectTab('psbt')" role="tab" [attr.aria-selected]="activeTab === 'psbt'">PSBT</button>
         </li>
         <li class="nav-item" role="presentation" *ngFor="let tab of extraTabs">
           <button class="nav-link" [class.active]="activeTab === tab.id" (click)="selectTab(tab.id)" role="tab" [attr.aria-selected]="activeTab === tab.id">{{ tab.label }}</button>
@@ -54,15 +50,15 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <div *ngIf="activeTab === 'script'">
         <section class="card mb-4">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.5rem;">
-            <h4 class="h5 mb-0">Analyze Script Hex</h4>
+            <h2 class="h5 mb-0">Script hex</h2>
             <div class="d-flex" style="gap: 0.5rem;">
-              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleScript()">Load Sample</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleScript()">Try sample</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!scriptInput && !scriptResult && !loadError" (click)="clearCurrentTab()">Clear</button>
             </div>
           </div>
           <div class="card-body">
             <div class="mb-3">
-              <label for="script-hex-input" class="form-label small text-muted">Script Hex</label>
+              <label for="script-hex-input" class="visually-hidden">Script hex</label>
               <input
                 id="script-hex-input"
                 type="text"
@@ -72,13 +68,13 @@ import { IntelligenceApiService } from './intelligence-api.service';
                 placeholder="0014751e76e8199196d454941c45d1b3a323f1433bd6"
               />
             </div>
-            <button class="btn btn-primary" [disabled]="loading || !scriptInput.trim()" (click)="analyzeScript()">Analyze Script</button>
+            <button class="btn btn-primary" [disabled]="loading || !scriptInput.trim()" (click)="analyzeScript()">Analyze</button>
           </div>
         </section>
 
         <!-- Initial Empty State -->
         <div *ngIf="!scriptResult && !loading" class="card p-4 text-center text-muted mb-4">
-          Enter a script hex string above and click "Analyze Script" to disassemble opcodes. Spending validity requires transaction context.
+          Paste a script or try the sample.
         </div>
 
         <section *ngIf="scriptResult && !loading" class="card mb-4">
@@ -118,9 +114,9 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <div *ngIf="activeTab === 'descriptor'">
         <section class="card mb-4">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.5rem;">
-            <h4 class="h5 mb-0">Output Descriptor & Miniscript</h4>
+            <h2 class="h5 mb-0">Output descriptor</h2>
             <div class="d-flex" style="gap: 0.5rem;">
-              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleDescriptor()">Load Sample</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleDescriptor()">Try sample</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!descriptorInput && !descriptorResult && !loadError" (click)="clearCurrentTab()">Clear</button>
             </div>
           </div>
@@ -136,13 +132,13 @@ import { IntelligenceApiService } from './intelligence-api.service';
                 placeholder="wpkh([d34db33f/84h/0h/0h]xpub.../0/*)#checksum"
               />
             </div>
-            <button class="btn btn-primary" [disabled]="loading || !descriptorInput.trim()" (click)="parseDescriptor()">Parse Descriptor</button>
+            <button class="btn btn-primary" [disabled]="loading || !descriptorInput.trim()" (click)="parseDescriptor()">Parse</button>
           </div>
         </section>
 
         <!-- Initial Empty State -->
         <div *ngIf="!descriptorResult && !loading" class="card p-4 text-center text-muted mb-4">
-          Enter an output descriptor expression and click "Parse Descriptor" to view policy validation and derivation paths.
+          Paste a descriptor or try the sample.
         </div>
 
         <section *ngIf="descriptorResult && !loading" class="card mb-4">
@@ -181,9 +177,9 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <div *ngIf="activeTab === 'psbt'">
         <section class="card mb-4">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.5rem;">
-            <h4 class="h5 mb-0">PSBT Hex or Base64</h4>
+            <h2 class="h5 mb-0">PSBT (hex or base64)</h2>
             <div class="d-flex" style="gap: 0.5rem;">
-              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSamplePsbt()">Load Sample</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSamplePsbt()">Try sample</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!psbtInput && !psbtResult && !loadError" (click)="clearCurrentTab()">Clear</button>
             </div>
           </div>
@@ -199,13 +195,13 @@ import { IntelligenceApiService } from './intelligence-api.service';
                 placeholder="Paste PSBT hex or base64..."
               ></textarea>
             </div>
-            <button class="btn btn-primary" [disabled]="loading || !psbtInput.trim()" (click)="inspectPsbt()">Inspect PSBT</button>
+            <button class="btn btn-primary" [disabled]="loading || !psbtInput.trim()" (click)="inspectPsbt()">Inspect</button>
           </div>
         </section>
 
         <!-- Initial Empty State -->
         <div *ngIf="!psbtResult && !loading" class="card p-4 text-center text-muted mb-4">
-          Enter a partially signed Bitcoin transaction payload and click "Inspect PSBT" to inspect inputs, supplied signatures, and fees. Offline inspection cannot establish chain validity.
+          Paste a PSBT or try the sample.
         </div>
 
         <section *ngIf="psbtResult && !loading" class="card mb-4">
@@ -241,25 +237,25 @@ import { IntelligenceApiService } from './intelligence-api.service';
       </div>
       <section *ngIf="activeTab === 'transaction'" class="card p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Verify a transaction input against owned previous outputs</h2>
+          <h2 class="h5 mb-0">Check a transaction input</h2>
           <div class="d-flex" style="gap: 0.5rem;">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTransaction()">Load Sample</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTransaction()">Try sample</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!transactionInput && !transactionResult && !loadError" (click)="clearCurrentTab()">Clear</button>
           </div>
         </div>
-        <label for="transaction-context-hex">Signed transaction hexadecimal</label>
+        <label for="transaction-context-hex">Signed transaction hex</label>
         <textarea id="transaction-context-hex" class="form-control font-monospace" rows="5" [attr.aria-describedby]="loadError ? 'workbench-load-error' : null" [(ngModel)]="transactionInput" (ngModelChange)="invalidateResults()"></textarea>
         <label for="transaction-context-index" class="mt-3">Input index (zero-based)</label>
         <input id="transaction-context-index" type="number" min="0" max="31" class="form-control" [(ngModel)]="transactionIndex" (ngModelChange)="invalidateResults()">
-        <button class="btn btn-primary mt-3" [disabled]="loading || !transactionInput.trim()" (click)="verifyTransaction()">Verify input script</button>
-        <p class="mt-3">The owned Bitcoin source supplies every previous output. This executes the selected input, including its signature and script context. It does not sign, broadcast, or establish present spendability.</p>
+        <button class="btn btn-primary mt-3" [disabled]="loading || !transactionInput.trim()" (click)="verifyTransaction()">Check input</button>
+        <p class="mt-3 small text-muted">Runs one input against its previous output. It does not sign, broadcast, or establish present spendability.</p>
         <div *ngIf="transactionResult"><h3 class="h6">{{transactionResult.results[0].script_valid ? 'Selected input script passed' : 'Selected input script failed'}}</h3><p>{{transactionResult.scope}}</p><p *ngIf="transactionResult.results[0].error" role="alert">{{transactionResult.results[0].error}}</p><pre>{{transactionResult | json}}</pre></div>
       </section>
       <section *ngIf="activeTab === 'simulate'" class="card p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Script execution and stack trace</h2>
+          <h2 class="h5 mb-0">Stack trace</h2>
           <div class="d-flex" style="gap: 0.5rem;">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleSimulation()">Load Sample</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleSimulation()">Try sample</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!simulateScriptInput && !witnessInput && !simulationResult && !loadError" (click)="clearCurrentTab()">Clear</button>
           </div>
         </div>
@@ -267,7 +263,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
         <input id="execution-script" class="form-control font-monospace" [attr.aria-describedby]="loadError ? 'workbench-load-error' : null" [(ngModel)]="simulateScriptInput" (ngModelChange)="invalidateResults()">
         <label for="execution-witness" class="mt-3">Initial stack items (one hexadecimal item per line)</label>
         <textarea id="execution-witness" class="form-control font-monospace" [(ngModel)]="witnessInput" (ngModelChange)="invalidateResults()"></textarea>
-        <button class="btn btn-primary mt-3" [disabled]="loading || !simulateScriptInput.trim()" (click)="simulate()">Run stack trace</button>
+        <button class="btn btn-primary mt-3" [disabled]="loading || !simulateScriptInput.trim()" (click)="simulate()">Run</button>
         <p class="mt-3">Standalone legacy stack tracing. Signatures, timelocks and wrapped output programs require transaction context and are rejected by this form.</p>
         <div *ngIf="simulationResult" class="mt-3">
           <p>{{ simulationResult.scope }}</p>
@@ -278,15 +274,15 @@ import { IntelligenceApiService } from './intelligence-api.service';
       </section>
       <section *ngIf="activeTab === 'miniscript'" class="card p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Compile Miniscript policy</h2>
+          <h2 class="h5 mb-0">Miniscript policy</h2>
           <div class="d-flex" style="gap: 0.5rem;">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleMiniscript()">Load Sample</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleMiniscript()">Try sample</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!policyInput && !compileResult && !loadError" (click)="clearCurrentTab()">Clear</button>
           </div>
         </div>
         <label for="miniscript-policy">Policy using public keys</label>
         <textarea id="miniscript-policy" class="form-control font-monospace" [attr.aria-describedby]="loadError ? 'workbench-load-error' : null" [(ngModel)]="policyInput" (ngModelChange)="invalidateResults()"></textarea>
-        <button class="btn btn-primary mt-3" [disabled]="loading || !policyInput.trim()" (click)="compile()">Compile policy</button>
+        <button class="btn btn-primary mt-3" [disabled]="loading || !policyInput.trim()" (click)="compile()">Compile</button>
         <div *ngIf="compileResult" class="text-break mt-3">
           <p>Miniscript: <code>{{ compileResult.miniscript }}</code> <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-1" (click)="copyText(compileResult.miniscript)">Copy</button></p>
           <p>Descriptor: <code>{{ compileResult.descriptor }}</code> <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ml-1" (click)="copyText(compileResult.descriptor)">Copy</button></p>
@@ -298,15 +294,15 @@ import { IntelligenceApiService } from './intelligence-api.service';
       </section>
       <section *ngIf="activeTab === 'taproot'" class="card p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Taproot descriptor and tree</h2>
+          <h2 class="h5 mb-0">Taproot tree</h2>
           <div class="d-flex" style="gap: 0.5rem;">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTaproot()">Load Sample</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTaproot()">Try sample</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!taprootDescriptorInput && !descriptorResult && !loadError" (click)="clearCurrentTab()">Clear</button>
           </div>
         </div>
         <label for="taproot-descriptor">Public tr(...) descriptor</label>
         <textarea id="taproot-descriptor" class="form-control font-monospace" [attr.aria-describedby]="loadError ? 'workbench-load-error' : null" [(ngModel)]="taprootDescriptorInput" (ngModelChange)="invalidateResults()"></textarea>
-        <button class="btn btn-primary mt-3" [disabled]="loading || !taprootDescriptorInput.trim()" (click)="parseTaprootDescriptor()">Inspect Taproot descriptor</button>
+        <button class="btn btn-primary mt-3" [disabled]="loading || !taprootDescriptorInput.trim()" (click)="parseTaprootDescriptor()">Inspect</button>
         <p class="mt-3">Derived addresses come from Bitcoin Core. Tree commitments are computed independently and compared with the derived output.</p>
         <div *ngIf="descriptorResult" class="text-break"><p>{{ descriptorResult.script_type }} · {{ descriptorResult.is_valid ? 'Valid descriptor' : 'Invalid' }}</p>
           <p *ngFor="let sample of descriptorResult.derived_samples">
@@ -346,13 +342,14 @@ import { IntelligenceApiService } from './intelligence-api.service';
     .badge-warning { background-color: var(--bs-warning, #ffc107); color: #000; }
     .badge-danger { background-color: var(--bs-danger, #dc3545); color: #fff; }
     .bg-dark-subtle { background-color: var(--bs-dark-bg-subtle, rgba(255,255,255,0.05)); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .workbench-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
     .workbench-tabs .nav-link { white-space: nowrap; }
   `],
 })
 export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   activeTab = 'script';
-  readonly extraTabs = [{ id: 'transaction', label: 'Transaction input' }, { id: 'simulate', label: 'Stack execution' }, { id: 'miniscript', label: 'Miniscript' }, { id: 'taproot', label: 'Taproot tree' }];
+  readonly extraTabs = [{ id: 'transaction', label: 'Input check' }, { id: 'simulate', label: 'Stack trace' }, { id: 'miniscript', label: 'Miniscript' }, { id: 'taproot', label: 'Taproot tree' }];
   scriptInput = '';
   simulateScriptInput = '';
   descriptorInput = '';

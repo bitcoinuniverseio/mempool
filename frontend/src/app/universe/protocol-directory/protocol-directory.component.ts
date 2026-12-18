@@ -11,6 +11,8 @@ import {
 } from '@app/universe/universe.types';
 import { SeoService } from '@app/services/seo.service';
 import { protocolCoverageView } from '../protocol-coverage';
+import { protocolLogo } from '../protocol-badge/protocol-badge.component';
+import { monogramFor } from '../protocol-strip/protocol-strip.component';
 import {
   ProtocolAvailability,
   availabilityLabel,
@@ -301,12 +303,20 @@ export class ProtocolDirectoryComponent implements OnInit {
     return availabilityLabel(availability);
   }
 
+  logoFor(protocol: ExplorerProtocolDefinition): { readonly src: string; readonly tile: 'light' | 'dark' } | null {
+    return protocolLogo(protocol.id);
+  }
+
+  monogram(protocol: ExplorerProtocolDefinition): string {
+    return monogramFor(protocol.displayName || protocol.shortName || protocol.id);
+  }
+
   availabilityClass(availability: ProtocolAvailability): string {
     switch (availability) {
       case 'available': return 'chip-live';
       case 'catching-up': return 'chip-partial';
-      case 'degraded':
-      case 'unreachable': return 'chip-blocked';
+      case 'degraded': return 'chip-partial';
+      case 'unreachable': return 'chip-unknown';
       case 'not-implemented':
       case 'unconfigured': return 'chip-unknown';
       case 'disabled': return 'chip-disabled';

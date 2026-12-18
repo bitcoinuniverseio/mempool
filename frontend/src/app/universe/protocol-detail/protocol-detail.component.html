@@ -27,13 +27,16 @@
             <a [routerLink]="['/protocols' | relativeUrl]" i18n="universe.detail.crumb">Protocols</a>
           </nav>
           <h1>
+            <span class="head-mark" aria-hidden="true" [ngClass]="logoFor(vm.protocol) ? 'tile-' + logoFor(vm.protocol).tile : 'monogram'">
+              <img *ngIf="logoFor(vm.protocol) as logo" [src]="logo.src" alt="" width="34" height="34" decoding="async">
+              <ng-container *ngIf="!logoFor(vm.protocol)">{{ monogram(vm.protocol) }}</ng-container>
+            </span>
             {{ vm.protocol.displayName }}
             <!--
               Availability first: what the authority can answer for right now.
               The release status follows as a qualifier, never as the headline.
             -->
             <span class="universe-chip" [ngClass]="'state-' + availabilityTone(vm.availability)">{{ availabilityLabel(vm.availability) }}</span>
-            <span class="universe-chip" *ngIf="vm.availability === 'available'">{{ statusLabel(vm.protocol) }}</span>
           </h1>
           <p class="summary">{{ vm.copy.summary }}</p>
         </div>
@@ -58,47 +61,39 @@
         </section>
 
         <section class="panel authority" aria-labelledby="detail-authority-heading">
-          <h2 id="detail-authority-heading" i18n="universe.detail.authority-title">Authority and freshness</h2>
+          <h2 id="detail-authority-heading" i18n="universe.detail.authority-title">Status</h2>
           <dl>
             <dt i18n="universe.detail.field-chain">Chain</dt>
             <dd>{{ vm.protocol.chain }}</dd>
 
-            <dt i18n="universe.detail.field-authority">Authority</dt>
+            <dt i18n="universe.detail.field-authority">Index</dt>
             <dd>{{ vm.protocol.indexerAuthority || notConfiguredLabel }}</dd>
 
             <ng-container *ngIf="vm.source?.checkpoint as checkpoint">
-              <dt i18n="universe.detail.field-checkpoint">{{ vm.availability === 'available' ? 'Proven through' : 'Last observed checkpoint' }}</dt>
+              <dt i18n="universe.detail.field-checkpoint">{{ vm.availability === 'available' ? 'Verified to' : 'Indexed to' }}</dt>
               <dd>
                 <ng-container i18n="universe.detail.checkpoint-height">Block {{ checkpoint.heightAtomic }}</ng-container>
               </dd>
             </ng-container>
 
-            <ng-container *ngIf="coverageLabel(vm.protocol, vm.registry, vm.network) as coverage">
-              <dt i18n="universe.detail.field-coverage">Coverage</dt>
-              <dd>{{ coverage }}</dd>
-            </ng-container>
-            <ng-container *ngIf="registryCoverageLabel(vm.protocol) as declaration">
-              <dt i18n="universe.detail.field-registry-metadata">Registry metadata</dt>
-              <dd>{{ declaration }}</dd>
-            </ng-container>
           </dl>
         </section>
 
       </div>
 
       <section class="panel limitation" *ngIf="limitation(vm) as note" aria-labelledby="detail-limits-heading">
-        <h2 id="detail-limits-heading" i18n="universe.detail.limits-title">What is not shown, and why</h2>
+        <h2 id="detail-limits-heading" i18n="universe.detail.limits-title">Availability</h2>
         <p>{{ note }}</p>
       </section>
 
       <section class="panel how-to-read" *ngIf="vm.copy.howToRead" aria-labelledby="detail-read-heading">
-        <h2 id="detail-read-heading" i18n="universe.detail.read-title">How to read its evidence</h2>
+        <h2 id="detail-read-heading" i18n="universe.detail.read-title">How to read it</h2>
         <p>{{ vm.copy.howToRead }}</p>
       </section>
 
       <section class="panel live" *ngIf="vm.live && vm.onThisChain" aria-labelledby="detail-live-heading">
         <h2 id="detail-live-heading" i18n="universe.detail.live-title">Live activity</h2>
-        <p class="live-count" i18n="universe.detail.live-count">
+        <p class="live-count" *ngIf="vm.pulse.checked > 0" i18n="universe.detail.live-count">
           Seen in {{ liveCount(vm) }} of the {{ vm.pulse.checked }} transactions checked since this page opened.
         </p>
 
@@ -109,24 +104,25 @@
         </ul>
         <ng-template #noEvents>
           <p class="empty" i18n="universe.detail.no-events">
-            No transaction carrying this protocol has arrived since this page opened.
+            Watching new transactions. Matches appear here as they arrive.
           </p>
         </ng-template>
 
         <a [routerLink]="['/pulse' | relativeUrl]" i18n="universe.detail.open-pulse">Open the live protocol feed</a>
       </section>
 
-      <section class="panel authority-objects" aria-labelledby="detail-authority-objects-heading">
-        <h2 id="detail-authority-objects-heading" i18n="universe.detail.authority-objects-title">Objects from its authority</h2>
-        <ng-container *ngIf="objects$ | async as objects">
+      <ng-container *ngIf="objects$ | async as objects">
+      <section class="panel authority-objects" *ngIf="showFeedPanel(objects)" aria-labelledby="detail-authority-objects-heading">
+        <h2 id="detail-authority-objects-heading" i18n="universe.detail.authority-objects-title">Items</h2>
+        <ng-container>
           <ng-container [ngSwitch]="objects.kind">
             <p *ngSwitchCase="'loading'" class="skeleton-line" aria-busy="true"></p>
             <ng-container *ngSwitchCase="'error'">
               <p class="degraded" role="alert" i18n="universe.detail.authority-objects-error">
-                The explorer could not read a valid collection page. Try again to check its objects.
+                Items could not be loaded.
               </p>
               <button type="button" class="load-more" (click)="loadObjects(vm.protocol.id)"
-                      i18n="universe.detail.objects-retry">Retry objects</button>
+                      i18n="universe.detail.objects-retry">Try again</button>
             </ng-container>
             <ng-container *ngSwitchCase="'loaded'">
               <p class="activity-summary">{{ objectsSummaryLabel(objects) }}</p>
@@ -159,15 +155,17 @@
           </ng-container>
         </ng-container>
       </section>
+      </ng-container>
 
-      <section class="panel authority-activity" aria-labelledby="detail-authority-activity-heading">
-        <h2 id="detail-authority-activity-heading" i18n="universe.detail.authority-activity-title">Recent activity from its authority</h2>
-        <ng-container *ngIf="activity$ | async as activity">
+      <ng-container *ngIf="activity$ | async as activity">
+      <section class="panel authority-activity" *ngIf="showFeedPanel(activity)" aria-labelledby="detail-authority-activity-heading">
+        <h2 id="detail-authority-activity-heading" i18n="universe.detail.authority-activity-title">Recent activity</h2>
+        <ng-container>
           <ng-container [ngSwitch]="activity.kind">
             <p *ngSwitchCase="'loading'" class="skeleton-line" aria-busy="true"></p>
             <ng-container *ngSwitchCase="'error'">
               <p class="degraded" role="alert" i18n="universe.detail.authority-activity-error">
-                The explorer could not read a valid activity page. Try again to check its activity.
+                Activity could not be loaded.
               </p>
               <button type="button" class="load-more" (click)="loadActivity(vm.protocol.id)"
                       i18n="universe.detail.activity-retry">Retry activity</button>
@@ -200,13 +198,14 @@
 
               <ng-container *ngIf="activity.page.checkpoint as feedCheckpoint">
                 <p class="checkpoint" i18n="universe.detail.authority-checkpoint">
-                  Authority proven through block {{ feedCheckpoint.heightAtomic }}.
+                  Verified to block {{ feedCheckpoint.heightAtomic }}.
                 </p>
               </ng-container>
             </ng-container>
           </ng-container>
         </ng-container>
       </section>
+      </ng-container>
 
     </ng-container>
 

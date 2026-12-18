@@ -1,23 +1,25 @@
 @use '../universe-tokens' as u;
 
+// A round icon button, the same shape as the header utilities. The label stays
+// in the accessible name and the tooltip; on screen the bookmark outline says
+// "not saved" and the filled one says "saved".
 .universe-bookmark {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
-  padding: 0.2em 0.6em;
-  border-radius: 0.25rem;
-  border: 1px solid var(--u-border-strong, var(--border));
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--u-border, var(--border));
   background: var(--u-surface-raised, var(--box-bg)) !important;
-  color: var(--u-text-primary, var(--fg)) !important;
-  font-size: 0.8rem;
-  line-height: 1.6;
+  color: var(--u-text-secondary, var(--fg)) !important;
   cursor: pointer;
-  min-height: 32px;
 
   &:hover,
   &:focus-visible {
     border-color: var(--u-brand, var(--u-border-strong));
-    background: var(--u-surface-sunken, var(--box-bg)) !important;
     color: var(--u-text-primary, var(--fg)) !important;
   }
 
@@ -26,23 +28,11 @@
     color: var(--u-brand, var(--u-state-partial)) !important;
   }
 
-  .mark {
-    font-size: 1em;
-    line-height: 1;
+  .bm-icon {
+    display: block;
   }
 
-  @include u.universe-motion;
-
-  // Icon-only below 768px, which left a 33 by 32 pixel target: the control
-  // that saves a page is the one thing a visitor does on an asset page that
-  // is not reading, and it was the smallest thing on it.
-  @include u.universe-touch-box;
-}
-
-@media (max-width: 767px) {
-  .universe-bookmark .text {
-    // The star alone is unambiguous once the label has been read, and the
-    // accessible name stays on the button either way.
+  .text {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -50,4 +40,7 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  @include u.universe-motion;
+  @include u.universe-touch-box;
 }

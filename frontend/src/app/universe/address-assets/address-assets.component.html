@@ -95,7 +95,7 @@
                     <span class="asset-meta">
                       <a class="protocol-link"
                         [routerLink]="['/protocols' | relativeUrl, holding.protocolId]">{{ holding.protocolId }}</a>
-                      <span class="asset-id" *ngIf="holding.shortAssetId !== holding.displayName">{{
+                      <span class="asset-id" *ngIf="holding.assetId !== holding.displayName">{{
                         holding.shortAssetId }}</span>
                     </span>
                   </span>
@@ -104,23 +104,24 @@
 
               <td class="quantity-cell">
                 <span class="cell-label" aria-hidden="true" i18n="universe.address.column.held">Held</span>
-                <span class="quantity-value" [ngSwitch]="holding.held.kind">
+                <span class="quantity-value" [ngSwitch]="holding.held.kind"
+                  [attr.title]="holding.held.kind !== 'unknown' ? holding.held.exact : null">
                   <ng-container *ngSwitchCase="'exact'">
-                    <span class="quantity-number">{{ holding.held.headline }}</span>
+                    <span class="quantity-number"><span class="quantity-approx" *ngIf="holding.held.approximate"
+                      aria-label="approximately">≈</span>{{ holding.held.headline }}</span>
                     <span class="quantity-ticker" *ngIf="holding.ticker">{{ holding.ticker }}</span>
                   </ng-container>
                   <ng-container *ngSwitchCase="'raw'">
-                    <span class="quantity-number">{{ holding.held.headline }}</span>
-                    <span class="quantity-note" i18n="universe.address.raw-units">smallest units</span>
+                    <span class="quantity-number"><span class="quantity-approx" *ngIf="holding.held.approximate"
+                      aria-label="approximately">≈</span>{{ holding.held.headline }}</span>
+                    <span class="visually-hidden" i18n="universe.address.raw-units">smallest units</span>
                   </ng-container>
                   <span *ngSwitchCase="'unknown'" class="quantity-none"
                     i18n="universe.address.quantity-none">Not published</span>
                 </span>
-                <span class="quantity-approx" *ngIf="holding.held.approximate"
-                  i18n="universe.address.quantity-approx">approximate</span>
               </td>
 
-              <td class="quantity-cell">
+              <td class="quantity-cell positions-cell">
                 <span class="cell-label" aria-hidden="true"
                   i18n="universe.address.column.positions">Positions</span>
                 <span class="quantity-value">
@@ -132,7 +133,9 @@
                 <button type="button" class="asset-disclose" (click)="toggle(holding)"
                   [attr.aria-expanded]="isExpanded(holding)" [attr.aria-controls]="holding.detailsId"
                   [attr.aria-label]="'Details for ' + holding.displayName">
-                  <span class="disclose-mark" aria-hidden="true">{{ isExpanded(holding) ? '−' : '+' }}</span>
+                  <svg class="disclose-mark" [class.open]="isExpanded(holding)" viewBox="0 0 24 24" width="16" height="16"
+                    aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
               </td>
             </tr>

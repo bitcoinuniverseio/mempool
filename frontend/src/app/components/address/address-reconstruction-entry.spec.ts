@@ -28,7 +28,7 @@ describe('actual address opt-in template fragment with real scope controller',()
   afterEach(()=>TestBed.resetTestingModule());
   it('states native completion and opens only on a user click without initiating source IO',()=>{
     const f=TestBed.createComponent(EntryHost);f.detectChanges();const c=f.componentInstance.control,element=f.nativeElement as HTMLElement;
-    expect(element.textContent).toContain('The native output read completed');const button=element.querySelector('button');expect(button.disabled).toBe(false);
+    expect(element.textContent).toContain('Verify outputs');const button=element.querySelector('button');expect(button.disabled).toBe(false);
     expect(c.reconstructionOffered).toBe(false);button.click();f.detectChanges();expect(c.reconstructionOffered).toBe(true);expect(c.utxoSourceState).toBe('complete');expect(element.querySelector('button')).toBeNull();
     c.network='testnet4';c.utxoSourceState='loading';f.detectChanges();expect(c.reconstructionOffered).toBe(false);expect(element.querySelector('button')).toBeNull();
   });

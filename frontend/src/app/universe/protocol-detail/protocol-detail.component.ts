@@ -16,6 +16,8 @@ import {
 } from '@app/universe/universe.types';
 import { shortenIdentifier } from '@app/universe/universe-evidence';
 import { protocolCoverageView } from '../protocol-coverage';
+import { protocolLogo } from '../protocol-badge/protocol-badge.component';
+import { monogramFor } from '../protocol-strip/protocol-strip.component';
 import {
   ProtocolAvailability,
   availabilityLabel,
@@ -269,7 +271,7 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
    * descriptors are inventory, not proof of a working read or complete history.
    * Prerequisites: authoritative per-protocol read adapters and BE acceptance.
    * 1. Reconcile each readOperationDescriptor with its actual detail/chain/asset
-   *    consumer. Preserve specialized Ordinals, Runes, ANIMA and other-chain views.
+   *    consumer. Preserve specialized Ordinals, Runes and other-chain views.
    * 2. When adding a missing reader, wire its typed client and owning route;
    *    use descriptors to select supported sections while retaining explicit
    *    unavailable/not-implemented feedback for required but unfinished readers.
@@ -441,6 +443,21 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
     return row.id ?? `${index}`;
   }
 
+  logoFor(protocol: ExplorerProtocolDefinition): { readonly src: string; readonly tile: 'light' | 'dark' } | null {
+    return protocolLogo(protocol.id);
+  }
+
+  monogram(protocol: ExplorerProtocolDefinition): string {
+    return monogramFor(protocol.displayName || protocol.shortName || protocol.id);
+  }
+
+  /** A panel is worth showing while it loads, on a retryable error, or when the index served a page. */
+  showFeedPanel(state: { kind: string; page?: { state?: string } } | null): boolean {
+    if (!state) {return false;}
+    if (state.kind !== 'loaded') {return true;}
+    return state.page?.state === 'served';
+  }
+
   activitySummaryLabel(state: ProtocolActivityState): string | null {
     return state.kind === 'loaded' ? state.summary : null;
   }
@@ -462,8 +479,7 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
     switch (availability) {
       case 'available': return 'proven';
       case 'catching-up': return 'partial';
-      case 'degraded':
-      case 'unreachable': return 'unavailable';
+      case 'degraded': return 'partial';
       default: return 'neutral';
     }
   }
@@ -490,28 +506,28 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
    */
   limitation(vm: ProtocolDetailViewModel): string | null {
     if (!vm.onThisChain) {
-      return $localize`:@@universe.detail.other-chain:This protocol lives on ${vm.protocol.chain}:chain:, which this explorer does not serve. It is listed so the registry stays complete, not because it is readable here.`;
+      return $localize`:@@universe.detail.other-chain:Lives on ${vm.protocol.chain}:chain:. This explorer does not serve that chain.`;
     }
     switch (vm.availability) {
       case 'available':
         return null;
       case 'disabled':
-        return $localize`:@@universe.detail.disabled:This protocol is deliberately turned off in this deployment, so no protocol state is shown for it.`;
+        return $localize`:@@universe.detail.disabled:Turned off in this explorer.`;
       case 'unconfigured':
-        return $localize`:@@universe.detail.no-authority:No first-party authority for this protocol is configured in this deployment, so the explorer makes no claim about it. Nothing is inferred from transaction shape to fill the gap.`;
+        return $localize`:@@universe.detail.no-authority:Coming soon. Activity appears here once the index goes live.`;
       case 'unreachable':
-        return $localize`:@@universe.detail.authority-unreachable:The authority for this protocol is configured but not answering, so no protocol state is shown for it.`;
+        return $localize`:@@universe.detail.authority-unreachable:Paused for now. Activity returns when the index is back.`;
       case 'catching-up':
-        return $localize`:@@universe.detail.authority-catching-up:The authority for this protocol is still catching up with the chain, so its state is behind and is not called readable yet.`;
+        return $localize`:@@universe.detail.authority-catching-up:Syncing with the latest blocks. Recent activity may be missing.`;
       case 'degraded':
-        return $localize`:@@universe.detail.authority-degraded:The authority for this protocol answered without a checkpoint, so nothing it reports can be proven against the chain right now.`;
+        return $localize`:@@universe.detail.authority-degraded:Syncing. Activity appears once the index reaches the latest block.`;
       case 'unknown':
         if (vm.sourcesByAuthority === null) {
-          return $localize`:@@universe.detail.authority-unknown:The authority status for this protocol could not be read, so the explorer does not call it readable right now.`;
+          return $localize`:@@universe.detail.authority-unknown:Status could not be read. Try again shortly.`;
         }
-        return $localize`:@@universe.detail.status-unknown-limitation:The registry does not state what this protocol implements here, so the explorer makes no claim about it.`;
+        return $localize`:@@universe.detail.status-unknown-limitation:Not shown in this explorer yet.`;
       default:
-        return $localize`:@@universe.detail.adapter-pending:The authority is reachable, but the explorer's reader for this protocol is not finished, so its state is not shown yet.`;
+        return $localize`:@@universe.detail.adapter-pending:Coming soon.`;
     }
   }
 

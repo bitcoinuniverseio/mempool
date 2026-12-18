@@ -115,6 +115,12 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     this.stateService.retryLiveFeed();
   }
 
+  /** The fiat column only appears when this deployment actually has a price. */
+  hasFiatRate(conversions: Record<string, number> | null | undefined): boolean {
+    const rate = conversions?.[this.currency];
+    return typeof rate === 'number' && Number.isFinite(rate) && rate > 0;
+  }
+
   ngOnDestroy(): void {
     this.filterSubscription.unsubscribe();
     this.mempoolInfoSubscription.unsubscribe();

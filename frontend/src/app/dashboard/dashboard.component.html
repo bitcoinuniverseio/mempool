@@ -19,7 +19,6 @@
     <section class="panel panel-fees" aria-labelledby="panel-fees-title">
       <div class="panel-head">
         <h2 class="panel-title" id="panel-fees-title" i18n="fees-box.transaction-fees">Transaction fees</h2>
-        <p class="panel-note" i18n="dashboard.fees-note">What it costs to get into the next few blocks.</p>
       </div>
       <app-fees-box class="d-block"></app-fees-box>
     </section>
@@ -29,10 +28,6 @@
       <div class="panel-head">
         <h2 class="panel-title" id="panel-lens-title" i18n="dashboard.universe-lens">Universe Lens</h2>
         <a class="panel-link" [routerLink]="['/mempool-block/0' | relativeUrl]" i18n="dashboard.open-projected-block">Open this block</a>
-        <p class="panel-note" i18n="dashboard.lens-note">
-          Every square is one transaction waiting to be mined, sized by the block
-          space it takes. Choose a lens to pick out a kind of activity.
-        </p>
       </div>
 
       <div class="lens-filters" role="radiogroup" i18n-aria-label="dashboard.lens-choose" aria-label="Choose a lens">
@@ -71,7 +66,6 @@
     <section class="panel panel-flow" aria-labelledby="panel-flow-title">
       <div class="panel-head">
         <h2 class="panel-title" id="panel-flow-title" i18n="dashboard.mempool-now">Waiting to confirm</h2>
-        <p class="panel-note" i18n="dashboard.mempool-now-note">How much is queued, and how quickly more is arriving.</p>
       </div>
       <ng-container *ngTemplateOutlet="mempoolTable; context: { $implicit: mempoolInfoData }"></ng-container>
       <h3 class="panel-subtitle" i18n="dashboard.incoming-transactions">Incoming transactions</h3>
@@ -96,7 +90,6 @@
       <div class="panel-head">
         <h2 class="panel-title" id="panel-rbf-title" i18n="dashboard.recent-rbf-replacements">Recent replacements</h2>
         <a class="panel-link" [routerLink]="['/rbf' | relativeUrl]" i18n="dashboard.see-all-replacements">See all</a>
-        <p class="panel-note" i18n="dashboard.rbf-note">Transactions resent at a higher fee to move ahead of the queue.</p>
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="panel-rbf-title">
         <table class="table lastest-replacements-table">
@@ -174,7 +167,6 @@
     <section class="panel panel-recent" aria-labelledby="panel-recent-title">
       <div class="panel-head">
         <h2 class="panel-title" id="panel-recent-title" i18n="dashboard.recent-transactions">Arriving now</h2>
-        <p class="panel-note" i18n="dashboard.recent-note">The most recent transactions to reach this node.</p>
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="panel-recent-title">
         <table class="table latest-transactions">
@@ -182,7 +174,7 @@
             <tr>
               <th class="table-cell-txid" i18n="dashboard.latest-transactions.txid">TXID</th>
               <th class="table-cell-satoshis" i18n="dashboard.latest-transactions.amount">Amount</th>
-              <th class="table-cell-fiat" *ngIf="(network$ | async) === ''">{{ currency }}</th>
+              <th class="table-cell-fiat" *ngIf="(network$ | async) === '' && hasFiatRate(stateService.conversions$ | async)">{{ currency }}</th>
               <th class="table-cell-fees" i18n="transaction.fee|Transaction fee">Fee</th>
             </tr>
           </thead>
@@ -194,7 +186,7 @@
                 </a>
               </td>
               <td class="table-cell-satoshis"><app-amount *ngIf="(network$ | async) !== 'liquidtestnet'; else liquidAmount" [satoshis]="transaction.value" digitsInfo="1.2-4" [noFiat]="true"></app-amount><ng-template #liquidAmount i18n="shared.confidential">Confidential</ng-template></td>
-              <td class="table-cell-fiat" *ngIf="(network$ | async) === ''" ><app-fiat [value]="transaction.value" digitsInfo="1.0-0"></app-fiat></td>
+              <td class="table-cell-fiat" *ngIf="(network$ | async) === '' && hasFiatRate(stateService.conversions$ | async)"><app-fiat [value]="transaction.value" digitsInfo="1.0-0"></app-fiat></td>
               <td class="table-cell-fees"><app-fee-rate [fee]="transaction.fee" [weight]="transaction.vsize * 4"></app-fee-rate></td>
             </tr>
           </tbody>

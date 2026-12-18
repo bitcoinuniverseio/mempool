@@ -148,11 +148,8 @@
     width: 25%;
   }
   .table-cell-satoshis {
-    display: none;
+    display: table-cell;
     text-align: right;
-    @media (min-width: 576px) {
-      display: table-cell;
-    }
     @media (min-width: 768px) {
       display: none;
     }
@@ -207,12 +204,9 @@
     display: table-cell;
   }
   .table-cell-size {
-    display: none;
+    display: table-cell;
     text-align: center;
     width: 30%;
-    @media (min-width: 485px) {
-      display: table-cell;
-    }
     @media (min-width: 768px) {
       display: none;
     }
@@ -659,6 +653,15 @@
 // inside its own panel keeps every figure at full size and keeps the page
 // itself from scrolling sideways.
 
+// Every cell centres on the row, so a link sized for a thumb never pushes its
+// neighbours out of line.
+.table-scroll .table {
+  th,
+  td {
+    vertical-align: middle;
+  }
+}
+
 .table-scroll {
   margin: 0 calc(-1 * var(--u-space-4));
   overflow-x: auto;
@@ -677,6 +680,10 @@
 }
 
 @media (max-width: 575px) {
+  .table-scroll > .latest-transactions .table-cell-txid {
+    width: 40%;
+  }
+
   .table-scroll > .lastest-replacements-table {
     min-width: 0;
 
@@ -785,11 +792,43 @@
 // Difficulty's difficulty and halving switch. Two links separated by a pipe at
 // 8px is not a control; this makes the choice visible and reachable.
 .panel-difficulty {
+  position: relative;
+
+  // The widget's own phone rules pad its title and body by 18px, which beat
+  // the panel reset and pushed this one heading in from every other card.
+  ::ng-deep .main-title,
+  ::ng-deep .card-wrapper .card-body {
+    padding: 0;
+  }
+
+  // Title and the difficulty or halving switch share one row, like the
+  // "See all" link on the other panels, instead of a lone grey pill above.
+  ::ng-deep .main-title {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    padding-right: 150px;
+
+    @media (pointer: coarse), (max-width: 991.98px) {
+      min-height: var(--u-touch-target);
+    }
+  }
+
   ::ng-deep .widget-toggler {
     display: flex;
-    gap: var(--u-space-2);
+    gap: var(--u-space-1);
     justify-content: flex-end;
-    position: static;
+    padding: 0;
+    position: absolute;
+    right: var(--u-space-4);
+    top: var(--u-space-4);
+
+    @media (min-width: 768px) {
+      right: var(--u-space-5);
+      top: var(--u-space-5);
+    }
+
+    span { display: none; }
 
     .toggler-option {
       align-items: center;
@@ -815,5 +854,18 @@
         color: var(--u-text-primary);
       }
     }
+  }
+}
+
+// A txid link is inline by default, so the truncate inside it measured itself
+// against its own text (509px) instead of the 136px cell and the tail was
+// clipped with no ellipsis on phones. A block link gives it a width to fit.
+.latest-transactions,
+.lastest-replacements-table {
+  .table-cell-txid > a {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
 }

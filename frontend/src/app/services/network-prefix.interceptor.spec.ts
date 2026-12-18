@@ -18,7 +18,7 @@ describe('network prefix for backend-owned requests', () => {
   it('leaves overlay families, other chains, already prefixed and foreign URLs alone', () => {
     for (const url of [
       '/api/v1/universe/protocols?chain=bitcoin&network=signet', '/api/v1/chains?network=signet', '/api/v1/bitcoin/status',
-      '/api/v1/dogecoin/dashboard', '/api/v1/zcash/dashboard', '/api/v1/anima/status', '/api/v1/fractal/tip', '/api/v1/liquid/observatory/summary',
+      '/api/v1/dogecoin/dashboard', '/api/v1/zcash/dashboard', '/api/v1/fractal/tip', '/api/v1/liquid/observatory/summary',
       '/signet/api/v1/intelligence/timestamps/overview', '/api/v2/universe/portfolios', '/api/blocks/tip/height', 'https://elsewhere.example/api/v1/node/overview',
       '/resources/pools.json',
     ]) {
