@@ -297,6 +297,7 @@ function rowToFeedItem(row: Record<string, any>): PqsbFeedItem {
 export class MariaDbPqsbStorage implements PqsbStorage {
   private schemaReady = false;
 
+  /** @asyncUnsafe */
   async ensureSchema(): Promise<void> {
     if (this.schemaReady) {
       return;
@@ -307,6 +308,7 @@ export class MariaDbPqsbStorage implements PqsbStorage {
     this.schemaReady = true;
   }
 
+  /** @asyncUnsafe */
   async getState(chain: string, network: string): Promise<StoredPqsbState | null> {
     await this.ensureSchema();
     const [rows]: any = await DB.query(
@@ -333,6 +335,7 @@ export class MariaDbPqsbStorage implements PqsbStorage {
     };
   }
 
+  /** @asyncUnsafe */
   async getBlock(chain: string, network: string, height: number): Promise<StoredPqsbBlock | null> {
     await this.ensureSchema();
     const [rows]: any = await DB.query(
@@ -356,6 +359,7 @@ export class MariaDbPqsbStorage implements PqsbStorage {
     };
   }
 
+  /** @asyncUnsafe */
   async commitBlock(
     chain: string,
     network: string,
@@ -458,6 +462,7 @@ export class MariaDbPqsbStorage implements PqsbStorage {
     await DB.$atomicQuery(queries);
   }
 
+  /** @asyncUnsafe */
   async rollbackFromHeight(
     chain: string,
     network: string,
@@ -505,6 +510,7 @@ export class MariaDbPqsbStorage implements PqsbStorage {
     ]);
   }
 
+  /** @asyncUnsafe */
   async updateObservedTip(
     chain: string,
     network: string,
@@ -539,6 +545,7 @@ export class MariaDbPqsbStorage implements PqsbStorage {
     );
   }
 
+  /** @asyncUnsafe */
   async queryFeed(
     chain: string,
     network: string,
@@ -588,6 +595,7 @@ export class MariaDbPqsbStorage implements PqsbStorage {
     return { items, nextCursor };
   }
 
+  /** @asyncUnsafe */
   async queryByTxid(
     chain: string,
     network: string,
@@ -635,6 +643,7 @@ export class MariaDbPqsbStorage implements PqsbStorage {
     return { spends, fundingLinks, unknownCandidatesExcluded };
   }
 
+  /** @asyncUnsafe */
   async getSummary(chain: string, network: string): Promise<PqsbFeedSummary> {
     await this.ensureSchema();
     const [aggRows]: any = await DB.query(

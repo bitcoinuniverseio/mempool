@@ -189,6 +189,7 @@ class Mining {
     return job;
   }
 
+  /** @asyncUnsafe */
   private async $computePoolsStats(interval: string | null, cacheKey: string): Promise<object> {
     const poolsStatistics: Record<string, any> = {};
 
@@ -287,6 +288,7 @@ class Mining {
     return job;
   }
 
+  /** @asyncUnsafe */
   private async $computePoolStat(slug: string): Promise<object> {
     const pool = await PoolsRepository.$getPool(slug);
     if (!pool) {

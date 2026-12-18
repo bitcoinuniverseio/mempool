@@ -108,7 +108,7 @@ class BitcoinApi implements AbstractBitcoinApi {
         }
         return this.$convertTransaction(transaction, addPrevout, lazyPrevouts);
       })
-      .catch(async (e: Error) => {
+      .catch(/** @asyncUnsafe */ async (e: Error) => {
         if (e?.message?.startsWith('The genesis block coinbase')) {
           return this.$returnCoinbaseTransaction(skipConversion);
         }
@@ -194,7 +194,7 @@ class BitcoinApi implements AbstractBitcoinApi {
       .then((transaction: IBitcoinApi.Transaction) => {
         return transaction.hex;
       })
-      .catch(async (e: Error) => {
+      .catch(/** @asyncUnsafe */ async (e: Error) => {
         const genesis = await this.$getGenesisBlockCoinbase();
         if (genesis && genesis.tx?.txid === txId && typeof genesis.tx.hex === 'string') {
           return genesis.tx.hex;
@@ -615,6 +615,7 @@ class BitcoinApi implements AbstractBitcoinApi {
     return pending;
   }
 
+  /** @asyncUnsafe */
   protected async $returnCoinbaseTransaction(
     skipConversion = false,
     preloaded?: { hash: string; time: number; tx: IBitcoinApi.Transaction } | null,

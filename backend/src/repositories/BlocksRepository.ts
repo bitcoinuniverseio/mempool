@@ -376,7 +376,7 @@ class BlocksRepository {
       if (this.totalBlockCountInflight) {
         return this.totalBlockCountInflight;
       }
-      const pending = (async (): Promise<number> => {
+      const pending = (/** @asyncUnsafe */ async (): Promise<number> => {
         const [rows] = await DB.query('SELECT COUNT(*) as blockCount FROM blocks WHERE stale = 0');
         const value = Number(rows[0]?.blockCount ?? 0);
         this.totalBlockCountCache = {

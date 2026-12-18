@@ -108,6 +108,21 @@ describe('RBF restore response and disabled Redis ownership', () => {
       expect((rbfCache as any).expiring.has(tx(0).txid)).toBe(false);
     } finally { api.$getRawTransaction.mockImplementation(original); }
   });
+  it('keeps the restore when a read times out once and then answers', async () => {
+    const api = require('../api/bitcoin/bitcoin-api-factory').default;
+    const original = api.$getRawTransaction.getMockImplementation();
+    let calls = 0;
+    api.$getRawTransaction.mockImplementation(async (id: string) => {
+      calls += 1;
+      if (calls === 1) { throw Object.assign(new Error('RPC operation exceeded its deadline'), { code: 'ETIMEDOUT' }); }
+      return { txid: id, status: { confirmed: false } };
+    });
+    try {
+      expect(await rbfCache.load({ txs: [{ value: tx(0) }], trees: [], expiring: [], mempool: {}, spendMap: new Map() })).toBe(true);
+      expect(calls).toBe(2);
+      expect(rbfCache.dump().txs.map(([id]: [string]) => id)).toContain(tx(0).txid);
+    } finally { api.$getRawTransaction.mockImplementation(original); }
+  });
   it.each([null, { txid: '9'.repeat(64), status: { confirmed: false } }, { txid: '0'.repeat(64), confirmations: 6 }])('refuses malformed or mismatched native response %#', async response => {
     const api = require('../api/bitcoin/bitcoin-api-factory').default;
     const original = api.$getRawTransaction.getMockImplementation(); api.$getRawTransaction.mockResolvedValue(response);
@@ -181,6 +196,10 @@ describe('RBF restore response and disabled Redis ownership', () => {
         if (call.method === 'getrawtransaction') {
           response.end(JSON.stringify({ id: call.id, error: null, result: { txid: tx(0).txid, version: 2, locktime: 0,
             size: 100, weight: 400, vin: [], vout: [], confirmations: 3, blockhash: blockHash } }));
+        } else if (call.method === 'getblockhash') {
+          // The reader's genesis coinbase fallback; answering it does not make the TX genesis.
+          response.statusCode = 500;
+          response.end(JSON.stringify({ id: call.id, result: null, error: { code: -8, message: 'Block height out of range' } }));
         } else {
           expect(call.method).toBe('getblockheader'); response.statusCode = 500;
           response.end(JSON.stringify({ id: call.id, result: null, error: { code: -5, message: 'Block not found' } }));

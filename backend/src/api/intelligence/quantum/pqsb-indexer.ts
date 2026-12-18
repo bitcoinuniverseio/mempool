@@ -473,6 +473,7 @@ export class PqsbSegwitService {
     }
   }
 
+  /** @asyncUnsafe */
   async getFeed(params: {
     limitRaw?: unknown;
     cursorRaw?: unknown;
@@ -549,6 +550,7 @@ export class PqsbSegwitService {
     };
   }
 
+  /** @asyncUnsafe */
   async getTransactionLookup(txidRaw: string): Promise<PqsbTxLookupResponse> {
     if (!this.isEnabled()) {
       throw new PqsbValidationError(
@@ -582,6 +584,7 @@ export class PqsbSegwitService {
     };
   }
 
+  /** @asyncUnsafe */
   async getHealth(): Promise<PqsbHealthResponse> {
     const enabled = this.isEnabled();
     if (!enabled) {

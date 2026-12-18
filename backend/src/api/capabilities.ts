@@ -190,6 +190,7 @@ class Capabilities {
     try { return await active; } finally { if (this.inFlight === active) this.inFlight = null; }
   }
 
+  /** @asyncUnsafe */
   private async $buildReport(): Promise<CapabilitiesResponse> {
     const [optional, statistics, mining, addressLookup] = await Promise.all([
       $optionalCapabilityReports(
