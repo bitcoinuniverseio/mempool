@@ -121,9 +121,6 @@ export const ROUTES = [
   // The ANIMA evidence explorer. Its pages read their own authority, so the
   // capture serves them the same unavailable document every other gate sees:
   // the pages must render that state, not spin or go blank.
-  { id: 'anima-protocol', path: '/protocols/anima', name: 'ANIMA protocol page' },
-  { id: 'anima-transitions', path: '/anima/transitions', name: 'ANIMA transitions' },
-  { id: 'anima-items', path: '/anima/items', name: 'ANIMA organisms' },
 
   // Fourteen Intelligence Platform routes
   { id: 'intelligence-policy-lab', path: '/tools/policy-lab', name: 'Policy Lab' },

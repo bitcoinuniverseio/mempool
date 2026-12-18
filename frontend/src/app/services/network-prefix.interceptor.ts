@@ -17,7 +17,7 @@ import { StateService } from '@app/services/state.service';
  * overlay through the root prefix; the Fractal and Liquid families are their
  * own chains. Both are left alone.
  */
-const OVERLAY_OR_OTHER_CHAIN = ['universe', 'chains', 'bitcoin', 'dogecoin', 'zcash', 'anima', 'fractal', 'liquid'];
+const OVERLAY_OR_OTHER_CHAIN = ['universe', 'chains', 'bitcoin', 'dogecoin', 'zcash', 'fractal', 'liquid'];
 
 @Injectable()
 export class NetworkPrefixInterceptor implements HttpInterceptor {

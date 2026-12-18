@@ -160,11 +160,6 @@ export const masterPageRoutes: Routes = [
         data: { networks: ['bitcoin'], chain: 'zcash' },
       },
       {
-        path: 'anima',
-        loadChildren: () => import('@app/universe/anima/anima.routes').then(m => m.ANIMA_ROUTES),
-        data: { networks: ['bitcoin'] },
-      },
-      {
         path: 'wildkin',
         loadComponent: () => import('@app/universe/wildkin/wildkin.component').then(m => m.WildkinComponent),
         data: { networks: ['bitcoin'] },
