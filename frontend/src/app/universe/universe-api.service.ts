@@ -39,12 +39,6 @@ import {
   UniverseSearchResponse,
   ExplorerProtocolActivityPage,
   ExplorerProtocolObjectsPage,
-  AnimaStatusDocument,
-  AnimaEventsDocument,
-  AnimaEventDocument,
-  AnimaOrganismsDocument,
-  AnimaOrganismDocument,
-  AnimaOrganismHistoryDocument,
   ArkBatch,
   ArkOperator,
   ArkVirtualTx,
@@ -894,51 +888,6 @@ export class UniverseApiService {
     ).pipe(map((page) => readProtocolPage('objects', page, protocolId)));
   }
 
-  /** ANIMA protocol status, scanner readiness, and exact supply. */
-  getAnimaStatus$(): Observable<AnimaStatusDocument> {
-    return this.scopedRequest<AnimaStatusDocument>(
-      this.apiBaseUrl + '/api/v1/anima/status'
-    );
-  }
-
-  /** One page of the ANIMA logged transition list. */
-  getAnimaEvents$(from = 0, limit = 50): Observable<AnimaEventsDocument> {
-    return this.scopedRequest<AnimaEventsDocument>(
-      this.apiBaseUrl + '/api/v1/anima/events?from=' + Math.max(0, Math.floor(from))
-        + '&limit=' + Math.min(Math.max(1, Math.floor(limit)), 200)
-    );
-  }
-
-  /** One ANIMA logged transition by the composite id this explorer issues. */
-  getAnimaEvent$(eventId: string): Observable<AnimaEventDocument> {
-    return this.scopedRequest<AnimaEventDocument>(
-      this.apiBaseUrl + '/api/v1/anima/events/' + encodeURIComponent(eventId)
-    );
-  }
-
-  /** One page of the ANIMA organism list. */
-  getAnimaOrganisms$(offset = 0, limit = 50, status?: string): Observable<AnimaOrganismsDocument> {
-    let query = '?offset=' + Math.max(0, Math.floor(offset))
-      + '&limit=' + Math.min(Math.max(1, Math.floor(limit)), 200);
-    if (status) {query += '&status=' + encodeURIComponent(status);}
-    return this.scopedRequest<AnimaOrganismsDocument>(
-      this.apiBaseUrl + '/api/v1/anima/organisms' + query
-    );
-  }
-
-  /** One ANIMA organism with its waymarks and achievements. */
-  getAnimaOrganism$(organismId: string): Observable<AnimaOrganismDocument> {
-    return this.scopedRequest<AnimaOrganismDocument>(
-      this.apiBaseUrl + '/api/v1/anima/organisms/' + encodeURIComponent(organismId)
-    );
-  }
-
-  /** The transition history and lineage around one ANIMA organism. */
-  getAnimaOrganismHistory$(organismId: string): Observable<AnimaOrganismHistoryDocument> {
-    return this.scopedRequest<AnimaOrganismHistoryDocument>(
-      this.apiBaseUrl + '/api/v1/anima/organisms/' + encodeURIComponent(organismId) + '/history'
-    );
-  }
 
   // ---------------------------------------------------------------------------
   // Product Verticals API Methods

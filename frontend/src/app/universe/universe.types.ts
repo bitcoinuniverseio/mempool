@@ -926,19 +926,6 @@ export interface ExplorerProtocolActivityPage {
   observedAt: string | null;
 }
 
-export type {
-  AnimaSupply,
-  AnimaStatusDocument,
-  AnimaLoggedEvent,
-  AnimaEventsDocument,
-  AnimaEventDocument,
-  AnimaWaymark,
-  AnimaAchievement,
-  AnimaOrganism,
-  AnimaOrganismsDocument,
-  AnimaOrganismDocument,
-  AnimaOrganismHistoryDocument,
-} from './anima.types';
 
 /**
  * One protocol's standing objects, read from that protocol's own
