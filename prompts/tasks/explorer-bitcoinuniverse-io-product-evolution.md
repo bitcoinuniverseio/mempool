@@ -2,9 +2,9 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-18T21:45:00Z
-DONE: Release 072a7065e live on universe-indexers-2 (address balance hero, Agents tiles with live chain chips, portfolio landing with labelled sample, guided 3-step onboarding, compact mobile footer). Earlier: Live on explorer.bitcoinuniverse.io (idx2 gateway) as releases 67dcb1c2e, 5ab52c67c, a1095ac87 and 8bcdbb90a: plain status words (Syncing, Paused, Coming soon), official logos for every Bitcoin protocol, simpler protocol pages, ANIMA/PATINA/TANDEM removed from the UI. Backend: an SQLite index hint ended 7-13 s API stalls (backend-apis#280), a Dogecoin RPC bridge restored node and mempool health, names/bitmap/atomicals source ports fixed. 17 routes captured on desktop and mobile with no overflow.
-NEXT: Merge mempool#205 (premium UI, now carries develop). Add the missing /api/v1/universe/inventory routes or stop calling them. Restore the RBF history snapshot (tx/:id/rbf returns 503 snapshot-restore-failed). Then the remaining design pass: home conversion, block page, search autocomplete, docs and system-status wording.
+UPDATED: 2026-12-18T23:10:00Z
+DONE: Release 6398b814e live on universe-indexers-2 (search icons and popular examples, home value strip with live-block pulse, plain-language Status page, block page hides overlay failures, asset reads switched off in config so the tx/block/address pages make no failing calls). Release 072a7065e live on universe-indexers-2 (address balance hero, Agents tiles with live chain chips, portfolio landing with labelled sample, guided 3-step onboarding, compact mobile footer). Earlier: Live on explorer.bitcoinuniverse.io (idx2 gateway) as releases 67dcb1c2e, 5ab52c67c, a1095ac87 and 8bcdbb90a: plain status words (Syncing, Paused, Coming soon), official logos for every Bitcoin protocol, simpler protocol pages, ANIMA/PATINA/TANDEM removed from the UI. Backend: an SQLite index hint ended 7-13 s API stalls (backend-apis#280), a Dogecoin RPC bridge restored node and mempool health, names/bitmap/atomicals source ports fixed. 17 routes captured on desktop and mobile with no overflow.
+NEXT: Merge mempool#205. Redeploy the asset overlay from a backend-apis build that serves /api/v1/universe/inventory and /assets (deployed overlay is 50e20af, which lacks them), then drop UNIVERSE_ASSET_READS=false from production config.js. Deploy the backend so the RBF restore error is logged, read the reason, and repair the snapshot (tx/:id/rbf still 503 for recent transactions; the UI no longer asks for old ones). Remaining copy: chain docs and multichain protocol index still use indexer/deployment wording.
 BLOCKER: none
 REF: https://github.com/bitcoinuniverseio/mempool/pull/205, https://github.com/bitcoinuniverseio/mempool/pull/203, https://github.com/bitcoinuniverseio/backend-apis/pull/280, https://github.com/bitcoinuniverseio/backend-apis/pull/279, https://github.com/bitcoinuniverseio/mempool/commit/8bcdbb90aa4fc72bc2757f033396c190f01f9e2c, https://github.com/bitcoinuniverseio/mempool/pull/199
 
@@ -1039,4 +1039,22 @@ The previous handoff (a9f366535) was pushed straight to protected develop, and b
 3. /api/v1/tx/:id/rbf returns 503 with reason snapshot-restore-failed. The RBF history snapshot on the indexer needs restoring.
 4. Remaining design pass: home conversion (the hero is strong, but there is no proof or "why us" strip), the block page, search autocomplete, and docs and system-status wording.
 5. Items 2 and 3 of the previous handoff (Lens on flat fee spreads, 1.52 MB main bundle) still stand.
+
+## Execution Handoff (2026-12-18 23:10 UTC, release 6398b814e live on universe-indexers-2)
+
+Delivered (commit 6398b814e on feat/2026-12-18-explorer-premium-ui, PR #205):
+- Search dropdown: an icon per result kind, "Popular" examples (genesis block, first transaction, inscription #0, UNCOMMON•GOODS), headers "Matches", "Go to", "Recent"; the "Partial results" banner is gone.
+- Home hero: four cards (Live, Assets, Portfolio, Agents) under the hero, a pulsing live dot on Latest block, a short rise when a new block lands; 2x2 on phones; reduced motion respected.
+- Status page: one overall line with a refresh icon, chain cards with logos, latest block link and Blocks / Addresses / Mempool dots, plain words (Working, Partly working, Catching up, Down), features this site does not offer are hidden, protocols shown as a meter with the table folded.
+- Block page: overlay failures render nothing (per the no-banner rule); dashboard empty-chart copy simplified.
+- Asset reads gate: `window.__env.UNIVERSE_ASSET_READS = false` in production config.js stops the inventory and /assets calls that 404 on the current overlay.
+- Transaction page: RBF history is not requested for transactions confirmed more than 26 h ago (the backend evicts them after 24 h).
+- Backend: rbf-cache restore failure now logs its reason (committed, not deployed).
+
+Verification: 12 spec files / 176 tests pass; production build passes. Gateway drop-in 20-release-6398b814e.conf, MainPID environ points at the release, production config.js carries 6398b814efaf974e3e94bca028a98bd5e363840a. Playwright network check on production tx (old and recent), block, address, home and status pages: zero 4xx/5xx. Screenshots at 1440 light and 390 dark of home, search, status and block pages match the local build.
+
+Outstanding:
+- The overlay at /opt/universe-explorer/current-overlay runs backend-apis 50e20af, which has no inventory or /assets routes (direct probe returns 404). backend-apis main does not build and PRs #279-#281 are open, so redeploying it is its own job.
+- /api/v1/tx/:id/rbf returns 503 for recent transactions because the startup snapshot restore failed and the state is sticky. Needs the backend deploy above to see why, then a clean restore.
+- PR #205 not merged yet.
 
