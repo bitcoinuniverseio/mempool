@@ -197,9 +197,9 @@
 @keyframes hero-shimmer { 50% { opacity: 0.45; } }
 
 .live-dot {
-  background: var(--u-state-proven, #1a9e5a);
+  background: var(--u-state-proven);
   border-radius: 50%;
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven, #1a9e5a) 55%, transparent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven) 55%, transparent);
   display: inline-block;
   height: 7px;
   margin-right: 6px;
@@ -209,7 +209,7 @@
 }
 
 @keyframes hero-live {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven, #1a9e5a) 55%, transparent); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven) 55%, transparent); }
   80%, 100% { box-shadow: 0 0 0 7px transparent; }
 }
 
@@ -249,7 +249,7 @@
 
   &:hover, &:focus-visible {
     border-color: color-mix(in srgb, var(--u-brand) 45%, var(--u-border));
-    box-shadow: var(--u-shadow-md, 0 6px 20px rgba(0, 0, 0, 0.08));
+    box-shadow: var(--u-shadow-md);
     color: var(--u-text-primary);
     text-decoration: none;
     transform: translateY(-2px);

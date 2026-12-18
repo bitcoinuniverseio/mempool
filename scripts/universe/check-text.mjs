@@ -42,7 +42,8 @@ const SKIPPED_DIRECTORIES = new Set([
 ]);
 
 /**
- * Files we do not author. Upstream translation catalogues carry the upstream
+ * Files we do not author. The three instruction files are copies of the shared
+ * prompts repository and are fixed there, not here. Upstream translation catalogues carry the upstream
  * copy verbatim, including its punctuation; they are not shipped by this
  * deployment's build and are regenerated when locales are re-enabled.
  *
@@ -53,6 +54,10 @@ const SKIPPED_DIRECTORIES = new Set([
  */
 const ALLOWED_PATHS = [
   'frontend/src/locale/',
+  // Synced verbatim from the shared prompts repository, which owns their text.
+  'AGENTS.md',
+  'prompts/AGENTS.md',
+  'prompts/CLAUDE.md',
   'frontend/dist/mempool/browser/3rdpartylicenses.txt',
 ];
 

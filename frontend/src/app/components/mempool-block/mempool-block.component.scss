@@ -56,7 +56,7 @@ h1 {
   min-height: 36px;
   padding: 4px 12px;
   border-radius: 999px;
-  border: 1px solid var(--u-border, rgba(128, 128, 128, 0.25));
+  border: 1px solid var(--u-border);
   background: var(--u-surface-sunken, transparent);
   color: var(--u-text-primary, inherit);
   font-size: 13px;
@@ -64,9 +64,9 @@ h1 {
   cursor: pointer;
 
   &.selected {
-    background: var(--u-brand, #c40059);
-    border-color: var(--u-brand, #c40059);
-    color: var(--u-brand-contrast, #ffffff);
+    background: var(--u-brand);
+    border-color: var(--u-brand);
+    color: var(--u-brand-contrast);
   }
 }
 

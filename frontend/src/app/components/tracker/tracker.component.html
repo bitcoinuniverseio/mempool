@@ -136,17 +136,17 @@
       >
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <span *ngIf="pqsbEvidence.hasRecognizedSpend" class="badge" style="background: var(--u-brand, #c40059); color: #ffffff;">
+            <span *ngIf="pqsbEvidence.hasRecognizedSpend" class="badge" style="background: var(--u-brand); color: var(--u-brand-contrast);">
               Contains a PQSB-SegWit input
             </span>
-            <span *ngIf="pqsbEvidence.hasFundingLink" class="badge" style="background: var(--u-brand, #c40059); color: #ffffff;">
+            <span *ngIf="pqsbEvidence.hasFundingLink" class="badge" style="background: var(--u-brand); color: var(--u-brand-contrast);">
               Linked to a recognized PQSB spend
             </span>
           </div>
           <a class="small" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">PQSB-SegWit Feed</a>
         </div>
         <div *ngFor="let spend of pqsbEvidence.spends" class="small mt-1">
-          <span class="badge" style="background: var(--u-brand, #c40059); color: #ffffff; margin-right: 4px;">PQSB-SegWit · Experimental</span>
+          <span class="badge" style="background: var(--u-brand); color: var(--u-brand-contrast); margin-right: 4px;">PQSB-SegWit · Experimental</span>
           Input #{{ spend.vin }} · {{ spend.layoutTitle || spend.layout }}
           · Funding:
           <a [routerLink]="['/tx/' | relativeUrl, spend.funding.txid]" [queryParams]="{ mode: 'details' }" [fragment]="'vout=' + spend.funding.vout">

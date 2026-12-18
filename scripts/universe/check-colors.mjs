@@ -33,6 +33,33 @@ const SCANNED_EXTENSIONS = new Set(['.scss', '.css', '.html', '.ts', '.js', '.mj
  */
 const ALLOWLIST = [
   {
+    paths: [
+      'frontend/src/app/universe/protocol-badge/protocol-badge.component.scss',
+      'frontend/src/app/universe/protocol-detail/protocol-detail.component.scss',
+      'frontend/src/app/universe/protocol-directory/protocol-directory.component.scss',
+      'frontend/src/app/universe/protocol-strip/protocol-strip.component.scss',
+    ],
+    reason:
+      'Logo plates. A third-party protocol logo is drawn for one fixed ground, so its ' +
+      'plate is the same in light and dark themes: a near-black plate for light marks, ' +
+      'a white plate for dark marks. Only the .tile-dark and .tile-light rules use literals.',
+    owner: 'Universe Explorer branding',
+  },
+  {
+    paths: ['frontend/src/styles/_universe-portfolio-print.scss'],
+    reason:
+      'Print output. Paper is white whatever the screen theme is, so the print sheet ' +
+      'pins dark ink on white and re-points the tokens to those fixed values.',
+    owner: 'Universe Explorer design system',
+  },
+  {
+    paths: ['frontend/src/app/components/mempool-block/mempool-block.component.scss'],
+    reason:
+      'Legend swatches. The fee and age scales reproduce the block fill ramp from ' +
+      'app.constants.ts so the key matches the blocks it explains.',
+    owner: 'Universe Explorer design system',
+  },
+  {
     paths: ['frontend/src/styles/_universe-tokens.scss', 'frontend/src/theme-dark.scss', 'frontend/src/theme-contrast.scss'],
     reason:
       'The token definitions themselves. This is the one place a literal is allowed, ' +

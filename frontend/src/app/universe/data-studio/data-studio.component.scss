@@ -119,7 +119,7 @@
     &:hover { color: var(--u-text-primary); }
     &.active {
       background: var(--u-surface-raised);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      box-shadow: var(--u-shadow-sm);
       color: var(--u-text-primary);
     }
   }
@@ -211,9 +211,9 @@
   justify-self: start;
 
   .dot {
-    background: var(--u-positive, #2fb171);
+    background: var(--u-positive);
     border-radius: 50%;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-positive, #2fb171) 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-positive) 25%, transparent);
     height: 8px;
     width: 8px;
   }
@@ -385,8 +385,8 @@ details.agents {
 
   .dot { background: var(--u-text-muted); border-radius: 50%; height: 8px; width: 8px; }
   &.connected { color: var(--u-text-primary); }
-  &.connected .dot { animation: ds-pulse 1.6s ease-in-out infinite; background: var(--u-positive, #2fb171); }
-  &.connecting .dot { background: #e0a526; }
+  &.connected .dot { animation: ds-pulse 1.6s ease-in-out infinite; background: var(--u-positive); }
+  &.connecting .dot { background: var(--u-state-partial); }
 }
 @keyframes ds-pulse { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .live-pill.connected .dot { animation: none; } }

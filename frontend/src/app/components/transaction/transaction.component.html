@@ -111,14 +111,14 @@
           <span
             *ngIf="pqsbEvidence.hasRecognizedSpend"
             class="badge"
-            style="background: var(--u-brand, #c40059); color: #ffffff;"
+            style="background: var(--u-brand); color: var(--u-brand-contrast);"
           >
             Contains a PQSB-SegWit input
           </span>
           <span
             *ngIf="pqsbEvidence.hasFundingLink"
             class="badge"
-            style="background: var(--u-brand, #c40059); color: #ffffff;"
+            style="background: var(--u-brand); color: var(--u-brand-contrast);"
           >
             Linked to a recognized PQSB spend
           </span>
@@ -134,7 +134,7 @@
       <div *ngFor="let spend of pqsbEvidence.spends" class="small mt-2 pt-2 border-top border-secondary-subtle">
         <div>
           <strong>Input #{{ spend.vin }}</strong> ·
-          <span class="badge" style="background: var(--u-brand, #c40059); color: #ffffff;">PQSB-SegWit · Experimental</span>
+          <span class="badge" style="background: var(--u-brand); color: var(--u-brand-contrast);">PQSB-SegWit · Experimental</span>
           · {{ spend.layoutTitle || spend.layout }}
           · Verified {{ spend.checks.signatureChecksPassed }}/{{ spend.checks.signatureChecksExpected }} BIP143 ECDSA checks
           · Funding outpoint:

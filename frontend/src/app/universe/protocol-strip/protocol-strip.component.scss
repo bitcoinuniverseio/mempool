@@ -85,7 +85,7 @@
   &:focus-visible {
     background: var(--u-surface-raised);
     border-color: var(--u-brand-border);
-    box-shadow: var(--u-shadow-md, 0 6px 18px rgba(36, 26, 43, 0.08));
+    box-shadow: var(--u-shadow-md);
     color: var(--u-text-primary);
     text-decoration: none;
 
@@ -165,7 +165,7 @@
   .strip-mark,
   .sk-line {
     animation: strip-shimmer 1.4s ease-in-out infinite;
-    background: var(--u-surface-inset, rgba(127, 127, 127, 0.15));
+    background: var(--u-surface-inset);
   }
   .sk-line { border-radius: 4px; display: block; height: 12px; width: 50%; }
 }

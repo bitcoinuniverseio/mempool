@@ -91,8 +91,8 @@
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: color-mix(in srgb, var(--primary, #f7931a) 14%, transparent);
-  color: var(--primary, #f7931a);
+  background: color-mix(in srgb, var(--u-brand) 14%, transparent);
+  color: var(--u-brand);
   font-size: 0.85rem;
   transition: transform 0.15s ease;
 }

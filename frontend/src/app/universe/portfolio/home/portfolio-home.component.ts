@@ -61,8 +61,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <svg class="spark" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
                   <linearGradient id="pf-spark" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#f7931a" stop-opacity=".35"/>
-                    <stop offset="1" stop-color="#f7931a" stop-opacity="0"/>
+                    <stop offset="0" style="stop-color: var(--u-brand)" stop-opacity=".35"/>
+                    <stop offset="1" style="stop-color: var(--u-brand)" stop-opacity="0"/>
                   </linearGradient>
                 </defs>
                 <path d="M0 38 L20 34 L40 36 L60 28 L80 30 L100 22 L120 24 L140 16 L160 18 L180 10 L200 12 L200 48 L0 48 Z" fill="url(#pf-spark)"/>

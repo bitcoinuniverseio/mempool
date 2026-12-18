@@ -314,7 +314,7 @@
 // One collapsed home for diagnostics, below the content.
 .status-details {
   margin-top: var(--u-space-4);
-  border-top: 1px solid var(--u-border-subtle, rgba(127, 127, 127, 0.25));
+  border-top: 1px solid var(--u-border-subtle);
   padding-top: var(--u-space-3);
 
   > summary {
