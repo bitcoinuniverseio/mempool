@@ -284,6 +284,16 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     return nodeHealthLabel(capability);
   }
 
+  /** Colour of the status dot: green synced, amber syncing, red down, grey unknown. */
+  chainStateTone(capability: ChainCapabilityEnvelope | undefined): 'ok' | 'warn' | 'down' | 'unknown' {
+    switch (this.chainState(capability)) {
+      case 'Synced': return 'ok';
+      case 'Syncing': return 'warn';
+      case 'Node unavailable': return 'down';
+      default: return 'unknown';
+    }
+  }
+
   chainNetwork(chain: ExplorerChain): string {
     const network = this.resolvedNetwork(chain);
     return network === null ? $localize`:@@master-page.network-setting-invalid:Network setting invalid` : this.networkLabel(network);

@@ -148,11 +148,8 @@
     width: 25%;
   }
   .table-cell-satoshis {
-    display: none;
+    display: table-cell;
     text-align: right;
-    @media (min-width: 576px) {
-      display: table-cell;
-    }
     @media (min-width: 768px) {
       display: none;
     }
@@ -207,12 +204,9 @@
     display: table-cell;
   }
   .table-cell-size {
-    display: none;
+    display: table-cell;
     text-align: center;
     width: 30%;
-    @media (min-width: 485px) {
-      display: table-cell;
-    }
     @media (min-width: 768px) {
       display: none;
     }
@@ -659,6 +653,15 @@
 // inside its own panel keeps every figure at full size and keeps the page
 // itself from scrolling sideways.
 
+// Every cell centres on the row, so a link sized for a thumb never pushes its
+// neighbours out of line.
+.table-scroll .table {
+  th,
+  td {
+    vertical-align: middle;
+  }
+}
+
 .table-scroll {
   margin: 0 calc(-1 * var(--u-space-4));
   overflow-x: auto;
@@ -677,6 +680,10 @@
 }
 
 @media (max-width: 575px) {
+  .table-scroll > .latest-transactions .table-cell-txid {
+    width: 40%;
+  }
+
   .table-scroll > .lastest-replacements-table {
     min-width: 0;
 

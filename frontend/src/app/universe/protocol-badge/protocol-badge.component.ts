@@ -6,7 +6,7 @@ import { ExplorerProtocolDefinition } from '@app/universe/universe.types';
  * fixed tile so a white mark never vanishes on the light theme or a dark one on
  * the dark theme. Protocols without an authoritative mark keep the name only.
  */
-const LOGOS: Readonly<Record<string, { readonly src: string; readonly tile: 'light' | 'dark' }>> = {
+export const PROTOCOL_LOGOS: Readonly<Record<string, { readonly src: string; readonly tile: 'light' | 'dark' }>> = {
   tap: { src: '/resources/universe/protocols/tap.png', tile: 'dark' },
   dmt: { src: '/resources/universe/protocols/tap.png', tile: 'dark' },
   brc20: { src: '/resources/universe/protocols/brc20.png', tile: 'light' },
@@ -24,7 +24,7 @@ export class ProtocolBadgeComponent {
   @Input() protocol: ExplorerProtocolDefinition;
 
   get logo(): { readonly src: string; readonly tile: 'light' | 'dark' } | null {
-    return LOGOS[(this.protocol?.id || '').toLowerCase()] ?? null;
+    return PROTOCOL_LOGOS[(this.protocol?.id || '').toLowerCase()] ?? null;
   }
 
   get tokenClass(): string {

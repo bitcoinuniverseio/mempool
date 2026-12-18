@@ -11,6 +11,8 @@ import {
 } from '@app/universe/universe.types';
 import { SeoService } from '@app/services/seo.service';
 import { protocolCoverageView } from '../protocol-coverage';
+import { PROTOCOL_LOGOS } from '../protocol-badge/protocol-badge.component';
+import { monogramFor } from '../protocol-strip/protocol-strip.component';
 import {
   ProtocolAvailability,
   availabilityLabel,
@@ -299,6 +301,14 @@ export class ProtocolDirectoryComponent implements OnInit {
 
   availabilityLabel(availability: ProtocolAvailability): string {
     return availabilityLabel(availability);
+  }
+
+  logoFor(protocol: ExplorerProtocolDefinition): { readonly src: string; readonly tile: 'light' | 'dark' } | null {
+    return PROTOCOL_LOGOS[(protocol.id || '').toLowerCase()] ?? null;
+  }
+
+  monogram(protocol: ExplorerProtocolDefinition): string {
+    return monogramFor(protocol.displayName || protocol.shortName || protocol.id);
   }
 
   availabilityClass(availability: ProtocolAvailability): string {

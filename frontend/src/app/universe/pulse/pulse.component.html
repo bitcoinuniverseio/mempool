@@ -2,26 +2,35 @@
 
   <header class="page-head">
     <div class="head-row">
-      <div>
-        <h1 i18n="universe.pulse.title">Live protocol activity</h1>
-        <p class="lede" i18n="universe.pulse.lede">
-          Transactions arriving in the mempool right now, checked against the asset
-          authority and grouped by what they actually do.
-        </p>
-      </div>
-      <button type="button" class="pause-btn" [attr.aria-pressed]="isPaused" (click)="togglePause()">
-        {{ isPaused ? 'Resume live feed' : 'Pause live feed' }}
+      <h1>
+        <span i18n="universe.pulse.title-short">Pulse</span>
+        <span class="live-dot" [ngClass]="isPaused ? 'paused' : 'state-' + vm.pulse.observation" role="img"
+          [attr.aria-label]="isPaused ? 'Paused' : (vm.pulse.observation === 'observed' ? 'Live' : vm.pulse.observation === 'unavailable' ? 'Offline' : vm.pulse.observation === 'stale' ? 'Stalled' : 'Waiting')"></span>
+      </h1>
+      <button type="button" class="pause-btn" [attr.aria-pressed]="isPaused" (click)="togglePause()"
+        [attr.aria-label]="isPaused ? 'Resume live feed' : 'Pause live feed'" [attr.title]="isPaused ? 'Resume' : 'Pause'">
+        @if (isPaused) {
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>
+        } @else {
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        }
       </button>
     </div>
-    <p class="small text-muted mt-2 mb-0" *ngIf="isPaused" role="status">
-      Live feed paused. Counters and recent transactions are frozen until resumed.
-    </p>
-    <p class="small text-muted mt-2 mb-0" *ngIf="selectedProtocol" role="status">
-      Filtering recent transactions by {{ vm.names.get(selectedProtocol) || selectedProtocol }}.
-    </p>
+
+    <dl class="pulse-stats">
+      <div><dt i18n="universe.pulse.stat-checked">Checked</dt><dd>{{ vm.pulse.checked | number }}</dd></div>
+      <div><dt i18n="universe.pulse.stat-assets">With assets</dt><dd>{{ vm.pulse.withAssets | number }}</dd></div>
+      <div *ngIf="vm.sources as sources">
+        <dt i18n="universe.pulse.stat-sources" title="Protocol sources online">Online</dt>
+        <dd><a [routerLink]="['/protocols' | relativeUrl]">{{ readySourceCount(sources) }}<span class="of">/{{ sources.length }}</span></a></dd>
+      </div>
+    </dl>
+    <p class="notice" *ngIf="vm.pulse.observation === 'unavailable'" role="status" i18n="universe.pulse.authority-down-short">Asset source offline. Nothing is counted until it answers.</p>
+    <p class="notice" *ngIf="vm.pulse.observation === 'stale'" role="status" i18n="universe.pulse.authority-stale-short">Asset source stopped answering at {{ vm.pulse.lastSampleAt | date: 'shortTime' }}. Counts are frozen.</p>
+    <p class="notice" *ngIf="vm.pulse.ceilingReached" role="status" i18n="universe.pulse.ceiling">Sampling stopped at this page's limit. Reload to start a new sample.</p>
     <div class="filter-chips" *ngIf="vm.pinnedProtocols.length || vm.shares.length" role="group" aria-label="Filter recent protocol transactions">
       <button type="button" class="filter-chip" [class.active]="selectedProtocol === null" (click)="selectProtocol(null)">
-        All protocols
+        All
       </button>
       <button
         *ngFor="let protocolId of vm.pinnedProtocols"
@@ -30,7 +39,7 @@
         [class.active]="selectedProtocol === protocolId"
         (click)="selectProtocol(protocolId)"
       >
-        ★ {{ vm.names.get(protocolId) || protocolId }}
+        <svg class="pin" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor"/></svg> {{ vm.names.get(protocolId) || protocolId }}
       </button>
       <ng-container *ngFor="let share of vm.shares; trackBy: trackByShare">
         <button
@@ -46,36 +55,11 @@
     </div>
   </header>
 
-  <section class="panel method" aria-labelledby="pulse-method-heading">
-    <h2 id="pulse-method-heading" i18n="universe.pulse.method-title">How this is counted</h2>
-    <p i18n="universe.pulse.method-body">
-      Since you opened this page, {{ vm.pulse.checked }} transactions were checked and
-      {{ vm.pulse.withAssets }} of them carried a supported asset. A protocol's share
-      below is the number of those transactions it appeared in, divided by the number
-      checked. Nothing is weighted, smoothed, or predicted.
-    </p>
-    <p class="warning" *ngIf="vm.pulse.ceilingReached" i18n="universe.pulse.ceiling">
-      Sampling stopped at this page's limit. Reload to start a new sample.
-    </p>
-    <p class="warning" *ngIf="vm.pulse.observation === 'unavailable'" i18n="universe.pulse.authority-down">
-      The asset authority is not answering, and it has not resolved any transaction
-      since this page opened, so nothing is claimed.
-    </p>
-    <p class="warning" *ngIf="vm.pulse.observation === 'stale'" i18n="universe.pulse.authority-stale">
-      The asset authority stopped answering. The tally below is frozen at the last
-      transaction it confirmed at {{ vm.pulse.lastSampleAt | date: 'mediumTime' }}, and nothing new is being claimed.
-    </p>
-  </section>
-
   <section class="panel shares" aria-labelledby="pulse-shares-heading">
     <h2 id="pulse-shares-heading" i18n="universe.pulse.shares-title">Protocol mix</h2>
 
-    <p class="empty" *ngIf="!vm.shares.length && vm.pulse.checked === 0" i18n="universe.pulse.waiting">
-      Waiting for the first transactions to arrive.
-    </p>
-    <p class="empty" *ngIf="!vm.shares.length && vm.pulse.checked > 0" i18n="universe.pulse.none-yet">
-      None of the {{ vm.pulse.checked }} transactions checked so far carried a supported asset.
-    </p>
+    <p class="empty" *ngIf="!vm.shares.length && vm.pulse.checked === 0" i18n="universe.pulse.waiting">Waiting for transactions…</p>
+    <p class="empty" *ngIf="!vm.shares.length && vm.pulse.checked > 0" i18n="universe.pulse.none-yet-short">No assets seen yet.</p>
 
     <ul class="share-list" *ngIf="vm.shares.length">
       <li *ngFor="let share of vm.shares; trackBy: trackByShare">
@@ -92,11 +76,9 @@
   </section>
 
   <section class="panel feed" aria-labelledby="pulse-feed-heading">
-    <h2 id="pulse-feed-heading" i18n="universe.pulse.feed-title">Recent protocol transactions</h2>
+    <h2 id="pulse-feed-heading" i18n="universe.pulse.feed-title-short">Recent</h2>
 
-    <p class="empty" *ngIf="!visibleEvents(vm.pulse.recent).length" i18n="universe.pulse.feed-empty">
-      Nothing yet. Transactions appear here the moment the authority confirms what they carry.
-    </p>
+    <p class="empty" *ngIf="!visibleEvents(vm.pulse.recent).length" i18n="universe.pulse.feed-empty-short">Nothing yet.</p>
 
     <ul class="event-list" *ngIf="visibleEvents(vm.pulse.recent).length">
       <li *ngFor="let event of visibleEvents(vm.pulse.recent); trackBy: trackByEvent" class="event">
@@ -110,15 +92,6 @@
         <span class="universe-chip" [ngClass]="'state-' + statusTone(event)">{{ statusLabel(event) }}</span>
       </li>
     </ul>
-  </section>
-
-  <section class="panel authorities" *ngIf="vm.sources as sources" aria-labelledby="pulse-authorities-heading">
-    <h2 id="pulse-authorities-heading" i18n="universe.pulse.authorities-title">Authorities behind this page</h2>
-    <p i18n="universe.pulse.authorities-body">
-      {{ readySourceCount(sources) }} of {{ sources.length }} configured authorities are answering.
-      Which protocols each one covers is on the protocols page.
-    </p>
-    <a [routerLink]="['/protocols' | relativeUrl]" i18n="universe.pulse.see-protocols">See every protocol and its authority</a>
   </section>
 
 </div>

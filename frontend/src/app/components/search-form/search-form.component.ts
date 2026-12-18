@@ -95,8 +95,8 @@ export class SearchFormComponent implements OnInit {
       return `Search ${chainLabel}`;
     }
     return this.isCompactViewport
-      ? 'Search tx, block, address, or asset'
-      : 'Search a transaction, block, address, or asset';
+      ? 'Search tx, block, address'
+      : 'Search transaction, block, address or asset';
   }
 
   regexAddress = getRegex('address', 'mainnet'); // Default to mainnet

@@ -1,42 +1,23 @@
 <div class="universe-strip" *ngIf="vm$ | async as vm">
   <div class="strip-head">
-    <h5 class="card-title d-inline" i18n="universe.strip.title">Universe protocol activity</h5>
-    <a class="strip-link" [routerLink]="['/pulse' | relativeUrl]" i18n="universe.strip.open">Open live feed</a>
+    <h2 class="strip-title">
+      <span i18n="universe.strip.title">Protocols</span>
+      <span class="strip-state" [ngClass]="'state-' + vm.observation" role="img"
+        [attr.aria-label]="stateLabel(vm.observation)" [attr.title]="stateLabel(vm.observation)"></span>
+    </h2>
+    <a class="strip-link" [routerLink]="['/protocols' | relativeUrl]" i18n="universe.strip.all">View all</a>
   </div>
 
-  <!--
-    The note states what the counts below are evidence of. Before the first
-    resolved transaction there is no sample, so nothing is claimed; after the
-    authority stops answering the last sample is shown with its time.
-  -->
-  <ng-container [ngSwitch]="vm.observation">
-    <p class="strip-note" *ngSwitchCase="'observed'" i18n="universe.strip.note">
-      Seen in the last {{ vm.checked }} mempool transactions checked.
-    </p>
-    <p class="strip-note" *ngSwitchCase="'unknown'" i18n="universe.strip.warming">
-      Waiting for arriving transactions to be checked against {{ vm.supportedCount }} supported protocols. No activity has been observed yet.
-    </p>
-    <p class="strip-note warning" *ngSwitchCase="'unavailable'" i18n="universe.strip.authority-down">
-      The asset authority is not answering, so protocol activity is not shown.
-    </p>
-    <p class="strip-note warning" *ngSwitchCase="'stale'" i18n="universe.strip.stale">
-      The asset authority stopped answering. Counts are from the last sample at {{ vm.lastSampleAt | date: 'mediumTime' }} and are not current.
-    </p>
-  </ng-container>
-
-  <ul class="strip-list">
+  <ul class="strip-grid">
     <li *ngFor="let entry of vm.entries; trackBy: trackByEntry">
-      <a [routerLink]="['/protocols' | relativeUrl, entry.protocolId]">
+      <a class="strip-tile" [routerLink]="['/protocols' | relativeUrl, entry.protocolId]">
+        <span class="strip-mark" [ngClass]="entry.logo ? 'tile-' + entry.logo.tile : 'monogram protocol-' + entry.protocolId" aria-hidden="true">
+          <img *ngIf="entry.logo as logo" [src]="logo.src" alt="" width="28" height="28" loading="lazy" decoding="async">
+          <ng-container *ngIf="!entry.logo">{{ entry.monogram }}</ng-container>
+        </span>
         <span class="strip-name">{{ entry.displayName }}</span>
-        <span class="strip-count" *ngIf="entry.count !== null; else noSample" [class.zero]="!entry.count">{{ entry.count }}</span>
-        <ng-template #noSample>
-          <span class="strip-count unknown" i18n="universe.strip.count-unknown">no sample</span>
-        </ng-template>
+        <span class="strip-count" *ngIf="entry.count !== null" [class.zero]="!entry.count">{{ entry.count | number }}</span>
       </a>
     </li>
   </ul>
-
-  <a class="strip-all" [routerLink]="['/protocols' | relativeUrl]" i18n="universe.strip.all">
-    All protocols and their authorities
-  </a>
 </div>

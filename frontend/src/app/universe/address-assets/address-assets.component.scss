@@ -220,7 +220,59 @@
     .summary-coverage .coverage-list li {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    // One line per holding: identity, amount, disclosure. The output count
+    // moves into the row's details, where the outputs themselves are listed.
+    .summary-table tr.asset-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 0 var(--u-space-2);
+    }
+
+    .summary-table td.quantity-cell {
+      display: block;
+      text-align: right;
+    }
+
+    .summary-table td.positions-cell,
+    .cell-label {
+      display: none;
+    }
+
+    .disclose-cell {
+      position: static;
+    }
+
+    .asset-name {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   @include summary.asset-summary-environment;
+}
+
+.disclose-mark {
+  display: block;
+  transition: transform 0.15s ease;
+
+  &.open {
+    transform: rotate(180deg);
+  }
+}
+
+.panel .quantity-number .quantity-approx {
+  display: inline;
+  margin-right: 0.1em;
+  font-size: inherit;
+  font-style: normal;
+  color: var(--u-text-secondary);
+}
+
+.panel .summary-table tbody th,
+.panel .summary-table tbody td {
+  vertical-align: middle;
 }

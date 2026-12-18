@@ -2015,25 +2015,20 @@ h2.anchor {
   align-items: center;
   background: var(--u-surface-sunken);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-radius: 999px;
   color: var(--u-text-primary);
   cursor: pointer;
-  display: grid;
-  grid-template-columns: auto auto;
+  display: inline-flex;
+  gap: var(--u-space-2);
   min-height: 38px;
-  padding: 0 var(--u-space-2);
-  padding-right: calc(var(--u-space-2) * 2 + 0.5rem);
-  position: relative;
+  padding: 0 var(--u-space-3) 0 6px;
 
-  // A thumb, not a cursor. 38px is comfortable to click and awkward to tap,
-  // and this is one of the three controls in the header that a phone user
-  // reaches for first. Keyed on the pointer rather than the width, because a
-  // narrow desktop window is still driven by a mouse and gains nothing from
-  // the taller control.
   @media (pointer: coarse), (max-width: 991.98px) {
     min-height: var(--u-touch-target);
-    padding-inline: var(--u-space-3);
-    padding-right: calc(var(--u-space-3) * 2 + 0.5rem);
+  }
+
+  &:hover {
+    border-color: var(--u-border-strong);
   }
 
   &:focus-visible {
@@ -2041,44 +2036,56 @@ h2.anchor {
     outline-offset: 2px;
   }
 
-  // The current state occupies the second grid row. Bootstrap's generated
-  // dropdown caret otherwise becomes a third grid item below it, which leaves
-  // a detached triangle below the control on narrow screens.
   &::after {
-    margin-left: var(--u-space-2);
-    position: absolute;
-    right: var(--u-space-3);
-    top: 50%;
-    transform: translateY(-50%);
+    margin-left: 0;
+    border-top-color: var(--u-text-secondary);
   }
 }
 
-.chain-symbol {
-  font-size: var(--u-text-sm);
-  font-weight: var(--u-weight-semibold);
+.chain-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--u-text-secondary);
+
+  &.chain-logo-bitcoin { background: transparent; }
+  &.chain-logo-dogecoin { background: #c2a633; }
+  &.chain-logo-zcash { background: #e8a33d; color: #231f20; }
+
+  app-svg-images, svg { display: block; width: 26px; height: 26px; }
 }
 
 .chain-name {
   display: none;
   font-size: var(--u-text-sm);
-  font-weight: var(--u-weight-medium);
-  margin-left: var(--u-space-2);
+  font-weight: var(--u-weight-semibold);
 }
 
-.chain-current-state,
+// Status in one glance: green synced, amber syncing, red down, grey unknown.
+// The words live in the button's accessible name and tooltip.
+.chain-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--u-state-neutral);
+
+  &.chain-dot-ok { background: var(--u-state-proven); box-shadow: 0 0 0 3px var(--u-state-proven-surface); }
+  &.chain-dot-warn { background: var(--u-state-partial); }
+  &.chain-dot-down { background: var(--u-state-unavailable); }
+}
+
 .chain-option-state,
 .chain-option-detail {
   color: var(--u-text-secondary);
 }
 
-.chain-current-state,
 .chain-option-detail {
   grid-column: 1 / -1;
-}
-
-.chain-current-state {
-  font-size: var(--u-text-2xs);
-  text-align: left;
 }
 
 // A dropdown is a desktop shape, and on a phone it is the shape most likely to

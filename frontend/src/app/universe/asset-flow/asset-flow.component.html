@@ -1,6 +1,9 @@
-<section class="universe-asset-flow" *ngIf="state$ | async as state">
+<ng-container *ngIf="state$ | async as state">
+<!-- Only drawn when there is a flow to draw. The Assets panel above already
+     carries loading, failure and "none found"; repeating them here was noise. -->
+<section class="universe-asset-flow" *ngIf="state.kind === 'flow' && !isEmpty(state.flow)">
   <header class="flow-header">
-    <h2 i18n="universe.flow.title">Universe Asset Flow</h2>
+    <h2 i18n="universe.flow.title">Asset flow</h2>
 
     <span
       *ngIf="state.kind === 'flow'"
@@ -11,28 +14,7 @@
       [class.pending]="evidenceKind(state.flow) === 'pending'"
       [attr.aria-label]="evidenceLabel(state.flow)"
     >{{ evidenceLabel(state.flow) }}</span>
-
-    <span
-      *ngIf="state.kind === 'unconfigured'"
-      class="evidence-chip unavailable"
-      i18n-aria-label="universe.flow.unavailable"
-      aria-label="Protocol enrichment unavailable"
-      i18n="universe.flow.unavailable"
-    >Protocol enrichment unavailable</span>
-
-    <span
-      *ngIf="state.kind === 'error'"
-      class="evidence-chip unavailable"
-      role="alert"
-      i18n="universe.flow.error"
-    >Enrichment error</span>
   </header>
-
-  <div *ngIf="state.kind === 'loading'" class="flow-loading">
-    <span class="sr-only" i18n="universe.flow.loading">Loading protocol asset flow</span>
-    <div class="skeleton-loader"></div>
-    <div class="skeleton-loader"></div>
-  </div>
 
   <ng-container *ngIf="state.kind === 'flow'">
     <p class="flow-summary" role="status">{{ plainSummary(state.flow) }}</p>
@@ -97,10 +79,6 @@
       </ul>
     </div>
   </ng-container>
-
-  <p *ngIf="state.kind === 'unconfigured'" class="flow-empty" i18n="universe.flow.unavailable-body">
-    Protocol evidence is not available for this deployment yet.
-  </p>
 </section>
 
 <ng-template #positionRow let-position="position" let-flow="flow">
@@ -147,3 +125,4 @@
     </p>
   </li>
 </ng-template>
+</ng-container>

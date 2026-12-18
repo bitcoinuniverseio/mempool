@@ -8,15 +8,37 @@
 }
 
 .universe-strip {
-  padding-top: 0.25rem;
+  padding-top: 0.1rem;
 }
 
 .strip-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.strip-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+// One dot says whether the live sample is flowing: green live, amber paused,
+// red offline, grey waiting. The label is on the dot for screen readers.
+.strip-state {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--universe-state-neutral);
+
+  &.state-observed { background: var(--universe-state-proven); box-shadow: 0 0 0 3px var(--universe-state-proven-surface); }
+  &.state-stale { background: var(--universe-state-partial); }
+  &.state-unavailable { background: var(--universe-state-unavailable); }
 }
 
 .strip-link {
@@ -25,78 +47,89 @@
   @include u.universe-touch-box;
 }
 
-.strip-note {
-  margin: 0.35rem 0 0.75rem;
-  font-size: 0.85rem;
-  color: var(--u-text-muted);
+.strip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 
-  &.warning {
-    color: var(--universe-state-partial);
+.strip-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.35rem 0.6rem;
+  border: 1px solid var(--u-border);
+  border-radius: 0.6rem;
+  color: var(--u-text);
+  text-decoration: none;
+  min-height: var(--u-touch-target);
+
+  @include u.universe-motion;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--universe-protocol-runes);
+    text-decoration: none;
+    transform: translateY(-1px);
   }
 }
 
-.strip-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0 0 0.75rem;
-  padding: 0;
+.strip-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  overflow: hidden;
 
-  a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    padding: 0.25em 0.65em;
-    border: 1px solid var(--u-border);
-    border-radius: 0.25rem;
-    min-height: 32px;
+  img { width: 28px; height: 28px; object-fit: contain; }
 
-    @include u.universe-motion;
+  &.tile-dark { background: #111; }
+  &.tile-light { background: #fff; border: 1px solid var(--u-border); }
 
-    // The strip is a row of protocol chips, all the same shape, all leading
-    // somewhere. Repeated controls sitting side by side are the case the
-    // platform floor is written for, because a near miss lands on the chip
-    // next to the one that was aimed at rather than on nothing.
-    @media (pointer: coarse), (max-width: 991.98px) {
-      min-height: var(--u-touch-target);
-    }
-
-    &:hover,
-    &:focus-visible {
-      border-color: var(--universe-protocol-runes);
-    }
+  &.monogram {
+    --mark: var(--universe-protocol-fallback);
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+    color: var(--mark);
+    background: color-mix(in srgb, var(--mark) 15%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 35%, transparent);
   }
+
+  &.protocol-ordinals, &.protocol-rare_sats, &.protocol-op_inscriptions { --mark: var(--universe-protocol-ordinals); }
+  &.protocol-runes { --mark: var(--universe-protocol-runes); }
+  &.protocol-alkanes { --mark: var(--universe-protocol-alkanes); }
+  &.protocol-stamps, &.protocol-src20, &.protocol-src101 { --mark: var(--universe-protocol-stamps); }
+  &.protocol-atomicals_nft, &.protocol-realms, &.protocol-subrealms, &.protocol-arc20 { --mark: var(--universe-protocol-atomicals); }
+  &.protocol-op_return, &.protocol-op_names, &.protocol-op_drop, &.protocol-drops { --mark: var(--universe-protocol-op-data); }
 }
 
 .strip-name {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-align: center;
+  line-height: 1.2;
+  font-size: 0.78rem;
+  font-weight: 550;
 }
 
 .strip-count {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.4rem;
+  font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: var(--universe-protocol-runes);
 
-  // No sample yet: not a measurement, so it is quieter still and says so.
-  &.unknown {
-    color: var(--u-text-muted);
-    font-variant-numeric: normal;
-  }
-
-  // A zero is a real measurement, not a failure, so it stays legible but quiet.
-  &.zero {
-    color: var(--u-text-muted);
-    font-weight: 400;
-  }
-}
-
-.strip-all {
-  font-size: 0.85rem;
-
-  // Wraps onto two lines on a narrow screen, so it takes room around the text
-  // rather than a fixed height that would cut the second line off.
-  @include u.universe-touch-line;
+  &.zero { display: none; }
 }
