@@ -296,3 +296,29 @@
     font-size: var(--u-text-sm);
   }
 }
+
+// One collapsed home for diagnostics, below the content.
+.status-details {
+  margin-top: var(--u-space-4);
+  border-top: 1px solid var(--u-border-subtle, rgba(127, 127, 127, 0.25));
+  padding-top: var(--u-space-3);
+
+  > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--u-space-2);
+    cursor: pointer;
+    font-weight: var(--u-weight-semibold);
+    color: var(--u-text-secondary);
+    min-height: 44px;
+
+    &:focus-visible {
+      outline: 2px solid var(--u-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] > summary {
+    margin-bottom: var(--u-space-3);
+  }
+}

@@ -5,7 +5,7 @@
       [ngClass]="'chain-mark-' + chain"
       aria-hidden="true"
     ></span>
-    <h1 i18n="universe.dash.heading">{{ profile.name }} dashboard</h1>
+    <h1 i18n="universe.dash.heading">{{ profile.name }}</h1>
   </header>
 
   <!-- An invalid network setting stops every read of this chain. Say so
@@ -31,8 +31,6 @@
     </div>
   </section>
 
-  <app-chain-health-details [capability]="vm.capability"></app-chain-health-details>
-
   <!-- Blocks are the first dashboard content. Status stays above them while a
        degraded-chain explanation remains supporting context below. -->
   <section class="panel timeline-panel" aria-labelledby="dash-timeline-heading">
@@ -54,7 +52,7 @@
       *ngIf="!vm.timeline && vm.viewError && vm.viewError !== 'network-not-offered'"
       i18n="universe.dash.timeline-empty"
     >
-      No timeline can be drawn until the block and pending sources answer.
+      Blocks unavailable.
     </p>
     <p
       class="notice empty"
@@ -65,29 +63,13 @@
     </p>
   </section>
 
-
-  <!-- A fault is an alert beside the page, never the page itself. -->
-  <section
-    class="not-ready"
-    *ngIf="vm.notReady as notReady"
-    role="alert"
-    aria-labelledby="dash-not-ready-heading"
-  >
-    <h2 id="dash-not-ready-heading" i18n="universe.dash.not-ready-title">
-      Services needing attention
-    </h2>
-    <app-chain-reason-list [reasons]="notReady"></app-chain-reason-list>
-  </section>
-
   <p
     class="notice failure"
     role="alert"
     *ngIf="vm.viewError && vm.viewError !== 'network-not-offered' && vm.viewError !== 'network-config-invalid' && !vm.timeline"
     i18n="universe.dash.view-error"
   >
-    The {{ profile.name }} dashboard data cannot be read right now. Each panel
-    below says what it is missing; nothing here is stale data presented as
-    current.
+    {{ profile.name }} data is unavailable right now.
   </p>
   <p
     class="notice empty"
@@ -95,11 +77,7 @@
     *ngIf="vm.viewError === 'network-not-offered' && !vm.timeline"
     i18n="universe.dash.network-not-offered"
   >
-    Dashboard, fee and mining statistics are offered for {{ profile.name }}
-    mainnet only. This explorer is bound to {{ profile.name }}
-    {{ networkLabel }}, where the block collector does not run. Blocks,
-    transactions, addresses, the pending set and the protocol pages of this
-    network are still read from its own node and indexes.
+    Fee and mining stats are mainnet only.
   </p>
 
   <!-- A failed refresh keeps the last document and says so; the reading is
@@ -110,8 +88,7 @@
     *ngIf="vm.viewStale && vm.timeline"
     i18n="universe.dash.view-stale"
   >
-    The latest dashboard refresh failed. What is shown is the last successful
-    reading, produced {{ vm.viewObserved | date: 'medium' }}.
+    Showing last reading from {{ vm.viewObserved | date: 'short' }}.
   </p>
 
   <div class="dash-grid">
@@ -122,10 +99,6 @@
       </h2>
       <ng-container *ngIf="vm.fees; else feesUnavailable">
         <ng-container *ngIf="vm.feeLevels.length">
-          <p class="panel-lede" i18n="universe.dash.fees-lede-doge">
-            What it costs to get into the next few blocks, in
-            {{ profile.ticker }} per kilobyte.
-          </p>
           <div class="figure-row fee-levels">
             <div
               class="figure"
@@ -143,10 +116,6 @@
           </div>
         </ng-container>
         <ng-container *ngIf="vm.zcashFee as zf">
-          <p class="panel-lede" i18n="universe.dash.fees-lede-zcash">
-            Zcash fees follow ZIP-317: a transaction pays for its logical
-            actions, not its byte size.
-          </p>
           <div class="figure-row fee-levels">
             <div class="figure" *ngIf="zf.typical">
               <span class="figure-label" i18n="universe.dash.fee-typical"
@@ -188,8 +157,7 @@
       </ng-container>
       <ng-template #feesUnavailable>
         <p class="notice empty" *ngIf="vm.viewError !== 'network-not-offered'" i18n="universe.dash.fees-unavailable">
-          No fee guidance can be given right now: the sources that would back it
-          are not answering.
+          Fees unavailable.
         </p>
         <p class="notice empty" *ngIf="vm.viewError === 'network-not-offered'" i18n="universe.dash.fees-not-offered">
           Not offered on {{ profile.name }} {{ networkLabel }}.
@@ -202,10 +170,6 @@
       <h2 id="dash-lens-heading" i18n="universe.dash.lens-title">
         Universe Lens
       </h2>
-      <p class="panel-lede" i18n="universe.dash.lens-lede">
-        Every rectangle is one transaction waiting to be mined, sized by the
-        space it takes. Choose a lens to pick out a kind of activity.
-      </p>
       <app-chain-lens
         [chain]="chain"
         [payload]="vm.pendingPayload"
@@ -501,7 +465,7 @@
       </ul>
       <ng-template #protocolsUnavailable>
         <p class="notice empty" i18n="universe.dash.protocols-unavailable">
-          The capability document naming the protocol indexers is not answering.
+          Protocols unavailable.
         </p>
       </ng-template>
       <p class="panel-link">
@@ -514,91 +478,108 @@
     </section>
   </div>
 
-  <!-- Domain health, one row per subsystem, so a protocol outage never
-       reads as a chain outage. -->
-  <section
-    class="panel subsystems"
-    *ngIf="vm.subsystems.length"
-    aria-labelledby="dash-subsystems-heading"
-  >
-    <h2 id="dash-subsystems-heading" i18n="universe.dash.subsystems-title">
-      Subsystem health
-    </h2>
-    <p class="subsystem-observed" *ngIf="vm.viewObservedAge">
-      <ng-container i18n="universe.dash.subsystems-observed">Observed</ng-container>
-      {{ vm.viewObservedAge }}<ng-container *ngIf="vm.viewStale" i18n="universe.dash.subsystems-stale">, last known: the latest refresh failed</ng-container>
-    </p>
-    <ul class="subsystem-list">
-      <li *ngFor="let subsystem of vm.subsystems; trackBy: trackById">
-        <span class="subsystem-label">{{ subsystem.label }}</span>
-        <span class="universe-chip" [ngClass]="'state-' + subsystem.tone">{{ subsystem.stateLabel }}</span>
-        <details class="reasons" *ngIf="subsystem.reasons.length">
-          <summary i18n="universe.dash.subsystem-reasons">Why</summary>
-          <p class="subsystem-observed" *ngIf="subsystem.observed">
-            <ng-container i18n="universe.dash.subsystem-observed">Last observed</ng-container>
-            {{ subsystem.observed }}
-          </p>
-          <app-chain-reason-list [reasons]="subsystem.reasons"></app-chain-reason-list>
-        </details>
-      </li>
-    </ul>
-  </section>
-
-  <!-- The capability report, kept whole, filed as the drawer it always
-       should have been. -->
-  <details class="panel status-drawer">
-    <summary i18n="universe.dash.drawer-summary">
-      What this explorer can answer about {{ profile.name }}
+  <!-- Diagnostics stay one click away; the page itself is blocks, fees and
+       activity. -->
+  <details class="status-details" [open]="!!vm.notReady">
+    <summary>
+      <span i18n="universe.dash.status-details">Status details</span>
+      <span class="universe-chip state-down" *ngIf="vm.notReady as nr">{{ nr.length }}</span>
     </summary>
-    <div class="drawer-body">
-      <h3 i18n="universe.dash.drawer-reads">Questions this chain can answer</h3>
-      <ul class="read-grid">
-        <li
-          *ngFor="let read of vm.reads; trackBy: trackById"
-          [class.off]="read.state !== 'offered'"
-        >
-          <span class="read-label">{{ read.label }}</span>
-          <span class="universe-chip" [ngClass]="'state-' + read.tone">{{
-            read.stateLabel
-          }}</span>
+    <app-chain-health-details [capability]="vm.capability"></app-chain-health-details>
+    <!-- A fault is an alert beside the page, never the page itself. -->
+    <section
+      class="not-ready"
+      *ngIf="vm.notReady as notReady"
+          aria-labelledby="dash-not-ready-heading"
+    >
+      <h2 id="dash-not-ready-heading" i18n="universe.dash.not-ready-title">
+        Needs attention
+      </h2>
+      <app-chain-reason-list [reasons]="notReady"></app-chain-reason-list>
+    </section>
+    <!-- Domain health, one row per subsystem, so a protocol outage never
+         reads as a chain outage. -->
+    <section
+      class="panel subsystems"
+      *ngIf="vm.subsystems.length"
+      aria-labelledby="dash-subsystems-heading"
+    >
+      <h2 id="dash-subsystems-heading" i18n="universe.dash.subsystems-title">
+        Subsystems
+      </h2>
+      <p class="subsystem-observed" *ngIf="vm.viewObservedAge">
+        <ng-container i18n="universe.dash.subsystems-observed">Observed</ng-container>
+        {{ vm.viewObservedAge }}<ng-container *ngIf="vm.viewStale" i18n="universe.dash.subsystems-stale">, last known: the latest refresh failed</ng-container>
+      </p>
+      <ul class="subsystem-list">
+        <li *ngFor="let subsystem of vm.subsystems; trackBy: trackById">
+          <span class="subsystem-label">{{ subsystem.label }}</span>
+          <span class="universe-chip" [ngClass]="'state-' + subsystem.tone">{{ subsystem.stateLabel }}</span>
+          <details class="reasons" *ngIf="subsystem.reasons.length">
+            <summary i18n="universe.dash.subsystem-reasons">Why</summary>
+            <p class="subsystem-observed" *ngIf="subsystem.observed">
+              <ng-container i18n="universe.dash.subsystem-observed">Last observed</ng-container>
+              {{ subsystem.observed }}
+            </p>
+            <app-chain-reason-list [reasons]="subsystem.reasons"></app-chain-reason-list>
+          </details>
         </li>
       </ul>
-      <h3 i18n="universe.dash.drawer-coverage">
-        How much history is readable now
-      </h3>
-      <ul class="coverage-drawer">
-        <li *ngFor="let reading of vm.coverage; trackBy: trackById">
-          <span class="coverage-label">{{ reading.label }}</span>
-          <span class="universe-chip" [ngClass]="'state-' + reading.tone">{{
-            reading.stateLabel
-          }}</span>
-          <span class="coverage-detail">{{ reading.detail }}</span>
-        </li>
-      </ul>
-      <ng-container *ngIf="vm.sourceDetails.length">
-        <h3 i18n="universe.dash.drawer-sources">
-          Where these readings came from
-        </h3>
-        <dl class="source-list">
-          <ng-container
-            *ngFor="let detail of vm.sourceDetails; trackBy: trackById"
+    </section>
+    <!-- The capability report, kept whole, filed as the drawer it always
+         should have been. -->
+    <details class="panel status-drawer">
+      <summary i18n="universe.dash.drawer-summary">Coverage</summary>
+      <div class="drawer-body">
+        <h3 i18n="universe.dash.drawer-reads">Reads</h3>
+        <ul class="read-grid">
+          <li
+            *ngFor="let read of vm.reads; trackBy: trackById"
+            [class.off]="read.state !== 'offered'"
           >
-            <dt>{{ detail.label }}</dt>
-            <dd>
-              <span class="source-value" [attr.title]="detail.exact">{{
-                detail.display
-              }}</span>
-              <!-- A shortened identifier that cannot be recovered is evidence
-                   destroyed rather than filed, so the exact form travels with
-                   it for screen readers and for copying. -->
-              <span class="visually-hidden" *ngIf="detail.truncated">{{
-                detail.exact
-              }}</span>
-            </dd>
-          </ng-container>
-        </dl>
-      </ng-container>
-    </div>
+            <span class="read-label">{{ read.label }}</span>
+            <span class="universe-chip" [ngClass]="'state-' + read.tone">{{
+              read.stateLabel
+            }}</span>
+          </li>
+        </ul>
+        <h3 i18n="universe.dash.drawer-coverage">
+          History
+        </h3>
+        <ul class="coverage-drawer">
+          <li *ngFor="let reading of vm.coverage; trackBy: trackById">
+            <span class="coverage-label">{{ reading.label }}</span>
+            <span class="universe-chip" [ngClass]="'state-' + reading.tone">{{
+              reading.stateLabel
+            }}</span>
+            <span class="coverage-detail">{{ reading.detail }}</span>
+          </li>
+        </ul>
+        <ng-container *ngIf="vm.sourceDetails.length">
+          <h3 i18n="universe.dash.drawer-sources">
+            Sources
+          </h3>
+          <dl class="source-list">
+            <ng-container
+              *ngFor="let detail of vm.sourceDetails; trackBy: trackById"
+            >
+              <dt>{{ detail.label }}</dt>
+              <dd>
+                <span class="source-value" [attr.title]="detail.exact">{{
+                  detail.display
+                }}</span>
+                <!-- A shortened identifier that cannot be recovered is evidence
+                     destroyed rather than filed, so the exact form travels with
+                     it for screen readers and for copying. -->
+                <span class="visually-hidden" *ngIf="detail.truncated">{{
+                  detail.exact
+                }}</span>
+              </dd>
+            </ng-container>
+          </dl>
+        </ng-container>
+      </div>
+    </details>
   </details>
 </div>
 
@@ -606,7 +587,7 @@
   <div class="container-xl chain-page" aria-busy="true">
     <header class="title-block">
       <span class="chain-mark" [ngClass]="'chain-mark-' + chain" aria-hidden="true"></span>
-      <h1>{{ profile.name }} dashboard</h1>
+      <h1>{{ profile.name }}</h1>
     </header>
     <section class="panel timeline-panel">
       <app-chain-timeline [chain]="chain" [ticker]="profile.ticker" [reading]="null" [loading]="true"></app-chain-timeline>

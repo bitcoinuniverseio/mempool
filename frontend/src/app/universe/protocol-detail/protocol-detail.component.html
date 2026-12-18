@@ -86,10 +86,10 @@
         <p>{{ note }}</p>
       </section>
 
-      <section class="panel how-to-read" *ngIf="vm.copy.howToRead" aria-labelledby="detail-read-heading">
-        <h2 id="detail-read-heading" i18n="universe.detail.read-title">How to read it</h2>
+      <details class="panel how-to-read" *ngIf="vm.copy.howToRead">
+        <summary i18n="universe.detail.read-title">How to read it</summary>
         <p>{{ vm.copy.howToRead }}</p>
-      </section>
+      </details>
 
       <section class="panel live" *ngIf="vm.live && vm.onThisChain" aria-labelledby="detail-live-heading">
         <h2 id="detail-live-heading" i18n="universe.detail.live-title">Live activity</h2>

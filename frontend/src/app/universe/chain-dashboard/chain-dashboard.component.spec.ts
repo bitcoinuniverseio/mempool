@@ -21,6 +21,15 @@ describe('chain dashboard template', () => {
     expect(notReady).toBeGreaterThan(timeline);
   });
 
+  it('files diagnostics in one collapsed status drawer that opens when something needs attention', () => {
+    const details = template.slice(template.indexOf('<details class="status-details"'));
+    expect(template).toContain('<details class="status-details" [open]="!!vm.notReady">');
+    expect(details).toContain('class="not-ready"');
+    expect(details).toContain('class="panel subsystems"');
+    expect(details).toContain('app-chain-health-details');
+    expect(template).not.toContain('panel-lede');
+  });
+
   it('allows the degraded-chain explanation to fill the dashboard width', () => {
     expect(chainPageStyles).not.toMatch(
       /\.not-ready\s*\{[\s\S]*?max-width:\s*var\(--u-width-prose\)/

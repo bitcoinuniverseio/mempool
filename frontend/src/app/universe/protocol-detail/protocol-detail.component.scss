@@ -224,3 +224,14 @@
 
   &:disabled { opacity: 0.6; cursor: default; }
 }
+
+.how-to-read > summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.how-to-read[open] > summary {
+  margin-bottom: 0.5rem;
+}
