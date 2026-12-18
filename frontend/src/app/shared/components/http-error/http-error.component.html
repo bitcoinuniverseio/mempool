@@ -1,4 +1,17 @@
-<div class="http-error">
-  <p><b><ng-content></ng-content></b></p>
-  <i class="small">({{ error | httpErrorMsg }})</i>
+<div class="http-error" role="alert">
+  <span class="http-error-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>
+    </svg>
+  </span>
+  <p class="http-error-title"><ng-content></ng-content></p>
+  <p class="http-error-hint" i18n="http-error.hint">Check the link, or try again in a moment.</p>
+  <div class="http-error-actions">
+    <button type="button" class="http-error-btn primary" (click)="retry()" i18n="shared.try-again">Try again</button>
+    <a class="http-error-btn" routerLink="/" i18n="shared.go-home">Go home</a>
+  </div>
+  <details class="http-error-details" *ngIf="error">
+    <summary i18n="shared.details">Details</summary>
+    <span>{{ error | httpErrorMsg }}</span>
+  </details>
 </div>

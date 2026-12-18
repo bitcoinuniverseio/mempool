@@ -2,10 +2,10 @@
   @if (rbfHistoryRequested && rbfHistoryStatus === 'loading' && tx && !tx.status?.confirmed) {
     <p role="status" class="small text-muted mb-2">Loading replacement history...</p>
   }
-  @if ((tx && !tx.status?.confirmed && rbfHistoryStatus === 'unavailable') || (!tx && !isLoadingTx && rbfCachedUnavailable)) {
+  @if ((tx && !tx.status?.confirmed && rbfHistoryStatus === 'unavailable') || (!tx && !isLoadingTx && !error && rbfCachedUnavailable)) {
     <div role="alert" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 p-3 rounded" style="background: var(--u-surface-raised); color: var(--u-text-primary); border: 1px solid var(--u-border-strong);">
-      <span>Replacement history is currently unavailable.</span>
-      <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="rbfHistoryStatus === 'loading' || loadingCachedTx" (click)="retryRbfHistory()">Retry replacement history</button>
+      <span>We could not check whether this payment was replaced.</span>
+      <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="rbfHistoryStatus === 'loading' || loadingCachedTx" (click)="retryRbfHistory()">Check again</button>
     </div>
   }
 
@@ -436,13 +436,13 @@
 
     <div class="text-center" *ngIf="waitingForTransaction; else errorTemplate">
       <h3 i18n="transaction.error.transaction-not-found">Transaction not found.</h3>
-      <h5 i18n="transaction.error.waiting-for-it-to-appear">Waiting for it to appear in the mempool...</h5>
+      <h5 i18n="transaction.error.waiting-for-it-to-appear">Waiting for it to reach the network…</h5>
       <div class="spinner-border text-light mt-2"></div>
     </div>
 
     <ng-template #errorTemplate>
       <app-http-error [error]="error">
-        <span i18n="transaction.error.loading-transaction-data">Error loading transaction data.</span>
+        <span i18n="transaction.error.not-loaded">We couldn't load this transaction.</span>
       </app-http-error>
     </ng-template>
   </ng-template>

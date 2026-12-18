@@ -9,4 +9,8 @@ import { Component, Input } from '@angular/core';
 })
 export class HttpErrorComponent {
   @Input() error: HttpErrorResponse | null;
+
+  retry(): void {
+    window.location.reload();
+  }
 }

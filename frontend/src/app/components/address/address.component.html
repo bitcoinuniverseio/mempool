@@ -185,7 +185,7 @@
     <br>
     <div class="title-tx activity-head">
       <h2 class="text-left">
-        <ng-container i18n="address.activity">Activity</ng-container>
+        <ng-container i18n="address.activity">Activity</ng-container>&ngsp;
         <span class="activity-count" *ngIf="transactions && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }}</span>
       </h2>
       <div class="view-toggle" role="group" aria-label="Activity view">
@@ -313,8 +313,12 @@
     <button type="button" class="btn btn-primary address-retry" (click)="retryAddress()" i18n="shared.retry">Retry</button>
   </div>
   <ng-template [ngIf]="error && !contextUnavailable">
-    <br>
-      <div class="text-center address-error">
+      <div class="text-center address-error" role="alert">
+        <span class="address-error-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+          </svg>
+        </span>
         @switch (addressFailure) {
           @case ('busy') {
             <span i18n="address.error.busy">Address lookup is busy.</span>
