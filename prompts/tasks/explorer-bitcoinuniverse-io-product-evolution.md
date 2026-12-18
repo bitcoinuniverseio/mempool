@@ -2,11 +2,11 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-18T17:30:00Z
+UPDATED: 2026-12-18T17:25:00Z
 DONE: Live on explorer.bitcoinuniverse.io (idx2 gateway) as releases 67dcb1c2e, 5ab52c67c, a1095ac87 and 8bcdbb90a: plain status words (Syncing, Paused, Coming soon), official logos for every Bitcoin protocol, simpler protocol pages, ANIMA/PATINA/TANDEM removed from the UI. Backend: an SQLite index hint ended 7-13 s API stalls (backend-apis#280), a Dogecoin RPC bridge restored node and mempool health, names/bitmap/atomicals source ports fixed. 17 routes captured on desktop and mobile with no overflow.
-NEXT: Merge backend-apis#279 and #280, then redeploy the overlay from main with pre-warmed page cache. Remove anima/patina/tandem from the backend-apis registry, protocol-objects directory, Patina and ANIMA modules and ecosystem-contracts. Stand up a Dogecoin Blockbook for confirmed and address history. Deploy op20, opinscriptions and brc20 indexers; repair the atomicals-nfts tunnel (:13015 to idx1 :3014); let ord on idx1 catch up. Move protocol icons to Universe B2. Add an h1 to /mining.
+NEXT: Resolve the conflicts of mempool#199 with develop (it now carries #203, the code live in production) and merge it. Merge backend-apis#279 and #280, then redeploy the overlay from main with a pre-warmed page cache. Remove anima/patina/tandem from backend-apis and ecosystem-contracts. Stand up a Dogecoin Blockbook for confirmed and address history. Deploy op20, opinscriptions and brc20 indexers; repair the atomicals-nfts tunnel (:13015 to idx1 :3014). Move protocol icons to Universe B2.
 BLOCKER: none
-REF: https://github.com/bitcoinuniverseio/mempool/pull/203, https://github.com/bitcoinuniverseio/backend-apis/pull/280, https://github.com/bitcoinuniverseio/backend-apis/pull/279, https://github.com/bitcoinuniverseio/mempool/commit/8bcdbb90aa4fc72bc2757f033396c190f01f9e2c
+REF: https://github.com/bitcoinuniverseio/mempool/pull/203, https://github.com/bitcoinuniverseio/backend-apis/pull/280, https://github.com/bitcoinuniverseio/backend-apis/pull/279, https://github.com/bitcoinuniverseio/mempool/commit/8bcdbb90aa4fc72bc2757f033396c190f01f9e2c, https://github.com/bitcoinuniverseio/mempool/pull/199
 
 ## Task record
 
@@ -981,6 +981,7 @@ API calls failed from about 17:01 to 17:05 and 17:10 to 17:14 UTC during overlay
 
 ### Outstanding (all agent-executable, no external blocker)
 
+0. PR mempool#203 was merged into `feat/explorer-pqsb-segwit` (d4cb77f31). Its stack base mempool#199 is DIRTY against develop (+12k lines, 250 files): resolve the conflicts and merge it so develop matches production.
 1. Merge backend-apis#279 (bounded batch concurrency) and #280 (active-index hint), then redeploy the overlay from main.
 2. Remove anima, patina and tandem from backend-apis: the registry (derived from `@bitcoinuniverse/ecosystem-contracts` PROTOCOL_CAPABILITIES), the protocol-objects directory, the PatinaModule and the ANIMA reader. Also remove them from ecosystem-contracts.
 3. Dogecoin confirmed and address history: no Blockbook exists on idx1 or idx2, while the overlay expects one on :19138. Stand one up, or switch the authority to the synced ElectrumX on idx2 :50021.
