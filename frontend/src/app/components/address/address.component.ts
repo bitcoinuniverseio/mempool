@@ -185,6 +185,8 @@ export class AddressComponent implements OnInit, OnDestroy {
   acceleratedTxids: Set<string> | null = null;
 
   fullyLoaded = false;
+  /** Compact activity feed by default; the full inputs and outputs list on request. */
+  activityView: 'simple' | 'detailed' = 'simple';
   chainStats: AddressStats;
   mempoolStats: AddressStats;
 

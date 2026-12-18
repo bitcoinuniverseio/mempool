@@ -44,7 +44,7 @@
         <fa-icon [icon]="['fas', 'plus']" [fixedWidth]="true" aria-hidden="true"></fa-icon> <span i18n="address.track">Track</span>
       </a>
     </section>
-    <div class="box" *ngIf="chainStats.funded_txo_sum === undefined || !address.electrum || mempoolStats.tx_count || showTaprootPsbtButton() || network === 'liquid' || network === 'liquidtestnet'">
+    <div class="box" *ngIf="chainStats.funded_txo_sum === undefined || !address.electrum || showTaprootPsbtButton() || network === 'liquid' || network === 'liquidtestnet'">
 
       <div class="row">
         @if (isMobile) {
@@ -183,18 +183,24 @@
     </p>
 
     <br>
-    <div class="title-tx">
+    <div class="title-tx activity-head">
       <h2 class="text-left">
-        @if (!transactions) {
-          <ng-container i18n="address.transactions-title">Transactions</ng-container>
-        } @else {
-          <ng-template i18n="X of X Address Transaction" [ngIf]="mempoolStats.tx_count + chainStats.tx_count === 1">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }} transaction</ng-template>
-          <ng-template i18n="X of X Address Transactions (Plural)" [ngIf]="mempoolStats.tx_count + chainStats.tx_count !== 1">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }} transactions</ng-template>
-        }
+        <ng-container i18n="address.activity">Activity</ng-container>
+        <span class="activity-count" *ngIf="transactions && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }}</span>
       </h2>
+      <div class="view-toggle" role="group" aria-label="Activity view">
+        <button type="button" [class.active]="activityView === 'simple'" [attr.aria-pressed]="activityView === 'simple'" (click)="activityView = 'simple'" i18n="address.view-simple">Simple</button>
+        <button type="button" [class.active]="activityView === 'detailed'" [attr.aria-pressed]="activityView === 'detailed'" (click)="activityView = 'detailed'" i18n="address.view-detailed">Detailed</button>
+      </div>
     </div>
 
-    <app-transactions-list [transactions]="transactions" [rowLimit]="3" [showConfirmations]="true" [addresses]="[address.address]" [acceleratedTxids]="acceleratedTxids" (loadMore)="loadMore()"></app-transactions-list>
+    @if (activityView === 'simple') {
+      <app-universe-address-activity [transactions]="transactions" [address]="address.address" [txBase]="'/tx' | relativeUrl"
+        [loading]="isLoadingTransactions" [canLoadMore]="!fullyLoaded && !!transactions && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length"
+        (more)="loadMore()"></app-universe-address-activity>
+    } @else {
+      <app-transactions-list [transactions]="transactions" [rowLimit]="3" [showConfirmations]="true" [addresses]="[address.address]" [acceleratedTxids]="acceleratedTxids" (loadMore)="loadMore()"></app-transactions-list>
+    }
 
     <div class="text-center">
       <ng-template [ngIf]="isLoadingTransactions">

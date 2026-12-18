@@ -36,6 +36,7 @@ import { HashrateChartComponent } from '@components/hashrate-chart/hashrate-char
 import { HashrateChartPoolsComponent } from '@components/hashrates-chart-pools/hashrate-chart-pools.component';
 import { BlockHealthGraphComponent } from '@components/block-health-graph/block-health-graph.component';
 import { AddressComponent } from '@components/address/address.component';
+import { AddressActivityComponent } from '@app/universe/address-activity/address-activity.component';
 import { AddressAssetsComponent } from '@app/universe/address-assets/address-assets.component';
 import { AssetInventoryComponent } from '@app/universe/asset-inventory/asset-inventory.component';
 import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
@@ -108,6 +109,7 @@ import { AsmStylerPipe } from '@app/shared/pipes/asm-styler/asm-styler.pipe';
     SharedModule,
     GraphsRoutingModule,
     AddressAssetsComponent,
+    AddressActivityComponent,
     AssetInventoryComponent,
     BookmarkButtonComponent,
     UtxoReconstructionComponent,

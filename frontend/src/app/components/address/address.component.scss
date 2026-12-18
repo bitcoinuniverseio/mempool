@@ -355,3 +355,56 @@ h1 {
     grid-column: auto;
   }
 }
+
+.activity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0;
+  }
+}
+
+.activity-count {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--u-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-sunken);
+
+  button {
+    min-height: 38px;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--u-text-secondary);
+    font-weight: 600;
+    transition: background-color 160ms ease, color 160ms ease;
+
+    &.active {
+      background: var(--u-surface-raised);
+      color: var(--u-text-primary);
+      box-shadow: var(--u-shadow-md);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-brand);
+      outline-offset: 2px;
+    }
+  }
+}
