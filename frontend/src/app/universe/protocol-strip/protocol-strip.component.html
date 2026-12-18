@@ -1,4 +1,4 @@
-<div class="universe-strip" *ngIf="vm$ | async as vm">
+<div class="universe-strip" *ngIf="vm$ | async as vm; else skeleton">
   <div class="strip-head">
     <h2 class="strip-title">
       <span i18n="universe.strip.title">Protocols</span>
@@ -8,7 +8,9 @@
     <a class="strip-link" [routerLink]="['/protocols' | relativeUrl]" i18n="universe.strip.all">View all</a>
   </div>
 
-  <ul class="strip-grid">
+  <p class="strip-empty" *ngIf="!vm.entries.length" i18n="universe.strip.empty">Protocols are unavailable right now.</p>
+
+  <ul class="strip-grid" *ngIf="vm.entries.length">
     <li *ngFor="let entry of vm.entries; trackBy: trackByEntry">
       <a class="strip-tile" [routerLink]="['/protocols' | relativeUrl, entry.protocolId]">
         <span class="strip-mark" [ngClass]="entry.logo ? 'tile-' + entry.logo.tile : 'monogram protocol-' + entry.protocolId" aria-hidden="true">
@@ -21,3 +23,15 @@
     </li>
   </ul>
 </div>
+
+<ng-template #skeleton>
+  <div class="universe-strip" aria-busy="true">
+    <div class="strip-head">
+      <h2 class="strip-title"><span i18n="universe.strip.title">Protocols</span></h2>
+      <a class="strip-link" [routerLink]="['/protocols' | relativeUrl]" i18n="universe.strip.all">View all</a>
+    </div>
+    <ul class="strip-grid" aria-hidden="true">
+      <li *ngFor="let i of [0, 1, 2, 3]"><span class="strip-tile skeleton"><span class="strip-mark"></span><span class="sk-line"></span></span></li>
+    </ul>
+  </div>
+</ng-template>

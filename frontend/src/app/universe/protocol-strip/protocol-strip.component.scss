@@ -133,3 +133,25 @@
 
   &.zero { display: none; }
 }
+
+.strip-empty {
+  color: var(--u-text-muted);
+  font-size: var(--u-text-sm, 0.875rem);
+  margin: 0.25rem 0 0;
+}
+
+.strip-tile.skeleton {
+  pointer-events: none;
+
+  .strip-mark,
+  .sk-line {
+    animation: strip-shimmer 1.4s ease-in-out infinite;
+    background: var(--u-surface-inset, rgba(127, 127, 127, 0.15));
+  }
+  .sk-line { border-radius: 4px; display: block; height: 10px; width: 60%; }
+}
+
+@keyframes strip-shimmer { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  .strip-tile.skeleton .strip-mark, .strip-tile.skeleton .sk-line { animation: none; }
+}
