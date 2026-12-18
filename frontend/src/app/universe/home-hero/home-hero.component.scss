@@ -179,9 +179,8 @@
   &.down { color: var(--u-state-unavailable); }
 }
 
-a.trend {
-  color: var(--u-text-primary);
-  text-decoration: none;
+// Scoped under the stat so it outranks `.stat dd a { color: inherit }`.
+.hero-stats dd a.trend {
   &.up { color: var(--u-state-proven); }
   &.down { color: var(--u-state-unavailable); }
   &:hover, &:focus-visible { text-decoration: underline; }
