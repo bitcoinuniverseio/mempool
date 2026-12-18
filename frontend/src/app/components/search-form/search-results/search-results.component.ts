@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { StateService } from '@app/services/state.service';
+import { searchKindIcon } from '../search-kind-icon';
 import { AddressCapabilityService, AddressLookupCapability } from '@app/services/address-capability.service';
 
 @Component({
@@ -29,15 +30,7 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
 
   /** One glyph per result kind, so a row reads at a glance without a text label. */
   kindIcon(candidate: { kind?: string } | null | undefined): [string, string] {
-    const kind = candidate?.kind || '';
-    if (kind === 'block' || kind === 'block-height') { return ['fas', 'cube']; }
-    if (kind === 'transaction' || kind === 'outpoint') { return ['fas', 'exchange-alt']; }
-    if (kind.startsWith('inscription')) { return ['fas', 'image']; }
-    if (kind.startsWith('rune') || kind === 'brc20') { return ['fas', 'coins']; }
-    if (kind === 'sat') { return ['fas', 'gem']; }
-    if (kind === 'protocol') { return ['fas', 'layer-group']; }
-    if (kind.endsWith('address')) { return ['fas', 'wallet']; }
-    return ['fas', 'arrow-right'];
+    return searchKindIcon(candidate?.kind);
   }
   private addressIndexSubscription: Subscription | undefined;
 
