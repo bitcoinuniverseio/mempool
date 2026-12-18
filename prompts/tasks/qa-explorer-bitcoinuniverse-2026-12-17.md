@@ -2,10 +2,10 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-17T09:29:30Z
-DONE: Completed 15m04s (904s) uninterrupted hands-on multi-platform staging QA for explorer.bitcoinuniverse.io across https://dev.explorer.bitcoinuniverse.io (frontend + backend API + WebSocket), https://dev.bitcoinuniverse.io/explorer and /index/* (Core integrated Explorer & Index workspace), https://test.bitcoinuniverse.io/explorer (secondary staging parity), real iOS 27.2 Safari Simulator (Mac128 iPhone 18 Pro), real Android 15 Chrome Emulator (Mac128 emulator-5554 API 35), and Universe Wallet MV3 Chrome Extension v1.7.5.8 (isolated Google Chrome for Testing profile). Verified 1 prior finding fixed (EXP-WEB-115), 1 partially improved (QA-EXP-WEB-20261215-06 Runes chart/listings now load), 25 prior findings still reproducing or blocked, and documented 10 new actionable findings (0 P0, 5 P1, 4 P2, 1 P3) plus 6 UX and product improvement opportunities.
-NEXT: Deploy the develop frontend build and nginx routing to https://dev.explorer.bitcoinuniverse.io (replacing the 128-byte Oct 21 2026 placeholder, enabling WebSocket /api/v1/ws, Dogecoin/Zcash API upstreams, JSON POST developer tools, security headers, PWA manifest, and agent discovery endpoints), repair the Electrum Bitcoin address index (502 on dev.explorer /api/address/* and 503 on dev.bitcoinuniverse.io/dev-api/mempool/api/v1/address/*), fix /index/ordinals 503s and /index/bitmap OP-20 route hijack, serve valid JSON at /manifest.webmanifest and /.well-known/agent-card.json, fix Dogecoin watchlist validation and Android cold-start hydration latency, and resolve iOS/Android Privacy choices overlap and Light Mode WCAG contrast.
-BLOCKER: Dedicated staging frontend https://dev.explorer.bitcoinuniverse.io/ remains undeployed (serves a 128-byte static placeholder since 2026-10-21), blocking direct UI verification of dedicated Explorer SPA fixes on that host; backend APIs and WebSocket on dev.explorer.bitcoinuniverse.io and integrated Core Explorer UI on dev.bitcoinuniverse.io/explorer were tested end-to-end instead. No Apple reviewer or Explorer demo user accounts exist in 1Password Universe vaults (audited secret-free universe_op_index.json; Explorer is a public read-only plus non-custodial wallet-connected surface).
+UPDATED: 2026-12-18T09:24:00Z
+DONE: Completed 2026-12-18 Wave 7 follow-up staging QA (non-browser API/security/WS/multi-chain/Mac128/extension audit + Antigravity Built-In Browser Passes 0, 1, and 2 across dev.explorer.bitcoinuniverse.io and dev.bitcoinuniverse.io/explorer, /index/*, /coverage, /portfolio, /agents, /developers, /legal/*). Preserved full 2026-12-17 baseline below; re-verified 23 prior findings (0 newly fixed, 1 partially improved: QA-EXP-WEB-20261217-03, 22 still reproducing) and appended 11 deduplicated 2026-12-18 findings (0 P0, 5 P1, 5 P2, 1 P3) plus 5 UX opportunities.
+NEXT: Deploy the develop Explorer SPA and nginx routing to dev.explorer.bitcoinuniverse.io (replacing the 128B placeholder, enabling multi-chain API prefixes, WebSocket /api/v1/ws, security headers, rate-limit headers, CORS/method alignment, and JSON error contracts), repair staging Electrum/Ord/Ordex/B2 token-media upstreams, stop staging-to-production link/SEO/docs leakage, fix /index/alkanes Mint/Trade and ARC-20 base64 query URLs, and resolve responsive/a11y/holders-modal bugs.
+BLOCKER: Dedicated staging frontend https://dev.explorer.bitcoinuniverse.io/ remains undeployed (128B Oct 21 2026 placeholder; backend release 8dc62cecd), blocking direct SPA verification on that host; backend APIs/WS on dev.explorer.bitcoinuniverse.io and integrated Core staging Explorer UI on dev.bitcoinuniverse.io were verified instead. No Apple reviewer or Explorer demo user accounts exist in 1Password Universe vaults (read-only plus non-custodial wallet surface).
 REF: https://github.com/bitcoinuniverseio/prompts/blob/main/findings/explorer.bitcoinuniverse.io/homepage.md, https://github.com/bitcoinuniverseio/prompts/blob/main/findings/explorer.bitcoinuniverse.io/web.md, https://github.com/bitcoinuniverseio/prompts/blob/main/findings/explorer.bitcoinuniverse.io/chrome-extension.md, https://github.com/bitcoinuniverseio/core/blob/main/prompts/tasks/qa-explorer-bitcoinuniverse-2026-12-15.md, https://github.com/bitcoinuniverseio/mempool/blob/develop/prompts/tasks/pending/2026-12-06-explorer-bitcoinuniverse-io-product-evolution.md
 
 ## Scope & Environment
@@ -291,3 +291,311 @@ REF: https://github.com/bitcoinuniverseio/prompts/blob/main/findings/explorer.bi
 4. **Intelligent `Cmd+K` Entity Recognition for Alkanes, Blocks, and Inscriptions:** Teach `Cmd+K` to recognize `<block>:<tx>` Alkane IDs (e.g., `2:0` -> DIESEL on `/index/alkanes`), bare numeric block heights (`980533`), 64-hex txids/block hashes, and `<txid>i<n>` inscription IDs so users never get misrouted to unrelated protocols like `SRC-20`.
 5. **First-Class Universe Wallet Extension <-> Explorer Side-Panel Workflow:** Add staging and production Explorer origins to Universe Wallet MV3 `manifest.json`, clean up the 10 redundant `window` globals down to a documented EIP-1193-compliant `window.universe` provider (throwing proper `Error` instances with code `4100`), and turn `sidepanel.html` into a live Explorer companion (mempool fee badge, pinned pending tx confirmation alerts, and 1-click "Inspect on Explorer").
 6. **Agent-Native & Mobile PWA Readiness:** Serve complete, schema-validated `/AGENTS.md`, `/llms.txt`, `/openapi.json`, `/.well-known/agent-card.json`, and `/manifest.webmanifest` on both `dev.explorer.bitcoinuniverse.io` and `dev.bitcoinuniverse.io`, plus document a watch-only staging reviewer fixture in 1Password Universe Development so automated QA and store reviewers can test rich multi-protocol holdings reproducibly.
+
+
+---
+
+## 2026-12-18 Verification & New Findings
+
+### Scope & Execution Summary (2026-12-18 Wave 7)
+
+- **Audit Window (UTC):** `2026-12-18T09:07:23Z` – `2026-12-18T09:24:00Z`
+- **Target Staging Surfaces (production `explorer.bitcoinuniverse.io` untouched; zero mainnet transfers or broadcasts):**
+  - Dedicated staging host: `https://dev.explorer.bitcoinuniverse.io` (still serving 128-byte Oct 21 2026 placeholder HTML; live backend API release `8dc62cecd` / v3.3.1 synced to Bitcoin tip height `980652`)
+  - Integrated Core staging Explorer & Index workspace: `https://dev.bitcoinuniverse.io/explorer`, `/index/*`, `/coverage`, `/portfolio?mode=explore`, `/discover`, `/agents`, `/developers`, `/trade/*`, `/legal/*`, `/admin` (deployed `2026-12-18T04:47:03Z` following 25+ `bitcoinuniverseio/core` `develop` commits since `2026-12-17T06:00:00Z`)
+- **Repository Delta since `2026-12-17T06:00:00Z`:**
+  - `bitcoinuniverseio/mempool` (`develop`): 1 commit (`362e3e22`, the 2026-12-17 QA audit itself); open PR `#202` (`docs/universe-task-metadata-migration -> develop`) updated `2026-12-17T16:48:13Z`.
+  - `bitcoinuniverseio/wallet` (`main`): QA documentation commits only (`1c4829d9`, `4826784c`, `3520e915`); no manifest changes.
+- **Methodology & Platform Coverage (2026-12-18):**
+  - **`homepage` & `web` (Antigravity Built-In Browser Passes 0, 1, 2 + Non-Browser HTTP/TLS-WS API & Security Audit):** Dedicated host verification (`dev.explorer.bitcoinuniverse.io`), full integrated staging Explorer/Index/Portfolio/Agents/Developers/Legal journeys across Desktop, Tablet (`768x1024`), and Mobile (`320x667`) in Light & Dark modes, plus brand-new API boundary, multi-chain parity, CORS/HTTP-method, and burst rate-limit probes.
+  - **`ios` (Non-Browser Read-Only Check):** Confirmed zero native iOS Explorer `.app` binaries in Mac128 `~/Library/Developer/Xcode/DerivedData`, no native iOS Explorer repository in `bitcoinuniverseio`, and `404 text/html` on `/.well-known/apple-app-site-association` on both staging hosts.
+  - **`android` (Non-Browser Read-Only Check):** Confirmed zero Universe/Explorer third-party APKs on Mac128 `emulator-5554` (`adb shell pm list packages -3` under atomic `/tmp/qa_android.lock`, released immediately) and `404 text/html` on `/.well-known/assetlinks.json` on both staging hosts.
+  - **`chrome-extension` (Non-Browser Read-Only Audit):** Verified `universe-wallet/frontend/build/_raw/manifest/_base_v3.json` still omits `dev.explorer.bitcoinuniverse.io`, `explorer.bitcoinuniverse.io`, and `dev.bitcoinuniverse.io` from `content_scripts[1].matches`, `frame-src`, and `externally_connectable` (`None`), with `omnibox: None`. Confirmed `open-group-ai-chrome-extension` contains zero Universe modules.
+  - **Apple Reviewer / Demo Account Status:** Re-checked secret-free `universe_op_index.json` (26 items across Universe vaults) — zero Apple reviewer or Explorer demo user accounts exist (public read-only + non-custodial wallet surface).
+
+### 2026-12-18 Prior Findings Verification
+
+| Original ID | Original Date | Platform | Summary | Status (2026-12-18) | Verification Evidence (2026-12-18) |
+|---|---|---|---|---|---|
+| `QA-EXP-HP-20261217-01` | 2026-12-17 | homepage | `dev.explorer` 200 HTML placeholders & 403 HTML on `POST /api/*` | **still_reproducing** | Browser Pass 0 + Phase 1: `/`, `/blocks`, `/watchlist`, `/index/*`, `/AGENTS.md`, `/llms.txt`, `/openapi.json`, `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml`, `/agents`, `/dogecoin/api/*`, `/zcash/api/*` all return `200 text/html 128B`; `/.well-known/*` return Apache `404`; `/api/docs` returns `301 -> /docs/api/rest`; `POST /api/*` returns `403 text/html 128B`; disabled `/api/v1/*` return Express HTML `404`. |
+| `QA-EXP-WEB-20261217-02` | 2026-12-17 | web | `/index/ordinals` 503s, empty protocol indexes, `/index/dust20` token-media 503s | **still_reproducing** | Browser Pass 1 + Phase 1: `/index/ordinals` shows `0 Collections` (`503 ORDEX_DISABLED` + `3x 429`); `/index/drc20`, `/index/doginals`, `/index/op20`, `/index/mezcal`, `/index/dust20` remain empty/failing; `/dev-api/token-media/v1/dust20/DUST/content` returns `503 token_logo_storage_requires_b2`; `/dev-api/unisat/v3/market/collection/auction/actions` returns `400` not allowlisted; `/api/v1/universe/status` regressed to `3 ready / 7 degraded / 8 unreachable`. |
+| `QA-EXP-WEB-20261217-03` | 2026-12-17 | web | `/index/bitmap` hijacks to empty `OP-20` with `Page not found` title | **partially_fixed** | Browser Pass 1: `/index/bitmap` no longer hijacks to `OP-20` (now displays `"Protocol unavailable"`), **but** `<title>` remains `"Page not found | Universe"`, stale `Atomicals / ARC-20` header persists, and `/explorer` Protocols still lists `"Bitmap"`. |
+| `QA-EXP-WEB-20261217-04` | 2026-12-17 | web | `dev.bitcoinuniverse.io` serves `text/html` on `/manifest.webmanifest` & `404` on `agent-card.json` | **still_reproducing** | Phase 1: `/manifest.webmanifest` returns `200 text/html` (`3815B`, `Last-Modified: Fri, 18 Dec 2026 04:47:03 GMT`); `/.well-known/agent-card.json`, `apple-app-site-association`, and `assetlinks.json` return Apache `404` (`236B`). |
+| `QA-EXP-WEB-20261217-05` | 2026-12-17 | web | Watchlist bulk-import rejects valid Dogecoin addresses as `1 INVALID` | **still_reproducing** | Browser Pass 1: pasting a valid Dogecoin address into `/explorer` Watchlist still yields `0 new · 1 invalid`. |
+| `QA-EXP-WEB-20261217-06` | 2026-12-17 | web | BTC address summary KPIs contradict loaded holdings & stuck `Loading...` | **still_reproducing** | Browser Pass 1 + Phase 1: `Total Assets: —` and `All: — Unavailable` still contradict loaded ARC-20 (`SOPHON 73,974`) and 4 BRC-20 tokens; `/dev-api/mempool/api/v1/address/*` still returns `503 PRIVATE_MEMPOOL_UNAVAILABLE`. |
+| `QA-EXP-WEB-20261217-07` | 2026-12-17 | web | Backend timeouts, multi-second latencies, fee rounding mismatch | **still_reproducing** | Phase 1 (worsened): `/api/v1/universe/status` `4991ms` -> `527ms`; `/api/v1/universe/protocols/op_drop/activity` `573ms` -> `12203ms` timeout; `/api/v1/universe/zerdinals` `9192ms` for `404`; `/api/v1/blocks/tip/height` `400ms–2766ms` (avg `1028ms` over 10 calls); `/api/v1/mining/pools/1w` `2406ms`; 3-way fee mismatch across `/fees/recommended` (`all 1`), `/fees/precise` (`1 / 0.551 / 0.252 / 0.2 / 0.1`), and `/init-data` (`1.5 / 0.901 / 0.44 / 0.2 / 0.1`). |
+| `QA-EXP-AND-20261217-08` | 2026-12-17 | android | Android cold-start hydration, unscaled `dev.explorer`, no APK/PWA | **still_reproducing** | Phase 1: Mac128 `emulator-5554` has zero Universe/Explorer APKs; `dev.explorer` 128B HTML still lacks `<meta name="viewport">`; `/manifest.webmanifest` returns `text/html` on both hosts; `assetlinks.json` `404`. |
+| `QA-EXP-IOS-20261217-09` | 2026-12-17 | ios | iOS Safari Dogecoin layout, `Privacy choices` overlap, no native app | **still_reproducing** | Phase 1: Mac128 `DerivedData` confirms zero native iOS Explorer `.app` builds; `apple-app-site-association` `404`; Browser Pass 2 confirmed cookie bar truncation/overlap persists on `320x667` mobile viewport. |
+| `QA-EXP-WEB-20261217-10` | 2026-12-17 | web | Heading hierarchy, mobile placeholder clip, raw underscore protocol names | **still_reproducing** | Browser Pass 1 & 2 confirmed heading and mobile placeholder clipping issues persist across staging Explorer/Index surfaces. |
+| `EXP-HP-001` | 2026-12-05 | homepage | Fiat/USD price feed disabled (`-1`) | **still_reproducing** | Phase 1: `GET /api/v1/prices` returns `{"time":0,"USD":-1,...,"state":"disabled"}`; stored observation is `9,544,225s` (~110 days) stale. |
+| `EXP-HP-013` | 2026-12-05 | homepage | WebSocket `wss://.../api/v1/ws` outage | **still_reproducing** | Phase 1: raw TLS HTTP/1.1 WebSocket upgrade to `/api/v1/ws` returns `HTTP/1.1 404 Not Found` (`393ms`, Express HTML `Cannot GET /api/v1/ws`). |
+| `EXP-WEB-001` | 2026-12-05 | web | Bitcoin Address Index down (`HTTP 502`) | **still_reproducing** | Phase 1: `/api/address/*`, `/api/v1/address/*`, `/txs`, `/utxo` all return `502 upstream-unavailable`; `/api/v1/capabilities` reports `addressLookup.state: "degraded", reachable: false`. |
+| `EXP-WEB-002` | 2026-12-05 | web | Majority of Bitcoin protocols unavailable (`32/39 BLOCKED`) | **still_reproducing** | Phase 1: `/api/v1/universe/protocols` still lists `32 BLOCKED` and `7 VERIFIED READ ONLY`; `/protocols/<id>/activity` returns `404 unsupported` (`ordinals`/`runes`/`bitmap`/`doginals`/`zerdinals`/`absp01`), `502 unavailable` (`alkanes`/`stamps`), `200 unconfigured` (`brc20`), and `12203ms` timeout on `op_drop`. |
+| `EXP-WEB-003` | 2026-12-05 | web | RBF Replacements return `HTTP 503` | **still_reproducing** | Phase 1: `/api/v1/replacements` (`487ms`) and `/api/v1/tx/<valid_txid>/rbf` (`1207ms`) return `503 rbf_history_unavailable` (`snapshot-restore-failed`). |
+| `EXP-WEB-122` | 2026-12-06 | web | Invalid/missing block/tx/address routes return `5xx` | **still_reproducing** | Phase 1: expanded across 5 missing-hash routes (all `500`) and invalid/cross-chain addresses (`502`); see `QA-EXP-WEB-20261218-06`. |
+| `BU-WEB-002` / `BU-WEB-006` | prior | web | Core mempool address proxy `503` & token-media `503` | **still_reproducing** | Phase 1 + Browser Pass 1/2: `/dev-api/mempool/api/v1/address/*` returns `503 PRIVATE_MEMPOOL_UNAVAILABLE`; `/dev-api/token-media/v1/*` returns `503 token_logo_storage_requires_b2` across ARC-20, SRC-20, Alkanes, and DUST-20. |
+| `QA-EXP-HP-20261215-01` | 2026-12-15 | homepage | `dev.explorer` 128B placeholder without security headers | **still_reproducing** | Phase 1 + Browser Pass 0: `Last-Modified: Wed, 21 Oct 2026 10:40:38 GMT`; all 6 security headers absent on non-API routes (see `QA-EXP-HP-20261218-07`). |
+| `QA-EXP-WEB-20261215-02` | 2026-12-15 | web | Staging links leak to production `explorer` & `api` | **still_reproducing** | Browser Pass 1 & 2: `Cmd+K` Block/Tx and `"Open address in Explorer"` still open prod `explorer.bitcoinuniverse.io/*`; further staging leaks into prod `inscribe`, `www`, `api`, and `docs` documented in `QA-EXP-WEB-20261218-04`. |
+| `QA-EXP-WEB-20261215-06` | 2026-12-15 | web | `/index/brc20` empty, `/trade/names` `501`, Runes market stall | **still_reproducing** | Browser Pass 1 & 2: `/trade/names` still fires `HTTP 501` on Realms & Subrealms (`0 names`); `/index/brc20` still renders empty; `/trade/runes` hangs on `"Loading..."`. |
+| `QA-EXP-WEB-20261215-10` | 2026-12-15 | web | Duplicate Watchlist cards & Dogecoin Watchlist bugs | **still_reproducing** | Browser Pass 2: `/portfolio?mode=explore` also stacks 2 duplicate `Watchlist` sections back-to-back. |
+| `QA-EXP-WEB-20261215-11` | 2026-12-15 | web | Empty `fee_histogram`, HTML `403` on POST, internal host disclosure | **still_reproducing** | Phase 1: `/api/v1/mempool` returns `fee_histogram: []`; `POST /api/tx` returns `403 text/html`; `/api/v1/init-data` exposes `<redacted-internal-host>`. |
+| `QA-EXP-EXT-20261215-12` | 2026-12-15 | chrome-extension | Wallet MV3 omits Explorer staging & prod origins | **still_reproducing** | Phase 1 read-only audit of `universe-wallet/frontend/build/_raw/manifest/_base_v3.json`: Explorer origins remain absent from `content_scripts`, `frame-src`, and `externally_connectable`. |
+
+---
+
+### New Actionable Findings (2026-12-18)
+
+#### [QA-EXP-WEB-20261218-01] Complete multi-chain API parity failure: all 7 non-mainnet prefixes (`/signet`, `/testnet`, `/testnet4`, `/dogecoin`, `/litecoin`, `/zcash`, `/liquid`) return misleading `HTTP 200 text/html` 128-byte placeholders
+
+- **ID:** QA-EXP-WEB-20261218-01
+- **Timestamp:** 2026-12-18T09:11:42Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io` (`/signet/api/*`, `/testnet/api/*`, `/testnet4/api/*`, `/dogecoin/api/*`, `/litecoin/api/*`, `/zcash/api/*`, `/liquid/api/*`)
+- **Description:** Expanding beyond Dogecoin and Zcash, systematic multi-chain parity testing shows that ONLY Bitcoin Mainnet (`/api/v1/blocks/tip/height` and `/api/blocks/tip/height`) resolves to the live backend (`200 text/plain`, `980652`). Every other network/chain API prefix — Signet, Testnet, Testnet4, Dogecoin, Litecoin, Zcash, and Liquid — falls through to nginx's 128-byte placeholder HTML with `HTTP 200 text/html`.
+- **Steps to Reproduce:**
+  1. Run `curl -i https://dev.explorer.bitcoinuniverse.io/signet/api/v1/blocks/tip/height`.
+  2. Repeat for `/testnet/api/v1/blocks/tip/height`, `/testnet4/api/v1/blocks/tip/height`, `/dogecoin/api/v1/blocks/tip/height`, `/litecoin/api/v1/blocks/tip/height`, `/zcash/api/v1/blocks/tip/height`, and `/liquid/api/v1/blocks/tip/height`.
+- **Evidence:**
+  - Phase 1 (`w18_7_explorer_phase1.md`): All 11 tested non-mainnet paths (`/signet`, `/testnet`, `/testnet4`, `/dogecoin`, `/litecoin`, `/zcash`, `/liquid` on `/api/v1/` and `/api/`) returned `HTTP 200`, `content-type: text/html`, `128B` (`<!doctype html><meta charset="utf-8"><title>dev</title><p>Dev environment ready. Waiting for the first deploy from develop.</p>`).
+- **Proposed Fix:** Wire enabled multi-chain upstreams (Signet, Testnet4, Dogecoin, Zcash, etc.) in staging nginx and explicitly return structured JSON `404`/`503` (never `200 text/html`) for any `/<network>/api/*` prefix whose backend is disabled or not deployed.
+- **User Impact:** Multi-chain wallets, SDKs, and AI agents targeting Signet, Testnet4, Dogecoin, Litecoin, Zcash, or Liquid receive HTTP `200` HTML and fail with opaque JSON/integer parse errors instead of clean network capability responses.
+
+---
+
+#### [QA-EXP-WEB-20261218-02] HTTP method & CORS preflight contradiction plus missing rate-limit headers on `dev.explorer.bitcoinuniverse.io/api/*`
+
+- **ID:** QA-EXP-WEB-20261218-02
+- **Timestamp:** 2026-12-18T09:11:42Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/api/v1/*` (`OPTIONS`, `HEAD`, `POST`, `PUT`, `DELETE`, `PATCH`, `TRACE`, burst `GET`)
+- **Description:** API gateway security and CORS behavior on `dev.explorer.bitcoinuniverse.io` has three concrete contract gaps:
+  1. **CORS vs nginx method contradiction:** `HEAD` and `OPTIONS` responses on `/api/v1/blocks/tip/height` advertise `Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS` (`Access-Control-Allow-Origin: *`, no credential reflection), yet nginx unconditionally rejects every `POST`, `PUT`, `DELETE`, and `PATCH` request (including malformed JSON `{malformed json` and `text/plain` bodies) with `403 text/html` (128B placeholder) before Express can validate payloads.
+  2. **Broken CORS preflight:** `OPTIONS /api/v1/tools/script/decode` returns `404 text/html` (`<pre>Cannot OPTIONS /api/v1/tools/script/decode</pre>`), and `OPTIONS /api/v1/blocks/tip/height` returns `200 text/html; charset=utf-8` (`GET,HEAD`) instead of `204 No Content`.
+  3. **Zero rate-limit headers:** Across a 10-request sequential burst on `GET /api/v1/blocks/tip/height` (`400ms–2766ms`, avg `1028ms`), zero `RateLimit-*`, `X-RateLimit-*`, or `Retry-After` headers are emitted (whereas `dev.bitcoinuniverse.io/dev-api/*` enforces strict Origin allowlisting and emits `ratelimit-limit: 120` / `ratelimit-remaining`).
+- **Steps to Reproduce:**
+  1. Send `OPTIONS https://dev.explorer.bitcoinuniverse.io/api/v1/tools/script/decode` with `Origin: https://evil.example.com` and `Access-Control-Request-Method: POST`.
+  2. Send `PUT https://dev.explorer.bitcoinuniverse.io/api/v1/blocks/tip/height` and `POST https://dev.explorer.bitcoinuniverse.io/api/v1/tools/script/decode` with `{malformed json`.
+  3. Issue 10 sequential `GET https://dev.explorer.bitcoinuniverse.io/api/v1/blocks/tip/height` requests and inspect response headers.
+- **Evidence:**
+  - Phase 1 (`w18_7_explorer_phase1.md`): `OPTIONS /api/v1/blocks/tip/height` -> `200 text/html` (`ACAM: GET, POST, PUT, DELETE, OPTIONS`); `OPTIONS /api/v1/tools/script/decode` -> `404 text/html`; `POST`/`PUT`/`DELETE`/`PATCH` -> `403 text/html 128B`; `TRACE` -> `405 text/html`; 10x burst `GET /api/v1/blocks/tip/height` -> `rate-limit headers seen: NONE`.
+- **Proposed Fix:** Align `Access-Control-Allow-Methods` with actually permitted methods, return `204 No Content` for valid CORS `OPTIONS` preflights and JSON `405 Method Not Allowed` with an accurate `Allow` header for disallowed methods, and configure edge/gateway rate limiting emitting standard `RateLimit-Limit` / `RateLimit-Remaining` headers consistent with `dev.bitcoinuniverse.io/dev-api/*`.
+- **User Impact:** Browser-based clients fail CORS preflight on developer tool endpoints, receive confusing HTML `403`s for methods advertised as allowed, and lack rate-limit visibility for polite backoff while the backend remains unprotected against read floods.
+
+---
+
+#### [QA-EXP-WEB-20261218-03] `/index/alkanes` modal `Mint` silently renders the Homepage (`HTTP 200`) and `Trade` stalls indefinitely on `Loading markets` (`status: 0` failures)
+
+- **ID:** QA-EXP-WEB-20261218-03
+- **Timestamp:** 2026-12-18T09:18:10Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.bitcoinuniverse.io/index/alkanes`, `/alkanes/mint/2%3A391`, `/trade/alkanes/2%3A391`
+- **Description:** In the Alkanes token detail modal on `/index/alkanes`, both primary action CTAs are broken:
+  1. Clicking **`Mint`** navigates to `/alkanes/mint/2%3A391`, which silently renders the root Homepage with `HTTP 200` instead of an Alkanes mint flow or explicit unavailable state.
+  2. Clicking **`Trade`** navigates to `/trade/alkanes/2%3A391`, which stalls indefinitely on `Loading markets` while 4 `/dev-api/alkanes/*` XHR/fetch requests fail with `status: 0`.
+- **Steps to Reproduce:**
+  1. Open `https://dev.bitcoinuniverse.io/index/alkanes` and open a token modal (e.g., `2:391`).
+  2. Click `Mint` and observe navigation to `/alkanes/mint/2%3A391` rendering the Homepage.
+  3. Go back, reopen the modal, click `Trade` (`/trade/alkanes/2%3A391`), and observe the network panel and `Loading markets` state.
+- **Evidence:**
+  - Browser Pass 2 (`w18_7_explorer_browser_p2.md`): `/alkanes/mint/2%3A391` returned `HTTP 200` rendering Homepage; `/trade/alkanes/2%3A391` stalled on `Loading markets` with 4 failed `/dev-api/alkanes/*` calls (`status: 0`).
+- **Proposed Fix:** Wire `/alkanes/mint/:id` to the actual Alkanes mint route (or hide/disable the `Mint` CTA when minting is unsupported for that token), and fix the `/dev-api/alkanes/*` upstream/CORS/timeout failure while adding an error fallback instead of an infinite `Loading markets` spinner.
+- **User Impact:** Users attempting to mint or trade Alkanes tokens from the Index hit a dead homepage redirect or an infinite loading screen.
+
+---
+
+#### [QA-EXP-WEB-20261218-04] Staging-to-production environment leakage across `<head>` SEO tags (`robots="index, follow"` + prod canonical/OG URLs), `Inscribe` header link, and `/developers` / `/llms.txt` / `/AGENTS.md`
+
+- **ID:** QA-EXP-WEB-20261218-04
+- **Timestamp:** 2026-12-18T09:16:30Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.bitcoinuniverse.io` (`<head>`, top navigation `Inscribe` link, `/developers`, `/llms.txt`, `/AGENTS.md`, footer `API Documentation`)
+- **Description:** Staging pages on `dev.bitcoinuniverse.io` leak production origins and invite search-engine indexing:
+  1. `<head>` emits `<meta name="robots" content="index, follow">` alongside production `https://www.bitcoinuniverse.io` canonical, OpenGraph (`og:url`), and Twitter card URLs.
+  2. Clicking the top navigation **`Inscribe`** link exits staging to production `https://inscribe.bitcoinuniverse.io/home` (alongside existing `Cmd+K` and `"Open address in Explorer"` leaks to prod `https://explorer.bitcoinuniverse.io/*`).
+  3. `/developers`, `/llms.txt`, and `/AGENTS.md` hardcode production `https://api.bitcoinuniverse.io/...` cURL examples and endpoints on staging, and the footer `API Documentation` link points to production `https://docs.bitcoinuniverse.io/`.
+- **Steps to Reproduce:**
+  1. Open `https://dev.bitcoinuniverse.io/explorer` and inspect `<head>` meta/canonical tags and the `Inscribe` nav link target.
+  2. Open `https://dev.bitcoinuniverse.io/developers`, `/llms.txt`, and `/AGENTS.md` and inspect all API base URLs and the footer `API Documentation` link.
+- **Evidence:**
+  - Browser Pass 1 (`w18_7_explorer_browser_p1.md`): `Inscribe` -> `https://inscribe.bitcoinuniverse.io/home`; `<head>` leaks `www.bitcoinuniverse.io` canonical/OG/Twitter URLs and `robots="index, follow"`.
+  - Browser Pass 2 (`w18_7_explorer_browser_p2.md`): `/developers`, `/llms.txt`, and `/AGENTS.md` hardcode `https://api.bitcoinuniverse.io/...`; footer `API Documentation` links to `https://docs.bitcoinuniverse.io/`.
+- **Proposed Fix:** Emit `X-Robots-Tag: noindex, nofollow` and `<meta name="robots" content="noindex, nofollow">` on all non-production hosts; derive canonical/OG/navigation/API/docs base URLs dynamically from runtime environment configuration so staging links stay inside `dev.*`.
+- **User Impact:** Search engines can index unstable staging pages, and developers, QA engineers, or AI agents testing on staging are silently routed onto production apps and production APIs.
+
+---
+
+#### [QA-EXP-WEB-20261218-05] `/index/atomicals/arc20` serializes giant `data:image/*;base64` strings into `/dev-api/token-media/v1/.../?source=` query params alongside `503 token_logo_storage_requires_b2` failures across ARC-20, SRC-20, and Alkanes
+
+- **ID:** QA-EXP-WEB-20261218-05
+- **Timestamp:** 2026-12-18T09:18:10Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.bitcoinuniverse.io/index/atomicals/arc20`, `/index/src20`, `/index/alkanes`, `/dev-api/token-media/v1/*`
+- **Description:** Across `/index/atomicals/arc20`, `/index/src20`, and `/index/alkanes`, dozens of token icon requests fail with `HTTP 503` (`{"message":"token_logo_storage_requires_b2"}`), leaving blank icons. Worse, on `/index/atomicals/arc20`, the frontend serializes entire raw `data:image/*;base64,...` image payloads directly into the `?source=` URL query string sent to `/dev-api/token-media/v1/...`, creating oversized GET URLs that waste bandwidth, pollute access logs, and risk `414 URI Too Long` / proxy header rejections.
+- **Steps to Reproduce:**
+  1. Open `https://dev.bitcoinuniverse.io/index/atomicals/arc20`, `/index/src20`, and `/index/alkanes` with the Network tab open.
+  2. Inspect failing `/dev-api/token-media/v1/...` requests and query strings on ARC-20 tokens.
+- **Evidence:**
+  - Browser Pass 2 (`w18_7_explorer_browser_p2.md`): dozens of `HTTP 503` `/dev-api/token-media/v1/...` failures across ARC-20, SRC-20, and Alkanes, with ARC-20 embedding giant `data:image/*;base64` strings in `?source=`.
+  - Phase 1 (`w18_7_explorer_phase1.md`): `/dev-api/token-media/v1/dust20/DUST/content` returned `503 {"message":"token_logo_storage_requires_b2","error":"SERVICE_UNAVAILABLE"}`.
+- **Proposed Fix:** Configure staging Backblaze B2 credentials/bucket for `token-media` (or serve deterministic fallback avatars when B2 is disabled), and never serialize `data:image/*;base64` blobs into `?source=` query parameters — resolve on-chain/cached media server-side by token ID or render sanitized inline data URIs directly without proxying them in GET URLs.
+- **User Impact:** Token index tables display broken/blank icons across multiple protocols and issue bloated, fragile image proxy requests.
+
+---
+
+#### [QA-EXP-WEB-20261218-06] API input-boundary & error-contract defects on `dev.explorer.bitcoinuniverse.io`: `text/html` on `/api/block-height/:h`, raw `RPC response status 500` leak, address validation bypassed before Electrum `502`, and HTML errors on encoded probes
+
+- **ID:** QA-EXP-WEB-20261218-06
+- **Timestamp:** 2026-12-18T09:11:02Z
+- **Priority:** P2
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/api/block-height/:h`, `/api/block/:hash`, `/api/tx/:txid*`, `/api/address/:addr`
+- **Description:** Systematic boundary testing of `dev.explorer.bitcoinuniverse.io` API endpoints revealed four concrete contract and error-handling bugs (while negative/non-numeric block heights and malformed non-64-hex txids cleanly returned `400 application/json`):
+  1. **Wrong `Content-Type` on block-height lookups:** `GET /api/block-height/0` and `GET /api/block-height/980652` return `200 text/html; charset=utf-8` for a plain 64-char block hash (inconsistent with `/api/blocks/tip/hash`, which returns `text/plain; charset=utf-8`).
+  2. **`HTTP 500` + internal RPC error leak on missing 64-hex hashes:** Non-existent 64-hex block/tx lookups return `500` across all 5 tested endpoints (`/api/block/0000...`, `/api/tx/0000...`, `/status`, `/hex`, `/merkle-proof`), and `/api/tx/0000.../merkle-proof` leaks `{"error":"RPC response status 500"}` instead of `404`.
+  3. **Inconsistent pre-upstream address validation:** A 200-char string (`A*200`) returns `400 {"code":"invalid-address"}`, yet short invalid strings (`/api/address/invalidaddress`), Bitcoin Testnet addresses (`tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx`), and Dogecoin addresses (`DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L`) bypass local validation and hit the unreachable Electrum upstream, returning `502 upstream-unavailable`.
+  4. **HTML fallback on encoded traversal/XSS API probes:** `/api/block-height/..%2F..%2Fetc%2Fpasswd`, `/api/tx/%3Cscript%3Ealert(1)%3C%2Fscript%3E`, and `/api/address/%3Cscript%3Ealert(1)%3C%2Fscript%3E` return `404 text/html` (128B placeholder), while `/api/block-height/%00` returns raw nginx `400 Bad Request` HTML.
+- **Steps to Reproduce:**
+  1. Run `curl -i https://dev.explorer.bitcoinuniverse.io/api/block-height/0` and check `Content-Type`.
+  2. Run `curl -i https://dev.explorer.bitcoinuniverse.io/api/tx/0000000000000000000000000000000000000000000000000000000000000000/merkle-proof`.
+  3. Run `curl -i https://dev.explorer.bitcoinuniverse.io/api/address/tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx` and `curl -i https://dev.explorer.bitcoinuniverse.io/api/address/DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L`.
+- **Evidence:**
+  - Phase 1 (`w18_7_explorer_phase1.md`): `/api/block-height/0` (`424ms`) and `/api/block-height/980652` (`1965ms`) -> `200 text/html; charset=utf-8`; `/api/tx/<0..0>/merkle-proof` (`1792ms`) -> `500 {"error":"RPC response status 500"}`; `/api/address/invalidaddress`, `/tb1q...`, `/DH5y...` -> `502 upstream-unavailable` vs `/A*200` -> `400 invalid-address`; encoded `%2F`/`<script>` probes -> `404 text/html 128B`.
+- **Proposed Fix:** Set `Content-Type: text/plain; charset=utf-8` on `/api/block-height/:h`; map Bitcoin Core "not found" RPC errors (`-5`) cleanly to `404 application/json` without exposing raw RPC statuses; run strict mainnet address syntax/network validation before calling Electrum; configure nginx `/api/` error pages to emit JSON `400`/`404`.
+- **User Impact:** API consumers misclassify missing transactions as server crashes (`500`), receive misleading `502` outages for typos or wrong-chain addresses, and risk content-sniffing/HTML parsing issues on `/api/block-height/:h`.
+
+---
+
+#### [QA-EXP-HP-20261218-07] `dev.explorer.bitcoinuniverse.io` omits all 6 security headers on non-API routes, omits CSP on API, exposes OS/host metadata in `/api/v1/init-data`, and regressed `ord(bitcoin)` to `unreachable`
+
+- **ID:** QA-EXP-HP-20261218-07
+- **Timestamp:** 2026-12-18T09:10:40Z
+- **Priority:** P2
+- **Status:** open
+- **Platform:** homepage
+- **Location:** `https://dev.explorer.bitcoinuniverse.io` (`/`, `/admin`, `/.well-known/*`, `/api/v1/init-data`, `/api/v1/universe/status`, `/api/v1/universe/sources`)
+- **Description:** Security header and staging service health inspection uncovered three regressions/hardening gaps:
+  1. **Missing security headers:** Non-API routes (`/`, `/AGENTS.md`, `/manifest.webmanifest`, `/robots.txt`, `/.well-known/agent-card.json`, `/admin` `403`) omit ALL 6 security headers (`Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`). API routes (`/api/v1/*`) set 5 of 6 but still omit `Content-Security-Policy` despite returning `text/html` on error and `/api/block-height/:h` routes.
+  2. **Infrastructure metadata disclosure:** Anonymous `GET /api/v1/init-data` exposes `backendInfo.hostname` (`<redacted-internal-host>`), `backendInfo.osVersion` (`Linux 6.8.0-151-generic`), `backendInfo.coreVersion` (`/Satoshi:31.0.0/`), and full `releaseSha`.
+  3. **Staging indexer regression:** `/api/v1/universe/status` degraded from `4 ready / 7 degraded / 7 unreachable` (2026-12-17) to **`3 ready / 7 degraded / 8 unreachable`** (`2026-12-18T09:08:37Z`) because `ord(bitcoin)` became unreachable (leaving only `index-chainbloom`, `index-drops-and-opdrop`, and `index-mezcal` ready).
+- **Steps to Reproduce:**
+  1. Run `curl -I https://dev.explorer.bitcoinuniverse.io/` and `curl -I https://dev.explorer.bitcoinuniverse.io/api/v1/blocks/tip/height`.
+  2. Run `curl -s https://dev.explorer.bitcoinuniverse.io/api/v1/init-data` and inspect `backendInfo`.
+  3. Run `curl -s https://dev.explorer.bitcoinuniverse.io/api/v1/universe/status` and `/api/v1/universe/sources`.
+- **Evidence:**
+  - Phase 1 (`w18_7_explorer_phase1.md`): All 6 security headers absent on `/`, `/admin`, `/.well-known/agent-card.json`; CSP absent on `/api/v1/blocks/tip/height`; `backendInfo` exposes hostname, `Linux 6.8.0-151-generic`, `/Satoshi:31.0.0/`; `/api/v1/universe/status` reports `{"configured":18,"ready":3,"stale":0,"degraded":7,"unreachable":8}` with `ord(bitcoin)` in `unreachable`.
+- **Proposed Fix:** Apply HSTS (`includeSubDomains`), CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Permissions-Policy` at the nginx `server` block level with `always`; strip internal `hostname` and `osVersion` from public `/api/v1/init-data`; restore staging `ord(bitcoin)` health.
+- **User Impact:** Missing defense-in-depth headers weaken clickjacking/XSS protections, public server metadata aids reconnaissance, and the `ord(bitcoin)` outage further degrades Ordinals/Runes staging readiness.
+
+---
+
+#### [QA-EXP-WEB-20261218-08] Broken token Holders modals (`SOPHON` ARC-20 & `StamPunks` Stamps), raw unformatted SRC-20 supply numbers (`21000000000`), and `/coverage` claiming `With an index: 23` despite empty index tables
+
+- **ID:** QA-EXP-WEB-20261218-08
+- **Timestamp:** 2026-12-18T09:18:10Z
+- **Priority:** P2
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.bitcoinuniverse.io/index/atomicals/arc20`, `/index/stamps`, `/index/src20`, `/coverage`, `/index/runes`, `/index/brc20`, `/index/tap`, `/trade/runes`
+- **Description:** Deeper token-detail and catalog inspection across protocol indexes revealed data presentation and accuracy failures:
+  1. Opening the Holders modal for **`SOPHON`** (ARC-20) shows `Holders unavailable`.
+  2. Opening the Holders modal for **`StamPunks`** (Stamps) displays header count `3,156` holders yet renders `0 shown / Nothing to show`.
+  3. On `/index/src20`, token **`mske`** displays raw unformatted integers (`21000000000` instead of `21,000,000,000`) and an empty `profile` box.
+  4. `/coverage` advertises `With an index: 23` while `/index/runes`, `/index/brc20`, and `/index/tap` render empty tables, and `/trade/runes` hangs indefinitely on `"Loading..."`.
+- **Steps to Reproduce:**
+  1. Open `/index/atomicals/arc20` -> `SOPHON` -> Holders; open `/index/stamps` -> `StamPunks` -> Holders.
+  2. Open `/index/src20` -> `mske` and inspect formatted supply and `profile` section.
+  3. Open `/coverage`, note `With an index: 23`, then visit `/index/runes`, `/index/brc20`, `/index/tap`, and `/trade/runes`.
+- **Evidence:**
+  - Browser Pass 1 & 2 (`w18_7_explorer_browser_p1.md`, `w18_7_explorer_browser_p2.md`): verified `Holders unavailable` on `SOPHON`, `3,156` vs `0 shown / Nothing to show` on `StamPunks`, `21000000000` + empty `profile` box on `mske`, `With an index: 23` vs empty `/index/runes`, `/index/brc20`, `/index/tap`, and infinite `"Loading..."` on `/trade/runes`.
+- **Proposed Fix:** Repair ARC-20 and Stamps holders pagination queries (or hide/disable Holders when unsupported), apply `Intl.NumberFormat` to SRC-20 supply/balance fields and omit empty `profile` boxes, and drive `/coverage` index status badges from live indexer health rather than static counts.
+- **User Impact:** Users inspecting token distribution or market depth encounter contradictory counts, unreadable raw numbers, and misleadingly advertised protocol coverage.
+
+---
+
+#### [QA-EXP-WEB-20261218-09] Default Testnet Watchlist item triggers `HTTP 400` on `/dev-api/portfolio/summary`, and Dogecoin `TAP-DOGE` tab shows permanent grey loading skeletons after settling at `0 tokens` / `0 events`
+
+- **ID:** QA-EXP-WEB-20261218-09
+- **Timestamp:** 2026-12-18T09:16:30Z
+- **Priority:** P2
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.bitcoinuniverse.io/explorer` (Watchlist / `/dev-api/portfolio/summary`) and `/explorer?address=DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L` (`TAP-DOGE` tab)
+- **Description:** Two state-handling bugs occur during standard Explorer address & Watchlist journeys:
+  1. A default Testnet Watchlist entry triggers an unhandled `HTTP 400` against `/dev-api/portfolio/summary` on load.
+  2. On Dogecoin Explorer, switching to the **`TAP-DOGE`** tab leaves permanent grey shimmer/skeleton placeholders visible even after the tab header settles at `0 tokens` / `0 events`.
+- **Steps to Reproduce:**
+  1. Open `https://dev.bitcoinuniverse.io/explorer` with network logging enabled and inspect `/dev-api/portfolio/summary` calls from the Watchlist.
+  2. Search `DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L`, click the `TAP-DOGE` tab, and wait for the counters to settle at `0 tokens` / `0 events`.
+- **Evidence:**
+  - Browser Pass 1 (`w18_7_explorer_browser_p1.md`): default Testnet Watchlist item triggered `400` on `/dev-api/portfolio/summary`; `TAP-DOGE` tab displayed permanent grey skeletons after reporting `0 tokens` / `0 events`.
+- **Proposed Fix:** Remove or filter incompatible Testnet addresses from default mainnet `/dev-api/portfolio/summary` requests (validating network compatibility client-side), and replace `TAP-DOGE` loading skeletons with a clean `"No TAP-DOGE tokens or events found"` empty state once the request resolves with zero results.
+- **User Impact:** Users see background API errors on default Explorer state and wait indefinitely on fake loading skeletons when a Dogecoin address holds zero TAP-DOGE assets.
+
+---
+
+#### [QA-EXP-WEB-20261218-10] Responsive (`768x1024` & `320x667`) and keyboard-focus regressions: ARC-20 tall `<select>` filters & `"Refreshing..."` overflow, `320px` Paste/cURL/cookie-bar collisions, and `Escape` failing to restore focus on `More` & `Connect` dialogs
+
+- **ID:** QA-EXP-WEB-20261218-10
+- **Timestamp:** 2026-12-18T09:18:10Z
+- **Priority:** P2
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.bitcoinuniverse.io/index/atomicals/arc20`, `/explorer`, `/developers`, `/portfolio?mode=explore`, global `More` & `Connect` dialogs (`768x1024`, `320x667`)
+- **Description:** Responsive and keyboard-accessibility audits across tablet (`768x1024`) and narrow mobile (`320x667`) viewports (with 0 horizontal page scroll) revealed four layout/a11y regressions:
+  1. On `/index/atomicals/arc20`, filter `<select>` controls render abnormally tall with top-aligned text at both `768px` and `320px`, and the `"Refreshing..."` label overflows its button border at `320px`.
+  2. At `320x667`, the sticky cookie consent bar truncates to `"Privacy cho..."` and overlaps Watchlist and `/developers` cURL blocks; on `/explorer`, the `Paste` button overlaps the search input placeholder; on `/developers`, cURL code clips mid-URL.
+  3. Pressing `Escape` to close the **`More`** or **`Connect`** dialog dismisses the modal without returning keyboard focus to its trigger button (violating WAI-ARIA Dialog focus management).
+  4. `/portfolio?mode=explore` renders two duplicate `Watchlist` sections stacked back-to-back.
+- **Steps to Reproduce:**
+  1. Resize to `768x1024` and `320x667` on `/index/atomicals/arc20`, `/explorer`, and `/developers`; inspect `<select>` heights, `"Refreshing..."` button, `Paste` button, cURL block, and cookie bar.
+  2. Tab to `More` or `Connect`, press `Enter`, press `Escape`, and check `document.activeElement`.
+  3. Open `/portfolio?mode=explore` and scroll through the Watchlist area.
+- **Evidence:**
+  - Browser Pass 2 (`w18_7_explorer_browser_p2.md`): verified all 4 defects across `768x1024` and `320x667` in Light & Dark modes.
+- **Proposed Fix:** Fix explicit height/line-height and flex-shrink rules on ARC-20 `<select>`s and the refresh button; add right padding on the `/explorer` search input for `Paste`, `overflow-x: auto` on `/developers` cURL `<pre>`, and safe-area bottom spacing for the cookie banner; restore focus to the invoking trigger on dialog `Escape`; deduplicate the `Watchlist` component on `/portfolio?mode=explore`.
+- **User Impact:** Narrow-screen mobile users encounter overlapping controls and truncated copy, and keyboard/screen-reader users lose their place in the page whenever closing global dialogs.
+
+---
+
+#### [QA-EXP-WEB-20261218-11] Search, semantic HTML & copy polish defects: `Cmd+K` omits Genesis Block `0` and suggests invalid `-1`/`Sat 999999999` lookups, `/admin` nests `<main>` inside `<main>`, empty `<h1>` on `/coverage`/`/developers`/`/legal/terms`, `/discover` cramped `320px` tabs, and duplicated `/agents` tool descriptions
+
+- **ID:** QA-EXP-WEB-20261218-11
+- **Timestamp:** 2026-12-18T09:18:10Z
+- **Priority:** P3
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.bitcoinuniverse.io` (`Cmd+K`, `/admin`, `/discover`, `/coverage`, `/developers`, `/legal/terms`, `/agents`)
+- **Description:** Five low-severity UX, landmark-accessibility, and microcopy defects were observed:
+  1. `Cmd+K` omits Genesis Block `0` when typing `"0"`, yet offers nonsensical actions `"Look up -1 on SRC-20"` for `"-1"` and `"Sat 999999999"` for large invalid block heights.
+  2. `/admin` nests a `<main>` landmark inside another `<main>` landmark.
+  3. At `768x1024`, `/coverage` and `/developers` leave `<main>` with an empty `<h1>`, and `/legal/terms` flashes an empty `<h1>` during load.
+  4. At `320x667`, `/discover` tab pills cramp text tightly.
+  5. On `/agents` (`Tools` tab), every tool description is rendered twice.
+- **Steps to Reproduce:**
+  1. Open `Cmd+K` and type `0`, `-1`, and `999999999`.
+  2. Visit `/admin`, `/coverage`, `/developers` (`768x1024`), `/legal/terms`, `/discover` (`320x667`), and `/agents` -> `Tools` tab.
+- **Evidence:**
+  - Browser Pass 1 & 2 (`w18_7_explorer_browser_p1.md`, `w18_7_explorer_browser_p2.md`): verified all 5 defects during interactive keyboard, responsive, and DOM landmark checks.
+- **Proposed Fix:** Add explicit Genesis Block `0` recognition and negative-number guards in `Cmd+K`; remove the nested `<main>` on `/admin`; ensure a single non-empty `<h1>` on `/coverage`, `/developers`, and `/legal/terms`; make `/discover` tab pills horizontally scrollable on `320px`; deduplicate the description field in the `/agents` `Tools` card template.
+- **User Impact:** Minor confusion in `Cmd+K` suggestions, noisy screen-reader landmarks, and repetitive copy on the `/agents` catalog.
+
+---
+
+### Additional UX & Product Improvement Opportunities (2026-12-18)
+
+1. **Visible `DEV / STAGING` Environment Guardrail & Dynamic Base URLs:** Display a subtle `STAGING` environment pill in the header on `dev.*` hosts, emit `noindex, nofollow`, and drive all nav (`Inscribe`, `Explorer`), `<head>` canonical/OG, `/developers`, `/llms.txt`, and `/AGENTS.md` URLs from environment config so staging users and AI agents never cross into production accidentally.
+2. **Honest Live Status Badges on `/coverage` & Protocol Indexes:** Replace static `"With an index: 23"` messaging and silent empty tables with live `Live` / `Empty` / `Degraded (503)` / `Disabled (501)` health indicators so users immediately distinguish genuine zero-activity chains from staging indexer outages.
+3. **Canonical `/explorer/<address>` Redirect & Single Unified Watchlist:** Support direct `/explorer/<address>` paths (redirecting cleanly to `/explorer?address=...`), unify the duplicated Watchlist component across `/explorer` and `/portfolio?mode=explore`, add Dogecoin validation parity, and offer a 1-click auto-add toggle/toast after searching an address.
+4. **Interactive Staging-Aware `/developers` Runner & Standardized Gateway Contract:** Add an inline `"Try it"` endpoint runner on `/developers` targeting the active environment, and standardize `dev.explorer.bitcoinuniverse.io/api/*` with consistent JSON `400`/`404`/`405` errors, `204` CORS preflights, and `RateLimit-*` headers matching `dev.bitcoinuniverse.io/dev-api/*`.
+5. **Compact Mobile Filter Drawer on ARC-20 & Narrow-Viewport Polish:** Collapse the tall `<select>` filters on `/index/atomicals/arc20` into a compact mobile filter sheet below `768px`, ensure horizontal scroll on `/discover` tabs and `/developers` cURL snippets at `320px`, and reserve bottom safe-area clearance whenever the cookie consent bar is visible.
