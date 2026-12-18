@@ -271,7 +271,7 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
    * descriptors are inventory, not proof of a working read or complete history.
    * Prerequisites: authoritative per-protocol read adapters and BE acceptance.
    * 1. Reconcile each readOperationDescriptor with its actual detail/chain/asset
-   *    consumer. Preserve specialized Ordinals, Runes, ANIMA and other-chain views.
+   *    consumer. Preserve specialized Ordinals, Runes and other-chain views.
    * 2. When adding a missing reader, wire its typed client and owning route;
    *    use descriptors to select supported sections while retaining explicit
    *    unavailable/not-implemented feedback for required but unfinished readers.

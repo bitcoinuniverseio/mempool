@@ -57,7 +57,7 @@ describe('Protocol detail pending reads', () => {
     expect(component.objects$.value.page?.protocolId).toBe('names');
     expect(activityRequests[1].observed).toBe(false);
     expect(objectRequests[1].observed).toBe(false);
-    component.loadActivity('stamps'); component.loadObjects('patina');
+    component.loadActivity('stamps'); component.loadObjects('witness_circles');
     component.ngOnDestroy();
     expect(activityRequests[2].observed).toBe(false);
     expect(objectRequests[2].observed).toBe(false);
