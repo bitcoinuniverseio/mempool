@@ -37,7 +37,6 @@
               The release status follows as a qualifier, never as the headline.
             -->
             <span class="universe-chip" [ngClass]="'state-' + availabilityTone(vm.availability)">{{ availabilityLabel(vm.availability) }}</span>
-            <span class="universe-chip" *ngIf="vm.availability === 'available'">{{ statusLabel(vm.protocol) }}</span>
           </h1>
           <p class="summary">{{ vm.copy.summary }}</p>
         </div>
@@ -94,7 +93,7 @@
 
       <section class="panel live" *ngIf="vm.live && vm.onThisChain" aria-labelledby="detail-live-heading">
         <h2 id="detail-live-heading" i18n="universe.detail.live-title">Live activity</h2>
-        <p class="live-count" i18n="universe.detail.live-count">
+        <p class="live-count" *ngIf="vm.pulse.checked > 0" i18n="universe.detail.live-count">
           Seen in {{ liveCount(vm) }} of the {{ vm.pulse.checked }} transactions checked since this page opened.
         </p>
 
@@ -105,7 +104,7 @@
         </ul>
         <ng-template #noEvents>
           <p class="empty" i18n="universe.detail.no-events">
-            No transaction carrying this protocol has arrived since this page opened.
+            Watching new transactions. Matches appear here as they arrive.
           </p>
         </ng-template>
 
