@@ -1209,3 +1209,55 @@ Status: stays in `pending/`. The UI work is complete, deployed and verified live
 - **Overlay redeploy:** the overlay at `/opt/universe-explorer/current-overlay` runs an old backend-apis commit with hot patches. Redeploy it from `main` once backend-apis#279 merges, so the hot patches are not lost.
 - **Fiat price feed:** disabled, so fiat columns stay hidden by design.
 - **Fork CI gate:** Actions on `bitcoinuniverseio/mempool` return HTTP 422, so PR #203 has no status checks.
+
+## 23. Execution Handoff (2026-12-18 UTC: Official Protocol Logos, Data/Tools/Saved Simplification, Release `8397fa7f4` Live)
+
+### 23.1 Delivered
+
+- **Protocol logos:**
+  - Badges, the home strip and `/protocols` use official artwork for 26 of 31 protocols. It comes from `bitcoinuniverseio/core` (main) and `bitcoinuniverseio/chainbloom` (`site/assets/chainbloom-mark.svg`).
+  - Files: `frontend/src/resources/universe/protocols/`; map in `protocol-badge.component.ts` (`protocolLogo()`).
+  - SRC-101, Patina, Witness Circles, Tandem and ANIMA have no artwork in any Universe repo, so they keep the monogram.
+- **Data (`/data`):**
+  - Dataset tiles replace the dropdown, and queries run automatically (no Run button).
+  - Controls: sort plus a direction toggle; filter with operator symbols; 20/50/100 rows; column chips.
+  - Results: humanized headers; short hashes linked to `/block` and `/tx`; "1–20 of 32" with paging; CSV and JSON downloads; full-dataset chips with sizes.
+  - MCP sits in a collapsed "For agents" panel.
+  - Removed jargon and the acceptance panel.
+- **Data Live (`/data/live`):** auto-connects, with a Live/Connecting/Paused pill, Pause, a newest-first event list, and a waiting state.
+- **Tools:**
+  - "Bitcoin Script, Descriptor, Miniscript, and PSBT Workbench" is now "Script tools".
+  - Short tab names (Script, Descriptor, PSBT, Input check, Stack trace, Miniscript, Taproot tree), "Try sample", and one-line empty states.
+- **Saved (`/bookmarks`):** "Saved · Only on this device"; a single empty state with a bookmark icon; filters only when entries exist; terse copy.
+- **Portfolio:** title "Portfolio", tagline "Track addresses and assets. Private to this browser."
+- **Dashboard:**
+  - Mobile txid ellipsis fixed (the truncate host was 509 px wide inside a 136 px cell).
+  - Difficulty header aligned.
+  - The Protocols card shows a skeleton at its final height while the registry loads (it was a blank box for up to about 15 s under load), and an "unavailable" line on error.
+- **Block:** the redundant close button is hidden on phones; it used to wrap onto its own row.
+
+### 23.2 Commits and deployment
+
+- `841e50a72` and `8397fa7f4` on `feat/2026-12-18-explorer-premium-ui` (PR [bitcoinuniverseio/mempool#203](https://github.com/bitcoinuniverseio/mempool/pull/203)).
+- Releases went to idx2 under `/opt/universe-explorer/releases/mempool-8397fa7f498f191e8458dabf76c445c4cf6b4cde`.
+  - Drop-in: `20-release-8397fa7f4.conf`.
+  - Earlier drop-ins are in `service.d.disabled/` for rollback.
+- Public `resources/config.js` reports `GIT_COMMIT_HASH = '8397fa7f498f191e8458dabf76c445c4cf6b4cde'`.
+
+### 23.3 Verification
+
+- vitest (focused):
+  - data-studio 13/13;
+  - script-workbench 9/9;
+  - protocol-directory 44/44;
+  - portfolio-shell 12/12;
+  - pulse service 27/27.
+- `npm run build:universe` exit 0.
+- Live Playwright sweep of `/`, `/data`, `/data/live`, `/protocols`, `/tools`, `/bookmarks`, `/portfolio`, `/pulse`, `/mining`, `/docs`, `/graphs` and a tx page, at desktop 1440 light and mobile 375 dark (24 views): 0 px horizontal overflow, no page errors.
+- Screenshots were inspected for the Data, Live, Saved, Tools, Block and Protocols views.
+- The skeleton was confirmed on production with the registry response held back.
+
+### 23.4 Resume when
+
+- Unchanged from 22.4: protocol sources (`EXP-WEB-002`), the overlay redeploy after backend-apis#279, the fiat feed, and fork CI (HTTP 422).
+- Under load the registry and chain endpoints answered in about 7.5 s when fired together (about 0.5–2 s alone). Profile the overlay together with the `EXP-WEB-002` work.
