@@ -75,6 +75,7 @@ import { SilentPaymentsApiService } from './silent-payments.service';
 
       <!-- Decoded Results -->
       <div *ngIf="result" class="card p-4 bg-body-tertiary border">
+        <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
         <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
           <h2 class="h5 m-0 text-success">&check; Valid BIP352 Address</h2>
           <span class="badge bg-secondary">{{ result.network | uppercase }}</span>
@@ -140,6 +141,8 @@ export class SilentPaymentsAddressComponent implements OnDestroy {
     public api: SilentPaymentsApiService,
     private cd: ChangeDetectorRef
   ) { this.networkSub = this.api.networkChanges$.subscribe(() => { this.resetResult(); this.cd.markForCheck(); }); }
+
+  get isSample(): boolean { return (this.rawInput || '').trim() === SILENT_PAYMENT_SAMPLE_ADDRESS; }
 
   loadDemoAddress(): void {
     this.rawInput = SILENT_PAYMENT_SAMPLE_ADDRESS;

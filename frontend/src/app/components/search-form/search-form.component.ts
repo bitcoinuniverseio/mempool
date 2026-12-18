@@ -1,3 +1,4 @@
+import { searchTypingHint } from './search-hint';
 import { Component, OnInit, ChangeDetectionStrategy, EventEmitter, Output, ViewChild, HostListener, ElementRef, Input } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { EventType, NavigationStart, Router } from '@angular/router';
@@ -274,6 +275,7 @@ export class SearchFormComponent implements OnInit {
               universeFailures: [],
               universeNotice: '',
               feedbackMessage: '',
+              universeHint: '',
             };
           }
 
@@ -342,6 +344,11 @@ export class SearchFormComponent implements OnInit {
               : [],
             universeNotice: zcashNotice,
             feedbackMessage,
+            universeHint: searchTypingHint(searchText, this.stateService.latestBlockHeight,
+              !!(matchesBlockHeight || matchesBlockHash || matchesTxId || matchesAddress || matchesUnixTimestamp || matchesDateTime)
+              || addressPrefixSearchResults.length > 0 || pools.length > 0 || lightningResults.nodes.length > 0
+              || lightningResults.channels.length > 0 || liquidAsset.length > 0 || (!remoteUniverse && otherNetworks.length > 0)
+              || mergedUniverse.length > 0 || !!feedbackMessage || !!zcashNotice),
           };
         })
       );

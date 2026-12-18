@@ -7,7 +7,7 @@ function setup(isBrowser = true) {
   const network = new BehaviorSubject('signet'), stats = new Subject<any>(), ranking = new Subject<any>();
   const api = { getLatestStatistics$: vi.fn(() => stats), getNodesRanking$: vi.fn(() => ranking) };
   const c = new LightningDashboardComponent(api as any, { setTitle: vi.fn(), setDescription: vi.fn() } as any, {} as any,
-    { env: {}, isBrowser, networkChanged$: network } as any, { markForCheck: vi.fn() } as any);
+    { env: {}, isBrowser, networkChanged$: network, networkSupportsLightning: () => true } as any, { markForCheck: vi.fn() } as any);
   c.ngOnInit(); return { c, api, stats, ranking, network };
 }
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });

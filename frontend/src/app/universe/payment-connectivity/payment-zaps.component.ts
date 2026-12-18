@@ -44,13 +44,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 id="payment-zaps-request"
                 class="form-control font-monospace small"
                 rows="6"
-                [(ngModel)]="zapRequestJson"
+                [(ngModel)]="zapRequestJson" (ngModelChange)="sampleLoaded = false"
               ></textarea>
             </div>
 
             <div class="mb-3">
               <label class="form-label small text-muted" for="payment-zaps-description-hash">Lightning Invoice Description SHA-256 Hash</label>
-              <input type="text" class="form-control font-monospace small" id="payment-zaps-description-hash" [(ngModel)]="descriptionHash" />
+              <input type="text" class="form-control font-monospace small" id="payment-zaps-description-hash" [(ngModel)]="descriptionHash" (ngModelChange)="sampleLoaded = false" />
             </div>
 
             <div class="d-flex gap-2">
@@ -83,6 +83,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
 
             <div *ngIf="report">
+              <span *ngIf="sampleLoaded" class="u-sample-badge">Sample data</span>
               <div class="alert" [ngClass]="report.is_valid_zap ? 'alert-success' : 'alert-danger'">
                 <div class="fw-bold">{{ report.is_valid_zap ? 'Authentic Zap Receipt Confirmed' : 'Verification Failed' }}</div>
                 <div class="small mt-1" *ngIf="report.is_valid_zap">
@@ -138,6 +139,9 @@ export class PaymentZapsComponent {
     private cdr: ChangeDetectorRef
   ) {}
 
+  /** The form starts filled with a sample request, so results are labelled until the reader edits it. */
+  sampleLoaded = true;
+
   loadSample(): void {
     const zap = JSON.stringify({
       pubkey: '3bf0c63fcb93463407af97b5e097194fd1871b737112046479fe523e42b0f0c7',
@@ -147,6 +151,7 @@ export class PaymentZapsComponent {
     });
     this.zapRequestJson = zap;
     this.descriptionHash = 'sample_hash_will_be_recalculated';
+    this.sampleLoaded = true;
     this.cdr.markForCheck();
   }
 

@@ -1,4 +1,4 @@
-<div class="dropdown-menu show" *ngIf="results" [hidden]="!results.hashQuickMatch && !results.otherNetworks.length && !results.addresses.length && !results.nodes.length && !results.channels.length && !results.liquidAsset.length && !results.pools.length && !results.universe?.length && !results.universeRecent?.length && !results.universeExamples?.length && !results.universeNotice && !results.feedbackMessage">
+<div class="dropdown-menu show" *ngIf="results" [hidden]="!results.hashQuickMatch && !results.otherNetworks.length && !results.addresses.length && !results.nodes.length && !results.channels.length && !results.liquidAsset.length && !results.pools.length && !results.universe?.length && !results.universeRecent?.length && !results.universeExamples?.length && !results.universeNotice && !results.feedbackMessage && !results.universeHint">
   <ng-template [ngIf]="results.blockHeight">
     <div class="card-title" i18n="search.bitcoin-block-height">{{ networkName }} Block Height</div>
     <button (click)="clickItem(0)" [class.active]="0 === activeIdx" type="button" role="option" class="dropdown-item">
@@ -118,6 +118,7 @@
   <div class="card-title danger" role="status" style="white-space: normal;" *ngIf="results.feedbackMessage">
     {{ results.feedbackMessage }}
   </div>
+  <div class="search-hint" role="status" *ngIf="results.universeHint">{{ results.universeHint }}</div>
   <div class="card-title" style="white-space: normal;" *ngIf="results.universeNotice">
     Zcash privacy: {{ results.universeNotice }}
   </div>

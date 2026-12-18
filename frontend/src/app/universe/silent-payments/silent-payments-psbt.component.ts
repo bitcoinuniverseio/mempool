@@ -75,6 +75,7 @@ import { SilentPaymentsApiService } from './silent-payments.service';
 
       <!-- Results -->
       <div *ngIf="result" class="card p-4 bg-body-tertiary border">
+        <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
         <h2 class="h5 mb-3">PSBT Structure Inspection Result</h2><p class="small text-muted">Field structure only. Signatures, DLEQ proofs and derived payment outputs have not been cryptographically verified.</p>
         <div class="row g-3">
           <div class="col-12 col-md-6">
@@ -152,6 +153,8 @@ export class SilentPaymentsPsbtComponent implements OnDestroy {
     public api: SilentPaymentsApiService,
     private cd: ChangeDetectorRef
   ) { this.networkSub = this.api.networkChanges$.subscribe(() => { this.resetResult(); this.cd.markForCheck(); }); }
+
+  get isSample(): boolean { return (this.rawPsbt || '').trim() === SILENT_PAYMENT_SAMPLE_PSBT; }
 
   loadDemoPsbt(): void {
     this.rawPsbt = SILENT_PAYMENT_SAMPLE_PSBT;

@@ -63,7 +63,15 @@
 }
 
 .inactive {
-  opacity: 0.2;
+  color: var(--u-text-muted);
+}
+
+.search-hint {
+  padding: 10px 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: normal;
+  color: var(--u-text-secondary);
 }
 
 .active {
