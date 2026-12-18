@@ -580,6 +580,11 @@ export class TransactionsListComponent implements OnInit, OnChanges, OnDestroy {
     tx['@voutLimit'] = this.getVoutLimit(tx, true);
   }
 
+  /** Rows left that are shown rather than hidden behind "Show more": 5 at the default 12, 1 at a compact 3. */
+  get showAllSlack(): number {
+    return Math.min(5, Math.max(1, Math.floor(this.rowLimit / 2)));
+  }
+
   getVinLimit(tx: Transaction, next = false): number {
     let limit;
     if ((tx['@vinLimit'] || 0) > this.inputRowLimit) {
@@ -587,7 +592,7 @@ export class TransactionsListComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       limit = Math.min((next ? this.showMoreIncrement : this.inputRowLimit), tx.vin.length);
     }
-    if (tx.vin.length - limit <= 5) {
+    if (tx.vin.length - limit <= this.showAllSlack) {
       limit = tx.vin.length;
     }
     return limit;
@@ -600,7 +605,7 @@ export class TransactionsListComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       limit = Math.min((next ? this.showMoreIncrement : this.outputRowLimit), tx.vout.length);
     }
-    if (tx.vout.length - limit <= 5) {
+    if (tx.vout.length - limit <= this.showAllSlack) {
       limit = tx.vout.length;
     }
     return limit;

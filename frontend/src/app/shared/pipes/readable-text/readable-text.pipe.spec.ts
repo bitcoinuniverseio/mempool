@@ -8,6 +8,10 @@ describe('readableText', () => {
   it('keeps a plain message whole', () => {
     expect(readableText('Hello from the chain')).toBe('Hello from the chain');
   });
+  it('keeps protocol markers and drops the binary around them', () => {
+    expect(readableText('CORE \\C6628 C3lW#(\u0416\u0001\u0002')).toBe('CORE');
+    expect(readableText('RSKBLOCK:\u0001\u0002| \u0003{SUh: gt\u0004')).toBe('RSKBLOCK:');
+  });
   it('returns nothing when no readable run is left', () => {
     expect(readableText('\u0001\u0002ab\u0003cd\u0004')).toBe('');
     expect(readableText('')).toBe('');

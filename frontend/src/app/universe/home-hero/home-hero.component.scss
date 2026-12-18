@@ -179,7 +179,13 @@
   &.down { color: var(--u-state-unavailable); }
 }
 
-a.trend { text-decoration: none; &:hover, &:focus-visible { text-decoration: underline; } }
+a.trend {
+  color: var(--u-text-primary);
+  text-decoration: none;
+  &.up { color: var(--u-state-proven); }
+  &.down { color: var(--u-state-unavailable); }
+  &:hover, &:focus-visible { text-decoration: underline; }
+}
 
 .stat-sub {
   display: block;
