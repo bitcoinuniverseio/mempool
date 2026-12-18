@@ -19,23 +19,28 @@
 .blockchain-wrapper {
   position: relative;
 
+  // Sits in the empty band above the block heights, so it never covers a
+  // block's numbers. The button stays 44px for touch; the circle drawn
+  // inside it is 34px so it fits the band.
   .reset-scroll {
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 0;
+    transform: none;
     z-index: 10;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 44px;
     height: 44px;
-    padding: 0;
-    border: 1px solid var(--u-border, rgba(127, 127, 127, 0.3));
+    padding: 5px;
+    background-clip: content-box;
+    border: 0;
+    outline: 1px solid var(--u-border, rgba(127, 127, 127, 0.3));
+    outline-offset: -5px;
     border-radius: 50%;
     background: var(--u-surface-raised, var(--bg));
     color: var(--u-text-primary, inherit);
-    font-size: 18px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    font-size: 16px;
     cursor: pointer;
     transition: opacity 300ms, transform 150ms;
 
@@ -45,7 +50,7 @@
 
     &:focus-visible {
       outline: 2px solid var(--u-focus-ring, currentColor);
-      outline-offset: 2px;
+      outline-offset: -3px;
     }
 
     &.hidden {
@@ -57,7 +62,7 @@
 
   &.time-ltr .reset-scroll{
     right: 10px;
-    transform: translateY(-50%) rotateZ(180deg);
+    transform: rotateZ(180deg);
   }
 
   &.time-rtl .reset-scroll {

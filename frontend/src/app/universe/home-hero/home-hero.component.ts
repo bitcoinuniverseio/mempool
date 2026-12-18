@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Observable, combineLatest, map, startWith } from 'rxjs';
+import { Observable, combineLatest, interval, map, startWith } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 
 interface HeroStats {
@@ -10,6 +10,8 @@ interface HeroStats {
   readonly height: number | null;
   readonly fee: number | null;
   readonly unconfirmed: number | null;
+  readonly pool: { readonly name: string; readonly slug: string } | null;
+  readonly minutesAgo: number | null;
 }
 
 export interface HeroChain {
@@ -78,13 +80,20 @@ export class HomeHeroComponent implements OnInit {
       this.stateService.chainTip$.pipe(map(h => (h > 0 ? h : null)), startWith(null)),
       this.stateService.recommendedFees$.pipe(map(f => (f ? f.fastestFee : null)), startWith(null)),
       this.stateService.mempoolInfo$.pipe(map(m => (m ? m.size : null)), startWith(null)),
+      this.stateService.blocks$.pipe(
+        map(blocks => blocks.reduce((top, b) => (!top || b.height > top.height ? b : top), null)),
+        startWith(null),
+      ),
+      interval(30000).pipe(startWith(0)),
     ]).pipe(
-      map(([da, height, fee, unconfirmed]) => ({
+      map(([da, height, fee, unconfirmed, tip]) => ({
         difficultyChange: da && Number.isFinite(da.difficultyChange) ? da.difficultyChange : null,
         retargetAt: da && da.estimatedRetargetDate ? da.estimatedRetargetDate : null,
         height,
         fee,
         unconfirmed,
+        pool: tip?.extras?.pool?.slug ? { name: tip.extras.pool.name, slug: tip.extras.pool.slug } : null,
+        minutesAgo: tip?.timestamp ? Math.max(0, Math.floor((Date.now() / 1000 - tip.timestamp) / 60)) : null,
       })),
     );
   }

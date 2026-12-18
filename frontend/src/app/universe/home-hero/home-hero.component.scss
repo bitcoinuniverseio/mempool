@@ -191,6 +191,32 @@
   margin-top: 2px;
 }
 
+// Who mined the latest block, with the pool's own logo and its age.
+.hero-stats dd a.stat-pool {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: flex;
+  font-size: var(--u-text-xs);
+  font-weight: var(--u-weight-medium);
+  gap: 6px;
+  letter-spacing: 0;
+  margin-top: 6px;
+  max-width: 100%;
+  min-width: 0;
+
+  img { border-radius: 4px; flex: none; height: 16px; width: 16px; }
+  span:first-of-type { overflow: hidden; text-overflow: ellipsis; }
+  &:hover, &:focus-visible { color: var(--u-brand); }
+}
+
+.stat-age {
+  background: var(--u-surface-inset);
+  border-radius: 999px;
+  color: var(--u-text-muted);
+  flex: none;
+  padding: 1px 7px;
+}
+
 .stat-loading {
   animation: hero-shimmer 1.4s ease-in-out infinite;
   background: var(--u-surface-inset);

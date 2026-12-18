@@ -31,6 +31,11 @@
         <dd>
           <ng-container *ngIf="s.height !== null; else dash">
             <a *ngFor="let h of [s.height]" class="tick" [routerLink]="['/block', h]">{{ h | number }}</a>
+            <a *ngIf="s.pool" class="stat-pool" [routerLink]="['/mining/pool', s.pool.slug]" [attr.title]="s.pool.name">
+              <img [src]="'/resources/mining-pools/' + s.pool.slug + '.svg'" alt="" width="16" height="16" decoding="async">
+              <span>{{ s.pool.name }}</span>
+              <span *ngIf="s.minutesAgo !== null" class="stat-age">{{ s.minutesAgo < 1 ? 'now' : s.minutesAgo + ' min' }}</span>
+            </a>
           </ng-container>
         </dd>
       </div>
