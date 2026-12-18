@@ -18,7 +18,7 @@
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Reading Fractal consensus node...</p>
+      <p>Loading Fractal…</p>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">

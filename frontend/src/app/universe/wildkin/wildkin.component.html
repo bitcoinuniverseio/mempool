@@ -19,13 +19,12 @@
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Reading Wildkin authority status...</p>
+      <p>Loading Wildkin…</p>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Authority Offline</h2>
-      <p>The first-party Wildkin indexer authority could not be reached.</p>
-      <p role="alert">{{ vm.message }}</p>
+      <h2>Wildkin is resting</h2>
+      <p>Creature data is not available right now. Check back soon.</p>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready' && vm.status">

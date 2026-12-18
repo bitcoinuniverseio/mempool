@@ -39,42 +39,50 @@
     </div>
 
     <div *ngSwitchCase="'unavailable'" class="panel state-panel unavailable">
-      <h2 i18n="universe.inscription.unavailable-title">The asset authority did not answer</h2>
+      <h2 i18n="universe.inscription.unavailable-title">Could not load this inscription</h2>
       <p>{{ statusMessage(state.result?.status) }}</p>
-      <button type="button" class="btn btn-sm btn-outline-light" (click)="retry()" i18n="universe.inscription.retry">Retry inscription read</button>
+      <button type="button" class="btn btn-sm btn-outline-light" (click)="retry()" i18n="universe.inscription.retry">Try again</button>
     </div>
 
     <ng-container *ngSwitchCase="'ready'">
-      <section class="panel preview-panel" *ngIf="state.result.value.contentType as contentType">
-        <div class="preview-frame" *ngIf="safeRasterPreviewUrl(state.result.value) as previewUrl; else metadataPreview">
-          <img
-            [src]="previewUrl"
-            [alt]="'Inscription #' + state.result.value.numberAtomic + ' raster preview'"
-            class="preview-img"
-            loading="lazy"
-            decoding="async"
-            (error)="onPreviewError()"
-          />
-          <p class="preview-note" i18n="universe.inscription.preview-raster-note">
-            Inert raster thumbnail served via first-party preview endpoint.
-          </p>
+      <section class="panel preview-panel" *ngIf="onchainFor(state.result.value.id) as onchain">
+        <div class="preview-frame" [class.is-loading]="!onchain.done">
+          <img *ngIf="onchain.url; else serverPreview"
+               [src]="onchain.url"
+               [alt]="'Inscription ' + state.result.value.numberAtomic"
+               class="preview-img" decoding="async" />
+          <ng-template #serverPreview>
+            <pre class="preview-text" *ngIf="onchain.preview?.kind === 'text'; else rasterPreview">{{ $any(onchain.preview).text }}</pre>
+          </ng-template>
+          <ng-template #rasterPreview>
+            <img *ngIf="onchain.done && safeRasterPreviewUrl(state.result.value) as previewUrl; else noPreview"
+                 [src]="previewUrl"
+                 [alt]="'Inscription ' + state.result.value.numberAtomic"
+                 class="preview-img" loading="lazy" decoding="async"
+                 (error)="onPreviewError()" />
+          </ng-template>
+          <ng-template #noPreview>
+            <div class="preview-fallback" *ngIf="onchain.done; else previewLoading">
+              <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+              <span class="preview-mime">{{ typeLabel(state.result.value.contentType) }}</span>
+              <p class="preview-note" i18n="universe.inscription.preview-none">No preview for this file type.</p>
+            </div>
+          </ng-template>
+          <ng-template #previewLoading><div class="preview-skeleton" aria-busy="true"></div></ng-template>
         </div>
-        <ng-template #metadataPreview>
-          <div class="preview-fallback">
-            <span class="preview-mime">{{ contentType }}</span>
-            <p class="preview-note" i18n="universe.inscription.preview-sandbox-note">
-              Non-raster or interactive content is not executed inside the explorer origin for security.
-            </p>
-          </div>
-        </ng-template>
+        <div class="preview-meta">
+          <span class="badge-number">#{{ state.result.value.numberAtomic }}</span>
+          <span class="chip" *ngIf="state.result.value.contentType as ct">{{ typeLabel(ct) }}</span>
+          <span class="chip" *ngIf="state.result.value.contentLengthAtomic as length">{{ sizeLabel(length) }}</span>
+        </div>
       </section>
 
       <section class="panel identity">
         <dl>
-          <dt i18n="universe.inscription.field-number">Inscription number</dt>
+          <dt i18n="universe.inscription.field-number">Number</dt>
           <dd>{{ state.result.value.numberAtomic }}</dd>
 
-          <dt i18n="universe.inscription.field-id">Inscription id</dt>
+          <dt i18n="universe.inscription.field-id">ID</dt>
           <dd class="identifier copy-row">
             <span>{{ state.result.value.id }}</span>
             <button type="button" class="copy-chip" (click)="copyInscriptionId(state.result.value.id)">
@@ -83,42 +91,42 @@
           </dd>
 
           <ng-container *ngIf="revealTxid(state.result.value.id) as txid">
-            <dt i18n="universe.inscription.field-reveal">Revealed by</dt>
+            <dt i18n="universe.inscription.field-reveal">Created in</dt>
             <dd><a class="identifier" [routerLink]="[networkPath('/tx'), txid]">{{ txid }}</a></dd>
           </ng-container>
 
           <ng-container *ngIf="state.result.value.heightAtomic as height">
-            <dt i18n="universe.inscription.field-height">Inscribed in block</dt>
+            <dt i18n="universe.inscription.field-height">Block</dt>
             <dd><a [routerLink]="[networkPath('/block'), height]">{{ height }}</a></dd>
           </ng-container>
 
           <ng-container *ngIf="state.result.value.timestampAtomic as timestamp">
-            <dt i18n="universe.inscription.field-time">Block time</dt>
+            <dt i18n="universe.inscription.field-time">Date</dt>
             <dd>{{ utc(timestamp) }}</dd>
           </ng-container>
 
           <ng-container *ngIf="state.result.value.contentType as contentType">
-            <dt i18n="universe.inscription.field-type">Content type</dt>
+            <dt i18n="universe.inscription.field-type">File type</dt>
             <dd>{{ contentType }}</dd>
           </ng-container>
 
           <ng-container *ngIf="state.result.value.contentLengthAtomic as length">
-            <dt i18n="universe.inscription.field-size">Content size</dt>
+            <dt i18n="universe.inscription.field-size">Size</dt>
             <dd><ng-container i18n="universe.inscription.bytes">{{ amount(length) }} bytes</ng-container></dd>
           </ng-container>
 
           <ng-container *ngIf="state.result.value.metaprotocol as metaprotocol">
-            <dt i18n="universe.inscription.field-metaprotocol">Metaprotocol tag</dt>
+            <dt i18n="universe.inscription.field-metaprotocol">Protocol</dt>
             <dd>{{ metaprotocol }}</dd>
           </ng-container>
         </dl>
       </section>
 
       <section class="panel location">
-        <h2 i18n="universe.inscription.location-title">Where it sits now</h2>
+        <h2 i18n="universe.inscription.location-title">Owner</h2>
         <dl>
           <ng-container *ngIf="outpointRoute(state.result.value.satpoint) as route">
-            <dt i18n="universe.inscription.field-output">Output</dt>
+            <dt i18n="universe.inscription.field-output">Held in</dt>
             <dd><a class="identifier" [routerLink]="route">{{ state.result.value.satpoint }}</a></dd>
           </ng-container>
 
@@ -128,12 +136,12 @@
           </ng-container>
 
           <ng-container *ngIf="state.result.value.satAtomic as sat">
-            <dt i18n="universe.inscription.field-sat">Satoshi</dt>
+            <dt i18n="universe.inscription.field-sat">Sat</dt>
             <dd><a [routerLink]="[networkPath('/sat'), sat]">{{ amount(sat) }}</a></dd>
           </ng-container>
 
           <ng-container *ngIf="state.result.value.valueAtomic as value">
-            <dt i18n="universe.inscription.field-value">Output value</dt>
+            <dt i18n="universe.inscription.field-value">Value</dt>
             <dd><ng-container i18n="universe.inscription.sats">{{ amount(value) }} sats</ng-container></dd>
           </ng-container>
         </dl>
@@ -141,7 +149,7 @@
 
       <section class="panel relations"
                *ngIf="state.result.value.charms.length || state.result.value.parents.length || state.result.value.rune">
-        <h2 i18n="universe.inscription.relations-title">Notes from the authority</h2>
+        <h2 i18n="universe.inscription.relations-title">More</h2>
 
         <ul class="tag-list" *ngIf="state.result.value.charms.length">
           <li *ngFor="let charm of state.result.value.charms">{{ charmLabel(charm) }}</li>
@@ -157,38 +165,37 @@
           </ng-container>
 
           <ng-container *ngIf="state.result.value.rune as rune">
-            <dt i18n="universe.inscription.field-rune">Etches rune</dt>
+            <dt i18n="universe.inscription.field-rune">Rune</dt>
             <dd><a [routerLink]="[networkPath('/rune'), rune]">{{ rune }}</a></dd>
           </ng-container>
         </dl>
       </section>
 
       <p class="asof" *ngIf="state.result.checkpoint as checkpoint">
-        <ng-container i18n="universe.inscription.proven">
-          Proven by {{ state.result.authorityId }} at block {{ checkpoint.heightAtomic }}.
-        </ng-container>
+        <ng-container i18n="universe.inscription.proven">Checked at block {{ checkpoint.heightAtomic }}</ng-container>
       </p>
     </ng-container>
   </ng-container>
   <ng-container *ngIf="namesState$ | async as names">
     <section class="panel names-detail" *ngIf="names.kind !== 'absent'">
-      <h2 i18n="universe.inscription.names-title">Names claim details</h2>
-      <p *ngIf="names.kind === 'loading'" aria-busy="true" i18n="universe.inscription.names-loading">Reading the Names authority…</p>
+      <h2 i18n="universe.inscription.names-title">Name</h2>
+      <p *ngIf="names.kind === 'loading'" aria-busy="true" i18n="universe.inscription.names-loading">Loading…</p>
       <ng-container *ngIf="names.kind === 'unavailable'">
         <p role="status">{{ names.reason }}</p>
-        <button type="button" class="btn btn-sm btn-outline-light" (click)="retryNames()" i18n="universe.inscription.names-retry">Retry Names details</button>
+        <button type="button" class="btn btn-sm btn-outline-light" (click)="retryNames()" i18n="universe.inscription.names-retry">Try again</button>
       </ng-container>
       <ng-container *ngIf="names.kind === 'ready'">
         <dl>
-          <dt i18n="universe.inscription.names-kind">Claim kind</dt><dd>{{ names.value.kind }}</dd>
+          <dt i18n="universe.inscription.names-kind">Type</dt><dd>{{ names.value.kind }}</dd>
           <dt *ngIf="names.value.name" i18n="universe.inscription.names-name">Name</dt><dd *ngIf="names.value.name">{{ names.value.name }}</dd>
           <dt i18n="universe.inscription.names-namespace">Namespace</dt><dd>{{ names.value.namespace }}</dd>
-          <dt i18n="universe.inscription.names-owner">Observed inscription owner</dt><dd class="identifier">{{ names.value.ownership.owner }}</dd>
-          <dt i18n="universe.inscription.names-output">Observed output</dt><dd class="identifier">{{ names.value.ownership.outpoint }}</dd>
+          <dt i18n="universe.inscription.names-owner">Owner</dt><dd class="identifier">{{ names.value.ownership.owner }}</dd>
+          <dt i18n="universe.inscription.names-output">Held in</dt><dd class="identifier">{{ names.value.ownership.outpoint }}</dd>
         </dl>
-        <p class="asof" i18n="universe.inscription.names-asof">Names source observation: block {{ names.value.checkpoint.heightAtomic }}, {{ names.value.observedAt }}.</p>
+        <p class="asof" i18n="universe.inscription.names-asof">Checked at block {{ names.value.checkpoint.heightAtomic }}</p>
+        <p class="asof" i18n="universe.inscription.names-coverage">Complete SNS membership has not been verified.</p>
         <p *ngIf="names.value.kind === 'namespace'" i18n="universe.inscription.namespace-privileges">Holding this namespace inscription grants no special permission to register names.</p>
-        <p i18n="universe.inscription.names-coverage">This is a first claim in the indexed range. Complete SNS membership has not been verified.</p>
+        
       </ng-container>
     </section>
   </ng-container>

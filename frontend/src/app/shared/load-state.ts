@@ -161,7 +161,7 @@ export function trackedLoadState<K, T>(
 export function loadFailureMessage(reason: LoadFailure): string {
   switch (reason) {
     case 'missing':
-      return $localize`:@@load.failure.missing:This deployment does not serve this data yet.`;
+      return $localize`:@@load.failure.missing:Not available yet.`;
     case 'unavailable':
       return $localize`:@@load.failure.unavailable:The service behind this panel is unavailable.`;
     case 'timeout':

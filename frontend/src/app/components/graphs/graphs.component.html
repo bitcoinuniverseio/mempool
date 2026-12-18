@@ -60,14 +60,13 @@
 
 <ng-template #lightningGraphDisabled>
   <div class="container-xl py-4">
-    <section class="card p-4" role="status">
-      <h1 class="h4 mb-2">Lightning charts are disabled on this deployment</h1>
-      <p class="text-muted mb-3">
-        Lightning network statistics are switched off on this instance. Explore live Mempool and Mining charts instead, or check subsystem availability on System Status.
-      </p>
-      <div class="d-flex flex-wrap" style="gap: 0.5rem;">
-        <a class="btn btn-primary btn-sm" [routerLink]="['/graphs/mempool' | relativeUrl]">Open Mempool graph</a>
-        <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/system-status' | relativeUrl]">View system status</a>
+    <section class="u-soon" role="status">
+      <span class="u-soon-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+      <h1>Lightning charts are coming soon</h1>
+      <p>Mempool and mining charts are ready now.</p>
+      <div class="u-soon-actions">
+        <a class="btn btn-primary btn-sm" [routerLink]="['/graphs/mempool' | relativeUrl]">Mempool chart</a>
+        <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/graphs/mining/hashrate-difficulty' | relativeUrl]">Mining chart</a>
       </div>
     </section>
   </div>

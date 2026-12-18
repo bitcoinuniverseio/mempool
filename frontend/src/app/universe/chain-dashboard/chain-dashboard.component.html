@@ -34,7 +34,7 @@
     ></app-chain-timeline>
     <p
       class="notice empty"
-      *ngIf="!vm.timeline && vm.viewError && vm.viewError !== 'network-not-offered'"
+      *ngIf="!vm.timeline && vm.viewError && vm.viewError !== 'network-not-offered' && vm.viewError !== 'network-config-invalid'"
       i18n="universe.dash.timeline-empty"
     >
       Blocks unavailable.

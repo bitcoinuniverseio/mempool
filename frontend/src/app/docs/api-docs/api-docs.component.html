@@ -12,14 +12,18 @@
         <div id="disclaimer">
           <table *ngIf="!mobileViewport"><tr><td><app-svg-images name="warning" class="disclaimer-warning" viewBox="0 0 304 304" fill="currentColor" width="50" height="50"></app-svg-images></td><td> <ng-container *ngTemplateOutlet="faqDisclaimer"></ng-container></td></tr></table>
           <div *ngIf="mobileViewport"><app-svg-images name="warning" class="disclaimer-warning" viewBox="0 0 304 304" fill="currentColor" width="50" height="50"></app-svg-images><ng-container *ngTemplateOutlet="faqDisclaimer"></ng-container></div>
-          <ng-template #faqDisclaimer i18n="faq.big-disclaimer"><p><b>Universe Explorer merely provides data about the Bitcoin network.</b> It cannot help you with retrieving funds, wallet issues, etc.</p><p>For any such requests, you need to get in touch with the entity that helped make the transaction (wallet software, exchange company, etc).</p></ng-template>
+          <ng-template #faqDisclaimer i18n="faq.big-disclaimer"><p><b>We only show blockchain data.</b> For help with funds or a wallet, contact the wallet or exchange you used.</p></ng-template>
         </div>
 
         <div class="doc-item-container" *ngFor="let item of faq">
           <div *ngIf="!item.hasOwnProperty('options') || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('officialOnly') && item.options.officialOnly && officialMempoolInstance ) || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('auditOnly') && item.options.auditOnly && auditEnabled )">
             <h3 *ngIf="item.type === 'category'">{{ item.title }}</h3>
-            <div *ngIf="item.type !== 'category'" class="endpoint-container" id="{{ item.fragment }}">
-              <a id="{{ item.fragment + '-tab-header' }}" class="section-header" (click)="anchorLinkClick({event: $event, fragment: item.fragment})"><table><tr><td>{{ item.title }}</td><td><span>{{ item.category }}</span></td></tr></table></a>
+            <div *ngIf="item.type !== 'category'" class="endpoint-container faq-item" id="{{ item.fragment }}"
+                 [class.faq-closed]="!mobileViewport && !faqOpen[item.fragment]">
+              <a id="{{ item.fragment + '-tab-header' }}" class="section-header" role="button" tabindex="0"
+                 [attr.aria-expanded]="mobileViewport ? null : !!faqOpen[item.fragment]"
+                 (click)="faqHeaderClick($event, item.fragment)"
+                 (keydown.enter)="faqHeaderClick($event, item.fragment)"><table><tr><td>{{ item.title }}</td><td><svg class="faq-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></td></tr></table></a>
               <div class="endpoint-content">
                 <ng-container *ngTemplateOutlet="dict[item.fragment]" class="endpoint"></ng-container>
               </div>

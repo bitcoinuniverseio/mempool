@@ -6,8 +6,8 @@
  <section class="panel"><h2>Data source</h2><label for="elementsNetwork">Network</label>
  <select id="elementsNetwork" [(ngModel)]="network" (ngModelChange)="refreshNode()"><option value="liquidv1">Liquid mainnet</option><option value="liquidtestnet">Liquid testnet</option><option value="elementsregtest">Isolated Elements regtest</option></select>
  <button type="button" (click)="refreshNode()">Refresh</button><button type="button" (click)="cancel()">Cancel requests</button>
- <ng-container *ngIf="node$ | async as state"><p *ngIf="state.loading" aria-busy="true">Reading the owned node checkpoint...</p><p *ngIf="state.error" role="alert">Node checkpoint unavailable: {{ state.error }}</p>
- <ng-container *ngIf="state.node as node"><p>Node-reported network {{ node.network }} / height {{ node.blockHeight }} / synchronization {{ node.initialBlockDownload ? 'in progress' : 'complete' }}</p><p class="mono">{{ node.blockHash }}</p><p>Block signing script: <span class="mono">{{ node.signblockScript }}</span></p><p>Checkpoint and policy only; this independent node read does not establish paired projection or inventory completeness.</p></ng-container></ng-container></section>
+ <ng-container *ngIf="node$ | async as state"><p *ngIf="state.loading" aria-busy="true">Loading Liquid…</p><p *ngIf="state.error" role="alert">Node checkpoint unavailable: {{ state.error }}</p>
+ <ng-container *ngIf="state.node as node"><p>Node-reported network {{ node.network }} / height {{ node.blockHeight }} / synchronization {{ node.initialBlockDownload ? 'in progress' : 'complete' }}</p><p class="mono">{{ node.blockHash }}</p><p>Block signing script: <span class="mono">{{ node.signblockScript }}</span></p><p>Latest block and network rules from our own Liquid node.</p></ng-container></ng-container></section>
  <ng-container *ngIf="vm$ | async as vm">
  <p *ngIf="vm.kind === 'loading'" aria-busy="true">Reading bounded pair observations...</p><p *ngIf="vm.kind === 'error'">No usable configured pair observation is available.</p>
  <p *ngIf="vm.notice" role="status">{{ vm.notice }}</p>

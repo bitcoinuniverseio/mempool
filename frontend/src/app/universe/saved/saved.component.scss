@@ -174,3 +174,39 @@ button {
   h2 { color: var(--u-text-primary); margin: 0.25rem 0 0; }
   p { margin: 0; }
 }
+
+
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.starter {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-inset);
+  color: var(--u-text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--u-brand-border);
+    color: var(--u-brand);
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starter { transition: none; }
+}

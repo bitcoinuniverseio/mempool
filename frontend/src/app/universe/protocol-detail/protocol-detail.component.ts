@@ -193,6 +193,11 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
           path: `/protocols/${protocol.id}`,
           label: protocol.displayName,
         });
+        if (this.api.assetReadsEnabled?.() === false) {
+          this.activity$.next({ kind: 'idle' });
+          this.objects$.next({ kind: 'idle' });
+          return;
+        }
         this.loadActivity(protocol.id);
         this.loadObjects(protocol.id);
       }),
@@ -453,7 +458,7 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
 
   /** A panel is worth showing while it loads, on a retryable error, or when the index served a page. */
   showFeedPanel(state: { kind: string; page?: { state?: string } } | null): boolean {
-    if (!state) {return false;}
+    if (!state || state.kind === 'error' || state.kind === 'idle') {return false;}
     if (state.kind !== 'loaded') {return true;}
     return state.page?.state === 'served';
   }

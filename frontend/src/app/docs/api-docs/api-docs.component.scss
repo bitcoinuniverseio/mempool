@@ -604,3 +604,39 @@ fa-icon {
     padding-bottom: calc(var(--u-bottom-nav-space) + var(--u-space-4));
   }
 }
+
+
+/* FAQ accordion (desktop): questions first, answers on demand. */
+.faq-item .section-header {
+  font-size: 1.15rem;
+  margin: 10px 0;
+  border-radius: 14px;
+  transition: border-color 160ms ease, background-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--u-brand-border);
+    background-color: var(--u-surface-hover);
+  }
+
+  td:last-child {
+    width: 24px;
+    text-align: right;
+    vertical-align: middle;
+  }
+}
+
+.faq-chevron {
+  color: var(--u-text-muted);
+  transform: rotate(180deg);
+  transition: transform 180ms ease;
+}
+
+.faq-item.faq-closed {
+  .faq-chevron { transform: none; }
+  .endpoint-content { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-chevron, .faq-item .section-header { transition: none; }
+}
