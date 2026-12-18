@@ -1,4 +1,5 @@
 import { scopedRbfRead$, validRbfHistory } from '@app/services/rbf-history-state';
+import { rbfHistoryExpired } from './rbf-history-expiry';
 import { Component, OnInit, AfterViewInit, OnDestroy, HostListener, ViewChild, ElementRef, Inject, ChangeDetectorRef, Optional } from '@angular/core';
 import { PqsbTxLookupResponse, QuantumApiService } from '@app/universe/quantum/quantum.service';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
@@ -750,7 +751,15 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
               this.fetchCpfp$.next(this.tx.txid);
             }
           }
-          this.fetchRbfHistory$.next(this.tx.txid);
+          if (rbfHistoryExpired(tx)) {
+            // The backend drops mined transactions from RBF history 24 hours after
+            // mining, so an older confirmation has nothing to read: skip the call.
+            this.rbfHistoryStatus = 'ready';
+            this.rbfInfo = null;
+            this.rbfReplaces = null;
+          } else {
+            this.fetchRbfHistory$.next(this.tx.txid);
+          }
           this.currencyChangeSubscription?.unsubscribe();
           this.currencyChangeSubscription = this.stateService.fiatCurrency$.pipe(
             switchMap((currency) => {

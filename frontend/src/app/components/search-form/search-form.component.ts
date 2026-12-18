@@ -420,21 +420,21 @@ export class SearchFormComponent implements OnInit {
   private quickExamples(): any[] {
     if (this.activeChain === 'dogecoin') {
       return [
-        { universeRoute: ['/dogecoin'], kind: 'intent', kindLabel: 'Dogecoin', label: 'Dogecoin dashboard' },
-        { universeRoute: ['/dogecoin/protocols'], kind: 'intent', kindLabel: 'Protocols', label: 'Dogecoin protocols' },
+        { universeRoute: ['/dogecoin'], kind: 'intent', kindLabel: 'Dogecoin', label: 'Dogecoin overview' },
+        { universeRoute: ['/dogecoin/protocols'], kind: 'protocol', kindLabel: 'Protocols', label: 'Dogecoin protocols' },
       ];
     }
     if (this.activeChain === 'zcash') {
       return [
-        { universeRoute: ['/zcash'], kind: 'intent', kindLabel: 'Zcash', label: 'Zcash transparent dashboard' },
-        { universeRoute: ['/zcash/protocols'], kind: 'intent', kindLabel: 'Protocols', label: 'Zcash protocols' },
+        { universeRoute: ['/zcash'], kind: 'intent', kindLabel: 'Zcash', label: 'Zcash overview' },
+        { universeRoute: ['/zcash/protocols'], kind: 'protocol', kindLabel: 'Protocols', label: 'Zcash protocols' },
       ];
     }
     return [
-      { universeRoute: ['/block', '0'], kind: 'intent', kindLabel: 'Example', label: 'Block 0 (Genesis)' },
-      { universeRoute: ['/inscription', '0'], kind: 'intent', kindLabel: 'Example', label: 'Inscription #0' },
-      { universeRoute: ['/rune', 'UNCOMMONGOODS'], kind: 'intent', kindLabel: 'Example', label: 'UNCOMMON•GOODS' },
-      { universeRoute: ['/agents'], kind: 'intent', kindLabel: 'Example', label: 'Agent & MCP Hub' },
+      { universeRoute: ['/block', '0'], kind: 'block', kindLabel: 'Block', label: 'Genesis block' },
+      { universeRoute: ['/tx', '4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b'], kind: 'transaction', kindLabel: 'Transaction', label: 'The first transaction' },
+      { universeRoute: ['/inscription', '0'], kind: 'inscription-number', kindLabel: 'Inscription', label: 'Inscription #0' },
+      { universeRoute: ['/rune', 'UNCOMMONGOODS'], kind: 'rune-name', kindLabel: 'Rune', label: 'UNCOMMON•GOODS' },
     ];
   }
 

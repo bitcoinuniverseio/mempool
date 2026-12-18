@@ -569,6 +569,11 @@ export class UniverseApiService {
    * (see decodeAssetInventory), so a late or misrouted response is an error,
    * never another scope's inventory.
    */
+  /** Whether this deployment serves the overlay asset routes (config UNIVERSE_ASSET_READS). */
+  assetReadsEnabled(): boolean {
+    return this.stateService.env?.UNIVERSE_ASSET_READS !== false;
+  }
+
   getAssetInventory$(kind: InventoryScopeKind, key: string, options: {
     cursor?: string | null;
     chain?: string;

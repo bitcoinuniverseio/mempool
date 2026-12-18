@@ -26,6 +26,19 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
    * be there yet.
    */
   addressIndex: AddressLookupCapability | null = null;
+
+  /** One glyph per result kind, so a row reads at a glance without a text label. */
+  kindIcon(candidate: { kind?: string } | null | undefined): [string, string] {
+    const kind = candidate?.kind || '';
+    if (kind === 'block' || kind === 'block-height') { return ['fas', 'cube']; }
+    if (kind === 'transaction' || kind === 'outpoint') { return ['fas', 'exchange-alt']; }
+    if (kind.startsWith('inscription')) { return ['fas', 'image']; }
+    if (kind.startsWith('rune') || kind === 'brc20') { return ['fas', 'coins']; }
+    if (kind === 'sat') { return ['fas', 'gem']; }
+    if (kind === 'protocol') { return ['fas', 'layer-group']; }
+    if (kind.endsWith('address')) { return ['fas', 'wallet']; }
+    return ['fas', 'arrow-right'];
+  }
   private addressIndexSubscription: Subscription | undefined;
 
   isMobile = (window.innerWidth <= 1150);

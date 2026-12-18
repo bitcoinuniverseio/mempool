@@ -152,7 +152,8 @@ export class AssetInventoryComponent implements OnChanges, OnDestroy {
     this.accumulator = new InventoryAccumulator();
     this.restarts = 0;
     this.network = null;
-    if (!this.key) {
+    // A deployment without the inventory route renders nothing and sends nothing.
+    if (!this.key || this.api.assetReadsEnabled?.() === false) {
       this.state = IDLE;
       this.cd.markForCheck();
       return;

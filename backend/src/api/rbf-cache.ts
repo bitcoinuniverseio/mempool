@@ -626,7 +626,7 @@ export class RbfCache {
       return true;
 
     } catch (e) {
-      logger.err('failed to restore RBF cache');
+      logger.err('failed to restore RBF cache: ' + (e instanceof Error ? e.message : String(e)));
       return false;
     }
   }

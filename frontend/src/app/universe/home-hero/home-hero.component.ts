@@ -38,6 +38,20 @@ export const HERO_EXAMPLES: readonly HeroExample[] = [
   { label: 'Runes', link: '/protocols/runes', kind: 'asset' },
 ];
 
+export interface HeroWhy {
+  readonly label: string;
+  readonly body: string;
+  readonly link: string;
+  readonly icon: 'live' | 'asset' | 'wallet' | 'agent';
+}
+
+export const HERO_WHY: readonly HeroWhy[] = [
+  { label: 'Live', body: 'Every block and fee, as it happens', link: '/blocks', icon: 'live' },
+  { label: 'Assets', body: 'Inscriptions, Runes and more', link: '/protocols', icon: 'asset' },
+  { label: 'Portfolio', body: 'Track wallets. No account needed', link: '/portfolio', icon: 'wallet' },
+  { label: 'Agents', body: 'Plug in your AI tools', link: '/agents', icon: 'agent' },
+];
+
 /**
  * The first thing a visitor sees on the home page: what this is, the four
  * numbers people come for, the chains it covers and one-click examples.
@@ -53,6 +67,7 @@ export const HERO_EXAMPLES: readonly HeroExample[] = [
 export class HomeHeroComponent implements OnInit {
   readonly chains = HERO_CHAINS;
   readonly examples = HERO_EXAMPLES;
+  readonly why = HERO_WHY;
   stats$: Observable<HeroStats>;
 
   constructor(private stateService: StateService) {}

@@ -135,6 +135,8 @@ export interface Env {
   FRACTAL_SOURCE_PROFILE?: import('@app/universe/universe.types').FractalSourceProfile | string | null;
   /** Public operator expectations for explicitly qualified watch-only Bitcoin sources. */
   WATCH_ONLY_SOURCE_PROFILES?: Record<string, { releaseSha: string; configurationSha256: string; genesisHash: string; signetChallenge: string | null }> | string;
+  /** False when the deployed overlay does not serve the asset routes (inventory, transaction and block /assets), so pages never request them. */
+  UNIVERSE_ASSET_READS?: boolean;
   customize?: Customization;
   PROD_DOMAINS: string[];
 }
