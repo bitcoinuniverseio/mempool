@@ -926,6 +926,7 @@ export interface ExplorerProtocolActivityPage {
   observedAt: string | null;
 }
 
+
 /**
  * One protocol's standing objects, read from that protocol's own
  * first-party authority. The records travel through verbatim; quantities

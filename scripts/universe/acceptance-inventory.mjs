@@ -13,7 +13,6 @@ const sources = [
   ['master-page.module.ts', ''], ['app-routing.module.ts', ''],
   ['universe/universe-routing.module.ts', 'protocols'],
   ['universe/portfolio/portfolio.routes.ts', 'portfolio'],
-  ['universe/anima/anima.routes.ts', 'anima'],
   ['universe/multichain-explorer/multichain-explorer.module.ts', 'dogecoin'],
   ['universe/multichain-explorer/multichain-explorer.module.ts', 'zcash'],
   ['components/transaction/transaction.module.ts', 'tx'],

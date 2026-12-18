@@ -89,12 +89,6 @@ export const TRANSPORT_PATHS = [
   "/api/v1/backend-info",
   "/api/v1/capabilities",
   "/api/v1/universe/status",
-  "/api/v1/anima/status",
-  "/api/v1/anima/events?from=0&limit=1",
-  "/api/v1/anima/events/invalid-acceptance-identity",
-  "/api/v1/anima/organisms?offset=0&limit=1",
-  "/api/v1/anima/organisms/invalid-acceptance-identity",
-  "/api/v1/anima/organisms/invalid-acceptance-identity/history?limit=1",
 ];
 /**
  * IMPLEMENTATION-HANDOFF [WP-OPS-000] | G-RUNTIME-01 | COV-OPS-BASELINE
