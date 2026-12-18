@@ -315,8 +315,8 @@ export class ProtocolDirectoryComponent implements OnInit {
     switch (availability) {
       case 'available': return 'chip-live';
       case 'catching-up': return 'chip-partial';
-      case 'degraded':
-      case 'unreachable': return 'chip-blocked';
+      case 'degraded': return 'chip-partial';
+      case 'unreachable': return 'chip-unknown';
       case 'not-implemented':
       case 'unconfigured': return 'chip-unknown';
       case 'disabled': return 'chip-disabled';

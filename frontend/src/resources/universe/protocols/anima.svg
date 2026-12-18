@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ANIMA">
+  <title>ANIMA</title>
+  <defs>
+    <radialGradient id="anima-core" cx="50%" cy="46%" r="55%">
+      <stop offset="0" stop-color="#ffe2f1"/>
+      <stop offset=".45" stop-color="#ff5fae"/>
+      <stop offset="1" stop-color="#7a2bd6"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0d0a14"/>
+  <ellipse cx="32" cy="33" rx="22" ry="9" fill="none" stroke="#8f6bff" stroke-opacity=".55" stroke-width="1.6" transform="rotate(-28 32 33)"/>
+  <path d="M32 13c9.5 0 15 7.6 15 16.4 0 10.6-7.2 21.6-15 21.6s-15-11-15-21.6C17 20.6 22.5 13 32 13z" fill="url(#anima-core)"/>
+  <circle cx="32" cy="29" r="5.2" fill="#0d0a14" fill-opacity=".55"/>
+  <circle cx="33.6" cy="27.4" r="1.9" fill="#ffffff"/>
+  <circle cx="51.6" cy="22.4" r="2.6" fill="#f7931a"/>
+</svg>

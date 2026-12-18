@@ -99,7 +99,7 @@ describe('ProtocolDirectoryComponent availability', () => {
   it('does not call a protocol readable when its authority cannot be reached', () => {
     const unreachable = source({ ready: false, status: 'unreachable', checkpoint: null });
     expect(subject.availability(readable, sourcesWith(unreachable))).toBe('unreachable');
-    expect(subject.availabilityLabel('unreachable')).toBe('Unavailable');
+    expect(subject.availabilityLabel('unreachable')).toBe('Paused');
     expect(subject.isLive(readable, sourcesWith(unreachable))).toBe(false);
   });
 
@@ -124,9 +124,9 @@ describe('ProtocolDirectoryComponent availability', () => {
 
   it('separates an authority nobody configured from one that is broken', () => {
     expect(subject.availability(readable, new Map())).toBe('unconfigured');
-    expect(subject.availabilityLabel('unconfigured')).toBe('Not served here');
+    expect(subject.availabilityLabel('unconfigured')).toBe('Coming soon');
     expect(subject.availabilityClass('unconfigured')).toBe('chip-unknown');
-    expect(subject.availabilityClass('unreachable')).toBe('chip-blocked');
+    expect(subject.availabilityClass('unreachable')).toBe('chip-unknown');
   });
 
   it('lets the registry decide for a protocol that is not implemented at all', () => {

@@ -77,6 +77,7 @@
   }
   .dot-live { background: var(--live); }
   .dot-blocked { background: var(--blocked); }
+  .dot-idle { background: var(--u-text-secondary); opacity: .55; }
 
   .registry-unavailable {
     display: flex;
@@ -179,6 +180,7 @@
     &.chip-live .dot { background: var(--live); }
     &.chip-partial .dot { background: var(--partial); }
     &.chip-blocked .dot { background: var(--blocked); }
+    &.chip-unknown .dot, &.chip-disabled .dot { background: var(--u-text-secondary); opacity: .55; }
   }
 
   .no-protocols { color: var(--u-text-secondary); }

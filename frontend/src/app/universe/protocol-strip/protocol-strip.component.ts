@@ -82,7 +82,7 @@ export class ProtocolStripComponent implements OnInit, OnDestroy {
     switch (observation) {
       case 'observed': return $localize`:@@universe.strip.state-live:Live`;
       case 'stale': return $localize`:@@universe.strip.state-stale:Paused`;
-      case 'unavailable': return $localize`:@@universe.strip.state-offline:Offline`;
+      case 'unavailable': return $localize`:@@universe.strip.state-offline:Quiet`;
       default: return $localize`:@@universe.strip.state-waiting:Waiting for activity`;
     }
   }
