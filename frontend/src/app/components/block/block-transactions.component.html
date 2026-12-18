@@ -8,7 +8,7 @@
 </div>
 <div class="clearfix"></div>
 
-<app-transactions-list *ngIf="transactions$ | async as transactions; else loading" [transactions]="transactions" [paginated]="true" [blockTime]="timestamp"></app-transactions-list>
+<app-transactions-list *ngIf="transactions$ | async as transactions; else loading" [transactions]="transactions" [rowLimit]="3" [paginated]="true" [blockTime]="timestamp"></app-transactions-list>
 
 <ng-template [ngIf]="transactionsError">
   <br>

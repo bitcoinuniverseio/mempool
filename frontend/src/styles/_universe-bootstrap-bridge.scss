@@ -485,10 +485,18 @@
   }
 
   .pagination {
+    gap: 4px;
+
     .page-link {
       background-color: var(--u-surface-raised);
       border-color: var(--u-border);
+      border-radius: var(--u-radius-sm, 8px) !important;
       color: var(--u-brand);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      min-width: 40px;
+      text-align: center;
+      text-decoration: none;
 
       &:hover {
         background-color: var(--u-surface-hover);

@@ -46,10 +46,10 @@ export interface HeroWhy {
 }
 
 export const HERO_WHY: readonly HeroWhy[] = [
-  { label: 'Live', body: 'Every block and fee, as it happens', link: '/blocks', icon: 'live' },
+  { label: 'Blocks', body: 'Every block and fee, as it happens', link: '/blocks', icon: 'live' },
   { label: 'Assets', body: 'Inscriptions, Runes and more', link: '/protocols', icon: 'asset' },
   { label: 'Portfolio', body: 'Track wallets. No account needed', link: '/portfolio', icon: 'wallet' },
-  { label: 'Agents', body: 'Plug in your AI tools', link: '/agents', icon: 'agent' },
+  { label: 'AI agents', body: 'Plug in your AI tools', link: '/agents', icon: 'agent' },
 ];
 
 /**

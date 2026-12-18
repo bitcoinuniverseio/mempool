@@ -16,6 +16,7 @@ import { VbytesPipe } from '@app/shared/pipes/bytes-pipe/vbytes.pipe';
 import { ShortenStringPipe } from '@app/shared/pipes/shorten-string-pipe/shorten-string.pipe';
 import { CeilPipe } from '@app/shared/pipes/math-ceil/math-ceil.pipe';
 import { Hex2asciiPipe } from '@app/shared/pipes/hex2ascii/hex2ascii.pipe';
+import { ReadableTextPipe } from '@app/shared/pipes/readable-text/readable-text.pipe';
 import { Decimal2HexPipe } from '@app/shared/pipes/decimal2hex/decimal2hex.pipe';
 import { FeeRoundingPipe } from '@app/shared/pipes/fee-rounding/fee-rounding.pipe';
 import { AsmStylerPipe } from '@app/shared/pipes/asm-styler/asm-styler.pipe';
@@ -156,6 +157,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     TooltipReachableDirective,
     NoSanitizePipe,
     Hex2asciiPipe,
+    ReadableTextPipe,
     AsmStylerPipe,
     AsmComponent,
     AbsolutePipe,
@@ -320,6 +322,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     ImageFallbackDirective,
     TooltipReachableDirective,
     Hex2asciiPipe,
+    ReadableTextPipe,
     AsmStylerPipe,
     AbsolutePipe,
     BytesPipe,

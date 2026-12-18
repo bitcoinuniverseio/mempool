@@ -145,10 +145,7 @@ export class ApiDocsComponent implements OnInit, AfterViewInit {
   faqOpen: Record<string, boolean> = {};
 
   faqHeaderClick(event: Event, fragment: string): void {
-    if (this.mobileViewport) {
-      this.anchorLinkClick({ event, fragment });
-      return;
-    }
+    // Same fold on every screen: a tap opens the answer in place.
     event.preventDefault();
     this.faqOpen[fragment] = !this.faqOpen[fragment];
     window.history.replaceState({}, null, document.location.href.split('#')[0] + (this.faqOpen[fragment] ? '#' + fragment : ''));

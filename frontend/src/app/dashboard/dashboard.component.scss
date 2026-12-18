@@ -504,7 +504,7 @@
     gap: var(--u-space-5);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
-      "fees diff"
+      "fees fees"
       "lens flow"
       "proto proto"
       "rbf recent";

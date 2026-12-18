@@ -632,6 +632,13 @@ fa-icon {
   transition: transform 180ms ease;
 }
 
+// FAQ answers fold in place on every screen, not through the endpoint drawer.
+.endpoint-container.faq-item .endpoint-content {
+  opacity: 1;
+  position: static;
+  top: auto;
+}
+
 .faq-item.faq-closed {
   .faq-chevron { transform: none; }
   .endpoint-content { display: none; }

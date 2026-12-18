@@ -39,7 +39,8 @@ export class GlobalFooterComponent implements OnInit, OnDestroy, OnChanges {
   urlSubscription: Subscription;
   isServicesPage = false;
   // Preferences start open where there is room for them and folded on phones.
-  settingsOpen = typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 992px)').matches;
+  // Closed by default on every screen: five selects in the footer were noise.
+  settingsOpen = false;
   activeChain: ExplorerChain = 'bitcoin';
 
   enterpriseInfo: any;
