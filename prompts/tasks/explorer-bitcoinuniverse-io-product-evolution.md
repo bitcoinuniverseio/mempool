@@ -989,3 +989,30 @@ API calls failed from about 17:01 to 17:05 and 17:10 to 17:14 UTC during overlay
 5. `/api/v1/universe/transactions/batch` takes about 5 s for 25 txids, because each flow fans out to slow authorities. Add per-authority deadlines.
 6. Move bundled protocol icons to the shared Universe B2 bucket through the Core media service.
 7. Add a visible h1 to `/mining`.
+
+## Execution Handoff (2026-12-18 20:10 UTC, premium UI release 8bf5597f1 live on universe-indexers-2)
+
+### Delivered and verified live
+
+- **Home.** A new hero ("See Bitcoin move, live.") with chain chips (official Bitcoin, Dogecoin and Zcash logos), one-tap Try chips (Genesis block, First payment, Satoshi's address, Runes) and four live tiles: latest block, fast fee, unconfirmed count, next difficulty with trend. The dashboard panels were renamed in plain words and rebalanced. The protocol strip is now a row of logo tiles, and block sizes show as slim meters.
+- **Header and footer.** The chain picker shows the logo, name and ticker. The desktop nav is now Dashboard, Mining, Pulse, Protocols, Portfolio, More. The footer has Explore, Build and About columns and a bottom row with legal links, version and short commit.
+- **Chain dashboards (/dogecoin, /zcash).** A logo hero replaces the status rail and diagnostics drawer. The Lens spans the full row at a 3:1 ratio on desktop. The block strip has no empty top band. Fees and Waiting to confirm sit side by side.
+- **Protocol detail.** Breadcrumb, logo hero, one status pill, a Save button, About and Facts panels. "Readable now" is now "Live".
+- **Transaction page.** The back-to-latest control is a labelled 44px button. Confirmations are grouped (980,537). The unlabelled lens icon row now reads "Tags".
+- **Mining.** Visible h1.
+- **System status.** Shorter lede; raw reason codes removed.
+- **Assets.** 69 authentic mining pool SVGs; official chain logos.
+- **Edge (Hostinger nginx).** Keepalive fix plus a static proxy cache, verified X-Cache-Status HIT.
+- **Evidence.** Production config.js carries GIT_COMMIT_HASH 8bf5597f17afdc7d998d84b51ce8a0ab3cbfe4cf with WATCH_ONLY_SOURCE_PROFILES, and index.html loads main.40c1f089789c48cb.js. Pages captured on production, desktop and mobile, light and dark: /, /dogecoin, /zcash, /protocols/runes, /tx/f4184fc5..., /mining. 12 affected spec files pass (145 tests). The production build passes with only SCSS budget warnings.
+- **Release.** /opt/universe-explorer/releases/mempool-8bf5597f1..., env /etc/universe-explorer/gateway-release-8bf5597f1.env, drop-in 20-release-8bf5597f1.conf. Branch feat/2026-12-18-explorer-premium-ui (pushed).
+
+### Incident during this pass
+
+For about 2 minutes (20:05 to 20:07 UTC) the gateway served the older base build from /opt/universe-explorer/current/frontend/build. A literal `$E` in the new drop-in's EnvironmentFile path kept the release env file from loading, so UNIVERSE_GATEWAY_ROOT fell back to the base value. The path was fixed and the gateway restarted; /proc/<pid>/environ now shows the release root. When creating a drop-in, write absolute paths and check /proc/<pid>/environ after the restart.
+
+### Outstanding
+
+1. Merge feat/2026-12-18-explorer-premium-ui into develop. A PR is not yet opened, because GitHub returned 503 during this pass.
+2. The Lens on low-volume chains (Dogecoin, Zcash) is often one fee band, so it renders as large single-colour slabs, and the WebGL canvas stops short of the panel's right edge. Consider spreading colour by size or protocol when the fee spread is flat.
+3. The main bundle is 1.52 MB. Lazy-load the home hero and heavy Universe modules.
+4. Items 1 to 6 of the previous handoff still stand. Item 7 (h1 on /mining) is done.
