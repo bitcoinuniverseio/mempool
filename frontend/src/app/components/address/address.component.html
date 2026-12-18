@@ -28,7 +28,23 @@
   <div class="clearfix"></div>
 
   <ng-template [ngIf]="!isLoadingAddress && !error && address && !contextUnavailable">
-    <div class="box">
+    <section class="address-hero" *ngIf="chainStats.funded_txo_sum !== undefined" aria-label="Balance">
+      <img class="address-hero-logo" src="/resources/universe/chains/bitcoin.svg" width="44" height="44" alt="" decoding="async">
+      <div class="address-hero-balance">
+        <span class="address-hero-label" i18n="address.balance">Balance</span>
+        <span class="address-hero-amount"><app-amount [satoshis]="chainStats.balance" [noFiat]="true"></app-amount></span>
+        <span class="address-hero-pending" *ngIf="mempoolStats.balance"><app-amount [satoshis]="mempoolStats.balance" [noFiat]="true" [addPlus]="true"></app-amount> <ng-container i18n="address.pending-short">pending</ng-container></span>
+      </div>
+      <dl class="address-hero-facts">
+        <div><dt i18n="address.transactions">Transactions</dt><dd>{{ (chainStats.tx_count + mempoolStats.tx_count) | number }}</dd></div>
+        <div><dt i18n="address.type">Type</dt><dd><span class="badge badge-primary"><app-address-type [address]="addressTypeInfo"></app-address-type></span></dd></div>
+        <div *ngIf="chainStats.funded_txo_sum"><dt i18n="address.received">Received</dt><dd><app-amount [satoshis]="chainStats.funded_txo_sum" [noFiat]="true" digitsInfo="1.0-4"></app-amount></dd></div>
+      </dl>
+      <a class="btn btn-primary address-hero-cta" *ngIf="network === ''" [routerLink]="['/portfolio', 'bitcoin', 'mainnet', addressString]">
+        <fa-icon [icon]="['fas', 'plus']" [fixedWidth]="true" aria-hidden="true"></fa-icon> <span i18n="address.track">Track</span>
+      </a>
+    </section>
+    <div class="box" *ngIf="chainStats.funded_txo_sum === undefined || !address.electrum || mempoolStats.tx_count || showTaprootPsbtButton() || network === 'liquid' || network === 'liquidtestnet'">
 
       <div class="row">
         @if (isMobile) {
@@ -155,9 +171,12 @@
       <button class="btn btn-link btn-sm p-0" (click)="offerIndependentReconstruction()" [disabled]="!canOfferIndependentReconstruction"
         title="Rebuild this address's outputs from a second, independent source">Verify outputs</button>
     </div>
-    <app-utxo-reconstruction *ngIf="address && !address.is_pubkey && reconstructionOffered" [address]="address.address" [nativeSourceState]="utxoSourceState"></app-utxo-reconstruction>
+    <details class="address-tools" *ngIf="address && !address.is_pubkey && reconstructionOffered" [open]="utxoSourceState === 'complete'">
+      <summary><fa-icon [icon]="['fas', 'list']" [fixedWidth]="true" aria-hidden="true"></fa-icon> <span i18n="address.list-outputs">List unspent outputs</span></summary>
+      <app-utxo-reconstruction [address]="address.address" [nativeSourceState]="utxoSourceState"></app-utxo-reconstruction>
+    </details>
 
-    <p class="universe-portfolio-link" *ngIf="network === ''">
+    <p class="universe-portfolio-link" *ngIf="network === '' && chainStats.funded_txo_sum === undefined">
       <a [routerLink]="['/portfolio', 'bitcoin', 'mainnet', addressString]" i18n="address.open-portfolio">
         Open the full portfolio for this address
       </a>

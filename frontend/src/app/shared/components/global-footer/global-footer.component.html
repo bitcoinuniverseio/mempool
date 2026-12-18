@@ -15,6 +15,11 @@
         </p>
       }
 
+      <details class="footer-prefs" [open]="settingsOpen">
+        <summary>
+          <fa-icon [icon]="['fas', 'sliders']" [fixedWidth]="true"></fa-icon>
+          <span i18n="footer.preferences">Preferences</span>
+        </summary>
       <div class="footer-settings" [class]="{'services': isServicesPage}">
         <app-language-selector></app-language-selector>
         <app-fiat-selector></app-fiat-selector>
@@ -24,6 +29,7 @@
           <app-theme-selector></app-theme-selector>
         }
       </div>
+      </details>
     </div>
 
     <nav class="footer-links" i18n-aria-label="footer.links|Footer links" aria-label="Site links">
@@ -49,7 +55,7 @@
         <h2 class="category" i18n="footer.build">Build</h2>
         <p><a [routerLink]="activeChain === 'bitcoin' ? ('/docs/api' | relativeUrl) : ('/' + activeChain + '/docs/api')" i18n="footer.api-documentation">API documentation</a></p>
         <p><a [routerLink]="['/data']" i18n="@@universe.footer.data-studio">Data Studio &amp; MCP</a></p>
-        <p><a [routerLink]="['/agents']" i18n="@@universe.footer.agents-mcp">Agents &amp; MCP</a></p>
+        <p><a [routerLink]="['/agents']" i18n="@@universe.footer.agents-mcp">Agents</a></p>
         <p><a [routerLink]="['/tx/push' | relativeUrl]" i18n="shared.broadcast-transaction|Broadcast Transaction">Broadcast a transaction</a></p>
       </div>
 

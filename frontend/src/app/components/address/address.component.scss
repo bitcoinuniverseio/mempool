@@ -208,3 +208,150 @@ h1 {
 .universe-portfolio-link {
   margin: 0.75rem 0 1rem;
 }
+
+.address-tools {
+  margin: 1rem 0;
+  border: 1px solid var(--u-border, rgba(127, 127, 127, 0.3));
+  border-radius: var(--u-radius-lg, 14px);
+  background: var(--u-surface-raised, var(--box-bg));
+
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+
+    &::after {
+      content: '';
+      margin-left: auto;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform 150ms ease;
+      opacity: 0.6;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-focus-ring, currentColor);
+      outline-offset: 2px;
+      border-radius: inherit;
+    }
+  }
+
+  &[open] > summary::after { transform: rotate(-135deg); }
+
+  ::ng-deep .recon {
+    padding: 0 1rem 1rem;
+  }
+
+  ::ng-deep .recon-lede {
+    color: var(--u-text-secondary, inherit);
+    margin-bottom: 0.75rem;
+  }
+
+  ::ng-deep .recon-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--u-text-secondary, inherit);
+    margin-bottom: 0.25rem;
+  }
+
+  ::ng-deep .recon-select { max-width: 16rem; }
+}
+
+.address-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--u-border, rgba(127, 127, 127, 0.3));
+  border-radius: var(--u-radius-lg, 14px);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(247, 147, 26, 0.12), transparent 55%),
+    var(--u-surface-raised, var(--box-bg));
+  box-shadow: var(--u-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.12));
+
+  @media (min-width: 768px) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+.address-hero-logo {
+  width: 44px;
+  height: 44px;
+}
+
+.address-hero-balance {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.address-hero-label,
+.address-hero-facts dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--u-text-secondary, var(--transparent-fg));
+}
+
+.address-hero-amount {
+  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.address-hero-pending {
+  font-size: 0.85rem;
+  color: var(--u-text-secondary, var(--transparent-fg));
+}
+
+.address-hero-facts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0;
+
+  dd {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 768px) {
+    grid-column: auto;
+  }
+}
+
+.address-hero-cta {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+
+  @media (min-width: 768px) {
+    grid-column: auto;
+  }
+}

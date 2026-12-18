@@ -2,170 +2,180 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnDestro
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { forkJoin, of, Subscription } from 'rxjs';
+import { of, Subscription } from 'rxjs';
 import { catchError, timeout } from 'rxjs/operators';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { SeoService } from '@app/services/seo.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+
+interface ChainTile {
+  key: string;
+  name: string;
+  logo: string;
+  ready: boolean | null;
+  height: number | null;
+}
+
+const CHAIN_META: Record<string, { name: string; logo: string }> = {
+  bitcoin: { name: 'Bitcoin', logo: '/resources/universe/chains/bitcoin.svg' },
+  dogecoin: { name: 'Dogecoin', logo: '/resources/universe/chains/dogecoin.png' },
+  zcash: { name: 'Zcash', logo: '/resources/universe/chains/zcash.png' },
+};
 
 @Component({
   selector: 'app-agents-hub',
   standalone: true,
-  imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, FontAwesomeModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../product-page.scss'],
   styles: [`
-    .agents-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0; }
-    .agent-card { padding: 1rem; border: 1px solid var(--u-border); border-radius: var(--u-radius-md); background: var(--u-surface-raised); }
-    .agent-card h3 { font-size: var(--u-text-base); margin-bottom: 0.4rem; }
-    .agent-code {
-      background: var(--u-surface-inset);
-      color: var(--u-text-primary);
-      border: 1px solid var(--u-border);
-      border-radius: var(--u-radius-sm);
-      padding: 0.75rem;
-      font-size: var(--u-text-xs);
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      margin: 0.5rem 0;
+    .agents-hero { display: grid; gap: var(--u-space-3); margin-bottom: var(--u-space-5); }
+    .agents-hero h1 { margin: 0; }
+    .agents-hero p { margin: 0; color: var(--u-text-secondary); max-width: 38rem; }
+    .chain-row { display: flex; flex-wrap: wrap; gap: var(--u-space-2); }
+    .chain-chip {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 0.8rem 0.4rem 0.45rem; border-radius: 999px;
+      border: 1px solid var(--u-border); background: var(--u-surface-raised);
+      font-size: var(--u-text-sm); color: var(--u-text-primary);
     }
-    .agent-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; align-items: center; }
-    .status-pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: var(--u-text-xs); font-weight: var(--u-weight-medium); border: 1px solid var(--u-border); }
-    .status-ready { background: var(--u-state-proven-surface); color: var(--u-state-proven); border-color: var(--u-state-proven-border); }
-    .status-degraded { background: var(--u-state-partial-surface); color: var(--u-state-partial); border-color: var(--u-state-partial-border); }
-    .status-unavailable { background: var(--u-state-unavailable-surface); color: var(--u-state-unavailable); border-color: var(--u-state-unavailable-border); }
+    .chain-chip img { width: 22px; height: 22px; border-radius: 50%; }
+    .chain-chip .height { font-variant-numeric: tabular-nums; color: var(--u-text-secondary); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--u-text-muted, #888); flex: none; }
+    .dot.on { background: var(--u-state-proven); box-shadow: 0 0 0 3px var(--u-state-proven-surface); }
+    .dot.slow { background: var(--u-state-partial); }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--u-space-3); margin-bottom: var(--u-space-5); }
+    .tile {
+      display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 0.25rem 0.85rem;
+      padding: 1rem; min-height: 84px; border-radius: var(--u-radius-md);
+      border: 1px solid var(--u-border); background: var(--u-surface-raised);
+      color: var(--u-text-primary); text-decoration: none;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .tile:hover, .tile:focus-visible { transform: translateY(-2px); border-color: var(--u-accent, #f7931a); box-shadow: 0 6px 20px rgba(0,0,0,.12); color: var(--u-text-primary); text-decoration: none; }
+    .tile .icon {
+      grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: rgba(247,147,26,.12); color: #f7931a; font-size: 1.1rem;
+    }
+    .tile strong { font-size: var(--u-text-base); line-height: 1.2; }
+    .tile span { font-size: var(--u-text-sm); color: var(--u-text-secondary); line-height: 1.3; }
+    .quick { border: 1px solid var(--u-border); border-radius: var(--u-radius-md); background: var(--u-surface-raised); overflow: hidden; margin-bottom: var(--u-space-4); }
+    .quick-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--u-border); }
+    .quick-head h2 { font-size: var(--u-text-base); margin: 0; }
+    .quick pre {
+      margin: 0; padding: 1rem; background: var(--u-surface-inset); color: var(--u-text-primary);
+      font-size: var(--u-text-xs); white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .copy-btn { min-height: 36px; min-width: 88px; border-radius: 999px; }
+    details.rules { border: 1px solid var(--u-border); border-radius: var(--u-radius-md); padding: 0.75rem 1rem; background: var(--u-surface-raised); }
+    details.rules summary { cursor: pointer; font-weight: var(--u-weight-medium); min-height: 28px; }
+    details.rules ul { margin: 0.75rem 0 0; padding-left: 1.1rem; color: var(--u-text-secondary); font-size: var(--u-text-sm); }
+    details.rules li + li { margin-top: 0.35rem; }
+    @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
   `],
   template: `
     <div class="container-xl product-page">
-      <header class="page-head">
-        <h1>Agents: Start here</h1>
-        <p class="summary">
-          Machine-readable discovery, first-party REST endpoints, live snapshots, and read-only MCP tools for Bitcoin, Dogecoin, and transparent Zcash. No keys, no accounts, and no in-app inference.
-        </p>
+      <header class="agents-hero">
+        <h1>Agents</h1>
+        <p>Read Bitcoin, Dogecoin and Zcash from your own agent. No keys, no account.</p>
+        <div class="chain-row" role="status" aria-live="polite">
+          <span class="chain-chip" *ngFor="let c of tiles">
+            <img [src]="c.logo" alt="" width="22" height="22">
+            {{ c.name }}
+            <span class="height" *ngIf="c.height">{{ c.height | number }}</span>
+            <span class="dot" [class.on]="c.ready === true" [class.slow]="c.ready === false"
+                  [attr.aria-label]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"
+                  [attr.title]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"></span>
+          </span>
+        </div>
       </header>
 
-      <section class="panel">
-        <h2>Machine-readable manifests</h2>
-        <div class="agents-grid">
-          <article class="agent-card">
-            <h3>/AGENTS.md</h3>
-            <p>Agent operating contract, capability checks, precision rules, and public read families.</p>
-            <a class="btn btn-sm btn-outline-primary" href="/AGENTS.md" target="_blank" rel="noopener">Open AGENTS.md</a>
-          </article>
-          <article class="agent-card">
-            <h3>/llms.txt</h3>
-            <p>Compact index of public URLs, discovery endpoints, and evidence boundaries for agents.</p>
-            <a class="btn btn-sm btn-outline-primary" href="/llms.txt" target="_blank" rel="noopener">Open llms.txt</a>
-          </article>
-          <article class="agent-card">
-            <h3>/openapi.json</h3>
-            <p>OpenAPI 3.1 schema for core public Bitcoin, multi-chain, asset evidence, and Data Studio reads.</p>
-            <a class="btn btn-sm btn-outline-primary" href="/openapi.json" target="_blank" rel="noopener">Open OpenAPI 3.1</a>
-          </article>
-          <article class="agent-card">
-            <h3>MCP Playground &amp; REST Docs</h3>
-            <p>Execute read-only MCP JSON-RPC tools in the browser or browse full REST API examples.</p>
-            <div class="agent-actions">
-              <a class="btn btn-sm btn-primary" [routerLink]="'/data' | relativeUrl">Open MCP Playground</a>
-              <a class="btn btn-sm btn-outline-secondary" [routerLink]="'/docs/api/rest' | relativeUrl">REST API Docs</a>
-            </div>
-          </article>
+      <nav class="tiles" aria-label="Agent resources">
+        <a class="tile" href="/AGENTS.md" target="_blank" rel="noopener">
+          <span class="icon"><fa-icon [icon]="['fas', 'robot']" [fixedWidth]="true"></fa-icon></span>
+          <strong>AGENTS.md</strong><span>How agents should use this site</span>
+        </a>
+        <a class="tile" href="/llms.txt" target="_blank" rel="noopener">
+          <span class="icon"><fa-icon [icon]="['fas', 'list']" [fixedWidth]="true"></fa-icon></span>
+          <strong>llms.txt</strong><span>Every public page and endpoint</span>
+        </a>
+        <a class="tile" href="/openapi.json" target="_blank" rel="noopener">
+          <span class="icon"><fa-icon [icon]="['fas', 'code']" [fixedWidth]="true"></fa-icon></span>
+          <strong>OpenAPI</strong><span>Full API schema</span>
+        </a>
+        <a class="tile" [routerLink]="'/data' | relativeUrl">
+          <span class="icon"><fa-icon [icon]="['fas', 'rocket']" [fixedWidth]="true"></fa-icon></span>
+          <strong>MCP Playground</strong><span>Try tools in your browser</span>
+        </a>
+        <a class="tile" [routerLink]="'/docs/api/rest' | relativeUrl">
+          <span class="icon"><fa-icon [icon]="['fas', 'book']" [fixedWidth]="true"></fa-icon></span>
+          <strong>REST docs</strong><span>Examples for every endpoint</span>
+        </a>
+      </nav>
+
+      <section class="quick" aria-labelledby="quick-title">
+        <div class="quick-head">
+          <h2 id="quick-title">Quickstart</h2>
+          <button type="button" class="btn btn-sm btn-primary copy-btn" (click)="copy(mcpSnippet)">
+            {{ copied ? 'Copied' : 'Copy' }}
+          </button>
         </div>
+        <pre class="mono">{{ mcpSnippet }}</pre>
       </section>
 
-      <section class="panel">
-        <h2>Live capability snapshot</h2>
-        <p *ngIf="loading" role="status">Reading live capability manifests...</p>
-        <div *ngIf="!loading" class="agents-grid">
-          <article class="agent-card" *ngFor="let chain of chains">
-            <h3>{{ chain.chain | titlecase }} ({{ chain.network }})</h3>
-            <p>
-              <span class="status-pill" [ngClass]="chain.ready ? 'status-ready' : 'status-degraded'">
-                {{ chain.ready ? 'Ready' : 'Degraded' }}
-              </span>
-            </p>
-            <p class="mono small mb-1" *ngIf="chain.tip?.heightAtomic">Tip height: {{ chain.tip.heightAtomic }}</p>
-            <p class="small text-muted mb-0" *ngIf="chain.degradedReasons?.length">
-              Reasons: {{ chain.degradedReasons.slice(0, 3).join(', ') }}
-            </p>
-          </article>
-          <article class="agent-card" *ngIf="!chains.length">
-            <h3>Chain capability manifest</h3>
-            <p class="small text-muted mb-0">Live chain capability document could not be loaded right now. Query <code>/api/v1/chains</code> directly.</p>
-          </article>
-        </div>
-        <p class="small text-muted mb-0">
-          See <a [routerLink]="'/system-status' | relativeUrl">System status</a> for per-authority checkpoints and lag.
-        </p>
-      </section>
-
-      <section class="panel">
-        <h2>Quickstart: read-only MCP JSON-RPC</h2>
-        <p>Send standard JSON-RPC 2.0 requests to <code>POST /api/v1/data/mcp/rpc</code>. Only read-only catalog and dataset queries are exposed.</p>
-        <pre class="mono agent-code">{{ mcpSnippet }}</pre>
-        <div class="agent-actions">
-          <button type="button" class="btn btn-sm btn-primary" (click)="copy(mcpSnippet, 'mcp')">Copy curl</button>
-          <span class="small text-muted" role="status" *ngIf="copied === 'mcp'">Copied to clipboard</span>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>Quickstart: verify chain and asset evidence</h2>
-        <pre class="mono agent-code">{{ evidenceSnippet }}</pre>
-        <div class="agent-actions">
-          <button type="button" class="btn btn-sm btn-outline-primary" (click)="copy(evidenceSnippet, 'evidence')">Copy curl</button>
-          <span class="small text-muted" role="status" *ngIf="copied === 'evidence'">Copied to clipboard</span>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>Operating rules for external agents</h2>
+      <details class="rules">
+        <summary>Rules for agents</summary>
         <ul>
-          <li>Check <code>/api/v1/capabilities</code>, <code>/api/v1/chains</code>, and <code>/api/v1/universe/sources</code> before interpreting empty answers.</li>
-          <li>Preserve exact decimal strings on Universe asset and multi-chain responses; never convert large atomic quantities to JavaScript floats.</li>
-          <li>Zcash responses expose transparent data and shielded pool shapes only; never infer shielded senders, recipients, or amounts.</li>
-          <li>Respect rate limits, honor HTTP 429 with backoff and jitter, and treat HTTP 503 as an unavailable authority rather than zero activity.</li>
+          <li>Check <code>/api/v1/chains</code> before reading an empty answer as zero.</li>
+          <li>Keep amounts as exact strings. Never turn large numbers into floats.</li>
+          <li>Zcash shows transparent data only. Never guess shielded details.</li>
+          <li>On 429, back off and retry. A 503 means a source is down, not zero activity.</li>
         </ul>
-      </section>
+      </details>
     </div>
   `,
 })
 export class AgentsHubComponent implements OnInit, OnDestroy {
-  loading = true;
-  chains: any[] = [];
-  copied: string | null = null;
+  tiles: ChainTile[] = Object.keys(CHAIN_META).map(key => ({ key, ...CHAIN_META[key], ready: null, height: null }));
+  copied = false;
   private sub?: Subscription;
 
   readonly mcpSnippet = `curl -sS -X POST "https://explorer.bitcoinuniverse.io/api/v1/data/mcp/rpc" \\
   -H "Content-Type: application/json" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'`;
 
-  readonly evidenceSnippet = `curl -sS "https://explorer.bitcoinuniverse.io/api/v1/chains"
-curl -sS "https://explorer.bitcoinuniverse.io/api/v1/universe/sources"
-curl -sS "https://explorer.bitcoinuniverse.io/api/v1/universe/transactions/6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799"`;
-
   constructor(
     @Inject(HttpClient) private http: HttpClient,
     @Inject(SeoService) private seo: SeoService,
     @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef,
   ) {
-    this.seo.setTitle('Agents: Start here | Universe Explorer');
+    this.seo.setTitle('Agents | Universe Explorer');
   }
 
   ngOnInit(): void {
-    this.sub = forkJoin({
-      chains: this.http.get<any[]>('/api/v1/chains').pipe(timeout({ first: 8000 }), catchError(() => of([]))),
-    }).subscribe(({ chains }) => {
-      this.chains = Array.isArray(chains) ? chains : [];
-      this.loading = false;
+    this.sub = this.http.get<any[]>('/api/v1/chains').pipe(
+      timeout({ first: 8000 }),
+      catchError(() => of([])),
+    ).subscribe((chains) => {
+      const list = Array.isArray(chains) ? chains : [];
+      this.tiles = this.tiles.map(tile => {
+        const found = list.find(c => c?.chain === tile.key && (c?.network ?? 'mainnet') === 'mainnet');
+        if (!found) {
+          return tile;
+        }
+        // "Live" means the chain tip itself is synced; protocol lag is shown on System status.
+        const synced = found.sync?.state === 'ready' || found.ready === true;
+        return { ...tile, ready: synced, height: found.tip?.heightAtomic ? Number(found.tip.heightAtomic) : null };
+      });
       this.cdr.markForCheck();
     });
   }
 
-  copy(text: string, key: string): void {
+  copy(text: string): void {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).catch(() => undefined);
     }
-    this.copied = key;
+    this.copied = true;
     this.cdr.markForCheck();
   }
 

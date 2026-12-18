@@ -223,3 +223,70 @@ footer {
 .footer-version a {
   font-family: var(--u-font-data);
 }
+
+// --- Preferences and phone density ------------------------------------------
+// Five selects used to sit open under the logo on every phone, which doubled
+// the footer's height for settings most people set once. They now fold under
+// one "Preferences" row on small screens and start open on desktop.
+
+.footer-prefs {
+  margin-top: var(--u-space-3);
+
+  > summary {
+    align-items: center;
+    border: 1px solid var(--u-border);
+    border-radius: 999px;
+    color: var(--u-text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: var(--u-text-sm);
+    gap: var(--u-space-2);
+    list-style: none;
+    min-height: 40px;
+    padding: 0 var(--u-space-3);
+    transition: border-color 0.15s ease, color 0.15s ease;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      border-color: var(--u-brand);
+      color: var(--u-text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] > summary {
+    color: var(--u-text-primary);
+  }
+
+  .footer-settings {
+    margin-top: var(--u-space-3);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .footer-links {
+    gap: var(--u-space-3) var(--u-space-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .links {
+    p {
+      margin: 0;
+    }
+
+    a {
+      min-height: 36px;
+    }
+  }
+
+  .category {
+    margin-bottom: var(--u-space-1);
+  }
+}

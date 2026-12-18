@@ -8,7 +8,7 @@
  * network request, and the wizard never fakes progress or data.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Address, NETWORK } from '@scure/btc-signer';
 import { sha256 } from '@scure/btc-signer/utils';
@@ -61,9 +61,15 @@ function addressContext(address: string): { chain: string; network: string } | n
         } @else {
           <h1 i18n="@@universe.portfolio.onboarding.title">Create your portfolio</h1>
           <p class="soft" i18n="@@universe.portfolio.onboarding.copy">
-            Everything private stays in this browser, encrypted. Watch-only: seed phrases and
-            private keys are never accepted.
+            Encrypted in this browser. Never asks for seed phrases or private keys.
           </p>
+          <ol class="stepper" aria-label="Progress">
+            @for (label of stepLabels; track label; let i = $index) {
+              <li [class.done]="i < stepIndex()" [class.current]="i === stepIndex()" [attr.aria-current]="i === stepIndex() ? 'step' : null">
+                <span class="dot">{{ i + 1 }}</span><span class="label">{{ label }}</span>
+              </li>
+            }
+          </ol>
         }
       </header>
 
@@ -76,30 +82,42 @@ function addressContext(address: string): { chain: string; network: string } | n
                 <span>Reads public addresses only. Explorer never requests signing or private keys.</span>
               </button>
             }
-            <button type="button" [disabled]="preparingManual()" (click)="choose('address')">
+            <button type="button" class="choice featured" [disabled]="preparingManual()" (click)="choose('address')">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg></span>
               <strong i18n="@@universe.portfolio.onboarding.from-address">Create from one address</strong>
-              <span i18n="@@universe.portfolio.onboarding.from-address-copy">Track one public address with labels and history.</span>
+              <span i18n="@@universe.portfolio.onboarding.from-address-copy">Paste an address. See its balance and history.</span>
+              <em class="badge" i18n="@@universe.portfolio.onboarding.recommended">Easiest</em>
             </button>
-            <button type="button" [disabled]="preparingManual()" (click)="choose('watch-only')">
+            <button type="button" class="choice" [disabled]="preparingManual()" (click)="choose('watch-only')">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg></span>
               <strong i18n="@@universe.portfolio.onboarding.watch-only">Add a Bitcoin watch-only wallet</strong>
-              <span i18n="@@universe.portfolio.onboarding.watch-only-copy">Derive addresses from an xpub, ypub, zpub, or descriptor. The key never leaves this browser.</span>
+              <span i18n="@@universe.portfolio.onboarding.watch-only-copy">Paste the public key from your wallet app. Finds every address.</span>
             </button>
-            <button type="button" [disabled]="preparingManual()" (click)="choose('list')">
+            <button type="button" class="choice" [disabled]="preparingManual()" (click)="choose('list')">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M4 6h2v2H4V6Zm4 0h12v2H8V6Zm-4 5h2v2H4v-2Zm4 0h12v2H8v-2Zm-4 5h2v2H4v-2Zm4 0h12v2H8v-2Z"/></svg></span>
               <strong i18n="@@universe.portfolio.onboarding.list">Import an address list</strong>
-              <span i18n="@@universe.portfolio.onboarding.list-copy">Paste one public address per line.</span>
+              <span i18n="@@universe.portfolio.onboarding.list-copy">Paste one address per line.</span>
             </button>
-            <button type="button" [disabled]="preparingManual()" (click)="choose('manual')">
-              <strong i18n="@@universe.portfolio.onboarding.manual">Create a manual-only portfolio</strong>
-              <span i18n="@@universe.portfolio.onboarding.manual-copy">Keep explicit, user-entered positions. Clearly separated from chain facts.</span>
-            </button>
-            <button type="button" [disabled]="preparingManual()" (click)="choose('ephemeral')">
-              <strong i18n="@@universe.portfolio.onboarding.ephemeral">Open one address without saving</strong>
-              <span i18n="@@universe.portfolio.onboarding.ephemeral-copy">No vault, no record, no history.</span>
-            </button>
-            <button type="button" [disabled]="preparingManual()" (click)="openRestore()">
-              <strong i18n="@@universe.portfolio.onboarding.restore">Restore encrypted backup (.universe-portfolio)</strong>
-              <span i18n="@@universe.portfolio.onboarding.restore-copy">Import an existing encrypted portfolio backup file in Portfolio Settings.</span>
-            </button>
+            <details class="more-ways">
+              <summary i18n="@@universe.portfolio.onboarding.more-ways">More ways</summary>
+              <div class="more-grid">
+                <button type="button" class="choice" [disabled]="preparingManual()" (click)="choose('manual')">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 17.2V21h3.8l11-11-3.8-3.8-11 11ZM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8L20.7 7Z"/></svg></span>
+                  <strong i18n="@@universe.portfolio.onboarding.manual">Create a manual-only portfolio</strong>
+                  <span i18n="@@universe.portfolio.onboarding.manual-copy">Type in amounts yourself.</span>
+                </button>
+                <button type="button" class="choice" [disabled]="preparingManual()" (click)="choose('ephemeral')">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span>
+                  <strong i18n="@@universe.portfolio.onboarding.ephemeral">Open one address without saving</strong>
+                  <span i18n="@@universe.portfolio.onboarding.ephemeral-copy">Nothing is saved.</span>
+                </button>
+                <button type="button" class="choice" [disabled]="preparingManual()" (click)="openRestore()">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M5 20h14v-2H5v2Zm7-16-5 5h3v6h4V9h3l-5-5Z"/></svg></span>
+                  <strong i18n="@@universe.portfolio.onboarding.restore">Restore a backup</strong>
+                  <span i18n="@@universe.portfolio.onboarding.restore-copy">Open a .universe-portfolio file.</span>
+                </button>
+              </div>
+            </details>
           </section>
           @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
           @if (preparingManual()) { <p class="soft" role="status" i18n="@@universe.portfolio.onboarding.manual-preparing">Preparing your manual portfolio…</p> }
@@ -208,6 +226,46 @@ function addressContext(address: string): { chain: string; network: string } | n
     `
       .wrap { max-width: 560px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 16px; }
       .choices { display: flex; flex-direction: column; gap: 10px; }
+      .choices button.choice {
+        display: grid; grid-template-columns: 40px 1fr auto; grid-template-rows: auto auto;
+        column-gap: 14px; row-gap: 2px; align-items: center; padding: 14px 16px;
+        transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+      }
+      .choices button.choice:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+      .choices button.choice .ico {
+        grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+        background: rgba(247,147,26,.14); color: #f7931a;
+      }
+      .choice strong { grid-column: 2; }
+      .choice > span:not(.ico) { grid-column: 2; }
+      .choice .badge {
+        grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-size: 11px; font-weight: 700;
+        padding: 3px 10px; border-radius: 999px; background: var(--u-brand); color: var(--u-brand-contrast);
+      }
+      .choice.featured { border-color: var(--u-brand); }
+      .more-ways > summary {
+        cursor: pointer; color: var(--u-text-secondary); font-size: 14px; padding: 10px 4px; min-height: 44px;
+        display: flex; align-items: center; gap: 8px; list-style: none;
+      }
+      .more-ways > summary::-webkit-details-marker { display: none; }
+      .more-ways > summary::after {
+        content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+        transform: rotate(45deg) translateY(-2px); transition: transform .15s ease;
+      }
+      .more-ways[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+      .more-ways > summary:hover { color: var(--u-text-primary); }
+      .more-grid { display: flex; flex-direction: column; gap: 10px; }
+      .stepper { list-style: none; display: flex; gap: 6px; padding: 0; margin: 14px 0 0; flex-wrap: wrap; }
+      .stepper li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--u-text-muted); }
+      .stepper li + li::before { content: ''; width: 18px; height: 1px; background: var(--u-border-strong); margin-right: 2px; }
+      .stepper .dot {
+        width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700;
+        border: 1px solid var(--u-border-strong); color: var(--u-text-secondary);
+      }
+      .stepper li.current { color: var(--u-text-primary); font-weight: 600; }
+      .stepper li.current .dot { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
+      .stepper li.done .dot { background: var(--u-state-proven-surface, rgba(28,124,49,.12)); border-color: transparent; color: var(--u-state-proven, #1c7c31); }
+      @media (prefers-reduced-motion: reduce) { .choices button.choice { transition: none; transform: none !important; } }
       .choices button, .choices a.choice-link, .panel {
         text-align: left; padding: 16px; border-radius: 12px;
         border: 1px solid var(--u-border);
@@ -220,7 +278,7 @@ function addressContext(address: string): { chain: string; network: string } | n
       .choices button strong, .choices a.choice-link strong { font-size: 14.5px; color: var(--u-text-primary); }
       .choices button span, .choices a.choice-link span { font-size: 12.5px; color: var(--u-text-muted); }
       .panel { cursor: default; }
-      h1 { margin: 0; font-size: 20px; color: var(--u-text-primary); }
+      h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.01em; color: var(--u-text-primary); }
       h2 { margin: 0 0 8px; font-size: 16px; color: var(--u-text-primary); }
       label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; color: var(--u-text-primary); }
       input, textarea, select {
@@ -247,6 +305,18 @@ export class OnboardingComponent implements OnInit {
   private readonly route = inject(ActivatedRoute, { optional: true });
 
   readonly step = signal<'choose' | 'vault' | 'unlock' | 'input' | 'done'>('choose');
+  readonly stepLabels = [
+    $localize`:@@universe.portfolio.onboarding.step-choose:Choose`,
+    $localize`:@@universe.portfolio.onboarding.step-protect:Protect`,
+    $localize`:@@universe.portfolio.onboarding.step-add:Add`,
+  ];
+  readonly stepIndex = computed(() => {
+    switch (this.step()) {
+      case 'choose': return 0;
+      case 'vault': case 'unlock': return 1;
+      default: return 2;
+    }
+  });
   readonly stepChoice = signal<EntryChoice>('address');
   readonly error = signal('');
   readonly creatingVault = signal(false);

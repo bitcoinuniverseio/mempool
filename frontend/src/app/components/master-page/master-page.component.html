@@ -93,7 +93,7 @@
         <div ngbDropdownMenu class="ecosystem-menu">
           <a ngbDropdownItem [routerLink]="['/']" i18n="@@universe.ecosystem.explorer-home">Universe Explorer (Home)</a>
           <a ngbDropdownItem href="https://bitcoinuniverse.io" target="_blank" rel="noopener" i18n="@@universe.ecosystem.home">Bitcoin Universe Home</a>
-          <a ngbDropdownItem [routerLink]="['/agents']" i18n="@@universe.ecosystem.agents-mcp">Agents &amp; MCP Hub</a>
+          <a ngbDropdownItem [routerLink]="['/agents']" i18n="@@universe.ecosystem.agents-mcp">Agents</a>
           <a ngbDropdownItem [routerLink]="['/system-status']" i18n="@@universe.ecosystem.system-status">System Status</a>
         </div>
       </div>
@@ -199,7 +199,7 @@
           <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/tools/workbench" (click)="collapse()" i18n="@@universe.nav.tools">Tools</a>
           <a ngbDropdownItem class="more-mobile-only" *ngIf="network.val === ''" routerLink="/portfolio" (click)="collapse()" i18n="master-page.nav-portfolio">Portfolio</a>
           <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/saved" (click)="collapse()" i18n="@@universe.nav.saved">Saved</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/agents" (click)="collapse()" i18n="@@universe.footer.agents-mcp">Agents &amp; MCP</a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/agents" (click)="collapse()" i18n="@@universe.footer.agents-mcp">Agents</a>
           <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/system-status" (click)="collapse()" i18n="@@universe.footer.system-status">System status</a>
           <a ngbDropdownItem *ngIf="activeChain === 'bitcoin' && stateService.networkSupportsLightning()" [routerLink]="['/lightning' | relativeUrl]" (click)="collapse()" i18n="master-page.nav-lightning">Lightning</a>
           <a ngbDropdownItem [routerLink]="activeChain === 'bitcoin' ? ('/graphs' | relativeUrl) : chainRoute('graphs')" (click)="collapse()" i18n="master-page.nav-graphs">Charts</a>

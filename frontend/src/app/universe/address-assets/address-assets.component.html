@@ -15,12 +15,8 @@
 
     <ng-container *ngSwitchCase="'skipped'"></ng-container>
 
-    <div *ngSwitchCase="'source-unavailable'" class="panel unavailable" role="status">
-      <header class="summary-header">
-        <h2 i18n="universe.address.title">Asset holdings</h2>
-      </header>
-      <p class="summary-notice">{{ state.reason }}</p>
-    </div>
+    <!-- Index limits and lookup failures are logged, not shown: the balance above stays the answer. -->
+    <ng-container *ngSwitchCase="'source-unavailable'"></ng-container>
 
     <div *ngSwitchCase="'loading'" class="panel" aria-busy="true">
       <header class="summary-header">
@@ -35,19 +31,7 @@
       </div>
     </div>
 
-    <div *ngSwitchCase="'unavailable'" class="panel unavailable">
-      <header class="summary-header">
-        <h2 i18n="universe.address.title">Asset holdings</h2>
-      </header>
-      <div class="summary-notice" role="status">
-        <span i18n="universe.address.unavailable">
-          The asset authority could not be reached, so this address's protocol assets
-          are not shown. Its bitcoin balance above is unaffected.
-        </span>
-        <button type="button" class="summary-retry" (click)="retry()"
-          i18n="universe.address.retry">Try again</button>
-      </div>
-    </div>
+    <ng-container *ngSwitchCase="'unavailable'"></ng-container>
 
     <div *ngSwitchCase="'ready'" class="panel">
       <header class="summary-header">
