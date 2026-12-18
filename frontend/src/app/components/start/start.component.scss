@@ -19,12 +19,12 @@
 .blockchain-wrapper {
   position: relative;
 
-  // Sits in the empty band above the block heights, so it never covers a
-  // block's numbers. The button stays 44px for touch; the circle drawn
-  // inside it is 34px so it fits the band.
+  // Sits in the 24px gap above the strip, clear of the block heights, so it
+  // never covers a block's numbers. The button stays 44px for touch; the
+  // circle drawn inside it is 34px.
   .reset-scroll {
     position: absolute;
-    top: 0;
+    top: -24px;
     transform: none;
     z-index: 10;
     display: inline-flex;
