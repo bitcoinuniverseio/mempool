@@ -426,6 +426,18 @@ suite can see that.
    changed. A cutover was probed once a second through the restart window and
    every request returned 200.
 
+   That probe does not hold for the explorer backend on universe-indexers-2.
+   It does not listen until the mempool cache and the RBF history restore
+   have finished. On 18 Dec 2026 the stop took 31 s, the process logged its
+   start 31 s after systemd started it, the mempool cache took 16 s, and the
+   RBF restore took 4 min 48 s. The port answered 6 min 11 s after the stop.
+   The gateway retries a refused upstream for about 11 s
+   (`RESTART_RETRY_DELAYS_MS` in `scripts/universe/gateway.mjs`), so every
+   `/api/v1/` request in that window got a 502. Listening before the RBF
+   restore would still leave about 78 s (stop, process start, cache load), so
+   a backend cutover needs a second instance that is listening before the old
+   one stops. Until then it is not zero downtime. Hold it.
+
    When the gateway does change, it restarts before the backend, and that
    order matters as soon as a release moves which upstream owns a path.
    Adopting the index did exactly that. A new gateway in front of an old
