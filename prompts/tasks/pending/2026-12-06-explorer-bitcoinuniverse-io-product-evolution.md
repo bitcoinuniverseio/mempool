@@ -1157,3 +1157,55 @@ Sync GitHub task state with deployed functionality and the three trackers after 
 - **Chrome MV3 Extension (`EXP-EXT-001..009`):** Coordinate through `bitcoinuniverseio/wallet#399` for `externally_connectable` allowlisting of `https://explorer.bitcoinuniverse.io/*`, `dogecoin.read`/`zcash.read` scopes, Discover iframe / `/api/v1/tools/optimized` / `getPublicKey()` approval-queue fixes in Wallet MV3, and signed Chrome Web Store delivery (or explicit owner approval for a standalone Explorer companion extension).
 - **Remaining Web App / Homepage Backlog:** Inspect Fulcrum missing-txid error payload for `EXP-WEB-122` (`/api/tx/0000...0000` -> `404`), verify PQSB-SegWit reached `status: "complete"` (`lagBlocks: 0`) on Dest B, and continue next reliability/UX wave across remaining open items in `homepage.md` (`EXP-HP-001, 004, 009, 013`) and `webapp.md`.
 
+
+## 22. Execution Handoff (2026-12-18 UTC: Premium Minimal UI Pass and Pulse Live Feed Fix, Release `1ef472adb` Live)
+
+Status: stays in `pending/`. The UI work is complete, deployed and verified live. The items in 22.4 depend on protocol indexer infrastructure and the PR CI gate.
+
+### 22.1 Delivered
+
+- **UI pass (`5358ce64a`):** minimal and visual-first, applied across the header, search, dashboard, protocols, Pulse, address, tx and footer.
+  - Header: a chain pill with the logo and a status dot; bookmark, theme and app controls are icon buttons; the "All chains" checkbox is removed.
+  - Protocols: a tile grid with authentic logos, or tinted monograms, and filter pills.
+  - Address:
+    - The title row wraps cleanly; the bookmark is an SVG icon button.
+    - Asset holdings fit 375 px with ellipsis and a rotating chevron.
+    - The asset id is hidden when it equals the name; quantities use a `≈` marker.
+  - Tx: asset inventory, transaction assets and asset flow render only when they have data, so there are no empty or unconfigured shells.
+  - Fiat values are hidden when no rate is available.
+- **Pulse fix (`1ef472adb`):** `PULSE_BATCH_LIMIT = 3`.
+  - Root cause: the overlay resolved batch entries one at a time at about 9 s per tx, and the gateway upstream timeout is 30 s. Every 25-tx batch therefore returned 502 and Pulse showed Checked 0.
+- **Overlay on idx2 (`:3400`), hot patches with backups:**
+  - `overlay.env`: timeoutMs 3000 for the two Atomicals sources tunnelled on 13015, which hang. Backup `/etc/universe-explorer/overlay.env.bak-20261218T143355Z`.
+  - Controller batch concurrency 4. Backup `universe-explorer.controller.js.bak-20261218T143945Z`.
+  - The earlier chain-sync patch is still in place (backup `.bak-20261218T134432Z`).
+- **Backend source fix:** [bitcoinuniverseio/backend-apis#279](https://github.com/bitcoinuniverseio/backend-apis/pull/279) (`TRANSACTION_BATCH_CONCURRENCY = 4`, order preserved).
+- **Frontend PR:** [bitcoinuniverseio/mempool#203](https://github.com/bitcoinuniverseio/mempool/pull/203), base `feat/explorer-pqsb-segwit`.
+
+### 22.2 Deployment
+
+- Releases `5358ce64a` and then `1ef472adb` went to idx2 under `/opt/universe-explorer/releases/`, using the gateway env and systemd drop-in pattern.
+- The previous drop-ins are kept in `/etc/systemd/system/universe-explorer-gateway.service.d.disabled/` for rollback.
+- Public `resources/config.js` reports `GIT_COMMIT_HASH = '1ef472adb09b3e51d03914cedcf80f8931c5a3c2'`.
+
+### 22.3 Verification
+
+- vitest:
+  - 13 files / 275 tests;
+  - 20 files / 132 tests (address, header and inventory);
+  - 27/27 (pulse service).
+- backend-apis: jest controller spec 48/48 and `tsc --noEmit` exit 0 on node 24.19.0 (runner host).
+- Public batch endpoint: 3 txs return 200 in 4.6 s; 6 txs return 200 in 12.4 s.
+- Live Playwright screenshots of `/`, `/protocols`, `/pulse`, `/address/bc1qar0s...`, and tx pages at desktop 1440 light and mobile 375 dark: 0 px horizontal overflow.
+- Pulse shows Checked 9 (desktop) and 6 (mobile) after 45 s; it was 0 before.
+
+### 22.4 Resume when
+
+- **`EXP-WEB-002` protocol sources:**
+  - Ports 8391, 38324, 38323, 8788, 3321 and 3320 are not listening.
+  - The Dest A Atomicals service behind tunnel 13015 hangs.
+  - Ordinals, runes and rare sats are stale.
+  - Pulse "With assets" stays 0 until these recover; Online is 5/24.
+- **Overlay redeploy:** the overlay at `/opt/universe-explorer/current-overlay` runs an old backend-apis commit with hot patches. Redeploy it from `main` once backend-apis#279 merges, so the hot patches are not lost.
+- **Fiat price feed:** disabled, so fiat columns stay hidden by design.
+- **Fork CI gate:** Actions on `bitcoinuniverseio/mempool` return HTTP 422, so PR #203 has no status checks.
