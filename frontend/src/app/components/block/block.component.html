@@ -67,10 +67,6 @@
                 <td i18n="block.size">Size</td>
                 <td [innerHTML]="'&lrm;' + (block.size | bytes: 2)"></td>
               </tr>
-              <tr>
-                <td i18n="block.weight">Weight</td>
-                <td [innerHTML]="'&lrm;' + (block.weight | wuBytes: 2)"></td>
-              </tr>
               <tr *ngIf="auditAvailable">
                 <td><ng-container i18n="latest-blocks.health">Health</ng-container><a class="info-link" [routerLink]="['/docs/faq' | relativeUrl ]" fragment="what-is-block-health"><fa-icon [icon]="['fas', 'info-circle']" [fixedWidth]="true"></fa-icon></a></td>
                 <td>
@@ -144,11 +140,11 @@
   <ng-template #restOfTable>
     <ng-container *ngIf="block && !isLoadingBlock; else loadingRest">
       <tr *ngIf="network !== 'liquid' && network !== 'liquidtestnet'">
-        <td i18n="mempool-block.fee-span">Fee span</td>
+        <td i18n="block.fee-range">Fee range</td>
         <td><app-fee-rate [fee]="block.extras?.minFee" [showUnit]="false"></app-fee-rate> - <app-fee-rate [fee]="block.extras?.maxFee"></app-fee-rate></td>
       </tr>
       <tr *ngIf="block.extras?.medianFee != undefined">
-        <td class="td-width" i18n="block.median-fee">Median fee</td>
+        <td class="td-width" i18n="block.typical-fee">Typical fee</td>
         <td>~<app-fee-rate [fee]="block.extras?.medianFee" rounding="1.0-2"></app-fee-rate>
           <span class="fiat">
             <app-fiat [blockConversion]="blockConversion" [value]="block.extras?.medianFee * 140" digitsInfo="1.2-2"
@@ -174,7 +170,7 @@
           </ng-template>
         </tr>
         <tr *ngIf="network !== 'liquid' && network !== 'liquidtestnet'">
-          <td i18n="block.subsidy-and-fees|Total subsidy and fees in a block">Subsidy + fees</td>
+          <td i18n="block.miner-reward">Miner reward</td>
           <td>
             <app-amount [satoshis]="block.extras.reward" digitsInfo="1.2-3" [noFiat]="true"></app-amount>
             <span class="fiat">
@@ -189,7 +185,7 @@
           <td style="width: 75%;"><span class="skeleton-loader"></span></td>
         </tr>
         <tr *ngIf="network !== 'liquid' && network !== 'liquidtestnet'">
-          <td i18n="block.subsidy-and-fees|Total subsidy and fees in a block">Subsidy + fees</td>
+          <td i18n="block.miner-reward">Miner reward</td>
           <td><span class="skeleton-loader"></span></td>
         </tr>
       </ng-template>
@@ -405,8 +401,8 @@
         class="btn btn-outline-info btn-sm btn-details"
         [class.active]="showDetails"
         (click)="toggleShowDetails()"
-        i18n="transaction.details|Transaction Details"
-      >Details</button>
+        i18n="block.technical-details"
+      >Technical details</button>
     </div>
 
     @defer (on immediate) {

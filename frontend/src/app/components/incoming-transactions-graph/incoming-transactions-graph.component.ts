@@ -280,33 +280,15 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
         show: false,
         top: 50,
         right: 10,
+        // Two states only: arriving slower than blocks can clear them, or
+        // faster. 1667 vB/s is one full block every ten minutes.
         pieces: [{
           gt: 0,
           lte: 1667,
-          color: chartChrome().series[5]
-        },
-        {
-          gt: 1667,
-          lte: 2000,
-          color: chartChrome().series[4]
-        },
-        {
-          gt: 2000,
-          lte: 2500,
           color: chartChrome().series[3]
         },
         {
-          gt: 2500,
-          lte: 3000,
-          color: chartChrome().series[2]
-        },
-        {
-          gt: 3000,
-          lte: 3500,
-          color: chartChrome().series[1]
-        },
-        {
-          gt: 3500,
+          gt: 1667,
           color: chartChrome().series[0]
         }],
         outOfRange: {

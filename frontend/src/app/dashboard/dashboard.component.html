@@ -60,10 +60,12 @@
     <!-- How much is waiting, and how fast more is arriving. -->
     <section class="panel panel-flow" aria-labelledby="panel-flow-title">
       <div class="panel-head">
-        <h2 class="panel-title" id="panel-flow-title" i18n="dashboard.mempool-now">Unconfirmed transactions</h2>
+        <h2 class="panel-title" id="panel-flow-title" i18n="dashboard.mempool-now">New transactions</h2>
+        <span class="panel-legend" aria-hidden="true">
+          <span class="legend-dot ok"></span><span i18n="dashboard.flow.ok">Blocks keep up</span>
+          <span class="legend-dot busy"></span><span i18n="dashboard.flow.busy">Backlog grows</span>
+        </span>
       </div>
-      <ng-container *ngTemplateOutlet="mempoolTable; context: { $implicit: mempoolInfoData }"></ng-container>
-      <h3 class="panel-subtitle" i18n="dashboard.incoming-transactions">Incoming per second</h3>
       <div class="mempool-graph" *ngIf="(mempoolStats$ | async) as mempoolStats">
         <app-incoming-transactions-graph
           [height]="incomingGraphHeight"
@@ -126,25 +128,23 @@
             <thead>
               <tr>
                 <th class="table-cell-height" i18n="dashboard.latest-blocks.height">Height</th>
-                <th class="table-cell-mined" i18n="dashboard.latest-blocks.mined">Mined</th>
-                <th class="table-cell-transaction-count" i18n="dashboard.latest-blocks.transaction-count">TXs</th>
-                <th class="table-cell-size" i18n="dashboard.latest-blocks.size">Size</th>
+                <th class="table-cell-pool" i18n="dashboard.latest-blocks.pool">Mined by</th>
+                <th class="table-cell-mined" i18n="dashboard.latest-blocks.mined">When</th>
+                <th class="table-cell-transaction-count" i18n="dashboard.latest-blocks.transaction-count">Transactions</th>
               </tr>
             </thead>
             <tbody *ngIf="blocks$ | async as blocks; else blocksSkeleton">
               <tr *ngFor="let block of blocks; let i = index; trackBy: trackByBlock">
                 <td class="table-cell-height" ><a [routerLink]="['/block' | relativeUrl, block.id]" [state]="{ data: { block: block } }">{{ block.height }}</a></td>
+                <td class="table-cell-pool">
+                  <a *ngIf="block.extras?.pool?.slug; else unknownPool" class="pool-cell" [routerLink]="['/mining/pool' | relativeUrl, block.extras.pool.slug]">
+                    <img [src]="'/resources/mining-pools/' + block.extras.pool.slug + '.svg'" alt="" width="20" height="20" loading="lazy">
+                    <span>{{ block.extras.pool.name }}</span>
+                  </a>
+                  <ng-template #unknownPool><span class="text-muted">-</span></ng-template>
+                </td>
                 <td class="table-cell-mined" ><app-time kind="since" [time]="block.timestamp" [fastRender]="true" [showTooltip]="true"></app-time></td>
                 <td class="table-cell-transaction-count">{{ block.tx_count | number }}</td>
-                <td class="table-cell-size">
-                  <div class="progress" role="progressbar"
-                    [attr.aria-label]="'Block ' + block.height + ' size'"
-                    [attr.aria-valuenow]="(block.weight / stateService.env.BLOCK_WEIGHT_UNITS) * 100"
-                    aria-valuemin="0" aria-valuemax="100">
-                    <div class="progress-bar progress-mempool {{ network$ | async }}" [ngStyle]="{'width': (block.weight / stateService.env.BLOCK_WEIGHT_UNITS)*100 + '%' }">&nbsp;</div>
-                    <div class="progress-text" [innerHTML]="block.size | bytes: 2"></div>
-                  </div>
-                </td>
               </tr>
             </tbody>
           </table>
@@ -281,9 +281,9 @@
   <tbody>
     <tr *ngFor="let i of [1,2,3,4,5,6]">
       <td class="table-cell-height"><div class="skeleton-loader skeleton-loader-transactions"></div> </td>
+      <td class="table-cell-pool"><div class="skeleton-loader skeleton-loader-transactions"></div></td>
       <td class="table-cell-mined"><div class="skeleton-loader skeleton-loader-transactions"></div></td>
       <td class="table-cell-transaction-count"><div class="skeleton-loader skeleton-loader-transactions"></div></td>
-      <td class="table-cell-size"><div class="skeleton-loader skeleton-loader-transactions"></div></td>
     </tr>
   </tbody>
 </ng-template>

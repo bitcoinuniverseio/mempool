@@ -193,26 +193,35 @@
   .table-cell-height {
     width: 15%;
   }
+  .table-cell-pool {
+    width: 38%;
+    max-width: 0;
+  }
   .table-cell-mined {
-    width: 35%;
+    width: 27%;
     text-align: left;
+    color: var(--u-text-secondary);
   }
   .table-cell-transaction-count {
-    display: none;
     text-align: right;
     width: 20%;
-    display: table-cell;
+    font-variant-numeric: tabular-nums;
   }
-  .table-cell-size {
-    display: table-cell;
-    text-align: center;
-    width: 30%;
-    @media (min-width: 768px) {
-      display: none;
-    }
-    @media (min-width: 992px) {
-      display: table-cell;
-    }
+  .pool-cell {
+    align-items: center;
+    color: var(--u-text-primary);
+    display: inline-flex;
+    gap: 8px;
+    max-width: 100%;
+    text-decoration: none;
+
+    img { border-radius: 5px; flex: none; }
+    span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    &:hover, &:focus-visible { color: var(--u-brand); }
+  }
+  @media (max-width: 479px) {
+    .table-cell-mined { display: none; }
+    .table-cell-pool { width: 50%; }
   }
 }
 
@@ -548,6 +557,21 @@
   display: flex;
   flex-wrap: wrap;
   margin-bottom: var(--u-space-3);
+}
+
+// A two-colour key for the arrivals chart, read at a glance.
+.panel-legend {
+  align-items: center;
+  color: var(--u-text-muted);
+  display: inline-flex;
+  flex-wrap: wrap;
+  font-size: var(--u-text-xs);
+  gap: 6px 8px;
+  margin-left: auto;
+
+  .legend-dot { border-radius: 50%; display: inline-block; height: 8px; width: 8px; }
+  .legend-dot.ok { background: var(--u-chart-4); }
+  .legend-dot.busy { background: var(--u-chart-1); margin-left: 6px; }
 }
 
 .panel-title {

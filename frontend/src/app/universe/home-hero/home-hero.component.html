@@ -1,17 +1,26 @@
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-inner">
+  <div class="hero-inner" *ngIf="stats$ | async as s">
     <div class="hero-copy">
-      <h1 class="hero-title" id="hero-title" i18n="home.hero.title">See Bitcoin move, live.</h1>
-      <p class="hero-lede" i18n="home.hero.lede">Blocks, fees, transactions and assets in one fast explorer.</p>
+      <a class="hero-live" [routerLink]="s.height ? ['/block', s.height] : '/blocks'">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span i18n="home.hero.live">Live</span>
+        <span class="hero-live-sep" aria-hidden="true"></span>
+        <ng-container *ngIf="s.height !== null; else dash"><ng-container i18n="home.hero.block">Block</ng-container>&nbsp;{{ s.height | number }}</ng-container>
+      </a>
 
-      <ul class="hero-chains" aria-label="Chains">
-        <li *ngFor="let chain of chains; trackBy: trackByLabel">
-          <a class="chain-chip" [routerLink]="chain.link" [class.active]="chain.id === 'bitcoin'">
-            <img [src]="chain.logo" alt="" width="22" height="22" decoding="async">
-            <span>{{ chain.name }}</span>
-          </a>
-        </li>
-      </ul>
+      <h1 class="hero-title" id="hero-title"><ng-container i18n="home.hero.title.a">Every block,</ng-container> <span class="hero-accent" i18n="home.hero.title.b">live.</span></h1>
+      <p class="hero-lede" i18n="home.hero.lede">Search any transaction, address or block.</p>
+
+      <div class="hero-cta">
+        <a class="cta cta-primary" [routerLink]="s.height ? ['/block', s.height] : '/blocks'">
+          <span i18n="home.hero.cta.latest">See the latest block</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="cta cta-ghost" routerLink="/portfolio">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>
+          <span i18n="home.hero.cta.portfolio">Track a wallet</span>
+        </a>
+      </div>
 
       <div class="hero-try">
         <span class="hero-try-label" i18n="home.hero.try">Try</span>
@@ -23,47 +32,64 @@
           {{ ex.label }}
         </a>
       </div>
+
+      <ul class="hero-chains" aria-label="Chains">
+        <li *ngFor="let chain of chains; trackBy: trackByLabel">
+          <a class="chain-chip" [routerLink]="chain.link" [class.active]="chain.id === 'bitcoin'" [attr.aria-current]="chain.id === 'bitcoin' ? 'page' : null">
+            <img [src]="chain.logo" alt="" width="22" height="22" decoding="async">
+            <span>{{ chain.name }}</span>
+          </a>
+        </li>
+      </ul>
     </div>
 
-    <dl class="hero-stats" *ngIf="stats$ | async as s">
-      <div class="stat">
-        <dt><span class="live-dot" aria-hidden="true"></span><ng-container i18n="home.hero.height">Latest block</ng-container></dt>
-        <dd>
-          <ng-container *ngIf="s.height !== null; else dash">
-            <a *ngFor="let h of [s.height]" class="tick" [routerLink]="['/block', h]">{{ h | number }}</a>
-            <a *ngIf="s.pool" class="stat-pool" [routerLink]="['/mining/pool', s.pool.slug]" [attr.title]="s.pool.name">
-              <img [src]="'/resources/mining-pools/' + s.pool.slug + '.svg'" alt="" width="16" height="16" decoding="async">
-              <span>{{ s.pool.name }}</span>
-              <span *ngIf="s.minutesAgo !== null" class="stat-age">{{ s.minutesAgo < 1 ? 'now' : s.minutesAgo + ' min' }}</span>
+    <!-- The product's one idea, drawn with live numbers: transactions wait,
+         a block forms (the open square of the mark), then it settles (the
+         solid square) under the pool that mined it. -->
+    <figure class="flow" aria-label="How a block forms, live" i18n-aria-label="home.hero.flow">
+      <a class="flow-stage flow-wait" routerLink="/mempool-block/0">
+        <span class="flow-drops" aria-hidden="true">
+          <span *ngFor="let d of drops" class="drop" [style.--i]="d"></span>
+        </span>
+        <span class="flow-label">
+          <strong *ngIf="s.unconfirmed !== null; else dash">{{ s.unconfirmed | number }}</strong>
+          <span i18n="home.hero.flow.waiting">waiting</span>
+        </span>
+      </a>
+
+      <a class="flow-stage flow-forming" routerLink="/mempool-block/0">
+        <span class="forming" aria-hidden="true">
+          <span *ngFor="let c of cells" class="cell" [style.background]="c.colour" [style.animation-delay]="c.delay"></span>
+        </span>
+        <span class="flow-label">
+          <strong *ngIf="s.fee !== null; else dash">{{ s.fee | number: '1.0-1' }} <small>sat/vB</small></strong>
+          <span i18n="home.hero.flow.next">next block</span>
+        </span>
+      </a>
+
+      <div class="flow-stage flow-settled">
+        <ol class="settled" aria-label="Latest blocks" i18n-aria-label="home.hero.flow.latest">
+          <li *ngFor="let b of s.settled; let i = index; trackBy: trackByHeight" [class.newest]="i === 0">
+            <a [routerLink]="['/block', b.height]" class="settled-block" [attr.title]="b.poolName">
+              <img *ngIf="b.poolSlug" [src]="'/resources/mining-pools/' + b.poolSlug + '.svg'" alt="" width="20" height="20" decoding="async">
+              <span class="settled-h">{{ b.height | number }}</span>
             </a>
-          </ng-container>
-        </dd>
+          </li>
+        </ol>
+        <span class="flow-label" *ngIf="s.settled[0] as top">
+          <a class="flow-pool" *ngIf="top.poolSlug; else noPool" [routerLink]="['/mining/pool', top.poolSlug]">{{ top.poolName }}</a>
+          <ng-template #noPool><span i18n="home.hero.flow.mined">mined</span></ng-template>
+          <span *ngIf="top.minutesAgo !== null">{{ top.minutesAgo < 1 ? 'just now' : top.minutesAgo + ' min ago' }}</span>
+        </span>
       </div>
-      <div class="stat">
-        <dt i18n="home.hero.fee">Fast fee</dt>
-        <dd>
-          <ng-container *ngIf="s.fee !== null; else dash">{{ s.fee | number: '1.0-1' }} <small>sat/vB</small></ng-container>
-        </dd>
-      </div>
-      <div class="stat">
-        <dt i18n="home.hero.unconfirmed">Unconfirmed</dt>
-        <dd>
-          <a *ngIf="s.unconfirmed !== null; else dash" routerLink="/mempool-block/0">{{ s.unconfirmed | number }}</a>
-        </dd>
-      </div>
-      <div class="stat">
-        <dt i18n="home.hero.difficulty">Next difficulty</dt>
-        <dd>
-          <ng-container *ngIf="s.difficultyChange !== null; else dash">
-            <a class="trend" routerLink="/mining" [class.up]="s.difficultyChange > 0" [class.down]="s.difficultyChange < 0">
-              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path [attr.d]="s.difficultyChange >= 0 ? 'M12 5l8 12H4z' : 'M12 19L4 7h16z'"/></svg>
-              {{ (s.difficultyChange > 0 ? '+' : '') }}{{ s.difficultyChange | number: '1.2-2' }}%
-            </a>
-            <small *ngIf="s.retargetAt" class="stat-sub">{{ s.retargetAt | date: 'MMM d' }}</small>
-          </ng-container>
-        </dd>
-      </div>
-    </dl>
+
+      <figcaption class="flow-foot">
+        <a *ngIf="s.difficultyChange !== null" class="trend" routerLink="/mining" [class.up]="s.difficultyChange > 0" [class.down]="s.difficultyChange < 0">
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path [attr.d]="s.difficultyChange >= 0 ? 'M12 5l8 12H4z' : 'M12 19L4 7h16z'"/></svg>
+          <ng-container i18n="home.hero.difficulty">Difficulty</ng-container>&nbsp;{{ (s.difficultyChange > 0 ? '+' : '') }}{{ s.difficultyChange | number: '1.2-2' }}%<ng-container *ngIf="s.retargetAt">&nbsp;·&nbsp;{{ s.retargetAt | date: 'MMM d' }}</ng-container>
+        </a>
+      </figcaption>
+    </figure>
   </div>
 
   <ul class="hero-why" aria-label="What you can do here" i18n-aria-label="home.hero.why">

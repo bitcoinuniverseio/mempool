@@ -474,3 +474,66 @@ h2 {
   50% { background-color: var(--u-brand); box-shadow: var(--u-brand-hover) 0px 0px 18px -2px;}
   100% { background-color: var(--u-brand); box-shadow: var(--u-brand-hover) 0px 0px 12px -2px; }
 }
+
+// A block's coinbase: newly created coins, plus whatever message the miner
+// wrote. Short tags like "/F2Pool/" read as a quote; the genesis headline
+// gets room to be read instead of a clipped badge.
+.coinbase-label {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.coinbase-dot {
+  background: var(--u-gradient-brand);
+  border-radius: 50%;
+  display: inline-block;
+  height: 10px;
+  width: 10px;
+}
+
+.coinbase-note {
+  border-left: 3px solid var(--u-brand-border);
+  color: var(--u-text-secondary);
+  display: block;
+  font-size: 0.85rem;
+  font-style: italic;
+  line-height: 1.35;
+  margin-top: 6px;
+  max-width: 34ch;
+  overflow-wrap: anywhere;
+  padding: 2px 0 2px 10px;
+  quotes: "\201C" "\201D";
+}
+
+// Quiet controls. A list can hold dozens of transactions, so the per-row
+// total and "Show all" are soft pills instead of solid pink slabs: the
+// colour stays for the one figure that matters, the amount.
+.more-btn {
+  background: transparent;
+  border: 1px solid var(--u-brand-border);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-brand);
+  font-weight: 600;
+  min-height: 32px;
+  padding: 0 14px;
+
+  &:hover, &:focus-visible { background: var(--u-brand-subtle); color: var(--u-brand); }
+}
+
+.total-btn {
+  background: var(--u-brand-subtle);
+  border: 0;
+  border-radius: var(--u-radius-pill);
+  color: var(--u-brand);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  min-height: 32px;
+  padding: 0 14px;
+
+  &:hover, &:focus-visible { background: var(--u-brand-border); color: var(--u-brand-active); }
+
+  &.total-in { background: var(--u-state-proven-surface); color: var(--u-state-proven); }
+  &.total-out { background: var(--u-state-unavailable-surface); color: var(--u-state-unavailable); }
+}

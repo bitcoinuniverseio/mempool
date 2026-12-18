@@ -87,7 +87,7 @@
                 }
                 <td class="address-cell">
                   <div [ngSwitch]="true">
-                    <ng-container *ngSwitchCase="vin.is_coinbase"><span i18n="transactions-list.coinbase">Coinbase</span><ng-template [ngIf]="network !== 'liquid' && network !== 'liquidtestnet'">&nbsp;<span i18n="transactions-list.newly-generated-coins">(Newly Generated Coins)</span></ng-template>@if (vin.scriptsig | readableText; as tag) {<br /><a placement="bottom" [ngbTooltip]="tag"><span class="badge badge-secondary scriptmessage longer">{{ tag }}</span></a>}</ng-container>
+                    <ng-container *ngSwitchCase="vin.is_coinbase"><span class="coinbase-label"><span class="coinbase-dot" aria-hidden="true"></span><span i18n="transaction.new-coins">New coins</span></span>@if (vin.scriptsig | readableText; as tag) {<q class="coinbase-note" [title]="tag">{{ tag }}</q>}</ng-container>
                     <ng-container *ngSwitchCase="vin.is_pegin">
                       <span i18n="transactions-list.peg-in">Peg-in</span>
                     </ng-container>
@@ -308,7 +308,7 @@
             </ng-template>
             <tr *ngIf="tx.vin.length > getVinLimit(tx)">
               <td [attr.colspan]="tx['_showSignatures'] ? 4 : 3" class="text-center">
-                <button class="btn btn-sm btn-primary mt-2" (click)="showMoreInputs(tx)">
+                <button class="btn btn-sm more-btn mt-2" (click)="showMoreInputs(tx)">
                   <span *ngIf="getVinLimit(tx, true) >= tx.vin.length; else showMoreInputsLabel" i18n="show-all">Show all</span>
                   <ng-template #showMoreInputsLabel>
                     <span i18n="show-more">Show more</span>
@@ -511,7 +511,7 @@
             </ng-template>
             <tr *ngIf="tx.vout.length > getVoutLimit(tx)">
               <td [attr.colspan]="3" class="text-center">
-                <button class="btn btn-sm btn-primary mt-2" (click)="showMoreOutputs(tx)">
+                <button class="btn btn-sm more-btn mt-2" (click)="showMoreOutputs(tx)">
                   <span *ngIf="getVoutLimit(tx, true) >= tx.vout.length; else showMoreOutputsLabel" i18n="show-all">Show all</span>
                   <ng-template #showMoreOutputsLabel>
                     <span i18n="show-more">Show more</span>
@@ -547,14 +547,14 @@
         <ng-container *ngIf="showConfirmations && latestBlock$ | async as latestBlock">
           <app-confirmations [chainTip]="latestBlock?.height" [height]="tx?.status?.block_height" [buttonClass]="(!tx.status?.confirmed && acceleratedTxids) ? 'mt-2 confirmation-compact' : 'mt-2'"></app-confirmations>
         </ng-container>
-        <button *ngIf="addresses.length === 0; else viewingAddress" type="button" class="btn btn-sm btn-primary mt-2 ml-2" (click)="switchCurrency()">
+        <button *ngIf="addresses.length === 0; else viewingAddress" type="button" class="btn btn-sm total-btn mt-2 ml-2" (click)="switchCurrency()">
           <ng-template [ngIf]="(network === 'liquid' || network === 'liquidtestnet') && haveBlindedOutputValues(tx)" [ngIfElse]="defaultAmount" i18n="shared.confidential">Confidential</ng-template>
           <ng-template #defaultAmount>
             <app-amount [blockConversion]="tx.price" [satoshis]="getTotalTxOutput(tx)"></app-amount>
           </ng-template>
         </button>
         <ng-template #viewingAddress>
-          <button type="button" class="btn btn-sm mt-2 ml-2" (click)="switchCurrency()" [ngClass]="{'btn-success': tx['addressValue'] >= 0, 'btn-danger': tx['addressValue'] < 0}">
+          <button type="button" class="btn btn-sm total-btn mt-2 ml-2" (click)="switchCurrency()" [ngClass]="{'total-in': tx['addressValue'] >= 0, 'total-out': tx['addressValue'] < 0}">
             <app-amount [blockConversion]="tx.price" [satoshis]="tx['addressValue']" [addPlus]="true"></app-amount>
           </button>
         </ng-template>
