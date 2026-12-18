@@ -107,7 +107,6 @@ export function discoverFrontendRoutes(repoRoot) {
     join(repoRoot, 'frontend', 'src', 'app', 'master-page.module.ts'),
     join(repoRoot, 'frontend', 'src', 'app', 'app-routing.module.ts'),
     join(repoRoot, 'frontend', 'src', 'app', 'universe', 'universe-routing.module.ts'),
-    join(repoRoot, 'frontend', 'src', 'app', 'universe', 'anima', 'anima.routes.ts'),
   ];
 
   const declared = [];

@@ -137,11 +137,11 @@ describe('readObjectRows', () => {
 
   it('falls back through the identity aliases per authority', () => {
     const rows = readObjectRows([
-      { artifact_id: 'patina:0:0', status: 'ALIVE' },
+      { artifact_id: 'artifact:0:0', status: 'ALIVE' },
       { worldId: 'w-1' },
       { objectKey: 'aa'.repeat(32) },
     ]);
-    expect(rows.map((row) => row.id)).toEqual(['patina:0:0', 'w-1', 'aa'.repeat(32)]);
+    expect(rows.map((row) => row.id)).toEqual(['artifact:0:0', 'w-1', 'aa'.repeat(32)]);
   });
 
   it('keeps an unnamed record rather than inventing columns', () => {
