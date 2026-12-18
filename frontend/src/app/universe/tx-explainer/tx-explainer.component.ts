@@ -115,19 +115,51 @@ function formatScriptTypeLabel(raw?: string): string {
   styles: [`
     .tx-explainer-card {
       margin: 1rem 0;
-      padding: 1rem 1.15rem;
-      border: 1px solid var(--u-border);
-      border-radius: var(--u-radius-md);
-      background: var(--u-surface-raised);
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--u-brand-border);
+      border-radius: var(--u-radius-lg);
+      background:
+        linear-gradient(120deg, var(--u-brand-subtle), transparent 60%),
+        var(--u-surface-raised);
     }
     .tx-explainer-head {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      align-items: flex-start;
       gap: 0.75rem;
-      flex-wrap: nowrap;
     }
+    .tx-explainer-spark {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--u-gradient-brand);
+      color: var(--u-brand-contrast);
+    }
+    .tx-explainer-body { flex: 1 1 auto; min-width: 0; }
+    .tx-explainer-kicker {
+      display: block;
+      font-size: var(--u-text-2xs);
+      font-weight: var(--u-weight-semibold);
+      letter-spacing: var(--u-eyebrow-tracking);
+      text-transform: uppercase;
+      color: var(--u-brand);
+      margin-bottom: 2px;
+    }
+    .tx-explainer-copy {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--u-text-muted);
+      cursor: pointer;
+    }
+    .tx-explainer-copy:hover, .tx-explainer-copy:focus-visible { background: var(--u-surface-hover); color: var(--u-brand); }
     .tx-explainer-title {
       font-size: var(--u-text-sm);
       font-weight: var(--u-weight-semibold);
@@ -154,10 +186,17 @@ function formatScriptTypeLabel(raw?: string): string {
   template: `
     <section class="tx-explainer-card" *ngIf="explanation as exp" aria-label="Plain-English transaction summary">
       <div class="tx-explainer-head">
-        <p class="tx-explainer-headline">{{ exp.headline }}</p>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copy(exp.plainText)"
-          [attr.aria-label]="copied ? 'Summary copied' : 'Copy summary'">
-          {{ copied ? 'Copied' : 'Copy' }}
+        <span class="tx-explainer-spark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+        </span>
+        <div class="tx-explainer-body">
+          <span class="tx-explainer-kicker">Summary</span>
+          <p class="tx-explainer-headline">{{ exp.headline }}</p>
+        </div>
+        <button type="button" class="tx-explainer-copy" (click)="copy(exp.plainText)"
+          [attr.aria-label]="copied ? 'Summary copied' : 'Copy summary'" [attr.title]="copied ? 'Copied' : 'Copy summary'">
+          <svg *ngIf="!copied" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <svg *ngIf="copied" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
         </button>
       </div>
     </section>
