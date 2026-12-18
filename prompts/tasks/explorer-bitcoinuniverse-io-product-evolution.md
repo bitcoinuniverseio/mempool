@@ -1,5 +1,13 @@
 # Universe Explorer: autonomous AI-first product evolution, integrations, and web/Chrome UX
 
+STATUS: pending
+OWNER: none
+UPDATED: 2026-12-18T17:30:00Z
+DONE: Live on explorer.bitcoinuniverse.io (idx2 gateway) as releases 67dcb1c2e, 5ab52c67c, a1095ac87 and 8bcdbb90a: plain status words (Syncing, Paused, Coming soon), official logos for every Bitcoin protocol, simpler protocol pages, ANIMA/PATINA/TANDEM removed from the UI. Backend: an SQLite index hint ended 7-13 s API stalls (backend-apis#280), a Dogecoin RPC bridge restored node and mempool health, names/bitmap/atomicals source ports fixed. 17 routes captured on desktop and mobile with no overflow.
+NEXT: Merge backend-apis#279 and #280, then redeploy the overlay from main with pre-warmed page cache. Remove anima/patina/tandem from the backend-apis registry, protocol-objects directory, Patina and ANIMA modules and ecosystem-contracts. Stand up a Dogecoin Blockbook for confirmed and address history. Deploy op20, opinscriptions and brc20 indexers; repair the atomicals-nfts tunnel (:13015 to idx1 :3014); let ord on idx1 catch up. Move protocol icons to Universe B2. Add an h1 to /mining.
+BLOCKER: none
+REF: https://github.com/bitcoinuniverseio/mempool/pull/203, https://github.com/bitcoinuniverseio/backend-apis/pull/280, https://github.com/bitcoinuniverseio/backend-apis/pull/279, https://github.com/bitcoinuniverseio/mempool/commit/8bcdbb90aa4fc72bc2757f033396c190f01f9e2c
+
 ## Task record
 
 - Product: https://explorer.bitcoinuniverse.io
@@ -954,3 +962,29 @@ Clarifications for [Wallet issue #399](https://github.com/bitcoinuniverseio/wall
 2. **External `backend-apis` / `universe-explorer-overlay` / indexer fleet (`14 OPEN` items):** `EXP-HP-001`, `EXP-HP-004`, `EXP-HP-013`, `EXP-WEB-002`, `EXP-WEB-003` (503 observers), `EXP-WEB-004`, `EXP-WEB-014` (ord lag), `EXP-WEB-019`, `EXP-WEB-021`, `EXP-WEB-029`, `EXP-WEB-032`, `EXP-WEB-039`, `EXP-WEB-045`, and Zerdinals `?cursor=`/`?order=newest` forwarding in `EXP-WEB-046`.
 3. **External Wallet Extension Approval (`8 OPEN` items):** `EXP-EXT-001..008` in `bitcoinuniverseio/wallet#399`.
 4. **Native iOS App Scope (`1 OPEN` item):** `EXP-IOS-005` (outside the `mempool` web repository).
+
+## Execution Handoff (2026-12-18 17:30 UTC, releases 67dcb1c2e to 8bcdbb90a live on idx2)
+
+### Delivered and verified live
+
+- **Plain words for status.** The directory, strip and detail pages say Syncing, Paused, Coming soon or Quiet instead of degraded, unreachable or offline. The "Offline" filter is now "Not live yet". The detail header shows one status chip and the protocol logo, and the feed panels only appear while they have something to show. (mempool 67dcb1c2e, 5ab52c67c, a1095ac87.)
+- **Logos.** Every Bitcoin registry protocol has a real mark. Witness Circles and SRC-101 use their official repository favicons. The PATINA, TANDEM and ANIMA marks that were briefly added are gone again (see below).
+- **Removed protocols.** Following the prompts AGENTS.md rule of 2026-12-18, ANIMA, PATINA and TANDEM are filtered out of the registry and source lists in the frontend API service. The ANIMA reader module, types, API methods, route, logos and product doc are deleted, and `/anima` redirects to `/protocols`. Specs: `removed-protocols.spec.ts`; 152 focused specs pass. Live check: `/protocols` (28 Bitcoin protocols) and `/` contain zero mentions of the three names in text or images; `/protocols/patina` shows "No protocol by that name". (mempool 8bcdbb90a.)
+- **API stalls (root cause).** The overlay's `activeTransactions` query picked the recency index and walked every retained Dogecoin mempool row. That blocked the event loop for 7-13 s about every 14 s. An `INDEXED BY explorer_mempool_transactions_active` hint brought it to 2-4 ms and overlay CPU from 100% to 2%. Hot patched on idx2 and proposed in backend-apis#280 with a spec that fails without the fix.
+- **Dogecoin health.** Dogecoin Core on idx2 moved to cookie auth on 127.0.0.1:22598 on Dec 12, while the overlay still called 127.0.0.1:22566. The new `universe-dogecoin-explorer-rpc-bridge.service` listens on 22566, checks the overlay's credential, allows only read methods plus broadcast, and forwards with the node cookie. It exits on an upstream 401 so systemd reloads a rotated cookie. Source: `production/linux/universe-dogecoin-explorer-rpc-bridge.*` (mempool 9cd9521a9). `/dogecoin` now shows node Synced at the live tip and pending coverage Ready, up from "Status unknown, last observed 10 days ago".
+- **Source ports.** In overlay.env, index-names moved to :3221, index-bitmap to :3220 and index-atomicals to :3043 (all were stale). The unreachable index-anima source was dropped. Backups: `overlay.env.bak-20261218-ports` and `.bak-20261218-removed`.
+- **Evidence.** Deployed config.js carries 8bcdbb90aa4fc72bc2757f033396c190f01f9e2c. 17 routes were captured on desktop-light and mobile-dark with zero horizontal overflow. `/pulse` turns live (6 checked within 25 s), `/mining` reward stats are filled, and `/protocols` and `/dogecoin` load fully. This closes `prompts/tasks/2026-12-18-xloop-pulse-502-protocols-dogecoin-hangs.md`.
+
+### Incident during this pass
+
+API calls failed from about 17:01 to 17:05 and 17:10 to 17:14 UTC during overlay restarts. A cold start now takes about 100 s, because idx2's disk is saturated by the ord-dogecoin reindex and loading node_modules from a cold page cache took 253 s. A hot patch that deleted patina/tandem/anima from the overlay registry also crash-looped: `assertProtocolObjectsRoutesResolvable` still names patina. That patch was reverted and the overlay is healthy. Before any future overlay restart, pre-read `/opt/universe-explorer/current-overlay/{dist,node_modules,packages}` into page cache, and remove protocols in backend-apis source, never by editing the dist registry.
+
+### Outstanding (all agent-executable, no external blocker)
+
+1. Merge backend-apis#279 (bounded batch concurrency) and #280 (active-index hint), then redeploy the overlay from main.
+2. Remove anima, patina and tandem from backend-apis: the registry (derived from `@bitcoinuniverse/ecosystem-contracts` PROTOCOL_CAPABILITIES), the protocol-objects directory, the PatinaModule and the ANIMA reader. Also remove them from ecosystem-contracts.
+3. Dogecoin confirmed and address history: no Blockbook exists on idx1 or idx2, while the overlay expects one on :19138. Stand one up, or switch the authority to the synced ElectrumX on idx2 :50021.
+4. Indexers: deploy op20 (38323), opinscriptions (38324) and brc20. Repair the atomicals-nfts-and-realms tunnel (:13015 to idx1 :3014; the unified API there has hung since Dec 12, so do not kill a valid indexer). Ord 0.29 on idx1 is about 440 blocks behind and catching up.
+5. `/api/v1/universe/transactions/batch` takes about 5 s for 25 txids, because each flow fans out to slow authorities. Add per-authority deadlines.
+6. Move bundled protocol icons to the shared Universe B2 bucket through the Core media service.
+7. Add a visible h1 to `/mining`.
