@@ -93,7 +93,7 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
                 <td class="text-nowrap" [attr.title]="tmpl.observed_at_utc">{{ ago(tmpl.observed_at_utc) }}</td>
                 <td class="tmpl-more">
                   <details>
-                    <summary>More</summary>
+                    <summary><span class="d-none d-sm-inline">More</span><span class="d-sm-none" aria-hidden="true">•••</span><span class="visually-hidden d-sm-none">More</span></summary>
                     <dl class="small mb-0">
                       <dt>Template</dt><dd class="font-monospace text-break">{{ tmpl.template_id }}</dd>
                       <dt>Block</dt><dd>{{ tmpl.height | number }}</dd>
@@ -152,7 +152,7 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
     </div>
   `,
   styles: [`
-    @media (max-width: 575.98px) { .col-wide { display: none; } .table > :not(caption) > * > * { padding-inline: 0.5rem; } .tmpl-more dl { min-width: 12rem; } }
+    @media (max-width: 575.98px) { .col-wide { display: none; } .table > :not(caption) > * > * { padding-inline: 0.4rem; } .tmpl-more summary { text-decoration: none; letter-spacing: -1px; } .tmpl-more dl { min-width: 12rem; } }
     .tmpl-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--u-space-3); }
     .tmpl-more summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: var(--u-text-sm); white-space: nowrap; }
     .tmpl-more dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--u-space-2); margin-top: var(--u-space-2); min-width: 16rem; }
