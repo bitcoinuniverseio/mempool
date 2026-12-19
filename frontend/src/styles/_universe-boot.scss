@@ -9,7 +9,8 @@
   min-height: 100vh;
   min-height: 100dvh;
 
-  img {
+  .u-boot-mark {
+    color: var(--u-brand);
     animation: u-boot-breathe 1.4s ease-in-out infinite;
   }
 }
@@ -43,7 +44,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .u-boot img,
+  .u-boot .u-boot-mark,
   .u-boot-bar::after {
     animation: none;
   }
