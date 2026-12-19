@@ -10,6 +10,14 @@ const CHAINS: readonly Logo[] = [
   { src: '/resources/universe/chains/zcash.png', label: 'Zcash' },
 ];
 
+/* The pools that find most blocks, by their own marks. */
+const POOLS: readonly Logo[] = [
+  { src: '/resources/mining-pools/foundryusa.svg', label: 'Foundry USA' },
+  { src: '/resources/mining-pools/antpool.svg', label: 'AntPool' },
+  { src: '/resources/mining-pools/f2pool.svg', label: 'F2Pool' },
+  { src: '/resources/mining-pools/viabtc.svg', label: 'ViaBTC' },
+];
+
 const PROTOCOLS: readonly Logo[] = [
   { src: '/resources/universe/protocols/ordinals.svg', tile: 'dark', label: 'Ordinals' },
   { src: '/resources/universe/protocols/runes.png', tile: 'dark', label: 'Runes' },
@@ -33,18 +41,18 @@ const PROTOCOLS: readonly Logo[] = [
     <section class="features" aria-labelledby="features-title">
       <h2 id="features-title">Do more with your coins</h2>
       <div class="grid">
-        <a class="feature" routerLink="/portfolio">
+        <a class="feature" routerLink="/mining">
           <div class="stage stage-wallet" aria-hidden="true">
-            <div class="orbit">
-              <img *ngFor="let c of chains; let i = index" [src]="c.src" alt="" width="52" height="52">
+            <div class="orbit pools">
+              <img *ngFor="let p of pools" [src]="p.src" alt="" width="52" height="52" loading="lazy">
             </div>
             <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
           </div>
           <div class="copy">
-            <strong>Track a wallet</strong>
-            <span>Bitcoin, Dogecoin and Zcash in one view. Free, no account.</span>
+            <strong>Who mines blocks</strong>
+            <span>Pools, rewards and difficulty, live.</span>
           </div>
-          <span class="go">Start tracking <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <span class="go">See mining <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
 
         <a class="feature" routerLink="/protocols">
@@ -54,7 +62,7 @@ const PROTOCOLS: readonly Logo[] = [
           </div>
           <div class="copy">
             <strong>See tokens and art</strong>
-            <span>Ordinals, Runes, BRC-20 and more, read straight from the chain.</span>
+            <span>Ordinals, Runes, BRC-20 and more.</span>
           </div>
           <span class="go">Browse assets <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
@@ -71,7 +79,7 @@ const PROTOCOLS: readonly Logo[] = [
           </div>
           <div class="copy">
             <strong>Connect your AI</strong>
-            <span>Give Claude or Cursor live blockchain data in one step.</span>
+            <span>Live chain data for Claude or Cursor.</span>
           </div>
           <span class="go">Connect <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
@@ -97,6 +105,7 @@ const PROTOCOLS: readonly Logo[] = [
     .orbit { display: flex; }
     .orbit img { border: 3px solid var(--u-surface-sunken); border-radius: 50%; box-shadow: var(--u-shadow-sm); margin-left: -14px; transition: transform .25s var(--u-ease-out); }
     .orbit img:first-child { margin-left: 0; }
+    .orbit.pools img { background: var(--u-surface-raised); object-fit: contain; padding: 9px; }
     .feature:hover .orbit img { transform: translateY(-4px); }
     .feature:hover .orbit img:nth-child(2) { transition-delay: 40ms; }
     .feature:hover .orbit img:nth-child(3) { transition-delay: 80ms; }
@@ -136,4 +145,5 @@ const PROTOCOLS: readonly Logo[] = [
 export class HomeFeaturesComponent {
   readonly chains = CHAINS;
   readonly protocols = PROTOCOLS;
+  readonly pools = POOLS;
 }

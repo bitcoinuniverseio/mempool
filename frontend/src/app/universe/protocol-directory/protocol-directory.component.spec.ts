@@ -106,7 +106,7 @@ describe('ProtocolDirectoryComponent availability', () => {
   it('does not call a protocol readable when its authority is still catching up', () => {
     const stale = source({ status: 'stale', lagBlocks: '653560' });
     expect(subject.availability(readable, sourcesWith(stale))).toBe('catching-up');
-    expect(subject.availabilityLabel('catching-up')).toBe('Catching up');
+    expect(subject.availabilityLabel('catching-up')).toBe('Syncing');
     expect(subject.isLive(readable, sourcesWith(stale))).toBe(false);
   });
 

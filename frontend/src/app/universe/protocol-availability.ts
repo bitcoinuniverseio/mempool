@@ -97,7 +97,7 @@ export function protocolAvailability(
 export function availabilityLabel(availability: ProtocolAvailability): string {
   switch (availability) {
     case 'available': return $localize`:@@universe.protocols.availability-available:Live`;
-    case 'catching-up': return $localize`:@@universe.protocols.availability-catching-up:Catching up`;
+    case 'catching-up': return $localize`:@@universe.protocols.availability-catching-up:Syncing`;
     case 'degraded': return $localize`:@@universe.protocols.availability-degraded:Syncing`;
     case 'unreachable': return $localize`:@@universe.protocols.availability-unreachable:Paused`;
     case 'unconfigured': return $localize`:@@universe.protocols.availability-unconfigured:Coming soon`;
