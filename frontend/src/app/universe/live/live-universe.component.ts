@@ -39,7 +39,7 @@ type Verbose = 'off' | 'key';
 @Component({
   selector: 'app-universe-live',
   standalone: true,
-  imports: [CommonModule, AsyncPipe, DatePipe],
+  imports: [CommonModule, AsyncPipe],
   templateUrl: './live-universe.component.html',
   styleUrls: ['./live-universe.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

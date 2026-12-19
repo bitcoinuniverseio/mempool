@@ -10,7 +10,8 @@
   margin-right: 0.4em;
   vertical-align: -0.2em;
   border-radius: 24%;
-  background: var(--u-page-brand) center / cover no-repeat, var(--u-surface-raised);
+  // A white plate keeps dark marks (Bitcoin Core, LNURL) readable in dark mode.
+  background: var(--u-page-brand) center / 84% no-repeat, var(--u-logo-plate);
   box-shadow: 0 0 0 1px var(--u-border), var(--u-shadow-md);
 }
 

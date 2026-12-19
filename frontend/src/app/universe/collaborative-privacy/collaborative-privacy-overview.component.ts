@@ -16,15 +16,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <h1 class="h2 mb-1">CoinJoin</h1>
           <p class="text-muted mb-0">Mix coins with others so they cannot be traced.</p>
         </div>
-        <div class="btn-group">
-          <a [routerLink]="'/privacy/collaborative/inspect' | relativeUrl" class="btn btn-primary btn-sm">Check a CoinJoin</a>
-          <a [routerLink]="'/privacy/collaborative/coordinators' | relativeUrl" class="btn btn-outline-primary btn-sm">Coordinators</a>
-        </div>
       </div>
       <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>
 
       <!-- Navigation Tabs -->
-      <ul class="nav nav-tabs mb-4">
+      <ul class="nav nav-pills gap-2 mb-4">
         <li class="nav-item">
           <a class="nav-link active" [routerLink]="'/privacy/collaborative' | relativeUrl">Overview</a>
         </li>
