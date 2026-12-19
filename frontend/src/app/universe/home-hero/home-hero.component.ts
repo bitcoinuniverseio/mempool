@@ -47,35 +47,6 @@ export const FORMING_CELLS: readonly { readonly colour: string; readonly delay: 
     return { colour, delay: `${order * 90}ms` };
   });
 
-export interface HeroWhy {
-  readonly label: string;
-  readonly body: string;
-  readonly link: string;
-  readonly icon: 'live' | 'asset' | 'wallet' | 'agent';
-  /** Real marks that preview what is inside: protocol logos or chain logos. */
-  readonly logos?: readonly { readonly src: string; readonly tile?: 'light' | 'dark' }[];
-}
-
-export const HERO_WHY: readonly HeroWhy[] = [
-  { label: 'Blocks', body: 'Live fees and blocks', link: '/blocks', icon: 'live' },
-  {
-    label: 'Assets', body: 'Tokens and art', link: '/protocols', icon: 'asset',
-    logos: [
-      { src: '/resources/universe/protocols/ordinals.svg', tile: 'dark' },
-      { src: '/resources/universe/protocols/runes.png', tile: 'dark' },
-      { src: '/resources/universe/protocols/brc20.png', tile: 'light' },
-    ],
-  },
-  {
-    label: 'Portfolio', body: 'Free. No account.', link: '/portfolio', icon: 'wallet',
-    logos: [
-      { src: '/resources/universe/chains/bitcoin.svg' },
-      { src: '/resources/universe/chains/dogecoin.png' },
-      { src: '/resources/universe/chains/zcash.png' },
-    ],
-  },
-  { label: 'AI agents', body: 'Connect your AI', link: '/agents', icon: 'agent' },
-];
 
 /**
  * The first thing a visitor sees on the home page: what this is, the four
@@ -91,7 +62,6 @@ export const HERO_WHY: readonly HeroWhy[] = [
 })
 export class HomeHeroComponent implements OnInit {
   readonly examples = HERO_EXAMPLES;
-  readonly why = HERO_WHY;
   stats$: Observable<HeroStats>;
 
   constructor(private stateService: StateService) {}

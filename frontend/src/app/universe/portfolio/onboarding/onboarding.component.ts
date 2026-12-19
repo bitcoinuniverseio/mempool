@@ -25,6 +25,7 @@ import {
   classifyExtendedKey,
 } from '../shared/derivation';
 import type { LocalAccount, LocalPortfolio, ScriptKind } from '../stores/portfolio-model';
+import { foundCopy } from './found-copy';
 import { importCsv, importJson, type ImportEntry } from '../workspace/workspace-import';
 
 type EntryChoice =
@@ -196,7 +197,7 @@ function addressContext(address: string): { chain: string; network: string } | n
             @if (rejection(); as message) { <p class="error" role="alert">{{ message }}</p> }
             @if (validation(); as validation) { <p class="ok">{{ validation }}</p> }
             <p class="soft" i18n="@@universe.portfolio.onboarding.input-note">
-              Detection runs locally before anything is sent or stored. Rejected input is discarded immediately.
+              Checked on this device. Never paste seed words or private keys.
             </p>
             <div class="actions">
               <button type="button" class="primary" [disabled]="!valid() || saving()" (click)="save()">
@@ -437,7 +438,7 @@ export class OnboardingComponent implements OnInit {
       case 'watch-only':
         return $localize`:@@universe.portfolio.onboarding.watch-label:Extended public key or output descriptor`;
       default:
-        return $localize`:@@universe.portfolio.onboarding.address-label:Public address(es)`;
+        return $localize`:@@universe.portfolio.onboarding.address-label:Wallet addresses, one per line`;
     }
   }
 
@@ -458,7 +459,7 @@ export class OnboardingComponent implements OnInit {
       if (this.stepChoice() === 'manual') {await this.finishManual();}
       else {this.step.set('input');}
     } catch {
-      this.error.set('The encrypted vault could not be created. Check browser storage availability and retry.');
+      this.error.set('Could not lock your portfolio. Check that this browser allows storage, then try again.');
     } finally {
       this.creatingVault.set(false);
     }
@@ -488,10 +489,10 @@ export class OnboardingComponent implements OnInit {
       const context = addressContext(text);
       const recognized = context?.chain === chain && context.network === network;
       if (!recognized) {
-        this.rejection.set($localize`:@@universe.portfolio.onboarding.single-address-bad:Enter one public address on the selected chain and network. Lists and private credentials are not accepted.`);
+        this.rejection.set($localize`:@@universe.portfolio.onboarding.single-address-bad:Paste one address from the chain you picked.`);
         return;
       }
-      this.validation.set($localize`:@@universe.portfolio.onboarding.single-address-ok:Public address recognized. Nothing will be saved.`);
+      this.validation.set($localize`:@@universe.portfolio.onboarding.single-address-ok:Address found. Nothing is saved.`);
       this.valid.set(true);
       return;
     }
@@ -531,14 +532,12 @@ export class OnboardingComponent implements OnInit {
     });
     if (addresses.length === 0 || unknown.length > 0 || imported.rejected > 0) {
       this.rejection.set(
-        $localize`:@@universe.portfolio.onboarding.addresses-bad:Some entries are not recognized public addresses on a supported chain.`,
+        $localize`:@@universe.portfolio.onboarding.addresses-bad:One or more lines is not a Bitcoin, Dogecoin or Zcash address.`,
       );
       return;
     }
     this.importedEntries = imported.entries;
-    this.validation.set(
-      $localize`:@@universe.portfolio.onboarding.addresses-ok:${addresses.length}:count: address(es) recognized.`,
-    );
+    this.validation.set(foundCopy(addresses.map((address) => addressContext(address)?.chain ?? '')));
     this.valid.set(true);
   }
 

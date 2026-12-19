@@ -22,64 +22,8 @@
       <app-fees-box class="d-block"></app-fees-box>
     </section>
 
-    <!-- The signature view: the next block as it is actually being built. -->
-    <section class="panel panel-lens" aria-labelledby="panel-lens-title">
-      <div class="panel-head">
-        <h2 class="panel-title" id="panel-lens-title" i18n="dashboard.universe-lens">Next block</h2>
-        <a class="panel-link" [routerLink]="['/mempool-block/0' | relativeUrl]" i18n="dashboard.open-projected-block">Open</a>
-      </div>
-
-      <div class="lens-filters" role="radiogroup" i18n-aria-label="dashboard.lens-choose" aria-label="Choose a lens">
-        <button type="button" role="radio" class="lens-option"
-          *ngFor="let filter of lensCycle"
-          [class.selected]="filter.index === lensIndex"
-          [attr.aria-checked]="filter.index === lensIndex"
-          (click)="setFilter(filter.index)"
-          [attr.data-cy]="'lens-' + filter.index">{{ filter.name }}</button>
-      </div>
-
-      <div class="mempool-block-wrapper" *ngIf="webGlEnabled; else lensUnavailable">
-        <app-mempool-block-overview
-          [index]="0"
-          [resolution]="lensResolution"
-          [filterFlags]="lensFlags"
-          [filterMode]="lensMode"
-          [gradientMode]="gradientMode"
-        ></app-mempool-block-overview>
-      </div>
-      <ng-template #lensUnavailable>
-        <p class="panel-empty" i18n="dashboard.lens-unavailable">
-          This view is drawn with WebGL, which this browser has turned off. Every
-          transaction it would show is still listed on the projected block page.
-        </p>
-      </ng-template>
-    </section>
-
-    <!-- Difficulty lives in the hero above (it links to Mining), so it is not repeated here. -->
-
-    <!-- How much is waiting, and how fast more is arriving. -->
-    <section class="panel panel-flow" aria-labelledby="panel-flow-title">
-      <div class="panel-head">
-        <h2 class="panel-title" id="panel-flow-title" i18n="dashboard.mempool-now">New transactions</h2>
-        <span class="panel-legend" aria-hidden="true">
-          <span class="legend-dot ok"></span><span i18n="dashboard.flow.ok">Blocks keep up</span>
-          <span class="legend-dot busy"></span><span i18n="dashboard.flow.busy">Backlog grows</span>
-        </span>
-      </div>
-      <div class="mempool-graph" *ngIf="(mempoolStats$ | async) as mempoolStats">
-        <app-incoming-transactions-graph
-          [height]="incomingGraphHeight"
-          [left]="50"
-          [right]="20"
-          [data]="mempoolStats?.weightPerSecond"
-          [windowPreferenceOverride]="'2h'"
-          ></app-incoming-transactions-graph>
-      </div>
-      <p class="panel-empty" *ngIf="mempoolStatsUnavailable" i18n="dashboard.statistics-unavailable">
-        No chart history yet. Live numbers above are up to date.
-      </p>
-    </section>
-
+    <!-- What to do next, shown as pictures: a wallet, tokens and art, an AI. -->
+    <app-home-features class="panel-features"></app-home-features>
     <!-- Replacements: the clearest sign that someone is competing for space. -->
     <!-- A backend that cannot serve replacement history is logged there, never reported here: the panel falls back to recent blocks. -->
     <section class="panel panel-replacements" *ngIf="(network$ | async) !== 'liquidtestnet' && (stateService.rbfSummaryState$ | async)?.status !== 'unavailable'; else latestBlocks" aria-labelledby="panel-rbf-title">
@@ -152,10 +96,6 @@
       </section>
     </ng-template>
 
-    <!-- What else this explorer reads beyond payments. -->
-    <section class="panel panel-protocols">
-      <app-universe-protocol-strip></app-universe-protocol-strip>
-    </section>
 
     <!-- Arriving now. -->
     <section class="panel panel-recent" aria-labelledby="panel-recent-title">

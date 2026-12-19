@@ -7,6 +7,7 @@ import { catchError, timeout } from 'rxjs/operators';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { SeoService } from '@app/services/seo.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { AgentClient, MCP_URL, agentClients, firstSentence } from './agent-clients';
 
 interface ChainTile {
   key: string;
@@ -29,100 +30,164 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../product-page.scss'],
   styles: [`
-    .agents-hero { display: grid; gap: var(--u-space-3); margin-bottom: var(--u-space-5); }
-    .agents-hero h1 { margin: 0; }
-    .agents-hero p { margin: 0; color: var(--u-text-secondary); max-width: 38rem; }
-    .chain-row { display: flex; flex-wrap: wrap; gap: var(--u-space-2); }
-    .chain-chip {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      padding: 0.4rem 0.8rem 0.4rem 0.45rem; border-radius: 999px;
-      border: 1px solid var(--u-border); background: var(--u-surface-raised);
-      font-size: var(--u-text-sm); color: var(--u-text-primary);
-    }
-    .chain-chip img { width: 22px; height: 22px; border-radius: 50%; }
-    .chain-chip .height { font-variant-numeric: tabular-nums; color: var(--u-text-secondary); }
-    @media (max-width: 575.98px) { .chain-chip .height { display: none; } }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--u-text-muted, #888); flex: none; }
+    .agents-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: var(--u-space-6); margin: var(--u-space-4) 0 var(--u-space-6); }
+    .agents-hero h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 var(--u-space-3); }
+    .agents-hero h1 em { background: var(--u-gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; }
+    .agents-hero p { color: var(--u-text-secondary); font-size: var(--u-text-lg); margin: 0; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: var(--u-space-2); margin-top: var(--u-space-4); }
+    .pill { align-items: center; border-radius: 999px; display: inline-flex; font-weight: 700; gap: 8px; min-height: 48px; padding: 0 22px; text-decoration: none; transition: transform .15s ease, background-color .15s ease; }
+    .pill:hover { text-decoration: none; transform: translateY(-1px); }
+    .pill:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
+    .pill-primary { background: var(--u-brand); border: 0; color: var(--u-brand-contrast); box-shadow: var(--u-glow-brand); }
+    .pill-primary:hover { background: var(--u-brand-hover); color: var(--u-brand-contrast); }
+    .pill-ghost { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); color: var(--u-text-primary); }
+    .pill-ghost:hover { color: var(--u-text-primary); }
+
+    /* The idea in one picture: your AI asks, Universe Explorer answers from its own nodes. */
+    .flow { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 20px; box-shadow: var(--u-shadow-md); display: grid; grid-template-columns: auto minmax(24px, 1fr) auto minmax(24px, 1fr) auto; gap: var(--u-space-2); margin: 0; padding: var(--u-space-5) var(--u-space-4); }
+    .node { align-items: center; display: flex; flex-direction: column; gap: 8px; text-align: center; }
+    .node small { color: var(--u-text-secondary); font-size: var(--u-text-xs); font-weight: 600; }
+    .bubble { border-radius: 18px; display: grid; height: 64px; place-items: center; width: 64px; }
+    .bubble-ai { background: var(--u-brand-subtle); color: var(--u-brand); }
+    .bubble-ux { background: var(--u-surface-page); border: 1px solid var(--u-border); }
+    .bubble-ux img { height: 36px; width: 36px; }
+    .wire { background: var(--u-border-strong); border-radius: 2px; height: 2px; position: relative; }
+    .wire::after { animation: wire 1.6s linear infinite; background: var(--u-brand); border-radius: 50%; box-shadow: var(--u-glow-brand); content: ''; height: 6px; left: -6px; position: absolute; top: -2px; width: 6px; }
+    .wire.back::after { animation-delay: .8s; }
+    @keyframes wire { to { left: 100%; } }
+    .chains { display: grid; gap: 8px; }
+    .chain { align-items: center; background: var(--u-surface-page); border: 1px solid var(--u-border); border-radius: 999px; display: flex; gap: 8px; padding: 4px 12px 4px 4px; }
+    .chain img { border-radius: 50%; height: 26px; width: 26px; }
+    .chain .name { font-size: var(--u-text-sm); font-weight: 600; }
+    .chain .height { color: var(--u-text-secondary); font-size: var(--u-text-xs); font-variant-numeric: tabular-nums; margin-left: auto; }
+    .dot { background: var(--u-text-muted); border-radius: 50%; flex: none; height: 8px; width: 8px; }
     .dot.on { background: var(--u-state-proven); box-shadow: 0 0 0 3px var(--u-state-proven-surface); }
     .dot.slow { background: var(--u-state-partial); }
-    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--u-space-3); margin-bottom: var(--u-space-5); }
-    .tile {
-      display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 0.25rem 0.85rem;
-      padding: 1rem; min-height: 84px; border-radius: var(--u-radius-md);
-      border: 1px solid var(--u-border); background: var(--u-surface-raised);
-      color: var(--u-text-primary); text-decoration: none;
-      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
-    }
-    .tile:hover, .tile:focus-visible { transform: translateY(-2px); border-color: var(--u-accent, #f7931a); box-shadow: 0 6px 20px rgba(0,0,0,.12); color: var(--u-text-primary); text-decoration: none; }
-    .tile .icon {
-      grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
-      background: rgba(247,147,26,.12); color: #f7931a; font-size: 1.1rem;
-    }
-    .tile strong { font-size: var(--u-text-base); line-height: 1.2; }
-    .tile span { font-size: var(--u-text-sm); color: var(--u-text-secondary); line-height: 1.3; }
-    .quick { border: 1px solid var(--u-border); border-radius: var(--u-radius-md); background: var(--u-surface-raised); overflow: hidden; margin-bottom: var(--u-space-4); }
-    .quick-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--u-border); }
-    .quick-head h2 { font-size: var(--u-text-base); margin: 0; }
-    .quick pre {
-      margin: 0; padding: 1rem; background: var(--u-surface-inset); color: var(--u-text-primary);
-      font-size: var(--u-text-xs); white-space: pre-wrap; overflow-wrap: anywhere;
-    }
-    .copy-btn { min-height: 36px; min-width: 88px; border-radius: 999px; }
-    details.rules { border: 1px solid var(--u-border); border-radius: var(--u-radius-md); padding: 0.75rem 1rem; background: var(--u-surface-raised); }
+
+    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin-bottom: var(--u-space-4); overflow: hidden; scroll-margin-top: 120px; }
+    .card-head { align-items: center; display: flex; flex-wrap: wrap; gap: var(--u-space-3); justify-content: space-between; padding: var(--u-space-4) var(--u-space-4) 0; }
+    .card-head h2 { font-size: var(--u-text-lg); font-weight: 700; margin: 0; }
+    .tabs { background: var(--u-surface-sunken); border-radius: 999px; display: inline-flex; gap: 2px; max-width: 100%; overflow-x: auto; padding: 3px; scrollbar-width: none; }
+    .tabs button { background: none; border: 0; border-radius: 999px; color: var(--u-text-secondary); flex: none; font-size: var(--u-text-sm); font-weight: 600; min-height: 36px; padding: 0 14px; }
+    .tabs button[aria-selected='true'] { background: var(--u-surface-raised); box-shadow: var(--u-shadow-sm); color: var(--u-text-primary); }
+    .tabs button:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 1px; }
+    .card-body { padding: var(--u-space-4); }
+    .steps { color: var(--u-text-secondary); counter-reset: s; display: grid; gap: 6px; list-style: none; margin: 0 0 var(--u-space-3); padding: 0; }
+    .steps li { align-items: center; display: flex; gap: 10px; }
+    .steps li::before { align-items: center; background: var(--u-brand-subtle); border-radius: 50%; color: var(--u-brand); content: counter(s); counter-increment: s; display: inline-flex; flex: none; font-size: 12px; font-weight: 700; height: 22px; justify-content: center; width: 22px; }
+    .code { align-items: flex-start; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: flex; gap: var(--u-space-2); padding: var(--u-space-3); }
+    .code pre { color: var(--u-text-primary); flex: 1; font-family: var(--u-font-data); font-size: var(--u-text-xs); margin: 0; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .copy { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: 999px; color: var(--u-text-primary); flex: none; font-size: var(--u-text-sm); font-weight: 600; min-height: 36px; padding: 0 14px; }
+    .copy.done { border-color: var(--u-state-proven-border); color: var(--u-state-proven); }
+
+    .try-btn { background: var(--u-brand); border: 0; color: var(--u-brand-contrast); }
+    .try-btn[disabled] { opacity: .7; }
+    .live-tag { background: var(--u-state-proven-surface); border: 1px solid var(--u-state-proven-border); border-radius: 999px; color: var(--u-state-proven); font-size: var(--u-text-xs); font-weight: 700; padding: 2px 10px; }
+    .tools { display: grid; gap: 8px; list-style: none; margin: var(--u-space-3) 0 0; padding: 0; }
+    .tools li { animation: pop .25s var(--u-ease-out) both; background: var(--u-surface-page); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); padding: 10px 14px; }
+    .tools li:nth-child(2) { animation-delay: .06s; }
+    .tools code { color: var(--u-brand); font-weight: 700; }
+    .tools span { color: var(--u-text-secondary); display: block; font-size: var(--u-text-sm); }
+    .fail { color: var(--u-state-unavailable); margin: var(--u-space-3) 0 0; }
+    @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .links { display: flex; flex-wrap: wrap; gap: var(--u-space-2); margin-bottom: var(--u-space-4); }
+    .links a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 999px; color: var(--u-text-primary); display: inline-flex; font-size: var(--u-text-sm); font-weight: 600; gap: 8px; min-height: 40px; padding: 0 14px; text-decoration: none; }
+    .links a:hover { border-color: var(--u-brand-border); color: var(--u-text-primary); text-decoration: none; }
+    .links fa-icon { color: var(--u-brand); }
+    details.rules { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); padding: 0.75rem 1rem; }
     details.rules summary { cursor: pointer; font-weight: var(--u-weight-medium); min-height: 28px; }
-    details.rules ul { margin: 0.75rem 0 0; padding-left: 1.1rem; color: var(--u-text-secondary); font-size: var(--u-text-sm); }
+    details.rules ul { color: var(--u-text-secondary); font-size: var(--u-text-sm); margin: 0.75rem 0 0; padding-left: 1.1rem; }
     details.rules li + li { margin-top: 0.35rem; }
-    @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
+
+    @media (max-width: 991.98px) { .agents-hero { grid-template-columns: 1fr; gap: var(--u-space-4); } }
+    @media (max-width: 575.98px) {
+      .flow { grid-template-columns: 1fr; justify-items: center; padding: var(--u-space-4) var(--u-space-3); }
+      .wire { height: 22px; width: 2px; }
+      .wire::after { animation-name: wire-down; left: -2px; top: -6px; }
+      .chains { width: 100%; }
+      .card-head { padding: var(--u-space-3) var(--u-space-3) 0; }
+      .card-body { padding: var(--u-space-3); }
+      .tabs button { padding: 0 10px; }
+    }
+    @keyframes wire-down { to { top: 100%; } }
+    @media (prefers-reduced-motion: reduce) { .wire::after, .tools li { animation: none; } .pill { transition: none; } .pill:hover { transform: none; } }
   `],
   template: `
     <div class="container-xl product-page">
       <header class="agents-hero">
-        <h1>Agents</h1>
-        <p>Read Bitcoin, Dogecoin and Zcash from your own agent. No keys, no account.</p>
-        <div class="chain-row" role="status" aria-live="polite">
-          <span class="chain-chip" *ngFor="let c of tiles">
-            <img [src]="c.logo" alt="" width="22" height="22">
-            {{ c.name }}
-            <span class="height" *ngIf="c.height">{{ c.height | number }}</span>
-            <span class="dot" [class.on]="c.ready === true" [class.slow]="c.ready === false"
-                  [attr.aria-label]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"
-                  [attr.title]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"></span>
-          </span>
+        <div>
+          <h1>Give your AI <em>live blockchain data</em>.</h1>
+          <p>Bitcoin, Dogecoin and Zcash. No keys. No account.</p>
+          <div class="hero-actions">
+            <a class="pill pill-primary" href="#connect" (click)="scrollTo($event, 'connect')">Connect in one step</a>
+            <button type="button" class="pill pill-ghost" (click)="tryIt(); scrollTo($event, 'try')">Try it now</button>
+          </div>
         </div>
+
+        <figure class="flow" aria-label="Your AI asks Universe Explorer, which reads its own Bitcoin, Dogecoin and Zcash nodes">
+          <div class="node">
+            <span class="bubble bubble-ai" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>
+            </span>
+            <small>Your AI</small>
+          </div>
+          <span class="wire" aria-hidden="true"></span>
+          <div class="node">
+            <span class="bubble bubble-ux" aria-hidden="true"><img src="/resources/universe/universe-mark.svg" alt="" width="36" height="36"></span>
+            <small>Universe Explorer</small>
+          </div>
+          <span class="wire back" aria-hidden="true"></span>
+          <div class="chains" role="status" aria-live="polite">
+            <span class="chain" *ngFor="let c of tiles">
+              <img [src]="c.logo" alt="" width="26" height="26">
+              <span class="name">{{ c.name }}</span>
+              <span class="height" *ngIf="c.height">{{ c.height | number }}</span>
+              <span class="dot" [class.on]="c.ready === true" [class.slow]="c.ready === false"
+                    [attr.aria-label]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"
+                    [attr.title]="c.ready === null ? 'Checking' : (c.ready ? 'Live' : 'Catching up')"></span>
+            </span>
+          </div>
+        </figure>
       </header>
 
-      <nav class="tiles" aria-label="Agent resources">
-        <a class="tile" href="/AGENTS.md" target="_blank" rel="noopener">
-          <span class="icon"><fa-icon [icon]="['fas', 'robot']" [fixedWidth]="true"></fa-icon></span>
-          <strong>AGENTS.md</strong><span>How agents should use this site</span>
-        </a>
-        <a class="tile" href="/llms.txt" target="_blank" rel="noopener">
-          <span class="icon"><fa-icon [icon]="['fas', 'list']" [fixedWidth]="true"></fa-icon></span>
-          <strong>llms.txt</strong><span>Every public page and endpoint</span>
-        </a>
-        <a class="tile" href="/openapi.json" target="_blank" rel="noopener">
-          <span class="icon"><fa-icon [icon]="['fas', 'code']" [fixedWidth]="true"></fa-icon></span>
-          <strong>OpenAPI</strong><span>Full API schema</span>
-        </a>
-        <a class="tile" [routerLink]="'/data' | relativeUrl">
-          <span class="icon"><fa-icon [icon]="['fas', 'rocket']" [fixedWidth]="true"></fa-icon></span>
-          <strong>MCP Playground</strong><span>Try tools in your browser</span>
-        </a>
-        <a class="tile" [routerLink]="'/docs/api/rest' | relativeUrl">
-          <span class="icon"><fa-icon [icon]="['fas', 'book']" [fixedWidth]="true"></fa-icon></span>
-          <strong>REST docs</strong><span>Examples for every endpoint</span>
-        </a>
-      </nav>
-
-      <section class="quick" aria-labelledby="quick-title">
-        <div class="quick-head">
-          <h2 id="quick-title">Quickstart</h2>
-          <button type="button" class="btn btn-sm btn-primary copy-btn" (click)="copy(mcpSnippet)">
-            {{ copied ? 'Copied' : 'Copy' }}
-          </button>
+      <section class="card" id="connect" aria-labelledby="connect-title">
+        <div class="card-head">
+          <h2 id="connect-title">Connect</h2>
+          <div class="tabs" role="tablist" aria-label="Where you use AI">
+            <button *ngFor="let t of clients" type="button" role="tab" [attr.aria-selected]="t.id === client.id" (click)="pick(t)">{{ t.label }}</button>
+          </div>
         </div>
-        <pre class="mono">{{ mcpSnippet }}</pre>
+        <div class="card-body" role="tabpanel" [attr.aria-label]="client.label">
+          <ol class="steps"><li *ngFor="let step of client.steps">{{ step }}</li></ol>
+          <div class="code">
+            <pre>{{ client.code }}</pre>
+            <button type="button" class="copy" [class.done]="copied === client.id" (click)="copy(client.code, client.id)">{{ copied === client.id ? 'Copied' : 'Copy' }}</button>
+          </div>
+        </div>
       </section>
+
+      <section class="card" id="try" aria-labelledby="try-title">
+        <div class="card-head">
+          <h2 id="try-title">Try it now</h2>
+          <span class="live-tag" *ngIf="tools?.length">Live response · {{ took | number }} ms</span>
+        </div>
+        <div class="card-body" aria-live="polite">
+          <button type="button" class="pill try-btn" [disabled]="trying" (click)="tryIt()">{{ trying ? 'Asking…' : (tools ? 'Ask again' : 'Ask the server what it can do') }}</button>
+          <ul class="tools" *ngIf="tools?.length">
+            <li *ngFor="let t of tools"><code>{{ t.name }}</code><span>{{ t.description }}</span></li>
+          </ul>
+          <p class="fail" *ngIf="tryFailed">No answer right now. Try again in a moment.</p>
+        </div>
+      </section>
+
+      <nav class="links" aria-label="For builders">
+        <a href="/AGENTS.md" target="_blank" rel="noopener"><fa-icon [icon]="['fas', 'robot']" [fixedWidth]="true"></fa-icon>AGENTS.md</a>
+        <a href="/llms.txt" target="_blank" rel="noopener"><fa-icon [icon]="['fas', 'list']" [fixedWidth]="true"></fa-icon>llms.txt</a>
+        <a href="/openapi.json" target="_blank" rel="noopener"><fa-icon [icon]="['fas', 'code']" [fixedWidth]="true"></fa-icon>OpenAPI</a>
+        <a [routerLink]="'/data' | relativeUrl"><fa-icon [icon]="['fas', 'rocket']" [fixedWidth]="true"></fa-icon>Playground</a>
+        <a [routerLink]="'/docs/api/rest' | relativeUrl"><fa-icon [icon]="['fas', 'book']" [fixedWidth]="true"></fa-icon>REST docs</a>
+      </nav>
 
       <details class="rules">
         <summary>Rules for agents</summary>
@@ -138,12 +203,15 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
 })
 export class AgentsHubComponent implements OnInit, OnDestroy {
   tiles: ChainTile[] = Object.keys(CHAIN_META).map(key => ({ key, ...CHAIN_META[key], ready: null, height: null }));
-  copied = false;
+  readonly clients: AgentClient[] = agentClients(MCP_URL);
+  client: AgentClient = this.clients[0];
+  copied: string | null = null;
+  tools: { name: string; description: string }[] | null = null;
+  trying = false;
+  tryFailed = false;
+  took = 0;
   private sub?: Subscription;
-
-  readonly mcpSnippet = `curl -sS -X POST "https://explorer.bitcoinuniverse.io/api/v1/data/mcp/rpc" \\
-  -H "Content-Type: application/json" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'`;
+  private trySub?: Subscription;
 
   constructor(
     @Inject(HttpClient) private http: HttpClient,
@@ -172,15 +240,53 @@ export class AgentsHubComponent implements OnInit, OnDestroy {
     });
   }
 
-  copy(text: string): void {
+  pick(client: AgentClient): void {
+    this.client = client;
+    this.copied = null;
+  }
+
+  copy(text: string, id: string): void {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).catch(() => undefined);
     }
-    this.copied = true;
+    this.copied = id;
     this.cdr.markForCheck();
+  }
+
+  scrollTo(event: Event, id: string): void {
+    event.preventDefault();
+    if (typeof document !== 'undefined') {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /** Asks the real server for its tools, so the result is something to see, not a promise. */
+  tryIt(): void {
+    if (this.trying) {
+      return;
+    }
+    this.trying = true;
+    this.tryFailed = false;
+    const started = Date.now();
+    this.trySub?.unsubscribe();
+    this.trySub = this.http.post<any>('/api/v1/data/mcp/rpc', { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }).pipe(
+      timeout({ first: 10000 }),
+      catchError(() => of(null)),
+    ).subscribe((reply) => {
+      const list = reply?.result?.tools;
+      this.trying = false;
+      this.took = Date.now() - started;
+      if (Array.isArray(list) && list.length) {
+        this.tools = list.map((t: any) => ({ name: String(t?.name ?? ''), description: firstSentence(String(t?.description ?? '')) }));
+      } else {
+        this.tryFailed = true;
+      }
+      this.cdr.markForCheck();
+    });
   }
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.trySub?.unsubscribe();
   }
 }

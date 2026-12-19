@@ -515,13 +515,12 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       "fees fees"
-      "lens flow"
-      "proto proto"
+      "feat feat"
       "rbf recent";
 
-    // Panels are paired by height: the two short figure panels, the Lens with
-    // the mempool chart, then the two six-row tables.
+    // Fees lead, the feature band follows, then the two six-row tables.
     .panel-fees { grid-area: fees; }
+    .panel-features { grid-area: feat; }
     .panel-lens { grid-area: lens; }
     .panel-difficulty { grid-area: diff; }
     .panel-protocols { grid-area: proto; }
