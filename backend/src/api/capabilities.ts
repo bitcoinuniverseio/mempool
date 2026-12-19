@@ -84,8 +84,7 @@ export interface CapabilitiesResponse {
   readonly features: Readonly<Record<string, CapabilityReport>>;
 }
 
-const CACHE_TTL_MS = 20_000;
-const STALE_WHILE_REVALIDATE_MS = 120_000;
+const CACHE_TTL_MS = 10_000;
 /** A statistics row is written every minute; five minutes is a stall. */
 const STATISTICS_STALE_AFTER_SECONDS = 300;
 
@@ -172,16 +171,6 @@ class Capabilities {
   public async $report(): Promise<CapabilitiesResponse> {
     const now = Date.now();
     if (this.cached && now - this.cached.at < CACHE_TTL_MS) {
-      return this.cached.value;
-    }
-    if (this.cached && now - this.cached.at < STALE_WHILE_REVALIDATE_MS) {
-      if (!this.inFlight) {
-        const refresh = this.$buildReport();
-        this.inFlight = refresh;
-        refresh.catch(() => undefined).finally(() => {
-          if (this.inFlight === refresh) this.inFlight = null;
-        });
-      }
       return this.cached.value;
     }
     if (this.inFlight) return this.inFlight;
@@ -347,7 +336,7 @@ class Capabilities {
         deadline = setTimeout(() => {
           controller.abort();
           reject(new Error('Address capability check exceeded its deadline'));
-        }, 4000);
+        }, 8000);
       });
       probe = await Promise.race([$probeAddressIndex(chainTip, controller.signal), expired]);
     } catch (e) {

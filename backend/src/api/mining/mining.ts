@@ -235,25 +235,27 @@ class Mining {
     // The ranking is complete from the database alone. The node only adds the
     // hashrate estimates, so they share one short budget: a node that is busy
     // indexing must not hold the answer past what the page waits for.
+    // The estimates run one after another so a busy node sees one read at a time.
+    let expired = false;
     let complete = false;
     let timer: NodeJS.Timeout | undefined;
     try {
-      const [h24, h3d, h1w] = await Promise.race([
-        Promise.all([
-          bitcoinClient.getNetworkHashPs(totalBlock24h),
-          bitcoinClient.getNetworkHashPs(totalBlock3d),
-          bitcoinClient.getNetworkHashPs(totalBlock1w),
-        ]),
+      await Promise.race([
+        (/** @asyncUnsafe $computePoolsStats owns rejection through Promise.race. */ async (): Promise<void> => {
+          poolsStatistics['lastEstimatedHashrate'] = await bitcoinClient.getNetworkHashPs(totalBlock24h);
+          if (expired) { return; }
+          poolsStatistics['lastEstimatedHashrate3d'] = await bitcoinClient.getNetworkHashPs(totalBlock3d);
+          if (expired) { return; }
+          poolsStatistics['lastEstimatedHashrate1w'] = await bitcoinClient.getNetworkHashPs(totalBlock1w);
+          complete = !expired;
+        })(),
         new Promise<never>((_, reject) => {
           timer = setTimeout(() => {
+            expired = true;
             reject(new Error('Hashrate estimate exceeded its budget'));
           }, Mining.POOLS_HASHRATE_BUDGET_MS);
         }),
       ]);
-      poolsStatistics['lastEstimatedHashrate'] = h24;
-      poolsStatistics['lastEstimatedHashrate3d'] = h3d;
-      poolsStatistics['lastEstimatedHashrate1w'] = h1w;
-      complete = true;
     } catch (e) {
       poolsStatistics['lastEstimatedHashrate'] = poolsStatistics['lastEstimatedHashrate'] ?? 0;
       logger.debug('Bitcoin Core is not available, using zeroed value for current hashrate', logger.tags.mining);
@@ -261,10 +263,13 @@ class Mining {
       clearTimeout(timer);
     }
 
-    this.poolsStatsCache.set(cacheKey, {
-      value: poolsStatistics,
-      expiresAt: Date.now() + (complete ? Mining.POOLS_STATS_CACHE_TTL_MS : 15_000),
-    });
+    // Only a complete answer is cached; a partial one is retried on the next read.
+    if (complete) {
+      this.poolsStatsCache.set(cacheKey, {
+        value: poolsStatistics,
+        expiresAt: Date.now() + Mining.POOLS_STATS_CACHE_TTL_MS,
+      });
+    }
 
     return poolsStatistics;
   }

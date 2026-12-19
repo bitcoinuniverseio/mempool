@@ -730,11 +730,6 @@ class BitcoinRoutes {
   private async getBlockHeight(req: Request, res: Response) {
     const height = readUnsignedInteger(req.params.height);
     if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
-    const currentTip = blocks.getCurrentBlockHeight();
-    if (currentTip > 0 && height > currentTip) {
-      handleError(req, res, 404, 'Block not found at requested height');
-      return;
-    }
     try {
       const blockHash = await bitcoinApi.$getBlockHash(height);
       res.send(blockHash);

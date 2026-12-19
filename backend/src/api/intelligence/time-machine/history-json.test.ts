@@ -71,11 +71,15 @@ describe('bounded history JSON capture and streamed envelope', () => {
     const started = Date.now();
     const captured = captureHistoryJson(value, 64 * 1024 * 1024);
     const elapsed = Date.now() - started;
+    const baselineStarted = Date.now();
     const expected = JSON.stringify({ ...value, checkpoints: [{ ...value.checkpoints[0], transactions: [...transactions] }] });
+    const baseline = Date.now() - baselineStarted;
     expect(captured.chunks.join('')).toBe(expected);
     expect(captured.chunks.every(chunk => chunk.length <= 16384)).toBe(true);
-    // The per-token walk took 2.4 s here, and 25 s for the production history.
-    expect(elapsed).toBeLessThan(1500);
+    // The per-token walk took 2.4 s here (about 80x JSON.stringify), and 25 s for the production history.
+    // The native encoder runs near 11x. The budget scales with the same run's JSON.stringify so a
+    // loaded shared runner does not fail it, while the old walk still lands far outside it.
+    expect(elapsed).toBeLessThan(Math.max(1500, baseline * 40));
   });
   it('walks a lazy array nested below an ordinary object instead of writing it as {}', () => {
     const value = { outer: { inner: [{ deep: new HistoryJsonArray(new Map([['k', { fee: 1 }]])) }] } };

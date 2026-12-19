@@ -112,6 +112,7 @@ class BitcoinApi implements AbstractBitcoinApi {
         if (e?.message?.startsWith('The genesis block coinbase')) {
           return this.$returnCoinbaseTransaction(skipConversion);
         }
+        if (!BitcoinApi.isTransactionLookupMiss(e)) throw e;
         const genesis = await this.$getGenesisBlockCoinbase();
         if (genesis && genesis.tx?.txid === txId) {
           return this.$returnCoinbaseTransaction(skipConversion, genesis);
@@ -195,6 +196,7 @@ class BitcoinApi implements AbstractBitcoinApi {
         return transaction.hex;
       })
       .catch(/** @asyncUnsafe */ async (e: Error) => {
+        if (!BitcoinApi.isTransactionLookupMiss(e)) throw e;
         const genesis = await this.$getGenesisBlockCoinbase();
         if (genesis && genesis.tx?.txid === txId && typeof genesis.tx.hex === 'string') {
           return genesis.tx.hex;
@@ -593,6 +595,12 @@ class BitcoinApi implements AbstractBitcoinApi {
       transaction.flags = Common.getTransactionFlags(transaction, transaction.status?.block_height ?? blocks.getCurrentBlockHeight());
     }
     return transaction;
+  }
+
+  /** Only a node answer that the transaction is unknown may lead to the genesis coinbase; any other failure stays a failure. */
+  private static isTransactionLookupMiss(e: unknown): boolean {
+    const error = e as { code?: unknown; message?: unknown } | null;
+    return error?.code === -5 || /no such mempool or blockchain transaction/i.test(typeof error?.message === 'string' ? error.message : '');
   }
 
   protected $getGenesisBlockCoinbase(): Promise<{ hash: string; time: number; tx: IBitcoinApi.Transaction } | null> {

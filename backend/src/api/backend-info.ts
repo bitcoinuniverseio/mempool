@@ -48,12 +48,11 @@ export class BackendInfo {
     void this.$updateCoreVersion(); // starting immediately
 
     // Sync state changes far more often than the version does, and a stale
-    // answer here would defeat the point of publishing it at all. Poll every
-    // 10s on the interactive RPC pool so downstream 60s freshness checks stay
-    // well within budget even across overlay poll intervals.
+    // answer here would defeat the point of publishing it at all. The poll reads
+    // the interactive RPC pool and skips a tick while one read is in flight.
     this.syncTimer = setInterval(async () => {
       await this.$updateChainSync();
-    }, 10 * 1000);
+    }, 30 * 1000);
     this.syncTimer.unref();
     void this.$updateChainSync();
   }

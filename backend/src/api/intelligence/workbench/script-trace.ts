@@ -5,13 +5,15 @@ import { script } from 'bitcoinjs-lib';
 import { CompilerError } from './miniscript-compiler';
 
 function resolveScriptTraceExecutable(): string {
+  const configured = process.env.UNIVERSE_SCRIPT_TRACE_ENGINE;
+  // An explicitly configured engine is authoritative, so a missing file stays unavailable.
+  if (configured) return configured;
   const ext = process.platform === 'win32' ? '.exe' : '';
   const candidates = [
-    process.env.UNIVERSE_SCRIPT_TRACE_ENGINE,
     resolve(__dirname, '../../../../vendor/script-trace' + ext),
     resolve(__dirname, '../../../../../backend/vendor/script-trace' + ext),
     resolve(__dirname, '../../../../../rust/script-trace/script-trace' + ext),
-  ].filter((p): p is string => typeof p === 'string' && p.length > 0);
+  ];
   return candidates.find((p) => existsSync(p)) ?? candidates[candidates.length - 1];
 }
 
