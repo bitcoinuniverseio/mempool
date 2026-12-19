@@ -124,10 +124,9 @@ function addressContext(address: string): { chain: string; network: string } | n
         }
         @case ('vault') {
           <section class="panel">
-            <h2 i18n="@@universe.portfolio.onboarding.vault-title">Protect your portfolio</h2>
+            <h2 i18n="@@universe.portfolio.onboarding.vault-title">Pick a passphrase</h2>
             <p class="soft" i18n="@@universe.portfolio.onboarding.vault-copy">
-              Choose a passphrase. It derives the encryption key in this browser and is never stored
-              or sent. Losing it means losing local access to these definitions - the blockchain is untouched.
+              It locks your portfolio on this device. We never see it and cannot reset it.
             </p>
             <label for="vault-passphrase">
               <span i18n="@@universe.portfolio.onboarding.passphrase">Passphrase</span>
@@ -140,8 +139,8 @@ function addressContext(address: string): { chain: string; network: string } | n
             @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
             <div class="actions">
               <button type="button" class="primary" [disabled]="creatingVault()" (click)="createVault(passInput.value, repeatInput.value)">
-                @if (creatingVault()) { <span i18n="@@universe.portfolio.onboarding.vault-creating">Creating encrypted vault…</span> }
-                @else { <span i18n="@@universe.portfolio.onboarding.vault-create">Create encrypted vault</span> }
+                @if (creatingVault()) { <span i18n="@@universe.portfolio.onboarding.vault-creating">Locking…</span> }
+                @else { <span i18n="@@universe.portfolio.onboarding.vault-create">Lock and continue</span> }
               </button>
               <button type="button" [disabled]="creatingVault()" (click)="step.set('choose')" i18n="@@universe.portfolio.onboarding.back">Back</button>
             </div>

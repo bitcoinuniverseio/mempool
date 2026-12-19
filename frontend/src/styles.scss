@@ -204,7 +204,6 @@ $focusable: 'a[href], button, input, select, textarea, summary, [tabindex]:not([
 
 body {
   background-color: var(--u-surface-page);
-  padding-bottom: 60px;
 }
 
 // Every control a phone opens a keyboard or a picker for.
@@ -1874,10 +1873,8 @@ app-master-page, app-liquid-master-page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  padding-bottom: 48px;
-  @media (min-width: 992px) {
-    padding-bottom: 0px;
-  }
+  // The page column reserves room for the phone bottom bar itself; a second
+  // reservation here only left an empty band under the footer.
 }
 
 app-global-footer {

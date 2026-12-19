@@ -465,7 +465,7 @@ a.flow-stage:hover .forming, a.flow-stage:focus-visible .forming { border-color:
   img + img { margin-left: -8px; }
   // Protocol marks are app-icon squares on a plate: set them side by side,
   // never stacked, so each one stays readable.
-  img.tiled { border-radius: 8px; padding: 4px; }
+  img.tiled { border-radius: 8px; box-shadow: 0 0 0 1px var(--u-border); padding: 4px; }
   img.tiled + img.tiled { margin-left: 5px; }
 }
 .why-card:hover .why-logos img, .why-card:focus-visible .why-logos img { transform: translateY(-2px); }

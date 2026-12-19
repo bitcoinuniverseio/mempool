@@ -13,7 +13,7 @@ export interface InsightStats {
 
 export type InsightTone = 'good' | 'info' | 'pending';
 export interface AddressInsight {
-  readonly icon: 'hold' | 'empty' | 'pending' | 'clock' | 'reuse';
+  readonly icon: 'hold' | 'empty' | 'pending' | 'clock';
   readonly tone: InsightTone;
   readonly text: string;
 }
@@ -49,9 +49,6 @@ export function addressInsights(
   }
   if (lastActivity) {
     out.push({ icon: 'clock', tone: 'info', text: `Last active ${ago(nowSeconds - lastActivity)}` });
-  }
-  if (chain.funded_txo_count >= 20) {
-    out.push({ icon: 'reuse', tone: 'info', text: `Paid ${chain.funded_txo_count.toLocaleString('en-US')} times` });
   }
   return out.slice(0, 3);
 }

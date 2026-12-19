@@ -30,7 +30,7 @@ describe('vault onboarding progress and retry', () => {
     const button = view.nativeElement.querySelector('button.primary') as HTMLButtonElement;
     button.click(); view.detectChanges();
     expect(button.disabled).toBe(true);
-    expect(button.textContent).toContain('Creating');
+    expect(button.textContent).toContain('Locking');
     button.click();
     expect(store.createVault).toHaveBeenCalledOnce();
     fail(new Error('worker unavailable'));

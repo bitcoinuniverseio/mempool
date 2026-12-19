@@ -12,7 +12,7 @@ const CHAIN_LOGO: Record<TrackChain, string> = {
 
 /**
  * One field to start tracking: paste an address, see which chain it is on
- * as you type, press Enter. No account, no chain picker, no extra page.
+ * as you type, press Enter. No account and no chain picker.
  */
 @Component({
   selector: 'app-track-address',
@@ -32,7 +32,7 @@ const CHAIN_LOGO: Record<TrackChain, string> = {
   <input #field id="track-address-field" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"
     placeholder="Paste a wallet address" i18n-placeholder="track.placeholder"
     [attr.aria-invalid]="error" aria-describedby="track-address-hint" (input)="onInput(field.value)">
-  <button type="submit" class="track-go" i18n="track.go">Track</button>
+  <button type="submit" class="track-go"><span i18n="track.go">Look up</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </form>
 <p id="track-address-hint" class="track-hint" aria-live="polite">
   <ng-container *ngIf="error; else hint"><span class="track-error" i18n="track.error">That is not a Bitcoin, Dogecoin or Zcash address.</span></ng-container>
@@ -91,6 +91,9 @@ input {
 }
 
 .track-go {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
   background: var(--u-brand);
   border: 0;
   border-radius: var(--u-radius-pill);
@@ -175,6 +178,9 @@ export class TrackAddressComponent {
       this.cd.markForCheck();
       return;
     }
-    void this.router.navigate([this.relativeUrl.transform('/portfolio'), chain, 'mainnet', value]);
+    // Open the address page first: balance and history at once, with a
+    // Track button there to save it.
+    const base = chain === 'bitcoin' ? '/address' : `/${chain}/address`;
+    void this.router.navigate([this.relativeUrl.transform(base), value]);
   }
 }

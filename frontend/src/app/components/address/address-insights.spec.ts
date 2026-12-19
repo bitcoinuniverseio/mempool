@@ -7,7 +7,7 @@ describe('addressInsights', () => {
   it('describes a holder that has never spent', () => {
     const now = 1_800_000_000;
     const out = addressInsights({ ...base, tx_count: 67963, funded_txo_count: 67963, funded_txo_sum: 5_786_409_587 }, base, now - 3600, now);
-    expect(out.map(i => i.text)).toEqual(['Never spent', 'Last active 1 h ago', 'Paid 67,963 times']);
+    expect(out.map(i => i.text)).toEqual(['Never spent', 'Last active 1 h ago']);
   });
 
   it('puts incoming payments first and notices an emptied address', () => {
