@@ -1413,3 +1413,17 @@ with a backend deploy (frontend no longer shows them).
 - Incident caused by this pass, 07:08:42 to 07:10:23 UTC (1 min 46 s, 20 failed probes): I sent SIGUSR1 to open the Node inspector, but the backend maps SIGUSR1 to a graceful shutdown. Recovered by starting a cold second instance and pointing the gateway at it. Never send SIGUSR1/SIGUSR2/SIGHUP to universe-explorer-backend; to profile, start a spare instance with `NODE_OPTIONS=--inspect=127.0.0.1:9229` instead.
 - Full route sweep: 249 routes at 1440 and 390 (498 checks): no page overflow, no script errors, no unexpected 5xx, no stuck skeletons. Fixed: portfolio intro wider than the phone column; live tables and filters on phones (`83c99b17f`). 503s that remain are data sources not configured on this deployment (DLC oracles, ecash mints, quantum exposure index, relay observation, reserves attestations, UTXO projection, L2 bridge watchers, Ark provider, query engine, stale tips, live stream); those pages show the plain notice and the visual how-it-works guide.
 - Open: provision the data sources above; the RBF snapshot restore still fails on every start ("snapshot-restore-failed"); the post-start mempool sync still spends 2.7 s publishing on the event loop; the time machine flush could move to a worker.
+
+### Execution handoff, 2026-12-19 (7): screen-by-screen design fixes (live `cd57e5674`)
+
+- Audit: fresh 1440 and 390 screenshots of home, transaction, block, address, mining, pool, charts, protocols, pulse, portfolio, lightning and an ecash page, light and dark.
+- Fixed and verified live (screenshots after deploy):
+  - Transaction: the fee fact clipped to "19,3..." at 390; the unit moves to the label and icons drop under 480px. Feature chips show only what the transaction uses (SegWit, Taproot, RBF) or "Standard"; struck-out chips removed (`ced1a07dd`).
+  - Genesis block: The Times headline card in place of an empty grid; fee range and typical fee hidden on blocks that hold only the miner's reward; the grey close button beside the bookmark removed (`ced1a07dd`).
+  - Mining pool page: contained to the page column (was 1400px), "25% of blocks this week" badge, logo tile, raw coinbase tag rows removed, chart legend matches the lines (token colours, dominance dashed, faded hashrate fill, slimmer zoom bar), 32px "Show all" pill (was 20px), stat headings wrap on phones (`d0ccd7d9a`, `3c50b9d2f`).
+  - Charts: centred in the page column; backlog chart titled "Waiting payments by fee rate", history note shortened, one swipeable row of ranges and the three tools on one row on phones (was four rows) (`8748041dd`, `3c50b9d2f`, `cd57e5674`).
+  - Pool ranking: share stays beside the block count; pool marks on a tile so WhitePool's white mark shows in light mode (`3c50b9d2f`, `cd57e5674`).
+  - Coming-soon panels (Lightning): one icon instead of two (`d0ccd7d9a`).
+- Deploys: four frontend releases through the gateway drain; probes during each switch 13 to 15 requests, 0 non-200. Build note: production uses the single-locale build (`generate-themes`, `generate-config`, `ng build --configuration production`, `sync-assets`); `npm run build` (`--localize`) has no root index.html and the deploy script stops on it.
+- Sweep: 249 routes at 1440 and 390 (498 checks): 0 overflow, 0 script errors, 0 newly failing against the previous sweep. Monitoring and stratum showed Retry once at 390 and pass on recheck.
+- Open: the unconfigured data sources and RBF restore from handoff (6); hiding or demoting protocol tabs whose source is persistently unavailable.
