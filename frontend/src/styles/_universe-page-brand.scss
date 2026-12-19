@@ -35,3 +35,9 @@
     }
   }
 }
+
+// Section tabs read as tabs, never as underlined body links.
+#main-content .nav.nav-pills .nav-link,
+#main-content .nav.nav-tabs .nav-link {
+  text-decoration: none;
+}
