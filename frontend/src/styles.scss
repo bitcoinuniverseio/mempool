@@ -2216,3 +2216,63 @@ h2.anchor {
     border: 3px solid Highlight;
   }
 }
+
+/* Facts as tiles on phones (design baseline): label above value in a
+   two-column grid, the first fact spanning the width. Shared by the block
+   and transaction pages. Important where Bootstrap's striped rows and the
+   pages' own cell rules would otherwise win. */
+@media (max-width: 767.98px) {
+  table.u-facts {
+    margin-bottom: 0.75rem;
+
+    tbody {
+      display: grid;
+      gap: 0.5rem;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    tbody tr {
+      background: var(--u-surface-raised) !important;
+      border: 1px solid var(--u-border);
+      border-radius: var(--u-radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      justify-content: center;
+      min-width: 0;
+      padding: 0.625rem 0.75rem;
+    }
+
+    tbody tr:first-child {
+      align-items: center;
+      flex-direction: row;
+      grid-column: 1 / -1;
+      justify-content: space-between;
+    }
+
+    tbody td {
+      background: transparent !important;
+      border: 0;
+      padding: 0 !important;
+      text-align: left !important;
+      width: auto !important;
+    }
+
+    tbody td:first-child:not([colspan]) {
+      color: var(--u-text-secondary);
+      font-size: var(--u-text-xs);
+      font-weight: var(--u-weight-semibold);
+    }
+
+    tbody td:last-child:not([colspan]) {
+      color: var(--u-text-primary);
+      font-size: var(--u-text-base);
+      font-weight: var(--u-weight-semibold);
+      overflow-wrap: anywhere;
+    }
+
+    tbody tr:has(> td[colspan]) {
+      grid-column: 1 / -1;
+    }
+  }
+}
