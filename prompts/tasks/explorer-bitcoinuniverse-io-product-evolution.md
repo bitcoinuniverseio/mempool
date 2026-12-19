@@ -1390,3 +1390,16 @@ with a backend deploy (frontend no longer shows them).
 - Commits: `05b706db3`, `c03d8aa3f`, `444c01fd0`, `fc559042a`, `8c18fd9dd` on `feat/2026-12-18-explorer-premium-ui`.
 - Checks: vitest 3,590 pass; text, colour, branding, palette gates pass; live screenshots at 1440 and 390; scripted badge check on /tools/workbench.
 - Open: EXP-WEB-125 kiosk items beyond the clock face; step-by-step wizards and AI guidance beyond the feature guide; further landing conversion work. Drive Web App to_do updated with section (4).
+
+### Execution handoff, 2026-12-19 (5): kiosk, Speed up, landing steps, block mix (live `4b3fb5d79`)
+
+- Delivered and verified live (1440 and 390 screenshots, scripted checks):
+  - `43447f207`: clock kiosk bar (back to Explorer, Next/Mined switch, fullscreen, theme; fades after 3.5 s idle; `?controls=false` hides it); cube titles; empty tooltip link removed (EXP-WEB-125 items 3 and 4).
+  - `43447f207`, `ebff9edf6`: Speed up guide on /tx/:txid/bump (fastest live rate preselected, three speed cards, custom rate behind a toggle, "Speed up" pill on pending transactions, deterministic estimate card when the fee plan service fails).
+  - `2cb436af0`: closing call to action gains a three-step how-it-works row and an "Open source" link (0 overflow at 390).
+  - `2cb436af0`, `4b3fb5d79`: "What fills blocks" past blocks table is now a stacked mix bar per block with a legend, HH:MM UTC, MWU size, 4-decimal fees and block links; time and size hidden on phones.
+- Incident 2026-12-19 05:42 to 06:02 UTC: universe-explorer-backend main thread spun (90 to 144% CPU, no log lines, local requests timed out). Restarted the unit at 05:53 UTC, API answering at 06:02 UTC. Root cause open: find the event-loop-blocking path (candidate trigger: full-route browser sweep at concurrency 3; webhook outbox DB query timed out at 04:31 UTC). Add a liveness watchdog so a stalled loop restarts by itself.
+- Not deployed: `ebff9edf6` backend fee-plan fix for fractional vsize (bump-service.ts, 2 jest tests). It needs the zero-downtime second-instance cutover from DEPLOYMENT.md.
+- Tooling: Mac48 disk is full (swap at 59 GB), so this release was built on the Universe runner host (`~/explorer-build`) and shipped from there.
+- Checks: vitest 3,590 pass; text, colour, branding, palette gates pass; production build 0 errors.
+- Open: backend stall root cause and watchdog; backend fee-plan fix rollout; route sweep did not finish (stopped during the outage).
