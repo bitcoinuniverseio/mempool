@@ -230,3 +230,10 @@ body {
     margin-left: 58%;
   }
 }
+
+/* Phones: no block strip on pages that already show their block. */
+@media (max-width: 767.98px) {
+  .blockchain-wrapper.strip-hidden-on-phone {
+    display: none;
+  }
+}

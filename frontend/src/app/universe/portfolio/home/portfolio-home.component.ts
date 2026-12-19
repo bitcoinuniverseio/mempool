@@ -23,9 +23,6 @@ import { TrackAddressComponent } from '@app/universe/track-address/track-address
           <section class="intro" aria-labelledby="pf-title">
             <div class="intro-copy">
               <h1 id="pf-title" i18n="@@universe.portfolio.home.welcome">Portfolio</h1>
-              <p class="lede" i18n="@@universe.portfolio.home.intro">
-                Track addresses and assets. Private to this browser.
-              </p>
               <ul class="perks">
                 <li>
                   <span class="chains" aria-hidden="true">
@@ -39,13 +36,13 @@ import { TrackAddressComponent } from '@app/universe/track-address/track-address
                   <span class="perk-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>
                   </span>
-                  <span i18n="@@universe.portfolio.home.perk-private">Stays on this device</span>
+                  <span i18n="@@universe.portfolio.home.perk-private">On this device</span>
                 </li>
                 <li>
                   <span class="perk-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7Z"/></svg>
                   </span>
-                  <span i18n="@@universe.portfolio.home.perk-free">No account. Free.</span>
+                  <span i18n="@@universe.portfolio.home.perk-free">Free, no account</span>
                 </li>
               </ul>
               <app-track-address class="intro-track"></app-track-address>
@@ -115,13 +112,19 @@ import { TrackAddressComponent } from '@app/universe/track-address/track-address
       }
       .intro h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line-height: 1.05; margin-bottom: 12px; }
       .lede { font-size: 18px; color: var(--u-text-secondary); margin: 0 0 20px; }
-      .perks { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 12px; }
-      .perks li { display: flex; align-items: center; gap: 12px; color: var(--u-text-primary); font-size: 15px; }
+      /* One row of chips instead of a stacked list: three facts read at a glance. */
+      .perks { list-style: none; padding: 0; margin: 8px 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+      .perks li {
+        display: inline-flex; align-items: center; gap: 8px; color: var(--u-text-primary); font-size: 14px;
+        padding: 4px 12px 4px 6px; border: 1px solid var(--u-border); border-radius: 999px; background: var(--u-surface-raised);
+      }
+      .perks li:first-child span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .perks li:first-child { padding-right: 6px; }
       .chains { display: inline-flex; }
       .chains img { border-radius: 50%; border: 2px solid var(--u-surface-page); margin-left: -6px; }
       .chains img:first-child { margin-left: 0; }
       .perk-icon {
-        width: 34px; height: 26px; display: inline-grid; place-items: center; border-radius: 999px;
+        width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 999px;
         background: rgba(247,147,26,.14); color: #f7931a;
       }
       .preview {

@@ -41,7 +41,7 @@ const routes: Routes = [
       },
       {
         path: 'mining',
-        data: { networks: ['bitcoin'] },
+        data: { networks: ['bitcoin'], stripHiddenOnPhone: true },
         component: StartComponent,
         children: [
           {

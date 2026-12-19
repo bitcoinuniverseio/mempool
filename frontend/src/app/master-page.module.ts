@@ -90,7 +90,7 @@ export const masterPageRoutes: Routes = [
       {
         path: 'tx',
         component: StartComponent,
-        data: { preload: true, networkSpecific: true },
+        data: { preload: true, networkSpecific: true, stripHiddenOnPhone: true },
         loadChildren: () => import('@components/transaction/transaction.module').then(m => m.TransactionModule),
       },
       {

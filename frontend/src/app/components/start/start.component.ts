@@ -21,6 +21,9 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
   @Input() showLoadingIndicator = false;
   /** Set by the home route only: the hero sits above the block timeline. */
   showHero = false;
+  /* Phones skip the block strip where the page already shows its block: the
+     transaction hero names it and mining lists recent blocks. */
+  stripHiddenOnPhone = false;
 
   interval = 60;
   colors = [chartChrome().series[0], chartChrome().surface];
@@ -76,6 +79,7 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
 
   ngOnInit() {
     this.showHero = !!this.route.snapshot?.data?.['homeHero'];
+    this.stripHiddenOnPhone = !!this.route.snapshot?.data?.['stripHiddenOnPhone'];
     handleDemoRedirect(this.route, this.router);
 
     this.firstPageWidth = 40 + (this.blockWidth * this.dynamicBlocksAmount);

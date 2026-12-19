@@ -13,7 +13,7 @@
 
 <div *ngIf="countdown > 0" class="warning-label">{{ eventName }} in {{ countdown | number }} block{{ countdown === 1 ? '' : 's' }}!</div>
 
-<div class="blockchain-wrapper" [class.time-ltr]="timeLtr" [class.time-rtl]="!timeLtr" #blockchainWrapper>
+<div class="blockchain-wrapper" [class.time-ltr]="timeLtr" [class.time-rtl]="!timeLtr" [class.strip-hidden-on-phone]="stripHiddenOnPhone" #blockchainWrapper>
   <!-- The block timeline is the one place in this product that scrolls
        sideways on purpose. Blocks are a sequence, and the whole point of the
        view is the run of them either side of the tip, so stacking them or
