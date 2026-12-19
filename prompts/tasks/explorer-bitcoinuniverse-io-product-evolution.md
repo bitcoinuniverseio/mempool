@@ -1317,3 +1317,30 @@ Gates: check-text, check-colors, check-branding pass. Builds 32 to 34 clean (exi
 
 External items unchanged: backend RBF 94ae5512e blue/green on indexers-2; asset reads wait on
 backend-apis #279 to #281; PR #205 needs its required review.
+
+## Execution Handoff, 2026-12-19 (broad copy, brand and failure-state pass)
+
+Delivered and live (d62b96730, aedd8267c, 6b53dbe83, a8387a8f9, f322b7fce; gateway serves f322b7fce):
+- About 130 jargon page titles renamed to plain names (e.g. "Node comparison", "Bitcoin bridges").
+- About 240 ledes cut to one short line or removed across ark, dlc, ecash, fractal, intelligence,
+  labs, lightning, liquid, mempool, mining, network, node, payments, privacy, staking, swaps, tools.
+  Total words across the 249-route sweep went from 21,502 to 19,516 before the last three commits.
+- Data failures read "Not available right now." in muted text. About 160 red or yellow banners
+  removed, including 25 inline `alert-danger` blocks on staking, payjoin, swaps, offchain,
+  reserves, silent payments, multiparty, consensus and payment pages. Raw backend and config
+  text (env var names, "observation could not establish ...") no longer reaches the page.
+- Shared load state: icon empty state, pill Retry.
+- 25 official protocol marks beside protocol page titles (page-brand.ts, _universe-page-brand.scss).
+- Search understands about 25 more feature words.
+- More menu: icons, hover states, no underline; Portfolio no longer duplicated on desktop.
+- Plain copy for RGB (check a contract file), Ark (find rounds, check a proof), Stratum V2,
+  Payjoin (tabs Check / Directories / Wallets / Try it), mining template sources, fee bump notes.
+
+Checks: vitest 3,587 tests pass across universe, shared and components. check-text, check-colors,
+check-branding pass (source-page AGPL attribution allowlisted with reason). Builds 35 to 39 clean.
+Live recheck at 1440 light and 390 dark: 0 red banners, 0 horizontal overflow, 0 page errors on
+payments, payjoin, staking, ark, rgb, mining templates, incidents, stratum v2, swaps, statechains.
+
+External items unchanged: backend RBF 94ae5512e blue/green on indexers-2; asset reads wait on
+backend-apis #279 to #281; PR #205 needs its required review; backend error strings change only
+with a backend deploy (frontend no longer shows them).
