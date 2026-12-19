@@ -69,3 +69,10 @@
   max-width: none !important;
   padding: 0 15px !important;
 }
+
+.graphs-title {
+  font-size: var(--u-text-2xl);
+  font-weight: var(--u-weight-semibold);
+  letter-spacing: -0.02em;
+  margin: var(--u-space-4) 0 var(--u-space-3);
+}
