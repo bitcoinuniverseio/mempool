@@ -441,7 +441,7 @@
     </div>
 
     <ng-template #errorTemplate>
-      <app-http-error [error]="error">
+      <app-http-error [error]="error" missingTitle="We can't find this transaction." i18n-missingTitle="universe.transaction.missing">
         <span i18n="transaction.error.not-loaded">We couldn't load this transaction.</span>
       </app-http-error>
     </ng-template>
