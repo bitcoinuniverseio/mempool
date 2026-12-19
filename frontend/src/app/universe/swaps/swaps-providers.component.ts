@@ -17,7 +17,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <h1>Swap Provider Directory</h1>
-        <p class="text-muted">Only providers with authenticated observed manifests appear here. Catalog names are not provider health evidence.</p>
+        <p class="text-muted">Swap providers we can currently check.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/swaps' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/swaps/submarine' | relativeUrl">Submarine</a>

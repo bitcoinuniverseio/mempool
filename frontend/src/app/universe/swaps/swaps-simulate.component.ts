@@ -15,8 +15,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
-        <h1>Atomic Swap Reorg Simulator</h1>
-        <p class="text-muted">Explore an explicitly hypothetical Bitcoin rollback and its effect on a Boltz absolute-height refund. No node is contacted.</p>
+        <h1>Swap safety simulator</h1>
+        <p class="text-muted">See how a chain rollback would affect a swap refund.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/swaps' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/swaps/submarine' | relativeUrl">Submarine</a>
@@ -31,7 +31,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <form class="card p-4 bg-body-tertiary border" (ngSubmit)="run()">
         <h2 class="h5">Local rollback scenario</h2>
-        <p class="small text-muted">Assumes a rollback to a common ancestor before replacement blocks arrive. Enter hypothetical public values. The fee comparison does not predict actual mempool eviction.</p>
+        <p class="small text-muted">Enter example values. This is a what-if, not a forecast.</p>
         <div class="row">
           <div class="col-md-6 mb-3"><label for="sim-height">Current block height</label><input id="sim-height" type="number" class="form-control" name="currentHeight" [(ngModel)]="input.currentHeight" (ngModelChange)="clear()" min="1" step="1" required></div>
           <div class="col-md-6 mb-3"><label for="sim-lockup">Lockup inclusion height</label><input id="sim-lockup" type="number" class="form-control" name="lockupHeight" [(ngModel)]="input.lockupHeight" (ngModelChange)="clear()" min="1" step="1" required></div>

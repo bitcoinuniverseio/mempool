@@ -5,9 +5,9 @@
       <span class="divider">/</span>
       <span>Taproot Assets</span>
     </nav>
-    <h1>Taproot Assets Directory & Proof Inspector</h1>
+    <h1>Taproot Assets</h1>
     <p class="summary">
-      Inspect directory records and submit a proof to the owned Taproot Assets verifier and Bitcoin anchor reader.
+      Browse Taproot Assets and check an asset proof.
     </p>
   </header>
 
@@ -116,7 +116,7 @@
   </ng-container>
   <section class="panel">
     <h2>Verify a supplied proof</h2>
-    <p>The proof file is sent to the owned backend verifier. A directory listing alone does not establish a verified proof.</p>
+    <p>Your proof file is sent to our server to check.</p>
     <label for="taprootProofAsset">Asset ID</label>
     <input id="taprootProofAsset" class="form-control" [(ngModel)]="proofAssetId" (ngModelChange)="invalidateProof()" maxlength="64" />
     <label for="taprootProofData">Proof file (base64)</label>

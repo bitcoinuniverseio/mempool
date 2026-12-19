@@ -17,11 +17,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Local In-Browser Descriptor Scanner</h1>
+          <h1 class="m-0">Scan your wallet</h1>
           <span class="badge bg-success">Privacy-Preserving</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Scan public output descriptors or addresses against local BIP158 compact filters without transmitting your addresses to external servers.
+          Find your addresses in block filters without sharing them.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -39,8 +39,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">Scan Configuration</h2>
 <label for="filter-scan-network">Bitcoin network</label><select id="filter-scan-network" [(ngModel)]="network" (ngModelChange)="edited()"><option value="main">Mainnet</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
-<p class="small">Addresses, addr(address), raw(scriptHex); at most32 blocks. Other descriptors remain unsupported. Only public network and height selectors leave this browser.</p>
-<label for="filter-offline">Optional offline public filter interval JSON</label><textarea id="filter-offline" [(ngModel)]="offlineRange" (ngModelChange)="edited()" rows="3" class="form-control"></textarea><p>Leave blank to read the owned node. Offline bytes have no established chain provenance or peer agreement.</p><p *ngIf="error" role="alert" class="alert alert-warning">{{ error }}</p>
+<p class="small">Addresses, addr(address) or raw(scriptHex), up to 32 blocks.</p>
+<label for="filter-offline">Filter data (optional)</label><textarea id="filter-offline" [(ngModel)]="offlineRange" (ngModelChange)="edited()" rows="3" class="form-control"></textarea><p>Leave blank to use this node.</p><p *ngIf="error" role="status" class="text-muted">{{ error }}</p>
 
             <div class="mb-3">
               <label class="form-label small text-muted" for="light-client-scan-descriptor">Public Descriptor or Address</label>
@@ -140,9 +140,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 </table>
               </div>
 
-              <div class="alert alert-info py-2 px-3 small m-0 mt-3">
-                Matches are candidates, not confirmed transactions. Full-block confirmation, Tor routing and decoy requests are not implemented.
-              </div>
+              <p class="small text-muted m-0 mt-3">Matches are possible hits, not confirmed transactions.</p>
             </div>
           </div>
         </div>
@@ -161,7 +159,7 @@ export class LightClientScanComponent implements OnDestroy {
  edited():void{this.request?.unsubscribe();this.scanning=false;this.scanResults=null;this.error=null;this.progressPercent=0;}
  startScan():void{
   this.edited();let script:Uint8Array;
-  try{if(!Number.isSafeInteger(this.startHeight)||!Number.isSafeInteger(this.endHeight)||this.startHeight<0||this.endHeight<this.startHeight||this.endHeight-this.startHeight>=32)throw Error('Choose1–32 consecutive nonnegative block heights.');script=scanScript(this.descriptor,this.network);}catch(error){this.error=error instanceof Error?error.message:'Invalid scan input';return;}
+  try{if(!Number.isSafeInteger(this.startHeight)||!Number.isSafeInteger(this.endHeight)||this.startHeight<0||this.endHeight<this.startHeight||this.endHeight-this.startHeight>=32)throw Error('Choose 1 to 32 block heights in a row.');script=scanScript(this.descriptor,this.network);}catch(error){this.error=error instanceof Error?error.message:'Invalid scan input';return;}
   this.scanning=true;this.currentHeight=this.startHeight;
   if(this.offlineRange.trim()){try{if(this.offlineRange.length>4100000)throw Error('Offline interval exceeds4MB.');this.scanResults=scanFilterRange(JSON.parse(this.offlineRange),script,this.startHeight,this.endHeight,this.network);this.currentHeight=this.endHeight;this.progressPercent=100;}catch(error){this.error=error instanceof Error?error.message:'Invalid offline interval';}finally{script.fill(0);this.scanning=false;this.cdr.markForCheck();}return;}
   this.request=this.api.getRanges$(this.startHeight,this.endHeight,this.network).subscribe({next:ranges=>{try{this.scanResults=scanFilterRange(ranges,script,this.startHeight,this.endHeight,this.network);this.currentHeight=this.endHeight;this.progressPercent=100;}catch(error){this.error=error instanceof Error?error.message:'Local filter verification failed';}finally{script.fill(0);this.scanning=false;this.cdr.markForCheck();}},error:error=>{script.fill(0);this.scanning=false;this.error=error?.error?.error||'Owned filters are unavailable.';this.cdr.markForCheck();}});

@@ -83,7 +83,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
 
       <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
-      <div *ngIf="error" role="alert" class="alert alert-danger my-3">
+      <div *ngIf="error" role="alert" class="text-muted my-3">
         {{ error }}
       </div>
 

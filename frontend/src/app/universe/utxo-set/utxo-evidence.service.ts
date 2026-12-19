@@ -18,6 +18,6 @@ export class UtxoEvidenceService {
     const result=checkedUtxoEvidence(path,value,network);
     return {kind:'available' as const,value:result.value as T,message:result.disclosure};
    }));
-  }).pipe(catchError(()=>of({kind:'unavailable' as const,value:null,message:'Required owned evidence is unavailable or malformed for this network.'})),startWith({kind:'loading' as const,value:null,message:null}))));
+  }).pipe(catchError(()=>of({kind:'unavailable' as const,value:null,message:'Not available right now.'})),startWith({kind:'loading' as const,value:null,message:null}))));
  }
 }

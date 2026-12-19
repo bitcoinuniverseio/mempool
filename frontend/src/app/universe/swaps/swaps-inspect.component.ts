@@ -17,8 +17,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
-        <h1>Public Swap Package Inspector</h1>
-        <p class="text-muted">Check public package fields locally, then request first-party chain evidence. Private backup fields are rejected before transmission.</p>
+        <h1>Check a swap</h1>
+        <p class="text-muted">Check a swap's public details against the chain. Never paste secrets.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/swaps' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/swaps/submarine' | relativeUrl">Submarine</a>

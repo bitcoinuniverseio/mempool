@@ -18,7 +18,7 @@ describe('saved query ownership and pagination',()=>{
 });
 describe('saved-query page controls',()=>{
  beforeAll(()=>{Object.defineProperty(SavedQueryPanelComponent,'ctorParameters',{configurable:true,value:()=>[{type:IntelligenceApiService},{type:StateService},{type:OwnerKeyService},{type:ChangeDetectorRef}]});TestBed.initTestEnvironment(BrowserDynamicTestingModule,platformBrowserDynamicTesting());});afterEach(()=>TestBed.resetTestingModule());
- it('renders pagination and storage disclosure',()=>{TestBed.configureTestingModule({providers:[{provide:IntelligenceApiService,useValue:{}},{provide:StateService,useValue:{}},{provide:OwnerKeyService,useValue:{key:'test',key$:of('test')}}]});const view=TestBed.createComponent(SavedQueryPanelComponent);view.detectChanges();view.componentInstance.cursor=row(1).query_id;view.detectChanges();expect(view.nativeElement.textContent).toContain('Load more saved queries');expect(view.nativeElement.textContent).toContain('Saving and loading do not execute SQL');});
+ it('renders pagination and storage disclosure',()=>{TestBed.configureTestingModule({providers:[{provide:IntelligenceApiService,useValue:{}},{provide:StateService,useValue:{}},{provide:OwnerKeyService,useValue:{key:'test',key$:of('test')}}]});const view=TestBed.createComponent(SavedQueryPanelComponent);view.detectChanges();view.componentInstance.cursor=row(1).query_id;view.detectChanges();expect(view.nativeElement.textContent).toContain('Load more saved queries');expect(view.nativeElement.textContent).toContain('Saved queries are stored on our server.');});
 });
 import { QueryStudioComponent } from './query-studio.component';
 describe('query execution lifecycle',()=>{

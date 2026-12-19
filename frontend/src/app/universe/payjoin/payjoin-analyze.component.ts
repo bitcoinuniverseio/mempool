@@ -28,12 +28,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Payjoin Proposal Differential Analyzer</h1>
+          <h1 class="m-0">Check a Payjoin</h1>
           <span class="badge bg-primary">BIP78 Transaction Comparison</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Perform side-by-side inspection between a sender's original PSBT and
-          the receiver's returned Payjoin proposal PSBT.
+          Compare your original payment with the receiver's Payjoin proposal.
         </p>
 
         <!-- Navigation Tabs -->
@@ -123,15 +122,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             (ngModelChange)="edited()"
           />
           <p class="small">
-            Optional final validation checks every signature, current owned
-            UTXOs and the owned node's mempool policy. This tool does not
-            broadcast transactions.
+            Optional final check of signatures and coins. Nothing is broadcast.
           </p>
 
           <p class="small mt-3">
-            All original outputs are protected by default. Enter the original
-            payment output index only if you know which output belongs to the
-            receiver. Indexes start at zero.
+            Only enter the receiver's output number if you know it.
           </p>
           <label for="payjoin-payment-index"
             >Payment output index (optional)</label

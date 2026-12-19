@@ -20,7 +20,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="container-xl py-4">
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">OpenTimestamps Proof Bytecode Inspector</h1>
+          <h1 class="h2 mb-1">Inspect a timestamp</h1>
           <p class="text-muted mb-0">Step through the cryptographic opcodes inside an OTS proof stream.</p>
         </div>
         <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>

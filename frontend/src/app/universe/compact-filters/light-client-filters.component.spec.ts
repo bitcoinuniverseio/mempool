@@ -23,7 +23,7 @@ describe('Light client pages when the filter sources are absent', () => {
     const component = new LightClientFiltersComponent(api, cdr);
     expect(component.fetching).toBe(false);
     expect(component.filter).toBeNull();
-    expect(component.error).toContain('unavailable');
+    expect(component.error).toContain('Not available');
   });
 
   it('does not invent peer consensus when the prober is absent', () => {
@@ -32,7 +32,7 @@ describe('Light client pages when the filter sources are absent', () => {
     component.runVerification();
     expect(component.verifying).toBe(false);
     expect(component.report).toBeNull();
-    expect(component.error).toContain('unavailable');
+    expect(component.error).toContain('Not available');
   });
 
   it('shows the overview error state rather than an empty overview', () => {
@@ -40,6 +40,6 @@ describe('Light client pages when the filter sources are absent', () => {
     const component = new LightClientOverviewComponent(api, cdr);
     component.ngOnInit();
     expect(component.overview).toBeNull();
-    expect(component.error).toContain('unavailable');
+    expect(component.error).toContain('Not available');
   });
 });

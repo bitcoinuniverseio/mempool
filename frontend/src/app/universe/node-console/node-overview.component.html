@@ -2,9 +2,7 @@
   <header class="page-head">
     <h1 i18n="node.overview.heading">This node</h1>
     <p class="lede" i18n="node.overview.lede">
-      What the node behind this explorer is running, how far it has got, and
-      the policy it applies. Read only, and no peer address appears anywhere:
-      that is this node's topology rather than a fact about Bitcoin.
+      What our node runs, how far it has synced, and its rules.
     </p>
     <nav class="crumbs">
       <a [routerLink]="'/node/rpc' | relativeUrl" i18n="node.overview.to-rpc">Ask it something</a>
@@ -230,20 +228,16 @@
     <h2 i18n="node.overview.boundary-heading">What this page will not show</h2>
     <ul>
       <li i18n="node.overview.boundary-peers">
-        No peer address, on any network. That is this node's topology, and
-        publishing it hands an attacker the list of peers to go after.
+        No peer addresses.
       </li>
       <li i18n="node.overview.boundary-local">
-        None of the node's own addresses. On a host behind a tunnel those are
-        exactly what the tunnel exists to keep private.
+        None of the node's own addresses.
       </li>
       <li i18n="node.overview.boundary-process">
-        Nothing about the process running the node: no log path, no
-        configuration, no credential, no filesystem layout.
+        Nothing about how the node is set up.
       </li>
       <li i18n="node.overview.boundary-control">
-        Nothing that could change the node. There is no control here to find,
-        because the server has no route that would accept one.
+        No controls that could change the node.
       </li>
     </ul>
   </section>

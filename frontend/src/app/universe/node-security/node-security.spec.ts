@@ -199,7 +199,7 @@ describe('Node security actual backend contracts and stale evidence', () => {
     expect(html).toContain('not established by this release record');
     expect(html).not.toContain('100% REPRODUCED');
     const config = await render(NodeSecurityConfigurationComponent);
-    expect(config).toContain('not an audit');
+    expect(config).toContain('does not check your setup');
     expect(config).not.toContain('rpcpassword=');
   });
 });

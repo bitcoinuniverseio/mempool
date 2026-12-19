@@ -14,13 +14,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">AssumeUTXO Snapshot Registry</h1>
+          <h1 class="m-0">Node snapshots</h1>
           <span class="badge bg-secondary" *ngIf="snapshots.length > 0">
             {{ snapshots.length }} Snapshots
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          The trusted catalogue's snapshots with their signed manifests, operator-pinned Bitcoin Core commitments and the latest verification run over each file's bytes.
+          Known snapshots and whether each file has been checked.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -37,7 +37,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading snapshot catalog...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 

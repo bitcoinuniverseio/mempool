@@ -18,33 +18,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="hub">
       <h1 class="title" i18n="universe.mining.hub-title">Mining and consensus lab</h1>
       <p class="lede" i18n="universe.mining.hub-lede">
-        How blocks actually get built and what can go wrong, measured from
-        this deployment's own nodes and named with their sources.
+        How blocks get built, and what can go wrong.
       </p>
 
       <a class="module" [routerLink]="'/labs/mining/bitcoin' | relativeUrl">
         <h2 i18n="universe.mining.bitcoin-title">Bitcoin</h2>
         <p i18n="universe.mining.bitcoin-desc">
-          Block intervals, empty blocks, pool shares, and fee share over the
-          most recent blocks, with the window and the method stated.
+          Block times, empty blocks, pool shares and fees in recent blocks.
         </p>
       </a>
 
       <a class="module" [routerLink]="'/labs/mining/dogecoin' | relativeUrl">
         <h2 i18n="universe.mining.dogecoin-title">Dogecoin and AuxPoW</h2>
         <p i18n="universe.mining.dogecoin-desc">
-          The merge mining proof, parsed from the raw block in your browser:
-          the parent header, the coinbase commitment, and the readable pool
-          text. Plus intervals and empty block share on the Dogecoin chain.
+          Check a merge mined Dogecoin block, plus Dogecoin block times.
         </p>
       </a>
 
       <a class="module" [routerLink]="'/labs/mining/reorgs' | relativeUrl">
         <h2 i18n="universe.mining.reorgs-title">Reorgs</h2>
         <p i18n="universe.mining.reorgs-desc">
-          Competing tips this node has seen: the stale block and the block
-          that displaced it, and when. What one node saw is what this page
-          claims, never more.
+          Blocks that lost a race, and the blocks that replaced them.
         </p>
       </a>
     </div>

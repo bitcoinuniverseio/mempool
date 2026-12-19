@@ -5,18 +5,8 @@
       link[1]
     }}</a>
   </nav>
-  <p>
-    Selected-network owned source records. Missing public observations do not
-    prove private submission, provider payment, mining coverage or out-of-band
-    revenue.
-  </p>
-  <p *ngIf="vm.loading" role="status">Loading source evidence…</p>
-  <div *ngIf="vm.error" role="alert" class="alert alert-warning">
-    <strong *ngIf="errorKind(vm) === 'not-observed'">Not observed by this backend.</strong>
-    <strong *ngIf="errorKind(vm) === 'unavailable'">Owned source unavailable.</strong>
-    {{ vm.error }}
-    <div class="small text-muted" *ngIf="vm.stage">Reason code: <code>{{ vm.stage }}</code></div>
-  </div>
+  <p *ngIf="vm.loading" role="status">Loading…</p>
+  <p *ngIf="vm.error" role="status" class="text-muted">Not available right now.</p>
   <section *ngIf="vm.data as data">
     <ng-container *ngIf="view === 'overview'">
       <h2>Private relay</h2>
@@ -136,7 +126,7 @@
   </section>
   <section *ngIf="view === 'overview'">
     <h2>Transaction diagnosis</h2>
-    <p class="small">The transaction's own entry in the owned mempool: package feerate, ancestors and descendants, replacement signals and the node's policy limits. A transaction this mempool does not hold has no facts to report.</p>
+    <p class="small">Check how a transaction sits in this node's mempool.</p>
     <form (ngSubmit)="diagnose()">
       <label for="submission-diagnosis">Transaction ID or raw hex</label
       ><textarea
@@ -148,12 +138,12 @@
         maxlength="8000000"
       ></textarea
       ><button class="btn btn-primary mt-2" [disabled]="diagnosing">
-        {{ diagnosing ? "Reading transaction evidence…" : "Request diagnosis" }}
+        {{ diagnosing ? "Checking…" : "Request diagnosis" }}
       </button>
     </form>
-    <div *ngIf="diagnosisError" role="alert" class="alert alert-warning">
-      <strong *ngIf="diagnosisStage === 'transaction-not-in-mempool'">Not in the owned mempool.</strong>
-      <strong *ngIf="diagnosisStatus !== null && diagnosisStatus >= 500">Owned mempool unavailable.</strong>
+    <div *ngIf="diagnosisError" role="status" class="text-muted">
+      <strong *ngIf="diagnosisStage === 'transaction-not-in-mempool'">Not in this node's mempool.</strong>
+      <strong *ngIf="diagnosisStatus !== null && diagnosisStatus >= 500">Not available right now.</strong>
       {{ diagnosisError }}
       <div class="small text-muted" *ngIf="diagnosisStage">Reason code: <code>{{ diagnosisStage }}</code></div>
     </div>

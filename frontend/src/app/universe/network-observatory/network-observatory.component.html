@@ -5,30 +5,24 @@
       <span class="divider">/</span>
       <span>Network Intelligence</span>
     </nav>
-    <h1>Cross-Node Mempool, Relay, Policy & Block-Template Observatory</h1>
+    <h1>Node comparison</h1>
     <p class="summary">
-      What this deployment's own observer recorded: its owned node's relay policy, the mempool lifecycle it retained for a transaction, and the block templates it collected. One observer; nothing it cannot measure is estimated.
+      Relay rules, transaction history and block templates from our node.
     </p>
   </header>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Reading the owned observer...</p>
+      <p>Loading…</p>
     </div>
 
     <div *ngIf="vm.kind === 'unavailable'" class="panel">
-      <h2>Observer Unavailable</h2>
-      <p>The owned node observation behind these reads could not be obtained. No fleet, timeline or template is shown in its place.</p>
-      <p role="alert">{{ vm.message }}</p>
-      <p class="mono" *ngIf="vm.stage">Reason code: {{ vm.stage }}</p>
+      <p class="text-muted" role="status">Node data is not available right now.</p>
       <button type="button" class="btn-secondary" (click)="retry()">Retry</button>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Network Observatory Error</h2>
-      <p>Could not fetch node propagation or block-template data.</p>
-      <p role="alert">{{ vm.message }}</p>
-      <p class="mono" *ngIf="vm.stage">Reason code: {{ vm.stage }}</p>
+      <p class="text-muted" role="status">Node data is not available right now.</p>
       <button type="button" class="btn-secondary" (click)="retry()">Retry</button>
     </div>
 

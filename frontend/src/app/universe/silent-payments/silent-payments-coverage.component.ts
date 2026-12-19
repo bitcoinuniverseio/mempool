@@ -14,13 +14,13 @@ import { SilentPaymentsApiService, SilentPaymentCoverageOverview } from './silen
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Silent Payments Indexing Coverage</h1>
+          <h1 class="m-0">Silent payments coverage</h1>
           <span class="badge bg-secondary" *ngIf="overview">
             {{ overview.total_indexed_blocks | number }} Bundles Materialized
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Historical indexer status, block bundle archives, and bundle integrity commitments for deterministic client-side receiver scanning.
+          Which blocks are ready for scanning in your browser.
         </p>
 
         <!-- Navigation Tabs -->

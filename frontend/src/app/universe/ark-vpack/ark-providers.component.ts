@@ -13,11 +13,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
+      <div class="text-muted mb-3" role="alert" *ngIf="loadError">
         {{ loadError }}
       </div>
       <header class="page-header mb-4">
-        <h1>Ark Service Provider (ASP) Observatory</h1>
+        <h1>Ark providers</h1>
         <p class="text-muted">Registered Ark service providers with signed manifests, round frequency, and exit policies.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
@@ -35,7 +35,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading ASP observatory...</div>
       </div>
 
-      <p *ngIf="!loading && !loadError && !providers.length" class="alert alert-info">No independently registered provider observations are available.</p>
+      <p *ngIf="!loading && !loadError && !providers.length" class="text-muted">No providers yet.</p>
       <div *ngIf="!loading && providers" class="row g-4">
         <div class="col-12 col-md-6" *ngFor="let p of providers">
           <div class="card p-3 bg-body-tertiary border h-100">

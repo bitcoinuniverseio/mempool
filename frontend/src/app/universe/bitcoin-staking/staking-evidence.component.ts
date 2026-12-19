@@ -17,13 +17,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">EOTS Equivocation & Slashing Evidence</h1>
+          <h1 class="m-0">Staking penalties</h1>
           <span class="badge bg-danger" *ngIf="evidenceList.length > 0">
             {{ evidenceList.length }} Reported Evidence Records
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Extractable One-Time Signature (EOTS) dual-signature evidence verification. Verification requires a supported cryptographic verifier; source records alone do not prove equivocation.
+          Check proof that a provider signed two conflicting votes.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -45,7 +45,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">Verify Slashing Evidence Package</h2>
             <p class="small text-muted mb-3">
-              Submit dual signatures over distinct messages using an identical nonce point to mathematically verify EOTS equivocation.
+              Paste two signatures that reuse the same nonce.
             </p>
 
             <div class="mb-2">

@@ -52,11 +52,11 @@ function validHistoryCoverage(value: any, network: string): boolean {
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Historical Mempool Time Machine</h1>
+          <h1>Mempool time machine</h1>
           <span class="badge badge-primary">Event-Sourced Replay</span>
         </div>
         <p class="subtitle">
-          Replay the mempool as this node observed it at a past block height or time.
+          See the mempool as it was at a past block or time.
         </p>
       </header>
 
@@ -120,7 +120,7 @@ function validHistoryCoverage(value: any, network: string): boolean {
             </div>
           </div>
 
-          <div *ngIf="replayError" role="alert" class="alert alert-danger mt-3 mb-0">
+          <div *ngIf="replayError" role="alert" class="text-muted mt-3 mb-0">
             {{ replayError }}
           </div>
         </div>

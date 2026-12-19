@@ -14,7 +14,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <h1>V-PACK Dialect Translator</h1>
-        <p class="text-muted">Convert supported native proofs without losing fields. Bark and Arkade native proofs each round-trip through MVV envelopes. Direct cross-protocol conversion rejects incompatible signed transaction templates.</p>
+        <p class="text-muted">Convert Bark and Arkade proofs to a shared format.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Verify Anchor</a>

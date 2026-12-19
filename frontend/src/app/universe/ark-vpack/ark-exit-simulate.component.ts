@@ -12,7 +12,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
-        <h1>Unilateral Exit Fee & Delay Simulator</h1>
+        <h1>Ark exit cost</h1>
         <p class="text-muted">Simulate worst-case network congestion and fee spikes during VTXO unilateral exit execution.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>

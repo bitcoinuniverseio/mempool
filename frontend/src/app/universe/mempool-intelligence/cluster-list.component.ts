@@ -91,7 +91,7 @@ export class ClusterListComponent implements OnInit, OnDestroy {
           // The previous answer is kept on screen with its own age showing,
           // because a stale answer that says how stale it is beats an empty
           // page that says nothing.
-          this.error = $localize`:@@mempool.clusters.error:The cluster list could not be loaded from this node.`;
+          this.error = $localize`:@@mempool.clusters.error:Clusters are not available right now.`;
           this.loading = false;
           this.cd.markForCheck();
         },

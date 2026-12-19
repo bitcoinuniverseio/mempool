@@ -15,13 +15,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Nostr & Lightning Payment Connectivity Center</h1>
+          <h1 class="m-0">Payments</h1>
           <span class="badge bg-secondary" *ngIf="overview">
             {{ overview.total_products }} Compatible Apps
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Authoritative compatibility and verification center for Nostr Wallet Connect (NIP-47), LNURL (LUD-01 through LUD-21), Lightning Address, and NIP-57 Zaps.
+          Check Nostr Wallet Connect, LNURL, Lightning Address and Zaps support.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">

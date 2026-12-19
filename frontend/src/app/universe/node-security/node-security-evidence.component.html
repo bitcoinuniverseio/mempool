@@ -9,13 +9,8 @@
       >{{ link[1] }}</a
     >
   </nav>
-  <p>
-    Owned source observations are scoped to the selected network. A version,
-    signature or configuration declaration alone does not establish
-    vulnerability mitigation or reproducible builds.
-  </p>
-  <p *ngIf="vm.loading" role="status">Loading selected-network evidence…</p>
-  <p *ngIf="vm.error" role="alert" class="alert alert-warning">
+  <p *ngIf="vm.loading" role="status">Loading…</p>
+  <p *ngIf="vm.error" role="status" class="text-muted">
     {{ vm.error }}
   </p>
   <ng-container *ngIf="vm.data as data">

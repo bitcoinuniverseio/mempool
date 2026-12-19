@@ -22,5 +22,5 @@ describe('Fractal native nullable template facts',()=>{
  it('shows syncing source identity and Unknown instead of blank fees or fake cadence',()=>{
   const text=render().textContent;expect(text).toContain('fractal-testnet');expect(text).toContain('Node is still syncing');expect(text).toContain('CAT-20 pending count: Unknown');expect(text).toContain('Unknown');expect(text).toContain('1234567 bytes');expect(text).not.toContain('~30s');expect(text).not.toContain('null');expect(text).not.toContain('NaN');
  });
- it('keeps observed tip/block beside an explicit mempool warning',()=>{const element=render(true);expect(element.textContent).toContain('#12');expect(element.textContent).toContain('Block at the observed tip');expect(element.querySelector('[role="alert"]').textContent).toContain('Mempool unavailable: native unavailable');});
+ it('keeps observed tip/block beside an explicit mempool warning',()=>{const element=render(true);expect(element.textContent).toContain('#12');expect(element.textContent).toContain('Block at the observed tip');expect(element.textContent).toContain('Pending payments are not available right now.');});
 });

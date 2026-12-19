@@ -15,13 +15,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Quantum Exposure and Migration Readiness Center</h1>
+          <h1 class="m-0">Quantum readiness</h1>
           <span class="badge bg-warning text-dark" *ngIf="overview">
             {{ overview.exposed_supply_percentage }}% Supply Exposed
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Analysis of public key exposure risk, unspent transaction output vulnerability classes, and noncustodial migration readiness.
+          Which coins a future quantum computer could put at risk.
         </p>
 
         <!-- Navigation Tabs -->
@@ -42,7 +42,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <span class="badge" style="background: var(--u-brand, #c40059); color: #fff;">Experimental · Live</span>
           </div>
           <p class="small text-muted mb-0">
-            Browse verified Bitcoin mainnet P2WSH spends matching Espresso Systems PQSB-SegWit layouts with input-level cryptographic proof and funding outpoint links. Operates independently of the UTXO exposure index.
+            Quantum-safe test spends seen on Bitcoin mainnet.
           </p>
         </div>
         <a class="btn btn-sm btn-primary text-nowrap" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">Open PQSB-SegWit Feed</a>
@@ -53,7 +53,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Calculating UTXO quantum vulnerability profile...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 

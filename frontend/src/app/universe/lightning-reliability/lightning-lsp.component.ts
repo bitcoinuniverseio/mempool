@@ -15,13 +15,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Lightning Service Provider Directory</h1>
+          <h1 class="m-0">Lightning providers</h1>
           <span class="badge bg-secondary" *ngIf="lsps.length > 0">
             {{ lsps.length }} Monitored LSPs
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Standardized LSPS protocol support (LSPS0 transport, LSPS1 channel orders, LSPS2 JIT liquidity, LSPS5 metrics) and capacity metrics.
+          Lightning service providers, what they support, and their capacity.
         </p>
 
         <!-- Navigation Tabs -->
@@ -37,8 +37,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading LSP capability directory...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
-        {{ error }}
+      <div *ngIf="error" class="text-muted my-3">
+        Provider data is not available right now.
       </div>
 
       <div *ngIf="!loading && lsps.length > 0" class="row g-4">

@@ -22,7 +22,7 @@ describe('Ark provider evidence', () => {
   }
   it('shows missing registry observations without inventing providers', () => {
     const view = render({networkChanges$: of('signet'), getProviders$: () => of([])});
-    expect(view.nativeElement.textContent).toContain('No independently registered');
+    expect(view.nativeElement.textContent).toContain('No providers yet.');
     expect(view.nativeElement.textContent).not.toContain('PGP Verified');
   });
   it('does not authenticate an untrusted signature or unobserved health', () => {

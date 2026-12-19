@@ -7,11 +7,10 @@ import { StateService } from '@app/services/state.service';
 import { ReservesApiService, VerificationResult } from './reserves.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 @Component({selector:'app-reserves-verify',standalone:true,imports:[CommonModule,FormsModule,RouterModule,RelativeUrlPipe],changeDetection:ChangeDetectionStrategy.OnPush,
- template:`<section class="container-xl py-4"><h1>Verify reserves and liability evidence</h1>
+ template:`<section class="container-xl py-4"><h1>Verify reserves</h1>
  <nav class="nav gap-3 mb-4"><a [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a><a [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers directory</a></nav>
- <p>Verification runs on this backend. Liability inclusion, provider root authentication and reserve ownership are separate checks. None proves complete liabilities or solvency.</p>
  <label for="proof-type">Proof type</label><select id="proof-type" class="form-select mb-3" [ngModel]="proofType" (ngModelChange)="setProofType($event)"><option value="bip127">BIP127 signed transaction</option><option value="merkle">Committed liability inclusion</option></select>
- <p *ngIf="proofType === 'bip127'">Supply expected_message and a finalized transaction_hex. Current support: native P2WPKH inputs with SIGHASH_ALL, checked against confirmed unspent outputs on the owned node. No transaction is broadcast.</p>
+ <p *ngIf="proofType === 'bip127'">Paste expected_message and a signed transaction_hex. Nothing is broadcast.</p>
  <p *ngIf="proofType === 'merkle'">Scheme: universe-liability-sha256-v1. Supply leaf account_id, hex nonce and liability_sats, root, sibling path and index. Optional signed attestation is checked against operator-pinned Ed25519 keys. This scheme is not a Merkle-sum tree.</p>
  <label for="proof-json">Proof JSON</label><textarea id="proof-json" rows="14" class="form-control font-monospace mb-3" [ngModel]="proofJson" (ngModelChange)="editProof($event)"></textarea>
  <button class="btn btn-primary me-2" [disabled]="verifying" (click)="verify()">{{ verifying ? 'Verifying…' : 'Verify evidence' }}</button><button class="btn btn-outline-secondary" (click)="loadSample()">{{ proofType === 'merkle' ? 'Load unsigned inclusion example' : 'Load transaction template' }}</button>

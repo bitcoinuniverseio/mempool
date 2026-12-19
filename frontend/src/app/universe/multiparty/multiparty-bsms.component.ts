@@ -12,11 +12,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">BSMS Multi-Vendor Setup (BIP129)</h1>
+          <h1 class="m-0">Multisig setup</h1>
           <span class="badge bg-primary">Hardware Coordinator</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Bitcoin Signed Multisig Setup (BIP129) provides cryptographic round-trip verification preventing address substitution attacks between coordinators and hardware signing devices.
+          Set up a multisig wallet safely across hardware devices.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -37,21 +37,21 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <div class="p-3 border rounded bg-body">
                 <div class="fw-bold">Round 1: Key Record Exchange</div>
                 <p class="small text-muted mb-0 mt-1">
-                  Each hardware wallet exports a signed key record containing master key fingerprint, derivation path, and extended public key (xpub).
+                  Each device shares its signed public key.
                 </p>
               </div>
 
               <div class="p-3 border rounded bg-body">
                 <div class="fw-bold">Round 2: Descriptor Verification & Signature</div>
                 <p class="small text-muted mb-0 mt-1">
-                  Coordinator aggregates key records into a multisig descriptor template and asks each hardware device to verify and sign the exact descriptor text.
+                  The coordinator combines keys and each device confirms the result.
                 </p>
               </div>
 
               <div class="p-3 border rounded bg-body">
                 <div class="fw-bold">Round 3: Verified Registration</div>
                 <p class="small text-muted mb-0 mt-1">
-                  Hardware wallet registers the verified policy in its secure element, guaranteeing future receive addresses and change paths belong to this authentic quorum.
+                  Each device saves the wallet, so future addresses are checked.
                 </p>
               </div>
             </div>

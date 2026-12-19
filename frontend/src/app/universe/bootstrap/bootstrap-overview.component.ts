@@ -23,7 +23,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">AssumeUTXO & Node Bootstrap Snapshot Center</h1>
+          <h1 class="m-0">Fast node setup</h1>
           <span
             class="badge bg-secondary"
             *ngIf="overview && overview.recommended_snapshot_height !== null"
@@ -32,9 +32,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Authoritative AssumeUTXO snapshot directory, UTXO set hash
-          commitments, dual-chainstate sync telemetry, and fast node bootstrap
-          planner.
+          Start a new Bitcoin node faster from a trusted snapshot.
         </p>
 
         <nav
@@ -73,7 +71,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading AssumeUTXO status...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -194,7 +192,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                     </td>
                   </tr>
                   <tr *ngIf="overview.featured_snapshots.length === 0">
-                    <td colspan="5" class="text-muted small">No catalogue snapshot has a verification run that reached valid on this network.</td>
+                    <td colspan="5" class="text-muted small">No checked snapshots on this network yet.</td>
                   </tr>
                 </tbody>
               </table>
@@ -205,15 +203,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">AssumeUTXO Safety Architecture</h2>
-            <div class="alert alert-info py-2 px-3 small mb-2">
-              Full Validation Integrity:
-            </div>
             <p class="small text-muted mb-3">
-              AssumeUTXO loads an authentic serialized UTXO set at a hard-coded
-              checkpoint block. The node can immediately participate in
-              consensus and serve requests from the snapshot height while
-              simultaneously running full validation of historical blocks from
-              the genesis block in the background.
+              The node starts from the snapshot and checks older blocks in the background.
             </p>
             <a
               [routerLink]="'/node/bootstrap/planner' | relativeUrl"

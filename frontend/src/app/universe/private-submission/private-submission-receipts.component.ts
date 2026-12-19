@@ -32,7 +32,7 @@ export interface ReceiptVerdict {
   imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   template: `
     <div class="container-xl py-4">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
+      <div class="text-muted" role="status" *ngIf="loadError">
         {{ loadError }}
       </div>
       <div
@@ -40,13 +40,10 @@ export interface ReceiptVerdict {
       >
         <div>
           <h1 class="h2 mb-1">
-            Accelerator Receipts & Cryptographic Proof Verification
+            Acceleration receipts
           </h1>
           <p class="text-muted mb-0">
-            Checks a provider receipt's signature against the key the owned
-            directory holds for that provider. A verified signature proves the
-            provider signed these terms; it does not prove payment, mining
-            coverage or acceleration.
+            Check that a provider really signed an acceleration receipt.
           </p>
         </div>
         <a

@@ -14,11 +14,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Bitcoin Vault Architecture Lab</h1>
+          <h1 class="m-0">Bitcoin vaults</h1>
           <span class="badge bg-primary">Noncustodial Institutional Custody</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Explore vault design templates for delayed withdrawals and recovery paths. A template does not establish consensus activation, script correctness or production readiness.
+          Vault designs with delayed withdrawals and recovery paths.
         </p>
 
         <!-- Navigation Tabs -->
@@ -36,8 +36,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading vault architectural templates...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
-        {{ error }}
+      <div *ngIf="error" class="text-muted my-3">
+        Vault templates are not available right now.
       </div>
 
       <div *ngIf="!loading && templates.length > 0" class="row g-4 mb-4">

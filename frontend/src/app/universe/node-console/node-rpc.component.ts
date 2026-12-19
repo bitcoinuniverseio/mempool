@@ -72,7 +72,7 @@ export class NodeRpcComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.loading = false;
-        this.error = $localize`:@@node.rpc.no-catalog:The list of methods could not be fetched.`;
+        this.error = $localize`:@@node.rpc.no-catalog:The list of methods is not available right now.`;
         this.cd.markForCheck();
       },
     });

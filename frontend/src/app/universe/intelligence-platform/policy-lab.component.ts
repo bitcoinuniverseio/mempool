@@ -14,11 +14,11 @@ import { IntelligenceApiService } from './intelligence-api.service';
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Transaction Package, Policy, and Inclusion Lab</h1>
+          <h1>Will it confirm?</h1>
           <span class="badge badge-primary" *ngIf="nodeProfile">{{ nodeProfile.subversion }}</span>
         </div>
         <p class="subtitle">
-          Inspect exact transaction packages with the selected owned node. Calibrated inclusion forecasts and independent consensus certification are unavailable.
+          Test transactions against our node's relay rules.
         </p>
       </header>
 
@@ -36,7 +36,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
             aria-label="Raw transaction hex inputs"
           ></textarea>
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
-            <span class="text-muted small">Raw transaction bytes are sent to this backend and its owned Bitcoin Core for a policy check. No broadcast.</span>
+            <span class="text-muted small">Sent to our node for checking. Never broadcast.</span>
             <button class="btn btn-primary" [disabled]="loading || !rawTransactionsInput.trim()" (click)="evaluate()">
               {{ loading ? 'Evaluating...' : 'Run Policy & Inclusion Analysis' }}
             </button>
@@ -52,11 +52,11 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
       <!-- Initial Empty State -->
       <div *ngIf="!evaluationResult && !loading && !errorMessage" class="card p-4 text-center text-muted mb-4">
-        <p class="mb-0">Enter one or more raw transaction hex strings or load a sample package to inspect the owned node's policy checks and observed feerates.</p>
+        <p class="mb-0">Paste raw transactions or load a sample.</p>
       </div>
 
       <!-- Error State -->
-      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
+      <div *ngIf="errorMessage" class="text-muted mb-4" role="status">
         {{ errorMessage }}
       </div>
 
@@ -244,10 +244,10 @@ export class PolicyLabComponent implements OnInit, OnDestroy {
       this.request=this.api.evaluatePackage$(rawTxs).subscribe({next:res=>{
         if(this.destroyed||attempt!==this.attempt||source!==this.rawTransactionsInput||network!==this.network)return;
         const report=res?.package_report;
-        if(!report||report.input_hash!==expected||report.network!==network||!Array.isArray(report.members)||report.members.length!==rawTxs.length){this.errorMessage='Policy response does not match the submitted bytes and network.';this.evaluationResult=null;}
+        if(!report||report.input_hash!==expected||report.network!==network||!Array.isArray(report.members)||report.members.length!==rawTxs.length){this.errorMessage='The response does not match. Try again.';this.evaluationResult=null;}
         else this.evaluationResult=res;
         this.loading=false;this.cdr.markForCheck();
-      },error:err=>{if(this.destroyed||attempt!==this.attempt)return;this.evaluationResult=null;this.errorMessage=err?.error?.error||'Policy evidence unavailable';this.loading=false;this.cdr.markForCheck();}});
-    } catch { if(attempt===this.attempt){this.loading=false;this.errorMessage='Unable to bind this request to its transaction bytes.';this.cdr.markForCheck();} }
+      },error:err=>{if(this.destroyed||attempt!==this.attempt)return;this.evaluationResult=null;this.errorMessage=err?.error?.error||'Policy checks are not available right now.';this.loading=false;this.cdr.markForCheck();}});
+    } catch { if(attempt===this.attempt){this.loading=false;this.errorMessage='Could not check these transactions.';this.cdr.markForCheck();} }
   }
 }

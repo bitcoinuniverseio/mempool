@@ -48,7 +48,7 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
           <span class="badge badge-secondary">Read-only SQL</span>
         </div>
         <p class="subtitle">
-          One bounded SELECT over one allowlisted table of the owned read-only analytics replica. Big numbers are returned as exact strings.
+          Run one read-only SELECT query on one table.
         </p>
       </header>
 
@@ -62,10 +62,9 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
             </div>
             <div class="card-body p-2">
               <div *ngIf="schemaLoading" class="small text-muted p-2">Discovering the allowlisted tables...</div>
-              <div *ngIf="schemaError" class="alert alert-warning small mb-2" role="alert">
+              <div *ngIf="schemaError" class="small text-muted mb-2 px-2" role="alert">
                 <div class="fw-bold">{{ failureTitle(schemaError) }}</div>
                 <div>{{ schemaError.message }}</div>
-                <div class="text-muted" *ngIf="schemaError.stage">Reason code: <code>{{ schemaError.stage }}</code><span *ngIf="schemaError.reason"> ({{ schemaError.reason }})</span></div>
               </div>
               <div *ngIf="schemaInfo" class="small text-muted mb-2 px-2">
                 {{ schemaInfo.source }}, {{ schemaInfo.network }}, observed {{ schemaInfo.observed_at }}.

@@ -15,11 +15,11 @@ import { SilentPaymentsApiService } from './silent-payments.service';
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">BIP352 Address & URI Validator</h1>
+          <h1 class="m-0">Check a silent address</h1>
           <span class="badge bg-primary">Bech32m Stealth Standard</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Decode BIP352 Silent Payment addresses (sp1 / tsp1), directly or from a BIP321 URI's sp instruction. Other payment methods in the URI are not inspected.
+          Read a Silent Payment address or payment link.
         </p>
 
         <!-- Navigation Tabs -->

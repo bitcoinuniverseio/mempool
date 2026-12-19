@@ -19,7 +19,7 @@ describe('Simplicity pages when the program index is absent', () => {
     component.ngOnInit();
     expect(component.loading).toBe(false);
     expect(component.overview).toBeNull();
-    expect(component.error).toContain('unavailable');
+    expect(component.error).toContain('Not available right now.');
   });
 
   it('does not decide a transaction has no Simplicity when the index is absent', () => {

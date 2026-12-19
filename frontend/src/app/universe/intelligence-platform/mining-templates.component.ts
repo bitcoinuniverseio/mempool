@@ -25,15 +25,15 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
           </span>
         </div>
         <p class="subtitle">
-          Collected node templates and local projections. Differences do not establish miner policy or explain mining decisions.
+          Proposed next blocks from our nodes, compared side by side.
         </p>
       </header>
 
-      <p>Selected source route: {{ network }}. Observed identity is not an independent operator profile or miner identity.</p>
+      <p>Network: {{ network }}.</p>
       <p *ngIf="overview?.current_observation_context as context">Observed genesis: {{ context.genesis_hash }}; block one: {{ context.block_one_hash }}; checkpoint: {{ context.checkpoint.height }} / {{ context.checkpoint.block_hash }}. Signet challenge: {{ context.signet_challenge || 'Not applicable' }}.</p>
-      <p *ngIf="overview && !overview.current_observation_context">Current observed chain identity unavailable. Retained templates may have historical observations.</p>
+      <p *ngIf="overview && !overview.current_observation_context">Chain details are not available right now.</p>
       <button type="button" class="btn btn-outline-secondary mb-3" [disabled]="loadingOverview" (click)="refresh()">Refresh templates</button>
-      <div *ngIf="overviewError" role="alert" class="alert alert-danger mb-4">
+      <div *ngIf="overviewError" role="alert" class="text-muted mb-4">
         {{ overviewError }}
       </div>
 

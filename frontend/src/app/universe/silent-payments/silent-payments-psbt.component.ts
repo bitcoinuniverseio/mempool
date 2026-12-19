@@ -15,11 +15,11 @@ import { SilentPaymentsApiService } from './silent-payments.service';
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">BIP375 & BIP376 PSBT Inspector</h1>
+          <h1 class="m-0">Silent payment PSBT</h1>
           <span class="badge bg-primary">Hardware & Multisig Interoperability</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Inspect Partially Signed Bitcoin Transactions for BIP375 sending fields and BIP376 spending fields without exposing private keys.
+          Check Silent Payment fields in an unsigned transaction.
         </p>
 
         <!-- Navigation Tabs -->

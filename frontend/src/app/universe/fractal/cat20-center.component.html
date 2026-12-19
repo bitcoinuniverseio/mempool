@@ -9,7 +9,7 @@
     </nav>
     <h1>Fractal CAT-20 Center</h1>
     <p class="summary">
-      Covenant-enforced native tokens on Fractal Bitcoin with deterministic state transitions, minter covenants, and integer balances.
+      Tokens on Fractal Bitcoin, their supply and holders.
     </p>
   </header>
 
@@ -24,9 +24,9 @@
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Token Error</h2>
-      <p>The CAT-20 token or directory could not be loaded.</p>
-      <p role="alert">{{ vm.message }}</p>
+      <h2>Tokens unavailable</h2>
+      <p>Token data is not available right now.</p>
+      <p class="text-muted" role="status">{{ vm.message }}</p>
     </div>
 
     <!-- Detail View -->

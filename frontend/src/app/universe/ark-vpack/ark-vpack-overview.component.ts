@@ -13,18 +13,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
+      <div class="text-muted mb-3" role="alert" *ngIf="loadError">
         {{ loadError }}
       </div>
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Ark V-PACK, VTXO Portability & Unilateral Exit Center</h1>
+          <h1 class="m-0">Ark backups and exits</h1>
           <span class="badge bg-secondary" *ngIf="overview">
             {{ overview.active_providers_count }} Registered ASPs
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Inspect native VTXO proofs, preserve them in MVV envelopes, and plan transaction packages. Protocol validity and exit readiness require additional evidence.
+          Check, save and plan exits for your Ark coins.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">

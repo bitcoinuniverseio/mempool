@@ -14,7 +14,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <h1 class="mt-3">Simplicity transaction executions</h1>
     <p>Requires owned program-index evidence. Compilation alone does not establish a transaction execution.</p>
     <p *ngIf="loading" role="status">Reading execution evidence…</p>
-    <p *ngIf="error" role="alert" class="alert alert-warning">{{ error }}</p>
+    <p *ngIf="error" role="alert" class="text-muted">{{ error }}</p>
     <ng-container *ngIf="transaction">
       <p class="font-monospace text-break">{{ transaction.txid }}</p>
       <p *ngIf="!transaction.has_simplicity">The source reports no Simplicity execution for this transaction.</p>

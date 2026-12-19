@@ -21,7 +21,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <h1 class="m-0">DLC Contract Inspector</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Check declared collateral and payout arithmetic. Public contract JSON is sent to this explorer backend; cryptographic contract verification is not established.
+          Check that a contract's collateral and payouts add up.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -38,7 +38,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">Submit Contract Package</h2>
             <p class="small text-muted mb-3">
-              Paste public JSON with parties, CET payouts and refund payouts. No private keys are needed. Adaptor signatures, funding UTXOs, transaction scripts and timelock maturity are outside these arithmetic checks.
+              Paste the contract JSON. It is sent to our server.
             </p>
 
             <div class="mb-3">

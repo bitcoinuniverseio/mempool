@@ -3,17 +3,13 @@
     <div *ngIf="!packagesOnly">
       <h1 i18n="mempool.clusters.heading">Mempool clusters</h1>
       <p class="lede" i18n="mempool.clusters.lede">
-        A cluster is a group of unconfirmed transactions tied together by
-        spending, so a miner has to take them in order. This is what a miner
-        chooses from, rather than a flat list of transactions.
+        Groups of waiting transactions that must be mined together.
       </p>
     </div>
     <div *ngIf="packagesOnly">
       <h1 i18n="mempool.packages.heading">Mempool packages</h1>
       <p class="lede" i18n="mempool.packages.lede">
-        Only the clusters that hold a real dependency: an unconfirmed
-        transaction spending another unconfirmed transaction. These are the
-        cases where a miner cannot take one without the other.
+        Waiting transactions that depend on another waiting transaction.
       </p>
     </div>
     <div class="freshness" *ngIf="freshness as f" [attr.data-tone]="f.tone">
@@ -108,11 +104,7 @@
   <section class="explainer">
     <h2 i18n="mempool.clusters.explainer-heading">Why clusters and not transactions</h2>
     <p i18n="mempool.clusters.explainer-body">
-      A transaction that spends an unconfirmed output cannot be mined without
-      its parent. So a cheap parent with a rich child is worth more together
-      than the parent looks alone, and a rich parent with a cheap child does
-      not become cheaper. Ordering by each transaction's own fee rate produces
-      a block no miner could build.
+      A child cannot be mined before its parent, so both count together.
     </p>
     <p>
       <a [routerLink]="'/mempool/feerate-diagram' | relativeUrl" i18n="mempool.clusters.diagram-link">

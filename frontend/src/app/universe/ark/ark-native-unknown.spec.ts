@@ -79,9 +79,8 @@ describe('Ark native operator evidence rendering', () => {
     expect(element.textContent).toContain('Owned native ASP');
     expect(element.textContent).toContain('OBSERVED');
     expect(element.textContent).toContain('Session duration: 120 seconds');
-    expect(element.querySelector('[role="alert"]').textContent).toContain('Batch directory unavailable: Native batch projection unavailable');
-    expect(element.textContent).toContain('do not establish batch or VTXO availability');
-    expect(element.textContent).not.toContain('Ark Provider Unavailable');
+    expect(element.querySelector('[role="alert"]').textContent).toContain('Batch rounds are not available right now.');
+    expect(element.textContent).not.toContain('Ark data unavailable');
     expect(element.querySelectorAll('tbody tr')).toHaveLength(0);
   });
   it('reads a selected native UUID detail with exact atomic amounts and keeps unobserved root/expiry/confirmation unknown', () => {

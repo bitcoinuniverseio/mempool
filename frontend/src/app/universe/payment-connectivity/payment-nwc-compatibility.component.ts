@@ -12,7 +12,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">NIP-47 Protocol Standards & Encryption</h1>
+          <h1 class="m-0">Wallet Connect standards</h1>
           <span class="badge bg-primary">NIP-44 v2 Required</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
@@ -77,7 +77,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               Deprecation Notice:
             </div>
             <p class="small text-muted mb-3">
-              Legacy NIP-04 encryption (CBC with PKCS#7) leaks message lengths and lacks cryptographic payload authentication. NIP-47 clients and services must transition to NIP-44 v2 (ChaCha20-Poly1305 with HMAC-SHA256 padding) for secure payload delivery.
+              The old encryption is weak. Wallets should move to the newer one.
             </p>
             <div class="p-3 border rounded bg-body">
               <div class="text-muted small">Standard Commands Supported</div>

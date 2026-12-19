@@ -14,13 +14,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">MuSig2 & Wallet Policy Interoperability Center</h1>
+          <h1 class="m-0">Shared wallets</h1>
           <span class="badge bg-secondary" *ngIf="overview">
             {{ overview.supported_protocols.length }} Core Protocols
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Cross-vendor coordination for MuSig2 (BIP327), BSMS setup (BIP129), BitBox02/Coldcard wallet policies (BIP388), and transaction label interoperability (BIP329).
+          Tools for shared wallets across different hardware devices.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">

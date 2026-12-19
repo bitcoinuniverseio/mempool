@@ -26,13 +26,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Payjoin Directory Observatory</h1>
+          <h1 class="m-0">Payjoin directory</h1>
           <span class="badge bg-secondary" *ngIf="directories.length > 0">
             {{ directories.length }} Relays Monitored
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Status, latency, and cryptographic public key tracking of decentralized Payjoin directory servers (BIP77 Oblivious HTTP).
+          Status and speed of Payjoin directory servers.
         </p>
 
         <!-- Navigation Tabs -->
@@ -55,7 +55,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
 
       <div *ngIf="!loading && directories.length > 0" class="card bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin Directory Observatory, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin directory, scroll horizontally" i18n-aria-label>
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>

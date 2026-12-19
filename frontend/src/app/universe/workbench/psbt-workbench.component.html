@@ -2,9 +2,7 @@
   <header class="page-head">
     <h1 i18n="workbench.psbt.heading">PSBT workbench</h1>
     <p class="lede" i18n="workbench.psbt.lede">
-      Read a partially signed transaction field by field, including the fields
-      this explorer does not recognise. Everything happens in your browser.
-      Nothing is uploaded, and nothing here can sign.
+      Read an unsigned transaction field by field, right in your browser.
     </p>
   </header>
 
@@ -18,8 +16,7 @@
         (change)="onFileChosen($event)"
         aria-describedby="psbt-file-help">
       <p id="psbt-file-help" class="field-help" i18n="workbench.psbt.file-help">
-        Or drop one here. Raw bytes and base64 text are both read. The file is
-        opened in this page and is not uploaded.
+        Or drop one here. It is not uploaded.
       </p>
       <p class="file-name" *ngIf="fileName" role="status">
         <ng-container i18n="workbench.psbt.file-read">Read from</ng-container>
@@ -37,8 +34,7 @@
       i18n-placeholder="workbench.psbt.placeholder"
       placeholder="cHNidP8BA..."></textarea>
     <p id="psbt-input-help" class="field-help" i18n="workbench.psbt.input-help">
-      This never leaves the page. A private key, an extended private key, or a
-      recovery phrase is refused before anything else happens.
+      Stays on this page. Never paste private keys or seed words.
     </p>
 
     <ng-container *ngIf="compareMode">
@@ -399,11 +395,9 @@
   <section class="boundary">
     <h2 i18n="workbench.psbt.boundary-heading">What this page will not do</h2>
     <ul>
-      <li i18n="workbench.psbt.boundary-sign">It cannot sign. There is no signing code on this page and no key ever reaches it.</li>
+      <li i18n="workbench.psbt.boundary-sign">It cannot sign.</li>
       <li i18n="workbench.psbt.boundary-network">
-        It sends nothing. Reading a file here makes no request of any kind.
-        The site navigation around this page loads as it does everywhere,
-        and what you paste is never part of it.
+        It sends nothing.
       </li>
       <li i18n="workbench.psbt.boundary-store">It stores nothing. Leaving the page discards whatever was in the boxes.</li>
       <li i18n="workbench.psbt.boundary-alter">It alters nothing. What it reads, it can write back byte for byte.</li>

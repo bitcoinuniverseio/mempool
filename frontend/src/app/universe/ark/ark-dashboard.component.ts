@@ -58,7 +58,7 @@ export class ArkDashboardComponent implements OnInit, OnDestroy {
     private seo: SeoService,
     private networkState: StateService,
   ) {
-    this.seo.setTitle('Arkade / Ark VTXO & Exit Explorer');
+    this.seo.setTitle('Ark');
   }
 
   ngOnInit(): void {

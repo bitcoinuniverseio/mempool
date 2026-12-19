@@ -5,16 +5,15 @@
       <span class="divider">/</span>
       <span>Ark Explorer</span>
     </nav>
-    <h1>Arkade / Ark VTXO & Exit Explorer</h1>
+    <h1>Ark</h1>
     <p class="summary">
-      Virtual UTXO (VTXO) lifecycle, Ark Service Provider (ASP) operators, batch rounds, off-chain virtual mempool, and unilateral exit proofs.
+      Off-chain Bitcoin payments, batch rounds and exits.
     </p>
   </header>
 
   <ng-container *ngIf="vm$ | async as vm">
     <section class="panel">
       <h2>Read a completed-round window</h2>
-      <p>Choose a bounded native observation window. No complete batch catalogue or continuation token is supplied.</p>
       <label for="ark-round-after">After Unix seconds</label>
       <input id="ark-round-after" class="form-control" [(ngModel)]="afterSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
       <label for="ark-round-before">Before Unix seconds (blank: now)</label>
@@ -22,21 +21,20 @@
       <label for="ark-round-limit">Native round limit (1 to 100)</label>
       <input id="ark-round-limit" class="form-control" [(ngModel)]="windowLimit" [ngModelOptions]="{standalone:true}" type="number" min="1" max="100">
       <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'">Read window</button>
-      <button class="btn btn-outline-secondary mt-2 ms-2" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry current window</button>
+      <button class="btn btn-outline-secondary mt-2 ms-2" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry</button>
       <p *ngIf="windowError" role="alert">{{ windowError }}</p>
     </section>
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Reading Ark ASP round state...</p>
+      <p>Loading Ark…</p>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Ark Provider Unavailable</h2>
-      <p role="alert">{{ vm.message }}</p>
+      <p class="text-muted" role="status" [attr.title]="vm.message">Ark data is not available right now.</p>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready'">
-      <p *ngIf="vm.operatorFailure" class="alert alert-warning" role="alert">Operator identity unavailable: {{ vm.operatorFailure }}</p>
-      <p *ngIf="vm.batchFailure" class="alert alert-warning" role="alert">Batch directory unavailable: {{ vm.batchFailure }}. Displayed operator observations do not establish batch or VTXO availability.</p>
+      <p *ngIf="vm.operatorFailure" class="text-muted" role="alert">Operator details are not available right now.</p>
+      <p *ngIf="vm.batchFailure" class="text-muted" role="alert">Batch rounds are not available right now.</p>
       <!-- Operator Stats -->
       <div class="metrics-grid" *ngIf="vm.operators?.length">
         <div class="metric-card">

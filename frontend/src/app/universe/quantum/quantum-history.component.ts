@@ -15,13 +15,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Public Key Reveal Timeline</h1>
+          <h1 class="m-0">Exposed keys over time</h1>
           <span class="badge bg-secondary" *ngIf="events.length > 0">
             {{ events.length }} Recent Reveal Events
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          On-chain provenance log of transactions that revealed previously protected public keys, exposing related address-reuse UTXOs.
+          Transactions that revealed public keys, and the coins they exposed.
         </p>
 
         <!-- Navigation Tabs -->
@@ -40,12 +40,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading public key reveal provenance log...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
       <div *ngIf="!loading && events.length > 0" class="card bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Public Key Reveal Timeline, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Exposed keys over time, scroll horizontally" i18n-aria-label>
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>

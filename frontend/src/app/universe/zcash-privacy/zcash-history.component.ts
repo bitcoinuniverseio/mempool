@@ -9,7 +9,7 @@ import { checkedZcashHistory, signedZec, ZcashPoolHistory } from './zcash-histor
   template: `
   <section class="panel" *ngIf="vm$ | async as vm" aria-label="Bounded Zcash net pool history">
     <h2>Observed net pool history</h2>
-    <p>Each manual request advances at most 16 blocks in a 144-block window. Net change is node pool accounting. Gross inflows, gross outflows and pool transaction counts remain unknown. This is not whole-chain history.</p>
+    <p>Net pool change over recent blocks, 16 blocks per request.</p>
     <button type="button" [disabled]="vm.pending" (click)="start()">Start a fresh history window</button>
     <button type="button" *ngIf="vm.history?.status === 'PARTIAL'" [disabled]="vm.pending" (click)="continueWindow()">Continue history window</button>
     <button type="button" *ngIf="vm.error" [disabled]="vm.pending" (click)="retry()">Retry history request</button>

@@ -27,13 +27,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Covenant Transaction Simulator</h1>
+          <h1 class="m-0">Vault simulator</h1>
           <span class="badge bg-primary">BIP119 Template Checker</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Check a bare CTV script against a spending transaction. A matching
-          commitment does not establish vault execution, signatures, timelock
-          maturity or chain activation.
+          Check a vault script against a spending transaction.
         </p>
 
         <!-- Navigation Tabs -->

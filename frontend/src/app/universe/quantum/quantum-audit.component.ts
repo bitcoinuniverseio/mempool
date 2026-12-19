@@ -21,7 +21,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <span class="badge bg-success">Noncustodial Public Key Audit</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Assess vulnerability to Shor's algorithm for public addresses and outpoints. The public identifier is sent to the configured server. Never input private keys or recovery phrases.
+          Check an address for quantum risk. Never enter private keys.
         </p>
 
         <!-- Navigation Tabs -->
@@ -77,7 +77,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
 
       <!-- Error State -->
-      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
+      <div *ngIf="errorMessage" class="text-muted mb-4" role="alert">
         {{ errorMessage }}
       </div>
 

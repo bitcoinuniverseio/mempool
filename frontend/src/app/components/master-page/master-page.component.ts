@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnInit, OnDestroy, Input, ViewChild } from '@angular/core';
+import { pageBrandFor } from '@app/universe/page-brand/page-brand';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router } from '@angular/router';
 import { NgbDropdown } from '@ng-bootstrap/ng-bootstrap';
 import { Env, StateService } from '@app/services/state.service';
@@ -105,6 +106,14 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     private viewport: UniverseViewportService,
   ) { }
 
+  /** The project's own mark beside the page title, as a CSS variable on <main>. */
+  pageBrandStyle: string | null = null;
+
+  private setPageBrand(url: string): void {
+    const brand = pageBrandFor(url);
+    this.pageBrandStyle = brand ? `--u-page-brand: url('${brand.src}')` : null;
+  }
+
   ngOnInit(): void {
     this.routeLoading$ = this.router.events.pipe(
       filter((e) => e instanceof NavigationStart || e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError),
@@ -138,10 +147,12 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.refreshAuth();
     this.setDropdownVisibility();
     this.activeChain = explorerChainFromUrl(this.router.url);
+    this.setPageBrand(this.router.url);
     this.routeInfo$ = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
     ).subscribe((event) => {
       this.activeChain = explorerChainFromUrl(event.urlAfterRedirects);
+      this.setPageBrand(event.urlAfterRedirects);
       this.revealActiveDestination();
     });
 

@@ -908,3 +908,35 @@ main {
     width: 100%;
   }
 }
+
+// More menu items read as a list of destinations: icon, label, no underline,
+// a soft fill on hover and focus.
+.mobile-nav-more-menu .dropdown-item {
+  align-items: center;
+  display: flex;
+  gap: var(--u-space-2);
+  min-height: 40px;
+  text-decoration: none;
+  transition: background-color var(--u-duration-fast) var(--u-ease-out), color var(--u-duration-fast) var(--u-ease-out);
+
+  .more-ic {
+    color: var(--u-text-secondary);
+    flex: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--u-surface-sunken);
+    color: var(--u-brand);
+    text-decoration: none;
+
+    .more-ic { color: var(--u-brand); }
+  }
+
+  &.active {
+    color: var(--u-brand);
+    font-weight: var(--u-weight-semibold);
+
+    .more-ic { color: var(--u-brand); }
+  }
+}

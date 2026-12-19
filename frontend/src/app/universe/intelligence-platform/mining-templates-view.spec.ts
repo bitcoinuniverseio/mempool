@@ -30,7 +30,7 @@ describe('Mining template actual consumer view', () => {
   it('renders exact one-satoshi fees, reported WU and observed offline status without inventing active software', () => {
     const { fixture } = render(); const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('0 reported active / 1 configured sources'); expect(element.textContent).toContain('0.00000001 BTC'); expect(element.textContent).toContain('1 WU'); expect(element.textContent).toContain('Software version not reported');
-    expect(element.querySelector('.badge-danger')?.textContent).toContain('OFFLINE'); expect(element.textContent).toContain('Observed genesis:'); expect(element.textContent).toContain('not an independent operator profile');
+    expect(element.querySelector('.badge-danger')?.textContent).toContain('OFFLINE'); expect(element.textContent).toContain('Observed genesis:'); expect(element.textContent).toContain('Network: ');
     expect(element.querySelector('[role="region"]')?.getAttribute('aria-label')).toBe('Collected mining templates');
   });
   it('submits the two template IDs actually chosen through native select controls', async () => {
@@ -51,7 +51,7 @@ describe('Mining template actual consumer view', () => {
   });
   it('retains historical templates while current chain identity is unavailable without labeling them current', () => {
     const value: any = observed(); value.current_observation_context = null; const { fixture } = render(false,value); const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Current observed chain identity unavailable'); expect(text).toContain('Retained templates may have historical observations'); expect(fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(text).toContain('Chain details are not available right now.'); expect(fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(2);
   });
 
   it('discloses incomplete browser membership for a source comparison with more than 5000 transactions', () => {

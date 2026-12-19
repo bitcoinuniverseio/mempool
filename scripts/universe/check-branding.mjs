@@ -63,6 +63,7 @@ const ALLOWED = [
   { prefix: 'docs/architecture/', reason: 'records which upstream subsystems are modified' },
   { prefix: 'scripts/universe/check-branding.mjs', reason: 'this gate lists the marks it bans' },
   { prefix: 'frontend/src/locale/', reason: 'upstream translation catalogues, not built by this deployment' },
+  { prefix: 'frontend/src/app/universe/source-page/', reason: 'AGPL attribution of the upstream project on the source and licences page' },
   { prefix: 'frontend/src/app/docs/api-docs/api-docs.component.html', reason: 'fork attribution statement required by the licence' },
   { prefix: 'backend/README.md', reason: 'inherited developer notes' },
   { prefix: 'frontend/README.md', reason: 'inherited developer notes' },

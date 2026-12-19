@@ -353,7 +353,7 @@
         <img *ngIf="protocolLogo(protocol.protocolId) as logo; else protocolLetter" [src]="logo" alt="" width="36" height="36" loading="lazy">
         <ng-template #protocolLetter><span class="cd-letter" aria-hidden="true">{{ protocol.label.charAt(0) }}</span></ng-template>
         <span class="cd-protocol-name">{{ protocol.label }}</span>
-        <span class="cd-state" [ngClass]="'tone-' + protocol.tone">{{ protocol.stateLabel }}</span>
+        <span class="cd-state" [ngClass]="'tone-' + protocol.tone">{{ protocolStatus(protocol.tone) }}</span>
       </ng-template>
       <ng-template #protocolsUnavailable>
         <p class="notice empty" i18n="universe.dash.protocols-unavailable">

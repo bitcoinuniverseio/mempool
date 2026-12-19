@@ -19,11 +19,11 @@ const SAMPLE_MANIFESTS = [JSON.stringify(FORMAL_PROOF_SAMPLE, null, 2), JSON.str
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Simplicity Formal Proof Verifier</h1>
+          <h1 class="m-0">Verify a Simplicity proof</h1>
           <span class="badge bg-success">Bounded Program &amp; Kernel Checks</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Check a bound closed-program claim using independent compiler/C semantics, or a normalized u32 equality with the pinned Lean 4 kernel. General Lean, Coq, Isabelle and Dafny theorem scopes remain unsupported.
+          Check a proof about a Simplicity program.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -39,7 +39,7 @@ const SAMPLE_MANIFESTS = [JSON.stringify(FORMAL_PROOF_SAMPLE, null, 2), JSON.str
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">Proof Package Manifest <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
             <p class="small text-muted mb-3">
-              Submit public source, encoded program and a bound certificate. This sends the package to the local backend checker; exclude secrets. Client verification commands are never executed.
+              Sent to our server to check. Do not include secrets.
             </p>
 
             <div class="mb-3">

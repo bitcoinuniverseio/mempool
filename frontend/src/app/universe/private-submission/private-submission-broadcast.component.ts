@@ -165,11 +165,11 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
         >
       </div>
 
-      <div class="alert alert-warning" role="alert" *ngIf="capabilityError">
+      <div class="text-muted" role="alert" *ngIf="capabilityError">
         <div class="fw-semibold">Private relay unavailable</div>
         <div class="small">{{ capabilityError }}</div>
       </div>
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
+      <div class="text-muted" role="alert" *ngIf="loadError">
         {{ loadError }}
       </div>
 

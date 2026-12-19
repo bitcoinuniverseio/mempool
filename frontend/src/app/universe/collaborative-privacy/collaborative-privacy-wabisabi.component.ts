@@ -11,7 +11,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="container-xl py-4">
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">WabiSabi Protocol Intelligence</h1>
+          <h1 class="h2 mb-1">WabiSabi</h1>
           <p class="text-muted mb-0">Arbitrary-amount CoinJoin protocol utilizing keyed-verification anonymous credentials (KVAC).</p>
         </div>
         <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
@@ -22,8 +22,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card bg-dark border-secondary p-4 h-100">
             <h5 class="card-title text-info">Anonymous Credentials (WSS)</h5>
             <p class="text-muted small">
-              Participants deposit arbitrary input values and receive blinded credential tokens representing their balance.
-              These tokens are redeemed during the output registration phase without revealing which input provided the balance.
+              Any amount goes in. Hidden tokens keep inputs and outputs unlinked.
             </p>
           </div>
         </div>
@@ -31,8 +30,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card bg-dark border-secondary p-4 h-100">
             <h5 class="card-title text-info">Decomposition Optimization</h5>
             <p class="text-muted small">
-              Outputs are decomposed into standardized denominations (powers of 2, 3, or standard values) to maximize the combinatorial
-              entropy between participants, denying chain-analysis heuristics based on subset sum matching.
+              Outputs use standard amounts so they are hard to tell apart.
             </p>
           </div>
         </div>

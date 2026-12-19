@@ -26,15 +26,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Dual-Chainstate Synchronization Observatory</h1>
+          <h1 class="m-0">Node sync progress</h1>
           <span class="badge bg-secondary" *ngIf="nodes.length > 0">
             {{ nodes.length }} Connected Nodes
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Live monitoring of Bitcoin Core nodes running dual chainstates:
-          snapshot chainstate (tip sync) vs background chainstate (historical
-          IBD).
+          Nodes that started from a snapshot and are checking history behind it.
         </p>
 
         <nav
@@ -71,7 +69,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading node chainstate telemetry...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -145,11 +143,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <div class="small font-monospace fw-bold">Not measured</div>
             </div>
 
-            <div class="alert alert-info py-2 px-3 small m-0 mt-auto">
-              Once background IBD reaches the snapshot block height, Bitcoin
-              Core confirms the state hashes match and gracefully decommissions
-              the background chainstate.
-            </div>
+            
           </div>
         </div>
       </div>

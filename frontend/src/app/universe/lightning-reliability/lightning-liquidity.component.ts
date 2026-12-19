@@ -14,11 +14,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Lightning Liquidity Routing Simulator</h1>
+          <h1 class="m-0">Lightning routing</h1>
           <span class="badge bg-primary">Graph-Based Probability Estimator</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Non-custodial liquidity path simulation estimating multi-hop delivery success and routing fees based on channel capacities.
+          Estimate whether a payment can get through, and its fees.
         </p>
 
         <!-- Navigation Tabs -->
@@ -77,7 +77,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
 
       <!-- Error message -->
-      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
+      <div *ngIf="errorMessage" class="text-muted mb-4" role="status">
         {{ errorMessage }}
       </div>
 

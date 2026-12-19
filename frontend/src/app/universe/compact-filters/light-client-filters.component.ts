@@ -22,7 +22,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <span class="badge bg-secondary">Basic Filter Type 0x00</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Inspect Golomb-Rice coded basic filters, filter hashes, header commitments, and element counts for arbitrary blocks.
+          Look up the compact filter for any block.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -57,7 +57,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">Filter Details</h2>
 
-            <div *ngIf="error" class="alert alert-warning" role="alert">
+            <div *ngIf="error" class="text-muted" role="status">
               {{ error }}
             </div>
 
@@ -101,9 +101,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <div class="font-monospace small text-break mt-1">{{ filter.filter_header }}</div>
               </div>
 
-              <div class="alert alert-info py-2 px-3 small m-0">
-                BIP158 includes spent prevout scripts and created output scripts; output OP_RETURN scripts are omitted. Hash/header linkage and encoding are checked locally. Filter content is supplied by one owned index, not independently re-filtered or agreed by peers.
-              </div>
+              <p class="small text-muted m-0">Checked in your browser against this node's filter index.</p>
             </div>
           </div>
         </div>

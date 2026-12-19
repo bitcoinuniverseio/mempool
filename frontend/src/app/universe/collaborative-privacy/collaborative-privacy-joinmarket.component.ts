@@ -11,7 +11,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="container-xl py-4">
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">JoinMarket Decentralized Protocol</h1>
+          <h1 class="h2 mb-1">JoinMarket</h1>
           <p class="text-muted mb-0">Decentralized market-maker protocol incentivizing CoinJoin liquidity via yield and fidelity bonds.</p>
         </div>
         <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
@@ -22,8 +22,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card bg-dark border-secondary p-4 h-100">
             <h5 class="card-title text-success">Maker / Taker Orderbook Model</h5>
             <p class="text-muted small">
-              Takers pay a micro-yield fee to multiple makers who provide equal liquidity to form an on-the-fly collaborative transaction.
-              No central server coordinates the transaction; coordination occurs over decentralized encrypted messaging channels.
+              Takers pay makers a small fee to join a shared transaction.
             </p>
           </div>
         </div>
@@ -31,8 +30,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card bg-dark border-secondary p-4 h-100">
             <h5 class="card-title text-success">Fidelity Bond Sybil Resistance</h5>
             <p class="text-muted small">
-              Makers lock capital in timelocked UTXOs (OP_CHECKLOCKTIMEVERIFY).
-              Higher sacrifice of liquidity over time yields higher routing priority, pricing out Sybil snooping attackers.
+              Makers lock coins for a time to earn priority and deter spies.
             </p>
           </div>
         </div>

@@ -154,6 +154,6 @@ describe('QuantumPqsbComponent', () => {
 
     expect(comp.loading).toBe(false);
     expect(comp.feed).toBeNull();
-    expect(comp.error).toBe('The service behind this panel is unavailable.');
+    expect(comp.error).toBe('Not available right now.');
   });
 });

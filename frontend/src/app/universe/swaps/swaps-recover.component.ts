@@ -28,14 +28,14 @@ import { publicSwapPackage, checkRecoveryArtifact } from './swaps-package';
       </header>
       <form class="card p-4 bg-body-tertiary border" (ngSubmit)="generate()">
         <h2 class="h5">Public recovery package</h2>
-        <p class="text-muted small">Supports the Bitcoin two-leaf Boltz submarine/reverse script format. Public contract fields are sent to the first-party backend for node checks. Keep seeds, spending keys, invoices and preimages out of this form. Nothing is saved in browser storage.</p>
+        <p class="text-muted small">For Boltz swaps. Never paste seeds, keys, invoices or preimages.</p>
         <label for="swap-network">Bitcoin network</label>
         <select id="swap-network" class="form-control mb-3" name="network" [ngModel]="api.network" (ngModelChange)="changeNetwork($event)">
           <option value="mainnet">Mainnet</option><option value="signet">Signet</option><option value="testnet">Testnet</option><option value="testnet4">Testnet4</option><option value="regtest">Regtest</option>
         </select>
         <label for="swap-package">Public package JSON</label>
         <textarea id="swap-package" class="form-control font-monospace mb-2" rows="9" name="package" [(ngModel)]="raw" (ngModelChange)="reset()" maxlength="16384" required spellcheck="false" autocomplete="off" aria-describedby="swap-fields"></textarea>
-        <p id="swap-fields" class="small text-muted">Required fields: chain, network, protocol_id, swap_type, lockup_transaction, lockup_vout, lockup_address, expected_amount_sats, preimage_hash, timeout_height, claim_public_key, refund_public_key and internal_key. Public keys use 32-byte x-only hexadecimal.</p>
+        <p id="swap-fields" class="small text-muted">Paste the public swap JSON your swap service exported.</p>
         <label for="swap-file">Import public JSON file</label>
         <input id="swap-file" class="form-control mb-3" type="file" accept="application/json,.json" (change)="importFile($event)">
         <label for="swap-destination">Refund destination address</label>

@@ -13,15 +13,11 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
   imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   template: ` <section class="container-xl py-4">
     <h1>{{ title }}</h1>
-    <p>
-      Bounded local engine evidence. Parsing success is not consensus validity; a completed campaign is not full
-      conformance certification.
-    </p>
     <nav class="d-flex flex-wrap gap-3 mb-4" aria-label="Conformance pages">
       <a *ngFor="let link of links" [routerLink]="link.path | relativeUrl">{{ link.label }}</a>
     </nav>
     <p role="status" *ngIf="loading">Loading authenticated evidence…</p>
-    <p class="alert alert-warning" role="alert" *ngIf="error">{{ error }}</p>
+    <p class="text-muted" role="status" *ngIf="error">{{ error }}</p>
     <ng-container *ngIf="value">
       <ng-container *ngIf="mode === 'overview' || mode === 'differential' || mode === 'corpora'">
         <p>{{ value.scope }}</p>
@@ -217,13 +213,13 @@ export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
   get title() {
     return (
       {
-        overview: 'Consensus conformance evidence',
-        differential: 'Bounded differential campaigns',
-        corpora: 'Measured corpora and seed inputs',
-        cases: 'Authenticated execution cases',
+        overview: 'Consensus tests',
+        differential: 'Node differences',
+        corpora: 'Test inputs',
+        cases: 'Test cases',
         case: 'Recorded case and replay',
         formal: 'Formal proof evidence',
-        specifications: 'BIP specification references',
+        specifications: 'Specifications',
       } as any
     )[this.mode];
   }
@@ -301,7 +297,7 @@ export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
         this.error =
           e?.status === 403
             ? 'Operator token rejected.'
-            : (e?.error?.error ?? 'Execution failed; no completed result is claimed.');
+            : (e?.error?.error ?? 'Could not run this check.');
         this.cdr.markForCheck();
       },
     });

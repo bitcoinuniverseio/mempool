@@ -84,9 +84,7 @@
 
   <p class="timeline-note" *ngIf="strip.cadenceNotice">{{ strip.cadenceNotice }}</p>
   <p class="timeline-note" *ngIf="strip.orderingDisclosure">{{ strip.orderingDisclosure }}</p>
-  <p class="notice failure" role="status" *ngIf="strip.partial" i18n="universe.timeline.partial">
-    The future side is built from a partial view of the pending set, so a slot may be missing members.
-  </p>
+  <p class="timeline-note" *ngIf="strip.partial" i18n="universe.timeline.partial">Upcoming blocks may be incomplete.</p>
 </div>
 
 <div class="timeline-shell loading" *ngIf="!reading && loading" aria-hidden="true">

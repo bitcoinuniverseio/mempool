@@ -22,14 +22,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Consensus Upgrade and Covenant Lab</h1>
+          <h1 class="m-0">Bitcoin upgrades</h1>
           <span class="badge bg-secondary" *ngIf="proposals.length > 0">
             {{ proposals.length }} Pinned Proposals
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Versioned specifications, covenant primitives, opcode semantics, and
-          custody state machine simulation for proposed Bitcoin upgrades.
+          Proposed changes to Bitcoin and how they would work.
         </p>
 
         <!-- Navigation Tabs -->
@@ -67,8 +66,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading consensus proposals registry...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
-        {{ error }}
+      <div *ngIf="error" class="text-muted my-3">
+        Proposals are not available right now.
       </div>
 
       <div *ngIf="!loading && proposals.length > 0" class="row g-4">

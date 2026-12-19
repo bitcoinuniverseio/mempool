@@ -58,7 +58,7 @@ export class LightningStandardsComponent implements OnInit, OnDestroy {
     private networkState: StateService,
     private cdr: ChangeDetectorRef,
   ) {
-    this.seo.setTitle('Lightning Standards Intelligence');
+    this.seo.setTitle('Lightning offers');
   }
 
   ngOnInit(): void {

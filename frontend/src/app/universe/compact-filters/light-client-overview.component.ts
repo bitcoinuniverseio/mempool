@@ -15,13 +15,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Compact Filter & Light-Client Verification Center</h1>
+          <h1 class="m-0">Light wallets</h1>
           <span class="badge bg-secondary" *ngIf="overview">
             Tip Block #{{ overview.chain_filter_tip_height }}
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          BIP157/BIP158 compact block filter observatory, multi-peer filter header chain verification, and browser-side privacy-preserving descriptor scanner.
+          Compact block filters let light wallets find their transactions privately.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -39,7 +39,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading compact filter network status...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -124,9 +124,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 Header: {{ cp.filter_header }}
               </div>
             </div>
-            <div class="alert alert-info py-2 px-3 small m-0 mt-3">
-              BIP157 multi-peer consensus validates filter headers against independent peers. In case of disagreement, full blocks are re-filtered to prove fault.
-            </div>
+            
           </div>
         </div>
       </div>

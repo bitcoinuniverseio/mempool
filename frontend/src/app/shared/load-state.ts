@@ -163,12 +163,12 @@ export function loadFailureMessage(reason: LoadFailure): string {
     case 'missing':
       return $localize`:@@load.failure.missing:Not available yet.`;
     case 'unavailable':
-      return $localize`:@@load.failure.unavailable:The service behind this panel is unavailable.`;
+      return $localize`:@@load.failure.unavailable:Not available right now.`;
     case 'timeout':
-      return $localize`:@@load.failure.timeout:This took too long to answer.`;
+      return $localize`:@@load.failure.timeout:Taking longer than usual.`;
     case 'network':
-      return $localize`:@@load.failure.network:The request could not reach the server.`;
+      return $localize`:@@load.failure.network:Can't reach the server. Check your connection.`;
     default:
-      return $localize`:@@load.failure.malformed:The answer could not be read.`;
+      return $localize`:@@load.failure.malformed:Something went wrong. Try again.`;
   }
 }

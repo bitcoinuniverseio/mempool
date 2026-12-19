@@ -40,11 +40,11 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">AssumeUTXO Snapshot Verifier</h1>
+          <h1 class="m-0">Verify a snapshot</h1>
           <span class="badge bg-success">Verification over the bytes</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Starts a backend verification run over the catalogue snapshot's actual bytes: file size, SHA-256, manifest signature, network magic, base block, coin count and the streamed UTXO commitment against the operator-pinned Bitcoin Core value. Checksums you enter are compared and reported; they never decide the outcome.
+          Check a snapshot file against the values Bitcoin Core expects.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -88,10 +88,9 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">Verification run</h2>
 
-            <div *ngIf="failure" class="alert alert-warning" role="alert">
+            <div *ngIf="failure" class="text-muted" role="status">
               <div class="fw-bold">{{ failureTitle(failure) }}</div>
               <div class="small mt-1">{{ failure.message }}</div>
-              <div class="small text-muted mt-1" *ngIf="failure.stage">Reason code: <code>{{ failure.stage }}</code></div>
             </div>
 
             <div *ngIf="!report && !verifying && !failure" class="text-center py-5 text-muted">
@@ -158,9 +157,7 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
                 </ul>
               </div>
 
-              <div class="alert alert-info py-2 px-3 small m-0">
-                Core independently checks its pinned serialized UTXO commitment during snapshot loading. No node operation is performed here.
-              </div>
+              
             </div>
           </div>
         </div>
@@ -206,7 +203,7 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
     return BOOTSTRAP_VERIFICATION_CHECKS.map((name) => ({ name, check: report.checks?.[name] ?? { status: 'not-evaluated', reason: 'The run did not report this check.' } }));
   }
   stateClass(state: NodeBootstrapVerification['state']): string {
-    return state === 'valid' ? 'alert-success' : state === 'invalid' ? 'alert-danger' : state === 'unavailable' ? 'alert-warning' : 'alert-info';
+    return state === 'valid' ? 'alert-success' : state === 'invalid' ? 'alert-danger' : state === 'unavailable' ? 'alert-secondary' : 'alert-info';
   }
   stateTitle(state: NodeBootstrapVerification['state']): string {
     switch (state) {

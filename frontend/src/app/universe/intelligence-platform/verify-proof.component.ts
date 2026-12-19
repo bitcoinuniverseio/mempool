@@ -9,8 +9,8 @@ import { Subscription } from 'rxjs';
   selector: 'app-verify-proof', standalone: true, imports: [CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <h1>Proof and Cryptographic Verification Center</h1>
-      <p>SPV inclusion is checked by the owned Bitcoin node and an independent Merkle decoder on the server. The browser does not replay the chain.</p>
+      <h1>Verify a proof</h1>
+      <p>Check that a transaction is in a block, or check a signed message.</p>
       <section class="card mb-4"><div class="card-body">
         <h4>SPV Merkle Inclusion Proof</h4>
         <label for="spvTxid">Transaction ID</label>
@@ -25,7 +25,7 @@ import { Subscription } from 'rxjs';
           <button class="btn btn-outline-secondary" (click)="resetSpv()">Clear</button>
         </div>
         <p *ngIf="loadingSpv" aria-live="polite">Reading owned-chain proof evidence…</p>
-        <p *ngIf="spvError" class="alert alert-danger mt-3" role="alert">{{ spvError }}</p>
+        <p *ngIf="spvError" class="text-muted mt-3" role="status">{{ spvError }}</p>
         <section *ngIf="spvResult" class="mt-3" aria-live="polite">
           <strong [class.text-success]="spvResult.is_valid === true" [class.text-danger]="spvResult.is_valid === false">{{ spvResult.is_valid ? 'TXID INCLUSION VERIFIED AT OWNED CHECKPOINT' : 'INVALID PROOF' }}</strong>
           <p *ngIf="spvResult.error">{{ spvResult.error }}</p>
@@ -37,14 +37,13 @@ import { Subscription } from 'rxjs';
       </div></section>
       <section class="card"><div class="card-body">
         <h4>BIP137 / BIP322 Message Signature Verification</h4>
-        <p>Message-signature verification requires a connected verifier. An unavailable verifier gives no validity verdict.</p>
         <label for="sigAddress">Address</label><input id="sigAddress" class="form-control mb-3" [(ngModel)]="sigAddress" (ngModelChange)="invalidateSig()">
         <label for="sigMessage">Message</label><textarea id="sigMessage" class="form-control mb-3" [(ngModel)]="sigMessage" (ngModelChange)="invalidateSig()"></textarea>
         <label for="sigPayload">Signature</label><textarea id="sigPayload" class="form-control font-monospace mb-3" [(ngModel)]="sigPayload" (ngModelChange)="invalidateSig()"></textarea>
         <label for="sigFormat">Format</label><select id="sigFormat" class="form-control mb-3" [(ngModel)]="sigFormat" (ngModelChange)="invalidateSig()"><option value="bip137">BIP137</option><option value="bip322_simple">BIP322 simple</option><option value="bip322_full">BIP322 full</option></select>
         <button class="btn btn-primary" [disabled]="loadingSig || !sigAddress.trim() || !sigPayload.trim()" (click)="verifySig()">Verify Signature</button>
         <button class="btn btn-outline-secondary ms-2" (click)="resetSig()">Clear</button>
-        <p *ngIf="sigError" class="alert alert-danger mt-3" role="alert">{{ sigError }}</p>
+        <p *ngIf="sigError" class="text-muted mt-3" role="status">{{ sigError }}</p>
         <p *ngIf="sigResult" class="mt-3">{{ sigResult.is_valid ? 'Message signature verified' : 'Invalid message signature' }}</p>
       </div></section>
     </div>`,
@@ -69,15 +68,15 @@ export class VerifyProofComponent implements OnDestroy {
     if (this.destroyed) return;
     this.invalidateSpv();
     const txid = this.spvTxid.trim(), block = this.spvBlockHash.trim(), bytes = this.spvProofHex.trim(), network = this.network(), attempt = this.spvAttempt;
-    if (!/^[0-9a-f]{64}$/.test(txid) || ((!raw || block) && !/^[0-9a-f]{64}$/.test(block)) || raw && (!bytes || bytes.length > 1200000)) { this.spvError = 'Supply a lowercase transaction ID, a valid block hash and a bounded raw proof when verifying.'; return; }
+    if (!/^[0-9a-f]{64}$/.test(txid) || ((!raw || block) && !/^[0-9a-f]{64}$/.test(block)) || raw && (!bytes || bytes.length > 1200000)) { this.spvError = 'Enter a lowercase transaction ID, block hash and proof.'; return; }
     this.loadingSpv = true;
     const current = () => !this.destroyed && attempt === this.spvAttempt && network === this.network() && txid === this.spvTxid.trim() && block === this.spvBlockHash.trim() && bytes === this.spvProofHex.trim();
     this.spvPending = this.http.post<any>(this.url(raw ? 'verify-spv' : 'spv-proof'), { txid, ...(block ? { block_hash: block } : {}), network, ...(raw ? { proof_hex: bytes } : {}) }).subscribe({
       next: result => { if (!current()) return;
-        if (result?.network !== network || typeof result.is_valid !== 'boolean' || result.is_verified !== result.is_valid || result.is_valid && (result.txid !== txid || block && result.block_hash !== block || result.source?.network !== network || result.verification_status !== 'valid' || !Number.isSafeInteger(result.tx_index) || !Number.isSafeInteger(result.block_height) || typeof result.proof_hex !== 'string' || raw && result.proof_hex !== bytes.toLowerCase())) this.spvError = 'The source returned inconsistent proof evidence.';
+        if (result?.network !== network || typeof result.is_valid !== 'boolean' || result.is_verified !== result.is_valid || result.is_valid && (result.txid !== txid || block && result.block_hash !== block || result.source?.network !== network || result.verification_status !== 'valid' || !Number.isSafeInteger(result.tx_index) || !Number.isSafeInteger(result.block_height) || typeof result.proof_hex !== 'string' || raw && result.proof_hex !== bytes.toLowerCase())) this.spvError = 'The response was inconsistent. Try again.';
         else this.spvResult = result;
         this.loadingSpv = false; this.cdr.markForCheck();
-      }, error: error => { if (!current()) return; this.spvError = error.error?.error || 'Proof evidence is unavailable; no verdict was established.'; this.loadingSpv = false; this.cdr.markForCheck(); },
+      }, error: error => { if (!current()) return; this.spvError = error.error?.error || 'Proof checks are not available right now.'; this.loadingSpv = false; this.cdr.markForCheck(); },
     });
   }
   verifySig(): void {
@@ -88,8 +87,8 @@ export class VerifyProofComponent implements OnDestroy {
     this.loadingSig = true;
     const current = () => !this.destroyed && attempt === this.sigAttempt && network === this.network() && address === this.sigAddress.trim() && message === this.sigMessage && signature === this.sigPayload.trim() && format === this.sigFormat;
     this.sigPending = this.http.post<any>(this.url('verify-signature'), { address, message, signature, format, network }).subscribe({
-      next: result => { if (!current()) return; if (typeof result?.is_valid !== 'boolean' || result.address !== address || result.message !== message || result.signature !== signature || result.format !== format) this.sigError = 'The source returned inconsistent signature evidence.'; else this.sigResult = result; this.loadingSig = false; this.cdr.markForCheck(); },
-      error: error => { if (!current()) return; this.sigError = error.error?.error || 'Signature verifier unavailable; no signature was checked.'; this.loadingSig = false; this.cdr.markForCheck(); },
+      next: result => { if (!current()) return; if (typeof result?.is_valid !== 'boolean' || result.address !== address || result.message !== message || result.signature !== signature || result.format !== format) this.sigError = 'The response was inconsistent. Try again.'; else this.sigResult = result; this.loadingSig = false; this.cdr.markForCheck(); },
+      error: error => { if (!current()) return; this.sigError = error.error?.error || 'Signature checks are not available right now.'; this.loadingSig = false; this.cdr.markForCheck(); },
     });
   }
   ngOnDestroy(): void { this.destroyed = true; this.invalidateSpv(); this.invalidateSig(); this.networkSubscription.unsubscribe(); }

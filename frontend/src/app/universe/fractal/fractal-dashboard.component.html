@@ -22,9 +22,9 @@
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Fractal Node Unavailable</h2>
-      <p>The configured Fractal source could not establish this read.</p>
-      <p role="alert">{{ vm.message }}</p>
+      <h2>Fractal data unavailable</h2>
+      <p>Live data is not available right now.</p>
+      <p class="text-muted" role="status">{{ vm.message }}</p>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready' && vm.tip">
@@ -33,7 +33,7 @@
         <details><summary>Native source provenance</summary><p class="mono">Source revision {{ vm.tip.observation.source.sourceRevision }}<br>Binary SHA256 {{ vm.tip.observation.source.binarySha256 }}<br>Configuration SHA256 {{ vm.tip.observation.source.configurationSha256 }}<br>Genesis {{ vm.tip.observation.genesisHash }}<br>Block one {{ vm.tip.observation.blockOneHash }}</p></details>
         <p>Checkpoint #{{ vm.tip.observation.checkpoint.height }} <span class="mono">{{ vm.tip.observation.checkpoint.hash }}</span></p>
         <p>{{ vm.tip.observation.ready ? 'Node reports ready at this observation; CAT-20 has a separate projection.' : 'Node is still syncing. This observed tip does not establish a ready CAT-20 projection.' }}</p>
-        <p role="alert" *ngIf="vm.mempoolFailure">Mempool unavailable: {{ vm.mempoolFailure }}</p>
+        <p class="text-muted" role="status" *ngIf="vm.mempoolFailure">Pending payments are not available right now.</p>
         <p role="alert" *ngIf="vm.blockFailure">Block unavailable: {{ vm.blockFailure }}</p>
       </section>
       <div class="metrics-grid">
@@ -89,6 +89,6 @@
 </div>
       </section>
     </ng-container>
-    <button type="button" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry reads</button>
+    <button type="button" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry</button>
   </ng-container>
 </div>

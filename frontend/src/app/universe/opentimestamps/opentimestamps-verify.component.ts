@@ -19,7 +19,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
       <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">Verify OpenTimestamps Proof (.ots)</h1>
+          <h1 class="h2 mb-1">Verify a timestamp</h1>
           <p class="text-muted mb-0">Cryptographically evaluate Merkle branching operations up to the Bitcoin Block Header Merkle Root.</p>
         </div>
         <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
@@ -36,7 +36,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="mb-3">
               <label for="ots-digest" class="form-label">Expected file digest (optional)</label>
               <input id="ots-digest" class="form-control font-monospace" [(ngModel)]="expectedDigest" (ngModelChange)="clearVerification()" placeholder="Hexadecimal file digest" aria-describedby="ots-digest-help">
-              <p id="ots-digest-help" class="small text-muted mt-2 mb-0">Use the same hash algorithm as the proof. Without a digest, verification checks only the proof's embedded digest.</p>
+              <p id="ots-digest-help" class="small text-muted mt-2 mb-0">Use the same hash type as the proof.</p>
             </div>
             <button class="btn btn-primary w-100" (click)="verifyProof()" [disabled]="verifying || !proofBase64">
               {{ verifying ? 'Verifying Bitcoin Merkle Path...' : 'Verify Cryptographic Proof' }}

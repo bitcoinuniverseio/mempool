@@ -120,7 +120,7 @@ export class LiveUniverseComponent {
     if (state.status === 'live') return $localize`:@@universe.live.receiving:Receiving stream updates`;
     if (state.status === 'reconnecting') return $localize`:@@universe.live.reconnecting:Reconnecting`;
     if (state.status === 'resync-required') return $localize`:@@universe.live.resync:Refreshing the source snapshot`;
-    return $localize`:@@universe.live.unavailable:Live data unavailable`;
+    return $localize`:@@universe.live.unavailable:Live data is not available right now.`;
   }
 
   private announce(chain: string, channel: string, completeness: string): void {

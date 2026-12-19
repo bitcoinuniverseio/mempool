@@ -15,7 +15,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">LNURL Specifications & Providers</h1>
+          <h1 class="m-0">LNURL</h1>
           <span class="badge bg-secondary" *ngIf="providers.length > 0">
             {{ providers.length }} Providers
           </span>
@@ -45,7 +45,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
 
       <div *ngIf="!loading && providers.length > 0" class="card p-4 bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="LNURL Specifications &amp; Providers, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="LNURL, scroll horizontally" i18n-aria-label>
           <table class="table table-hover align-middle">
             <thead>
               <tr>

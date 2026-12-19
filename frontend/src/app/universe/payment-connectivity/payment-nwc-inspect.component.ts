@@ -14,11 +14,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">NWC Connection URI Inspector</h1>
+          <h1 class="m-0">Check a Wallet Connect link</h1>
           <span class="badge bg-success">Local Secret Redaction</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Inspect Nostr Wallet Connect pairing strings, parse service public keys, relay endpoints, and mask private secrets before export.
+          Read a Nostr Wallet Connect pairing string. Secrets are hidden.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">

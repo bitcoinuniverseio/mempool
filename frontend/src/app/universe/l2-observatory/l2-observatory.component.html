@@ -5,9 +5,9 @@
       <span class="divider">/</span>
       <span>Layer 2 & Bridges</span>
     </nav>
-    <h1>BitVM & Bitcoin L2 Bridge-Proof Observatory</h1>
+    <h1>Bitcoin bridges</h1>
     <p class="summary">
-      Bridge reserves, 1-of-N honest verifier trust models, fraud proof challenge timelines, and operator committees across Bitcoin L2s.
+      Bridge reserves, trust models and challenge windows across Bitcoin L2s.
     </p>
   </header>
 
@@ -18,7 +18,7 @@
 
     <div *ngIf="vm.kind === 'error'" class="panel">
       <h2>Bridge Observatory Unavailable</h2>
-      <p role="alert">{{ vm.message }}</p>
+      <p class="text-muted" role="status">{{ vm.message }}</p>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready'">

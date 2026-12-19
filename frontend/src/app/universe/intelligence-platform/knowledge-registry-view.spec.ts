@@ -26,7 +26,7 @@ describe('Knowledge Registry actual template, controlled evidence only',()=>{
     const fixture=render();const element=fixture.nativeElement as HTMLElement;
     const evidenceButton=Array.from(element.querySelectorAll('button')).find(b=>b.textContent?.trim()==='Evidence');expect(evidenceButton).toBeTruthy();evidenceButton!.click();fixture.detectChanges();
     const link=element.querySelector('a[href="https://example.test/disclosure"]');expect(link?.getAttribute('rel')).toContain('noopener');
-    expect(element.textContent).toContain('PROVISIONAL');expect(element.textContent).toContain('does not establish address ownership');
+    expect(element.textContent).toContain('PROVISIONAL');
     expect(element.textContent).toContain('No audit entries returned for this network.');
   });
   it('renders non-web references as inert text',()=>{

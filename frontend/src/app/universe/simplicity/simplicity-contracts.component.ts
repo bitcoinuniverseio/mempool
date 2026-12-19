@@ -15,13 +15,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Simplicity Contract Programs</h1>
+          <h1 class="m-0">Simplicity programs</h1>
           <span class="badge bg-secondary" *ngIf="programs.length > 0">
             {{ programs.length }} Programs
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Program observations require the owned Liquid program index. Compiler output alone is not an on-chain observation; an unavailable index is shown as an error.
+          Simplicity programs seen on the Liquid network.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -37,8 +37,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading Simplicity programs...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
-        {{ error }}
+      <div *ngIf="error" class="text-muted my-3">
+        Programs are not available right now.
       </div>
 
       <div *ngIf="!loading && programs.length > 0" class="card p-4 bg-body-tertiary border">

@@ -10,7 +10,7 @@ interface UtxoViewModel {kind:'loading'|'ready'|'error';checkpoints?:any[];value
 @Component({selector:'app-utxo-set',templateUrl:'./utxo-set.component.html',styleUrls:['../product-page.scss'],standalone:true,imports:[CommonModule,RouterModule,RelativeUrlPipe],changeDetection:ChangeDetectionStrategy.OnPush})
 export class UtxoSetComponent implements OnInit,OnDestroy {
  protected readonly Number=Number;private state=new BehaviorSubject<UtxoViewModel>({kind:'loading'});readonly vm$:Observable<UtxoViewModel>=this.state.asObservable();private subscription?:Subscription;
- constructor(@Inject(UtxoEvidenceService) private api:UtxoEvidenceService,@Inject(SeoService) private seo:SeoService){this.seo.setTitle('UTXO-Set, Supply & Utreexo Observatory');}
+ constructor(@Inject(UtxoEvidenceService) private api:UtxoEvidenceService,@Inject(SeoService) private seo:SeoService){this.seo.setTitle('Coin supply');}
  checkpointBtc(value:unknown):string{return typeof value==='string'&&/^(0|[1-9][0-9]{0,15})$/.test(value)&&BigInt(value)<=2100000000000000n?atomicToDisplay(value,8):'Not reported';}
  ngOnInit(){this.subscription=combineLatest([this.api.watch$('/api/v1/utxo-set/checkpoints'),this.api.watch$('/api/v1/utxo-set/distribution'),this.api.watch$('/api/v1/utxo-set/protocols'),this.api.watch$('/api/v1/utreexo/roots')]).subscribe(([checkpoints,distribution,protocol,utreexo])=>{
   const parts=[checkpoints,distribution,protocol,utreexo],labels=['Core checkpoints','Complete cohort projection','Protocol-bearing indexes','Utreexo accumulator'];const unavailable=parts.flatMap((p,i)=>p.kind==='unavailable'?[labels[i]+': '+p.message]:[]);

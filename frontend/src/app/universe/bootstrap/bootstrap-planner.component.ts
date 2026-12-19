@@ -30,7 +30,7 @@ const GIB = 1073741824;
           <span class="badge bg-primary">Feasibility from measurements</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Asks the owned node whether an AssumeUTXO load is feasible: measured node capabilities and disk capacity against a verified, pinned, compatible snapshot. Nothing is executed and no sync duration is estimated.
+          Check whether our node can start from a snapshot.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -47,7 +47,7 @@ const GIB = 1073741824;
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">Plan inputs</h2>
             <p class="small text-muted">
-              The node, its version and its free disk are measured by the backend. Values entered here are recorded as caller declarations and compared with the measurement; they never replace it.
+              Values you enter are compared with what the node reports.
             </p>
 
             <div class="mb-3">
@@ -76,14 +76,13 @@ const GIB = 1073741824;
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">Plan</h2>
 
-            <div *ngIf="rejection" class="alert alert-warning" role="alert">
+            <div *ngIf="rejection" class="text-muted" role="status">
               <div class="fw-bold">{{ rejectionTitle(rejection) }}</div>
               <div class="small mt-1">{{ rejection.message }}</div>
-              <div class="small text-muted mt-1" *ngIf="rejection.stage">Reason code: <code>{{ rejection.stage }}</code></div>
             </div>
 
             <div *ngIf="!plan && !calculating && !rejection" class="text-center py-5 text-muted">
-              Request a plan to see whether the owned node can load a verified snapshot.
+              Request a plan to see if the node can use a snapshot.
             </div>
 
             <div *ngIf="calculating" class="text-center py-5 text-muted">
@@ -185,9 +184,7 @@ const GIB = 1073741824;
                 <ul class="small mb-0 mt-1"><li *ngFor="let r of plan.rollback_instructions">{{ r }}</li></ul>
               </div>
 
-              <div class="alert alert-info py-2 px-3 small m-0">
-                Core validates the pinned hash_serialized_3 itself before activating a snapshot chainstate. This plan does not establish node readiness.
-              </div>
+              
             </div>
           </div>
         </div>

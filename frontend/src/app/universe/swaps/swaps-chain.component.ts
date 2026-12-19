@@ -13,7 +13,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
-        <h1>Cross-Chain Atomic Swap Verification</h1>
+        <h1>Cross-chain swaps</h1>
         <p class="text-muted">Cross-chain protocol catalog. Each network and proof format requires its own configured authority.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/swaps' | relativeUrl">Overview</a>
@@ -46,14 +46,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <td>Liquid L-BTC</td>
                 <td>Taproot HTLC / Elements PSET</td>
                 <td>Unverified</td>
-                <td><span class="badge bg-secondary">Proof adapter unavailable</span></td>
+                <td><span class="badge bg-secondary">Not available</span></td>
               </tr>
               <tr>
                 <td>Bitcoin Mainnet</td>
                 <td>Ark VTXO</td>
                 <td>VHTLC Covenant Tree</td>
                 <td>Unverified</td>
-                <td><span class="badge bg-secondary">Proof adapter unavailable</span></td>
+                <td><span class="badge bg-secondary">Not available</span></td>
               </tr>
             </tbody>
           </table>

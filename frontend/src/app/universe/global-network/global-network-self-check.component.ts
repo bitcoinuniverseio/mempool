@@ -20,7 +20,7 @@ import { defer, finalize, Subject, Subscription, takeUntil, timeout } from 'rxjs
           <span class="badge bg-secondary">Public addresses only</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Test a public node's connection from this server. This does not verify its Bitcoin protocol.
+          Check whether a public node can be reached from here.
         </p>
 
         <!-- Sub-navigation tabs -->
@@ -87,8 +87,8 @@ import { defer, finalize, Subject, Subscription, takeUntil, timeout } from 'rxjs
       </div>
 
       <!-- Error State -->
-      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
-        <strong>Probe Error:</strong> {{ errorMessage }}
+      <div *ngIf="errorMessage" class="text-muted mb-4" role="alert">
+        {{ errorMessage }}
       </div>
 
       <!-- Diagnostic Results Card -->
@@ -211,7 +211,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
       next: res => {
         if (this.destroyed || revision !== this.revision) { return; }
         if (!this.validReceipt(res, endpoint, port)) {
-          this.errorMessage = 'The source response is not a valid TCP-only receipt for this endpoint and port.';
+          this.errorMessage = 'The check returned an answer we could not read.';
           this.result = null;
         } else { this.result = res; }
         this.probing = false;
@@ -219,7 +219,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
       },
       error: err => {
         if (this.destroyed || revision !== this.revision) { return; }
-        this.errorMessage = err?.error?.error || err?.message || 'Failed to complete node self check';
+        this.errorMessage = err?.error?.error || err?.message || 'Could not check this node right now.';
         this.probing = false;
         this.cd.markForCheck();
       },

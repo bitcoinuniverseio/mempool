@@ -16,7 +16,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <h1>Verify V-PACK Public Anchor</h1>
-        <p class="text-muted">Read current anchor output evidence from the owned Bitcoin source and optionally compare a public descriptor commitment.</p>
+        <p class="text-muted">Check whether an Ark anchor output is still on chain.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
           <a class="nav-link active" [routerLink]="'/ark/vpack/verify' | relativeUrl">Verify Anchor</a>
@@ -35,7 +35,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <label for="ark-descriptor">Expected public descriptor (optional)</label>
         <textarea id="ark-descriptor" class="form-control font-monospace mb-3" [(ngModel)]="descriptor" (ngModelChange)="invalidate()" placeholder="tr(public-key,...) or wsh(...)"></textarea>
         <button class="btn btn-primary" [disabled]="loading || !outpoint.trim()" (click)="verify()">{{ loading ? 'Reading owned source…' : 'Check On-Chain Status' }}</button>
-        <div *ngIf="error" class="alert alert-danger mt-3" role="alert">{{ error }}</div>
+        <div *ngIf="error" class="text-muted mt-3" role="alert">{{ error }}</div>
         <section *ngIf="result" class="mt-3" aria-live="polite">
           <h6>Observed output: {{ result.spend_status }}</h6>
           <p>Confirmed on-chain: {{ result.exists_onchain === null ? 'Unknown' : result.exists_onchain ? 'Yes' : 'No' }} · Confirmations: {{ result.confirmations ?? 'Unknown' }}</p>

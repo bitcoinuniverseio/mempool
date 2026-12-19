@@ -16,13 +16,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Bitcoin Staking & Slashing Evidence Observatory</h1>
+          <h1 class="m-0">Bitcoin staking</h1>
           <span class="badge bg-secondary" *ngIf="overview">
             {{ overview.current_protocol_parameter_version }}
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Displays source-reported Babylon-style Bitcoin staking delegations across 18 lifecycle states, finality provider telemetry, Extractable One-Time Signature (EOTS) slashing proofs, and cross-chain PoS reconciliation.
+          Bitcoin staked with Babylon, its providers and penalties.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">

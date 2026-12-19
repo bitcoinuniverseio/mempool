@@ -19,7 +19,7 @@ import {
   imports: [CommonModule, FormsModule, NodeSecurityEvidenceComponent],
   template: ` <app-node-security-evidence
       view="artifacts"
-      title="Release Artifacts and Attestations"
+      title="Verified releases"
     ></app-node-security-evidence>
     <div class="container-xl pb-4">
       <h2>Request artifact verification</h2>
@@ -49,7 +49,7 @@ import {
           {{ loading ? 'Checking source…' : 'Request verification' }}
         </button>
       </form>
-      <p *ngIf="error" class="alert alert-warning mt-3" role="alert">
+      <p *ngIf="error" class="text-muted mt-3" role="status">
         {{ error }}
       </p>
       <p *ngIf="result" role="status">

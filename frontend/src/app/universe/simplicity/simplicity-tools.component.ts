@@ -16,7 +16,7 @@ const SAMPLE_SOURCE = 'fn main() {\n    let value: u32 = witness::VALUE;\n    as
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Simplicity Compiler Workbench</h1>
+          <h1 class="m-0">Simplicity compiler</h1>
           <span class="badge bg-info text-dark">SimplicityHL 0.2.0 / rust-simplicity 0.5.0</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
@@ -50,7 +50,7 @@ const SAMPLE_SOURCE = 'fn main() {\n    let value: u32 = witness::VALUE;\n    as
             <textarea id="simplicity-arguments" class="form-control font-monospace mb-2" [(ngModel)]="argumentsJson" (ngModelChange)="edited()" rows="2"></textarea>
             <label for="simplicity-witness">Witness JSON (name: value/type; stays in browser)</label>
             <textarea id="simplicity-witness" class="form-control font-monospace mb-2" [(ngModel)]="witnessJson" (ngModelChange)="edited()" rows="2" autocomplete="off"></textarea>
-            <p class="small text-muted">Example: {{ '{"VALUE":{"value":"42","type":"u32"}}' }}. Compilation and witness serialization do not execute the contract or prove its behavior.</p>
+            <p class="small text-muted">Example: {{ '{"VALUE":{"value":"42","type":"u32"}}' }}. This does not run the contract.</p>
             <p *ngIf="error" class="text-danger" role="alert">{{ error }}</p>
 
             <div class="d-flex gap-2">

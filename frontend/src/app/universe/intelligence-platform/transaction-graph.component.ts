@@ -24,11 +24,11 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
       <section class="card p-3 mb-4">
         <h2 class="h5">Find a transaction path</h2>
-        <p>Search downstream through at most four hops. A missing path in a bounded search does not prove there is no connection.</p>
+        <p>Searches up to four hops forward.</p>
         <label for="graph-path-from">From transaction ID</label><input id="graph-path-from" class="form-control font-monospace mb-2" [(ngModel)]="pathFrom" (ngModelChange)="pathEdited()" maxlength="64" />
         <label for="graph-path-to">To transaction ID</label><input id="graph-path-to" class="form-control font-monospace mb-2" [(ngModel)]="pathTo" (ngModelChange)="pathEdited()" maxlength="64" />
         <button class="btn btn-primary" (click)="findPath()" [disabled]="pathLoading">Find path</button>
-        <p *ngIf="pathError" class="alert alert-warning mt-2" role="alert">{{ pathError }}</p>
+        <p *ngIf="pathError" class="text-muted mt-2" role="alert">{{ pathError }}</p>
         <div *ngIf="pathResult" class="mt-3" role="status">
           <h3 class="h6">{{ pathResult.path_found ? 'Observed transaction path' : 'No path found in this search' }}</h3>
           <p *ngIf="pathResult.search_exhausted">Search budget reached; the reachable set was not exhausted.</p>
@@ -83,7 +83,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
             </div>
           </div>
 
-          <div *ngIf="queryError" class="alert alert-danger mt-3 mb-0">
+          <div *ngIf="queryError" class="text-muted mt-3 mb-0">
             {{ queryError }}
           </div>
         </div>
@@ -109,7 +109,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
           </div>
           <div class="card-body">
             <p>Selected-index observations only. These connections do not identify owners or trace exact funds through mixed transaction inputs.</p>
-            <p *ngIf="activeResult.truncated" class="alert alert-warning" role="status">Bounded result: {{ activeResult.truncation_reason }}. Completeness is not established.</p>
+            <p *ngIf="activeResult.truncated" class="text-muted" role="status">Results cut short: {{ activeResult.truncation_reason }}.</p>
             <!-- Nodes Table -->
             <h5 class="mb-3">Discovered Graph Nodes</h5>
             <div class="table-responsive mb-4" tabindex="0">

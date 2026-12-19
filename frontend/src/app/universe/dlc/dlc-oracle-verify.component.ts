@@ -9,15 +9,15 @@ import { ORACLE_SAMPLE } from './oracle-verification-sample';
 @Component({selector:'app-dlc-oracle-verify',standalone:true,imports:[CommonModule,FormsModule],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<section class="card p-4 my-4">
  <h2 class="h5">Verify Public Oracle Signatures</h2>
- <p class="small text-muted">Check a signed announcement and bind every attestation signature to its declared event, oracle, outcome and nonce. Public JSON is sent to the local backend. No private key is required. Registry availability is separate.</p>
- <p class="small text-muted">Declare protocol_revision as dlcspecs-tagged-v0 or rust-dlc-legacy-sha256. The verifier checks only that declared serialization and hash scheme. A valid signature authenticates an oracle statement; it does not establish its real-world truth or absence of conflicting statements.</p>
+ <p class="small text-muted">Check that an oracle really signed an announcement and outcome.</p>
+ <p class="small text-muted">Set protocol_revision to dlcspecs-tagged-v0 or rust-dlc-legacy-sha256.</p>
  <label for="dlc-announcement-json">Signed Announcement JSON</label>
  <textarea id="dlc-announcement-json" class="form-control font-monospace mb-3" rows="8" [(ngModel)]="announcementInput" (ngModelChange)="edited()" spellcheck="false"></textarea>
  <label for="dlc-attestation-json">Attestation JSON (uses the announcement above)</label>
  <textarea id="dlc-attestation-json" class="form-control font-monospace mb-3" rows="6" [(ngModel)]="attestationInput" (ngModelChange)="edited()" spellcheck="false"></textarea>
  <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" (click)="verify('announcement')" [disabled]="busy">Verify Announcement</button><button class="btn btn-primary" (click)="verify('attestation')" [disabled]="busy">Verify Attestation</button><button class="btn btn-outline-secondary" (click)="loadSample()">Load Signed Sample</button></div>
  <p *ngIf="busy" role="status" class="mt-3">Checking signature and event binding…</p>
- <p *ngIf="error" role="alert" class="alert alert-warning mt-3">{{ error }}</p>
+ <p *ngIf="error" role="alert" class="text-muted mt-3">{{ error }}</p>
  <div *ngIf="result" class="alert mt-3" [ngClass]="result.verified === true ? 'alert-success' : 'alert-danger'" role="status">
  <strong>{{ result.verified === true ? 'Signature verification passed' : 'Signature verification failed' }}</strong>
  <div *ngFor="let error of result.errors">{{ error }}</div>

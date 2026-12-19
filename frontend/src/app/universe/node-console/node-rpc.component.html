@@ -2,9 +2,7 @@
   <header class="page-head">
     <h1 i18n="node.rpc.heading">Ask this node</h1>
     <p class="lede" i18n="node.rpc.lede">
-      Every read only method this explorer will put to its node, and a way to
-      put one. The list comes from the server, so it cannot claim a method the
-      server would refuse or omit one it would accept.
+      Read only questions you can ask our node.
     </p>
     <nav class="crumbs">
       <a [routerLink]="'/node' | relativeUrl" i18n="node.rpc.to-overview">What this node is</a>
@@ -12,7 +10,7 @@
   </header>
 
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="text-muted small" *ngIf="!hasOwnerKey">Running a method needs an owner key with the <code>node:rpc</code> scope from the <a class="text-decoration-underline" [routerLink]="'/developers' | relativeUrl">Developer Platform</a>. The catalog is public.</p>
+  <p class="text-muted small" *ngIf="!hasOwnerKey">Running a method needs a <a class="text-decoration-underline" [routerLink]="'/developers' | relativeUrl">developer key</a>.</p>
   <p class="loading" role="status" *ngIf="loading" i18n="node.rpc.loading">Fetching the list…</p>
 
   <p class="note" *ngIf="note">{{ note }}</p>
@@ -24,8 +22,7 @@
       aria-describedby="rpc-search-help"
       i18n-placeholder="node.rpc.search-placeholder" placeholder="fee, peers, block…">
     <p id="rpc-search-help" class="field-help" i18n="node.rpc.search-help">
-      Matches the name and the description, so you can search for what you
-      want rather than for what it is called.
+      Searches names and descriptions.
     </p>
   </form>
 
@@ -100,31 +97,4 @@
     </section>
   </div>
 
-  <section class="boundary">
-    <h2 i18n="node.rpc.boundary-heading">Why this is safe to leave open</h2>
-    <ul>
-      <li i18n="node.rpc.boundary-allowlist">
-        The server holds a list of the methods it will call. A method absent
-        from that list has no path to a call at all, so nothing new becomes
-        reachable when the node gains a method.
-      </li>
-      <li i18n="node.rpc.boundary-nostring">
-        No name from a request is ever turned into a call. A name is matched
-        against the list first, and it is the list's own entry that is
-        invoked.
-      </li>
-      <li i18n="node.rpc.boundary-args">
-        Every argument is checked against a declared shape, and an argument
-        past the last declared one is refused rather than dropped.
-      </li>
-      <li i18n="node.rpc.boundary-excluded">
-        Some read only methods are still kept out: those that describe the
-        process rather than the chain, and those whose cost is unbounded.
-      </li>
-      <li i18n="node.rpc.boundary-rate">
-        Each method has a budget per minute, so this cannot be used to make
-        the node's time somebody else's.
-      </li>
-    </ul>
-  </section>
 </div>

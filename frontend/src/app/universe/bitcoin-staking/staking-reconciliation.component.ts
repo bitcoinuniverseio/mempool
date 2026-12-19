@@ -16,11 +16,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Cross-Chain PoS Reconciliation Engine</h1>
+          <h1 class="m-0">Staking cross-check</h1>
           <span class="badge bg-secondary" *ngIf="result">Source report</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Reconciles Bitcoin Layer 1 timelocked UTXOs with Babylon consumer Proof-of-Stake voting power and unbonding state machines.
+          Match locked bitcoin with Babylon voting power.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">

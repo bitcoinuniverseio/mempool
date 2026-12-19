@@ -15,13 +15,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Reserves and Solvency Verification Center</h1><p *ngIf="overview?.attestation_source_status === 'unconfigured'">Provider keys are configured; no attestation snapshot source is configured.</p>
+          <h1 class="m-0">Proof of reserves</h1><p *ngIf="overview?.attestation_source_status === 'unconfigured'">Provider keys are configured; no attestation snapshot source is configured.</p>
           <span class="badge bg-secondary" *ngIf="overview">
             {{ overview.overall_solvency_percentage == null ? 'Not established' : overview.overall_solvency_percentage + '%' }} Tracked Solvency
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Current-tip BIP127 signature checks, committed liability inclusion and operator-pinned provider roots. Complete liabilities and solvency are not established.
+          Check proofs that a provider holds the bitcoin it claims.
         </p>
 
         <!-- Navigation Tabs -->
@@ -37,7 +37,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Aggregating proof-of-reserves and liability snapshots...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 

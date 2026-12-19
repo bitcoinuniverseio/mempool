@@ -33,11 +33,11 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
     <div class="intelligence-page container-xl pqsb-page">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Espresso PQSB-SegWit Activity</h1>
+          <h1 class="m-0">Quantum-safe test</h1>
           <span class="badge pqsb-exp-badge">PQSB-SegWit · Experimental · Read-Only</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Verified Bitcoin mainnet P2WSH spends matching Espresso Systems Practical Quantum Safe Bitcoin SegWit layouts, indexed from Universe-owned chain data.
+          Quantum-safe test spends seen on Bitcoin mainnet.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle" aria-label="Quantum Readiness sections">
@@ -55,9 +55,9 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
         <div>Loading verified PQSB-SegWit mainnet feed...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3 d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+      <div *ngIf="error" class="text-muted my-3 d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
         <span>{{ error }}</span>
-        <button type="button" class="btn btn-sm btn-outline-light" (click)="reload()">Retry</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="reload()">Retry</button>
       </div>
 
       <ng-container *ngIf="!loading && feed">

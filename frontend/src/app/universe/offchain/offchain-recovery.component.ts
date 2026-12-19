@@ -20,7 +20,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <span class="badge bg-warning text-dark">Public Recovery Context</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Review the public recovery context and required artifacts. Signed transactions and an owned-node verification are needed to establish spendability.
+          See what you need to recover funds on your own.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">

@@ -16,11 +16,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">MuSig2 Session Coordinator (BIP327)</h1>
+          <h1 class="m-0">MuSig2 signing</h1>
           <span class="badge badge-secondary">Public Transcript Verification</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Verify an untweaked BIP327 public transcript. Keep participants, public nonces and partial signatures in the same order. Enter public data only.
+          Check a MuSig2 signing session. Enter public data only, in order.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">

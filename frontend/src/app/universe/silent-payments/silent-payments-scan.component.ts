@@ -15,11 +15,11 @@ import { SilentPaymentsApiService } from './silent-payments.service';
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Silent Payments In-Browser Scanner</h1>
+          <h1 class="m-0">Find silent payments</h1>
           <span class="badge bg-success">Client-Side Receiver Scan</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Perform client-side BIP352 received-output detection using public block bundles. Your private scan capability is used only in this page. Only a spend public key is needed.
+          Find payments to you. Your scan key stays in this page.
         </p>
 
         <!-- Navigation Tabs -->
@@ -32,7 +32,7 @@ import { SilentPaymentsApiService } from './silent-payments.service';
         </nav>
       </header>
 
-      <p class="small text-muted">Finds received outputs; it does not determine whether they remain unspent. Range limit: 144 indexed blocks.</p>
+      <p class="small text-muted">Shows received payments, not whether they are spent. Up to 144 blocks.</p>
       <!-- Scan Input Parameters -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
         <h2 class="h5 mb-3">Scanner Keys & Block Range</h2>

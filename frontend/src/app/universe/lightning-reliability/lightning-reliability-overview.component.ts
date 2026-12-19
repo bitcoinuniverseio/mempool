@@ -15,13 +15,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Lightning Operational Reliability Center</h1>
+          <h1 class="m-0">Lightning reliability</h1>
           <span class="badge bg-success" *ngIf="overview">
             {{ overview.fleet_average_uptime_percentage }}% Fleet Uptime
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Multi-sensor reachability probes, public channel liquidity simulations, and non-invasive closure forensics across the Lightning Network.
+          How reliably Lightning nodes and channels stay reachable.
         </p>
 
         <!-- Navigation Tabs -->
@@ -37,8 +37,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading Lightning fleet reliability telemetry...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
-        {{ error }}
+      <div *ngIf="error" class="text-muted my-3">
+        Reliability data is not available right now.
       </div>
 
       <div *ngIf="!loading && overview" class="content-body">

@@ -3,9 +3,7 @@
     <div>
       <h1 i18n="mempool.diagram.heading">Fee rate diagram</h1>
       <p class="lede" i18n="mempool.diagram.lede">
-        Cumulative size against cumulative fee, in the order a miner would
-        take this mempool. The curve only ever flattens, because each mining
-        group is worth less than the one before it.
+        Total fees against total size, in the order a miner would pick.
       </p>
     </div>
     <div class="freshness" *ngIf="freshness as f" [attr.data-tone]="f.tone">

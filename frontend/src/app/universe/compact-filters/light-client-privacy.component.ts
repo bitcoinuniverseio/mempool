@@ -13,11 +13,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Light-Client Privacy Architecture</h1>
+          <h1 class="m-0">Light wallet privacy</h1>
           <span class="badge bg-info text-dark">Zero Address Transmission</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Configuration and security principles for client-side filtering, multi-peer isolation, and decoy block requests.
+          Ways a light wallet can hide what it is looking for.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -33,14 +33,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Privacy Guardrails</h2><p role="status">Tor, decoy block retrieval and split-peer routing are not connected. These controls cannot enable protection in this deployment.</p>
+            <h2 class="h5 mb-3">Privacy Guardrails</h2><p role="status" class="text-muted">These privacy controls are not available here yet.</p>
             <div class="mb-3">
               <label class="form-check form-switch mb-2 touch-check-label">
                 <input class="form-check-input" type="checkbox" disabled id="torRoute" [(ngModel)]="torOnly" />
                 <span class="form-check-label fw-bold">Route Block Queries over Tor / Onion</span>
               </label>
               <p class="small text-muted mb-3">
-                Prevents peer correlation between your IP address and the specific block heights fetched after filter matches.
+                Hides which blocks you fetch from your IP address.
               </p>
 
               <label class="form-check form-switch mb-2 touch-check-label">
@@ -48,7 +48,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <span class="form-check-label fw-bold">Inject Decoy Block Requests</span>
               </label>
               <p class="small text-muted mb-3">
-                Downloads random neighboring blocks alongside true filter matches to obscure the exact transaction timing.
+                Fetches extra random blocks to hide the real matches.
               </p>
 
               <label class="form-check form-switch mb-2 touch-check-label">
@@ -56,7 +56,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <span class="form-check-label fw-bold">Separate Filter Peer from Block Peer</span>
               </label>
               <p class="small text-muted mb-0">
-                Never requests block bodies from the same peer that supplied the compact filter.
+                Fetches blocks and filters from different peers.
               </p>
             </div>
           </div>

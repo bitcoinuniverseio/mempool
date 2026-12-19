@@ -26,13 +26,12 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
         <p class="subtitle">
           Entity labels with the evidence behind each one.
         </p>
-        <p>Showing up to 200 returned labels and audit entries. This is a bounded view, not a complete attribution catalogue. A reported label status does not establish address ownership or verify a submitted cryptographic proof.</p>
       </header>
 
-      <div *ngIf="loadError" class="alert alert-danger mb-4" role="alert">
+      <div *ngIf="loadError" class="text-muted mb-4" role="alert">
         {{ loadError }}
       </div>
-      <p *ngIf="auditError" class="alert alert-warning" role="alert">{{ auditError }}</p>
+      <p *ngIf="auditError" class="text-muted" role="alert">{{ auditError }}</p>
       <p *ngIf="auditLoading" role="status">Reading the selected network audit trail…</p>
       <p *ngIf="!auditLoading && !auditError && auditLog.length === 0">No audit entries returned for this network.</p>
       <button *ngIf="loadError || auditError" type="button" class="btn btn-outline-primary mb-3" (click)="reload()">Retry knowledge reads</button>

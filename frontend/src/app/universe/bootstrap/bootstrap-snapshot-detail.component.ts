@@ -34,7 +34,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading snapshot details...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -77,7 +77,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               bitcoin-cli -chain={{ bootstrapNetwork }} loadtxoutset &quot;/path/to/utxo-{{ snapshot.height }}.dat&quot;
             </div>
             <p class="small text-muted mb-0">
-              Core checks its pinned serialized UTXO commitment before activating a supported snapshot. This page has not tested loading this file.
+              Bitcoin Core checks the snapshot again when it loads it.
             </p>
           </div>
         </div>
@@ -113,7 +113,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   No verification run over the bytes has reached valid
                 </span>
                 <span class="text-muted small" *ngIf="snapshot.status === 'unavailable'">
-                  The verification store is unavailable; no run state can be read
+                  Check status is not available right now.
                 </span>
                 <div class="small text-muted font-monospace" *ngIf="snapshot.latest_verification_id">latest run {{ snapshot.latest_verification_id }}: {{ snapshot.latest_verification_state }}</div>
               </dd>

@@ -210,7 +210,7 @@ export function readChainTimeline(
     cadenceNotice: buckets?.cadenceNotice ?? '',
     orderingDisclosure:
       buckets && bucketSemantics(bucketsPayload) === 'zip317-eligibility-tiers'
-        ? $localize`:@@universe.timeline.zcash-ordering:Order is randomized under ZIP-317.`
+        ? $localize`:@@universe.timeline.zcash-ordering:Order inside a block is random.`
         : null,
     partial: buckets?.partial ?? false,
   };

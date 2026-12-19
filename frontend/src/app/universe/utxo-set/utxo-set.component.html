@@ -5,9 +5,9 @@
       <span class="divider">/</span>
       <span>UTXO Intelligence</span>
     </nav>
-    <h1>UTXO-Set, Supply & Utreexo Observatory</h1>
+    <h1>Coin supply</h1>
     <p class="summary">
-      Coinstatsindex MuHash checkpoints, value and age cohort distributions, protocol-bearing output accounting, and Utreexo dynamic accumulator roots.
+      Every unspent coin on the chain, by size, age and type.
     </p>
   </header>
 
@@ -17,14 +17,12 @@
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>UTXO-Set Observatory Unavailable</h2>
-      <p role="alert">{{ vm.message }}</p>
+      <p class="text-muted mb-0" role="status">Coin supply data is not available right now.</p>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready'">
       <p class="panel" *ngFor="let unavailable of vm.unavailable" role="status">{{ unavailable }}</p>
       <p class="panel" *ngFor="let disclosure of vm.disclosures" role="status">{{ disclosure }}</p>
-      <p>Core MuHash checkpoints are node observations. They are not Utreexo roots or independent projection reconciliation.</p>
       <!-- Protocol Bearing Summary -->
       <div class="metrics-grid" *ngIf="vm.protocolUtxos">
         <div class="metric-card">

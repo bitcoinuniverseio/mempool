@@ -15,7 +15,7 @@ export class LightningResilienceApiService {
  /** Clear on network/refresh and keep subsequent network changes alive after an error. */
  watch$<T>(load:()=>Observable<T>,empty:T):Observable<{value:T;error:string|null;loading:boolean}>{
   const changes=this.state.isBrowser?merge(this.networkChanged$,interval(15000)):this.networkChanged$;
-  return changes.pipe(startWith(null),switchMap(()=>load().pipe(map(value=>({value,error:null as string|null,loading:false})),catchError(()=>of({value:empty,error:'Lightning evidence is unavailable for this network.',loading:false})),startWith({value:empty,error:null,loading:true}))));
+  return changes.pipe(startWith(null),switchMap(()=>load().pipe(map(value=>({value,error:null as string|null,loading:false})),catchError(()=>of({value:empty,error:'Lightning data is not available right now.',loading:false})),startWith({value:empty,error:null,loading:true}))));
  }
  getOverview$():Observable<LightningResilienceOverview|null>{return this.http.get<LightningResilienceOverview>(this.baseUrl+'/overview');}
  getChannels$():Observable<any[]>{return this.http.get<{channels:any[]}>(this.baseUrl+'/channels').pipe(map(r=>r.channels));}

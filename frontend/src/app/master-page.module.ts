@@ -512,7 +512,7 @@ export const masterPageRoutes: Routes = [
         loadComponent: () => import('@app/universe/silent-payments/silent-payments-coverage.component').then(m => m.SilentPaymentsCoverageComponent),
         data: { networks: ['bitcoin'] },
       },
-      // Product 4: Collaborative Payments and Payjoin Center
+      // Product 4: Payjoin
       {
         path: 'payments/payjoin',
         loadComponent: () => import('@app/universe/payjoin/payjoin-overview.component').then(m => m.PayjoinOverviewComponent),
@@ -538,7 +538,7 @@ export const masterPageRoutes: Routes = [
         loadComponent: () => import('@app/universe/payjoin/payjoin-playground.component').then(m => m.PayjoinPlaygroundComponent),
         data: { networks: ['bitcoin'] },
       },
-      // Product 5: Ecash and Federation Observatory
+      // Product 5: Ecash
       {
         path: 'ecash',
         loadComponent: () => import('@app/universe/ecash/ecash-overview.component').then(m => m.EcashOverviewComponent),
@@ -595,7 +595,7 @@ export const masterPageRoutes: Routes = [
         loadComponent: () => import('@app/universe/consensus/vaults-simulate.component').then(m => m.VaultsSimulateComponent),
         data: { networks: ['bitcoin'] },
       },
-      // Product 7: Quantum Exposure and Migration Readiness Center
+      // Product 7: Quantum readiness
       {
         path: 'intelligence/quantum',
         loadComponent: () => import('@app/universe/quantum/quantum-overview.component').then(m => m.QuantumOverviewComponent),
@@ -652,7 +652,7 @@ export const masterPageRoutes: Routes = [
         loadComponent: () => import('@app/universe/blockspace/blockspace-taxonomy.component').then(m => m.BlockspaceTaxonomyComponent),
         data: { networks: ['bitcoin'] },
       },
-      // Product 9: Reserves and Solvency Verification Center
+      // Product 9: Proof of reserves
       {
         path: 'intelligence/reserves',
         loadComponent: () => import('@app/universe/reserves/reserves-overview.component').then(m => m.ReservesOverviewComponent),
@@ -678,7 +678,7 @@ export const masterPageRoutes: Routes = [
         loadComponent: () => import('@app/universe/reserves/reserves-verify.component').then(m => m.ReservesVerifyComponent),
         data: { networks: ['bitcoin'] },
       },
-      // Product 1: Discreet Log Contract and Oracle Verification Center
+      // Product 1: Bitcoin contracts (DLC)
       {
         path: 'contracts/dlc',
         loadComponent: () => import('@app/universe/dlc/dlc-overview.component').then(m => m.DlcOverviewComponent),
@@ -1176,7 +1176,7 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
         redirectTo: 'tx/preview',
         pathMatch: 'full',
       },
-      // Frontier Product 1: Cross-Layer Atomic Swap and Submarine Swap Verification Center
+      // Frontier Product 1: Swaps
       {
         path: 'swaps',
         loadComponent: () => import('@app/universe/swaps/swaps-overview.component').then(m => m.SwapsOverviewComponent),

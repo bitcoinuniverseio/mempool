@@ -26,7 +26,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>
           <h1 class="h2 mb-1">Accelerator Providers</h1>
           <p class="text-muted mb-0">
-            The owned provider directory is the trust root: identities, signing keys and their validity windows, and the terms each provider declares. Nothing here is probed or paid.
+            Services that help get a transaction mined faster, and their terms.
           </p>
         </div>
         <a
@@ -35,8 +35,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           >Back to Overview</a
         >
       </div>
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
-        {{ loadError }}
+      <div class="text-muted" role="status" *ngIf="loadError">
+        Providers are not available right now.
       </div>
 
       <div class="card bg-dark border-secondary mb-4" *ngIf="!loadError">

@@ -34,7 +34,7 @@ export const KEY_SCOPES = ['read', 'watchlists', 'webhooks', 'queries', 'cases',
         </p>
       </header>
 
-      <div *ngIf="loadError" class="alert alert-danger mb-4">{{ loadError }}</div>
+      <div *ngIf="loadError" class="text-muted mb-4">{{ loadError }}</div>
 
       <!-- Owner -->
       <section class="card mb-4">
@@ -44,7 +44,7 @@ export const KEY_SCOPES = ['read', 'watchlists', 'webhooks', 'queries', 'cases',
         </div>
         <div class="card-body">
           <div *ngIf="!hasKey">
-            <p class="small text-muted">No owner key is held in this browser. Create an owner to receive a first key, or paste a key you already hold.</p>
+            <p class="small text-muted">Create an account to get a key, or paste your key.</p>
             <div class="row g-3 align-items-end">
               <div class="col-md-5">
                 <label class="form-label small text-muted" for="ownerName">Owner name</label>

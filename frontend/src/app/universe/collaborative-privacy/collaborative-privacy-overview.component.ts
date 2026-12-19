@@ -16,7 +16,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">Collaborative Transaction & CoinJoin Verification Center</h1>
+          <h1 class="h2 mb-1">CoinJoin</h1>
           <p class="text-muted mb-0">Cross-protocol privacy telemetry, anonymity set calculation, coordinator auditing, and fidelity bond tracking.</p>
         </div>
         <div class="btn-group">

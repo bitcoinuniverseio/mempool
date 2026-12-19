@@ -15,10 +15,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Blockspace Composition Timeseries</h1>
+          <h1 class="m-0">What fills blocks</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Historical breakdown of block weight and fee density allocated to monetary, layer 2, consolidation, and arbitrary data payloads.
+          How block space splits between payments, layer 2 and data.
         </p>
 
         <!-- Navigation Tabs -->
@@ -36,7 +36,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading blockspace timeseries composition points...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 

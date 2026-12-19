@@ -23,7 +23,7 @@ describe('decentralized mining pages on absent share feeds', () => {
     page.ngOnInit();
     expect(page.loading).toBe(false);
     expect(page.overview).toBeNull();
-    expect(page.error).toBe('The service behind this panel is unavailable.');
+    expect(page.error).toBe('Not available right now.');
   });
 
   it('shows the unavailable message on the comparison page instead of silently continuing', () => {
@@ -31,6 +31,6 @@ describe('decentralized mining pages on absent share feeds', () => {
     page.ngOnInit();
     expect(page.loading).toBe(false);
     expect(page.comparison).toBeNull();
-    expect(page.error).toBe('The service behind this panel is unavailable.');
+    expect(page.error).toBe('Not available right now.');
   });
 });

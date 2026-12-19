@@ -15,8 +15,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
-        <h1>Encrypted Portable V-PACK Backups</h1>
-        <p class="text-muted">Encrypt and restore VTXO package files locally. Package contents and passphrases stay in this browser.</p>
+        <h1>Ark backups</h1>
+        <p class="text-muted">Encrypt and restore your Ark files. Nothing leaves this browser.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Verify Anchor</a>
@@ -30,7 +30,6 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div class="card p-4 bg-body-tertiary border">
         <h5 class="mb-3">Backup Envelope Encryption</h5>
-        <p class="small text-muted">Supports MVV version 1 JSON, directly or inside a minimal_viable_vtxo field. Restoring a backup checks its authenticated contents and package structure; verify anchors separately before relying on chain state.</p>
         <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
         <div *ngIf="status" class="alert alert-success" role="status">{{ status }}</div>
         <div class="row g-3">
@@ -51,7 +50,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="col-md-6">
             <div class="p-3 border rounded bg-body">
               <h6>Import & Decrypt Package</h6>
-              <p class="small text-muted mb-3">Load the sealed backup and enter its passphrase above. The package is restored only after authentication and validation succeed.</p>
+              <p class="small text-muted mb-3">Load the backup and enter its passphrase above.</p>
               <label for="ark-envelope-file" class="form-label small">Load encrypted backup</label>
               <input id="ark-envelope-file" type="file" accept=".json,application/json" class="form-control mb-2" [disabled]="busy" (change)="loadFile($event, 'envelope')">
               <label for="ark-envelope-json" class="form-label small">Sealed envelope JSON</label>

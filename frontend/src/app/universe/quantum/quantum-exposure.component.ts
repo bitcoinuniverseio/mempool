@@ -15,13 +15,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">UTXO Script Quantum Exposure Analysis</h1>
+          <h1 class="m-0">Coins at quantum risk</h1>
           <span class="badge bg-secondary" *ngIf="cohorts.length > 0">
             {{ cohorts.length }} Script Cohorts Evaluated
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Detailed cryptographic comparison of hash-protected vs public key exposed UTXO cohorts under Shor's discrete logarithm attack model.
+          Coins with hidden public keys compared with coins whose keys are visible.
         </p>
 
         <!-- Navigation Tabs -->
@@ -40,7 +40,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Aggregating UTXO script cohorts...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 

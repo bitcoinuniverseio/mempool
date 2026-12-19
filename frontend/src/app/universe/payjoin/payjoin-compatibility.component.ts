@@ -14,7 +14,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Payjoin Ecosystem Compatibility Matrix</h1>
+          <h1 class="m-0">Payjoin wallets</h1>
           <span class="badge bg-secondary" *ngIf="catalog.length > 0">
             {{ catalog.length }} Verified Implementations
           </span>
@@ -43,7 +43,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
 
       <div *ngIf="!loading && catalog.length > 0" class="card bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin Ecosystem Compatibility Matrix, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin wallets, scroll horizontally" i18n-aria-label>
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>

@@ -28,7 +28,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a class="nav-link" [routerLink]="'/ecash' | relativeUrl">Overview</a>
           <a class="nav-link active" [routerLink]="'/ecash/cashu' | relativeUrl">Cashu Mints</a>
           <a class="nav-link" [routerLink]="'/ecash/fedimint' | relativeUrl">Fedimint Federations</a>
-          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Offline Token Inspector</a>
+          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Token Inspector</a>
         </nav>
       </header>
 
@@ -37,7 +37,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading Cashu mints catalog...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 

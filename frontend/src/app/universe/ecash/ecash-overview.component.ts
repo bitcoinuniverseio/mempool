@@ -14,7 +14,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Ecash and Federation Observatory</h1>
+          <h1 class="m-0">Ecash</h1>
           <span class="badge bg-primary" *ngIf="overview">
             Chaumian Ecash & Fedimint Consensus
           </span>
@@ -28,7 +28,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a class="nav-link active" [routerLink]="'/ecash' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/ecash/cashu' | relativeUrl">Cashu Mints</a>
           <a class="nav-link" [routerLink]="'/ecash/fedimint' | relativeUrl">Fedimint Federations</a>
-          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Offline Token Inspector</a>
+          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Token Inspector</a>
         </nav>
       </header>
 
@@ -37,7 +37,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading ecash and federation telemetry...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 

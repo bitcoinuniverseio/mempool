@@ -11,17 +11,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   selector: 'app-block-propagation-stale-tips', standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-  <div class="container-xl py-4"><h1 class="h2 mb-3">Stale Tips & Reorganizations</h1><nav class="nav nav-pills flex-wrap gap-2 mb-4">
+  <div class="container-xl py-4"><h1 class="h2 mb-3">Orphaned blocks</h1><nav class="nav nav-pills flex-wrap gap-2 mb-4">
 <a class="nav-link" [routerLink]="'/network/blocks' | relativeUrl">Overview</a>
 <a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live Propagation</a>
 <a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact Blocks</a>
 <a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Fork Races</a>
 <a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Stale Tips</a>
 <a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">FIBRE</a></nav>
-  <p class="text-muted">Observations reported by the configured source; this page does not independently validate sensor coverage or chain consensus.</p>
+  
   <div *ngIf="loading" role="status" aria-busy="true">Loading propagation evidence...</div>
-  <div *ngIf="loadError" class="alert alert-warning" role="alert">{{ loadError }}</div>
-  <p>Stale-tip history requires the owned propagation sensor fleet. No successful history contract is connected.</p><p>Stale and surviving hashes, miner attribution, lost subsidy/fees and reorganization depth remain unavailable.</p></div>
+  <div *ngIf="loadError" class="text-muted" role="status">{{ loadError }}</div>
+  <p class="text-muted">Stale block history is not available right now.</p></div>
   `
 })
 export class BlockPropagationStaleTipsComponent implements OnInit, OnDestroy {

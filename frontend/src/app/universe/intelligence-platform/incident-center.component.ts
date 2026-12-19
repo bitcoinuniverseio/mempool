@@ -15,7 +15,7 @@ import { StateService } from '@app/services/state.service';
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Consensus Incident and Reorganization Center</h1>
+          <h1>Chain incidents</h1>
           <span class="badge badge-secondary" *ngIf="!loading && !loadError && observed">
             {{ activeIncidentsCount }} active retained incident records
           </span>
@@ -27,18 +27,17 @@ import { StateService } from '@app/services/state.service';
           </span>
         </div>
         <p class="subtitle">
-          Retained chain reorganizations, stale tips and node-tip divergence reported by registered node observations. Node-tip divergence is not a consensus-validation verdict.
+          Chain reorganizations and stale blocks seen by our nodes.
         </p>
-        <p class="small text-muted">Consensus and invalid-block validation unavailable. Displaced transactions and double-spend attempts unmeasured. These records do not establish global consensus or complete monitoring.</p>
-        <button class="btn btn-outline-secondary" (click)="retry()" [disabled]="loading">Retry incident observations</button>
+        <button class="btn btn-outline-secondary" (click)="retry()" [disabled]="loading">Retry</button>
       </header>
 
-      <div *ngIf="loadError" role="alert" class="alert alert-danger mb-4">
+      <div *ngIf="loadError" role="alert" class="text-muted mb-4">
         {{ loadError }}
       </div>
 
       <div *ngIf="!loading && incidents.length === 0 && !loadError" class="p-4 rounded bg-dark-subtle text-muted text-center mb-4">
-        No incident records returned by the selected source. This does not establish consensus agreement or complete monitoring coverage.
+        No incidents recorded.
       </div>
 
       <section *ngIf="response as r" class="card mb-4" aria-label="Incident source and retained coverage">

@@ -22,7 +22,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Covenant Proposal Comparison Matrix</h1>
+          <h1 class="m-0">Compare covenant ideas</h1>
           <span class="badge bg-primary">Proposal reference comparison</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
@@ -75,7 +75,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           class="table-responsive"
           tabindex="0"
           role="region"
-          aria-label="Covenant Proposal Comparison Matrix, scroll horizontally"
+          aria-label="Compare covenant ideas, scroll horizontally"
           i18n-aria-label
         >
           <table class="table table-hover align-middle mb-0">

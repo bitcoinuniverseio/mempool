@@ -195,15 +195,15 @@
           <svg class="nav-chevron" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div ngbDropdownMenu class="mobile-nav-more-menu">
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/data" (click)="collapse()" i18n="@@universe.nav.data">Data</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/tools/workbench" (click)="collapse()" i18n="@@universe.nav.tools">Tools</a>
-          <a ngbDropdownItem class="more-mobile-only" *ngIf="network.val === ''" routerLink="/portfolio" (click)="collapse()" i18n="master-page.nav-portfolio">Portfolio</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/saved" (click)="collapse()" i18n="@@universe.nav.saved">Saved</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/agents" (click)="collapse()" i18n="@@universe.footer.agents-mcp">Agents</a>
-          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/system-status" (click)="collapse()" i18n="@@universe.footer.system-status">System status</a>
-          <a ngbDropdownItem *ngIf="activeChain === 'bitcoin' && stateService.networkSupportsLightning()" [routerLink]="['/lightning' | relativeUrl]" (click)="collapse()" i18n="master-page.nav-lightning">Lightning</a>
-          <a ngbDropdownItem [routerLink]="activeChain === 'bitcoin' ? ('/graphs' | relativeUrl) : chainRoute('graphs')" (click)="collapse()" i18n="master-page.nav-graphs">Charts</a>
-          <a ngbDropdownItem [routerLink]="activeChain === 'bitcoin' ? ('/docs' | relativeUrl) : chainRoute('docs')" (click)="collapse()" i18n="master-page.nav-docs">Docs</a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/data" (click)="collapse()"><svg class="more-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span i18n="@@universe.nav.data">Data</span></a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/tools/workbench" (click)="collapse()"><svg class="more-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8z"/></svg><span i18n="@@universe.nav.tools">Tools</span></a>
+          <a ngbDropdownItem class="more-mobile-only" *ngIf="network.val === ''" routerLink="/portfolio" (click)="collapse()"><svg class="more-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span i18n="master-page.nav-portfolio">Portfolio</span></a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/saved" (click)="collapse()"><svg class="more-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span i18n="@@universe.nav.saved">Saved</span></a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/agents" (click)="collapse()"><svg class="more-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg><span i18n="@@universe.footer.agents-mcp">Agents</span></a>
+          <a ngbDropdownItem *ngIf="network.val === ''" routerLink="/system-status" (click)="collapse()"><svg class="more-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span i18n="@@universe.footer.system-status">System status</span></a>
+          <a ngbDropdownItem *ngIf="activeChain === 'bitcoin' && stateService.networkSupportsLightning()" [routerLink]="['/lightning' | relativeUrl]" (click)="collapse()"><svg class="more-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg><span i18n="master-page.nav-lightning">Lightning</span></a>
+          <a ngbDropdownItem [routerLink]="activeChain === 'bitcoin' ? ('/graphs' | relativeUrl) : chainRoute('graphs')" (click)="collapse()"><svg class="more-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span i18n="master-page.nav-graphs">Charts</span></a>
+          <a ngbDropdownItem [routerLink]="activeChain === 'bitcoin' ? ('/docs' | relativeUrl) : chainRoute('docs')" (click)="collapse()"><svg class="more-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg><span i18n="master-page.nav-docs">Docs</span></a>
         </div>
       </li>
     </ul>
@@ -223,7 +223,7 @@
          sync notice above takes its place before any content has painted. -->
     <ng-container *ngIf="mainReady$ | async">
       <div class="route-progress" *ngIf="routeLoading$ | async" role="progressbar" aria-label="Loading page"></div>
-      <main id="main-content" [attr.aria-busy]="(routeLoading$ | async) ? 'true' : null">
+      <main id="main-content" [class.has-page-brand]="pageBrandStyle" [style]="pageBrandStyle" [attr.aria-busy]="(routeLoading$ | async) ? 'true' : null">
         <div class="route-skeleton" *ngIf="routeLoading$ | async" aria-hidden="true">
           <span class="sk sk-title"></span>
           <span class="sk sk-card"></span>

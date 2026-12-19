@@ -18,7 +18,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <h1 class="m-0">Fee and Demand Regimes</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Historical periods of distinct fee dynamics, network congestion, and protocol demand drivers detected across block history.
+          Past periods of high, low and changing fees.
         </p>
 
         <!-- Navigation Tabs -->
@@ -36,7 +36,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Detecting blockspace demand regimes...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 

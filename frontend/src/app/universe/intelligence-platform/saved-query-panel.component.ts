@@ -7,7 +7,7 @@ import { OwnerKeyService } from './owner-key.service';
 import { IntelligenceApiService } from './intelligence-api.service';
 @Component({selector:'app-saved-query-panel',standalone:true,imports:[CommonModule,FormsModule],template:`
 <section class="card mb-4"><div class="card-header"><h2 class="h5">Saved queries</h2></div><div class="card-body">
-<p class="small">Saving sends the SQL text to this backend for storage under the current owner key. Saving and loading do not execute SQL.</p>
+<p class="small">Saved queries are stored on our server.</p>
 <label for="savedQueryTitle">Title</label><input id="savedQueryTitle" class="form-control" [(ngModel)]="title" (ngModelChange)="cancelSave()" maxlength="128">
 <button class="btn btn-secondary mt-2" (click)="save()" [disabled]="busy || !title.trim() || !sql.trim()">Save current SQL</button>
 <button class="btn btn-outline-secondary mt-2" (click)="read(false)" [disabled]="busy">Load saved queries</button>

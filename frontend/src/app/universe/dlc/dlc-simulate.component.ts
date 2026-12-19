@@ -16,7 +16,7 @@ import { rawTransactionId } from '../private-submission/submission-validation';
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <h1>DLC Regtest Simulator</h1>
-        <p>Request a contract lifecycle simulation from the configured simulator. Its availability and execution evidence must be established by that source.</p>
+        <p>Run a test contract from start to finish.</p>
         <nav class="nav nav-pills flex-wrap gap-2">
           <a class="nav-link" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
@@ -39,7 +39,7 @@ import { rawTransactionId } from '../private-submission/submission-validation';
         <button class="btn btn-primary" (click)="runSimulation()" [disabled]="simulating">Request Simulation</button>
       </section>
       <p *ngIf="simulating" role="status">Waiting for the simulator…</p>
-      <p *ngIf="error" role="alert" class="alert alert-warning">{{ error }}</p>
+      <p *ngIf="error" role="alert" class="text-muted">{{ error }}</p>
       <section *ngIf="result" class="card p-4">
         <h2 class="h5">Reported simulation result</h2>
         <p>Status: {{ result.status }}</p><p>{{ result.message }}</p>

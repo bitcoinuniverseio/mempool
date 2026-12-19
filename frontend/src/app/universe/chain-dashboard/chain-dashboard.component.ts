@@ -367,6 +367,17 @@ export class ChainDashboardComponent implements OnInit {
     }
   }
 
+  /** Plain status words for a protocol tile: no indexer vocabulary. */
+  protocolStatus(tone: string): string {
+    switch (tone) {
+      case 'proven': return $localize`:@@universe.dash.protocol-live:Live`;
+      case 'partial': return $localize`:@@universe.dash.protocol-limited:Limited`;
+      case 'pending': return $localize`:@@universe.dash.protocol-starting:Starting`;
+      case 'unavailable': return $localize`:@@universe.dash.protocol-paused:Paused`;
+      default: return $localize`:@@universe.dash.protocol-listed:Listed`;
+    }
+  }
+
   protocolLogo(protocolId: string): string | null {
     return PROTOCOL_LOGOS[protocolId] ?? null;
   }

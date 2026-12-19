@@ -24,7 +24,7 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Guided Vault State-Machine Designer</h1>
+          <h1 class="m-0">Vault designer</h1>
           <span class="badge bg-primary"
             >Interactive Covenant Architecture</span
           >

@@ -15,11 +15,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">NIP-57 Lightning Zap Verifier</h1>
+          <h1 class="m-0">Check a zap</h1>
           <span class="badge bg-success">Cryptographic Linkage</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Verifies that a Lightning invoice description hash commits directly to a Nostr zap request event, proving authentic receipt creation.
+          Check that a Lightning invoice matches its Nostr zap request.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">

@@ -65,7 +65,7 @@ describe('propagation error and cancellation boundaries', () => {
     const pages = [new BlockPropagationOverviewComponent(api), new BlockPropagationLiveComponent(api), new BlockPropagationBlockDetailComponent(route, api),
       new BlockPropagationCompactBlocksComponent(api), new BlockPropagationForkRacesComponent(api), new BlockPropagationRaceDetailComponent(route, api),
       new BlockPropagationStaleTipsComponent(api), new BlockPropagationFibreComponent(api)];
-    for (const page of pages) { page.ngOnInit(); expect(page.loading).toBe(false); expect(page.loadError).toBe('The service behind this panel is unavailable.'); page.ngOnDestroy(); }
+    for (const page of pages) { page.ngOnInit(); expect(page.loading).toBe(false); expect(page.loadError).toBe('Not available right now.'); page.ngOnDestroy(); }
   });
   it('route and network changes immediately clear detail and cancel previous requests', () => {
     const params = new Subject<any>(), networks = new Subject<string>(), response = new Subject<any>();

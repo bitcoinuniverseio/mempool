@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 @Component({selector:'app-relay-observatory',standalone:true,imports:[CommonModule,FormsModule],changeDetection:ChangeDetectionStrategy.OnPush,
- template:`<section class="container-xl py-4"><h1>Relay and policy observatory</h1><p>Owned node peer metadata and local mempool detections. Multi-sensor propagation, calibrated clocks and transaction transport attribution require additional observations.</p>
+ template:`<section class="container-xl py-4"><h1>Relay rules</h1><p>How transactions reach our node and which peers send them.</p>
  <button class="btn btn-outline-secondary mb-3" (click)="refreshAll()">Refresh observations</button>
  <p *ngIf="overviewError" role="alert" class="text-danger">{{ overviewError }}</p>
  <section *ngIf="overview" class="card p-3 mb-4"><h2 class="h5">{{ overview.online_sensors }} owned sensor · {{ overview.network }}</h2><p>{{ overview.scope }}</p>

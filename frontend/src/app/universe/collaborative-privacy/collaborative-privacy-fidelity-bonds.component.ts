@@ -17,7 +17,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">JoinMarket Fidelity Bonds Observatory</h1>
+          <h1 class="h2 mb-1">JoinMarket bonds</h1>
           <p class="text-muted mb-0">Reported bond observations. UTXO, locktime and signature verification require connected evidence sources.</p>
         </div>
         <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>

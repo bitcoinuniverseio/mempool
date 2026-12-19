@@ -23,11 +23,10 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   template: ` <div class="container-xl py-4">
-    <h1>Fleet Upgrade Readiness Assessment</h1>
+    <h1>Node upgrade check</h1>
     <a [routerLink]="'/node/security' | relativeUrl">Node security overview</a>
     <p>
-      A plan requires the owned fleet inventory, release compatibility and
-      configuration evidence. No upgrade is executed here.
+      Plan a node upgrade. Nothing is changed on your node.
     </p>
     <form (ngSubmit)="generatePlan()">
       <label for="upgrade-from">Current version</label
@@ -59,7 +58,7 @@ import {
         }}
       </button>
     </form>
-    <p *ngIf="loadError" role="alert" class="alert alert-warning mt-3">
+    <p *ngIf="loadError" role="status" class="text-muted mt-3">
       {{ loadError }}
     </p>
     <section *ngIf="plan">

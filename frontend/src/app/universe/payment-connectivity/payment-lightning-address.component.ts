@@ -12,7 +12,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Lightning Address Architecture (LUD-16)</h1>
+          <h1 class="m-0">Lightning Address</h1>
           <span class="badge bg-primary">HTTP Resolution</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
@@ -64,7 +64,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 &bull; HTTPS is strictly required. Plain HTTP schemes are rejected immediately.
               </li>
               <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; RFC 1918 private IPv4 networks (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) and link-local addresses (169.254.0.0/16) are blocked from HTTP resolution.
+                &bull; Private and local network addresses are blocked.
               </li>
               <li class="list-group-item bg-transparent px-0 py-2">
                 &bull; Loopback addresses (127.0.0.1, ::1) are prevented to protect internal cloud infrastructure.

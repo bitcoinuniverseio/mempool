@@ -2,9 +2,7 @@
   <header class="page-head">
     <h1 i18n="mempool.simulate.heading">Package simulator</h1>
     <p class="lede" i18n="mempool.simulate.lede">
-      Ask this node what it would do with a set of transactions, without
-      sending them. It reports the verdict in the node's own words, the
-      transactions in the way, and how much a replacement is short by.
+      See if our node would accept your transactions, without sending them.
     </p>
   </header>
 
@@ -18,8 +16,7 @@
       aria-describedby="package-input-help"
       placeholder="0200000001..."></textarea>
     <p id="package-input-help" class="field-help" i18n="mempool.simulate.input-help">
-      Hexadecimal only, up to {{ maxPackageSize }} transactions and 2 MB of transaction data per simulation request. A pasted JSON array works as it is.
-      Nothing here is broadcast.
+      Raw hex, up to {{ maxPackageSize }} transactions. Nothing is broadcast.
     </p>
 
     <div class="actions">
@@ -231,17 +228,14 @@
     <h2 i18n="mempool.simulate.boundary-heading">What this page will not do</h2>
     <ul>
       <li i18n="mempool.simulate.boundary-broadcast">
-        It does not broadcast. Testing a package and sending one are different
-        actions, and this page only does the first.
+        It does not broadcast.
       </li>
       <li i18n="mempool.simulate.boundary-sign">It cannot sign, and refuses anything that looks like key material.</li>
       <li i18n="mempool.simulate.boundary-guarantee">
-        It does not promise confirmation. A verdict is what one node would do
-        with a package now, not what the network will do with it.
+        It does not promise confirmation.
       </li>
       <li i18n="mempool.simulate.boundary-guess">
-        It does not fill a gap with a guess. A fee this node cannot work out
-        is reported as unknown, and no total that depends on it is claimed.
+        It does not guess unknown fees.
       </li>
     </ul>
   </section>

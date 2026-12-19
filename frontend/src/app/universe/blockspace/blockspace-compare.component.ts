@@ -15,10 +15,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Regime Differential Analysis</h1>
+          <h1 class="m-0">Compare fee periods</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Compare observed block median fee bands. Demand attribution, fee distributions and witness utilization require additional evidence.
+          Compare typical fees between two periods.
         </p>
 
         <!-- Navigation Tabs -->
@@ -36,7 +36,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading comparative regime models...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -87,12 +87,6 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           </div>
         </div>
 
-        <section class="card p-4 bg-body-tertiary border">
-          <h2 class="h5 mb-3">Structural Divergence Summary</h2>
-          <p class="text-muted mb-0">
-            These fee bands compare medians of observed block medians. The cause of demand, fee distributions and witness utilization are not established by this comparison.
-          </p>
-        </section>
       </div>
     </div>
   `,

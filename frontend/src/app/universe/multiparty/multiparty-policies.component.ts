@@ -12,11 +12,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Wallet Policy Interoperability (BIP388)</h1>
+          <h1 class="m-0">Wallet policies</h1>
           <span class="badge bg-secondary">BitBox02 / Coldcard / Ledger</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Formal language and registration protocol for hardware signers to display and verify arbitrary complex Miniscript and multisig spending conditions.
+          Help hardware wallets show and confirm complex spending rules.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
@@ -34,7 +34,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card p-4 bg-body-tertiary border h-100">
             <h2 class="h5 mb-3">Wallet Policy Template Structure</h2>
             <p class="small text-muted mb-3">
-              BIP388 splits complex descriptors into a policy template string and an indexed key information vector, allowing hardware displays with limited screens to show exact human-readable intent.
+              Splits a wallet into a short template and keys for small screens.
             </p>
 
             <div class="p-3 border rounded bg-body font-monospace small mb-3">
@@ -61,7 +61,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 &bull; Device generates a deterministic 32-byte HMAC or authentication token upon user confirmation.
               </li>
               <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; During PSBT signing, the token proves the wallet was previously registered without asking the user to re-verify the full descriptor.
+                &bull; When signing, the device knows the wallet is already registered.
               </li>
               <li class="list-group-item bg-transparent px-0 py-2">
                 &bull; Supported natively by Ledger Bitcoin App v2.1+, BitBox02 v9.15+, and Coldcard Edge.
