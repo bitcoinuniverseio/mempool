@@ -1478,3 +1478,17 @@ with a backend deploy (frontend no longer shows them).
   - Same unconfigured data sources as handoff (10).
   - Fee endpoint about 12 s fail-closed after each block (by design).
   - ord catch-up on universe-indexers-1.
+
+### Execution handoff, 2026-12-19 (12): phone density pass (live `b343d0c81`)
+
+- Full audit at 390 dark of home, mining, pulse, protocols, portfolio, block and transaction pages. Worst finding: list rows about 70px tall on phones in every table.
+  - Root cause: a global rule pads links in table cells to 44px, while cells kept their own 12px padding. Upstream component styles set cell and row padding with `!important` on encapsulated selectors, so plain overrides lost.
+- Fixes, each deployed with probes:
+  - `styles.scss`: in a row that has a link, cells drop their block padding on phones. Uses `!important` plus three `:not()` classes to outweigh upstream (0,3,4 against 0,2,1). Difficulty rows went from 69px to 46px; home is 280px shorter.
+  - Mining "Recent blocks" widget rows went from 74px to 45px. The loading reserve was resized to match six rows (inline 335px and 295px left a gap).
+  - Block page on phones: facts render as a two-column tile grid (label above value, hash full width). Only one pager remains, at the foot of the transaction list.
+  - Verified live: 390 dark and light, and 1440 dark mining (desktop unchanged).
+- Deploy probes: 90 of 90 200, except `b343d0c81` with 62 of 90. Its 28 503s (11:35:28 to 11:36:10 UTC) were not the deploy. The mempool poll right after block 980790 took 42.6 s, of which 42.3 s was "publishing" (`backend/src/api/mempool.ts` around 455 to 481: `$asyncMempoolChangedCallback`, redis flush, rbf cache). The fee endpoint stays fail-closed until that poll ends.
+  - Next backend step: profile the async mempool-change callback after a block (likely the block template rebuild) and/or serve the previous estimate during a short grace window. Needs a blue/green backend restart.
+- ord-029 on universe-indexers-1 is still committing at 980341. A runtime IO cap on universe-tap-replica (4M/8M on md3) did not help within 60 s and was removed (io.max verified empty). bitcoind's reads (about 58 MB/s) dominate the disk.
+- Mac48 disk was full (121 MB free), which blocked all local commands. Freed about 4.6 GB by removing caches that are re-downloaded on demand (Cypress, VS Code updater, pnpm metadata) and this session's old screenshots. The disk is still 99% used; the largest remaining caches belong to other tools and were left alone.
