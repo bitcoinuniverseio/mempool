@@ -1427,3 +1427,11 @@ with a backend deploy (frontend no longer shows them).
 - Deploys: four frontend releases through the gateway drain; probes during each switch 13 to 15 requests, 0 non-200. Build note: production uses the single-locale build (`generate-themes`, `generate-config`, `ng build --configuration production`, `sync-assets`); `npm run build` (`--localize`) has no root index.html and the deploy script stops on it.
 - Sweep: 249 routes at 1440 and 390 (498 checks): 0 overflow, 0 script errors, 0 newly failing against the previous sweep. Monitoring and stratum showed Retry once at 390 and pass on recheck.
 - Open: the unconfigured data sources and RBF restore from handoff (6); hiding or demoting protocol tabs whose source is persistently unavailable.
+
+### Execution handoff, 2026-12-19 (8): protocols demotion and contrast audit (live `733c072fe`)
+
+- Protocols directory: protocols that can be read now lead, inside each family and across families (family order breaks ties). Protocols whose source is unconfigured or not implemented stay listed and reachable but render as quiet dashed tiles with a grey mark (`733c072fe`). Verified live at 1440 dark and 390 light: ChainBloom (Live) leads, BRC-20, Ordex, Witness Circles and UNAT sit last as dashed tiles.
+- Contrast audit: 12 key pages (home, mining, pulse, protocols, portfolio, charts, docs, genesis block, genesis transaction, Satoshi's address, Foundry pool, system status) at 1440 light, 1440 dark and 390 light. No text below WCAG AA; the only flags were intentionally transparent hidden text. Protocols rechecked after the change in light and dark: 0 flags.
+- Landing: hero rechecked at 1440 light and 390 dark (headline, two calls to action, quick-try chips, live block card); no change needed this pass.
+- Deploy: one frontend release through the gateway drain; probe 90 of 90 requests 200.
+- Open: the unconfigured data sources and RBF snapshot restore from handoff (6).
