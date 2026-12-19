@@ -1164,3 +1164,15 @@ Delivered and verified live (Playwright headless, explorer.bitcoinuniverse.io):
 - Gates pass (text, colours, branding); vitest `src/app/universe` 3,269 tests pass.
 
 Next: blue/green for backend 94ae5512e; asset reads after backend-apis #279 to #281; PR #205 needs a review to merge.
+
+## Execution Handoff (2026-12-19 01:30 UTC, releases 3f8d134d3 and the cube-face commit after it)
+
+Screen-by-screen audit at 390 px and 1440 px (home, blocks, block, transaction, mining, Pulse, protocols, portfolio, agents, lightning, docs), then fixes:
+- Block cubes on every page: three readings per face (typical fee, value, when) instead of five lines of 10 to 11 px type; the face is centred so the pool badge always sits under the cube (measured: badge top equals cube bottom at 390 px).
+- Pulse: the three large tiles that read "0" became compact pills (checked, with assets, sources); the assets pill turns green once something is found. Counting does run: 6 transactions checked within 25 s of opening the page.
+- Blocks on phones: no repeated FEES / TRANSACTIONS labels; second line reads "30 minutes ago   0.02 BTC   2,418 txs".
+- Mining: "Recent blocks" and "Difficulty changes" with See all, replacing external-link icons on internal links; difficulty rows aligned; "Miner rewards", "Next halving".
+- Home: latest transaction amounts no longer wrap. Agents: chain chips fit one row on phones. Coming-soon pages: pill buttons.
+- Block page: the transaction list loads (block API answers in 0.6 to 2.6 s, summary in up to 5 s); the skeleton shows meanwhile.
+
+Gates pass; vitest for the touched components passes.

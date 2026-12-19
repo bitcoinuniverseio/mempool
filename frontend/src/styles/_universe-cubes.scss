@@ -2,6 +2,8 @@
 // Each face keeps three readings: typical fee, total value and when. The fee
 // range and the transaction count stay on the block page, where they are
 // labelled, instead of crowding a 125 px face with five lines of small type.
+// The face fills the cube and centres its lines, so the pool badge below
+// always clears the cube however many lines the face holds.
 app-blockchain-blocks,
 app-mempool-blocks {
   .fee-span,
@@ -9,14 +11,22 @@ app-mempool-blocks {
     display: none !important;
   }
 
+  .block-body {
+    height: var(--block-size, 125px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
   .fees {
-    margin-top: 24px !important;
-    margin-bottom: 6px !important;
+    margin: 0 !important;
     font-size: 13px !important;
   }
 
   .block-size {
-    margin-bottom: 4px;
+    margin: 0 !important;
     font-size: 18px !important;
     letter-spacing: -0.01em;
   }
