@@ -349,9 +349,11 @@ body {
   // block padding in a row that has one. Cell padding plus link padding made
   // every listed row about 70px tall on a phone; this keeps the 44px target
   // and brings the row back to about 46px.
+  /* Important because component tables set their own cell padding with
+     class and encapsulation selectors that outrank any global rule. */
   tr:has(> td > a) > td {
-    padding-block: 0;
-    vertical-align: middle;
+    padding-block: 0 !important;
+    vertical-align: middle !important;
   }
 
   // A link that is the whole value of a described field.

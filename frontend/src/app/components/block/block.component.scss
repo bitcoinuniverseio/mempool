@@ -436,7 +436,8 @@ h1 {
       padding: 0.625rem 0.75rem;
     }
 
-    tr:first-child {
+    tr:first-child,
+    &.table-striped tbody tr:first-child {
       align-items: center;
       flex-direction: row;
       grid-column: 1 / -1;
