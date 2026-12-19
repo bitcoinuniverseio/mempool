@@ -1,5 +1,5 @@
 <div class="dropdown-menu show" *ngIf="results" [hidden]="!results.hashQuickMatch && !results.otherNetworks.length && !results.addresses.length && !results.nodes.length && !results.channels.length && !results.liquidAsset.length && !results.pools.length && !results.universe?.length && !results.universeRecent?.length && !results.universeExamples?.length && !results.universeNotice && !results.feedbackMessage && !results.universeHint && !results.liveAnswer && !results.askReady">
-  <button *ngIf="results.liveAnswer as ans" type="button" class="live-answer" (click)="openAnswer(ans.route)" [attr.aria-label]="ans.title + ': ' + ans.value">
+  <button *ngIf="results.liveAnswer as ans" type="button" class="live-answer" [class.active]="activeIdx < 0" (click)="openAnswer(ans.route)" [attr.aria-label]="ans.title + ': ' + ans.value">
     <span class="la-ico" aria-hidden="true">
       <svg *ngIf="ans.kind === 'fee'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
       <svg *ngIf="ans.kind === 'block'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>

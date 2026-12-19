@@ -72,7 +72,7 @@ export interface HeroWhy {
 export const HERO_WHY: readonly HeroWhy[] = [
   { label: 'Blocks', body: 'Live fees and blocks', link: '/blocks', icon: 'live' },
   {
-    label: 'Assets', body: 'Ordinals, Runes, BRC-20', link: '/protocols', icon: 'asset',
+    label: 'Assets', body: 'Tokens and art', link: '/protocols', icon: 'asset',
     logos: [
       { src: '/resources/universe/protocols/ordinals.svg', tile: 'dark' },
       { src: '/resources/universe/protocols/runes.png', tile: 'dark' },

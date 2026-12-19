@@ -595,6 +595,12 @@ export class SearchFormComponent implements OnInit {
       this.dropdownHidden = false;
       this.searchFeedback$.next('');
 
+      const answer = this.activeChain === 'bitcoin' ? liveAnswerFor(searchText, this.live) : null;
+      if (answer) {
+        this.navigateUniverse([...answer.route]);
+        return;
+      }
+
       const chainHint = detectChainAddressHint(searchText);
       if (chainHint?.kind === 'zcash-shielded') {
         this.searchFeedback$.next(chainHint.notice || 'Shielded Zcash addresses cannot be queried.');
@@ -720,11 +726,6 @@ export class SearchFormComponent implements OnInit {
           }
         );
       } else {
-        const answer = liveAnswerFor(searchText, this.live);
-        if (answer) {
-          this.navigateUniverse([...answer.route]);
-          return;
-        }
         const intent = matchExplorerIntent(searchText)[0];
         if (intent) {
           this.navigateUniverse([...intent.route]);

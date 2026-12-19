@@ -115,6 +115,10 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
       if (this.results.publicKey && this.results.nodes.length > 0) {
         this.activeIdx = 1;
       }
+      // An instant answer sits on top and is what Enter opens; arrows move into the list.
+      if (this.results.liveAnswer) {
+        this.activeIdx = -1;
+      }
     }
   }
 
@@ -137,6 +141,10 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
         break;
       case 'Enter':
         event.preventDefault();
+        if (this.results?.liveAnswer && this.activeIdx < 0) {
+          this.openAnswer(this.results.liveAnswer.route);
+          return;
+        }
         if (this.resultsFlattened[this.activeIdx]?.isNetworkAvailable === false) {
           return;
         }

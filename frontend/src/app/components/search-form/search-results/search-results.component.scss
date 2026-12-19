@@ -163,7 +163,8 @@
   animation: la-in 0.2s ease both;
   transition: border-color 0.15s ease, transform 0.15s ease;
 
-  &:hover, &:focus-visible { border-color: var(--u-brand); transform: translateY(-1px); }
+  &:hover, &:focus-visible, &.active { border-color: var(--u-brand); }
+  &:hover, &:focus-visible { transform: translateY(-1px); }
 }
 @keyframes la-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .live-answer { animation: none; transition: none; } }
