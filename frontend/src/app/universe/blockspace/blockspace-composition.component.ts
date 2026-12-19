@@ -44,7 +44,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <section class="card p-3 p-md-4 bg-body-tertiary border mb-4">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h2 class="h5 m-0">Past blocks</h2>
-            <ul class="mix-legend list-unstyled d-flex flex-wrap gap-3 m-0 small">
+            <ul class="mix-legend list-unstyled m-0 small">
               <li><span class="dot pay"></span>Payments</li>
               <li><span class="dot data"></span>Data</li>
               <li><span class="dot cons"></span>Consolidations</li>
@@ -74,8 +74,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                       <span class="l2" [style.width]="pct(point.layer2_weight, point.total_weight)"></span>
                     </div>
                     <div class="mix-nums small text-muted">
-                      <span>{{ share(point.monetary_weight, point.total_weight) }}</span>
-                      <span>{{ share(point.arbitrary_data_weight, point.total_weight) }}</span>
+                      <span><span class="dot pay" aria-hidden="true"></span>{{ share(point.monetary_weight, point.total_weight) }}</span>
+                      <span><span class="dot data" aria-hidden="true"></span>{{ share(point.arbitrary_data_weight, point.total_weight) }}</span>
                     </div>
                   </td>
                   <td class="text-end col-wide text-nowrap">{{ mwu(point.total_weight) }}</td>
@@ -92,6 +92,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .intelligence-page {
       padding: 1.5rem 1rem 3rem;
     }
+    .mix-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
     .mix-legend li { display: inline-flex; align-items: center; gap: .4rem; color: var(--u-text-secondary); }
     .dot { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
     .pay { background: var(--u-chart-1); }
@@ -101,10 +102,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .mix-cell { min-width: 9rem; }
     .mix-bar { display: flex; height: .75rem; border-radius: 999px; overflow: hidden; background: var(--u-surface-inset); }
     .mix-bar span { display: block; height: 100%; transition: width .4s ease; }
+    .mix-nums .dot { width: .5rem; height: .5rem; margin-right: .3rem; }
+    .mix-nums > span { display: inline-flex; align-items: center; }
     .mix-nums { display: flex; justify-content: space-between; margin-top: .25rem; font-variant-numeric: tabular-nums; }
     td { font-variant-numeric: tabular-nums; }
     @media (max-width: 575.98px) {
       .col-wide, .col-time { display: none; }
+      .mix-legend { width: 100%; }
       .intelligence-page { padding: 1rem .5rem 2rem; }
     }
     @media (prefers-reduced-motion: reduce) { .mix-bar span { transition: none; } }
