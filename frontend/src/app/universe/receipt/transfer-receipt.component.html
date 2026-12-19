@@ -1,0 +1,351 @@
+<section class="transfer-receipt container-xl" aria-label="Transfer Receipt and Safety Inspector">
+  <header class="receipt-header">
+    <h1>Transfer Receipt and Output Safety Inspector</h1>
+    <p class="subtitle">
+      Paste a transaction ID or outpoint (txid:vout) to verify inclusion, per-output asset safety verdicts,
+      and authority checkpoints without connecting a wallet or account.
+    </p>
+  </header>
+
+  <form class="lookup-form" (ngSubmit)="onSubmitLookup()" aria-label="Transaction or outpoint lookup">
+    <div class="lookup-row">
+      <label class="visually-hidden" for="receipt-chain-select">Chain</label>
+      <select
+        id="receipt-chain-select"
+        name="chain"
+        class="chain-select"
+        [(ngModel)]="selectedChain"
+      >
+        <option value="bitcoin">Bitcoin</option>
+        <option value="dogecoin">Dogecoin</option>
+        <option value="zcash">Zcash</option>
+      </select>
+
+      <label class="visually-hidden" for="receipt-query-input">Transaction ID or Outpoint</label>
+      <input
+        id="receipt-query-input"
+        name="queryInput"
+        type="text"
+        class="query-input"
+        [(ngModel)]="queryInput"
+        placeholder="Paste 64-hex txid or txid:vout"
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <button type="submit" class="btn-action" [disabled]="loading">
+        {{ loading ? 'Checking...' : 'Inspect' }}
+      </button>
+
+      <button
+        *ngIf="receipt"
+        type="button"
+        class="btn-secondary"
+        [disabled]="loading"
+        (click)="lookup(true)"
+      >
+        Manual Recheck
+      </button>
+    </div>
+  </form>
+
+  <div *ngIf="errorMessage" class="alert-box alert-error" role="alert">
+    <strong>Lookup could not complete:</strong> {{ errorMessage }}
+  </div>
+
+  <section *ngIf="replayDiff" class="replay-diff-box" aria-live="polite">
+    <div class="replay-header">
+      <strong>Manual Recheck Comparison</strong>
+      <span class="meta-text">
+        {{ replayDiff.previousGeneratedAt }} -&gt; {{ replayDiff.nextGeneratedAt }}
+      </span>
+    </div>
+    <p *ngIf="replayDiff.reorgDetected" class="reorg-warning" role="alert">
+      [REORG DETECTED] Inclusion block hash changed between checks. Re-verify settlement before acting.
+    </p>
+    <p *ngIf="!replayDiff.changed" class="meta-text">
+      No status, block hash, output verdict, or authority checkpoint changes detected.
+    </p>
+    <ul *ngIf="replayDiff.changed" class="diff-list">
+      <li *ngFor="let item of replayDiff.changes">
+        <code>{{ item.target }}</code>:
+        <span>{{ item.previousValue }}</span> -&gt; <strong>{{ item.nextValue }}</strong>
+        ({{ item.cause }})
+      </li>
+    </ul>
+  </section>
+
+  <article *ngIf="receipt" class="receipt-card">
+    <header class="receipt-summary-bar">
+      <div>
+        <span class="state-chip" [ngClass]="verdictChipClass(receipt.overallSafety)">
+          {{ verdictLabel(receipt.overallSafety) }}
+        </span>
+        <p class="summary-text">{{ receipt.summary }}</p>
+      </div>
+      <div class="receipt-meta">
+        <div><strong>Network:</strong> {{ receipt.chain }} / {{ receipt.network }}</div>
+        <div><strong>Checked:</strong> {{ receipt.generatedAt }}</div>
+        <div>
+          <strong>Evidence digest:</strong>
+          <code>{{ receipt.digest.value.slice(0, 16) }}...</code>
+          <span class="meta-text">(unsigned SHA-256)</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="inclusion-grid">
+      <div class="stat-tile">
+        <span class="stat-label">Inclusion</span>
+        <span class="stat-value">{{ receipt.inclusion.status }}</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">Confirmations</span>
+        <span class="stat-value">{{ receipt.inclusion.confirmationsAtomic ?? '0' }}</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">Block Height</span>
+        <span class="stat-value">{{ receipt.inclusion.blockHeightAtomic ?? 'Mempool' }}</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">Fee / vSize</span>
+        <span class="stat-value">
+          {{ receipt.inclusion.feeAtomic ?? '?' }} sats / {{ receipt.inclusion.vsize ?? '?' }} vB
+        </span>
+      </div>
+    </div>
+
+    <div *ngIf="receipt.unresolvedAuthorities.length > 0" class="alert-box alert-unverified" role="status">
+      <strong>Unresolved Protocol Authorities ({{ receipt.unresolvedAuthorities.length }}):</strong>
+      <p class="meta-text">
+        Incomplete authority coverage is never treated as zero assets. Hold spending until lagging or degraded authorities catch up.
+      </p>
+      <ul class="unresolved-list">
+        <li *ngFor="let auth of receipt.unresolvedAuthorities">
+          <strong>{{ auth.protocol }}</strong> ({{ auth.sourceId }}) - {{ auth.status }}:
+          {{ auth.reason }}
+          <span *ngIf="auth.indexedHeightAtomic">
+            [indexed {{ auth.indexedHeightAtomic }} / tip {{ auth.chainTipHeightAtomic ?? '?' }}]
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    <section *ngIf="focusedVerdict" class="focused-outpoint" aria-label="Selected Outpoint Verdict">
+      <h2>Focused Outpoint: {{ focusedVerdict.txid.slice(0, 12) }}...:{{ focusedVerdict.vout }}</h2>
+      <span class="state-chip" [ngClass]="verdictChipClass(focusedVerdict.verdict)">
+        {{ verdictLabel(focusedVerdict.verdict) }}
+      </span>
+      <p>{{ focusedVerdict.summary }}</p>
+      <p class="meta-text">
+        <strong>Recommended action:</strong> {{ focusedVerdict.recommendedAction }}
+        | <strong>Scope:</strong> {{ focusedVerdict.negativeCompletenessScope }}
+      </p>
+    </section>
+
+    <section class="outputs-section" aria-label="Per-output safety verdicts">
+      <h2>Per-Output Safety Verdicts ({{ receipt.outputs.length }})</h2>
+      <div class="output-list">
+        <div
+          *ngFor="let out of receipt.outputs"
+          class="output-row"
+          [class.output-focused]="selectedVout === out.vout"
+        >
+          <div class="output-head">
+            <span class="vout-badge">#{{ out.vout }}</span>
+            <span class="state-chip" [ngClass]="verdictChipClass(out.verdict)">
+              {{ verdictLabel(out.verdict) }}
+            </span>
+            <span class="output-sats">{{ out.valueAtomic ?? '?' }} sats</span>
+            <code class="output-address">{{ out.address ?? 'Non-standard / OP_RETURN' }}</code>
+          </div>
+          <p class="output-summary">{{ out.summary }}</p>
+          <p class="meta-text">
+            Action: {{ out.recommendedAction }}
+            <span *ngIf="out.negativeCompleteness">
+              | Verified empty across {{ out.negativeCompletenessScope }}
+            </span>
+          </p>
+          <ul *ngIf="out.attachments.length > 0" class="attachment-list">
+            <li *ngFor="let att of out.attachments">
+              <strong>{{ att.protocol }}</strong>:
+              {{ att.displayName || att.symbol || att.assetId }}
+              <code *ngIf="att.amountAtomic">({{ att.amountAtomic }} atomic)</code>
+            </li>
+          </ul>
+          <div *ngIf="out.structuralSignals.length > 0" class="signal-tags">
+            <span *ngFor="let sig of out.structuralSignals" class="signal-tag">{{ sig }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <details class="tool-drawer" [open]="invoiceOpen" (toggle)="invoiceOpen = !invoiceOpen">
+      <summary>Local Expected Invoice Comparison (Runs Locally in Browser Only)</summary>
+      <div class="drawer-body">
+        <p class="meta-text">
+          Compare expected payment details against this receipt locally. Zero invoice fields are uploaded or stored.
+        </p>
+        <div class="form-grid">
+          <label>
+            Protocol (or btc)
+            <input type="text" [(ngModel)]="invoiceForm.expectedProtocol" name="expProto" />
+          </label>
+          <label>
+            Destination Address
+            <input type="text" [(ngModel)]="invoiceForm.expectedAddress" name="expAddr" />
+          </label>
+          <label>
+            Exact Asset ID
+            <input type="text" [(ngModel)]="invoiceForm.expectedAssetId" name="expAssetId" />
+          </label>
+          <label>
+            Expected Symbol (optional)
+            <input type="text" [(ngModel)]="invoiceForm.expectedSymbol" name="expSymbol" />
+          </label>
+          <label>
+            Expected Atomic Quantity
+            <input type="text" [(ngModel)]="invoiceForm.expectedAmountAtomic" name="expAmt" />
+          </label>
+          <label>
+            Min Confirmations
+            <input type="number" min="0" [(ngModel)]="invoiceForm.minConfirmations" name="expConfs" />
+          </label>
+          <label>
+            Prior Settled TXID (duplicate guard)
+            <input type="text" [(ngModel)]="invoiceForm.priorSettledTxid" name="priorTx" />
+          </label>
+        </div>
+        <button type="button" class="btn-action" (click)="runInvoiceMatch()">
+          Compare Locally
+        </button>
+
+        <div *ngIf="invoiceResult" class="result-panel" aria-live="polite">
+          <strong>Local Invoice Verdict: {{ invoiceResult.status }}</strong>
+          <p class="meta-text">
+            Observed {{ invoiceResult.observedAmountAtomic }} atomic vs expected {{ invoiceResult.expectedAmountAtomic }}
+            ({{ invoiceResult.confirmations }} confirmations).
+          </p>
+          <ul *ngIf="invoiceResult.findings.length > 0" class="diff-list">
+            <li *ngFor="let f of invoiceResult.findings">
+              <strong>[{{ f.severity.toUpperCase() }}] {{ f.code }}:</strong> {{ f.message }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <details class="tool-drawer" [open]="psbtOpen" (toggle)="psbtOpen = !psbtOpen">
+      <summary>Local Unsigned PSBT and RBF Replacement Safety Inspector (Zero Upload)</summary>
+      <div class="drawer-body">
+        <p class="meta-text">
+          Paste a base64 or hex unsigned BIP-174 PSBT to check prevout completeness, fee leakage, Runestone pointer risks,
+          and asset-bearing input exposure entirely in browser memory. Nothing is uploaded or broadcast.
+        </p>
+        <textarea
+          rows="4"
+          class="psbt-textarea"
+          [(ngModel)]="psbtInput"
+          name="psbtInput"
+          placeholder="cHNidP8BA..."
+          spellcheck="false"
+        ></textarea>
+        <button type="button" class="btn-action" (click)="runPsbtInspection()">
+          Inspect Unsigned PSBT Locally
+        </button>
+
+        <div *ngIf="psbtResult" class="result-panel" aria-live="polite">
+          <strong>Local PSBT Verdict: {{ psbtResult.status }}</strong>
+          <p *ngIf="psbtResult.errorMessage" class="reorg-warning">{{ psbtResult.errorMessage }}</p>
+          <p *ngIf="!psbtResult.errorMessage" class="meta-text">
+            Inputs: {{ psbtResult.inputCount }} | Outputs: {{ psbtResult.outputCount }}
+            | Total In: {{ psbtResult.totalInputSats ?? 'UNKNOWN (missing prevouts)' }} sats
+            | Total Out: {{ psbtResult.totalOutputSats }} sats
+            | Implied Fee: {{ psbtResult.impliedFeeSats ?? 'BLOCKED' }} sats
+          </p>
+          <ul *ngIf="psbtResult.findings.length > 0" class="diff-list">
+            <li *ngFor="let f of psbtResult.findings">
+              <strong>[{{ f.severity.toUpperCase() }}] {{ f.code }}:</strong> {{ f.message }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <section class="export-section">
+      <button type="button" class="btn-secondary" (click)="toggleExportPreview()">
+        {{ exportOpen ? 'Hide Voluntary Redacted Export' : 'Preview Voluntary Redacted Export' }}
+      </button>
+      <div *ngIf="exportOpen" class="export-panel">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            [(ngModel)]="redactAddresses"
+            (change)="refreshExportPreview()"
+          />
+          Redact output addresses before sharing (local notes, PSBTs, and xpubs are always excluded)
+        </label>
+        <div class="export-actions">
+          <button type="button" class="btn-action" (click)="copyExportJson()">
+            Copy Redacted JSON
+          </button>
+          <span *ngIf="copyFeedback" class="meta-text">{{ copyFeedback }}</span>
+        </div>
+        <pre class="export-pre">{{ exportJsonPreview }}</pre>
+      </div>
+    </section>
+  </article>
+
+  <section class="pool-fee-section" aria-label="Pool-aware sub-satoshi fee clearing policy">
+    <div class="pool-fee-header">
+      <div>
+        <h2>Empirical Pool-Aware Sub-Satoshi Clearing Policy</h2>
+        <p class="meta-text">
+          Measured over attributed blocks only (unknown pools excluded, thin pools under 5 blocks suppressed,
+          30s propagation cutoff).
+        </p>
+      </div>
+      <div class="window-toggle">
+        <button
+          type="button"
+          class="btn-secondary"
+          [class.active-window]="feeWindow === '144'"
+          (click)="loadPoolFeePolicies('144')"
+        >
+          144 blocks (24h)
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          [class.active-window]="feeWindow === '7d'"
+          (click)="loadPoolFeePolicies('7d')"
+        >
+          7 days
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="hasAssetRiskForRbf()" class="alert-box alert-unverified" role="note">
+      <strong>Asset-safe RBF warning:</strong> The inspected transaction carries indexed assets or unresolved authorities.
+      Confirm sat offsets and Runestone pointers locally before fee-bumping.
+    </div>
+
+    <p *ngIf="feePolicyLoading" class="meta-text">Loading empirical pool fee telemetry...</p>
+    <p *ngIf="feePolicyError" class="meta-text">{{ feePolicyError }}</p>
+
+    <div *ngIf="feePolicyReport" class="tier-grid">
+      <div *ngFor="let tier of feePolicyReport.tiers" class="tier-card">
+        <div class="tier-rate">{{ tier.tierSatVb }} sat/vB</div>
+        <div class="tier-share">
+          Eligible Hashrate: <strong>{{ (tier.eligibleHashShare * 100).toFixed(1) }}%</strong>
+        </div>
+        <div class="meta-text">
+          95% CI: {{ (tier.ciLow * 100).toFixed(1) }}% - {{ (tier.ciHigh * 100).toFixed(1) }}%
+        </div>
+        <div class="meta-text">
+          Next 3 blocks: <strong>{{ (tier.nextThreeBlocksProbability * 100).toFixed(1) }}%</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

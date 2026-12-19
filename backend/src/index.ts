@@ -171,6 +171,35 @@ class Server {
       next();
     });
 
+    // Reject foreign ?chain= selectors on single-chain backend routes instead
+    // of silently falling back to Bitcoin mainnet data (QA-EXP-WEB-20261219-04).
+    this.app.use((request, response, next) => {
+      const rawChain = request.query?.chain;
+      if (typeof rawChain === 'string' && rawChain.trim().length > 0) {
+        const path = request.path || '';
+        const isMultichainRoute =
+          path.includes('/universe/') ||
+          path.includes('/chains') ||
+          path.includes('/dogecoin/') ||
+          path.includes('/zcash/') ||
+          path.includes('/fractal/');
+        if (!isMultichainRoute) {
+          const requested = rawChain.trim().toLowerCase();
+          const supported = Common.isLiquid() ? 'liquid' : 'bitcoin';
+          if (requested !== supported) {
+            response.status(400).json({
+              error: 'unsupported-chain-selector',
+              message: `This endpoint serves ${supported} only; use the chain-specific prefix for ${requested}.`,
+              requestedChain: requested,
+              supportedChain: supported,
+            });
+            return;
+          }
+        }
+      }
+      next();
+    });
+
     if (!config.MEMPOOL.SPAWN_CLUSTER_PROCS) {
       this.work.track(this.startServer()).catch(error => this.forceExit('startup-failure', 1));
       return;

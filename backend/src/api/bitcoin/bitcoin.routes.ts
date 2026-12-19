@@ -126,6 +126,7 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)
@@ -233,18 +234,22 @@ class BitcoinRoutes {
 
   private async $getCpfpInfo(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
 
     const tx = mempool.getMempool()[req.params.txId];
     if (tx) {
+      const weightDerivedVsize = typeof tx.weight === 'number' && tx.weight > 0 ? tx.weight / 4 : null;
+      const billedVsize = typeof tx.weight === 'number' && tx.weight > 0 ? Math.ceil(tx.weight / 4) : null;
       if (tx?.cpfpChecked) {
         res.json({
           ancestors: tx.ancestors,
           bestDescendant: tx.bestDescendant || null,
           descendants: tx.descendants || null,
           effectiveFeePerVsize: tx.effectiveFeePerVsize || null,
+          weightDerivedVsize,
+          billedVsize,
           sigops: tx.sigops,
           fee: tx.fee,
           adjustedVsize: tx.adjustedVsize,
@@ -258,7 +263,11 @@ class BitcoinRoutes {
 
       const cpfpInfo = calculateMempoolTxCpfp(tx, mempool.getMempool());
 
-      res.json(cpfpInfo);
+      res.json({
+        ...cpfpInfo,
+        weightDerivedVsize,
+        billedVsize,
+      });
       return;
     } else {
       let cpfpInfo;
@@ -546,8 +555,13 @@ class BitcoinRoutes {
       if (['mainnet', 'testnet', 'signet', 'testnet4', 'regtest'].includes(config.MEMPOOL.NETWORK)) { // Bitcoin
         const height = req.params.height === undefined ? undefined : readUnsignedInteger(req.params.height);
         if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
+        const result = await blocks.$getBlocks(height, 15);
+        if (height !== undefined && (!Array.isArray(result) || result.length === 0)) {
+          handleError(req, res, 404, 'Block height out of range');
+          return;
+        }
         res.setHeader('Expires', new Date(Date.now() + 1000 * 60).toUTCString());
-        res.json(await blocks.$getBlocks(height, 15));
+        res.json(result);
       } else { // Liquid
         return await this.getLegacyBlocks(req, res);
       }
@@ -752,6 +766,32 @@ class BitcoinRoutes {
       }
       const transactions = await addressReadAdmission.run(() => bitcoinApi.$getAddressTransactions(req.params.address, lastTxId, request.signal));
       res.json(transactions);
+    } catch (e) {
+      sendAddressError(req, res, classifyAddressError(e));
+    } finally {
+      request.release();
+    }
+  }
+
+  private async getAddressMempoolTransactions(req: Request, res: Response): Promise<void> {
+    if (config.MEMPOOL.BACKEND === 'none') {
+      sendAddressError(req, res, 'address-backend-unavailable');
+      return;
+    }
+    if (!ADDRESS_REGEX.test(req.params.address)) {
+      sendAddressError(req, res, 'invalid-address');
+      return;
+    }
+
+    const request = addressRequestSignal(req, res);
+    try {
+      const transactions = await addressReadAdmission.run(() =>
+        bitcoinApi.$getAddressTransactions(req.params.address, '', request.signal),
+      );
+      const unconfirmed = Array.isArray(transactions)
+        ? transactions.filter((tx) => !tx?.status?.confirmed)
+        : [];
+      res.json(unconfirmed);
     } catch (e) {
       sendAddressError(req, res, classifyAddressError(e));
     } finally {
@@ -1140,14 +1180,21 @@ class BitcoinRoutes {
 
   private async getTransactionMerkleProof(req: Request, res: Response): Promise<void> {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
     try {
       const result = await bitcoinApi.$getTransactionMerkleProof(req.params.txId);
+      if (!result) {
+        handleError(req, res, 404, 'Transaction merkle proof not found');
+        return;
+      }
       res.json(result);
     } catch (e) {
-      handleError(req, res, 500, e instanceof Error ? e.message : 'Failed to get transaction merkle proof');
+      const msg = e instanceof Error ? e.message : 'Failed to get transaction merkle proof';
+      const status =
+        sourceNotFound(e) || /not found|unconfirmed|mempool/i.test(msg) ? 404 : 500;
+      handleError(req, res, status, msg);
     }
   }
 
