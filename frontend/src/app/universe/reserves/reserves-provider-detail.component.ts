@@ -131,13 +131,13 @@ export class ReservesProviderDetailComponent implements OnInit, OnDestroy {
       switchMap(([params]) => {
         this.provider = null; this.snapshots = []; this.error = ''; this.loading = true; this.cd.markForCheck();
         const id = params.get('providerId');
-        if (!id || id.length > 256) { this.error = 'A valid provider identity is required.'; return of(null); }
+        if (!id || id.length > 256) { this.error = 'Provider not found.'; return of(null); }
         return forkJoin({ provider: this.reservesApi.getProviderById(id), snapshots: this.reservesApi.getSnapshots(id) }).pipe(
           map(value => {
             if (value.provider?.provider_id !== id || !Array.isArray(value.snapshots) || value.snapshots.some(snapshot => snapshot.provider_id !== id)) throw new Error('Mismatched provider evidence');
             return value;
           }),
-          catchError(() => { this.error = 'Provider evidence is unavailable or does not match the requested identity.'; return of(null); }),
+          catchError(() => { this.error = 'Not available right now.'; return of(null); }),
         );
       }),
     ).subscribe(value => {

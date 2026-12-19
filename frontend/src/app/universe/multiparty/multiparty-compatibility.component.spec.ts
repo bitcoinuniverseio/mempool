@@ -11,6 +11,6 @@ describe('hardware compatibility source absence', () => {
   });
   it('does not treat an arbitrary response as verified compatibility', () => {
     const page = new MultipartyCompatibilityComponent({ getCompatibility$: () => of({ supported: true }) } as never, { markForCheck() {} } as never);
-    page.ngOnInit(); expect(page.error).toContain('no supported verification contract');
+    page.ngOnInit(); expect(page.error).toContain('Not available');
   });
 });

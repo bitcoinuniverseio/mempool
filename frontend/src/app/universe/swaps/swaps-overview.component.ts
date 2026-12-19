@@ -141,7 +141,7 @@ export class SwapsOverviewComponent implements OnInit, OnDestroy {
     this.sub = this.api.network$.pipe(switchMap(network => {
       this.overview = null; this.error = ''; this.loading = true; this.cdr.markForCheck();
       return this.api.getOverview$(network).pipe(catchError(err => {
-        this.error = err.error?.error || 'Swap overview source is unavailable.';
+        this.error = 'Not available right now.';
         return of(null);
       }));
     })).subscribe({

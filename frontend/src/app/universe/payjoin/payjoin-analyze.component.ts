@@ -45,22 +45,22 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a
             class="nav-link active"
             [routerLink]="'/payments/payjoin/analyze' | relativeUrl"
-            >Proposal Analyzer</a
+            >Check</a
           >
           <a
             class="nav-link"
             [routerLink]="'/payments/payjoin/directory' | relativeUrl"
-            >Directory Observatory</a
+            >Directories</a
           >
           <a
             class="nav-link"
             [routerLink]="'/payments/payjoin/compatibility' | relativeUrl"
-            >Compatibility Matrix</a
+            >Wallets</a
           >
           <a
             class="nav-link"
             [routerLink]="'/payments/payjoin/playground' | relativeUrl"
-            >Interactive Playground</a
+            >Try it</a
           >
         </nav>
       </header>

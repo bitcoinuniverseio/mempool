@@ -201,7 +201,7 @@ export class ConsensusCompareComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: () => {
-          this.error = 'Proposal data is unavailable. Reload to try again.';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

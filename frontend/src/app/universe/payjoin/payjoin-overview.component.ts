@@ -20,16 +20,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Two-party collaborative transactions that break the Common-Input-Ownership blockchain surveillance heuristic while preserving on-chain privacy.
+          Both sides add coins, so no one can tell who paid.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/payments/payjoin' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Proposal Analyzer</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Directory Observatory</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Compatibility Matrix</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Interactive Playground</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Directories</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Wallets</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Try it</a>
         </nav>
       </header>
 
@@ -133,7 +133,7 @@ export class PayjoinOverviewComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.error?.error || err?.message || 'Failed to load payjoin overview';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

@@ -117,10 +117,10 @@ export class ReservesSnapshotDetailComponent implements OnInit, OnDestroy {
       switchMap(([params]) => {
         this.snapshot = null; this.error = ''; this.loading = true; this.cd.markForCheck();
         const id = params.get('snapshotId');
-        if (!id || id.length > 256) { this.error = 'A valid snapshot identity is required.'; return of(null); }
+        if (!id || id.length > 256) { this.error = 'Snapshot not found.'; return of(null); }
         return this.reservesApi.getSnapshotById(id).pipe(
           map(value => { if (value?.snapshot_id !== id) throw new Error('Mismatched snapshot'); return value; }),
-          catchError(() => { this.error = 'Snapshot evidence is unavailable or does not match the requested identity.'; return of(null); }),
+          catchError(() => { this.error = 'Not available right now.'; return of(null); }),
         );
       }),
     ).subscribe(value => { this.snapshot = value; this.loading = false; this.cd.markForCheck(); });

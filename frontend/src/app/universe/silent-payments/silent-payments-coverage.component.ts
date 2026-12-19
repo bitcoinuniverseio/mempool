@@ -104,7 +104,7 @@ export class SilentPaymentsCoverageComponent implements OnInit, OnDestroy {
       this.api.networkChanges$.pipe(startWith(this.api.network), distinctUntilChanged(), switchMap(() => {
         this.loading = true; this.overview = null; this.error = null;
         return this.api.getCoverage$().pipe(catchError(err => {
-          this.error = err?.error?.reason || err?.error?.error || 'First-party coverage source is unavailable.';
+          this.error = 'Not available right now.';
           this.loading = false; this.cd.markForCheck(); return EMPTY;
         }));
       })).subscribe({
@@ -114,7 +114,7 @@ export class SilentPaymentsCoverageComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.message || 'Failed to load coverage overview';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

@@ -127,7 +127,7 @@ export class ConsensusProposalDetailComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.error?.error || err?.message || 'Failed to load proposal';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

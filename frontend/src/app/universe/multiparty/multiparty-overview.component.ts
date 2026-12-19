@@ -139,7 +139,7 @@ export class MultipartyOverviewComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       },
       error: (err) => {
-        this.error = err.message || 'Failed to load multiparty overview';
+        this.error = 'Not available right now.';
         this.loading = false;
         this.cdr.markForCheck();
       },

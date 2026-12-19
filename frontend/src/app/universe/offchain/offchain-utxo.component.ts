@@ -155,7 +155,7 @@ export class OffchainUtxoComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       },
       error: (err) => {
-        this.error = err?.error?.error || err?.message || 'Failed to load off-chain overview';
+        this.error = 'Not available right now.';
         this.loading = false;
         this.cdr.markForCheck();
       },

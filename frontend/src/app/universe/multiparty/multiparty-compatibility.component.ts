@@ -82,7 +82,7 @@ export class MultipartyCompatibilityComponent implements OnInit, OnDestroy {
     this.error = null;
     this.sub = this.multipartyApi.getCompatibility$().subscribe({
       next: () => {
-        this.error = 'The compatibility source response has no supported verification contract. Hardware support is unverified.';
+        this.error = 'Not available right now.';
         this.loading = false;
         this.cdr.markForCheck();
       },

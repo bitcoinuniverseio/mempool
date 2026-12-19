@@ -125,7 +125,7 @@ describe('Swaps consumer network and error boundary', () => {
     const api:any={network$,getOverview$:vi.fn(()=>{const request=new Subject();requests.push(request);return request;})};
     const page=new SwapsOverviewComponent(api,{markForCheck:vi.fn()} as any);page.ngOnInit();requests[0].next({recent_observations:[{txid:'old'}]});expect(page.overview).toBeTruthy();
     network$.next('testnet');expect(page.overview).toBeNull();expect(page.loading).toBe(true);expect(requests[0].observed).toBe(false);
-    requests[1].error({error:{error:'source unavailable'}});expect(page.error).toBe('source unavailable');expect(page.overview).toBeNull();
+    requests[1].error({error:{error:'source unavailable'}});expect(page.error).toBe('Not available right now.');expect(page.overview).toBeNull();
     network$.next('regtest');expect(page.error).toBe('');requests[2].next({recent_observations:[]});expect(page.overview?.recent_observations).toEqual([]);
     page.ngOnDestroy();expect(requests[2].observed).toBe(false);
   });
