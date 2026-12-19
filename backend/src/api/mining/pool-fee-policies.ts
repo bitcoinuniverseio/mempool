@@ -199,6 +199,7 @@ export function aggregatePoolFeePolicies(
   };
 }
 
+/** @asyncUnsafe */
 export async function computePoolFeePolicies(
   windowBlocks: number,
 ): Promise<PoolFeePolicyReport> {
@@ -215,22 +216,31 @@ export async function computePoolFeePolicies(
     WHERE b.stale = 0
     ORDER BY b.height DESC
     LIMIT ?`;
-  const [rows]: any = await DB.query(query, [windowBlocks]);
+  let rows: unknown = [];
+  try {
+    const result = await DB.query(query, [windowBlocks]);
+    rows = Array.isArray(result) ? result[0] : [];
+  } catch (err) {
+    throw err;
+  }
   const normalized: RawPoolBlockFeeRow[] = Array.isArray(rows)
-    ? rows.map((row: any) => ({
-        height: Number(row.height),
-        poolSlug: typeof row.poolSlug === 'string' ? row.poolSlug : null,
-        poolName: typeof row.poolName === 'string' ? row.poolName : null,
-        minFeeSatVb:
-          row.minFeeSatVb === null || row.minFeeSatVb === undefined
-            ? null
-            : Number(row.minFeeSatVb),
-        medianFeeSatVb:
-          row.medianFeeSatVb === null || row.medianFeeSatVb === undefined
-            ? null
-            : Number(row.medianFeeSatVb),
-        txCount: Number(row.txCount ?? 0),
-      }))
+    ? rows.map((raw) => {
+        const row = raw as Record<string, unknown>;
+        return {
+          height: Number(row.height),
+          poolSlug: typeof row.poolSlug === 'string' ? row.poolSlug : null,
+          poolName: typeof row.poolName === 'string' ? row.poolName : null,
+          minFeeSatVb:
+            row.minFeeSatVb === null || row.minFeeSatVb === undefined
+              ? null
+              : Number(row.minFeeSatVb),
+          medianFeeSatVb:
+            row.medianFeeSatVb === null || row.medianFeeSatVb === undefined
+              ? null
+              : Number(row.medianFeeSatVb),
+          txCount: Number(row.txCount ?? 0),
+        };
+      })
     : [];
   return aggregatePoolFeePolicies(normalized, windowBlocks);
 }
