@@ -36,7 +36,6 @@
     <ng-container *ngTemplateOutlet="firstSeenRow"></ng-container>
     <ng-container *ngTemplateOutlet="etaRow"></ng-container>
   }
-  <ng-container *ngTemplateOutlet="featuresRow"></ng-container>
   @if (tx?.status?.confirmed) {
     <ng-container *ngTemplateOutlet="auditRow"></ng-container>
   }
@@ -45,6 +44,8 @@
 
 <ng-template #detailsRight>
   <ng-container *ngTemplateOutlet="feeRow"></ng-container>
+  <!-- Features sit beside the fee so the two columns stay even now that the fee rate lives in the summary. -->
+  <ng-container *ngTemplateOutlet="featuresRow"></ng-container>
   @if (!isLoadingTx && !tx?.status?.confirmed && isAcceleration && ((cpfpInfo && hasEffectiveFeeRate) || accelerationInfo)) {
     <ng-container *ngTemplateOutlet="acceleratingRow"></ng-container>
   } @else {
