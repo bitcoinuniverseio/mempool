@@ -36,7 +36,8 @@ const HASH_64 = /^[0-9a-f]{64}$/i;
 const HEX_EVEN = /^[0-9a-f]+$/i;
 const PSBT_BASE64 = /^cHNidP[1-9A-Za-z][^A-Za-z0-9+/=]*[A-Za-z0-9+/=]+$/;
 const PSBT_HEX = /^70736274ff[0-9a-f]+$/i;
-const INTEGER = /^\d{1,9}$/;
+const INTEGER = /^(0|[1-9]\d{0,7})$/;
+const ALKANE_ID = /^(0|[1-9]\d{0,7}):(0|[1-9]\d{0,6})$/;
 
 /**
  * Address encodings by their human readable prefixes, naming only the chains
@@ -132,6 +133,7 @@ const PRODUCT_COMMANDS: ReadonlyArray<{ readonly keywords: readonly string[]; re
   { keywords: ['watchlist', 'watchlists', 'alerts', 'blinded', 'notification'], kind: 'product', label: 'Privacy-First Watchlists and Alerts', path: '/user/watchlists' },
   { keywords: ['knowledge', 'labels', 'attribution', 'evidence', 'registry'], kind: 'product', label: 'Evidence-Backed Labels and Knowledge Registry', path: '/intelligence/knowledge' },
   { keywords: ['protocols', 'runes', 'ordinals', 'brc20', 'metaprotocols'], kind: 'product', label: 'Universal Protocol Intelligence Registry', path: '/explore/protocols' },
+  { keywords: ['receipt', 'verdict', 'safety', 'invoice', 'rbf'], kind: 'product', label: 'Transfer Receipt and Output Safety Inspector', path: '/receipt' },
 ];
 
 /**
@@ -147,16 +149,19 @@ export function localCandidates(raw: string, network: Network): CommandCandidate
   const candidates: CommandCandidate[] = [];
 
   const q = value.toLowerCase();
-  for (const cmd of PRODUCT_COMMANDS) {
-    if (cmd.keywords.some((k) => q.includes(k) || k.includes(q))) {
-      candidates.push({
-        kind: cmd.kind,
-        chain: 'bitcoin',
-        label: cmd.label,
-        path: cmd.path,
-        source: 'pattern',
-        exact: true,
-      });
+  const allowProductMatch = q.length >= 2 && !/^-?\d+$/.test(q) && !ALKANE_ID.test(value);
+  if (allowProductMatch) {
+    for (const cmd of PRODUCT_COMMANDS) {
+      if (cmd.keywords.some((k) => q.includes(k) || k.includes(q))) {
+        candidates.push({
+          kind: cmd.kind,
+          chain: 'bitcoin',
+          label: cmd.label,
+          path: cmd.path,
+          source: 'pattern',
+          exact: true,
+        });
+      }
     }
   }
 
@@ -235,7 +240,19 @@ export function localCandidates(raw: string, network: Network): CommandCandidate
     );
   }
 
-  // A plausible height, on the network being read.
+  // Alkane block:tx identifier (for example 2:0) when not already emitted.
+  if (ALKANE_ID.test(value) && !candidates.some((c) => c.kind === 'alkane')) {
+    candidates.push({
+      kind: 'alkane',
+      chain: 'bitcoin',
+      label: `Alkane ${value}`,
+      path: `/protocols/alkanes?q=${encodeURIComponent(value)}`,
+      source: 'pattern',
+      exact: true,
+    });
+  }
+
+  // A plausible height (0..99,999,999), on the network being read.
   if (INTEGER.test(value)) {
     candidates.push({
       kind: 'block height',

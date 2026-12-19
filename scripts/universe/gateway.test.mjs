@@ -570,3 +570,31 @@ test('media ingestion and administration are refused at the edge, not proxied', 
     assert.deepEqual(routeFor(path, path), { upstream: null, status: 404 });
   }
 });
+
+test('unsupported litecoin and liquid API prefixes return structured 503 JSON, never SPA HTML', () => {
+  for (const [prefix, network] of [['/litecoin/api/v1/blocks', 'litecoin'], ['/liquid/api/v1/blocks', 'liquid']]) {
+    assert.deepEqual(routeFor(prefix, prefix), {
+      upstream: null,
+      status: 503,
+      body: { error: 'network-unconfigured', network },
+    });
+  }
+});
+
+test('agent discovery documents expose accurate read-only MCP and receipt contracts', async () => {
+  const mod = await import('./gateway.mjs');
+  const llms = mod.llmsDocument();
+  assert.ok(llms.includes('Agents - Start here!'));
+  assert.ok(llms.includes('/api/v1/universe/receipt/:txid'));
+  assert.ok(llms.includes('/api/v1/universe/outpoints/:txid/:vout/verdict'));
+  assert.ok(llms.includes('/api/v1/mining/pool-fee-policies'));
+  assert.ok(llms.includes('/api/v1/data/mcp/rpc'));
+
+  const card = mod.agentCardDocument();
+  assert.equal(card.authentication.readOnly, true);
+  assert.equal(card.transport.mcp.protocolVersion, '2025-03-26');
+  assert.equal(card.transport.mcp.method, 'POST');
+  assert.equal(card.transport.mcp.streaming, false);
+  assert.ok(card.capabilities.includes('receipt'));
+  assert.ok(card.prohibitedActions.includes('signing'));
+});

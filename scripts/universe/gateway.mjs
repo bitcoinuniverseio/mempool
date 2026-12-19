@@ -184,6 +184,7 @@ const NETWORK_UPSTREAMS = new Map(NETWORK_PREFIXES.map((network) => {
   }];
 }));
 const NETWORK_API_PATH = new RegExp(`^/(${NETWORK_PREFIXES.join('|')})(/api(?:/|$)|/api$)`);
+const UNSUPPORTED_NETWORK_API_PATH = /^\/(litecoin|liquid)(\/api(?:\/|$)|\/api$)/i;
 
 for (const upstream of [
   BACKEND, OVERLAY_FALLBACK, ESPLORA,
@@ -205,6 +206,74 @@ const ROOT = resolve(process.env.UNIVERSE_GATEWAY_ROOT || 'frontend/dist/mempool
  */
 export function healthDocument() {
   return { status: 'ok' };
+}
+
+/**
+ * Machine-readable discovery index for automated agents (/llms.txt).
+ * Lists strictly read-only, first-party Bitcoin Universe Explorer endpoints.
+ */
+export function llmsDocument() {
+  return [
+    '# Bitcoin Universe Explorer - Agents - Start here!',
+    '',
+    'Read-only multi-chain explorer, protocol evidence, and transfer safety API.',
+    'Zero signing, custody, or broadcast capabilities are exposed to agents.',
+    '',
+    '## Core Discovery',
+    '- Documentation: https://docs.bitcoinuniverse.io',
+    '- Agent Card (A2A): /.well-known/agent-card.json',
+    '- MCP Streamable HTTP (JSON-RPC 2.0, POST only): /api/v1/data/mcp/rpc',
+    '- Capabilities & Readiness: /api/v1/capabilities',
+    '- Protocol Registry: /api/v1/universe/protocols',
+    '',
+    '## Transfer Safety & Receipts (P1)',
+    '- Per-Output Verdict: GET /api/v1/universe/outpoints/:txid/:vout/verdict?chain=bitcoin&network=mainnet',
+    '- Transaction Transfer Receipt: GET /api/v1/universe/receipt/:txid?chain=bitcoin&network=mainnet',
+    '- Receipt Inspector UI: /receipt/:txid',
+    '',
+    '## Empirical Pool Fee Calibration',
+    '- Pool Fee Policies: GET /api/v1/mining/pool-fee-policies?window=144',
+    '- Address Mempool Transactions: GET /api/address/:address/txs/mempool',
+    '',
+    '## Multi-Chain Prefixes',
+    '- Bitcoin: /api/v1/*',
+    '- Dogecoin: /api/v1/dogecoin/*',
+    '- Zcash: /api/v1/zcash/*',
+    '',
+  ].join('\n');
+}
+
+/**
+ * Read-only A2A agent card (/.well-known/agent-card.json).
+ */
+export function agentCardDocument() {
+  return {
+    schemaVersion: 'universe-agent-card-v1',
+    name: 'Bitcoin Universe Explorer',
+    summary: 'Agents - Start here! Read-only multi-chain explorer, protocol authority evidence, and output safety verdicts.',
+    documentationUrl: 'https://docs.bitcoinuniverse.io',
+    llmsTxtUrl: '/llms.txt',
+    authentication: { type: 'none', readOnly: true },
+    transport: {
+      mcp: {
+        protocolVersion: '2025-03-26',
+        method: 'POST',
+        endpoint: '/api/v1/data/mcp/rpc',
+        streaming: false,
+      },
+      rest: {
+        basePath: '/api/v1',
+      },
+    },
+    capabilities: [
+      'search',
+      'coverage',
+      'receipt',
+      'outpoint-verdict',
+      'pool-fee-policies',
+    ],
+    prohibitedActions: ['signing', 'custody', 'broadcast', 'arbitrary-url-fetch', 'raw-node-rpc'],
+  };
 }
 
 /** Upstream request budget. Long enough for a cold index read, short enough to fail fast. */
@@ -443,6 +512,17 @@ export function routeFor(pathname, originalUrl, acceptsHtml = false) {
       originalUrl.slice(prefix.length),
       acceptsHtml,
     );
+  }
+  const unsupportedNetwork = UNSUPPORTED_NETWORK_API_PATH.exec(pathname);
+  if (unsupportedNetwork) {
+    return {
+      upstream: null,
+      status: 503,
+      body: {
+        error: 'network-unconfigured',
+        network: unsupportedNetwork[1].toLowerCase(),
+      },
+    };
   }
   // These inherited documentation aliases share the API prefix. Browser
   // navigation must reach Angular; ordinary API consumers retain their route.
@@ -865,26 +945,29 @@ const server = http.createServer((request, response) => {
   try {
     pathname = new URL(request.url, 'http://gateway.invalid').pathname;
   } catch {
-    response.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
-    response.end('Bad request');
+    response.writeHead(400, withSecurityHeaders({
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    }, false));
+    response.end(JSON.stringify({ error: 'bad-request' }));
     return;
   }
 
   if (pathname === '/__gateway/health') {
-    response.writeHead(200, {
+    response.writeHead(200, withSecurityHeaders({
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
-    });
+    }, false));
     response.end(JSON.stringify(healthDocument()));
     return;
   }
 
   if (pathname === '/__gateway/overlay-route') {
     const overlay = currentOverlayRoute();
-    response.writeHead(200, {
+    response.writeHead(200, withSecurityHeaders({
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
-    });
+    }, false));
     response.end(
       JSON.stringify({
         schemaVersion: OVERLAY_ROUTE_SCHEMA,
@@ -897,6 +980,26 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/llms.txt') {
+    const body = llmsDocument();
+    response.writeHead(200, withSecurityHeaders({
+      'content-type': 'text/plain; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end(request.method === 'HEAD' ? undefined : body);
+    return;
+  }
+
+  if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/.well-known/agent-card.json') {
+    const body = JSON.stringify(agentCardDocument(), null, 2);
+    response.writeHead(200, withSecurityHeaders({
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end(request.method === 'HEAD' ? undefined : body);
+    return;
+  }
+
   const route = routeFor(pathname, request.url,
     request.method === 'GET' && (request.headers.accept || '').includes('text/html'));
   if (route) {
@@ -904,10 +1007,10 @@ const server = http.createServer((request, response) => {
     // answered as absent rather than as forbidden, because saying "forbidden"
     // confirms the path exists behind here.
     if (!route.upstream) {
-      response.writeHead(route.status || 404, {
+      response.writeHead(route.status || 404, withSecurityHeaders({
         'content-type': 'application/json; charset=utf-8',
         'cache-control': 'no-store',
-      });
+      }, false));
       response.end(JSON.stringify(route.body || { error: 'not-found' }));
       return;
     }
@@ -915,9 +1018,22 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.writeHead(405, { allow: 'GET, HEAD' });
+  if (request.method === 'OPTIONS') {
+    response.writeHead(204, withSecurityHeaders({
+      allow: 'GET, HEAD, OPTIONS',
+      'cache-control': 'no-store',
+    }, false));
     response.end();
+    return;
+  }
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, withSecurityHeaders({
+      allow: 'GET, HEAD, OPTIONS',
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    }, false));
+    response.end(JSON.stringify({ error: 'method-not-allowed' }));
     return;
   }
 
