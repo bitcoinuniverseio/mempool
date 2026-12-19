@@ -568,7 +568,15 @@
   font-weight: 700;
 }
 
-.cd-facts dd { font-size: var(--u-text-lg); font-weight: 700; }
+.facts.cd-facts {
+  @media (max-width: 575.98px) {
+    display: grid;
+    gap: var(--u-space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  dd { font-size: var(--u-text-lg); font-weight: 700; }
+}
 
 .cd-chip {
   background: var(--u-brand-subtle);
@@ -642,7 +650,7 @@
   justify-content: center;
 }
 
-.cd-protocol-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-protocol-name { font-weight: 700; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
 
 .cd-state {
   align-items: center;
