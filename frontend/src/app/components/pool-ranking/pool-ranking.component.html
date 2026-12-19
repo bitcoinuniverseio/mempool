@@ -77,9 +77,18 @@
   </div>
 
   <div [class]="!widget ? '' : 'pb-0'" class="container pb-lg-0">
-    <div [class]="widget ? 'chart-widget' : 'chart'" *browserOnly [hidden]="!miningStats" [style]="{ height: widget ? (height + 'px') : null }" echarts [initOpts]="chartInitOptions" [options]="chartOptions"
+    <div [class]="widget ? 'chart-widget' : 'chart'" *browserOnly [hidden]="!miningStats" [style]="{ height: widget ? ((compactLegend ? 210 : height) + 'px') : null }" echarts [initOpts]="chartInitOptions" [options]="chartOptions"
       (chartInit)="onChartInit($event)">
     </div>
+
+    <ul class="pool-legend" *ngIf="compactLegend && miningStats as stats" aria-label="Share of blocks by pool">
+      <li *ngFor="let p of legendPools(stats)">
+        <span class="swatch" [style.background]="p.color" aria-hidden="true"></span>
+        <img *ngIf="p.slug" [src]="'/resources/mining-pools/' + p.slug + '.svg'" alt="" width="18" height="18" loading="lazy">
+        <span class="name">{{ p.name }}</span>
+        <span class="share">{{ p.share | number: '1.0-1' }}%</span>
+      </li>
+    </ul>
 
     <app-load-status *ngIf="!stateService.isBrowser || !miningStats" [state]="state" label="pool ranking"
       i18n-label="mining.label.pool-ranking" [minHeight]="height + 'px'" (retry)="onRetry()"></app-load-status>
