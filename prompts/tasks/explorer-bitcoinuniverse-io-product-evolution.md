@@ -1203,3 +1203,28 @@ Fresh audit of home, mining, Pulse, protocols, agents, portfolio, block, transac
 Verified live: no horizontal overflow at 390 or 1440; legend colours match slices (measured); new spec tx-explainer 3 tests; gates pass.
 
 Next: blue/green for backend 94ae5512e; asset reads after backend-apis #279 to #281; PR #205 needs a review to merge.
+
+## Execution Handoff, 2026-12-19 (premium pass: answers, landing, states)
+
+Live release: b7dbb1473 on explorer.bitcoinuniverse.io (branch feat/2026-12-18-explorer-premium-ui, pushed).
+
+Delivered and verified live:
+- Instant answers in search (`components/search-form/live-answer.ts`, 3 specs): fees, latest block, mempool busy, next halving, difficulty. Each one is a card on top of the dropdown, and Enter opens it.
+- "Ask" chips in the empty search dropdown (Fees now, Latest block, Is it busy?, Next halving).
+- Plain no-result message that says what to search instead.
+- Visual landing cards: Blocks, Assets (Ordinals, Runes, BRC-20 logos), Portfolio (BTC, DOGE, ZEC logos), AI agents.
+- Transaction explainer rebuilt as a visual card (amount, status chip, From / To / Fee tiles) at the top of the transaction page.
+- Official logos in search suggestions; "ordi" lists Ordinals first; only one nav tab active at a time.
+- Mining legend: compact two-column list with pool logos under a slimmer donut.
+- State pass:
+  - Missing block and transaction cards offer Try again and Go home.
+  - An invalid address shows no QR and no copy button.
+  - A missing rune shows a centred card with Browse Runes.
+  - Answer details wrap instead of being cut off.
+
+QA evidence: the state matrix ran 16 states × 2 widths (390 light, 1440 dark) on the live site. All 32 captures had no horizontal overflow and 0 page errors.
+
+Still blocked (external):
+- Backend RBF fix 94ae5512e needs a blue/green rollout on indexers-2.
+- Asset reads wait on backend-apis #279–#281.
+- PR #205 needs a required review.
