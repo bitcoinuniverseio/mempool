@@ -1922,9 +1922,9 @@
     },
     {
       "path": "backend/src/api/bitcoin/bitcoin.routes.ts",
-      "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+      "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
       "sha256Encoding": "utf8-lf",
-      "bytes": 53134
+      "bytes": 54903
     },
     {
       "path": "backend/src/api/bitcoin/electrum-api.ts",
@@ -2000,9 +2000,9 @@
     },
     {
       "path": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-      "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+      "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 30608
+      "bytes": 30634
     },
     {
       "path": "backend/src/api/intelligence/collaborative-privacy/collaborative-privacy.routes.ts",
@@ -2252,9 +2252,9 @@
     },
     {
       "path": "backend/src/api/mining/mining-routes.ts",
-      "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+      "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
       "sha256Encoding": "utf8-lf",
-      "bytes": 22001
+      "bytes": 23897
     },
     {
       "path": "backend/src/api/network-observatory/network-observatory.routes.ts",
@@ -2324,9 +2324,9 @@
     },
     {
       "path": "backend/src/index.ts",
-      "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+      "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
       "sha256Encoding": "utf8-lf",
-      "bytes": 41089
+      "bytes": 45733
     },
     {
       "path": "docs/acceptance/2026-09-05-controls.json",
@@ -2711,36 +2711,6 @@
       "sha256": "d1ae351479036ea38aa3271eced45b00e72a4dad418116a438f2e67f6aedb73e",
       "sha256Encoding": "utf8-lf",
       "bytes": 1280
-    },
-    {
-      "path": "frontend/src/app/universe/anima/anima-item-history.component.ts",
-      "sha256": "28dc19c00bb4f9e213d6968b96645d87ea4e2dace40c6ff79da947f984d7f0b6",
-      "sha256Encoding": "utf8-lf",
-      "bytes": 2761
-    },
-    {
-      "path": "frontend/src/app/universe/anima/anima-item.component.ts",
-      "sha256": "fd369b16000cc3123e1f12ba0654027d584a06e37dcf27279752782cd920488c",
-      "sha256Encoding": "utf8-lf",
-      "bytes": 2693
-    },
-    {
-      "path": "frontend/src/app/universe/anima/anima-items.component.ts",
-      "sha256": "74c23b356779cd2c43a266cb3980375f598136c35321f6e864335f2977ca7f9d",
-      "sha256Encoding": "utf8-lf",
-      "bytes": 6623
-    },
-    {
-      "path": "frontend/src/app/universe/anima/anima-transition.component.ts",
-      "sha256": "42b403e5bbc1b26f69f8476107d61a428d104e4d54bca9d27e708d42cc7c6ff1",
-      "sha256Encoding": "utf8-lf",
-      "bytes": 2949
-    },
-    {
-      "path": "frontend/src/app/universe/anima/anima-transitions.component.ts",
-      "sha256": "9ac40e8fd74fc5667fdbdd23e4f5e9f2e9972dd970aed5fd10083b892109de81",
-      "sha256Encoding": "utf8-lf",
-      "bytes": 7162
     },
     {
       "path": "frontend/src/app/universe/ark-vpack/ark-backups.component.ts",
@@ -4028,9 +3998,9 @@
     },
     {
       "path": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-      "sha256": "75a81729c49fe31086151daf0a11c4134910c5aedcb0b628bd9bb95ac86dbd0f",
+      "sha256": "c28c8bf1302a49368c8aa11f94a2901aec18c117c517301326bb903ac5a876bf",
       "sha256Encoding": "utf8-lf",
-      "bytes": 25381
+      "bytes": 25374
     },
     {
       "path": "frontend/src/app/universe/protocol-directory/protocol-directory.component.ts",
@@ -4298,9 +4268,9 @@
     },
     {
       "path": "frontend/src/app/universe/universe-api.service.ts",
-      "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+      "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
       "sha256Encoding": "utf8-lf",
-      "bytes": 71824
+      "bytes": 70942
     },
     {
       "path": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
@@ -4346,9 +4316,9 @@
     },
     {
       "path": "scripts/universe/acceptance-matrix.mjs",
-      "sha256": "27bf56cf56655398c9695ccebde0fea2ee905dbbbffee2f2c77b244e7a06fa50",
+      "sha256": "fe6cc81a24efc7cfc799eab2d7ea1d81d0543cde168cebd87e451510668a666f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 61798
+      "bytes": 63148
     }
   ],
   "sourceCandidates": {
@@ -21059,7 +21029,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "75a81729c49fe31086151daf0a11c4134910c5aedcb0b628bd9bb95ac86dbd0f",
+          "sha256": "c28c8bf1302a49368c8aa11f94a2901aec18c117c517301326bb903ac5a876bf",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22661,8 +22631,10 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/anima/anima-transitions.component.ts",
-          "sha256": "9ac40e8fd74fc5667fdbdd23e4f5e9f2e9972dd970aed5fd10083b892109de81",
-          "sha256Encoding": "utf8-lf"
+          "sha256": null,
+          "sha256Encoding": null,
+          "retired": true,
+          "reason": "governance-retired-protocol-removed-from-ui"
         }
       },
       {
@@ -22704,8 +22676,10 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/anima/anima-transition.component.ts",
-          "sha256": "42b403e5bbc1b26f69f8476107d61a428d104e4d54bca9d27e708d42cc7c6ff1",
-          "sha256Encoding": "utf8-lf"
+          "sha256": null,
+          "sha256Encoding": null,
+          "retired": true,
+          "reason": "governance-retired-protocol-removed-from-ui"
         }
       },
       {
@@ -22804,8 +22778,10 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/anima/anima-items.component.ts",
-          "sha256": "74c23b356779cd2c43a266cb3980375f598136c35321f6e864335f2977ca7f9d",
-          "sha256Encoding": "utf8-lf"
+          "sha256": null,
+          "sha256Encoding": null,
+          "retired": true,
+          "reason": "governance-retired-protocol-removed-from-ui"
         }
       },
       {
@@ -22859,8 +22835,10 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/anima/anima-item.component.ts",
-          "sha256": "fd369b16000cc3123e1f12ba0654027d584a06e37dcf27279752782cd920488c",
-          "sha256Encoding": "utf8-lf"
+          "sha256": null,
+          "sha256Encoding": null,
+          "retired": true,
+          "reason": "governance-retired-protocol-removed-from-ui"
         }
       },
       {
@@ -22902,8 +22880,10 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/anima/anima-item-history.component.ts",
-          "sha256": "28dc19c00bb4f9e213d6968b96645d87ea4e2dace40c6ff79da947f984d7f0b6",
-          "sha256Encoding": "utf8-lf"
+          "sha256": null,
+          "sha256Encoding": null,
+          "retired": true,
+          "reason": "governance-retired-protocol-removed-from-ui"
         }
       },
       {
@@ -72446,7 +72426,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "75a81729c49fe31086151daf0a11c4134910c5aedcb0b628bd9bb95ac86dbd0f",
+          "sha256": "c28c8bf1302a49368c8aa11f94a2901aec18c117c517301326bb903ac5a876bf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72623,7 +72603,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "75a81729c49fe31086151daf0a11c4134910c5aedcb0b628bd9bb95ac86dbd0f",
+          "sha256": "c28c8bf1302a49368c8aa11f94a2901aec18c117c517301326bb903ac5a876bf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72800,7 +72780,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "75a81729c49fe31086151daf0a11c4134910c5aedcb0b628bd9bb95ac86dbd0f",
+          "sha256": "c28c8bf1302a49368c8aa11f94a2901aec18c117c517301326bb903ac5a876bf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -79949,11 +79929,6 @@
           "sha256": "2205baf3302c3f128f2a34190063f6061f6decb94e48095884f27a0eda7c5476",
           "sha256Encoding": "raw-bytes",
           "pointer": "/operations/262"
-        },
-        {
-          "artifact": "frontend/src/app/universe/anima/anima-transitions.component.ts",
-          "sha256": "9ac40e8fd74fc5667fdbdd23e4f5e9f2e9972dd970aed5fd10083b892109de81",
-          "sha256Encoding": "utf8-lf"
         }
       ],
       "entry": null,
@@ -80079,11 +80054,6 @@
           "sha256": "2205baf3302c3f128f2a34190063f6061f6decb94e48095884f27a0eda7c5476",
           "sha256Encoding": "raw-bytes",
           "pointer": "/operations/263"
-        },
-        {
-          "artifact": "frontend/src/app/universe/anima/anima-items.component.ts",
-          "sha256": "74c23b356779cd2c43a266cb3980375f598136c35321f6e864335f2977ca7f9d",
-          "sha256Encoding": "utf8-lf"
         }
       ],
       "entry": null,
@@ -92463,7 +92433,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -92495,7 +92465,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/block/:height', this.$getAccelerationsByHeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/recent/:interval', this.$getRecentAccelerations)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/total', this.$getAccelerationTotals)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations', this.$getActiveAccelerations)\n      .post",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/block/:height', this.$getAccelerationsByHeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/recent/:interval', this.$getRecentAccelerations)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/total', this.$getAccelerationTotals)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations', this.$getActiveAccelerations)\n      .post",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -92530,7 +92500,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -92562,7 +92532,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/block/:height', this.$getAccelerationsByHeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/recent/:interval', this.$getRecentAccelerations)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/total', this.$getAccelerationTotals)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/block/:height', this.$getAccelerationsByHeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/recent/:interval', this.$getRecentAccelerations)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/total', this.$getAccelerationTotals)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -92597,7 +92567,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -92629,7 +92599,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/block/:height', this.$getAccelerationsByHeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/recent/:interval', this.$getRecentAccelerations)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/block/:height', this.$getAccelerationsByHeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/recent/:interval', this.$getRecentAccelerations)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -92664,7 +92634,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -92696,7 +92666,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/block/:height', this.$getAccelerationsByHeight)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/block/:height', this.$getAccelerationsByHeight)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -92731,7 +92701,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -92763,7 +92733,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get(config.MEMPOOL.API_URL_PREFIX + 'accelerations/pool/:slug', this.$getAccelerationsByPool)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -92798,7 +92768,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -92830,7 +92800,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'historical-price', this.$getHistoricalPrice)\n\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -92870,7 +92840,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -92902,7 +92872,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/timestamp/:timestamp', this.$getHeightFromTimestamp)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -92937,7 +92907,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -92969,7 +92939,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/:hash', this.$getBlockAudit)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93004,7 +92974,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93036,7 +93006,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/score/:hash', this.$getBlockAuditScore)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93071,7 +93041,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93103,7 +93073,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores/:height', this.$getBlockAuditScores)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93138,7 +93108,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93170,7 +93140,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/audit/scores', this.$getBlockAuditScores)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93205,7 +93175,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93237,7 +93207,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/predictions/:interval', this.$getHistoricalBlocksHealth)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93272,7 +93242,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93304,7 +93274,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments/:interval', this.$getDifficultyAdjustments)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93339,7 +93309,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93371,7 +93341,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/sizes-weights/:interval', this.$getHistoricalBlockSizeAndWeight)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93406,7 +93376,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93438,7 +93408,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fee-rates/:interval', this.$getHistoricalBlockFeeRates)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93473,7 +93443,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93505,7 +93475,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93540,7 +93510,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93572,7 +93542,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93607,7 +93577,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93639,7 +93609,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93674,7 +93644,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93706,7 +93676,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get",
+      "sourceCall": "app\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools', this.$listPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pools/:interval', this.$getPools)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/hashrate', this.$getPoolHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)\n      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [
@@ -93741,7 +93711,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93808,7 +93778,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93875,7 +93845,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -93942,7 +93912,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -94009,7 +93979,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -94076,7 +94046,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -94143,7 +94113,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -94210,7 +94180,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -94277,7 +94247,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -94344,7 +94314,7 @@
         },
         {
           "artifact": "backend/src/api/mining/mining-routes.ts",
-          "sha256": "9315c2cd6bfc5464f6965487b6d1bf4f90e6aa52e84c87cfac3173e51a255d85",
+          "sha256": "e46a4ebd88f80a2c027dbcdd663b5cedb5d6f1dd028732ce971e9f32c1f0b585",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -95994,7 +95964,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96056,7 +96026,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96118,7 +96088,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96180,7 +96150,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96242,7 +96212,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96304,7 +96274,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96366,7 +96336,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96428,7 +96398,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96490,7 +96460,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96552,7 +96522,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96614,7 +96584,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96676,7 +96646,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96738,7 +96708,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96800,7 +96770,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96862,7 +96832,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96924,7 +96894,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96986,7 +96956,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97048,7 +97018,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97110,7 +97080,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97172,7 +97142,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97234,7 +97204,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97296,7 +97266,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97358,7 +97328,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97420,7 +97390,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97482,7 +97452,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97544,7 +97514,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97606,7 +97576,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97668,7 +97638,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97730,7 +97700,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97792,7 +97762,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97854,7 +97824,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97916,7 +97886,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97978,7 +97948,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98040,7 +98010,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98072,7 +98042,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/utxo', this.getScriptHashUtxo)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/utxo', this.getScriptHashUtxo)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98107,7 +98077,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98139,7 +98109,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98174,7 +98144,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98236,7 +98206,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98268,7 +98238,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98303,7 +98273,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98335,7 +98305,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98370,7 +98340,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98402,7 +98372,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98437,7 +98407,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98499,7 +98469,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98566,7 +98536,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98633,7 +98603,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98700,7 +98670,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98767,7 +98737,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98834,7 +98804,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98901,7 +98871,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98968,7 +98938,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99035,7 +99005,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99102,7 +99072,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99169,7 +99139,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99236,7 +99206,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99303,7 +99273,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99370,7 +99340,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99437,7 +99407,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99504,7 +99474,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99580,7 +99550,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -99667,7 +99637,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99734,7 +99704,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99801,7 +99771,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "b0e9a01d32462fc9eabf20d1138774ee53114823017ff77aa263c153d96c11ee",
+          "sha256": "4603eb5d74b59813258f63c80211c179310b2e2afeee01a5d57004ac11b4e911",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -117086,12 +117056,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117185,12 +117155,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117284,12 +117254,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117383,12 +117353,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117482,12 +117452,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117581,12 +117551,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117680,12 +117650,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117779,12 +117749,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117878,12 +117848,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -118153,12 +118123,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -118263,7 +118233,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -118430,7 +118400,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -118597,7 +118567,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -118764,7 +118734,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -118931,7 +118901,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -119098,7 +119068,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -119269,7 +119239,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -123356,7 +123326,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123476,7 +123446,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123596,7 +123566,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123716,7 +123686,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123836,7 +123806,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123956,7 +123926,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124076,7 +124046,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124196,7 +124166,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124316,7 +124286,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124436,7 +124406,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124556,7 +124526,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124676,7 +124646,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124802,7 +124772,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -124969,7 +124939,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125136,7 +125106,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125303,7 +125273,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125470,7 +125440,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125637,7 +125607,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125808,7 +125778,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -126005,7 +125975,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -127829,12 +127799,12 @@
         },
         {
           "artifact": "backend/src/api/intelligence/bootstrap/bootstrap.service.ts",
-          "sha256": "5e0e49179baaa0782e893311470fead7e2ac131750bf9ac5fe582618047a6afd",
+          "sha256": "861f4159add07512f1cad6862baa50a6cc54032d29b638584dbdcf861f2a950c",
           "sha256Encoding": "utf8-lf"
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "9c98a357e1f7fc82af30d5cecaafd068e4ba64b0fc793cebbeafef11b942ddf2",
+          "sha256": "e0c7fc369235846c6e32e88af8cf2bf9f29c085fd515bb010ac4b1f36dfd0c61",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -127896,7 +127866,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -127976,7 +127946,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128035,7 +128005,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128093,7 +128063,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128153,7 +128123,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128212,7 +128182,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128271,7 +128241,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128330,7 +128300,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128398,7 +128368,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128501,7 +128471,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128590,7 +128560,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128681,7 +128651,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128775,7 +128745,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128868,7 +128838,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128963,7 +128933,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129056,7 +129026,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129147,7 +129117,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129237,7 +129207,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129332,7 +129302,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129425,7 +129395,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129520,7 +129490,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -130247,7 +130217,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130303,7 +130273,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130359,7 +130329,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130415,7 +130385,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130471,7 +130441,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130527,7 +130497,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130583,7 +130553,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130639,7 +130609,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130695,7 +130665,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130760,7 +130730,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -130845,7 +130815,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -130921,7 +130891,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130977,7 +130947,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -131042,7 +131012,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "b54ea8bb0b0c85b8c0b2e716c83aab63680769508b00f03ca8e23ea93519e62e",
+          "sha256": "c75cc97e7c9957fd3bf07910fded96b538c9e9a5d2bebe098f9486b7a41ca0ca",
           "sha256Encoding": "utf8-lf"
         },
         {

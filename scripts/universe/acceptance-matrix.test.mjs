@@ -212,4 +212,23 @@ test('actual source matrix preserves named inventories and required distinct var
   assert.throws(() => validateMatrix(replacedBinding), /changed the original ledger ID/);
   const falsePass = structuredClone(matrix); falsePass.rows[0].status = 'PASS LOCAL';
   assert.throws(() => validateMatrix(falsePass), /unsupported acceptance/);
+  // Governance-retired anima control sources keep explicit retired lineage,
+  // while an active component can never forge retired status to skip hashing.
+  const retiredAnima = matrix.sourceCandidates.components.find(
+    component => component.source === 'frontend/src/app/universe/anima/anima-transitions.component.ts',
+  );
+  assert.equal(retiredAnima?.currentSource?.retired, true);
+  assert.equal(retiredAnima?.currentSource?.sha256, null);
+  const forgedRetired = structuredClone(matrix);
+  const activeComponent = forgedRetired.sourceCandidates.components.find(
+    component => !component.currentSource?.retired,
+  );
+  activeComponent.currentSource = {
+    artifact: activeComponent.source,
+    sha256: null,
+    sha256Encoding: null,
+    retired: true,
+    reason: 'forged',
+  };
+  assert.throws(() => validateMatrix(forgedRetired), /cannot claim retired status/);
 });
