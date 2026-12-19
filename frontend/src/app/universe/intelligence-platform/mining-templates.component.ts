@@ -76,7 +76,7 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
               <tr>
                 <th>Source</th>
                 <th class="col-wide">Block</th>
-                <th>Transactions</th>
+                <th><span class="d-none d-sm-inline">Transactions</span><span class="d-sm-none">Txs</span></th>
                 <th class="col-wide">Weight</th>
                 <th>Fees</th>
                 <th>Seen</th>
@@ -90,7 +90,7 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
                 <td>{{ tmpl.tx_count | number }}</td>
                 <td class="col-wide">{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</td>
                 <td>{{ formatFees(tmpl.total_fees_sats) }}</td>
-                <td [attr.title]="tmpl.observed_at_utc">{{ ago(tmpl.observed_at_utc) }}</td>
+                <td class="text-nowrap" [attr.title]="tmpl.observed_at_utc">{{ ago(tmpl.observed_at_utc) }}</td>
                 <td class="tmpl-more">
                   <details>
                     <summary>More</summary>
@@ -152,7 +152,7 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
     </div>
   `,
   styles: [`
-    @media (max-width: 575.98px) { .col-wide { display: none; } .tmpl-more dl { min-width: 12rem; } }
+    @media (max-width: 575.98px) { .col-wide { display: none; } .table > :not(caption) > * > * { padding-inline: 0.5rem; } .tmpl-more dl { min-width: 12rem; } }
     .tmpl-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--u-space-3); }
     .tmpl-more summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: var(--u-text-sm); white-space: nowrap; }
     .tmpl-more dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--u-space-2); margin-top: var(--u-space-2); min-width: 16rem; }
