@@ -13,14 +13,14 @@
 
   <ng-container *ngIf="vm$ | async as vm">
     <section class="panel">
-      <h2>Read a completed-round window</h2>
-      <label for="ark-round-after">After Unix seconds</label>
+      <h2>Find rounds</h2>
+      <label for="ark-round-after">From (Unix time)</label>
       <input id="ark-round-after" class="form-control" [(ngModel)]="afterSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
-      <label for="ark-round-before">Before Unix seconds (blank: now)</label>
+      <label for="ark-round-before">To (Unix time, blank for now)</label>
       <input id="ark-round-before" class="form-control" [(ngModel)]="beforeSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
-      <label for="ark-round-limit">Native round limit (1 to 100)</label>
+      <label for="ark-round-limit">How many (1 to 100)</label>
       <input id="ark-round-limit" class="form-control" [(ngModel)]="windowLimit" [ngModelOptions]="{standalone:true}" type="number" min="1" max="100">
-      <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'">Read window</button>
+      <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'">Show rounds</button>
       <button class="btn btn-outline-secondary mt-2 ms-2" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry</button>
       <p *ngIf="windowError" role="alert">{{ windowError }}</p>
     </section>
@@ -63,11 +63,9 @@
 
       <!-- Batches Table -->
       <section class="panel" *ngIf="vm.batchPage as page">
-        <h2>Bounded completed-round window</h2>
-        <p>Total catalogue size: Unknown. Bitcoin confirmation: Unknown.</p>
-        <p>After {{ page.after }}, before {{ page.before }} Unix seconds; limit {{ page.limit }}. Native rounds observed: {{ page.nativeObservedCount }}. Completed rounds exposed: {{ page.observedCount }}.</p>
-        <p>This is an incomplete catalogue observation. No continuation cursor is available; select another interval explicitly.</p>
-        <p *ngIf="!vm.batches?.length">No completed round was observed in this bounded window. This does not establish an empty provider inventory.</p>
+        <h2>Rounds</h2>
+                <p class="text-muted">{{ page.observedCount }} completed of {{ page.nativeObservedCount }} found.</p>
+                <p *ngIf="!vm.batches?.length">No rounds in this time range.</p>
         <div class="table-responsive" role="region" aria-label="Ark completed-round observation table" tabindex="0" *ngIf="vm.batches?.length">
         <table class="data-table">
           <thead>

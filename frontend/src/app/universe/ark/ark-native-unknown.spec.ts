@@ -68,9 +68,8 @@ describe('Ark native operator evidence rendering', () => {
     expect(row.textContent.match(/Unknown/g)).toHaveLength(3);
     expect(row.textContent).not.toContain('0.0000');
     expect(row.textContent).not.toContain('null');
-    expect(element.textContent).toContain('Bounded completed-round window');
-    expect(element.textContent).toContain('Total catalogue size: Unknown');
-    expect(element.textContent).toContain('Bitcoin confirmation: Unknown');
+    expect(element.textContent).toContain('Rounds');
+    expect(element.textContent).toContain('completed of');
   });
   it('retains observed operator facts with a distinct unavailable batch warning instead of an empty directory', () => {
     const fixture = render({activeVtxoCount: null, currentBatchHeight: null, totalVolumeSats: null, roundIntervalSec: null,

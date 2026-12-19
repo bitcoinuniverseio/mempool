@@ -15,13 +15,13 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="panel">
-      <h2>Verify a native Ark proof package</h2>
-      <p>Supply the complete public signed PSBT tree and DefaultVtxo policy for an observed Signet provider. A hash array cannot establish native membership or signatures.</p>
-      <label for="ark-native-proof-json">Versioned public proof JSON</label>
+      <h2>Check an Ark proof</h2>
+      <p>Paste a proof file to check it was signed into a round.</p>
+      <label for="ark-native-proof-json">Proof file (JSON)</label>
       <textarea id="ark-native-proof-json" class="form-control" rows="8" [ngModel]="text" (ngModelChange)="edit($event)"
         [ngModelOptions]="{standalone:true}" placeholder="universe-ark-native-proof-v1"></textarea>
-      <p>Verification needs an independently observed provider identity. Do not paste private keys or wallet credentials.</p>
-      <button class="btn btn-primary" (click)="verify()" [disabled]="pending || !text.trim() || !available">Verify native proof</button>
+      <p class="text-muted">Never paste private keys.</p>
+      <button class="btn btn-primary" (click)="verify()" [disabled]="pending || !text.trim() || !available">Check proof</button>
       <button class="btn btn-outline-secondary ms-2" (click)="clear()" [disabled]="!text && !pending && !verdict && !error">Clear proof</button>
       <p *ngIf="!available">Native verification is unavailable until the selected Signet provider identity is observed.</p>
       <p *ngIf="pending" role="status" aria-live="polite">Checking native membership, original PSBTs and signatures...</p>
