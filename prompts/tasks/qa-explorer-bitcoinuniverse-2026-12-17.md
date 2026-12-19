@@ -599,3 +599,294 @@ REF: https://github.com/bitcoinuniverseio/prompts/blob/main/findings/explorer.bi
 3. **Canonical `/explorer/<address>` Redirect & Single Unified Watchlist:** Support direct `/explorer/<address>` paths (redirecting cleanly to `/explorer?address=...`), unify the duplicated Watchlist component across `/explorer` and `/portfolio?mode=explore`, add Dogecoin validation parity, and offer a 1-click auto-add toggle/toast after searching an address.
 4. **Interactive Staging-Aware `/developers` Runner & Standardized Gateway Contract:** Add an inline `"Try it"` endpoint runner on `/developers` targeting the active environment, and standardize `dev.explorer.bitcoinuniverse.io/api/*` with consistent JSON `400`/`404`/`405` errors, `204` CORS preflights, and `RateLimit-*` headers matching `dev.bitcoinuniverse.io/dev-api/*`.
 5. **Compact Mobile Filter Drawer on ARC-20 & Narrow-Viewport Polish:** Collapse the tall `<select>` filters on `/index/atomicals/arc20` into a compact mobile filter sheet below `768px`, ensure horizontal scroll on `/discover` tabs and `/developers` cURL snippets at `320px`, and reserve bottom safe-area clearance whenever the cookie consent bar is visible.
+
+---
+
+## 2026-12-19 Core Product Opportunity & Functional QA Discovery
+
+### Scope & Execution Summary (2026-12-19 Wave 2)
+
+- **Audit Window (UTC):** `2026-12-19T09:05:28Z` to `2026-12-19T09:22:00Z`
+- **Target Staging Surface (production `explorer.bitcoinuniverse.io` untouched; zero mainnet broadcasts or mutations):**
+  - Primary staging host: `https://dev.explorer.bitcoinuniverse.io` (frontend still serving 128-byte Oct 21 2026 placeholder HTML; live backend API still pinned at `gitCommit: "8dc62cecd"`, v3.3.1, Bitcoin Core `/Satoshi:31.0.0/`, synced to tip `980773`)
+  - Secondary non-browser Core staging API parity check: `https://dev.bitcoinuniverse.io` (`/manifest.webmanifest`, `/AGENTS.md`, `/llms.txt`, `/openapi.json`, `/.well-known/agent-card.json`, `/dev-api/mempool/api/v1/address/*`, `/dev-api/token-media/v1/*`, `/dev-api/portfolio/summary`)
+- **Repository Delta Since `2026-12-18T09:24:00Z`:**
+  - `bitcoinuniverseio/mempool@develop`: 6 commits (`7a44e590`, `ced8a755`, `79fc7027` removing ANIMA/PATINA/TANDEM, `961b6692`, `41d18184`, `a9f36653`).
+  - `bitcoinuniverseio/mempool@feat/2026-12-18-explorer-premium-ui`: 20+ active commits pushed today (`2026-12-19T05:22Z` to `09:05:13Z`, latest `797d4129`: history-snapshot stall fix `aca39fc3`, gateway drain `3c96bcad`, guided Speed up cards, protocols live-first demotion `733c072f`, RPC relay error-id fix `e99153b9`, Search Ask chips fix). None of these commits are deployed to `dev.explorer.bitcoinuniverse.io` yet.
+- **Platform Coverage:**
+  - `homepage` & `web`: Non-browser HTTP/TLS-WS/API audit (`p19_w2_explorer_phase1.md`) + 3 dedicated Antigravity Built-In Browser passes (`p19_w2_explorer_browser_p1.md`, `p2.md`, `p3.md`) across Desktop and Mobile (`390x844`).
+  - `ios`, `android`, `chrome-extension`: **N/A** per Universe AGENTS.md (no native iOS Explorer app, no native Android Explorer APK, no OpenGroup Chrome extension).
+- **1Password / Reviewer Account Check:** Verified secret-free `op_index_20261219.json` (2,904 items; 0 Explorer user-auth logins). Status: **N/A** (public read-only blockchain explorer).
+
+---
+
+### Pre-Timer Competitive Comparison (2026-12-19)
+
+#### Concrete Job & Realistic Exception
+- **Concrete Job:** Verify a high-value multi-protocol Bitcoin transaction carrying both BTC change and a Rune or Ordinal/Inscription (confirming which exact output index `vout` received the asset, proving it was not accidentally burned to miner fees or merged onto the wrong change UTXO, and producing a verifiable settlement record for a counterparty or accountant).
+- **Realistic Exception:** Mempool fees suddenly spike during a minting wave (e.g., from `<2 sat/vB` to `>100 sat/vB`) and the sender issues an RBF replacement (or recipient attempts CPFP), mutating TXID, output ordering/amounts, or fee deductions while third-party meta-protocol indexers lag behind the chain tip.
+
+#### Competitive Set (Dated Web Sources, 2025-2026)
+1. **Strongest Competitor: `mempool.space` (`mempool/mempool` v3.3.x, `https://mempool.space/`, `https://github.com/mempool/mempool/releases`)**
+   - *Published claims / observed capability:* Visual projected blocks, sub-1 sat/vB decimal fee tiers, Mempool Goggles tagging Runestones/inscriptions/RBF/CPFP/v3(TRUC)/P2A anchors, Full-RBF replacement timelines, CPFP effective fee calculation, Taproot taptree decoding, and paid Mempool Accelerator (Lightning/card/Apple Pay).
+   - *Blind spot:* Tags the presence of Runestones/inscriptions in Goggles, but does not index per-UTXO cross-protocol balances/attachments (Runes/Ordinals/BRC-20/Alkanes/Stamps/Atomicals) or certify whether an RBF replacement preserved or burned a token offset.
+2. **Emerging Challengers: `Ordiscan` (`https://ordiscan.com/`), `UniSat Explorer / UniScan` (`https://unisat.io/`), alongside `Ord.io` and `GeniiData`**
+   - *Published claims:* Deep meta-protocol indexing across Ordinals, Rare Sats, BRC-20, Runes, and WASM-based **Alkanes** (plus Fractal Bitcoin on UniSat). Ordiscan publishes API tiers at Free ($0/mo, 1k req/mo), Standard ($59/mo, 1M req/mo), and Pro ($199/mo, 5M req/mo) plus x402 pay-per-request. UniSat advertises 300+ API endpoints, UTXO management tools, and an AI Kit (OpenAPI, MCP, CLI).
+   - *Blind spot:* Weak or absent Bitcoin-Core-grade projected-block mempool visualization, live RBF replacement lineage graphs, v3/TRUC CPFP package math, and multi-chain DOGE/ZEC telemetry during congestion spikes.
+3. **Adjacent Service: `Blockstream.info` (Esplora, `https://blockstream.com/`) + `Sparrow Wallet` (`https://ordinals.com/` & Sparrow UTXO Coin Control)**
+   - *Published claims:* Clean Esplora REST/UTXO reads and self-hostable stack; Sparrow offers strict local coin control, UTXO Freeze, and RBF/CPFP fee-bumping against a user's own node.
+   - *Blind spot:* Zero native Runes, BRC-20, Alkanes, Stamps, or Atomicals indexing; users must manually verify every `txid:vout` offset (`0`) on external sites before unfreezing or bumping fees, or risk permanent asset burns.
+4. **Best Real Workaround:** Multi-tab triangulation across `mempool.space` (RBF timeline, projected block, CPFP effective sat/vB) + `Ordiscan` or `UniScan` (per-output Rune/Ordinal/BRC-20/Alkane attachment check) + `Sparrow Wallet` (UTXO Freeze and manual RBF/CPFP) + manual spreadsheet or screenshot for counterparty proof.
+
+#### Effort, Cost, Reliability & Result Benchmark
+
+| Alternative | Effort (Steps / Time) | Direct Cost | Reliability Under Fee Spike + RBF | Result Quality |
+|---|---|---|---|---|
+| `mempool.space` alone | 1 tab, ~30s | $0 (or Accelerator fee) | High for BTC/RBF/CPFP; 0% for per-vout Rune/Ordinal/Alkane safety | Proves BTC queue position and RBF chain, but cannot verify asset preservation or burn risk. |
+| `Ordiscan` / `UniScan` alone | 1-2 tabs, ~1-2 min | $0 web ($59-$199/mo API) | Medium-low under spikes (lagging indexers, weak RBF/CPFP math) | Shows confirmed token balances, but poor live RBF replacement tracking and no fee-queue ETA. |
+| 4-tool workaround (`mempool.space` + `Ordiscan`/`UniScan` + `Sparrow` + notes) | 4 tools, 8-12 steps, 5-15 min | $0-$59/mo + high burn risk | Fragile: human copy/paste across stale indexers; silent false-negatives when an indexer lags | Works for experts only; non-repeatable for teams/merchants/agents; no cryptographic receipt. |
+| Bitcoin Universe Explorer (current staging `dev.explorer`) | Staging SPA blocked (128B placeholder); APIs partial | $0 (self-hosted) | Degraded today (RBF `503`, `ord` 432 blocks stale, heavy `/utxo` `502`, `POST .../batch` `403`) | Self-hosted architectural moat already exists (`Bitcoin Core 31.0.0`, `universe-transaction-asset-flow-v1`, `outpoints/:txid/:vout`, `negativeCompleteness`, `reorgEpoch`, ZEC/DOGE dashboards), not yet wired end-to-end. |
+
+#### Evidence Separation (Observed vs Published Claims vs Forecasts) & Predicted Threat
+- **Observed behavior (2026-12-19):** Live probes on `dev.explorer.bitcoinuniverse.io` confirmed Bitcoin Core `/Satoshi:31.0.0/`, sub-1 sat/vB precise fees (`1.506..0.1`), exact v3/TRUC CPFP math (`2.0067 sat/vB`), self-hosted `ord` serving `inscriptions`/`runes`/`sats` (432 blocks stale at `980341`), Zcash metaprotocols (`zerdinals`/`zrunes`/`zrc20`) synced to tip (`3692731`), Dogecoin/Zcash dashboards live, and `universe-transaction-asset-flow-v1` + `outpoints/:txid/:vout` schemas live in backend.
+- **Published claims (2025-2026 web sources):** `mempool.space` v3.3.x Goggles/v3/P2A/Accelerator features; `Ordiscan` $0/$59/$199 API pricing and x402 support; `UniSat` 300+ endpoints and AI/MCP kit; Bitcoin Core Cluster Mempool (`getmempoolcluster`, `getmempoolfeeratediagram`) and TRUC/P2A specifications (`bitcoinops.org`, `bitcoincore.reviews`, `spark.money`).
+- **Forecasts & Predicted Future Threat / Signal (12-18 months):**
+  - *Threat 1:* As Bitcoin Core 31.x Cluster Mempool and P2A/TRUC package relay standardize, `mempool.space` will add cluster feerate diagrams and could extend Goggles from tag-only detection into decoded Runestone output cards. *Early signal:* `mempool/mempool` PRs adding Runestone edict decoding or `getmempoolcluster` API routes.
+  - *Threat 2:* `UniSat` (already shipping an MCP/OpenAPI AI Kit) or `Ordiscan` could add live RBF timelines and projected-block fee estimation, closing the mempool half of the gap. *Early signal:* UniScan launching RBF replacement feeds or projected-block visualizers.
+
+---
+
+### 1. Verified Capabilities (2026-12-19)
+
+| Capability | Platform | Status | Verification Evidence (2026-12-19) |
+|---|---|---|---|
+| Bitcoin Mainnet Block -> TX -> Outspends -> Merkle Proof -> Address -> UTXO Consistency | `web` | `passed` | Phase 1 + Pass 1 + Pass 2: tip `980773`, coinbase `315061372`, TX/outspends/hex/merkle-proof (valid tx) 200 OK; `validate-address` passed all 4 types; light address (`16phcQa...`) summary + `/txs` + `/utxo` sums match. |
+| Mempool Projected Blocks, Sub-1 sat/vB Precise Fees & v3/TRUC Zero-Fee CPFP Math | `web` | `passed` | Phase 1 + Pass 1 + Pass 2: `106,822`-`106,992` mempool TXs, `/api/v1/fees/precise` (`1.506..0.1 sat/vB`), projected blocks, exact `2.00668896 sat/vB` v3/TRUC zero-fee parent CPFP package math, and `2.397 sat/vB` unconfirmed CPFP. |
+| Difficulty Adjustment & Mining Hashrate/Rewards Telemetry | `web` | `passed` | Phase 1 + Pass 2: exact difficulty epoch math (`49.454365%`, `-2.107%`); `/api/v1/mining/hashrate/1m` (`200`, 1847ms) and `/api/v1/mining/blocks/rewards/1m` (`200`, 1266ms). |
+| Universe Status, Protocol Manifest & Ready Bitcoin Overlays (`mezcal`, `op_drop`, `chainbloom`) | `web` | `passed` | Phase 1 + Pass 3: `/api/v1/universe/status` (`200`, 376-520ms: 17 sources / 4 ready / 1 stale / 10 degraded / 2 unreachable), `/protocols` (`200`, 39 entries), `/protocols/mezcal/activity` (`200`), `/protocols/op_drop/activity` (`200`), `/protocols/chainbloom/objects` (`200`). |
+| Self-Hosted `ord` Direct Asset Lookups (`inscriptions`, `runes`, `sats`, `blocks/:h/inscriptions`) | `web` | `passed` | Phase 1 + Pass 3: `/api/v1/universe/inscriptions/6fb976...i0`, `/runes/DOG•GO•TO•THE•MOON`, `/sats/0`, and `/blocks/980340/inscriptions` all return `200 status: "ok"` up to `ord` checkpoint `980341`. |
+| Zcash Metaprotocol Indexers (`zerdinals`, `zrunes`, `zrc20`) | `web` | `passed` | Phase 1: `/api/v1/zcash/protocols/zerdinals` (`632ms`), `/zrunes` (`558ms`, `GLASSTESTONE`), and `/zrc20` (`855ms`, 177 tokens including `ZERO`) all return `200 OK`, synced to tip `3692731` (0 blocks behind node). |
+| Mining Pool Attribution & Reward Stats Windowing | `web` | `partial` | Pass 2: 24h pool counts (`121` blocks) and `reward-stats` at `10` & `50000` blocks are accurate, but `avgMatchRate`/`avgFeeDelta`/`avgBlockHealth` are `null`, and `reward-stats` breaks on `-1`, `0`, and `>91k` blocks. |
+| Unconfirmed TX / CPFP / RBF Lineage | `web` | `partial` | Phase 1 + Pass 1: CPFP ancestors/descendants and transaction-times work (`200`), but `/api/v1/replacements` and `/api/v1/tx/:txid/rbf` fail `503 rbf_history_unavailable` (`snapshot-restore-failed`). |
+| Bitcoin Address & UTXO Index (`/api/address/*` & `/holdings`) | `web` | `partial` | Phase 1 + Pass 1/2/3: summary & `/txs` recovered to `200` and light `/utxo` & `/holdings` return `200`, but heavy/active addresses hit `502`/`504` timeouts, `/capabilities` falsely reports `unavailable`, and `/txs/mempool` returns `404`. |
+| Cross-Protocol Transaction Flow & Outpoint Attribution (`/universe/transactions/:txid` & `/outpoints/:txid/:vout`) | `web` | `partial` | Phase 1 + Pass 3: `d6794015...:0` lists 4 Ordinals positions at `980341` and distinguishes plain `:0` vs `OP_RETURN` `:1`, but `inputs: []`/`actions: []` are empty, `mempool-backend` checkpoint is stale at `969052`, and `POST .../batch` returns `403`. |
+| Multi-Chain Dashboards & Structural Pending Doginals Parser (`Dogecoin` & `Zcash`) | `web` | `partial` | Phase 1 + Pass 1 + Pass 3: `/api/v1/dogecoin/dashboard` (`6504786`) and `/api/v1/zcash/dashboard` (`3692730`-`3692755`) return `200` and pending Doginals parser works, but `?chain=` is ignored on BTC endpoints, Doge `/tx` & `/address` return `503`, and Zcash readiness/IBD/assetFlow contradict each other. |
+| Dedicated Staging Frontend UI (`dev.explorer.bitcoinuniverse.io/` Desktop & Mobile `390x844`) | `homepage` | `failed` | Phase 1 + Pass 1/2/3: all UI routes serve 128B Oct 21 placeholder HTML with 0 interactive nodes, no viewport tag, and zero security headers. |
+| Agent & API Discovery Surfaces (`/AGENTS.md`, `/llms.txt`, `/openapi.json`, `/manifest.webmanifest`, `/.well-known/*`) | `homepage` | `failed` | Phase 1 + Pass 2: all root discovery files return `200 text/html 128B`; `/.well-known/*` returns Apache `404`; `/api/v1/openapi.json` returns `404`. |
+| Block Audit Pipeline & Bulk Block Reads (`/audit`, `/audit/score`, `/blocks-bulk`) | `web` | `failed` | Pass 2: `/audit` and `/blocks-bulk` return `404`, `/audit/score` returns `"null"`, and `matchRate`/`expectedFees` are `null`. |
+| Live WebSocket Frames (`wss://.../api/v1/ws`) & Mainnet Broadcast (`POST /api/tx`) | `web` | `untested` | Phase 1 + Pass 3: raw TLS WS upgrade to `/api/v1/ws` returns `404` so live streaming frames could not be verified; `POST /api/tx` broadcast was intentionally not attempted on mainnet and is blocked by staging nginx `403`. |
+| Native Mobile & Extension Surfaces (`ios`, `android`, `chrome-extension`) | `ios`, `android`, `chrome-extension` | `N/A` | Per Universe AGENTS.md, Bitcoin Universe Explorer has no native iOS app, no native Android APK, and no OpenGroup Chrome extension. |
+
+#### Prior Findings Re-Verification Summary (2026-12-19)
+
+| Prior ID | 2026-12-19 Status | Delta / Live Proof |
+|---|---|---|
+| `QA-EXP-HP-20261217-01` / `QA-EXP-HP-20261215-01` | `still_reproducing` | 128B placeholder HTML still served on `/`, `/AGENTS.md`, `/llms.txt`, `/openapi.json`, `/manifest.webmanifest`; nginx still returns `403 text/html` on all `POST /api/*`. |
+| `QA-EXP-WEB-20261218-01` | `still_reproducing` | All 7 non-mainnet `/<chain>/api/*` prefixes still return `200 text/html 128B` (while `/api/v1/dogecoin/dashboard` & `/api/v1/zcash/dashboard` return `200 JSON`). |
+| `QA-EXP-WEB-20261218-02` | `still_reproducing` | `OPTIONS` still advertises `POST, PUT, DELETE` while nginx returns `403`; `OPTIONS /tools/script/decode` returns `404`; 5x burst emits zero `RateLimit-*` headers. |
+| `QA-EXP-WEB-20261218-06` / `EXP-WEB-122` | `partially_fixed` (still open) | **Improved:** `/api/block/0000...` & `/api/tx/0000...` now return `404 JSON`, and invalid/testnet/doge addresses return `400 invalid-address`. **Still open:** `/api/block-height/:h` returns `text/html`, `/merkle-proof` on missing txid returns `500`, encoded traversal/XSS probes return HTML `404`. |
+| `QA-EXP-HP-20261218-07` | `partially_improved` (still open) | **Improved:** `ord(bitcoin)` recovered from `unreachable` to `stale` (lag 432). **Still open:** non-API routes omit all 6 security headers, API omits CSP, `/backend-info` & `/init-data` disclose internal host/OS/core metadata. |
+| `EXP-WEB-001` | `partially_fixed` (still open) | **Improved:** `/api/address/:addr`, `/txs`, and light `/utxo` now return `200 OK`. **Still open:** heavy `/utxo` returns `502` and `/capabilities` still reports `unavailable` (detailed in `QA-EXP-WEB-20261219-02`). |
+| `EXP-WEB-002` | `still_reproducing` | `32/39` protocols still `BLOCKED`; `tap`/`alkanes`/`stamps` `/activity` return `502`; `brc20` returns `200 unconfigured`. |
+| `EXP-WEB-003` | `still_reproducing` | `/api/v1/replacements` and `/api/v1/tx/:txid/rbf` still return `503 snapshot-restore-failed`. |
+| `EXP-HP-001` | `still_reproducing` | `/api/v1/prices` still disabled (`USD: -1`, `ageSeconds: 9760059`, ~113 days stale). |
+| `EXP-HP-013` | `still_reproducing` | `wss://dev.explorer.bitcoinuniverse.io/api/v1/ws` still returns `HTTP/1.1 404 Not Found`. |
+| `QA-EXP-WEB-20261217-07` / `QA-EXP-WEB-20261215-11` | `still_reproducing` | `/api/mempool` still returns `fee_histogram: []`; `/fees/recommended` (`2/1/1/1/1`) still inflates sub-1 sat/vB fees 5x-10x vs `/fees/precise` (`1.506..0.1`); multi-second read latencies persist. |
+| `QA-EXP-WEB-20261217-04` / `BU-WEB-002` / `BU-WEB-006` | `partially_fixed` (still open) | **Improved:** `dev.bitcoinuniverse.io/dev-api/mempool/api/v1/address/*` recovered to `200` (10.6s). **Still open:** Core `/manifest.webmanifest` HTML `200`, `agent-card.json` `404`, `token-media` `503`, `portfolio/summary` `btcBalanceSats: null`. |
+
+---
+
+### 2. Functional Defects (New & Deduplicated, 2026-12-19)
+
+#### [QA-EXP-WEB-20261219-01] Cross-protocol asset-flow corruption: `mempool-backend` stamped with 11,721-block-stale non-PoW checkpoint (`969052`), empty `inputs: []`/`actions: []`, missing confirmation fields on `/holdings`, and shadowed/blocked batch & runes routes
+
+- **ID:** QA-EXP-WEB-20261219-01
+- **Timestamp:** 2026-12-19T09:10:03Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/api/v1/universe/transactions/:txid`, `/api/v1/universe/transactions/batch`, `/api/v1/universe/outpoints/:txid/:vout`, `/api/v1/universe/outpoints/batch`, `/api/v1/universe/addresses/:addr/holdings`, `/api/v1/universe/runes`
+- **Scenario:** Verifying per-input and per-output cross-protocol asset attachments (Ordinals, Runes, Rare Sats) on confirmed and unconfirmed Bitcoin transactions and address holdings.
+- **Expected:** `universe-transaction-asset-flow-v1` reports the live `mempool-backend` tip checkpoint (`980773`) alongside each authority's real checkpoint, populates `inputs`, `outputs`, and `actions` for indexed inscription/rune TXs, includes `heightAtomic`/`confirmations` on address holdings, and routes batch and Runes list endpoints cleanly.
+- **Actual:**
+  1. `GET /api/v1/universe/transactions/:txid?chain=bitcoin&network=mainnet` stamps `mempool-backend` (`esplora-tx-v1`) with a severely stale checkpoint `heightAtomic: "969052"` (11,721 blocks behind tip `980773`, matching lagged `index-atomicals-nfts-and-realms`) and non-PoW `blockHash: "a45140afb7f4c1f0fd02df7440a9b52cd9ffb4a5345f6c6ecf8abac240a846a7"`, while `ord` sits at `980341` (432 blocks stale).
+  2. Even for confirmed `ord`-indexed inscription transactions (`d6794015...` and `6fb976ab...`), `inputs: []` and `actions: []` are empty (`complete: false`), and `GET /api/v1/universe/outpoints/6fb976ab.../0` returns `status: "not-indexed"` / `unknownAttachments: true` despite `GET /api/v1/universe/inscriptions/6fb976ab...i0` returning `status: "ok"`.
+  3. `/api/v1/universe/addresses/:addr/holdings` omits `heightAtomic` and `confirmations` (observed on `bc1q2s03...`), making 0-conf UTXOs indistinguishable from confirmed UTXOs.
+  4. `GET /api/v1/universe/transactions/batch` is shadowed by `:txid` (`400`), `POST /api/v1/universe/transactions/batch` (required by `/pulse`) and `POST /api/v1/universe/outpoints/batch` return staging nginx `403 text/html 128B`, `/api/v1/universe/runes` returns `404`, and `/api/v1/universe/runes/registry` returns `502`.
+- **Steps to Reproduce:**
+  1. `GET /api/v1/universe/transactions/d4922e99eff7163f46342796e61ce0a75477e7f0eb09b1866eedeae9dd41c950?chain=bitcoin&network=mainnet` and inspect `checkpoint.heightAtomic`, `checkpoint.blockHash`, `inputs`, `outputs`, `actions`.
+  2. `GET /api/v1/universe/transactions/6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799?chain=bitcoin&network=mainnet` and `GET /api/v1/universe/outpoints/6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799/0?chain=bitcoin&network=mainnet`.
+  3. `POST /api/v1/universe/transactions/batch?chain=bitcoin&network=mainnet` with JSON `{"txids":["f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16"]}`.
+  4. `GET /api/v1/universe/addresses/<addr>/holdings?chain=bitcoin&network=mainnet` and inspect confirmation fields.
+- **Evidence:** Phase 1 (`p19_w2_explorer_phase1.md`), Browser Pass 1 (`p19_w2_explorer_browser_p1.md`), Browser Pass 3 (`p19_w2_explorer_browser_p3.md`).
+- **Impact:** Wallets, users, and `/pulse` consumers cannot trust cross-protocol TX/UTXO attribution, cannot distinguish confirmed from unconfirmed holdings, and receive broken/stale provenance checkpoints.
+- **Proposed Fix:** Preserve each authority's true individual checkpoint instead of propagating the minimum lagged indexer checkpoint onto `mempool-backend`; populate `inputs`/`outputs`/`actions` in `universe-transaction-asset-flow-v1` from `esplora-tx-v1` + `ord`; include `heightAtomic` & `confirmations` on every holding row; register `/batch` routes before `:txid` and allow read-only `POST .../batch` through staging nginx; restore `ord` sync to chain tip and wire `/runes` endpoints.
+
+---
+
+#### [QA-EXP-WEB-20261219-02] Address Index split-brain: `/api/v1/capabilities` falsely reports `addressLookup: unavailable`, active/heavy `/utxo` & `/holdings` fail `502`/`504`, and standard Esplora `/api/address/:addr/txs/mempool` returns HTML `404`
+
+- **ID:** QA-EXP-WEB-20261219-02
+- **Timestamp:** 2026-12-19T09:08:43Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/api/v1/capabilities`, `/api/address/:addr/utxo`, `/api/address/:addr/txs/mempool`, `/api/v1/universe/addresses/:addr/holdings`, `/api/mempool/txids`, `/api/block/:hash/txs/:start`
+- **Scenario:** A wallet or SDK checks `/api/v1/capabilities`, fetches an address's UTXO set and pending mempool transactions via standard Esplora/mempool.space routes, and loads cross-protocol holdings for an active address.
+- **Expected:** `/api/v1/capabilities` accurately reflects live Electrum health; `/utxo` and `/holdings` return paginated/complete results without 10s timeouts on moderate or active addresses; `/api/address/:addr/txs/mempool` returns a JSON array of unconfirmed transactions.
+- **Actual:**
+  1. `/api/v1/capabilities` reports `addressLookup: { enabled: true, state: "unavailable", reason: "The address index could not be probed." }` even while `/api/address/:addr` and `/txs` return live `200 OK` data.
+  2. `/api/address/:addr/utxo` returns `200 OK` on a 3-TXO address (`16phcQa...`) yet fails with `502 upstream-unavailable` on `bc1qxy...` (1,228 TXOs) and `1A1z...` (83,962 TXOs). Electrum `/address` hits `HTTP 504 address-query-timeout` (~10s) even on moderate 59-TX `bc1p` addresses, and `/api/v1/universe/addresses/:addr/holdings` fails `502` (~10s) on active Ordinals address `bc1qm4qm4...` and timed out (`>12s`) on `16phcQa...`.
+  3. Standard Esplora/mempool.space endpoint `GET /api/address/:addr/txs/mempool` returns Express HTML `404` (`Cannot GET /api/address/.../txs/mempool`) for every tested address.
+  4. `/api/mempool/txids` times out (`>8s`) and `/api/block/<hash>/txs/50` exceeds `10s` on full blocks.
+- **Steps to Reproduce:**
+  1. `GET /api/v1/capabilities` and compare `features.addressLookup` against `GET /api/address/16phcQaJRm4ZLm5CFcrwYt5RSbXfgcCAz1`.
+  2. `GET /api/address/bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh/utxo` and `GET /api/address/16phcQaJRm4ZLm5CFcrwYt5RSbXfgcCAz1/txs/mempool`.
+  3. `GET /api/v1/universe/addresses/bc1qm4qm4.../holdings?chain=bitcoin&network=mainnet`.
+- **Evidence:** Phase 1 (`p19_w2_explorer_phase1.md`), Browser Pass 1 (`p19_w2_explorer_browser_p1.md`), Browser Pass 2 (`p19_w2_explorer_browser_p2.md`), Browser Pass 3 (`p19_w2_explorer_browser_p3.md`).
+- **Impact:** Esplora-compatible wallets break on `/txs/mempool`, feature-flag clients falsely disable address search based on `/capabilities`, and real active Bitcoin/Ordinals users cannot inspect their UTXO sets or holdings.
+- **Proposed Fix:** Repair the `/api/v1/capabilities` Electrum health probe; implement `GET /api/address/:addr/txs/mempool`; add cursor/limit pagination and query timeouts/indexing on Electrum `/utxo`, `/holdings`, `/mempool/txids`, and `/block/:hash/txs/:start`.
+
+---
+
+#### [QA-EXP-WEB-20261219-03] Quantitative & analytics integrity failures: `reward-stats` crashes (`500`) on `-1` and silently corrupts `>91k` totals, Block Audit pipeline returns `null`/`404`, `fee-rates/24h` truncates `0.20 sat/vB` to `0`, and TX vs CPFP `effectiveFeePerVsize` disagree
+
+- **ID:** QA-EXP-WEB-20261219-03
+- **Timestamp:** 2026-12-19T09:16:00Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/api/v1/mining/reward-stats/:count`, `/api/v1/mining/blocks/fee-rates/24h`, `/api/v1/block/:hash/audit*`, `/api/v1/blocks-bulk`, `/api/v1/blocks/:height`, `/api/v1/tx/:txid` vs `/api/v1/cpfp/:txid`
+- **Scenario:** Analysts, miners, and fee-estimation clients query historical reward totals, 24h block fee-rate percentiles, block template audit scores, and unconfirmed effective feerates.
+- **Expected:** Invalid negative/zero windows return `400 JSON`; large windows return accurate cumulative totals or explicit bounds errors; sub-1 sat/vB block fee rates preserve decimal precision; TX and CPFP endpoints agree on `effectiveFeePerVsize`; block audit returns populated scores or explicit disabled status; out-of-range block height returns `404`.
+- **Actual:**
+  1. `GET /api/v1/mining/reward-stats/-1` crashes with `HTTP 500`; `0` returns `200` with all-`null` fields; `90000+` silently wraps `startBlock: 0` while summing only ~91k recent blocks (`290k BTC` instead of `20.03M BTC`).
+  2. Block audit is broken/incomplete: `avgMatchRate`, `avgFeeDelta`, `avgBlockHealth`, `matchRate`, and `expectedFees` are all `null`; `/audit/score` returns `"null"`; `/audit` and `/blocks-bulk` return `404`.
+  3. `/api/v1/mining/blocks/fee-rates/24h` truncates real `0.20 sat/vB` blocks down to integer `0`.
+  4. `/api/v1/tx/:txid` and `/api/v1/cpfp/:txid` disagree on `effectiveFeePerVsize` (`699/217.25` vs `699/218` vsize rounding mismatch).
+  5. `/api/v1/blocks/999999999` returns `200 []` instead of `404`.
+- **Steps to Reproduce:**
+  1. Call `GET /api/v1/mining/reward-stats/-1`, `/0`, and `/100000`.
+  2. Call `GET /api/v1/mining/blocks/fee-rates/24h` during a sub-1 sat/vB regime and inspect `avgFee_0`/`minFee`.
+  3. Compare `effectiveFeePerVsize` between `/api/v1/tx/<unconf_txid>` and `/api/v1/cpfp/<unconf_txid>`.
+  4. Call `GET /api/v1/blocks/999999999` and inspect block audit endpoints.
+- **Evidence:** Browser Pass 1 (`p19_w2_explorer_browser_p1.md`) and Browser Pass 2 (`p19_w2_explorer_browser_p2.md`).
+- **Impact:** Downstream charts, mining dashboards, and wallets ingest silently fabricated supply numbers (`290k` vs `20M BTC`), false `0 sat/vB` fee floors, and conflicting effective feerates.
+- **Proposed Fix:** Validate `reward-stats` range (`>= 1`, reject negative/zero with `400` and clamp or accurately aggregate `>91k` without lying about `startBlock: 0`); preserve floating-point precision in `fee-rates/24h`; unify `vsize` calculation across `/tx` and `/cpfp`; return `404` on future heights in `/api/v1/blocks/:height`; wire or cleanly gate block audit metrics.
+
+---
+
+#### [QA-EXP-WEB-20261219-04] Multi-chain backend integrity bugs: `?chain=zcash|dogecoin` silently returns Bitcoin mainnet height `980773`, Dogecoin live mempool `/tx` & `/address` return `503`, and Zcash exhibits readiness flapping, `initialBlockDownload: true` at tip, and `assetFlow.complete: false` despite `0` coverage gaps
+
+- **ID:** QA-EXP-WEB-20261219-04
+- **Timestamp:** 2026-12-19T09:11:11Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/api/v1/blocks/tip/height?chain=zcash|dogecoin`, `/api/v1/dogecoin/tx/:txid`, `/api/v1/dogecoin/address/:addr`, `/api/v1/zcash/dashboard`, `/api/v1/zcash/mempool`, `/api/v1/zcash/tx/:txid`
+- **Scenario:** Multi-chain clients query Dogecoin and Zcash tips, mempool transactions, confirmed addresses, and asset flows via Universe Explorer APIs.
+- **Expected:** Chain parameters either route to the requested chain or fail loudly with `400`; live Dogecoin mempool transactions and addresses resolve cleanly; Zcash node readiness, tip height, IBD status, NU8 fee parsing, and `assetFlow.complete` are internally consistent.
+- **Actual:**
+  1. Passing `?chain=zcash` or `?chain=dogecoin` to Bitcoin endpoints (e.g., `/api/v1/blocks/tip/height?chain=zcash`) silently ignores the query parameter and returns Bitcoin mainnet height `980773`.
+  2. Dogecoin `GET /api/v1/dogecoin/tx/0a54872f...` (an active live mempool TX visible on the dashboard) and `GET /api/v1/dogecoin/address/DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L` return `HTTP 503` (`dogecoin-confirmed-history-unavailable`).
+  3. Zcash exhibits multiple state contradictions: readiness flaps (`ready: true -> false`, `node.reachability: unreachable`), dashboard tip skews by 1 block (`3692754` vs `3692755`), `/api/v1/zcash/mempool` reports `initialBlockDownload: true` while synced at tip `3692757`, an NU8 confirmed TX reports `fee-rule-unsupported`, and `assetFlow.complete` returns `false` even when `outOfCoverageCount: 0` and all 3 Zcash metaprotocols (`zerdinals`, `zrunes`, `zrc20`) are ready and complete.
+- **Steps to Reproduce:**
+  1. Call `GET /api/v1/blocks/tip/height?chain=zcash` and `?chain=dogecoin`.
+  2. Call `GET /api/v1/dogecoin/address/DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L` and query a live TXID from `/api/v1/dogecoin/dashboard` via `/api/v1/dogecoin/tx/:txid`.
+  3. Call `GET /api/v1/zcash/dashboard`, `/api/v1/zcash/mempool`, and inspect a confirmed Zcash NU8 transaction's `assetFlow`.
+- **Evidence:** Phase 1 (`p19_w2_explorer_phase1.md`), Browser Pass 1 (`p19_w2_explorer_browser_p1.md`), Browser Pass 3 (`p19_w2_explorer_browser_p3.md`).
+- **Impact:** Multi-chain wallets can silently mix Bitcoin heights into Zcash/Dogecoin logic, Dogecoin users cannot inspect addresses or live mempool TXs, and Zcash consumers receive false IBD/incomplete-coverage warnings on a fully synced chain.
+- **Proposed Fix:** Reject unsupported `?chain=` values on single-chain Bitcoin routes with `400` (or route explicitly); enable Dogecoin mempool-TX fallback and confirmed history index; fix Zcash IBD boolean derivation, NU8 fee-rule decoder, and `assetFlow.complete` calculation when `outOfCoverageCount === 0`.
+
+---
+
+#### [QA-EXP-WEB-20261219-05] Staging release drift: removed protocols (`anima`, `patina`, `tandem`) remain advertised in `dev.explorer.bitcoinuniverse.io` manifest and sources despite `2026-12-18` removal commits on `develop`
+
+- **ID:** QA-EXP-WEB-20261219-05
+- **Timestamp:** 2026-12-19T09:07:40Z
+- **Priority:** P2
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/api/v1/universe/protocols`, `/api/v1/universe/sources`, `/api/v1/backend-info`
+- **Scenario:** Verifying that `develop` commits removing deprecated protocols (`ced8a755`, `79fc7027` on `2026-12-18`) and recent backend/gateway reliability fixes reach staging.
+- **Expected:** `dev.explorer.bitcoinuniverse.io` runs the latest `develop` build and excludes removed protocols (`anima`, `patina`, `tandem`) from `/api/v1/universe/protocols` and `/api/v1/universe/sources`.
+- **Actual:** Staging backend remains pinned at `gitCommit: "8dc62cecd"`, still reporting `protocolCount: 39` including `anima`, `patina`, and `tandem` in `/api/v1/universe/protocols` and `index-anima`, `index-patina`, `index-tandem` in `/api/v1/universe/sources`.
+- **Steps to Reproduce:**
+  1. Call `GET /api/v1/backend-info` and note `gitCommit: "8dc62cecd"`.
+  2. Call `GET /api/v1/universe/protocols` and filter for `anima`, `patina`, `tandem`.
+- **Evidence:** Phase 1 (`p19_w2_explorer_phase1.md`): confirmed `protocolCount: 39` with `anima`, `patina`, `tandem` present while `develop` HEAD is `a9f36653` (post `ced8a755` & `79fc7027`).
+- **Impact:** Staging API consumers and QA passes cannot validate `develop` protocol-removal guards or the `2026-12-19` reliability fixes prior to production promotion.
+- **Proposed Fix:** Wire automated CI/CD deployment from `develop` to `dev.explorer.bitcoinuniverse.io` (both frontend SPA and backend gateway) and enforce the removed-protocol guard (`backend-apis#281`) on staging.
+
+---
+
+### 3. Core Product Opportunities (Ranked, 2026-12-19)
+
+*The opportunities below target durable user needs that would remain unsolved even if every functional defect above were fixed today. Pure UI cosmetics, engagement tricks, and generic AI wrappers are excluded.*
+
+#### Rank #1: Tiered "Safe-to-Spend / Safe-to-RBF" Multi-Protocol Outpoint Guardrail & Verifiable Settlement Receipt
+
+- **Evidence Strength:** `high` (convergently observed across Phase 1 competitive gap + backend schema probe + Browser Pass 1 + Browser Pass 3).
+- **Observations vs. Hypotheses:**
+  - *Observed:* Bitcoin Universe Explorer already runs self-hosted Bitcoin Core `31.0.0`, self-hosted `ord` (`ordinals`/`runes`/`rare_sats`), Zcash metaprotocols, and already has `universe-transaction-asset-flow-v1` (with `sourceEvidence`, `negativeCompleteness`, `unknownAttachmentCount`, `outOfCoverageCount`, `reorgEpoch`) and `/api/v1/universe/outpoints/:txid/:vout`. Across live passes, indexers lag independently (`ord` 432 blocks, `atomicals` 11,721 blocks, `32/39` protocols blocked), and no competitor unifies mempool RBF/CPFP truth with lag-honest per-outpoint multi-protocol safety.
+  - *Hypothesis:* Turning those raw self-hosted primitives into a single per-output **Safe-to-Spend / Safe-to-RBF Verdict** and **Verifiable Settlement Receipt** will eliminate the 4-tool triangulation workaround and prevent accidental high-value Rune/Ordinal burns during fee spikes.
+- **Person:** Self-custodial Bitcoin + meta-protocol holders, OTC/NFT traders, treasury operators, and wallet/agent developers who hold BTC alongside Runes, Ordinals, Rare Sats, BRC-20, Alkanes, or Stamps in the same wallets.
+- **Triggering Event:** Receiving or sending a multi-protocol Bitcoin transaction (or preparing an RBF fee-bump / UTXO consolidation when mempool fees spike) and needing certainty before spending a change output or confirming settlement to a counterparty.
+- **Successful Starting Point:** Even after every staging defect is fixed, the user can open a transaction or address in Explorer and read raw BTC inputs/outputs alongside separate protocol tabs.
+- **Remaining Burden:** The user still has to mentally cross-reference `vout` indexes, sat offsets, Runestone edicts/pointers, protocol indexer lag heights, and unconfirmed RBF/CPFP rules to answer two life-or-death questions: *"If I spend or RBF-bump this UTXO right now, will I burn a Rune or Ordinal?"* and *"Can I hand my counterparty a receipt they can verify without trusting a screenshot?"*
+- **Frequency / Stakes:** Daily for active traders/desks and weekly for collectors/treasuries; stakes are catastrophic and irreversible ($500 to $100,000+ permanent asset burns to miners from a single naive spend or malformed RBF replacement).
+- **Best Workaround + Evidence:** Triangulating 4 tools (`mempool.space` for RBF/CPFP + `Ordiscan`/`UniScan` for Rune/Ordinal offsets + `Sparrow Wallet` UTXO Freeze + manual screenshot/spreadsheet), taking 8-12 steps and 5-15 minutes per transaction, with silent false-negatives whenever an external indexer lags (documented in `ordinals.com` coin-control guides and Step A benchmark).
+- **New Capability:** A unified **Outpoint Safety & Provenance Engine** exposed in both UI and `GET /api/v1/universe/outpoints/:txid/:vout/verdict` + shareable `/receipt/:txid` URL/JSON bundle that computes:
+  1. **Tiered Spend/RBF Policy Verdict per `vout`:** `SAFE_BTC_SPEND` (verified empty across all Core Authorities synced to tip), `HOLD_CONFIRMED_ASSET` (exact Rune/Ordinal/Rare Sat/BRC-20/Alkane attachment + sat offset), `HOLD_PENDING_STRUCTURAL_ENVELOPE` (instant mempool script check detecting Taproot inscription witness, `6a5d` Runestone `OP_RETURN`, bare-multisig Stamp, or dust carrier before indexers confirm), or `UNVERIFIED_LAG_GAP` (explicitly naming which Core Authority lags behind the UTXO's height).
+  2. **RBF Burn-Collision Diff:** When an unconfirmed TX is replaced via RBF (or when a user previews a candidate RBF/PSBT in Explorer), highlights whether output reordering or fee deduction alters a Runestone pointer or Ordinal sat offset.
+  3. **Portable Verifiable Settlement Receipt:** A compact signed/canonical JSON + permalink bundling Bitcoin Core merkle proof, block hash, `reorgEpoch`, per-authority `checkpoint` heights, and `negativeCompleteness` coverage bounds.
+- **First Useful Result:** Within 2 seconds of pasting any TXID, `txid:vout`, or address, every output displays a color-blind-safe safety badge (`Safe BTC` / `Carries Rune` / `Pending Envelope` / `Unverified: ord lagged`) and a 1-click **"Copy Verified Receipt"** link.
+- **Hidden Clue:** Explorer's backend engineers already invented `negativeCompleteness`, `unknownAttachmentCount`, `outOfCoverageCount`, and `reorgEpoch` in `universe-transaction-asset-flow-v1`, plus structural pending Doginals script inspection (Pass 3), proving the hardest conceptual plumbing is already partially built in-house yet completely invisible to end users as a decision guardrail.
+- **Possible False Alarm & Safe Recovery:**
+  - *False alarm 1 (Pass 3 counterexample):* Marking an outpoint `UNSAFE` whenever any niche indexer is offline (`32/39` protocols currently blocked) would freeze every plain BTC spend and cause alert fatigue. *Safe recovery:* Separate **Core Authorities** (Ordinals/Runes/Rare Sats, BRC-20, Alkanes, Stamps, Atomicals) from **Opt-in Niche Indexers**, run instant structural script pre-filtering on mempool TXs, and offer a transparent override showing exact verified vs unverified protocol sets.
+  - *False alarm 2 (Pass 1 counterexample):* Flagging a `0.21 sat/vB` consolidation or CPFP-accelerated parent as "stuck/risky" because integer fee rounding ignores sub-sat fees and descendant packages. *Safe recovery:* Compute effective package feerate (CPFP/TRUC) with sub-satoshi decimal precision before surfacing stuck-TX warnings.
+- **Next Natural Occasion:** Every time the user sends a follow-up spend, consolidates UTXOs during a low-fee weekend, bumps a stuck TX during a mint spike, or settles an OTC trade requiring proof of delivery.
+- **Friend-Referral Benefit:** Sharing a `/receipt/:txid` link in an OTC chat, Discord trade channel, or accounting ticket lets the recipient verify both Bitcoin confirmation and exact Rune/Ordinal delivery in one click without installing a wallet or trusting screenshots, naturally introducing every counterparty to Universe Explorer.
+- **Competitive & Validation Rigor:**
+  - *Strongest alternative:* `mempool.space` + `Ordiscan`/`UniScan` + `Sparrow Wallet` manual workflow.
+  - *Remaining gap:* Zero existing tool combines live Bitcoin Core mempool/RBF/CPFP lineage, structural pending script inspection, lag-gated multi-protocol `negativeCompleteness`, and portable cryptographic receipts in one self-hosted surface.
+  - *Measurable target to beat:* Reduce multi-protocol TX + UTXO spend-safety verification from `8-12 steps / 5-15 min across 4 tools` to **`1 paste / <3 seconds / 1 URL`** with **`0%` silent false-safe verdicts** when any Core Authority lags behind the UTXO creation height.
+  - *Predicted competitive threat:* `mempool.space` adding decoded Runestone output cards or `UniSat` adding live RBF timelines + mempool visualization.
+  - *Competing explanation:* Power users may prefer wallet-native UTXO freezing (UniSat/Xverse/Sparrow) and rarely visit a web explorer before spending, limiting standalone web adoption unless wallets also consume Explorer's `/verdict` API.
+  - *Validation experiment:* Ship `/outpoints/:txid/:vout/verdict` (backed by Core Authorities + structural script filter) and a "Verify Receipt" share button on Explorer TX pages for 30 days; seed 10 active Runes/Ordinals OTC traders and 2 wallet integrations (starting with Universe Wallet).
+  - *Outcome measure:* (1) % of TX detail sessions clicking "Copy Verified Receipt" or inspecting outpoint safety badges (`>= 15%`), (2) external click-through rate on shared `/receipt/:txid` links (`>= 2.0` unique viewers per shared receipt), and (3) 30-day repeat weekly usage by non-team addresses/API keys.
+  - *Reason to reject:* Reject or descope to an internal wallet API if `<5%` of real TX inspections interact with safety badges/receipts and OTC counterparties continue pasting plain `mempool.space` links instead of `/receipt/:txid` after 30 days.
+
+---
+
+#### Rank #2: Pool-Aware Sub-Satoshi Fee & Package Clearing Advisor (Extending Explorer's `Speed up` Flow)
+
+- **Evidence Strength:** `medium` (directly grounded in Browser Pass 2 live mainnet block observations and Phase 1 fee-regime probes; demand intensity still needs user validation).
+- **Observations vs. Hypotheses:**
+  - *Observed (Pass 2 & Phase 1):* Mainnet blocks currently clear `0.20 sat/vB` transactions via pools like Foundry and ViaBTC while F2Pool enforces a `1.0 sat/vB` minimum floor, and v3/TRUC zero-fee parent + CPFP child packages clear at exact `2.0067 sat/vB`. Meanwhile standard integer fee tiers (`1 sat/vB`) overcharge 5x-10x, and Explorer is actively building a guided `Speed up` UI (`feat/2026-12-18-explorer-premium-ui`).
+  - *Hypothesis:* Adding empirical per-pool `minFee` policy coverage ("% of current hashrate accepting your feerate & v3/TRUC package") and protocol-safe RBF-vs-CPFP guidance directly inside Explorer's `Speed up` flow will save heavy senders/consolidators 50%-80% on fees while preventing unnecessary panic RBF bumps.
+- **Person:** Bitcoin UTXO consolidators, Lightning/L2 node operators using v3/TRUC/P2A anchors, and senders whose sub-1 sat/vB or fee-spike transaction appears "stuck."
+- **Triggering Event:** A user broadcasts a `0.25 sat/vB` consolidation or a v3/TRUC package, watches two consecutive blocks mined by a `1.0 sat/vB`-floor pool (e.g., F2Pool) pass without confirming their TX, and opens Explorer's `Speed up` tool to decide whether to panic-bump fees.
+- **Successful Starting Point:** Even after `/fees/recommended`, `fee-rates/24h`, and RBF history bugs are fixed, the user can see their TX's decimal feerate and projected block position.
+- **Remaining Burden:** Aggregate projected-block queues assume uniform miner mempool policy (`1.0 sat/vB` or global median). They do not tell the user that *68% of current hashrate accepts `0.20 sat/vB` while 32% filters `<1.0 sat/vB`*, causing users to needlessly RBF-bump right before a Foundry/ViaBTC block would have cleared them for 5x less.
+- **Frequency / Stakes:** Continuous during low-fee consolidation regimes and every fee-spike transition; stakes are 5x-10x wasted fees on large multi-input consolidations plus accidental asset burns if a user RBF-bumps a multi-protocol TX when CPFP would have been safer.
+- **Best Workaround + Evidence:** Manually inspecting recent block fee distributions on `mempool.space` block-by-block to guess which pools mine sub-1 sat/vB TXs, or blindly paying `1+ sat/vB` / paid Mempool Accelerator (observed in Pass 2 & Step A).
+- **New Capability:** A **Pool Policy & Package Clearing Panel** inside TX details and `Speed up` that computes from Explorer's own confirmed blocks + mempool snapshots:
+  1. **Empirical Pool `minFee` & Policy Matrix (rolling 144-block window):** Shows exact % of recent hashrate accepting sub-1 sat/vB tiers (`0.1`, `0.2`, `0.5`, `1.0+`) and v3/TRUC packages, turning "skipped by 2 blocks" into *"Expected in ~2 blocks (71% of hashrate accepts 0.25 sat/vB; last 2 blocks were 1.0-floor pools)."*
+  2. **Protocol-Aware RBF vs. CPFP Route Guidance:** Before recommending an RBF bump in `Speed up`, checks the TX's outpoint verdict (Rank #1) and warns if RBF risks disturbing an attached Rune/Ordinal, steering the user to CPFP on a plain BTC change output when safer.
+- **First Useful Result:** On any unconfirmed TX, a 1-line clearing reality check (*"68% of network hashrate mines your 0.25 sat/vB rate; wait ~18 min or bump to 1.05 sat/vB for 100% pool eligibility"*) with zero mental math.
+- **Hidden Clue:** Pass 2 proved Explorer already ingests exact pool attribution (121 blocks/24h, 69 authentic pool SVGs shipped on `2026-12-18`) and exact v3/TRUC CPFP package math (`2.0067 sat/vB`), and `feat/2026-12-18-explorer-premium-ui` already ships a dedicated `Speed up` workflow.
+- **Possible False Alarm & Safe Recovery:**
+  - *False alarm (Pass 2 counterexample):* Treating low block-template `similarity` (`Braiins 980764` at `0.3272` or `SECPOOL 980760` at `0.4592`) as "miner censorship" or "restrictive fee floor" is a false alarm caused by ~17% post-previous-block TX arrivals and 12-second inter-block propagation races, while `F2Pool 980773`'s high `0.9563` masks its `1.0 sat/vB` floor.
+  - *Safe recovery:* Derive pool `minFee` strictly from **propagation-adjusted confirmed TXs** (excluding TXs first seen `<30s` before block timestamp), display sample size (`N` blocks in last 24h/7d) with confidence intervals, and never display unverified "censorship" accusations.
+- **Next Natural Occasion:** Every time a user batches UTXO consolidations, opens/closes Lightning channels with P2A anchors, or opens `Speed up` on a pending transaction.
+- **Friend-Referral Benefit:** Users and educators link directly to Explorer's live "Sub-1 sat/vB Pool Acceptance" chart in Bitcoin fee discussions and consolidation guides instead of manually screenshotting individual blocks.
+- **Competitive & Validation Rigor:**
+  - *Strongest alternative:* `mempool.space` projected blocks + `mempool.space` mining pool pages.
+  - *Remaining gap:* `mempool.space` assumes a single homogeneous template policy in its projected blocks and does not pair per-pool empirical `minFee` eligibility with protocol-safe RBF vs. CPFP advice.
+  - *Measurable target to beat:* Reduce unnecessary fee-overpayment bumps on sub-1 sat/vB TXs by **`>= 40%`** and predict next-3-block clearing probability within **`+/- 10%`** calibration error across rolling 144-block windows.
+  - *Predicted competitive threat:* `mempool.space` adding Bitcoin Core 31.x Cluster Mempool + per-pool `minFee` badges to projected blocks.
+  - *Competing explanation:* If global fee regimes stay sustainably above `10+ sat/vB`, sub-1 sat/vB pool-floor divergence shrinks in relevance (though v3/TRUC/P2A policy divergence and protocol-safe RBF-vs-CPFP guidance still apply).
+  - *Validation experiment:* Instrument Explorer's `Speed up` page with the read-only Pool Policy Clearing panel for 30 days and measure calibration accuracy + user action shifts (comparing RBF bump initiation rate when `>=60%` of hashrate already accepts the TX's feerate).
+  - *Outcome measure:* Brier score / calibration error of clearing probability (`<= 0.12`), share of `Speed up` visitors interacting with the pool-policy breakdown (`>= 20%`), and outbound shares/API calls to `/api/v1/mining/pool-fee-policies`.
+  - *Reason to reject:* Reject if empirical pool `minFee` spreads converge within `<0.1 sat/vB` across >90% of hashrate for 60 consecutive days or `<5%` of `Speed up` sessions engage with the policy panel.
