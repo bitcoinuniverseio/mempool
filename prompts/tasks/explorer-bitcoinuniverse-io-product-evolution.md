@@ -1344,3 +1344,13 @@ payments, payjoin, staking, ark, rgb, mining templates, incidents, stratum v2, s
 External items unchanged: backend RBF 94ae5512e blue/green on indexers-2; asset reads wait on
 backend-apis #279 to #281; PR #205 needs its required review; backend error strings change only
 with a backend deploy (frontend no longer shows them).
+
+### Addendum, 2026-12-19 (live `5dae93c73`)
+- f1649b6b1 Visual "How it works" guide under every feature page (feature-guide.ts registry,
+  about 50 areas; three icons on an animated rail, one-line summary, two live next steps;
+  reduced-motion respected). Spec added (3 tests).
+- 5dae93c73 In-page section tabs scroll on one line on phones.
+- Verified live: payjoin, ark, network/global, mining/stratum-v2, lightning/reliability,
+  intelligence/reserves, rgb at 1440 light and 390 dark: guide present, 0 overflow, 0 errors;
+  /blocks correctly has no guide.
+- Shared Drive to_do.md (Web App and Homepage/LandingPage) appended with dated entries; read-back verified.
