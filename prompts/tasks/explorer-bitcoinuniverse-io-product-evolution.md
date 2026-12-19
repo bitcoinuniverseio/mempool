@@ -1176,3 +1176,17 @@ Screen-by-screen audit at 390 px and 1440 px (home, blocks, block, transaction, 
 - Block page: the transaction list loads (block API answers in 0.6 to 2.6 s, summary in up to 5 s); the skeleton shows meanwhile.
 
 Gates pass; vitest for the touched components passes.
+
+## Execution Handoff (2026-12-19 02:55 UTC, releases 07bec7290 and 1e0c0a8af live)
+
+State pass, each checked live with Playwright headless on explorer.bitcoinuniverse.io:
+- Search, empty: Popular examples show on focus (390 px).
+- Search, typing: an address hint for addresses; "foundry" lists the mining pool and a rune; "84000" offers Go to block; "ordi" lists Ordinals first, then BRC-20, each with its official logo on its own plate (1440 px dark, 390 px light).
+- Portfolio: the Choose / Protect / Add wizard and a preview marked SAMPLE; one tab reads as current (Portfolio on 1440 px, More on 390 px where Portfolio lives under More).
+- Invalid address: a plain card that says what to check.
+- Missing pages: an unknown route goes home. A block height that does not exist shows "We can't find this block." with a hint and Go home, and no empty previous/next arrows. An unknown transaction shows "We can't find this transaction." with Try again and Go home, since the backend answers 500 "Failed to get transaction" for both missing and failing reads.
+- Loading: the boot mark paints before the app code; slow pages show the progress bar and a skeleton.
+
+Gates pass (text, colours, branding); vitest for http-error, block, transaction, search-form, master-page and universe-identifier passes.
+
+Next: blue/green for backend 94ae5512e; asset reads after backend-apis #279 to #281; PR #205 needs a review to merge.
