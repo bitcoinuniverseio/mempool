@@ -1550,3 +1550,12 @@ with a backend deploy (frontend no longer shows them).
   - The post-block mempool "publishing" step (up to 42 s) keeps the fee endpoint closed.
   - 14 unconfigured data sources.
   - Mac48 disk at 99%.
+
+### Execution handoff, 2026-12-19 (16): backend release a31ab6cc9 (live frontend and backend `a31ab6cc9`)
+
+- Backend `a31ab6cc9` is live on universe-indexers-2 (was `8dc62cecd-bump2`). `/api/v1/backend-info` reports `a31ab6cc9`.
+- Build: full `tsc` of develop's backend on the runner host. 461 of 472 emitted files are byte-identical to the live release, which confirms the same compiler output. The release `/opt/universe-explorer/releases/backend-a31ab6cc9...` is a hard-linked copy of bump2 (same `node_modules`, `rust-gbt` and vendor engines; backend dependencies are unchanged since `8dc62cecd`) with the 11 changed `dist` files and `version.json` replaced.
+- Unit: drop-in `20-release-a31ab6cc9.conf` replaces `20-release-8dc62cecd.conf`. Rollback copy: `/var/lib/universe-explorer/rollback-20261219/20-release-8dc62cecd.conf.bump2`; the bump2 release directory is kept.
+- Blue/green: instance B (port 8997, with the block-filter credential and realtime IO) started at 19:30 UTC and was in sync at 19:36. B matched A on genesis, missing and pending transactions, out-of-range heights, pool ranking and pages, capabilities and block filters. Gateway to B at about 19:37: 10 of 10 local 200, and 29 of 30 public probes 200 (one 5 s timeout during the gateway restart). A restarted on the new release, in sync at 19:41:48. Gateway back to A: 30 of 30 public probes 200. B removed (no unit, port free).
+- Mistake, fixed at once: the first release copy was made inside the frontend release directory (same name); the nested copy was removed and the frontend files stayed intact (gateway 200 throughout).
+- Remaining: ord-029 stuck at 980341 (Pulse empty); fee endpoint closed up to 42 s after a block; 14 unconfigured data sources; Mac48 disk at 99%.
