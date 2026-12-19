@@ -1097,6 +1097,22 @@ server.on('upgrade', (request, socket, head) => {
   connectUpgrade();
 });
 
+/**
+ * Requests still being answered, and upgraded sockets still open, so a restart
+ * can wait for the first and close the second.
+ */
+let inFlightRequests = 0;
+const upgradedSockets = new Set();
+const DRAIN_LIMIT_MS = Number(process.env.UNIVERSE_GATEWAY_DRAIN_MS || 30_000);
+server.on('request', (_request, response) => {
+  inFlightRequests += 1;
+  response.once('close', () => { inFlightRequests -= 1; });
+});
+server.on('upgrade', (_request, socket) => {
+  upgradedSockets.add(socket);
+  socket.once('close', () => upgradedSockets.delete(socket));
+});
+
 server.headersTimeout = 60_000;
 server.requestTimeout = 0;
 server.keepAliveTimeout = 65_000;
@@ -1162,10 +1178,26 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
     server.listen({ fd: inherited }, announce);
   }
 
-  for (const signal of ['SIGTERM', 'SIGINT']) {
-    process.on(signal, () => {
-      server.close(() => process.exit(0));
-      setTimeout(() => process.exit(0), 5000).unref();
-    });
-  }
+  // A restart must not cut a request short. The plan endpoints answer in a few
+  // seconds, and the old five second cap ended those mid-response, which nginx
+  // reported as a timeout. Under socket activation the listening socket stays
+  // open in systemd, so new connections queue for the next process while this
+  // one finishes what it has. Upgraded sockets are closed at once: the live
+  // feed reconnects by itself, and an open feed would otherwise hold the
+  // process until the cap.
+  let draining = false;
+  const drain = () => {
+    if (draining) return;
+    draining = true;
+    server.close();
+    server.closeIdleConnections?.();
+    for (const socket of upgradedSockets) socket.destroy();
+    const settle = setInterval(() => {
+      server.closeIdleConnections?.();
+      if (inFlightRequests === 0) process.exit(0);
+    }, 100);
+    settle.unref();
+    setTimeout(() => process.exit(0), DRAIN_LIMIT_MS).unref();
+  };
+  for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, drain);
 }
