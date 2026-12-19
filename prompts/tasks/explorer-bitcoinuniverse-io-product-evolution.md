@@ -1228,3 +1228,41 @@ Still blocked (external):
 - Backend RBF fix 94ae5512e needs a blue/green rollout on indexers-2.
 - Asset reads wait on backend-apis #279–#281.
 - PR #205 needs a required review.
+
+## Execution Handoff, 2026-12-19 (second pass: paste-to-track, address facts, cleanup)
+
+Live release: 96da5eff0 (branch feat/2026-12-18-explorer-premium-ui, pushed). The prompts CLAUDE.md and AGENTS.md were reread from the local clone (the GitHub API was rate-limited). Rule applied: no in-app inference, so all guidance is worked out from the data itself, with no AI model involved.
+
+Delivered and verified live (390 dark and 1440 light, 0 page errors, no overflow):
+- **Paste-to-track field** (`universe/track-address`, spec added):
+  - On the home closing band and the portfolio intro.
+  - Detects Bitcoin, Dogecoin or Zcash from the shape as you type and shows that chain's logo.
+  - Shows a plain error for anything else.
+  - "Try an example" fills in Satoshi's address, labelled "Example: Satoshi's address".
+- **One flow from paste to saved:**
+  1. Paste opens the address page.
+  2. Track opens portfolio setup with the address handed over in navigation state, not the URL.
+  3. Pick a passphrase ("Lock and continue").
+  4. The address arrives prefilled. Save.
+- **Address page:**
+  - Plain facts under the balance (`components/address/address-insights.ts`, spec added): Never spent, Empty now, Payment on the way, Last active.
+  - Plain address types (Legacy, Script, SegWit, Taproot), with the technical name on hover.
+  - "Coins held" replaces "List unspent outputs".
+  - Received is hidden when it equals the balance.
+- **Hero:**
+  - The duplicate chain chips are gone (the header network picker covers them).
+  - Protocol logos sit side by side on bordered tiles; they used to merge into a "CC" shape.
+- **Other fixes:**
+  - The New transactions chart ends on a round number, so its top labels no longer collide.
+  - Two leftover bottom paddings removed; the empty band under the footer on phones is gone.
+- **Plainer wording** in the "not saved" portfolio view and the passphrase step.
+
+Next candidates:
+- Wording on the portfolio Add step ("Detection runs locally…").
+- The "not saved" portfolio view loads slowly; it is no longer on the main path.
+- The Agents page uses generic icons and a curl-only quickstart.
+
+Still blocked (external):
+- Backend RBF 94ae5512e needs a blue/green rollout on indexers-2.
+- Asset reads wait on backend-apis #279–#281.
+- PR #205 needs a required review.
