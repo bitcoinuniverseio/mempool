@@ -453,3 +453,42 @@ h1 {
   color: var(--u-state-pending);
   background: var(--u-state-pending-surface);
 }
+
+// Plain facts under the balance: a glance, not a table to read.
+.address-insights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0.25rem 0 0;
+  order: 10;
+  padding: 0;
+
+  li {
+    align-items: center;
+    background: var(--u-surface-sunken);
+    border: 1px solid var(--u-border);
+    border-radius: var(--u-radius-pill);
+    color: var(--u-text-secondary);
+    display: inline-flex;
+    font-size: 0.85rem;
+    font-weight: 600;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 12px;
+    animation: insight-in var(--u-duration-base) var(--u-ease-out) both;
+
+    &:nth-child(2) { animation-delay: 60ms; }
+    &:nth-child(3) { animation-delay: 120ms; }
+
+    &[data-tone='good'] { background: var(--u-state-proven-surface); border-color: var(--u-state-proven-border); color: var(--u-state-proven); }
+    &[data-tone='pending'] { background: var(--u-state-pending-surface); border-color: var(--u-state-pending-border); color: var(--u-state-pending); }
+  }
+}
+
+@keyframes insight-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .address-insights li { animation: none; }
+}

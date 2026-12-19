@@ -399,7 +399,11 @@ export class OnboardingComponent implements OnInit {
   private material = '';
 
   ngOnInit(): void {
-    if (this.route?.snapshot.queryParamMap.get('mode') === 'ephemeral') {this.choose('ephemeral');}
+    if (this.route?.snapshot.queryParamMap.get('mode') === 'ephemeral') {this.choose('ephemeral');return;}
+    // "Save to my portfolio" hands the address over in navigation state, so
+    // it never appears in the URL and the person does not paste it twice.
+    const handed = typeof history !== 'undefined' ? (history.state as { address?: unknown } | null)?.address : undefined;
+    if (typeof handed === 'string' && addressContext(handed.trim()) !== null) {this.choose('address', handed.trim());}
   }
 
   protected choose(choice: EntryChoice, initialMaterial = ''): void {

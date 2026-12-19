@@ -30,18 +30,22 @@ import type {
     <div class="wrap">
       <header class="head">
         <p class="crumb">
-          <a [routerLink]="'/portfolio' | relativeUrl" i18n="@@universe.portfolio.ephemeral.back">Portfolio Intelligence</a>
+          <a [routerLink]="'/portfolio' | relativeUrl" i18n="@@universe.portfolio.ephemeral.back">Portfolio</a>
           <span> · </span>
-          <span i18n="@@universe.portfolio.ephemeral.mode">Ephemeral view - nothing is saved</span>
+          <span i18n="@@universe.portfolio.ephemeral.mode">Not saved yet</span>
         </p>
         <h1 class="address" i18n="@@universe.portfolio.ephemeral.address-title">Address portfolio</h1>
         <p class="mono">{{ session.valuesHidden() ? masked() : truncated() }}</p>
+        <a class="save-cta" [routerLink]="'/portfolio/new' | relativeUrl" [state]="{ address: address() }">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span i18n="@@universe.portfolio.ephemeral.save">Save to my portfolio</span>
+        </a>
       </header>
 
       @for (warning of warnings(); track $index) { <p role="note">{{ warning }}</p> }
       @if (failure(); as failure) {
         <p class="error" role="alert">{{ failure }}</p>
-        <a [routerLink]="'/portfolio' | relativeUrl" i18n="@@universe.portfolio.ephemeral.back-home">Back to Portfolio Intelligence</a>
+        <a [routerLink]="'/portfolio' | relativeUrl" i18n="@@universe.portfolio.ephemeral.back-home">Back to Portfolio</a>
       } @else if (summary(); as summary) {
         <section class="hero">
           <div>
@@ -108,18 +112,19 @@ import type {
           } @else {
             <p class="soft" i18n="@@universe.portfolio.ephemeral.no-activity">No recent activity is available for this address.</p>
           }
-          <p class="soft" i18n="@@universe.portfolio.ephemeral.save-hint">
-            Want this address tracked with labels, history, and a vault? <a [routerLink]="'/portfolio/new' | relativeUrl">Create a portfolio</a>.
-          </p>
         </section>
       } @else {
-        <p role="status" i18n="@@universe.portfolio.ephemeral.loading">Loading the address evidence…</p>
+        <p role="status" i18n="@@universe.portfolio.ephemeral.loading">Loading…</p>
       }
     </div>
   `,
   styles: [
     `
       .wrap { max-width: 960px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 18px; }
+      .save-cta { align-items: center; background: var(--u-brand); border-radius: 999px; color: var(--u-brand-contrast); display: inline-flex; font-weight: 600; gap: 6px; margin-top: 12px; min-height: 44px; padding: 0 18px; text-decoration: none; transition: transform .15s ease, background-color .15s ease; }
+      .save-cta:hover { background: var(--u-brand-hover); color: var(--u-brand-contrast); text-decoration: none; transform: translateY(-1px); }
+      .save-cta:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) { .save-cta { transition: none; transform: none !important; } }
       .crumb { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
       .address { margin: 4px 0 0; font-size: 18px; }
       .mono { font-family: monospace; font-size: 13px; word-break: break-all; }
@@ -154,7 +159,7 @@ export class EphemeralPortfolioComponent implements OnInit {
   readonly failure = this.failureSignal.asReadonly();
 
   private readonly destroyRef = inject(DestroyRef);
-  private readonly address = signal('');
+  protected readonly address = signal('');
   private readonly chain = signal('bitcoin');
 
   ngOnInit(): void {

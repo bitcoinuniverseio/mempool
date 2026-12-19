@@ -33,14 +33,6 @@
         </a>
       </div>
 
-      <ul class="hero-chains" aria-label="Chains">
-        <li *ngFor="let chain of chains; trackBy: trackByLabel">
-          <a class="chain-chip" [routerLink]="chain.link" [class.active]="chain.id === 'bitcoin'" [attr.aria-current]="chain.id === 'bitcoin' ? 'page' : null">
-            <img [src]="chain.logo" alt="" width="22" height="22" decoding="async">
-            <span>{{ chain.name }}</span>
-          </a>
-        </li>
-      </ul>
     </div>
 
     <!-- The product's one idea, drawn with live numbers: transactions wait,
@@ -106,7 +98,7 @@
           <span class="why-body">{{ item.body }}</span>
         </span>
         <span class="why-logos" *ngIf="item.logos" aria-hidden="true">
-          <img *ngFor="let l of item.logos" [src]="l.src" alt="" width="26" height="26" loading="lazy" [ngClass]="l.tile ? 'u-logo-tile-' + l.tile : ''">
+          <img *ngFor="let l of item.logos" [src]="l.src" alt="" width="26" height="26" loading="lazy" [ngClass]="l.tile ? 'tiled u-logo-tile-' + l.tile : ''">
         </span>
         <svg class="why-go" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>

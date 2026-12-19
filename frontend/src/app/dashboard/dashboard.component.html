@@ -198,10 +198,11 @@
     </div>
     <h2 id="closing-cta-title" i18n="dashboard.closing.title">Track any wallet. Free and private.</h2>
     <p i18n="dashboard.closing.sub">No account. Stays on your device.</p>
-    <div class="closing-actions">
-      <a class="closing-primary" [routerLink]="['/portfolio']" i18n="dashboard.closing.track">Track a wallet</a>
-      <a class="closing-ghost" [routerLink]="['/agents']" i18n="dashboard.closing.agents">Connect an AI agent</a>
-    </div>
+    <app-track-address class="closing-track"></app-track-address>
+    <a class="closing-agents" [routerLink]="['/agents']">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>
+      <span i18n="dashboard.closing.agents">Connect an AI agent</span>
+    </a>
   </section>
 </div>
 

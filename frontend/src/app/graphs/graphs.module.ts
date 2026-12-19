@@ -28,6 +28,7 @@ import { MempoolBlockComponent } from '@components/mempool-block/mempool-block.c
 import { PoolRankingComponent } from '@components/pool-ranking/pool-ranking.component';
 import { PoolComponent } from '@components/pool/pool.component';
 import { DashboardComponent } from '@app/dashboard/dashboard.component';
+import { TrackAddressComponent } from '@app/universe/track-address/track-address.component';
 import { CustomDashboardComponent } from '@components/custom-dashboard/custom-dashboard.component';
 import { MiningDashboardComponent } from '@components/mining-dashboard/mining-dashboard.component';
 import { AcceleratorDashboardComponent } from '@components/acceleration/accelerator-dashboard/accelerator-dashboard.component';
@@ -114,6 +115,7 @@ import { AsmStylerPipe } from '@app/shared/pipes/asm-styler/asm-styler.pipe';
     BookmarkButtonComponent,
     UtxoReconstructionComponent,
     ProtocolStripComponent,
+    TrackAddressComponent,
     NgxEchartsModule.forRoot({
       echarts: () => import('@app/graphs/echarts').then(m => m.echarts),
     })

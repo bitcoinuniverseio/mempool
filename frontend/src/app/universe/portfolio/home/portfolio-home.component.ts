@@ -9,11 +9,12 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { Router, RouterLink } from '@angular/router';
 import { PortfoliosStore } from '../stores/portfolios.store';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TrackAddressComponent } from '@app/universe/track-address/track-address.component';
 
 @Component({
   selector: 'app-portfolio-home',
   standalone: true,
-  imports: [RelativeUrlPipe, RouterLink],
+  imports: [RelativeUrlPipe, RouterLink, TrackAddressComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="home">
@@ -47,10 +48,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   <span i18n="@@universe.portfolio.home.perk-free">No account. Free.</span>
                 </li>
               </ul>
-              <div class="actions">
-                <a class="primary" [routerLink]="'/portfolio/new' | relativeUrl" i18n="@@universe.portfolio.home.get-started">Get started</a>
-                <a [routerLink]="'/portfolio/new' | relativeUrl" [queryParams]="{ mode: 'ephemeral' }" i18n="@@universe.portfolio.home.lookup">Look up one address</a>
-              </div>
+              <app-track-address class="intro-track"></app-track-address>
+              <a class="more-ways" [routerLink]="'/portfolio/new' | relativeUrl" i18n="@@universe.portfolio.home.more-ways">More ways to add a wallet</a>
             </div>
 
             <figure class="preview" aria-label="Sample portfolio preview" i18n-aria-label="@@universe.portfolio.home.sample-aria">
@@ -149,6 +148,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       .rows img { border-radius: 50%; }
       .rows b { font-variant-numeric: tabular-nums; font-weight: 600; }
       .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+      .intro-track { margin: 22px 0 0; max-width: 520px; }
+      .intro-track ::ng-deep .track-hint { text-align: left; padding-left: 18px; }
+      a.more-ways { border: 0; padding: 0 0 0 18px; min-height: 32px; color: var(--u-text-secondary); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+      a.more-ways:hover { color: var(--u-brand); transform: none; }
       a { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--u-border-strong); color: var(--u-text-primary); min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; transition: transform .15s ease; }
       a:hover { transform: translateY(-1px); text-decoration: none; }
       a.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; font-weight: 600; }

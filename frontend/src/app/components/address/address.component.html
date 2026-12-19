@@ -40,6 +40,18 @@
         <div><dt i18n="address.type">Type</dt><dd><span class="badge badge-primary"><app-address-type [address]="addressTypeInfo"></app-address-type></span></dd></div>
         <div *ngIf="chainStats.funded_txo_sum"><dt i18n="address.received">Received</dt><dd><app-amount [satoshis]="chainStats.funded_txo_sum" [noFiat]="true" digitsInfo="1.0-4"></app-amount></dd></div>
       </dl>
+      <ul class="address-insights" *ngIf="insights.length" aria-label="At a glance" i18n-aria-label="address.insights">
+        <li *ngFor="let i of insights; trackBy: trackInsight" [attr.data-tone]="i.tone">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" [ngSwitch]="i.icon">
+            <path *ngSwitchCase="'hold'" d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>
+            <path *ngSwitchCase="'empty'" d="M4 12h16"/>
+            <path *ngSwitchCase="'pending'" d="M12 5v14M6 13l6 6 6-6"/>
+            <path *ngSwitchCase="'clock'" d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/>
+            <path *ngSwitchDefault d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4"/>
+          </svg>
+          {{ i.text }}
+        </li>
+      </ul>
       <a class="btn btn-primary address-hero-cta" *ngIf="network === ''" [routerLink]="['/portfolio', 'bitcoin', 'mainnet', addressString]">
         <fa-icon [icon]="['fas', 'plus']" [fixedWidth]="true" aria-hidden="true"></fa-icon> <span i18n="address.track">Track</span>
       </a>
@@ -172,7 +184,7 @@
         title="Rebuild this address's outputs from a second, independent source">Verify outputs</button>
     </div>
     <details class="address-tools" *ngIf="address && !address.is_pubkey && reconstructionOffered" [open]="utxoSourceState === 'complete'">
-      <summary><fa-icon [icon]="['fas', 'list']" [fixedWidth]="true" aria-hidden="true"></fa-icon> <span i18n="address.list-outputs">List unspent outputs</span></summary>
+      <summary><fa-icon [icon]="['fas', 'list']" [fixedWidth]="true" aria-hidden="true"></fa-icon> <span i18n="address.list-outputs">Coins held</span></summary>
       <app-utxo-reconstruction [address]="address.address" [nativeSourceState]="utxoSourceState"></app-utxo-reconstruction>
     </details>
 

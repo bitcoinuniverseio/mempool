@@ -126,45 +126,6 @@
   .cta { justify-content: center; }
 }
 
-.hero-chains {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--u-space-2);
-  list-style: none;
-  margin: var(--u-space-5) 0 0;
-  padding: 0;
-}
-
-.chain-chip {
-  align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
-  box-shadow: var(--u-shadow-sm);
-  color: var(--u-text-primary);
-  display: inline-flex;
-  font-size: var(--u-text-sm);
-  font-weight: var(--u-weight-semibold);
-  gap: var(--u-space-2);
-  min-height: var(--u-touch-target);
-  padding: 0 var(--u-space-4) 0 var(--u-space-2);
-  text-decoration: none;
-  transition: border-color var(--u-duration-fast), transform var(--u-duration-fast) var(--u-ease-out), box-shadow var(--u-duration-fast);
-
-  img { border-radius: 50%; height: 26px; width: 26px; }
-
-  &:hover,
-  &:focus-visible {
-    border-color: var(--u-brand-border);
-    box-shadow: var(--u-shadow-md);
-    color: var(--u-text-primary);
-    text-decoration: none;
-    transform: translateY(-1px);
-  }
-
-  &.active { border-color: var(--u-brand); }
-}
-
 .hero-try {
   align-items: center;
   display: flex;
@@ -502,7 +463,10 @@ a.flow-stage:hover .forming, a.flow-stage:focus-visible .forming { border-color:
     transition: transform 0.18s ease;
   }
   img + img { margin-left: -8px; }
-  img.u-logo-tile-dark, img.u-logo-tile-light { padding: 3px; }
+  // Protocol marks are app-icon squares on a plate: set them side by side,
+  // never stacked, so each one stays readable.
+  img.tiled { border-radius: 8px; padding: 4px; }
+  img.tiled + img.tiled { margin-left: 5px; }
 }
 .why-card:hover .why-logos img, .why-card:focus-visible .why-logos img { transform: translateY(-2px); }
 .why-card:hover .why-logos img + img { transition-delay: 40ms; }
@@ -528,11 +492,11 @@ a.flow-stage:hover .forming, a.flow-stage:focus-visible .forming { border-color:
   .live-dot, .drop, .cell, .settled li.newest, .stat-loading { animation: none; }
   .drop { opacity: 1; transform: translateX(calc(var(--i) * 40%)); }
   .cell { opacity: 1; }
-  .why-card, .why-go, .cta, .cta svg, .chain-chip, .settled-block { transition: none; }
+  .why-card, .why-go, .cta, .cta svg, .settled-block { transition: none; }
   .why-card:hover, .why-card:focus-visible, .cta:hover, .cta:focus-visible { transform: none; }
 }
 
-// Placed last so it wins over the base .hero-try and .hero-chains rules.
+// Placed last so it wins over the base .hero-try rules.
 @media (max-width: 479px) {
   // One swipeable row of examples instead of two wrapped lines.
   .hero-try {
@@ -545,6 +509,4 @@ a.flow-stage:hover .forming, a.flow-stage:focus-visible .forming { border-color:
     &::-webkit-scrollbar { display: none; }
   }
   .try-chip { flex: none; scroll-snap-align: start; white-space: nowrap; }
-  .hero-chains { flex-wrap: nowrap; margin-top: var(--u-space-4); }
-  .chain-chip { padding-right: var(--u-space-3); }
 }

@@ -257,8 +257,11 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
           if (this.outlierCappingEnabled && value.max >= (this.medianVbytesPerSecond * OUTLIERS_MEDIAN_MULTIPLIER)) {
             cappedMax = Math.round(this.medianVbytesPerSecond * OUTLIERS_MEDIAN_MULTIPLIER);
           }
-          // always show the clearing rate line, plus a small margin
-          return Math.max(1800, cappedMax);
+          // always show the clearing rate line, plus a small margin, and end
+          // on a round number so the top label never sits on a grid label.
+          const top = Math.max(1800, cappedMax);
+          const step = Math.pow(10, Math.floor(Math.log10(top)));
+          return Math.ceil(top / step) * step;
         },
         type: 'value',
         axisLabel: {

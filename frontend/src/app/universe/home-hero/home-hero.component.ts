@@ -21,24 +21,11 @@ interface HeroStats {
   readonly settled: readonly SettledBlock[];
 }
 
-export interface HeroChain {
-  readonly id: 'bitcoin' | 'dogecoin' | 'zcash';
-  readonly name: string;
-  readonly logo: string;
-  readonly link: string;
-}
-
 export interface HeroExample {
   readonly label: string;
   readonly link: string;
   readonly kind: 'block' | 'tx' | 'address' | 'asset';
 }
-
-export const HERO_CHAINS: readonly HeroChain[] = [
-  { id: 'bitcoin', name: 'Bitcoin', logo: '/resources/universe/chains/bitcoin.svg', link: '/' },
-  { id: 'dogecoin', name: 'Dogecoin', logo: '/resources/universe/chains/dogecoin.png', link: '/dogecoin' },
-  { id: 'zcash', name: 'Zcash', logo: '/resources/universe/chains/zcash.png', link: '/zcash' },
-];
 
 export const HERO_EXAMPLES: readonly HeroExample[] = [
   { label: 'Genesis block', link: '/block/000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f', kind: 'block' },
@@ -92,7 +79,7 @@ export const HERO_WHY: readonly HeroWhy[] = [
 
 /**
  * The first thing a visitor sees on the home page: what this is, the four
- * numbers people come for, the chains it covers and one-click examples.
+ * numbers people come for and one-click examples.
  */
 @Component({
   selector: 'app-home-hero',
@@ -103,7 +90,6 @@ export const HERO_WHY: readonly HeroWhy[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeHeroComponent implements OnInit {
-  readonly chains = HERO_CHAINS;
   readonly examples = HERO_EXAMPLES;
   readonly why = HERO_WHY;
   stats$: Observable<HeroStats>;
