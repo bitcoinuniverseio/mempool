@@ -650,19 +650,81 @@ class BlocksRepository {
    * @asyncSafe
    */
   public async $getBlockStats(blockCount: number): Promise<any> {
+    if (!Number.isSafeInteger(blockCount) || blockCount < 1) {
+      throw new RangeError('blockCount must be a positive integer');
+    }
     try {
-      // We need to use a subquery
       const query = `
-        SELECT MIN(height) as startBlock, MAX(height) as endBlock, SUM(reward) as totalReward, SUM(fees) as totalFee, SUM(tx_count) as totalTx
+        SELECT
+          MIN(height) as startBlock,
+          MAX(height) as endBlock,
+          COUNT(*) as blockCount,
+          SUM(reward) as totalReward,
+          SUM(fees) as totalFee,
+          SUM(tx_count) as totalTx
         FROM
           (SELECT height, reward, fees, tx_count FROM blocks
           WHERE stale = 0
-          ORDER by height DESC
+          ORDER BY height DESC
           LIMIT ?) as sub`;
 
       const [rows]: any = await DB.query(query, [blockCount]);
-
-      return rows[0];
+      const row = rows?.[0];
+      if (!row || !row.blockCount) {
+        return row;
+      }
+      const startBlock = Number(row.startBlock);
+      const endBlock = Number(row.endBlock);
+      const actualCount = Number(row.blockCount);
+      const expectedSpan = endBlock - startBlock + 1;
+      if (expectedSpan > actualCount) {
+        // The blocks table has a historical gap (for example block 0 plus a recent
+        // indexed tail). Re-query strictly over the contiguous tail from tip so
+        // startBlock is never fabricated as 0 over a sparse window.
+        const contiguousQuery = `
+          SELECT height, reward, fees, tx_count
+          FROM blocks
+          WHERE stale = 0
+          ORDER BY height DESC
+          LIMIT ?`;
+        const [ordered]: any = await DB.query(contiguousQuery, [blockCount]);
+        if (Array.isArray(ordered) && ordered.length > 0) {
+          let prevHeight = Number(ordered[0].height);
+          let contiguousStart = prevHeight;
+          let contiguousCount = 0;
+          let totalReward = 0;
+          let totalFee = 0;
+          let totalTx = 0;
+          for (const item of ordered) {
+            const h = Number(item.height);
+            if (contiguousCount > 0 && h !== prevHeight - 1) {
+              break;
+            }
+            contiguousStart = h;
+            prevHeight = h;
+            contiguousCount += 1;
+            totalReward += Number(item.reward ?? 0);
+            totalFee += Number(item.fees ?? 0);
+            totalTx += Number(item.tx_count ?? 0);
+          }
+          return {
+            startBlock: contiguousStart,
+            endBlock: Number(ordered[0].height),
+            totalReward,
+            totalFee,
+            totalTx,
+            actualBlockCount: contiguousCount,
+            requestedBlockCount: blockCount,
+            contiguous: contiguousCount === blockCount,
+          };
+        }
+      }
+      return {
+        ...row,
+        actualBlockCount: actualCount,
+        requestedBlockCount: blockCount,
+        contiguous: expectedSpan === actualCount && actualCount === blockCount,
+      };
     } catch (e) {
       logger.err('Cannot generate reward stats. Reason: ' + (e instanceof Error ? e.message : e));
       throw e;
@@ -834,13 +896,13 @@ class BlocksRepository {
       let query = `SELECT
         CAST(AVG(height) as INT) as avgHeight,
         CAST(AVG(UNIX_TIMESTAMP(blockTimestamp)) as INT) as timestamp,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[0]')) as INT) as avgFee_0,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[1]')) as INT) as avgFee_10,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[2]')) as INT) as avgFee_25,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[3]')) as INT) as avgFee_50,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[4]')) as INT) as avgFee_75,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[5]')) as INT) as avgFee_90,
-        CAST(AVG(JSON_EXTRACT(fee_span, '$[6]')) as INT) as avgFee_100
+        ROUND(AVG(CAST(JSON_EXTRACT(fee_span, '$[0]') AS DOUBLE)), 4) as avgFee_0,
+        ROUND(AVG(CAST(JSON_EXTRACT(fee_span, '$[1]') AS DOUBLE)), 4) as avgFee_10,
+        ROUND(AVG(CAST(JSON_EXTRACT(fee_span, '$[2]') AS DOUBLE)), 4) as avgFee_25,
+        ROUND(AVG(CAST(JSON_EXTRACT(fee_span, '$[3]') AS DOUBLE)), 4) as avgFee_50,
+        ROUND(AVG(CAST(JSON_EXTRACT(fee_span, '$[4]') AS DOUBLE)), 4) as avgFee_75,
+        ROUND(AVG(CAST(JSON_EXTRACT(fee_span, '$[5]') AS DOUBLE)), 4) as avgFee_90,
+        ROUND(AVG(CAST(JSON_EXTRACT(fee_span, '$[6]') AS DOUBLE)), 4) as avgFee_100
       FROM blocks
       WHERE stale = 0`;
 

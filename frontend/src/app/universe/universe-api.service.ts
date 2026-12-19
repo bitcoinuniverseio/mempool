@@ -83,6 +83,9 @@ import {
   BlockAssetActivitySummary,
   BlockAssetEventQuery,
   BlockAssetEventsPage,
+  OutpointVerdictDocument,
+  TransferReceiptDocument,
+  PoolFeePolicyReport,
 } from '@app/universe/universe.types';
 import {
   BumpPlan,
@@ -1309,6 +1312,35 @@ export class UniverseApiService {
   getWildkinBraids$(): Observable<{ braids: WildkinBraidCeremony[]; total: number }> {
     return this.httpClient.get<{ braids: WildkinBraidCeremony[]; total: number }>(
       this.backendBase + '/api/v1/wildkin/braids'
+    );
+  }
+
+  getOutpointVerdict$(
+    txid: string,
+    vout: number,
+    chain: ExplorerChain | string = 'bitcoin',
+  ): Observable<OutpointVerdictDocument> {
+    const network = this.chainNetwork(chain);
+    const params = new URLSearchParams({ chain, network });
+    return this.httpClient.get<OutpointVerdictDocument>(
+      this.apiBaseUrl + '/api/v1/universe/outpoints/' + encodeURIComponent(txid) + '/' + encodeURIComponent(String(vout)) + '/verdict?' + params.toString(),
+    );
+  }
+
+  getTransferReceipt$(
+    txid: string,
+    chain: ExplorerChain | string = 'bitcoin',
+  ): Observable<TransferReceiptDocument> {
+    const network = this.chainNetwork(chain);
+    const params = new URLSearchParams({ chain, network });
+    return this.httpClient.get<TransferReceiptDocument>(
+      this.apiBaseUrl + '/api/v1/universe/receipt/' + encodeURIComponent(txid) + '?' + params.toString(),
+    );
+  }
+
+  getPoolFeePolicies$(window: '144' | '24h' | '7d' = '144'): Observable<PoolFeePolicyReport> {
+    return this.httpClient.get<PoolFeePolicyReport>(
+      this.backendBase + '/api/v1/mining/pool-fee-policies?window=' + encodeURIComponent(window),
     );
   }
 }

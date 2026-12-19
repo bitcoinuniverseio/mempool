@@ -150,6 +150,14 @@ export const masterPageRoutes: Routes = [
         data: { networks: ['bitcoin'] },
       },
       {
+        path: 'receipt',
+        loadComponent: () => import('@app/universe/receipt/transfer-receipt.component').then(m => m.TransferReceiptComponent),
+      },
+      {
+        path: 'receipt/:txid',
+        loadComponent: () => import('@app/universe/receipt/transfer-receipt.component').then(m => m.TransferReceiptComponent),
+      },
+      {
         path: 'dogecoin',
         loadChildren: () => import('@app/universe/multichain-explorer/multichain-explorer.module').then(m => m.MultichainExplorerModule),
         data: { networks: ['bitcoin'], chain: 'dogecoin' },

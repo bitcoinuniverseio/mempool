@@ -11,6 +11,7 @@ import PricesRepository from '../../repositories/PricesRepository';
 import AccelerationRepository from '../../repositories/AccelerationRepository';
 import accelerationApi from '../services/acceleration';
 import { handleError } from '../../utils/api';
+import { computePoolFeePolicies } from './pool-fee-policies';
 
 class MiningRoutes {
   public initRoutes(app: Application) {
@@ -25,6 +26,7 @@ class MiningRoutes {
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/reward-stats/:blockCount', this.$getRewardStats)
+      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-fee-policies', this.$getPoolFeePolicies)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees/:interval', this.$getHistoricalBlockFees)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/fees', this.$getBlockFeesTimespan)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/blocks/rewards/:interval', this.$getHistoricalBlockRewards)
@@ -303,12 +305,52 @@ class MiningRoutes {
   }
 
   private async $getRewardStats(req: Request, res: Response) {
+    const rawCount = req.params.blockCount;
+    if (typeof rawCount !== 'string' || !/^[1-9][0-9]{0,6}$/.test(rawCount)) {
+      handleError(req, res, 400, 'blockCount must be a positive integer');
+      return;
+    }
+    const blockCount = Number(rawCount);
+    if (!Number.isSafeInteger(blockCount) || blockCount < 1) {
+      handleError(req, res, 400, 'blockCount must be a positive integer');
+      return;
+    }
     try {
-      const response = await mining.$getRewardStats(parseInt(req.params.blockCount, 10));
+      const response = await mining.$getRewardStats(blockCount);
+      if (response && (response as any).contiguous === false) {
+        res.status(400).json({
+          error: 'block-count-exceeds-contiguous-history',
+          message: `Requested ${blockCount} blocks exceeds contiguous indexed history (${(response as any).actualBlockCount} blocks from ${(response as any).startBlock} to ${(response as any).endBlock}).`,
+          requestedBlockCount: blockCount,
+          maxContiguousBlockCount: (response as any).actualBlockCount,
+          oldestContiguousHeight: (response as any).startBlock,
+          tipHeight: (response as any).endBlock,
+        });
+        return;
+      }
       res.setHeader('Expires', new Date(Date.now() + 1000 * 60).toUTCString());
       res.json(response);
     } catch (e) {
       handleError(req, res, 500, 'Failed to get reward stats');
+    }
+  }
+
+  private async $getPoolFeePolicies(req: Request, res: Response) {
+    const rawWindow = typeof req.query.window === 'string' ? req.query.window.trim().toLowerCase() : '144';
+    const windowBlocks =
+      rawWindow === '144' || rawWindow === '24h' ? 144
+      : rawWindow === '7d' || rawWindow === '1008' ? 1008
+      : null;
+    if (windowBlocks === null) {
+      handleError(req, res, 400, 'window must be 144, 24h, 7d, or 1008');
+      return;
+    }
+    try {
+      const result = await computePoolFeePolicies(windowBlocks);
+      res.header('Cache-Control', 'public, max-age=60');
+      res.json(result);
+    } catch (e) {
+      handleError(req, res, 500, 'Failed to compute empirical pool fee policies');
     }
   }
 

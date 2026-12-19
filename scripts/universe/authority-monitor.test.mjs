@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  CorrelatedAuthorityMonitor,
+  evaluateSyntheticProbe,
+  sanitizeAlertPayload,
+} from './authority-monitor.mjs';
+
+test('deduplicates 20 correlated protocol failures sharing (chain, rootDependency, epoch) into 1 incident after 2 windows', () => {
+  const monitor = new CorrelatedAuthorityMonitor({ openThreshold: 2, closeThreshold: 2 });
+  const makeCorrelatedBatch = () =>
+    Array.from({ length: 20 }, (_, i) => ({
+      chain: 'bitcoin',
+      protocol: `proto_${i + 1}`,
+      rootDependency: 'ord-full-dest-b',
+      epoch: '980812',
+      nodeHealthy: true,
+      feedHttpStatus: 502,
+      nodeTipHeight: 980812,
+      authorityCheckpoint: { height: 980441, hash: '0'.repeat(64) },
+      maxLagBlocks: 6,
+    }));
+
+  // Poll 1: transient window -> pending only, zero opened incidents
+  const w1 = monitor.ingestPollWindow(makeCorrelatedBatch(), '2026-12-19T16:00:00Z');
+  assert.equal(w1.opened.length, 0);
+  assert.equal(w1.active.length, 0);
+  assert.equal(w1.pending.length, 1);
+  assert.equal(w1.pending[0].affectedProtocols.length, 20);
+
+  // Poll 2: sustained divergence -> opens exactly 1 deduplicated incident
+  const w2 = monitor.ingestPollWindow(makeCorrelatedBatch(), '2026-12-19T16:01:00Z');
+  assert.equal(w2.opened.length, 1);
+  assert.equal(w2.active.length, 1);
+  assert.equal(w2.opened[0].affectedProtocols.length, 20);
+  assert.equal(w2.opened[0].rootDependency, 'ord-full-dest-b');
+});
+
+test('keeps independent root dependencies as distinct incidents and closes only after 2 consecutive healthy windows', () => {
+  const monitor = new CorrelatedAuthorityMonitor({ openThreshold: 2, closeThreshold: 2 });
+  const twoRoots = [
+    {
+      chain: 'bitcoin',
+      protocol: 'atomicals_nft',
+      rootDependency: 'atomicals-electrumx-8081',
+      epoch: '969052',
+      nodeHealthy: true,
+      feedHttpStatus: 502,
+      authorityCheckpoint: {
+        height: 969052,
+        hash: 'a45140afb7f4c1f0fd02df7440a9b52cd9ffb4a5345f6c6ecf8abac240a846a7',
+      },
+    },
+    {
+      chain: 'dogecoin',
+      protocol: 'tap_doge',
+      rootDependency: 'tap-doge-replay',
+      epoch: '5626925',
+      nodeHealthy: true,
+      feedConfigured: false,
+    },
+  ];
+
+  monitor.ingestPollWindow(twoRoots, '2026-12-19T16:00:00Z');
+  const w2 = monitor.ingestPollWindow(twoRoots, '2026-12-19T16:01:00Z');
+  assert.equal(w2.opened.length, 2);
+  assert.equal(w2.active.length, 2);
+
+  // One healthy poll must NOT close the incidents yet
+  const w3 = monitor.ingestPollWindow([], '2026-12-19T16:02:00Z');
+  assert.equal(w3.resolved.length, 0);
+  assert.equal(w3.active.length, 2);
+
+  // Second consecutive healthy poll closes both cleanly
+  const w4 = monitor.ingestPollWindow([], '2026-12-19T16:03:00Z');
+  assert.equal(w4.resolved.length, 2);
+  assert.equal(w4.active.length, 0);
+});
+
+test('transient 1-window flicker clears without paging', () => {
+  const monitor = new CorrelatedAuthorityMonitor({ openThreshold: 2, closeThreshold: 2 });
+  const w1 = monitor.ingestPollWindow(
+    [
+      {
+        chain: 'bitcoin',
+        protocol: 'stamps',
+        rootDependency: 'index-stamps',
+        epoch: '980812',
+        nodeHealthy: true,
+        feedHttpStatus: 502,
+      },
+    ],
+    '2026-12-19T16:00:00Z',
+  );
+  assert.equal(w1.opened.length, 0);
+  assert.equal(w1.pending.length, 1);
+
+  const w2 = monitor.ingestPollWindow([], '2026-12-19T16:01:00Z');
+  assert.equal(w2.opened.length, 0);
+  assert.equal(w2.active.length, 0);
+  assert.equal(w2.pending.length, 0);
+});
+
+test('detects cache drift, false-empty positive control, and strips sensitive data', () => {
+  const signals = evaluateSyntheticProbe({
+    chain: 'bitcoin',
+    protocol: 'runes',
+    rootDependency: 'ord-runes',
+    epoch: '980812',
+    nodeHealthy: true,
+    nodeTipHeight: 980812,
+    authorityCheckpoint: { height: 980812, hash: '0'.repeat(64) },
+    publicCachedCheckpoint: { height: 980805, hash: '0'.repeat(64) },
+    maxCacheDriftBlocks: 2,
+    positiveControl: { expectedNonEmpty: true, observedCount: 0, markedIncomplete: false },
+  });
+  const kinds = signals.map((s) => s.kind);
+  assert.ok(kinds.includes('cache-drift'));
+  assert.ok(kinds.includes('false-empty-control'));
+
+  const sanitized = sanitizeAlertPayload({
+    detail: 'Saw address bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh in message',
+    bearerToken: 'secret-should-drop',
+    customerEmail: 'nope@example.com',
+    safeCount: 3,
+  });
+  assert.equal(sanitized.bearerToken, undefined);
+  assert.equal(sanitized.customerEmail, undefined);
+  assert.equal(sanitized.safeCount, 3);
+  assert.ok(!sanitized.detail.includes('bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh'));
+  assert.ok(sanitized.detail.includes('[REDACTED_ADDR]'));
+});
