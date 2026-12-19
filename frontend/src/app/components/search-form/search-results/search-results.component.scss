@@ -181,7 +181,7 @@
 .la-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .la-title { font-size: var(--u-text-xs); color: var(--u-text-secondary); font-weight: var(--u-weight-semibold); }
 .la-value { font-size: 1.35rem; font-weight: var(--u-weight-bold); letter-spacing: -0.01em; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.la-detail { font-size: var(--u-text-xs); color: var(--u-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.la-detail { font-size: var(--u-text-xs); color: var(--u-text-secondary); line-height: 1.35; }
 .la-go { flex: none; color: var(--u-brand); }
 
 .ask-row {

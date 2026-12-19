@@ -3,7 +3,7 @@
     <h1 i18n="shared.address">Address</h1>
     <div class="tx-link" *ngIf="addressString">
       <app-truncate [text]="addressString" [lastChars]="8" [link]="['/address/' | relativeUrl, addressString]">
-        <span class="qr-control">
+        <ng-container *ngIf="addressFailure !== 'invalid-address'"><span class="qr-control">
           <button type="button" class="qrSpan" [attr.aria-label]="qrButtonLabel" aria-controls="address-qr-code"
             [attr.aria-expanded]="showQR" [disabled]="!addressString" (click)="toggleQr()">
             <fa-icon [icon]="['fas', 'qrcode']" [fixedWidth]="true" [style.font-size]="isMobile ? '18px' : '15px'" aria-hidden="true"></fa-icon>
@@ -11,8 +11,8 @@
           <div id="address-qr-code" class="qr-wrapper" [hidden]="!showQR" role="img" aria-label="QR code for this address">
             <app-qrcode [size]="200" [data]="addressString"></app-qrcode>
           </div>
-        </span>
-        <app-clipboard [text]="addressString" [size]="isMobile ? 'large' : 'normal'"></app-clipboard>
+        </span></ng-container>
+        <app-clipboard *ngIf="addressFailure !== 'invalid-address'" [text]="addressString" [size]="isMobile ? 'large' : 'normal'"></app-clipboard>
       </app-truncate>
     </div>
     <app-universe-bookmark-button

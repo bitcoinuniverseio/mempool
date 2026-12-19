@@ -29,9 +29,13 @@
       </p>
     </div>
 
-    <div *ngSwitchCase="'missing'" class="panel state-panel">
+    <div *ngSwitchCase="'missing'" class="panel state-panel state-missing">
+      <span class="state-ico" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8.5 11h5"/></svg>
+      </span>
       <h2 i18n="universe.rune.missing-title">No such rune</h2>
       <p>{{ statusMessage(state.result?.status) }}</p>
+      <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/protocols' | relativeUrl, 'runes']" i18n="universe.rune.browse">Browse Runes</a>
       <p class="asof" *ngIf="state.result?.checkpoint as checkpoint">
         <ng-container i18n="universe.rune.asof">As of block {{ checkpoint.heightAtomic }}</ng-container>
       </p>
