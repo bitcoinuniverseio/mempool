@@ -10,7 +10,7 @@ import { ORACLE_SAMPLE } from './oracle-verification-sample';
  template:`<section class="card p-4 my-4">
  <h2 class="h5">Verify Public Oracle Signatures</h2>
  <p class="small text-muted">Check that an oracle really signed an announcement and outcome.</p>
- <p class="small text-muted">Set protocol_revision to dlcspecs-tagged-v0 or rust-dlc-legacy-sha256.</p>
+ <p class="small text-muted">Works with standard and older contract files.</p>
  <label for="dlc-announcement-json">Signed Announcement JSON</label>
  <textarea id="dlc-announcement-json" class="form-control font-monospace mb-3" rows="8" [(ngModel)]="announcementInput" (ngModelChange)="edited()" spellcheck="false"></textarea>
  <label for="dlc-attestation-json">Attestation JSON (uses the announcement above)</label>

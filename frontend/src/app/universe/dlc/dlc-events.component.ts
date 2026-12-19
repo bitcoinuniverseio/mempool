@@ -28,8 +28,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a class="nav-link" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
           <a class="nav-link active" [routerLink]="'/contracts/dlc/events' | relativeUrl">Events</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Contract Inspector</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Regtest Simulator</a>
+          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Try it</a>
         </nav>
       </header>
 

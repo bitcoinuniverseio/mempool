@@ -35,7 +35,7 @@ export class ZcashPrivacyComponent implements OnInit, OnDestroy {
     private seo: SeoService,
     private network: StateService,
   ) {
-    this.seo.setTitle('Zcash Privacy Observatory');
+    this.seo.setTitle('Zcash privacy');
   }
 
   ngOnInit(): void {

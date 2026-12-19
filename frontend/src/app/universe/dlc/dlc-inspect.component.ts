@@ -18,7 +18,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">DLC Contract Inspector</h1>
+          <h1 class="m-0">Check a contract</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Check that a contract's collateral and payouts add up.
@@ -28,8 +28,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a class="nav-link" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/events' | relativeUrl">Events</a>
-          <a class="nav-link active" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Contract Inspector</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Regtest Simulator</a>
+          <a class="nav-link active" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Try it</a>
         </nav>
       </header>
 

@@ -29,7 +29,7 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
   imports: [CommonModule,FormsModule,RouterModule,RelativeUrlPipe], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <h1>{{ kind === 'statechain' ? 'Check a statechain transfer' : 'CoinSwap Package Inspector' }}</h1>
+      <h1>{{ kind === 'statechain' ? 'Check a statechain transfer' : 'Check a CoinSwap' }}</h1>
       <p>Check signed Bitcoin transactions against our own node.</p>
       <nav class="nav nav-pills gap-2 mb-4">
         <a class="nav-link" [routerLink]="'/offchain/utxo' | relativeUrl">Overview</a>

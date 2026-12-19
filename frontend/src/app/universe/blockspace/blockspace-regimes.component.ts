@@ -15,7 +15,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Fee and Demand Regimes</h1>
+          <h1 class="m-0">Fee trends</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Past periods of high, low and changing fees.

@@ -18,15 +18,15 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
       <header class="page-header mb-4">
         <h1>Ark providers</h1>
-        <p class="text-muted">Registered Ark service providers with signed manifests, round frequency, and exit policies.</p>
+        <p class="text-muted">Ark services we know about.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Verify Anchor</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Translate Dialect</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Encrypted Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Unilateral Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit Simulator</a>
-          <a class="nav-link active" [routerLink]="'/ark/providers' | relativeUrl">ASP Registry</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
+          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
+          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
+          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
+          <a class="nav-link active" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
         </nav>
       </header>
 

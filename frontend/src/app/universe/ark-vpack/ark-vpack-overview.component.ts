@@ -18,7 +18,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Ark backups and exits</h1>
+          <h1 class="m-0">Ark backups</h1>
           <span class="badge bg-secondary" *ngIf="overview">
             {{ overview.active_providers_count }} Registered ASPs
           </span>
@@ -29,12 +29,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Verify Anchor</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Translate Dialect</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Encrypted Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Unilateral Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit Simulator</a>
-          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">ASP Registry</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
+          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
+          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
+          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
+          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
         </nav>
       </header>
 
@@ -54,21 +54,21 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Registered ASPs</div>
+            <div class="text-muted small">Providers</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.active_providers_count }}</div>
             <div class="small text-muted mt-1">{{ overview.registry_status || 'Source status not supplied' }}</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Observed anchor outputs</div>
+            <div class="text-muted small">Anchors seen</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.recent_verified_anchors }}</div>
             <div class="small text-info mt-1">Successful owned-source reads</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Portability Dialects</div>
+            <div class="text-muted small">Formats</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.supported_implementations.length }}</div>
             <div class="small text-muted mt-1">Pinned native codecs</div>
           </div>

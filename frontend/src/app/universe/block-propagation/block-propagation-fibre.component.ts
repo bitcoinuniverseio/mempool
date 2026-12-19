@@ -11,7 +11,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   selector: 'app-block-propagation-fibre', standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-  <div class="container-xl py-4"><h1 class="h2 mb-3">FIBRE Relay Observations</h1><nav class="nav nav-pills flex-wrap gap-2 mb-4">
+  <div class="container-xl py-4"><h1 class="h2 mb-3">Fast block relay</h1><nav class="nav nav-pills flex-wrap gap-2 mb-4">
 <a class="nav-link" [routerLink]="'/network/blocks' | relativeUrl">Overview</a>
 <a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live Propagation</a>
 <a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact Blocks</a>

@@ -15,12 +15,12 @@ import { rawTransactionId } from '../private-submission/submission-validation';
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
-        <h1>DLC Regtest Simulator</h1>
+        <h1>Try a contract</h1>
         <p>Run a test contract from start to finish.</p>
         <nav class="nav nav-pills flex-wrap gap-2">
           <a class="nav-link" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Contract Inspector</a>
+          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
         </nav>
       </header>
       <section class="card p-4 mb-4">

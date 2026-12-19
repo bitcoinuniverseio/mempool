@@ -20,7 +20,7 @@ export function checkedVtxo(value: unknown, id: string, network: string): ArkVtx
   return v;
 }
 @Component({ selector: 'app-ark-vtxo-detail', standalone: true, imports: [RelativeUrlPipe, CommonModule, RouterModule], changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div class="container-xl py-4"><a [routerLink]="'/ark/vpack' | relativeUrl">Back to Ark V-PACK</a>
+  template: `<div class="container-xl py-4"><a [routerLink]="'/ark/vpack' | relativeUrl">Back to Ark</a>
     <h1>VTXO Inspector</h1><p>Inspect provider-reported lifecycle and exit metadata. This view does not verify an exit proof or establish spendability.</p>
     <ng-container *ngIf="vm$ | async as vm"><p class="font-monospace text-break">{{ vm.id }} · {{ vm.network }}</p>
       <p *ngIf="vm.kind === 'loading'" role="status">Reading VTXO provider evidence…</p>

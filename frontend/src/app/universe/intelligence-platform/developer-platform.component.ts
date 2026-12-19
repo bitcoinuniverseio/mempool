@@ -26,11 +26,11 @@ export const KEY_SCOPES = ['read', 'watchlists', 'webhooks', 'queries', 'cases',
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Developer Data Platform</h1>
+          <h1>Developer API</h1>
           <span class="badge badge-primary">REST & Webhooks</span>
         </div>
         <p class="subtitle">
-          Create an owner, mint scoped API keys, and register signed webhooks for watchlist notifications.
+          Get an API key and alerts for the addresses you watch.
         </p>
       </header>
 

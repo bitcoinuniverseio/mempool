@@ -8,7 +8,7 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-ark-package-tool', standalone: true, imports: [CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ng-container *ngIf="!hideInput"><label class="form-label">Package request JSON (schema 1.0 state, vpack_hex, bark_hex or arkade)</label>
+    <ng-container *ngIf="!hideInput"><label class="form-label">Paste your Ark backup</label>
     <textarea class="form-control font-monospace mb-3" rows="8" [(ngModel)]="input" (ngModelChange)="invalidate()" aria-label="V-PACK package request JSON"></textarea></ng-container>
     <ng-container *ngIf="operation.startsWith('exit/')">
       <label class="form-label">Scenario fee rate (sat/vB)</label>

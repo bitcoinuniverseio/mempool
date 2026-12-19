@@ -16,21 +16,21 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Registered DLC Oracles</h1>
+          <h1 class="m-0">Oracles</h1>
           <span class="badge bg-secondary" *ngIf="oracles.length > 0">
             {{ oracles.length }} Oracles
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Oracle endpoint directory, health telemetry, public keys, and cryptographic attestation reliability records.
+          Who signs contract results, and how reliable they are.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
           <a class="nav-link active" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/events' | relativeUrl">Events</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Contract Inspector</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Regtest Simulator</a>
+          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Try it</a>
         </nav>
       </header>
       <app-dlc-oracle-verify></app-dlc-oracle-verify>

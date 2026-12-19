@@ -24,7 +24,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom"
       >
         <div>
-          <h1 class="h2 mb-1">Accelerator Providers</h1>
+          <h1 class="h2 mb-1">Speed-up services</h1>
           <p class="text-muted mb-0">
             Services that help get a transaction mined faster, and their terms.
           </p>

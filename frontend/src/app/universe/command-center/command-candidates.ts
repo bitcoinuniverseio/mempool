@@ -105,7 +105,7 @@ export function looksSecretLike(text: string): boolean {
  */
 const PRODUCT_COMMANDS: ReadonlyArray<{ readonly keywords: readonly string[]; readonly kind: string; readonly label: string; readonly path: string }> = [
   { keywords: ['fractal', 'cat20', 'cat-20'], kind: 'product', label: 'Fractal Bitcoin & CAT-20 Center', path: '/fractal' },
-  { keywords: ['zcash', 'privacy', 'shielded', 'orchard'], kind: 'product', label: 'Zcash Privacy Observatory', path: '/zcash/privacy' },
+  { keywords: ['zcash', 'privacy', 'shielded', 'orchard'], kind: 'product', label: 'Zcash privacy', path: '/zcash/privacy' },
   { keywords: ['liquid', 'peg', 'confidential', 'federation'], kind: 'product', label: 'Liquid Observatory & Assets', path: '/liquid/observatory' },
   { keywords: ['data', 'query', 'sql', 'stream', 'mcp'], kind: 'product', label: 'Universe Data Studio & Developer Platform', path: '/data' },
   { keywords: ['network', 'propagation', 'policy', 'nodes'], kind: 'product', label: 'Cross-Node Mempool & Template Observatory', path: '/network/propagation' },
@@ -117,7 +117,7 @@ const PRODUCT_COMMANDS: ReadonlyArray<{ readonly keywords: readonly string[]; re
   { keywords: ['l2', 'bitvm', 'citrea', 'bridge'], kind: 'product', label: 'Bitcoin bridges', path: '/l2' },
   { keywords: ['payment', 'bip21', 'bip353', 'payjoin', 'silent'], kind: 'product', label: 'Payment Standards Studio', path: '/tools/payment' },
   { keywords: ['utxo', 'utreexo', 'supply'], kind: 'product', label: 'Coin supply', path: '/utxo-set' },
-  { keywords: ['wildkin', 'creatures', 'bloodlines', 'braid'], kind: 'product', label: 'Wildkin Evidence Explorer', path: '/wildkin' },
+  { keywords: ['wildkin', 'creatures', 'bloodlines', 'braid'], kind: 'product', label: 'Wildkin', path: '/wildkin' },
   { keywords: ['policy', 'package', 'forecast', 'inclusion', 'remediation', 'cpfp'], kind: 'product', label: 'Will it confirm?', path: '/tools/policy-lab' },
   { keywords: ['relay', 'latency', 'bip324', 'propagation', 'divergence', 'observatory'], kind: 'product', label: 'Distributed Relay and Policy Observatory', path: '/intelligence/relay' },
   { keywords: ['time-machine', 'history', 'replay', 'archival', 'checkpoint'], kind: 'product', label: 'Mempool time machine', path: '/intelligence/time-machine' },

@@ -19,23 +19,23 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <p class="text-muted">Encrypt and restore your Ark files. Nothing leaves this browser.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Verify Anchor</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Translate Dialect</a>
-          <a class="nav-link active" [routerLink]="'/ark/backups' | relativeUrl">Encrypted Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Unilateral Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit Simulator</a>
-          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">ASP Registry</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
+          <a class="nav-link active" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
+          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
+          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
+          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
         </nav>
       </header>
 
       <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Backup Envelope Encryption</h5>
+        <h5 class="mb-3">Lock a backup with a password</h5>
         <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
         <div *ngIf="status" class="alert alert-success" role="status">{{ status }}</div>
         <div class="row g-3">
           <div class="col-md-6">
             <div class="p-3 border rounded bg-body">
-              <h6>Export Encrypted Package</h6>
+              <h6>Save a locked backup</h6>
               <label for="ark-package-file" class="form-label small">Load package JSON (up to 1 MiB)</label>
               <input id="ark-package-file" type="file" accept=".json,application/json" class="form-control mb-2" [disabled]="busy" (change)="loadFile($event, 'package')">
               <label for="ark-package-json" class="form-label small">Package JSON</label>

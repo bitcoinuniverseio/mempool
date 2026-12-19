@@ -13,16 +13,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
-        <h1>V-PACK Dialect Translator</h1>
+        <h1>Convert an Ark backup</h1>
         <p class="text-muted">Convert Bark and Arkade proofs to a shared format.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Verify Anchor</a>
-          <a class="nav-link active" [routerLink]="'/ark/vpack/translate' | relativeUrl">Translate Dialect</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Encrypted Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Unilateral Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit Simulator</a>
-          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">ASP Registry</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
+          <a class="nav-link active" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
+          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
+          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
+          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
+          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
         </nav>
       </header>
 
@@ -49,7 +49,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <textarea class="form-control font-monospace" rows="6" [(ngModel)]="packageJson" aria-label="Source VTXO package JSON" i18n-aria-label placeholder='{"vtxoId": "...", "amount": 500000, "aspKey": "..."}'></textarea>
           </div>
           <div class="col-12">
-            <app-ark-package-tool operation="dialects/translate" label="Translate & Verify Preserved Fields" [input]="requestJson" [hideInput]="true"></app-ark-package-tool>
+            <app-ark-package-tool operation="dialects/translate" label="Convert" [input]="requestJson" [hideInput]="true"></app-ark-package-tool>
           </div>
         </div>
       </div>

@@ -27,7 +27,7 @@ export class Cat20CenterComponent implements OnInit, OnDestroy {
   private readonly destroyed = new Subject<void>();
   private readonly scopeReset = new Subject<void>();
   private readonly refresh = new Subject<void>();
-  constructor(private api: UniverseApiService, private route: ActivatedRoute, private seo: SeoService) {this.seo.setTitle('Fractal CAT-20 Center');}
+  constructor(private api: UniverseApiService, private route: ActivatedRoute, private seo: SeoService) {this.seo.setTitle('CAT-20 tokens');}
   ngOnInit(): void {
     combineLatest([this.route.paramMap, this.api.selectedNetwork$(), this.refresh.pipe(startWith(undefined))]).pipe(
       switchMap(([params]) => {

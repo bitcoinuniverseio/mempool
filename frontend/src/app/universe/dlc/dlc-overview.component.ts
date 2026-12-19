@@ -21,15 +21,15 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Authoritative verification of Discreet Log Contract announcements, attestations, CET structures, and oracle equivocation evidence.
+          Bets and hedges settled on Bitcoin, checked against the signer.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/events' | relativeUrl">Events</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Contract Inspector</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Regtest Simulator</a>
+          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Try it</a>
         </nav>
       </header>
 
@@ -45,28 +45,28 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Registered Oracles</div>
+            <div class="text-muted small">Oracles</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.total_oracles ?? 'Not reported' }}</div>
             <div class="small text-muted mt-1">{{ overview.healthy_oracles ?? 'Not reported' }} currently healthy</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Observed Events</div>
+            <div class="text-muted small">Events</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.active_events ?? 'Not reported' }}</div>
             <div class="small text-muted mt-1">Enumerated and numeric</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Observed Attestations</div>
+            <div class="text-muted small">Results</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.total_attestations ?? 'Not reported' }}</div>
             <div class="small text-muted mt-1">BIP340 Schnorr signatures</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Equivocation Conflicts</div>
+            <div class="text-muted small">Conflicts</div>
             <div class="fs-4 fw-bold mt-1" [ngClass]="overview.verified_conflicts > 0 ? 'text-danger' : 'text-muted'">
               {{ overview.verified_conflicts ?? 'Not reported' }}
             </div>
