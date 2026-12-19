@@ -48,9 +48,9 @@
   --u-space-7: 3rem;
 
   // Radius. Restrained on purpose: this is an instrument, not a card gallery.
-  --u-radius-sm: 3px;
-  --u-radius-md: 5px;
-  --u-radius-lg: 8px;
+  --u-radius-sm: 6px;
+  --u-radius-md: 10px;
+  --u-radius-lg: 14px;
   --u-radius-pill: 999px;
 
   // Type. A readable text face and a purposeful data face. Both resolve to
@@ -263,6 +263,7 @@
   // from hot pink to never be mistaken for it, at 8.0:1 on the page.
   --u-focus-ring: #5b2fa6;
   --u-focus-ring-offset: #ffffff;
+  --u-logo-plate: #ffffff;
 
   // Evidence states. These five must never be confusable with each other or
   // with the brand: the product's whole claim rests on the difference between
@@ -508,6 +509,7 @@
 
   --u-focus-ring: #c4a7ff;
   --u-focus-ring-offset: #1c1526;
+  --u-logo-plate: #ffffff;
 
   --u-state-proven: #5fd39a;
   --u-state-proven-surface: #0f2a1f;

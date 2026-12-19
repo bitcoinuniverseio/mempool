@@ -63,7 +63,7 @@ describe('Time Machine selected context and target lifecycle', () => {
   });
   it('rejects unavailable formats and a foreign export state without a download', () => {
     const {page,api}=setup();page.currentState={state_hash:'b'.repeat(64)};page.exportData('csv');expect(api.exportHistory$).not.toHaveBeenCalled();
-    page.exportData('json');expect(page.exportError).toMatch(/does not match/);page.ngOnDestroy();
+    page.exportData('json');expect(page.exportError).toMatch(/not available/);page.ngOnDestroy();
   });
   it('downloads the hash-bound JSON state and revokes its local object URL', async () => {
     const {page,api}=setup();const click=vi.fn(),link: any={click};vi.stubGlobal('document',{createElement:vi.fn(()=>link)});
@@ -76,7 +76,7 @@ describe('Time Machine selected context and target lifecycle', () => {
     vi.spyOn(URL,'createObjectURL').mockReturnValue('blob:owned-fixture');vi.spyOn(URL,'revokeObjectURL').mockImplementation(()=>{});
     page.currentState={state_hash:'a'.repeat(64),target_block_height:10,coverage_status:'partial',gap_intervals:[{reason:'observed-gap'}]};
     api.exportHistory$.mockReturnValue(of({format:'json',state:{state_hash:'a'.repeat(64),target_block_height:11,coverage_status:'complete',gap_intervals:[]},txids:[]}));
-    page.exportData('json');expect(click).not.toHaveBeenCalled();expect(page.exportError).toMatch(/does not match/);page.ngOnDestroy();
+    page.exportData('json');expect(click).not.toHaveBeenCalled();expect(page.exportError).toMatch(/not available/);page.ngOnDestroy();
   });
   it('rejects impossible UTC calendar dates before HTTP', () => {
     const {page,api}=setup();page.targetTimestamp='2026-02-31T00:00:00Z';page.runReplay();expect(api.replayHistory$).not.toHaveBeenCalled();page.ngOnDestroy();
@@ -88,7 +88,7 @@ describe('Time Machine selected context and target lifecycle', () => {
   it('rejects a same-summary export with substituted transaction membership', async () => {
     const {page,api}=setup();const click=vi.fn();vi.stubGlobal('document',{createElement:()=>({click})});vi.spyOn(URL,'createObjectURL').mockReturnValue('blob:owned-fixture');vi.spyOn(URL,'revokeObjectURL').mockImplementation(()=>{});
     const observed={...summary(),total_transactions:1};observed.state_hash=await membershipHash(observed.checkpoint_block_hash,['1'.repeat(64)]);page.currentState=observed;api.exportHistory$.mockReturnValue(of({format:'json',state:observed,txids:['2'.repeat(64)]}));
-    page.exportData('json');await vi.waitFor(()=>expect(page.exporting).toBe(false));expect(click).not.toHaveBeenCalled();expect(page.exportError).toMatch(/does not match/);page.ngOnDestroy();
+    page.exportData('json');await vi.waitFor(()=>expect(page.exporting).toBe(false));expect(click).not.toHaveBeenCalled();expect(page.exportError).toMatch(/not available/);page.ngOnDestroy();
   });
   it('does not download when the network changes during membership hashing', async () => {
     const {page,api,state}=setup();const click=vi.fn();vi.stubGlobal('document',{createElement:()=>({click})});
@@ -98,7 +98,7 @@ describe('Time Machine selected context and target lifecycle', () => {
     expect(click).not.toHaveBeenCalled();expect(page.currentState).toBeNull();expect(page.exporting).toBe(false);page.ngOnDestroy();
   });
   it('rejects foreign-network coverage and recovers on a matching native-shaped DTO', () => {
-    const {page,api,state}=setup();state.network='testnet4';state.networkChanged$.next('testnet4');expect(page.coverage).toBeNull();expect((page as any).coverageError).toMatch(/selected network/);
+    const {page,api,state}=setup();state.network='testnet4';state.networkChanged$.next('testnet4');expect(page.coverage).toBeNull();expect((page as any).coverageError).toMatch(/Not available/);
     state.network='';state.networkChanged$.next('');
     api.getTimeMachineCoverage$.mockReturnValue(of({...coverage(),network:'testnet4'}));state.network='testnet4';state.networkChanged$.next('testnet4');expect(page.coverage.network).toBe('testnet4');expect((page as any).coverageError).toBeNull();page.ngOnDestroy();
   });

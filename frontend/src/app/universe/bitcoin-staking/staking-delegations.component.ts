@@ -16,31 +16,31 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Staking Delegations</h1>
+          <h1 class="m-0">Stakes</h1>
           <span class="badge bg-secondary" *ngIf="delegations.length > 0">
-            {{ delegations.length }} Delegations
+            {{ delegations.length }} stakes
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Verifiable on-chain staking delegations, timelock windows, covenant quorum threshold signatures, and unbonding progress.
+          Bitcoin locked for staking, and its status.
         </p>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking' | relativeUrl">Overview</a>
           <a class="nav-link active" [routerLink]="'/protocols/bitcoin-staking/delegations' | relativeUrl">Delegations</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Finality Providers</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/parameters' | relativeUrl">Parameters</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl">Slashing Evidence</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">PoS Reconciliation</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Providers</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/parameters' | relativeUrl">Settings</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl">Penalties</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">Cross-check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading delegations...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3" role="status">
         {{ error }}
       </div>
 
@@ -49,12 +49,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th>Delegation ID</th>
+                <th>ID</th>
                 <th>Amount</th>
-                <th>Timelock</th>
-                <th>Covenant Sigs</th>
+                <th>Lock</th>
+                <th>Signatures</th>
                 <th>State</th>
-                <th>Action</th>
+                <th><span class="visually-hidden">Details</span></th>
               </tr>
             </thead>
             <tbody>
@@ -74,7 +74,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 </td>
                 <td>
                   <a [routerLink]="['/protocols/bitcoin-staking/delegation' | relativeUrl, d.delegation_id]" class="btn btn-sm btn-outline-primary">
-                    Inspect
+                    View
                   </a>
                 </td>
               </tr>
@@ -105,7 +105,7 @@ export class StakingDelegationsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.sub = observeStaking(this.stakingApi.networkChanges$, () => {this.delegations = [];this.loading=true;this.error=null;this.cdr.markForCheck();},
       () => this.stakingApi.getDelegations$(), data => {this.delegations=data;this.loading=false;this.cdr.markForCheck();},
-      err => {this.delegations=[];this.error=err?.error?.error || err?.message || loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
+      err => {this.delegations=[];this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
   }
 
   getStateBadgeClass(state: string): string {

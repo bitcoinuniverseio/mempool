@@ -646,12 +646,24 @@ export function readStatusRail(
   const services = healthServiceSummary(capability, now);
   return [
     { id: 'state', label: 'Node', value: state, tone: state === 'Synced' ? 'proven' : state === 'Syncing' ? 'partial' : 'unavailable', exact: null },
-    { id: 'services', label: 'Services', value: services, tone: services === 'Services ready' ? 'proven' : 'partial', exact: null },
+    { id: 'services', label: 'Services', value: services === 'Services ready' ? 'Ready' : servicesIssueCount(services), tone: services === 'Services ready' ? 'proven' : 'partial', exact: services === 'Services ready' ? null : services },
     { id: 'tip', label: 'Node tip', value: tip ? 'Block ' + tip.display + (current ? '' : ' (last known)') : 'No node tip reported', tone: current && tip ? 'proven' : 'neutral', exact: tip?.exact ?? null },
     { id: 'lag', label: 'Node behind network', value: lag ? lag.display + ' blocks' + (current ? '' : ' (last known)') : 'Not stated', tone: current && lag ? (lag.exact === '0' ? 'proven' : 'partial') : 'neutral', exact: lag?.exact ?? null },
     { id: 'freshness', label: 'Node last observed', value: formatElapsed(observed, now) ?? 'Time not stated', tone: 'neutral', exact: observed },
     { id: 'mempool', label: 'Pending coverage', value: !pending ? 'Not stated' : !pending.supported ? 'Not offered for ' + profile.name : availabilityLabel(pending.state) + ' · ' + completenessLabel(pending.completeness) + (observationCurrent(pending, now) ? '' : ' (last known or unavailable)'), tone: pending?.supported && observationCurrent(pending, now) ? availabilityTone(pending.state) : 'neutral', exact: null },
   ];
+}
+
+/**
+ * The rail keeps the full service summary as its exact reading and shows only
+ * how many things need attention, so the chip stays one short line.
+ */
+function servicesIssueCount(summary: string): string {
+  const count = summary
+    .split(' · ')
+    .map((part) => /^(\d+) protocol services?\b/.exec(part))
+    .reduce((total, match) => total + (match ? Number(match[1]) : 1), 0);
+  return count === 1 ? '1 needs attention' : `${count} need attention`;
 }
 
 /**

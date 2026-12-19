@@ -77,7 +77,7 @@ describe('actual calculator and Clipboard templates', () => {
     const buttons = Array.from(element.querySelectorAll('button'));
     expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual(['Copy fiat amount', 'Copy bitcoin amount', 'Copy satoshi amount']);
     expect(buttons[0].disabled).toBe(true); expect(buttons[1].disabled).toBe(false);
-    expect(element.textContent).toContain('Fiat conversion is unavailable'); expect(element.textContent).not.toContain('-$1');
+    expect(element.textContent).toContain('Fiat prices are not available right now.'); expect(element.textContent).not.toContain('-$1');
     expect(element.querySelector('app-time')).toBeNull();
     conversions.next({ USD: 100, time: 0 }); fixture.detectChanges();
     expect(element.textContent).toContain('Fiat price update time is unavailable'); expect(element.querySelector('app-time')).toBeNull();

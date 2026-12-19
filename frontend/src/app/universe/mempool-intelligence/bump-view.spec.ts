@@ -84,7 +84,7 @@ describe('recommend', () => {
     // 3000 to replace against 5200 for a child.
     expect(answer.route).toBe('replace');
     expect(answer.actionable).toBe(true);
-    expect(answer.text).toContain('3000');
+    expect(answer.text).toContain('3,000 satoshis, which is 2,200 less');
   });
 
   it('takes the child when the child is cheaper', () => {
@@ -93,7 +93,7 @@ describe('recommend', () => {
       cpfp: cpfp({ requiredChildFeeSats: 5200 }),
     }));
     expect(answer.route).toBe('child');
-    expect(answer.text).toContain('5200');
+    expect(answer.text).toContain('5,200 satoshis, which is 3,800 less');
   });
 
   it('compares the extra cost rather than the resulting rate', () => {

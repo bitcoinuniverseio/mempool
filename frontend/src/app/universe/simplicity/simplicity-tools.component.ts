@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { SimplicityCompilerService, SimplicityCompiledOutput } from './simplicity-compiler.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
+const SAMPLE_SOURCE = 'fn main() {\n    let value: u32 = witness::VALUE;\n    assert!(jet::eq_32(value, 42));\n}';
+
 @Component({
   selector: 'app-simplicity-tools',
   standalone: true,
@@ -14,27 +16,26 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Simplicity Compiler Workbench</h1>
-          <span class="badge bg-info text-dark">SimplicityHL 0.2.0 / rust-simplicity 0.5.0</span>
+          <h1 class="m-0">Simplicity compiler</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Browser-side compiler workbench for Simplicity expressions, witness derivation, and commitment Merkle root calculation.
+          Write a Simplicity program and compile it here.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/liquid/simplicity' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/liquid/simplicity/contracts' | relativeUrl">Contract Programs</a>
-          <a class="nav-link active" [routerLink]="'/tools/simplicity' | relativeUrl">Compiler Workbench</a>
-          <a class="nav-link" [routerLink]="'/tools/simplicity/verify' | relativeUrl">Formal Proof Verifier</a>
+          <a class="nav-link" [routerLink]="'/liquid/simplicity/contracts' | relativeUrl">Programs</a>
+          <a class="nav-link active" [routerLink]="'/tools/simplicity' | relativeUrl">Compiler</a>
+          <a class="nav-link" [routerLink]="'/tools/simplicity/verify' | relativeUrl">Verify</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Source Expression</h2>
+            <h2 class="h5 mb-3">Program <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
             <div class="mb-3">
-              <label class="form-label small text-muted" for="simplicity-tools-source">Simplicity High-Level (SimplicityHL) Source</label>
+              <label class="visually-hidden" for="simplicity-tools-source">Program</label>
               <textarea
                 id="simplicity-tools-source"
                 class="form-control font-monospace small"
@@ -44,20 +45,20 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               ></textarea>
             </div>
 
-            <label for="simplicity-arguments">Parameters JSON (name: value/type)</label>
+            <label for="simplicity-arguments">Parameters (JSON)</label>
             <textarea id="simplicity-arguments" class="form-control font-monospace mb-2" [(ngModel)]="argumentsJson" (ngModelChange)="edited()" rows="2"></textarea>
-            <label for="simplicity-witness">Witness JSON (name: value/type; stays in browser)</label>
+            <label for="simplicity-witness">Witness (JSON, stays in browser)</label>
             <textarea id="simplicity-witness" class="form-control font-monospace mb-2" [(ngModel)]="witnessJson" (ngModelChange)="edited()" rows="2" autocomplete="off"></textarea>
-            <p class="small text-muted">Example: {{ '{"VALUE":{"value":"42","type":"u32"}}' }}. Compilation and witness serialization do not execute the contract or prove its behavior.</p>
+            <p class="small text-muted">Example: {{ '{"VALUE":{"value":"42","type":"u32"}}' }}. This does not run the contract.</p>
             <p *ngIf="error" class="text-danger" role="alert">{{ error }}</p>
 
             <div class="d-flex gap-2">
               <button class="btn btn-primary" (click)="compile()" [disabled]="compiling">
                 <span *ngIf="compiling" class="spinner-border spinner-border-sm me-1"></span>
-                Compile to Simplicity
+                Compile
               </button>
               <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Load Template
+                Load sample
               </button>
             </div>
           </div>
@@ -65,54 +66,54 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Compiled Output & Commitments</h2>
+            <h2 class="h5 mb-3">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
 
             <div *ngIf="!compiledOutput && !compiling" class="text-center py-5 text-muted">
-              Click Compile to process Simplicity expression.
+              Press Compile to see the result.
             </div>
 
             <div *ngIf="compiling" class="text-center py-5 text-muted">
               <div class="spinner-border text-primary mb-2"></div>
-              <div>Compiling expression and calculating Merkle roots...</div>
+              <div>Loading…</div>
             </div>
 
             <div *ngIf="compiledOutput">
               <div class="alert alert-success py-2 px-3 small mb-3">
-                Compilation succeeded. Static bounds computed.
+                Compiled.
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Commitment Merkle Root (CMR)</div>
+                <div class="text-muted small">Commitment root (CMR)</div>
                 <div class="font-monospace small text-break mt-1">{{ compiledOutput.cmr }}</div>
               </div>
 
               <div class="row g-2 mb-3">
                 <div class="col-6">
                   <div class="p-2 border rounded bg-body">
-                    <div class="text-muted small">Static Cost</div>
+                    <div class="text-muted small">Cost</div>
                     <div class="fw-bold">{{ compiledOutput.static_cost }} milliweight units</div>
                   </div>
                 </div>
                 <div class="col-6">
                   <div class="p-2 border rounded bg-body">
-                    <div class="text-muted small">Memory Bound</div>
+                    <div class="text-muted small">Memory</div>
                     <div class="fw-bold">{{ compiledOutput.memory_bound }} bits, {{ compiledOutput.extra_frames }} extra frames</div>
                   </div>
                 </div>
               </div>
 
-              <div class="small text-muted mb-2">Program type: {{ compiledOutput.program_type }}. Encoded program re-decoded and CMR matched.</div>
-              <div class="small mb-3">Serialized witness (Base64): <span class="font-monospace text-break">{{ compiledOutput.witness_base64 || '(empty)' }}</span></div>
+              <div class="small text-muted mb-2">Type: {{ compiledOutput.program_type }}</div>
+              <div class="small mb-3">Witness (base64): <span class="font-monospace text-break">{{ compiledOutput.witness_base64 || '(empty)' }}</span></div>
 
               <div class="mb-3">
-                <div class="text-muted small mb-1">Encoded Program (Base64)</div>
+                <div class="text-muted small mb-1">Program (base64)</div>
                 <div class="font-monospace small p-2 border rounded bg-body text-break" style="max-height: 100px; overflow-y: auto;">
                   {{ compiledOutput.program_base64 }}
                 </div>
               </div>
 
               <div class="alert alert-info py-2 px-3 small m-0">
-                Notice: SimplicityHL compiler is experimental developer tooling. Liquid consensus executes compiled Simplicity bytecode directly.
+                The compiler is still early. Test before using real funds.
               </div>
             </div>
           </div>
@@ -135,13 +136,15 @@ export class SimplicityToolsComponent implements OnDestroy {
   private generation = 0;
   private cancel: (() => void) | null = null;
   constructor(private cdr: ChangeDetectorRef, private compiler: SimplicityCompilerService) {}
+  /** True while the editor still holds the bundled template. */
+  get isSample(): boolean { return this.sourceCode === SAMPLE_SOURCE; }
   edited(): void {
     this.generation++; this.cancel?.(); this.cancel = null;
     this.compiling = false; this.compiledOutput = null; this.error = null;
   }
   loadSample(): void {
     this.edited();
-    this.sourceCode = 'fn main() {\n    let value: u32 = witness::VALUE;\n    assert!(jet::eq_32(value, 42));\n}';
+    this.sourceCode = SAMPLE_SOURCE;
     this.argumentsJson = '{}';
     this.witnessJson = '{"VALUE":{"value":"42","type":"u32"}}';
     this.cdr.markForCheck();

@@ -13,6 +13,13 @@ import { rbfRestoreState } from './rbf-snapshot';
 
 /** Concurrent RPC reads when a restored RBF cache is checked against the node. */
 export const RBF_CHECK_CONCURRENCY = 8;
+export const RBF_CHECK_ATTEMPTS = 3;
+export const RBF_CHECK_RETRY_MS = 1000;
+
+/** @asyncSafe */
+function pauseBeforeRetry(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
 
 export interface RbfTransaction extends TransactionStripped {
   rbf?: boolean;
@@ -626,7 +633,7 @@ export class RbfCache {
       return true;
 
     } catch (e) {
-      logger.err('failed to restore RBF cache');
+      logger.err('failed to restore RBF cache: ' + (e instanceof Error ? e.message : String(e)));
       return false;
     }
   }
@@ -759,14 +766,26 @@ export class RbfCache {
       const worker = async (): Promise<void> => {
         while (next < txids.length) {
           const txid = txids[next++];
-          try {
-            // Process each bounded worker result immediately; do not retain all full responses.
-            processTxs([await bitcoinApi.$getRawTransaction(txid, false, false)], [txid]);
-          } catch (err) {
-            // This path is Core RPC, including Electrum's inherited transaction reader.
-            // HTTP404 is an endpoint failure; only Core's structured TX-notfound is absence.
-            const failure = err as { code?: unknown; rpcMethod?: unknown } | null;
-            if (failure?.code !== -5 || failure.rpcMethod !== 'getrawtransaction') { failedReads = true; }
+          // Restore runs while the node is still busy catching up after a restart, so one
+          // timed out read must not discard the whole retained history. A read that keeps
+          // failing after the bounded retries still refuses the restore, as before.
+          for (let attempt = 0; attempt < RBF_CHECK_ATTEMPTS; attempt++) {
+            try {
+              // Process each bounded worker result immediately; do not retain all full responses.
+              processTxs([await bitcoinApi.$getRawTransaction(txid, false, false)], [txid]);
+              break;
+            } catch (err) {
+              // This path is Core RPC, including Electrum's inherited transaction reader.
+              // HTTP404 is an endpoint failure; only Core's structured TX-notfound is absence.
+              const failure = err as { code?: unknown; rpcMethod?: unknown } | null;
+              if (failure?.code === -5 && failure.rpcMethod === 'getrawtransaction') { break; }
+              if (attempt === RBF_CHECK_ATTEMPTS - 1) {
+                failedReads = true;
+                logger.warn(`rbf restore could not check ${txid} after ${RBF_CHECK_ATTEMPTS} attempts: ${failure?.code ?? (err instanceof Error ? err.message : 'unknown')}`);
+                break;
+              }
+              await pauseBeforeRetry(RBF_CHECK_RETRY_MS * (attempt + 1));
+            }
           }
         }
       };

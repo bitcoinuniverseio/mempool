@@ -15,69 +15,69 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Nostr & Lightning Payment Connectivity Center</h1>
+          <h1 class="m-0">Payments</h1>
           <span class="badge bg-secondary" *ngIf="overview">
             {{ overview.total_products }} Compatible Apps
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Authoritative compatibility and verification center for Nostr Wallet Connect (NIP-47), LNURL (LUD-01 through LUD-21), Lightning Address, and NIP-57 Zaps.
+          Ways to pay and get paid with Bitcoin.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">NWC Directory</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">NWC URI Inspector</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">NWC Standards</a>
-          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL Specifications</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Lightning Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">NIP-57 Zaps</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
+          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
+          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
+          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading payment connectivity status...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3" role="status">
         {{ error }}
       </div>
 
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-4">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Ecosystem Applications</div>
+            <div class="text-muted small">Apps</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.total_products }}</div>
-            <div class="small text-muted mt-1">Verified clients and wallet services</div>
+            <div class="small text-muted mt-1">Wallets and apps</div>
           </div>
         </div>
         <div class="col-12 col-md-4">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Reachable NWC Relays</div>
+            <div class="text-muted small">NWC relays online</div>
             <div class="fs-4 fw-bold text-success mt-1">{{ overview.active_relays }}</div>
-            <div class="small text-muted mt-1">Direct WebSocket telemetry</div>
+            <div class="small text-muted mt-1">Checked directly</div>
           </div>
         </div>
         <div class="col-12 col-md-4">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Verified Zaps Tracked</div>
+            <div class="text-muted small">Zaps checked</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.verified_zaps_count | number }}</div>
-            <div class="small text-muted mt-1">Cryptographically linked invoice receipts</div>
+            <div class="small text-muted mt-1">Matched to invoices</div>
           </div>
         </div>
 
         <div class="col-12 col-lg-8">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Verified Client & Wallet Applications</h2>
+            <h2 class="h5 mb-3">Apps</h2>
             <div class="table-responsive" tabindex="0" role="region" aria-label="Verified Client &amp; Wallet Applications, scroll horizontally" i18n-aria-label>
               <table class="table table-sm table-hover align-middle">
                 <thead>
                   <tr>
-                    <th>Application</th>
-                    <th>Vendor</th>
-                    <th>NWC Client</th>
-                    <th>NWC Service</th>
+                    <th>App</th>
+                    <th>Maker</th>
+                    <th>Uses NWC</th>
+                    <th>Offers NWC</th>
                     <th>LNURL</th>
                     <th>Score</th>
                   </tr>
@@ -88,17 +88,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                     <td class="text-muted small">{{ p.vendor }}</td>
                     <td>
                       <span class="badge" [ngClass]="p.nwc_client ? 'bg-success' : 'bg-secondary'">
-                        {{ p.nwc_client ? 'YES' : 'NO' }}
+                        {{ p.nwc_client ? 'Yes' : 'No' }}
                       </span>
                     </td>
                     <td>
                       <span class="badge" [ngClass]="p.nwc_wallet_service ? 'bg-success' : 'bg-secondary'">
-                        {{ p.nwc_wallet_service ? 'YES' : 'NO' }}
+                        {{ p.nwc_wallet_service ? 'Yes' : 'No' }}
                       </span>
                     </td>
                     <td>
                       <span class="badge" [ngClass]="p.lnurl_pay ? 'bg-success' : 'bg-secondary'">
-                        {{ p.lnurl_pay ? 'LUD-06' : 'NO' }}
+                        {{ p.lnurl_pay ? 'Yes' : 'No' }}
                       </span>
                     </td>
                     <td class="font-monospace fw-bold text-success">{{ p.compliance_score }}%</td>
@@ -111,16 +111,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Security & Secret Protection</h2>
-            <div class="alert alert-info py-2 px-3 small mb-3">
-              Client-Side Secret Masking:
-            </div>
+            <h2 class="h5 mb-3">Keep secrets safe</h2>
             <p class="small text-muted mb-0">
-              Connection strings contain private client secrets in their query parameters. The NWC URI Inspector redacts secrets before logging or rendering to prevent credential leakage.
+              Wallet Connect links contain a secret. Our checker hides it.
             </p>
             <div class="mt-3">
               <a [routerLink]="'/payments/nwc/inspect' | relativeUrl" class="btn btn-outline-primary btn-sm w-100">
-                Inspect NWC Connection URI &rarr;
+                Check a link &rarr;
               </a>
             </div>
           </div>

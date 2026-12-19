@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -61,6 +61,7 @@ export class ClusterDetailComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private api: UniverseApiService,
     private seo: SeoService,
+    private cd: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -74,6 +75,7 @@ export class ClusterDetailComponent implements OnInit, OnDestroy {
         this.fromTransaction = !!txid;
         this.loading = true;
         this.error = null;
+        this.cd.markForCheck();
         this.seo.setTitle(txid
           ? $localize`:@@mempool.package.title:Transaction package`
           : $localize`:@@mempool.cluster.title:Mempool cluster`);
@@ -88,6 +90,7 @@ export class ClusterDetailComponent implements OnInit, OnDestroy {
           this.layout = layoutCluster(response.cluster);
           this.groups = chunkRows(response.cluster);
           this.loading = false;
+          this.cd.markForCheck();
         },
         error: () => {
           this.cluster = null;
@@ -96,8 +99,9 @@ export class ClusterDetailComponent implements OnInit, OnDestroy {
           // A cluster only exists while its members are unconfirmed, so the
           // most common reason for a miss is that it was mined. Saying that
           // is more useful than reporting a missing page.
-          this.error = $localize`:@@mempool.cluster.missing:No unconfirmed cluster holds that transaction. It may have been mined, replaced, or dropped since the link was made.`;
+          this.error = $localize`:@@mempool.cluster.missing:It may have been mined, replaced or dropped.`;
           this.loading = false;
+          this.cd.markForCheck();
         },
       });
   }

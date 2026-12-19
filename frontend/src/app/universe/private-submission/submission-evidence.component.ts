@@ -50,7 +50,7 @@ export const ORDERING_STATE_LABELS: Record<OrderingEvidenceState, string> = {
 })
 export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
   @Input() view = 'overview';
-  @Input() title = 'Private submission evidence';
+  @Input() title = 'Private submission';
   /**
    * loading; data; or error with the backend's typed stage and HTTP status,
    * so a 404 (transaction-not-observed, block-not-observed,

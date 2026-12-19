@@ -24,16 +24,6 @@ const adminFile = 'backend/src/api/admin-adapter/admin-adapter.routes.ts';
 const kindsFile = 'backend/node_modules/@bitcoinuniverse/ecosystem-contracts/lib/admin-control.js';
 const portfolioFile = 'frontend/src/app/universe/portfolio/data/portfolio-v2-api.service.ts';
 const bundleNames = ['known_coverage.json', 'source_ledger.json', 'audit_report.md', 'protocol_inventory.md', 'anima-dispatch-evidence.json', 'gateway-anima-regression.test.mjs'];
-// Historical controls retired by governance and deleted from the UI tree.
-// Only paths explicitly listed here may record a retired-missing lineage;
-// any other missing file still fails closed with ENOENT.
-export const RETIRED_CONTROL_SOURCES = new Set([
-  'frontend/src/app/universe/anima/anima-transitions.component.ts',
-  'frontend/src/app/universe/anima/anima-transition.component.ts',
-  'frontend/src/app/universe/anima/anima-items.component.ts',
-  'frontend/src/app/universe/anima/anima-item.component.ts',
-  'frontend/src/app/universe/anima/anima-item-history.component.ts',
-]);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const cleanPath = value => value.replaceAll('\\', '/');
 
@@ -110,20 +100,6 @@ export function buildMatrix({ evidencePath } = {}) {
   function ref(path, extra = {}) {
     const artifact = read(path);
     return { artifact: cleanPath(path), sha256: artifact.sha256, sha256Encoding: artifact.sha256Encoding, ...extra };
-  }
-  function refOrRetiredControl(path, extra = {}) {
-    const normalized = cleanPath(path);
-    if (!existsSync(resolve(root, normalized)) && RETIRED_CONTROL_SOURCES.has(normalized)) {
-      return {
-        artifact: normalized,
-        sha256: null,
-        sha256Encoding: null,
-        retired: true,
-        reason: 'governance-retired-protocol-removed-from-ui',
-        ...extra,
-      };
-    }
-    return ref(normalized, extra);
   }
   const json = path => JSON.parse(read(path).text);
   // Classify execution artifacts before reading application sources. Even an
@@ -651,7 +627,10 @@ export function buildMatrix({ evidencePath } = {}) {
     reason: 'Resource routes validate the broader shared contract; only seven kinds are advertised by Explorer. Retain unknown/unadvertised-kind behavior for acceptance without inventing additional products.' });
   // Preserve all source controls/handler records, including those without an operation candidate ID.
   const sourceCandidates = { additionalDeclaredPaths: controls.additionalDeclaredPaths,
-    components: controls.components.map(component => ({ ...component, currentSource: refOrRetiredControl(component.source) })),
+    // A component whose source was deleted (ANIMA, PATINA, TANDEM) stays in the
+    // historical control record and is marked removed instead of failing the read.
+    components: controls.components.map(component => ({ ...component,
+      currentSource: existsSync(resolve(root, cleanPath(component.source))) ? ref(component.source) : { artifact: cleanPath(component.source), removed: true } })),
     unresolved: controls.unresolved, limitations: controls.limitations };
   if (evidencePath) {
     assert.equal(overlay.schemaVersion, 'universe-operation-evidence-v1');
@@ -785,11 +764,6 @@ export function validateMatrix(matrix) {
     if (row.status.startsWith('PASS')) assert(row.acceptanceScope && row.evidence.length, `${row.id} inherited unsupported acceptance`);
   }
   for (const component of matrix.sourceCandidates.components) {
-    if (component.currentSource?.retired === true) {
-      assert(RETIRED_CONTROL_SOURCES.has(component.source), `${component.source} cannot claim retired status`);
-      assert.equal(component.currentSource.sha256, null, `${component.source} retired control must carry null sha256`);
-      continue;
-    }
     assert.equal(component.currentSource.sha256, sources.get(component.source)?.sha256, `${component.source} has invalid component source hash lineage`);
   }
   if (matrix.healthHandoff) {

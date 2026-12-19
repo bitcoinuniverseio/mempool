@@ -142,6 +142,9 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
       ).subscribe((state) => {
         this.state = state;
         this.cd.markForCheck();
+        if (this.hashrates) {
+          this.scheduleChartResize();
+        }
       }),
     );
 
@@ -269,7 +272,7 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
       animation: false,
       color: [
         new echarts.graphic.LinearGradient(0, 0, 0, 0.65, rampStops('scale', '99')),
-        '#D81B60',
+        chartChrome().series[3],
         new echarts.graphic.LinearGradient(0, 0, 0, 0.65, rampStops('scale')),
       ],
       grid: {
@@ -339,9 +342,6 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
               color: chartChrome().label,
             },
             icon: 'roundRect',
-            itemStyle: {
-              color: chartChrome().series[3],
-            },
           },
           {
             name: $localize`:@@25148835d92465353fc5fe8897c27d5369978e5a:Difficulty`,
@@ -358,9 +358,6 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
               color: chartChrome().label,
             },
             icon: 'roundRect',
-            itemStyle: {
-              color: chartChrome().series[3],
-            },
           },
         ],
         selected: JSON.parse(this.storageService?.getValue('hashrate_difficulty_legend') || 'null') ?? {
@@ -451,7 +448,8 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
           data: data.difficulty,
           type: 'line',
           lineStyle: {
-            width: 3,
+            width: 2,
+            type: 'dashed',
           }
         },
         {
@@ -502,6 +500,23 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
     this.chartInstance.on('legendselectchanged', (e) => {
       this.storageService.setValue('hashrate_difficulty_legend', JSON.stringify(e.selected));
     });
+    this.scheduleChartResize();
+  }
+
+  private scheduleChartResize(): void {
+    if (!this.stateService.isBrowser) {
+      return;
+    }
+    const resize = () => {
+      if (this.chartInstance && !this.chartInstance.isDisposed?.()) {
+        this.chartInstance.resize();
+      }
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(resize);
+    } else {
+      resize();
+    }
   }
 
   isMobile() {

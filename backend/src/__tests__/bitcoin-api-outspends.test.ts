@@ -46,6 +46,7 @@ function fixture(options: { http?: (path: string) => Promise<any>; rpc?: Rpc; re
       if (txid === SOURCE) return sourceTx();
       throw Object.assign(new Error('No such mempool or blockchain transaction'), { code: -5 });
     }),
+    getBlockHash: jest.fn(async () => { throw Object.assign(new Error('Block height out of range'), { code: -8 }); }),
     getTxOut: jest.fn(async (txid: string, vout: number) => (txid === SOURCE && utxoSet.has(vout) ? { value: 0.0003 } : null)),
     rpc: { call: jest.fn(options.rpc || methodNotFound) },
   };

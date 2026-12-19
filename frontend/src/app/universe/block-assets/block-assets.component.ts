@@ -128,7 +128,8 @@ export class BlockAssetsComponent implements OnChanges, OnDestroy {
     this.nextCursor = null;
     this.eventsTotal = '0';
     this.polls = 0;
-    if (!this.reference) {
+    // No reference, or a deployment without the overlay asset routes: show nothing, ask nothing.
+    if (!this.reference || this.api.assetReadsEnabled?.() === false) {
       this.stop();
       this.state = { kind: 'idle' };
       return;

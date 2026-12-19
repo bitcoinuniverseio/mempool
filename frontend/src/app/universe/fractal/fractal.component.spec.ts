@@ -93,13 +93,13 @@ describe('Fractal context, retry and manual page lifecycle',()=>{
   const route=new BehaviorSubject(convertToParamMap({})), pending=new Subject<any>(), get=vi.fn((request:any)=>request.cursor?pending:of(page([token('a')],2,'opaque')));
   const api={selectedNetwork$,getCat20Tokens$:get,getCat20Token$:unavailable,getCat20Holders$:unavailable} as any;
   const view=new Cat20CenterComponent(api,{paramMap:route} as any,seo);view.ngOnInit();view.more();view.more();expect(get).toHaveBeenCalledTimes(2);
-  pending.error(new Error('late failure'));expect(latest(view).tokens.length).toBe(1);expect(latest(view).pageFailure).toBe('late failure');
+  pending.error(new Error('late failure'));expect(latest(view).tokens.length).toBe(1);expect(latest(view).pageFailure).toBe('Fractal data is not available right now.');
   const retry=new Subject<any>();get.mockImplementation((request:any)=>request.cursor?retry:of(page([token('a')],2,'opaque')));view.more();expect(get).toHaveBeenLastCalledWith({limit:50,cursor:'opaque'});
   route.next(convertToParamMap({tokenId:'b'}));expect(retry.observed).toBe(false);expect(latest(view).tokens).toBeUndefined();view.ngOnDestroy();
  });
  it('rejects duplicate/no-progress pages and requires restart after HTTP409',()=>{
   const get=vi.fn((request:any)=>request.cursor?of(page([token('a')],2,'next')):of(page([token('a')],2,'opaque')));
-  const view=new Cat20CenterComponent({selectedNetwork$,getCat20Tokens$:get} as any,{paramMap:of(convertToParamMap({}))} as any,seo);view.ngOnInit();view.more();expect(latest(view).tokens.length).toBe(1);expect(latest(view).pageFailure).toContain('progress');
+  const view=new Cat20CenterComponent({selectedNetwork$,getCat20Tokens$:get} as any,{paramMap:of(convertToParamMap({}))} as any,seo);view.ngOnInit();view.more();expect(latest(view).tokens.length).toBe(1);expect(latest(view).pageFailure).toContain('not available');
   get.mockImplementation(()=>throwError(()=>new HttpErrorResponse({status:409})));view.more();expect(latest(view).restartRequired).toBe(true);const calls=get.mock.calls.length;view.more();expect(get).toHaveBeenCalledTimes(calls);
  });
  it('recovers initial directory503 through explicit restart and reaches an exact complete page',()=>{

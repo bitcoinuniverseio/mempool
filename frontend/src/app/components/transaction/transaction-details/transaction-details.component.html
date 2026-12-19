@@ -2,7 +2,7 @@
   <div class="row">
     @if (isMobile) {
       <div class="col-sm">
-        <table class="table table-borderless table-striped">
+        <table class="table table-borderless table-striped u-facts">
           <tbody>
               <ng-container *ngTemplateOutlet="detailsLeft"></ng-container>
               <ng-container *ngTemplateOutlet="detailsRight"></ng-container>
@@ -36,7 +36,6 @@
     <ng-container *ngTemplateOutlet="firstSeenRow"></ng-container>
     <ng-container *ngTemplateOutlet="etaRow"></ng-container>
   }
-  <ng-container *ngTemplateOutlet="featuresRow"></ng-container>
   @if (tx?.status?.confirmed) {
     <ng-container *ngTemplateOutlet="auditRow"></ng-container>
   }
@@ -45,7 +44,8 @@
 
 <ng-template #detailsRight>
   <ng-container *ngTemplateOutlet="feeRow"></ng-container>
-  <ng-container *ngTemplateOutlet="feeRateRow"></ng-container>
+  <!-- Features sit beside the fee so the two columns stay even now that the fee rate lives in the summary. -->
+  <ng-container *ngTemplateOutlet="featuresRow"></ng-container>
   @if (!isLoadingTx && !tx?.status?.confirmed && isAcceleration && ((cpfpInfo && hasEffectiveFeeRate) || accelerationInfo)) {
     <ng-container *ngTemplateOutlet="acceleratingRow"></ng-container>
   } @else {
@@ -120,17 +120,17 @@
     @if (!isLoadingTx) {
       @if (auditStatus) {
         <tr>
-          <td class="td-width" i18n="block.toggle-audit|Toggle Audit">Audit</td>
+          <td class="td-width" i18n="transaction.before-mining">Before mining</td>
           <td class="wrap-cell">
             <ng-container>
               @if (auditStatus.coinbase) {
-                <span class="badge badge-primary mr-1" i18n="transactions-list.coinbase">Coinbase</span>
+                <span class="badge badge-primary mr-1" i18n="transaction.new-coins">New coins</span>
               } @else if (auditStatus.expected) {
-                <span class="badge badge-success mr-1" i18n-ngbTooltip="Expected in block tooltip" ngbTooltip="This transaction was projected to be included in the block" placement="bottom" i18n="tx-features.tag.expected|Expected in Block">Expected in Block</span>
+                <span class="badge badge-success mr-1" i18n-ngbTooltip="Expected in block tooltip" ngbTooltip="We expected it in this block" placement="bottom" i18n="tx-features.tag.expected|Expected in Block">Expected</span>
               } @else if (auditStatus.seen) {
-                <span class="badge badge-success mr-1" i18n-ngbTooltip="Seen in mempool tooltip" ngbTooltip="This transaction was seen in the mempool prior to mining" placement="bottom" i18n="tx-features.tag.seen|Seen in Mempool">Seen in Mempool</span>
+                <span class="badge badge-success mr-1" i18n-ngbTooltip="Seen in mempool tooltip" ngbTooltip="We saw it waiting before it was mined" placement="bottom" i18n="tx-features.tag.seen|Seen in Mempool">Seen waiting</span>
               } @else if (!auditStatus.conflict) {
-                <span class="badge badge-warning mr-1" i18n-ngbTooltip="Not seen in mempool tooltip" ngbTooltip="This transaction was missing from our mempool prior to mining" placement="bottom" i18n="tx-features.tag.not-seen|Not seen in Mempool">Not seen in Mempool</span>
+                <span class="badge badge-warning mr-1" i18n-ngbTooltip="Not seen in mempool tooltip" ngbTooltip="It reached the block without passing through the public queue" placement="bottom" i18n="tx-features.tag.not-seen|Not seen in Mempool">Not seen waiting</span>
               }
               @if (auditStatus.added) {
                 <span class="badge badge-warning mr-1" i18n-ngbTooltip="Added transaction tooltip" ngbTooltip="This transaction may have been added out-of-band" placement="bottom" i18n="tx-features.tag.added|Added">Added</span>
@@ -139,7 +139,7 @@
                 <span class="badge badge-warning mr-1" i18n-ngbTooltip="Prioritized transaction tooltip" ngbTooltip="This transaction may have been prioritized out-of-band" placement="bottom" i18n="tx-features.tag.prioritized|Prioritized">Prioritized</span>
               }
               @if (auditStatus.conflict) {
-                <span class="badge badge-warning mr-1" i18n-ngbTooltip="Conflict in mempool tooltip" ngbTooltip="This transaction conflicted with another version in our mempool" placement="bottom" i18n="tx-features.tag.conflict|Conflict">Conflict</span>
+                <span class="badge badge-warning mr-1" i18n-ngbTooltip="Conflict in mempool tooltip" ngbTooltip="Another version of this payment was waiting" placement="bottom" i18n="tx-features.tag.conflict|Conflict">Conflict</span>
               }
             </ng-container>
           </td>
@@ -194,7 +194,7 @@
     @if (isAcceleration || filters.length) {
       <tr>
         <td class="td-width">
-          <span class="lens-icon"><app-svg-images name="lens" width="100%" height="100%"></app-svg-images></span>
+          <span i18n="transaction.tags|Transaction tags">Tags</span>
         </td>
         <td class="wrap-cell">
           @if (isAcceleration) {
@@ -218,6 +218,10 @@
           <span class="oobFees" i18n-ngbTooltip="Acceleration Fees" ngbTooltip="Acceleration fees paid out-of-band"> +{{ accelerationInfo?.bidBoost ?? tx.feeDelta | number }} </span><span class="symbol" i18n="shared.sats">sats</span>
         }
         <span class="fiat"><app-fiat *ngIf="tx.fee >= 0" [blockConversion]="tx.price" [value]="tx.fee + (isAcceleration ? ((accelerationInfo?.bidBoost ?? tx.feeDelta) || 0) : 0)"></app-fiat></span>
+        <!-- The summary above shows the fee rate, so this row carries the amount and the rating once. -->
+        @if (tx?.status?.confirmed && tx.fee && !hasEffectiveFeeRate && !accelerationInfo) {
+          &nbsp;<app-tx-fee-rating [tx]="tx"></app-tx-fee-rating>
+        }
       </td>
     </tr>
   } @else {
@@ -244,7 +248,7 @@
 
 <ng-template #effectiveRateRow>
   @if (!isLoadingTx) {
-    @if ((cpfpInfo && hasEffectiveFeeRate) || (accelerationInfo && isAcceleration)) {
+    @if ((cpfpInfo && hasEffectiveFeeRate && (hasCpfp || effectiveRateDiffers)) || (accelerationInfo && isAcceleration)) {
       <tr>
         @if (isAcceleration) {
           <td i18n="transaction.accelerated-fee-rate|Accelerated transaction fee rate">Accelerated fee rate</td>

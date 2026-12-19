@@ -210,7 +210,7 @@ export function readChainTimeline(
     cadenceNotice: buckets?.cadenceNotice ?? '',
     orderingDisclosure:
       buckets && bucketSemantics(bucketsPayload) === 'zip317-eligibility-tiers'
-        ? $localize`:@@universe.timeline.zcash-ordering:Zcash block producers select transactions with randomized weighting under ZIP-317. Slots show capacity and eligibility, never a promised order.`
+        ? $localize`:@@universe.timeline.zcash-ordering:Order inside a block is randomized.`
         : null,
     partial: buckets?.partial ?? false,
   };

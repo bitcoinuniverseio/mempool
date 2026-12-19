@@ -18,7 +18,7 @@ export class LiquidUnblindWorkspaceComponent implements OnDestroy {
  private readonly resultSubject=new BehaviorSubject<LiquidProofResult|null>(null);
  readonly result$=this.resultSubject.asObservable();
  constructor(seo:SeoService,private proof:LiquidProofService,state:StateService,private cdr:ChangeDetectorRef) {
-  seo.setTitle('Liquid Client-Only Unblinding Inspector');
+  seo.setTitle('Reveal a Liquid amount');
   this.subscription=state.networkChanged$.subscribe(()=>{this.clear();this.cdr.markForCheck();});
  }
  edited():void {this.generation++;this.verifying=false;this.error=null;this.resultSubject.next(null);}

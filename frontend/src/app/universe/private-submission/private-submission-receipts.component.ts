@@ -32,7 +32,7 @@ export interface ReceiptVerdict {
   imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   template: `
     <div class="container-xl py-4">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
+      <div class="text-muted" role="status" *ngIf="loadError">
         {{ loadError }}
       </div>
       <div
@@ -40,34 +40,32 @@ export interface ReceiptVerdict {
       >
         <div>
           <h1 class="h2 mb-1">
-            Accelerator Receipts & Cryptographic Proof Verification
+            Acceleration receipts
           </h1>
           <p class="text-muted mb-0">
-            Checks a provider receipt's signature against the key the owned
-            directory holds for that provider. A verified signature proves the
-            provider signed these terms; it does not prove payment, mining
-            coverage or acceleration.
+            Check a provider really signed a receipt.
           </p>
         </div>
         <a
           [routerLink]="'/mempool/submission' | relativeUrl"
           class="btn btn-outline-secondary btn-sm"
-          >Back to Overview</a
+          >Back</a
         >
       </div>
 
       <div class="row g-4">
         <div class="col-lg-6">
           <div class="card bg-dark border-secondary p-3">
-            <h5 class="card-title mb-3">Verify Signed Accelerator Receipt</h5>
+            <h2 class="h5 card-title mb-3">Check a receipt</h2>
             <div class="mb-3">
-              <label class="form-label text-muted small text-uppercase"
-                >Receipt JSON Payload</label
+              <label class="form-label text-muted small" for="receipt-json"
+                >Receipt (JSON)</label
               >
               <textarea
+                id="receipt-json"
                 class="form-control bg-black text-light border-secondary font-monospace"
                 rows="8"
-                placeholder='{"schema_version": "universe-accelerator-receipt-v1", "provider_id": "...", "receipt_id": "...", "txid": "...", "network": "...", "key_id": "...", "provider_signature": "..."}'
+                placeholder='{"provider_id": "...", "receipt_id": "...", "txid": "..."}'
                 [(ngModel)]="receiptJson"
                 (ngModelChange)="reset()"
                 maxlength="16384"
@@ -80,8 +78,8 @@ export interface ReceiptVerdict {
             >
               {{
                 verifying
-                  ? 'Checking against the owned directory...'
-                  : 'Verify Cryptographic Receipt'
+                  ? 'Checking…'
+                  : 'Check receipt'
               }}
             </button>
           </div>
@@ -93,14 +91,11 @@ export interface ReceiptVerdict {
             *ngIf="verdict as v"
           >
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5 class="card-title mb-0" [ngClass]="v.stage === 'verified' ? 'text-success' : 'text-warning'">{{ stageTitle(v.stage) }}</h5>
+              <h2 class="h5 card-title mb-0" [ngClass]="v.stage === 'verified' ? 'text-success' : 'text-warning'">{{ stageTitle(v.stage) }}</h2>
               <span class="badge" [ngClass]="stageClass(v.stage)">{{ v.stage | uppercase }}</span>
             </div>
 
             <p class="small text-muted">{{ stageExplanation(v) }}</p>
-            <ul class="small text-warning" *ngIf="v.result.errors?.length">
-              <li *ngFor="let e of v.result.errors">{{ e }}</li>
-            </ul>
 
             <dl class="row mb-0">
               <dt class="col-sm-4 text-muted">Receipt ID</dt>
@@ -113,7 +108,7 @@ export interface ReceiptVerdict {
                 {{ v.result.provider_id ?? requested?.provider_id ?? 'unknown' }}
               </dd>
 
-              <dt class="col-sm-4 text-muted">Accelerated Txid</dt>
+              <dt class="col-sm-4 text-muted">Transaction</dt>
               <dd class="col-sm-8 font-monospace text-break">
                 {{ requested?.txid ?? 'unknown' }}
               </dd>
@@ -125,12 +120,12 @@ export interface ReceiptVerdict {
                 <dt class="col-sm-4 text-muted">Verified at</dt>
                 <dd class="col-sm-8 font-monospace">{{ v.result.verified_at_utc }}</dd>
 
-                <dt class="col-sm-4 text-muted">Directory</dt>
+                <dt class="col-sm-4 text-muted">Key list</dt>
                 <dd class="col-sm-8 small">{{ v.result.directory?.source }} revision {{ v.result.directory?.revision }}, loaded {{ v.result.directory?.loaded_at_utc }}</dd>
 
-                <dt class="col-sm-4 text-muted">Declared provider fee</dt>
+                <dt class="col-sm-4 text-muted">Fee (as claimed)</dt>
                 <dd class="col-sm-8 text-warning font-monospace">
-                  {{ requested?.provider_fee_sats ?? 'unknown' }} sats (declared by the provider, not a payment record)
+                  {{ requested?.provider_fee_sats ?? 'unknown' }} sats
                 </dd>
 
                 <dt class="col-sm-4 text-muted">Submitted at</dt>
@@ -154,8 +149,7 @@ export interface ReceiptVerdict {
             *ngIf="!verdict"
           >
             <p class="text-muted mb-0">
-              Paste a receipt JSON payload to check its provider signature
-              against the owned directory.
+              Paste a receipt to check it.
             </p>
           </div>
         </div>
@@ -197,12 +191,12 @@ export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
 
   stageTitle(stage: ReceiptVerificationStage): string {
     switch (stage) {
-      case 'verified': return 'Signature verified against the owned directory';
-      case 'duplicate': return 'Receipt already verified here (replay)';
-      case 'unavailable-trust': return 'No trust root for this receipt';
+      case 'verified': return 'Signature verified';
+      case 'duplicate': return 'Already checked';
+      case 'unavailable-trust': return 'Provider key not known';
       case 'wrong-network': return 'Receipt is for another network';
       case 'expired': return 'Receipt has expired';
-      case 'unsupported': return 'Signature encoding not supported here';
+      case 'unsupported': return 'Format not supported';
       default: return 'Receipt invalid';
     }
   }
@@ -213,13 +207,13 @@ export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
 
   stageExplanation(verdict: ReceiptVerdict): string {
     switch (verdict.stage) {
-      case 'verified': return 'The provider key named by key_id, valid at the receipt\'s issue time in the owned directory, signed exactly these terms. Payment, mining coverage and acceleration remain unverified.';
-      case 'duplicate': return 'This exact receipt was verified here before; a replay is reported, not re-verified (HTTP 409).';
-      case 'unavailable-trust': return 'The owned directory is absent, or the provider or key is not in it or not valid at issue. Nothing could be checked (HTTP 503).';
-      case 'wrong-network': return 'The receipt names a network other than the selected one.';
-      case 'expired': return 'The receipt\'s expires_at_utc has passed.';
-      case 'unsupported': return 'The receipt uses an encoding this deployment cannot verify.';
-      default: return 'The structure, completeness or signature failed; an altered field fails here.';
+      case 'verified': return 'The provider signed these terms. Payment and speed-up remain unverified.';
+      case 'duplicate': return 'This receipt was checked here before.';
+      case 'unavailable-trust': return 'We do not have this provider key, so nothing was checked.';
+      case 'wrong-network': return 'Switch network to check it.';
+      case 'expired': return 'Its expiry time has passed.';
+      case 'unsupported': return 'We cannot check this format.';
+      default: return 'The receipt is incomplete or the signature does not match.';
     }
   }
 
@@ -232,7 +226,7 @@ export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
     this.reset();
     if (!this.receiptJson) return;
     if (this.receiptJson.length > 16384) {
-      this.loadError = 'Receipt exceeds16KiB.';
+      this.loadError = 'Receipt is too large (16 KiB max).';
       return;
     }
     let parsed: unknown;
@@ -263,12 +257,12 @@ export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
         if (!this.isResult(res) || res.verified !== true || res.stage !== 'verified' || !res.key_id || !res.verified_at_utc) {
           this.verdict = null;
           this.loadError =
-            'The service did not verify the receipt against an implemented authenticated provider trust contract. Payment and acceleration remain unverified.';
+            'Could not verify this receipt.';
           return;
         }
         if (res.receipt_id !== undefined && res.receipt_id !== requested['receipt_id']) {
           this.verdict = null;
-          this.loadError = 'The service answered for a different receipt than the one submitted; nothing is verified.';
+          this.loadError = 'Could not verify this receipt.';
           return;
         }
         this.requested = requested;
@@ -283,7 +277,7 @@ export class PrivateSubmissionReceiptsComponent implements OnInit, OnDestroy {
           return;
         }
         this.verdict = null;
-        this.loadError = (typeof body?.error === 'string' ? body.error : null) || loadFailureMessage(classifyLoadFailure(err));
+        this.loadError = loadFailureMessage(classifyLoadFailure(err));
       },
     });
   }

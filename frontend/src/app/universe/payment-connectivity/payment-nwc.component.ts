@@ -15,32 +15,32 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Nostr Wallet Connect (NIP-47) Relays</h1>
+          <h1 class="m-0">Nostr Wallet Connect</h1>
           <span class="badge bg-secondary" *ngIf="relays.length > 0">
             {{ relays.length }} Monitored Relays
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Direct WebSocket relay probing, NIP-11 information documents, latency measurements, and NIP-47 event support.
+          Let apps ask your wallet to pay, with limits.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/payments/nwc' | relativeUrl">NWC Directory</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">NWC URI Inspector</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">NWC Standards</a>
-          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL Specifications</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Lightning Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">NIP-57 Zaps</a>
+          <a class="nav-link active" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
+          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
+          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
+          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Probing NWC relays...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3" role="status">
         {{ error }}
       </div>
 
@@ -49,10 +49,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th>Relay URL</th>
-                <th>Software Version</th>
-                <th>NIP-11 Document</th>
-                <th>Latency</th>
+                <th>Relay</th>
+                <th>Version</th>
+                <th>Info page</th>
+                <th>Speed</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -62,13 +62,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <td class="font-monospace small">{{ r.software_version }}</td>
                 <td>
                   <span class="badge" [ngClass]="r.nip11_supported ? 'bg-success' : 'bg-secondary'">
-                    {{ r.nip11_supported ? 'AVAILABLE' : 'ABSENT' }}
+                    {{ r.nip11_supported ? 'Yes' : 'No' }}
                   </span>
                 </td>
                 <td class="font-monospace">{{ r.latency_ms }} ms</td>
                 <td>
                   <span class="badge" [ngClass]="r.is_reachable ? 'bg-success' : 'bg-danger'">
-                    {{ r.is_reachable ? 'ONLINE' : 'UNREACHABLE' }}
+                    {{ r.is_reachable ? 'Online' : 'Not reached' }}
                   </span>
                 </td>
               </tr>

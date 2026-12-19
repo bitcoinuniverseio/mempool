@@ -4,50 +4,70 @@
       <a [routerLink]="['/tx' | relativeUrl, txid]" i18n="mempool.bump.back-tx">This transaction</a>
       <a [routerLink]="['/tx' | relativeUrl, txid, 'package']" i18n="mempool.bump.back-package">Its package</a>
     </nav>
-    <h1 i18n="mempool.bump.heading">Fee bump planner</h1>
-    <p class="lede" i18n="mempool.bump.lede">
-      What it would cost to make
-      <code>{{ short(txid) }}</code>
-      confirm sooner, both ways, priced against this node's own policy.
-    </p>
+    <h1 i18n="mempool.bump.heading">Speed up</h1>
+    <p class="lede" i18n="mempool.bump.lede">Pick how soon. We price both ways to get <code>{{ short(txid) }}</code> confirmed.</p>
   </header>
 
   <form class="entry" (ngSubmit)="submitTyped()" novalidate>
     <fieldset>
-      <legend i18n="mempool.bump.target-legend">Fee rate to aim for</legend>
-      <div class="presets">
-        <button type="button" class="btn btn-sm" *ngFor="let preset of presets"
-          [class.chosen]="target === preset"
-          [attr.aria-pressed]="target === preset"
-          (click)="choose(preset)">
-          {{ preset }} <span class="unit">sat/vB</span>
+      <legend class="visually-hidden" i18n="mempool.bump.target-legend">How soon</legend>
+      <div class="speeds" *ngIf="speeds.length">
+        <button type="button" class="speed" *ngFor="let speed of speeds; trackBy: trackBySpeed"
+          [class.chosen]="target === speed.rate"
+          [attr.aria-pressed]="target === speed.rate"
+          (click)="choose(speed.rate)">
+          <span class="speed-label">{{ speed.label }}</span>
+          <span class="speed-rate">{{ speed.rate }} <small>sat/vB</small></span>
+          <span class="speed-hint">{{ speed.hint }}</span>
         </button>
       </div>
-      <div class="typed">
-        <label for="bump-target" i18n="mempool.bump.target-label">Or a rate of your own</label>
-        <input id="bump-target" name="target" type="text" inputmode="decimal"
-          autocomplete="off" [(ngModel)]="targetInput" (ngModelChange)="clearPlan()"
-          aria-describedby="bump-target-help">
-        <button type="submit" class="btn btn-primary btn-sm" i18n="mempool.bump.plan">Plan it</button>
-      </div>
-      <p id="bump-target-help" class="field-help" i18n="mempool.bump.target-help">
-        In satoshis per virtual byte, from 1 to {{ maxTarget }}. The rate is
-        part of the address, so a plan can be linked to.
-      </p>
+      <details class="custom" [open]="!speeds.length || (target !== null && !isSpeedRate(target))">
+        <summary i18n="mempool.bump.custom">Custom rate</summary>
+        <div class="typed">
+          <label for="bump-target" class="visually-hidden" i18n="mempool.bump.target-label">Fee rate in sat/vB</label>
+          <input id="bump-target" name="target" type="text" inputmode="decimal" placeholder="sat/vB"
+            autocomplete="off" [(ngModel)]="targetInput" (ngModelChange)="clearPlan()">
+          <button type="submit" class="btn btn-primary btn-sm" i18n="mempool.bump.plan">Price it</button>
+        </div>
+      </details>
     </fieldset>
   </form>
 
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
 
-  <p class="prompt" *ngIf="target === null && !error" i18n="mempool.bump.choose-first">
-    Choose a rate above. This page does not pick one for you, because the
-    right rate depends on how soon you need the transaction and nothing here
-    knows that.
-  </p>
+  <p class="prompt" *ngIf="target === null && !error && !speeds.length" i18n="mempool.bump.choose-first">Pick a speed or enter a rate.</p>
 
-  <p class="loading" *ngIf="loading" role="status" i18n="mempool.bump.loading">
-    Working out both routes…
-  </p>
+  <div class="routes routes-loading" *ngIf="loading" role="status" aria-busy="true">
+    <span class="visually-hidden" i18n="mempool.bump.loading">Working out both routes…</span>
+    <div class="route route-skel" aria-hidden="true" *ngFor="let r of [0, 1]">
+      <span class="skel skel-title"></span>
+      <span class="skel skel-figure"></span>
+      <span class="skel skel-line"></span>
+      <span class="skel skel-line short"></span>
+    </div>
+  </div>
+
+  <section class="estimate" *ngIf="estimate as e" role="status">
+    <ng-container *ngIf="e.extraSats === 0; else needsMore">
+      <span class="estimate-icon ok" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+      <div>
+        <p class="estimate-title" i18n="mempool.bump.estimate-ok">Already fast enough</p>
+        <p class="estimate-sub" i18n="mempool.bump.estimate-ok-sub">It pays {{ e.rate }} sat/vB, at or above {{ target }} sat/vB. No need to speed it up.</p>
+      </div>
+    </ng-container>
+    <ng-template #needsMore>
+      <span class="estimate-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+      <div>
+        <p class="estimate-title"><ng-container i18n="mempool.bump.estimate-more">About {{ e.extraSats | number }} sats more</ng-container></p>
+        <p class="estimate-sub">
+          <ng-container i18n="mempool.bump.estimate-more-sub">Takes it from {{ e.rate }} to {{ target }} sat/vB.</ng-container>&#32;
+          <ng-container *ngIf="e.replaceable" i18n="mempool.bump.estimate-rbf">Use your wallet's "Speed up" or "Bump fee".</ng-container>
+          <ng-container *ngIf="!e.replaceable" i18n="mempool.bump.estimate-cpfp">Spend one of its outputs with a higher fee.</ng-container>
+        </p>
+        <p class="estimate-note" i18n="mempool.bump.estimate-note">Estimate. Your wallet sets the exact fee.</p>
+      </div>
+    </ng-template>
+  </section>
 
   <ng-container *ngIf="plan as p">
     <p class="headline" *ngIf="recommendation as advice"
@@ -164,13 +184,8 @@
     </div>
 
     <section class="assets">
-      <h2 i18n="mempool.bump.assets-heading">Check the outputs before spending them</h2>
-      <p i18n="mempool.bump.assets-note">
-        This page reads the base chain only, so it cannot say which of these
-        outputs carry an inscription, a rune, or any other protocol asset.
-        That is why it lists all of them rather than a chosen few. Spending or
-        replacing an output that carries something can destroy it.
-      </p>
+      <h2 i18n="mempool.bump.assets-heading">Check these outputs</h2>
+      <p i18n="mempool.bump.assets-note">Some outputs may hold inscriptions or runes. Check them before you spend.</p>
       <ul class="outpoints">
         <li *ngFor="let index of p.outputsToCheckForAssets; trackBy: trackByIndex">
           <a [routerLink]="['/outpoint' | relativeUrl, txid, index]">
@@ -181,21 +196,10 @@
     </section>
 
     <section class="boundary">
-      <h2 i18n="mempool.bump.boundary-heading">What this page will not do</h2>
+      <h2 i18n="mempool.bump.boundary-heading">Good to know</h2>
       <ul>
-        <li i18n="mempool.bump.boundary-build">
-          It does not build a transaction. It produces the numbers a wallet
-          needs and stops there.
-        </li>
-        <li i18n="mempool.bump.boundary-sign">It cannot sign. No key reaches this page.</li>
-        <li i18n="mempool.bump.boundary-promise">
-          It does not promise confirmation. A rate is a bid, and a block is
-          whatever a miner chooses to build.
-        </li>
-        <li i18n="mempool.bump.boundary-node">
-          Every figure is against this node's own policy, read from it rather
-          than assumed. Another node may hold a different one.
-        </li>
+        <li i18n="mempool.bump.boundary-build">You sign and send from your wallet.</li>
+        <li i18n="mempool.bump.boundary-promise">A higher fee helps, but no fee guarantees a block.</li>
       </ul>
     </section>
   </ng-container>

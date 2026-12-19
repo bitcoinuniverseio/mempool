@@ -5,68 +5,64 @@
       <span class="divider">/</span>
       <a [routerLink]="['/zcash' | relativeUrl]">Zcash</a>
       <span class="divider">/</span>
-      <span>Privacy Observatory</span>
+      <span>Privacy</span>
     </nav>
-    <h1>Zcash Privacy Observatory</h1>
+    <h1>Zcash privacy</h1>
     <p class="summary">
-      Pool supply accounting, Halo 2 Orchard turnstile migrations, Groth16 Sapling pools, and non-custodial viewing-key workspaces.
+      How much Zcash sits in each private pool.
     </p>
   </header>
 
   <nav class="nav-tabs">
-    <a [routerLink]="['/zcash/privacy' | relativeUrl]" class="active">Pools & Upgrades</a>
-    <a [routerLink]="['/zcash/privacy/workspace' | relativeUrl]">Viewing-Key Workspace</a>
+    <a [routerLink]="['/zcash/privacy' | relativeUrl]" class="active">Pools</a>
+    <a [routerLink]="['/zcash/privacy/workspace' | relativeUrl]">Your payments</a>
   </nav>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Reading Zcash privacy pool ledger...</p>
+      <p>Loading…</p>
     </div>
 
-    <div *ngIf="vm.kind === 'error'" class="panel" role="alert">
-      <h2>Zcash privacy data unavailable</h2>
-      <p>{{ vm.message }}</p>
-      <button type="button" (click)="retry()">Retry</button>
+    <div *ngIf="vm.kind === 'error'">
+      <p class="text-muted" role="status">Not available right now.</p>
+      <button type="button" (click)="retry()">Try again</button>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready' && vm.summary">
       <div class="metrics-grid">
         <div class="metric-card">
-          <span class="metric-label">Shielded Supply</span>
+          <span class="metric-label">Private share</span>
           <span class="metric-value">{{ vm.summary.shieldedPercentage }}%</span>
           <span class="metric-sub">{{ zec(vm.summary.totalShieldedSupplyZat) }} ZEC</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Node-accounted Supply</span>
+          <span class="metric-label">Total supply</span>
           <span class="metric-value">{{ zec(vm.summary.nodeAccountedSupplyZat) }} ZEC</span>
-          <span class="metric-sub">Tip Height: #{{ vm.summary.tipHeight }}</span>
+          <span class="metric-sub">Height #{{ vm.summary.tipHeight }}</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Orchard Pool (Halo 2)</span>
+          <span class="metric-label">Orchard pool</span>
           <span class="metric-value">{{ pool(vm.summary, 'orchard')?.balanceZec }} ZEC</span>
-          <span class="metric-sub">{{ pool(vm.summary, 'orchard')?.percentageOfSupply }}% of node-accounted supply</span>
+          <span class="metric-sub">{{ pool(vm.summary, 'orchard')?.percentageOfSupply }}% of supply</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Sapling Pool</span>
+          <span class="metric-label">Sapling pool</span>
           <span class="metric-value">{{ pool(vm.summary, 'sapling')?.balanceZec }} ZEC</span>
-          <span class="metric-sub">{{ pool(vm.summary, 'sapling')?.percentageOfSupply }}% of node-accounted supply</span>
+          <span class="metric-sub">{{ pool(vm.summary, 'sapling')?.percentageOfSupply }}% of supply</span>
         </div>
       </div>
 
       <section class="panel">
-        <h2>Value Pool Breakdown</h2>
-        <p>{{ vm.summary.network }} · Observed branch {{ vm.summary.source.branchId }} · {{ vm.summary.source.observedAt }}</p>
-        <p class="mono">Checkpoint: {{ vm.summary.source.tipHash }}</p>
-        <p>Historical pool flows, transaction counts and circulating supply are unavailable from this observation.</p>
-        <p>Focus the table and use Left and Right arrow keys to view all columns.</p>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Zcash value pool table">
+        <h2>Pools</h2>
+        <p class="text-muted">{{ vm.summary.network }} · updated {{ vm.summary.source.observedAt }}</p>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Zcash pools, scroll horizontally">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Pool Name</th>
+              <th>Pool</th>
               <th>Shielded</th>
               <th>Balance (ZEC)</th>
-              <th>Supply Share</th>
+              <th>Share</th>
               <th>Transactions</th>
               <th>Status</th>
             </tr>
@@ -86,18 +82,16 @@
       </section>
 
       <section class="panel">
-        <h2>Network Upgrade Milestones</h2>
-        <p>Protocol reference heights; observed activation is determined separately by the node branch.</p>
-        <p>Focus the table and use Left and Right arrow keys to view all columns.</p>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Zcash network upgrade table">
+        <h2>Upgrades</h2>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Zcash upgrades, scroll horizontally">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Upgrade Name</th>
+              <th>Upgrade</th>
               <th>Branch ID</th>
-              <th>Activation Block</th>
+              <th>Block</th>
               <th>Date</th>
-              <th>Key Innovations</th>
+              <th>What changed</th>
             </tr>
           </thead>
           <tbody>

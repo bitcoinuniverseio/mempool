@@ -34,9 +34,9 @@ describe('propagation backend response contracts', () => {
   });
   it('unwraps fork_races and identifies the winning hash instead of choosing first branch', async () => {
     const api = apiFor({ fork_races: [race] }); const result = await firstValueFrom(api.getForkRaces$());
-    expect(branchVerdict(result[0], result[0].branches[0])).not.toContain('winning');
-    expect(branchVerdict(result[0], result[0].branches[1])).toBe('Source-reported winning tip');
-    expect(branchVerdict({ ...result[0], resolution_status: 'unresolved' }, result[0].branches[1])).not.toContain('winning');
+    expect(branchVerdict(result[0], result[0].branches[0])).not.toContain('Winner');
+    expect(branchVerdict(result[0], result[0].branches[1])).toBe('Winner');
+    expect(branchVerdict({ ...result[0], resolution_status: 'unresolved' }, result[0].branches[1])).not.toContain('Winner');
     const page = new BlockPropagationForkRacesComponent(api); page.ngOnInit(); expect(page.forkRaces?.length).toBe(1); page.ngOnDestroy();
   });
   it('preserves slower FIBRE delivery and failed FEC without inventing mesh health', () => {
@@ -65,7 +65,7 @@ describe('propagation error and cancellation boundaries', () => {
     const pages = [new BlockPropagationOverviewComponent(api), new BlockPropagationLiveComponent(api), new BlockPropagationBlockDetailComponent(route, api),
       new BlockPropagationCompactBlocksComponent(api), new BlockPropagationForkRacesComponent(api), new BlockPropagationRaceDetailComponent(route, api),
       new BlockPropagationStaleTipsComponent(api), new BlockPropagationFibreComponent(api)];
-    for (const page of pages) { page.ngOnInit(); expect(page.loading).toBe(false); expect(page.loadError).toBe('The service behind this panel is unavailable.'); page.ngOnDestroy(); }
+    for (const page of pages) { page.ngOnInit(); expect(page.loading).toBe(false); expect(page.loadError).toBe('Not available right now.'); page.ngOnDestroy(); }
   });
   it('route and network changes immediately clear detail and cancel previous requests', () => {
     const params = new Subject<any>(), networks = new Subject<string>(), response = new Subject<any>();

@@ -196,11 +196,9 @@ h3 {
 
 .endpoint-container .section-header {
   display: block;
-  background-color: var(--secondary);
-  // A control you click, so it takes the brand. It used to take --info, which
-  // is the colour that means "informational status" everywhere else in this
-  // product, spent here on an accent because the theme it grew from was blue.
-  color: var(--u-brand);
+  background-color: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  color: var(--u-text-primary);
   padding: 1rem 1.3rem 1rem 1.3rem;
   font-weight: bold;
   border-radius: 0.25rem;
@@ -308,9 +306,7 @@ h3 {
 }
 
 #disclaimer {
-  background-color: var(--u-surface-sunken);
-  padding: 24px;
-  margin: 24px 0;
+  margin: 12px 0 20px;
 }
 
 .disclaimer-warning {
@@ -488,6 +484,7 @@ dd {
 }
 
 code {
+  color: var(--u-text-primary);
   background-color: var(--u-surface-sunken);
   font-family: Consolas,Monaco,Lucida Console,Liberation Mono,DejaVu Sans Mono,Bitstream Vera Sans Mono,Courier New;
 }
@@ -495,10 +492,13 @@ code {
 pre {
   display: block;
   font-size: 87.5%;
-  color: var(--u-protocol-ordinals);
+  color: var(--u-text-primary);
   background-color: var(--u-surface-sunken);
-  padding: 30px;
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-md);
+  padding: 20px 24px;
   code{
+    color: inherit;
     background-color: transparent;
     white-space: break-spaces;
     word-break: break-all;
@@ -601,4 +601,47 @@ fa-icon {
   .doc-content {
     padding-bottom: calc(var(--u-bottom-nav-space) + var(--u-space-4));
   }
+}
+
+
+/* FAQ accordion (desktop): questions first, answers on demand. */
+.faq-item .section-header {
+  font-size: 1.15rem;
+  margin: 10px 0;
+  border-radius: 14px;
+  transition: border-color 160ms ease, background-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--u-brand-border);
+    background-color: var(--u-surface-hover);
+  }
+
+  td:last-child {
+    width: 24px;
+    text-align: right;
+    vertical-align: middle;
+  }
+}
+
+.faq-chevron {
+  color: var(--u-text-muted);
+  transform: rotate(180deg);
+  transition: transform 180ms ease;
+}
+
+// FAQ answers fold in place on every screen, not through the endpoint drawer.
+.endpoint-container.faq-item .endpoint-content {
+  opacity: 1;
+  position: static;
+  top: auto;
+}
+
+.faq-item.faq-closed {
+  .faq-chevron { transform: none; }
+  .endpoint-content { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-chevron, .faq-item .section-header { transition: none; }
 }

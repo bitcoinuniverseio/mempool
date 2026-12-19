@@ -164,6 +164,79 @@ export function evaluateSyntheticProbe(probe) {
     });
   }
 
+  // 6. Wrong-provider detection even on HTTP 200 (e.g., TAP -> ChainBloom, Stamps -> DMT)
+  if (probe.serviceIdentity) {
+    const expectedService = String(probe.serviceIdentity.expectedService || '').trim().toLowerCase();
+    const observedService = String(probe.serviceIdentity.observedService || '').trim().toLowerCase();
+    const expectedProtocol = String(probe.serviceIdentity.expectedProtocol || protocol).trim().toLowerCase();
+    const observedProtocol = String(probe.serviceIdentity.observedProtocol || '').trim().toLowerCase();
+    const serviceMismatch =
+      expectedService.length > 0 &&
+      observedService.length > 0 &&
+      observedService !== expectedService &&
+      !observedService.startsWith(`${expectedService}-`);
+    const protocolMismatch =
+      expectedProtocol.length > 0 &&
+      observedProtocol.length > 0 &&
+      observedProtocol !== expectedProtocol;
+    if (serviceMismatch || protocolMismatch) {
+      signals.push({
+        kind: 'wrong-provider-http-200',
+        chain,
+        protocol,
+        rootDependency,
+        epoch,
+        detail: `Wrong provider answered HTTP ${probe.feedHttpStatus ?? 200} for ${expectedProtocol}: observed service=${observedService || 'unknown'} protocol=${observedProtocol || 'unknown'}.`,
+      });
+    }
+  }
+
+  // 7. DNS / TLS / slow or absent upstream transport errors
+  if (typeof probe.transportErrorCode === 'string' && probe.transportErrorCode.trim().length > 0) {
+    signals.push({
+      kind: 'transport-dns-tls',
+      chain,
+      protocol,
+      rootDependency,
+      epoch,
+      detail: `Authority transport failed with ${probe.transportErrorCode.trim()}.`,
+    });
+  }
+
+  // 8. B2 media integrity / storage availability checks
+  if (
+    probe.mediaIntegrity &&
+    (probe.mediaIntegrity.storageAvailable === false || probe.mediaIntegrity.digestMatched === false)
+  ) {
+    signals.push({
+      kind: 'media-integrity',
+      chain,
+      protocol,
+      rootDependency,
+      epoch,
+      detail:
+        probe.mediaIntegrity.digestMatched === false
+          ? 'Media object digest disagreed with its declared content hash.'
+          : 'Media object storage (B2) reported unavailable.',
+    });
+  }
+
+  // 9. Stale observation / expired checkpoint freshness
+  if (
+    typeof probe.observedAgeSeconds === 'number' &&
+    typeof probe.maxAgeSeconds === 'number' &&
+    probe.observedAgeSeconds > probe.maxAgeSeconds
+  ) {
+    signals.push({
+      kind: 'stale-data',
+      chain,
+      protocol,
+      rootDependency,
+      epoch,
+      detail: `Authority observation is stale (${probe.observedAgeSeconds}s > ${probe.maxAgeSeconds}s).`,
+    });
+  }
+
   return signals;
 }
 

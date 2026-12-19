@@ -72,7 +72,7 @@ export class NodeRpcComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.loading = false;
-        this.error = $localize`:@@node.rpc.no-catalog:The list of methods could not be fetched.`;
+        this.error = $localize`:@@node.rpc.no-catalog:The list of methods is not available right now.`;
         this.cd.markForCheck();
       },
     });
@@ -126,15 +126,12 @@ export class NodeRpcComponent implements OnInit, OnDestroy {
         this.running = false;
         if (error?.status === 401 || error?.status === 403) {
           this.error = error.status === 401
-            ? $localize`:@@node.rpc.unauthenticated:An owner key with the node:rpc scope is required to run a method.`
-            : $localize`:@@node.rpc.forbidden:This owner key lacks the node:rpc scope.`;
+            ? $localize`:@@node.rpc.unauthenticated:You need an API key with node access to run this.`
+            : $localize`:@@node.rpc.forbidden:This API key does not have node access.`;
           this.cd.markForCheck();
           return;
         }
-        const message = error?.error?.error ?? error?.error;
-        this.error = typeof message === 'string' && message.length < 600
-          ? message
-          : $localize`:@@node.rpc.call-failed:That call did not answer.`;
+        this.error = $localize`:@@node.rpc.call-failed:That call did not work. Check the arguments.`;
         this.cd.markForCheck();
       },
     });

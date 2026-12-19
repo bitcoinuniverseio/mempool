@@ -22,6 +22,9 @@ export class TxFeaturesComponent implements OnChanges {
   };
   isRbfTransaction: boolean;
   isTaproot: boolean;
+  usesSegwit = false;
+  usesTaproot = false;
+  usesRbf = false;
 
   segwitEnabled: boolean;
   rbfEnabled: boolean;
@@ -41,5 +44,9 @@ export class TxFeaturesComponent implements OnChanges {
     this.segwitGains = calcSegwitFeeGains(this.tx);
     this.isRbfTransaction = this.tx.vin.some((v) => v.sequence < 0xfffffffe);
     this.isTaproot = this.tx.vin.some((v) => v.prevout && v.prevout.scriptpubkey_type === 'v1_p2tr');
+    // Only show what the transaction actually uses; struck-out chips read as noise.
+    this.usesSegwit = this.segwitEnabled && this.segwitGains.realizedSegwitGains > 0;
+    this.usesTaproot = this.taprootEnabled && (this.isTaproot || this.segwitGains.realizedTaprootGains > 0);
+    this.usesRbf = this.rbfEnabled && this.isRbfTransaction;
   }
 }

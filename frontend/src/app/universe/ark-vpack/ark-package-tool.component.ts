@@ -8,15 +8,15 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-ark-package-tool', standalone: true, imports: [CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ng-container *ngIf="!hideInput"><label class="form-label">Package request JSON (schema 1.0 state, vpack_hex, bark_hex or arkade)</label>
+    <ng-container *ngIf="!hideInput"><label class="form-label">Paste your Ark backup</label>
     <textarea class="form-control font-monospace mb-3" rows="8" [(ngModel)]="input" (ngModelChange)="invalidate()" aria-label="V-PACK package request JSON"></textarea></ng-container>
     <ng-container *ngIf="operation.startsWith('exit/')">
-      <label class="form-label">Scenario fee rate (sat/vB)</label>
+      <label class="form-label">Fee rate (sat/vB)</label>
       <input class="form-control mb-3" type="number" min="0.001" max="1000000" [(ngModel)]="feeRate" (ngModelChange)="invalidate()">
-      <label class="form-label">Recovery address (optional, prepares an unsigned native leaf sweep)</label>
+      <label class="form-label">Recovery address (optional)</label>
       <input class="form-control mb-3" [(ngModel)]="recoveryAddress" (ngModelChange)="invalidate()" aria-label="Recovery address">
     </ng-container>
-    <button class="btn btn-primary" [disabled]="loading || !input.trim()" (click)="run()">{{ loading ? 'Reading package evidence…' : label }}</button>
+    <button class="btn btn-primary" [disabled]="loading || !input.trim()" (click)="run()">{{ loading ? 'Checking…' : label }}</button>
     <p class="alert alert-danger mt-3" *ngIf="error" role="alert">{{ error }}</p>
     <section *ngIf="result" class="mt-3" aria-live="polite">
       <p>{{ result.verification_scope || result.scope }}</p>
@@ -44,8 +44,8 @@ export class ArkPackageToolComponent implements OnDestroy, OnChanges {
     const network = this.state.network || this.state.env.ROOT_NETWORK || 'mainnet';
     let request: any;
     try { request = JSON.parse(input); if (!request || typeof request !== 'object' || Array.isArray(request)) throw Error(); }
-    catch { this.error = 'Supply a JSON object with state or vpack_hex.'; return; }
-    if (request.network && request.network !== network) { this.error = 'Package network does not match the selected network.'; return; }
+    catch { this.error = 'Paste a valid Ark backup.'; return; }
+    if (request.network && request.network !== network) { this.error = 'This backup is for a different network.'; return; }
     const prefix = this.state.network && this.state.network !== this.state.env.ROOT_NETWORK ? '/' + this.state.network : '';
     this.loading = true;
     const current = () => !this.destroyed && attempt === this.attempt && input === this.input && fee === this.feeRate && recovery === this.recoveryAddress && operation === this.operation;
@@ -55,7 +55,7 @@ export class ArkPackageToolComponent implements OnDestroy, OnChanges {
         if (result?.anchor?.source?.network !== network || typeof result.vtxo_id !== 'string' || result.protocol_verified !== null || result.exit_viable !== null) this.error = 'The source returned invalid package evidence.';
         else this.result = result;
         this.loading = false; this.cd.markForCheck();
-      }, error: response => { if (!current()) return; this.error = response.error?.error || 'Package evidence is unavailable.'; this.loading = false; this.cd.markForCheck(); },
+      }, error: response => { if (!current()) return; this.error = 'Not available right now.'; this.loading = false; this.cd.markForCheck(); },
     });
   }
   ngOnDestroy(): void { this.destroyed = true; this.invalidate(); this.networkSubscription.unsubscribe(); }

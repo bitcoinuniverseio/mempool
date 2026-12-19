@@ -337,3 +337,62 @@
     color: var(--info);
   }
 }
+
+// Size, weight, version and the rest are for developers. They stay one tap
+// away instead of filling the page under the payment itself.
+.tech-details {
+  margin-top: var(--u-space-5, 1.5rem);
+
+  > summary {
+    align-items: center;
+    border-bottom: 1px solid var(--u-divider);
+    cursor: pointer;
+    display: flex;
+    gap: var(--u-space-2, 0.5rem);
+    justify-content: space-between;
+    list-style: none;
+    min-height: 48px;
+    padding-bottom: var(--u-space-2, 0.5rem);
+
+    &::-webkit-details-marker { display: none; }
+
+    h2 { font-size: 1.1rem; margin: 0; }
+    &:hover h2, &:focus-visible h2 { color: var(--u-brand); }
+  }
+
+  .tech-chevron { color: var(--u-text-muted); transition: transform 0.2s ease; }
+  &[open] .tech-chevron { transform: rotate(180deg); }
+  &[open] > summary { margin-bottom: var(--u-space-3, 0.75rem); }
+}
+
+// Icon-only links in the fact tables (what-is-this, raw hex) were 18 to 23px
+// wide beside each other. On touch screens each gets the full touch target.
+@media (pointer: coarse), (max-width: 991.98px) {
+  td > a.info-link,
+  td > a[aria-label] {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    min-height: var(--u-touch-target);
+    min-width: var(--u-touch-target);
+  }
+}
+
+// The explainer card arrives with the transaction, after the details box has
+// painted. Without a reserve it pushed the box down about 180px on a phone
+// (layout shift 0.137 on slow 4G). The reserve holds the card's measured
+// height at each width until the card replaces it.
+.txh-reserve {
+  background: var(--u-surface-sunken);
+  border-radius: var(--u-radius-lg, 14px);
+  margin: 1rem 0 1.25rem;
+  min-height: 174px;
+
+  @media (max-width: 599.98px) { min-height: 159px; }
+}
+
+// The bookmark button appears once the transaction is read. Holding its row
+// open stops the transaction id jumping down 31px when it does.
+@media (pointer: coarse), (max-width: 991.98px) {
+  .container-buttons { min-height: var(--u-touch-target); }
+}

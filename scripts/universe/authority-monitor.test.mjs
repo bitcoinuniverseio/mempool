@@ -130,3 +130,59 @@ test('detects cache drift, false-empty positive control, and strips sensitive da
   assert.ok(!sanitized.detail.includes('bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh'));
   assert.ok(sanitized.detail.includes('[REDACTED_ADDR]'));
 });
+
+test('detects wrong-provider HTTP 200 (TAP->ChainBloom, Stamps->DMT), Doge-TAP DNS/TLS, B2 integrity, and stale data', () => {
+  const tapWrong = evaluateSyntheticProbe({
+    chain: 'bitcoin',
+    protocol: 'tap',
+    rootDependency: 'index-tap',
+    epoch: '980835',
+    nodeHealthy: true,
+    feedHttpStatus: 200,
+    serviceIdentity: {
+      expectedService: 'index-tap',
+      observedService: 'index-chainbloom',
+      expectedProtocol: 'tap',
+      observedProtocol: 'chainbloom',
+    },
+  });
+  assert.ok(tapWrong.some((s) => s.kind === 'wrong-provider-http-200'));
+
+  const stampsWrong = evaluateSyntheticProbe({
+    chain: 'bitcoin',
+    protocol: 'stamps',
+    rootDependency: 'index-stamps',
+    epoch: '980835',
+    nodeHealthy: true,
+    feedHttpStatus: 200,
+    serviceIdentity: {
+      expectedService: 'index-stamps',
+      observedService: 'index-dmt',
+      expectedProtocol: 'stamps',
+      observedProtocol: 'dmt',
+    },
+  });
+  assert.ok(stampsWrong.some((s) => s.kind === 'wrong-provider-http-200'));
+
+  const dogeDnsTls = evaluateSyntheticProbe({
+    chain: 'dogecoin',
+    protocol: 'tap_doge',
+    rootDependency: 'index-doge-tap',
+    epoch: '6505325',
+    transportErrorCode: 'CERT_HAS_EXPIRED',
+  });
+  assert.ok(dogeDnsTls.some((s) => s.kind === 'transport-dns-tls'));
+
+  const b2AndStale = evaluateSyntheticProbe({
+    chain: 'bitcoin',
+    protocol: 'dust20',
+    rootDependency: 'universe-media',
+    epoch: '980835',
+    mediaIntegrity: { storageAvailable: false, digestMatched: false },
+    observedAgeSeconds: 1800,
+    maxAgeSeconds: 300,
+  });
+  const kinds = b2AndStale.map((s) => s.kind);
+  assert.ok(kinds.includes('media-integrity'));
+  assert.ok(kinds.includes('stale-data'));
+});

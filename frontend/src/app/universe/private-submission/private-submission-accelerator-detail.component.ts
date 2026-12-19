@@ -5,6 +5,6 @@ import { SubmissionEvidenceComponent } from './submission-evidence.component';
   standalone: true,
   imports: [SubmissionEvidenceComponent],
   template:
-    '<app-submission-evidence view="provider" title="Accelerator Provider Record"></app-submission-evidence>',
+    '<app-submission-evidence view="provider" title="Accelerator"></app-submission-evidence>',
 })
 export class PrivateSubmissionAcceleratorDetailComponent {}

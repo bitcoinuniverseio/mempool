@@ -15,7 +15,10 @@
   Every full value is reachable by keyboard and by touch. Nothing meaningful is
   behind a hover or a title tooltip.
 -->
-<section class="universe-transaction-assets" *ngIf="state$ | async as state">
+<ng-container *ngIf="state$ | async as state">
+<!-- A transaction the asset sources do not know carries no indexed assets:
+     nothing to say, so no panel, rather than a "not found" next to a found tx. -->
+<section class="universe-transaction-assets" *ngIf="state.kind !== 'not-found' && state.kind !== 'unconfigured'">
   <header class="summary-header">
     <h2 i18n="universe.transaction-assets.heading">Assets</h2>
 
@@ -287,3 +290,4 @@
     </ng-container>
   </ng-template>
 </section>
+</ng-container>

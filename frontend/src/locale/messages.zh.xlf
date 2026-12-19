@@ -285,7 +285,7 @@
         <note priority="1" from="description">about.enterprise-sponsor-button</note>
       </trans-unit>
       <trans-unit id="4b137ec8bf73a47063740b75c0c40d5fd3c48015" datatype="html">
-        <source>The Mempool Open Source Project</source>
+        <source>Universe Explorer</source>
         <target>Mempool 内存池开源项目</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/about/about.component.html</context>
@@ -302,7 +302,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="355c7916ce5b451444ac730e335fb7a8f45ad8ee" datatype="html">
-        <source>Be your own explorer</source>
+        <source>Universe Explorer</source>
         <target>成为您自己的区块浏览器</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/about/about.component.html</context>
@@ -430,7 +430,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.about" datatype="html">
-        <source>Learn more about The Mempool Open Source Project®: enterprise sponsors, individual sponsors, integrations, who contributes, FOSS licensing, and more.</source>
+        <source>Learn more about Universe Explorer: enterprise sponsors, individual sponsors, integrations, who contributes, FOSS licensing, and more.</source>
         <target>了解有关 Mempool 开源项目® 的更多信息：企业赞助商、个人赞助商、集成、贡献者、FOSS 许可等。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/about/about.component.ts</context>
@@ -798,8 +798,8 @@
         <note priority="1" from="description">accelerator.extra-fee-required</note>
       </trans-unit>
       <trans-unit id="9edc05b1dc104542555ead027be3e8417b5f97e9" datatype="html">
-        <source>Mempool Accelerator® fees</source>
-        <target>Mempool Accelerator® 费用</target>
+        <source>Transaction Accelerator fees</source>
+        <target>Transaction Accelerator 费用</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/accelerate-checkout/accelerate-checkout.component.html</context>
           <context context-type="linenumber">161</context>
@@ -936,8 +936,8 @@
         <note priority="1" from="description">accelerator.reducing-expected-confirmation-time</note>
       </trans-unit>
       <trans-unit id="b62e50ad8bdbb107a2ec978648faf36e9f91c3c1" datatype="html">
-        <source>Payment to mempool.space for acceleration of txid <x id="START_LINK" ctype="x-a" equiv-text="&lt;a [routerLink]=&quot;'/tx/' + tx.txid&quot; target=&quot;_blank&quot;&gt;"/><x id="INTERPOLATION" equiv-text="tr(0, 10) }}"/>..<x id="INTERPOLATION_1" equiv-text="{{ tx.txid.substr(-10) }}"/><x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/span&gt;"/></source>
-        <target>向 mempool.space 支付加速 txid <x id="START_LINK" ctype="x-a" equiv-text="&lt;a [routerLink]=&quot;'/tx/' + tx.txid&quot; target=&quot;_blank&quot;&gt;"/><x id="INTERPOLATION" equiv-text="tr(0, 10) }}"/>..<x id="INTERPOLATION_1" equiv-text="{{ tx.txid.substr(-10) }}"/><x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/span&gt;"/> 的费用</target>
+        <source>Payment to explorer.bitcoinuniverse.io for acceleration of txid <x id="START_LINK" ctype="x-a" equiv-text="&lt;a [routerLink]=&quot;'/tx/' + tx.txid&quot; target=&quot;_blank&quot;&gt;"/><x id="INTERPOLATION" equiv-text="tr(0, 10) }}"/>..<x id="INTERPOLATION_1" equiv-text="{{ tx.txid.substr(-10) }}"/><x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/span&gt;"/></source>
+        <target>向 explorer.bitcoinuniverse.io 支付加速 txid <x id="START_LINK" ctype="x-a" equiv-text="&lt;a [routerLink]=&quot;'/tx/' + tx.txid&quot; target=&quot;_blank&quot;&gt;"/><x id="INTERPOLATION" equiv-text="tr(0, 10) }}"/>..<x id="INTERPOLATION_1" equiv-text="{{ tx.txid.substr(-10) }}"/><x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/span&gt;"/> 的费用</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/accelerate-checkout/accelerate-checkout.component.html</context>
           <context context-type="linenumber">370,371</context>
@@ -3072,7 +3072,7 @@
           <context context-type="sourcefile">src/app/components/block-filters/block-filters.component.html</context>
           <context context-type="linenumber">2</context>
         </context-group>
-        <note priority="1" from="description">Mempool Goggles™ tooltip</note>
+        <note priority="1" from="description">Universe Lens tooltip</note>
       </trans-unit>
       <trans-unit id="180092a6b8a6151a05f4a7552a2fb75fd159dfa8" datatype="html">
         <source>Match</source>
@@ -7005,7 +7005,7 @@
         <note priority="1" from="meaning">shared.sat-vbyte</note>
       </trans-unit>
       <trans-unit id="7deec1c1520f06170e1f8e8ddfbe4532312f638f" datatype="html">
-        <source>Explore the full Bitcoin ecosystem</source>
+        <source>Live Bitcoin, Dogecoin, and Zcash activity.</source>
         <target>体验完整的比特币生态</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/search-form/search-form.component.html</context>
@@ -7792,7 +7792,7 @@
           <context context-type="sourcefile">src/app/components/transaction/transaction-details/transaction-details.component.html</context>
           <context context-type="linenumber">173</context>
         </context-group>
-        <note priority="1" from="description">Mempool Accelerator® tooltip</note>
+        <note priority="1" from="description">Transaction Accelerator tooltip</note>
       </trans-unit>
       <trans-unit id="d7f92e6fe26fba6fff568cbdae5db4a5c8c6a55c" datatype="html">
         <source>Preview Transaction</source>
@@ -8764,8 +8764,8 @@
         <note priority="1" from="description">dashboard.lbtc-supply-against-btc-holdings</note>
       </trans-unit>
       <trans-unit id="999bb1a0150c2815a6b4dd64a1850e763603e525" datatype="html">
-        <source><x id="START_PARAGRAPH" ctype="x-p" equiv-text="For any such requ"/><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="mempool.space mer"/>mempool.space merely provides data about the Bitcoin network.<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> It cannot help you with retrieving funds, wallet issues, etc.<x id="CLOSE_PARAGRAPH" ctype="x-p" equiv-text="&lt;/p&gt;"/><x id="START_PARAGRAPH" ctype="x-p" equiv-text="For any such requ"/>For any such requests, you need to get in touch with the entity that helped make the transaction (wallet software, exchange company, etc).<x id="CLOSE_PARAGRAPH" ctype="x-p" equiv-text="&lt;/p&gt;"/></source>
-        <target><x id="START_PARAGRAPH" ctype="x-p" equiv-text="For any such requ"/><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="mempool.space mer"/>mempool.space 仅提供有关比特币网络的数据。<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/>它无法帮助您检索资金、解决钱包问题等。<x id="CLOSE_PARAGRAPH" ctype="x-p" equiv-text="&lt;/p&gt;"/><x id="START_PARAGRAPH" ctype="x-p" equiv-text="For any such requ"/>对于任何此类请求，您都需要联系帮助进行交易的实体（钱包软件、交易所等）。<x id="CLOSE_PARAGRAPH" ctype="x-p" equiv-text="&lt;/p&gt;"/></target>
+        <source><x id="START_PARAGRAPH" ctype="x-p" equiv-text="For any such requ"/><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="explorer.bitcoinuniverse.io mer"/>explorer.bitcoinuniverse.io merely provides data about the Bitcoin network.<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> It cannot help you with retrieving funds, wallet issues, etc.<x id="CLOSE_PARAGRAPH" ctype="x-p" equiv-text="&lt;/p&gt;"/><x id="START_PARAGRAPH" ctype="x-p" equiv-text="For any such requ"/>For any such requests, you need to get in touch with the entity that helped make the transaction (wallet software, exchange company, etc).<x id="CLOSE_PARAGRAPH" ctype="x-p" equiv-text="&lt;/p&gt;"/></source>
+        <target><x id="START_PARAGRAPH" ctype="x-p" equiv-text="For any such requ"/><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="explorer.bitcoinuniverse.io mer"/>explorer.bitcoinuniverse.io 仅提供有关比特币网络的数据。<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/>它无法帮助您检索资金、解决钱包问题等。<x id="CLOSE_PARAGRAPH" ctype="x-p" equiv-text="&lt;/p&gt;"/><x id="START_PARAGRAPH" ctype="x-p" equiv-text="For any such requ"/>对于任何此类请求，您都需要联系帮助进行交易的实体（钱包软件、交易所等）。<x id="CLOSE_PARAGRAPH" ctype="x-p" equiv-text="&lt;/p&gt;"/></target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/docs/api-docs/api-docs.component.html</context>
           <context context-type="linenumber">15,16</context>
@@ -8867,7 +8867,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.docs.faq" datatype="html">
-        <source>Get answers to common questions like: What is a mempool? Why isn't my transaction confirming? How can I run my own instance of The Mempool Open Source Project? And more.</source>
+        <source>Get answers to common questions like: What is a mempool? Why isn't my transaction confirming? How can I run my own instance of Universe Explorer? And more.</source>
         <target>获取常见问题的答案，例如：什么是Mempool？为什么我的交易未被确认？如何运行自己的Mempool开源项目实例？等等。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/docs/docs/docs.component.ts</context>
@@ -8891,8 +8891,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.docs.rest-bitcoin" datatype="html">
-        <source>Documentation for the mempool.space REST API service: get info on addresses, transactions, blocks, fees, mining, the Lightning network, and more.</source>
-        <target>mempool.space REST API 服务文档：获取有关地址、交易、区块、费用、挖矿、闪电网络等的信息。</target>
+        <source>Documentation for the explorer.bitcoinuniverse.io REST API service: get info on addresses, transactions, blocks, fees, mining, the Lightning network, and more.</source>
+        <target>explorer.bitcoinuniverse.io REST API 服务文档：获取有关地址、交易、区块、费用、挖矿、闪电网络等的信息。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/docs/docs/docs.component.ts</context>
           <context context-type="linenumber">56</context>
@@ -8915,8 +8915,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="meta.description.docs.websocket-bitcoin" datatype="html">
-        <source>Documentation for the mempool.space WebSocket API service: get real-time info on blocks, mempools, transactions, addresses, and more.</source>
-        <target>mempool.space WebSocket API 服务文档：获取有关块、内存池、交易、地址等的实时信息。</target>
+        <source>Documentation for the explorer.bitcoinuniverse.io WebSocket API service: get real-time info on blocks, mempools, transactions, addresses, and more.</source>
+        <target>explorer.bitcoinuniverse.io WebSocket API 服务文档：获取有关块、内存池、交易、地址等的实时信息。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/docs/docs/docs.component.ts</context>
           <context context-type="linenumber">64</context>
@@ -11489,6 +11489,510 @@
           <context context-type="sourcefile">src/app/shared/script.utils.ts</context>
           <context context-type="linenumber">173</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="942a648aa549176330d2edc1b23c037e4a3f6a4b" datatype="html">
+        <source>Live Bitcoin, Dogecoin, and Zcash activity.</source>
+        <target>Bitcoin、Dogecoin 和 Zcash 实时链上动态。</target>
+      </trans-unit>
+      <trans-unit id="084e39aeca6e968988efd22cb90d5cb77cf544f5" datatype="html">
+        <source>Site links</source>
+        <target>站点链接</target>
+      </trans-unit>
+      <trans-unit id="f8f8edc5acb521fd88b197188bb6844bd5cf84db" datatype="html">
+        <source>Replacements</source>
+        <target>手续费替换</target>
+      </trans-unit>
+      <trans-unit id="d2d576d25bdc97968ed7248a05be1498782f7caa" datatype="html">
+        <source>Universe</source>
+        <target>Universe</target>
+      </trans-unit>
+      <trans-unit id="d499f1a1e460000e75ace08987dc5a604218fa19" datatype="html">
+        <source>Live protocol activity</source>
+        <target>协议实时动态</target>
+      </trans-unit>
+      <trans-unit id="universe.footer.saved" datatype="html">
+        <source>Saved in this browser</source>
+        <target>保存在此浏览器</target>
+      </trans-unit>
+      <trans-unit id="universe.footer.system-status" datatype="html">
+        <source>System status</source>
+        <target>系统状态</target>
+      </trans-unit>
+      <trans-unit id="universe.ecosystem.system-status" datatype="html">
+        <source>System Status</source>
+        <target>系统状态</target>
+      </trans-unit>
+      <trans-unit id="universe.footer.agents-mcp" datatype="html">
+        <source>Agents &amp; MCP</source>
+        <target>智能体与 MCP</target>
+      </trans-unit>
+      <trans-unit id="9a32e1aa0067a23c3322537d6993104f31a94bbc" datatype="html">
+        <source>How this explorer reads assets</source>
+        <target>此浏览器如何读取资产</target>
+      </trans-unit>
+      <trans-unit id="fd91a5f2ef27c48b6908d9016fb6de2a224e8559" datatype="html">
+        <source>API documentation</source>
+        <target>API 文档</target>
+      </trans-unit>
+      <trans-unit id="universe.footer.data-studio" datatype="html">
+        <source>Data Studio &amp; MCP</source>
+        <target>数据工作室与 MCP</target>
+      </trans-unit>
+      <trans-unit id="e67d0317de725e49caaa5ef8a68fdf968e1c252b" datatype="html">
+        <source>Broadcast a transaction</source>
+        <target>广播交易</target>
+      </trans-unit>
+      <trans-unit id="c919776012110ed29ece62d1db35227126027511" datatype="html">
+        <source>Test a transaction</source>
+        <target>测试交易</target>
+      </trans-unit>
+      <trans-unit id="2bdf84da5afc71e2ff773dcac7915a3a838a4070" datatype="html">
+        <source>Amount converter</source>
+        <target>金额换算器</target>
+      </trans-unit>
+      <trans-unit id="59cab71bb48878340185cfdba9641afbc68e59f8" datatype="html">
+        <source>Mainnet</source>
+        <target>主网</target>
+      </trans-unit>
+      <trans-unit id="9d2e9b51d6c42e3844fd2a7ae6318fffc0bb567d" datatype="html">
+        <source>Testnet3</source>
+        <target>测试网3</target>
+      </trans-unit>
+      <trans-unit id="4e5a82c7aee5a9439d634ec85d6b35e848236df0" datatype="html">
+        <source>Testnet4</source>
+        <target>测试网4</target>
+      </trans-unit>
+      <trans-unit id="21fcebced66f8e794401c5b40c6cbd4493787d30" datatype="html">
+        <source>Signet</source>
+        <target>Signet 测试网</target>
+      </trans-unit>
+      <trans-unit id="5b30fe443b26d9b838888ba70c002b2fa94e2a0b" datatype="html">
+        <source>Regtest</source>
+        <target>Regtest</target>
+      </trans-unit>
+      <trans-unit id="65310382c6b642b0fa7c0877915ab138b4d56989" datatype="html">
+        <source>Source and licenses</source>
+        <target>源码与许可证</target>
+      </trans-unit>
+      <trans-unit id="cc8bec690e0f88e6df9f70d0caa421674353ad56" datatype="html">
+        <source>Terms of service</source>
+        <target>服务条款</target>
+      </trans-unit>
+      <trans-unit id="9464abb487161874d831a8d85be6d7f7942b6444" datatype="html">
+        <source>Privacy policy</source>
+        <target>隐私政策</target>
+      </trans-unit>
+      <trans-unit id="fd0259026bc3a572a2abec2932fd283fe183d13d" datatype="html">
+        <source>Third-party licenses</source>
+        <target>第三方许可证</target>
+      </trans-unit>
+      <trans-unit id="8dd15f6c73c05a8b0bd7b6d416487ab6570b88c8" datatype="html">
+        <source>Running</source>
+        <target>当前版本</target>
+      </trans-unit>
+      <trans-unit id="372c7edf05d8fada08be8b5588d1727a4ebef062" datatype="html">
+        <source>Language</source>
+        <target>语言</target>
+      </trans-unit>
+      <trans-unit id="da544a003ca81a53c4c886fe59385c1e0078927f" datatype="html">
+        <source>Fiat currency</source>
+        <target>法币单位</target>
+      </trans-unit>
+      <trans-unit id="f97a1b5e950457aaffa5102532e4d9e283538600" datatype="html">
+        <source>Amount units</source>
+        <target>数量单位</target>
+      </trans-unit>
+      <trans-unit id="e15c94d00da1e50e3df5bfd6edbc1eebbdc7bf27" datatype="html">
+        <source>Time zone</source>
+        <target>时区</target>
+      </trans-unit>
+      <trans-unit id="0b744b53dfe74f21146c18d9619a0b9c7686082b" datatype="html">
+        <source>Theme</source>
+        <target>主题</target>
+      </trans-unit>
+      <trans-unit id="aa79d3677d72c37d05e003811b0e1a7f1d61ad37" datatype="html">
+        <source>Light</source>
+        <target>浅色</target>
+      </trans-unit>
+      <trans-unit id="37d91ea1da7e4705992a7008ff92d43ab0064e58" datatype="html">
+        <source>Dark</source>
+        <target>深色</target>
+      </trans-unit>
+      <trans-unit id="a154d3dfc465961e442ec8c518e124b5772f31b5" datatype="html">
+        <source>High contrast</source>
+        <target>高对比度</target>
+      </trans-unit>
+      <trans-unit id="universe.nav.skip-to-main" datatype="html">
+        <source>Skip to main content</source>
+        <target>跳至主内容</target>
+      </trans-unit>
+      <trans-unit id="7d848e77f89fe867260d7b2b725b465a1e43cf94" datatype="html">
+        <source>Select network</source>
+        <target>选择网络</target>
+      </trans-unit>
+      <trans-unit id="universe.ecosystem.explorer-home" datatype="html">
+        <source>Universe Explorer (Home)</source>
+        <target>Universe Explorer（首页）</target>
+      </trans-unit>
+      <trans-unit id="universe.ecosystem.home" datatype="html">
+        <source>Bitcoin Universe Home</source>
+        <target>Bitcoin Universe 官网</target>
+      </trans-unit>
+      <trans-unit id="universe.ecosystem.agents-mcp" datatype="html">
+        <source>Agents &amp; MCP Hub</source>
+        <target>智能体与 MCP 中心</target>
+      </trans-unit>
+      <trans-unit id="9ab9b802a4152450ee4358a476826f3a5f51d327" datatype="html">
+        <source>Reconnecting</source>
+        <target>正在重新连接</target>
+      </trans-unit>
+      <trans-unit id="3bd5c843ce8af0bd8f01a770a85d0430ff932195" datatype="html">
+        <source>Primary</source>
+        <target>主导航</target>
+      </trans-unit>
+      <trans-unit id="f65253954b66e929a8b4d5ecaf61f9129f8cec64" datatype="html">
+        <source>Dashboard</source>
+        <target>总览</target>
+      </trans-unit>
+      <trans-unit id="a9e920b71184847ddd75814295907226b675b9e2" datatype="html">
+        <source>Protocols</source>
+        <target>协议</target>
+      </trans-unit>
+      <trans-unit id="universe.nav.more" datatype="html">
+        <source>More</source>
+        <target>更多</target>
+      </trans-unit>
+      <trans-unit id="universe.nav.data" datatype="html">
+        <source>Data</source>
+        <target>数据</target>
+      </trans-unit>
+      <trans-unit id="universe.nav.tools" datatype="html">
+        <source>Tools</source>
+        <target>工具</target>
+      </trans-unit>
+      <trans-unit id="323af13292ecc714ab3848b9dff48f923893be32" datatype="html">
+        <source>Portfolio</source>
+        <target>资产组合</target>
+      </trans-unit>
+      <trans-unit id="universe.nav.saved" datatype="html">
+        <source>Saved</source>
+        <target>已保存</target>
+      </trans-unit>
+      <trans-unit id="3e2a9f37f345a8213f2c800b8e0dc09d23b7191a" datatype="html">
+        <source>Charts</source>
+        <target>图表</target>
+      </trans-unit>
+      <trans-unit id="a7ecfd7757d04b019beaa2d7208c728387bfc7e8" datatype="html">
+        <source>Docs</source>
+        <target>文档</target>
+      </trans-unit>
+      <trans-unit id="master-page.network-mainnet" datatype="html">
+        <source>Mainnet</source>
+        <target>主网</target>
+      </trans-unit>
+      <trans-unit id="master-page.network-testnet3" datatype="html">
+        <source>Testnet3</source>
+        <target>测试网3</target>
+      </trans-unit>
+      <trans-unit id="master-page.network-testnet4" datatype="html">
+        <source>Testnet4</source>
+        <target>测试网4</target>
+      </trans-unit>
+      <trans-unit id="master-page.network-signet" datatype="html">
+        <source>Signet</source>
+        <target>Signet 测试网</target>
+      </trans-unit>
+      <trans-unit id="master-page.network-regtest" datatype="html">
+        <source>Regtest</source>
+        <target>Regtest</target>
+      </trans-unit>
+      <trans-unit id="master-page.network-liquid" datatype="html">
+        <source>Liquid</source>
+        <target>Liquid</target>
+      </trans-unit>
+      <trans-unit id="master-page.network-liquidtestnet" datatype="html">
+        <source>Liquid Testnet</source>
+        <target>Liquid 测试网</target>
+      </trans-unit>
+      <trans-unit id="master-page.network-setting-invalid" datatype="html">
+        <source>Network setting invalid</source>
+        <target>网络配置无效</target>
+      </trans-unit>
+      <trans-unit id="49800f597203209a81ab83e58c731a074593e7b8" datatype="html">
+        <source>Search the chain</source>
+        <target>搜索链上数据</target>
+      </trans-unit>
+      <trans-unit id="4cb7895d63112f5ed25a13d8701205334e4c3492" datatype="html">
+        <source>Search the chain</source>
+        <target>搜索链上数据</target>
+      </trans-unit>
+      <trans-unit id="86785b2cb77a33afe6cad11462ec8fc33d070065" datatype="html">
+        <source>Clear the search field</source>
+        <target>清空搜索框</target>
+      </trans-unit>
+      <trans-unit id="universe.search.all-chains" datatype="html">
+        <source>All chains</source>
+        <target>全部公链</target>
+      </trans-unit>
+      <trans-unit id="18b27758acb282afd53358881d4be2be4cc2576c" datatype="html">
+        <source>Verified search results</source>
+        <target>已验证搜索结果</target>
+      </trans-unit>
+      <trans-unit id="51fd911989f303f258705dc9eafe30876fd1550a" datatype="html">
+        <source>Quick navigation</source>
+        <target>快捷导航</target>
+      </trans-unit>
+      <trans-unit id="ccf2ac7c8f87bc25feee8af084c60618e5c93dde" datatype="html">
+        <source>Recently viewed in this browser</source>
+        <target>此浏览器最近查看</target>
+      </trans-unit>
+      <trans-unit id="80e5367eee250b9833bba396aa9725f098d48465" datatype="html">
+        <source>Try an example</source>
+        <target>试试示例</target>
+      </trans-unit>
+      <trans-unit id="f6f7fd46c1feac569f4698caed47a77c9fb3e638" datatype="html">
+        <source>Bitcoin Mempool and Blockchain Explorer</source>
+        <target>比特币内存池与区块链浏览器</target>
+      </trans-unit>
+      <trans-unit id="993ba7462bbab66993149e33c31debe371c7f16e" datatype="html">
+        <source>Loading live chain data</source>
+        <target>正在加载实时链上数据</target>
+      </trans-unit>
+      <trans-unit id="b417a6a9ea5e17e420f0ab57c30b804201326d1c" datatype="html">
+        <source>live chain data</source>
+        <target>实时链上数据</target>
+      </trans-unit>
+      <trans-unit id="3e0a0705299a25194c697ade404af8f2dbf8b199" datatype="html">
+        <source>Transaction fees</source>
+        <target>交易手续费</target>
+      </trans-unit>
+      <trans-unit id="0f5de734e92e409ddf5f889e957e718a163e08c6" datatype="html">
+        <source>What it costs to get into the next few blocks.</source>
+        <target>进入接下来几个区块所需的费用。</target>
+      </trans-unit>
+      <trans-unit id="34447476c01c30006a86b31c3741fcc6b0958f66" datatype="html">
+        <source>Universe Lens</source>
+        <target>Universe 透镜</target>
+      </trans-unit>
+      <trans-unit id="e1c9058f4c608af81bfe13e793fca992614c576a" datatype="html">
+        <source>Open this block</source>
+        <target>打开此区块</target>
+      </trans-unit>
+      <trans-unit id="437e20b0040eb2bbce4bc225e82d126c382493da" datatype="html">
+        <source>Every square is one transaction waiting to be mined, sized by the block space it takes. Choose a lens to pick out a kind of activity.</source>
+        <target>每个方块代表一笔等待打包的交易，大小与其占用的区块空间成正比。选择透镜可筛选特定类型的活动。</target>
+      </trans-unit>
+      <trans-unit id="b7df9f668be91c4b0835355223fb1c5f7f24580a" datatype="html">
+        <source>Choose a lens</source>
+        <target>选择透镜</target>
+      </trans-unit>
+      <trans-unit id="22517a308d9f4943bcf867b9b596a1712a7a98e1" datatype="html">
+        <source>Updating...</source>
+        <target>正在更新...</target>
+      </trans-unit>
+      <trans-unit id="b1ed9054b53908894e6bd1ec873555ec6869e3f0" datatype="html">
+        <source>Waiting to confirm</source>
+        <target>等待确认</target>
+      </trans-unit>
+      <trans-unit id="3c55d486ca6e15a77312c2efb4fc3bcf3a1d6c27" datatype="html">
+        <source>How much is queued, and how quickly more is arriving.</source>
+        <target>当前排队规模以及新交易进入的速度。</target>
+      </trans-unit>
+      <trans-unit id="926c571b25cca7e2a294619f145960c0cd3848b6" datatype="html">
+        <source>Incoming transactions</source>
+        <target>新进入交易</target>
+      </trans-unit>
+      <trans-unit id="27fa36b6768a7a341bcde9c3e585a81c4396f0f5" datatype="html">
+        <source>Recent replacements</source>
+        <target>近期替换交易</target>
+      </trans-unit>
+      <trans-unit id="76bc5a2767e88eea670e1e1c1af307a3b1cc484b" datatype="html">
+        <source>See all</source>
+        <target>查看全部</target>
+      </trans-unit>
+      <trans-unit id="ca3d98151509dfecfa3a126f52ebb06344a60289" datatype="html">
+        <source>Transactions resent at a higher fee to move ahead of the queue.</source>
+        <target>通过提高手续费重新发送以加速排队的交易。</target>
+      </trans-unit>
+      <trans-unit id="ff3cc795c751d530669fd34cf474882fb02ebdbd" datatype="html">
+        <source>Recent blocks</source>
+        <target>最新区块</target>
+      </trans-unit>
+      <trans-unit id="2414431102a4591cbb43c4c4710131c5b61fbba2" datatype="html">
+        <source>Arriving now</source>
+        <target>最新到达</target>
+      </trans-unit>
+      <trans-unit id="49e2208470e2960c3aa9494ad573e627940e0bdc" datatype="html">
+        <source>The most recent transactions to reach this node.</source>
+        <target>最近到达此节点的交易。</target>
+      </trans-unit>
+      <trans-unit id="b9565832c4caef9a03f2b30fe37495ff38566fd5" datatype="html">
+        <source>Memory usage</source>
+        <target>内存占用</target>
+      </trans-unit>
+      <trans-unit id="e5d069800191f92fcaa34da4277ae08241509b31" datatype="html">
+        <source>Last known fees (out of date).</source>
+        <target>最近已知费率（非最新）。</target>
+      </trans-unit>
+      <trans-unit id="c8264ef794b17ee11d4013f1eca7e18c79fc4307" datatype="html">
+        <source>Updating fee estimates.</source>
+        <target>正在更新费率估算。</target>
+      </trans-unit>
+      <trans-unit id="83cb640977ce9c47e99cb176c5c0a20709015fa0" datatype="html">
+        <source>Fee estimates unavailable.</source>
+        <target>费率估算暂不可用。</target>
+      </trans-unit>
+      <trans-unit id="38e0956efb7c78e758d638c8f1e5c99859b82836" datatype="html">
+        <source>Retry</source>
+        <target>重试</target>
+      </trans-unit>
+      <trans-unit id="220c0d285516e551d9c5eee863cd262f8a2ba991" datatype="html">
+        <source>Address history is still being indexed.</source>
+        <target>地址历史仍在索引中。</target>
+      </trans-unit>
+      <trans-unit id="f0deff1ec058a30e3c36789ef740d1eb56ea12dd" datatype="html">
+        <source>Address history is temporarily unavailable.</source>
+        <target>地址历史暂时不可用。</target>
+      </trans-unit>
+      <trans-unit id="40dc4c7d6d5209095d6422c9d907eb23d25d601f" datatype="html">
+        <source>Observed</source>
+        <target>已观测</target>
+      </trans-unit>
+      <trans-unit id="eae61b8b358491195075011ea7350758c1646db1" datatype="html">
+        <source>Open the transaction this input came from</source>
+        <target>打开此输入对应的来源交易</target>
+      </trans-unit>
+      <trans-unit id="0e57cf0852b5a9dd428bbbff3f1e6c90ebd7e641" datatype="html">
+        <source>dashboard</source>
+        <target>总览</target>
+      </trans-unit>
+      <trans-unit id="d1c8a7ff2793bdee8cad6423f5c1c1035dbae406" datatype="html">
+        <source>Chain status</source>
+        <target>链状态</target>
+      </trans-unit>
+      <trans-unit id="c348364272f990476dc6f8783bc7f624bd12e2d0" datatype="html">
+        <source>Block timeline</source>
+        <target>区块时间线</target>
+      </trans-unit>
+      <trans-unit id="41436c47a914b2c330fca6f88b8cd499c7e5be80" datatype="html">
+        <source>Transaction fees</source>
+        <target>交易手续费</target>
+      </trans-unit>
+      <trans-unit id="8daacf1da57d4ef2048007944bb0fd7b25145f53" datatype="html">
+        <source>Universe Lens</source>
+        <target>Universe 透镜</target>
+      </trans-unit>
+      <trans-unit id="af79ca8599f6216ab7c25629b8b29551b2ea57f3" datatype="html">
+        <source>Network rate</source>
+        <target>全网算力</target>
+      </trans-unit>
+      <trans-unit id="6c6f25c47da62ec597c6057a36ddfc3209811ec5" datatype="html">
+        <source>Algorithm</source>
+        <target>算法</target>
+      </trans-unit>
+      <trans-unit id="285eece2c966b3f5c2920b764025f799484193bf" datatype="html">
+        <source>Target block time</source>
+        <target>目标出块时间</target>
+      </trans-unit>
+      <trans-unit id="cb7e877550ed1addaf08a9afe0c53a89f013963c" datatype="html">
+        <source>Block subsidy</source>
+        <target>区块补贴</target>
+      </trans-unit>
+      <trans-unit id="3876903ee32d1cf7bdd72db41ee8fda9d8f037fe" datatype="html">
+        <source>Waiting to confirm</source>
+        <target>等待确认</target>
+      </trans-unit>
+      <trans-unit id="0e9b21de4f8623873ee1edc1b634a1173eee7e82" datatype="html">
+        <source>Recent blocks</source>
+        <target>最新区块</target>
+      </trans-unit>
+      <trans-unit id="50d64921e5ba48956ec39140aa40a8c4ac689175" datatype="html">
+        <source>Transactions</source>
+        <target>交易数</target>
+      </trans-unit>
+      <trans-unit id="8f1400e777df87ddf7e6f6f3a296e4f3e0c2aeb0" datatype="html">
+        <source>Fees</source>
+        <target>手续费</target>
+      </trans-unit>
+      <trans-unit id="35c729915e17065bc437f41864044bb71bd72213" datatype="html">
+        <source>Mined by</source>
+        <target>矿池</target>
+      </trans-unit>
+      <trans-unit id="bd7eb7d2f4e5993ffdd47a5e027bcddd12ce687f" datatype="html">
+        <source>Arriving now</source>
+        <target>最新到达</target>
+      </trans-unit>
+      <trans-unit id="5d6dae0d389834ffe986440cf2631af4e964e61c" datatype="html">
+        <source>Bytes</source>
+        <target>字节</target>
+      </trans-unit>
+      <trans-unit id="53aca80595d055f329b49d9dbf278d1d346dda9f" datatype="html">
+        <source>Fee</source>
+        <target>手续费</target>
+      </trans-unit>
+      <trans-unit id="e7478d6b63674e42fd72c0510d3d7de0b636994d" datatype="html">
+        <source>Protocol indexers</source>
+        <target>协议索引器</target>
+      </trans-unit>
+      <trans-unit id="9e878a17a266ce3a6e2b23c352c124f0b9c6d9f3" datatype="html">
+        <source>Open protocols</source>
+        <target>查看协议</target>
+      </trans-unit>
+      <trans-unit id="aee718762d9ae4cd17ad3c475c3f5fb0c57e13ec" datatype="html">
+        <source>Subsystem health</source>
+        <target>子系统健康度</target>
+      </trans-unit>
+      <trans-unit id="cd382854bb92b7f0fd2d63d6f7bee2a4b79aaa78" datatype="html">
+        <source>Last observed</source>
+        <target>最近观测</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.fee-none" datatype="html">
+        <source>No Priority</source>
+        <target>无优先级</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.fee-low" datatype="html">
+        <source>Low Priority</source>
+        <target>低优先级</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.fee-medium" datatype="html">
+        <source>Medium Priority</source>
+        <target>中优先级</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.fee-high" datatype="html">
+        <source>High Priority</source>
+        <target>高优先级</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.title" datatype="html">
+        <source>dashboard</source>
+        <target>总览</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.sub-core" datatype="html">
+        <source>Core node</source>
+        <target>核心节点</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.sub-confirmed" datatype="html">
+        <source>Confirmed history</source>
+        <target>已确认历史</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.sub-address" datatype="html">
+        <source>Address history</source>
+        <target>地址历史</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.sub-mempool" datatype="html">
+        <source>Pending set</source>
+        <target>待确认队列</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.sub-mining" datatype="html">
+        <source>Mining analytics</source>
+        <target>挖矿分析</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.sub-history" datatype="html">
+        <source>Historical statistics</source>
+        <target>历史统计</target>
+      </trans-unit>
+      <trans-unit id="universe.dash.sub-protocols" datatype="html">
+        <source>Protocol indexers</source>
+        <target>协议索引器</target>
       </trans-unit>
     </body>
   </file>

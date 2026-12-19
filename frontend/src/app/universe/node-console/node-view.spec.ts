@@ -118,10 +118,10 @@ describe('chainHealth', () => {
     expect(line.text).toContain('99.97%');
   });
 
-  it('carries the node own words when it said nothing', () => {
+  it('shows a plain line instead of the raw reason when the node said nothing', () => {
     const line = chainHealth(down('Could not connect to the server'));
     expect(line.health).toBe('unavailable');
-    expect(line.text).toContain('Could not connect to the server');
+    expect(line.text).toBe('Chain status is not available right now.');
   });
 
   it('still answers when a silent section gave no reason', () => {

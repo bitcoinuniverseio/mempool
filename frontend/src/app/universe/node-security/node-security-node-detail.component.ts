@@ -5,6 +5,6 @@ import { NodeSecurityEvidenceComponent } from './node-security-evidence.componen
   standalone: true,
   imports: [NodeSecurityEvidenceComponent],
   template:
-    '<app-node-security-evidence view="node" title="Node Inventory and Exposure Evidence"></app-node-security-evidence>',
+    '<app-node-security-evidence view="node" title="Node details"></app-node-security-evidence>',
 })
 export class NodeSecurityNodeDetailComponent {}

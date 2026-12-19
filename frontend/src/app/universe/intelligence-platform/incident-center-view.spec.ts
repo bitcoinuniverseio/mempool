@@ -31,13 +31,13 @@ describe('Incident Center actual template with controlled observations',()=>{
     const fixture=TestBed.createComponent(IncidentCenterComponent);fixture.detectChanges();return {fixture,state,getIncidents$};}
   it('renders source identities, checkpoint and restart gap without claiming consensus validation',()=>{
     const {fixture}=render();const text=fixture.nativeElement.textContent;
-    expect(text).toContain('Reported source profile');expect(text).toContain('Profile SHA256');expect(text).toContain('Checkpoint 2');expect(text).toContain('restart');
-    expect(text).toContain('node_tip_divergence');expect(text).toContain('not a consensus-validation verdict');expect(text).toContain('Unresolved / not measured');expect(text).toContain('Unmeasured');
+    expect(text).toContain('Sources and coverage');expect(text).toContain('Profile SHA256');expect(text).toContain('Checkpoint 2');expect(text).toContain('restart');
+    expect(text).toContain('node_tip_divergence');expect(text).toContain('Chain reorganizations and stale blocks');expect(text).toContain('Not resolved');
     expect(text).not.toContain('Consensus Rules Aligned');expect(text).not.toContain('Source identity and monitoring coverage are not reported');
   });
   it('renders unavailable source with an actionable retry without projecting empty records',()=>{
     const {fixture,getIncidents$}=render(true);const element=fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('[role="alert"]')?.textContent).toBeTruthy();expect(element.textContent).not.toContain('No incident records returned');
+    expect(element.querySelector('[role="alert"]')?.textContent).toBeTruthy();expect(element.textContent).not.toContain('No incidents recorded');
     element.querySelector('button')!.click();fixture.detectChanges();expect(getIncidents$).toHaveBeenCalledTimes(2);
   });
   it('preserves the historical replacement title while disclosing an ancestor-only tip rollback',()=>{
@@ -48,7 +48,7 @@ describe('Incident Center actual template with controlled observations',()=>{
     incident.evidence={before:[ancestor,incident.evidence.before[0]],after:[ancestor],common_ancestor:ancestor};
     const {fixture}=render(false,observations);const text=fixture.nativeElement.textContent;
     expect(text).toContain('Observed selected chain replacement');
-    expect(text).toContain('Retained headers show a tip rollback to the ancestor; no competing replacement branch is shown.');
+    expect(text).toContain('The chain rolled back to an earlier block. No replacement branch was seen.');
     expect(fixture.componentInstance.incidents[0].title).toBe('Observed selected chain replacement');
   });
 });

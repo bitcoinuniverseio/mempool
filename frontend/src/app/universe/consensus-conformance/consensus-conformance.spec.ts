@@ -122,7 +122,7 @@ describe('actual conformance evidence UI', () => {
         allowedHosts: ['localhost'],
       }
     );
-    expect(html).toContain('Operator execution token');
+    expect(html).toContain('Access token');
     expect(html).toContain('Full block validation pending');
     expect(html).toContain('not-configured');
     expect(html).not.toContain('100% MATCH');

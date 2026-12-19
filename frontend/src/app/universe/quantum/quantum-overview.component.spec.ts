@@ -23,7 +23,7 @@ describe('quantum pages on an absent exposure index', () => {
     page.ngOnInit();
     expect(page.loading).toBe(false);
     expect(page.overview).toBeNull();
-    expect(page.error).toBe('The service behind this panel is unavailable.');
+    expect(page.error).toBe('Not available right now.');
   });
 
   it('shows the unavailable message on the migration planner instead of silently continuing', () => {
@@ -32,6 +32,6 @@ describe('quantum pages on an absent exposure index', () => {
     page.generatePlan();
     expect(page.planning).toBe(false);
     expect(page.result).toBeNull();
-    expect(page.errorMessage).toBe('The service behind this panel is unavailable.');
+    expect(page.errorMessage).toBe('Not available right now.');
   });
 });

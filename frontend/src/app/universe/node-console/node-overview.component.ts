@@ -83,7 +83,7 @@ export class NodeOverviewComponent implements OnInit, OnDestroy {
           this.loading = false;
           // The overview answers even when every section is silent, so a
           // failure here is the route itself being unreachable.
-          this.error = $localize`:@@node.overview.failed:This explorer could not reach its own backend to ask.`;
+          this.error = $localize`:@@node.overview.failed:Node data is not available right now.`;
           this.cd.markForCheck();
         },
       });

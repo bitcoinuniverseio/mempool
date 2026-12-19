@@ -43,10 +43,14 @@ async function loadDetailFixtures(): Promise<Record<string, unknown>> {
   return module.detailFixtures;
 }
 
+
+/** Transaction summaries only; block summaries share the /assets suffix. */
+const TRANSACTION_SUMMARY = /\/universe\/transactions\/[^/]+\/assets$/;
+
 describe('visual-QA fixtures match the summary contract', () => {
   it('serves a summary fixture the decoder accepts', async () => {
     const fixtures = await loadDetailFixtures();
-    const paths = Object.keys(fixtures).filter((path) => path.endsWith('/assets'));
+    const paths = Object.keys(fixtures).filter((path) => TRANSACTION_SUMMARY.test(path));
     expect(paths.length).toBeGreaterThan(0);
 
     for (const path of paths) {
@@ -87,7 +91,7 @@ describe('visual-QA fixtures match the summary contract', () => {
 describe('the chain transaction fixtures match the summary contract', () => {
   it('serves a summary the decoder accepts for every chain route', async () => {
     const fixtures = await loadChainFixtures();
-    const paths = Object.keys(fixtures).filter((path) => path.endsWith('/assets'));
+    const paths = Object.keys(fixtures).filter((path) => TRANSACTION_SUMMARY.test(path));
     // Dogecoin and Zcash. Their absence is what made the panel's request fail
     // closed on those routes once the pages rendered far enough to make it.
     expect(paths).toHaveLength(2);
@@ -113,7 +117,7 @@ describe('the chain transaction fixtures match the summary contract', () => {
     const fixtures = await loadChainFixtures();
     const zcash = Object.entries(fixtures).find(
       ([path, value]) =>
-        path.endsWith('/assets') && (value as { chain: string }).chain === 'zcash',
+        TRANSACTION_SUMMARY.test(path) && (value as { chain: string }).chain === 'zcash',
     );
     expect(zcash).toBeTruthy();
     const [path, payload] = zcash as [string, { chain: string }];

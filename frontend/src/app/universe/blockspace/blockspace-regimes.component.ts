@@ -15,43 +15,43 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Fee and Demand Regimes</h1>
+          <h1 class="m-0">Fee trends</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Historical periods of distinct fee dynamics, network congestion, and protocol demand drivers detected across block history.
+          Past periods of high, low and changing fees.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/blockspace' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Composition</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Fee Regimes</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Regime Compare</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Taxonomy Catalog</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Blocks</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Trends</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Compare</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Types</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Detecting blockspace demand regimes...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
       <div *ngIf="!loading && regimes.length > 0" class="content-body">
         <section class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Detected Regime History</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Detected Regime History, scroll horizontally" i18n-aria-label>
+          <h2 class="h5 mb-3">Past trends</h2>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Past trends, scroll horizontally" i18n-aria-label>
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Regime Type</th>
-                  <th>Height Range</th>
-                  <th class="text-end">Median of Block Medians</th>
-                  <th>Observed Fee Band</th>
-                  <th>Detection Time</th>
+                  <th>Trend</th>
+                  <th>Blocks</th>
+                  <th class="text-end">Typical fee</th>
+                  <th>Fee level</th>
+                  <th>Seen</th>
                 </tr>
               </thead>
               <tbody>
@@ -71,7 +71,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                     <span class="text-muted"> to </span>
                     <span class="fw-semibold">{{ r.end_height !== undefined ? r.end_height : 'Present' }}</span>
                   </td>
-                  <td class="text-end fw-bold">{{ r.median_feerate }} sat/vB</td>
+                  <td class="text-end fw-bold">{{ r.median_feerate | number:'1.0-1' }} sat/vB</td>
                   <td>{{ r.primary_demand_driver }}</td>
                   <td class="text-muted small">{{ r.detected_at | date:'medium' }}</td>
                 </tr>

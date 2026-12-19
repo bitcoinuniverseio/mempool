@@ -23,12 +23,12 @@ describe('Package simulator input and request lifecycle',()=>{
   network.networkChanged$.next('regtest');expect(page.input).toBe('');expect(page.headline).toBeNull();page.input=raw;page.run();page.ngOnDestroy();expect(reads[1].observed).toBe(false);expect(network.networkChanged$.observed).toBe(false);
  });
  it('rejects mismatched transaction identity and nonboolean acceptance',()=>{
-  const {page,reads}=simulator();page.run();reads[0].next({...response,transactions:[{txid:'f'.repeat(64),allowed:true}]});expect(page.headline).toBeNull();expect(page.requestError).toContain('mismatched');
+  const {page,reads}=simulator();page.run();reads[0].next({...response,transactions:[{txid:'f'.repeat(64),allowed:true}]});expect(page.headline).toBeNull();expect(page.requestError).toContain('Not available');
   page.run();reads[1].next({...response,accepted:'true'});expect(page.simulation).toBeNull();page.ngOnDestroy();
  });
  it('rejects truncated serialization before sending it and distinguishes source failure from rejection',()=>{
   const {page,api,reads}=simulator();page.input='01'.repeat(61);page.run();expect(api.simulatePackage$).not.toHaveBeenCalled();expect(page.inputError).toContain('serialized');
-  page.input=raw;page.run();reads[0].error({status:503,error:'Policy source unavailable'});expect(page.requestError).toBe('Policy source unavailable');expect(page.headline).toBeNull();page.ngOnDestroy();
+  page.input=raw;page.run();reads[0].error({status:503,error:'Policy source unavailable'});expect(page.requestError).not.toContain('Policy source unavailable');expect(page.headline).toBeNull();page.ngOnDestroy();
  });
 });
 function bump(){
@@ -41,7 +41,7 @@ const plan:any={txid:id,targetFeerate:20,alreadyAtTarget:false,rbf:{available:fa
 describe('Fee bump planner route, input and network lifecycle',()=>{
  it('clears the old plan immediately on route and network changes',()=>{
   const {page,params,network,reads}=bump();reads[0].next(plan);expect(page.plan).toBeTruthy();params.next(convertToParamMap({txid:'b'.repeat(64)}));expect(page.plan).toBeNull();expect(reads[0].observed).toBe(false);
-  reads[1].next(plan);expect(page.plan).toBeNull();expect(page.error).toContain('mismatched');network.networkChanged$.next('regtest');expect(page.error).toBeNull();page.ngOnDestroy();expect(reads[2].observed).toBe(false);
+  reads[1].next(plan);expect(page.plan).toBeNull();expect(page.error).toContain('Not available');network.networkChanged$.next('regtest');expect(page.error).toBeNull();page.ngOnDestroy();expect(reads[2].observed).toBe(false);
  });
  it('invalid query or edited target cannot be overwritten by an old plan',()=>{
   const {page,query,reads}=bump();query.next(convertToParamMap({targetFeerate:'invalid'}));reads[0].next(plan);expect(page.plan).toBeNull();expect(page.loading).toBe(false);

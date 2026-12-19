@@ -12,7 +12,7 @@
       } @else {
         <ng-container i18n="shared.stale-block-title">Stale Block</ng-container>
       }
-      <span class="next-previous-blocks">
+      <span class="next-previous-blocks" *ngIf="!error || blockHeight != null">
         <a *ngIf="showNextBlocklink" class="nav-arrow next" [routerLink]="['/block/' | relativeUrl, nextBlockHeight]" (click)="navigateToNextBlock()" i18n-aria-label="block.next-block" aria-label="Next block" i18n-ngbTooltip="Next Block" ngbTooltip="Next Block" placement="bottom">
           <fa-icon [icon]="['fas', 'angle-left']" [fixedWidth]="true"></fa-icon>
         </a>
@@ -31,9 +31,17 @@
 
     <div class="grow"></div>
 
+    <app-universe-bookmark-button
+      *ngIf="blockHash && !error && block"
+      class="me-2"
+      kind="block"
+      [value]="blockHash"
+      [path]="'/block/' + blockHash"
+      [label]="blockHeight != null ? ('Block #' + blockHeight) : ('Block ' + blockHash.slice(0, 10))"
+    ></app-universe-bookmark-button>
+
     <button *ngIf="block?.stale" type="button" class="btn btn-sm btn-danger container-button" i18n="block.stale|Stale block state">Stale</button>
 
-    <button [routerLink]="['/' | relativeUrl]" class="btn btn-sm btn-close-page" i18n-aria-label="shared.close-and-return" aria-label="Close and return to the dashboard" i18n-title="shared.close-and-return" title="Close and return to the dashboard"><span aria-hidden="true">&#10005;</span></button>
   </div>
 
   <div class="clearfix"></div>
@@ -41,7 +49,7 @@
   <div class="box" *ngIf="!error">
     <div class="row">
       <div class="col-sm">
-        <table class="table table-borderless table-striped">
+        <table class="table table-borderless table-striped u-facts">
           <tbody>
             <ng-container *ngIf="block && !isLoadingBlock; else skeletonRows">
               <tr>
@@ -57,10 +65,6 @@
               <tr>
                 <td i18n="block.size">Size</td>
                 <td [innerHTML]="'&lrm;' + (block.size | bytes: 2)"></td>
-              </tr>
-              <tr>
-                <td i18n="block.weight">Weight</td>
-                <td [innerHTML]="'&lrm;' + (block.weight | wuBytes: 2)"></td>
               </tr>
               <tr *ngIf="auditAvailable">
                 <td><ng-container i18n="latest-blocks.health">Health</ng-container><a class="info-link" [routerLink]="['/docs/faq' | relativeUrl ]" fragment="what-is-block-health"><fa-icon [icon]="['fas', 'info-circle']" [fixedWidth]="true"></fa-icon></a></td>
@@ -134,12 +138,12 @@
 
   <ng-template #restOfTable>
     <ng-container *ngIf="block && !isLoadingBlock; else loadingRest">
-      <tr *ngIf="network !== 'liquid' && network !== 'liquidtestnet'">
-        <td i18n="mempool-block.fee-span">Fee span</td>
+      <tr *ngIf="network !== 'liquid' && network !== 'liquidtestnet' && block.tx_count > 1">
+        <td i18n="block.fee-range">Fee range</td>
         <td><app-fee-rate [fee]="block.extras?.minFee" [showUnit]="false"></app-fee-rate> - <app-fee-rate [fee]="block.extras?.maxFee"></app-fee-rate></td>
       </tr>
-      <tr *ngIf="block.extras?.medianFee != undefined">
-        <td class="td-width" i18n="block.median-fee">Median fee</td>
+      <tr *ngIf="block.extras?.medianFee != undefined && block.tx_count > 1">
+        <td class="td-width" i18n="block.typical-fee">Typical fee</td>
         <td>~<app-fee-rate [fee]="block.extras?.medianFee" rounding="1.0-2"></app-fee-rate>
           <span class="fiat">
             <app-fiat [blockConversion]="blockConversion" [value]="block.extras?.medianFee * 140" digitsInfo="1.2-2"
@@ -165,7 +169,7 @@
           </ng-template>
         </tr>
         <tr *ngIf="network !== 'liquid' && network !== 'liquidtestnet'">
-          <td i18n="block.subsidy-and-fees|Total subsidy and fees in a block">Subsidy + fees</td>
+          <td i18n="block.miner-reward">Miner reward</td>
           <td>
             <app-amount [satoshis]="block.extras.reward" digitsInfo="1.2-3" [noFiat]="true"></app-amount>
             <span class="fiat">
@@ -180,7 +184,7 @@
           <td style="width: 75%;"><span class="skeleton-loader"></span></td>
         </tr>
         <tr *ngIf="network !== 'liquid' && network !== 'liquidtestnet'">
-          <td i18n="block.subsidy-and-fees|Total subsidy and fees in a block">Subsidy + fees</td>
+          <td i18n="block.miner-reward">Miner reward</td>
           <td><span class="skeleton-loader"></span></td>
         </tr>
       </ng-template>
@@ -396,11 +400,11 @@
         class="btn btn-outline-info btn-sm btn-details"
         [class.active]="showDetails"
         (click)="toggleShowDetails()"
-        i18n="transaction.details|Transaction Details"
-      >Details</button>
+        i18n="block.technical-details"
+      >Technical details</button>
     </div>
 
-    @defer (on viewport) {
+    @defer (on immediate) {
       @if (!block?.stale) {
       <app-universe-block-assets chain="bitcoin" [reference]="block?.id"></app-universe-block-assets>
       <app-universe-asset-inventory scope="block" chain="bitcoin" [key]="block?.id"></app-universe-asset-inventory>
@@ -443,14 +447,31 @@
     <br>
   </ng-template>
   <ng-template [ngIf]="error">
-    <app-http-error [error]="error">
-      <span i18n="block.error.loading-block-data">Error loading block data.</span>
+    <app-http-error [error]="error" missingTitle="We can't find this block." i18n-missingTitle="universe.block.missing">
+      <span i18n="universe.block.error-loading">We couldn't load this block.</span>
     </app-http-error>
   </ng-template>
 
 </div>
 
 <ng-template #emptyBlockInfo let-emptyBlock>
+  @if (emptyBlock && emptyBlock.tx_count <= 5 && !(network === '' && emptyBlock.height > 100000 && emptyBlock.tx_count <= 1)) {
+    @if (network === '' && emptyBlock.height === 0) {
+      <figure class="genesis-note">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>
+        <blockquote>Chancellor on brink of second bailout for banks</blockquote>
+        <figcaption i18n="block.genesis-caption">The Times, 3 Jan 2009. Written into this block by Satoshi.</figcaption>
+      </figure>
+    } @else {
+    <p class="sparse-block-note">
+      @if (emptyBlock.tx_count <= 1) {
+        <span i18n="block.sparse-one">Just one payment: the miner's reward.</span>
+      } @else {
+        <span i18n="block.sparse-few">Only {{ emptyBlock.tx_count }} payments in this block.</span>
+      }
+    </p>
+    }
+  }
   @if (network === '' && emptyBlock && emptyBlock.height > 100000 && emptyBlock.tx_count <= 1) {
     <a
       class="info-bubble-link badge badge-primary"

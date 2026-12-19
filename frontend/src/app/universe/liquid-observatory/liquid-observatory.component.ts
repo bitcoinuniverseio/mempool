@@ -32,7 +32,7 @@ export class LiquidObservatoryComponent implements OnInit,OnDestroy {
  private readonly state=new BehaviorSubject<LiquidViewModel>(this.vm);
  readonly vm$=this.state.asObservable();
  readonly amount=exactLiquidAmount;
- constructor(private api:UniverseApiService,private seo:SeoService){this.seo.setTitle('Liquid Confidential-Asset, Peg, and Federation Observatory');}
+ constructor(private api:UniverseApiService,private seo:SeoService){this.seo.setTitle('Liquid');}
  ngOnInit():void {this.refresh();}
  ngOnDestroy():void{this.destroyed=true;this.destroyed$.next();this.destroyed$.complete();this.reads.unsubscribe();this.nodeNetwork.complete();this.state.complete();}
  private failure(error:any):string{return error?.error?.error || error?.message || 'The selected Liquid observation is unavailable.';}
@@ -53,10 +53,10 @@ export class LiquidObservatoryComponent implements OnInit,OnDestroy {
   const previous=this.vm.projection;if(!previous||previous.status!=='PARTIAL'||this.vm.pending.advance||this.vm.pending.projection)return;
   this.read('advance',()=>this.api.advanceLiquidProjection$(this.network,previous.cursor),v=>{
    requireLiquid(v.source.profileSha256===previous.source.profileSha256 && v.progress.processedBlocks>=previous.progress.processedBlocks && v.progress.processedBlocks<=previous.progress.processedBlocks+16,'The manual projection receipt does not match the previous bounded cursor.');
-   this.vm.projection=v;this.vm.notice='Shared projection receipt updated. Refresh observations to read tables at this cursor.';
-  },error=>{if(error?.status===409){this.vm.notice='The shared cursor or source changed. Reading its current receipt; Continue requires another explicit action.';this.refreshProjection();}});
+   this.vm.projection=v;this.vm.notice='Updated. Refresh to see the new data.';
+  },error=>{if(error?.status===409){this.vm.notice='The data changed. Refreshing.';this.refreshProjection();}});
  }
- cancel():void{this.reads.unsubscribe();this.reads=new Subscription();this.vm.pending={};this.vm.notice='Local observatory requests cancelled. The shared durable projection is retained; an interrupted response does not prove whether another reader committed progress.';this.publish();}
+ cancel():void{this.reads.unsubscribe();this.reads=new Subscription();this.vm.pending={};this.vm.notice='Cancelled.';this.publish();}
  loadAssets(more=false):void{
   const prior=this.vm.assetPage,offset=more?prior?.nextOffset:0;if(offset===null||offset===undefined)return;
   this.read('assets',()=>this.api.getLiquidAssets$(this.network,offset),v=>{

@@ -56,7 +56,7 @@ describe('readCandidateBuckets', () => {
     // The cadence line names a target, never an arrival time.
     expect(reading!.cadenceNotice).toContain('60');
     expect(reading!.cadenceNotice).not.toMatch(/in ~|minutes away/i);
-    expect(reading!.semanticsNotice).toContain('Not a forecast');
+    expect(reading!.semanticsNotice).toContain('Not a block forecast');
     expect(reading!.cubes).toHaveLength(2);
     const first = reading!.cubes[0];
     expect(first.txCount?.display).toBe('2');
@@ -101,7 +101,7 @@ describe('readCandidateBuckets', () => {
       8,
       'ZEC'
     );
-    expect(reading!.semanticsNotice).toContain('No order is implied');
+    expect(reading!.semanticsNotice).toContain('Unordered');
     expect(reading!.cubes[0].tierLabel).toBe('Fee not readable');
     expect(reading!.cubes[0].tierTone).toBe('neutral');
   });

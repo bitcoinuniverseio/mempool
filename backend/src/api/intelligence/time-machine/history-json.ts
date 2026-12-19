@@ -3,12 +3,21 @@ import { createHash } from 'crypto';
 /** Serialize a Map iterator without first allocating every entry pair. */
 export class HistoryJsonArray {
   constructor(readonly values: Iterable<unknown>) {}
+  /** Native encoding must never see a lazy array: it would write `{}`. */
+  toJSON(): never { throw LAZY_ARRAY; }
 }
+
+/**
+ * Thrown when the native encoder reaches a lazy array, so that one subtree
+ * falls back to the streaming walk.
+ */
+const LAZY_ARRAY = new Error('History JSON lazy array reached the native encoder.');
 
 const CHUNK_CHARS = 16 * 1024;
 const unsupported = (value: unknown) => value === undefined || typeof value === 'function' || typeof value === 'symbol';
 
 function prepare(value: any, key: string): any {
+  if (value instanceof HistoryJsonArray) return value;
   if (value && typeof value === 'object' && typeof value.toJSON === 'function') value = value.toJSON(key);
   // JSON.stringify rejects boxed BigInt too; never persist it as an empty object.
   if (value && typeof value === 'object' && (value instanceof BigInt || Object.prototype.toString.call(value) === '[object BigInt]')) {
@@ -29,6 +38,26 @@ function* quoted(value: string): Generator<string> {
   yield '"';
 }
 
+/**
+ * The same bytes JSON.stringify writes for one prepared value, or null when the
+ * value holds a lazy array or a further toJSON and must be walked instead.
+ *
+ * Walking every number and key through generators cost twenty-five seconds
+ * for one time machine checkpoint on production, all of it on the event loop.
+ * The walk is kept for the containers that hold lazy arrays, where it avoids
+ * building the whole body, and each entry inside is written natively.
+ */
+function nativeJson(value: object): string | null {
+  if (value instanceof HistoryJsonArray || typeof (value as any).toJSON === 'function') return null;
+  try {
+    return JSON.stringify(value);
+  } catch (error) {
+    if (error === LAZY_ARRAY) return null;
+    if (error instanceof TypeError && /circular/i.test(error.message)) throw new TypeError('History JSON depth or cycle limit.');
+    throw error;
+  }
+}
+
 function* encode(value: any, ancestors: Set<object>, depth: number): Generator<string> {
   if (typeof value === 'string') { yield* quoted(value); return; }
   if (value === null || typeof value === 'number' || typeof value === 'boolean') { yield JSON.stringify(value); return; }
@@ -45,7 +74,7 @@ function* encode(value: any, ancestors: Set<object>, depth: number): Generator<s
       for (const entry of value instanceof HistoryJsonArray ? value.values : arrayItems()) {
         if (index) yield ',';
         const item = prepare(entry, String(index++));
-        yield* encode(unsupported(item) ? null : item, ancestors, depth + 1);
+        yield* child(unsupported(item) ? null : item, ancestors, depth + 1);
       }
       yield ']';
     } else {
@@ -57,11 +86,19 @@ function* encode(value: any, ancestors: Set<object>, depth: number): Generator<s
         if (emitted) yield ',';
         emitted = true;
         yield* quoted(key); yield ':';
-        yield* encode(item, ancestors, depth + 1);
+        yield* child(item, ancestors, depth + 1);
       }
       yield '}';
     }
   } finally { ancestors.delete(value); }
+}
+
+function* child(value: any, ancestors: Set<object>, depth: number): Generator<string> {
+  if (value && typeof value === 'object' && !ancestors.has(value)) {
+    const native = nativeJson(value);
+    if (native !== null) { yield native; return; }
+  }
+  yield* encode(value, ancestors, depth);
 }
 
 /** Stream the shared JSON encoder without collecting a complete body or duplicating its semantics. */
@@ -79,12 +116,14 @@ export function captureHistoryJson(value: unknown, maximumBytes: number): { chun
     bytes += Buffer.byteLength(piece);
     if (bytes > maximumBytes) throw new Error('History snapshot exceeds the storage limit.');
     pending += piece;
-    while (pending.length >= CHUNK_CHARS) {
-      let end = CHUNK_CHARS;
+    let offset = 0;
+    while (pending.length - offset >= CHUNK_CHARS) {
+      let end = offset + CHUNK_CHARS;
       if (/[\uD800-\uDBFF]/.test(pending[end - 1]) && /[\uDC00-\uDFFF]/.test(pending[end])) end--;
-      const chunk = pending.slice(0, end);
-      chunks.push(chunk); digest.update(chunk); pending = pending.slice(end);
+      const chunk = pending.slice(offset, end);
+      chunks.push(chunk); digest.update(chunk); offset = end;
     }
+    if (offset) pending = pending.slice(offset);
   }
   if (pending) { chunks.push(pending); digest.update(pending); }
   return { chunks, sha256: digest.digest('hex'), bytes };

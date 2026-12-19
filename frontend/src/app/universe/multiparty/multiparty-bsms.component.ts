@@ -12,46 +12,45 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">BSMS Multi-Vendor Setup (BIP129)</h1>
-          <span class="badge bg-primary">Hardware Coordinator</span>
+          <h1 class="m-0">Multisig setup</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Bitcoin Signed Multisig Setup (BIP129) provides cryptographic round-trip verification preventing address substitution attacks between coordinators and hardware signing devices.
+          Set up a multisig wallet across devices.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/tools/multiparty' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2 Coordinator</a>
-          <a class="nav-link active" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">BSMS Setup (BIP129)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Wallet Policies (BIP388)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels (BIP329)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Hardware Matrix</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2</a>
+          <a class="nav-link active" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">Setup</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Policies</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Devices</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">BSMS Workflow Rounds</h2>
+            <h2 class="h5 mb-3">Steps</h2>
             <div class="d-flex flex-column gap-3">
               <div class="p-3 border rounded bg-body">
-                <div class="fw-bold">Round 1: Key Record Exchange</div>
+                <div class="fw-bold">1. Share keys</div>
                 <p class="small text-muted mb-0 mt-1">
-                  Each hardware wallet exports a signed key record containing master key fingerprint, derivation path, and extended public key (xpub).
+                  Each device shares its signed public key.
                 </p>
               </div>
 
               <div class="p-3 border rounded bg-body">
-                <div class="fw-bold">Round 2: Descriptor Verification & Signature</div>
+                <div class="fw-bold">2. Check the wallet</div>
                 <p class="small text-muted mb-0 mt-1">
-                  Coordinator aggregates key records into a multisig descriptor template and asks each hardware device to verify and sign the exact descriptor text.
+                  The coordinator combines keys and each device confirms the result.
                 </p>
               </div>
 
               <div class="p-3 border rounded bg-body">
-                <div class="fw-bold">Round 3: Verified Registration</div>
+                <div class="fw-bold">3. Save it</div>
                 <p class="small text-muted mb-0 mt-1">
-                  Hardware wallet registers the verified policy in its secure element, guaranteeing future receive addresses and change paths belong to this authentic quorum.
+                  Each device saves the wallet, so future addresses are checked.
                 </p>
               </div>
             </div>
@@ -60,8 +59,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Sample BSMS Descriptor Template</h2>
-            <pre class="p-3 bg-body border rounded font-monospace small text-break mb-3" tabindex="0" role="region" aria-label="Sample BSMS Descriptor Template, scroll horizontally" i18n-aria-label>
+            <div class="d-flex align-items-center gap-2 mb-3"><h2 class="h5 m-0">Example</h2><span class="u-sample-badge">Sample data</span></div>
+            <pre class="p-3 bg-body border rounded font-monospace small text-break mb-3" tabindex="0" role="region" aria-label="Example wallet, scroll horizontally" i18n-aria-label>
 wsh(sortedmulti(2,
   [73c5da0a/48'/0'/0'/2']xpub6E.../0/*,
   [f54c9d21/48'/0'/0'/2']xpub6F.../0/*
@@ -69,7 +68,7 @@ wsh(sortedmulti(2,
             </pre>
 
             <div class="alert alert-info py-2 px-3 small m-0">
-              Coordinators implementing BIP129 eliminate the vulnerability where a compromised software wallet tricks a signer into generating addresses for a foreign key.
+              This stops a hacked app from swapping in someone else's key.
             </div>
           </div>
         </div>

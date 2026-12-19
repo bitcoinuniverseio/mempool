@@ -36,7 +36,7 @@
   align-items: flex-start;
   gap: var(--u-space-4);
   min-width: min-content;
-  padding: calc(0.34 * var(--cube-size, 125px)) var(--u-space-2)
+  padding: var(--u-space-2) var(--u-space-2)
     var(--u-space-2) calc(0.16 * var(--cube-size, 125px) + var(--u-space-2));
   --cube-size: 125px;
 }

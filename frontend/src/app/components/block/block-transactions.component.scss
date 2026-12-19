@@ -35,3 +35,11 @@
     }
   }
 }
+
+/* On a phone the pager sits at the foot of the list only: a second row of
+   seven buttons above the first transaction pushed the list off screen. */
+@media (max-width: 549.98px) {
+  .block-tx-title .pagination-container {
+    display: none;
+  }
+}

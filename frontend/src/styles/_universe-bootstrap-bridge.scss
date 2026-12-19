@@ -290,7 +290,17 @@
   .btn-outline-secondary {
     background-color: transparent;
     border-color: var(--u-border-strong);
+    border-radius: 999px;
     color: var(--u-text-primary);
+    font-weight: var(--u-weight-semibold);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    &.btn-sm {
+      padding: 0.3rem 0.95rem;
+
+      // Desktop only: touch layouts take the 44px floor in styles.scss.
+      @media (pointer: fine) and (min-width: 992px) { min-height: 36px; }
+    }
 
     &:hover,
     &:focus,
@@ -485,10 +495,21 @@
   }
 
   .pagination {
+    gap: 4px;
+
     .page-link {
       background-color: var(--u-surface-raised);
       border-color: var(--u-border);
+      border-radius: var(--u-radius-sm, 8px) !important;
       color: var(--u-brand);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      text-align: center;
+
+      // Desktop only: touch layouts take the 44px floor in styles.scss.
+      @media (pointer: fine) and (min-width: 992px) { min-width: 40px; }
+
+      text-decoration: none;
 
       &:hover {
         background-color: var(--u-surface-hover);

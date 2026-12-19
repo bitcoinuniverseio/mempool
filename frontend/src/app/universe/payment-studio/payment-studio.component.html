@@ -5,31 +5,31 @@
       <span class="divider">/</span>
       <span>Tools</span>
     </nav>
-    <h1>Payment Standards & Private-Discovery Studio</h1>
+    <h1>Payment links</h1>
     <p class="summary">
-      BIP21 multi-protocol payment URIs, BIP353 DNSSEC name resolution, Payjoin v2 proposals, and Silent Payments (BIP352) scanners.
+      Read a payment link or payment name.
     </p>
   </header>
 
   <!-- BIP21 Section -->
   <section class="panel">
-    <h2>BIP21 Multi-Protocol Payment URI Inspector</h2>
+    <h2>Read a payment link</h2>
     <div class="form-group">
-      <label for="bip21Input">BIP21 URI String</label>
+      <label for="bip21Input">Payment link (bitcoin:)</label>
       <input id="bip21Input" type="text" [(ngModel)]="bip21Uri" (ngModelChange)="clearBip21()" />
     </div>
-    <button type="button" class="btn-primary" (click)="parseBip21()">Parse URI</button>
+    <button type="button" class="btn-primary" (click)="parseBip21()">Read</button>
     <p *ngIf="bip21Error" class="alert alert-danger" role="alert">{{ bip21Error }}</p>
 
     <div *ngIf="parsedBip21$ | async as p" style="margin-top: 1rem;">
       <table class="data-table">
         <tbody>
           <tr>
-            <td><strong>On-Chain Address</strong></td>
+            <td><strong>Address</strong></td>
             <td class="mono">{{ p.address }}</td>
           </tr>
           <tr *ngIf="p.amountSats !== undefined">
-            <td><strong>Amount (BTC)</strong></td>
+            <td><strong>Amount</strong></td>
             <td>{{ p.amountBtc }} BTC ({{ p.amountSats }} sats)</td>
           </tr>
           <tr *ngIf="p.label">
@@ -37,15 +37,15 @@
             <td>{{ p.label }}</td>
           </tr>
           <tr *ngIf="p.lightning">
-            <td><strong>Lightning Offer / Invoice</strong></td>
+            <td><strong>Lightning</strong></td>
             <td class="mono">{{ p.lightning.slice(0, 32) }}...</td>
           </tr>
           <tr *ngIf="p.pj">
-            <td><strong>Payjoin Endpoint</strong></td>
+            <td><strong>Payjoin</strong></td>
             <td class="mono">{{ p.pj }}</td>
           </tr>
           <tr *ngIf="p.silentPayment">
-            <td><strong>Silent Payment (BIP352)</strong></td>
+            <td><strong>Silent payment</strong></td>
             <td class="mono">{{ p.silentPayment }}</td>
           </tr>
         </tbody>
@@ -55,19 +55,19 @@
 
   <!-- BIP353 Section -->
   <section class="panel">
-    <h2>BIP353 DNSSEC Human-Readable Name Resolver</h2>
+    <h2>Look up a payment name</h2>
     <div class="form-group">
-      <label for="bip353Input">BIP353 Name (user@domain)</label>
+      <label for="bip353Input">Name (user@domain)</label>
       <input id="bip353Input" type="text" [(ngModel)]="bip353Name" (ngModelChange)="clearBip353()" />
     </div>
-    <button type="button" class="btn-primary" (click)="resolveBip353()" [disabled]="resolving">{{ resolving ? 'Verifying DNSSEC proof…' : 'Resolve DNSSEC Name' }}</button>
+    <button type="button" class="btn-primary" (click)="resolveBip353()" [disabled]="resolving">{{ resolving ? 'Loading…' : 'Look up' }}</button>
     <p *ngIf="bip353Error" class="alert alert-danger" role="alert">{{ bip353Error }}</p>
 
     <div *ngIf="bip353$ | async as b" style="margin-top: 1rem;">
-      <p *ngIf="b.resolvedAddress"><strong>Resolved Address:</strong>&nbsp;<span class="mono text-break">{{ b.resolvedAddress }}</span></p>
-      <p><strong>Payment instructions:</strong> {{ b.paymentMethods.join(', ') }}</p>
-      <p><strong>DNS TXT Record:</strong>&nbsp;<span class="mono text-break">{{ b.txtRecord }}</span></p>
-      <p *ngIf="b.dnssecValid"><span class="badge badge-success">DNSSEC Validated</span> DNS signatures verified locally to the DNS root.</p>
+      <p *ngIf="b.resolvedAddress"><strong>Address:</strong>&nbsp;<span class="mono text-break">{{ b.resolvedAddress }}</span></p>
+      <p><strong>Pay with:</strong> {{ b.paymentMethods.join(', ') }}</p>
+      <p><strong>DNS record:</strong>&nbsp;<span class="mono text-break">{{ b.txtRecord }}</span></p>
+      <p *ngIf="b.dnssecValid"><span class="badge badge-success">Verified</span> Signed record checked in your browser.</p>
     </div>
   </section>
 </div>

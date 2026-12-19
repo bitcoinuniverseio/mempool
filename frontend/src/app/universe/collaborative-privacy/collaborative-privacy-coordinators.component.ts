@@ -12,29 +12,24 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl py-4">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
-        {{ loadError }}
-      </div>
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">CoinJoin Coordinator Registry</h1>
-          <p class="text-muted mb-0">Source-reported coordinator policies and endpoints. Listing does not establish an audit or current availability.</p>
+          <h1 class="h2 mb-1">CoinJoin coordinators</h1>
+          <p class="text-muted mb-0">Coordinators we know about.</p>
         </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
+      <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>
 
       <div class="card bg-dark border-secondary mb-4">
-        <div class="card-header border-secondary">
-          <h5 class="card-title mb-0">Reported Coordinators</h5>
-        </div>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Reported Coordinators, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Coordinators, scroll horizontally" i18n-aria-label>
           <table class="table table-dark table-hover mb-0">
             <thead>
               <tr>
-                <th>Coordinator ID</th>
+                <th>ID</th>
                 <th>Name</th>
                 <th>Protocol</th>
-                <th>Fee Rate</th>
+                <th>Fee</th>
                 <th>Endpoint</th>
                 <th>Status</th>
               </tr>

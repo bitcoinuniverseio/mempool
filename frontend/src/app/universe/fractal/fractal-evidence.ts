@@ -81,4 +81,4 @@ export function correlateCatHolders(token: Cat20TokenDetail, page: Cat20Page<unk
     && ['network','release','sourceRevision','configurationSha256','binarySha256'].every(k => page.observation.source[k] === token.observation.source[k]),
   'The holder projection differs from the observed token source or checkpoint. Restart this read.');
 }
-export const fractalFailure = (error: unknown): string => (error as any)?.error?.error || (error as Error)?.message || 'The configured Fractal source is unavailable.';
+export const fractalFailure = (_error: unknown): string => 'Fractal data is not available right now.';

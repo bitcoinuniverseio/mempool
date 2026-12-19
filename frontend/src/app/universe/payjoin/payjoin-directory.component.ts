@@ -26,45 +26,42 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Payjoin Directory Observatory</h1>
-          <span class="badge bg-secondary" *ngIf="directories.length > 0">
-            {{ directories.length }} Relays Monitored
-          </span>
+          <h1 class="m-0">Payjoin relays</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Status, latency, and cryptographic public key tracking of decentralized Payjoin directory servers (BIP77 Oblivious HTTP).
+          Servers that pass Payjoin messages.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/payments/payjoin' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Proposal Analyzer</a>
-          <a class="nav-link active" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Directory Observatory</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Compatibility Matrix</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Interactive Playground</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Check</a>
+          <a class="nav-link active" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Relays</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Wallets</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Try it</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Querying directory infrastructure...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
-        {{ error }}
+      <div *ngIf="error" class="text-muted my-3" role="status">
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && directories.length > 0" class="card bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin Directory Observatory, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin directory, scroll horizontally" i18n-aria-label>
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th>Directory Relay</th>
-                <th>BIP77 OHTTP</th>
-                <th>BIP78 HTTP</th>
-                <th>OHTTP Key Hash</th>
-                <th>Probe Latency</th>
-                <th class="text-end">Last Health Check</th>
+                <th>Relay</th>
+                <th>v2</th>
+                <th>v1</th>
+                <th>Key</th>
+                <th>Speed</th>
+                <th class="text-end">Checked</th>
               </tr>
             </thead>
             <tbody>
@@ -81,7 +78,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   </span>
                 </td>
                 <td><code class="small text-muted">{{ keyLabel(dir.ohttp_key_hash) }}</code></td>
-                <td>{{ dir.latency_ms !== null ? dir.latency_ms + ' ms' : (dir.error || 'unreachable') }}</td>
+                <td>{{ dir.latency_ms !== null ? dir.latency_ms + ' ms' : 'Not reached' }}</td>
                 <td class="text-end text-muted small">{{ dir.last_tested_at }}</td>
               </tr>
             </tbody>
@@ -109,7 +106,7 @@ export class PayjoinDirectoryComponent implements OnInit, OnDestroy {
   private sub = new Subscription();
 
   keyLabel(hash: string | null): string {
-    return hash && /^[a-f0-9]{64}$/i.test(hash) ? hash.slice(0, 16) + '...' : 'Key unavailable';
+    return hash && /^[a-f0-9]{64}$/i.test(hash) ? hash.slice(0, 16) + '...' : 'Unknown';
   }
 
   constructor(
@@ -126,7 +123,7 @@ export class PayjoinDirectoryComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.error?.error || err?.message || 'Failed to load directories';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

@@ -42,6 +42,17 @@ describe('readActivityRows', () => {
   it('reads an empty page as empty', () => {
     expect(readActivityRows([])).toEqual([]);
   });
+
+  it('orders activity rows newest-first by block height while preserving ties', () => {
+    const rows = readActivityRows([
+      { eventId: 'old', heightAtomic: '890000' },
+      { eventId: 'new-a', heightAtomic: '910000' },
+      { eventId: 'no-height' },
+      { eventId: 'new-b', heightAtomic: '910000' },
+      { eventId: 'mid', heightAtomic: '900000' },
+    ]);
+    expect(rows.map((row) => row.id)).toEqual(['new-a', 'new-b', 'mid', 'old', 'no-height']);
+  });
 });
 
 function page(overrides: Partial<ExplorerProtocolActivityPage> = {}): ExplorerProtocolActivityPage {
@@ -68,19 +79,19 @@ function page(overrides: Partial<ExplorerProtocolActivityPage> = {}): ExplorerPr
 describe('activitySummary', () => {
   it('counts what a served page carries without rounding to zero', () => {
     expect(activitySummary(page({ events: [{}], assets: [{}, {}] })))
-      .toBe('The authority answered: 1 event, 2 assets in this page of its feed.');
+      .toBe('Latest: 1 event, 2 assets.');
     expect(activitySummary(page({ invalidations: [{}] })))
-      .toBe('The authority answered: 1 invalidation in this page of its feed.');
+      .toBe('Latest: 1 invalidation.');
   });
 
   it('says an empty served page is a real answer', () => {
     expect(activitySummary(page()))
-      .toBe('The authority answered: no activity in this page of its feed.');
+      .toBe('No recent activity.');
   });
 
   it('says what is missing for every unserved state', () => {
     expect(activitySummary(page({ state: 'unconfigured' })))
-      .toBe('No authority for this protocol is configured in this deployment, so its activity is not shown.');
+      .toBe('Activity is not available for this protocol yet.');
     expect(activitySummary(page({ state: 'unavailable', degradedReason: 'The index-mezcal authority did not answer with a usable feed page (transport).' })))
       .toBe('The index-mezcal authority did not answer with a usable feed page (transport).');
     expect(activitySummary(page({ state: 'unsupported' })))
@@ -122,9 +133,9 @@ describe('readObjectRows', () => {
       },
       degradedReason: null, observedAt: '2026-10-18T00:00:00.000Z',
     };
-    expect(objectsSummary(objects, 25)).toBe("This deployment's Ordex journal answered: 25 of 40 imported orders.");
+    expect(objectsSummary(objects, 25)).toBe('25 of 40 orders.');
     expect(objectsSummary({ ...objects, ordexJournal: { ...objects.ordexJournal!, totalVisible: 0 } }, 0))
-      .toBe("This deployment's Ordex journal answered: 0 of 0 imported orders.");
+      .toBe('0 of 0 orders.');
   });
   it('reads the identity and status keys the object collections publish', () => {
     const rows = readObjectRows([

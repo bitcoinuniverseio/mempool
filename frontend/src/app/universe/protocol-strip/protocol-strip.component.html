@@ -1,42 +1,41 @@
-<div class="universe-strip" *ngIf="vm$ | async as vm">
+<div class="universe-strip" *ngIf="vm$ | async as vm; else skeleton">
   <div class="strip-head">
-    <h5 class="card-title d-inline" i18n="universe.strip.title">Universe protocol activity</h5>
-    <a class="strip-link" [routerLink]="['/pulse' | relativeUrl]" i18n="universe.strip.open">Open live feed</a>
+    <h2 class="strip-title">
+      <span i18n="universe.strip.title">Protocols</span>
+      <span class="strip-state" [ngClass]="'state-' + vm.observation" *ngIf="vm.observation === 'observed'">
+        <span class="strip-state-dot" aria-hidden="true"></span>{{ stateLabel(vm.observation) }}
+      </span>
+    </h2>
+    <a class="strip-link" [routerLink]="['/protocols' | relativeUrl]" i18n="universe.strip.all">View all</a>
   </div>
 
-  <!--
-    The note states what the counts below are evidence of. Before the first
-    resolved transaction there is no sample, so nothing is claimed; after the
-    authority stops answering the last sample is shown with its time.
-  -->
-  <ng-container [ngSwitch]="vm.observation">
-    <p class="strip-note" *ngSwitchCase="'observed'" i18n="universe.strip.note">
-      Seen in the last {{ vm.checked }} mempool transactions checked.
-    </p>
-    <p class="strip-note" *ngSwitchCase="'unknown'" i18n="universe.strip.warming">
-      Waiting for arriving transactions to be checked against {{ vm.supportedCount }} supported protocols. No activity has been observed yet.
-    </p>
-    <p class="strip-note warning" *ngSwitchCase="'unavailable'" i18n="universe.strip.authority-down">
-      The asset authority is not answering, so protocol activity is not shown.
-    </p>
-    <p class="strip-note warning" *ngSwitchCase="'stale'" i18n="universe.strip.stale">
-      The asset authority stopped answering. Counts are from the last sample at {{ vm.lastSampleAt | date: 'mediumTime' }} and are not current.
-    </p>
-  </ng-container>
+  <p class="strip-empty" *ngIf="!vm.entries.length" i18n="universe.strip.empty">Protocols are unavailable right now.</p>
 
-  <ul class="strip-list">
+  <ul class="strip-grid" *ngIf="vm.entries.length">
     <li *ngFor="let entry of vm.entries; trackBy: trackByEntry">
-      <a [routerLink]="['/protocols' | relativeUrl, entry.protocolId]">
-        <span class="strip-name">{{ entry.displayName }}</span>
-        <span class="strip-count" *ngIf="entry.count !== null; else noSample" [class.zero]="!entry.count">{{ entry.count }}</span>
-        <ng-template #noSample>
-          <span class="strip-count unknown" i18n="universe.strip.count-unknown">no sample</span>
-        </ng-template>
+      <a class="strip-tile" [routerLink]="['/protocols' | relativeUrl, entry.protocolId]">
+        <span class="strip-mark" [ngClass]="entry.logo ? 'tile-' + entry.logo.tile : 'monogram protocol-' + entry.protocolId" aria-hidden="true">
+          <img *ngIf="entry.logo as logo" [src]="logo.src" alt="" width="32" height="32" loading="lazy" decoding="async">
+          <ng-container *ngIf="!entry.logo">{{ entry.monogram }}</ng-container>
+        </span>
+        <span class="strip-text">
+          <span class="strip-name">{{ entry.displayName }}</span>
+          <span class="strip-count" *ngIf="entry.count">{{ entry.count | number }} <span i18n="universe.strip.recent">recent</span></span>
+        </span>
+        <svg class="strip-arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </a>
     </li>
   </ul>
-
-  <a class="strip-all" [routerLink]="['/protocols' | relativeUrl]" i18n="universe.strip.all">
-    All protocols and their authorities
-  </a>
 </div>
+
+<ng-template #skeleton>
+  <div class="universe-strip" aria-busy="true">
+    <div class="strip-head">
+      <h2 class="strip-title"><span i18n="universe.strip.title">Protocols</span></h2>
+      <a class="strip-link" [routerLink]="['/protocols' | relativeUrl]" i18n="universe.strip.all">View all</a>
+    </div>
+    <ul class="strip-grid" aria-hidden="true">
+      <li *ngFor="let i of [0, 1, 2, 3]"><span class="strip-tile skeleton"><span class="strip-mark"></span><span class="sk-line"></span></span></li>
+    </ul>
+  </div>
+</ng-template>

@@ -17,19 +17,18 @@ import { defer, finalize, Subject, Subscription, takeUntil, timeout } from 'rxjs
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Connection check</h1>
-          <span class="badge bg-secondary">Public addresses only</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Test a public node's connection from this server. This does not verify its Bitcoin protocol.
+          See if your node can be reached.
         </p>
 
         <!-- Sub-navigation tabs -->
-        <nav aria-label="Peer navigation" class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav aria-label="Peer navigation" class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/network/global' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/network/global/nodes' | relativeUrl">Peers</a>
           <a class="nav-link" [routerLink]="'/network/global/snapshots' | relativeUrl">History</a>
           <a class="nav-link" [routerLink]="'/network/global/seeds' | relativeUrl">Discovery</a>
-          <a class="nav-link active" aria-current="page" [routerLink]="'/network/global/self-check' | relativeUrl">Connection check</a>
+          <a class="nav-link active" aria-current="page" [routerLink]="'/network/global/self-check' | relativeUrl">Check</a>
         </nav>
       </header>
 
@@ -39,7 +38,7 @@ import { defer, finalize, Subject, Subscription, takeUntil, timeout } from 'rxjs
         <form (ngSubmit)="runSelfCheck()" #checkForm="ngForm">
           <div class="row g-3">
             <div class="col-12 col-md-8">
-              <label for="endpointInput" class="form-label small text-muted">Public IP Address or Domain</label>
+              <label for="endpointInput" class="form-label small text-muted">IP address or domain</label>
               <input
                 id="endpointInput"
                 type="text"
@@ -53,7 +52,7 @@ import { defer, finalize, Subject, Subscription, takeUntil, timeout } from 'rxjs
               />
             </div>
             <div class="col-12 col-md-4">
-              <label for="portInput" class="form-label small text-muted">Bitcoin P2P Port</label>
+              <label for="portInput" class="form-label small text-muted">Port</label>
               <input
                 id="portInput"
                 type="number"
@@ -80,15 +79,15 @@ import { defer, finalize, Subject, Subscription, takeUntil, timeout } from 'rxjs
               [disabled]="probing || checkForm.invalid"
             >
               <span *ngIf="probing" class="spinner-border spinner-border-sm me-1" role="status"></span>
-              {{ probing ? 'Checking...' : 'Check connection' }}
+              {{ probing ? 'Checking…' : 'Check connection' }}
             </button>
           </div>
         </form>
       </div>
 
       <!-- Error State -->
-      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
-        <strong>Probe Error:</strong> {{ errorMessage }}
+      <div *ngIf="errorMessage" class="text-muted mb-4" role="alert">
+        {{ errorMessage }}
       </div>
 
       <!-- Diagnostic Results Card -->
@@ -101,35 +100,35 @@ import { defer, finalize, Subject, Subscription, takeUntil, timeout } from 'rxjs
         <div class="row g-3">
           <div class="col-12 col-sm-6 col-md-3">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Probed Endpoint</div>
+              <div class="text-muted small">Address</div>
               <div class="fw-bold font-monospace">{{ result.endpoint_address }}:{{ result.port }}</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-md-3">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Sensor Region</div>
+              <div class="text-muted small">Checked from</div>
               <div class="fw-bold">{{ result.probed_from_region }}</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-md-3">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">BIP324 v2 Handshake</div>
+              <div class="text-muted small">Encryption</div>
               <div class="fw-bold" [ngClass]="result.bip324_handshake ? 'text-success' : 'text-muted'">
-                {{ result.bip324_handshake === null ? 'Not attempted (TCP connect only)' : (result.bip324_handshake ? 'Passed (Encrypted)' : 'Not Advertised (v1 Only)') }}
+                {{ result.bip324_handshake === null ? 'Not checked' : (result.bip324_handshake ? 'Encrypted' : 'Not encrypted') }}
               </div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-md-3">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">TCP Connect Latency</div>
-              <div class="fw-bold text-primary">{{ result.latency_ms !== null ? result.latency_ms + ' ms' : (result.error || 'unreachable') }}</div>
+              <div class="text-muted small">Response time</div>
+              <div class="fw-bold text-primary">{{ result.latency_ms !== null ? result.latency_ms + ' ms' : 'Unreachable' }}</div>
             </div>
           </div>
         </div>
 
         <div class="mt-3 p-3 border rounded bg-body" *ngIf="result.user_agent">
           <div class="d-flex justify-content-between align-items-center">
-            <span class="text-muted small">Reported User Agent</span>
+            <span class="text-muted small">Software</span>
             <code>{{ result.user_agent }}</code>
           </div>
         </div>
@@ -199,7 +198,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
     const endpoint = this.endpointAddress.trim();
     const port = this.port;
     if (!endpoint || endpoint.length > 255 || !Number.isInteger(port) || port < 1 || port > 65535) {
-      this.errorMessage = 'Enter a public endpoint and an integer port from 1 to 65535.'; return;
+      this.errorMessage = 'Enter an address and a port from 1 to 65535.'; return;
     }
     const revision = this.revision;
     this.probing = true;
@@ -211,7 +210,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
       next: res => {
         if (this.destroyed || revision !== this.revision) { return; }
         if (!this.validReceipt(res, endpoint, port)) {
-          this.errorMessage = 'The source response is not a valid TCP-only receipt for this endpoint and port.';
+          this.errorMessage = 'The check returned an answer we could not read.';
           this.result = null;
         } else { this.result = res; }
         this.probing = false;
@@ -219,7 +218,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
       },
       error: err => {
         if (this.destroyed || revision !== this.revision) { return; }
-        this.errorMessage = err?.error?.error || err?.message || 'Failed to complete node self check';
+        this.errorMessage = 'Could not check this node right now.';
         this.probing = false;
         this.cd.markForCheck();
       },

@@ -83,7 +83,7 @@ describe('private broadcast: choices come from reported capabilities', () => {
       submitPrivate$: submit,
     });
     c.ngOnInit();
-    expect(c.capabilityError).toContain('PRE-01');
+    expect(c.capabilityError).toBe('Not available right now.');
     c.rawTxHex = raw;
     expect(c.canSubmit).toBe(false);
     c.submitPrivate();
@@ -139,7 +139,7 @@ describe('private broadcast: the receipt shows the exact backend status', () => 
     });
   });
 
-  it('a 503 leaves no receipt and shows the backend message', () => {
+  it('a 503 leaves no receipt and shows a neutral message', () => {
     const c = component({
       getCapabilities$: () => of(capabilities),
       submitPrivate$: () => throwError(() => unavailable),
@@ -148,7 +148,7 @@ describe('private broadcast: the receipt shows the exact backend status', () => 
     c.rawTxHex = raw;
     c.submitPrivate();
     expect(c.broadcastReceipt).toBeNull();
-    expect(c.loadError).toContain('PRE-01');
+    expect(c.loadError).toBe('Not available right now.');
   });
 
   it('a 200 without a broadcast record is rejected instead of rendered', () => {
@@ -244,6 +244,6 @@ describe('accelerator directory reads the providers envelope', () => {
       listAccelerators$: () => throwError(() => err),
     } as unknown as PrivateSubmissionApiService);
     c.ngOnInit();
-    expect(c.loadError).toContain('PRE-04');
+    expect(c.loadError).toBe('Not available right now.');
   });
 });

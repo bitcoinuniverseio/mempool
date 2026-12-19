@@ -23,15 +23,139 @@
 .page-head {
   margin-bottom: 1rem;
 
-  h1 {
-    font-size: 1.5rem;
-    margin: 0;
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
-  .lede {
-    margin: 0.35rem 0 0;
-    color: var(--u-text-muted);
-    max-width: 60ch;
+  h1 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.75rem;
+    margin: 0;
+  }
+}
+
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--u-state-neutral);
+
+  &.state-observed {
+    background: var(--u-state-proven);
+    box-shadow: 0 0 0 4px var(--u-state-proven-surface);
+    animation: pulse-ring 2s ease-out infinite;
+  }
+  &.state-stale { background: var(--u-state-partial); }
+  &.state-unavailable { background: var(--u-state-unavailable); }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 var(--u-state-proven-surface); }
+  70% { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.pause-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-raised);
+  color: var(--u-text-primary);
+  cursor: pointer;
+
+  @media (pointer: coarse), (max-width: 991.98px) { width: var(--u-touch-target); height: var(--u-touch-target); }
+  &:hover { border-color: var(--u-border-strong); }
+}
+
+.pulse-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+
+  > div,
+  .sources-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  > div {
+    min-height: 40px;
+    padding: 0 0.9rem 0 0.75rem;
+    border: 1px solid var(--u-border);
+    border-radius: 999px;
+    background: var(--u-surface-raised);
+    color: var(--u-text-secondary);
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  > div.found.has {
+    border-color: var(--u-state-proven-border);
+    background: var(--u-state-proven-surface);
+    color: var(--u-state-proven);
+  }
+
+  .sources-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  > div:has(.sources-link):hover {
+    border-color: var(--u-border-strong);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--u-text-primary);
+
+    .of { font-weight: 500; color: var(--u-text-secondary); }
+  }
+
+  dt {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+}
+
+.notice {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--u-state-partial);
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.filter-chip {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-raised);
+  color: var(--u-text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    background: var(--u-brand);
+    border-color: var(--u-brand);
+    color: var(--u-brand-contrast);
   }
 }
 
@@ -52,10 +176,6 @@
 
     &:last-child { margin-bottom: 0; }
   }
-}
-
-.method .warning {
-  color: var(--universe-state-partial);
 }
 
 .identifier {
@@ -176,4 +296,149 @@
     .event-protocols { grid-area: protocols; }
     .event-action { grid-area: action; }
   }
+}
+
+.filter-chip .pin {
+  display: inline-block;
+  vertical-align: -1px;
+  margin-right: 0.15rem;
+}
+
+// Nothing has moved yet: a quiet radar with the protocols being watched.
+.pulse-watch {
+  color: var(--u-text-primary); /* ink for text on the faint brand tint */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding: 2rem 1rem 1.5rem;
+  text-align: center;
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg, 14px);
+  background:
+    radial-gradient(60% 70% at 50% 30%, color-mix(in srgb, var(--u-brand) 10%, transparent), transparent 70%),
+    var(--u-surface-raised);
+  box-shadow: var(--u-shadow-md);
+}
+
+.radar {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin-bottom: 0.75rem;
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 50%;
+    border: 1px solid var(--u-divider);
+  }
+
+  .r1 { width: 33%; height: 33%; }
+  .r2 { width: 66%; height: 66%; }
+  .r3 { width: 100%; height: 100%; }
+
+  .sweep {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, color-mix(in srgb, var(--u-brand) 35%, transparent), transparent 22%);
+    animation: pulse-sweep 4s linear infinite;
+  }
+
+  .core {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 50%;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--u-brand) 12%, transparent);
+  }
+
+  .orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 10px;
+    object-fit: cover;
+    // The plate comes from .u-logo-tile-*, so a white mark keeps its dark ground.
+    box-shadow: var(--u-shadow-md);
+    transform: rotate(calc(var(--i) * 72deg)) translate(92px) rotate(calc(var(--i) * -72deg));
+    animation: pulse-blink 4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.8s);
+  }
+}
+
+.watch-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--u-text-primary);
+}
+
+.watch-sub {
+  margin: 0;
+  color: var(--u-text-secondary);
+}
+
+.watch-logos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.watch-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.9rem 0 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-raised);
+  color: var(--u-text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+
+  img {
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  &:hover {
+    background: var(--u-surface-hover);
+    text-decoration: none;
+  }
+}
+
+@keyframes pulse-sweep {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-blink {
+  0%, 100% { opacity: 0.55; }
+  40% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar .sweep,
+  .radar .orbit {
+    animation: none;
+  }
+
+  .radar .orbit {
+    opacity: 1;
+  }
+}
+
+.watch-logo img {
+  border-radius: 50%;
+  object-fit: cover;
 }

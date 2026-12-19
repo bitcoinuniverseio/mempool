@@ -80,19 +80,45 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
     this.destroyed = true; this.cancelRequests(); this.subscriptions.unsubscribe(); this.cancelled$.complete();
   }
 
+  private formatRpcError(raw: string): string {
+    const cleaned = (raw || '').replace(/\\/g, '');
+    const message = cleaned.match(/"message":"(.*?)"/)?.[1] || cleaned || 'Request unavailable';
+    const lower = message.toLowerCase();
+    if (lower.includes('tx decode failed') || cleaned.includes('-22')) {
+      return `Invalid raw transaction hex (${message}). Paste the full serialized signed transaction in hexadecimal.`;
+    }
+    if (lower.includes('bad-txns-inputs-missingorspent') || cleaned.includes('-25')) {
+      return `Referenced input is missing or already spent (${message}). Verify that all input UTXOs are unspent on this network.`;
+    }
+    if (lower.includes('min relay fee not met')) {
+      return `Fee rate is below the node minimum relay fee (${message}). Increase the transaction fee before broadcasting.`;
+    }
+    if (lower.includes('txn-already-in-mempool') || lower.includes('txn-already-known')) {
+      return `This transaction is already in the mempool (${message}).`;
+    }
+    if (lower.includes('non-final')) {
+      return `Transaction locktime is not yet final (${message}). Wait until the required block height or timestamp.`;
+    }
+    return message;
+  }
+
   async postTx(hex?: string): Promise<string | null> {
     if (this.destroyed || this.isLoading || this.isLoadingPackage) { return null; }
+    const rawHex = String(hex ?? this.pushTxForm.get('txHash')?.value ?? '').trim();
+    if (!rawHex || !/^(?:[0-9a-fA-F]{2})+$/.test(rawHex)) {
+      this.error = 'Enter a valid serialized raw transaction in even-length hexadecimal.';
+      return null;
+    }
     const revision = this.revision;
     this.isLoading = true; this.error = ''; this.txId = '';
     try {
-      const txid = await firstValueFrom(this.apiService.postTransaction$(hex || this.pushTxForm.get('txHash').value).pipe(takeUntil(this.cancelled$)));
+      const txid = await firstValueFrom(this.apiService.postTransaction$(rawHex).pipe(takeUntil(this.cancelled$)));
       if (this.destroyed || revision !== this.revision) { return null; }
       this.txId = txid; this.pushTxForm.reset(); return txid;
     } catch (error) {
       if (!this.destroyed && revision === this.revision) {
         const raw = typeof error.error === 'string' ? error.error : error.message;
-        const message = raw?.replace(/\\/g, '').match('"message":"(.*?)"')?.[1] || raw || 'Request unavailable';
-        this.error = 'Failed to broadcast transaction, reason: ' + message;
+        this.error = 'Failed to broadcast transaction: ' + this.formatRpcError(raw);
       }
       return null;
     } finally { if (revision === this.revision) { this.isLoading = false; } }

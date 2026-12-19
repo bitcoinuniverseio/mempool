@@ -96,6 +96,15 @@ if (!manifest) {
 require('/resources/mining-pools/default.svg', 'the mining pool logo fallback');
 require('/resources/config.js', 'the runtime configuration the application reads on boot');
 
+// --- Shipped localized builds (Spanish, Portuguese, Simplified Chinese) ----
+for (const locale of ['es', 'pt', 'zh']) {
+  const localeIndex = join(DIST, locale, 'index.html');
+  checked.push(`/${locale}/index.html`);
+  if (!existsSync(localeIndex)) {
+    missing.push({ reference: `/${locale}/index.html`, why: `localized "${locale}" entrypoint` });
+  }
+}
+
 // --- Report ----------------------------------------------------------------
 
 if (missing.length) {

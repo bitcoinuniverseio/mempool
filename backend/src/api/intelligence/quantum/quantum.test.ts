@@ -81,12 +81,15 @@ describe('Quantum HTTP responses', () => {
     return { gets, posts };
   }
 
-  it('answers every observation read with a 503 that names the missing source', async () => {
+  it('answers every exposure observation read with a 503 that names the missing source while mounting independent PQSB routes', async () => {
     const { gets, posts } = mount();
-    expect(gets.size).toBe(3);
+    const exposureGets = [...gets.entries()].filter(([path]) => !path.includes('/pqsb'));
+    const pqsbGets = [...gets.entries()].filter(([path]) => path.includes('/pqsb'));
+    expect(exposureGets).toHaveLength(3);
+    expect(pqsbGets).toHaveLength(4);
     expect(posts.size).toBe(2);
     const body = { identifier: publicAddress, exposed_outpoints: ['ab'.repeat(32) + ':0'], target_standard:'p2wpkh' };
-    for (const handler of [...gets.values(), ...posts.values()]) {
+    for (const handler of [...exposureGets.map(([, h]) => h), ...posts.values()]) {
       const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
       await handler({ body } as unknown as Request, res as unknown as Response);
       expect(res.status).toHaveBeenCalledWith(503);

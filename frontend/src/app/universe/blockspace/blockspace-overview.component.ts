@@ -15,79 +15,79 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Blockspace Semantics</h1>
+          <h1 class="m-0">Block space</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Composition, demand regimes and transaction classes, from observed blocks.
+          What fills blocks and what it costs.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/intelligence/blockspace' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Composition</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Fee Regimes</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Regime Compare</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Taxonomy Catalog</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Blocks</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Trends</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Compare</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Types</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Aggregating blockspace demand and transaction semantics...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
       <div *ngIf="!loading && overview" class="content-body">
-        <p *ngIf="overview.window?.transactions_complete !== true" class="alert alert-warning" role="status">Transaction coverage is {{ overview.window?.transactions_complete === false ? 'incomplete' : 'unknown' }}. Class counts describe only observed transactions; full class shares are unknown.</p>
+        <p *ngIf="overview.window?.transactions_complete !== true" class="text-muted" role="status">Counts cover only the transactions we have seen.</p>
         <!-- Metric Cards -->
         <section class="row g-3 mb-4">
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Current Regime</div>
-              <div class="h5 my-1 text-primary text-uppercase">{{ overview.current_regime ? overview.current_regime.regime_type.replace('_', ' ') : 'not yet observed' }}</div>
-              <div class="small text-muted">{{ overview.current_regime ? 'Height ' + overview.current_regime.start_height + ' to present' : 'Needs a block with a median fee rate' }}</div>
+              <div class="text-muted small">Current trend</div>
+              <div class="h5 my-1 text-primary text-uppercase">{{ overview.current_regime ? overview.current_regime.regime_type.replace('_', ' ') : 'Not seen yet' }}</div>
+              <div class="small text-muted">{{ overview.current_regime ? 'Since block ' + overview.current_regime.start_height : 'Waiting for blocks' }}</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Median of Observed Block Medians</div>
+              <div class="text-muted small">Typical fee</div>
               <div class="h4 my-1 text-success">{{ value(overview.median_feerate_24h, 'sat/vB') }}</div>
-              <div class="small text-muted">{{ overview.window?.covers_24h === true ? 'Linked observed blocks span 24 hours relative to the observed tip timestamp' : overview.window?.covers_24h === null ? 'Full window coverage is unknown' : 'Partial observed window' }}. Blocks {{ overview.window?.from_height }}–{{ overview.window?.to_height }}. Observed {{ overview.last_updated | date:'medium' }}.</div>
+              <div class="small text-muted">{{ overview.window?.covers_24h === true ? 'Last 24 hours' : overview.window?.covers_24h === null ? 'Time range unknown' : 'Part of the last 24 hours' }}. Blocks {{ overview.window?.from_height }} to {{ overview.window?.to_height }}.</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Observed Fee Band</div>
+              <div class="text-muted small">Fee level</div>
               <div class="h6 my-1 text-info">
-                {{ overview.current_regime?.primary_demand_driver || 'not yet observed' }}
+                {{ overview.current_regime?.primary_demand_driver || 'Not seen yet' }}
               </div>
-              <div class="small text-muted">Identified from block evidence</div>
+              <div class="small text-muted">From recent blocks</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Taxonomy Classes</div>
-              <div class="h4 my-1 text-warning">{{ overview.taxonomy_classes.length }} Categories</div>
-              <div class="small text-muted">Active classification tree</div>
+              <div class="text-muted small">Transaction types</div>
+              <div class="h4 my-1 text-warning">{{ overview.taxonomy_classes.length }}</div>
+              <div class="small text-muted">Groups we track</div>
             </div>
           </div>
         </section>
 
         <!-- Semantic Classes Breakdown -->
         <section class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Observed Blockspace Consumption</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Observed Blockspace Consumption, scroll horizontally" i18n-aria-label>
+          <h2 class="h5 mb-3">Space by type</h2>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Space by type, scroll horizontally" i18n-aria-label>
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Class Name</th>
+                  <th>Type</th>
                   <th>Category</th>
-                  <th class="text-end">Weight Share</th>
-                  <th class="text-end">Fee Share</th>
-                  <th class="text-end">Observed Tx Count</th>
+                  <th class="text-end">Space</th>
+                  <th class="text-end">Fees</th>
+                  <th class="text-end">Transactions</th>
                 </tr>
               </thead>
               <tbody>
@@ -117,18 +117,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <!-- Recent Composition Blocks -->
         <section class="card p-4 bg-body-tertiary border">
-          <h2 class="h5 mb-3">Recent Block Composition</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Recent Block Composition, scroll horizontally" i18n-aria-label>
+          <h2 class="h5 mb-3">Recent blocks</h2>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Recent blocks, scroll horizontally" i18n-aria-label>
             <table class="table table-sm table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Block Height</th>
-                  <th>Timestamp</th>
-                  <th class="text-end">Total Weight</th>
-                  <th class="text-end">Total Fees</th>
-                  <th class="text-end">Monetary Weight</th>
-                  <th class="text-end">Data Weight</th>
-                  <th class="text-end">L2 Weight</th>
+                  <th>Block</th>
+                  <th>Time</th>
+                  <th class="text-end">Size</th>
+                  <th class="text-end">Fees</th>
+                  <th class="text-end">Payments</th>
+                  <th class="text-end">Data</th>
+                  <th class="text-end">Layer 2</th>
                 </tr>
               </thead>
               <tbody>

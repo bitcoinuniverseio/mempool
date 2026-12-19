@@ -1,11 +1,9 @@
 <div class="container-xl feerate-diagram">
   <header class="page-head">
     <div>
-      <h1 i18n="mempool.diagram.heading">Fee rate diagram</h1>
+      <h1 i18n="mempool.diagram.heading">Fee chart</h1>
       <p class="lede" i18n="mempool.diagram.lede">
-        Cumulative size against cumulative fee, in the order a miner would
-        take this mempool. The curve only ever flattens, because each mining
-        group is worth less than the one before it.
+        Total fees against total size, in the order a miner would pick.
       </p>
     </div>
     <div class="freshness" *ngIf="freshness as f" [attr.data-tone]="f.tone">
@@ -20,13 +18,12 @@
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
 
   <p class="loading" role="status" *ngIf="loading && !response" i18n="mempool.diagram.loading">
-    Reading the fee rate diagram from this node mempool.
+    Loading…
   </p>
 
   <ng-container *ngIf="response as data">
     <p class="empty" *ngIf="!data.chunkCount" i18n="mempool.diagram.empty">
-      This node is holding no unconfirmed transactions, so there is no curve
-      to draw. That is different from the diagram being unavailable.
+      No waiting transactions right now.
     </p>
 
     <ng-container *ngIf="data.chunkCount">
@@ -62,7 +59,7 @@
       </p>
 
       <section class="table-section">
-        <h2 i18n="mempool.diagram.table-heading">The same curve as numbers</h2>
+        <h2 i18n="mempool.diagram.table-heading">As a table</h2>
         <p class="table-note" i18n="mempool.diagram.table-note">
           Every point where one mining group ends and the next begins.
         </p>
@@ -104,8 +101,7 @@
         </table>
         <p class="truncated" role="status" *ngIf="rowsTruncated > 0">
           <ng-container i18n="mempool.diagram.truncated">
-            {{ rowsTruncated }} further groups are on the curve but not in this
-            table. The chart above shows all of them.
+            {{ rowsTruncated }} more groups are shown in the chart only.
           </ng-container>
         </p>
       </section>
@@ -114,7 +110,7 @@
 
   <p class="link-out">
     <a [routerLink]="'/mempool/clusters' | relativeUrl" i18n="mempool.diagram.clusters-link">
-      Browse the clusters this curve is built from
+      See clusters
     </a>
   </p>
 </div>

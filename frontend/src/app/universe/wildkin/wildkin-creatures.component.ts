@@ -36,7 +36,7 @@ export class WildkinCreaturesComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private seo: SeoService,
   ) {
-    this.seo.setTitle('Wildkin Creatures');
+    this.seo.setTitle('Wildkin creatures');
   }
 
   ngOnInit(): void {

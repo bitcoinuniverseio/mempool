@@ -5,7 +5,9 @@
  */
 
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PortfolioDataService } from '../data/portfolio-data.service';
+import { PortfoliosStore } from '../stores/portfolios.store';
 import { PortfolioSessionService } from '../stores/session.service';
 import { PortfolioDataStateComponent } from '../shared/data-state.component';
 import { atomicToDisplay, formatExact, maskedValue } from '../shared/exact';
@@ -17,7 +19,7 @@ type EventKind = 'all' | 'in' | 'out' | 'internal' | 'pending';
 @Component({
   selector: 'app-portfolio-activity',
   standalone: true,
-  imports: [PortfolioDataStateComponent],
+  imports: [PortfolioDataStateComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="activity">
@@ -33,9 +35,15 @@ type EventKind = 'all' | 'in' | 'out' | 'internal' | 'pending';
       </header>
 
       @if (rows().length === 0) {
-        <p class="soft" i18n="@@universe.portfolio.activity.empty">
-          No events in this filter yet. Activity appears as the included accounts confirm movements.
-        </p>
+        @if (isManualOnly()) {
+          <p class="soft" i18n="@@universe.portfolio.activity.manual-only">
+            This portfolio tracks manual positions only. On-chain activity appears after you add a watch-only address or xpub under <a routerLink="../sources">Sources</a>.
+          </p>
+        } @else {
+          <p class="soft" i18n="@@universe.portfolio.activity.empty">
+            No events in this filter yet. Activity appears as the included accounts confirm movements.
+          </p>
+        }
       } @else {
         <ul class="timeline">
           @for (row of rows(); track row.key) {
@@ -80,8 +88,17 @@ type EventKind = 'all' | 'in' | 'out' | 'internal' | 'pending';
 })
 export class ActivityComponent {
   readonly data = inject(PortfolioDataService).state;
+  readonly store = inject(PortfoliosStore);
   readonly session = inject(PortfolioSessionService);
   readonly portfolioId = input<string>('');
+
+  readonly isManualOnly = computed(() => {
+    const id = this.portfolioId();
+    const portfolio = this.store.portfolios().find((p) => p.id === id) ?? this.store.activePortfolio();
+    if (!portfolio) return false;
+    const hasWatched = portfolio.accounts.some((a) => a.kind !== 'manual');
+    return !hasWatched && portfolio.manualEntries.length > 0;
+  });
 
   readonly filter = signal<EventKind>('all');
 

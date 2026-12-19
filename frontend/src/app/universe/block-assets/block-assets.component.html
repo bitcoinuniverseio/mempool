@@ -1,4 +1,5 @@
-<section class="block-assets" *ngIf="state.kind !== 'idle'" aria-labelledby="block-assets-title">
+<!-- An overlay failure is logged, never shown: a reader sees the block, not our indexer's health. -->
+<section class="block-assets" *ngIf="state.kind !== 'idle' && state.kind !== 'error'" aria-labelledby="block-assets-title">
   <header class="block-assets-header">
     <h2 id="block-assets-title" i18n="universe.block-assets.title">Assets &amp; Protocol Activity</h2>
     <span *ngIf="summary as s" class="status-chip" [ngClass]="'status-' + s.completeness" role="status">
@@ -19,15 +20,6 @@
     </div>
     <p class="skeleton-line"></p>
     <p class="skeleton-line short"></p>
-  </div>
-
-  <!-- Failure -->
-  <div *ngIf="state.kind === 'error'" class="panel unavailable" role="alert">
-    <ng-container [ngSwitch]="$any(state).reason">
-      <p *ngSwitchCase="'not-found'" i18n="universe.block-assets.error.not-found">This block is not known to the asset overlay yet.</p>
-      <p *ngSwitchCase="'unconfigured'" i18n="universe.block-assets.error.unconfigured">This deployment has no block authority configured for this chain, so asset activity is not shown.</p>
-      <p *ngSwitchDefault i18n="universe.block-assets.error.unavailable">The asset overlay could not be reached, so this block's asset activity is unknown. It is not an empty result.</p>
-    </ng-container>
   </div>
 
   <ng-container *ngIf="summary as s">
@@ -87,7 +79,7 @@
     </dl>
 
     <!-- Protocol breakdown -->
-    <div class="table-scroll" *ngIf="breakdown(s).length">
+    <div class="table-scroll" data-scroll-region *ngIf="breakdown(s).length">
       <table class="table table-borderless table-sm breakdown">
         <caption i18n="universe.block-assets.breakdown.caption">Activity by protocol</caption>
         <thead>
@@ -173,7 +165,7 @@
     </form>
 
     <!-- Asset activity -->
-    <div class="table-scroll" *ngIf="events.length">
+    <div class="table-scroll" data-scroll-region *ngIf="events.length">
       <table class="table table-borderless table-sm activity">
         <caption i18n="universe.block-assets.activity.caption">
           Showing {{ count('' + events.length) }} of {{ count(eventsTotal) }} records

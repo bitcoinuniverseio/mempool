@@ -317,7 +317,7 @@ describe('Unified Intelligence Platform Frontend Services', () => {
       expect(call.body).toEqual({ name: 'Test Key', scopes: ['read'] });
       // The mock answered { ok: true } without a secret_key, so nothing is shown as a key.
       expect(cmp.generatedKeySecret).toBeNull();
-      expect(cmp.loadError).toContain('did not return a key');
+      expect(cmp.loadError).toContain('No key was returned');
     });
 
     it('WatchlistsComponent: renders the owner watchlists from the backend and never a local sample', () => {

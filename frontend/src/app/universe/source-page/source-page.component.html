@@ -7,7 +7,7 @@
     publicly available.
   </p>
 
-  <h2 i18n="source.release">This deployment</h2>
+  <h2 i18n="source.release">This site</h2>
   <ng-container *ngIf="backendInfo$ | async as info; else infoUnavailable">
     <table class="table table-borderless table-sm source-table">
       <tbody>
@@ -30,8 +30,7 @@
   </ng-container>
   <ng-template #infoUnavailable>
     <p role="status" i18n="source.info-unavailable">
-      Live release information is currently unavailable. The source links
-      below always apply.
+      Release details are not available right now.
     </p>
   </ng-template>
 
@@ -67,7 +66,6 @@
   </table>
 
   <p class="trademark-note" i18n="source.trademark-note">
-    Universe Explorer is an independent product of Bitcoin Universe. It is
-    not affiliated with, endorsed by, or sponsored by Mempool Holdings.
+    An independent product. Not affiliated with or endorsed by Mempool Holdings.
   </p>
 </div>

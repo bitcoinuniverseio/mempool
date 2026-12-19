@@ -297,6 +297,7 @@ const CONTENT_TYPES = new Map(Object.entries({
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
   '.xml': 'application/xml; charset=utf-8',
@@ -353,8 +354,8 @@ const CONTENT_SECURITY_POLICY_PARTS = [
  * policy with 'unsafe-inline', its hash is allowed by name. Anything else
  * inline stays blocked.
  */
-function inlineScriptHashes() {
-  const index = join(ROOT, 'index.html');
+function inlineScriptHashes(documentFile = join(ROOT, 'index.html')) {
+  const index = documentFile || join(ROOT, 'index.html');
   if (!existsSync(index)) return [];
   let html;
   try {
@@ -396,8 +397,8 @@ function inlineScriptHashes() {
  * kilobytes and this is the same file the response is about to serve, so the
  * saving was never worth the class of bug it kept open.
  */
-export function contentSecurityPolicy() {
-  const hashes = inlineScriptHashes();
+export function contentSecurityPolicy(documentFile = join(ROOT, 'index.html')) {
+  const hashes = inlineScriptHashes(documentFile);
   return CONTENT_SECURITY_POLICY_PARTS.map((part) =>
     part.startsWith('script-src') && hashes.length
       ? `${part} ${hashes.join(' ')}`
@@ -405,14 +406,33 @@ export function contentSecurityPolicy() {
   ).join('; ');
 }
 
-function withSecurityHeaders(headers, isDocument) {
+function withSecurityHeaders(headers, isDocument, documentFile = join(ROOT, 'index.html')) {
   const merged = { ...headers, ...SECURITY_HEADERS };
-  if (isDocument) merged['content-security-policy'] = contentSecurityPolicy();
+  if (isDocument) merged['content-security-policy'] = contentSecurityPolicy(documentFile);
   return merged;
 }
 
+/** Shipped localized sub-paths served alongside the English root bundle. */
+const LOCALE_PREFIXES = ['es', 'pt', 'zh'];
+const LOCALE_BARE_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})$`);
+const LOCALE_SEGMENT_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})(?:/|$)`);
+
+export function localeRedirectFor(pathname) {
+  const match = pathname.match(LOCALE_BARE_PATH);
+  return match ? `/${match[1]}/` : null;
+}
+
+export function spaFallbackFor(pathname, root = ROOT) {
+  const match = pathname.match(LOCALE_SEGMENT_PATH);
+  if (match) {
+    const localized = join(root, match[1], 'index.html');
+    if (existsSync(localized)) return localized;
+  }
+  return join(root, 'index.html');
+}
+
 /** Requests for a mining pool logo the build does not carry. */
-const MINING_POOL_LOGO = /^\/resources\/mining-pools\/[A-Za-z0-9._-]+\.svg$/;
+const MINING_POOL_LOGO = /^\/(?:(?:es|pt|zh)\/)?resources\/mining-pools\/[A-Za-z0-9._-]+\.svg$/;
 
 /** Build output is content hashed, so it can be cached hard. Entry points cannot. */
 const HASHED_ASSET = /\.[0-9a-f]{16,}\.(?:js|css|woff2?|ttf|png|jpe?g|svg|webp|avif|wasm)$/i;
@@ -931,9 +951,10 @@ function serveFile(response, file, status = 200) {
     response.end('Not found');
     return;
   }
+  const isHtml = headers['content-type'].startsWith('text/html');
   response.writeHead(
     status,
-    withSecurityHeaders(headers, headers['content-type'].startsWith('text/html')),
+    withSecurityHeaders(headers, isHtml, isHtml ? file : undefined),
   );
   const stream = createReadStream(file);
   stream.on('error', () => response.destroy());
@@ -1000,6 +1021,20 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  if (pathname === '/api/docs' || pathname === '/api/docs/') {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405, withSecurityHeaders({ allow: 'GET, HEAD' }, false));
+      response.end();
+      return;
+    }
+    response.writeHead(301, withSecurityHeaders({
+      location: '/docs/api/rest',
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end();
+    return;
+  }
+
   const route = routeFor(pathname, request.url,
     request.method === 'GET' && (request.headers.accept || '').includes('text/html'));
   if (route) {
@@ -1037,6 +1072,17 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  const localeRedirect = localeRedirectFor(pathname);
+  if (localeRedirect) {
+    const parsed = new URL(request.url, 'http://gateway.invalid');
+    response.writeHead(301, withSecurityHeaders({
+      location: `${localeRedirect}${parsed.search}`,
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end();
+    return;
+  }
+
   const file = staticFile(pathname);
   if (file) {
     serveFile(response, file);
@@ -1057,13 +1103,13 @@ const server = http.createServer((request, response) => {
   // Single page application: an unknown path is a client route, not a 404,
   // unless it looks like a missing asset request.
   // Peer addresses contain dots but are application identifiers, not assets.
-  const peerPage = /^\/(?:(?:signet|testnet|testnet4)\/)?network\/global\/node\/[^/]+\/?$/.test(pathname);
+  const peerPage = /^\/(?:(?:es|pt|zh)\/)?(?:(?:signet|testnet|testnet4)\/)?network\/global\/node\/[^/]+\/?$/.test(pathname);
   if (extname(pathname) && !peerPage) {
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     response.end('Not found');
     return;
   }
-  const index = join(ROOT, 'index.html');
+  const index = spaFallbackFor(pathname);
   if (existsSync(index)) {
     serveFile(response, index);
     return;
@@ -1091,7 +1137,66 @@ server.on('upgrade', (request, socket, head) => {
     return;
   }
   const upstream = route.upstream;
-  const connected = () => {
+  const secure = upstream.protocol === 'https:';
+  const options = {
+    host: upstream.hostname,
+    port: Number(upstream.port || (secure ? 443 : 80)),
+  };
+  const wsRetryDelays = [250, 500, 1000];
+  let wsAttempt = 0;
+  let clientClosed = false;
+  let activeProxied = null;
+  let retryTimer = null;
+
+  const cleanup = () => {
+    clientClosed = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    activeProxied?.destroy();
+    socket.destroy();
+  };
+  socket.on('error', cleanup);
+  socket.on('close', () => {
+    clientClosed = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  });
+
+  const connectUpgrade = () => {
+    if (clientClosed) return;
+    let opened = false;
+    const proxied = secure
+      ? tls.connect({ ...options, servername: net.isIP(upstream.hostname) ? undefined : upstream.hostname }, () => {
+        opened = true;
+        connected(proxied);
+      })
+      : net.connect(options, () => {
+        opened = true;
+        connected(proxied);
+      });
+    activeProxied = proxied;
+    proxied.on('error', (err) => {
+      if (!opened && !clientClosed && upstreamIsRestarting(err) && wsAttempt < wsRetryDelays.length) {
+        const delay = wsRetryDelays[wsAttempt++];
+        proxied.destroy();
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
+          connectUpgrade();
+        }, delay);
+        return;
+      }
+      cleanup();
+    });
+  };
+  const connected = (proxied) => {
+    if (clientClosed) {
+      proxied.destroy();
+      return;
+    }
     const lines = [`${request.method} ${route.path} HTTP/1.1`];
     for (const [name, value] of Object.entries(request.headers)) {
       if (name.toLowerCase() === 'host') continue;
@@ -1105,20 +1210,23 @@ server.on('upgrade', (request, socket, head) => {
     proxied.pipe(socket);
     socket.pipe(proxied);
   };
-  const secure = upstream.protocol === 'https:';
-  const options = {
-    host: upstream.hostname,
-    port: Number(upstream.port || (secure ? 443 : 80)),
-  };
-  const proxied = secure
-    ? tls.connect({ ...options, servername: net.isIP(upstream.hostname) ? undefined : upstream.hostname }, connected)
-    : net.connect(options, connected);
-  const close = () => {
-    socket.destroy();
-    proxied.destroy();
-  };
-  proxied.on('error', close);
-  socket.on('error', close);
+  connectUpgrade();
+});
+
+/**
+ * Requests still being answered, and upgraded sockets still open, so a restart
+ * can wait for the first and close the second.
+ */
+let inFlightRequests = 0;
+const upgradedSockets = new Set();
+const DRAIN_LIMIT_MS = Number(process.env.UNIVERSE_GATEWAY_DRAIN_MS || 30_000);
+server.on('request', (_request, response) => {
+  inFlightRequests += 1;
+  response.once('close', () => { inFlightRequests -= 1; });
+});
+server.on('upgrade', (_request, socket) => {
+  upgradedSockets.add(socket);
+  socket.once('close', () => upgradedSockets.delete(socket));
 });
 
 server.headersTimeout = 60_000;
@@ -1186,10 +1294,26 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
     server.listen({ fd: inherited }, announce);
   }
 
-  for (const signal of ['SIGTERM', 'SIGINT']) {
-    process.on(signal, () => {
-      server.close(() => process.exit(0));
-      setTimeout(() => process.exit(0), 5000).unref();
-    });
-  }
+  // A restart must not cut a request short. The plan endpoints answer in a few
+  // seconds, and the old five second cap ended those mid-response, which nginx
+  // reported as a timeout. Under socket activation the listening socket stays
+  // open in systemd, so new connections queue for the next process while this
+  // one finishes what it has. Upgraded sockets are closed at once: the live
+  // feed reconnects by itself, and an open feed would otherwise hold the
+  // process until the cap.
+  let draining = false;
+  const drain = () => {
+    if (draining) return;
+    draining = true;
+    server.close();
+    server.closeIdleConnections?.();
+    for (const socket of upgradedSockets) socket.destroy();
+    const settle = setInterval(() => {
+      server.closeIdleConnections?.();
+      if (inFlightRequests === 0) process.exit(0);
+    }, 100);
+    settle.unref();
+    setTimeout(() => process.exit(0), DRAIN_LIMIT_MS).unref();
+  };
+  for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, drain);
 }

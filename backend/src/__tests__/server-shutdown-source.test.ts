@@ -39,6 +39,7 @@ function sourceServer(mining: Promise<void>, database: Promise<void>) {
     './api/intelligence/time-machine/time-machine.service': { timeMachineService: { closeHistory: async () => { events.push('history-flushed'); } } },
     './api/intelligence/events/intelligence-event-bus': { eventBus: { drain: done } },
     './api/fractal/fractal.runtime': { closeFractalRuntime: done },
+    './api/intelligence/quantum/pqsb-indexer': { pqsbSegwitService: { isEnabled: () => false, start: noop, stop: done } },
     './api/mempool-blocks': { default: { closeSelectionWorker: done } },
     './api/mempool': { default: { destroy: noop } },
     './api/rbf-cache': { default: { destroy: noop, closeBodies: done } },

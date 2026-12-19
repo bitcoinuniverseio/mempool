@@ -33,43 +33,43 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading oracle details...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
       <div *ngIf="!loading && oracle" class="row g-4">
         <div class="col-12 col-lg-8">
           <div class="card p-4 bg-body-tertiary border mb-4">
-            <h2 class="h5 mb-3">Cryptographic Identity & Endpoint</h2>
+            <h2 class="h5 mb-3">Identity</h2>
             <dl class="row mb-0">
-              <dt class="col-sm-4 text-muted">Public Key (x-only)</dt>
+              <dt class="col-sm-4 text-muted">Public key</dt>
               <dd class="col-sm-8 font-monospace small text-break">{{ oracle.oracle_public_key }}</dd>
 
-              <dt class="col-sm-4 text-muted">Endpoint URL</dt>
+              <dt class="col-sm-4 text-muted">URL</dt>
               <dd class="col-sm-8 font-monospace small text-break">{{ oracle.endpoint }}</dd>
 
-              <dt class="col-sm-4 text-muted">Endpoint Type</dt>
+              <dt class="col-sm-4 text-muted">Type</dt>
               <dd class="col-sm-8"><span class="badge bg-info text-dark">{{ oracle.endpoint_type }}</span></dd>
 
-              <dt class="col-sm-4 text-muted">Protocol Revision</dt>
+              <dt class="col-sm-4 text-muted">Version</dt>
               <dd class="col-sm-8 font-monospace small">{{ oracle.protocol_revision }}</dd>
 
-              <dt class="col-sm-4 text-muted">Registration Source</dt>
+              <dt class="col-sm-4 text-muted">Source</dt>
               <dd class="col-sm-8 small">{{ oracle.registration_source }}</dd>
 
-              <dt class="col-sm-4 text-muted">First Observed</dt>
+              <dt class="col-sm-4 text-muted">First seen</dt>
               <dd class="col-sm-8 small">{{ oracle.first_observed_at }}</dd>
 
-              <dt class="col-sm-4 text-muted">Last Success</dt>
+              <dt class="col-sm-4 text-muted">Last seen</dt>
               <dd class="col-sm-8 small">{{ oracle.last_success_at }}</dd>
             </dl>
           </div>
 
           <div class="card p-4 bg-body-tertiary border">
-            <h2 class="h5 mb-3">Verification & Equivocation Status</h2>
+            <h2 class="h5 mb-3">Status</h2>
             <div class="alert alert-secondary">
               <div class="fw-bold" *ngIf="oracle.coverage.conflicts_detected === 0">No conflicts listed in this response</div>
               <div class="fw-bold" *ngIf="oracle.coverage.conflicts_detected > 0">Equivocation Conflict Recorded</div>
@@ -82,17 +82,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Attestation Statistics</h2>
+            <h2 class="h5 mb-3">Activity</h2>
             <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Reported Announcements</div>
+              <div class="text-muted small">Announcements</div>
               <div class="fs-4 fw-bold">{{ oracle.coverage.total_announcements }}</div>
             </div>
             <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Reported Attestations</div>
+              <div class="text-muted small">Results</div>
               <div class="fs-4 fw-bold">{{ oracle.coverage.total_attestations }}</div>
             </div>
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Observed Conflicts</div>
+              <div class="text-muted small">Conflicts</div>
               <div class="fs-4 fw-bold" >
                 {{ oracle.coverage.conflicts_detected }}
               </div>
@@ -120,14 +120,14 @@ export class DlcOracleDetailComponent implements OnInit, OnDestroy {
     this.sub=combineLatest([this.route.paramMap,(this.state ? this.state.networkChanged$.pipe(startWith(null)) : of(null))]).subscribe(([params])=>{
       this.request?.unsubscribe();this.oracle=null;this.error=null;this.loading=false;
       const id=params.get('oracleId');
-      if(!id){this.error='Missing requested identifier.';this.cdr.markForCheck();return;}
+      if(!id){this.error='No ID in this link.';this.cdr.markForCheck();return;}
       this.loading=true;this.cdr.markForCheck();
       this.request=this.dlcApi.getOracleById$(id).subscribe({next:data=>{
         this.loading=false;
-        if(!data||data.oracle_id!==id){this.error='Response does not match the requested identifier.';}
+        if(!data||data.oracle_id!==id){this.error='Not available right now.';}
         else this.oracle=data;
         this.cdr.markForCheck();
-      },error:err=>{this.loading=false;this.error=err?.error?.error||'Source unavailable; no observation established.';this.cdr.markForCheck();}});
+      },error:err=>{this.loading=false;this.error='Not available right now.';this.cdr.markForCheck();}});
     });
   }
   ngOnDestroy(): void {this.sub?.unsubscribe();this.request?.unsubscribe();this.oracle=null;this.loading=false;}

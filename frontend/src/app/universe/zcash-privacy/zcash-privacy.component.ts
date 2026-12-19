@@ -35,7 +35,7 @@ export class ZcashPrivacyComponent implements OnInit, OnDestroy {
     private seo: SeoService,
     private network: StateService,
   ) {
-    this.seo.setTitle('Zcash Privacy Observatory');
+    this.seo.setTitle('Zcash privacy');
   }
 
   ngOnInit(): void {
@@ -45,7 +45,7 @@ export class ZcashPrivacyComponent implements OnInit, OnDestroy {
         if (!validZcashSummary(summary)) throw Error('Malformed Zcash pool evidence');
         this.state.next({kind: 'ready', summary});
       }), catchError(err => {
-        this.state.next({kind: 'error', message: err?.error?.error || loadFailureMessage(classifyLoadFailure(err))});
+        this.state.next({kind: 'error', message: loadFailureMessage(classifyLoadFailure(err))});
         return of(null);
       }));
     })).subscribe();

@@ -87,7 +87,7 @@
                 }
                 <td class="address-cell">
                   <div [ngSwitch]="true">
-                    <ng-container *ngSwitchCase="vin.is_coinbase"><span i18n="transactions-list.coinbase">Coinbase</span><ng-template [ngIf]="network !== 'liquid' && network !== 'liquidtestnet'">&nbsp;<span i18n="transactions-list.newly-generated-coins">(Newly Generated Coins)</span></ng-template><br /><a placement="bottom" [ngbTooltip]="vin.scriptsig | hex2ascii"><span class="badge badge-secondary scriptmessage longer">{{ vin.scriptsig | hex2ascii }}</span></a></ng-container>
+                    <ng-container *ngSwitchCase="vin.is_coinbase"><span class="coinbase-label"><span class="coinbase-dot" aria-hidden="true"></span><span i18n="transaction.new-coins">New coins</span></span>@if (vin.scriptsig | readableText; as tag) {<q class="coinbase-note" [title]="tag">{{ tag }}</q>}</ng-container>
                     <ng-container *ngSwitchCase="vin.is_pegin">
                       <span i18n="transactions-list.peg-in">Peg-in</span>
                     </ng-container>
@@ -114,6 +114,12 @@
                         </ng-template>
                         <div>
                           <app-address-labels  [vin]="vin" [channel]="tx._channels && tx._channels.inputs[vindex] ? tx._channels.inputs[vindex] : null"></app-address-labels>
+                        </div>
+                        <div class="mt-1" *ngIf="pqsbSpendForInput(tx.txid, vindex) as pqsbSpend">
+                          <span class="badge" style="background: var(--u-brand); color: var(--u-brand-contrast); margin-right: 6px;">PQSB-SegWit · Experimental</span>
+                          <a class="small" [routerLink]="['/tx/' | relativeUrl, pqsbSpend.funding.txid]" [queryParams]="{ mode: 'details' }" [fragment]="'vout=' + pqsbSpend.funding.vout">
+                            Funding {{ pqsbSpend.funding.txid | slice:0:8 }}...{{ pqsbSpend.funding.txid | slice:-4 }}:{{ pqsbSpend.funding.vout }}
+                          </a>
                         </div>
                       </ng-template>
                     </ng-container>
@@ -302,12 +308,12 @@
             </ng-template>
             <tr *ngIf="tx.vin.length > getVinLimit(tx)">
               <td [attr.colspan]="tx['_showSignatures'] ? 4 : 3" class="text-center">
-                <button class="btn btn-sm btn-primary mt-2" (click)="showMoreInputs(tx)">
+                <button class="btn btn-sm more-btn mt-2" (click)="showMoreInputs(tx)">
                   <span *ngIf="getVinLimit(tx, true) >= tx.vin.length; else showMoreInputsLabel" i18n="show-all">Show all</span>
                   <ng-template #showMoreInputsLabel>
                     <span i18n="show-more">Show more</span>
                   </ng-template>
-                  (<ng-container *ngTemplateOutlet="xRemaining; context: {$implicit: tx.vin.length - getVinLimit(tx)}"></ng-container>)
+                  &nbsp;(<ng-container *ngTemplateOutlet="xRemaining; context: {$implicit: tx.vin.length - getVinLimit(tx)}"></ng-container>)
                 </button>
               </td>
             </tr>
@@ -339,6 +345,12 @@
                   </ng-template>
                   <div>
                     <app-address-labels [vout]="vout" [channel]="tx._channels && tx._channels.outputs[vindex] ? tx._channels.outputs[vindex] : null"></app-address-labels>
+                  </div>
+                  <div class="mt-1" *ngIf="pqsbFundingForOutput(tx.txid, vindex) as pqsbLink">
+                    <span class="badge" style="background: var(--u-brand); color: var(--u-brand-contrast); margin-right: 6px;">Linked to a recognized PQSB spend</span>
+                    <a class="small" [routerLink]="['/tx/' | relativeUrl, pqsbLink.spendTxid]" [queryParams]="{ mode: 'details' }" [fragment]="'vin=' + pqsbLink.spendVin">
+                      Spend {{ pqsbLink.spendTxid | slice:0:8 }}...{{ pqsbLink.spendTxid | slice:-4 }} #{{ pqsbLink.spendVin }}
+                    </a>
                   </div>
                   <ng-template #scriptpubkey_type>
                     <ng-template [ngIf]="vout.pegout" [ngIfElse]="defaultscriptpubkey_type">
@@ -373,7 +385,9 @@
                                 }
                               </ng-container>
                             } @else {
-                              <span *ngIf="vout.scriptpubkey_asm !== 'OP_RETURN'" [ngbTooltip]="vout.scriptpubkey_asm | hex2ascii" class="badge badge-secondary scriptmessage">{{ vout.scriptpubkey_asm | hex2ascii }}</span>
+                              @if (vout.scriptpubkey_asm !== 'OP_RETURN' && (vout.scriptpubkey_asm | readableText); as message) {
+                                <span [ngbTooltip]="message" class="badge badge-secondary scriptmessage">{{ message }}</span>
+                              }
                             }
                           </a>
                         }
@@ -497,12 +511,12 @@
             </ng-template>
             <tr *ngIf="tx.vout.length > getVoutLimit(tx)">
               <td [attr.colspan]="3" class="text-center">
-                <button class="btn btn-sm btn-primary mt-2" (click)="showMoreOutputs(tx)">
+                <button class="btn btn-sm more-btn mt-2" (click)="showMoreOutputs(tx)">
                   <span *ngIf="getVoutLimit(tx, true) >= tx.vout.length; else showMoreOutputsLabel" i18n="show-all">Show all</span>
                   <ng-template #showMoreOutputsLabel>
                     <span i18n="show-more">Show more</span>
                   </ng-template>
-                  (<ng-container *ngTemplateOutlet="xRemaining; context: {$implicit: tx.vout.length - getVoutLimit(tx)}"></ng-container>)
+                  &nbsp;(<ng-container *ngTemplateOutlet="xRemaining; context: {$implicit: tx.vout.length - getVoutLimit(tx)}"></ng-container>)
                 </button>
               </td>
             </tr>
@@ -533,14 +547,14 @@
         <ng-container *ngIf="showConfirmations && latestBlock$ | async as latestBlock">
           <app-confirmations [chainTip]="latestBlock?.height" [height]="tx?.status?.block_height" [buttonClass]="(!tx.status?.confirmed && acceleratedTxids) ? 'mt-2 confirmation-compact' : 'mt-2'"></app-confirmations>
         </ng-container>
-        <button *ngIf="addresses.length === 0; else viewingAddress" type="button" class="btn btn-sm btn-primary mt-2 ml-2" (click)="switchCurrency()">
+        <button *ngIf="addresses.length === 0; else viewingAddress" type="button" class="btn btn-sm total-btn mt-2 ml-2" (click)="switchCurrency()">
           <ng-template [ngIf]="(network === 'liquid' || network === 'liquidtestnet') && haveBlindedOutputValues(tx)" [ngIfElse]="defaultAmount" i18n="shared.confidential">Confidential</ng-template>
           <ng-template #defaultAmount>
             <app-amount [blockConversion]="tx.price" [satoshis]="getTotalTxOutput(tx)"></app-amount>
           </ng-template>
         </button>
         <ng-template #viewingAddress>
-          <button type="button" class="btn btn-sm mt-2 ml-2" (click)="switchCurrency()" [ngClass]="{'btn-success': tx['addressValue'] >= 0, 'btn-danger': tx['addressValue'] < 0}">
+          <button type="button" class="btn btn-sm total-btn mt-2 ml-2" (click)="switchCurrency()" [ngClass]="{'total-in': tx['addressValue'] >= 0, 'total-out': tx['addressValue'] < 0}">
             <app-amount [blockConversion]="tx.price" [satoshis]="tx['addressValue']" [addPlus]="true"></app-amount>
           </button>
         </ng-template>

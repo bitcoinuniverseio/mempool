@@ -47,7 +47,7 @@ describe('Bootstrap owned observation lifecycle', () => {
     first.next(kind==='chainstates'?[{node_id:'stale'}]:{configured_nodes_count:9});
     expect(value()).toEqual(kind==='chainstates'?[]:null);
     await vi.advanceTimersByTimeAsync(1);second.error({error:{error:'Owned source offline'}});
-    expect(component.error).toBe('Owned source offline');
+    expect(component.error).toBe('Not available right now.');
     component.ngOnDestroy();const calls=read.mock.calls.length;
     await vi.advanceTimersByTimeAsync(30000);expect(read.mock.calls.length).toBe(calls);
   });

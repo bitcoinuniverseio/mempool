@@ -122,7 +122,10 @@ export function buildTarget(
   const view = cluster?.cluster.transactions.find((entry) => entry.txid === txid);
 
   const vsize = tx.adjustedVsize ?? tx.weight / 4;
-  if (!view || !Number.isFinite(view.ancestorVsize) || view.ancestorVsize < vsize
+  // The cluster engine counts whole vbytes (140.25 vB is 140), so its group
+  // can read up to half a vbyte under this transaction's exact size. Only a
+  // group smaller than that rounding allows is missing evidence.
+  if (!view || !Number.isFinite(view.ancestorVsize) || view.ancestorVsize < Math.round(vsize)
     || !validSats(view.ancestorFeeSats) || view.ancestorFeeSats < tx.fee
     || descendants.some(entry => !validSats(entry.feeSats) || !Number.isFinite(entry.vsize) || entry.vsize <= 0)) {
     throw new MempoolSourceUnavailable('Ancestor or descendant fee evidence is unavailable.');
@@ -136,7 +139,7 @@ export function buildTarget(
       tx.vin.map((vin: any) => vin.sequence),
     ),
     outputs,
-    ancestorVsize: view.ancestorVsize,
+    ancestorVsize: Math.max(view.ancestorVsize, vsize),
     ancestorFeeSats: view.ancestorFeeSats,
     descendants,
   };
