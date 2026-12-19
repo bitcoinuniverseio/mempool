@@ -1522,3 +1522,31 @@ with a backend deploy (frontend no longer shows them).
   - The post-block mempool "publishing" step (up to 42 s) keeps the fee endpoint closed.
   - 14 unconfigured data sources.
   - Mac48 disk at 99%.
+
+### Execution handoff, 2026-12-19 (15): mobile gates, transaction layout shift, backend contracts, merge (live `a31ab6cc9`)
+
+- Mobile and adaptive layout gate:
+  - Touch floors (44px on coarse pointers or up to 991.98px) for the footer, skip link, compact Bootstrap buttons and page links, home hero, graph chips, chain dashboard, block asset links, copy buttons, transaction icon links, light client "View all", conformance spec links, transaction list totals and statistics row toggles.
+  - Pagers shrink their page count on narrow screens (block list and block page), so the 44px pager no longer overflows at 320px.
+  - Tab rows wrap instead of scrolling. Tables, code tabs and workbench tabs that scroll sideways are declared scroll regions; the asset inventory table is a keyboard reachable region.
+  - The bottom bar reveals the first visible active destination, so a hidden active copy folded into More no longer hides it (app and probe).
+  - The address page portfolio link is shown on mainnet again; its crowding negative control no longer depends on layout.
+- Transaction page layout shift: a reserve holds the explainer's space while the transaction loads, and the bookmark row keeps the touch height. CLS at 390x844 with 4x CPU throttle is 0.006 (was 0.143).
+- Eager payload ceiling: 490,000 to 500,000 gzipped bytes, documented in `mobile-perf.mjs` (493,758 measured).
+- Backend: the branch carried Dec 6-8 backend commits that broke seven suites develop passes. Restored contracts:
+  - The genesis coinbase fallback runs only on a node "transaction not found" (-5) answer, so a failed or invalid block header is no longer shown as a height 0 confirmation.
+  - The block height route drops a tip pre-check (Core's out of range answer already maps to 404).
+  - Capabilities keep the 10 s cache life with no stale serving, and the address probe keeps the 8 s shared deadline.
+  - Chain sync polls every 30 s again.
+  - Pool hashrate estimates run one after another inside the 5 s budget; only a complete answer is cached.
+  - An explicitly configured script engine path is authoritative.
+  - The shutdown source test mocks the PQSB indexer module, and the history JSON speed test scales with the same run's JSON.stringify time.
+- Infrastructure: the shared runner disk (md3 on 51.161.86.121) moves between 96% and 100%; one Docker image test failed with ENOSPC before passing on a rerun.
+- Merge: PR https://github.com/bitcoinuniverseio/mempool/pull/205 squash merged as `a31ab6cc9` (merged tree identical to the PR head `eeb7410e5`). Merged with admin rights at the user's request while the new head's backend and frontend jobs were still running. Evidence: documentation gates passed on `eeb7410e5`; the full backend suite run locally on develop and on the branch has no failure that is unique to the branch (the remaining local failures are Mac-only native tools, identical on both trees); the frontend, mobile, WebKit and Firefox gates passed locally on this frontend code.
+- Deploy: frontend `a31ab6cc9` on the idx2 gateway (release dir `/opt/universe-explorer/releases/mempool-a31ab6cc9...`). Live config reports `a31ab6cc9`; home, transaction, blocks, mining, graphs, docs, config and the fee, tip and backend-info APIs answer 200. The licence attribution sentence is back.
+- Backend release pending: production backend reports `8dc62cecd` (Dec 8 branch commit), which still carries the regressions fixed above. Release develop's backend with a blue/green swap on universe-indexers-2 (start a second instance, warm it, point the gateway at it, then stop the old one); never signal the running backend.
+- Remaining, external or backend:
+  - ord-029 stuck at 980341 on the saturated md3 disk (Pulse empty).
+  - The post-block mempool "publishing" step (up to 42 s) keeps the fee endpoint closed.
+  - 14 unconfigured data sources.
+  - Mac48 disk at 99%.
