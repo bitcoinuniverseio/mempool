@@ -110,7 +110,7 @@ import { TrackAddressComponent } from '@app/universe/track-address/track-address
       }
       h1 { margin: 0 0 8px; font-size: 22px; color: var(--u-text-primary); }
       .intro {
-        width: 100%; max-width: 1040px; display: grid; gap: 32px; align-items: center;
+        width: 100%; min-width: 0; max-width: 1040px; display: grid; gap: 32px; align-items: center;
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
       }
       .intro h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line-height: 1.05; margin-bottom: 12px; }
@@ -161,7 +161,7 @@ import { TrackAddressComponent } from '@app/universe/track-address/track-address
       .error { color: #a02020; font-size: 13px; }
       button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; min-height: 44px; cursor: pointer; }
       @media (max-width: 767px) {
-        .intro { grid-template-columns: 1fr; gap: 24px; }
+        .intro { grid-template-columns: minmax(0, 1fr); gap: 24px; }
         .preview { transform: none; }
         .lede { font-size: 16px; }
       }
