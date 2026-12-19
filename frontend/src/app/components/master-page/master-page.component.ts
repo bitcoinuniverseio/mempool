@@ -1,8 +1,8 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnInit, OnDestroy, Input, ViewChild } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router } from '@angular/router';
 import { NgbDropdown } from '@ng-bootstrap/ng-bootstrap';
 import { Env, StateService } from '@app/services/state.service';
-import { Observable, filter, map, merge, of, Subscription } from 'rxjs';
+import { Observable, filter, map, merge, of, Subscription, debounceTime, distinctUntilChanged, startWith } from 'rxjs';
 import { LanguageService } from '@app/services/language.service';
 import { EnterpriseService } from '@app/services/enterprise.service';
 import { NavigationService } from '@app/services/navigation.service';
@@ -38,6 +38,8 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('chainMenu') chainMenu?: NgbDropdown;
 
   bookmarkCount$: Observable<number>;
+  /** True while a navigation takes longer than a blink (lazy page code, resolvers). */
+  routeLoading$: Observable<boolean>;
   currentTheme = 'default';
   private themeSub?: Subscription;
 
@@ -94,6 +96,14 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    this.routeLoading$ = this.router.events.pipe(
+      filter((e) => e instanceof NavigationStart || e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError),
+      map((e) => e instanceof NavigationStart),
+      // Quick navigations never flash a loader; slow ones show it after 150ms.
+      debounceTime(150),
+      startWith(false),
+      distinctUntilChanged(),
+    );
     this.env = this.stateService.env;
     this.connectionState$ = this.stateService.connectionState$;
     this.network$ = merge(of(this.stateService.network || ''), this.stateService.networkChanged$);

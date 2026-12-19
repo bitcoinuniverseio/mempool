@@ -222,7 +222,13 @@
     <!-- The route waits for the first health reading (see mainReady) so the
          sync notice above takes its place before any content has painted. -->
     <ng-container *ngIf="mainReady$ | async">
-      <main id="main-content">
+      <div class="route-progress" *ngIf="routeLoading$ | async" role="progressbar" aria-label="Loading page"></div>
+      <main id="main-content" [attr.aria-busy]="(routeLoading$ | async) ? 'true' : null">
+        <div class="route-skeleton" *ngIf="routeLoading$ | async" aria-hidden="true">
+          <span class="sk sk-title"></span>
+          <span class="sk sk-card"></span>
+          <span class="sk sk-card short"></span>
+        </div>
         <router-outlet></router-outlet>
       </main>
       <div class="flex-grow-1"></div>

@@ -50,7 +50,8 @@
             </div>
           </td>
           <td role="cell" i18n-data-label="latest-blocks.timestamp" data-label="Timestamp" class="timestamp" *ngIf="!widget" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}">
-            <app-timestamp [customFormat]="'yyyy-MM-dd HH:mm:ss'" [unixTime]="block.timestamp" [hideTimeSince]="true"></app-timestamp>
+            <app-timestamp class="ts-full" [customFormat]="'yyyy-MM-dd HH:mm:ss'" [unixTime]="block.timestamp" [hideTimeSince]="true"></app-timestamp>
+            <span class="ts-ago"><app-time kind="since" [time]="block.timestamp" [fastRender]="true"></app-time></span>
           </td>
           <td role="cell" i18n-data-label="latest-blocks.health" data-label="Health" *ngIf="auditAvailable" class="health text-right" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}">
             <a

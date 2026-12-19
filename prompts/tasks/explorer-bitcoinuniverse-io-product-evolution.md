@@ -1140,4 +1140,15 @@ Verified live (Playwright headless, explorer.bitcoinuniverse.io):
 - Satoshi's address at 390 px light and 1440 px dark: feed renders; Show more loads 10 to 20 rows; Detailed shows the full list.
 - Mining, Protocols, Portfolio, Agents and System status at 390 px light.
 
-Next: verify the error card and mining restyle captures after this release; restyle the pool ranking and hashrate full pages; Pulse; blue/green for backend 94ae5512e; asset reads after backend-apis #279 to #281.
+Error card and mining restyle verified live at 678978dbf (390 px light and dark, 1440 px dark).
+
+Follow-up in the same pass (the commit after 678978dbf):
+- Charts: one row of chips (Backlog, Hashrate, Pools, Pool share, Fee rates, Fees, Fees vs new coins, Rewards, Block size) replaces the Mempool button and Mining dropdown; range buttons are a segmented control; chart headers are plain.
+- Pools table: name beside its logo.
+- Blocks list on phones: two lines per block (height and pool; time ago, fees, transactions) instead of six labelled cells.
+- Pulse with nothing seen yet: a radar with the official Ordinals, Runes, BRC-20, Stamps and Alkanes marks and chips to each protocol, instead of two empty text panels.
+- Home: closing band (chain logos, "Track any wallet. Free and private.", Track a wallet, Connect an AI agent); "TXID" header reads Transaction.
+- Every page: a slim brand progress bar and a page skeleton when a navigation takes longer than 150 ms (Mining was blank for about 1.5 s while its code loaded).
+- Full vitest suite: 346 files, 3,645 tests pass.
+
+Next: blue/green for backend 94ae5512e; asset reads after backend-apis #279 to #281; PR #205 needs a review to merge.

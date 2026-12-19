@@ -14,3 +14,58 @@
     margin-bottom: 5px;
   }
 }
+// One row of chips, one tap per chart. Scrolls sideways on phones.
+.chart-chips {
+  display: flex;
+  gap: 0.4rem;
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0 0 0.5rem !important;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--u-border);
+    background: var(--u-surface-raised);
+    color: var(--u-text-secondary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+
+    &:hover {
+      color: var(--u-text-primary);
+      background: var(--u-surface-hover);
+    }
+
+    &.active {
+      color: var(--u-brand-contrast);
+      background: var(--u-brand);
+      border-color: transparent;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-brand);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.menu {
+  flex-wrap: wrap;
+  max-width: none !important;
+  padding: 0 15px !important;
+}

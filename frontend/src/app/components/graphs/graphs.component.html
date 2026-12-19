@@ -1,31 +1,19 @@
 <div *ngIf="stateService.env.MINING_DASHBOARD || stateService.env.LIGHTNING || stateService.env.ACCELERATOR" class="mb-3 d-flex menu" [style]="{'flex-wrap': flexWrap ? 'wrap' : ''}">
 
-  <a routerLinkActive="active" class="btn btn-primary w-33"
-    [routerLink]="['/graphs/mempool' | relativeUrl]">Mempool</a>
-
-  <div ngbDropdown class="w-33" *ngIf="stateService.env.MINING_DASHBOARD">
-    <button class="btn btn-primary w-100" id="dropdownBasic1" ngbDropdownToggle i18n="mining">Mining</button>
-    <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
-      <a class="dropdown-item" routerLinkActive="active" [routerLink]="['/graphs/mining/pools' | relativeUrl]"
-        i18n="mining.pools">Pools Ranking</a>
-      <a class="dropdown-item" routerLinkActive="active" [routerLink]="['/graphs/mining/pools-dominance' | relativeUrl]"
-        i18n="mining.pools-dominance">Pools Dominance</a>
-      <a class="dropdown-item" routerLinkActive="active"
-        [routerLink]="['/graphs/mining/hashrate-difficulty' | relativeUrl]" i18n="mining.hashrate-difficulty">Hashrate & Difficulty</a>
-      <a class="dropdown-item" routerLinkActive="active" [routerLink]="['/graphs/mining/block-fee-rates' | relativeUrl]"
-        i18n="mining.block-fee-rates">Block Fee Rates</a>
-      <a class="dropdown-item" routerLinkActive="active" [routerLink]="['/graphs/mining/block-fees' | relativeUrl]"
-        i18n="mining.block-fees">Block Fees</a>
-      <a class="dropdown-item" routerLinkActive="active" [routerLink]="['/graphs/mining/block-fees-subsidy' | relativeUrl]"
-        i18n="mining.block-fees-subsidy-subsidy">Block Fees Vs Subsidy</a>
-      <a class="dropdown-item" routerLinkActive="active" [routerLink]="['/graphs/mining/block-rewards' | relativeUrl]"
-        i18n="mining.block-rewards">Block Rewards</a>
-      <a class="dropdown-item" routerLinkActive="active"
-        [routerLink]="['/graphs/mining/block-sizes-weights' | relativeUrl]" i18n="mining.block-sizes-weights">Block Sizes and Weights</a>
-      <a *ngIf="stateService.env.AUDIT" class="dropdown-item" routerLinkActive="active"
-        [routerLink]="['/graphs/mining/block-health' | relativeUrl]" i18n="mining.blocks-health">Block Health</a>
-    </div>
-  </div>
+  <nav class="chart-chips" aria-label="Charts">
+    <a routerLinkActive="active" [routerLink]="['/graphs/mempool' | relativeUrl]" i18n="graphs.chip.backlog">Backlog</a>
+    <ng-container *ngIf="stateService.env.MINING_DASHBOARD">
+      <a routerLinkActive="active" [routerLink]="['/graphs/mining/hashrate-difficulty' | relativeUrl]" i18n="graphs.chip.hashrate">Hashrate</a>
+      <a routerLinkActive="active" [routerLink]="['/graphs/mining/pools' | relativeUrl]" i18n="graphs.chip.pools">Pools</a>
+      <a routerLinkActive="active" [routerLink]="['/graphs/mining/pools-dominance' | relativeUrl]" i18n="graphs.chip.pool-share">Pool share</a>
+      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-fee-rates' | relativeUrl]" i18n="graphs.chip.fee-rates">Fee rates</a>
+      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-fees' | relativeUrl]" i18n="graphs.chip.fees">Fees</a>
+      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-fees-subsidy' | relativeUrl]" i18n="graphs.chip.fees-vs-new-coins">Fees vs new coins</a>
+      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-rewards' | relativeUrl]" i18n="graphs.chip.rewards">Rewards</a>
+      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-sizes-weights' | relativeUrl]" i18n="graphs.chip.block-size">Block size</a>
+      <a *ngIf="stateService.env.AUDIT" routerLinkActive="active" [routerLink]="['/graphs/mining/block-health' | relativeUrl]" i18n="graphs.chip.block-health">Block health</a>
+    </ng-container>
+  </nav>
 
   <div ngbDropdown class="w-33" *ngIf="stateService.networkSupportsLightning()">
     <button class="btn btn-primary w-100" id="dropdownBasic1" ngbDropdownToggle i18n="lightning">Lightning</button>

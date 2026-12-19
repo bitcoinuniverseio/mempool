@@ -55,7 +55,23 @@
     </div>
   </header>
 
-  <section class="panel shares" aria-labelledby="pulse-shares-heading">
+  <section class="pulse-watch" *ngIf="!vm.shares.length && !visibleEvents(vm.pulse.recent).length" aria-label="Watching for activity">
+    <div class="radar" aria-hidden="true">
+      <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+      <span class="sweep"></span>
+      <img class="core" src="/resources/universe/chains/bitcoin.svg" width="44" height="44" alt="">
+      <img *ngFor="let logo of watchLogos; let i = index" class="orbit" [style.--i]="i" [src]="logo.src" width="34" height="34" alt="" decoding="async">
+    </div>
+    <p class="watch-title" i18n="universe.pulse.watch-title">Watching every new transaction</p>
+    <p class="watch-sub" i18n="universe.pulse.watch-sub">Tokens, art and names appear here the moment they move.</p>
+    <div class="watch-logos">
+      <a *ngFor="let logo of watchLogos" class="watch-logo" [routerLink]="['/protocols' | relativeUrl, logo.id]">
+        <img [src]="logo.src" width="20" height="20" alt="" decoding="async"> {{ logo.name }}
+      </a>
+    </div>
+  </section>
+
+  <section class="panel shares" *ngIf="vm.shares.length || visibleEvents(vm.pulse.recent).length" aria-labelledby="pulse-shares-heading">
     <h2 id="pulse-shares-heading" i18n="universe.pulse.shares-title">Protocol mix</h2>
 
     <p class="empty" *ngIf="!vm.shares.length && vm.pulse.checked === 0" i18n="universe.pulse.waiting">Waiting for transactions…</p>
@@ -75,7 +91,7 @@
     </ul>
   </section>
 
-  <section class="panel feed" aria-labelledby="pulse-feed-heading">
+  <section class="panel feed" *ngIf="vm.shares.length || visibleEvents(vm.pulse.recent).length" aria-labelledby="pulse-feed-heading">
     <h2 id="pulse-feed-heading" i18n="universe.pulse.feed-title-short">Recent</h2>
 
     <p class="empty" *ngIf="!visibleEvents(vm.pulse.recent).length" i18n="universe.pulse.feed-empty-short">Tokens, art and names show up here as they move.</p>

@@ -136,3 +136,20 @@ td {
     }
   }
 }
+
+// Logo and name read as one unit: the name sits beside its logo, both
+// centred on the row, instead of floating below it.
+.table td {
+  vertical-align: middle;
+}
+
+.table td.pool-name {
+  text-align: left;
+  font-weight: 600;
+  padding-left: 0.25rem;
+}
+
+.table td.text-right:has(> img) {
+  width: 36px;
+  padding-right: 0.25rem;
+}

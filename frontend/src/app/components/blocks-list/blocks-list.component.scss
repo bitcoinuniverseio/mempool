@@ -302,68 +302,109 @@ tr, td, th {
 }
 
 
+.ts-ago {
+  display: none;
+}
+
 // The phone layout.
 //
 // The stacking itself is the shared `stacks-on-phone` rule in styles.scss.
-// What is left here is the part that only this table knows: three cells were
-// built to hold a single line of a fixed-width column and have to stop doing
-// that once the column is gone.
+// On a phone each block is two lines: height and pool, then when it was mined,
+// its fees and its transaction count. Reward, size and health stay on wider
+// screens and on the block page.
 @media (max-width: 575.98px) {
-  // A block has a short, related set of readings. The shared stacked-table
-  // treatment gives every reading an entire line, which makes the recent
-  // blocks widget several screens tall. Keep the labels and values, but place
-  // independent readings beside each other on phones.
   table.stacks-on-phone tbody tr {
     display: grid;
-    gap: var(--u-space-1) var(--u-space-3);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: var(--u-space-2) 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "height pool pool"
+      "when fees txs";
+    gap: var(--u-space-2) var(--u-space-3);
+    padding: var(--u-space-3) var(--u-space-1);
+    border-radius: 10px;
+    transition: background-color 160ms ease;
+
+    &:hover {
+      background: var(--u-surface-hover);
+    }
   }
 
   table.stacks-on-phone td {
-    gap: var(--u-space-1);
     min-width: 0;
     padding: 0 !important;
   }
 
-  .pool,
-  .pool-name,
-  .reward,
-  .txs {
+  table.stacks-on-phone td.height,
+  table.stacks-on-phone td.pool,
+  table.stacks-on-phone td.timestamp {
+    &::before {
+      content: none;
+    }
+  }
+
+  table.stacks-on-phone td.fees,
+  table.stacks-on-phone td.txs {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+
+    &::before {
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  table.stacks-on-phone td.reward,
+  table.stacks-on-phone td.size,
+  table.stacks-on-phone td.health,
+  table.stacks-on-phone td.fee-delta {
+    display: none !important;
+  }
+
+  .height {
+    grid-area: height;
+    font-size: var(--u-text-lg);
+    font-weight: 700;
+  }
+
+  .pool {
+    grid-area: pool;
+    justify-content: flex-end !important;
     max-width: none;
-    overflow: visible;
-    padding-right: 0;
-    text-overflow: clip;
-    white-space: normal;
+    overflow: hidden;
+    white-space: nowrap;
     width: auto;
   }
 
   .pool-name {
     padding-left: var(--u-space-2);
+    max-width: none;
+    font-weight: 600;
   }
 
-  .height,
-  .pool,
-  .reward,
-  .fees,
-  .health,
-  .txs,
-  .size {
-    grid-column: auto;
+  .timestamp {
+    grid-area: when;
+    align-self: end;
+    color: var(--u-text-secondary);
   }
 
-  // The block height identifies its compact group. It should retain the
-  // shared type treatment without occupying the full row.
-  .height {
-    font-size: var(--u-text-lg);
+  .fees {
+    grid-area: fees;
   }
 
-  // The size cell is a bar with its figure printed on top, which reads as a
-  // proportion of a block rather than as a number. It keeps that, but a bar
-  // squeezed into the value half of a label-and-value line is unreadable, so
-  // it takes the room the line has.
-  .progress {
-    flex: 1 1 auto;
-    min-width: 120px;
+  .txs {
+    grid-area: txs;
+  }
+
+  .ts-full {
+    display: none;
+  }
+
+  .ts-ago {
+    display: inline;
+  }
+
+  .scriptmessage {
+    display: none !important;
   }
 }

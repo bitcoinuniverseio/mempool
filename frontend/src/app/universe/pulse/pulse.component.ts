@@ -52,6 +52,14 @@ export class PulseComponent implements OnInit, OnDestroy {
   vm$: Observable<PulseViewModel>;
   selectedProtocol: string | null = null;
   readonly shorten = shortenIdentifier;
+  /** Official marks of the protocols Pulse watches, shown while nothing has moved yet. */
+  readonly watchLogos: ReadonlyArray<{ id: string; name: string; src: string }> = [
+    { id: 'ordinals', name: 'Ordinals', src: '/resources/universe/protocols/ordinals.svg' },
+    { id: 'runes', name: 'Runes', src: '/resources/universe/protocols/runes.png' },
+    { id: 'brc20', name: 'BRC-20', src: '/resources/universe/protocols/brc20.png' },
+    { id: 'stamps', name: 'Stamps', src: '/resources/universe/protocols/stamps.jpg' },
+    { id: 'alkanes', name: 'Alkanes', src: '/resources/universe/protocols/alkanes.png' },
+  ];
 
   constructor(
     private pulse: UniversePulseService,

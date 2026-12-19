@@ -298,3 +298,136 @@
   vertical-align: -1px;
   margin-right: 0.15rem;
 }
+
+// Nothing has moved yet: a quiet radar with the protocols being watched.
+.pulse-watch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding: 2rem 1rem 1.5rem;
+  text-align: center;
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg, 14px);
+  background:
+    radial-gradient(60% 70% at 50% 30%, color-mix(in srgb, var(--u-brand) 10%, transparent), transparent 70%),
+    var(--u-surface-raised);
+  box-shadow: var(--u-shadow-md);
+}
+
+.radar {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin-bottom: 0.75rem;
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 50%;
+    border: 1px solid var(--u-divider);
+  }
+
+  .r1 { width: 33%; height: 33%; }
+  .r2 { width: 66%; height: 66%; }
+  .r3 { width: 100%; height: 100%; }
+
+  .sweep {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, color-mix(in srgb, var(--u-brand) 35%, transparent), transparent 22%);
+    animation: pulse-sweep 4s linear infinite;
+  }
+
+  .core {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 50%;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--u-brand) 12%, transparent);
+  }
+
+  .orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--u-surface-raised);
+    box-shadow: var(--u-shadow-md);
+    transform: rotate(calc(var(--i) * 72deg)) translate(92px) rotate(calc(var(--i) * -72deg));
+    animation: pulse-blink 4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.8s);
+  }
+}
+
+.watch-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--u-text-primary);
+}
+
+.watch-sub {
+  margin: 0;
+  color: var(--u-text-secondary);
+}
+
+.watch-logos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.watch-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.9rem 0 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-raised);
+  color: var(--u-text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+
+  img {
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  &:hover {
+    background: var(--u-surface-hover);
+    text-decoration: none;
+  }
+}
+
+@keyframes pulse-sweep {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-blink {
+  0%, 100% { opacity: 0.55; }
+  40% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar .sweep,
+  .radar .orbit {
+    animation: none;
+  }
+
+  .radar .orbit {
+    opacity: 1;
+  }
+}

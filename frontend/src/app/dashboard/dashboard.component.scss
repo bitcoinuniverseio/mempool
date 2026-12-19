@@ -934,3 +934,109 @@
     width: auto;
   }
 }
+
+// Closing call to action: one promise, two choices.
+.closing-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 1140px;
+  margin: 1.5rem auto 2.5rem;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  border-radius: 20px;
+  border: 1px solid var(--u-border);
+  background:
+    radial-gradient(70% 120% at 50% 0%, color-mix(in srgb, var(--u-brand) 16%, transparent), transparent 70%),
+    var(--u-surface-raised);
+  box-shadow: var(--u-shadow-md);
+
+  h2 {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--u-text-primary);
+  }
+
+  p {
+    margin: 0;
+    color: var(--u-text-secondary);
+  }
+}
+
+.closing-logos {
+  display: flex;
+
+  img {
+    border-radius: 50%;
+    border: 3px solid var(--u-surface-raised);
+    box-shadow: var(--u-shadow-md);
+    transition: transform 200ms ease;
+
+    + img {
+      margin-left: -10px;
+    }
+  }
+
+  &:hover img {
+    transform: translateY(-3px);
+  }
+}
+
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 160ms ease, background-color 160ms ease;
+
+    &:hover {
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-brand);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.closing-primary {
+  background: var(--u-brand);
+  color: var(--u-brand-contrast);
+  box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--u-brand) 70%, transparent);
+
+  &:hover {
+    background: var(--u-brand-hover);
+    color: var(--u-brand-contrast);
+  }
+}
+
+.closing-ghost {
+  border: 1px solid var(--u-border-strong);
+  color: var(--u-text-primary);
+
+  &:hover {
+    background: var(--u-surface-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closing-logos img,
+  .closing-actions a {
+    transition: none;
+  }
+}

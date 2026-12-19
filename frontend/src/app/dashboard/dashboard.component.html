@@ -91,7 +91,7 @@
         <table class="table lastest-replacements-table">
           <thead>
             <tr>
-              <th class="table-cell-txid" i18n="dashboard.latest-transactions.txid">TXID</th>
+              <th class="table-cell-txid" i18n="dashboard.latest-transactions.txid">Transaction</th>
               <th class="table-cell-old-fee" i18n="dashboard.previous-transaction-fee">Previous fee</th>
               <th class="table-cell-new-fee" i18n="dashboard.new-transaction-fee">New fee</th>
               <th class="table-cell-badges" i18n="transaction.status|Transaction Status">Status</th>
@@ -166,7 +166,7 @@
         <table class="table latest-transactions">
           <thead>
             <tr>
-              <th class="table-cell-txid" i18n="dashboard.latest-transactions.txid">TXID</th>
+              <th class="table-cell-txid" i18n="dashboard.latest-transactions.txid">Transaction</th>
               <th class="table-cell-satoshis" i18n="dashboard.latest-transactions.amount">Amount</th>
               <th class="table-cell-fiat" *ngIf="(network$ | async) === '' && hasFiatRate(stateService.conversions$ | async)">{{ currency }}</th>
               <th class="table-cell-fees" i18n="transaction.fee|Transaction fee">Fee</th>
@@ -189,6 +189,20 @@
     </section>
 
   </div>
+
+  <section class="closing-cta" *ngIf="(network$ | async) === ''" aria-labelledby="closing-cta-title">
+    <div class="closing-logos" aria-hidden="true">
+      <img src="/resources/universe/chains/bitcoin.svg" width="44" height="44" alt="">
+      <img src="/resources/universe/chains/dogecoin.png" width="44" height="44" alt="">
+      <img src="/resources/universe/chains/zcash.png" width="44" height="44" alt="">
+    </div>
+    <h2 id="closing-cta-title" i18n="dashboard.closing.title">Track any wallet. Free and private.</h2>
+    <p i18n="dashboard.closing.sub">No account. Stays on your device.</p>
+    <div class="closing-actions">
+      <a class="closing-primary" [routerLink]="['/portfolio']" i18n="dashboard.closing.track">Track a wallet</a>
+      <a class="closing-ghost" [routerLink]="['/agents']" i18n="dashboard.closing.agents">Connect an AI agent</a>
+    </div>
+  </section>
 </div>
 
 <ng-template #liquidDashboard>
