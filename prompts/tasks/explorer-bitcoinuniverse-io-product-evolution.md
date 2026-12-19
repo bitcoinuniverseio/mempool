@@ -1152,3 +1152,15 @@ Follow-up in the same pass (the commit after 678978dbf):
 - Full vitest suite: 346 files, 3,645 tests pass.
 
 Next: blue/green for backend 94ae5512e; asset reads after backend-apis #279 to #281; PR #205 needs a review to merge.
+
+## Execution Handoff (2026-12-19 00:40 UTC, releases 6948a7695 to dff0c76ba live, radar plate fix in the commit after)
+
+Delivered and verified live (Playwright headless, explorer.bitcoinuniverse.io):
+- First paint: a branded boot shell (two-square mark in brand colour, progress bar) paints before the app code loads, instead of a blank page. Checked at 390 px with the main bundle delayed 3 s: mark is an inline SVG, computed colour rgb(196, 0, 89).
+- Pools table: block counts sit centred in their column.
+- Docs: FAQ, REST API, Live API and Electrum API use the same pill switch as the chart ranges instead of underlined links (390 px dark).
+- Pulse: each official mark sits on the plate it was drawn for, so the white Ordinals mark shows on the light theme (390 px light). Plates live in `styles/_universe-logo-tiles.scss`, allowlisted with the other logo plates in `check-colors.mjs`.
+- Hashrate chart: difficulty is a dashed teal line; legend swatches match the lines (1440 px light).
+- Gates pass (text, colours, branding); vitest `src/app/universe` 3,269 tests pass.
+
+Next: blue/green for backend 94ae5512e; asset reads after backend-apis #279 to #281; PR #205 needs a review to merge.

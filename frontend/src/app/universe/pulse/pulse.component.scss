@@ -359,7 +359,7 @@
     margin: -17px 0 0 -17px;
     border-radius: 10px;
     object-fit: cover;
-    background: var(--u-surface-raised);
+    // The plate comes from .u-logo-tile-*, so a white mark keeps its dark ground.
     box-shadow: var(--u-shadow-md);
     transform: rotate(calc(var(--i) * 72deg)) translate(92px) rotate(calc(var(--i) * -72deg));
     animation: pulse-blink 4s ease-in-out infinite;
