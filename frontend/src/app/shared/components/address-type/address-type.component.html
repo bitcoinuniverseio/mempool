@@ -5,20 +5,26 @@
   @case ('empty') {
     <span i18n="address.empty">empty</span>
   }
+  @case ('p2pkh') {
+    <span title="P2PKH" i18n="address.type.legacy">Legacy</span>
+  }
+  @case ('p2sh') {
+    <span title="P2SH" i18n="address.type.script">Script</span>
+  }
   @case ('v0_p2wpkh') {
-    <span>P2WPKH</span>
+    <span title="P2WPKH" i18n="address.type.segwit">SegWit</span>
   }
   @case ('v0_p2wsh') {
-    <span>P2WSH</span>
+    <span title="P2WSH" i18n="address.type.segwit-script">SegWit script</span>
   }
   @case ('v1_p2tr') {
-    <span>P2TR</span>
+    <span title="P2TR" i18n="address.type.taproot">Taproot</span>
   }
   @case ('provably_unspendable') {
-    <span i18n="address.provably-unspendable">provably unspendable</span>
+    <span i18n="address.provably-unspendable">unspendable</span>
   }
   @case ('multisig') {
-    <span i18n="address.bare-multisig">bare multisig</span>
+    <span i18n="address.bare-multisig">multisig</span>
   }
   @case ('anchor') {
     <span>anchor</span>

@@ -50,7 +50,7 @@ export class TaprootAssetsComponent implements OnInit, OnDestroy {
     private seo: SeoService,
     private networkState: StateService,
   ) {
-    this.seo.setTitle('Taproot Assets Directory');
+    this.seo.setTitle('Taproot Assets');
   }
 
   ngOnInit(): void {
@@ -91,12 +91,12 @@ export class TaprootAssetsComponent implements OnInit, OnDestroy {
     this.invalidateProof();
     const id = this.proofAssetId.trim().toLowerCase(), proof = this.proofData.replace(/[ \t\r\n]/g, '');
     if (!/^[0-9a-f]{64}$/.test(id) || !proof || this.proofData.length > 1048576 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(proof)) {
-      this.proofState.next({kind:'invalid',message:'Enter a 32-byte hexadecimal asset ID and a base64 proof file of at most 1 MiB.'}); return;
+      this.proofState.next({kind:'invalid',message:'Enter a 64-character asset ID and a base64 proof.'}); return;
     }
     const generation = this.generation, network = this.api.network;
     const selectedNetwork = network || 'mainnet';
     const binary = atob(proof);
-    if (btoa(binary) !== proof) { this.proofState.next({kind:'invalid',message:'The proof base64 encoding is not in its strict form.'}); return; }
+    if (btoa(binary) !== proof) { this.proofState.next({kind:'invalid',message:'The proof is not valid base64.'}); return; }
     const proofHash = bytesToHex(sha256(Uint8Array.from(binary, character => character.charCodeAt(0))));
     this.proofState.next({kind:'loading'});
     this.proofRequest = this.api.verifyTaprootProof$(id, proof).subscribe({
@@ -113,12 +113,12 @@ export class TaprootAssetsComponent implements OnInit, OnDestroy {
             Number.isSafeInteger(anchor?.block_height) && anchor.block_height >= 0) {
           this.proofState.next({kind:'valid',result,message:'The owned verifier checked this proof and its Bitcoin block anchor.'});
         } else if (result?.valid === false && ['invalid-proof','asset-mismatch','anchor-mismatch','invalid-input'].includes(result.stage)) {
-          this.proofState.next({kind:'invalid',message:result.error || 'The proof did not verify.'});
+          this.proofState.next({kind:'invalid',message:'The proof did not check out.'});
         } else this.proofState.next({kind:'unavailable',message:'No complete, matching proof verdict is available.'});
       },
       error: error => {
         if (generation !== this.generation || this.api.network !== network) return;
-        this.proofState.next({kind:error?.status===400?'invalid':'unavailable',message:error?.error?.error || 'The owned proof verifier is unavailable. No proof was established.'});
+        this.proofState.next({kind:error?.status===400?'invalid':'unavailable',message:error?.status===400?'The proof did not check out.':'Not available right now.'});
       },
     });
   }

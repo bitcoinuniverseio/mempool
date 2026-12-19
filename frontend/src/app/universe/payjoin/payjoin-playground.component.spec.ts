@@ -19,7 +19,7 @@ describe('Payjoin narrated simulation lifecycle', () => {
   it('retains the prior session after failure and lets the same step retry', () => {
     const f = fixture(); f.page.session = session(); f.page.advanceSession();
     f.advance.error(new Error('unavailable'));
-    expect(f.page.session).toEqual(session()); expect(f.page.advancing).toBe(false); expect(f.page.errorMessage).toContain('Could not advance');
+    expect(f.page.session).toEqual(session()); expect(f.page.advancing).toBe(false); expect(f.page.errorMessage).toContain('Not available right now');
     const retry = new Subject<any>(); f.api.advancePlaygroundSession$.mockReturnValue(retry);
     f.page.advanceSession(); retry.next(session('proposal_generated'));
     expect(f.page.session?.step).toBe('proposal_generated'); expect(f.page.errorMessage).toBeNull(); f.page.ngOnDestroy();
@@ -36,16 +36,16 @@ describe('Payjoin narrated simulation lifecycle', () => {
   });
   it('rejects a claimed transaction or foreign session and preserves the last valid simulation', () => {
     const f = fixture(); f.page.session = session(); f.page.advanceSession(); f.advance.next({ ...session('proposal_generated'), session_id: 'foreign', simulated: false, payjoin_txid: 'invented' });
-    expect(f.page.session).toEqual(session()); expect(f.page.errorMessage).toContain('unsupported'); f.page.ngOnDestroy();
+    expect(f.page.session).toEqual(session()); expect(f.page.errorMessage).toContain('Not available right now'); f.page.ngOnDestroy();
   });
   it('renders the offered real capability as unavailable with wallet prerequisites and a retryable error', async () => {
     const html = await renderApplication(async context => {
       const app = await bootstrapApplication(PayjoinPlaygroundComponent, { providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: PayjoinApiService, useValue: {} }, { provide: StateService, useValue: { networkChanged$: new Subject<string>(), network: '', env: { ROOT_NETWORK: 'mainnet', BASE_MODULE: 'mempool' } } }] }, context);
       app.components[0].instance.session = session('proposal_generated');
-      app.components[0].instance.errorMessage = 'Could not advance this simulation session.';
+      app.components[0].instance.errorMessage = 'Not available right now.';
       app.components[0].changeDetectorRef.detectChanges(); return app;
     }, { document: '<html><body><app-payjoin-playground></app-payjoin-playground></body></html>', url: 'http://localhost/', allowedHosts: ['localhost'] });
-    expect(html).toContain('connected signing wallet'); expect(html).toContain('Simulation only. No real payment is created, signed or sent.'); expect(html).toContain('Signing and sending are unavailable here.'); expect(html).toContain('Explain Signing &amp; Broadcast'); expect(html).toContain('role="alert"'); expect(html).toContain('Retry the current step');
+    expect(html).toContain('two compatible wallets'); expect(html).toContain('Practice only. No real payment is made.'); expect(html).toContain('You cannot send one here.'); expect(html).toContain('Next: sign and send'); expect(html).toContain('role="alert"'); expect(html).toContain('Not available right now');
     expect(html).not.toContain('Safe Signet/Regtest Sandbox');
   });
 });

@@ -31,7 +31,8 @@ describe('independent chain health presentation', () => {
   it('shows a synced node alongside affected protocol and mempool services', () => {
     const rail = readStatusRail(healthCapability(), chainProfile('zcash'), NOW);
     expect(rail.find(row => row.id === 'state')?.value).toBe('Synced');
-    expect(rail.find(row => row.id === 'services')?.value).toContain('1 protocol service');
+    expect(rail.find(row => row.id === 'services')?.exact).toContain('1 protocol service');
+    expect(rail.find(row => row.id === 'services')?.value).toMatch(/^\d+ needs? attention$/);
     expect(rail.find(row => row.id === 'tip')?.exact).toBe('9007199254740993');
     expect(rail.find(row => row.id === 'lag')?.exact).toBeNull();
     expect(chainHealthNotice(healthCapability(), 'zcash', false, NOW).show).toBe(false);

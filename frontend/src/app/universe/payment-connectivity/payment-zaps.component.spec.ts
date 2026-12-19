@@ -22,7 +22,7 @@ describe('Payment connectivity pages when the probers are absent', () => {
     component.verifyZap();
     expect(component.verifying).toBe(false);
     expect(component.report).toBeNull();
-    expect(component.error).toContain('unavailable');
+    expect(component.error).toContain('Not available right now.');
   });
 
   it('shows the overview error state rather than an empty overview', () => {
@@ -30,6 +30,6 @@ describe('Payment connectivity pages when the probers are absent', () => {
     const component = new PaymentConnectivityOverviewComponent(api, cdr);
     component.ngOnInit();
     expect(component.overview).toBeNull();
-    expect(component.error).toContain('unavailable');
+    expect(component.error).toContain('Not available right now.');
   });
 });

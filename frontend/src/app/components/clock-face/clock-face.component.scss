@@ -13,8 +13,10 @@
     width: 100%;
     height: 100%;
 
+    // The mask around the round dial takes the page colour, so the dial sits
+    // on the page instead of on a tinted square.
     .face {
-      fill: var(--active-bg);
+      fill: var(--u-surface-page);
     }
   }
 

@@ -14,45 +14,42 @@ import { SilentPaymentsApiService, SilentPaymentCoverageOverview } from './silen
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Silent Payments Indexing Coverage</h1>
-          <span class="badge bg-secondary" *ngIf="overview">
-            {{ overview.total_indexed_blocks | number }} Bundles Materialized
-          </span>
+          <h1 class="m-0">Coverage</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Historical indexer status, block bundle archives, and bundle integrity commitments for deterministic client-side receiver scanning.
+          Which blocks are ready for scanning in your browser.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="api.path('/payments/silent')">Overview</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/scan')">In-Browser Scanner</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/address')">Address Validator</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/psbt')">PSBT Inspector</a>
-          <a class="nav-link active" [routerLink]="api.path('/payments/silent/coverage')">Indexing Coverage</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/scan')">Scan</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/address')">Check</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/psbt')">PSBT</a>
+          <a class="nav-link active" [routerLink]="api.path('/payments/silent/coverage')">Coverage</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading indexing coverage statistics...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3" role="status">
         {{ error }}
       </div>
 
       <div *ngIf="!loading && overview" class="content-body">
         <div class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Recent Block Manifests</h2><p>Status: {{ overview.status }}. {{ overview.reason }}</p><p *ngIf="!overview.recent_manifests.length">No completed bundles have been ingested for this network.</p>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Recent Block Manifests, scroll horizontally" i18n-aria-label>
+          <h2 class="h5 mb-3">Recent blocks</h2><p *ngIf="!overview.recent_manifests.length">No blocks ready yet.</p>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Recent blocks, scroll horizontally" i18n-aria-label>
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Block Height</th>
-                  <th>Candidate Outputs</th>
-                  <th>Total Spent Inputs</th>
-                  <th>Bundle SHA-256</th>
+                  <th>Block</th>
+                  <th>Possible payments</th>
+                  <th>Inputs</th>
+                  <th>Hash</th>
                   <th class="text-end">Status</th>
                 </tr>
               </thead>
@@ -62,7 +59,7 @@ import { SilentPaymentsApiService, SilentPaymentCoverageOverview } from './silen
                   <td><span class="badge bg-info">{{ manifest.candidate_output_count }} outputs</span></td>
                   <td>{{ manifest.num_inputs }} inputs</td>
                   <td><code class="small">{{ manifest.bundle_hash }}</code></td>
-                  <td class="text-end"><span class="badge bg-success">Materialized</span></td>
+                  <td class="text-end"><span class="badge bg-success">Ready</span></td>
                 </tr>
               </tbody>
             </table>
@@ -104,7 +101,7 @@ export class SilentPaymentsCoverageComponent implements OnInit, OnDestroy {
       this.api.networkChanges$.pipe(startWith(this.api.network), distinctUntilChanged(), switchMap(() => {
         this.loading = true; this.overview = null; this.error = null;
         return this.api.getCoverage$().pipe(catchError(err => {
-          this.error = err?.error?.reason || err?.error?.error || 'First-party coverage source is unavailable.';
+          this.error = 'Not available right now.';
           this.loading = false; this.cd.markForCheck(); return EMPTY;
         }));
       })).subscribe({
@@ -114,7 +111,7 @@ export class SilentPaymentsCoverageComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.message || 'Failed to load coverage overview';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

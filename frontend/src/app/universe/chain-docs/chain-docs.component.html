@@ -49,13 +49,13 @@
       <section class="panel docs-section" id="dashboard">
         <h2 i18n="universe.docs.dashboard-title">Dashboard</h2>
         <p i18n="universe.docs.dashboard-lede">
-          The dashboard at <span class="identifier">/{{ chain }}</span> is one page of live readings. Each panel degrades on its own: when a source stops answering, that panel says what it is missing and the rest of the page stays up.
+          The dashboard at <span class="identifier">/{{ chain }}</span> is one page of live readings. If one panel can't load, the rest of the page keeps working.
         </p>
         <h3 i18n="universe.docs.dashboard-rail-title">Status rail</h3>
         <dl class="facts">
           <div>
             <dt i18n="universe.docs.rail-chain">Chain</dt>
-            <dd i18n="universe.docs.rail-chain-def">The chain's own verdict on readiness. Ready means everything the explorer needs is answering; Degraded means the node is caught up but some part, often a protocol indexer, is not.</dd>
+            <dd i18n="universe.docs.rail-chain-def">Whether the chain is up to date. Ready means everything works; Partly working means one feature, often a protocol, is catching up.</dd>
           </div>
           <div>
             <dt i18n="universe.docs.rail-tip">Chain tip</dt>
@@ -98,7 +98,7 @@
           </div>
           <div>
             <dt i18n="universe.docs.panel-subsystems">Subsystem health</dt>
-            <dd i18n="universe.docs.panel-subsystems-def">One row per subsystem: core node, confirmed history, address history, pending set, mining analytics, historical statistics, and protocol indexers. Scoped this way so a protocol indexer outage never reads as a chain outage.</dd>
+            <dd i18n="universe.docs.panel-subsystems-def">One row per feature: blocks, history, addresses, pending transactions, mining, charts and protocols. A slow protocol never marks the whole chain as down.</dd>
           </div>
         </dl>
       </section>
@@ -219,7 +219,7 @@
           </div>
           <div>
             <dt i18n="universe.docs.lookup-address">Address</dt>
-            <dd *ngIf="chain === 'dogecoin'" i18n="universe.docs.lookup-address-doge">A Dogecoin address in its base58 form. The page lists what the address received and spent over the confirmed history our indexer covers.</dd>
+            <dd *ngIf="chain === 'dogecoin'" i18n="universe.docs.lookup-address-doge">A Dogecoin address in its base58 form. The page lists what the address received and sent.</dd>
             <dd *ngIf="chain === 'zcash'" i18n="universe.docs.lookup-address-zcash">A transparent Zcash address. Shielded addresses cannot be looked up, by design of the chain: their history is not public, and this explorer does not pretend otherwise.</dd>
           </div>
           <div>
@@ -375,7 +375,7 @@
       <section class="panel docs-section" id="api">
         <h2 i18n="universe.docs.api-title">API</h2>
         <p i18n="universe.docs.api-lede">
-          Every reading on these pages comes from the HTTP API below, under <span class="identifier">/api/v1/{{ chain }}/</span>. All endpoints are GET, answer JSON, and take a <span class="identifier">network</span> query parameter; this deployment reads <span class="identifier">{{ network }}</span>. Numeric quantities cross the API as exact decimal strings, so amounts survive beyond JavaScript number range. All hashes and heights in the examples below are samples, not live data.
+          Every reading on these pages comes from the HTTP API below, under <span class="identifier">/api/v1/{{ chain }}/</span>. All endpoints are GET and return JSON. Pass <span class="identifier">network={{ network }}</span>. Amounts are exact decimal strings. Example hashes below are sample data.
         </p>
 
         <h3 i18n="universe.docs.api-status-title">Status</h3>

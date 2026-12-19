@@ -290,28 +290,55 @@ class BitcoinRoutes {
     });
   }
 
+  private static isTransactionNotFoundError(e: unknown): boolean {
+    if (!e) { return false; }
+    let raw = '';
+    if (e instanceof Error) {
+      raw = e.message || '';
+    } else if (typeof e === 'string') {
+      raw = e;
+    } else if (typeof e === 'object') {
+      const rec = e as Record<string, unknown>;
+      raw = typeof rec.message === 'string' ? rec.message : JSON.stringify(e);
+    } else {
+      raw = String(e);
+    }
+    const msg = raw.toLowerCase();
+    const code = typeof (e as { code?: unknown }).code === 'number' ? (e as { code: number }).code : null;
+    const status = (e as { response?: { status?: number }; status?: number }).response?.status ?? (e as { status?: number }).status;
+    return (
+      code === -5 ||
+      code === -8 ||
+      status === 404 ||
+      msg.includes('no such mempool or blockchain transaction') ||
+      msg.includes('no such transaction') ||
+      msg.includes('transaction not found') ||
+      msg.includes('missing transaction') ||
+      msg.includes('not found') ||
+      (msg.includes('daemon error') && (msg.includes('-5') || msg.includes('no such')))
+    );
+  }
+
   private async getTransaction(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
     try {
       const transaction = await transactionUtils.$getTransactionExtended(req.params.txId, true, false, false, true);
       res.json(transaction);
     } catch (e) {
-      let statusCode = 500;
-      if (e instanceof Error && e instanceof Error && e.message && e.message.indexOf('No such mempool or blockchain transaction') > -1) {
-        statusCode = 404;
-        handleError(req, res, statusCode, 'No such mempool or blockchain transaction');
+      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
+        handleError(req, res, 404, 'Transaction not found');
         return;
       }
-      handleError(req, res, statusCode, 'Failed to get transaction');
+      handleError(req, res, 500, 'Failed to get transaction');
     }
   }
 
   private async getRawTransaction(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
     try {
@@ -319,13 +346,11 @@ class BitcoinRoutes {
       res.setHeader('content-type', 'text/plain');
       res.send(transaction.hex);
     } catch (e) {
-      let statusCode = 500;
-      if (e instanceof Error && e.message && e.message.indexOf('No such mempool or blockchain transaction') > -1) {
-        statusCode = 404;
-        handleError(req, res, statusCode, 'No such mempool or blockchain transaction');
+      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
+        handleError(req, res, 404, 'Transaction not found');
         return;
       }
-      handleError(req, res, statusCode, 'Failed to get raw transaction');
+      handleError(req, res, 500, 'Failed to get raw transaction');
     }
   }
 
@@ -399,7 +424,7 @@ class BitcoinRoutes {
 
   private async getTransactionStatus(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
     try {
@@ -454,7 +479,7 @@ class BitcoinRoutes {
 
   private async getBlock(req: Request, res: Response) {
     if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
-      handleError(req, res, 501, `Invalid block hash`);
+      handleError(req, res, 400, `Invalid block hash`);
       return;
     }
     try {
@@ -487,7 +512,7 @@ class BitcoinRoutes {
 
   private async getBlockHeader(req: Request, res: Response) {
     if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
-      handleError(req, res, 501, `Invalid block hash`);
+      handleError(req, res, 400, `Invalid block hash`);
       return;
     }
     try {
@@ -501,7 +526,7 @@ class BitcoinRoutes {
 
   private async getBlockAuditSummary(req: Request, res: Response) {
     if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
-      handleError(req, res, 501, `Invalid block hash`);
+      handleError(req, res, 400, `Invalid block hash`);
       return;
     }
     try {
@@ -677,7 +702,7 @@ class BitcoinRoutes {
 
   private async getBlockTransactions(req: Request, res: Response) {
     if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
-      handleError(req, res, 501, `Invalid block hash`);
+      handleError(req, res, 400, `Invalid block hash`);
       return;
     }
     const startingIndex = req.params.index === undefined ? 0 : readUnsignedInteger(req.params.index);
@@ -705,11 +730,17 @@ class BitcoinRoutes {
   private async getBlockHeight(req: Request, res: Response) {
     const height = readUnsignedInteger(req.params.height);
     if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
+    const currentTip = blocks.getCurrentBlockHeight();
+    if (currentTip > 0 && height > currentTip) {
+      handleError(req, res, 404, 'Block not found at requested height');
+      return;
+    }
     try {
       const blockHash = await bitcoinApi.$getBlockHash(height);
       res.send(blockHash);
     } catch (e) {
-      handleError(req, res, sourceNotFound(e) ? 404 : 503, 'Block at height is unavailable');
+      const notFound = sourceNotFound(e);
+      handleError(req, res, notFound ? 404 : 503, notFound ? 'Block not found at requested height' : 'Block at height is unavailable');
     }
   }
 

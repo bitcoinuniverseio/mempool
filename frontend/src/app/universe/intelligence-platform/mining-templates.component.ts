@@ -16,24 +16,22 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Mining Templates</h1>
+          <h1>Next blocks</h1>
           <span class="badge" [ngClass]="activeSourceCount > 0 ? 'badge-success' : 'badge-secondary'" *ngIf="overview">
-            {{ activeSourceCount }} reported active / {{ overview.sources.length }} configured sources
-          </span>
-          <span class="badge badge-secondary" *ngIf="!overview && loadingOverview">
-            Querying Template Endpoints...
+            {{ activeSourceCount }} of {{ overview.sources.length }} live
           </span>
         </div>
         <p class="subtitle">
-          Collected node templates and local projections. Differences do not establish miner policy or explain mining decisions.
+          Proposed next blocks from our nodes, compared side by side.
         </p>
       </header>
 
-      <p>Selected source route: {{ network }}. Observed identity is not an independent operator profile or miner identity.</p>
+      <p *ngIf="!overview && loadingOverview" role="status" class="text-muted">Loading…</p>
+      <details class="mb-3"><summary>Chain details</summary><p>Network: {{ network }}.</p>
       <p *ngIf="overview?.current_observation_context as context">Observed genesis: {{ context.genesis_hash }}; block one: {{ context.block_one_hash }}; checkpoint: {{ context.checkpoint.height }} / {{ context.checkpoint.block_hash }}. Signet challenge: {{ context.signet_challenge || 'Not applicable' }}.</p>
-      <p *ngIf="overview && !overview.current_observation_context">Current observed chain identity unavailable. Retained templates may have historical observations.</p>
-      <button type="button" class="btn btn-outline-secondary mb-3" [disabled]="loadingOverview" (click)="refresh()">Refresh templates</button>
-      <div *ngIf="overviewError" role="alert" class="alert alert-danger mb-4">
+      <p *ngIf="overview && !overview.current_observation_context">Chain details are not available right now.</p></details>
+      <button type="button" class="btn btn-outline-secondary mb-3" [disabled]="loadingOverview" (click)="refresh()">Refresh</button>
+      <div *ngIf="overviewError" role="alert" class="text-muted mb-4">
         {{ overviewError }}
       </div>
 
@@ -42,14 +40,13 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
         <div *ngFor="let source of overview.sources" class="col-md-4">
           <div class="card p-3 bg-dark-subtle h-100">
             <div class="d-flex justify-content-between">
-              <span class="badge badge-primary">{{ source.source_type | uppercase }}</span>
-              <span class="badge" [ngClass]="{ 'badge-success': source.status === 'active', 'badge-warning': source.status === 'degraded', 'badge-danger': source.status === 'offline', 'badge-secondary': source.status === 'not_collected' }">{{ source.status | uppercase }}</span>
+              <span class="badge badge-primary">{{ source.source_type === 'core_gbt' ? 'Bitcoin Core' : 'Mempool estimate' }}</span>
+              <span class="badge" [ngClass]="{ 'badge-success': source.status === 'active', 'badge-warning': source.status === 'degraded', 'badge-danger': source.status === 'offline', 'badge-secondary': source.status === 'not_collected' }">{{ source.status === 'active' ? 'Live' : source.status === 'degraded' ? 'Limited' : source.status === 'offline' ? 'Paused' : 'Starting' }}</span>
             </div>
             <h5 class="mt-2 mb-1">{{ source.name }}</h5>
-            <div class="small text-muted font-monospace text-break">{{ source.source_id }}</div>
-            <div class="small text-muted mt-2">{{ !source.software_version || source.software_version === 'unknown until first template' ? 'Software version not reported' : source.software_version }}</div>
-            <div class="small text-muted">Last collection: {{ source.last_template_at || 'Not collected' }}</div>
-            <p *ngIf="source.last_error">{{ source.last_error }}</p>
+            <div *ngIf="source.software_version && source.software_version !== 'unknown until first template'" class="small text-muted mt-2">{{ source.software_version }}</div>
+            <div class="small text-muted" [attr.title]="source.last_template_at || null">{{ source.last_template_at ? 'Updated ' + ago(source.last_template_at) : 'Not collected yet' }}</div>
+            <p *ngIf="source.last_error" class="small text-muted">No recent template.</p>
           </div>
         </div>
       </section>
@@ -64,41 +61,52 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
             [disabled]="loadingDiff || overview.latest_templates.length < 2"
             (click)="compareActiveTemplates()"
           >
-            {{ loadingDiff ? 'Analyzing Diff...' : 'Diff Selected Templates' }}
+            {{ loadingDiff ? 'Comparing…' : 'Compare' }}
           </button>
         </div>
         <div class="card-body">
-          <p>Newest {{ overview.latest_templates.length }} of {{ overview.candidate_templates_count }} retained templates. Transaction IDs are limited to 5,000 per template.</p>
-          <label for="templateA">Template A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ t.template_id }} · {{ t.source_name }} · height {{ t.height }}</option></select>
-          <label for="templateB">Template B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ t.template_id }} · {{ t.source_name }} · height {{ t.height }}</option></select>
+          <p>Newest {{ overview.latest_templates.length }} of {{ overview.candidate_templates_count }}.</p>
+          <div class="tmpl-pick"><div><label for="templateA" class="form-label">Template A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }} · block {{ t.height }} · {{ t.source_name }}</option></select></div>
+          <div><label for="templateB" class="form-label">Template B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }} · block {{ t.height }} · {{ t.source_name }}</option></select></div></div>
           <p *ngIf="diffError" role="alert">{{ diffError }}</p>
         </div>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Collected mining templates">
           <table class="table table-hover mb-0">
             <thead>
               <tr>
-                <th>Template ID</th>
                 <th>Source</th>
-                <th>Height</th>
-                <th>Transactions</th>
-                <th>Non-coinbase transaction weight</th>
+                <th class="col-wide">Block</th>
+                <th><span class="d-none d-sm-inline">Transactions</span><span class="d-sm-none">Txs</span></th>
+                <th class="col-wide">Weight</th>
                 <th>Fees</th>
-                <th>Transaction-order fingerprint</th>
-                <th>Parent block</th>
-                <th>Observed UTC</th>
+                <th>Seen</th>
+                <th><span class="visually-hidden">Details</span></th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let tmpl of overview.latest_templates">
-                <td class="font-monospace fw-bold">{{ tmpl.template_id }}</td>
-                <td>{{ tmpl.source_name }}</td>
-                <td>{{ tmpl.height }}</td>
-                <td>{{ tmpl.tx_count | number }} ({{ tmpl.txids.length }} IDs returned{{ tmpl.txids_truncated ? '; truncated' : '' }})</td>
-                <td>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</td>
+                <td class="fw-semibold"><span class="d-none d-sm-inline">{{ tmpl.source_name }}</span><span class="d-sm-none" [attr.title]="tmpl.source_name">{{ tmpl.source_type === 'core_gbt' ? 'Core' : 'Projection' }}</span></td>
+                <td class="col-wide">{{ tmpl.height | number }}</td>
+                <td>{{ tmpl.tx_count | number }}</td>
+                <td class="col-wide">{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</td>
                 <td>{{ formatFees(tmpl.total_fees_sats) }}</td>
-                <td class="font-monospace small text-muted">{{ tmpl.fingerprint_hash | slice:0:16 }}...</td>
-                <td class="font-monospace small text-break">{{ tmpl.prev_block_hash }}</td>
-                <td>{{ tmpl.observed_at_utc }}<p>{{ tmpl.observation_context?.provenance || 'Observed chain identity unavailable' }}</p><p *ngIf="tmpl.source_type === 'mempool_projection'">Core template input: {{ tmpl.observation_context?.input_core_template_id || 'Not reported' }}</p></td>
+                <td class="text-nowrap" [attr.title]="tmpl.observed_at_utc">{{ ago(tmpl.observed_at_utc) }}</td>
+                <td class="tmpl-more">
+                  <details>
+                    <summary><span class="d-none d-sm-inline">More</span><span class="d-sm-none" aria-hidden="true">•••</span><span class="visually-hidden d-sm-none">More</span></summary>
+                    <dl class="small mb-0">
+                      <dt>Template</dt><dd class="font-monospace text-break">{{ tmpl.template_id }}</dd>
+                      <dt>Block</dt><dd>{{ tmpl.height | number }}</dd>
+                      <dt>Weight</dt><dd>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</dd>
+                      <dt>Listed</dt><dd>{{ tmpl.txids.length | number }} of {{ tmpl.tx_count | number }}</dd>
+                      <dt>Fingerprint</dt><dd class="font-monospace text-break">{{ tmpl.fingerprint_hash | slice:0:16 }}…</dd>
+                      <dt>Parent block</dt><dd class="font-monospace text-break">{{ tmpl.prev_block_hash }}</dd>
+                      <dt>Seen (UTC)</dt><dd>{{ tmpl.observed_at_utc }}</dd>
+                      <dt>Source</dt><dd>{{ tmpl.observation_context?.provenance || 'Source not reported' }}</dd>
+                      <ng-container *ngIf="tmpl.source_type === 'mempool_projection'"><dt>Core template input</dt><dd>{{ tmpl.observation_context?.input_core_template_id || 'Not reported' }}</dd></ng-container>
+                    </dl>
+                  </details>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -108,42 +116,48 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
       <!-- Template Diff View -->
       <section class="card mb-4" *ngIf="activeDiff">
         <div class="card-header">
-          <h4 class="mb-0">Template Divergence Analysis</h4>
-          <p>{{ activeDiff.comparison_context }}. Changes list at most 5,000 IDs per direction.</p>
+          <h4 class="mb-0">Differences</h4>
+          <p>{{ activeDiff.comparison_context }}.</p>
         </div>
         <div class="card-body">
           <div class="row text-center g-3 mb-3">
             <div class="col-md-4">
               <div class="p-3 rounded bg-dark-subtle h-100">
-                <div class="small text-muted">Similarity Score</div>
+                <div class="small text-muted">Overlap</div>
                 <div class="h3 my-1 text-primary">{{ (activeDiff.similarity_score * 100).toFixed(1) }}%</div>
-                <div class="small text-muted">Source-reported set overlap</div>
-                <p *ngIf="diffMembershipPartial">Full transaction membership unavailable to this browser. Bounded change lists and overlap come from the source; local set verification is partial.</p>
+                <div class="small text-muted">Shared transactions</div>
+                <p *ngIf="diffMembershipPartial">Only part of each template could be checked here.</p>
               </div>
             </div>
             <div class="col-md-4">
               <div class="p-3 rounded bg-dark-subtle h-100">
-                <div class="small text-muted">Fee Differential</div>
-                <div class="h3 my-1">{{ activeDiff.fee_delta_sats === null ? 'Not comparable' : activeDiff.fee_delta_sats + ' sats' }}</div>
-                <div class="small text-muted">Template B minus template A</div>
+                <div class="small text-muted">Fee difference</div>
+                <div class="h3 my-1">{{ activeDiff.fee_delta_sats === null ? 'Unknown' : activeDiff.fee_delta_sats + ' sats' }}</div>
+                <div class="small text-muted">B minus A</div>
               </div>
             </div>
             <div class="col-md-4">
               <div class="p-3 rounded bg-dark-subtle h-100">
-                <div class="small text-muted">Weight Differential</div>
-                <div class="h3 my-1">{{ activeDiff.weight_delta === null ? 'Not measured or comparable' : activeDiff.weight_delta + ' WU' }}</div>
-                <div class="small text-muted">Template B minus template A</div>
+                <div class="small text-muted">Weight difference</div>
+                <div class="h3 my-1">{{ activeDiff.weight_delta === null ? 'Unknown' : activeDiff.weight_delta + ' WU' }}</div>
+                <div class="small text-muted">B minus A</div>
               </div>
             </div>
           </div>
           <div class="alert alert-secondary mb-0" *ngIf="activeDiff.explanation">
-            <strong>Observatory Finding:</strong> {{ activeDiff.explanation }}
+            <strong>Note:</strong> {{ activeDiff.explanation }}
           </div>
         </div>
       </section>
     </div>
   `,
   styles: [`
+    @media (max-width: 575.98px) { .col-wide { display: none; } .table > :not(caption) > * > * { padding-inline: 0.4rem; } .tmpl-more summary { text-decoration: none; letter-spacing: -1px; } .tmpl-more dl { min-width: 12rem; } }
+    .tmpl-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--u-space-3); }
+    .tmpl-more summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: var(--u-text-sm); white-space: nowrap; }
+    .tmpl-more dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--u-space-2); margin-top: var(--u-space-2); min-width: 16rem; }
+    .tmpl-more dt { font-weight: 600; color: var(--u-text-secondary); }
+    .tmpl-more dd { margin: 0; }
     .intelligence-page { padding-top: 2rem; padding-bottom: 4rem; }
     .page-header { margin-bottom: 2rem; }
     .title-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
@@ -172,6 +186,22 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
   constructor(private api: IntelligenceApiService, private cdr: ChangeDetectorRef, @Optional() private state: StateService = null) {}
   get network(): string { return this.state?.network || this.state?.env?.ROOT_NETWORK || 'mainnet'; }
   get activeSourceCount(): number { return this.overview?.sources?.filter((s: any) => s.status === 'active').length ?? 0; }
+  /** "3 min ago" reads faster than an ISO stamp; the full time stays in the title and details. */
+  ago(value: string | null | undefined, now = Date.now()): string {
+    const at = Date.parse(String(value || ''));
+    if (!Number.isFinite(at)) { return 'Not reported'; }
+    const s = Math.max(0, Math.round((now - at) / 1000));
+    if (s < 60) { return 'just now'; }
+    if (s < 3600) { return `${Math.floor(s / 60)} min ago`; }
+    if (s < 86400) { return `${Math.floor(s / 3600)} h ago`; }
+    return `${Math.floor(s / 86400)} d ago`;
+  }
+
+  clock(value: string | null | undefined): string {
+    const at = new Date(String(value || ''));
+    return Number.isFinite(at.getTime()) ? at.toISOString().slice(11, 16) + ' UTC' : 'time not reported';
+  }
+
   formatFees(value: unknown): string { return integer(value) ? atomicToDisplay(String(value), 8) + ' BTC' : 'Not reported'; }
   formatWeight(value: unknown, estimate?: unknown, basis?: unknown): string { return templateWeight(value, estimate, basis); }
   ngOnInit(): void {
@@ -189,23 +219,23 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
     this.overviewRead = this.api.getTemplateOverview$().pipe(timeout(15000)).subscribe({ next: res => {
       if (this.destroyed || revision !== this.revision || network !== this.network) { return; }
       this.loadingOverview = false;
-      if (!validOverview(res, network)) { this.overviewError = 'Template overview contains invalid or mismatched observations.'; this.cdr.markForCheck(); return; }
+      if (!validOverview(res, network)) { this.overviewError = 'Not available right now.'; this.cdr.markForCheck(); return; }
       this.overview = res; this.selectedTemplateA = res.latest_templates[0]?.template_id ?? ''; this.selectedTemplateB = res.latest_templates[1]?.template_id ?? ''; this.cdr.markForCheck();
-    }, error: err => { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.loadingOverview = false; this.overviewError = err?.error?.error || 'Mining template source unavailable. Refresh to retry.'; this.cdr.markForCheck(); } });
+    }, error: () => { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.loadingOverview = false; this.overviewError = 'Not available right now.'; this.cdr.markForCheck(); } });
   }
   compareActiveTemplates(): void {
     if (this.destroyed || this.loadingDiff || !this.overview) { return; }
     this.invalidateDiff(); const revision = this.revision, network = this.network;
     const a = this.overview.latest_templates.find((t: any) => t.template_id === this.selectedTemplateA), b = this.overview.latest_templates.find((t: any) => t.template_id === this.selectedTemplateB);
-    if (!a || !b || a.template_id === b.template_id) { this.diffError = 'Select two distinct collected templates.'; return; }
-    if (a.height !== b.height || a.prev_block_hash !== b.prev_block_hash) { this.diffError = 'These templates extend different heights or parents and are not directly comparable.'; return; }
+    if (!a || !b || a.template_id === b.template_id) { this.diffError = 'Pick two different templates.'; return; }
+    if (a.height !== b.height || a.prev_block_hash !== b.prev_block_hash) { this.diffError = 'These templates build on different blocks.'; return; }
     this.loadingDiff = true;
     this.diffRead = this.api.diffTemplates$(a.template_id, b.template_id).pipe(timeout(15000)).subscribe({ next: diff => {
       if (this.destroyed || revision !== this.revision || network !== this.network || a.template_id !== this.selectedTemplateA || b.template_id !== this.selectedTemplateB) { return; }
       this.loadingDiff = false;
-      if (!validDiff(diff, a, b)) { this.diffError = 'Returned template difference does not match the selected identities or observations.'; this.cdr.markForCheck(); return; }
+      if (!validDiff(diff, a, b)) { this.diffError = 'Not available right now.'; this.cdr.markForCheck(); return; }
       this.diffMembershipPartial = a.tx_count > a.txids.length || b.tx_count > b.txids.length; this.activeDiff = diff; this.cdr.markForCheck();
-    }, error: () => { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.loadingDiff = false; this.diffError = 'Template comparison unavailable. Retry the selected pair.'; this.cdr.markForCheck(); } });
+    }, error: () => { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.loadingDiff = false; this.diffError = 'Not available right now.'; this.cdr.markForCheck(); } });
   }
   ngOnDestroy(): void { this.destroyed = true; this.overviewRead?.unsubscribe(); this.networkRead?.unsubscribe(); this.invalidateDiff(); }
 }

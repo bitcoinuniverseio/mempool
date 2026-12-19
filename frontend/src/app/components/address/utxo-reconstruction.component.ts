@@ -13,21 +13,21 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
   selector: 'app-utxo-reconstruction', standalone: true, imports: [CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="box my-3" aria-label="Anchored unspent output reconstruction">
-      <h2 class="h5">Reconstruct unspent outputs</h2>
-      <p>{{ nativeReadDisclosure }} Start an independent read from confirmed history, mempool and outspend checks.
-        Each Continue reads one bounded page. Outputs become eligible only after every closure check succeeds.</p>
-      <label for="reconstruction-version">Reconstruction contract</label>
-      <select id="reconstruction-version" class="form-select mb-2" [value]="version" (change)="selectVersion($any($event.target).value)" [disabled]="pending || view?.status === 'PARTIAL'">
-        <option value="v1">V1: single confirmed and mempool anchor</option>
-        <option value="v2">V2: confirmed anchor, then independently acquired mempool epoch</option>
-        <option value="v3">V3: original confirmed prefix, reconciled live tail and final mempool closure</option>
-        <option value="v4">V4: live tail with independently proved unrelated global mempool transitions</option>
-      </select>
-      <button class="btn btn-primary me-2" (click)="start()" [disabled]="pending || view?.status === 'PARTIAL'">{{ view ? 'Start new reconstruction' : 'Start reconstruction' }}</button>
-      <button *ngIf="view?.status === 'PARTIAL'" class="btn btn-primary me-2" (click)="advance()" [disabled]="pending">{{ error ? 'Retry page' : 'Continue reconstruction' }}</button>
-      <button *ngIf="view || pending" class="btn btn-outline-secondary" (click)="cancel()">Cancel reconstruction</button>
-      <p *ngIf="pending" role="status">Reading a bounded reconstruction page...</p>
+    <section class="recon" aria-label="Unspent outputs">
+      <p class="recon-lede">Read this address's unspent outputs page by page, straight from the chain.</p>
+      <div class="recon-controls">
+        <label for="reconstruction-version" class="recon-label">Method</label>
+        <select id="reconstruction-version" class="form-select form-select-sm recon-select" [value]="version" (change)="selectVersion($any($event.target).value)" [disabled]="pending || view?.status === 'PARTIAL'">
+          <option value="v1">Quick</option>
+          <option value="v2">Careful</option>
+          <option value="v3">Thorough</option>
+          <option value="v4">Most thorough</option>
+        </select>
+        <button class="btn btn-primary" (click)="start()" [disabled]="pending || view?.status === 'PARTIAL'">{{ view ? 'Start over' : 'Start' }}</button>
+        <button *ngIf="view?.status === 'PARTIAL'" class="btn btn-primary" (click)="advance()" [disabled]="pending">{{ error ? 'Try again' : 'Next page' }}</button>
+        <button *ngIf="view || pending" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+      </div>
+      <p *ngIf="pending" role="status">Reading…</p>
       <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
       <div *ngIf="view">
         <p><strong>{{ view.status }}</strong> {{ view.reason }}</p>

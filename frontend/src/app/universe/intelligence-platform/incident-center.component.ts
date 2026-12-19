@@ -15,35 +15,30 @@ import { StateService } from '@app/services/state.service';
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Consensus Incident and Reorganization Center</h1>
-          <span class="badge badge-secondary" *ngIf="!loading && !loadError && observed">
-            {{ activeIncidentsCount }} active retained incident records
-          </span>
+          <h1>Chain incidents</h1>
           <span class="badge badge-warning" *ngIf="!loading && activeIncidentsCount > 0">
-            {{ activeIncidentsCount }} active incident records
-          </span>
-          <span class="badge badge-secondary" *ngIf="loading">
-            Syncing Incident Records...
+            {{ activeIncidentsCount }} active
           </span>
         </div>
         <p class="subtitle">
-          Retained chain reorganizations, stale tips and node-tip divergence reported by registered node observations. Node-tip divergence is not a consensus-validation verdict.
+          Chain reorganizations and stale blocks seen by our nodes.
         </p>
-        <p class="small text-muted">Consensus and invalid-block validation unavailable. Displaced transactions and double-spend attempts unmeasured. These records do not establish global consensus or complete monitoring.</p>
-        <button class="btn btn-outline-secondary" (click)="retry()" [disabled]="loading">Retry incident observations</button>
+        <button class="btn btn-outline-secondary" (click)="retry()" [disabled]="loading">Refresh</button>
       </header>
 
-      <div *ngIf="loadError" role="alert" class="alert alert-danger mb-4">
-        {{ loadError }}
+      <p *ngIf="loading" role="status" class="text-muted">Loading…</p>
+
+      <div *ngIf="loadError" role="alert" class="text-muted mb-4">
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && incidents.length === 0 && !loadError" class="p-4 rounded bg-dark-subtle text-muted text-center mb-4">
-        No incident records returned by the selected source. This does not establish consensus agreement or complete monitoring coverage.
+        No incidents recorded.
       </div>
 
-      <section *ngIf="response as r" class="card mb-4" aria-label="Incident source and retained coverage">
+      <details *ngIf="response as r" class="card mb-4">
+        <summary class="card-header">Sources and coverage</summary>
         <div class="card-body">
-          <h2 class="h5">Reported source profile and retained coverage</h2>
           <p>Network: {{ r.network }}. Profile SHA256: <code class="text-break">{{ r.profile_sha256 }}</code></p>
           <p class="small">The digest binds the returned registration; it does not independently attest the operator or establish consensus agreement.</p>
           <p>Started {{ r.coverage.started_at_utc }}; last observation {{ r.coverage.last_observed_at_utc || 'Not observed' }}; {{ r.coverage.observation_count }} retained observation commits.
@@ -63,7 +58,7 @@ import { StateService } from '@app/services/state.service';
           <p *ngIf="!r.coverage.gaps.length">No retained gap records; this does not establish complete coverage.</p>
           <div *ngFor="let gap of r.coverage.gaps">{{ gap.at_utc }}: {{ gap.reason }}</div>
         </div>
-      </section>
+      </details>
       <section class="incidents-list" *ngIf="incidents.length > 0">
         <div *ngFor="let incident of incidents" class="card mb-4">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -74,11 +69,11 @@ import { StateService } from '@app/services/state.service';
               <span class="badge badge-secondary ms-2 text-uppercase">{{ incident.incident_type }}</span>
               <h4 class="mt-2 mb-0">{{ incident.title }}</h4>
               <p *ngIf="incident.incident_type === 'reorg' && incident.evidence.common_ancestor?.hash === incident.block_hash">
-                Retained headers show a tip rollback to the ancestor; no competing replacement branch is shown.
+                The chain rolled back to an earlier block. No replacement branch was seen.
               </p>
             </div>
             <div class="text-muted small">
-              Detected: {{ incident.detected_at_utc | date:'medium' }}
+              Seen: {{ incident.detected_at_utc | date:'medium' }}
             </div>
           </div>
           <div class="card-body">
@@ -87,43 +82,37 @@ import { StateService } from '@app/services/state.service';
             <div class="row text-center g-3 mb-3">
               <div class="col-md-3 col-6">
                 <div class="p-2 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Block Height</div>
+                  <div class="small text-muted">Block</div>
                   <div class="fw-bold">{{ incident.block_height | number }}</div>
                 </div>
               </div>
               <div class="col-md-3 col-6">
                 <div class="p-2 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Reorg Depth</div>
+                  <div class="small text-muted">Depth</div>
                   <div class="fw-bold text-warning">{{ incident.reorg_depth === null ? 'Not measured' : incident.reorg_depth + ' blocks' }}</div>
                 </div>
               </div>
               <div class="col-md-3 col-6">
                 <div class="p-2 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Displaced Transactions</div>
-                  <div class="fw-bold">Unmeasured</div>
-                </div>
-              </div>
-              <div class="col-md-3 col-6">
-                <div class="p-2 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Resolution Time</div>
-                  <div class="fw-bold text-success">{{ incident.duration_seconds === null ? 'Unresolved / not measured' : incident.duration_seconds + ' seconds' }}</div>
+                  <div class="small text-muted">Lasted</div>
+                  <div class="fw-bold text-success">{{ incident.duration_seconds === null ? 'Not resolved' : incident.duration_seconds + ' seconds' }}</div>
                 </div>
               </div>
             </div>
 
             <p class="text-break">Block hash: {{ incident.block_hash }}. Sources: {{ incident.source_ids.join(', ') }}.</p>
-            <p>Resolved at: {{ incident.resolved_at_utc || 'Unresolved' }}. Double-spend attempts: Unmeasured.</p>
-            <h5 class="h6">Retained observation timeline</h5>
+            <p>Resolved: {{ incident.resolved_at_utc || 'Not yet' }}.</p>
+            <h5 class="h6">Timeline</h5>
             <div *ngFor="let event of incident.timeline">{{ event.observed_at_utc }}: {{ event.stage }} ({{ event.source_ids.join(', ') }})</div>
             <details class="my-3">
-              <summary>Retained header evidence</summary>
+              <summary>Block headers</summary>
               <div *ngIf="incident.evidence.common_ancestor as ancestor" class="text-break">Common ancestor {{ ancestor.height }}: {{ ancestor.hash }}</div>
               <p *ngIf="!incident.evidence.common_ancestor">Common ancestor not reported.</p>
               <div *ngFor="let header of incident.evidence.before" class="text-break">Before {{ header.height }}: {{ header.hash }} / parent {{ header.parent }} / {{ header.timestamp }} seconds</div>
               <div *ngFor="let header of incident.evidence.after" class="text-break">After {{ header.height }}: {{ header.hash }} / parent {{ header.parent }} / {{ header.timestamp }} seconds</div>
             </details>
             <div class="p-3 rounded bg-dark-subtle" *ngIf="incident.technical_postmortem">
-              <h6 class="text-uppercase small text-muted mb-1">Technical Post-Mortem:</h6>
+              <h6 class="text-uppercase small text-muted mb-1">Notes</h6>
               <p class="small mb-0">{{ incident.technical_postmortem }}</p>
             </div>
           </div>
@@ -210,7 +199,7 @@ export class IncidentCenterComponent implements OnInit, OnDestroy {
         this.incidents = [];
         this.response = null;
         this.observed = false;
-        this.loadError = err?.error?.error || loadFailureMessage(classifyLoadFailure(err));
+        this.loadError = loadFailureMessage(classifyLoadFailure(err));
         this.loading = false;
         this.cdr.markForCheck();
       },

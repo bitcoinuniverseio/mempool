@@ -14,7 +14,9 @@ class GuardService {
   trackerGuard(route: Route, segments: UrlSegment[]): boolean {
     const preferredRoute = this.router.getCurrentNavigation()?.extractedUrl.queryParams?.mode;
     const path = this.router.getCurrentNavigation()?.extractedUrl.root.children.primary.segments;
-    return (preferredRoute === 'status' || (preferredRoute !== 'details' && this.navigationService.isInitialLoad())) && window.innerWidth <= 767.98 && !(path.length === 2 && ['push', 'test', 'preview'].includes(path[1].path));
+    // Only open the simplified tracker view when explicitly requested via ?mode=status.
+    // Mobile and 200%-zoomed desktop visits to /tx/:txid render the full transaction view with navigation chrome.
+    return preferredRoute === 'status' && !(path.length === 2 && ['push', 'test', 'preview'].includes(path[1].path));
   }
 }
 

@@ -31,7 +31,7 @@ export class WildkinBloodlinesComponent implements OnInit, OnDestroy {
     private api: UniverseApiService,
     private seo: SeoService,
   ) {
-    this.seo.setTitle('Wildkin Bloodlines and Braids');
+    this.seo.setTitle('Wildkin bloodlines');
   }
 
   braidVerdict(valid: unknown): string {

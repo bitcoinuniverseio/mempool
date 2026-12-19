@@ -1,31 +1,31 @@
-<section class="asset-inventory" *ngIf="state" [attr.aria-labelledby]="'asset-inventory-title-' + scope" [attr.aria-busy]="state.phase === 'loading' || state.loadingMore">
+<section class="asset-inventory" *ngIf="state && !(state.phase === 'error' && state.error === 'not-found') && ((scope !== 'address' && scope !== 'transaction') || state.phase === 'ready')" [attr.aria-labelledby]="'asset-inventory-title-' + scope" [attr.aria-busy]="state.phase === 'loading' || state.loadingMore">
   <header class="inventory-header">
-    <h2 [id]="'asset-inventory-title-' + scope" i18n="universe.inventory.title">Asset inventory</h2>
+    <h2 [id]="'asset-inventory-title-' + scope" i18n="universe.inventory.title">Assets</h2>
     <span *ngIf="model as m" class="status-chip" [class.status-complete]="m.complete" [class.status-partial]="!m.complete">
       <ng-container *ngIf="m.complete" i18n="universe.inventory.status.complete">Complete</ng-container>
       <ng-container *ngIf="!m.complete" i18n="universe.inventory.status.partial">Not complete</ng-container>
     </span>
-    <button type="button" class="btn btn-outline-info btn-sm refresh" (click)="retry.emit()"
+    <button *ngIf="state.phase === 'error' || state.pageError" type="button" class="btn btn-outline-info btn-sm refresh" (click)="retry.emit()"
             [disabled]="state.phase === 'loading'" i18n="universe.inventory.retry">Retry</button>
   </header>
 
   <!-- Loading the first page -->
   <div *ngIf="state.phase === 'loading'" class="panel">
-    <p class="sr-only" role="status" i18n="universe.inventory.loading">Loading the asset inventory</p>
+    <p class="sr-only" role="status" i18n="universe.inventory.loading">Loading…</p>
     <p class="skeleton-line"></p>
   </div>
 
   <!-- Failure before anything could be shown: never an empty inventory -->
   <div *ngIf="state.phase === 'error'" class="panel unavailable" role="alert">
     <ng-container [ngSwitch]="state.error">
-      <p *ngSwitchCase="'not-found'" i18n="universe.inventory.error.not-found">The asset overlay does not know this item yet.</p>
-      <p *ngSwitchCase="'unconfigured'" i18n="universe.inventory.error.unconfigured">This deployment has no inventory source configured, so assets are not shown. This is not an empty result.</p>
-      <p *ngSwitchCase="'unavailable'" i18n="universe.inventory.error.unavailable">The inventory source could not be reached, so the assets here are unknown. This is not an empty result.</p>
-      <p *ngSwitchCase="'timeout'" i18n="universe.inventory.error.timeout">The inventory took too long to answer. The assets here are unknown until it does.</p>
-      <p *ngSwitchCase="'wrong-network'" i18n="universe.inventory.error.wrong-network">This address does not belong to the selected network.</p>
-      <p *ngSwitchCase="'stale'" i18n="universe.inventory.error.stale">The sources kept moving while the inventory was read, so no consistent result could be shown. Retry to read it again from the first page.</p>
-      <p *ngSwitchCase="'invalid'" i18n="universe.inventory.error.invalid">The inventory answer did not match what was asked for, so it is not shown.</p>
-      <p *ngSwitchDefault i18n="universe.inventory.error.generic">The asset inventory could not be loaded. The assets here are unknown.</p>
+      <p *ngSwitchCase="'not-found'" i18n="universe.inventory.error.not-found">No assets yet.</p>
+      <p *ngSwitchCase="'unconfigured'" i18n="universe.inventory.error.unconfigured">Not available right now.</p>
+      <p *ngSwitchCase="'unavailable'" i18n="universe.inventory.error.unavailable">Not available right now.</p>
+      <p *ngSwitchCase="'timeout'" i18n="universe.inventory.error.timeout">Taking too long. Try again soon.</p>
+      <p *ngSwitchCase="'wrong-network'" i18n="universe.inventory.error.wrong-network">This address is on a different network.</p>
+      <p *ngSwitchCase="'stale'" i18n="universe.inventory.error.stale">Assets changed. Try again.</p>
+      <p *ngSwitchCase="'invalid'" i18n="universe.inventory.error.invalid">Could not check these assets.</p>
+      <p *ngSwitchDefault i18n="universe.inventory.error.generic">Not available right now.</p>
     </ng-container>
   </div>
 
@@ -40,7 +40,7 @@
               i18n="universe.inventory.stop">Stop loading</button>
       <button *ngIf="state.hasMore" type="button" class="btn btn-outline-info btn-sm" (click)="loadMore.emit()"
               i18n="universe.inventory.load-more">Load more</button>
-      <span *ngIf="state.loadingMore" class="paging-busy" i18n="universe.inventory.loading-more">Loading the next page</span>
+      <span *ngIf="state.loadingMore" class="paging-busy" i18n="universe.inventory.loading-more">Loading…</span>
     </div>
     <p *ngIf="state.pageError" class="notice notice-warning" role="alert" i18n="universe.inventory.page-error">
       The next page could not be loaded. What is shown is incomplete; Retry continues from where it stopped.

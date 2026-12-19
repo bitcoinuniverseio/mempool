@@ -65,6 +65,13 @@
   color: var(--u-text-secondary);
 }
 
+.banner-actions {
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-2);
+}
+
 .action {
   align-self: center;
   background: var(--u-surface-raised);
@@ -83,6 +90,24 @@
   &:focus-visible {
     outline: 2px solid var(--u-focus-ring);
     outline-offset: var(--u-focus-ring-offset, 2px);
+  }
+}
+
+.action.dismiss {
+  background: transparent;
+  border-color: var(--u-border);
+  color: var(--u-text-secondary);
+}
+
+@media (max-height: 480px), (max-width: 360px), print {
+  .banner.install {
+    display: none !important;
+  }
+}
+
+@media print {
+  .banner {
+    display: none !important;
   }
 }
 

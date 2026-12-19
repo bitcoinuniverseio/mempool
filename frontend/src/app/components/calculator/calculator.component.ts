@@ -31,6 +31,7 @@ export class CalculatorComponent implements OnInit, OnDestroy {
   form: FormGroup;
   currentPrice: number | null = null;
   isMaxSupply = false;
+  inputError: string | null = null;
 
   currency$ = this.stateService.fiatCurrency$;
   price$: Observable<number | null>;
@@ -122,10 +123,35 @@ export class CalculatorComponent implements OnInit, OnDestroy {
 
   transformInput(name: string): void {
     const formControl = this.form.get(name);
-    if (!formControl.value) {
-      return formControl.setValue('', {emitEvent: false});
+    const raw = formControl.value === null || formControl.value === undefined ? '' : String(formControl.value).trim();
+    if (!raw) {
+      this.inputError = null;
+      return formControl.setValue('', { emitEvent: false });
     }
-    let value = formControl.value.replace(',', '.').replace(/[^0-9.]/g, '');
+    const normalized = raw.replace(',', '.');
+    // Explicitly reject negative numbers instead of silently flipping their sign.
+    if (/^-/.test(normalized)) {
+      this.inputError = 'Enter a non-negative amount.';
+      return;
+    }
+    this.inputError = null;
+
+    // Support scientific notation (e.g. 1e-8 BTC = 0.00000001 BTC = 1 sat) without stripping 'e' or '-'.
+    let value: string;
+    if (/^\+?(?:\d+\.?\d*|\.\d+)[eE][+-]?\d+$/.test(normalized)) {
+      const parsedSci = Number(normalized);
+      if (!Number.isFinite(parsedSci) || parsedSci < 0) {
+        this.inputError = 'Enter a valid non-negative number.';
+        return;
+      }
+      const decimals = name === 'satoshis' ? 0 : name === 'fiat' ? 2 : 8;
+      value = parsedSci.toFixed(decimals);
+    } else if (/^\+?(?:\d+\.?\d*|\.\d+)[eE][+-]?$/.test(normalized)) {
+      // User is mid-typing scientific notation (e.g. "1e" or "1e-"); wait for exponent digits.
+      return;
+    } else {
+      value = normalized.replace(/[^0-9.]/g, '');
+    }
     if (value === '.') {
       value = '0';
     }
@@ -148,7 +174,7 @@ export class CalculatorComponent implements OnInit, OnDestroy {
     if (name === 'satoshis' && parseFloat(sanitizedValue) > MAX_SATOSHI_SUPPLY) {
       sanitizedValue = MAX_SATOSHI_SUPPLY.toString();
     }
-    formControl.setValue(sanitizedValue, {emitEvent: true});
+    formControl.setValue(sanitizedValue, { emitEvent: true });
   }
 
   removeExtraDots(str: string): string {

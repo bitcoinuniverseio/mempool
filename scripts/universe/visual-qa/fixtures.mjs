@@ -417,6 +417,77 @@ export const detailFixtures = {
       },
     },
   },
+  // Assets & Protocol Activity for the block above.
+  //
+  // Unregistered, so the panel fell to its error state and the capture gate
+  // failed the block route on an unmatched request. It reports the one Runes
+  // transfer the transaction fixtures already prove for TXID_A, an Ordinals
+  // read that found nothing, and BRC-20 as not block-readable, which is why
+  // the block is partial rather than complete. The events route is pinned
+  // exactly because the summary path would otherwise prefix-match it.
+  ...blockAssetActivity({
+    chain: 'bitcoin',
+    hash: BLOCK_HASH,
+    height: '887412',
+    transactions: '3104',
+    protocols: [
+      blockProtocol('runes', 'Runes', 'fungible', 'ord', ['transfer', 'output-position', 'output-position']),
+      blockProtocol('ordinals', 'Ordinals', 'inscription', 'ord', []),
+      { ...blockProtocol('brc20', 'BRC-20', 'fungible', null, []), releaseStatus: 'BLOCKED', state: 'not-block-readable', negativeCompleteness: false },
+    ],
+    events: [
+      blockEvent('bitcoin', 'runes', 'action', 'transfer', TXID_A, 0, { protocolId: 'runes', assetId: 'UNIVERSE.RUNE', displayName: 'UNIVERSE', assetKind: 'fungible' }, '100000000000', [`${TXID_B}:0`], [`${TXID_A}:0`], 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4', ADDRESS, 'ord'),
+      blockEvent('bitcoin', 'runes', 'output-position', 'present-at-output', TXID_A, 0, { protocolId: 'runes', assetId: 'UNIVERSE.RUNE', displayName: 'UNIVERSE', assetKind: 'fungible' }, '100000000000', [], [`${TXID_A}:0`], 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4', null, 'ord'),
+      blockEvent('bitcoin', 'runes', 'output-position', 'present-at-output', TXID_A, 0, { protocolId: 'runes', assetId: 'UNIVERSE.RUNE', displayName: 'UNIVERSE', assetKind: 'fungible' }, '25000000000', [], [`${TXID_A}:1`], ADDRESS, null, 'ord'),
+    ],
+  }),
+  // The ordinal asset inventory for the transaction, block and address pages.
+  //
+  // All three were unregistered, so each inventory panel rendered its error
+  // state. The inventory roster is the ordinal family (Ordinals, rare sats,
+  // names, BRC-20 and the rest), not Runes, and none of these fixtures carry an
+  // inscription, a rare sat or an ordinal token balance: the honest populated
+  // answer is a complete read that found nothing. The address page walks its
+  // two outputs, so its page says 2 of 2.
+  [`/api/v1/universe/inventory/transactions/${TXID_A}`]: ordinalInventory('transaction', TXID_A, null),
+  [`/api/v1/universe/inventory/blocks/${BLOCK_HASH}`]: ordinalInventory('block', BLOCK_HASH, { cursor: null, nextCursor: null, fromIndex: 0, toIndex: 3104, totalItems: 3104 }),
+  [`/api/v1/universe/inventory/addresses/${ADDRESS}`]: ordinalInventory('address', ADDRESS, { cursor: null, nextCursor: null, fromIndex: 0, toIndex: 2, totalItems: 2 }),
+  // The PQSB-SegWit lookup the transaction page makes for every mainnet tx.
+  //
+  // Unregistered, so it failed the capture gate. TXID_A is an ordinary P2WPKH
+  // spend inside the indexed range, so the honest answer is a complete lookup
+  // with no recognized spend and no funding link, which keeps the evidence
+  // card hidden exactly as it is for any ordinary transaction.
+  [`/api/v1/intelligence/quantum/pqsb/tx/${TXID_A}`]: {
+    schemaVersion: 'universe-pqsb-segwit-tx-v1',
+    chain: 'bitcoin',
+    network: 'mainnet',
+    txid: TXID_A,
+    rulesRevision: 'pqsb-segwit-v1',
+    coverage: {
+      status: 'complete',
+      startHeight: 880_000,
+      indexedTipHeight: 887_412,
+      indexedTipHash: BLOCK_HASH,
+      observedTipHeight: 887_412,
+      observedTipHash: BLOCK_HASH,
+      lagBlocks: 0,
+      lastSyncedAt: '2026-08-29T04:00:00.000Z',
+      reorgCount: 0,
+      gapNote: null,
+    },
+    hasRecognizedSpend: false,
+    hasFundingLink: false,
+    spends: [],
+    fundingLinks: [],
+    unknownCandidatesExcluded: 0,
+    methodology: {
+      explorerVerified: 'P2WSH commitment, layout reconstruction, HASH160/RIPEMD160 openings, T lengths, and BIP143 ECDSA signatures.',
+      espressoAttribution: 'Security-level estimates are attributed to Espresso Systems research.',
+      exclusions: 'Unknown layouts, ordinary P2WSH, and Legacy PQSB are excluded from recognized counts.',
+      references: [],
+    },
+  },
 };
 
 /** Address with history, and its transactions. */
@@ -687,5 +758,137 @@ function buildTransaction() {
     txid: TXID_A, version: 2, locktime: 0, vin, vout,
     size: 372, weight: 837, sigops: 2, fee: inSum - outSum,
     status: { confirmed: true, block_height: 887_412, block_hash: BLOCK_HASH, block_time: 1_772_100_000 },
+  };
+}
+
+/**
+ * One protocol row of a block asset summary. `operations` lists the protocol's
+ * events in the block, so its counts match the event page.
+ */
+export function blockProtocol(protocolId, displayName, family, authorityId, operations) {
+  return {
+    protocolId,
+    displayName,
+    family,
+    releaseStatus: 'VERIFIED READ ONLY',
+    state: 'read',
+    reason: null,
+    authorityId,
+    negativeCompleteness: true,
+    transactionCountAtomic: operations.length > 0 ? '1' : '0',
+    eventCountAtomic: String(operations.length),
+    checkpoint: null,
+  };
+}
+
+/** One row of a block's asset event page. */
+export function blockEvent(chain, protocolId, kind, operation, txid, txIndex, asset, quantityAtomic, inputOutpoints, outputOutpoints, outputAddress, inputAddress, authorityId) {
+  const position = kind === 'output-position' ? `position:${outputOutpoints[0]}` : operation;
+  return {
+    eventId: `${chain}:mainnet:${protocolId}:${txid}:${txIndex}:${position}`,
+    kind,
+    txid,
+    txIndex,
+    protocolId,
+    operation,
+    asset,
+    quantityAtomic,
+    inputOutpoints,
+    outputOutpoints,
+    outputAddress,
+    inputAddress,
+    verification: 'verified',
+    evidence: { authorityId, protocolId, coverage: 'complete' },
+  };
+}
+
+/**
+ * The summary (universe-block-asset-activity-v1) and the first event page
+ * (universe-block-asset-events-v1) for one block, with every count derived
+ * from the events so the two can never disagree.
+ */
+export function blockAssetActivity({ chain, hash, height, transactions, protocols, events }) {
+  const actions = events.filter((event) => event.kind === 'action');
+  const positions = events.filter((event) => event.kind === 'output-position');
+  const assets = new Set(events.filter((event) => event.asset).map((event) => `${event.asset.protocolId}:${event.asset.assetId}`));
+  const creations = actions.filter((event) => ['inscribe', 'mint', 'etch', 'deploy'].includes(event.operation)).length;
+  const burns = actions.filter((event) => event.operation === 'burn').length;
+  const transfers = actions.filter((event) => event.operation === 'transfer').length;
+  const completeness = protocols.every((row) => row.state === 'read') ? 'complete' : 'partial';
+  const block = { heightAtomic: height, hash };
+  return {
+    [`/api/v1/universe/blocks/${hash}/assets`]: {
+      schemaVersion: 'universe-block-asset-activity-v1',
+      chain,
+      network: 'mainnet',
+      block: { ...block, onMainChain: true },
+      generatedAt: '2026-08-29T04:05:00.000Z',
+      completeness,
+      progress: { processedTransactionsAtomic: transactions, totalTransactionsAtomic: transactions },
+      counts: {
+        transactionsAtomic: transactions,
+        assetBearingTransactionsAtomic: String(new Set(events.map((event) => event.txid)).size),
+        distinctAssetsAtomic: String(assets.size),
+        transfersAtomic: String(transfers),
+        creationsAtomic: String(creations),
+        burnsAtomic: String(burns),
+        otherOperationsAtomic: String(actions.length - transfers - creations - burns),
+        outputPositionsAtomic: String(positions.length),
+        protocolsWithActivityAtomic: String(new Set(events.map((event) => event.protocolId)).size),
+      },
+      protocols,
+      outOfCoverageOutputsAtomic: '0',
+      unresolvedOutputsAtomic: '0',
+      privacy: null,
+      retryAfterSeconds: null,
+    },
+    [`/api/v1/universe/blocks/${hash}/assets/events`]: {
+      schemaVersion: 'universe-block-asset-events-v1',
+      chain,
+      network: 'mainnet',
+      block,
+      completeness,
+      totalAtomic: String(events.length),
+      items: events,
+      nextCursor: null,
+    },
+  };
+}
+
+/**
+ * A complete universe-asset-inventory-v1 read over the ordinal roster that
+ * found nothing, in the wire shape the asset-inventory test builders produce.
+ */
+export function ordinalInventory(kind, key, page) {
+  const checkpoint = { sourceId: 'ord', heightAtomic: '887412', blockHash: BLOCK_HASH, generation: null };
+  const roster = ['ordinals', 'rare_sats', 'names', 'bitmap', 'brc20', 'tap', 'dmt', 'unat', 'dust20', 'block20'];
+  return {
+    schemaVersion: 'universe-asset-inventory-v1',
+    scope: {
+      kind,
+      chain: 'bitcoin',
+      network: 'mainnet',
+      key,
+      heightAtomic: '887412',
+      blockHash: kind === 'transaction' ? null : BLOCK_HASH,
+      confirmed: kind === 'address' ? null : true,
+    },
+    assets: [],
+    groups: [],
+    placements: [],
+    events: [],
+    balances: [],
+    checkpoints: [checkpoint],
+    generatedAt: '2026-08-29T04:00:00.000Z',
+    coverage: roster.map((protocolId) => ({
+      protocolId,
+      sourceId: protocolId === 'ordinals' || protocolId === 'rare_sats' ? 'ord' : `index-${protocolId}`,
+      state: 'complete',
+      reasons: [],
+      checkpoint,
+      ruleset: null,
+    })),
+    page,
+    complete: true,
   };
 }

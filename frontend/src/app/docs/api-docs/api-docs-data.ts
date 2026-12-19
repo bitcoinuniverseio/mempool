@@ -12856,7 +12856,7 @@ export const faqData = [
     type: 'category',
     category: 'self-hosting',
     fragment: 'self-hosting',
-    title: 'Self-Hosting',
+    title: 'About this site',
     showConditions: bitcoinNetworks
   },
   {
@@ -12865,27 +12865,6 @@ export const faqData = [
     showConditions: bitcoinNetworks,
     fragment: 'who-runs-this-website',
     title: 'Who runs this website?',
-  },
-  {
-    type: 'endpoint',
-    category: 'self-hosting',
-    showConditions: bitcoinNetworks,
-    fragment: 'host-my-own-instance-raspberry-pi',
-    title: 'How can I host my own instance on a Raspberry Pi?',
-  },
-  {
-    type: 'endpoint',
-    category: 'self-hosting',
-    showConditions: bitcoinNetworks,
-    fragment: 'host-my-own-instance-server',
-    title: 'How can I host a Mempool instance on my own server?',
-  },
-  {
-    type: 'endpoint',
-    category: 'self-hosting',
-    showConditions: bitcoinNetworks,
-    fragment: 'install-mempool-with-docker',
-    title: 'Can I install Mempool using Docker?',
   },
   {
     type: 'endpoint',

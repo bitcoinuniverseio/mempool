@@ -15,30 +15,30 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">DATUM Protocol Observatory</h1>
+          <h1 class="m-0">DATUM</h1>
           <span class="badge bg-primary" *ngIf="shares.length > 0">
-            {{ shares.length }} Shares Observed
+            {{ shares.length }} shares
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Ocean DATUM protocol inspection: miner-constructed block templates, coinbase payout validation, and pool negotiation telemetry.
+          Miners build their own blocks with Ocean.
         </p>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle" aria-label="Mining pages">
           <a class="nav-link" [routerLink]="'/mining/decentralized' | relativeUrl">Overview</a>
           <a class="nav-link active" [routerLink]="'/mining/decentralized/datum' | relativeUrl">DATUM</a>
-          <a class="nav-link" [routerLink]="'/mining/decentralized/p2pool' | relativeUrl">P2Pool v2</a>
+          <a class="nav-link" [routerLink]="'/mining/decentralized/p2pool' | relativeUrl">P2Pool</a>
           <a class="nav-link" [routerLink]="'/mining/decentralized/braidpool' | relativeUrl">Braidpool</a>
-          <a class="nav-link" [routerLink]="'/mining/decentralized/compare' | relativeUrl">Template Autonomy</a>
+          <a class="nav-link" [routerLink]="'/mining/decentralized/compare' | relativeUrl">Compare</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading DATUM shares...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -47,12 +47,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th>Share ID</th>
-                <th>Share Height</th>
-                <th>Miner Identity</th>
+                <th>Share</th>
+                <th>Height</th>
+                <th>Miner</th>
                 <th>Target</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th><span class="visually-hidden">Details</span></th>
               </tr>
             </thead>
             <tbody>
@@ -64,7 +64,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <td><span class="badge bg-success">VALID</span></td>
                 <td>
                   <a [routerLink]="['/mining/decentralized/share' | relativeUrl, s.share_id]" class="btn btn-sm btn-outline-primary">
-                    Inspect
+                    View
                   </a>
                 </td>
               </tr>
@@ -76,7 +76,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [`
     .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+    .nav-link.active { background-color: var(--bs-primary); color: var(--u-brand-contrast); }
   `],
 })
 export class DecentralizedMiningDatumComponent implements OnInit, OnDestroy {

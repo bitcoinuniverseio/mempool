@@ -77,6 +77,8 @@ export class AssetInventoryComponent implements OnChanges, OnDestroy {
   @Input() chain = 'bitcoin';
   /** Host page revision; any change re-reads the inventory. */
   @Input() revision: unknown = null;
+  /** Transaction confirmation block height when known, so sources behind the block are never shown complete. */
+  @Input() blockHeight: number | null = null;
 
   state: InventoryLoadState = IDLE;
 
@@ -96,6 +98,12 @@ export class AssetInventoryComponent implements OnChanges, OnDestroy {
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes.blockHeight && !changes.scope && !changes.key && !changes.chain && !changes.revision) {
+      if (this.state.phase === 'ready') {
+        this.update({ model: this.model() });
+      }
+      return;
+    }
     if (!changes.scope && !changes.key && !changes.chain && !changes.revision) {return;}
     this.start();
   }
@@ -144,7 +152,8 @@ export class AssetInventoryComponent implements OnChanges, OnDestroy {
     this.accumulator = new InventoryAccumulator();
     this.restarts = 0;
     this.network = null;
-    if (!this.key) {
+    // A deployment without the inventory route renders nothing and sends nothing.
+    if (!this.key || this.api.assetReadsEnabled?.() === false) {
       this.state = IDLE;
       this.cd.markForCheck();
       return;
@@ -254,7 +263,7 @@ export class AssetInventoryComponent implements OnChanges, OnDestroy {
 
   private model(): InventoryViewModel | null {
     const merged = this.accumulator.result();
-    return merged ? buildInventoryView(merged, this.names) : null;
+    return merged ? buildInventoryView(merged, this.names, this.blockHeight) : null;
   }
 
   /** Registry names are presentation only; a failure leaves protocol ids. */

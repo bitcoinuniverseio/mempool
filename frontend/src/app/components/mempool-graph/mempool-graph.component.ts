@@ -502,12 +502,18 @@ export class MempoolGraphComponent implements OnInit, OnChanges {
   }
 
   onSaveChart(timespan) {
+    if (!this.chartInstance || !this.mempoolVsizeFeesOptions?.grid) {
+      return;
+    }
     // @ts-ignore
     const prevHeight = this.mempoolVsizeFeesOptions.grid.height;
     const now = new Date();
     // @ts-ignore
     this.mempoolVsizeFeesOptions.grid.height = prevHeight + 20;
-    this.mempoolVsizeFeesOptions.backgroundColor = 'var(--active-bg)';
+    const resolvedBg = typeof window !== 'undefined'
+      ? getComputedStyle(document.documentElement).getPropertyValue('--u-surface-raised').trim() || '#11131f'
+      : '#11131f';
+    this.mempoolVsizeFeesOptions.backgroundColor = resolvedBg;
     this.chartInstance.setOption(this.mempoolVsizeFeesOptions);
     download(this.chartInstance.getDataURL({
       pixelRatio: 2,

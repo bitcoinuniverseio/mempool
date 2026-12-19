@@ -208,7 +208,7 @@ export class ChainChartComponent implements OnInit {
     card: ChartCardConfig,
     range: ChartRangeId
   ): Observable<CardVm> {
-    return forkJoin(
+    return combineLatest(
       card.seriesIds.map((seriesId) =>
         this.api.getChainChartSeries$(this.chain, seriesId, range)
       )

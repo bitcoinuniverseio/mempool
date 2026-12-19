@@ -20,57 +20,52 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 pb-2 border-bottom">
         <div>
           <h1 class="h2 mb-1">OpenTimestamps</h1>
-          <p class="text-muted mb-0">Anchor a document digest in Bitcoin and verify a proof.</p>
+          <p class="text-muted mb-0">Prove a file existed at a point in time.</p>
         </div>
         <div class="d-flex gap-2">
-          <a [routerLink]="'/tools/timestamp/stamp' | relativeUrl" class="btn btn-primary btn-sm">Stamp a digest</a>
-          <a [routerLink]="'/tools/timestamp/verify' | relativeUrl" class="btn btn-outline-primary btn-sm">Verify a proof</a>
+          <a [routerLink]="'/tools/timestamp/stamp' | relativeUrl" class="btn btn-primary btn-sm">Stamp a file</a>
+          <a [routerLink]="'/tools/timestamp/verify' | relativeUrl" class="btn btn-outline-primary btn-sm">Check a proof</a>
         </div>
       </div>
 
       <nav class="nav nav-tabs mb-4" aria-label="Timestamp pages">
         <a class="nav-link active" [routerLink]="'/tools/timestamp' | relativeUrl" aria-current="page">Overview</a>
         <a class="nav-link" [routerLink]="'/tools/timestamp/stamp' | relativeUrl">Stamp</a>
-        <a class="nav-link" [routerLink]="'/tools/timestamp/verify' | relativeUrl">Verify</a>
+        <a class="nav-link" [routerLink]="'/tools/timestamp/verify' | relativeUrl">Check</a>
         <a class="nav-link" [routerLink]="'/intelligence/timestamps/calendars' | relativeUrl">Calendars</a>
         <a class="nav-link" [routerLink]="'/intelligence/timestamps/batches' | relativeUrl">Anchors</a>
       </nav>
 
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">{{ loadError }}</div>
-      <p class="text-muted" *ngIf="loading" role="status">Loading</p>
+      <p class="text-muted" role="alert" *ngIf="loadError">{{ loadError }}</p>
+      <p class="text-muted" *ngIf="loading" role="status">Loading…</p>
 
       <ng-container *ngIf="overview">
-        <div class="alert alert-secondary small" role="note" *ngIf="overview.storage === 'memory'">
-          Records on this deployment are kept in memory and do not survive a restart.
-        </div>
-        <div class="alert alert-warning small" role="alert" *ngIf="!overview.calendars_configured">
-          No calendar is configured for {{ overview.network }} on this deployment. Stamping is unavailable until the operator names one; verification still works.
-        </div>
+        <p class="text-muted small" role="note" *ngIf="overview.storage === 'memory'">Records here are lost on restart.</p>
+        <p class="text-muted small" role="status" *ngIf="!overview.calendars_configured">Stamping is not available right now. Checking still works.</p>
 
-        <p class="small" *ngIf="overview.active_chain_coverage as coverage">Owned-chain readback: {{ coverage.records_examined }} stored records examined (limit {{ coverage.record_limit }}). {{ coverage.complete ? 'Complete stored anchor window.' : 'Partial coverage; full current count is unknown.' }} Historical stored anchors: {{ overview.stored_anchored_proofs }}.</p>
         <div class="row g-3 mb-4">
           <div class="col-6 col-md-3">
             <div class="card p-3 h-100">
-              <div class="text-muted small text-uppercase">Stamped here</div>
+              <div class="text-muted small">Stamped</div>
               <div class="display-6 fw-bold my-1">{{ overview.total_proofs_tracked | number }}</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
             <div class="card p-3 h-100">
-              <div class="text-muted small text-uppercase">Current chain verified</div>
+              <div class="text-muted small">Confirmed</div>
               <div class="display-6 fw-bold my-1">{{ overview.bitcoin_confirmed_proofs === null ? 'Unknown' : (overview.bitcoin_confirmed_proofs | number) }}</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
             <div class="card p-3 h-100">
-              <div class="text-muted small text-uppercase">Waiting for a calendar</div>
+              <div class="text-muted small">Waiting</div>
               <div class="display-6 fw-bold my-1">{{ overview.pending_calendar_attestations | number }}</div>
             </div>
           </div>
           <div class="col-6 col-md-3">
             <div class="card p-3 h-100">
-              <div class="text-muted small text-uppercase">Latest anchor block</div>
-              <div class="display-6 fw-bold my-1">{{ overview.latest_anchored_block_height ?? 'not established' }}</div>
+              <div class="text-muted small">Latest block</div>
+              <div class="display-6 fw-bold my-1">{{ overview.latest_anchored_block_height ?? 'None yet' }}</div>
               <div class="small text-muted">{{ overview.active_calendar_servers }} calendar{{ overview.active_calendar_servers === 1 ? '' : 's' }} online</div>
             </div>
           </div>
@@ -81,7 +76,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <h2 class="h5 mb-0">Recent anchors</h2>
             <a [routerLink]="'/intelligence/timestamps/batches' | relativeUrl" class="small">All anchors</a>
           </div>
-          <p class="text-muted p-3 mb-0" *ngIf="!overview.recent_anchors?.length">No current anchor was verified in the observed record window.</p>
+          <p class="text-muted p-3 mb-0" *ngIf="!overview.recent_anchors?.length">No anchors yet.</p>
           <div class="table-responsive" tabindex="0" role="region" aria-label="Recent anchors, scroll horizontally" i18n-aria-label *ngIf="overview.recent_anchors?.length">
             <table class="table table-hover mb-0">
               <thead>
@@ -89,7 +84,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   <th>Calendar</th>
                   <th>Block</th>
                   <th>Proofs</th>
-                  <th>Bitcoin header Merkle root</th>
+                  <th>Merkle root</th>
                   <th>Anchored</th>
                 </tr>
               </thead>

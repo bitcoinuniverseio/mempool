@@ -1,7 +1,7 @@
 
 .selector-field {
   font-size: var(--u-text-xs);
-  text-align: center;
+  text-align: left;
 
-  select { width: 128px; }
+  select { width: 100%; }
 }

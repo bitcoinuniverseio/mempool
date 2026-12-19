@@ -16,16 +16,15 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             &larr; Back to MuSig2 Coordinator
           </a>
         </div>
-        <h1 class="m-0">MuSig2 Signing Session</h1>
-        <p class="text-muted font-monospace mt-2" *ngIf="sessionId">Requested session: {{ sessionId }}</p>
+        <h1 class="m-0">Signing session</h1>
+        <p class="text-muted font-monospace mt-2" *ngIf="sessionId">Session: {{ sessionId }}</p>
       </header>
 
       <div class="alert alert-warning" role="alert">
-        Session evidence is unavailable. A session reader with durable records and verified signing-round transitions is not connected.
-        This page cannot establish whether the requested session exists or has completed any signing round.
+        Not available right now. We cannot tell if this session exists.
       </div>
       <div class="card p-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Session Progress and Parameters</h2>
+        <h2 class="h5 mb-3">Progress</h2>
         <dl class="row mb-0">
           <dt class="col-sm-5 text-muted">Nonce exchange</dt>
           <dd class="col-sm-7">Unknown</dd>
@@ -33,8 +32,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <dd class="col-sm-7">Unknown</dd>
           <dt class="col-sm-5 text-muted">Final signature</dt>
           <dd class="col-sm-7">Not verified</dd>
-          <dt class="col-sm-5 text-muted">Message, aggregate key and participants</dt>
-          <dd class="col-sm-7">Unavailable</dd>
+          <dt class="col-sm-5 text-muted">Details</dt>
+          <dd class="col-sm-7">Unknown</dd>
         </dl>
       </div>
     </div>

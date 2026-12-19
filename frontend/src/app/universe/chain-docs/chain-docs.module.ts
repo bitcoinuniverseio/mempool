@@ -11,6 +11,11 @@ const routes: Routes = [
     path: ':section',
     component: ChainDocsComponent,
   },
+  {
+    path: ':section/:subsection',
+    redirectTo: ':section',
+    pathMatch: 'full',
+  },
 ];
 
 @NgModule({

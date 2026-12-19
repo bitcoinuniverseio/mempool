@@ -50,6 +50,8 @@ export class WebsocketService {
   private onlineCheckTimeout: number;
   private onlineCheckTimeoutTwo: number;
   private retryTimeout: number;
+  private httpFallbackTimeout: number;
+  private httpFallbackSub: Subscription | null = null;
   private subscription: Subscription;
   private network = '';
   private contextGeneration = 0;
@@ -103,6 +105,7 @@ export class WebsocketService {
         clearTimeout(this.onlineCheckTimeout);
         clearTimeout(this.onlineCheckTimeoutTwo);
         clearTimeout(this.retryTimeout);
+        this.stopHttpFallback();
 
         this.stateService.resetChainTip();
 
@@ -143,6 +146,7 @@ export class WebsocketService {
       .subscribe((response: WebsocketResponse) => {
         if (subscriptionNetwork !== this.network || generation !== this.contextGeneration) return;
         if (!this.handleResponse(response)) return;
+        this.stopHttpFallback();
         this.stateService.isLoadingWebSocket$.next(false);
 
         if (this.goneOffline === true) {
@@ -359,6 +363,47 @@ export class WebsocketService {
     this.lastWant = JSON.stringify(data);
   }
 
+  private stopHttpFallback(): void {
+    clearTimeout(this.httpFallbackTimeout);
+    this.httpFallbackSub?.unsubscribe();
+    this.httpFallbackSub = null;
+  }
+
+  /**
+   * Bounded first-party REST fallback when WebSocket upgrades fail (e.g., 502).
+   * Hydrates blocks, fees, mempool, and difficulty via /api/v1/init-data so the
+   * dashboard stays readable while WebSocket reconnection retries in the background.
+   */
+  private triggerHttpFallback(generation: number): void {
+    if (!this.stateService.isBrowser || !this.goneOffline || generation !== this.contextGeneration) {
+      return;
+    }
+    this.httpFallbackSub?.unsubscribe();
+    const expectedNetwork = this.stateService.network;
+    this.httpFallbackSub = this.apiService.getInitData$()
+      .pipe(take(1), timeout({ first: 10000 }))
+      .subscribe({
+        next: (response) => {
+          if (generation !== this.contextGeneration || expectedNetwork !== this.stateService.network) {
+            return;
+          }
+          if (response && this.handleResponse(response)) {
+            this.stateService.isLoadingWebSocket$.next(false);
+          }
+          if (this.goneOffline && generation === this.contextGeneration) {
+            clearTimeout(this.httpFallbackTimeout);
+            this.httpFallbackTimeout = window.setTimeout(() => this.triggerHttpFallback(generation), 15000);
+          }
+        },
+        error: () => {
+          if (this.goneOffline && generation === this.contextGeneration) {
+            clearTimeout(this.httpFallbackTimeout);
+            this.httpFallbackTimeout = window.setTimeout(() => this.triggerHttpFallback(generation), 15000);
+          }
+        },
+      });
+  }
+
   goOffline(generation = this.contextGeneration, subject = this.websocketSubject) {
     if (generation !== this.contextGeneration || subject !== this.websocketSubject) return;
     clearTimeout(this.onlineCheckTimeout);
@@ -368,6 +413,7 @@ export class WebsocketService {
     console.log(`trying to reconnect websocket in ${retryDelay} seconds`);
     this.goneOffline = true;
     this.stateService.connectionState$.next(0);
+    this.triggerHttpFallback(generation);
     this.retryTimeout = window.setTimeout(() => {
       if (generation === this.contextGeneration && subject === this.websocketSubject) this.reconnectWebsocket(true);
     }, retryDelay);

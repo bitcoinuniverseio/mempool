@@ -28,12 +28,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Payjoin Proposal Differential Analyzer</h1>
-          <span class="badge bg-primary">BIP78 Transaction Comparison</span>
+          <h1 class="m-0">Check a Payjoin</h1>
+          
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Perform side-by-side inspection between a sender's original PSBT and
-          the receiver's returned Payjoin proposal PSBT.
+          Compare your original payment with the receiver's Payjoin proposal.
         </p>
 
         <!-- Navigation Tabs -->
@@ -46,40 +45,39 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a
             class="nav-link active"
             [routerLink]="'/payments/payjoin/analyze' | relativeUrl"
-            >Proposal Analyzer</a
+            >Check</a
           >
           <a
             class="nav-link"
             [routerLink]="'/payments/payjoin/directory' | relativeUrl"
-            >Directory Observatory</a
+            >Relays</a
           >
           <a
             class="nav-link"
             [routerLink]="'/payments/payjoin/compatibility' | relativeUrl"
-            >Compatibility Matrix</a
+            >Wallets</a
           >
           <a
             class="nav-link"
             [routerLink]="'/payments/payjoin/playground' | relativeUrl"
-            >Interactive Playground</a
+            >Try it</a
           >
         </nav>
       </header>
 
       <!-- Proposal Form -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Compare Original PSBT vs Proposal PSBT</h2>
         <form (ngSubmit)="analyze()" #diffForm="ngForm">
           <div class="row g-3">
             <div class="col-12 col-lg-6">
               <label for="origPsbt" class="form-label small text-muted"
-                >Original PSBT (Sender Constructed)</label
+                >Your payment (PSBT)</label
               >
               <textarea
                 id="origPsbt"
                 class="form-control font-monospace"
                 rows="4"
-                placeholder="Paste original sender PSBT..."
+                placeholder="Paste PSBT"
                 [(ngModel)]="originalPsbt"
                 (ngModelChange)="edited()"
                 name="originalPsbt"
@@ -88,13 +86,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
             <div class="col-12 col-lg-6">
               <label for="propPsbt" class="form-label small text-muted"
-                >Proposal PSBT (Receiver Modified)</label
+                >Their proposal (PSBT)</label
               >
               <textarea
                 id="propPsbt"
                 class="form-control font-monospace"
                 rows="4"
-                placeholder="Paste receiver Payjoin proposal PSBT..."
+                placeholder="Paste PSBT"
                 [(ngModel)]="proposalPsbt"
                 (ngModelChange)="edited()"
                 name="proposalPsbt"
@@ -103,7 +101,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
           </div>
           <label for="payjoin-final-psbt"
-            >Final signed PSBT (optional; signing happens in your wallet)</label
+            >Signed payment (optional)</label
           ><textarea
             id="payjoin-final-psbt"
             name="finalPsbt"
@@ -112,7 +110,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             [(ngModel)]="finalPsbt"
             (ngModelChange)="edited()"
           ></textarea>
-          <label for="payjoin-min-feerate">Minimum final feerate (sat/vB)</label
+          <label for="payjoin-min-feerate">Lowest fee rate (sat/vB)</label
           ><input
             id="payjoin-min-feerate"
             name="minFeerate"
@@ -123,18 +121,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             (ngModelChange)="edited()"
           />
           <p class="small">
-            Optional final validation checks every signature, current owned
-            UTXOs and the owned node's mempool policy. This tool does not
-            broadcast transactions.
+            Checks signatures. Nothing is sent.
           </p>
 
           <p class="small mt-3">
-            All original outputs are protected by default. Enter the original
-            payment output index only if you know which output belongs to the
-            receiver. Indexes start at zero.
+            Only fill these in if you know them.
           </p>
           <label for="payjoin-payment-index"
-            >Payment output index (optional)</label
+            >Payment output number</label
           >
           <input
             id="payjoin-payment-index"
@@ -153,12 +147,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               [(ngModel)]="disableSubstitution"
               (ngModelChange)="edited()"
             />
-            Protect the payment script and amount</label
+            Keep payment address and amount fixed</label
           >
           <div class="row mt-2">
             <div class="col-sm-6">
               <label for="payjoin-fee-index"
-                >Authorized fee output index (optional)</label
+                >Fee output number</label
               ><input
                 id="payjoin-fee-index"
                 name="feeIndex"
@@ -172,7 +166,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
             <div class="col-sm-6">
               <label for="payjoin-fee-limit"
-                >Maximum extra sender fee (sats)</label
+                >Max extra fee (sats)</label
               ><input
                 id="payjoin-fee-limit"
                 name="feeLimit"
@@ -193,7 +187,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               class="btn btn-outline-secondary"
               (click)="loadDemoPsbts()"
             >
-              Load Synthetic Signed Sample
+              Load sample
             </button>
             <button
               type="submit"
@@ -207,8 +201,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               ></span>
               {{
                 analyzing
-                  ? 'Analyzing Proposal...'
-                  : 'Run Differential Analysis'
+                  ? 'Loading…'
+                  : 'Compare'
               }}
             </button>
           </div>
@@ -228,88 +222,86 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <h2 class="h5 m-0" [class.text-danger]="result.is_valid === false">
             {{
               result.is_valid === true
-                ? 'Signed transaction passed owned-node checks'
+                ? 'Signed transaction checks out'
                 : result.is_valid === false
-                  ? 'Proposal checks failed'
-                  : 'Comparison passed; signing acceptance unestablished'
+                  ? 'Proposal failed checks'
+                  : 'Proposal looks fine, not signed yet'
             }}
+            <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
           </h2>
-          <span class="badge bg-secondary">{{
-            result.verification_scope
-          }}</span>
         </div>
         <p>
-          Original and receiver scripts:
+          Signatures:
           {{
             result.signatures_verified === true
               ? 'Verified'
               : result.signatures_verified === false
                 ? 'Invalid'
-                : 'Not established'
-          }}. Current owned UTXOs:
+                : 'Not checked'
+          }}. Coins on chain:
           {{
             result.chain_verified === true
-              ? 'Matched'
+              ? 'Found'
               : result.chain_verified === false
-                ? 'Unavailable or inconsistent'
-                : 'Not established'
+                ? 'Not found'
+                : 'Not checked'
           }}.
         </p>
         <p *ngIf="result.final_signatures_verified !== undefined">
-          Final scripts:
+          Final signatures:
           {{ result.final_signatures_verified ? 'Verified' : 'Not verified' }}.
-          Owned mempool policy:
+          Network would accept:
           {{
             result.node_policy_accepted
-              ? 'Accepted at observation time'
-              : 'Not accepted'
-          }}. Final size: {{ result.final_vsize }} vB; feerate:
+              ? 'Yes'
+              : 'No'
+          }}. Size {{ result.final_vsize }} vB, fee rate
           {{ result.final_feerate_sats_vb | number: '1.0-3' }} sat/vB.
         </p>
 
         <div class="row g-3 mb-4">
           <div class="col-12 col-sm-6 col-md-3">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Receiver Inputs Added</div>
+              <div class="text-muted small">Inputs added</div>
               <div class="h4 my-1 text-primary">
                 +{{ result.inputs_added_by_receiver }} UTXO
               </div>
-              <div class="small text-muted">Collaborative input mix</div>
+              <div class="small text-muted">By the receiver</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-md-3">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Receiver Contribution</div>
+              <div class="text-muted small">Receiver added</div>
               <div class="h4 my-1 text-success">
                 {{
                   result.receiver_contributed_sats !== null
                     ? (result.receiver_contributed_sats | number) + ' sats'
-                    : 'unknown (no UTXO data)'
+                    : 'Unknown'
                 }}
               </div>
-              <div class="small text-muted">Injected receiver liquidity</div>
+              <div class="small text-muted">Coins from the receiver</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-md-3">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Fee Adjustment</div>
+              <div class="text-muted small">Fee change</div>
               <div class="h4 my-1 text-warning">
                 {{
                   result.fee_delta_sats !== null
                     ? (result.fee_delta_sats >= 0 ? '+' : '') +
                       result.fee_delta_sats +
                       ' sats'
-                    : 'unknown (no UTXO data)'
+                    : 'Unknown'
                 }}
               </div>
               <div class="small text-muted">
-                Difference from supplied UTXO amounts
+                Compared to your original
               </div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-md-3">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Final Transaction Feerate</div>
+              <div class="text-muted small">Final fee rate</div>
               <div class="h4 my-1 text-info">
                 {{
                   result.final_feerate_sats_vb != null
@@ -318,14 +310,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 }}
               </div>
               <div class="small text-muted">
-                Calculated from final transaction
               </div>
             </div>
           </div>
         </div>
 
         <!-- Broken Heuristics List -->
-        <h3 class="h6 mb-2">Observed Transaction Structure</h3>
+        <h3 class="h6 mb-2">Privacy gains</h3>
         <ul class="list-group mb-3">
           <li
             *ngFor="let h of result.heuristics_broken"
@@ -337,7 +328,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </ul>
 
         <!-- Validation Notes -->
-        <h3 class="h6 mb-2">Verification Audit Log</h3>
+        <h3 class="h6 mb-2">Details</h3>
         <ul class="list-group list-group-flush">
           <li
             *ngFor="let msg of result.validation_messages"
@@ -403,6 +394,12 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
     });
   }
 
+  get isSample(): boolean {
+    return (this.originalPsbt || '').trim() === PAYJOIN_SAMPLE.original_psbt
+      && (this.proposalPsbt || '').trim() === PAYJOIN_SAMPLE.proposal_psbt
+      && !(this.finalPsbt || '').trim();
+  }
+
   loadDemoPsbts(): void {
     this.originalPsbt = PAYJOIN_SAMPLE.original_psbt;
     this.proposalPsbt = PAYJOIN_SAMPLE.proposal_psbt;
@@ -457,7 +454,7 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
         error: (err) => {
           if (generation !== this.generation) return;
           this.errorMessage =
-            err?.error?.error || err?.message || 'Failed to analyze proposal';
+            'Could not check these PSBTs.';
           this.analyzing = false;
           this.cd.markForCheck();
         },

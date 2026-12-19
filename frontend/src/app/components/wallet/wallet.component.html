@@ -80,7 +80,7 @@
     <h2 class="text-left" i18n="address.transactions">Transactions</h2>
   </div>
 
-  <app-transactions-list [transactions]="transactions" [showConfirmations]="true" [addresses]="addressStrings" (loadMore)="loadMore()"></app-transactions-list>
+  <app-transactions-list [transactions]="transactions" [rowLimit]="3" [showConfirmations]="true" [addresses]="addressStrings" (loadMore)="loadMore()"></app-transactions-list>
 
   <div class="text-center">
     <ng-template [ngIf]="isLoadingTransactions">

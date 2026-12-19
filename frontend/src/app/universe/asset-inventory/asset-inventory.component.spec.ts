@@ -263,3 +263,13 @@ describe('AssetInventoryComponent transaction lifecycle', () => {
     expect(component.state.phase).toBe('idle');
   });
 });
+
+describe('AssetInventoryComponent on a deployment without the inventory route', () => {
+  it('stays idle and sends no request', () => {
+    const { component, calls } = harness(() => { throw new Error('must not be called'); });
+    (component as unknown as { api: { assetReadsEnabled: () => boolean } }).api.assetReadsEnabled = () => false;
+    open(component, 'transaction', TXID);
+    expect(component.state.phase).toBe('idle');
+    expect(calls.length).toBe(0);
+  });
+});

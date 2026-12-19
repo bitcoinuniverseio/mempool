@@ -71,28 +71,53 @@ export class DataStudioRoutes {
         fail(res, e);
       }
     });
+    const DEFAULT_FIRST_PARTY_MCP_ORIGINS = [
+      'https://explorer.bitcoinuniverse.io',
+      'https://dev.explorer.bitcoinuniverse.io',
+    ];
     const originAllowed = (req: Request) => {
       const origin = req.get('Origin');
       if (!origin) return true;
       try {
         const u = new URL(origin);
-        const allowed = (process.env.UNIVERSE_DATA_MCP_ORIGINS ?? '').split(',').filter(Boolean);
-        return (
-          allowed.includes(origin) ||
-          (['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) &&
-            u.host === req.get('host') &&
-            ['http:', 'https:'].includes(u.protocol))
-        );
+        if (!['http:', 'https:'].includes(u.protocol)) return false;
+        const allowed = new Set([
+          ...DEFAULT_FIRST_PARTY_MCP_ORIGINS,
+          ...(process.env.UNIVERSE_DATA_MCP_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+        ]);
+        if (allowed.has(origin)) return true;
+        const forwardedHost = (req.get('x-forwarded-host') ?? '').split(',')[0].trim();
+        const requestHost = req.get('host') ?? '';
+        if (['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) && u.host === requestHost) {
+          return true;
+        }
+        return Boolean(forwardedHost && u.host === forwardedHost && u.protocol === 'https:');
       } catch {
         return false;
       }
     };
+    const applyAllowedOrigin = (req: Request, res: Response): void => {
+      const origin = req.get('origin');
+      if (origin) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+      }
+    };
+    app.options(prefix + 'mcp/rpc', (req, res) => {
+      if (!originAllowed(req)) return res.status(403).end();
+      applyAllowedOrigin(req, res);
+      res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+      res.status(204).end();
+    });
     app.get(prefix + 'mcp/rpc', (req, res) => {
       if (!originAllowed(req)) return res.status(403).end();
+      applyAllowedOrigin(req, res);
       res.status(405).end();
     });
     app.post(prefix + 'mcp/rpc', async (req, res) => {
       if (!originAllowed(req)) return res.status(403).json({ error: 'Origin rejected' });
+      applyAllowedOrigin(req, res);
       if (!req.accepts('application/json')) return res.status(406).end();
       const batch = Array.isArray(req.body) ? req.body : [req.body];
       if (batch.length === 0 || batch.length > 16) return res.status(400).json({ error: 'Invalid bounded batch' });

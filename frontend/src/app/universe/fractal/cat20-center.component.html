@@ -7,52 +7,50 @@
       <span class="divider">/</span>
       <span>CAT-20</span>
     </nav>
-    <h1>Fractal CAT-20 Center</h1>
+    <h1>CAT-20 tokens</h1>
     <p class="summary">
-      Covenant-enforced native tokens on Fractal Bitcoin with deterministic state transitions, minter covenants, and integer balances.
+      Tokens on Fractal Bitcoin.
     </p>
   </header>
 
   <nav class="nav-tabs">
-    <a [routerLink]="['/fractal' | relativeUrl]">Chain Overview</a>
-    <a [routerLink]="['/fractal/cat20' | relativeUrl]" class="active">CAT-20 Center</a>
+    <a [routerLink]="['/fractal' | relativeUrl]">Overview</a>
+    <a [routerLink]="['/fractal/cat20' | relativeUrl]" class="active">CAT-20</a>
   </nav>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading CAT-20 token directory...</p>
+      <p>Loading…</p>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Token Error</h2>
-      <p>The CAT-20 token or directory could not be loaded.</p>
-      <p role="alert">{{ vm.message }}</p>
+      <p role="status">Not available right now.</p>
     </div>
 
     <!-- Detail View -->
     <ng-container *ngIf="vm.kind === 'detail' && vm.selected">
       <section class="panel">
         <h2>{{ vm.selected.name }} ({{ vm.selected.symbol }})</h2>
-        <p>{{ vm.selected.observation.network }} &middot; token checkpoint #{{ vm.selected.checkpoint.height }} <span class="mono">{{ vm.selected.checkpoint.hash }}</span> &middot; observed {{ vm.selected.observation.observedAt }}</p>
-        <p>Supply is the tracker-observed exact token balance sum; supply limits and covenant state are unvalidated.</p>
+        <p>{{ vm.selected.observation.network }} &middot; updated {{ vm.selected.observation.observedAt }}</p>
+        <p class="text-muted">Supply limits are not checked.</p>
         <div class="metrics-grid">
           <div class="metric-card">
-            <span class="metric-label">Max Supply (atomic units)</span>
+            <span class="metric-label">Max supply</span>
             <span class="metric-value">{{ vm.selected.maxSupplyAtomic === null ? 'Unknown' : vm.selected.maxSupplyAtomic }}</span>
-            <span class="metric-sub">{{ vm.selected.decimals }} Decimals</span>
+            <span class="metric-sub">{{ vm.selected.decimals }} decimals</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">Observed token supply (atomic units)</span>
+            <span class="metric-label">Supply</span>
             <span class="metric-value">{{ vm.selected.circulatingSupplyAtomic }}</span>
-            <span class="metric-sub">Mint Limit (atomic units): {{ vm.selected.mintLimitAtomic === null ? 'Unknown' : vm.selected.mintLimitAtomic }}</span>
+            <span class="metric-sub">Mint limit: {{ vm.selected.mintLimitAtomic === null ? 'Unknown' : vm.selected.mintLimitAtomic }}</span>
           </div>
           <div class="metric-card">
             <span class="metric-label">Holders</span>
             <span class="metric-value">{{ vm.selected.holderCount }}</span>
-            <span class="metric-sub">{{ vm.selected.transferCount === null ? 'Unknown' : vm.selected.transferCount }} Transfers</span>
+            <span class="metric-sub">{{ vm.selected.transferCount === null ? 'Unknown' : vm.selected.transferCount }} transfers</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">Minter Covenant</span>
+            <span class="metric-label">Minter</span>
             <span class="metric-value">{{ vm.selected.minterType === null ? 'Unknown' : vm.selected.minterType }}</span>
             <span class="metric-sub">State: {{ vm.selected.state === null ? 'Unknown' : vm.selected.state }}</span>
           </div>
@@ -60,20 +58,20 @@
 
         <div style="margin-top: 1rem;">
           <p><strong>Token ID:</strong> <span class="mono">{{ vm.selected.tokenId }}</span></p>
-          <p><strong>Deploy Txid:</strong> <span class="mono">{{ vm.selected.deployTxid }}</span></p>
-          <p><strong>Deploy Height:</strong> Block #{{ vm.selected.deployHeight }}</p>
-          <p><strong>Minter Address:</strong> <span class="mono">{{ vm.selected.minterAddress === null ? 'Unknown' : vm.selected.minterAddress }}</span></p>
+          <p><strong>Created in:</strong> <span class="mono">{{ vm.selected.deployTxid }}</span></p>
+          <p><strong>Created at:</strong> Block #{{ vm.selected.deployHeight }}</p>
+          <p><strong>Minter address:</strong> <span class="mono">{{ vm.selected.minterAddress === null ? 'Unknown' : vm.selected.minterAddress }}</span></p>
         </div>
 
         <p><strong>Minter public key:</strong> <span class="mono">{{ vm.selected.minterPubKey }}</span></p>
-        <p>Holder addresses and percentage shares are unavailable; a public-key hash does not establish a spendable address.</p>
-        <p role="alert" *ngIf="vm.holderFailure">Holder projection unavailable: {{ vm.holderFailure }}</p>
-        <h3 style="margin-top: 1.5rem; font-size: 1.1rem;">Top Token Holders</h3>
+        <p class="text-muted">Holder addresses are not shown.</p>
+        <p role="alert" *ngIf="vm.holderFailure">Holders: not available right now.</p>
+        <h3 style="margin-top: 1.5rem; font-size: 1.1rem;">Top holders</h3>
         <table class="data-table" *ngIf="vm.holders?.length">
           <thead>
             <tr>
-              <th>Owner public-key hash</th>
-              <th>Balance (atomic units)</th>
+              <th>Owner key hash</th>
+              <th>Balance</th>
               <th>Share</th>
             </tr>
           </thead>
@@ -91,16 +89,16 @@
     <!-- List View -->
     <ng-container *ngIf="vm.kind === 'ready' && vm.tokens">
       <section class="panel">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Top Token Holders, scroll horizontally">
+        <div class="table-responsive" tabindex="0" role="region" aria-label="CAT-20 tokens, scroll horizontally">
 <table class="data-table">
           <thead>
             <tr>
               <th>Token ID</th>
               <th>Symbol</th>
               <th>Name</th>
-              <th>Max Supply (atomic units)</th>
+              <th>Max supply</th>
               <th>Holders</th>
-              <th>Minter Type</th>
+              <th>Minter</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -120,12 +118,11 @@
       </section>
     </ng-container>
     <section class="panel" *ngIf="vm.page">
-      <p>{{ vm.selected ? vm.holders?.length : vm.tokens?.length }} / {{ vm.page.total }} rows loaded &middot; {{ vm.page.nextCursor ? 'Partial page coverage' : 'Complete at the observed checkpoint' }}</p>
-      <p>{{ vm.page.observation.network }} &middot; checkpoint #{{ vm.page.checkpoint.height }} <span class="mono">{{ vm.page.checkpoint.hash }}</span></p>
-      <p>Tracker source {{ vm.page.trackerSourceRevision }} &middot; observed {{ vm.page.observation.observedAt }}</p>
+      <p>{{ vm.selected ? vm.holders?.length : vm.tokens?.length }} / {{ vm.page.total }} shown{{ vm.page.nextCursor ? '' : ', all loaded' }}</p>
+      <p class="text-muted">{{ vm.page.observation.network }} &middot; updated {{ vm.page.observation.observedAt }}</p>
     </section>
-    <p role="alert" *ngIf="vm.pageFailure">{{ vm.pageFailure }}</p>
-    <button type="button" class="btn btn-secondary read-action" *ngIf="vm.page?.nextCursor || vm.holderFailure || vm.pageFailure" (click)="more()" [disabled]="vm.pending || vm.restartRequired">{{ vm.pending ? 'Reading page...' : vm.pageFailure || vm.holderFailure ? 'Retry page' : 'Load more' }}</button>
+    <p role="alert" *ngIf="vm.pageFailure">Not available right now.</p>
+    <button type="button" class="btn btn-secondary read-action" *ngIf="vm.page?.nextCursor || vm.holderFailure || vm.pageFailure" (click)="more()" [disabled]="vm.pending || vm.restartRequired">{{ vm.pending ? 'Loading…' : vm.pageFailure || vm.holderFailure ? 'Try again' : 'Load more' }}</button>
     <button type="button" class="btn btn-secondary read-action" (click)="restart()" [disabled]="vm.kind === 'loading' || vm.pending">Refresh</button>
   </ng-container>
 </div>

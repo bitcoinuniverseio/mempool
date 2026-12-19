@@ -14,30 +14,29 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Bitcoin Vault Architecture Lab</h1>
-          <span class="badge bg-primary">Noncustodial Institutional Custody</span>
+          <h1 class="m-0">Bitcoin vaults</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Explore vault design templates for delayed withdrawals and recovery paths. A template does not establish consensus activation, script correctness or production readiness.
+          Vaults that delay withdrawals so theft can be stopped.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl">Consensus Proposals</a>
-          <a class="nav-link" [routerLink]="'/labs/consensus/compare' | relativeUrl">Compare Matrix</a>
-          <a class="nav-link active" [routerLink]="'/labs/vaults' | relativeUrl">Vaults Overview</a>
-          <a class="nav-link" [routerLink]="'/labs/vaults/designer' | relativeUrl">Vault Designer</a>
-          <a class="nav-link" [routerLink]="'/labs/vaults/simulate' | relativeUrl">Covenant Simulator</a>
+          <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl">Proposals</a>
+          <a class="nav-link" [routerLink]="'/labs/consensus/compare' | relativeUrl">Compare</a>
+          <a class="nav-link active" [routerLink]="'/labs/vaults' | relativeUrl">Vaults</a>
+          <a class="nav-link" [routerLink]="'/labs/vaults/designer' | relativeUrl">Designer</a>
+          <a class="nav-link" [routerLink]="'/labs/vaults/simulate' | relativeUrl">Simulator</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading vault architectural templates...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
-        {{ error }}
+      <div *ngIf="error" class="text-muted my-3">
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && templates.length > 0" class="row g-4 mb-4">
@@ -48,7 +47,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <h2 class="h5 m-0">{{ t.name }}</h2>
                 <span class="badge bg-secondary">Target: {{ t.proposal_target | uppercase }}</span>
               </div>
-              <span class="badge bg-secondary">Design template</span>
+              
             </div>
 
             <p class="small text-muted mb-3">{{ t.description }}</p>
@@ -56,14 +55,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="row g-2 mb-3">
               <div class="col-6">
                 <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Challenge Window</div>
+                  <div class="text-muted small">Wait time</div>
                   <div class="fw-bold">{{ t.recovery_delay_blocks }} blocks (~{{ (t.recovery_delay_blocks * 10 / 60).toFixed(0) }}h)</div>
                 </div>
               </div>
               <div class="col-6">
                 <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Hot Authorization Keys</div>
-                  <div class="fw-bold">{{ t.hot_key_threshold }} Key Required</div>
+                  <div class="text-muted small">Spending keys</div>
+                  <div class="fw-bold">{{ t.hot_key_threshold }} required</div>
                 </div>
               </div>
             </div>
@@ -71,7 +70,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
               <span class="small text-muted">{{ t.execution_scope }}</span>
               <a [routerLink]="'/labs/vaults/designer' | relativeUrl" [queryParams]="{proposal:t.proposal_target,delay:t.recovery_delay_blocks}" class="btn btn-sm btn-outline-primary">
-                Open in Designer
+                Open design
               </a>
             </div>
           </div>
@@ -81,11 +80,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <!-- Quick Action CTA -->
       <div class="card p-4 bg-body-tertiary border d-flex flex-row justify-content-between align-items-center">
         <div>
-          <h2 class="h5 mb-1">Create a Custom Vault State Machine</h2>
-          <div class="small text-muted">Configure hot signing keys, emergency cold recovery paths, and timelocks.</div>
+          <h2 class="h5 mb-1">Design your own vault</h2>
+          <div class="small text-muted">Pick keys, a backup key, and a wait time.</div>
         </div>
         <a [routerLink]="'/labs/vaults/designer' | relativeUrl" class="btn btn-primary">
-          Launch Vault Designer
+          Start
         </a>
       </div>
     </div>
@@ -97,8 +96,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       border-radius: 0.375rem;
     }
     .nav-link.active {
-      background-color: var(--bs-primary, #f7931a);
-      color: #fff;
+      background-color: var(--u-brand);
+      color: var(--u-brand-contrast);
     }
   `],
 })
@@ -122,7 +121,7 @@ export class VaultsOverviewComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.message || 'Failed to load vault templates';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

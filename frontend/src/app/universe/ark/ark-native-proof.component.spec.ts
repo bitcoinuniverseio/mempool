@@ -31,8 +31,8 @@ describe('Versioned native Ark proof consumer ownership', () => {
     expect(component.pending).toBe(true);requests[0].next(nativeVerdict);requests[0].complete();fixture.detectChanges();
     expect(component.pending).toBe(false);expect(component.verdict.valid).toBe(true);
     const text=fixture.nativeElement.textContent;
-    expect(text).toContain('Native proof verified within the stated scope');
-    expect(text).toContain('Unilateral exit viability: Unknown');expect(text).toContain('Whole protocol verification: Unknown');
+    expect(text).toContain('Proof verified');
+    expect(text).toContain('Exit on your own: Unknown');expect(text).toContain('Full protocol check: Unknown');
     expect(text).toContain(nativeVerdict.evidence.amountAtomic+' sats');
     expect(text).toContain(nativeVerdict.evidence.nativePsbtSha256[0]);
     expect(text).not.toContain('Exit verified');
@@ -53,7 +53,7 @@ describe('Versioned native Ark proof consumer ownership', () => {
     requests[0].error({status:503,error:{schema:'universe-ark-native-proof-verdict-v1',valid:null,stage:'unavailable-native-verifier',
       exitViable:null,protocolVerified:null,error:'Native anchor unavailable.',scope:nativeVerdict.scope}});
     fixture.detectChanges();expect(component.verdict.valid).toBeNull();expect(component.pending).toBe(false);
-    expect(fixture.nativeElement.textContent).toContain('Native verifier unavailable');
+    expect(fixture.nativeElement.textContent).toContain('Not available right now.');
     component.verify();expect(requests).toHaveLength(2);requests[1].next(nativeVerdict);requests[1].complete();
     expect(component.verdict.valid).toBe(true);
   });
@@ -61,7 +61,7 @@ describe('Versioned native Ark proof consumer ownership', () => {
     const {component,requests,fixture}=setup();component.verify();const verdict=structuredClone(nativeVerdict);
     verdict.source.profileSha256='f'.repeat(64);requests[0].next(verdict);requests[0].complete();fixture.detectChanges();
     expect(component.verdict).toBeNull();expect(component.error).toContain('source changed');
-    expect(fixture.nativeElement.textContent).not.toContain('Native proof verified within');
+    expect(fixture.nativeElement.textContent).not.toContain('Proof verified');
   });
   it('does not issue IO for hash arrays, unobserved providers or a foreign network', () => {
     const {component,state,verifyArkNativeProof$}=setup();

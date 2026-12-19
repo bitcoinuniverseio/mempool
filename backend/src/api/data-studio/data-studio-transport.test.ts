@@ -68,6 +68,12 @@ describe('actual transport contracts', () => {
       );
       expect(denied.status).toBe(403);
       expect(service.$getCatalog).not.toHaveBeenCalled();
+      const firstParty = await post(
+        { jsonrpc: '2.0', id: 11, method: 'tools/list' },
+        'https://explorer.bitcoinuniverse.io'
+      );
+      expect(firstParty.status).toBe(200);
+      expect(firstParty.headers.get('access-control-allow-origin')).toBe('https://explorer.bitcoinuniverse.io');
       const listed = await (await post({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).json();
       expect(listed.result.tools.map((t) => t.name)).toEqual(MCP_TOOLS.map((t) => t.name));
       const called = await (

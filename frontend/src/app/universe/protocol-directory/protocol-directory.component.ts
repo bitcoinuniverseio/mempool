@@ -11,6 +11,8 @@ import {
 } from '@app/universe/universe.types';
 import { SeoService } from '@app/services/seo.service';
 import { protocolCoverageView } from '../protocol-coverage';
+import { protocolLogo } from '../protocol-badge/protocol-badge.component';
+import { monogramFor } from '../protocol-strip/protocol-strip.component';
 import {
   ProtocolAvailability,
   availabilityLabel,
@@ -67,6 +69,7 @@ const FAMILY_ORDER = ['ORDINALS', 'RUNES', 'ALKANES', 'STAMPS', 'ATOMICALS', 'OP
 export class ProtocolDirectoryComponent implements OnInit {
   vm$: Observable<DirectoryViewModel>;
   skeletonRows = new Array(6);
+  statusFilter: 'all' | 'readable' | 'unavailable' = 'all';
   private retry$ = new BehaviorSubject<number>(0);
 
   constructor(
@@ -76,7 +79,7 @@ export class ProtocolDirectoryComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.seoService.setTitle('Universe Protocols');
+    this.seoService.setTitle('Protocols');
     // The registry is the page; the live source snapshot only annotates it, so
     // a failing snapshot must not blank out the directory.
     //
@@ -300,12 +303,20 @@ export class ProtocolDirectoryComponent implements OnInit {
     return availabilityLabel(availability);
   }
 
+  logoFor(protocol: ExplorerProtocolDefinition): { readonly src: string; readonly tile: 'light' | 'dark' } | null {
+    return protocolLogo(protocol.id);
+  }
+
+  monogram(protocol: ExplorerProtocolDefinition): string {
+    return monogramFor(protocol.displayName || protocol.shortName || protocol.id);
+  }
+
   availabilityClass(availability: ProtocolAvailability): string {
     switch (availability) {
       case 'available': return 'chip-live';
       case 'catching-up': return 'chip-partial';
-      case 'degraded':
-      case 'unreachable': return 'chip-blocked';
+      case 'degraded': return 'chip-partial';
+      case 'unreachable': return 'chip-unknown';
       case 'not-implemented':
       case 'unconfigured': return 'chip-unknown';
       case 'disabled': return 'chip-disabled';
@@ -391,7 +402,15 @@ export class ProtocolDirectoryComponent implements OnInit {
       parts.push($localize`:@@universe.protocols.detail-lag-unknown:Distance to the chain tip unknown`);
     }
     if (source.consecutiveFailures) {
-      parts.push($localize`:@@universe.protocols.detail-failures:${source.consecutiveFailures}:failures: checks failed in a row`);
+      if (source.consecutiveFailures === 1) {
+        parts.push($localize`:@@universe.protocols.detail-failure-single:1 check failed`);
+      } else {
+        parts.push(
+          source.consecutiveFailures === 1
+            ? $localize`:@@universe.protocols.detail-failure-one:1 check failed in a row`
+            : $localize`:@@universe.protocols.detail-failures:${source.consecutiveFailures}:failures: checks failed in a row`
+        );
+      }
     }
     return parts.length ? parts.join(' \u00b7 ') : null;
   }
@@ -422,6 +441,63 @@ export class ProtocolDirectoryComponent implements OnInit {
   onRetry(): void {
     this.universeApiService.invalidateProtocols('bitcoin');
     this.retry$.next(this.retry$.value + 1);
+  }
+
+  setStatusFilter(filter: 'all' | 'readable' | 'unavailable'): void {
+    this.statusFilter = filter;
+  }
+
+  filteredGroups(vm: DirectoryViewModel): FamilyGroup[] {
+    if (!vm.groups) {
+      return [];
+    }
+    if (this.statusFilter === 'all') {
+      return this.liveFirst(vm.groups, vm.sourcesByAuthority ?? null);
+    }
+    return this.liveFirst(vm.groups, vm.sourcesByAuthority ?? null)
+      .map((group) => ({
+        ...group,
+        protocols: group.protocols.filter((protocol) => {
+          const live = this.isLive(protocol, vm.sourcesByAuthority ?? null);
+          return this.statusFilter === 'readable' ? live : !live;
+        }),
+      }))
+      .filter((group) => group.protocols.length > 0);
+  }
+
+  /** Lower is closer to readable; a protocol with no source sorts last. */
+  private rank(protocol: ExplorerProtocolDefinition, sources: Map<string, SourceEntry> | null): number {
+    switch (this.availability(protocol, sources)) {
+      case 'available': return 0;
+      case 'catching-up': return 1;
+      case 'degraded': return 2;
+      case 'unreachable': return 3;
+      case 'unknown': return 4;
+      default: return 5;
+    }
+  }
+
+  /** Whether the tile should be demoted: nothing behind it can answer yet. */
+  isSoon(protocol: ExplorerProtocolDefinition, sources: Map<string, SourceEntry> | null): boolean {
+    return this.rank(protocol, sources) >= 5;
+  }
+
+  /**
+   * Readable protocols lead, both inside a family and across families, so the
+   * first screen is what works today. Family order breaks ties.
+   */
+  private liveFirst(groups: FamilyGroup[], sources: Map<string, SourceEntry> | null): FamilyGroup[] {
+    const ranked = groups.map((group, index) => {
+      const protocols = group.protocols
+        .map((protocol, i) => ({ protocol, i, r: this.rank(protocol, sources) }))
+        .sort((a, b) => a.r - b.r || a.i - b.i)
+        .map((entry) => entry.protocol);
+      const best = protocols.length ? this.rank(protocols[0], sources) : 9;
+      return { group: { ...group, protocols }, index, best };
+    });
+    return ranked
+      .sort((a, b) => a.best - b.best || a.index - b.index)
+      .map((entry) => entry.group);
   }
 
   trackByProtocol(index: number, protocol: ExplorerProtocolDefinition): string {

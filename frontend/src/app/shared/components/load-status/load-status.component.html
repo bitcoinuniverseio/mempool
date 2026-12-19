@@ -7,17 +7,18 @@
   </ng-container>
 
   <ng-container *ngIf="isEmpty">
-    <p class="load-status-title" i18n="load.status.empty">Nothing to show yet</p>
-    <p class="load-status-text" i18n="load.status.empty-detail">This range has no recorded data. Collection continues.</p>
+    <svg class="load-status-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <p class="load-status-title" i18n="load.status.empty">Nothing here yet</p>
   </ng-container>
 
   <ng-container *ngIf="isError">
-    <p class="load-status-title" *ngIf="label">{{ label }}</p>
-    <p class="load-status-text">{{ message }}</p>
-    <div class="load-status-actions">
-      <button type="button" class="btn btn-sm btn-primary" *ngIf="canRetry" (click)="onRetry()" i18n="load.status.retry">Retry</button>
-      <a class="btn btn-sm btn-secondary" routerLink="/status" i18n="load.status.system">System status</a>
-    </div>
+    <svg class="load-status-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .7-7.94A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v3.5M12 15.6v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <p class="load-status-title">{{ message }}</p>
+    <span class="sr-only" *ngIf="label">{{ label }}</span>
+    <button type="button" class="load-status-retry" *ngIf="canRetry" (click)="onRetry()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span i18n="load.status.retry">Retry</span>
+    </button>
   </ng-container>
 
 </div>
@@ -26,8 +27,7 @@
   <span i18n="load.status.stale">Showing the last known values.</span>
   <span class="load-status-text">{{ message }}</span>
   <span class="load-status-text" *ngIf="observedAt">
-    <ng-container i18n="load.status.stale-observed">Observed</ng-container>
-    <app-time kind="since" [time]="observedAt / 1000"></app-time>
+    <ng-container i18n="load.status.stale-observed">Observed</ng-container>:&nbsp;<app-time kind="since" [time]="observedAt / 1000"></app-time>
   </span>
   <button type="button" class="btn btn-sm btn-primary" *ngIf="canRetry" (click)="onRetry()" i18n="load.status.retry">Retry</button>
 </div>

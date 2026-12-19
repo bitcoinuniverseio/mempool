@@ -52,7 +52,10 @@
       </p>
     </div>
 
-    <button type="button" class="action" (click)="install()" i18n="universe.pwa.install.do">Install</button>
+    <div class="banner-actions">
+      <button type="button" class="action" (click)="install()" i18n="universe.pwa.install.do">Install</button>
+      <button type="button" class="action dismiss" (click)="dismissInstall()" aria-label="Dismiss install banner" i18n="universe.pwa.install.dismiss">Dismiss</button>
+    </div>
   </div>
 
 </ng-container>

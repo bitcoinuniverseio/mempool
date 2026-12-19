@@ -19,6 +19,8 @@ import { processInputSignatures, Sighash, SigInfo, SighashLabels, parseTaproot }
 import { ActivatedRoute } from '@angular/router';
 import { SighashFlag } from '@app/shared/transaction.utils';
 
+import { PqsbFeedItem, PqsbTxFundingLink, PqsbTxLookupResponse } from '@app/universe/quantum/quantum.service';
+
 @Component({
   selector: 'app-transactions-list',
   templateUrl: './transactions-list.component.html',
@@ -46,6 +48,21 @@ export class TransactionsListComponent implements OnInit, OnChanges, OnDestroy {
   @Input() blockTime: number = 0; // Used for price calculation if all the transactions are in the same block
   @Input() txPreview = false;
   @Input() forceSignaturesMode: SignaturesMode = null;
+  @Input() pqsbEvidence: PqsbTxLookupResponse | null = null;
+
+  pqsbSpendForInput(txid: string, vin: number): PqsbFeedItem | null {
+    if (!this.pqsbEvidence || this.pqsbEvidence.txid !== txid?.toLowerCase()) {
+      return null;
+    }
+    return this.pqsbEvidence.spends.find((s) => s.vin === vin) || null;
+  }
+
+  pqsbFundingForOutput(txid: string, vout: number): PqsbTxFundingLink | null {
+    if (!this.pqsbEvidence || this.pqsbEvidence.txid !== txid?.toLowerCase()) {
+      return null;
+    }
+    return this.pqsbEvidence.fundingLinks.find((f) => f.vout === vout) || null;
+  }
 
   @Output() loadMore = new EventEmitter();
 
@@ -563,6 +580,11 @@ export class TransactionsListComponent implements OnInit, OnChanges, OnDestroy {
     tx['@voutLimit'] = this.getVoutLimit(tx, true);
   }
 
+  /** Rows left that are shown rather than hidden behind "Show more": 5 at the default 12, 1 at a compact 3. */
+  get showAllSlack(): number {
+    return Math.min(5, Math.max(1, Math.floor(this.rowLimit / 2)));
+  }
+
   getVinLimit(tx: Transaction, next = false): number {
     let limit;
     if ((tx['@vinLimit'] || 0) > this.inputRowLimit) {
@@ -570,7 +592,7 @@ export class TransactionsListComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       limit = Math.min((next ? this.showMoreIncrement : this.inputRowLimit), tx.vin.length);
     }
-    if (tx.vin.length - limit <= 5) {
+    if (tx.vin.length - limit <= this.showAllSlack) {
       limit = tx.vin.length;
     }
     return limit;
@@ -583,7 +605,7 @@ export class TransactionsListComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       limit = Math.min((next ? this.showMoreIncrement : this.outputRowLimit), tx.vout.length);
     }
-    if (tx.vout.length - limit <= 5) {
+    if (tx.vout.length - limit <= this.showAllSlack) {
       limit = tx.vout.length;
     }
     return limit;

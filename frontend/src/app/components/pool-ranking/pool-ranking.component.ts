@@ -41,6 +41,7 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
   @HostBinding('attr.dir') dir = 'ltr';
 
   state: LoadState<MiningStats> = { status: 'loading' };
+  lastTotalBlockCount = 0;
 
   private retry$ = new BehaviorSubject<number>(0);
   private subscriptions: Subscription[] = [];
@@ -120,6 +121,9 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
       ).subscribe((state) => {
         this.state = state;
         if (state.status === 'data' || state.status === 'stale') {
+          if (state.value?.totalBlockCount > 0) {
+            this.lastTotalBlockCount = state.value.totalBlockCount;
+          }
           this.prepareChartOptions(state.value);
         }
         this.cd.markForCheck();
@@ -248,10 +252,35 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
     return data;
   }
 
+  /** Phones in the dashboard card: a clean donut plus a logo legend, no leader lines. */
+  get compactLegend(): boolean {
+    return this.widget && isMobile();
+  }
+
+  /** Top pools for the phone legend, largest first, with the rest folded into Other. */
+  legendPools(stats: MiningStats | null): { name: string; slug: string | null; share: number; color: string }[] {
+    if (!stats?.pools?.length) {return [];}
+    // Same colour the donut gives each slice: the pool's own, else the palette by position.
+    const top = stats.pools.slice(0, 6).map((pool, i) => ({
+      name: pool.name,
+      slug: pool.slug || null,
+      share: parseFloat(String(pool.share)) || 0,
+      color: poolsColor[pool.name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()] || poolChartColors[i % poolChartColors.length],
+    }));
+    const rest = stats.pools.slice(6).reduce((sum, pool) => sum + (parseFloat(String(pool.share)) || 0), 0);
+    if (rest > 0) {
+      top.push({ name: $localize`:@@universe.pools.other:Other`, slug: null, share: Math.round(rest * 100) / 100, color: chartChrome().axis });
+    }
+    return top;
+  }
+
   prepareChartOptions(miningStats) {
     let pieSize = ['20%', '80%']; // Desktop
     if (isMobile() && !this.widget) {
       pieSize = ['15%', '60%'];
+    }
+    if (this.compactLegend) {
+      pieSize = ['48%', '88%'];
     }
 
     this.chartOptions = {
@@ -272,11 +301,13 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
           radius: pieSize,
           data: this.generatePoolsChartSerieData(miningStats),
           labelLine: {
+            show: !this.compactLegend,
             lineStyle: {
               width: 2,
             },
           },
           label: {
+            show: !this.compactLegend,
             fontSize: 14,
             formatter: (serie) => `${serie.name === 'Binance Pool' ? 'Binance\nPool' : serie.name}`,
           },

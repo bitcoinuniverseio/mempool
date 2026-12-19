@@ -35,11 +35,11 @@ describe('Ark anchor verifier interaction', () => {
   it('renders source errors instead of retaining a verified result', () => {
     const { view } = render(throwError(() => ({ error: { error: 'Owned source unavailable' } })));
     view.componentInstance.outpoint = 'bb'.repeat(32) + ':0'; view.componentInstance.verify(); view.detectChanges();
-    expect(view.nativeElement.textContent).toContain('Owned source unavailable'); expect(view.componentInstance.result).toBeNull();
+    expect(view.nativeElement.textContent).toContain('Not available right now.'); expect(view.componentInstance.result).toBeNull();
   });
   it('rejects malformed success bodies', () => {
     const { view } = render(of({ verified: true })); view.componentInstance.verify(); view.detectChanges();
-    expect(view.nativeElement.textContent).toContain('invalid evidence'); expect(view.componentInstance.result).toBeNull();
+    expect(view.nativeElement.textContent).toContain('Not available right now.'); expect(view.componentInstance.result).toBeNull();
   });
   it('invalidates pending reads on edit and network changes and cancels on destroy', () => {
     const response = new Subject<any>(); const { view, state } = render(response);
@@ -55,6 +55,6 @@ describe('Ark anchor verifier interaction', () => {
     const { view } = render(of({ anchor_outpoint: 'bb'.repeat(32) + ':0', source: { network: 'mainnet', block_hash: 'aa'.repeat(32) },
       spend_status: 'unspent', errors: [], verification_scope: 'wrong source' }));
     view.componentInstance.outpoint = 'bb'.repeat(32) + ':0'; view.componentInstance.verify(); view.detectChanges();
-    expect(view.componentInstance.result).toBeNull(); expect(view.nativeElement.textContent).toContain('invalid evidence');
+    expect(view.componentInstance.result).toBeNull(); expect(view.nativeElement.textContent).toContain('Not available right now.');
   });
 });

@@ -44,7 +44,7 @@ describe('TCP-only public endpoint consumer', () => {
   });
   it('retains failure input for retry, accepts TCP-only success and clears projection on edits', () => {
     const { component, api } = setup(); api.performSelfCheck$.mockReturnValueOnce(throwError(() => ({ message: 'controlled unavailable' })));
-    component.runSelfCheck(); expect(component.errorMessage).toContain('controlled unavailable');
+    component.runSelfCheck(); expect(component.errorMessage).toBe('Could not check this node right now.');
     expect(component.endpointAddress).toBe('example.org'); component.runSelfCheck();
     expect(component.result?.bip324_handshake).toBeNull(); component.clearResult(); expect(component.result).toBeNull();
   });
@@ -66,7 +66,7 @@ describe('TCP-only public endpoint consumer', () => {
     expect(pending.observed).toBe(false);
     api.performSelfCheck$.mockImplementationOnce(() => { throw new Error('controlled source unavailable'); });
     expect(() => component.runSelfCheck()).not.toThrow();
-    expect(component.errorMessage).toBe('controlled source unavailable'); expect(component.probing).toBe(false);
+    expect(component.errorMessage).toBe('Could not check this node right now.'); expect(component.probing).toBe(false);
   });
 });
 

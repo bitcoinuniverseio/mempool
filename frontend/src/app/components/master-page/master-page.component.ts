@@ -1,11 +1,14 @@
-import { AfterViewInit, Component, ElementRef, OnInit, OnDestroy, Input, ViewChild } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, OnDestroy, Input, ViewChild } from '@angular/core';
+import { pageBrandFor } from '@app/universe/page-brand/page-brand';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router } from '@angular/router';
+import { NgbDropdown } from '@ng-bootstrap/ng-bootstrap';
 import { Env, StateService } from '@app/services/state.service';
-import { Observable, filter, map, merge, of, Subscription } from 'rxjs';
+import { Observable, filter, map, merge, of, Subscription, debounceTime, distinctUntilChanged, startWith } from 'rxjs';
 import { LanguageService } from '@app/services/language.service';
 import { EnterpriseService } from '@app/services/enterprise.service';
 import { NavigationService } from '@app/services/navigation.service';
 import { StorageService } from '@app/services/storage.service';
+import { ThemeService } from '@app/services/theme.service';
 import { ChainHealthService, ChainHealthState } from '@app/universe/chain-health.service';
 import { resolveChainNetwork } from '@app/universe/chain-network';
 import { healthServiceSummary, nodeHealthLabel, readHealth } from '@app/universe/multichain-explorer/chain-health';
@@ -33,12 +36,43 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() footerVisibleOverride: boolean | null = null;
 
   @ViewChild('navList') navList?: ElementRef<HTMLElement>;
+  @ViewChild('chainMenu') chainMenu?: NgbDropdown;
+
+  bookmarkCount$: Observable<number>;
+  /** True while a navigation takes longer than a blink (lazy page code, resolvers). */
+  routeLoading$: Observable<boolean>;
+  currentTheme = 'default';
+  private themeSub?: Subscription;
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.chainMenu?.close();
+  }
 
   env: Env;
   network$: Observable<string>;
   connectionState$: Observable<number>;
   navCollapsed = false;
   isMobile = window.innerWidth <= 767.98;
+
+  /** The bottom bar opens More upwards; the desktop bar opens it downwards. */
+  chainLogo(chain: ExplorerChain): string {
+    return chain === 'bitcoin' ? '/resources/universe/chains/bitcoin.svg' : `/resources/universe/chains/${chain}.png`;
+  }
+
+  get morePlacement(): string {
+    return window.innerWidth >= 992 ? 'bottom-end' : 'top-end';
+  }
+
+  /**
+   * More lights up for the pages it holds. On wide screens Portfolio has its
+   * own tab, so More stays quiet there and only one tab reads as current.
+   */
+  moreActive(linkActive: boolean): boolean {
+    if (!linkActive) {return false;}
+    const onPortfolio = this.router.url.split(/[?#]/)[0].startsWith('/portfolio');
+    return !(onPortfolio && window.innerWidth >= 992);
+  }
   officialMempoolSpace = this.stateService.env.OFFICIAL_MEMPOOL_SPACE;
   officialMempoolSpaceBuild = this.stateService.isMempoolSpaceBuild;
   urlLanguage: string;
@@ -65,13 +99,32 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     private enterpriseService: EnterpriseService,
     private navigationService: NavigationService,
     private storageService: StorageService,
+    private themeService: ThemeService,
     private router: Router,
     public health: ChainHealthService,
     private universeLocal: UniverseLocalService,
     private viewport: UniverseViewportService,
   ) { }
 
+  /** The project's own mark beside the page title, as a CSS variable on <main>. */
+  pageBrandStyle: string | null = null;
+  currentUrl = '';
+
+  private setPageBrand(url: string): void {
+    this.currentUrl = url;
+    const brand = pageBrandFor(url);
+    this.pageBrandStyle = brand ? `--u-page-brand: url('${brand.src}')` : null;
+  }
+
   ngOnInit(): void {
+    this.routeLoading$ = this.router.events.pipe(
+      filter((e) => e instanceof NavigationStart || e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError),
+      map((e) => e instanceof NavigationStart),
+      // Quick navigations never flash a loader; slow ones show it after 150ms.
+      debounceTime(150),
+      startWith(false),
+      distinctUntilChanged(),
+    );
     this.env = this.stateService.env;
     this.connectionState$ = this.stateService.connectionState$;
     this.network$ = merge(of(this.stateService.network || ''), this.stateService.networkChanged$);
@@ -96,10 +149,12 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.refreshAuth();
     this.setDropdownVisibility();
     this.activeChain = explorerChainFromUrl(this.router.url);
+    this.setPageBrand(this.router.url);
     this.routeInfo$ = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
     ).subscribe((event) => {
       this.activeChain = explorerChainFromUrl(event.urlAfterRedirects);
+      this.setPageBrand(event.urlAfterRedirects);
       this.revealActiveDestination();
     });
 
@@ -110,6 +165,22 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.chainHealth$ = this.health.state$;
     this.chainCapabilities$ = this.chainHealth$.pipe(map(state => state.capabilities));
     this.mainReady$ = mainReady(this.chainHealth$, this.stateService.isBrowser);
+    this.bookmarkCount$ = this.universeLocal.bookmarks$.pipe(map((items) => items.length));
+    this.themeSub = this.themeService.themeState$.subscribe((state) => {
+      this.currentTheme = state.theme;
+    });
+  }
+
+  cycleTheme(): void {
+    this.themeService.cycleTheme();
+  }
+
+  get themeLabel(): string {
+    switch (this.currentTheme) {
+      case 'dark': return 'Dark';
+      case 'contrast': return 'Contrast';
+      default: return 'Light';
+    }
   }
 
   setDropdownVisibility(): void {
@@ -249,7 +320,20 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   chainState(capability: ChainCapabilityEnvelope | undefined): string {
+    if (!capability) {
+      return 'Checking…';
+    }
     return nodeHealthLabel(capability);
+  }
+
+  /** Colour of the status dot: green synced, amber syncing, red down, grey unknown. */
+  chainStateTone(capability: ChainCapabilityEnvelope | undefined): 'ok' | 'warn' | 'down' | 'unknown' {
+    switch (this.chainState(capability)) {
+      case 'Synced': return 'ok';
+      case 'Syncing': return 'warn';
+      case 'Node unavailable': return 'down';
+      default: return 'unknown';
+    }
   }
 
   chainNetwork(chain: ExplorerChain): string {
@@ -299,6 +383,9 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (this.routeInfo$) {
       this.routeInfo$.unsubscribe();
+    }
+    if (this.themeSub) {
+      this.themeSub.unsubscribe();
     }
   }
 

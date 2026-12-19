@@ -4,11 +4,11 @@ import { NgbCollapseModule, NgbTypeaheadModule } from '@ng-bootstrap/ng-bootstra
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faFilter, faAngleDown, faAngleUp, faAngleRight, faAngleLeft, faBolt, faCogs, faDatabase, faExchangeAlt, faInfoCircle,
   faLink, faList, faSearch, faCaretUp, faCaretDown, faTachometerAlt, faThList, faTint, faClock, faAngleDoubleDown, faSortUp, faAngleDoubleUp, faChevronDown,
-  faFileAlt, faRedoAlt, faArrowAltCircleRight, faExternalLinkAlt, faListUl, faDownload, faQrcode, faArrowRightArrowLeft, faArrowsRotate, faCircleLeft,
+  faFileAlt, faRedoAlt, faArrowAltCircleRight, faExternalLinkAlt, faListUl, faDownload, faQrcode, faArrowRightArrowLeft, faArrowsRotate, faCircleLeft, faArrowLeft, faPlus,
   faFastForward, faWallet, faUserClock, faWrench, faUserFriends, faQuestionCircle, faHistory, faSignOutAlt, faKey, faSuitcase, faIdCardAlt, faNetworkWired, faUserCheck,
   faCircleCheck, faUserCircle, faCheck, faRocket, faScaleBalanced, faHourglassStart, faHourglassHalf, faHourglassEnd, faWandMagicSparkles, faTimeline,
   faCircleXmark, faCalendarCheck, faMoneyBillTrendUp, faRobot, faShareNodes, faCreditCard, faMicroscope, faExclamationTriangle, faLockOpen, faPaperclip, faAddressCard,
-  faMedal, faBug, faFilePdf, faPiggyBank, faLayerGroup, faHeart, faCashRegister, faCodeFork, faCode, faXmark } from '@fortawesome/free-solid-svg-icons';
+  faMedal, faBug, faFilePdf, faPiggyBank, faLayerGroup, faHeart, faCashRegister, faCodeFork, faCode, faXmark, faBook, faSliders, faCube, faImage, faCoins, faGem, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { InfiniteScrollModule } from 'ngx-infinite-scroll';
 import { MenuComponent } from '@components/menu/menu.component';
 import { PreviewTitleComponent } from '@components/master-page-preview/preview-title.component';
@@ -16,6 +16,7 @@ import { VbytesPipe } from '@app/shared/pipes/bytes-pipe/vbytes.pipe';
 import { ShortenStringPipe } from '@app/shared/pipes/shorten-string-pipe/shorten-string.pipe';
 import { CeilPipe } from '@app/shared/pipes/math-ceil/math-ceil.pipe';
 import { Hex2asciiPipe } from '@app/shared/pipes/hex2ascii/hex2ascii.pipe';
+import { ReadableTextPipe } from '@app/shared/pipes/readable-text/readable-text.pipe';
 import { Decimal2HexPipe } from '@app/shared/pipes/decimal2hex/decimal2hex.pipe';
 import { FeeRoundingPipe } from '@app/shared/pipes/fee-rounding/fee-rounding.pipe';
 import { AsmStylerPipe } from '@app/shared/pipes/asm-styler/asm-styler.pipe';
@@ -54,6 +55,7 @@ import { AmountComponent } from '@components/amount/amount.component';
 import { RouterModule } from '@angular/router';
 import { CapAddressPipe } from '@app/shared/pipes/cap-address-pipe/cap-address-pipe';
 import { StartComponent } from '@components/start/start.component';
+import { HomeHeroComponent } from '@app/universe/home-hero/home-hero.component';
 import { TransactionsListComponent } from '@components/transactions-list/transactions-list.component';
 import { BlockOverviewGraphComponent } from '@components/block-overview-graph/block-overview-graph.component';
 import { BlockOverviewTooltipComponent } from '@components/block-overview-tooltip/block-overview-tooltip.component';
@@ -155,6 +157,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     TooltipReachableDirective,
     NoSanitizePipe,
     Hex2asciiPipe,
+    ReadableTextPipe,
     AsmStylerPipe,
     AsmComponent,
     AbsolutePipe,
@@ -263,6 +266,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     BitcoinInvoiceComponent,
   ],
   imports: [
+    HomeHeroComponent,
     RelativeUrlPipe,
     CommonModule,
     RouterModule,
@@ -318,6 +322,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     ImageFallbackDirective,
     TooltipReachableDirective,
     Hex2asciiPipe,
+    ReadableTextPipe,
     AsmStylerPipe,
     AbsolutePipe,
     BytesPipe,
@@ -422,6 +427,7 @@ export class SharedModule {
   constructor(library: FaIconLibrary) {
     library.addIcons(faInfoCircle);
     library.addIcons(faClock);
+    library.addIcons(faCube, faImage, faCoins, faGem, faArrowRight);
     library.addIcons(faTachometerAlt);
     library.addIcons(faCogs);
     library.addIcons(faThList);
@@ -443,6 +449,8 @@ export class SharedModule {
     library.addIcons(faArrowAltCircleRight);
     library.addIcons(faArrowsRotate);
     library.addIcons(faCircleLeft);
+    library.addIcons(faArrowLeft);
+    library.addIcons(faPlus);
     library.addIcons(faExternalLinkAlt);
     library.addIcons(faSortUp);
     library.addIcons(faCaretUp);
@@ -499,5 +507,7 @@ export class SharedModule {
     library.addIcons(faCashRegister);
     library.addIcons(faCodeFork);
     library.addIcons(faCode);
+    library.addIcons(faBook);
+    library.addIcons(faSliders);
   }
 }

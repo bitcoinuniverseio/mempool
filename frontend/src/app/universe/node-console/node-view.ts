@@ -43,9 +43,7 @@ export function chainHealth(section: Section<ChainSection> | null): HealthLine {
   if (!isReady(section)) {
     return {
       health: 'unavailable',
-      text: section?.reason
-        ? $localize`:@@node.health.silent:This node did not describe its chain: ${section.reason}`
-        : $localize`:@@node.health.nochain:This node did not describe its chain.`,
+      text: $localize`:@@node.health.nochain:Chain status is not available right now.`,
     };
   }
   const chain = section.data;

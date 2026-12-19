@@ -13,8 +13,12 @@ fn compile(input: &str) -> Result<Value, String> {
     let descriptor = Wsh::new(ms).map_err(|_| "Cannot construct WSH descriptor")?;
     descriptor.sanity_check().map_err(|_| "Descriptor fails sanity checks")?;
     let weight = descriptor.max_weight_to_satisfy().map_err(|_| "Policy has no satisfaction")?.to_wu();
+    // For SegWit v0 P2WSH, descriptor.max_weight_to_satisfy() includes the 4 WU
+    // empty scriptSig varint plus 1 WU per witness byte, so witness bytes never
+    // exceed total satisfaction weight.
+    let witness_bytes = weight.saturating_sub(4);
     Ok(json!({"miniscript":text,"descriptor":descriptor.to_string(),"script_hex":descriptor.inner_script().to_hex_string(),
-        "max_witness_size":weight + 1,"worst_case_satisfaction_weight":weight,
+        "max_witness_size":witness_bytes,"worst_case_satisfaction_weight":weight,
         "properties":{"non_malleable":non_malleable,"timelock_safe":timelock_safe},
         "engine":"rust-miniscript 12.3.7","scope":"Concrete public-key policy compiled for Segwit v0 P2WSH; upper-bound witness sizing assumes 73-byte ECDSA signatures. No transaction or spend was executed."}))
 }

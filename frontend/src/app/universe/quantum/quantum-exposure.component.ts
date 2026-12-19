@@ -15,31 +15,32 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">UTXO Script Quantum Exposure Analysis</h1>
+          <h1 class="m-0">Coins at quantum risk</h1>
           <span class="badge bg-secondary" *ngIf="cohorts.length > 0">
-            {{ cohorts.length }} Script Cohorts Evaluated
+            {{ cohorts.length }} scripts
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Detailed cryptographic comparison of hash-protected vs public key exposed UTXO cohorts under Shor's discrete logarithm attack model.
+          Hidden keys compared with visible keys.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/quantum' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Script Cohorts</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Reveal Timeline</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Public Audit</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Migration Planner</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">Quantum-safe</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Scripts</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Timeline</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Plan</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Aggregating UTXO script cohorts...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -55,7 +56,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
             <div class="my-3">
               <div class="d-flex justify-content-between small text-muted mb-1">
-                <span>Exposed Proportion</span>
+                <span>At risk</span>
                 <span class="fw-semibold">{{ c.exposed_percentage.toFixed(1) }}%</span>
               </div>
               <div class="progress" style="height: 8px;">
@@ -66,13 +67,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="row g-2 text-center mt-2">
               <div class="col-6">
                 <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Exposed Volume</div>
+                  <div class="text-muted small">BTC at risk</div>
                   <div class="fw-semibold">{{ (c.exposed_sats / 100000000).toFixed(2) | number }} BTC</div>
                 </div>
               </div>
               <div class="col-6">
                 <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Total UTXOs</div>
+                  <div class="text-muted small">Coins</div>
                   <div class="fw-semibold">{{ c.total_utxos | number }}</div>
                 </div>
               </div>

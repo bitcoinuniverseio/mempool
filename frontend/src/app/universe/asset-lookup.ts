@@ -69,13 +69,13 @@ export function assetState$<T>(
 export function assetStatusMessage(status: AssetLookupStatus | undefined): string {
   switch (status) {
     case 'not-found':
-      return $localize`:@@universe.asset.not-found:The asset authority has no record of this, as of the block below.`;
+      return $localize`:@@universe.asset.not-found:Nothing found yet.`;
     case 'unconfigured':
-      return $localize`:@@universe.asset.unconfigured:This deployment has no asset authority configured, so protocol assets cannot be looked up.`;
+      return $localize`:@@universe.asset.unconfigured:Asset details are not available yet.`;
     case 'malformed':
-      return $localize`:@@universe.asset.malformed:The asset authority replied with something this explorer refuses to trust.`;
+      return $localize`:@@universe.asset.malformed:We could not read this right now.`;
     default:
-      return $localize`:@@universe.asset.unavailable:The asset authority could not be reached. Nothing is claimed while that is true.`;
+      return $localize`:@@universe.asset.unavailable:Asset details are not available right now.`;
   }
 }
 

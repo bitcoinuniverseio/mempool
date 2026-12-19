@@ -14,31 +14,30 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">NWC Connection URI Inspector</h1>
-          <span class="badge bg-success">Local Secret Redaction</span>
+          <h1 class="m-0">Check a Wallet Connect link</h1>
+          <span class="badge bg-success">Local only</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Inspect Nostr Wallet Connect pairing strings, parse service public keys, relay endpoints, and mask private secrets before export.
+          Read a Nostr Wallet Connect pairing string. Secrets are hidden.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">NWC Directory</a>
-          <a class="nav-link active" [routerLink]="'/payments/nwc/inspect' | relativeUrl">NWC URI Inspector</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">NWC Standards</a>
-          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL Specifications</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Lightning Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">NIP-57 Zaps</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
+          <a class="nav-link active" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
+          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
+          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
+          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Connection URI Input</h2>
 
             <div class="mb-3">
-              <label class="form-label small text-muted" for="nwc-uri-input">NWC Connection URI</label>
+              <label class="form-label small text-muted" for="nwc-uri-input">Connection link</label>
               <textarea
                 id="nwc-uri-input"
                 class="form-control font-monospace small"
@@ -47,17 +46,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 (ngModelChange)="clearResult()"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="nostr+walletconnect://<pubkey>?relay=wss%3A%2F%2F...&secret=..."
+                placeholder="Paste link (nostr+walletconnect://)"
               ></textarea>
             </div>
 
             <div class="d-flex gap-2">
               <button class="btn btn-primary" (click)="inspectUri()" [disabled]="inspecting">
                 <span *ngIf="inspecting" class="spinner-border spinner-border-sm me-1"></span>
-                Inspect URI
+                Check
               </button>
               <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Load Sample URI
+                Try an example
               </button>
             </div>
           </div>
@@ -65,35 +64,35 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Inspection Analysis</h2>
+            <h2 class="h5 mb-3">Result</h2>
 
             <div *ngIf="!report && !inspecting" class="text-center py-5 text-muted">
-              Paste an NWC pairing URI to analyze components with secret redaction.
+              Paste a link to check it. The secret is hidden.
             </div>
 
             <div *ngIf="inspecting" class="text-center py-5 text-muted">
               <div class="spinner-border text-primary mb-2"></div>
-              <div>Parsing query parameters and validating Nostr pubkeys...</div>
+              <div>Loading…</div>
             </div>
 
             <div *ngIf="report">
               <div class="alert" [ngClass]="report.valid ? 'alert-success' : 'alert-danger'">
-                <div class="fw-bold">{{ report.valid ? 'Valid NWC Connection String' : 'Invalid Connection URI' }}</div>
+                <div class="fw-bold">{{ report.valid ? 'Link looks valid' : 'Link is not valid' }}</div>
               </div>
-              <p class="small text-muted">Encryption and wallet capabilities are unknown until a signed NIP-47 info event is observed. Inspection makes no network request.</p>
+              <p class="small text-muted">Checked in your browser. We did not contact the wallet.</p>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Masked Safe URI (Secret Redacted)</div>
+                <div class="text-muted small">Link (secret hidden)</div>
                 <div class="font-monospace small text-break mt-1">{{ report.masked_uri }}</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Wallet Service Public Key</div>
+                <div class="text-muted small">Wallet key</div>
                 <div class="font-monospace small text-break mt-1">{{ report.wallet_service_pubkey }}</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Declared Relays</div>
+                <div class="text-muted small">Relays</div>
                 <ul class="list-unstyled font-monospace small mb-0 mt-1">
                   <li *ngFor="let r of report.relays">&bull; {{ r }}</li>
                 </ul>

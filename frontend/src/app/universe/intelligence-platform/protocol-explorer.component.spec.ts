@@ -30,7 +30,7 @@ describe('protocol decoder request ownership', () => {
   it('a failed request allows retry while clear removes its failure', () => {
     const failed = new Subject(), retry = new Subject(); const { c, api } = component([failed, retry]);
     c.decodeInput = '6a'; c.decodePayload(); failed.error({ message: 'controlled failure' });
-    expect(c.decodeError).toBe('controlled failure'); expect(c.decoding).toBe(false);
+    expect(c.decodeError).toBe('Not available right now.'); expect(c.decoding).toBe(false);
     c.decodePayload(); expect(api.decodeProtocolPayload$).toHaveBeenCalledTimes(2);
     expect(c.decodeError).toBeNull(); c.resetDecode(); expect(retry.observed).toBe(false);
   });

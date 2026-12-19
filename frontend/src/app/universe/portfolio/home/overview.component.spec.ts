@@ -47,4 +47,32 @@ describe('overview local-only valuation disclosure', () => {
     expect(component.quote()).toBe('USD');
     expect(component.coverageLabel()).toBe('Priced in USD');
   });
+
+  it('labels unpriced portfolios honestly without dangling quote currency or $0', () => {
+    const portfolio = emptyPortfolio('watch', 'Watch only', '2026-09-06');
+    const { component, data } = fixture({ ...portfolio, accounts: [{
+      id: 'btc1', name: 'BTC watch', kind: 'address', chain: 'bitcoin', network: 'mainnet', tags: [], createdAt: '2026-09-06',
+    }] });
+    data.update(current => ({
+      ...current,
+      aggregation: {
+        ...current.aggregation!,
+        pricedTotal: null,
+        unknownValueBucket: 'present',
+        nativeFlows: [
+          { asset: 'bitcoin', network: 'mainnet', decimals: 8, inflow: '100000000', outflow: '0', state: 'proven' },
+          { asset: 'dogecoin', network: 'mainnet', decimals: 8, inflow: '200000000', outflow: '0', state: 'partial' },
+          { asset: 'zcash', network: 'mainnet', decimals: 8, inflow: null, outflow: null, state: 'unavailable' },
+        ] as any,
+        internalTransfers: [],
+        duplicateAddresses: [],
+      },
+    }));
+    expect(component.pricedTotalLabel()).toBe('Unpriced');
+    expect(component.quote()).toBe('');
+    const labels = component.drivers().map(d => d.label);
+    expect(labels.some(l => l.startsWith('BTC '))).toBe(true);
+    expect(labels.some(l => l.startsWith('DOGE '))).toBe(true);
+    expect(labels.some(l => l.startsWith('ZEC '))).toBe(true);
+  });
 });

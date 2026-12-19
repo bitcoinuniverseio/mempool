@@ -14,32 +14,32 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   template: `
     <div class="container-xl py-4">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
+      <div class="text-muted mb-3" role="alert" *ngIf="loadError">
         {{ loadError }}
       </div>
       <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">Verify OpenTimestamps Proof (.ots)</h1>
-          <p class="text-muted mb-0">Cryptographically evaluate Merkle branching operations up to the Bitcoin Block Header Merkle Root.</p>
+          <h1 class="h2 mb-1">Check a timestamp</h1>
+          <p class="text-muted mb-0">Check a timestamp proof against Bitcoin.</p>
         </div>
-        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
+        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
 
       <div class="row g-4">
         <div class="col-lg-6">
           <div class="card p-3">
-            <h5 class="card-title mb-3">Paste .ots Proof as Base64</h5>
+            <h5 class="card-title mb-3">Paste the proof (.ots, base64)</h5>
             <div class="mb-3">
-              <label for="ots-proof" class="form-label text-muted small text-uppercase">Proof Base64 Data</label>
+              <label for="ots-proof" class="form-label text-muted small">Proof</label>
               <textarea id="ots-proof" class="form-control font-monospace" rows="8" placeholder="BAAAAAAAb3Rz..." [(ngModel)]="proofBase64" (ngModelChange)="clearVerification()"></textarea>
             </div>
             <div class="mb-3">
-              <label for="ots-digest" class="form-label">Expected file digest (optional)</label>
-              <input id="ots-digest" class="form-control font-monospace" [(ngModel)]="expectedDigest" (ngModelChange)="clearVerification()" placeholder="Hexadecimal file digest" aria-describedby="ots-digest-help">
-              <p id="ots-digest-help" class="small text-muted mt-2 mb-0">Use the same hash algorithm as the proof. Without a digest, verification checks only the proof's embedded digest.</p>
+              <label for="ots-digest" class="form-label">File hash (optional)</label>
+              <input id="ots-digest" class="form-control font-monospace" [(ngModel)]="expectedDigest" (ngModelChange)="clearVerification()" placeholder="File hash (hex)" aria-describedby="ots-digest-help">
+              <p id="ots-digest-help" class="small text-muted mt-2 mb-0">Use the same hash type as the proof.</p>
             </div>
             <button class="btn btn-primary w-100" (click)="verifyProof()" [disabled]="verifying || !proofBase64">
-              {{ verifying ? 'Verifying Bitcoin Merkle Path...' : 'Verify Cryptographic Proof' }}
+              {{ verifying ? 'Checking…' : 'Check proof' }}
             </button>
           </div>
         </div>
@@ -48,44 +48,44 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card p-4 h-100" *ngIf="verificationState" role="status" aria-live="polite">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h5 class="card-title mb-0" [class.verification-success]="verificationState === 'verified'">{{ resultHeading }}</h5>
-              <span class="badge badge-success" *ngIf="verificationState === 'verified'">BITCOIN CONFIRMED</span>
+              <span class="badge badge-success" *ngIf="verificationState === 'verified'">Confirmed</span>
             </div>
 
             <ng-container *ngIf="verificationResult as result">
-            <p *ngIf="verificationState === 'verified' && result.digest_matches === true">Provided file digest matches the proof.</p>
-            <p *ngIf="verificationState === 'verified' && result.digest_matches !== true">No file digest was supplied. File identity was not checked.</p>
-            <p *ngIf="verificationState === 'pending'">The proof is waiting for a Bitcoin attestation. A calendar receipt does not establish Bitcoin confirmation.</p>
-            <p *ngIf="verificationState === 'invalid'">The verifier rejected this proof or its requested file/network binding.</p>
-            <p *ngIf="verificationState === 'unavailable'">This proof could not be verified with the available verifier and authorities.</p>
+            <p *ngIf="verificationState === 'verified' && result.digest_matches === true">Your file hash matches the proof.</p>
+            <p *ngIf="verificationState === 'verified' && result.digest_matches !== true">No file hash given, so the file was not checked.</p>
+            <p *ngIf="verificationState === 'pending'">Waiting for Bitcoin. A calendar receipt is not a confirmation.</p>
+            <p *ngIf="verificationState === 'invalid'">This proof is not valid for this file or network.</p>
+            <p *ngIf="verificationState === 'unavailable'">Not available right now.</p>
             <p *ngFor="let notice of result.notices" class="text-muted">{{ notice }}</p>
             <p *ngFor="let error of result.errors" class="verification-warning">{{ error }}</p>
             <dl class="row mb-0" *ngIf="verificationState === 'verified'">
-              <dt class="col-sm-4 text-muted">Bitcoin Network</dt>
+              <dt class="col-sm-4 text-muted">Network</dt>
               <dd class="col-sm-8">{{ result.network }}</dd>
 
-              <dt class="col-sm-4 text-muted">Bitcoin Block Height</dt>
+              <dt class="col-sm-4 text-muted">Block</dt>
               <dd class="col-sm-8 fw-bold">{{ result.earliest_proven_block_height }}</dd>
 
-              <dt class="col-sm-4 text-muted">Block Hash</dt>
+              <dt class="col-sm-4 text-muted">Block hash</dt>
               <dd class="col-sm-8 font-monospace text-break">{{ result.bitcoin_block_hash }}</dd>
 
-              <dt class="col-sm-4 text-muted">Block Timestamp</dt>
+              <dt class="col-sm-4 text-muted">Block time</dt>
               <dd class="col-sm-8">{{ result.earliest_proven_time_utc }}</dd>
 
-              <dt class="col-sm-4 text-muted">Attestation Type</dt>
+              <dt class="col-sm-4 text-muted">Type</dt>
               <dd class="col-sm-8"><span class="badge badge-secondary">{{ result.attestation_type }}</span></dd>
 
-              <dt class="col-sm-4 text-muted">Embedded File Digest</dt>
+              <dt class="col-sm-4 text-muted">File hash</dt>
               <dd class="col-sm-8 font-monospace text-break">{{ result.file_hash_algorithm }}: {{ result.file_digest }}</dd>
 
-              <dt class="col-sm-4 text-muted">Operations Executed</dt>
+              <dt class="col-sm-4 text-muted">Steps</dt>
               <dd class="col-sm-8 font-monospace">{{ result.operation_count }} step(s)</dd>
             </dl>
             </ng-container>
           </div>
 
           <div class="card p-5 text-center h-100 d-flex justify-content-center" *ngIf="!verificationState">
-            <p class="text-muted mb-0">Paste proof base64 to execute cryptographic verification against Bitcoin block headers.</p>
+            <p class="text-muted mb-0">Paste a proof to check it.</p>
           </div>
         </div>
       </div>
@@ -136,12 +136,12 @@ export class OpenTimestampsVerifyComponent implements OnDestroy {
     if (!this.proofBase64.trim()) { return; }
     const digest = this.expectedDigest.trim().toLowerCase();
     if (digest && !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(digest)) {
-      this.loadError = 'Expected file digest must contain 40 or 64 hexadecimal characters, matching the proof hash algorithm.';
+      this.loadError = 'Enter a 40 or 64 character hexadecimal file hash.';
       return;
     }
     const network = this.stateService.network || 'mainnet';
     if (!['mainnet', 'testnet', 'testnet4', 'signet', 'regtest'].includes(network)) {
-      this.loadError = 'Select a supported Bitcoin network to verify this proof.';
+      this.loadError = 'Pick a Bitcoin network first.';
       return;
     }
     const request: TimestampVerifyRequest = { proof: this.proofBase64.trim(), network: network as TimestampNetwork, ...(digest ? { digest } : {}) };
@@ -151,7 +151,7 @@ export class OpenTimestampsVerifyComponent implements OnDestroy {
         this.verifying = false;
         if (!this.isConsistentResult(res, request)) {
           this.verificationState = 'unavailable';
-          this.loadError = 'The verifier returned an incomplete or inconsistent result. No proof was verified.';
+          this.loadError = 'Not available right now. No proof was verified.';
           return;
         }
         this.verificationResult = res;
@@ -163,7 +163,7 @@ export class OpenTimestampsVerifyComponent implements OnDestroy {
       error: err => {
         this.verificationResult = null;
         this.verificationState = err?.status === 400 && err?.error?.stage !== 'unsupported-operation' ? 'invalid' : 'unavailable';
-        this.loadError = typeof err?.error?.error === 'string' ? err.error.error : loadFailureMessage(classifyLoadFailure(err));
+        this.loadError = loadFailureMessage(classifyLoadFailure(err));
         this.verifying = false;
       },
     });

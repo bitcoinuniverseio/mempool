@@ -32,6 +32,6 @@ describe('payjoin comparison evidence lifecycle', () => {
       app.components[0].instance.result = { is_valid: false, protocol_version: 'BIP78', verification_scope: 'Comparison only', heuristics_broken: [], inputs_added_by_receiver: 1, receiver_contributed_sats: null, fee_delta_sats: null, effective_feerate_sats_vb: null, validation_messages: ['Sender output decreased.'] };
       app.components[0].changeDetectorRef.detectChanges(); return app;
     }, { document: '<html><body><app-payjoin-analyze></app-payjoin-analyze></body></html>', url: 'http://localhost/', allowedHosts: ['localhost'] });
-    expect(html).toContain('Proposal checks failed'); expect(html).not.toContain('Proposal Verified'); expect(html).toContain('Sender output decreased.');
+    expect(html).toContain('Proposal failed checks'); expect(html).not.toContain('Proposal Verified'); expect(html).toContain('Sender output decreased.');
   });
 });

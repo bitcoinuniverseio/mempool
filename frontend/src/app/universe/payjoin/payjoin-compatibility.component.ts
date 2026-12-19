@@ -14,45 +14,42 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Payjoin Ecosystem Compatibility Matrix</h1>
-          <span class="badge bg-secondary" *ngIf="catalog.length > 0">
-            {{ catalog.length }} Verified Implementations
-          </span>
+          <h1 class="m-0">Payjoin wallets</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Cross-client compatibility tracking across senders, receivers, directory proxies, and hardware signers.
+          Wallets that support Payjoin.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/payments/payjoin' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Proposal Analyzer</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Directory Observatory</a>
-          <a class="nav-link active" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Compatibility Matrix</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Interactive Playground</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Relays</a>
+          <a class="nav-link active" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Wallets</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Try it</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading ecosystem compatibility catalog...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
-        {{ error }}
+      <div *ngIf="error" class="text-muted my-3" role="status">
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && catalog.length > 0" class="card bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin Ecosystem Compatibility Matrix, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Payjoin wallets, scroll horizontally" i18n-aria-label>
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th>Software Application</th>
-                <th>Role Capability</th>
-                <th>BIP78 (v1 HTTP)</th>
-                <th>BIP77 (v2 OHTTP)</th>
-                <th>Deployment Status</th>
-                <th>Implementation Notes</th>
+                <th>Wallet</th>
+                <th>Role</th>
+                <th>Payjoin v1</th>
+                <th>Payjoin v2</th>
+                <th>Status</th>
+                <th>Notes</th>
               </tr>
             </thead>
             <tbody>
@@ -61,12 +58,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <td><span class="badge bg-secondary">{{ item.role | uppercase }}</span></td>
                 <td>
                   <span class="badge" [ngClass]="item.bip78_v1_http ? 'bg-success' : 'bg-secondary'">
-                    {{ item.bip78_v1_http ? 'Supported' : 'No' }}
+                    {{ item.bip78_v1_http ? 'Yes' : 'No' }}
                   </span>
                 </td>
                 <td>
                   <span class="badge" [ngClass]="item.bip77_v2_ohttp ? 'bg-success' : 'bg-secondary'">
-                    {{ item.bip77_v2_ohttp ? 'Supported' : 'No' }}
+                    {{ item.bip77_v2_ohttp ? 'Yes' : 'No' }}
                   </span>
                 </td>
                 <td><span class="badge bg-primary">{{ item.status | titlecase }}</span></td>
@@ -110,7 +107,7 @@ export class PayjoinCompatibilityComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.error?.error || err?.message || 'Failed to load compatibility';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

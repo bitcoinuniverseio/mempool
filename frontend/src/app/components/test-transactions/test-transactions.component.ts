@@ -72,7 +72,7 @@ export class TestTransactionsComponent implements OnInit, OnDestroy {
     try {
       txs = (this.testTxsForm.get('txs')?.value as string).split(',').map(hex => hex.trim());
       if (!txs.length || txs.some(tx => !tx || !/^(?:[a-fA-F0-9]{2})+$/.test(tx))) {
-        this.error = 'Enter complete transaction hex values';
+        this.error = 'Enter complete serialized raw transaction hex values (even-length hexadecimal, comma-separated).';
         return;
       } else if (txs.length > 25) {
         this.error = 'Exceeded maximum of 25 transactions';

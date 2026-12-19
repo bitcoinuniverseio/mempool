@@ -12,17 +12,14 @@ import { combineLatest, Observable, of, Subscription } from 'rxjs';
 import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 import { NodeSecurityApiService } from './node-security.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-export const securityError = (e: any): string =>
-  e?.error?.error ||
-  e?.message ||
-  'Owned node-security evidence is unavailable.';
+export const securityError = (_e?: any): string => 'Not available right now.';
 @Component({
   selector: 'app-node-security-evidence',
   standalone: true,
   imports: [CommonModule, RouterModule, RelativeUrlPipe],
   templateUrl: './node-security-evidence.component.html',
   styles: [
-    'nav { display:flex; flex-wrap:wrap; gap:1rem; margin:1rem 0; } nav a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; padding:0 0.5rem; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } td,dd { overflow-wrap:anywhere; }',
+    '.nav .nav-link { display:inline-flex; align-items:center; min-height:44px; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } td,dd { overflow-wrap:anywhere; }',
   ],
 })
 export class NodeSecurityEvidenceComponent implements OnInit, OnDestroy {
@@ -36,9 +33,9 @@ export class NodeSecurityEvidenceComponent implements OnInit, OnDestroy {
     ['fleet', 'Fleet'],
     ['advisories', 'Advisories'],
     ['releases', 'Releases'],
-    ['artifacts', 'Artifact verification'],
-    ['upgrade', 'Upgrade planner'],
-    ['configuration', 'Configuration example'],
+    ['artifacts', 'Files'],
+    ['upgrade', 'Upgrade'],
+    ['configuration', 'Settings'],
   ];
   constructor(
     @Inject(NodeSecurityApiService) public api: NodeSecurityApiService,

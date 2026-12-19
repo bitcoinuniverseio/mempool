@@ -302,68 +302,151 @@ tr, td, th {
 }
 
 
+// Plain relative times ("12 minutes ago") everywhere; the exact time is the
+// cell's tooltip.
+.ts-full,
+.phone-unit {
+  display: none;
+}
+
 // The phone layout.
 //
 // The stacking itself is the shared `stacks-on-phone` rule in styles.scss.
-// What is left here is the part that only this table knows: three cells were
-// built to hold a single line of a fixed-width column and have to stop doing
-// that once the column is gone.
+// On a phone each block is two lines: height and pool, then when it was mined,
+// its fees and its transaction count. Reward, size and health stay on wider
+// screens and on the block page.
 @media (max-width: 575.98px) {
-  // A block has a short, related set of readings. The shared stacked-table
-  // treatment gives every reading an entire line, which makes the recent
-  // blocks widget several screens tall. Keep the labels and values, but place
-  // independent readings beside each other on phones.
   table.stacks-on-phone tbody tr {
     display: grid;
-    gap: var(--u-space-1) var(--u-space-3);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: var(--u-space-2) 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "height pool pool"
+      "when fees txs";
+    gap: var(--u-space-2) var(--u-space-3);
+    padding: var(--u-space-3) var(--u-space-1);
+    border-radius: 10px;
+    transition: background-color 160ms ease;
+
+    &:hover {
+      background: var(--u-surface-hover);
+    }
   }
 
   table.stacks-on-phone td {
-    gap: var(--u-space-1);
     min-width: 0;
     padding: 0 !important;
   }
 
-  .pool,
-  .pool-name,
-  .reward,
-  .txs {
+  table.stacks-on-phone td.height,
+  table.stacks-on-phone td.pool,
+  table.stacks-on-phone td.timestamp {
+    &::before {
+      content: none;
+    }
+  }
+
+  // Values read on their own ("2,418 txs", "0.02 BTC"), so no repeated
+  // column label sits above every row.
+  table.stacks-on-phone td.fees,
+  table.stacks-on-phone td.txs {
+    display: block !important;
+    align-self: end;
+    text-align: right !important;
+    color: var(--u-text-secondary);
+    white-space: nowrap;
+
+    &::before {
+      content: none !important;
+    }
+  }
+
+  table.stacks-on-phone td.reward,
+  table.stacks-on-phone td.size,
+  table.stacks-on-phone td.health,
+  table.stacks-on-phone td.fee-delta {
+    display: none !important;
+  }
+
+  .height {
+    grid-area: height;
+    font-size: var(--u-text-lg);
+    font-weight: 700;
+  }
+
+  .pool {
+    grid-area: pool;
+    justify-content: flex-end !important;
     max-width: none;
-    overflow: visible;
-    padding-right: 0;
-    text-overflow: clip;
-    white-space: normal;
+    overflow: hidden;
+    white-space: nowrap;
     width: auto;
   }
 
   .pool-name {
     padding-left: var(--u-space-2);
+    max-width: none;
+    font-weight: 600;
   }
 
-  .height,
-  .pool,
-  .reward,
-  .fees,
-  .health,
-  .txs,
-  .size {
-    grid-column: auto;
+  .timestamp {
+    grid-area: when;
+    align-self: end;
+    color: var(--u-text-secondary);
   }
 
-  // The block height identifies its compact group. It should retain the
-  // shared type treatment without occupying the full row.
-  .height {
-    font-size: var(--u-text-lg);
+  .fees {
+    grid-area: fees;
   }
 
-  // The size cell is a bar with its figure printed on top, which reads as a
-  // proportion of a block rather than as a number. It keeps that, but a bar
-  // squeezed into the value half of a label-and-value line is unreadable, so
-  // it takes the room the line has.
-  .progress {
-    flex: 1 1 auto;
-    min-width: 120px;
+  .txs {
+    grid-area: txs;
+  }
+
+  .ts-full {
+    display: none;
+  }
+
+  .ts-ago,
+  .phone-unit {
+    display: inline;
+  }
+
+  .scriptmessage {
+    display: none !important;
+  }
+}
+
+// The dashboard and mining widgets have no "when" column, so the two-line
+// card above left an empty first cell and an unlabelled fee total under each
+// block. A widget block reads as one line instead: height, pool, transactions.
+@media (max-width: 575.98px) {
+  table.stacks-on-phone tbody tr:has(> td.height.widget) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "height pool txs";
+    align-items: center;
+    /* Important: upstream rows carry 0.65rem/0.7rem !important padding. */
+    padding: 0 var(--u-space-1) !important;
+  }
+
+  /* The loading reserve (inline 335px and 295px, sized for the old rows)
+     matches six 45px rows, so the card neither jumps nor leaves a gap. */
+  .container-xl.widget,
+  .container-xl.widget > div:not(.clearfix) {
+    min-height: 270px !important;
+  }
+
+  /* The height link alone sets the row: a 44px target, no extra row padding. */
+  table.stacks-on-phone tbody tr:has(> td.height.widget) > td.height.widget a {
+    line-height: 1.75rem;
+    padding-block: 0.5rem;
+  }
+
+  table.stacks-on-phone tbody tr:has(> td.height.widget) > td.fees {
+    display: none !important;
+  }
+
+  table.stacks-on-phone tbody tr:has(> td.height.widget) > td.txs {
+    align-self: center;
+    padding-left: var(--u-space-3) !important;
   }
 }

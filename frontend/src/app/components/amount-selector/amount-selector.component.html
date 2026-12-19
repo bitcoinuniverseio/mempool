@@ -3,6 +3,6 @@
     <select id="amount-select" formControlName="mode" class="custom-select custom-select-sm form-control-secondary form-control mx-auto" (change)="changeMode()">
         <option value="btc" i18n="shared.btc|BTC">BTC</option>
         <option value="sats" i18n="shared.sats">sats</option>
-        <option value="fiat" i18n="shared.fiat|Fiat">Fiat</option>
+        <option value="fiat" [disabled]="!fiatAvailable" [title]="fiatAvailable ? '' : 'Live fiat price feed is currently unavailable'">{{ fiatAvailable ? 'Fiat' : 'Fiat (unavailable)' }}</option>
     </select>
 </div>

@@ -133,6 +133,21 @@
 // equivalent: one full-size target, present only when there is something to
 // clear, and it returns focus to the field so the next identifier can be typed
 // or pasted straight away.
+.search-shortcut {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 1px 6px;
+  font-size: 0.72rem;
+  font-family: var(--u-font-mono, monospace);
+  color: var(--u-text-muted);
+  background: var(--u-surface-inset);
+  border: 1px solid var(--u-border);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
 .search-clear {
   align-items: center;
   background: none;

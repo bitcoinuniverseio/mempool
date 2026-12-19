@@ -84,7 +84,7 @@ type GroupMode = 'asset' | 'account' | 'chain' | 'protocol' | 'priced';
                   </td>
                   <td class="num">{{ session.valuesHidden() ? masked() : quantity(row.holding) }}</td>
                   <td class="num">
-                    {{ session.valuesHidden() ? masked() : (row.holding.pricedValue === null ? '-' : formatExact(row.holding.pricedValue, 'en')) }}
+                    {{ session.valuesHidden() ? masked() : (row.holding.pricedValue === null ? 'Unpriced' : formatExact(row.holding.pricedValue, 'en')) }}
                   </td>
                   <td class="num">{{ row.share }}</td>
                   <td><app-portfolio-data-state [state]="row.holding.state" /></td>
@@ -104,7 +104,7 @@ type GroupMode = 'asset' | 'account' | 'chain' | 'protocol' | 'priced';
                           }
                         </ul>
                         <p class="soft" i18n="@@universe.portfolio.holdings.deep-links">
-                          Asset details live on their protocol protocol pages - open them from the activity timeline.
+                          Asset details live on their protocol pages; open them from the activity timeline.
                         </p>
                       </div>
                     </td>
@@ -121,7 +121,7 @@ type GroupMode = 'asset' | 'account' | 'chain' | 'protocol' | 'priced';
             <li>
               <div class="card-head">
                 <strong>{{ row.holding.displayName ?? row.holding.ticker ?? shortKey(row.holding) }}</strong>
-                <span class="num">{{ session.valuesHidden() ? masked() : (row.holding.pricedValue === null ? '-' : formatExact(row.holding.pricedValue, 'en')) }}</span>
+                <span class="num">{{ session.valuesHidden() ? masked() : (row.holding.pricedValue === null ? 'Unpriced' : formatExact(row.holding.pricedValue, 'en')) }}</span>
               </div>
               <div class="card-sub">
                 <span>{{ session.valuesHidden() ? masked() : quantity(row.holding) }}</span>

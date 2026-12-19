@@ -426,6 +426,18 @@ suite can see that.
    changed. A cutover was probed once a second through the restart window and
    every request returned 200.
 
+   That probe does not hold for the explorer backend on universe-indexers-2.
+   It does not listen until the mempool cache and the RBF history restore
+   have finished. On 18 Dec 2026 the stop took 31 s, the process logged its
+   start 31 s after systemd started it, the mempool cache took 16 s, and the
+   RBF restore took 4 min 48 s. The port answered 6 min 11 s after the stop.
+   The gateway retries a refused upstream for about 11 s
+   (`RESTART_RETRY_DELAYS_MS` in `scripts/universe/gateway.mjs`), so every
+   `/api/v1/` request in that window got a 502. Listening before the RBF
+   restore would still leave about 78 s (stop, process start, cache load), so
+   a backend cutover needs a second instance that is listening before the old
+   one stops. Until then it is not zero downtime. Hold it.
+
    When the gateway does change, it restarts before the backend, and that
    order matters as soon as a release moves which upstream owns a path.
    Adopting the index did exactly that. A new gateway in front of an old
@@ -810,3 +822,13 @@ or copy a published snapshot and validate it before use.
 UTXO checkpoints require a synced coinstatsindex on the already configured owned Core node. No full-set scan fallback is started by an HTTP read. For a complete small-chain projection, an operator can set UNIVERSE_UTXO_PROJECTION_PATH to a dedicated durable file. It reconstructs from genesis on demand, preserves exact outpoints and undo across restart, and reconciles independent MuHash/count/value at the same canonical block. Worker-specific writer isolation, capacity limits and rebuild requirements apply. This bounded implementation is not a mainnet-scale index.
 
 See [UTXO Intelligence operator details](../product/UTXO-INTELLIGENCE.md) before configuring it. Missing protocol indexes and Utreexo bridges remain independent unavailable evidence sources. No production settings were changed by the candidate audit.
+
+## Espresso PQSB-SegWit indexer operations and rollback
+
+The read-only Espresso PQSB-SegWit feed (`/api/v1/intelligence/quantum/pqsb`, `/tx/:txid`, `/health`, and UI `/intelligence/quantum/pqsb`) runs inside `universe-explorer-backend.service` on Bitcoin mainnet when `DATABASE.ENABLED` is true.
+
+- **Data source:** Reads exclusively from the owned Bitcoin Core RPC (`getblockchaininfo`, `getblockhash`, `getblock(hash, 3)`), starting at mainnet block `978243`. No third-party API or external JSON index is fetched at runtime.
+- **Storage:** Persists indexed block checkpoints, verified spend events, and cursor/sync state atomically in three MariaDB tables (`intelligence_pqsb_blocks`, `intelligence_pqsb_events`, `intelligence_pqsb_state`) in `universe_explorer`.
+- **Reorg handling and restarts:** Before advancing, the indexer verifies parent block hashes against stored checkpoints. On a reorg, it atomically deletes affected blocks and spend/funding rows from the fork point upward and replays the active chain. Process restarts resume cleanly from `indexed_tip_height + 1` with idempotent upserts.
+- **Pruned nodes:** If Bitcoin Core reports `pruned=true` with `pruneheight` above the next unindexed height, the indexer records the gap note and reports `coverage.status = "incomplete"` rather than presenting partial history as complete.
+- **Feature rollback without dropping data:** Set `PQSB_INDEXER_DISABLED=true` in a systemd drop-in for `universe-explorer-backend.service` and restart only `universe-explorer-backend.service`. The indexer stops scheduling, the PQSB routes return HTTP `503` (`pqsb_indexer_disabled`), existing Explorer routes remain unaffected, and the MariaDB tables are preserved intact for later re-enablement. To roll back the full Explorer release, restore the prior backend and gateway systemd drop-ins and restart `universe-explorer-backend.service` and `universe-explorer-gateway.service`.

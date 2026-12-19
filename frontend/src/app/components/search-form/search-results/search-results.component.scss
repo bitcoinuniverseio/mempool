@@ -63,7 +63,15 @@
 }
 
 .inactive {
-  opacity: 0.2;
+  color: var(--u-text-muted);
+}
+
+.search-hint {
+  padding: 10px 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: normal;
+  color: var(--u-text-secondary);
 }
 
 .active {
@@ -78,13 +86,54 @@
   margin-right: 10px;
 }
 
+.dropdown-item:has(.kind-ico) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.kind-ico {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--u-brand) 14%, transparent);
+  color: var(--u-brand);
+  font-size: 0.85rem;
+  transition: transform 0.15s ease;
+}
+.kind-ico.kind-logo {
+  background: none;
+}
+.kind-logo img {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  object-fit: contain;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--u-border);
+}
+.dropdown-item:hover .kind-ico,
+.dropdown-item.active .kind-ico {
+  transform: scale(1.08);
+}
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .universe-kind {
-  display: inline-block;
-  min-width: 5.5rem;
+  flex: none;
   font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--u-text-muted);
+  letter-spacing: 0.04em;
+  color: var(--u-text-muted, var(--transparent-fg));
+}
+@media (prefers-reduced-motion: reduce) {
+  .kind-ico { transition: none; }
 }
 
 // The advance warning that an address page will not have data yet. It is a
@@ -94,4 +143,66 @@
   padding: 0.25rem 1rem 0.5rem;
   color: var(--u-text-muted);
   line-height: 1.3;
+}
+
+.live-answer {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: calc(100% - 1rem);
+  margin: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--u-brand-border);
+  border-radius: var(--u-radius-md);
+  background:
+    radial-gradient(120% 160% at 0% 0%, var(--u-brand-subtle), transparent 60%),
+    var(--u-surface-raised);
+  color: var(--u-text-primary);
+  text-align: left;
+  cursor: pointer;
+  animation: la-in 0.2s ease both;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover, &:focus-visible, &.active { border-color: var(--u-brand); }
+  &:hover, &:focus-visible { transform: translateY(-1px); }
+}
+@keyframes la-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .live-answer { animation: none; transition: none; } }
+.la-ico {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--u-gradient-brand);
+  color: var(--u-brand-contrast);
+}
+.la-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.la-title { font-size: var(--u-text-xs); color: var(--u-text-secondary); font-weight: var(--u-weight-semibold); }
+.la-value { font-size: 1.35rem; font-weight: var(--u-weight-bold); letter-spacing: -0.01em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.la-detail { font-size: var(--u-text-xs); color: var(--u-text-secondary); line-height: 1.35; }
+.la-go { flex: none; color: var(--u-brand); }
+
+.ask-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0 0.75rem 0.75rem;
+}
+.ask-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--u-brand-subtle);
+  color: var(--u-brand);
+  font-size: var(--u-text-sm);
+  font-weight: var(--u-weight-semibold);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  &:hover, &:focus-visible { transform: translateY(-1px); }
 }

@@ -51,6 +51,9 @@ flowchart LR
 | `/api/v1/anima` and its children | protocol overlay | status, transition events, organisms and organism history; full path segments only |
 | everything else under `/api/v1/**` | explorer backend | the inherited Bitcoin API, plus the Universe capability report |
 | `/api/internal/**` | nobody | refused with `404` at the gateway when an index is configured, so index administration never reaches the public origin |
+| `/api/docs`, `/api/docs/` | gateway | HTTP `301` redirect to `/docs/api/rest` |
+| `/llms.txt`, `/AGENTS.md`, `/openapi.json` | built frontend (static) | machine-readable read-only agent discovery, capabilities, and OpenAPI 3.1 schema (no in-app LLM inference) |
+| `/agents`, `/system-status` | built frontend | Agent & MCP Hub (read-only client config, endpoint catalog) and System Status page |
 | `/api/**` | the address index, with `/api` stripped | only when the deployment runs one; otherwise it is rewritten onto the backend's `/api/v1/` prefix |
 | everything else | the built frontend | SPA fallback to `index.html` |
 

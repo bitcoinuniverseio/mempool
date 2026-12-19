@@ -79,13 +79,16 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
       <!-- Primary region: history chart with ranges. -->
       <section class="chart-region" aria-label="Net value history">
         <div class="range-picker" role="tablist" aria-label="Chart range">
-          @for (range of ranges; track range) {
+          @for (range of ranges; track range; let idx = $index) {
             <button
               type="button"
               role="tab"
+              [attr.tabindex]="selectedRange() === range ? 0 : -1"
               [attr.aria-selected]="selectedRange() === range"
               [class.active]="selectedRange() === range"
               (click)="selectedRange.set(range)"
+              (keydown.arrowright)="stepRange($event, idx + 1)"
+              (keydown.arrowleft)="stepRange($event, idx - 1)"
             >{{ range.toUpperCase() }}</button>
           }
         </div>
@@ -142,16 +145,16 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
         <section class="panel" aria-label="UTXO health">
           <h2 i18n="@@universe.portfolio.overview.utxo-health">UTXO health</h2>
           <p class="soft">
-            <a routerLink="utxos" i18n="@@universe.portfolio.overview.open-utxo">Open the UTXO center</a>
+            <a routerLink="../utxos" i18n="@@universe.portfolio.overview.open-utxo">Open the UTXO center</a>
             <span> · </span>
-            <a routerLink="holdings" i18n="@@universe.portfolio.overview.open-holdings">Holdings</a>
+            <a routerLink="../holdings" i18n="@@universe.portfolio.overview.open-holdings">Holdings</a>
           </p>
         </section>
 
         <section class="panel" aria-label="Source confidence">
           <h2 i18n="@@universe.portfolio.overview.sources">Data confidence</h2>
           <p class="soft">
-            <a routerLink="sources" i18n="@@universe.portfolio.overview.open-sources">What every source answered</a>
+            <a routerLink="../sources" i18n="@@universe.portfolio.overview.open-sources">What every source answered</a>
           </p>
         </section>
       </div>
@@ -214,11 +217,16 @@ export class OverviewComponent {
   readonly pricedTotalLabel = computed(() => {
     if (this.localOnly()) { return '-'; }
     const total = this.aggregation()?.pricedTotal ?? null;
-    if (total === null) return '-';
+    if (total === null) return $localize`:@@universe.portfolio.overview.unpriced-value:Unpriced`;
     return formatExact(total, 'en');
   });
 
-  readonly quote = computed(() => this.localOnly() ? '' : this.aggregation()?.quoteCurrency ?? 'USD');
+  readonly quote = computed(() => {
+    if (this.localOnly()) { return ''; }
+    const total = this.aggregation()?.pricedTotal ?? null;
+    if (total === null) { return ''; }
+    return this.aggregation()?.quoteCurrency ?? 'USD';
+  });
 
   readonly state = computed(() => this.aggregation()?.state ?? 'pending');
 
@@ -276,13 +284,14 @@ export class OverviewComponent {
     if (aggregation === null) return [];
     const drivers: { label: string; value: string }[] = [];
     for (const flow of aggregation.nativeFlows ?? []) {
+      const chainTag = this.chainTicker(flow.asset);
       drivers.push({
-        label: $localize`:@@universe.portfolio.overview.driver-inflow:External inflows`,
-        value: `${flow.inflow === null ? 'Unknown' : formatExact(atomicToDisplay(flow.inflow, flow.decimals), 'en')} ${flow.asset} (${flow.network}; ${flow.state})`,
+        label: `${chainTag} ` + $localize`:@@universe.portfolio.overview.driver-inflow:External inflows`,
+        value: `${flow.inflow === null ? 'Unknown' : formatExact(atomicToDisplay(flow.inflow, flow.decimals), 'en')} ${chainTag} (${flow.network}; ${flow.state})`,
       });
       drivers.push({
-        label: $localize`:@@universe.portfolio.overview.driver-outflow:External outflows`,
-        value: `${flow.outflow === null ? 'Unknown' : formatExact(atomicToDisplay(flow.outflow, flow.decimals), 'en')} ${flow.asset} (${flow.network}; ${flow.state})`,
+        label: `${chainTag} ` + $localize`:@@universe.portfolio.overview.driver-outflow:External outflows`,
+        value: `${flow.outflow === null ? 'Unknown' : formatExact(atomicToDisplay(flow.outflow, flow.decimals), 'en')} ${chainTag} (${flow.network}; ${flow.state})`,
       });
     }
     drivers.push({
@@ -334,7 +343,25 @@ export class OverviewComponent {
     };
   });
 
+  protected stepRange(event: Event, nextIndex: number): void {
+    event.preventDefault();
+    const len = this.ranges.length;
+    const target = ((nextIndex % len) + len) % len;
+    this.selectedRange.set(this.ranges[target]);
+    const list = (event.currentTarget as HTMLElement | null)?.parentElement;
+    const buttons = list?.querySelectorAll<HTMLButtonElement>('button[role="tab"]');
+    buttons?.[target]?.focus();
+  }
+
   protected masked(): string {
     return maskedValue();
+  }
+
+  private chainTicker(raw: string): string {
+    const normalized = (raw || '').trim().toLowerCase();
+    if (normalized === 'bitcoin' || normalized === 'btc') return 'BTC';
+    if (normalized === 'dogecoin' || normalized === 'doge') return 'DOGE';
+    if (normalized === 'zcash' || normalized === 'zec') return 'ZEC';
+    return (raw || '').toUpperCase();
   }
 }
