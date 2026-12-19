@@ -85,7 +85,7 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
             </thead>
             <tbody>
               <tr *ngFor="let tmpl of overview.latest_templates">
-                <td class="fw-semibold">{{ tmpl.source_name }}</td>
+                <td class="fw-semibold"><span class="d-none d-sm-inline">{{ tmpl.source_name }}</span><span class="d-sm-none" [attr.title]="tmpl.source_name">{{ tmpl.source_type === 'core_gbt' ? 'Core' : 'Projection' }}</span></td>
                 <td class="col-wide">{{ tmpl.height | number }}</td>
                 <td>{{ tmpl.tx_count | number }}</td>
                 <td class="col-wide">{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</td>
