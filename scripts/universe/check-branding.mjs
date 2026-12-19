@@ -59,6 +59,7 @@ const ALLOWED = [
   { prefix: 'contributors/', reason: 'upstream contributor records' },
   { prefix: 'docs/legal/', reason: 'trademark and licence compliance records' },
   { prefix: 'docs/research/', reason: 'competitor research naming the competitor' },
+  { prefix: 'prompts/tasks/qa-explorer-', reason: 'independent QA reports that compare the explorer with the upstream public site by name' },
   { prefix: 'docs/operations/UPSTREAM-SYNC.md', reason: 'upstream synchronization procedure' },
   { prefix: 'docs/architecture/', reason: 'records which upstream subsystems are modified' },
   { prefix: 'scripts/universe/check-branding.mjs', reason: 'this gate lists the marks it bans' },
