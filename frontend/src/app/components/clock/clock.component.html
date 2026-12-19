@@ -39,6 +39,22 @@
       </div>
     </app-clock-face>
   </div>
+  <nav *ngIf="!hideControls" class="kiosk-bar" [class.idle]="idle" aria-label="Clock controls" i18n-aria-label="clock.controls">
+    <a class="kiosk-btn" [routerLink]="kioskUrls.home" aria-label="Back to explorer" title="Back to explorer" i18n-aria-label="clock.exit" i18n-title="clock.exit">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="kiosk-seg" role="group" aria-label="Clock mode" i18n-aria-label="clock.mode">
+      <a [routerLink]="kioskUrls.mempool" [class.active]="mode === 'mempool'" [attr.aria-current]="mode === 'mempool' ? 'page' : null" i18n="clock.mode.next">Next</a>
+      <a [routerLink]="kioskUrls.mined" [class.active]="mode === 'mined'" [attr.aria-current]="mode === 'mined' ? 'page' : null" i18n="clock.mode.mined">Mined</a>
+    </div>
+    <button *ngIf="canFullscreen" type="button" class="kiosk-btn" (click)="toggleFullscreen()" [attr.aria-label]="isFullscreen ? 'Exit full screen' : 'Full screen'" [attr.title]="isFullscreen ? 'Exit full screen' : 'Full screen'">
+      <svg *ngIf="!isFullscreen" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg *ngIf="isFullscreen" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
+    <button type="button" class="kiosk-btn" (click)="cycleTheme()" aria-label="Change theme" title="Change theme" i18n-aria-label="clock.theme" i18n-title="clock.theme">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+  </nav>
   <ng-container *ngIf="!hideStats">
     <div class="stats top left" *ngIf="priceAvailable$ | async">
       <p class="label" i18n>Price</p>

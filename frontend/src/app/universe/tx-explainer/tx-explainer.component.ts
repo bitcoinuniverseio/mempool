@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { Transaction } from '@interfaces/electrs.interface';
 
 export interface DeterministicTxExplanation {
@@ -127,7 +129,7 @@ function formatScriptTypeLabel(raw?: string): string {
 @Component({
   selector: 'app-universe-tx-explainer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .txh {
@@ -177,6 +179,16 @@ function formatScriptTypeLabel(raw?: string): string {
     }
     .txh-status.pending .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: txh-pulse 1.4s ease-in-out infinite; }
     @keyframes txh-pulse { 50% { opacity: 0.3; } }
+    .txh-speed {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      margin-left: 0.5rem; padding: 0.3rem 0.75rem;
+      border-radius: 999px; font-size: var(--u-text-sm); font-weight: 600;
+      color: var(--u-brand-contrast); background: var(--u-brand);
+      text-decoration: none; transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .txh-speed:hover { background: var(--u-brand-hover); transform: translateY(-1px); color: var(--u-brand-contrast); }
+    .txh-speed:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .txh-speed { transition: none; } }
     .txh-copy {
       flex: none; align-self: flex-start;
       display: inline-grid; place-items: center;
@@ -219,6 +231,10 @@ function formatScriptTypeLabel(raw?: string): string {
             <ng-container *ngIf="exp.kind === 'confirmed'">Confirmed · block {{ exp.blockHeight | number }}</ng-container>
             <ng-container *ngIf="exp.kind === 'pending'">Waiting for a block</ng-container>
           </span>
+          <a *ngIf="exp.kind === 'pending' && tx?.txid" class="txh-speed" [routerLink]="['/tx' | relativeUrl, tx.txid, 'bump']">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+            Speed up
+          </a>
         </div>
         <button type="button" class="txh-copy" (click)="copy(exp.plainText)"
           [attr.aria-label]="copied ? 'Summary copied' : 'Copy summary'" [attr.title]="copied ? 'Copied' : 'Copy summary'">

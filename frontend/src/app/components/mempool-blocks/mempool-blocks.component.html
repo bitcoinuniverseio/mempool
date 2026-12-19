@@ -10,7 +10,7 @@
         <div @blockEntryTrigger [@.disabled]="i > 0 || !animateEntry" [attr.data-cy]="'mempool-block-' + i" class="bitcoin-block text-center mempool-block" [class.hide-block]="count && i >= count" id="mempool-block-{{ i }}" [ngStyle]="mempoolBlockStyles[i]" [class.blink-bg]="projectedBlock.blink" [style]="blockTransformation">
           <a draggable="false" [routerLink]="[getHref(i) | relativeUrl]"
             class="blockLink" [ngClass]="{'disabled': (this.stateService.blockScrolling$ | async)}"
-            [attr.aria-label]="'Projected block ' + (i + 1)">&nbsp;</a>
+            [attr.aria-label]="'Projected block ' + (i + 1)" [attr.title]="minimal ? 'Next block ' + (i + 1) + ' · ~' + (projectedBlock.medianFee | number:'1.0-1') + ' sat/vB' : null">&nbsp;</a>
           <div class="block-body">
             <ng-container *ngIf="!minimal">
               <div [attr.data-cy]="'mempool-block-' + i + '-fees'" class="fees">

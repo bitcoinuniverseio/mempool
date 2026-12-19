@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { Subscription, combineLatest, distinctUntilChanged, startWith } from 'rxjs';
+import { Observable, Subscription, combineLatest, distinctUntilChanged, filter, of, startWith, take } from 'rxjs';
+import { Recommendedfees } from '@interfaces/websocket.interface';
 import { StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
@@ -48,6 +49,9 @@ export class BumpComponent implements OnInit, OnDestroy {
   loading = false;
 
   readonly presets = TARGET_PRESETS;
+  /** Live rates for three familiar speeds; the fastest is picked for you on arrival. */
+  speeds: { key: string; label: string; hint: string; rate: number }[] = [];
+  private feesSubscription: Subscription | null = null;
   readonly maxTarget = MAX_TARGET;
 
   private routeSubscription: Subscription | null = null;
@@ -69,11 +73,28 @@ export class BumpComponent implements OnInit, OnDestroy {
       this.txid = params.get('txid') ?? '';
       this.readQueryTarget(query.get('targetFeerate'));
     });
+    const fees$: Observable<Recommendedfees | null> = this.network.recommendedFees$ ?? of(null);
+    this.feesSubscription = fees$.pipe(filter((fees): fees is Recommendedfees => !!fees)).subscribe(fees => {
+      const speeds = [
+        { key: 'next', label: $localize`:@@mempool.bump.speed-next:Next block`, hint: $localize`:@@mempool.bump.speed-next-hint:about 10 min`, rate: fees.fastestFee },
+        { key: 'half', label: $localize`:@@mempool.bump.speed-half:Soon`, hint: $localize`:@@mempool.bump.speed-half-hint:about 30 min`, rate: fees.halfHourFee },
+        { key: 'hour', label: $localize`:@@mempool.bump.speed-hour:Within an hour`, hint: $localize`:@@mempool.bump.speed-hour-hint:about 1 hour`, rate: fees.hourFee },
+      ];
+      this.speeds = speeds.map(speed => ({ ...speed, rate: Math.min(MAX_TARGET, Math.max(1, Math.ceil(Number(speed.rate) || 1))) }));
+      this.cd.markForCheck();
+    });
+    // Smart default: with no rate in the address, aim for the next block.
+    fees$.pipe(filter(fees => !!fees), take(1)).subscribe(() => {
+      if (this.target === null && !this.error && !this.route.snapshot?.queryParamMap?.get('targetFeerate') && this.speeds[0]) {
+        this.router.navigate([], { relativeTo: this.route, queryParams: { targetFeerate: this.speeds[0].rate }, queryParamsHandling: 'merge', replaceUrl: true });
+      }
+    });
   }
 
   ngOnDestroy(): void {
     this.routeSubscription?.unsubscribe();
     this.planSubscription?.unsubscribe();
+    this.feesSubscription?.unsubscribe();
   }
 
   private readQueryTarget(raw: string | null): void {
@@ -94,6 +115,10 @@ export class BumpComponent implements OnInit, OnDestroy {
     this.targetInput = String(parsed);
     this.load();
   }
+
+  trackBySpeed(_: number, speed: { key: string }): string { return speed.key; }
+
+  isSpeedRate(rate: number): boolean { return this.speeds.some(speed => speed.rate === rate); }
 
   /** Puts the rate in the address, which is what then triggers the load. */
   choose(rate: number): void {
