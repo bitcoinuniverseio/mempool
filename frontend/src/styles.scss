@@ -1858,6 +1858,14 @@ th {
   transition: 100ms all ease-in;
 }
 
+// The block face paints its own light ink on every line (fee, amount, age),
+// which falls to under 2:1 on the gold plate. Everything on the plate takes
+// the plate's own ink instead.
+.bitcoin-block.blink-bg,
+.bitcoin-block.blink-bg * {
+  color: var(--u-special-ink) !important;
+}
+
 .page-item {
   font-family: monospace;
 }
@@ -2158,5 +2166,41 @@ h2.anchor {
   .site-search {
     flex-basis: 100%;
     order: 5;
+  }
+}
+
+// Windows High Contrast and other forced palettes drop every background and
+// box-shadow, which is how active tabs, chosen pills and block cubes were told
+// apart. In a forced palette the state moves to a system-colour border so it
+// survives whatever colours the visitor has chosen.
+@media (forced-colors: active) {
+  .primary-nav .nav-item.active > a,
+  .nav .nav-link.active,
+  .nav-pills .nav-link.active,
+  .btn-group .btn.active,
+  .btn-check:checked + .btn,
+  [aria-selected="true"],
+  [aria-current="page"],
+  [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .nav .nav-link,
+  .nav-pills .nav-link,
+  .btn {
+    border: 1px solid ButtonText;
+  }
+
+  .bitcoin-block,
+  .mempool-block {
+    border: 1px solid CanvasText;
+  }
+
+  .bitcoin-block.blink-bg {
+    border: 3px solid Highlight;
   }
 }

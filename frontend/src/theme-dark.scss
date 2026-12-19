@@ -15,3 +15,15 @@
   @include universe.universe-dark-tokens;
   @include universe.universe-legacy-bridge;
 }
+
+// ECharts 6 paints any axis label a chart leaves unset in its built-in neutral
+// greys, which are tuned for a white page and fall to about 2.6:1 here. Those
+// exact fills are re-pointed to the axis token so every chart's labels clear
+// the floor without each chart having to remember to set them.
+svg text[fill="#54555a"],
+svg text[fill="#6d6e73"],
+svg text[fill="#616266"],
+svg text[fill="#797b7f"],
+svg text[fill="#48494d"] {
+  fill: var(--u-chart-axis);
+}

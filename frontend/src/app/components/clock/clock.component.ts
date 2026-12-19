@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit, OnDestroy } from '@angular/core';
-import { Observable, Subscription, of, switchMap, tap } from 'rxjs';
+import { Observable, Subscription, combineLatest, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { BlockExtended } from '@interfaces/node-api.interface';
 import { WebsocketService } from '@app/services/websocket.service';
@@ -23,6 +23,8 @@ export class ClockComponent implements OnInit, OnDestroy {
   blocksSubscription: Subscription;
   feeEstimate$: Observable<FeeEstimateSnapshot>;
   mempoolInfo$: Observable<MempoolInfo>;
+  /** True only when this deployment has a price; the clock hides the price corner otherwise. */
+  priceAvailable$: Observable<boolean>;
   blocks: BlockExtended[] = [];
   clockSize: number = 300;
   chainWidth: number = 384;
@@ -60,6 +62,12 @@ export class ClockComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.resizeCanvas();
+    const rates$: Observable<Record<string, number> | null> = this.stateService.conversions$ ?? of(null);
+    const currency$: Observable<string> = this.stateService.fiatCurrency$ ?? of('USD');
+    this.priceAvailable$ = combineLatest([rates$, currency$]).pipe(
+      map(([rates, currency]: [Record<string, number> | null, string]) => typeof rates?.[currency] === 'number' && rates[currency] > 0),
+      distinctUntilChanged(),
+    );
     this.websocketService.want(['blocks', 'stats', 'mempool-blocks']);
 
     this.blocksSubscription = this.stateService.blocks$

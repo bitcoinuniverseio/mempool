@@ -40,7 +40,7 @@
     </app-clock-face>
   </div>
   <ng-container *ngIf="!hideStats">
-    <div class="stats top left">
+    <div class="stats top left" *ngIf="priceAvailable$ | async">
       <p class="label" i18n>Price</p>
       <p>
         <app-fiat [value]="100000000" digitsInfo="1.2-2" colorClass="white-color" unavailableLabel="Unavailable" i18n-unavailableLabel="clock.price-unavailable"></app-fiat>

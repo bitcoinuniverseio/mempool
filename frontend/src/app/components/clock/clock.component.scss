@@ -97,16 +97,19 @@
   justify-content: center;
 
   .block-height {
-    font-size: calc(0.2 * var(--clock-width));
-    padding: 0;
+    font-size: calc(0.15 * var(--clock-width));
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
     margin: 0;
     // This heading overlays the transaction map in every theme. Fixed light
     // text over a dark scrim preserves contrast even on the brightest cells.
     color: #fff;
-    background: rgba(0, 0, 0, 0.82);
-    border-radius: var(--u-radius-sm, 0.25rem);
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    border-radius: 999px;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
-    padding: calc(0.025 * var(--clock-width)) calc(0.035 * var(--clock-width));
+    padding: calc(0.03 * var(--clock-width)) calc(0.06 * var(--clock-width));
   }
 }
 
@@ -125,6 +128,14 @@
     top: 0;
     width: 100%;
     height: 100%;
+    // The dial is round: clip the transaction map to it so no square
+    // background ever shows behind the ticks.
+    clip-path: circle(41% at 50% 50%);
+
+    ::ng-deep .block-overview-graph,
+    ::ng-deep .loader-wrapper {
+      background: transparent;
+    }
   }
 
   .fader {

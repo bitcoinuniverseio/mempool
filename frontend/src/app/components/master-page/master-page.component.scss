@@ -557,6 +557,16 @@
   line-height: 1;
   white-space: nowrap;
 
+  // Five labels share the phone bar in equal columns. At 200% text size a
+  // label used to spill into its neighbour ("DashboardMining"); it now stays
+  // inside its own column and ends in an ellipsis, with the icon still there.
+  @media (max-width: 991.98px) {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   @media (min-width: 992px) {
     font-size: var(--u-text-sm);
   }
