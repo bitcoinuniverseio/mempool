@@ -37,9 +37,15 @@
 
   <p class="prompt" *ngIf="target === null && !error && !speeds.length" i18n="mempool.bump.choose-first">Pick a speed or enter a rate.</p>
 
-  <p class="loading" *ngIf="loading" role="status" i18n="mempool.bump.loading">
-    Working out both routes…
-  </p>
+  <div class="routes routes-loading" *ngIf="loading" role="status" aria-busy="true">
+    <span class="visually-hidden" i18n="mempool.bump.loading">Working out both routes…</span>
+    <div class="route route-skel" aria-hidden="true" *ngFor="let r of [0, 1]">
+      <span class="skel skel-title"></span>
+      <span class="skel skel-figure"></span>
+      <span class="skel skel-line"></span>
+      <span class="skel skel-line short"></span>
+    </div>
+  </div>
 
   <section class="estimate" *ngIf="estimate as e" role="status">
     <ng-container *ngIf="e.extraSats === 0; else needsMore">

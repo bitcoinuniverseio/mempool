@@ -133,8 +133,7 @@
 }
 
 .error,
-.prompt,
-.loading {
+.prompt {
   @include u.universe-surface;
 
   padding: 0.75rem 1rem;
@@ -309,3 +308,33 @@ section {
 .estimate-title { font-size: 1.15rem; font-weight: 700; color: var(--u-text-primary); }
 .estimate-sub { color: var(--u-text-secondary); margin-top: 2px !important; }
 .estimate-note { font-size: 0.8rem; color: var(--u-text-secondary); margin-top: 6px !important; }
+
+// The plan takes a few seconds to price both routes, so the two cards it will
+// fill appear at once, in place, rather than a line of text that then jumps.
+.route-skel {
+  display: grid;
+  gap: 0.6rem;
+  min-height: 9.5rem;
+  border-top-color: var(--u-skeleton);
+}
+
+.skel {
+  display: block;
+  height: 0.8rem;
+  border-radius: 0.4rem;
+  background: linear-gradient(90deg, var(--u-skeleton) 25%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 75%);
+  background-size: 200% 100%;
+  animation: bump-sheen 1.3s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+.skel-title { width: 40%; height: 1rem; }
+.skel-figure { width: 55%; height: 1.9rem; }
+.skel-line { width: 90%; }
+.skel-line.short { width: 60%; }
+
+@keyframes bump-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
