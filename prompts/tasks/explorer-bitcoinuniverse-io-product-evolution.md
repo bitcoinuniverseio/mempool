@@ -1369,3 +1369,17 @@ with a backend deploy (frontend no longer shows them).
 - Shared Drive to_do.md (Web App and Homepage/LandingPage) appended; read-back verified.
 - External items unchanged: backend RBF 94ae5512e blue/green on indexers-2; asset reads wait on
   backend-apis #279 to #281; PR #205 needs its required review.
+
+### Addendum, 2026-12-19 (3) (live `6294b38e9`)
+- ffa4bcdcf, 6312280fa Clock: dial on page colour, map clipped to the dial, smaller height pill,
+  price corner hidden without a price.
+- ffa4bcdcf, d1aece86b Dark and high contrast chart axis labels use --u-chart-axis (ECharts 6
+  default greys re-pointed in theme-dark.scss and theme-contrast.scss); gold special block face
+  uses --u-special-ink; forced-colours rules for active tabs, pills, nav and block cubes; phone bar
+  labels contained at 200% text.
+- bfb83e0e8 Hero example chips fade at the edge on phones.
+- a1a7103fd, 6294b38e9 "Charts" h1 on /graphs/*; clock button uses theme ink.
+- Verification: live contrast scanner (qa/cscan.mjs) 0 failures on /block/0, /graphs/mempool,
+  /mining in high contrast and dark; emulated forced-colors and 200% text screenshots checked.
+- Still open (frontend): 126 trendline, address control gap, workbench tab borders; 136 mining KPI
+  and workbench tabs at 200%; 125 remaining kiosk items.
