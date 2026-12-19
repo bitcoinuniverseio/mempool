@@ -409,3 +409,62 @@ h1 {
 }
 @keyframes genesis-in { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 @media (prefers-reduced-motion: reduce) { .genesis-note { animation: none; } }
+
+/* Phone: the block's facts read as a grid of tiles, label above value,
+   instead of a screen-long list of label/value rows. The hash spans the
+   full width because it is the one long value. */
+@media (max-width: 767.98px) {
+  .block-facts {
+    margin-bottom: 0.75rem;
+
+    tbody {
+      display: grid;
+      gap: 0.5rem;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    tr,
+    &.table-striped tbody tr:nth-of-type(odd) {
+      background: var(--u-surface-raised);
+      border: 1px solid var(--u-border);
+      border-radius: var(--u-radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      justify-content: center;
+      min-width: 0;
+      padding: 0.625rem 0.75rem;
+    }
+
+    tr:first-child {
+      align-items: center;
+      flex-direction: row;
+      grid-column: 1 / -1;
+      justify-content: space-between;
+    }
+
+    td {
+      border: 0;
+      padding: 0 !important;
+      text-align: left !important;
+      width: auto !important;
+    }
+
+    td:first-child:not([colspan]) {
+      color: var(--u-text-secondary);
+      font-size: var(--u-text-xs);
+      font-weight: var(--u-weight-semibold);
+    }
+
+    td:last-child:not([colspan]) {
+      color: var(--u-text-primary);
+      font-size: var(--u-text-base);
+      font-weight: var(--u-weight-semibold);
+      overflow-wrap: anywhere;
+    }
+
+    td[colspan] {
+      grid-column: 1 / -1;
+    }
+  }
+}
