@@ -104,6 +104,17 @@
   font-size: 0.85rem;
   transition: transform 0.15s ease;
 }
+.kind-ico.kind-logo {
+  background: none;
+}
+.kind-logo img {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  object-fit: contain;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--u-border);
+}
 .dropdown-item:hover .kind-ico,
 .dropdown-item.active .kind-ico {
   transform: scale(1.08);

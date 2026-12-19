@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@a
 import { Subscription } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { searchKindIcon } from '../search-kind-icon';
+import { PROTOCOL_LOGOS } from '@app/universe/protocol-badge/protocol-badge.component';
 import { AddressCapabilityService, AddressLookupCapability } from '@app/services/address-capability.service';
 
 @Component({
@@ -31,6 +32,13 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
   /** One glyph per result kind, so a row reads at a glance without a text label. */
   kindIcon(candidate: { kind?: string } | null | undefined): [string, string] {
     return searchKindIcon(candidate?.kind);
+  }
+
+  /** The official logo for a protocol result, so a known brand reads by its mark. */
+  protocolLogo(candidate: { universeRoute?: unknown } | null | undefined): { src: string; tile: 'light' | 'dark' } | null {
+    const route = candidate?.universeRoute;
+    if (!Array.isArray(route) || route.length !== 2 || route[0] !== '/protocols') {return null;}
+    return PROTOCOL_LOGOS[String(route[1])] ?? null;
   }
   private addressIndexSubscription: Subscription | undefined;
 

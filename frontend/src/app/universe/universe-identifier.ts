@@ -222,10 +222,14 @@ export function classifyUniverseQuery(
   push(inscriptionNumberOf(query));
   push(runeIdOf(query));
   push(satOf(lower));
-  push(brc20TickerOf(upper));
+  const protocolMatches = matchProtocols(query, protocols);
+  const ticker = brc20TickerOf(upper);
+  // A ticker that is also the start of a protocol name (ORDI, Ordinals) is most
+  // likely that name being typed, so the name leads and the token follows.
+  push(ticker && protocolMatches.some((match) => match.value !== ticker.value) ? { ...ticker, rank: 4 } : ticker);
   // Rune names are case insensitive to type but always display uppercase.
   push(runeNameOf(upper));
-  candidates.push(...matchProtocols(query, protocols));
+  candidates.push(...protocolMatches);
 
   return candidates.sort((a, b) => a.rank - b.rank);
 }

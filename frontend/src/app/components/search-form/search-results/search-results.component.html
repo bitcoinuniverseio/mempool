@@ -95,7 +95,7 @@
     <div class="card-title" *ngIf="!results.universeVerified" i18n="search.universe-quick-nav">Go to</div>
     <ng-template ngFor [ngForOf]="results.universe" let-candidate let-i="index">
       <button (click)="clickItem(universeOffset + i)" [class.active]="(universeOffset + i) === activeIdx" type="button" role="option" class="dropdown-item">
-        <span class="kind-ico" aria-hidden="true"><fa-icon [icon]="kindIcon(candidate)" [fixedWidth]="true"></fa-icon></span><span class="label"><ngb-highlight [result]="candidate.label" [term]="results.searchText"></ngb-highlight></span><span class="universe-kind">{{ candidate.kindLabel }}</span>
+        <span class="kind-ico" aria-hidden="true" *ngIf="!protocolLogo(candidate)"><fa-icon [icon]="kindIcon(candidate)" [fixedWidth]="true"></fa-icon></span><span class="kind-ico kind-logo" aria-hidden="true" *ngIf="protocolLogo(candidate) as logo"><img [src]="logo.src" [ngClass]="'u-logo-tile-' + logo.tile" alt="" loading="lazy" width="30" height="30"></span><span class="label"><ngb-highlight [result]="candidate.label" [term]="results.searchText"></ngb-highlight></span><span class="universe-kind">{{ candidate.kindLabel }}</span>
       </button>
     </ng-template>
   </ng-template>
@@ -103,7 +103,7 @@
     <div class="card-title" i18n="search.universe-recent">Recent</div>
     <ng-template ngFor [ngForOf]="results.universeRecent" let-candidate let-i="index">
       <button (click)="clickItem(universeRecentOffset + i)" [class.active]="(universeRecentOffset + i) === activeIdx" type="button" role="option" class="dropdown-item">
-        <span class="kind-ico" aria-hidden="true"><fa-icon [icon]="kindIcon(candidate)" [fixedWidth]="true"></fa-icon></span><span class="label">{{ candidate.label }}</span><span class="universe-kind">{{ candidate.kindLabel }}</span>
+        <span class="kind-ico" aria-hidden="true" *ngIf="!protocolLogo(candidate)"><fa-icon [icon]="kindIcon(candidate)" [fixedWidth]="true"></fa-icon></span><span class="kind-ico kind-logo" aria-hidden="true" *ngIf="protocolLogo(candidate) as logo"><img [src]="logo.src" [ngClass]="'u-logo-tile-' + logo.tile" alt="" loading="lazy" width="30" height="30"></span><span class="label">{{ candidate.label }}</span><span class="universe-kind">{{ candidate.kindLabel }}</span>
       </button>
     </ng-template>
   </ng-template>
@@ -111,7 +111,7 @@
     <div class="card-title" i18n="search.universe-examples">Popular</div>
     <ng-template ngFor [ngForOf]="results.universeExamples" let-candidate let-i="index">
       <button (click)="clickItem(universeExamplesOffset + i)" [class.active]="(universeExamplesOffset + i) === activeIdx" type="button" role="option" class="dropdown-item">
-        <span class="kind-ico" aria-hidden="true"><fa-icon [icon]="kindIcon(candidate)" [fixedWidth]="true"></fa-icon></span><span class="label">{{ candidate.label }}</span><span class="universe-kind">{{ candidate.kindLabel }}</span>
+        <span class="kind-ico" aria-hidden="true" *ngIf="!protocolLogo(candidate)"><fa-icon [icon]="kindIcon(candidate)" [fixedWidth]="true"></fa-icon></span><span class="kind-ico kind-logo" aria-hidden="true" *ngIf="protocolLogo(candidate) as logo"><img [src]="logo.src" [ngClass]="'u-logo-tile-' + logo.tile" alt="" loading="lazy" width="30" height="30"></span><span class="label">{{ candidate.label }}</span><span class="universe-kind">{{ candidate.kindLabel }}</span>
       </button>
     </ng-template>
   </ng-template>

@@ -188,7 +188,7 @@
           <span class="nav-label" i18n="master-page.nav-docs">Docs</span>
         </a>
       </li>
-      <li class="nav-item nav-item-more" routerLinkActive="active" ngbDropdown [placement]="morePlacement">
+      <li class="nav-item nav-item-more" routerLinkActive #moreLinks="routerLinkActive" [class.active]="moreActive(moreLinks.isActive)" ngbDropdown [placement]="morePlacement">
         <button type="button" class="nav-link" ngbDropdownToggle aria-label="More sections">
           <span class="nav-icon"><app-svg-images name="nav-cubes" width="21.59" height="100%"></app-svg-images></span>
           <span class="nav-label" i18n="@@universe.nav.more">More</span>

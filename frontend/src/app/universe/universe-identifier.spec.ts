@@ -77,6 +77,11 @@ describe('classifyUniverseQuery', () => {
     expect(ordi[0]).toMatchObject({ kind: 'protocol', value: 'brc20', route: ['/protocols', 'brc20'] });
   });
 
+  it('puts a protocol name being typed ahead of a BRC-20 ticker with the same letters', () => {
+    const ordi = classifyUniverseQuery('ordi', PROTOCOLS);
+    expect(ordi.map((c) => c.value)).toEqual(['ordinals', 'brc20']);
+  });
+
   it('recognises a rune id at or after block 840000 and routes lower block:tx pairs to alkanes', () => {
     const [candidate] = classifyUniverseQuery('840000:1');
     expect(candidate.kind).toBe('rune-id');

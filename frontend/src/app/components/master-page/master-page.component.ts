@@ -62,6 +62,16 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   get morePlacement(): string {
     return window.innerWidth >= 992 ? 'bottom-end' : 'top-end';
   }
+
+  /**
+   * More lights up for the pages it holds. On wide screens Portfolio has its
+   * own tab, so More stays quiet there and only one tab reads as current.
+   */
+  moreActive(linkActive: boolean): boolean {
+    if (!linkActive) {return false;}
+    const onPortfolio = this.router.url.split(/[?#]/)[0].startsWith('/portfolio');
+    return !(onPortfolio && window.innerWidth >= 992);
+  }
   officialMempoolSpace = this.stateService.env.OFFICIAL_MEMPOOL_SPACE;
   officialMempoolSpaceBuild = this.stateService.isMempoolSpaceBuild;
   urlLanguage: string;
