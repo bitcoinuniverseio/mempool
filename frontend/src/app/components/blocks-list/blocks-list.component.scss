@@ -428,6 +428,13 @@ tr, td, th {
     padding: 0 var(--u-space-1) !important;
   }
 
+  /* The loading reserve (inline 335px and 295px, sized for the old rows)
+     matches six 45px rows, so the card neither jumps nor leaves a gap. */
+  .container-xl.widget,
+  .container-xl.widget > div:not(.clearfix) {
+    min-height: 270px !important;
+  }
+
   /* The height link alone sets the row: a 44px target, no extra row padding. */
   table.stacks-on-phone tbody tr:has(> td.height.widget) > td.height.widget a {
     line-height: 1.75rem;
