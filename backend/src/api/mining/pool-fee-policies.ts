@@ -54,7 +54,9 @@ export interface PoolFeePolicyReport {
 
 /** Wilson 95% binomial confidence interval for k successes in n trials. */
 export function wilsonInterval95(k: number, n: number): [number, number] {
-  if (n <= 0) return [0, 1];
+  if (n <= 0) {
+    return [0, 1];
+  }
   const z = 1.959963984540054;
   const z2 = z * z;
   const p = Math.min(1, Math.max(0, k / n));
@@ -163,9 +165,13 @@ export function aggregatePoolFeePolicies(
     let weightedAccept = 0;
     let contributingPools = 0;
     for (const pool of pools) {
-      if (pool.suppressed) continue;
+      if (pool.suppressed) {
+        continue;
+      }
       const obs = pool.tiers.find((t) => t.tierSatVb === tierSatVb);
-      if (!obs || obs.acceptanceShare === null) continue;
+      if (!obs || obs.acceptanceShare === null) {
+        continue;
+      }
       contributingPools += 1;
       weightedAccept += pool.hashShare * obs.acceptanceShare;
     }
@@ -216,13 +222,8 @@ export async function computePoolFeePolicies(
     WHERE b.stale = 0
     ORDER BY b.height DESC
     LIMIT ?`;
-  let rows: unknown = [];
-  try {
-    const result = await DB.query(query, [windowBlocks]);
-    rows = Array.isArray(result) ? result[0] : [];
-  } catch (err) {
-    throw err;
-  }
+  const result = await DB.query(query, [windowBlocks]);
+  const rows: unknown = Array.isArray(result) ? result[0] : [];
   const normalized: RawPoolBlockFeeRow[] = Array.isArray(rows)
     ? rows.map((raw) => {
         const row = raw as Record<string, unknown>;
