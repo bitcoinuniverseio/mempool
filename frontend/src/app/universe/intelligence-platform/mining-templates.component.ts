@@ -66,8 +66,8 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
         </div>
         <div class="card-body">
           <p>Newest {{ overview.latest_templates.length }} of {{ overview.candidate_templates_count }}.</p>
-          <label for="templateA">Template A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ t.source_name }} · block {{ t.height }} · {{ clock(t.observed_at_utc) }}</option></select>
-          <label for="templateB">Template B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ t.source_name }} · block {{ t.height }} · {{ clock(t.observed_at_utc) }}</option></select>
+          <div class="tmpl-pick"><div><label for="templateA" class="form-label">Template A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }} · block {{ t.height }} · {{ t.source_name }}</option></select></div>
+          <div><label for="templateB" class="form-label">Template B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }} · block {{ t.height }} · {{ t.source_name }}</option></select></div></div>
           <p *ngIf="diffError" role="alert">{{ diffError }}</p>
         </div>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Collected mining templates">
@@ -75,9 +75,9 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
             <thead>
               <tr>
                 <th>Source</th>
-                <th>Block</th>
+                <th class="col-wide">Block</th>
                 <th>Transactions</th>
-                <th>Weight</th>
+                <th class="col-wide">Weight</th>
                 <th>Fees</th>
                 <th>Seen</th>
                 <th><span class="visually-hidden">Details</span></th>
@@ -86,9 +86,9 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
             <tbody>
               <tr *ngFor="let tmpl of overview.latest_templates">
                 <td class="fw-semibold">{{ tmpl.source_name }}</td>
-                <td>{{ tmpl.height | number }}</td>
+                <td class="col-wide">{{ tmpl.height | number }}</td>
                 <td>{{ tmpl.tx_count | number }}</td>
-                <td>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</td>
+                <td class="col-wide">{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</td>
                 <td>{{ formatFees(tmpl.total_fees_sats) }}</td>
                 <td [attr.title]="tmpl.observed_at_utc">{{ ago(tmpl.observed_at_utc) }}</td>
                 <td class="tmpl-more">
@@ -96,6 +96,8 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
                     <summary>More</summary>
                     <dl class="small mb-0">
                       <dt>Template</dt><dd class="font-monospace text-break">{{ tmpl.template_id }}</dd>
+                      <dt>Block</dt><dd>{{ tmpl.height | number }}</dd>
+                      <dt>Weight</dt><dd>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</dd>
                       <dt>Listed</dt><dd>{{ tmpl.txids.length | number }} of {{ tmpl.tx_count | number }}</dd>
                       <dt>Fingerprint</dt><dd class="font-monospace text-break">{{ tmpl.fingerprint_hash | slice:0:16 }}…</dd>
                       <dt>Parent block</dt><dd class="font-monospace text-break">{{ tmpl.prev_block_hash }}</dd>
@@ -150,6 +152,8 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
     </div>
   `,
   styles: [`
+    @media (max-width: 575.98px) { .col-wide { display: none; } .tmpl-more dl { min-width: 12rem; } }
+    .tmpl-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--u-space-3); }
     .tmpl-more summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: var(--u-text-sm); white-space: nowrap; }
     .tmpl-more dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--u-space-2); margin-top: var(--u-space-2); min-width: 16rem; }
     .tmpl-more dt { font-weight: 600; color: var(--u-text-secondary); }

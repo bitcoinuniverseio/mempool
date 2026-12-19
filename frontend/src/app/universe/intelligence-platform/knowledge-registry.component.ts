@@ -53,9 +53,9 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Type</th>
+                <th class="col-type">Type</th>
                 <th>Confidence</th>
-                <th>Source</th>
+                <th class="col-source">Source</th>
                 <th><span class="visually-hidden">Action</span></th>
               </tr>
             </thead>
@@ -68,15 +68,16 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
                     <span *ngIf="label.status !== 'verified'" class="label-status">{{ label.status | titlecase }}</span>
                   </div>
                   <div *ngIf="!isInternalId(label.entity_id)" class="font-monospace small text-muted text-break">{{ label.entity_id }}</div>
+                  <div class="label-type-sub small text-muted">{{ humanise(label.category) }}</div>
                 </td>
-                <td><span class="label-chip">{{ humanise(label.category) }}</span></td>
+                <td class="col-type"><span class="label-chip">{{ humanise(label.category) }}</span></td>
                 <td>
                   <div class="label-confidence" [attr.aria-label]="'Confidence ' + (label.confidence_score * 100).toFixed(0) + '%'">
                     <span class="meter"><span [style.width.%]="label.confidence_score * 100"></span></span>
                     <span class="small">{{ (label.confidence_score * 100).toFixed(0) }}%</span>
                   </div>
                 </td>
-                <td class="small">
+                <td class="small col-source">
                   <span *ngIf="label.evidence?.length > 0">{{ humanise(label.evidence[0].evidence_type) }}</span>
                   <span *ngIf="!label.evidence || label.evidence.length === 0" class="text-muted">None</span>
                 </td>
@@ -171,6 +172,13 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
     }
     .label-confidence { display: flex; align-items: center; gap: var(--u-space-2); min-width: 7rem; }
     .meter { flex: 1; height: 6px; border-radius: 999px; background: var(--u-surface-inset); overflow: hidden; max-width: 5rem; }
+    .label-type-sub { display: none; }
+    @media (max-width: 575.98px) {
+      .col-type, .col-source { display: none; }
+      .label-type-sub { display: block; }
+      .label-confidence { min-width: 0; }
+      .meter { display: none; }
+    }
     .meter > span { display: block; height: 100%; background: var(--u-state-proven); border-radius: inherit; }
   `],
 })
