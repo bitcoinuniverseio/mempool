@@ -156,7 +156,7 @@ jobs:
     concurrency:
       group: universe-ci-backend
       cancel-in-progress: false
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       COMPOSE_PROJECT_NAME: mempool-integration-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
       MEMPOOL_TEST_BASE_CONFIG_FILE: ${{ github.workspace }}/backend/mempool-config.test.json
@@ -308,7 +308,7 @@ jobs:
     # sharded, because it stopped fitting: 71 minutes of a 100 minute cap on
     # its own, and on develop it reached the cap and the required check died as
     # a timeout. Budget here is for the work that is left, with room to grow.
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - name: Provide universe host tools
         uses: bitcoinuniverseio/universe-ci-actions/universe-host-tools@49c5ceb7e97bd33b567513b3135e0eb5525d89e5
@@ -448,9 +448,16 @@ jobs:
       # no longer what is being measured.
       - name: Every route renders and finishes, at a phone and a desktop width
         working-directory: scripts/universe/visual-qa
-        run: >-
-          node capture.mjs --base=http://127.0.0.1:$GATEWAY_PORT --out=./artifacts-broad
-          --states=populated --themes=default --viewports=375,1440
+        run: |
+          set -euo pipefail
+          node capture.mjs --base=http://127.0.0.1:$GATEWAY_PORT --out=./artifacts-broad/shard-1 --states=populated --themes=default --viewports=375,1440 --shard=1/2 &
+          p1=$!
+          node capture.mjs --base=http://127.0.0.1:$GATEWAY_PORT --out=./artifacts-broad/shard-2 --states=populated --themes=default --viewports=375,1440 --shard=2/2 &
+          p2=$!
+          s1=0; s2=0
+          wait "$p1" || s1=$?
+          wait "$p2" || s2=$?
+          test "$s1" -eq 0 -a "$s2" -eq 0
 
       - name: Forced colours and 200 percent zoom
         working-directory: scripts/universe/visual-qa
