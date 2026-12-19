@@ -98,9 +98,14 @@ export class FixtureRouter {
       this.register({ method: 'GET', path, response: data });
     }
 
-    // 3. Chain fixtures
+    // 3. Chain fixtures. An `__entry` wrapper carries its own status and
+    // content type, for the one non-JSON answer here (an inscription thumbnail).
     for (const [path, data] of Object.entries(chainFixtures)) {
-      this.register({ method: 'GET', path, response: data });
+      if (data && typeof data === 'object' && data.__entry === true) {
+        this.register({ method: 'GET', path, status: data.status, contentType: data.contentType, response: data.response });
+      } else {
+        this.register({ method: 'GET', path, response: data });
+      }
     }
 
     // 4. Asset fixtures

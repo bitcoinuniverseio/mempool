@@ -491,7 +491,7 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
       return route.fulfill({
         status: handled.status,
         contentType: handled.contentType,
-        body: typeof handled.response === 'string' ? handled.response : JSON.stringify(handled.response),
+        body: typeof handled.response === 'string' || Buffer.isBuffer(handled.response) ? handled.response : JSON.stringify(handled.response),
       });
     }
 
