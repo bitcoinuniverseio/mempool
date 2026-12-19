@@ -595,7 +595,10 @@
 }
 
 .cd-height {
+  align-items: center;
   color: var(--u-brand);
+  display: inline-flex;
+  min-height: var(--u-touch-target);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   text-decoration: none;

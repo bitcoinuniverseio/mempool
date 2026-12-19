@@ -79,7 +79,7 @@
     </dl>
 
     <!-- Protocol breakdown -->
-    <div class="table-scroll" *ngIf="breakdown(s).length">
+    <div class="table-scroll" data-scroll-region *ngIf="breakdown(s).length">
       <table class="table table-borderless table-sm breakdown">
         <caption i18n="universe.block-assets.breakdown.caption">Activity by protocol</caption>
         <thead>
@@ -165,7 +165,7 @@
     </form>
 
     <!-- Asset activity -->
-    <div class="table-scroll" *ngIf="events.length">
+    <div class="table-scroll" data-scroll-region *ngIf="events.length">
       <table class="table table-borderless table-sm activity">
         <caption i18n="universe.block-assets.activity.caption">
           Showing {{ count('' + events.length) }} of {{ count(eventsTotal) }} records

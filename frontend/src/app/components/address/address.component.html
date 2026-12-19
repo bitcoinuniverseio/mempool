@@ -187,7 +187,7 @@
       <app-utxo-reconstruction [address]="address.address" [nativeSourceState]="utxoSourceState"></app-utxo-reconstruction>
     </details>
 
-    <p class="universe-portfolio-link" *ngIf="network === '' && chainStats.funded_txo_sum === undefined">
+    <p class="universe-portfolio-link" *ngIf="network === ''">
       <a [routerLink]="['/portfolio', 'bitcoin', 'mainnet', addressString]" i18n="address.open-portfolio">
         Open the full portfolio for this address
       </a>

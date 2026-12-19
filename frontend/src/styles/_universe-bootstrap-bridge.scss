@@ -296,8 +296,10 @@
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
     &.btn-sm {
-      min-height: 36px;
       padding: 0.3rem 0.95rem;
+
+      // Desktop only: touch layouts take the 44px floor in styles.scss.
+      @media (pointer: fine) and (min-width: 992px) { min-height: 36px; }
     }
 
     &:hover,
@@ -502,8 +504,11 @@
       color: var(--u-brand);
       font-variant-numeric: tabular-nums;
       font-weight: 600;
-      min-width: 40px;
       text-align: center;
+
+      // Desktop only: touch layouts take the 44px floor in styles.scss.
+      @media (pointer: fine) and (min-width: 992px) { min-width: 40px; }
+
       text-decoration: none;
 
       &:hover {

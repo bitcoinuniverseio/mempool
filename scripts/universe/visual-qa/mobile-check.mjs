@@ -608,13 +608,15 @@ async function mobileProbe(floors) {
         // right edge is a bar that disagrees with the page about where the
         // visitor is.
         activeVisible: (() => {
-          const active = navList.querySelector('.nav-item.active');
+          // A destination folded into More is display:none and measures as a
+          // zero box at the origin; the visible active item is what the bar says.
+          const active = Array.from(navList.querySelectorAll('.nav-item.active')).find((el) => el.getClientRects().length > 0);
           if (!active) return null;
           const a = active.getBoundingClientRect();
           const l = navList.getBoundingClientRect();
           return a.left >= l.left - 1 && a.right <= l.right + 1;
         })(),
-        hasActive: Boolean(navList.querySelector('.nav-item.active')),
+        hasActive: Array.from(navList.querySelectorAll('.nav-item.active')).some((el) => el.getClientRects().length > 0),
         // The scroll affordance. Painted as background layers rather than as
         // an element, so it is read off the computed style.
         affordance: getComputedStyle(navList).backgroundImage !== 'none',

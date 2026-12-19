@@ -59,6 +59,14 @@
     font-weight: 600;
     cursor: pointer;
 
+    @media (pointer: coarse), (max-width: 991.98px) {
+      align-items: center;
+      display: inline-flex;
+      justify-content: center;
+      min-height: var(--u-touch-target);
+      min-width: var(--u-touch-target);
+    }
+
     &:hover {
       border-color: var(--u-brand);
       color: var(--u-brand);

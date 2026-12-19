@@ -254,14 +254,18 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!list || typeof list.scrollWidth !== 'number') {
       return;
     }
-    // Nothing to reveal when the bar is not a scroller, which is every width
-    // at and above the breakpoint.
-    if (list.scrollWidth <= list.clientWidth) {
-      return;
-    }
-    // After the router has swapped the active class on, not before it.
+    // After the router has swapped the active class on, not before it. The
+    // scroller test is inside the frame too: before layout settles the bar can
+    // measure as fitting, and a phone on its side then kept Charts off the edge.
     requestAnimationFrame(() => {
-      const active = list.querySelector('.nav-item.active');
+      // Nothing to reveal when the bar is not a scroller, which is every width
+      // at and above the breakpoint.
+      if (list.scrollWidth <= list.clientWidth) {
+        return;
+      }
+      // A destination folded into More is hidden; reveal the visible one.
+      const active = Array.from(list.querySelectorAll<HTMLElement>('.nav-item.active'))
+        .find(el => el.getClientRects().length > 0);
       if (!active) {
         return;
       }
@@ -288,6 +292,7 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onResize(): void {
     this.isMobile = this.isSmallScreen();
+    this.revealActiveDestination();
   }
 
   brandClick(e): void {

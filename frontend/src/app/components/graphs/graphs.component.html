@@ -1,7 +1,7 @@
 <h1 class="graphs-title" i18n="graphs.title">Charts</h1>
 <div *ngIf="stateService.env.MINING_DASHBOARD || stateService.env.LIGHTNING || stateService.env.ACCELERATOR" class="mb-3 d-flex menu" [style]="{'flex-wrap': flexWrap ? 'wrap' : ''}">
 
-  <nav class="chart-chips" aria-label="Charts">
+  <nav class="chart-chips" aria-label="Charts" data-scroll-region>
     <a routerLinkActive="active" [routerLink]="['/graphs/mempool' | relativeUrl]" i18n="graphs.chip.backlog">Backlog</a>
     <ng-container *ngIf="stateService.env.MINING_DASHBOARD">
       <a routerLinkActive="active" [routerLink]="['/graphs/mining/hashrate-difficulty' | relativeUrl]" i18n="graphs.chip.hashrate">Hashrate</a>

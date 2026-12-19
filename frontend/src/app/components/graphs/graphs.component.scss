@@ -34,7 +34,7 @@
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: var(--u-touch-target);
     padding: 0 1rem;
     border-radius: 999px;
     border: 1px solid var(--u-border);

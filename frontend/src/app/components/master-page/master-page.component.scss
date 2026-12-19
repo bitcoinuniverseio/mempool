@@ -732,6 +732,9 @@ main {
   left: -9999px;
   top: 0;
   z-index: 2000;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--u-touch-target);
   padding: 0.5rem 1rem;
   background: var(--u-brand);
   color: var(--u-brand-contrast);

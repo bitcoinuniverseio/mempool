@@ -30,7 +30,7 @@ const SAMPLE_TAPROOT = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f
       </header>
 
       <!-- Tab Navigation -->
-      <ul class="nav nav-tabs workbench-tabs mb-4" role="tablist">
+      <ul class="nav nav-tabs workbench-tabs mb-4" role="tablist" data-scroll-region>
         <li class="nav-item" role="presentation">
           <button class="nav-link" [class.active]="activeTab === 'script'" (click)="selectTab('script')" role="tab" [attr.aria-selected]="activeTab === 'script'">Script</button>
         </li>

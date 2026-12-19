@@ -18,26 +18,9 @@
 // beside the title doubles it.
 #main-content.has-page-brand .u-soon h1::before { content: none; }
 
-// In-page section tabs stay on one line on phones and scroll sideways, so a
-// fifth tab never drops to a lonely second row.
-@media (max-width: 767.98px) {
-  #main-content .nav.nav-pills,
-  #main-content .nav.nav-tabs {
-    flex-wrap: nowrap !important;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
-
-    &::-webkit-scrollbar { display: none; }
-
-    .nav-link {
-      flex: none;
-      white-space: nowrap;
-      scroll-snap-align: start;
-    }
-  }
-}
+// In-page section tabs wrap on phones. A row that scrolled sideways hid its
+// later tabs behind a fade some engines never draw, with nothing telling a
+// screen reader or keyboard user the row continued.
 
 // Section tabs read as tabs, never as underlined body links.
 #main-content .nav.nav-pills .nav-link,
@@ -45,26 +28,3 @@
   text-decoration: none;
 }
 
-// A tab row that scrolls sideways fades out at its far edge, so the hidden
-// tabs are discoverable without a scrollbar. The fade is driven by the row's
-// own scroll timeline: a row that fits has no active timeline and gets no
-// fade, and the fade lifts once the row is scrolled to its end.
-@property --u-tabs-fade {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@keyframes u-tabs-edge {
-  0%, 92% { --u-tabs-fade: 40px; }
-  100% { --u-tabs-fade: 0px; }
-}
-
-@supports (animation-timeline: scroll()) {
-  #main-content .nav.nav-pills,
-  #main-content .nav.nav-tabs {
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--u-tabs-fade)), transparent);
-    animation: u-tabs-edge linear both;
-    animation-timeline: scroll(self inline);
-  }
-}

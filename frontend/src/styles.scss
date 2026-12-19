@@ -1974,6 +1974,16 @@ figcaption a {
 // Repaint the inherited Bootstrap layer from the tokens above. Must stay last.
 @include universe-bridge.universe-bootstrap-bridge;
 
+// The touch floor again, after the bridge: the bridge loads later at the same
+// weight, so its button sizes would otherwise undercut the floor on phones.
+@media (pointer: coarse), (max-width: 991.98px) {
+  .btn,
+  .page-link {
+    min-height: var(--u-touch-target);
+    min-width: var(--u-touch-target);
+  }
+}
+
 // Converted fiat figures. Quieter than the satoshi amount they follow,
 // because the on-chain number is the fact and this is an estimate of it.
 .fiat-amount {

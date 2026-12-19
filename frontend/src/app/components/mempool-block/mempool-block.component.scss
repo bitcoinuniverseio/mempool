@@ -54,6 +54,9 @@ h1 {
 
 .lens-option {
   min-height: 36px;
+
+  /* Touch layouts take the 44px floor. */
+  @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
   padding: 4px 12px;
   border-radius: 999px;
   border: 1px solid var(--u-border);

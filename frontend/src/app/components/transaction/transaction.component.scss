@@ -364,3 +364,16 @@
   &[open] .tech-chevron { transform: rotate(180deg); }
   &[open] > summary { margin-bottom: var(--u-space-3, 0.75rem); }
 }
+
+// Icon-only links in the fact tables (what-is-this, raw hex) were 18 to 23px
+// wide beside each other. On touch screens each gets the full touch target.
+@media (pointer: coarse), (max-width: 991.98px) {
+  td > a.info-link,
+  td > a[aria-label] {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    min-height: var(--u-touch-target);
+    min-width: var(--u-touch-target);
+  }
+}

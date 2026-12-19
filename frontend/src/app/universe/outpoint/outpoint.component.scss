@@ -94,6 +94,14 @@
   &:hover {
     border-color: var(--u-accent);
   }
+
+  @media (pointer: coarse), (max-width: 991.98px) {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    min-height: var(--u-touch-target);
+    min-width: var(--u-touch-target);
+  }
 }
 
 .asset-link {

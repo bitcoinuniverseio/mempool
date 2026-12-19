@@ -242,7 +242,7 @@ footer {
     font-size: var(--u-text-sm);
     gap: var(--u-space-2);
     list-style: none;
-    min-height: 40px;
+    min-height: var(--u-touch-target);
     padding: 0 var(--u-space-3);
     transition: border-color 0.15s ease, color 0.15s ease;
 
@@ -282,7 +282,7 @@ footer {
     }
 
     a {
-      min-height: 36px;
+      min-height: var(--u-touch-target);
     }
   }
 

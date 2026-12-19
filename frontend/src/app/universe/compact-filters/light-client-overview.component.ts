@@ -77,7 +77,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card p-4 bg-body-tertiary border h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h2 class="h5 m-0">Servers</h2>
-              <a [routerLink]="'/network/light-client/providers' | relativeUrl" class="small text-decoration-none">View all &rarr;</a>
+              <a [routerLink]="'/network/light-client/providers' | relativeUrl" class="small text-decoration-none view-all">View all &rarr;</a>
             </div>
             <div class="table-responsive" tabindex="0" role="region" aria-label="Servers, scroll sideways" i18n-aria-label>
               <table class="table table-sm table-hover align-middle">
@@ -132,6 +132,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   styles: [`
     .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
     .nav-link.active { background-color: var(--bs-primary); color: var(--u-brand-contrast); }
+    /* Section links sit beside other controls; keep a full touch target. */
+    .view-all { align-items: center; display: inline-flex; min-height: var(--u-touch-target); }
   `],
 })
 export class LightClientOverviewComponent implements OnInit, OnDestroy {

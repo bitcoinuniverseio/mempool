@@ -536,6 +536,9 @@ h2 {
 
   &.total-in { background: var(--u-state-proven-surface); color: var(--u-state-proven); }
   &.total-out { background: var(--u-state-unavailable-surface); color: var(--u-state-unavailable); }
+
+  // Repeated on every transaction row, so it keeps the platform touch floor.
+  @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
 }
 
 // On touch screens the address link grows to a 44px target, so a cell that

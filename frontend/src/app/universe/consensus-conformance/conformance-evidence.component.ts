@@ -151,7 +151,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
       >
       <ng-container *ngIf="mode === 'specifications'"
         ><p>Links to the written rules.</p>
-        <ul>
+        <ul class="spec-links">
           <li *ngFor="let bip of [141, 340, 341, 342]">
             <a [href]="'https://github.com/bitcoin/bips/blob/master/bip-' + bip + '.mediawiki'">BIP {{ bip }}</a>
           </li>
@@ -179,6 +179,10 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
       <pre class="text-wrap text-break">{{ result | json }}</pre>
     </article>
   </section>`,
+  styles: [`
+    /* Stacked list links sit close together; keep a full touch target each. */
+    .spec-links a { align-items: center; display: inline-flex; min-height: var(--u-touch-target); }
+  `],
 })
 export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
   @Input() mode = 'overview';
