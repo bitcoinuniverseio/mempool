@@ -14,6 +14,9 @@
   background: var(--u-page-brand) center / 84% no-repeat, var(--u-logo-plate);
   box-shadow: 0 0 0 1px var(--u-border), var(--u-shadow-md);
 }
+// The coming-soon panel already leads with its own large icon; a second mark
+// beside the title doubles it.
+#main-content.has-page-brand .u-soon h1::before { content: none; }
 
 // In-page section tabs stay on one line on phones and scroll sideways, so a
 // fifth tab never drops to a lonely second row.
