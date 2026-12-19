@@ -489,7 +489,26 @@ a.flow-stage:hover .forming, a.flow-stage:focus-visible .forming { border-color:
   span { color: var(--u-text-secondary); font-size: var(--u-text-sm, 0.875rem); line-height: 1.3; }
 }
 
+.why-logos {
+  display: inline-flex;
+  flex: none;
+
+  img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: contain;
+    box-shadow: 0 0 0 2px var(--u-surface-raised);
+    transition: transform 0.18s ease;
+  }
+  img + img { margin-left: -8px; }
+  img.u-logo-tile-dark, img.u-logo-tile-light { padding: 3px; }
+}
+.why-card:hover .why-logos img, .why-card:focus-visible .why-logos img { transform: translateY(-2px); }
+.why-card:hover .why-logos img + img { transition-delay: 40ms; }
+
 @media (max-width: 599px) {
+  .why-body, .why-logos { display: none; }
   // Four icon tiles in one row: a glance, not a list to read.
   .hero-why { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--u-space-2); }
   .why-card { align-items: center; flex-direction: column; gap: 6px; min-height: 0; padding: var(--u-space-2) 4px; text-align: center; }

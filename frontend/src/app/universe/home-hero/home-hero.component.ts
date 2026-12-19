@@ -65,13 +65,29 @@ export interface HeroWhy {
   readonly body: string;
   readonly link: string;
   readonly icon: 'live' | 'asset' | 'wallet' | 'agent';
+  /** Real marks that preview what is inside: protocol logos or chain logos. */
+  readonly logos?: readonly { readonly src: string; readonly tile?: 'light' | 'dark' }[];
 }
 
 export const HERO_WHY: readonly HeroWhy[] = [
-  { label: 'Blocks', body: 'Every block and fee, as it happens', link: '/blocks', icon: 'live' },
-  { label: 'Assets', body: 'Inscriptions, Runes and more', link: '/protocols', icon: 'asset' },
-  { label: 'Portfolio', body: 'Track wallets. No account needed', link: '/portfolio', icon: 'wallet' },
-  { label: 'AI agents', body: 'Plug in your AI tools', link: '/agents', icon: 'agent' },
+  { label: 'Blocks', body: 'Live fees and blocks', link: '/blocks', icon: 'live' },
+  {
+    label: 'Assets', body: 'Ordinals, Runes, BRC-20', link: '/protocols', icon: 'asset',
+    logos: [
+      { src: '/resources/universe/protocols/ordinals.svg', tile: 'dark' },
+      { src: '/resources/universe/protocols/runes.png', tile: 'dark' },
+      { src: '/resources/universe/protocols/brc20.png', tile: 'light' },
+    ],
+  },
+  {
+    label: 'Portfolio', body: 'Free. No account.', link: '/portfolio', icon: 'wallet',
+    logos: [
+      { src: '/resources/universe/chains/bitcoin.svg' },
+      { src: '/resources/universe/chains/dogecoin.png' },
+      { src: '/resources/universe/chains/zcash.png' },
+    ],
+  },
+  { label: 'AI agents', body: 'Connect your AI', link: '/agents', icon: 'agent' },
 ];
 
 /**

@@ -1,4 +1,5 @@
 import { searchTypingHint } from './search-hint';
+import { LiveSnapshot, liveAnswerFor } from './live-answer';
 import { Component, OnInit, ChangeDetectionStrategy, EventEmitter, Output, ViewChild, HostListener, ElementRef, Input } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { EventType, NavigationStart, Router } from '@angular/router';
@@ -140,8 +141,35 @@ export class SearchFormComponent implements OnInit {
   ) {
   }
 
+  /** The live numbers instant answers read from; filled as the page's feeds arrive. */
+  private live: LiveSnapshot = {
+    fastestFee: null, hourFee: null, economyFee: null,
+    tipHeight: null, tipPool: null, tipTime: null,
+    waiting: null, difficultyChange: null, difficultyBlocksLeft: null,
+  };
+
   ngOnInit(): void {
     this.env = this.stateService.env;
+    this.stateService.recommendedFees$.subscribe((fees) => {
+      if (!fees) {return;}
+      this.live.fastestFee = fees.fastestFee ?? null;
+      this.live.hourFee = fees.hourFee ?? null;
+      this.live.economyFee = fees.economyFee ?? null;
+    });
+    this.stateService.blocks$.subscribe((blocks) => {
+      const tip = blocks?.[0];
+      if (!tip) {return;}
+      this.live.tipHeight = tip.height;
+      this.live.tipPool = tip.extras?.pool?.name ?? null;
+      this.live.tipTime = tip.timestamp ?? null;
+    });
+    this.stateService.mempoolInfo$.subscribe((info) => {
+      this.live.waiting = typeof info?.size === 'number' ? info.size : null;
+    });
+    this.stateService.difficultyAdjustment$.subscribe((da) => {
+      this.live.difficultyChange = typeof da?.difficultyChange === 'number' ? da.difficultyChange : null;
+      this.live.difficultyBlocksLeft = typeof da?.remainingBlocks === 'number' ? da.remainingBlocks : null;
+    });
     this.stateService.networkChanged$.subscribe((network) => {
       this.network = network;
       // TODO: Eventually change network type here from string to enum of consts
@@ -272,6 +300,7 @@ export class SearchFormComponent implements OnInit {
               universeVerified: false,
               universeRecent: this.recentEntries(),
               universeExamples: this.quickExamples(),
+              askReady: this.activeChain === 'bitcoin' && !this.network,
               universeFailures: [],
               universeNotice: '',
               feedbackMessage: '',
@@ -339,6 +368,7 @@ export class SearchFormComponent implements OnInit {
             universeVerified,
             universeRecent: [],
             universeExamples: [],
+            liveAnswer: alternateChain ? null : liveAnswerFor(searchText, this.live),
             universeFailures: remoteUniverse
               ? this.remoteUniverseFailures(result[3] as UniverseSearchResponse | null)
               : [],
@@ -525,6 +555,12 @@ export class SearchFormComponent implements OnInit {
     setTimeout(() => this.search());
   }
 
+  /** Types a ready question into the box so its live answer shows at once. */
+  askQuestion(question: string): void {
+    this.searchForm.get('searchText').setValue(question);
+    this.searchInput?.nativeElement?.focus();
+  }
+
   selectedResult(result: any): void {
     if (result && typeof result === 'object' && result.universeRoute) {
       this.navigateUniverse(result.universeRoute);
@@ -684,12 +720,17 @@ export class SearchFormComponent implements OnInit {
           }
         );
       } else {
+        const answer = liveAnswerFor(searchText, this.live);
+        if (answer) {
+          this.navigateUniverse([...answer.route]);
+          return;
+        }
         const intent = matchExplorerIntent(searchText)[0];
         if (intent) {
           this.navigateUniverse([...intent.route]);
           return;
         }
-        this.searchFeedback$.next(`No matching transaction, block, address, or asset found for "${searchText}". Try a 64-char txid, block height, Bitcoin/Dogecoin/Zcash address, Rune name, or #inscription.`);
+        this.searchFeedback$.next(`Nothing found for "${searchText}". Try a transaction ID, block number, address or asset name.`);
         this.isSearching = false;
       }
     }

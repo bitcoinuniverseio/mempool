@@ -18,7 +18,7 @@
         i18n-aria-label="search-form.clear" aria-label="Clear the search field">
         <fa-icon [icon]="['fas', 'xmark']" [fixedWidth]="true"></fa-icon>
       </button>
-      <app-search-results #searchResults [hidden]="dropdownHidden" [class.d-none]="dropdownHidden" [results]="typeAhead$ | async" (selectedResult)="selectedResult($event)"></app-search-results>
+      <app-search-results #searchResults [hidden]="dropdownHidden" [class.d-none]="dropdownHidden" [results]="typeAhead$ | async" (selectedResult)="selectedResult($event)" (ask)="askQuestion($event)"></app-search-results>
     </div>
     <button [disabled]="isSearching" type="submit" class="search-submit"
       i18n-aria-label="search-form.search-title" aria-label="Search">

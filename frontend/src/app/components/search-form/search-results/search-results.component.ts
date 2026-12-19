@@ -14,6 +14,11 @@ import { AddressCapabilityService, AddressLookupCapability } from '@app/services
 export class SearchResultsComponent implements OnChanges, OnDestroy {
   @Input() results: any = {};
   @Output() selectedResult = new EventEmitter();
+  /** A ready question the reader tapped; the form types it for them. */
+  @Output() ask = new EventEmitter<string>();
+
+  /** Questions search answers on the spot, offered before anything is typed. */
+  readonly askExamples = ['Fees now', 'Latest block', 'Is it busy?', 'Next halving'];
 
   /**
    * What the deployment says about its address index, read only once a search
@@ -32,6 +37,12 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
   /** One glyph per result kind, so a row reads at a glance without a text label. */
   kindIcon(candidate: { kind?: string } | null | undefined): [string, string] {
     return searchKindIcon(candidate?.kind);
+  }
+
+  /** Opens the page behind an instant answer and closes the dropdown. */
+  openAnswer(route: string[]): void {
+    this.selectedResult.emit({ universeRoute: route });
+    this.results = null;
   }
 
   /** The official logo for a protocol result, so a known brand reads by its mark. */

@@ -94,7 +94,7 @@
 
   <ul class="hero-why" aria-label="What you can do here" i18n-aria-label="home.hero.why">
     <li *ngFor="let item of why; trackBy: trackByLabel">
-      <a [routerLink]="item.link" class="why-card" [attr.title]="item.body">
+      <a [routerLink]="item.link" class="why-card">
         <span class="why-ico" aria-hidden="true">
           <svg *ngIf="item.icon === 'live'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
           <svg *ngIf="item.icon === 'asset'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/></svg>
@@ -103,6 +103,10 @@
         </span>
         <span class="why-text">
           <strong>{{ item.label }}</strong>
+          <span class="why-body">{{ item.body }}</span>
+        </span>
+        <span class="why-logos" *ngIf="item.logos" aria-hidden="true">
+          <img *ngFor="let l of item.logos" [src]="l.src" alt="" width="26" height="26" loading="lazy" [ngClass]="l.tile ? 'u-logo-tile-' + l.tile : ''">
         </span>
         <svg class="why-go" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
