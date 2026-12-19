@@ -7,7 +7,7 @@ import { catchError, timeout } from 'rxjs/operators';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { SeoService } from '@app/services/seo.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-import { AgentClient, MCP_URL, agentClients, firstSentence } from './agent-clients';
+import { AgentClient, MCP_URL, agentClients, toolSummary } from './agent-clients';
 
 interface ChainTile {
   key: string;
@@ -276,7 +276,7 @@ export class AgentsHubComponent implements OnInit, OnDestroy {
       this.trying = false;
       this.took = Date.now() - started;
       if (Array.isArray(list) && list.length) {
-        this.tools = list.map((t: any) => ({ name: String(t?.name ?? ''), description: firstSentence(String(t?.description ?? '')) }));
+        this.tools = list.map((t: any) => ({ name: String(t?.name ?? ''), description: toolSummary(String(t?.name ?? ''), String(t?.description ?? '')) }));
       } else {
         this.tryFailed = true;
       }

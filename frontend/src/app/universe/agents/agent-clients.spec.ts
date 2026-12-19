@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MCP_URL, agentClients, firstSentence } from './agent-clients';
+import { MCP_URL, agentClients, firstSentence, toolSummary } from './agent-clients';
 
 describe('agentClients', () => {
   it('points every client at the same endpoint', () => {
@@ -13,5 +13,9 @@ describe('agentClients', () => {
   it('keeps only the first sentence of a description', () => {
     expect(firstSentence('Lists datasets. Use it first.')).toBe('Lists datasets.');
     expect(firstSentence('  No full stop here ')).toBe('No full stop here');
+  });
+  it('describes known tools in plain words and falls back for new ones', () => {
+    expect(toolSummary('data_query', 'Run a validated typed query.')).toBe('Answers a question with live chain data.');
+    expect(toolSummary('new_tool', 'Does a thing. More detail.')).toBe('Does a thing.');
   });
 });

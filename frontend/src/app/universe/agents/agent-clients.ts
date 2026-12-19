@@ -43,3 +43,13 @@ export function firstSentence(text: string): string {
   const end = clean.search(/[.!?](\s|$)/);
   return end > 0 ? clean.slice(0, end + 1) : clean;
 }
+
+/** Plain words for the tools the server is known to offer; anything new falls back to its own first sentence. */
+const PLAIN_TOOLS: Record<string, string> = {
+  data_catalog: 'Lists the live data it can answer from.',
+  data_query: 'Answers a question with live chain data.',
+};
+
+export function toolSummary(name: string, description: string): string {
+  return PLAIN_TOOLS[name] ?? firstSentence(description);
+}
