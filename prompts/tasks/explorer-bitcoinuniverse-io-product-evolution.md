@@ -1383,3 +1383,10 @@ with a backend deploy (frontend no longer shows them).
   /mining in high contrast and dark; emulated forced-colors and 200% text screenshots checked.
 - Still open (frontend): 126 trendline, address control gap, workbench tab borders; 136 mining KPI
   and workbench tabs at 200%; 125 remaining kiosk items.
+
+### Execution handoff, 2026-12-19 (4): clutter and sample data (live `8c18fd9dd`)
+
+- Delivered and verified live: "Sample data" badge on 10 example-driven tools; dashed moving average on incoming transactions (visible in high contrast); UTXO reconstruction controls in one row; edge fade on overflowing tab rows; labels page with pool logos, plain types, confidence meter and phone layout; next blocks page with relative times, readable pickers, details behind "More" and a 390px fit.
+- Commits: `05b706db3`, `c03d8aa3f`, `444c01fd0`, `fc559042a`, `8c18fd9dd` on `feat/2026-12-18-explorer-premium-ui`.
+- Checks: vitest 3,590 pass; text, colour, branding, palette gates pass; live screenshots at 1440 and 390; scripted badge check on /tools/workbench.
+- Open: EXP-WEB-125 kiosk items beyond the clock face; step-by-step wizards and AI guidance beyond the feature guide; further landing conversion work. Drive Web App to_do updated with section (4).
