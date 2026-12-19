@@ -1,3 +1,4 @@
+import { FeatureGuideComponent } from '@app/universe/feature-guide/feature-guide.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Routes, RouterModule, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
@@ -1628,6 +1629,7 @@ export class MasterPageRoutingModule { }
     ChainHealthDetailsComponent,
     ConnectivityBannerComponent,
     CommandPaletteComponent,
+    FeatureGuideComponent,
   ],
   declarations: [
     MasterPageComponent,

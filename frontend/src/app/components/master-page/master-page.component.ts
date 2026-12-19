@@ -108,8 +108,10 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** The project's own mark beside the page title, as a CSS variable on <main>. */
   pageBrandStyle: string | null = null;
+  currentUrl = '';
 
   private setPageBrand(url: string): void {
+    this.currentUrl = url;
     const brand = pageBrandFor(url);
     this.pageBrandStyle = brand ? `--u-page-brand: url('${brand.src}')` : null;
   }

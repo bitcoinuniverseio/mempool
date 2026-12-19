@@ -1,0 +1,26 @@
+import { featureGuideFor } from './feature-guide';
+
+describe('featureGuideFor', () => {
+  it('picks the longest whole-segment prefix and ignores network prefixes', () => {
+    expect(featureGuideFor('/payments/payjoin/analyze')?.summary).toContain('who paid');
+    expect(featureGuideFor('/signet/payments/payjoin')?.summary).toContain('who paid');
+    expect(featureGuideFor('/payments')?.summary).toContain('pay and get paid');
+    expect(featureGuideFor('/mining/stratum-v2?x=1')?.steps[0].label).toBe('Miner connects');
+  });
+
+  it('gives no guide to the home page, blocks or transactions', () => {
+    expect(featureGuideFor('/')).toBeNull();
+    expect(featureGuideFor('/blocks')).toBeNull();
+    expect(featureGuideFor('/tx/abc')).toBeNull();
+    expect(featureGuideFor('/mempool-block/0')).toBeNull();
+  });
+
+  it('always has three short steps and two links', () => {
+    for (const url of ['/ark', '/rgb', '/lightning', '/network/global', '/tools/script', '/intelligence/reserves']) {
+      const guide = featureGuideFor(url)!;
+      expect(guide.steps).toHaveLength(3);
+      expect(guide.links).toHaveLength(2);
+      for (const step of guide.steps) expect(step.label.split(' ').length).toBeLessThanOrEqual(4);
+    }
+  });
+});
