@@ -1190,3 +1190,16 @@ State pass, each checked live with Playwright headless on explorer.bitcoinuniver
 Gates pass (text, colours, branding); vitest for http-error, block, transaction, search-form, master-page and universe-identifier passes.
 
 Next: blue/green for backend 94ae5512e; asset reads after backend-apis #279 to #281; PR #205 needs a review to merge.
+
+## Execution Handoff (2026-12-19 03:40 UTC, releases dd5153558 and cd8a4f5a2 live)
+
+Fresh audit of home, mining, Pulse, protocols, agents, portfolio, block, transaction and address at 390 px light and 1440 px dark (full-page captures), then:
+- Transaction: opens with a visual card (Bitcoin mark, amount, Confirmed / New coins / Waiting chip with block, From, To, Fee tiles) above the details table. The plain text is shorter ("Moved 2 BTC from 1 source to 2 destinations. Confirmed."). The header no longer repeats "980,558 confirmations"; it shows a chip only for replaced or removed. Copy still gives the full summary for agents.
+- Confirmations chip anywhere: "Confirmed" once 6 or more, count kept in the tooltip.
+- Outline buttons site-wide (Hide diagram, Details, and others): pill shape, 36 px tall.
+- Protocols on phones: two logo-first cards per row, half the scroll.
+- Mining on phones: pool share is a donut with a two-column legend of pool logos and shares in the slice colours, instead of crowded leader-line labels.
+- Home on phones: example chips are one swipeable row.
+Verified live: no horizontal overflow at 390 or 1440; legend colours match slices (measured); new spec tx-explainer 3 tests; gates pass.
+
+Next: blue/green for backend 94ae5512e; asset reads after backend-apis #279 to #281; PR #205 needs a review to merge.
