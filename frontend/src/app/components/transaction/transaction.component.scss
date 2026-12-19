@@ -377,3 +377,22 @@
     min-width: var(--u-touch-target);
   }
 }
+
+// The explainer card arrives with the transaction, after the details box has
+// painted. Without a reserve it pushed the box down about 180px on a phone
+// (layout shift 0.137 on slow 4G). The reserve holds the card's measured
+// height at each width until the card replaces it.
+.txh-reserve {
+  background: var(--u-surface-sunken);
+  border-radius: var(--u-radius-lg, 14px);
+  margin: 1rem 0 1.25rem;
+  min-height: 174px;
+
+  @media (max-width: 599.98px) { min-height: 159px; }
+}
+
+// The bookmark button appears once the transaction is read. Holding its row
+// open stops the transaction id jumping down 31px when it does.
+@media (pointer: coarse), (max-width: 991.98px) {
+  .container-buttons { min-height: var(--u-touch-target); }
+}

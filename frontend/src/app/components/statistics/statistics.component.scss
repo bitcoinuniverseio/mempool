@@ -306,3 +306,15 @@
   .small-buttons { margin: 0; flex: none; }
   .small-buttons:first-child { margin-left: auto; }
 }
+
+// Touch screens wider than the phone layout (a phone on its side, a tablet)
+// keep the range toggles at the touch floor too.
+@media (pointer: coarse) {
+  .btn-toggle-rows .btn {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    min-height: var(--u-touch-target);
+    min-width: var(--u-touch-target);
+  }
+}

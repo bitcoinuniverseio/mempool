@@ -63,6 +63,7 @@
   }
 
   @if (!error) {
+    <div class="txh-reserve" *ngIf="isLoadingTx" aria-hidden="true"></div>
     <app-universe-tx-explainer
       *ngIf="tx && !isLoadingTx"
       [tx]="tx"
