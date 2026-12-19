@@ -347,8 +347,9 @@ tr, td, th {
   // column label sits above every row.
   table.stacks-on-phone td.fees,
   table.stacks-on-phone td.txs {
-    justify-content: flex-end;
+    display: block !important;
     align-self: end;
+    text-align: right !important;
     color: var(--u-text-secondary);
     white-space: nowrap;
 

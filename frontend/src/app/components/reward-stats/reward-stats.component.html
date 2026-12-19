@@ -3,8 +3,8 @@
 <div class="fee-estimation-wrapper" *ngIf="rewardStats as rewardStats; else rewardStatus">
   <div class="fee-estimation-container">
     <div class="item">
-      <h5 class="card-title" i18n="mining.rewards" i18n-ngbTooltip="mining.rewards"
-      ngbTooltip="Miners Reward" placement="bottom" #minersreward [disableTooltip]="!isEllipsisActive(minersreward)">Miners Reward</h5>
+      <h5 class="card-title" i18n="universe.mining.miner-rewards" i18n-ngbTooltip="universe.mining.miner-rewards"
+      ngbTooltip="Miner rewards" placement="bottom" #minersreward [disableTooltip]="!isEllipsisActive(minersreward)">Miner rewards</h5>
       <div class="card-text" i18n-ngbTooltip="mining.rewards-desc" ngbTooltip="Amount being paid to miners in the past 144 blocks" placement="bottom">
         <div class="fee-text">
           <app-amount [satoshis]="rewardStats.totalReward" digitsInfo="1.2-2" [noFiat]="true" [ignoreViewMode]="true"></app-amount>
