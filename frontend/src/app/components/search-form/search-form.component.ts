@@ -84,6 +84,11 @@ export class SearchFormComponent implements OnInit {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event) {
+    // A control inside the dropdown (an Ask chip) can re-render the results and
+    // leave the page before this runs; a detached target was clicked inside.
+    if (event.target instanceof Node && !event.target.isConnected) {
+      return;
+    }
     if (this.elementRef.nativeElement.contains(event.target)) {
       this.dropdownHidden = false;
     } else {
@@ -348,6 +353,8 @@ export class SearchFormComponent implements OnInit {
           const zcashNotice = chainHint?.notice
             || (remoteUniverse && result[3] ? (result[3] as UniverseSearchResponse).privacy.zcash : '');
 
+          // A question the live numbers answer is a match; it needs no "No match yet" hint.
+          const liveAnswer = alternateChain ? null : liveAnswerFor(searchText, this.live);
           return {
             searchText: searchText,
             hashQuickMatch: +(matchesBlockHeight || matchesBlockHash || matchesTxId || matchesAddress || matchesUnixTimestamp || matchesDateTime),
@@ -368,7 +375,7 @@ export class SearchFormComponent implements OnInit {
             universeVerified,
             universeRecent: [],
             universeExamples: [],
-            liveAnswer: alternateChain ? null : liveAnswerFor(searchText, this.live),
+            liveAnswer,
             universeFailures: remoteUniverse
               ? this.remoteUniverseFailures(result[3] as UniverseSearchResponse | null)
               : [],
@@ -378,7 +385,7 @@ export class SearchFormComponent implements OnInit {
               !!(matchesBlockHeight || matchesBlockHash || matchesTxId || matchesAddress || matchesUnixTimestamp || matchesDateTime)
               || addressPrefixSearchResults.length > 0 || pools.length > 0 || lightningResults.nodes.length > 0
               || lightningResults.channels.length > 0 || liquidAsset.length > 0 || (!remoteUniverse && otherNetworks.length > 0)
-              || mergedUniverse.length > 0 || !!feedbackMessage || !!zcashNotice),
+              || mergedUniverse.length > 0 || !!feedbackMessage || !!zcashNotice || !!liveAnswer),
           };
         })
       );
