@@ -422,8 +422,9 @@ export class OnboardingComponent implements OnInit {
   protected inputTitle(): string {
     switch (this.stepChoice()) {
       case 'ephemeral':
+        return $localize`:@@universe.portfolio.onboarding.lookup-title:Look up one address`;
       case 'address':
-        return $localize`:@@universe.portfolio.onboarding.address-title:Add one public address`;
+        return $localize`:@@universe.portfolio.onboarding.address-title:Add your wallet addresses`;
       case 'watch-only':
         return $localize`:@@universe.portfolio.onboarding.watch-title:Add a watch-only wallet`;
       default:

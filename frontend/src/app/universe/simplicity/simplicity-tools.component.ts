@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { SimplicityCompilerService, SimplicityCompiledOutput } from './simplicity-compiler.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
+const SAMPLE_SOURCE = 'fn main() {\n    let value: u32 = witness::VALUE;\n    assert!(jet::eq_32(value, 42));\n}';
+
 @Component({
   selector: 'app-simplicity-tools',
   standalone: true,
@@ -32,7 +34,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Source Expression</h2>
+            <h2 class="h5 mb-3">Source Expression <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
             <div class="mb-3">
               <label class="form-label small text-muted" for="simplicity-tools-source">Simplicity High-Level (SimplicityHL) Source</label>
               <textarea
@@ -65,7 +67,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Compiled Output & Commitments</h2>
+            <h2 class="h5 mb-3">Compiled Output & Commitments <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
 
             <div *ngIf="!compiledOutput && !compiling" class="text-center py-5 text-muted">
               Click Compile to process Simplicity expression.
@@ -135,13 +137,15 @@ export class SimplicityToolsComponent implements OnDestroy {
   private generation = 0;
   private cancel: (() => void) | null = null;
   constructor(private cdr: ChangeDetectorRef, private compiler: SimplicityCompilerService) {}
+  /** True while the editor still holds the bundled template. */
+  get isSample(): boolean { return this.sourceCode === SAMPLE_SOURCE; }
   edited(): void {
     this.generation++; this.cancel?.(); this.cancel = null;
     this.compiling = false; this.compiledOutput = null; this.error = null;
   }
   loadSample(): void {
     this.edited();
-    this.sourceCode = 'fn main() {\n    let value: u32 = witness::VALUE;\n    assert!(jet::eq_32(value, 42));\n}';
+    this.sourceCode = SAMPLE_SOURCE;
     this.argumentsJson = '{}';
     this.witnessJson = '{"VALUE":{"value":"42","type":"u32"}}';
     this.cdr.markForCheck();

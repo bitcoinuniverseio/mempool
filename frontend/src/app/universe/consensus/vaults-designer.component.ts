@@ -10,6 +10,9 @@ import { FormsModule } from '@angular/forms';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { compileVaultScripts } from './vault-script-template';
 
+const DEMO_HOT_KEY = '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
+const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b95c709ee5';
+
 @Component({
   selector: 'app-vaults-designer',
   standalone: true,
@@ -61,7 +64,7 @@ import { compileVaultScripts } from './vault-script-template';
 
       <!-- Designer Form -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Custody Parameters</h2>
+        <h2 class="h5 mb-3">Custody Parameters <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
         <form (ngSubmit)="compileVault()" #designForm="ngForm">
           <div class="row g-3">
             <div class="col-12 col-md-6">
@@ -169,7 +172,7 @@ import { compileVaultScripts } from './vault-script-template';
 
       <!-- State Machine Diagram & Details -->
       <div *ngIf="compiled" class="card p-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Vault script templates constructed</h2>
+        <h2 class="h5 mb-3">Vault script templates constructed <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
         <p>{{ scripts?.scope }}</p>
         <h3 class="h6">Initial witness script</h3>
         <p class="font-monospace text-break">{{ scripts?.vaultScript }}</p>
@@ -254,6 +257,8 @@ export class VaultsDesignerComponent implements OnDestroy {
   templateHash = '';
   error: string | null = null;
   scripts: ReturnType<typeof compileVaultScripts> | null = null;
+  /** True while either key is still a demo key, so the scripts read as sample output. */
+  get isSample(): boolean { return this.hotKey === DEMO_HOT_KEY || this.coldKey === DEMO_COLD_KEY; }
   edited(): void {
     this.compiled = false;
     this.scripts = null;
@@ -263,10 +268,8 @@ export class VaultsDesignerComponent implements OnDestroy {
   constructor(private cd: ChangeDetectorRef,@Optional() @Inject(ActivatedRoute) route?:ActivatedRoute) {this.context=route?.queryParamMap.subscribe(params=>{this.edited();this.targetBip='bip-119';this.delayBlocks=144;this.templateHash='';const proposal=params.get('proposal'),delay=params.get('delay');if(proposal){if(!['bip-119','bip-347','bip-443'].includes(proposal)){this.error='Unsupported proposal context.';return;}this.targetBip=proposal;}if(delay!==null){const value=Number(delay);if(!/^\d+$/.test(delay)||!Number.isSafeInteger(value)||value<1||value>65535){this.error='Invalid template delay context.';return;}this.delayBlocks=value;}this.cd.markForCheck();});}
 
   loadDemoKeys(): void {
-    this.hotKey =
-      '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
-    this.coldKey =
-      '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b95c709ee5';
+    this.hotKey = DEMO_HOT_KEY;
+    this.coldKey = DEMO_COLD_KEY;
     this.edited();
   }
 

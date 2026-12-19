@@ -8,6 +8,8 @@ import { FormsModule } from '@angular/forms';
 import { SimplicityApiService } from './simplicity.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
+const SAMPLE_MANIFESTS = [JSON.stringify(FORMAL_PROOF_SAMPLE, null, 2), JSON.stringify(LEAN_PROOF_SAMPLE, null, 2)];
+
 @Component({
   selector: 'app-simplicity-verify',
   standalone: true,
@@ -35,7 +37,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Proof Package Manifest</h2>
+            <h2 class="h5 mb-3">Proof Package Manifest <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
             <p class="small text-muted mb-3">
               Submit public source, encoded program and a bound certificate. This sends the package to the local backend checker; exclude secrets. Client verification commands are never executed.
             </p>
@@ -65,7 +67,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Proof Check Results</h2>
+            <h2 class="h5 mb-3">Proof Check Results <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
 
             <div *ngIf="!result && !verifying" class="text-center py-5 text-muted">
               Submit a proof package manifest to check formal verification.
@@ -120,6 +122,8 @@ export class SimplicityVerifyComponent implements OnDestroy {
   private generation = 0;
   private request: Subscription | null = null;
   constructor(private simplicityApi: SimplicityApiService, private cdr: ChangeDetectorRef) { this.loadSample(); }
+  /** True while the editor still holds one of the bundled examples, so its results read as sample output. */
+  get isSample(): boolean { return SAMPLE_MANIFESTS.includes(this.manifestInput); }
   edited(): void { this.generation++; this.request?.unsubscribe(); this.request = null; this.verifying = false; this.result = null; }
   loadSample(): void { this.edited(); this.manifestInput = JSON.stringify(FORMAL_PROOF_SAMPLE, null, 2); }
   loadLeanSample(): void { this.edited(); this.manifestInput = JSON.stringify(LEAN_PROOF_SAMPLE, null, 2); }

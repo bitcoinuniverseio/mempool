@@ -39,7 +39,7 @@ describe('vault onboarding progress and retry', () => {
     store.createVault.mockResolvedValueOnce();
     button.click();
     await vi.waitFor(() => { view.detectChanges(); expect(view.componentInstance.step()).toBe('input'); });
-    expect(view.nativeElement.textContent).toContain('Add one public address');
+    expect(view.nativeElement.textContent).toContain('Add your wallet addresses');
   });
 });
 
