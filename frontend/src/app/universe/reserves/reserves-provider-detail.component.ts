@@ -16,26 +16,26 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">{{ provider ? provider.name : 'Provider Detail' }}</h1>
+          <h1 class="m-0">{{ provider ? provider.name : 'Provider' }}</h1>
           <span class="badge" *ngIf="provider" [ngClass]="provider.solvency_ratio_percentage == null ? 'bg-secondary' : provider.solvency_ratio_percentage >= 100 ? 'bg-success' : 'bg-danger'">
-            {{ provider.solvency_ratio_percentage == null ? 'Not established' : provider.solvency_ratio_percentage + '%' }} Solvency
+            {{ provider.solvency_ratio_percentage == null ? 'Not established' : provider.solvency_ratio_percentage + '%' }} covered
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Configured provider identity and available signed root evidence for {{ provider?.name || 'this provider' }}.
+          Signed proofs from this provider.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers Directory</a>
-          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Verify Proof</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers</a>
+          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading provider details and historical snapshots...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="status">
@@ -47,41 +47,41 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="row g-3 mb-4">
           <div class="col-12 col-md-4">
             <div class="card p-3 bg-body-tertiary border h-100">
-              <div class="text-muted small">Total Reserves</div>
+              <div class="text-muted small">Reserves</div>
               <div class="h4 my-1 text-primary">{{ provider.total_reserve_sats == null ? 'Unknown' : (provider.total_reserve_sats / 100000000).toFixed(2) + ' BTC' }}</div>
-              <div class="small text-muted">Verified UTXO evidence required</div>
+              <div class="small text-muted">Held on-chain</div>
             </div>
           </div>
           <div class="col-12 col-md-4">
             <div class="card p-3 bg-body-tertiary border h-100">
-              <div class="text-muted small">Total Liabilities</div>
+              <div class="text-muted small">Owed to customers</div>
               <div class="h4 my-1 text-secondary">{{ provider.total_liability_sats == null ? 'Unknown' : (provider.total_liability_sats / 100000000).toFixed(2) + ' BTC' }}</div>
-              <div class="small text-muted">Attested liabilities</div>
+              <div class="small text-muted">Customer balances</div>
             </div>
           </div>
           <div class="col-12 col-md-4">
             <div class="card p-3 bg-body-tertiary border h-100">
-              <div class="text-muted small">Proof Standard</div>
+              <div class="text-muted small">Proof</div>
               <div class="h4 my-1 text-info text-uppercase">{{ provider.proof_standard }}</div>
-              <div class="small text-muted">Frequency: {{ provider.attestation_frequency }}</div>
+              <div class="small text-muted">Updates: {{ provider.attestation_frequency }}</div>
             </div>
           </div>
         </div>
 
         <!-- Snapshots List -->
         <section class="card p-4 bg-body-tertiary border">
-          <h2 class="h5 mb-3">Published Snapshots</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Published Snapshots, scroll horizontally" i18n-aria-label>
+          <h2 class="h5 mb-3">Proofs</h2>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Proofs, scroll horizontally" i18n-aria-label>
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Snapshot ID</th>
-                  <th>Block Height</th>
-                  <th>Timestamp</th>
+                  <th>Proof</th>
+                  <th>Block</th>
+                  <th>Time</th>
                   <th class="text-end">Reserves</th>
-                  <th class="text-end">Liabilities</th>
-                  <th class="text-end">Solvency</th>
-                  <th class="text-end">Action</th>
+                  <th class="text-end">Owed</th>
+                  <th class="text-end">Coverage</th>
+                  <th class="text-end"><span class="visually-hidden">Action</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -94,7 +94,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   <td class="text-end fw-bold text-success">{{ s.solvency_ratio == null ? 'Not established' : (s.solvency_ratio * 100).toFixed(2) + '%' }}</td>
                   <td class="text-end">
                     <a class="btn btn-sm btn-outline-primary" [routerLink]="['/intelligence/reserves/snapshot' | relativeUrl, s.snapshot_id]">
-                      Inspect Proof
+                      View
                     </a>
                   </td>
                 </tr>

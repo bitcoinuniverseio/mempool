@@ -23,20 +23,19 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a class="nav-link" [routerLink]="'/swaps' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/swaps/submarine' | relativeUrl">Submarine</a>
           <a class="nav-link" [routerLink]="'/swaps/reverse' | relativeUrl">Reverse</a>
-          <a class="nav-link" [routerLink]="'/swaps/chain' | relativeUrl">Chain Swaps</a>
+          <a class="nav-link" [routerLink]="'/swaps/chain' | relativeUrl">Chain</a>
           <a class="nav-link" [routerLink]="'/swaps/providers' | relativeUrl">Providers</a>
-          <a class="nav-link active" [routerLink]="'/swaps/inspect' | relativeUrl">Inspector</a>
-          <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recovery Planner</a>
-          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Simulator</a>
+          <a class="nav-link active" [routerLink]="'/swaps/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recover</a>
+          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Try it</a>
         </nav>
       </header>
 
       <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Paste public swap JSON</h5>
         <div class="mb-3">
-          <label for="inspect-package">Public package JSON</label><textarea id="inspect-package" [(ngModel)]="raw" (ngModelChange)="clear()" maxlength="16384" class="form-control font-monospace" rows="6" placeholder='{"id": "swp-...", "preimageHash": "...", "lockupAddress": "..."}'></textarea>
+          <label for="inspect-package">Swap file (JSON)</label><textarea id="inspect-package" [(ngModel)]="raw" (ngModelChange)="clear()" maxlength="16384" class="form-control font-monospace" rows="6" placeholder="Paste JSON"></textarea>
         </div>
-        <div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-primary" type="button" (click)="inspect()">Check fields locally</button><button class="btn btn-primary" type="button" [disabled]="loading || !raw" (click)="verify()">{{ loading ? 'Checking node...' : 'Verify public chain evidence' }}</button></div><p class="mt-3" *ngIf="message" role="status">{{ message }}</p><p class="alert alert-danger mt-3" *ngIf="error" role="alert">{{ error }}</p><section *ngIf="result" aria-live="polite"><h2 class="h5 mt-3">Evidence stages</h2><div *ngFor="let stage of ['lockup', 'claim', 'refund']" class="border rounded p-3 my-2"><strong>{{ stage }}: {{ result[stage].stage }}</strong><p *ngFor="let reason of result[stage].errors" class="small mb-1">{{ reason }}</p></div><p class="small text-muted">Chain evidence does not establish provider identity or Lightning settlement.</p></section>
+        <div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-primary" type="button" (click)="inspect()">Check</button><button class="btn btn-primary" type="button" [disabled]="loading || !raw" (click)="verify()">{{ loading ? 'Loading…' : 'Check on chain' }}</button></div><p class="mt-3" *ngIf="message" role="status">{{ message }}</p><p class="alert alert-danger mt-3" *ngIf="error" role="alert">{{ error }}</p><section *ngIf="result" aria-live="polite"><h2 class="h5 mt-3">Stages</h2><div *ngFor="let stage of ['lockup', 'claim', 'refund']" class="border rounded p-3 my-2"><strong>{{ stage }}: {{ result[stage].stage }}</strong><p *ngFor="let reason of result[stage].errors" class="small mb-1">{{ reason }}</p></div><p class="small text-muted">Does not confirm the Lightning payment.</p></section>
       </div>
     </div>
   `,
@@ -47,12 +46,12 @@ export class SwapsInspectComponent implements OnDestroy {
   private networkSub: Subscription;
   constructor(public api: SwapsApiService, private cdr: ChangeDetectorRef) { this.networkSub = api.network$.subscribe(() => this.clear()); }
   clear(): void { this.request?.unsubscribe(); this.message = ''; this.error = ''; this.loading = false; this.result = null; this.cdr.markForCheck(); }
-  inspect(): void { this.clear(); try { const pkg = publicSwapPackage(this.raw, this.api.network); this.message = `Public JSON accepted with ${Object.keys(pkg).length} fields. This checks structure only, not script, signature or chain validity.`; } catch (e) { this.error = e instanceof Error ? e.message : 'Invalid package.'; } }
+  inspect(): void { this.clear(); try { const pkg = publicSwapPackage(this.raw, this.api.network); this.message = `Format looks right (${Object.keys(pkg).length} fields). Not checked on chain yet.`; } catch (e) { this.error = e instanceof Error ? e.message : 'Invalid package.'; } }
   verify(): void {
     this.clear(); const network = this.api.network; let pkg: object;
     try { pkg = publicSwapPackage(this.raw, network); } catch (e) { this.error = e instanceof Error ? e.message : 'Invalid package.'; return; }
     this.loading = true;
-    this.request = this.api.verify$(pkg, network).subscribe({ next: result => { if (this.api.network === network) { this.result = result; this.loading = false; this.cdr.markForCheck(); } }, error: e => { this.loading = false; this.error = e.error?.error || 'First-party evidence service unavailable.'; this.cdr.markForCheck(); } });
+    this.request = this.api.verify$(pkg, network).subscribe({ next: result => { if (this.api.network === network) { this.result = result; this.loading = false; this.cdr.markForCheck(); } }, error: e => { this.loading = false; this.error = 'Not available right now.'; this.cdr.markForCheck(); } });
   }
   ngOnDestroy(): void { this.request?.unsubscribe(); this.networkSub.unsubscribe(); }
 }

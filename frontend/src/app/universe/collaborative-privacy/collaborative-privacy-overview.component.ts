@@ -11,19 +11,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl py-4">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
-        {{ loadError }}
-      </div>
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
           <h1 class="h2 mb-1">CoinJoin</h1>
-          <p class="text-muted mb-0">Cross-protocol privacy telemetry, anonymity set calculation, coordinator auditing, and fidelity bond tracking.</p>
+          <p class="text-muted mb-0">Mix coins with others so they cannot be traced.</p>
         </div>
         <div class="btn-group">
-          <a [routerLink]="'/privacy/collaborative/inspect' | relativeUrl" class="btn btn-primary btn-sm">Inspect Transaction</a>
-          <a [routerLink]="'/privacy/collaborative/coordinators' | relativeUrl" class="btn btn-outline-primary btn-sm">Coordinator Registry</a>
+          <a [routerLink]="'/privacy/collaborative/inspect' | relativeUrl" class="btn btn-primary btn-sm">Check a CoinJoin</a>
+          <a [routerLink]="'/privacy/collaborative/coordinators' | relativeUrl" class="btn btn-outline-primary btn-sm">Coordinators</a>
         </div>
       </div>
+      <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>
 
       <!-- Navigation Tabs -->
       <ul class="nav nav-tabs mb-4">
@@ -31,7 +29,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a class="nav-link active" [routerLink]="'/privacy/collaborative' | relativeUrl">Overview</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Inspect Transaction</a>
+          <a class="nav-link" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Check</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" [routerLink]="'/privacy/collaborative/wabisabi' | relativeUrl">WabiSabi</a>
@@ -46,7 +44,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a class="nav-link" [routerLink]="'/privacy/collaborative/coordinators' | relativeUrl">Coordinators</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" [routerLink]="'/privacy/collaborative/fidelity-bonds' | relativeUrl">Fidelity Bonds</a>
+          <a class="nav-link" [routerLink]="'/privacy/collaborative/fidelity-bonds' | relativeUrl">Bonds</a>
         </li>
       </ul>
 
@@ -54,30 +52,30 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-3 mb-4" *ngIf="overview">
         <div class="col-md-3">
           <div class="card bg-dark border-secondary p-3 h-100">
-            <div class="text-muted small text-uppercase">Collaborative Txs (24h)</div>
+            <div class="text-muted small text-uppercase">CoinJoins (24h)</div>
             <div class="display-6 fw-bold text-info my-1">{{ overview.total_collaborative_txs_24h }}</div>
-            <div class="small text-muted">Across all CoinJoin protocols</div>
+            <div class="small text-muted">All protocols</div>
           </div>
         </div>
         <div class="col-md-3">
           <div class="card bg-dark border-secondary p-3 h-100">
             <div class="text-muted small text-uppercase">Volume (24h)</div>
             <div class="display-6 fw-bold text-success my-1">{{ overview.total_volume_btc_24h | number:'1.1-1' }} BTC</div>
-            <div class="small text-muted">Total mixed liquidity</div>
+            <div class="small text-muted">Total mixed</div>
           </div>
         </div>
         <div class="col-md-3">
           <div class="card bg-dark border-secondary p-3 h-100">
-            <div class="text-muted small text-uppercase">Avg Anonymity Set</div>
+            <div class="text-muted small text-uppercase">Avg crowd size</div>
             <div class="display-6 fw-bold text-warning my-1">{{ overview.average_anonymity_set }}</div>
-            <div class="small text-muted">Plausible equal output sets</div>
+            <div class="small text-muted">Equal outputs</div>
           </div>
         </div>
         <div class="col-md-3">
           <div class="card bg-dark border-secondary p-3 h-100">
-            <div class="text-muted small text-uppercase">Active Fidelity Bonds</div>
+            <div class="text-muted small text-uppercase">Active bonds</div>
             <div class="display-6 fw-bold text-primary my-1">{{ overview.active_fidelity_bonds_btc | number:'1.0-0' }} BTC</div>
-            <div class="small text-muted">Time-locked Sybil resistance</div>
+            <div class="small text-muted">Locked coins</div>
           </div>
         </div>
       </div>
@@ -85,18 +83,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <!-- Recent Rounds -->
       <div class="card bg-dark border-secondary mb-4" *ngIf="overview">
         <div class="card-header border-secondary d-flex justify-content-between align-items-center">
-          <h5 class="card-title mb-0">Recent CoinJoin & Collaborative Transactions</h5>
+          <h5 class="card-title mb-0">Recent CoinJoins</h5>
           <span class="badge bg-secondary">{{ overview.recent_rounds.length }} Rounds</span>
         </div>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Recent CoinJoin &amp; Collaborative Transactions, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Recent CoinJoins, scroll horizontally" i18n-aria-label>
           <table class="table table-dark table-hover mb-0">
             <thead>
               <tr>
-                <th>Round ID</th>
+                <th>Round</th>
                 <th>Protocol</th>
                 <th>Coordinator</th>
-                <th>Inputs / Outputs</th>
-                <th>Anonymity Set</th>
+                <th>In / Out</th>
+                <th>Crowd size</th>
                 <th>Total BTC</th>
                 <th>Action</th>
               </tr>
@@ -110,7 +108,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <td><span class="badge bg-success">{{ r.anonymity_set }} anonset</span></td>
                 <td class="fw-bold">{{ r.total_btc }} BTC</td>
                 <td>
-                  <a [routerLink]="['/privacy/collaborative/round' | relativeUrl, r.round_id]" class="btn btn-sm btn-outline-info">Audit Round</a>
+                  <a [routerLink]="['/privacy/collaborative/round' | relativeUrl, r.round_id]" class="btn btn-sm btn-outline-info">View round</a>
                 </td>
               </tr>
             </tbody>

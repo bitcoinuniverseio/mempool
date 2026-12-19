@@ -10,41 +10,38 @@ import { Subscription } from 'rxjs';
   template: `
     <div class="container-xl py-4">
       <h1>Verify a proof</h1>
-      <p>Check that a transaction is in a block, or check a signed message.</p>
+      <p>Check a transaction or a signed message.</p>
       <section class="card mb-4"><div class="card-body">
-        <h4>SPV Merkle Inclusion Proof</h4>
         <label for="spvTxid">Transaction ID</label>
         <input id="spvTxid" class="form-control font-monospace mb-3" [(ngModel)]="spvTxid" (ngModelChange)="invalidateSpv()">
         <label for="spvBlockHash">Block hash</label>
         <input id="spvBlockHash" class="form-control font-monospace mb-3" [(ngModel)]="spvBlockHash" (ngModelChange)="invalidateSpv()">
-        <label for="spvProofHex">Raw gettxoutproof hex (for verification of an existing proof)</label>
+        <label for="spvProofHex">Existing proof (hex, optional)</label>
         <textarea id="spvProofHex" rows="4" class="form-control font-monospace mb-3" [(ngModel)]="spvProofHex" (ngModelChange)="invalidateSpv()"></textarea>
         <div class="d-flex gap-2 flex-wrap">
-          <button class="btn btn-primary" [disabled]="loadingSpv || !spvTxid.trim() || !spvBlockHash.trim()" (click)="generateSpv()">Generate & Verify SPV Proof</button>
-          <button class="btn btn-outline-primary" [disabled]="loadingSpv || !spvTxid.trim() || !spvProofHex.trim()" (click)="verifySpv()">Verify Raw Proof</button>
+          <button class="btn btn-primary" [disabled]="loadingSpv || !spvTxid.trim() || !spvBlockHash.trim()" (click)="generateSpv()">Check</button>
+          <button class="btn btn-outline-primary" [disabled]="loadingSpv || !spvTxid.trim() || !spvProofHex.trim()" (click)="verifySpv()">Check proof</button>
           <button class="btn btn-outline-secondary" (click)="resetSpv()">Clear</button>
         </div>
-        <p *ngIf="loadingSpv" aria-live="polite">Reading owned-chain proof evidence…</p>
+        <p *ngIf="loadingSpv" aria-live="polite">Loading…</p>
         <p *ngIf="spvError" class="text-muted mt-3" role="status">{{ spvError }}</p>
         <section *ngIf="spvResult" class="mt-3" aria-live="polite">
-          <strong [class.text-success]="spvResult.is_valid === true" [class.text-danger]="spvResult.is_valid === false">{{ spvResult.is_valid ? 'TXID INCLUSION VERIFIED AT OWNED CHECKPOINT' : 'INVALID PROOF' }}</strong>
-          <p *ngIf="spvResult.error">{{ spvResult.error }}</p>
-          <p *ngIf="spvResult.is_valid">Block {{ spvResult.block_height }} · Transaction index {{ spvResult.tx_index }} · {{ spvResult.confirmations }} confirmations</p>
-          <p>{{ spvResult.verification_scope }}</p>
-          <p *ngIf="spvResult.nonzero_flag_padding" class="text-warning">Unused high flag bits are nonzero; Core ignores these padding bits.</p>
-          <pre class="border rounded p-3" style="max-height:32rem;overflow:auto">{{ spvResult | json }}</pre>
+          <strong [class.text-success]="spvResult.is_valid === true" [class.text-danger]="spvResult.is_valid === false">{{ spvResult.is_valid ? 'In this block' : 'Not valid' }}</strong>
+          <p *ngIf="spvResult.is_valid">Block {{ spvResult.block_height }}, position {{ spvResult.tx_index }}, {{ spvResult.confirmations }} confirmations</p>
+          <p *ngIf="spvResult.nonzero_flag_padding" class="text-warning">The proof has unused bits set. They are ignored.</p>
+          <details><summary>Details</summary><p>{{ spvResult.verification_scope }}</p><pre class="border rounded p-3" style="max-height:32rem;overflow:auto">{{ spvResult | json }}</pre></details>
         </section>
       </div></section>
       <section class="card"><div class="card-body">
-        <h4>BIP137 / BIP322 Message Signature Verification</h4>
+        <h4>Signed message</h4>
         <label for="sigAddress">Address</label><input id="sigAddress" class="form-control mb-3" [(ngModel)]="sigAddress" (ngModelChange)="invalidateSig()">
         <label for="sigMessage">Message</label><textarea id="sigMessage" class="form-control mb-3" [(ngModel)]="sigMessage" (ngModelChange)="invalidateSig()"></textarea>
         <label for="sigPayload">Signature</label><textarea id="sigPayload" class="form-control font-monospace mb-3" [(ngModel)]="sigPayload" (ngModelChange)="invalidateSig()"></textarea>
         <label for="sigFormat">Format</label><select id="sigFormat" class="form-control mb-3" [(ngModel)]="sigFormat" (ngModelChange)="invalidateSig()"><option value="bip137">BIP137</option><option value="bip322_simple">BIP322 simple</option><option value="bip322_full">BIP322 full</option></select>
-        <button class="btn btn-primary" [disabled]="loadingSig || !sigAddress.trim() || !sigPayload.trim()" (click)="verifySig()">Verify Signature</button>
+        <button class="btn btn-primary" [disabled]="loadingSig || !sigAddress.trim() || !sigPayload.trim()" (click)="verifySig()">Check signature</button>
         <button class="btn btn-outline-secondary ms-2" (click)="resetSig()">Clear</button>
         <p *ngIf="sigError" class="text-muted mt-3" role="status">{{ sigError }}</p>
-        <p *ngIf="sigResult" class="mt-3">{{ sigResult.is_valid ? 'Message signature verified' : 'Invalid message signature' }}</p>
+        <p *ngIf="sigResult" class="mt-3">{{ sigResult.is_valid ? 'Signature is valid' : 'Signature is not valid' }}</p>
       </div></section>
     </div>`,
 })
@@ -76,7 +73,7 @@ export class VerifyProofComponent implements OnDestroy {
         if (result?.network !== network || typeof result.is_valid !== 'boolean' || result.is_verified !== result.is_valid || result.is_valid && (result.txid !== txid || block && result.block_hash !== block || result.source?.network !== network || result.verification_status !== 'valid' || !Number.isSafeInteger(result.tx_index) || !Number.isSafeInteger(result.block_height) || typeof result.proof_hex !== 'string' || raw && result.proof_hex !== bytes.toLowerCase())) this.spvError = 'The response was inconsistent. Try again.';
         else this.spvResult = result;
         this.loadingSpv = false; this.cdr.markForCheck();
-      }, error: error => { if (!current()) return; this.spvError = error.error?.error || 'Proof checks are not available right now.'; this.loadingSpv = false; this.cdr.markForCheck(); },
+      }, error: () => { if (!current()) return; this.spvError = 'Not available right now.'; this.loadingSpv = false; this.cdr.markForCheck(); },
     });
   }
   verifySig(): void {
@@ -88,7 +85,7 @@ export class VerifyProofComponent implements OnDestroy {
     const current = () => !this.destroyed && attempt === this.sigAttempt && network === this.network() && address === this.sigAddress.trim() && message === this.sigMessage && signature === this.sigPayload.trim() && format === this.sigFormat;
     this.sigPending = this.http.post<any>(this.url('verify-signature'), { address, message, signature, format, network }).subscribe({
       next: result => { if (!current()) return; if (typeof result?.is_valid !== 'boolean' || result.address !== address || result.message !== message || result.signature !== signature || result.format !== format) this.sigError = 'The response was inconsistent. Try again.'; else this.sigResult = result; this.loadingSig = false; this.cdr.markForCheck(); },
-      error: error => { if (!current()) return; this.sigError = error.error?.error || 'Signature checks are not available right now.'; this.loadingSig = false; this.cdr.markForCheck(); },
+      error: () => { if (!current()) return; this.sigError = 'Not available right now.'; this.loadingSig = false; this.cdr.markForCheck(); },
     });
   }
   ngOnDestroy(): void { this.destroyed = true; this.invalidateSpv(); this.invalidateSig(); this.networkSubscription.unsubscribe(); }

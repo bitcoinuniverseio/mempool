@@ -16,25 +16,24 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Hardware wallets</h1>
-          <span class="badge bg-primary">Standards Compliance</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Source-backed cross-hardware compatibility matrix for MuSig2, BSMS, Wallet Policies, Miniscript, and Labels.
+          Which hardware wallets support shared wallets.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/tools/multiparty' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2 Coordinator</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">BSMS Setup (BIP129)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Wallet Policies (BIP388)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels (BIP329)</a>
-          <a class="nav-link active" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Hardware Matrix</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">Setup</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Policies</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels</a>
+          <a class="nav-link active" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Devices</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading hardware matrix...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="status">
@@ -46,15 +45,15 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <table class="table table-hover align-middle">
             <thead>
               <tr>
-                <th>Hardware Device</th>
-                <th>MuSig2 (BIP327)</th>
-                <th>BSMS (BIP129)</th>
-                <th>Policies (BIP388)</th>
-                <th>Labels (BIP329)</th>
-                <th>Air-Gapped QR</th>
+                <th>Device</th>
+                <th>MuSig2</th>
+                <th>Setup</th>
+                <th>Policies</th>
+                <th>Labels</th>
+                <th>QR</th>
               </tr>
             </thead>
-            <tbody><tr><td colspan="6">No source-backed hardware compatibility records are available.</td></tr>
+            <tbody><tr><td colspan="6">No data yet.</td></tr>
             </tbody>
           </table>
         </div>

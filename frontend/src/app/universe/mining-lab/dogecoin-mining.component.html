@@ -1,10 +1,10 @@
 <div class="page">
-  <h1 class="title" i18n="universe.mining.doge.page">Dogecoin and AuxPoW</h1>
+  <h1 class="title" i18n="universe.mining.doge.page">Dogecoin mining</h1>
 
   <section class="panel">
-    <h2 class="heading" i18n="universe.mining.doge.viewer">AuxPoW proof viewer</h2>
+    <h2 class="heading" i18n="universe.mining.doge.viewer">Check a block</h2>
     <p class="hint" i18n="universe.mining.doge.viewer-hint">
-      Paste a raw Dogecoin block in hex. It is checked in your browser.
+      Paste a Dogecoin block (hex). Checked in your browser.
     </p>
     <textarea
       class="hex-input"
@@ -12,8 +12,8 @@
       [value]="rawHex()"
       (input)="onHexInput($any($event.target).value)"
       i18n-aria-label="universe.mining.doge.hex-label"
-      aria-label="Raw merge mined Dogecoin block in hexadecimal"></textarea>
-    <button type="button" class="control primary" (click)="parse()" [disabled]="!rawHex().trim()" i18n="universe.mining.doge.parse">Parse the proof</button>
+      aria-label="Dogecoin block in hex"></textarea>
+    <button type="button" class="control primary" (click)="parse()" [disabled]="!rawHex().trim()" i18n="universe.mining.doge.parse">Check block</button>
 
     <ng-container *ngIf="result() as unwrapped">
       <div class="error" *ngIf="isError(unwrapped)" role="alert">{{ unwrapped.message }}</div>
@@ -21,9 +21,9 @@
       <div class="proof" *ngIf="isParsed(unwrapped)">
         <div class="verdict" [ngClass]="'commitment-' + unwrapped.commitment.state" role="status">
           <ng-container [ngSwitch]="unwrapped.commitment.state">
-            <span *ngSwitchCase="'verified'" i18n="universe.mining.doge.verified">Commitment verified: the coinbase commits to this exact Dogecoin header.</span>
-            <span *ngSwitchCase="'mismatch'" i18n="universe.mining.doge.mismatch">The coinbase carries a commitment, but not for this header.</span>
-            <span *ngSwitchCase="'absent'" i18n="universe.mining.doge.absent">No merge mining commitment was found in the coinbase.</span>
+            <span *ngSwitchCase="'verified'" i18n="universe.mining.doge.verified">Verified: the proof matches this block.</span>
+            <span *ngSwitchCase="'mismatch'" i18n="universe.mining.doge.mismatch">A proof is there, but not for this block.</span>
+            <span *ngSwitchCase="'absent'" i18n="universe.mining.doge.absent">No merge mining proof found.</span>
           </ng-container>
         </div>
 
@@ -38,7 +38,7 @@
           </tbody>
         </table>
 
-        <h3 class="sub">Parent chain header</h3>
+        <h3 class="sub">Parent block</h3>
         <table class="table">
           <tbody>
             <tr><th scope="row">Hash</th><td><code>{{ unwrapped.parentHeader.hash }}</code></td></tr>
@@ -47,7 +47,7 @@
           </tbody>
         </table>
 
-        <h3 class="sub">Parent coinbase</h3>
+        <h3 class="sub">Parent payout</h3>
         <table class="table">
           <tbody>
             <tr><th scope="row">Hash</th><td><code>{{ unwrapped.coinbase.hash }}</code></td></tr>
@@ -55,44 +55,47 @@
           </tbody>
         </table>
         <p class="hint" i18n="universe.mining.doge.attribution-note">
-          Attribution stops here. The readable text often names the pool that
-          built the parent coinbase; it is shown as text, and claimed as
-          nothing more.
+          The text often names the pool. It is not verified.
         </p>
 
-        <h3 class="sub">Chain merkle branch and index</h3>
+        <h3 class="sub">Proof path</h3>
         <p class="hint">
-          Chain index {{ unwrapped.chainIndex }},
-          {{ unwrapped.branchHashes.length }} branch {{ unwrapped.branchHashes.length === 1 ? 'hash' : 'hashes' }}.
+          Index {{ unwrapped.chainIndex }},
+          {{ unwrapped.branchHashes.length }} {{ unwrapped.branchHashes.length === 1 ? 'hash' : 'hashes' }}.
         </p>
         <code class="branch" *ngFor="let branchHash of unwrapped.branchHashes">{{ branchHash }}</code>
       </div>
     </ng-container>
   </section>
 
-  <ng-container *ngIf="stats$ | async as stats">
-    <section class="panel">
-      <h2 class="heading" i18n="universe.mining.doge.chain">The Dogecoin chain, measured</h2>
+  <section class="panel">
+    <h2 class="heading" i18n="universe.mining.doge.chain">Recent blocks</h2>
+  <ng-container *ngIf="stats$ | async as stats; else loadingState">
+      <p class="empty-note" *ngIf="!stats.window" role="status" i18n="universe.mining.no-data">No blocks to measure yet.</p>
+    <ng-container *ngIf="stats.window">
       <p class="window" role="note">
-        <ng-container i18n="universe.mining.window">Measured over the last</ng-container>
+        <ng-container i18n="universe.mining.window">Last</ng-container>
         {{ stats.window | number }} <ng-container i18n="universe.mining.blocks-word">blocks</ng-container>.
-        <ng-container i18n="universe.mining.doge.digishield">The target is one minute under DigiShield retargeting.</ng-container>
+        <ng-container i18n="universe.mining.doge.digishield">Target: one block a minute.</ng-container>
       </p>
       <table class="table" *ngIf="stats.intervals.samples">
         <tbody>
-          <tr><th scope="row" i18n="universe.mining.mean">Mean against the one minute target</th><td>{{ stats.intervals.meanSeconds | number }} s ({{ stats.intervals.drift > 0 ? '+' : '' }}{{ stats.intervals.drift * 100 }}%)</td></tr>
+          <tr><th scope="row" i18n="universe.mining.mean">Average (target 1 min)</th><td>{{ stats.intervals.meanSeconds | number }} s ({{ stats.intervals.drift > 0 ? '+' : '' }}{{ stats.intervals.drift * 100 }}%)</td></tr>
           <tr><th scope="row" i18n="universe.mining.median">Median</th><td>{{ stats.intervals.medianSeconds | number }} s</td></tr>
-          <tr><th scope="row" i18n="universe.mining.slow-list">Slower than twice the target</th><td>{{ stats.intervals.slowBlocks.length ? stats.intervals.slowBlocks.join(', ') : '-' }}</td></tr>
+          <tr><th scope="row" i18n="universe.mining.slow-list">Over twice the target</th><td>{{ stats.intervals.slowBlocks.length ? stats.intervals.slowBlocks.join(', ') : '-' }}</td></tr>
         </tbody>
       </table>
       <p class="stat-line">
         {{ stats.empty.emptyCount | number }}
         <ng-container i18n="universe.mining.of">of</ng-container>
         {{ stats.empty.samples | number }}
-        <ng-container i18n="universe.mining.carried-nothing">carried nothing but their subsidy</ng-container>
+        <ng-container i18n="universe.mining.carried-nothing">were empty</ng-container>
         <ng-container *ngIf="stats.empty.emptyShare !== null"> ({{ stats.empty.emptyShare * 100 }}%)</ng-container>.
       </p>
-      <p class="empty-note" *ngIf="!stats.window" i18n="universe.mining.no-data">No blocks were available to measure.</p>
-    </section>
+    </ng-container>
   </ng-container>
+  <ng-template #loadingState>
+    <p class="empty-note" role="status" i18n="universe.mining.loading">Loading…</p>
+  </ng-template>
+  </section>
 </div>

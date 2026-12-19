@@ -12,9 +12,12 @@
   <p class="visually-hidden" role="status" aria-live="polite">{{ announcement() }}</p>
 
   <div role="status" aria-live="polite" *ngIf="streamStatus$ | async as statuses">
-    <p class="lede" *ngFor="let chain of chains">
-      {{ chain }} {{ statuses[chain]?.network }}: {{ streamLabel(statuses[chain]) }}
-    </p>
+    <p class="lede" *ngIf="allUnavailable(statuses); else perChain" i18n="universe.live.unavailable">Live data is not available right now.</p>
+    <ng-template #perChain>
+      <p class="lede" *ngFor="let chain of chains">
+        {{ chainName(chain) }}<ng-container *ngIf="statuses[chain]?.network && statuses[chain]?.network !== 'mainnet'"> {{ statuses[chain]?.network }}</ng-container>: {{ streamLabel(statuses[chain]) }}
+      </p>
+    </ng-template>
   </div>
 
   <div class="controls">
@@ -51,7 +54,7 @@
       <ng-container i18n="universe.live.chain">Chain</ng-container>
       <select [value]="filter().chain ?? ''" (change)="setFilter('chain', $any($event.target).value)">
         <option value="" i18n="universe.live.all">All</option>
-        <option *ngFor="let chain of chains" [value]="chain">{{ chain }}</option>
+        <option *ngFor="let chain of chains" [value]="chain">{{ chainName(chain) }}</option>
       </select>
     </label>
 
@@ -103,7 +106,7 @@
       </thead>
       <tbody>
         <tr *ngFor="let row of summaries()">
-          <td>{{ row.chain }} · {{ row.channel }}</td>
+          <td>{{ chainName(row.chain) }} · {{ row.channel }}</td>
           <td>{{ row.count | number }}</td>
           <td><code>{{ row.lastSequence }}</code></td>
           <td>{{ row.completeness }}</td>
@@ -112,8 +115,7 @@
         </tr>
         <tr *ngIf="!summaries().length">
           <td colspan="6" i18n="universe.live.nothing-yet">
-            Nothing has arrived yet. The stream reconnects on its own; this
-            page says so rather than filling the silence.
+            Nothing yet. Reconnecting…
           </td>
         </tr>
       </tbody>
@@ -135,14 +137,13 @@
       <tbody>
         <tr *ngFor="let entry of visible()">
           <td>{{ ageWordsAt(entry.receivedAt) }}</td>
-          <td>{{ entry.envelope.chain }} · {{ entry.envelope.channel }}</td>
+          <td>{{ chainName(entry.envelope.chain) }} · {{ entry.envelope.channel }}</td>
           <td><code>{{ entry.envelope.sequenceAtomic }}</code></td>
           <td>{{ entry.envelope.completeness }}</td>
         </tr>
         <tr *ngIf="!visible().length">
           <td colspan="4" i18n="universe.live.empty-filter">
-            Nothing matches here. Either the stream has been quiet or the
-            filters are narrower than what has arrived.
+            Nothing matches these filters.
           </td>
         </tr>
       </tbody>

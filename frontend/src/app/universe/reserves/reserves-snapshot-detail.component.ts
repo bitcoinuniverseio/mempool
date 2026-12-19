@@ -16,26 +16,26 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Attestation Snapshot {{ snapshot ? snapshot.snapshot_id : '' }}</h1>
+          <h1 class="m-0">Proof {{ snapshot ? snapshot.snapshot_id : '' }}</h1>
           <span class="badge bg-success" *ngIf="snapshot?.verified_onchain">
-            Onchain Verified
+            Verified
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Cryptographic evidence, block context, Merkle root, and UTXO signature validation status for this snapshot.
+          What this proof shows.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers Directory</a>
-          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Verify Proof</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers</a>
+          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading snapshot attestation details...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="status">
@@ -44,36 +44,36 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div *ngIf="!loading && snapshot" class="content-body">
         <div class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Snapshot Metrics</h2><p *ngIf="snapshot.authenticated_root">Provider root signature authenticated. Declared liability: {{ snapshot.attested_liability_sats }} sats. {{ snapshot.evidence_scope }}</p>
+          <h2 class="h5 mb-3">Details</h2><p *ngIf="snapshot.authenticated_root">Signed by the provider. Owed: {{ snapshot.attested_liability_sats }} sats. {{ snapshot.evidence_scope }}</p>
           <div class="row g-3">
             <div class="col-12 col-md-6">
-              <div class="text-muted small">Provider ID</div>
+              <div class="text-muted small">Provider</div>
               <div class="fw-bold">{{ snapshot.provider_id }}</div>
             </div>
             <div class="col-12 col-md-6">
-              <div class="text-muted small">Block Height & Hash</div>
+              <div class="text-muted small">Block</div>
               <div class="font-monospace small text-truncate">
                 {{ snapshot.block_height ?? 'Unknown' }} ({{ snapshot.block_hash ?? 'Unknown' }})
               </div>
             </div>
             <div class="col-12 col-md-6">
-              <div class="text-muted small">Total Reserves</div>
+              <div class="text-muted small">Reserves</div>
               <div class="fw-bold text-primary">{{ snapshot.total_reserve_sats == null ? 'Unknown' : (snapshot.total_reserve_sats / 100000000).toFixed(4) + ' BTC' }}</div>
             </div>
             <div class="col-12 col-md-6">
-              <div class="text-muted small">Total Liabilities</div>
+              <div class="text-muted small">Owed</div>
               <div class="fw-bold text-secondary">{{ snapshot.total_liability_sats == null ? 'Unknown' : (snapshot.total_liability_sats / 100000000).toFixed(4) + ' BTC' }}</div>
             </div>
             <div class="col-12 col-md-6">
-              <div class="text-muted small">Solvency Ratio</div>
+              <div class="text-muted small">Coverage</div>
               <div class="fw-bold text-success">{{ snapshot.solvency_ratio == null ? 'Not established' : (snapshot.solvency_ratio * 100).toFixed(2) + '%' }}</div>
             </div>
             <div class="col-12 col-md-6">
-              <div class="text-muted small">UTXO & Signature Count</div>
-              <div class="fw-bold">{{ snapshot.utxo_count ?? 'Unknown' }} UTXOs / {{ snapshot.signature_count }} Signatures</div>
+              <div class="text-muted small">Coins and signatures</div>
+              <div class="fw-bold">{{ snapshot.utxo_count ?? 'Unknown' }} coins / {{ snapshot.signature_count }} signatures</div>
             </div>
             <div class="col-12">
-              <div class="text-muted small">Committed Liability Root</div>
+              <div class="text-muted small">Customer list fingerprint</div>
               <div class="font-monospace small text-break p-2 bg-dark rounded border">
                 {{ snapshot.merkle_root }}
               </div>
@@ -83,10 +83,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="d-flex gap-2">
           <a class="btn btn-outline-secondary" [routerLink]="['/intelligence/reserves/provider' | relativeUrl, snapshot.provider_id]">
-            Back to Provider
+            Back
           </a>
           <a class="btn btn-primary" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">
-            Verify Inclusion in this Snapshot
+            Check
           </a>
         </div>
       </div>

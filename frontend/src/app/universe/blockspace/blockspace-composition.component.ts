@@ -24,16 +24,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/blockspace' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Composition</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Fee Regimes</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Regime Compare</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Taxonomy Catalog</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Blocks</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Trends</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Compare</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Types</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading blockspace timeseries composition points...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
@@ -42,17 +42,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div *ngIf="!loading && composition.length > 0" class="content-body">
         <section class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Historical Block Breakdown</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Historical Block Breakdown, scroll horizontally" i18n-aria-label>
+          <h2 class="h5 mb-3">Past blocks</h2>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Past blocks, scroll horizontally" i18n-aria-label>
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Height</th>
-                  <th>Timestamp</th>
-                  <th class="text-end">Total Weight</th>
-                  <th class="text-end">Total Fees</th>
-                  <th class="text-end">Monetary</th>
-                  <th class="text-end">Arbitrary Data</th>
+                  <th>Block</th>
+                  <th>Time</th>
+                  <th class="text-end">Size</th>
+                  <th class="text-end">Fees</th>
+                  <th class="text-end">Payments</th>
+                  <th class="text-end">Data</th>
                   <th class="text-end">Consolidations</th>
                   <th class="text-end">Layer 2</th>
                 </tr>

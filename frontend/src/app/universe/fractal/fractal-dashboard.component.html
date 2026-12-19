@@ -7,61 +7,57 @@
     </nav>
     <h1>Fractal Bitcoin</h1>
     <p class="summary">
-      Observed Fractal testnet chain and native mempool facts. CAT-20 projection readiness is separate.
+      Blocks and fees on Fractal Bitcoin.
     </p>
   </header>
 
   <nav class="nav-tabs">
-    <a [routerLink]="['/fractal' | relativeUrl]" class="active">Chain Overview</a>
-    <a [routerLink]="['/fractal/cat20' | relativeUrl]">CAT-20 Center</a>
+    <a [routerLink]="['/fractal' | relativeUrl]" class="active">Overview</a>
+    <a [routerLink]="['/fractal/cat20' | relativeUrl]">CAT-20</a>
   </nav>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading Fractal…</p>
+      <p>Loading…</p>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Fractal data unavailable</h2>
-      <p>Live data is not available right now.</p>
-      <p class="text-muted" role="status">{{ vm.message }}</p>
+      <p role="status">Not available right now.</p>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready' && vm.tip">
       <section class="panel">
-        <p>Source: {{ vm.tip.observation.network }} &middot; release {{ vm.tip.observation.source.release }} &middot; observed {{ vm.tip.observation.observedAt }}</p>
-        <details><summary>Native source provenance</summary><p class="mono">Source revision {{ vm.tip.observation.source.sourceRevision }}<br>Binary SHA256 {{ vm.tip.observation.source.binarySha256 }}<br>Configuration SHA256 {{ vm.tip.observation.source.configurationSha256 }}<br>Genesis {{ vm.tip.observation.genesisHash }}<br>Block one {{ vm.tip.observation.blockOneHash }}</p></details>
+        <p>{{ vm.tip.observation.network }} &middot; updated {{ vm.tip.observation.observedAt }}</p>
+        <details><summary>Source details</summary><p class="mono">Source revision {{ vm.tip.observation.source.sourceRevision }}<br>Binary SHA256 {{ vm.tip.observation.source.binarySha256 }}<br>Configuration SHA256 {{ vm.tip.observation.source.configurationSha256 }}<br>Genesis {{ vm.tip.observation.genesisHash }}<br>Block one {{ vm.tip.observation.blockOneHash }}</p></details>
         <p>Checkpoint #{{ vm.tip.observation.checkpoint.height }} <span class="mono">{{ vm.tip.observation.checkpoint.hash }}</span></p>
-        <p>{{ vm.tip.observation.ready ? 'Node reports ready at this observation; CAT-20 has a separate projection.' : 'Node is still syncing. This observed tip does not establish a ready CAT-20 projection.' }}</p>
-        <p class="text-muted" role="status" *ngIf="vm.mempoolFailure">Pending payments are not available right now.</p>
-        <p role="alert" *ngIf="vm.blockFailure">Block unavailable: {{ vm.blockFailure }}</p>
+        <p>{{ vm.tip.observation.ready ? 'Up to date.' : 'Still catching up.' }}</p>
+        <p class="text-muted" role="status" *ngIf="vm.mempoolFailure">Pending payments: not available right now.</p>
+        <p role="alert" *ngIf="vm.blockFailure">Latest block: not available right now.</p>
       </section>
       <div class="metrics-grid">
         <div class="metric-card">
-          <span class="metric-label">Chain Tip</span>
+          <span class="metric-label">Height</span>
           <span class="metric-value">#{{ vm.tip.height }}</span>
           <span class="metric-sub">{{ vm.tip.network }}</span>
         </div>
         <div class="metric-card" *ngIf="vm.mempool">
-          <span class="metric-label">Mempool Count</span>
+          <span class="metric-label">Pending</span>
           <span class="metric-value">{{ vm.mempool.count }} txs</span>
-          <span class="metric-sub">CAT-20 pending count: {{ vm.mempool.pendingCat20TxCount === null ? 'Unknown' : vm.mempool.pendingCat20TxCount }}</span>
+          <span class="metric-sub">CAT-20 pending: {{ vm.mempool.pendingCat20TxCount === null ? 'Unknown' : vm.mempool.pendingCat20TxCount }}</span>
         </div>
         <div class="metric-card" *ngIf="vm.mempool">
-          <span class="metric-label">Median Fee Rate</span>
+          <span class="metric-label">Median fee</span>
           <span class="metric-value">{{ vm.mempool.medianFeeRate === null ? 'Unknown' : vm.mempool.medianFeeRate + ' sat/vB' }}</span>
-          <span class="metric-sub">Fee distribution and transaction weights are not observed by this source.</span>
-        </div>
+                  </div>
         <div class="metric-card" *ngIf="vm.latestBlock">
           <span class="metric-label">Difficulty</span>
           <span class="metric-value">{{ vm.latestBlock.difficulty }}</span>
-          <span class="metric-sub">No measured block cadence</span>
-        </div>
+                  </div>
       </div>
 
       <section class="panel" *ngIf="vm.latestBlock">
-        <h2>Block at the observed tip</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Block at the observed tip, scroll horizontally">
+        <h2>Latest block</h2>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Latest block, scroll horizontally">
 <table class="data-table">
           <tbody>
             <tr>

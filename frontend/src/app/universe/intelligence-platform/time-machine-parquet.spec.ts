@@ -33,8 +33,8 @@ describe('retained Parquet download evidence', () => {
   });
   it('rejects a same-hash foreign replay summary and substituted membership', async () => {
     const {page, summary, parsed, link} = await setup();
-    page.exportData('parquet'); parsed.next({format: 'parquet', state: {...summary, target_block_height: 11}, txids: ['1'.repeat(64)]}); expect(page.exportError).toMatch(/does not match/);
-    page.exportData('parquet'); parsed.next({format: 'parquet', state: summary, txids: ['2'.repeat(64)]}); await vi.waitFor(() => expect(page.exporting).toBe(false)); expect(link.click).not.toHaveBeenCalled(); expect(page.exportError).toMatch(/membership/); page.ngOnDestroy();
+    page.exportData('parquet'); parsed.next({format: 'parquet', state: {...summary, target_block_height: 11}, txids: ['1'.repeat(64)]}); expect(page.exportError).toMatch(/not available/);
+    page.exportData('parquet'); parsed.next({format: 'parquet', state: summary, txids: ['2'.repeat(64)]}); await vi.waitFor(() => expect(page.exporting).toBe(false)); expect(link.click).not.toHaveBeenCalled(); expect(page.exportError).toMatch(/not available/); page.ngOnDestroy();
   });
   it('cancels pending parsing when source context changes', async () => {
     const {page, state, summary, parsed, link} = await setup();

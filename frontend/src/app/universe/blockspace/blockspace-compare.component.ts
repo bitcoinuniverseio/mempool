@@ -24,16 +24,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/blockspace' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Composition</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Fee Regimes</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Regime Compare</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Taxonomy Catalog</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Blocks</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Trends</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Compare</a>
+          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Types</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading comparative regime models...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
@@ -45,16 +45,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <!-- Regime A -->
           <div class="col-12 col-md-6">
             <div class="card p-4 bg-body-tertiary border h-100">
-              <span class="badge bg-secondary mb-2 align-self-start">Reference Regime A</span>
+              <span class="badge bg-secondary mb-2 align-self-start">Period A</span>
               <h2 class="h5">{{ regimes[0].regime_type.replace('_', ' ') | uppercase }}</h2>
-              <div class="text-muted small mb-3">Height {{ regimes[0].start_height }} to {{ regimes[0].end_height ?? 'Present' }}</div>
+              <div class="text-muted small mb-3">Blocks {{ regimes[0].start_height }} to {{ regimes[0].end_height ?? 'now' }}</div>
 
               <div class="d-flex justify-content-between py-2 border-bottom">
-                <span class="text-muted">Median of Block Medians</span>
-                <span class="fw-bold">{{ regimes[0].median_feerate }} sat/vB</span>
+                <span class="text-muted">Typical fee</span>
+                <span class="fw-bold">{{ regimes[0].median_feerate | number:'1.0-1' }} sat/vB</span>
               </div>
               <div class="d-flex justify-content-between py-2 border-bottom">
-                <span class="text-muted">Observed Fee Band</span>
+                <span class="text-muted">Fee level</span>
                 <span class="fw-semibold text-end">{{ regimes[0].primary_demand_driver }}</span>
               </div>
               <div class="d-flex justify-content-between py-2">
@@ -67,16 +67,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <!-- Regime B -->
           <div class="col-12 col-md-6">
             <div class="card p-4 bg-body-tertiary border h-100">
-              <span class="badge bg-secondary mb-2 align-self-start">Comparison Regime B</span>
+              <span class="badge bg-secondary mb-2 align-self-start">Period B</span>
               <h2 class="h5">{{ regimes[1].regime_type.replace('_', ' ') | uppercase }}</h2>
-              <div class="text-muted small mb-3">Height {{ regimes[1].start_height }} to {{ regimes[1].end_height ?? 'Present' }}</div>
+              <div class="text-muted small mb-3">Blocks {{ regimes[1].start_height }} to {{ regimes[1].end_height ?? 'now' }}</div>
 
               <div class="d-flex justify-content-between py-2 border-bottom">
-                <span class="text-muted">Median of Block Medians</span>
-                <span class="fw-bold">{{ regimes[1].median_feerate }} sat/vB</span>
+                <span class="text-muted">Typical fee</span>
+                <span class="fw-bold">{{ regimes[1].median_feerate | number:'1.0-1' }} sat/vB</span>
               </div>
               <div class="d-flex justify-content-between py-2 border-bottom">
-                <span class="text-muted">Observed Fee Band</span>
+                <span class="text-muted">Fee level</span>
                 <span class="fw-semibold text-end">{{ regimes[1].primary_demand_driver }}</span>
               </div>
               <div class="d-flex justify-content-between py-2">

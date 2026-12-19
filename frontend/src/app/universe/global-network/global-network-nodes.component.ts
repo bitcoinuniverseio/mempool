@@ -19,20 +19,20 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Connected peers</h1>
           <span class="badge bg-secondary" *ngIf="totalCount > 0">
-            {{ totalCount | number }} Active Endpoints
+            {{ totalCount | number }} peers
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Peers connected to our Bitcoin node. Filters apply to the current page.
+          Nodes connected to ours.
         </p>
 
         <!-- Sub-navigation tabs -->
-        <nav aria-label="Peer navigation" class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav aria-label="Peer navigation" class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/network/global' | relativeUrl">Overview</a>
           <a class="nav-link active" aria-current="page" [routerLink]="'/network/global/nodes' | relativeUrl">Peers</a>
           <a class="nav-link" [routerLink]="'/network/global/snapshots' | relativeUrl">History</a>
           <a class="nav-link" [routerLink]="'/network/global/seeds' | relativeUrl">Discovery</a>
-          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Connection check</a>
+          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Check</a>
         </nav>
       </header>
 
@@ -44,8 +44,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         No independent operator or Signet challenge attestation. Page starts at offset {{ offset }}.</p>
       </details>
       <div class="d-flex gap-2 mb-3">
-        <button type="button" class="btn btn-outline-secondary" (click)="previousPage()" [disabled]="loading || offset === 0">Previous peer page</button>
-        <button type="button" class="btn btn-outline-secondary" (click)="nextPage()" [disabled]="loading || offset + nodes.length >= totalCount">Next peer page</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="previousPage()" [disabled]="loading || offset === 0">Previous</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="nextPage()" [disabled]="loading || offset + nodes.length >= totalCount">Next</button>
       </div>
       <div class="card p-3 mb-4 bg-body-tertiary border">
         <div class="row g-2 align-items-center">
@@ -53,10 +53,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <input
               type="text"
               class="form-control"
-              placeholder="Filter by IP, Onion, ASN, or User Agent..."
+              placeholder="Filter peers"
               [(ngModel)]="searchQuery"
               (ngModelChange)="applyFilter()"
-              aria-label="Filter nodes"
+              aria-label="Filter peers"
             />
           </div>
           <div class="col-6 col-md-3">
@@ -64,11 +64,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               class="form-control"
               [(ngModel)]="transportFilter"
               (ngModelChange)="applyFilter()"
-              aria-label="Filter by transport"
+              aria-label="Filter by encryption"
             >
-              <option value="all">All Transports</option>
-              <option value="v2">BIP324 v2 Encrypted Only</option>
-              <option value="v1">v1 Plaintext Only</option>
+              <option value="all">All</option>
+              <option value="v2">Encrypted</option>
+              <option value="v1">Not encrypted</option>
             </select>
           </div>
           <div class="col-6 col-md-3 text-end text-muted small">
@@ -79,7 +79,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Querying reachable node catalog...</div>
+        <div>Loading…</div>
       </div>
 
       <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
@@ -88,21 +88,21 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
 
       <div *ngIf="!loading && !error && report && filteredNodes.length === 0" class="alert alert-info my-3">
-        No nodes matched the filter criteria.
+        No nodes matched your search.
       </div>
 
       <div *ngIf="!loading && !error && report && filteredNodes.length > 0" class="card bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Owned Node Connected Peers, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Peers, scroll sideways" i18n-aria-label>
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th>Endpoint</th>
-                <th>Transport</th>
-                <th>User Agent</th>
+                <th>Address</th>
+                <th>Encryption</th>
+                <th>Software</th>
                 <th>Height</th>
-                <th>Core Ping</th>
-                <th>ASN / Region</th>
-                <th class="text-end">Actions</th>
+                <th>Ping</th>
+                <th>Country / ASN</th>
+                <th class="text-end"><span class="visually-hidden">Details</span></th>
               </tr>
             </thead>
             <tbody>
@@ -113,9 +113,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   </a>
                 </td>
                 <td>
-                  <span class="badge bg-success" *ngIf="node.transport_v2">BIP324 v2</span>
-                  <span class="badge bg-secondary" *ngIf="node.transport_v2 === false">v1 Standard</span>
-                  <span class="badge bg-info ms-1" *ngIf="node.addrv2 === true">addrv2</span><span class="text-muted" *ngIf="node.transport_v2 === null">Transport unknown</span>
+                  <span class="badge bg-success" *ngIf="node.transport_v2">Encrypted</span>
+                  <span class="badge bg-secondary" *ngIf="node.transport_v2 === false">Plain</span>
+                  <span class="badge bg-info ms-1" *ngIf="node.addrv2 === true">addrv2</span><span class="text-muted" *ngIf="node.transport_v2 === null">Unknown</span>
                 </td>
                 <td><code>{{ node.user_agent }}</code></td>
                 <td>{{ node.start_height | number }}</td>
@@ -126,7 +126,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 </td>
                 <td class="text-end">
                   <a [routerLink]="['/network/global/node' | relativeUrl, node.endpoint_id]" class="btn btn-sm btn-outline-primary">
-                    Inspect
+                    View
                   </a>
                 </td>
               </tr>

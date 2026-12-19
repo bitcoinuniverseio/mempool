@@ -16,7 +16,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Node snapshots</h1>
           <span class="badge bg-secondary" *ngIf="snapshots.length > 0">
-            {{ snapshots.length }} Snapshots
+            {{ snapshots.length }} snapshots
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
@@ -26,15 +26,15 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/node/bootstrap' | relativeUrl">Overview</a>
           <a class="nav-link active" [routerLink]="'/node/bootstrap/snapshots' | relativeUrl">Snapshots</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Integrity Verifier</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Bootstrap Planner</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/chainstates' | relativeUrl">Dual Chainstates</a>
+          <a class="nav-link" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Plan</a>
+          <a class="nav-link" [routerLink]="'/node/bootstrap/chainstates' | relativeUrl">Sync</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading snapshot catalog...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
@@ -47,13 +47,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <thead>
               <tr>
                 <th>Height</th>
-                <th>Block Hash</th>
-                <th>Coins Count</th>
+                <th>Block hash</th>
+                <th>Coins</th>
                 <th>Size</th>
-                <th>Pinned UTXO Hash</th>
-                <th>Core Version</th>
+                <th>Snapshot hash</th>
+                <th>Core version</th>
                 <th>Producer</th>
-                <th>Verification</th>
+                <th>Status</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -61,14 +61,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <tr *ngFor="let s of snapshots">
                 <td class="font-monospace fw-bold">#{{ s.height }}</td>
                 <td class="font-monospace small text-truncate" style="max-width: 180px;">{{ s.block_hash }}</td>
-                <td class="font-monospace">{{ s.coins_count === null ? 'not pinned' : (s.coins_count | number) }}</td>
+                <td class="font-monospace">{{ s.coins_count === null ? 'Not set' : (s.coins_count | number) }}</td>
                 <td>{{ (s.file_size_bytes / 1073741824).toFixed(2) }} GB</td>
-                <td class="font-monospace small text-truncate" style="max-width: 180px;">{{ s.base_utxo_hash ?? 'no commitment pinned' }}</td>
+                <td class="font-monospace small text-truncate" style="max-width: 180px;">{{ s.base_utxo_hash ?? 'Not set' }}</td>
                 <td><span class="badge bg-secondary font-monospace">{{ s.release_version }}</span></td>
                 <td class="font-monospace small">{{ s.producer_id }}</td>
                 <td>
                   <span class="badge" [ngClass]="s.status === 'pinned_core' ? 'bg-success' : s.status === 'invalid' ? 'bg-danger' : 'bg-secondary'">{{ s.status }}</span>
-                  <div class="small text-muted" *ngIf="s.latest_verification_state">latest run: {{ s.latest_verification_state }}</div>
+                  <div class="small text-muted" *ngIf="s.latest_verification_state">Last check: {{ s.latest_verification_state }}</div>
                 </td>
                 <td class="text-nowrap">
                   <a [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, s.height]" class="btn btn-sm btn-outline-primary me-1">
@@ -85,7 +85,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [`
     .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+    .nav-link.active { background-color: var(--u-brand); color: var(--u-brand-contrast); }
   `],
 })
 export class BootstrapSnapshotsComponent implements OnInit, OnDestroy {
@@ -109,8 +109,8 @@ export class BootstrapSnapshotsComponent implements OnInit, OnDestroy {
       this.request?.unsubscribe();this.snapshots=[];this.error=null;this.loading=true;this.cdr.markForCheck();
 
       this.request = this.bootstrapApi.getSnapshots$().subscribe({
-        next: data => {if (!(Array.isArray(data) && data.every(s => (s as any).network === this.bootstrapApi.network))) {this.error='Snapshot catalogue response is not bound to this network and reference.';} else {this.snapshots=data;}this.loading=false;this.cdr.markForCheck();},
-        error: err => {this.error=err?.error?.error || err?.message || 'Snapshot source unavailable';this.loading=false;this.cdr.markForCheck();}
+        next: data => {if (!(Array.isArray(data) && data.every(s => (s as any).network === this.bootstrapApi.network))) {this.error='Not available right now.';} else {this.snapshots=data;}this.loading=false;this.cdr.markForCheck();},
+        error: err => {this.error='Not available right now.';this.loading=false;this.cdr.markForCheck();}
       });
     });
   }

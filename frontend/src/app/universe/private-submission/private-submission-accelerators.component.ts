@@ -26,22 +26,22 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>
           <h1 class="h2 mb-1">Speed-up services</h1>
           <p class="text-muted mb-0">
-            Services that help get a transaction mined faster, and their terms.
+            Services that get a transaction mined faster.
           </p>
         </div>
         <a
           [routerLink]="'/mempool/submission' | relativeUrl"
           class="btn btn-outline-secondary btn-sm"
-          >Back to Overview</a
+          >Back</a
         >
       </div>
       <div class="text-muted" role="status" *ngIf="loadError">
-        Providers are not available right now.
+        Not available right now.
       </div>
 
       <div class="card bg-dark border-secondary mb-4" *ngIf="!loadError">
         <div class="card-header border-secondary">
-          <h5 class="card-title mb-0">Providers in the owned directory</h5>
+          <h2 class="h5 card-title mb-0">Providers</h2>
           <div class="small text-muted" *ngIf="directory">
             {{ directory.source }}, revision {{ directory.revision }}, loaded {{ directory.loaded_at_utc }}<span *ngIf="network"> for {{ network }}</span>.
           </div>
@@ -50,7 +50,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           class="table-responsive"
           tabindex="0"
           role="region"
-          aria-label="Available Acceleration Services, scroll horizontally"
+          aria-label="Providers, scroll sideways"
           i18n-aria-label
         >
           <table class="table table-dark table-hover mb-0">
@@ -58,19 +58,19 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <tr>
                 <th>Provider</th>
                 <th>Networks</th>
-                <th>Keys and validity</th>
-                <th>Claimed partner pools</th>
+                <th>Keys</th>
+                <th>Pools (claimed)</th>
                 <th>Minimum fee</th>
                 <th>Max vsize</th>
-                <th>Payment methods</th>
+                <th>Payment</th>
                 <th>Health</th>
-                <th>Action</th>
+                <th><span class="visually-hidden">Details</span></th>
               </tr>
             </thead>
             <tbody>
               <tr *ngIf="loaded && providers.length === 0">
                 <td colspan="9" class="text-muted">
-                  The owned directory lists no provider for this network.
+                  No providers for this network.
                 </td>
               </tr>
               <tr *ngFor="let p of providers">
@@ -87,7 +87,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   <div class="small text-muted font-monospace">{{ p.provider_id }}</div>
                   <div class="small text-muted" *ngIf="p.issuer">issuer {{ p.issuer }}<span *ngIf="p.protocol_version">, protocol {{ p.protocol_version }}</span></div>
                   <div class="small text-muted" *ngIf="isExpired(p)">
-                    every directory key expired {{ p.expires_at }}
+                    all keys expired {{ p.expires_at }}
                   </div>
                 </td>
                 <td>
@@ -102,7 +102,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                     {{ k.kid }} ({{ k.algorithm }}): {{ k.validFrom }} to {{ k.validUntil ?? 'no end of validity' }}
                   </div>
                   <div *ngIf="!p.keys?.length" class="font-monospace text-break">identity key {{ p.identity_key }}</div>
-                  <div class="text-muted">valid from {{ p.effective_from }} until {{ p.expires_at ?? 'no end of validity' }}</div>
+                  <div class="text-muted">valid {{ p.effective_from }} to {{ p.expires_at ?? 'no end date' }}</div>
                 </td>
                 <td>
                   <span

@@ -16,7 +16,6 @@ import { SilentPaymentsApiService } from './silent-payments.service';
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Check a silent address</h1>
-          <span class="badge bg-primary">Bech32m Stealth Standard</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Read a Silent Payment address or payment link.
@@ -25,24 +24,23 @@ import { SilentPaymentsApiService } from './silent-payments.service';
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="api.path('/payments/silent')">Overview</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/scan')">In-Browser Scanner</a>
-          <a class="nav-link active" [routerLink]="api.path('/payments/silent/address')">Address Validator</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/psbt')">PSBT Inspector</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/coverage')">Indexing Coverage</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/scan')">Scan</a>
+          <a class="nav-link active" [routerLink]="api.path('/payments/silent/address')">Check</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/psbt')">PSBT</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/coverage')">Coverage</a>
         </nav>
       </header>
 
       <!-- Input Form -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Validate Silent Payment Address or URI</h2>
         <form (ngSubmit)="validate()" #valForm="ngForm">
           <div class="mb-3">
-            <label for="addressInput" class="form-label small text-muted">BIP352 Address or bitcoin: URI</label>
+            <label for="addressInput" class="form-label small text-muted">Address or payment link</label>
             <textarea
               id="addressInput"
               class="form-control font-monospace"
               rows="3"
-              placeholder="Paste a Bech32m Silent Payment address"
+              placeholder="Paste address"
               [(ngModel)]="rawInput" (ngModelChange)="resetResult()" maxlength="4096"
               name="rawInput"
               required
@@ -55,14 +53,14 @@ import { SilentPaymentsApiService } from './silent-payments.service';
               class="btn btn-outline-secondary"
               (click)="loadDemoAddress()"
             >
-              Load Official Mainnet Sample
+              Try an example
             </button>
             <button
               type="submit"
               class="btn btn-primary px-4"
               [disabled]="validating || !rawInput"
             >
-              Validate Address
+              Check
             </button>
           </div>
         </form>
@@ -77,23 +75,23 @@ import { SilentPaymentsApiService } from './silent-payments.service';
       <div *ngIf="result" class="card p-4 bg-body-tertiary border">
         <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
         <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-          <h2 class="h5 m-0 text-success">&check; Valid BIP352 Address</h2>
+          <h2 class="h5 m-0 text-success">&check; Valid address</h2>
           <span class="badge bg-secondary">{{ result.network | uppercase }}</span>
         </div>
 
         <div class="row g-3">
           <div class="col-12 col-md-6">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Scan Public Key (B_scan)</div>
+              <div class="text-muted small">Scan key</div>
               <code class="text-break small fw-bold">{{ result.scan_pubkey }}</code>
-              <div class="small text-muted mt-1">Public address component; receiving scans require its private scan capability</div>
+              <div class="small text-muted mt-1">Used to find your payments</div>
             </div>
           </div>
           <div class="col-12 col-md-6">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Spend Public Key (B_spend)</div>
+              <div class="text-muted small">Spend key</div>
               <code class="text-break small fw-bold">{{ result.spend_pubkey }}</code>
-              <div class="small text-muted mt-1">Combined with shared secret scalar to produce spending script</div>
+              <div class="small text-muted mt-1">Used to spend your payments</div>
             </div>
           </div>
         </div>
@@ -161,13 +159,13 @@ export class SilentPaymentsAddressComponent implements OnDestroy {
         if (res.valid) {
           this.result = res;
         } else {
-          this.errorMessage = res.error || 'Invalid Silent Payment address.';
+          this.errorMessage = 'Not a valid silent payment address.';
         }
         this.validating = false;
         this.cd.markForCheck();
       },
       error: err => {
-        this.errorMessage = err?.error?.error || err?.message || 'Failed to validate address';
+        this.errorMessage = 'Not available right now.';
         this.validating = false;
         this.cd.markForCheck();
       },

@@ -109,14 +109,14 @@ describe('Recovery form actual handlers', () => {
   it('shows file read failures without an unhandled rejection', async () => {
     const { component } = make();
     await component.importFile({ target: { files: [{ size: 100, text: () => Promise.reject(new Error('read failed')) }] } } as unknown as Event);
-    expect(component.error).toContain('could not be read'); component.ngOnDestroy();
+    expect(component.error).toContain('Could not read the file'); component.ngOnDestroy();
   });
   it('renders unavailable, waiting and spent states without an artifact', () => {
     for (const stage of ['unavailable-source', 'not-yet-mature', 'already-spent']) {
       const { component, response } = make(); component.generate(); response.next({ recovery_plan: { stage, notes: [stage] } }); expect(component.plan?.stage).toBe(stage); expect(component.decoded).toBe(false); component.ngOnDestroy();
     }
   });
-  it('does not convert HTTP failure into fabricated success', () => { const { component, response } = make(); component.generate(); response.error({ error: { error: 'node unavailable' } }); expect(component.error).toBe('node unavailable'); expect(component.plan).toBeNull(); component.ngOnDestroy(); });
+  it('does not convert HTTP failure into fabricated success', () => { const { component, response } = make(); component.generate(); response.error({ error: { error: 'node unavailable' } }); expect(component.error).toBe('Not available right now.'); expect(component.plan).toBeNull(); component.ngOnDestroy(); });
 });
 
 describe('Swaps consumer network and error boundary', () => {
@@ -173,17 +173,17 @@ describe('Swaps consumer network and error boundary', () => {
     paramMap.next(convertToParamMap({ providerId: 'second' })); expect(component.provider).toBeUndefined();
     requests[0].next({ name: 'Stale' }); expect(component.provider).toBeUndefined();
     requests[1].error({ status: 404, error: { stage: 'unknown-provider', error: 'Unknown provider identity.' } });
-    expect(component.error).toBe('Unknown provider identity.');
+    expect(component.error).toBe('Provider not found.');
     network$.next('testnet'); expect(api.getProviderById$).toHaveBeenLastCalledWith('second', 'testnet');
     requests[2].error({ status: 503, error: { stage: 'unavailable-registry', error: 'Registry unavailable.' } });
-    expect(component.error).toBe('Registry unavailable.'); expect(component.provider).toBeUndefined();
+    expect(component.error).toBe('Not available right now.'); expect(component.provider).toBeUndefined();
     component.ngOnDestroy();
   });
   it('never substitutes a catalog provider when the route has no identity', () => {
     const api: any = { network$: of('signet'), getProviderById$: vi.fn() };
     const component = new SwapsProviderDetailComponent({ paramMap: of(convertToParamMap({})) } as any, api, { markForCheck: vi.fn() } as any);
     component.ngOnInit(); expect(api.getProviderById$).not.toHaveBeenCalled();
-    expect(component.error).toBe('A provider identity is required.'); expect(component.loading).toBe(false); component.ngOnDestroy();
+    expect(component.error).toBe('No provider in this link.'); expect(component.loading).toBe(false); component.ngOnDestroy();
   });
 });
 
@@ -192,7 +192,7 @@ describe('Inspector local operation and evidence boundary', () => {
     const api: any = { network: 'signet', network$: of('signet'), verify$: vi.fn() };
     const component = new SwapsInspectComponent(api, { markForCheck: vi.fn() } as any);
     component.raw = JSON.stringify(pkg); component.inspect();
-    expect(component.message).toContain('This checks structure only'); expect(api.verify$).not.toHaveBeenCalled();
+    expect(component.message).toContain('Not checked on chain yet'); expect(api.verify$).not.toHaveBeenCalled();
     component.raw = JSON.stringify({ ...pkg, preimage: 'private' }); component.verify();
     expect(component.error).toContain('public contract fields'); expect(api.verify$).not.toHaveBeenCalled(); component.ngOnDestroy();
   });
@@ -204,6 +204,6 @@ describe('Inspector local operation and evidence boundary', () => {
     expect(api.verify$).toHaveBeenCalledWith(pkg, 'signet'); network$.next('testnet');
     first.next({ lockup: { verified: true } }); expect(component.result).toBeNull();
     component.verify(); second.error({ error: { error: 'Owned node unavailable.' } });
-    expect(component.error).toBe('Owned node unavailable.'); expect(component.result).toBeNull(); component.ngOnDestroy();
+    expect(component.error).toBe('Not available right now.'); expect(component.result).toBeNull(); component.ngOnDestroy();
   });
 });

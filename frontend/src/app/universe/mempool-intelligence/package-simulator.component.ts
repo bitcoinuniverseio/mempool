@@ -64,7 +64,7 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.seo.setTitle($localize`:@@mempool.simulate.title:Package simulator`);
+    this.seo.setTitle($localize`:@@mempool.simulate.title:Test a package`);
     this.networkSubscription=this.network.networkChanged$.pipe(startWith(this.network.network),distinctUntilChanged()).subscribe(()=>this.clear());
   }
 
@@ -103,21 +103,16 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
         if (!simulation || typeof simulation.accepted!=='boolean' || !Array.isArray(simulation.transactions) || simulation.transactions.length!==expected.size ||
           new Set(simulation.transactions.map(tx=>tx?.txid)).size!==expected.size || simulation.transactions.some(tx=>!tx||!expected.has(tx.txid)||typeof tx.allowed!=='boolean') ||
           simulation.accepted&&simulation.transactions.some(tx=>tx.allowed!==true)) {
-          this.running=false;this.requestError='The node returned incomplete or mismatched package evidence.';this.cd.markForCheck();return;
+          this.running=false;this.requestError='Not available right now.';this.cd.markForCheck();return;
         }
         this.simulation = simulation;
         this.headline = headlineFor(simulation);
         this.running = false;
         this.cd.markForCheck();
       },
-      error: (error) => {
+      error: () => {
         this.running = false;
-        // The server states what was wrong with a package it could not read,
-        // and passing that through is more useful than replacing it with a
-        // sentence of this page's own.
-        this.requestError = typeof error?.error === 'string' && error.error.length < 400
-          ? error.error
-          : $localize`:@@mempool.simulate.failed:This node could not be asked about that package.`;
+        this.requestError = $localize`:@@mempool.simulate.failed:Could not check that package. Try again.`;
         this.cd.markForCheck();
       },
     });

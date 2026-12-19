@@ -15,48 +15,46 @@ import { IntelligenceApiService } from './intelligence-api.service';
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Transaction Graph</h1>
+          <h1>Transaction graph</h1>
         </div>
         <p class="subtitle">
-          Expand a transaction or address up to three hops through this node's chain data.
+          See where coins came from and went.
         </p>
       </header>
 
       <section class="card p-3 mb-4">
-        <h2 class="h5">Find a transaction path</h2>
-        <p>Searches up to four hops forward.</p>
-        <label for="graph-path-from">From transaction ID</label><input id="graph-path-from" class="form-control font-monospace mb-2" [(ngModel)]="pathFrom" (ngModelChange)="pathEdited()" maxlength="64" />
-        <label for="graph-path-to">To transaction ID</label><input id="graph-path-to" class="form-control font-monospace mb-2" [(ngModel)]="pathTo" (ngModelChange)="pathEdited()" maxlength="64" />
+        <h2 class="h5">Find a path</h2>
+        <label for="graph-path-from">From (transaction ID)</label><input id="graph-path-from" class="form-control font-monospace mb-2" [(ngModel)]="pathFrom" (ngModelChange)="pathEdited()" maxlength="64" />
+        <label for="graph-path-to">To (transaction ID)</label><input id="graph-path-to" class="form-control font-monospace mb-2" [(ngModel)]="pathTo" (ngModelChange)="pathEdited()" maxlength="64" />
         <button class="btn btn-primary" (click)="findPath()" [disabled]="pathLoading">Find path</button>
         <p *ngIf="pathError" class="text-muted mt-2" role="alert">{{ pathError }}</p>
         <div *ngIf="pathResult" class="mt-3" role="status">
-          <h3 class="h6">{{ pathResult.path_found ? 'Observed transaction path' : 'No path found in this search' }}</h3>
-          <p *ngIf="pathResult.search_exhausted">Search budget reached; the reachable set was not exhausted.</p>
+          <h3 class="h6">{{ pathResult.path_found ? 'Path found' : 'No path found' }}</h3>
+          <p *ngIf="pathResult.search_exhausted">Search stopped early.</p>
           <ol *ngIf="pathResult.path_found"><li *ngFor="let id of pathResult.node_sequence"><code>{{ id }}</code></li></ol>
-          <p>Exact funds transferred: Unknown.</p>
-          <p>Path value upper bound: {{ pathResult.value_upper_bound_sats === null ? 'Unknown' : (pathResult.value_upper_bound_sats | number) + ' sats' }}.</p>
+          <p>Up to {{ pathResult.value_upper_bound_sats === null ? 'Unknown' : (pathResult.value_upper_bound_sats | number) + ' sats' }} moved.</p>
           <p>{{ pathResult.transfer_scope }}</p>
         </div>
       </section>
       <!-- Query Controls -->
       <section class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h4 class="mb-0">Query</h4>
+          <h4 class="mb-0">Explore</h4>
         </div>
         <div class="card-body">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label small text-muted" for="rootEntity">Txid or address</label>
+              <label class="form-label small text-muted" for="rootEntity">Transaction ID or address</label>
               <input
                 id="rootEntity"
                 type="text"
                 class="form-control font-monospace text-break"
                 [(ngModel)]="rootEntity" (ngModelChange)="edited()" maxlength="120"
-                placeholder="txid or address"
+                placeholder="Transaction ID or address"
               />
             </div>
             <div class="col-md-2">
-              <label class="form-label small text-muted" for="hopsSelect">Hops</label>
+              <label class="form-label small text-muted" for="hopsSelect">Steps</label>
               <select id="hopsSelect" class="form-control" [(ngModel)]="hops" (ngModelChange)="edited()">
                 <option [ngValue]="1">1</option>
                 <option [ngValue]="2">2</option>
@@ -67,8 +65,8 @@ import { IntelligenceApiService } from './intelligence-api.service';
               <label class="form-label small text-muted" for="directionSelect">Direction</label>
               <select id="directionSelect" class="form-control" [(ngModel)]="direction" (ngModelChange)="edited()">
                 <option value="both">Both</option>
-                <option value="upstream">Inputs</option>
-                <option value="downstream">Spends</option>
+                <option value="upstream">Back</option>
+                <option value="downstream">Forward</option>
               </select>
             </div>
             <div class="col-md-2 d-flex align-items-end">
@@ -78,7 +76,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
                 [disabled]="loading || !rootEntity.trim()"
                 (click)="runQuery()"
               >
-                {{ loading ? 'Expanding...' : 'Expand' }}
+                {{ loading ? 'Loading…' : 'Show' }}
               </button>
             </div>
           </div>
@@ -91,7 +89,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
       <!-- Initial Prompt -->
       <div *ngIf="!activeResult && !loading && !queryError" class="p-4 rounded bg-dark-subtle text-muted text-center mb-4">
-        Enter a transaction ID or address to expand its graph.
+        Enter a transaction ID or address.
       </div>
 
       <!-- Graph View -->
@@ -99,35 +97,34 @@ import { IntelligenceApiService } from './intelligence-api.service';
         <div class="card mb-4 border-primary">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-              <span class="badge badge-primary">GRAPH EXPANDED</span>
-              <h5 class="mt-1 mb-0 font-monospace text-break">{{ activeResult.root_entity }}</h5>
+                            <h5 class="mt-1 mb-0 font-monospace text-break">{{ activeResult.root_entity }}</h5>
             </div>
             <div class="metrics d-flex gap-3">
-              <div><span class="text-muted small">Nodes:</span> <strong>{{ activeResult.nodes.length }}</strong></div>
-              <div><span class="text-muted small">Edges:</span> <strong>{{ activeResult.edges.length }}</strong></div>
+              <div><span class="text-muted small">Items:</span> <strong>{{ activeResult.nodes.length }}</strong></div>
+              <div><span class="text-muted small">Links:</span> <strong>{{ activeResult.edges.length }}</strong></div>
             </div>
           </div>
           <div class="card-body">
-            <p>Selected-index observations only. These connections do not identify owners or trace exact funds through mixed transaction inputs.</p>
-            <p *ngIf="activeResult.truncated" class="text-muted" role="status">Results cut short: {{ activeResult.truncation_reason }}.</p>
+            <p class="text-muted">Links do not show who owns coins.</p>
+            <p *ngIf="activeResult.truncated" class="text-muted" role="status">Showing part of the results.</p>
             <!-- Nodes Table -->
-            <h5 class="mb-3">Discovered Graph Nodes</h5>
+            <h5 class="mb-3">Items</h5>
             <div class="table-responsive mb-4" tabindex="0">
               <table class="table table-sm table-hover mb-0">
                 <thead>
                   <tr>
-                    <th>Entity Identifier</th>
+                    <th>ID</th>
                     <th>Type</th>
-                    <th>Depth</th>
-                    <th>Transaction output total</th>
-                    <th>Confirmation</th>
+                    <th>Step</th>
+                    <th>Value</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let node of activeResult.nodes">
                     <td class="font-monospace text-break">{{ node.id }}</td>
                     <td><span class="badge badge-secondary">{{ node.type }}</span></td>
-                    <td>Hop {{ node.depth }}</td>
+                    <td>{{ node.depth }}</td>
                     <td>{{ node.value_sats === null ? 'Unknown' : (node.value_sats | number) + ' sats' }}</td>
                     <td><span class="badge badge-secondary">{{ node.status }}</span></td>
                   </tr>
@@ -136,13 +133,13 @@ import { IntelligenceApiService } from './intelligence-api.service';
             </div>
 
             <!-- Value Edges Table -->
-            <h5 class="mb-3">Observed Output Connections</h5>
+            <h5 class="mb-3">Links</h5>
             <div class="table-responsive" tabindex="0">
               <table class="table table-sm table-hover mb-0">
                 <thead>
                   <tr>
-                    <th>Source</th>
-                    <th>Target</th>
+                    <th>From</th>
+                    <th>To</th>
                     <th>Type</th>
                     <th>Satoshis</th>
                   </tr>
@@ -211,7 +208,7 @@ export class TransactionGraphComponent implements OnInit, OnDestroy {
     if (!this.rootEntity.trim()) return;
     const root = normalizedEntity(this.rootEntity);
     const hops = this.hops, direction = this.direction, network = this.network.network || this.network.env?.ROOT_NETWORK || 'mainnet';
-    if (!root || !Number.isInteger(hops) || hops < 1 || hops > 3 || !['upstream','downstream','both'].includes(direction)) {this.queryError = 'Enter a bounded transaction ID or address and supported query options.';return;}
+    if (!root || !Number.isInteger(hops) || hops < 1 || hops > 3 || !['upstream','downstream','both'].includes(direction)) {this.queryError = 'Enter a valid transaction ID or address.';return;}
     this.loading = true;
     this.queryError = null;
     this.cdr.markForCheck();
@@ -220,12 +217,12 @@ export class TransactionGraphComponent implements OnInit, OnDestroy {
     this.sub = this.api.queryGraph$(root, hops, direction).subscribe({
       next: (res) => {
         try {this.activeResult = checkedGraph(res, root, network, hops, direction);}
-        catch {this.queryError = 'The index returned incomplete or mismatched graph evidence.';}
+        catch {this.queryError = 'Not available right now.';}
         this.loading = false;
         this.cdr.markForCheck();
       },
-      error: (err) => {
-        this.queryError = err?.error?.error || err?.message || 'Graph query expansion failed';
+      error: () => {
+        this.queryError = 'Not available right now.';
         this.loading = false;
         this.cdr.markForCheck();
       },
@@ -241,16 +238,16 @@ export class TransactionGraphComponent implements OnInit, OnDestroy {
   findPath(): void {
     this.pathEdited();
     const from = this.pathFrom.trim().toLowerCase(), to = this.pathTo.trim().toLowerCase(), network = this.network.network || this.network.env?.ROOT_NETWORK || 'mainnet';
-    if (!/^[0-9a-f]{64}$/.test(from) || !/^[0-9a-f]{64}$/.test(to)) {this.pathError = 'Enter two complete 32-byte transaction IDs.';return;}
+    if (!/^[0-9a-f]{64}$/.test(from) || !/^[0-9a-f]{64}$/.test(to)) {this.pathError = 'Enter two valid transaction IDs.';return;}
     this.pathLoading = true;
     this.pathSubscription = this.api.findShortestPath$(from, to).subscribe({
       next: result => {
         this.pathLoading = false;
         try {this.pathResult = checkedPath(result, from, to, network);}
-        catch {this.pathError = 'The index returned incomplete or mismatched path evidence.';}
+        catch {this.pathError = 'Not available right now.';}
         this.cdr.markForCheck();
       },
-      error: error => {this.pathLoading = false;this.pathError = error?.error?.error || 'The selected index could not complete the path search.';this.cdr.markForCheck();},
+      error: () => {this.pathLoading = false;this.pathError = 'Not available right now.';this.cdr.markForCheck();},
     });
   }
   ngOnDestroy(): void {this.edited();this.pathEdited();this.networkSubscription?.unsubscribe();}

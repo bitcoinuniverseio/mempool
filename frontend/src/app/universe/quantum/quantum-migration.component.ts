@@ -17,8 +17,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Quantum migration plan</h1>
-          <span class="badge bg-primary">Hash-Protected Target Standard</span>
+          <h1 class="m-0">Migration plan</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Plan a move of your coins to safer addresses.
@@ -27,20 +26,20 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/quantum' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">PQSB-SegWit</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Script Cohorts</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Reveal Timeline</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Public Audit</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Migration Planner</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">Quantum-safe</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Scripts</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Timeline</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Check</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Plan</a>
         </nav>
       </header>
 
       <!-- Migration Input Form -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Configure Migration Plan</h2>
+        <h2 class="h5 mb-3">Your coins</h2>
         <form (ngSubmit)="generatePlan()" #planForm="ngForm">
           <div class="mb-3">
-            <label for="outpointsInput" class="form-label small text-muted">Exposed Outpoints (one per line, txid:vout)</label>
+            <label for="outpointsInput" class="form-label small text-muted">Coins, one per line (transaction ID:output)</label>
             <textarea
               id="outpointsInput"
               class="form-control font-monospace"
@@ -60,7 +59,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               class="btn btn-outline-secondary"
               (click)="loadDemoOutpoints()"
             >
-              Load Sample Exposed Outpoint
+              Try an example
             </button>
             <button
               type="submit"
@@ -68,7 +67,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               [disabled]="planning || !rawOutpoints"
             >
               <span *ngIf="planning" class="spinner-border spinner-border-sm me-1" role="status"></span>
-              {{ planning ? 'Synthesizing Plan...' : 'Generate Migration Plan' }}
+              {{ planning ? 'Working…' : 'Make plan' }}
             </button>
           </div>
         </form>
@@ -81,35 +80,35 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <!-- Result View -->
       <div *ngIf="result" class="card p-4 bg-body-tertiary border">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-2">
-          <h2 class="h5 m-0 text-success">Source-Reported Migration Plan</h2>
-          <span class="badge bg-success">{{ result.post_migration_exposure_percentage }}% Projected Exposure (Source Estimate)</span>
+          <h2 class="h5 m-0 text-success">Your plan</h2>
+          <span class="badge bg-success">{{ result.post_migration_exposure_percentage }}% at risk after (estimate)</span>
         </div>
 
         <div class="row g-3 mb-4">
           <div class="col-12 col-sm-6 col-md-4">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Total Value to Migrate</div>
+              <div class="text-muted small">Amount to move</div>
               <div class="h4 my-1 text-primary">{{ (result.total_exposed_sats / 100000000).toFixed(4) }} BTC</div>
               <div class="small text-muted">{{ result.total_exposed_sats | number }} satoshis</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-md-4">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Recommended Sweeps</div>
-              <div class="h4 my-1 text-secondary">{{ result.recommended_transactions_count }} Transactions</div>
-              <div class="small text-muted">Batched for fee minimization</div>
+              <div class="text-muted small">Transactions</div>
+              <div class="h4 my-1 text-secondary">{{ result.recommended_transactions_count }}</div>
+              <div class="small text-muted">Grouped to save fees</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-md-4">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Estimated Mining Fee</div>
+              <div class="text-muted small">Estimated fee</div>
               <div class="h4 my-1 text-info">{{ result.estimated_migration_fee_sats | number }} sats</div>
-              <div class="small text-muted">Standard mempool priority</div>
+              <div class="small text-muted">Normal priority</div>
             </div>
           </div>
         </div>
 
-        <h3 class="h6 mb-3">Step-by-Step Remediation Sequence</h3>
+        <h3 class="h6 mb-3">Steps</h3>
         <div class="d-flex flex-column gap-3">
           <div *ngFor="let s of result.steps" class="p-3 border rounded bg-body">
             <div class="fw-bold mb-1 text-primary">Step {{ s.step_number }}: {{ s.action }}</div>
@@ -165,13 +164,13 @@ export class QuantumMigrationComponent implements OnDestroy {
     const input = this.rawOutpoints.trim();
     const outpoints = input.split('\n').map(value => value.trim()).filter(Boolean);
     if (!outpoints.length || outpoints.length > 100 || !outpoints.every(publicOutpoint) || new Set(outpoints.map(value => value.toLowerCase())).size !== outpoints.length) {
-      this.errorMessage = 'Enter 1–100 unique public txid:vout outpoints. Nothing was sent.'; return;
+      this.errorMessage = 'Enter 1 to 100 different coins. Nothing was sent.'; return;
     }
     this.planning = true;
     this.request = this.api.generateMigrationPlan$(outpoints).subscribe({
       next: res => {
         if (validPlan(res)) this.result = res;
-        else this.errorMessage = 'The source returned malformed or inconsistent evidence.';
+        else this.errorMessage = 'Not available right now.';
         this.planning = false;
         this.cd.markForCheck();
       },

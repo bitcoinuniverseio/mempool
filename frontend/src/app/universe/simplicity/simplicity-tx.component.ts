@@ -10,25 +10,24 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   selector: 'app-simplicity-tx', standalone: true,
   imports: [CommonModule, RouterModule, RelativeUrlPipe], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<section class="container-xl py-4">
-    <a [routerLink]="'/liquid/simplicity' | relativeUrl">Back to Simplicity overview</a>
-    <h1 class="mt-3">Simplicity transaction executions</h1>
-    <p>Requires owned program-index evidence. Compilation alone does not establish a transaction execution.</p>
-    <p *ngIf="loading" role="status">Reading execution evidence…</p>
-    <p *ngIf="error" role="alert" class="text-muted">{{ error }}</p>
+    <a [routerLink]="'/liquid/simplicity' | relativeUrl">&larr; Simplicity</a>
+    <h1 class="mt-3">Simplicity runs</h1>
+    <p class="text-muted">Programs this transaction ran.</p>
+    <p *ngIf="loading" role="status">Loading…</p>
+    <p *ngIf="error" role="alert" class="text-muted">Not available right now.</p>
     <ng-container *ngIf="transaction">
       <p class="font-monospace text-break">{{ transaction.txid }}</p>
-      <p *ngIf="!transaction.has_simplicity">The source reports no Simplicity execution for this transaction.</p>
+      <p *ngIf="!transaction.has_simplicity">No Simplicity programs ran here.</p>
       <article *ngFor="let execution of transaction.executions" class="card p-3 mb-3">
-        <h2 class="h5">Input {{ execution.input_index ?? 'not supplied' }} · {{ execution.execution_id }}</h2>
-        <p>{{ execution.success ? 'Source reports execution success' : 'Source reports execution failure' }}</p>
+        <h2 class="h5">Input {{ execution.input_index ?? 'unknown' }} · {{ execution.execution_id }}</h2>
+        <p>{{ execution.success ? 'Succeeded' : 'Failed' }}</p>
         <a [routerLink]="['/liquid/simplicity/program' | relativeUrl, execution.program_id]">{{ execution.program_id }}</a>
         <dl><dt>CMR</dt><dd class="font-monospace text-break">{{ execution.cmr }}</dd>
-          <dt>Cost reported by index</dt><dd>{{ execution.total_cost }} (unit interpretation requires the indexed runtime revision)</dd>
+          <dt>Cost</dt><dd>{{ execution.total_cost }}</dd>
           <dt>Memory cells</dt><dd>{{ execution.total_cells }}</dd>
-          <dt>Executed at</dt><dd>{{ execution.executed_at }}</dd>
-          <dt>Block, IMR, AMR and pruned branch count</dt><dd>Not supplied by this execution response.</dd></dl>
-        <h3 class="h6">Execution steps</h3>
-        <div class="table-responsive"><table class="table"><thead><tr><th>Step</th><th>Node</th><th>Expression</th><th>Cost</th><th>Memory delta</th></tr></thead>
+          <dt>Ran at</dt><dd>{{ execution.executed_at }}</dd></dl>
+        <h3 class="h6">Steps</h3>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Step</th><th>Node</th><th>Expression</th><th>Cost</th><th>Memory change</th></tr></thead>
           <tbody><tr *ngFor="let step of execution.steps"><td>{{ step.step }}</td><td>{{ step.node_name }}</td><td>{{ step.expression }}</td><td>{{ step.cost }}</td><td>{{ step.memory_delta }}</td></tr></tbody></table></div>
       </article>
     </ng-container>

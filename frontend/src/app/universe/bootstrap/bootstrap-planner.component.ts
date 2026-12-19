@@ -26,48 +26,47 @@ const GIB = 1073741824;
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Node Bootstrap Planner</h1>
-          <span class="badge bg-primary">Feasibility from measurements</span>
+          <h1 class="m-0">Plan a node setup</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Check whether our node can start from a snapshot.
+          Check if the node can start from a snapshot.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/node/bootstrap' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/node/bootstrap/snapshots' | relativeUrl">Snapshots</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Integrity Verifier</a>
-          <a class="nav-link active" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Bootstrap Planner</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/chainstates' | relativeUrl">Dual Chainstates</a>
+          <a class="nav-link" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Check</a>
+          <a class="nav-link active" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Plan</a>
+          <a class="nav-link" [routerLink]="'/node/bootstrap/chainstates' | relativeUrl">Sync</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-5">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Plan inputs</h2>
+            <h2 class="h5 mb-3">Inputs</h2>
             <p class="small text-muted">
-              Values you enter are compared with what the node reports.
+              Compared with what the node reports.
             </p>
 
             <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-planner-height">Snapshot target height (optional; newest compatible when empty)</label>
+              <label class="form-label small text-muted" for="bootstrap-planner-height">Height (optional)</label>
               <input type="number" class="form-control" id="bootstrap-planner-height" [(ngModel)]="targetHeight" (ngModelChange)="clear()" />
             </div>
 
             <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-planner-disk">Declared free disk (GB, optional)</label>
+              <label class="form-label small text-muted" for="bootstrap-planner-disk">Free disk (GB)</label>
               <input type="number" class="form-control" id="bootstrap-planner-disk" [(ngModel)]="availableDiskGb" (ngModelChange)="clear()" />
             </div>
 
             <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-planner-bandwidth">Declared download bandwidth (Mbps, optional)</label>
+              <label class="form-label small text-muted" for="bootstrap-planner-bandwidth">Download speed (Mbps)</label>
               <input type="number" class="form-control" id="bootstrap-planner-bandwidth" [(ngModel)]="bandwidthMbps" (ngModelChange)="clear()" />
             </div>
 
             <button class="btn btn-primary w-100" (click)="calculatePlan()" [disabled]="calculating">
               <span *ngIf="calculating" class="spinner-border spinner-border-sm me-1"></span>
-              Request feasibility plan
+              Make plan
             </button>
           </div>
         </div>
@@ -78,47 +77,46 @@ const GIB = 1073741824;
 
             <div *ngIf="rejection" class="text-muted" role="status">
               <div class="fw-bold">{{ rejectionTitle(rejection) }}</div>
-              <div class="small mt-1">{{ rejection.message }}</div>
             </div>
 
             <div *ngIf="!plan && !calculating && !rejection" class="text-center py-5 text-muted">
-              Request a plan to see if the node can use a snapshot.
+              Make a plan to see if the node can use a snapshot.
             </div>
 
             <div *ngIf="calculating" class="text-center py-5 text-muted">
               <div class="spinner-border text-primary mb-2"></div>
-              <div>Requesting a measured bootstrap plan...</div>
+              <div>Loading…</div>
             </div>
 
             <div *ngIf="plan">
               <div class="alert alert-success py-2 px-3">
-                <div class="fw-bold">Feasible on {{ plan.node_id }} (Bitcoin Core {{ plan.node_version }})</div>
-                <div class="small mt-1">Plan {{ plan.plan_id }} for {{ plan.network }}, created {{ plan.created_at }}. Nothing has been executed.</div>
+                <div class="fw-bold">Works on {{ plan.node_id }} (Bitcoin Core {{ plan.node_version }})</div>
+                <div class="small mt-1">Created {{ plan.created_at }}. Nothing was run.</div>
               </div>
 
               <div class="row g-3 mb-3">
                 <div class="col-12 col-md-6">
                   <div class="p-3 border rounded bg-body h-100">
-                    <div class="text-muted small">Measured node ({{ plan.measured.node_observed_at }})</div>
+                    <div class="text-muted small">Node ({{ plan.measured.node_observed_at }})</div>
                     <dl class="row mb-0 small mt-1">
                       <dt class="col-6 text-muted">Phase</dt><dd class="col-6 font-monospace">{{ plan.measured.current_phase }}</dd>
                       <dt class="col-6 text-muted">Tip height</dt><dd class="col-6 font-monospace">{{ plan.measured.tip_height | number }}</dd>
                       <dt class="col-6 text-muted">Headers</dt><dd class="col-6 font-monospace">{{ plan.measured.headers | number }}</dd>
                       <dt class="col-6 text-muted">Blocks on disk</dt><dd class="col-6 font-monospace">{{ gb(plan.measured.blocks_on_disk_bytes) }} GB</dd>
-                      <dt class="col-6 text-muted">loadtxoutset</dt><dd class="col-6 font-monospace">{{ plan.measured.supports_loadtxoutset ? 'supported' : 'not exposed' }}</dd>
+                      <dt class="col-6 text-muted">loadtxoutset</dt><dd class="col-6 font-monospace">{{ plan.measured.supports_loadtxoutset ? 'Supported' : 'Not available' }}</dd>
                     </dl>
                   </div>
                 </div>
                 <div class="col-12 col-md-6">
                   <div class="p-3 border rounded bg-body h-100">
-                    <div class="text-muted small">Measured capacity ({{ plan.measured.capacity.method }}, {{ plan.measured.capacity.measured_at }})</div>
+                    <div class="text-muted small">Disk ({{ plan.measured.capacity.measured_at }})</div>
                     <dl class="row mb-0 small mt-1">
                       <dt class="col-6 text-muted">Free</dt><dd class="col-6 font-monospace">{{ gb(plan.measured.capacity.free_bytes) }} GB</dd>
                       <dt class="col-6 text-muted">Total</dt><dd class="col-6 font-monospace">{{ plan.measured.capacity.total_bytes === null ? 'not measured' : gb(plan.measured.capacity.total_bytes) + ' GB' }}</dd>
-                      <dt class="col-6 text-muted">Declared free</dt>
+                      <dt class="col-6 text-muted">You entered</dt>
                       <dd class="col-6 font-monospace">
-                        {{ plan.caller_declared.available_disk_gb === null ? 'not declared' : plan.caller_declared.available_disk_gb + ' GB' }}
-                        <span *ngIf="plan.caller_declared.matches_measurement !== null" class="text-muted">({{ plan.caller_declared.matches_measurement ? 'matches measurement' : 'differs from measurement' }})</span>
+                        {{ plan.caller_declared.available_disk_gb === null ? 'Not entered' : plan.caller_declared.available_disk_gb + ' GB' }}
+                        <span *ngIf="plan.caller_declared.matches_measurement !== null" class="text-muted">({{ plan.caller_declared.matches_measurement ? 'matches' : 'differs' }})</span>
                       </dd>
                     </dl>
                   </div>
@@ -126,18 +124,18 @@ const GIB = 1073741824;
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Required bytes and headroom</div>
+                <div class="text-muted small">Space needed</div>
                 <dl class="row mb-0 small mt-1">
                   <dt class="col-6 text-muted">Snapshot file</dt><dd class="col-6 font-monospace">{{ gb(plan.requirements.snapshot_file_bytes) }} GB</dd>
-                  <dt class="col-6 text-muted">Chainstate estimate (assumption)</dt><dd class="col-6 font-monospace">{{ gb(plan.requirements.chainstate_estimate_bytes) }} GB</dd>
-                  <dt class="col-6 text-muted">Headroom (assumption)</dt><dd class="col-6 font-monospace">{{ gb(plan.requirements.headroom_bytes) }} GB</dd>
+                  <dt class="col-6 text-muted">Chainstate (estimate)</dt><dd class="col-6 font-monospace">{{ gb(plan.requirements.chainstate_estimate_bytes) }} GB</dd>
+                  <dt class="col-6 text-muted">Spare room (estimate)</dt><dd class="col-6 font-monospace">{{ gb(plan.requirements.headroom_bytes) }} GB</dd>
                   <dt class="col-6 text-muted">Required</dt><dd class="col-6 font-monospace fw-bold">{{ gb(plan.requirements.required_bytes) }} GB</dd>
-                  <dt class="col-6 text-muted">Measured free</dt><dd class="col-6 font-monospace fw-bold">{{ gb(plan.requirements.free_bytes) }} GB</dd>
+                  <dt class="col-6 text-muted">Free</dt><dd class="col-6 font-monospace fw-bold">{{ gb(plan.requirements.free_bytes) }} GB</dd>
                 </dl>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Selected snapshot (verified {{ plan.selected_snapshot.verified_at }}, run {{ plan.selected_snapshot.verification_id }})</div>
+                <div class="text-muted small">Snapshot (checked {{ plan.selected_snapshot.verified_at }})</div>
                 <dl class="row mb-0 small mt-1">
                   <dt class="col-6 text-muted">Snapshot</dt>
                   <dd class="col-6 font-monospace">
@@ -146,22 +144,22 @@ const GIB = 1073741824;
                   </dd>
                   <dt class="col-6 text-muted">Block hash</dt><dd class="col-6 font-monospace text-break">{{ plan.selected_snapshot.block_hash }}</dd>
                   <dt class="col-6 text-muted">File SHA-256</dt><dd class="col-6 font-monospace text-break">{{ plan.selected_snapshot.sha256 }}</dd>
-                  <dt class="col-6 text-muted">Pinned UTXO commitment</dt><dd class="col-6 font-monospace text-break">{{ plan.selected_snapshot.utxo_commitment }}</dd>
+                  <dt class="col-6 text-muted">Snapshot hash</dt><dd class="col-6 font-monospace text-break">{{ plan.selected_snapshot.utxo_commitment }}</dd>
                   <dt class="col-6 text-muted">Size</dt><dd class="col-6 font-monospace">{{ gb(plan.selected_snapshot.size_bytes) }} GB</dd>
                 </dl>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Download estimates (assumptions, not measurements)</div>
+                <div class="text-muted small">Download time (estimate)</div>
                 <div class="small mt-1" *ngIf="plan.estimates.snapshot_download_hours === null && plan.estimates.ibd_download_hours === null">
-                  Not estimated: {{ plan.estimates.basis }}.
+                  Not estimated.
                 </div>
                 <dl class="row mb-0 small mt-1" *ngIf="plan.estimates.snapshot_download_hours !== null || plan.estimates.ibd_download_hours !== null">
                   <dt class="col-6 text-muted">Snapshot download</dt><dd class="col-6 font-monospace">{{ hours(plan.estimates.snapshot_download_hours) }}</dd>
                   <dt class="col-6 text-muted">Block download</dt><dd class="col-6 font-monospace">{{ hours(plan.estimates.ibd_download_hours) }}</dd>
-                  <dt class="col-6 text-muted">Basis</dt><dd class="col-6">{{ plan.estimates.basis }}</dd>
+                  
                 </dl>
-                <div class="small text-muted mt-1">Validation time is not estimated: the backend has no measurement of the node's CPU or disk throughput.</div>
+                <div class="small text-muted mt-1">Check time is not estimated.</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
@@ -170,12 +168,12 @@ const GIB = 1073741824;
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Expected chainstate transitions</div>
+                <div class="text-muted small">Expected steps</div>
                 <div class="font-monospace small mt-1">{{ plan.expected_transitions.join(' -> ') }}</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Actions not executed</div>
+                <div class="text-muted small">Steps not run</div>
                 <ul class="small mb-0 mt-1"><li *ngFor="let a of plan.actions_not_executed">{{ a }}</li></ul>
               </div>
 
@@ -193,7 +191,7 @@ const GIB = 1073741824;
   `,
   styles: [`
     .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+    .nav-link.active { background-color: var(--u-brand); color: var(--u-brand-contrast); }
   `],
 })
 export class BootstrapPlannerComponent implements OnInit, OnDestroy {

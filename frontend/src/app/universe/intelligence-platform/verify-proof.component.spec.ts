@@ -22,18 +22,18 @@ describe('Owned-chain SPV verification UI', () => {
   it('shows positive inclusion only for explicit consistent owned-node evidence', () => {
     const { view, posted } = render(of(valid)); view.componentInstance.generateSpv(); view.detectChanges();
     expect(posted().body).toEqual({ txid, block_hash: block, network: 'signet' });
-    expect(view.nativeElement.textContent).toContain('TXID INCLUSION VERIFIED AT OWNED CHECKPOINT');
+    expect(view.nativeElement.textContent).toContain('In this block');
     expect(view.nativeElement.textContent).not.toContain('Client-Side Verification');
   });
   it.each([{}, { ...valid, txid: '33'.repeat(32) }, { ...valid, source: { network: 'mainnet' } }, { ...valid, is_valid: 'true' }])('rejects malformed or mismatched response %j', result => {
     const { view } = render(of(result)); view.componentInstance.generateSpv(); view.detectChanges();
     expect(view.componentInstance.spvResult).toBeNull(); expect(view.componentInstance.spvError).toContain('inconsistent');
-    expect(view.nativeElement.textContent).not.toContain('TXID INCLUSION VERIFIED AT OWNED CHECKPOINT');
+    expect(view.nativeElement.textContent).not.toContain('In this block');
   });
   it('renders invalid proof as invalid and never colors it as verified', () => {
     const { view } = render(of({ network: 'signet', is_valid: false, is_verified: false, error: 'Merkle mismatch', verification_status: 'invalid' }));
     view.componentInstance.generateSpv(); view.detectChanges();
-    expect(view.nativeElement.textContent).toContain('INVALID PROOF'); expect(view.nativeElement.querySelector('.text-success')).toBeNull();
+    expect(view.nativeElement.textContent).toContain('Not valid'); expect(view.nativeElement.querySelector('.text-success')).toBeNull();
   });
   it('cancels input, network and destroyed requests and clears old results', () => {
     const response = new Subject<any>(); const { view, state } = render(response);
@@ -53,7 +53,7 @@ describe('Owned-chain SPV verification UI', () => {
     view.componentInstance.sigAddress = 'address'; view.componentInstance.sigPayload = 'A'.repeat(88); view.componentInstance.sigMessage = '';
     view.componentInstance.verifySig(); view.detectChanges();
     expect(posted().body.message).toBe(''); expect(posted().url).toContain('/verify-signature');
-    expect(view.componentInstance.sigResult).toBeNull(); expect(view.nativeElement.textContent).toContain('Signature verifier unavailable');
+    expect(view.componentInstance.sigResult).toBeNull(); expect(view.nativeElement.textContent).toContain('Not available right now.');
     expect(view.nativeElement.textContent).not.toContain('VALID CRYPTOGRAPHIC SIGNATURE');
   });
 });

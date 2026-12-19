@@ -17,74 +17,74 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Decentralised mining</h1>
           <span class="badge bg-secondary" *ngIf="overview">
-            {{ overview.total_miners_active }} Independent Miners
+            {{ overview.total_miners_active }} miners
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Mining pools where miners choose their own blocks, like DATUM and P2Pool.
+          Pools where miners pick their own transactions.
         </p>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle" aria-label="Mining pages">
           <a class="nav-link active" [routerLink]="'/mining/decentralized' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/mining/decentralized/datum' | relativeUrl">DATUM</a>
-          <a class="nav-link" [routerLink]="'/mining/decentralized/p2pool' | relativeUrl">P2Pool v2</a>
+          <a class="nav-link" [routerLink]="'/mining/decentralized/p2pool' | relativeUrl">P2Pool</a>
           <a class="nav-link" [routerLink]="'/mining/decentralized/braidpool' | relativeUrl">Braidpool</a>
-          <a class="nav-link" [routerLink]="'/mining/decentralized/compare' | relativeUrl">Template Autonomy</a>
+          <a class="nav-link" [routerLink]="'/mining/decentralized/compare' | relativeUrl">Compare</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading decentralized mining telemetry...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
-        Mining data is not available right now.
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Observed Shares</div>
+            <div class="text-muted small">Shares</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.total_shares_observed | number }}</div>
-            <div class="small text-muted mt-1">Across 3 sharechain networks</div>
+            <div class="small text-muted mt-1">Across 3 pools</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Active Hashers</div>
+            <div class="text-muted small">Miners</div>
             <div class="fs-4 fw-bold mt-1 text-success">{{ overview.total_miners_active }}</div>
-            <div class="small text-muted mt-1">Individual mining endpoints</div>
+            <div class="small text-muted mt-1">Active now</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Decentralized Hashrate</div>
+            <div class="text-muted small">Hashrate</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.estimated_hashrate_ph }} PH/s</div>
-            <div class="small text-muted mt-1">Combined estimated power</div>
+            <div class="small text-muted mt-1">Estimated total</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Template Autonomy</div>
+            <div class="text-muted small">Own blocks</div>
             <div class="fs-4 fw-bold text-primary mt-1">{{ overview.template_autonomy_percent }}%</div>
-            <div class="small text-muted mt-1">Miners building own templates</div>
+            <div class="small text-muted mt-1">Miners who pick their own transactions</div>
           </div>
         </div>
 
         <div class="col-12 col-lg-8">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Recent Validated Sharechain Submissions</h2>
-            <div class="table-responsive" tabindex="0" role="region" aria-label="Recent Validated Sharechain Submissions, scroll horizontally" i18n-aria-label>
+            <h2 class="h5 mb-3">Recent shares</h2>
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Recent shares, scroll sideways" i18n-aria-label>
               <table class="table table-sm table-hover align-middle">
                 <thead>
                   <tr>
-                    <th>Share ID</th>
-                    <th>Protocol</th>
+                    <th>Share</th>
+                    <th>Pool</th>
                     <th>Height</th>
-                    <th>Miner Identity</th>
-                    <th>Observed At</th>
-                    <th>Action</th>
+                    <th>Miner</th>
+                    <th>Seen</th>
+                    <th><span class="visually-hidden">Details</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -100,7 +100,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                     <td class="small">{{ s.observed_at }}</td>
                     <td>
                       <a [routerLink]="['/mining/decentralized/share' | relativeUrl, s.share_id]" class="btn btn-sm btn-outline-primary">
-                        Inspect
+                        View
                       </a>
                     </td>
                   </tr>
@@ -112,18 +112,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Protocol Architecture</h2>
+            <h2 class="h5 mb-3">How they work</h2>
             <div class="p-3 border rounded bg-body mb-2">
               <div class="fw-bold">DATUM</div>
-              <p class="small text-muted mb-0">Direct miner-to-pool template negotiation protocol eliminating centralized transaction filtering.</p>
+              <p class="small text-muted mb-0">Miners build blocks; the pool only pays out.</p>
             </div>
             <div class="p-3 border rounded bg-body mb-2">
               <div class="fw-bold">P2Pool v2</div>
-              <p class="small text-muted mb-0">Decentralized peer-to-peer sharechain generating decentralized coinbase outputs via PPLNS.</p>
+              <p class="small text-muted mb-0">Miners share work with each other and are paid directly.</p>
             </div>
             <div class="p-3 border rounded bg-body">
               <div class="fw-bold">Braidpool</div>
-              <p class="small text-muted mb-0">DAG-based sharechain handling concurrent uncoordinated share blocks with multi-parent graphs.</p>
+              <p class="small text-muted mb-0">Like P2Pool, but no miner's work is wasted.</p>
             </div>
           </div>
         </div>
@@ -132,7 +132,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [`
     .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+    .nav-link.active { background-color: var(--bs-primary); color: var(--u-brand-contrast); }
   `],
 })
 export class DecentralizedMiningOverviewComponent implements OnInit, OnDestroy {

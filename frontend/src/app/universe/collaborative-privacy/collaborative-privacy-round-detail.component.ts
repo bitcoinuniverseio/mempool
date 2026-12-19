@@ -12,64 +12,62 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl py-4" *ngIf="round">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
-        {{ loadError }}
-      </div>
       <ng-container *ngIf="round"><div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">Round Audit: <span class="text-info font-monospace">{{ round.round_id }}</span></h1>
+          <h1 class="h2 mb-1">Round <span class="text-info font-monospace">{{ round.round_id }}</span></h1>
           <p class="text-muted mb-0">{{ round.protocol }} coordinated by {{ round.coordinator }}</p>
         </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
+      <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>
 
       <div class="row g-3 mb-4">
         <div class="col-md-3">
           <div class="card bg-dark border-secondary p-3 h-100">
-            <div class="text-muted small text-uppercase">Anonymity Set</div>
+            <div class="text-muted small text-uppercase">Crowd size</div>
             <div class="display-6 fw-bold text-success my-1">{{ round.anonymity_set }}</div>
-            <div class="small text-muted">Equal output combinations</div>
+            <div class="small text-muted">Equal outputs</div>
           </div>
         </div>
         <div class="col-md-3">
           <div class="card bg-dark border-secondary p-3 h-100">
             <div class="text-muted small text-uppercase">Entropy</div>
             <div class="display-6 fw-bold text-info my-1">{{ round.entropy_bits }} bits</div>
-            <div class="small text-muted">Shannon / Boltzman metric</div>
+            <div class="small text-muted">How mixed it is</div>
           </div>
         </div>
         <div class="col-md-3">
           <div class="card bg-dark border-secondary p-3 h-100">
-            <div class="text-muted small text-uppercase">Volume Mixed</div>
+            <div class="text-muted small text-uppercase">Mixed</div>
             <div class="display-6 fw-bold text-light my-1">{{ round.total_btc }} BTC</div>
-            <div class="small text-muted">Total round liquidity</div>
+            <div class="small text-muted">Total in round</div>
           </div>
         </div>
         <div class="col-md-3">
           <div class="card bg-dark border-secondary p-3 h-100">
             <div class="text-muted small text-uppercase">Participants</div>
             <div class="display-6 fw-bold text-primary my-1">{{ round.inputs_count }} / {{ round.outputs_count }}</div>
-            <div class="small text-muted">Inputs vs Outputs</div>
+            <div class="small text-muted">Inputs vs outputs</div>
           </div>
         </div>
       </div>
 
       <div class="card bg-dark border-secondary">
         <div class="card-header border-secondary">
-          <h5 class="card-title mb-0">On-Chain Transaction Details</h5>
+          <h5 class="card-title mb-0">Transaction</h5>
         </div>
         <div class="card-body">
           <dl class="row mb-0">
-            <dt class="col-sm-3 text-muted">Confirmed Block</dt>
+            <dt class="col-sm-3 text-muted">Block</dt>
             <dd class="col-sm-9 fw-bold">{{ round.block_height }}</dd>
 
-            <dt class="col-sm-3 text-muted">Transaction ID</dt>
+            <dt class="col-sm-3 text-muted">ID</dt>
             <dd class="col-sm-9 font-monospace text-break text-info">{{ round.txid }}</dd>
 
-            <dt class="col-sm-3 text-muted">Mining Feerate</dt>
+            <dt class="col-sm-3 text-muted">Fee rate</dt>
             <dd class="col-sm-9 text-warning font-monospace">{{ round.fee_rate_sat_vb }} sat/vB</dd>
 
-            <dt class="col-sm-3 text-muted">Round Timestamp</dt>
+            <dt class="col-sm-3 text-muted">Time</dt>
             <dd class="col-sm-9 text-muted font-monospace">{{ round.timestamp }}</dd>
           </dl>
         </div>
@@ -94,11 +92,11 @@ export class CollaborativePrivacyRoundDetailComponent implements OnInit, OnDestr
     this.context=combineLatest([this.route.paramMap,this.api.networkChanged$]).subscribe(([params])=>{
       this.request?.unsubscribe();this.round=null;this.loadError=null;this.loading=false;
       const roundId=params.get('roundId');
-      if(!roundId){this.loadError='This address does not name a round.';return;}
+      if(!roundId){this.loadError='No round in this link.';return;}
       const network=this.api.network;this.loading=true;
       this.request=this.api.getRound$(roundId).subscribe({next:res=>{
         this.loading=false;
-        if(!res || res.round_id!==roundId || res.network!==network){this.loadError='Round identity or network is not bound to this request.';return;}
+        if(!res || res.round_id!==roundId || res.network!==network){this.loadError='Not available right now.';return;}
         this.round=res;
       },error:err=>{this.loading=false;this.round=null;this.loadError=loadFailureMessage(classifyLoadFailure(err));}});
     });

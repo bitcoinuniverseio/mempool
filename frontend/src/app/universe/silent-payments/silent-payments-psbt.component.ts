@@ -16,7 +16,6 @@ import { SilentPaymentsApiService } from './silent-payments.service';
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Silent payment PSBT</h1>
-          <span class="badge bg-primary">Hardware & Multisig Interoperability</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Check Silent Payment fields in an unsigned transaction.
@@ -25,24 +24,23 @@ import { SilentPaymentsApiService } from './silent-payments.service';
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="api.path('/payments/silent')">Overview</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/scan')">In-Browser Scanner</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/address')">Address Validator</a>
-          <a class="nav-link active" [routerLink]="api.path('/payments/silent/psbt')">PSBT Inspector</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/coverage')">Indexing Coverage</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/scan')">Scan</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/address')">Check</a>
+          <a class="nav-link active" [routerLink]="api.path('/payments/silent/psbt')">PSBT</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/coverage')">Coverage</a>
         </nav>
       </header>
 
       <!-- PSBT Input Form -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Inspect PSBT Payload</h2>
         <form (ngSubmit)="inspect()" #psbtForm="ngForm">
           <div class="mb-3">
-            <label for="psbtInput" class="form-label small text-muted">PSBT (Base64 Encoded)</label>
+            <label for="psbtInput" class="form-label small text-muted">PSBT</label>
             <textarea
               id="psbtInput"
               class="form-control font-monospace"
               rows="4"
-              placeholder="Paste base64 PSBT here (starts with cHNidP8...)"
+              placeholder="Paste PSBT (starts with cHNidP8)"
               [(ngModel)]="rawPsbt" (ngModelChange)="resetResult()" maxlength="1398104"
               name="rawPsbt"
               required
@@ -55,14 +53,14 @@ import { SilentPaymentsApiService } from './silent-payments.service';
               class="btn btn-outline-secondary"
               (click)="loadDemoPsbt()"
             >
-              Load BIP375 Sample (unsigned)
+              Try an example
             </button>
             <button
               type="submit"
               class="btn btn-primary px-4"
               [disabled]="inspecting || !rawPsbt"
             >
-              Inspect Fields
+              Check
             </button>
           </div>
         </form>
@@ -76,18 +74,18 @@ import { SilentPaymentsApiService } from './silent-payments.service';
       <!-- Results -->
       <div *ngIf="result" class="card p-4 bg-body-tertiary border">
         <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
-        <h2 class="h5 mb-3">PSBT Structure Inspection Result</h2><p class="small text-muted">Field structure only. Signatures, DLEQ proofs and derived payment outputs have not been cryptographically verified.</p>
+        <h2 class="h5 mb-3">Result</h2><p class="small text-muted">Fields only. Signatures are not checked.</p>
         <div class="row g-3">
           <div class="col-12 col-md-6">
             <div class="p-3 border rounded bg-body">
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="fw-semibold">BIP375 Sending Fields</span>
+                <span class="fw-semibold">Sending fields</span>
                 <span class="badge" [ngClass]="result.bip375_present ? 'bg-success' : 'bg-secondary'">
-                  {{ result.bip375_present ? 'Detected' : 'Not Found' }}
+                  {{ result.bip375_present ? 'Found' : 'Not found' }}
                 </span>
               </div>
               <div class="small text-muted">
-                Standard BIP375 fields describing recipient keys, ECDH shares and DLEQ proof bytes.
+                Recipient keys and proofs for sending.
               </div>
             </div>
           </div>
@@ -95,13 +93,13 @@ import { SilentPaymentsApiService } from './silent-payments.service';
           <div class="col-12 col-md-6">
             <div class="p-3 border rounded bg-body">
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="fw-semibold">BIP376 Spending Fields</span>
+                <span class="fw-semibold">Spending fields</span>
                 <span class="badge" [ngClass]="result.bip376_present ? 'bg-success' : 'bg-secondary'">
-                  {{ result.bip376_present ? 'Detected' : 'Not Found' }}
+                  {{ result.bip376_present ? 'Found' : 'Not found' }}
                 </span>
               </div>
               <div class="small text-muted">
-                Contains shared secret tweak scalar records and taproot internal key records for noncustodial signing.
+                Data a signer needs to spend.
               </div>
             </div>
           </div>
@@ -173,13 +171,13 @@ export class SilentPaymentsPsbtComponent implements OnDestroy {
         if (res.valid) {
           this.result = res;
         } else {
-          this.errorMessage = res.error || 'Invalid PSBT format.';
+          this.errorMessage = 'Not a valid PSBT.';
         }
         this.inspecting = false;
         this.cd.markForCheck();
       },
       error: err => {
-        this.errorMessage = err?.error?.error || err?.message || 'Failed to inspect PSBT';
+        this.errorMessage = 'Not available right now.';
         this.inspecting = false;
         this.cd.markForCheck();
       },

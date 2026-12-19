@@ -15,26 +15,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Proof of reserves</h1><p *ngIf="overview?.attestation_source_status === 'unconfigured'">Provider keys are configured; no attestation snapshot source is configured.</p>
+          <h1 class="m-0">Proof of reserves</h1>
           <span class="badge bg-secondary" *ngIf="overview">
-            {{ overview.overall_solvency_percentage == null ? 'Not established' : overview.overall_solvency_percentage + '%' }} Tracked Solvency
+            {{ overview.overall_solvency_percentage == null ? 'Not established' : overview.overall_solvency_percentage + '%' }} covered
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Check proofs that a provider holds the bitcoin it claims.
         </p>
+        <p class="text-muted small mb-3" *ngIf="overview?.attestation_source_status === 'unconfigured'">No proofs published yet.</p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers Directory</a>
-          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Verify Proof</a>
+          <a class="nav-link" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers</a>
+          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Aggregating proof-of-reserves and liability snapshots...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
@@ -46,30 +47,30 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <section class="row g-3 mb-4">
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Tracked Reserve Balance</div>
+              <div class="text-muted small">Reserves</div>
               <div class="h4 my-1 text-primary">{{ overview.total_tracked_reserve_sats == null ? 'Unknown' : (overview.total_tracked_reserve_sats / 100000000).toFixed(2) + ' BTC' }}</div>
-              <div class="small text-muted">Onchain reserve evidence required</div>
+              <div class="small text-muted">Held on-chain</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Tracked Liabilities</div>
+              <div class="text-muted small">Owed to customers</div>
               <div class="h4 my-1 text-secondary">{{ overview.total_tracked_liability_sats == null ? 'Unknown' : (overview.total_tracked_liability_sats / 100000000).toFixed(2) + ' BTC' }}</div>
-              <div class="small text-muted">Attested customer claims</div>
+              <div class="small text-muted">Customer balances</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Solvency Ratio</div>
+              <div class="text-muted small">Coverage</div>
               <div class="h4 my-1 text-success">{{ overview.overall_solvency_percentage == null ? 'Not established' : overview.overall_solvency_percentage + '%' }}</div>
-              <div class="small text-muted">Reserves / Liabilities</div>
+              <div class="small text-muted">Reserves vs. owed</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Configured Provider Identities</div>
-              <div class="h4 my-1 text-info">{{ overview.active_providers_count }} Entities</div>
-              <div class="small text-muted">Key configuration is separate from attestation evidence</div>
+              <div class="text-muted small">Providers</div>
+              <div class="h4 my-1 text-info">{{ overview.active_providers_count }}</div>
+              <div class="small text-muted">Tracked providers</div>
             </div>
           </div>
         </section>
@@ -77,27 +78,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <!-- Providers List -->
         <section class="card p-4 bg-body-tertiary border mb-4">
           <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 m-0">Custodial and Exchange Attestations</h2>
-            <a class="btn btn-sm btn-outline-primary" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">View All Providers</a>
+            <h2 class="h5 m-0">Providers</h2>
+            <a class="btn btn-sm btn-outline-primary" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">See all</a>
           </div>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Custodial and Exchange Attestations, scroll horizontally" i18n-aria-label>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Providers, scroll horizontally" i18n-aria-label>
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Entity Name</th>
+                  <th>Name</th>
                   <th>Category</th>
-                  <th>Standard</th>
+                  <th>Proof</th>
                   <th class="text-end">Reserves</th>
-                  <th class="text-end">Liabilities</th>
-                  <th class="text-end">Solvency</th>
-                  <th class="text-end">Action</th>
+                  <th class="text-end">Owed</th>
+                  <th class="text-end">Coverage</th>
+                  <th class="text-end"><span class="visually-hidden">Action</span></th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let p of overview.providers">
                   <td>
                     <div class="fw-bold">{{ p.name }}</div>
-                    <div class="small text-muted">Last at height {{ p.last_attestation_height ?? 'Unknown' }}</div>
+                    <div class="small text-muted">Block {{ p.last_attestation_height ?? 'Unknown' }}</div>
                   </td>
                   <td>
                     <span class="badge bg-secondary text-capitalize">{{ p.category.replace('_', ' ') }}</span>
@@ -114,7 +115,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   </td>
                   <td class="text-end">
                     <a class="btn btn-sm btn-primary" [routerLink]="['/intelligence/reserves/provider' | relativeUrl, p.provider_id]">
-                      Inspect
+                      View
                     </a>
                   </td>
                 </tr>
@@ -125,17 +126,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <!-- Recent Snapshots -->
         <section class="card p-4 bg-body-tertiary border">
-          <h2 class="h5 mb-3">Recent Onchain Attestation Snapshots</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Recent Onchain Attestation Snapshots, scroll horizontally" i18n-aria-label>
+          <h2 class="h5 mb-3">Recent proofs</h2>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Recent proofs, scroll horizontally" i18n-aria-label>
             <table class="table table-sm table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Snapshot ID</th>
-                  <th>Block Height</th>
-                  <th>UTXO Count</th>
+                  <th>Proof</th>
+                  <th>Block</th>
+                  <th>Coins</th>
                   <th>Signatures</th>
                   <th class="text-end">Reserves</th>
-                  <th class="text-end">Action</th>
+                  <th class="text-end"><span class="visually-hidden">Action</span></th>
                 </tr>
               </thead>
               <tbody>

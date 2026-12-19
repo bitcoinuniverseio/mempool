@@ -11,20 +11,20 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   selector: 'app-block-propagation-race-detail', standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-  <div class="container-xl py-4"><h1 class="h2 mb-3">Fork Race Analysis</h1><nav class="nav nav-pills flex-wrap gap-2 mb-4">
+  <div class="container-xl py-4"><h1 class="h2 mb-3">Block race</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Block relay pages">
 <a class="nav-link" [routerLink]="'/network/blocks' | relativeUrl">Overview</a>
-<a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live Propagation</a>
-<a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact Blocks</a>
-<a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Fork Races</a>
-<a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Stale Tips</a>
-<a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">FIBRE</a></nav>
+<a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live</a>
+<a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact</a>
+<a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Races</a>
+<a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Orphans</a>
+<a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">Fast relay</a></nav>
   
-  <div *ngIf="loading" role="status" aria-busy="true">Loading propagation evidence...</div>
+  <div *ngIf="loading" role="status" aria-busy="true">Loading…</div>
   <div *ngIf="loadError" class="text-muted" role="status">{{ loadError }}</div>
-  <section *ngIf="race"><h2 class="h5">{{ race.race_id }}: divergence height {{ race.divergence_height }}</h2>
-<p>Observed {{ race.discovered_at_utc | date:'medium' }}. Source resolution: <strong>{{ race.resolution_status }}</strong></p>
+  <section *ngIf="race"><h2 class="h5">{{ race.race_id }}: height {{ race.divergence_height }}</h2>
+<p>Seen {{ race.discovered_at_utc | date:'medium' }}. Result: <strong>{{ race.resolution_status }}</strong></p>
 <div class="card p-3 mb-3" *ngFor="let b of race.branches"><h3 class="h6">{{ b.branch_id }}: {{ verdict(race, b) }}</h3><code class="text-break">{{ b.tip_block_hash }}</code>
-<p>Height {{ b.tip_height }}; accumulated work {{ b.accumulated_work }}</p><p>First observed by {{ b.first_observed_sensor_id }} at {{ b.first_observed_utc | date:'medium' }}</p><p>Source-attributed pool: {{ b.mined_by_pool || 'Not reported' }}</p></div>
+<p>Height {{ b.tip_height }}; total work {{ b.accumulated_work }}</p><p>First seen by {{ b.first_observed_sensor_id }} at {{ b.first_observed_utc | date:'medium' }}</p><p>Pool: {{ b.mined_by_pool || 'Not reported' }}</p></div>
 <ul><li *ngFor="let note of race.notes">{{ note }}</li></ul></section></div>
   `
 })

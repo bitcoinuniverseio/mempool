@@ -27,17 +27,17 @@
     <div class="chart-skeleton" *ngIf="card.status === 'loading' || (card.status === 'ready' && !isBrowser)" aria-hidden="true"></div>
 
     <p class="notice failure" role="alert" *ngIf="card.status === 'error'">
-      <span i18n="universe.graphs.fetch-failed">This chart cannot be fetched right now.</span>
-      <button type="button" class="retry-button" (click)="retry()" i18n="universe.graphs.retry">Retry</button>
+      <span i18n="universe.graphs.fetch-failed">Not available right now.</span>
+      <button type="button" class="retry-button" (click)="retry()" i18n="universe.graphs.retry">Try again</button>
     </p>
 
     <p class="notice empty" *ngIf="card.status === 'empty'" i18n="universe.graphs.no-history">
-      The collector has not stored any history for this range yet. It appears here as the collector runs.
+      No data for this range yet.
     </p>
 
     <ng-container *ngIf="card.status === 'ready'">
       <p class="notice empty history-note" *ngIf="card.historyStart" i18n="universe.graphs.history-starts">
-        Stored history for this chart starts at {{ card.historyStart }}. Earlier times in this range have nothing to show.
+        Data starts at {{ card.historyStart }}.
       </p>
 
       <div class="chart" *ngIf="isBrowser && !vm.tables.has(card.id)"
@@ -57,7 +57,7 @@
               <td>{{ row.time }}</td>
               <td class="numeric" *ngFor="let value of row.values" [class.secondary]="value === ''">
                 <ng-container *ngIf="value !== ''; else pointAbsent">{{ value }}</ng-container>
-                <ng-template #pointAbsent><ng-container i18n="universe.graphs.point-absent">not recorded</ng-container></ng-template>
+                <ng-template #pointAbsent><ng-container i18n="universe.graphs.point-absent">No data</ng-container></ng-template>
               </td>
             </tr>
           </tbody>

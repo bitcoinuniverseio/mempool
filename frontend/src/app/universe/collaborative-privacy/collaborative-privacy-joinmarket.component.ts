@@ -12,15 +12,15 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
           <h1 class="h2 mb-1">JoinMarket</h1>
-          <p class="text-muted mb-0">Decentralized market-maker protocol incentivizing CoinJoin liquidity via yield and fidelity bonds.</p>
+          <p class="text-muted mb-0">Pay makers a small fee to mix your coins.</p>
         </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
 
       <div class="row g-4 mb-4">
         <div class="col-md-6">
           <div class="card bg-dark border-secondary p-4 h-100">
-            <h5 class="card-title text-success">Maker / Taker Orderbook Model</h5>
+            <h5 class="card-title text-success">Makers and takers</h5>
             <p class="text-muted small">
               Takers pay makers a small fee to join a shared transaction.
             </p>
@@ -28,7 +28,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </div>
         <div class="col-md-6">
           <div class="card bg-dark border-secondary p-4 h-100">
-            <h5 class="card-title text-success">Fidelity Bond Sybil Resistance</h5>
+            <h5 class="card-title text-success">Fidelity bonds</h5>
             <p class="text-muted small">
               Makers lock coins for a time to earn priority and deter spies.
             </p>

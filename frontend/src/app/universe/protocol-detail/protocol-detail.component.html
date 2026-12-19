@@ -3,20 +3,19 @@
   <ng-container [ngSwitch]="vm.kind">
 
     <div *ngSwitchCase="'missing'" class="panel state-panel">
-      <h1 i18n="universe.detail.missing-title">No protocol by that name</h1>
+      <h1 i18n="universe.detail.missing-title">Protocol not found</h1>
       <p i18n="universe.detail.missing-body">
-        The registry has no entry with that id or alias.
+        We do not know this protocol.
       </p>
-      <a [routerLink]="['/protocols' | relativeUrl]" i18n="universe.detail.back">Back to all protocols</a>
+      <a [routerLink]="['/protocols' | relativeUrl]" i18n="universe.detail.back">All protocols</a>
     </div>
 
     <div *ngSwitchCase="'error'" class="panel state-panel">
-      <h1 i18n="universe.detail.error-title">The protocol registry could not be read</h1>
+      <h1 i18n="universe.detail.error-title">Not available right now</h1>
       <p i18n="universe.detail.error-body">
-        The explorer could not reach its own registry. Everything else on the site
-        still works.
+        The rest of the site still works.
       </p>
-      <button type="button" class="load-more" (click)="retryRegistry()" i18n="universe.detail.registry-retry">Retry</button>
+      <button type="button" class="load-more" (click)="retryRegistry()" i18n="universe.detail.registry-retry">Try again</button>
     </div>
 
     <ng-container *ngSwitchCase="'ready'">
@@ -104,7 +103,7 @@
           </p>
         </ng-template>
 
-        <a [routerLink]="['/pulse' | relativeUrl]" i18n="universe.detail.open-pulse">Open the live protocol feed</a>
+        <a [routerLink]="['/pulse' | relativeUrl]" i18n="universe.detail.open-pulse">Open live feed</a>
       </section>
 
       <ng-container *ngIf="objects$ | async as objects">
@@ -139,7 +138,7 @@
 
               <p class="degraded" role="alert" *ngIf="objects.loadMoreError">{{ objects.loadMoreError }}</p>
               <button type="button" class="load-more" *ngIf="objects.page.state === 'unavailable' || objects.page.state === 'unconfigured'"
-                      (click)="loadObjects(vm.protocol.id)" i18n="universe.detail.objects-retry">Retry objects</button>
+                      (click)="loadObjects(vm.protocol.id)" i18n="universe.detail.objects-retry">Try again</button>
 
               <button type="button" class="load-more" *ngIf="objects.page.nextCursor"
                       (click)="loadMoreObjects(vm.protocol.id)"
@@ -164,7 +163,7 @@
                 Activity could not be loaded.
               </p>
               <button type="button" class="load-more" (click)="loadActivity(vm.protocol.id)"
-                      i18n="universe.detail.activity-retry">Retry activity</button>
+                      i18n="universe.detail.activity-retry">Try again</button>
             </ng-container>
             <ng-container *ngSwitchCase="'loaded'">
               <p class="activity-summary">{{ activitySummaryLabel(activity) }}</p>
@@ -183,7 +182,7 @@
 
               <p class="degraded" role="alert" *ngIf="activity.loadMoreError">{{ activity.loadMoreError }}</p>
               <button type="button" class="load-more" *ngIf="activity.page.state === 'unavailable' || activity.page.state === 'unconfigured'"
-                      (click)="loadActivity(vm.protocol.id)" i18n="universe.detail.activity-retry">Retry activity</button>
+                      (click)="loadActivity(vm.protocol.id)" i18n="universe.detail.activity-retry">Try again</button>
 
               <button type="button" class="load-more" *ngIf="activity.page.hasMore"
                       (click)="loadMoreActivity(vm.protocol.id)"

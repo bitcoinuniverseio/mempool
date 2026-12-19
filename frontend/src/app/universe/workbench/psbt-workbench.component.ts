@@ -203,7 +203,7 @@ export class PsbtWorkbenchComponent implements OnInit, OnDestroy {
     this.reset();
     this.fileName = file.name;
     if (file.size > MAX_FILE_BYTES) {
-      this.error = $localize`:@@workbench.psbt.file-too-large:That file is larger than this page will read. A PSBT is normally a few kilobytes.`;
+      this.error = $localize`:@@workbench.psbt.file-too-large:That file is too large for a PSBT.`;
       return;
     }
     file.arrayBuffer().then((buffer) => {

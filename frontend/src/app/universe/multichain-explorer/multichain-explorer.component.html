@@ -74,7 +74,7 @@
         <li *ngFor="let reason of notReady">
           {{ reason.text }}
           <span class="reason-raw" *ngIf="reason.kind === 'unstated' && reason.code"
-                i18n="universe.chain.reason-raw">Reported as this code, which this build has no description for.</span>
+                i18n="universe.chain.reason-raw">Unknown code.</span>
         </li>
       </ul>
     </section>
@@ -671,7 +671,7 @@
   <ng-container *ngIf="vm.rulesetAsset as asset">
 
     <section class="panel ruleset-ledger" aria-labelledby="ruleset-ledger-heading">
-      <h2 id="ruleset-ledger-heading" i18n="universe.chain.ruleset-title">Ledger under each ruleset</h2>
+      <h2 id="ruleset-ledger-heading" i18n="universe.chain.ruleset-title">Balances by ruleset</h2>
       <p class="panel-lede" i18n="universe.chain.ruleset-lede">
         This token is indexed once under each of these rules: {{ rulesetNames(asset.rulesets) }}. Where the readings disagree, both figures are shown. The explorer does not choose between them.
       </p>
@@ -733,7 +733,7 @@
 
     <section class="panel ruleset-unevaluated" *ngIf="asset.unevaluated.length"
              aria-labelledby="ruleset-unevaluated-heading">
-      <h2 id="ruleset-unevaluated-heading" i18n="universe.chain.ruleset-unevaluated-title">Rules neither reading evaluates</h2>
+      <h2 id="ruleset-unevaluated-heading" i18n="universe.chain.ruleset-unevaluated-title">Rules not checked</h2>
       <p class="panel-lede" i18n="universe.chain.ruleset-unevaluated-lede">
         The authority states these rules exist and explains why no reading applies them. They are part of this token's story, so they are here in the authority's own words.
       </p>
@@ -851,7 +851,7 @@
     </section>
 
     <section class="panel" *ngIf="index.authorities.length" aria-labelledby="protocol-authorities-heading">
-      <h2 id="protocol-authorities-heading" i18n="universe.protoindex.authorities-title">The authorities behind them</h2>
+      <h2 id="protocol-authorities-heading" i18n="universe.protoindex.authorities-title">Who runs them</h2>
       <p class="panel-lede" i18n="universe.protoindex.authorities-lede">
         What each first-party source reports about itself right now. A failure is shown under the code the source reported, so it can be checked against the service rather than a paraphrase of it.
       </p>
@@ -1144,7 +1144,7 @@
 
   <!-- The exact response, for anyone who needs to check the page against it. -->
   <details class="panel evidence" *ngIf="vm.payload">
-    <summary i18n="universe.chain.evidence-summary">The response this page was built from</summary>
+    <summary i18n="universe.chain.evidence-summary">Raw data</summary>
     <p class="panel-lede" i18n="universe.chain.evidence-lede">
       Exactly what our own {{ chainName }} authority returned, unedited. Every figure above is a rendering of a value in here.
     </p>

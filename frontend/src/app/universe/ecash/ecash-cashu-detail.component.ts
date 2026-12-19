@@ -16,25 +16,24 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <header class="page-header mb-4">
         <div class="d-flex align-items-center gap-2 mb-2">
           <a [routerLink]="'/ecash/cashu' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back to Cashu Mints
+            &larr; Cashu
           </a>
-          <span class="text-muted small">Cashu Observatory</span>
         </div>
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Cashu Mint Telemetry</h1>
+          <h1 class="m-0">Cashu mint</h1>
           <span class="badge bg-secondary" *ngIf="mint">
-            {{ mint.active_keysets_count ?? 'Unknown' }} Active Keysets
+            {{ mint.active_keysets_count ?? 'Unknown' }} active keysets
           </span>
         </div>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading mint keysets and configuration...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && mint" class="content-body">
@@ -42,11 +41,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="card p-4 mb-4 bg-body-tertiary border">
           <div class="row g-3">
             <div class="col-12 col-md-6">
-              <div class="text-muted small">Mint Entity</div>
+              <div class="text-muted small">Name</div>
               <div class="h4 text-primary">{{ mint.name }}</div>
             </div>
             <div class="col-12 col-md-6">
-              <div class="text-muted small">Mint Endpoint URL</div>
+              <div class="text-muted small">Address</div>
               <code class="h6 text-break">{{ mint.mint_url }}</code>
             </div>
           </div>
@@ -54,8 +53,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <!-- Keysets Table -->
         <div class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Reported Keysets</h2><p *ngIf="mint.keysets === null" class="text-muted">Keyset observation unavailable</p>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Cryptographic Keysets, scroll horizontally" i18n-aria-label>
+          <h2 class="h5 mb-3">Keysets</h2><p *ngIf="mint.keysets === null" class="text-muted">Unknown</p>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Keysets, scroll horizontally" i18n-aria-label>
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
@@ -70,7 +69,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   <td>{{ k.unit }}</td>
                   <td>
                     <span class="badge" [ngClass]="k.active ? 'bg-success' : 'bg-secondary'">
-                      {{ k.active ? 'Reported active' : 'Reported inactive' }}
+                      {{ k.active ? 'Active' : 'Inactive' }}
                     </span>
                   </td>
                 </tr>
@@ -81,7 +80,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <!-- Supported NUTs -->
         <div class="card p-4 bg-body-tertiary border">
-          <h2 class="h5 mb-3">Reported NUT Specifications</h2><p *ngIf="mint.nuts_supported === null" class="text-muted">Supported NUTs unknown</p>
+          <h2 class="h5 mb-3">Features</h2><p *ngIf="mint.nuts_supported === null" class="text-muted">Unknown</p>
           <div class="d-flex flex-wrap gap-2">
             <span *ngFor="let n of mint.nuts_supported" class="badge bg-secondary p-2">
               NUT-{{ n < 10 ? '0' + n : n }}

@@ -3,11 +3,11 @@
     <nav class="crumbs">
       <a [routerLink]="['/' | relativeUrl]">Home</a>
       <span class="divider">/</span>
-      <span>Network Intelligence</span>
+      <span>Network</span>
     </nav>
     <h1>Node comparison</h1>
     <p class="summary">
-      Relay rules, transaction history and block templates from our node.
+      How our node relays and builds blocks.
     </p>
   </header>
 
@@ -17,12 +17,12 @@
     </div>
 
     <div *ngIf="vm.kind === 'unavailable'" class="panel">
-      <p class="text-muted" role="status">Node data is not available right now.</p>
+      <p class="text-muted" role="status">Not available right now.</p>
       <button type="button" class="btn-secondary" (click)="retry()">Retry</button>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <p class="text-muted" role="status">Node data is not available right now.</p>
+      <p class="text-muted" role="status">Not available right now.</p>
       <button type="button" class="btn-secondary" (click)="retry()">Retry</button>
     </div>
 
@@ -31,54 +31,54 @@
         <div class="metric-card">
           <span class="metric-label">Observers</span>
           <span class="metric-value">{{ vm.propagation.observer.observers }}</span>
-          <span class="metric-sub">Single observer: {{ vm.propagation.observer.observerId }}</span>
+          <span class="metric-sub">{{ vm.propagation.observer.observerId }}</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Inter-node Latency</span>
+          <span class="metric-label">Delay between nodes</span>
           <span class="metric-value">{{ measured(vm.propagation.medianLatencyMs, 'ms') }}</span>
-          <span class="metric-sub">Median and P95 need more than one observer</span>
+          <span class="metric-sub">Needs more than one node</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Observation Window</span>
+          <span class="metric-label">Window</span>
           <span class="metric-value">{{ vm.propagation.window.collection }}</span>
-          <span class="metric-sub">{{ vm.propagation.window.retainedTransactions }} retained, {{ vm.propagation.window.retentionMs / 1000 }} s retention, age {{ vm.propagation.window.ageMs }} ms</span>
+          <span class="metric-sub">{{ vm.propagation.window.retainedTransactions }} transactions kept</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Template Spread</span>
+          <span class="metric-label">Fee spread</span>
           <span class="metric-value">{{ measured(vm.templates.feeRateSpreadSatVb, 'sat/vB') }}</span>
-          <span class="metric-sub">{{ vm.templates.candidateTemplates.length }} candidate template(s) retained</span>
+          <span class="metric-sub">{{ vm.templates.candidateTemplates.length }} block templates</span>
         </div>
       </div>
 
       <!-- Fleet Matrix -->
       <section class="panel">
-        <h2>Owned Observer & Relay Policy</h2>
-        <p *ngIf="vm.nodes?.length === 1">One observer. Regions, clock offsets and multi-node propagation are not measured by a single local observer and are shown as unknown.</p>
+        <h2>Relay rules</h2>
+        <p *ngIf="vm.nodes?.length === 1">One node, so some values are unknown.</p>
         <table class="data-table fleet-table" *ngIf="vm.nodes?.length">
           <thead>
             <tr>
-              <th>Node Name</th>
+              <th>Node</th>
               <th>Region</th>
-              <th>Client Software</th>
-              <th>Full-RBF</th>
-              <th>Min Relay Fee</th>
-              <th>Clock Offset</th>
-              <th>Mempool Size</th>
+              <th>Software</th>
+              <th>Replace by fee</th>
+              <th>Min fee</th>
+              <th>Clock drift</th>
+              <th>Mempool</th>
               <th>Status</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let n of vm.nodes">
-              <td data-label="Node Name"><strong>{{ n.name }}</strong><span class="mono"> ({{ n.network }})</span></td>
-              <td data-label="Region">{{ n.region === 'unknown' ? 'unknown (not measured)' : n.region }}</td>
-              <td class="mono" data-label="Client Software">{{ n.clientVersion }}</td>
-              <td data-label="Full-RBF">
+              <td data-label="Node"><strong>{{ n.name }}</strong><span class="mono"> ({{ n.network }})</span></td>
+              <td data-label="Region">{{ n.region === 'unknown' ? 'unknown' : n.region }}</td>
+              <td class="mono" data-label="Software">{{ n.clientVersion }}</td>
+              <td data-label="Replace by fee">
                 <span *ngIf="n.fullRbf === null">unknown</span>
-                <span *ngIf="n.fullRbf !== null" class="badge" [ngClass]="n.fullRbf ? 'badge-success' : 'badge-warning'">{{ n.fullRbf ? 'Active' : 'Opt-in' }}</span>
+                <span *ngIf="n.fullRbf !== null" class="badge" [ngClass]="n.fullRbf ? 'badge-success' : 'badge-warning'">{{ n.fullRbf ? 'On' : 'Opt-in' }}</span>
               </td>
-              <td data-label="Min Relay Fee">{{ measured(n.minRelayFeeRate, 'sat/vB') }}</td>
-              <td data-label="Clock Offset">{{ measured(n.clockOffsetMs, 'ms') }}</td>
-              <td data-label="Mempool Size">{{ n.mempoolTxCount === null ? 'not measured' : n.mempoolTxCount + ' txs' }}</td>
+              <td data-label="Min fee">{{ measured(n.minRelayFeeRate, 'sat/vB') }}</td>
+              <td data-label="Clock drift">{{ measured(n.clockOffsetMs, 'ms') }}</td>
+              <td data-label="Mempool">{{ n.mempoolTxCount === null ? 'not measured' : n.mempoolTxCount + ' txs' }}</td>
               <td data-label="Status"><span class="badge" [ngClass]="n.status === 'online' ? 'badge-success' : 'badge-warning'">{{ n.status }}</span></td>
             </tr>
           </tbody>
@@ -87,23 +87,23 @@
 
       <!-- First-Seen Propagation Timeline -->
       <section class="panel">
-        <h2 *ngIf="vm.propagation.state === 'observed' && vm.propagation.txid">Observed Mempool Lifecycle (<span class="mono">{{ vm.propagation.txid.slice(0, 16) }}...</span>)</h2>
-        <h2 *ngIf="vm.propagation.state !== 'observed'">Observed Mempool Lifecycle</h2>
-        <p *ngIf="vm.propagation.state === 'no-observations'">This observer has not completed a mempool poll yet, so no transaction lifecycle has been recorded. Nothing is shown in its place.</p>
-        <p *ngIf="vm.propagation.state === 'not-observed'">This observer has no retained detection for that transaction. Unknown transactions are not sampled.</p>
+        <h2 *ngIf="vm.propagation.state === 'observed' && vm.propagation.txid">Transaction timeline (<span class="mono">{{ vm.propagation.txid.slice(0, 16) }}...</span>)</h2>
+        <h2 *ngIf="vm.propagation.state !== 'observed'">Transaction timeline</h2>
+        <p *ngIf="vm.propagation.state === 'no-observations'">Nothing recorded yet.</p>
+        <p *ngIf="vm.propagation.state === 'not-observed'">This transaction was not seen.</p>
         <ng-container *ngIf="vm.propagation.state === 'observed'">
-          <p>Detection time is this observer's local poll time, not peer arrival time. Observed by {{ vm.propagation.observer.observerId }} ({{ vm.propagation.observer.method }}); last poll {{ vm.propagation.window.lastPollUtc ?? 'none' }}<span *ngIf="vm.propagation.expiresAtUtc">, retained until {{ vm.propagation.expiresAtUtc }}</span>.</p>
+          <p>Seen by {{ vm.propagation.observer.observerId }}; last checked {{ vm.propagation.window.lastPollUtc ?? 'never' }}.</p>
           <table class="data-table propagation-table">
             <thead>
               <tr>
-                <th>Observer</th>
-                <th>Delta from first detection (ms)</th>
-                <th>Presence</th>
+                <th>Node</th>
+                <th>After first seen (ms)</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let o of vm.propagation.nodeObservations">
-                <td><strong>{{ o.nodeName }}</strong><span class="mono" *ngIf="!o.completePoll"> (partial poll)</span></td>
+                <td><strong>{{ o.nodeName }}</strong><span class="mono" *ngIf="!o.completePoll"> (partial)</span></td>
                 <td>+{{ o.deltaFromFirstMs }} ms</td>
                 <td><span class="badge" [ngClass]="o.presence === 'present' ? 'badge-success' : 'badge-warning'">{{ o.presence === 'present' ? 'In mempool' : 'Left mempool' }}</span></td>
               </tr>
@@ -114,17 +114,17 @@
 
       <!-- Block Template Observatory -->
       <section class="panel">
-        <h2 *ngIf="vm.templates.state === 'observed'">Candidate Block Templates (Height #{{ vm.templates.blockHeight }})</h2>
-        <h2 *ngIf="vm.templates.state !== 'observed'">Candidate Block Templates</h2>
-        <p *ngIf="vm.templates.state === 'no-templates-observed'">No block template has been observed by this backend's own collector yet. Per-pool templates are not collected here.</p>
+        <h2 *ngIf="vm.templates.state === 'observed'">Next block (height #{{ vm.templates.blockHeight }})</h2>
+        <h2 *ngIf="vm.templates.state !== 'observed'">Next block</h2>
+        <p *ngIf="vm.templates.state === 'no-templates-observed'">No block templates yet.</p>
         <table class="data-table candidate-template-table" *ngIf="vm.templates.state === 'observed'">
           <thead>
             <tr>
-              <th>Template Source</th>
-              <th>Transaction Count</th>
-              <th>Total Weight</th>
-              <th>Total Fees (sats)</th>
-              <th>Median Fee Rate</th>
+              <th>Source</th>
+              <th>Transactions</th>
+              <th>Weight</th>
+              <th>Fees (sats)</th>
+              <th>Median fee rate</th>
             </tr>
           </thead>
           <tbody>
@@ -140,10 +140,10 @@
         <table class="data-table" *ngIf="vm.templates.sources?.length">
           <thead>
             <tr>
-              <th>Collector Source</th>
+              <th>Source</th>
               <th>Status</th>
-              <th>Last Template</th>
-              <th>Last Error</th>
+              <th>Last template</th>
+              <th>Problem</th>
             </tr>
           </thead>
           <tbody>
@@ -151,13 +151,12 @@
               <td><strong>{{ s.name }}</strong></td>
               <td><span class="badge" [ngClass]="s.status === 'active' ? 'badge-success' : 'badge-warning'">{{ s.status }}</span></td>
               <td class="mono">{{ s.lastTemplateAt ?? 'none' }}</td>
-              <td>{{ s.lastError ?? '' }}</td>
+              <td>{{ s.lastError ? 'Check failed' : '' }}</td>
             </tr>
           </tbody>
         </table>
       </section>
 
-      <p class="summary">{{ vm.propagation.scope }}</p>
     </ng-container>
   </ng-container>
 </div>

@@ -1,7 +1,7 @@
 <div class="container-xl py-4">
   <h1>{{ title }}</h1>
-  <nav aria-label="Submission tools">
-    <a *ngFor="let link of links" [routerLink]="link[0] | relativeUrl">{{
+  <nav class="nav nav-pills gap-2 mb-4" aria-label="Submission pages">
+    <a *ngFor="let link of links" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="link[0] | relativeUrl">{{
       link[1]
     }}</a>
   </nav>
@@ -11,11 +11,10 @@
     <ng-container *ngIf="view === 'overview'">
       <h2>Private relay</h2>
       <p>
-        <span class="badge" [ngClass]="data.relay.configured ? 'bg-success' : 'bg-warning text-dark'">{{ data.relay.configured ? 'configured' : 'not configured' }}</span>
-        <span *ngIf="data.relay.reason"> {{ data.relay.reason }}</span>
+        <span class="badge" [ngClass]="data.relay.configured ? 'bg-success' : 'bg-warning text-dark'">{{ data.relay.configured ? 'Set up' : 'Not set up' }}</span>
       </p>
       <table class="table table-sm" *ngIf="data.relay.endpoints?.length">
-        <thead><tr><th>Endpoint</th><th>Transport</th><th>Submit host</th><th>Proxy reachable</th></tr></thead>
+        <thead><tr><th>Relay</th><th>Network</th><th>Host</th><th>Reachable</th></tr></thead>
         <tbody>
           <tr *ngFor="let e of data.relay.endpoints">
             <td class="font-monospace">{{ e.id }}</td>
@@ -26,8 +25,8 @@
         </tbody>
       </table>
       <p *ngIf="data.relay.rejected_endpoints?.length" class="small">
-        Rejected endpoint configuration:
-        <span *ngFor="let r of data.relay.rejected_endpoints">{{ r.id }}: {{ r.reason }}; </span>
+        Skipped relays:
+        <span *ngFor="let r of data.relay.rejected_endpoints">{{ r.id }}; </span>
       </p>
       <h2>Queue</h2>
       <dl class="row">
@@ -36,11 +35,11 @@
           <dd class="col-sm-9 font-monospace">{{ display(f.value) }}</dd>
         </ng-container>
       </dl>
-      <h2>Relay worker</h2>
+      <h2>Relay status</h2>
       <dl class="row">
         <dt class="col-sm-3">running</dt><dd class="col-sm-9">{{ data.worker.running ? 'yes' : 'no' }}</dd>
         <dt class="col-sm-3">last tick</dt><dd class="col-sm-9 font-monospace">{{ data.worker.last_tick_at ?? 'never' }}</dd>
-        <dt class="col-sm-3">last error</dt><dd class="col-sm-9">{{ data.worker.last_error ?? 'none' }}</dd>
+        <dt class="col-sm-3">last error</dt><dd class="col-sm-9">{{ data.worker.last_error ? 'Yes' : 'none' }}</dd>
         <dt class="col-sm-3">last relay</dt>
         <dd class="col-sm-9 font-monospace">
           <span *ngIf="data.worker.last_relay">{{ data.worker.last_relay.at }} {{ data.worker.last_relay.endpoint_id }} ({{ data.worker.last_relay.transport }}): {{ data.worker.last_relay.outcome }}</span>
@@ -49,10 +48,10 @@
       </dl>
     </ng-container>
     <ng-container *ngIf="view === 'tx' || view === 'provider'">
-      <h2>Reported source fields</h2>
+      <h2>Details</h2>
       <p *ngIf="view === 'tx'">
         <strong>{{ display(data.evidence_state) }}</strong>: {{ orderingLabel(data.evidence_state) }}
-        <span *ngIf="data.template_coverage === 'no-template-observed'"> No collected template covers this block.</span>
+        <span *ngIf="data.template_coverage === 'no-template-observed'"> No template for this block.</span>
         <span *ngIf="data.sensor_observer_id"> Observer: {{ data.sensor_observer_id }}.</span>
       </p>
       <dl *ngFor="let f of data | keyvalue">
@@ -63,12 +62,12 @@
       </dl>
     </ng-container>
     <ng-container *ngIf="view === 'block'">
-      <h2>Block {{ data.height }} as this observer recorded it</h2>
+      <h2>Block {{ data.height }}</h2>
       <p>
         Mined {{ data.mined_timestamp_utc }} on {{ data.network }}. Template coverage: <strong>{{ data.template_coverage }}</strong><span *ngIf="data.templates_compared?.length"> ({{ data.templates_compared.join(', ') }})</span>. Observer: {{ data.sensor?.observer_id ?? 'unknown' }} ({{ data.sensor?.observers ?? 1 }} observer).
-        <span *ngIf="data.truncated"> The transaction list is truncated.</span>
+        <span *ngIf="data.truncated"> List shortened.</span>
       </p>
-      <p *ngIf="data.transactions.length === 0">No transaction of this block was recorded.</p>
+      <p *ngIf="data.transactions.length === 0">No transactions recorded.</p>
       <article *ngFor="let row of data.transactions" class="card p-3 mb-3">
         <a [routerLink]="['/intelligence/ordering/tx' | relativeUrl, row.txid]">{{ row.txid }}</a>
         <p>
@@ -79,7 +78,7 @@
     </ng-container>
     <ng-container *ngIf="view === 'ordering'">
       <p *ngIf="data.state === 'no-blocks-observed'" role="status">
-        <strong>No blocks observed.</strong> This backend has not recorded a block yet, so there is no ordering evidence. Nothing is shown in its place.
+        No blocks recorded yet.
       </p>
       <ng-container *ngIf="data.state === 'observed'">
         <p>
@@ -114,19 +113,18 @@
           <pre>{{ row | json }}</pre>
         </article>
         <p *ngIf="data.findings.length === 0">
-          The retained blocks produced no ordering finding.
+          Nothing unusual found.
         </p>
       </ng-container>
       <p class="small">{{ data.scope }}</p>
     </ng-container>
-    <p *ngIf="view === 'provider'">
-      Provider declarations and timestamps are not independent payment, reach or
-      current health proof.
+    <p *ngIf="view === 'provider'" class="small text-muted">
+      As reported by the provider.
     </p>
   </section>
   <section *ngIf="view === 'overview'">
-    <h2>Transaction diagnosis</h2>
-    <p class="small">Check how a transaction sits in this node's mempool.</p>
+    <h2>Check a transaction</h2>
+    <p class="small text-muted">See how it sits in our mempool.</p>
     <form (ngSubmit)="diagnose()">
       <label for="submission-diagnosis">Transaction ID or raw hex</label
       ><textarea
@@ -138,14 +136,12 @@
         maxlength="8000000"
       ></textarea
       ><button class="btn btn-primary mt-2" [disabled]="diagnosing">
-        {{ diagnosing ? "Checking…" : "Request diagnosis" }}
+        {{ diagnosing ? "Checking…" : "Check" }}
       </button>
     </form>
     <div *ngIf="diagnosisError" role="status" class="text-muted">
       <strong *ngIf="diagnosisStage === 'transaction-not-in-mempool'">Not in this node's mempool.</strong>
-      <strong *ngIf="diagnosisStatus !== null && diagnosisStatus >= 500">Not available right now.</strong>
-      {{ diagnosisError }}
-      <div class="small text-muted" *ngIf="diagnosisStage">Reason code: <code>{{ diagnosisStage }}</code></div>
+      <span *ngIf="diagnosisStage !== 'transaction-not-in-mempool'">Could not check this transaction.</span>
     </div>
     <dl *ngFor="let f of diagnosis | keyvalue">
       <dt>{{ f.key }}</dt>

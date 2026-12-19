@@ -24,11 +24,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         >
           <h1 class="m-0">Bitcoin upgrades</h1>
           <span class="badge bg-secondary" *ngIf="proposals.length > 0">
-            {{ proposals.length }} Pinned Proposals
+            {{ proposals.length }} proposals
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Proposed changes to Bitcoin and how they would work.
+          Proposed changes to Bitcoin.
         </p>
 
         <!-- Navigation Tabs -->
@@ -38,36 +38,36 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a
             class="nav-link active"
             [routerLink]="'/labs/consensus' | relativeUrl"
-            >Consensus Proposals</a
+            >Proposals</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/consensus/compare' | relativeUrl"
-            >Compare Matrix</a
+            >Compare</a
           >
           <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-            >Vaults Overview</a
+            >Vaults</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/designer' | relativeUrl"
-            >Vault Designer</a
+            >Designer</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/simulate' | relativeUrl"
-            >Covenant Simulator</a
+            >Simulator</a
           >
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading consensus proposals registry...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
-        Proposals are not available right now.
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && proposals.length > 0" class="row g-4">
@@ -94,7 +94,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <p class="small text-muted my-3">{{ p.summary }}</p>
 
             <div class="mb-3">
-              <div class="text-muted small mb-1">Introduced Opcodes</div>
+              <div class="text-muted small mb-1">New opcodes</div>
               <div class="d-flex flex-wrap gap-1">
                 <code
                   *ngFor="let op of p.opcodes"
@@ -119,7 +119,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               </div>
               <div class="col-6">
                 <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Security Surface</div>
+                  <div class="text-muted small">Risk</div>
                   <div class="fw-bold">
                     {{
                       p.security_surface_rating
@@ -140,13 +140,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 rel="noopener"
                 class="small text-decoration-none"
               >
-                Official Spec &nearr;
+                Read spec &nearr;
               </a>
               <a
                 [routerLink]="['/labs/consensus' | relativeUrl, p.proposal_id]"
                 class="btn btn-sm btn-outline-primary"
               >
-                Inspect Specification
+                View details
               </a>
             </div>
           </div>
@@ -162,8 +162,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         border-radius: 0.375rem;
       }
       .nav-link.active {
-        background-color: var(--bs-primary, #f7931a);
-        color: #fff;
+        background-color: var(--u-brand);
+        color: var(--u-brand-contrast);
       }
     `,
   ],
@@ -188,7 +188,7 @@ export class ConsensusProposalsComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: (err) => {
-          this.error = err?.message || 'Failed to load proposals';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

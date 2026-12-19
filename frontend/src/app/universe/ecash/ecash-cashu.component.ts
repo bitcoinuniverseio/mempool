@@ -16,29 +16,29 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Cashu mints</h1>
           <span class="badge bg-secondary" *ngIf="mints.length > 0">
-            {{ mints.length }} Configured Mints
+            {{ mints.length }} mints
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Public endpoints, cryptographic keyset lifecycles, and NUT protocol specifications across the Cashu ecash ecosystem.
+          Cashu mints and what they support.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ecash' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/ecash/cashu' | relativeUrl">Cashu Mints</a>
-          <a class="nav-link" [routerLink]="'/ecash/fedimint' | relativeUrl">Fedimint Federations</a>
-          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Token Inspector</a>
+          <a class="nav-link active" [routerLink]="'/ecash/cashu' | relativeUrl">Cashu</a>
+          <a class="nav-link" [routerLink]="'/ecash/fedimint' | relativeUrl">Fedimint</a>
+          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading Cashu mints catalog...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
+        No mints to show yet.
       </div>
 
       <div *ngIf="!loading && mints.length > 0" class="row g-4">
@@ -49,11 +49,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <h2 class="h5 m-0">{{ m.name }}</h2>
                 <code class="small text-muted text-break">{{ m.mint_url }}</code>
               </div>
-              <span class="badge" [ngClass]="m.reachable ? 'bg-success' : 'bg-secondary'">{{ m.reachable ? 'Info and keysets observed' : 'Observation incomplete' }}</span>
+              <span class="badge" [ngClass]="m.reachable ? 'bg-success' : 'bg-secondary'">{{ m.reachable ? 'Online' : 'Not reached' }}</span>
             </div>
 
             <div class="mb-3">
-              <div class="text-muted small mb-1">Reported NUT Specs</div><div *ngIf="m.nuts_supported === null" class="text-muted">Supported NUTs unknown</div>
+              <div class="text-muted small mb-1">Features</div><div *ngIf="m.nuts_supported === null" class="text-muted">Unknown</div>
               <div class="d-flex flex-wrap gap-1">
                 <span *ngFor="let nut of m.nuts_supported" class="badge bg-secondary">
                   NUT-{{ nut < 10 ? '0' + nut : nut }}
@@ -62,7 +62,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
 
             <div class="mb-3">
-              <div class="text-muted small mb-1">Reported Keysets</div><div *ngIf="m.keysets === null" class="text-muted">Keysets unknown</div>
+              <div class="text-muted small mb-1">Keysets</div><div *ngIf="m.keysets === null" class="text-muted">Unknown</div>
               <div class="d-flex flex-wrap gap-1">
                 <span *ngFor="let k of m.keysets" class="badge" [ngClass]="k.active ? 'bg-primary' : 'bg-body-secondary text-muted'">
                   {{ k.id }} ({{ k.unit }}) {{ k.active ? 'Active' : 'Retired' }}
@@ -71,9 +71,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
 
             <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-              <span class="small text-muted">Heartbeat: {{ m.last_heartbeat | date:'short' }}</span>
+              <span class="small text-muted">Last seen {{ m.last_heartbeat | date:'short' }}</span>
               <a [routerLink]="['/ecash/cashu' | relativeUrl, m.mint_id]" class="btn btn-sm btn-outline-primary">
-                Inspect Mint Keysets
+                Open
               </a>
             </div>
           </div>

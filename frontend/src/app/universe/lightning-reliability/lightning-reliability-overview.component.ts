@@ -17,28 +17,28 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Lightning reliability</h1>
           <span class="badge bg-success" *ngIf="overview">
-            {{ overview.fleet_average_uptime_percentage }}% Fleet Uptime
+            {{ overview.fleet_average_uptime_percentage }}% uptime
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          How reliably Lightning nodes and channels stay reachable.
+          How often Lightning nodes stay reachable.
         </p>
 
         <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link active" [routerLink]="'/lightning/reliability' | relativeUrl">Reliability Overview</a>
-          <a class="nav-link" [routerLink]="'/lightning/liquidity' | relativeUrl">Liquidity Simulation</a>
-          <a class="nav-link" [routerLink]="'/lightning/lsp' | relativeUrl">LSP Directory</a>
+        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
+          <a class="nav-link active" [routerLink]="'/lightning/reliability' | relativeUrl">Overview</a>
+          <a class="nav-link" [routerLink]="'/lightning/liquidity' | relativeUrl">Routing</a>
+          <a class="nav-link" [routerLink]="'/lightning/lsp' | relativeUrl">Providers</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading Lightning fleet reliability telemetry...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
-        Reliability data is not available right now.
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && overview" class="content-body">
@@ -46,33 +46,33 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <section class="row g-3 mb-4">
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Probed Routing Nodes</div>
+              <div class="text-muted small">Nodes checked</div>
               <div class="h4 my-1 text-primary">{{ overview.total_probed_nodes | number }}</div>
-              <div class="small text-muted">Active in public gossip</div>
+              <div class="small text-muted">Public nodes</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Fleet Average Uptime (30d)</div>
+              <div class="text-muted small">Average uptime (30 days)</div>
               <div class="h4 my-1 text-success">{{ overview.fleet_average_uptime_percentage }}%</div>
-              <div class="small text-muted">Multi-sensor verified</div>
+              <div class="small text-muted">Checked from several places</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Compliant LSP Providers</div>
+              <div class="text-muted small">Providers</div>
               <div class="h4 my-1 text-info">{{ overview.active_lsp_providers_count }}</div>
-              <div class="small text-muted">LSPS0 through LSPS5</div>
+              <div class="small text-muted">Channel sellers</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">24h Closure Dynamics</div>
+              <div class="text-muted small">Closed in 24h</div>
               <div class="h4 my-1 text-warning">
                 {{ overview.recent_closures_24h.cooperative + overview.recent_closures_24h.unilateral + overview.recent_closures_24h.penalty }}
               </div>
               <div class="small text-muted">
-                {{ overview.recent_closures_24h.cooperative }} coop / {{ overview.recent_closures_24h.unilateral }} force
+                {{ overview.recent_closures_24h.cooperative }} coop / {{ overview.recent_closures_24h.unilateral }} forced
               </div>
             </div>
           </div>
@@ -81,18 +81,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <!-- Top Reliable Routing Nodes -->
         <section class="card p-4 bg-body-tertiary border mb-4">
           <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 m-0">Top Performing Routing Nodes</h2>
-            <span class="text-muted small">Ranked by probe reachability score</span>
+            <h2 class="h5 m-0">Most reliable nodes</h2>
+            <span class="text-muted small">By reachability</span>
           </div>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Top Performing Routing Nodes, scroll horizontally" i18n-aria-label>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Most reliable nodes, scroll sideways" i18n-aria-label>
             <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Node Alias</th>
-                  <th>Public Key</th>
-                  <th class="text-end">Reachability Score</th>
-                  <th class="text-end">30-Day Uptime</th>
-                  <th class="text-end">Actions</th>
+                  <th>Name</th>
+                  <th>Public key</th>
+                  <th class="text-end">Reachable</th>
+                  <th class="text-end">Uptime (30 days)</th>
+                  <th class="text-end"><span class="visually-hidden">Details</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -105,7 +105,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   <td class="text-end">{{ node.uptime.toFixed(2) }}%</td>
                   <td class="text-end">
                     <a [routerLink]="['/lightning/node' | relativeUrl, node.pubkey, 'reliability']" class="btn btn-sm btn-outline-primary">
-                      Inspect Reliability
+                      View
                     </a>
                   </td>
                 </tr>

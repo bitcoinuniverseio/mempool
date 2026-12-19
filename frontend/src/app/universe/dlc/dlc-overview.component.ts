@@ -35,7 +35,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading DLC verification overview...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
@@ -54,14 +54,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card p-3 bg-body-tertiary border h-100">
             <div class="text-muted small">Events</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.active_events ?? 'Not reported' }}</div>
-            <div class="small text-muted mt-1">Enumerated and numeric</div>
+            <div class="small text-muted mt-1">Choice and number</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
             <div class="text-muted small">Results</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.total_attestations ?? 'Not reported' }}</div>
-            <div class="small text-muted mt-1">BIP340 Schnorr signatures</div>
+            <div class="small text-muted mt-1">Signed outcomes</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
@@ -70,17 +70,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="fs-4 fw-bold mt-1" [ngClass]="overview.verified_conflicts > 0 ? 'text-danger' : 'text-muted'">
               {{ overview.verified_conflicts ?? 'Not reported' }}
             </div>
-            <div class="small text-muted mt-1">Cryptographic proof records</div>
+            <div class="small text-muted mt-1">Proven double-signs</div>
           </div>
         </div>
 
         <div class="col-12 col-lg-8">
           <div class="card p-4 bg-body-tertiary border h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h5 m-0">Recent Oracle Announcements</h2>
+              <h2 class="h5 m-0">Recent events</h2>
               <a [routerLink]="'/contracts/dlc/events' | relativeUrl" class="small text-decoration-none">View All &rarr;</a>
             </div>
-            <div class="table-responsive" tabindex="0" role="region" aria-label="Recent Oracle Announcements, scroll horizontally" i18n-aria-label>
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Recent events, scroll horizontally" i18n-aria-label>
               <table class="table table-sm table-hover align-middle">
                 <thead>
                   <tr>
@@ -115,7 +115,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Protocol Specifications</h2>
+            <h2 class="h5 mb-3">Standards</h2>
             <p class="small text-muted">
               Supported revisions not reported by the overview API.
             </p>

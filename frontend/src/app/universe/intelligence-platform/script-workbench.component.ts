@@ -68,7 +68,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
                 placeholder="0014751e76e8199196d454941c45d1b3a323f1433bd6"
               />
             </div>
-            <button class="btn btn-primary" [disabled]="loading || !scriptInput.trim()" (click)="analyzeScript()">Analyze</button>
+            <button class="btn btn-primary" [disabled]="loading || !scriptInput.trim()" (click)="analyzeScript()">Analyze script</button>
           </div>
         </section>
 
@@ -79,28 +79,28 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
         <section *ngIf="scriptResult && !loading" class="card mb-4">
           <div class="card-header">
-            <h4 class="h5 mb-0">Script Analysis</h4>
+            <h4 class="h5 mb-0">Result</h4>
           </div>
           <div class="card-body">
             <div class="row g-3 mb-3">
               <div class="col-sm-4 col-12">
-                <div class="text-muted small">Standardness</div>
+                <div class="text-muted small">Relay</div>
                 <span class="badge" [ngClass]="scriptResult.is_standard ? 'badge-success' : 'badge-warning'">
-                  {{ scriptResult.is_standard === null ? 'Not evaluated' : scriptResult.is_standard ? 'Standard Script' : 'Non-Standard' }}
+                  {{ scriptResult.is_standard === null ? 'Not evaluated' : scriptResult.is_standard ? 'Standard' : 'Non-standard' }}
                 </span>
               </div>
               <div class="col-sm-4 col-12">
-                <div class="text-muted small">Pattern Type</div>
+                <div class="text-muted small">Type</div>
                 <div class="fw-bold">{{ scriptResult.script_type }}</div>
               </div>
               <div class="col-sm-4 col-12">
-                <div class="text-muted small">Non-Push Opcodes</div>
+                <div class="text-muted small">Opcodes</div>
                 <div class="fw-bold">{{ scriptResult.op_count }}</div>
               </div>
             </div>
 
             <div class="mb-3">
-              <div class="text-muted small mb-1">Disassembled ASM</div>
+              <div class="text-muted small mb-1">Readable script</div>
               <pre class="p-3 bg-dark-subtle rounded font-monospace small overflow-auto text-break">{{ scriptResult.asm }}</pre>
             </div>
 
@@ -122,7 +122,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
           </div>
           <div class="card-body">
             <div class="mb-3">
-              <label for="descriptor-input" class="form-label small text-muted">Descriptor Expression</label>
+              <label for="descriptor-input" class="form-label small text-muted">Descriptor</label>
               <input
                 id="descriptor-input"
                 type="text"
@@ -132,7 +132,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
                 placeholder="wpkh([d34db33f/84h/0h/0h]xpub.../0/*)#checksum"
               />
             </div>
-            <button class="btn btn-primary" [disabled]="loading || !descriptorInput.trim()" (click)="parseDescriptor()">Parse</button>
+            <button class="btn btn-primary" [disabled]="loading || !descriptorInput.trim()" (click)="parseDescriptor()">Parse descriptor</button>
           </div>
         </section>
 
@@ -143,14 +143,14 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
         <section *ngIf="descriptorResult && !loading" class="card mb-4">
           <div class="card-header">
-            <h4 class="h5 mb-0">Parsed Descriptor</h4>
+            <h4 class="h5 mb-0">Result</h4>
           </div>
           <div class="card-body">
             <div class="row g-3 mb-3">
               <div class="col-sm-4 col-12">
                 <div class="text-muted small">Validity</div>
                 <span class="badge" [ngClass]="descriptorResult.is_valid ? 'badge-success' : 'badge-danger'">
-                  {{ descriptorResult.is_valid ? 'Valid Descriptor' : 'Invalid' }}
+                  {{ descriptorResult.is_valid ? 'Valid' : 'Not valid' }}
                 </span>
               </div>
               <div class="col-sm-4 col-12">
@@ -410,16 +410,7 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
     this.psbtInput = 'cHNidP8BAD0CAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAD/////AQAAAAAAAAAAAWoAAAAAAAAA';
   }
   get loadingLabel(): string {
-    switch (this.activeTab) {
-      case 'script': return 'Analyzing script...';
-      case 'descriptor': return 'Parsing output descriptor...';
-      case 'psbt': return 'Inspecting PSBT payload...';
-      case 'transaction': return 'Verifying transaction input script...';
-      case 'simulate': return 'Running standalone stack trace...';
-      case 'miniscript': return 'Compiling Miniscript policy...';
-      case 'taproot': return 'Inspecting Taproot descriptor and tree...';
-      default: return 'Processing request...';
-    }
+    return 'Loading…';
   }
 
   clearCurrentTab(): void {
@@ -480,7 +471,7 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
       error: error => {
         if (revision !== this.revision) return;
         this.invalidateResults();
-        this.loadError = error?.error?.error || loadFailureMessage(classifyLoadFailure(error));
+        this.loadError = loadFailureMessage(classifyLoadFailure(error));
         this.cdr.markForCheck();
       },
     });
@@ -510,7 +501,7 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
     const prefix = !this.state.network || this.state.network === this.state.env.ROOT_NETWORK ? '' : '/' + this.state.network;
     this.request(this.http.post(prefix + '/api/v1/intelligence/workbench/transaction/verify', { transaction_hex: this.transactionInput.trim(), input_index: this.transactionIndex }), result => {
       if (result?.source?.network !== network || !Array.isArray(result.results) || result.results.length !== 1 || typeof result.results[0]?.script_valid !== 'boolean' || result.whole_transaction_valid !== null || result.spendable_now !== null) {
-        this.loadError = 'Transaction verifier returned invalid or mis-scoped evidence.';
+        this.loadError = 'Not available right now.';
         return;
       }
       this.transactionResult = result;

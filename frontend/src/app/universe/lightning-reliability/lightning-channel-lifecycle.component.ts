@@ -15,21 +15,20 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <header class="page-header mb-4">
         <div class="d-flex align-items-center gap-2 mb-2">
           <a [routerLink]="'/lightning/reliability' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back to Reliability Overview
+            &larr; Back
           </a>
-          <span class="text-muted small">Lightning Channel Intelligence</span>
         </div>
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Lightning Channel Lifecycle</h1>
+          <h1 class="m-0">Channel history</h1>
           <span class="badge" [ngClass]="channel && channel.status === 'active' ? 'bg-success' : 'bg-secondary'" *ngIf="channel">
-            {{ channel.status | titlecase }} Channel
+            {{ channel.status | titlecase }}
           </span>
         </div>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading channel lifecycle history...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
@@ -41,11 +40,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="card p-4 mb-4 bg-body-tertiary border">
           <div class="row g-3">
             <div class="col-12 col-md-6">
-              <div class="text-muted small">Short Channel Identifier</div>
+              <div class="text-muted small">Channel ID</div>
               <div class="h4 text-primary font-monospace">{{ channel.short_channel_id }}</div>
             </div>
             <div class="col-12 col-md-6">
-              <div class="text-muted small">Channel Capacity</div>
+              <div class="text-muted small">Capacity</div>
               <div class="h4 font-monospace">{{ (channel.capacity_sats / 100000000).toFixed(4) }} BTC ({{ channel.capacity_sats | number }} sats)</div>
             </div>
           </div>
@@ -55,7 +54,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="row g-4 mb-4">
           <div class="col-12 col-md-6">
             <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">Channel Participants</h2>
+              <h2 class="h5 mb-3">Nodes</h2>
               <div class="mb-3">
                 <div class="text-muted small">Node 1: {{ channel.node1_alias || 'Unnamed' }}</div>
                 <code class="small text-break">{{ channel.node1_pubkey }}</code>
@@ -69,22 +68,22 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
           <div class="col-12 col-md-6">
             <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">On-Chain Lifecycle Anchors</h2>
+              <h2 class="h5 mb-3">On-chain</h2>
               <ul class="list-group list-group-flush bg-transparent">
                 <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span class="text-muted">Funding Block Height</span>
+                  <span class="text-muted">Opened at block</span>
                   <span class="fw-semibold">{{ channel.opened_height | number }}</span>
                 </li>
                 <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
-                  <span class="text-muted">Funding Outpoint</span>
+                  <span class="text-muted">Funding output</span>
                   <code class="small text-break">{{ channel.funding_txid }}:{{ channel.funding_vout }}</code>
                 </li>
                 <li class="list-group-item bg-transparent d-flex justify-content-between px-0" *ngIf="channel.closed_height">
-                  <span class="text-muted">Closure Block Height</span>
+                  <span class="text-muted">Closed at block</span>
                   <span class="fw-semibold">{{ channel.closed_height | number }}</span>
                 </li>
                 <li class="list-group-item bg-transparent d-flex justify-content-between px-0" *ngIf="channel.closure_type">
-                  <span class="text-muted">Closure Classification</span>
+                  <span class="text-muted">How it closed</span>
                   <span class="badge bg-secondary">{{ channel.closure_type | titlecase }}</span>
                 </li>
               </ul>
@@ -95,11 +94,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <!-- If closed, link to closure forensics -->
         <div *ngIf="channel.closure_txid" class="card p-3 bg-body-tertiary border d-flex flex-row justify-content-between align-items-center">
           <div>
-            <div class="fw-semibold">Channel Closure Forensics Available</div>
-            <div class="small text-muted">Inspect settlement mechanics, contested balances, and timelocks.</div>
+            <div class="fw-semibold">How this channel closed</div>
+            <div class="small text-muted">See who got paid and when.</div>
           </div>
           <a [routerLink]="['/lightning/closure' | relativeUrl, channel.closure_txid]" class="btn btn-primary">
-            Inspect Closure Forensics
+            View closing
           </a>
         </div>
       </div>
@@ -139,7 +138,7 @@ export class LightningChannelLifecycleComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.error?.error || err?.message || 'Failed to load channel lifecycle';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

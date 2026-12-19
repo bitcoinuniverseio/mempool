@@ -19,20 +19,20 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Staking penalties</h1>
           <span class="badge bg-danger" *ngIf="evidenceList.length > 0">
-            {{ evidenceList.length }} Reported Evidence Records
+            {{ evidenceList.length }} records
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Check proof that a provider signed two conflicting votes.
         </p>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/delegations' | relativeUrl">Delegations</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Finality Providers</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/parameters' | relativeUrl">Parameters</a>
-          <a class="nav-link active" [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl">Slashing Evidence</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">PoS Reconciliation</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Providers</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/parameters' | relativeUrl">Settings</a>
+          <a class="nav-link active" [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl">Penalties</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">Cross-check</a>
         </nav>
       </header>
 
@@ -43,28 +43,28 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Verify Slashing Evidence Package</h2>
+            <h2 class="h5 mb-3">Check a proof</h2>
             <p class="small text-muted mb-3">
               Paste two signatures that reuse the same nonce.
             </p>
 
             <div class="mb-2">
-              <label class="form-label small text-muted" for="staking-evidence-public-key">EOTS Public Key</label>
+              <label class="form-label small text-muted" for="staking-evidence-public-key">Provider key</label>
               <input type="text" class="form-control font-monospace small" id="staking-evidence-public-key" [(ngModel)]="eotsPk" (ngModelChange)="clearReport()" maxlength="4096" />
             </div>
 
             <div class="mb-2">
-              <label class="form-label small text-muted" for="staking-evidence-nonce">Committed Nonce Point (R)</label>
+              <label class="form-label small text-muted" for="staking-evidence-nonce">Nonce (R)</label>
               <input type="text" class="form-control font-monospace small" id="staking-evidence-nonce" [(ngModel)]="noncePoint" (ngModelChange)="clearReport()" maxlength="4096" />
             </div>
 
             <div class="row g-2 mb-2">
               <div class="col-6">
-                <label class="form-label small text-muted" for="staking-evidence-message-a">Signed Message A</label>
+                <label class="form-label small text-muted" for="staking-evidence-message-a">Message A</label>
                 <input type="text" class="form-control font-monospace small" id="staking-evidence-message-a" [(ngModel)]="msgA" (ngModelChange)="clearReport()" maxlength="4096" />
               </div>
               <div class="col-6">
-                <label class="form-label small text-muted" for="staking-evidence-message-b">Signed Message B</label>
+                <label class="form-label small text-muted" for="staking-evidence-message-b">Message B</label>
                 <input type="text" class="form-control font-monospace small" id="staking-evidence-message-b" [(ngModel)]="msgB" (ngModelChange)="clearReport()" maxlength="4096" />
               </div>
             </div>
@@ -79,10 +79,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="d-flex gap-2">
               <button class="btn btn-danger" (click)="verifyEvidence()" [disabled]="verifying">
                 <span *ngIf="verifying" class="spinner-border spinner-border-sm me-1"></span>
-                Verify Equivocation
+                Check proof
               </button>
               <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Load Sample Evidence
+                Use sample
               </button>
             </div>
           </div>
@@ -90,20 +90,20 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Verification Proof Assessment</h2>
+            <h2 class="h5 mb-3">Result</h2>
 
             <div *ngIf="!report && !verifying" class="text-center py-5 text-muted">
-              Submit dual EOTS signatures to verify mathematical equivocation.
+              Enter two signatures to check.
             </div>
 
             <div *ngIf="verifying" class="text-center py-5 text-muted">
               <div class="spinner-border text-danger mb-2"></div>
-              <div>Extracting secret scalar and verifying Schnorr verification equations...</div>
+              <div>Checking…</div>
             </div>
 
             <div *ngIf="report">
               <div class="alert" [ngClass]="'alert-warning'">
-                <div class="fw-bold">{{ report.status === 'insufficient_evidence' ? 'INSUFFICIENT EVIDENCE' : 'INVALID EVIDENCE' }}</div>
+                <div class="fw-bold">{{ report.status === 'insufficient_evidence' ? 'Not enough proof' : 'Proof not valid' }}</div>
                 <div class="small mt-1">{{ report.reason }}</div>
               </div>
 
@@ -115,13 +115,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               </div>
 
               <div class="p-3 border rounded bg-body mb-3" *ngIf="report.recovered_secret_hash">
-                <div class="text-muted small">Recovered Private Key Scalar Hash (SHA-256)</div>
+                <div class="text-muted small">Recovered key hash</div>
                 <div class="font-monospace small text-break mt-1">{{ report.recovered_secret_hash }}</div>
-                <div class="small text-muted mt-1">Proof derived without exposing raw secret in cleartext.</div>
+                <div class="small text-muted mt-1">The key itself is not shown.</div>
               </div>
 
               <div class="alert alert-info py-2 px-3 small m-0">
-                No slashing transaction or authorization is established by this assessment.
+                This check does not create a penalty.
               </div>
             </div>
           </div>
@@ -188,7 +188,7 @@ export class StakingEvidenceComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res) => {
           if (res?.verified !== false || !['invalid_evidence','insufficient_evidence'].includes(res.status) || typeof res.reason !== 'string') {
-            this.error = 'The response does not contain a supported cryptographic verification receipt. No equivocation proof was established.';
+            this.error = 'Could not confirm this proof (no supported cryptographic receipt).';
             this.report = null;
           } else {this.report = res;}
           this.verifying = false;

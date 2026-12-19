@@ -116,8 +116,8 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
     <div class="container-xl product-page">
       <header class="agents-hero">
         <div>
-          <h1>Give your AI <em>live blockchain data</em>.</h1>
-          <p>Bitcoin, Dogecoin and Zcash. No keys. No account.</p>
+          <h1>AI agents</h1>
+          <p>Give your AI live Bitcoin, Dogecoin and Zcash data.</p>
           <div class="hero-actions">
             <a class="pill pill-primary" href="#connect" (click)="scrollTo($event, 'connect')">Connect in one step</a>
             <button type="button" class="pill pill-ghost" (click)="tryIt(); scrollTo($event, 'try')">Try it now</button>
@@ -172,7 +172,7 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
           <span class="live-tag" *ngIf="tools?.length">Live response · {{ took | number }} ms</span>
         </div>
         <div class="card-body" aria-live="polite">
-          <button type="button" class="pill try-btn" [disabled]="trying" (click)="tryIt()">{{ trying ? 'Asking…' : (tools ? 'Ask again' : 'Ask the server what it can do') }}</button>
+          <button type="button" class="pill try-btn" [disabled]="trying" (click)="tryIt()">{{ trying ? 'Asking…' : (tools ? 'Ask again' : 'List tools') }}</button>
           <ul class="tools" *ngIf="tools?.length">
             <li *ngFor="let t of tools"><code>{{ t.name }}</code><span>{{ t.description }}</span></li>
           </ul>
@@ -217,7 +217,7 @@ export class AgentsHubComponent implements OnInit, OnDestroy {
     @Inject(SeoService) private seo: SeoService,
     @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef,
   ) {
-    this.seo.setTitle('Agents | Universe Explorer');
+    this.seo.setTitle('AI agents');
   }
 
   ngOnInit(): void {

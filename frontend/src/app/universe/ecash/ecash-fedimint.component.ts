@@ -16,29 +16,29 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Fedimint</h1>
           <span class="badge bg-secondary" *ngIf="federations.length > 0">
-            {{ federations.length }} Community Federations
+            {{ federations.length }} groups
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Guardian quorums, consensus threshold signatures, and module registries across distributed Fedimint federations.
+          Fedimint groups and who runs them.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ecash' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ecash/cashu' | relativeUrl">Cashu Mints</a>
-          <a class="nav-link active" [routerLink]="'/ecash/fedimint' | relativeUrl">Fedimint Federations</a>
-          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Token Inspector</a>
+          <a class="nav-link" [routerLink]="'/ecash/cashu' | relativeUrl">Cashu</a>
+          <a class="nav-link active" [routerLink]="'/ecash/fedimint' | relativeUrl">Fedimint</a>
+          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading Fedimint federations catalog...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
+        No Fedimint groups to show yet.
       </div>
 
       <div *ngIf="!loading && federations.length > 0" class="row g-4">
@@ -53,13 +53,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
 
             <div class="mb-3">
-              <div class="text-muted small mb-1">Guardian Quorum Threshold</div>
-              <div class="h5 text-primary my-1">{{ fed.threshold }}-of-{{ fed.guardians_count }} Consensus</div>
-              <div class="small text-muted">{{ fed.threshold }} signatures required to spend or sign blocks</div>
+              <div class="text-muted small mb-1">Signers needed</div>
+              <div class="h5 text-primary my-1">{{ fed.threshold }} of {{ fed.guardians_count }}</div>
+              <div class="small text-muted">Guardians who must agree</div>
             </div>
 
             <div class="mb-3">
-              <div class="text-muted small mb-1">Active Consensus Modules</div>
+              <div class="text-muted small mb-1">Modules</div>
               <div class="d-flex flex-wrap gap-1">
                 <span *ngFor="let mod of fed.modules" class="badge bg-secondary">
                   {{ mod }}
@@ -68,9 +68,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
 
             <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-              <span class="small text-muted">Epoch Sync: {{ fed.last_epoch_at | date:'short' }}</span>
+              <span class="small text-muted">Updated {{ fed.last_epoch_at | date:'short' }}</span>
               <a [routerLink]="['/ecash/fedimint' | relativeUrl, fed.federation_id]" class="btn btn-sm btn-outline-primary">
-                Inspect Federation
+                Open
               </a>
             </div>
           </div>

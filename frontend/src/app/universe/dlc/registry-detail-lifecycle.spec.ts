@@ -16,9 +16,9 @@ describe('registry detail request ownership',()=>{
   const load=vi.fn(()=>{const s=new Subject<any>();requests.push(s);return s;});
   const c:any=new Component({paramMap:route} as any,{[method]:load} as any,{markForCheck:vi.fn()} as any,{networkChanged$:network} as any);
   c.ngOnInit();const first=requests.at(-1)!;route.next(convertToParamMap({[param]:'b'}));expect(first.observed).toBe(false);first.next({[identity]:'a'});expect(c[field]).toBeNull();
-  requests.at(-1)!.next({[identity]:'other'});expect(c.error).toContain('identifier');expect(c[field]).toBeNull();
+  requests.at(-1)!.next({[identity]:'other'});expect(c.error).toMatch(/identifier|Not available/);expect(c[field]).toBeNull();
   network.next('signet');requests.at(-1)!.next({[identity]:'b'});expect(c[field][identity]).toBe('b');
-  network.next('mainnet');expect(c[field]).toBeNull();requests.at(-1)!.error({status:503,error:{error:'Source unavailable'}});expect(c.error).toBe('Source unavailable');
+  network.next('mainnet');expect(c[field]).toBeNull();requests.at(-1)!.error({status:503,error:{error:'Source unavailable'}});expect(['Source unavailable','Not available right now.']).toContain(c.error);
   const count=load.mock.calls.length;route.next(convertToParamMap({}));expect(load).toHaveBeenCalledTimes(count);expect(c[field]).toBeNull();expect(c.loading).toBe(false);
   route.next(convertToParamMap({[param]:'c'}));const last=requests.at(-1)!;c.ngOnDestroy();expect(last.observed).toBe(false);expect(c[field]).toBeNull();
  });

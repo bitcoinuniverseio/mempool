@@ -24,14 +24,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers Directory</a>
-          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Verify Proof</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers</a>
+          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading reserve providers...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
@@ -49,30 +49,30 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 </span>
               </div>
               <h2 class="h5 mb-1">{{ p.name }}</h2>
-              <div class="text-muted small mb-3">Standard: <strong class="text-uppercase">{{ p.proof_standard }}</strong></div>
+              <div class="text-muted small mb-3">Proof: <strong class="text-uppercase">{{ p.proof_standard }}</strong></div>
 
               <div class="mt-auto">
                 <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-muted small">Reserve:</span>
+                  <span class="text-muted small">Reserves</span>
                   <span class="fw-semibold">{{ p.total_reserve_sats == null ? 'Unknown' : (p.total_reserve_sats / 100000000).toFixed(2) + ' BTC' }}</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-muted small">Liability:</span>
+                  <span class="text-muted small">Owed</span>
                   <span class="fw-semibold">{{ p.total_liability_sats == null ? 'Unknown' : (p.total_liability_sats / 100000000).toFixed(2) + ' BTC' }}</span>
                 </div>
                 <div class="d-flex justify-content-between py-1 border-bottom">
-                  <span class="text-muted small">Solvency:</span>
+                  <span class="text-muted small">Coverage</span>
                   <span class="fw-bold" [ngClass]="p.solvency_ratio_percentage == null ? 'bg-secondary' : p.solvency_ratio_percentage >= 100 ? 'text-success' : 'text-danger'">
                     {{ p.solvency_ratio_percentage == null ? 'Not established' : p.solvency_ratio_percentage + '%' }}
                   </span>
                 </div>
                 <div class="d-flex justify-content-between py-1 mb-3">
-                  <span class="text-muted small">Frequency:</span>
+                  <span class="text-muted small">Updates</span>
                   <span class="text-capitalize">{{ p.attestation_frequency }}</span>
                 </div>
 
                 <a class="btn btn-primary w-100" [routerLink]="['/intelligence/reserves/provider' | relativeUrl, p.provider_id]">
-                  View Attestation History
+                  View proofs
                 </a>
               </div>
             </div>

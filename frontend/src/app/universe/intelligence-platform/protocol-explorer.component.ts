@@ -16,11 +16,11 @@ import { IntelligenceApiService } from './intelligence-api.service';
           <h1>Protocols</h1>
         </div>
         <p class="subtitle">
-          Decode a script or witness payload and browse the registered protocol adapters.
+          Decode Runes, Ordinals and other on-chain data.
         </p>
       </header>
 
-      <div *ngIf="loadError" class="alert alert-danger mb-4">
+      <div *ngIf="loadError" class="text-muted mb-4" role="alert">
         {{ loadError }}
       </div>
 
@@ -29,18 +29,18 @@ import { IntelligenceApiService } from './intelligence-api.service';
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h4 class="mb-0">Decoder</h4>
           <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSamplePayload()">
-            Sample runestone
+            Try an example
           </button>
         </div>
         <div class="card-body">
           <div class="mb-3">
-            <label class="form-label small text-muted" for="decodeInput">scriptPubKey or Witness Hex</label>
+            <label class="form-label small text-muted" for="decodeInput">Script or witness (hex)</label>
             <input
               id="decodeInput"
               type="text"
               class="form-control font-monospace text-break"
               [(ngModel)]="decodeInput"
-              placeholder="Paste OP_RETURN 6a5d... or witness envelope..."
+              placeholder="Paste hex"
             />
           </div>
           <div class="d-flex gap-2 align-items-center">
@@ -50,7 +50,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
               [disabled]="decoding || !decodeInput.trim()"
               (click)="decodePayload()"
             >
-              {{ decoding ? 'Decoding...' : 'Decode' }}
+              {{ decoding ? 'Decoding…' : 'Decode' }}
             </button>
             <button
               *ngIf="decodeInput"
@@ -62,20 +62,20 @@ import { IntelligenceApiService } from './intelligence-api.service';
             </button>
           </div>
 
-          <div *ngIf="decodeError" class="alert alert-danger mt-3 mb-0">
+          <div *ngIf="decodeError" class="text-muted mt-3 mb-0" role="alert">
             {{ decodeError }}
           </div>
 
           <div *ngIf="!decoded && !decodedResults.length && !decoding && !decodeError" class="mt-3 p-3 rounded bg-dark-subtle text-muted small">
-            Paste a script or witness hex, or load the sample.
+            Paste hex or try an example.
           </div>
 
           <div *ngIf="decoded && !decodedResults.length && !decoding && !decodeError" class="mt-3 p-3 rounded bg-dark-subtle small">
-            No registered protocol marker was found in this script.
+            No known protocol found.
           </div>
 
           <div *ngIf="decodedResults.length > 0" class="mt-4">
-            <h6 class="text-uppercase small text-muted">Decoded Operations:</h6>
+            <h6 class="text-uppercase small text-muted">Results</h6>
             <div *ngFor="let dec of decodedResults" class="p-3 rounded bg-dark-subtle mb-2">
               <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
                 <strong>{{ dec.protocol_name }}</strong>
@@ -97,16 +97,16 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <!-- Protocol Adapters Catalog -->
       <section class="card mb-4" *ngIf="protocols.length > 0">
         <div class="card-header">
-          <h4 class="mb-0">Adapters</h4>
+          <h4 class="mb-0">Supported protocols</h4>
         </div>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Registered Protocol Adapters, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Supported protocols, scroll horizontally" i18n-aria-label>
           <table class="table table-hover mb-0">
             <thead>
               <tr>
                 <th>Protocol</th>
                 <th>Category</th>
-                <th>Introduced At Height</th>
-                <th>Specification</th>
+                <th>Since</th>
+                <th>Spec</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -178,8 +178,8 @@ export class ProtocolExplorerComponent implements OnInit, OnDestroy {
           this.loading = false;
           this.cdr.markForCheck();
         },
-        error: (err) => {
-          this.loadError = err?.error?.error || err?.message || 'Failed to fetch protocol adapters';
+        error: () => {
+          this.loadError = 'Not available right now.';
           this.loading = false;
           this.cdr.markForCheck();
         },
@@ -229,9 +229,9 @@ export class ProtocolExplorerComponent implements OnInit, OnDestroy {
           this.decoding = false;
           this.cdr.markForCheck();
         },
-        error: (err) => {
+        error: () => {
           if (this.destroyed || version !== this.decodeVersion) return;
-          this.decodeError = err?.error?.error || err?.message || 'Protocol decoding failed';
+          this.decodeError = 'Not available right now.';
           this.decoding = false;
           this.cdr.markForCheck();
         },

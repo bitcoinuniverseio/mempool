@@ -16,7 +16,7 @@ interface LayoutFilterOption {
 }
 
 const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
-  { id: null, label: 'All recognized' },
+  { id: null, label: 'All' },
   { id: 'p2wsh-pins', label: '4-pin P2WSH' },
   { id: 'p2wsh-pins-88', label: '6-pin P2WSH' },
   { id: 'p2wsh-nopins-90', label: 'Unpinned 90' },
@@ -33,31 +33,31 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
     <div class="intelligence-page container-xl pqsb-page">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Quantum-safe test</h1>
-          <span class="badge pqsb-exp-badge">PQSB-SegWit · Experimental · Read-Only</span>
+          <h1 class="m-0">Quantum-safe spends</h1>
+          <span class="badge pqsb-exp-badge">Beta</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Quantum-safe test spends seen on Bitcoin mainnet.
+          Quantum-safe test spends seen on Bitcoin.
         </p>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle" aria-label="Quantum Readiness sections">
+        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle" aria-label="Quantum sections">
           <a class="nav-link" [routerLink]="'/intelligence/quantum' | relativeUrl">Overview</a>
-          <a class="nav-link active" aria-current="page" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">PQSB-SegWit</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Script Cohorts</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Reveal Timeline</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Public Audit</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Migration Planner</a>
+          <a class="nav-link active" aria-current="page" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">Quantum-safe</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Scripts</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Timeline</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Plan</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted" role="status">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading verified PQSB-SegWit mainnet feed...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3 d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
         <span>{{ error }}</span>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="reload()">Retry</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="reload()">Try again</button>
       </div>
 
       <ng-container *ngIf="!loading && feed">
@@ -69,12 +69,12 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
                 {{ coverageLabel(feed.coverage.status) }}
               </span>
               <span class="small">
-                Bitcoin mainnet blocks
+                Blocks
                 <strong>{{ feed.coverage.startHeight | number }}</strong>
                 to
                 <strong>{{ feed.coverage.indexedTipHeight !== null ? (feed.coverage.indexedTipHeight | number) : 'starting' }}</strong>
                 <ng-container *ngIf="feed.coverage.observedTipHeight !== null">
-                  (chain tip {{ feed.coverage.observedTipHeight | number }}<ng-container *ngIf="feed.coverage.lagBlocks !== null">, lag {{ feed.coverage.lagBlocks | number }}</ng-container>)
+                  (chain tip {{ feed.coverage.observedTipHeight | number }}<ng-container *ngIf="feed.coverage.lagBlocks !== null">, behind {{ feed.coverage.lagBlocks | number }}</ng-container>)
                 </ng-container>
               </span>
             </div>
@@ -85,7 +85,7 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
             </div>
           </div>
           <p class="small text-warning mt-2 mb-0" *ngIf="feed.coverage.status === 'syncing'">
-            Initial backfill or tip catch-up is in progress. Counts reflect only blocks indexed so far, not final totals.
+            Still catching up. Counts are not final.
           </p>
           <p class="small text-warning mt-2 mb-0" *ngIf="feed.coverage.gapNote">
             {{ feed.coverage.gapNote }}
@@ -96,41 +96,41 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
         <section class="row g-3 mb-4" aria-label="Recognized spend summary">
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="pqsb-card h-100">
-              <div class="text-muted small">Recognized Spend Inputs</div>
+              <div class="text-muted small">Spends</div>
               <div class="h4 my-1 pqsb-accent">{{ feed.summary.recognizedSpendInputs | number }}</div>
-              <div class="small text-muted">Across {{ feed.summary.recognizedSpendTransactions | number }} confirmed transactions</div>
+              <div class="small text-muted">In {{ feed.summary.recognizedSpendTransactions | number }} transactions</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="pqsb-card h-100">
-              <div class="text-muted small">Value in Recognized Inputs</div>
+              <div class="text-muted small">Value</div>
               <div class="h4 my-1">{{ formatBtcFromSats(feed.summary.recognizedInputValueSats) }} BTC</div>
-              <div class="small text-muted">{{ formatSats(feed.summary.recognizedInputValueSats) }} sats (verified inputs only)</div>
+              <div class="small text-muted">{{ formatSats(feed.summary.recognizedInputValueSats) }} sats</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="pqsb-card h-100">
-              <div class="text-muted small">Recognized Layouts</div>
+              <div class="text-muted small">Layouts</div>
               <div class="small mt-2 d-flex flex-wrap gap-1">
                 <span class="pqsb-layout-chip" *ngFor="let entry of layoutBreakdown(feed.summary.byLayout)">
                   {{ entry.id }}: <strong>{{ entry.count | number }}</strong>
                 </span>
-                <span class="text-muted" *ngIf="layoutBreakdown(feed.summary.byLayout).length === 0">None indexed yet</span>
+                <span class="text-muted" *ngIf="layoutBreakdown(feed.summary.byLayout).length === 0">None yet</span>
               </div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="pqsb-card h-100">
-              <div class="text-muted small">Excluded From Counts</div>
+              <div class="text-muted small">Not counted</div>
               <div class="h4 my-1">{{ feed.summary.unknownSegwitCandidatesExcluded | number }}</div>
-              <div class="small text-muted">Unknown P2WSH layouts excluded; ordinary P2WSH and Legacy PQSB never counted</div>
+              <div class="small text-muted">Unknown layouts are left out</div>
             </div>
           </div>
         </section>
 
         <!-- Layout Filter Bar -->
         <section class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2" aria-label="Filter by layout">
-          <div class="d-flex flex-wrap gap-2" role="group" aria-label="PQSB-SegWit layout filter">
+          <div class="d-flex flex-wrap gap-2" role="group" aria-label="Layout filter">
             <button
               type="button"
               class="pqsb-filter-btn"
@@ -142,32 +142,32 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
               {{ opt.label }}
             </button>
           </div>
-          <span class="small text-muted">Showing {{ items.length | number }} verified spend inputs</span>
+          <span class="small text-muted">{{ items.length | number }} shown</span>
         </section>
 
         <!-- Feed Table -->
         <section class="pqsb-card mb-4" aria-labelledby="pqsb-feed-heading">
-          <h2 id="pqsb-feed-heading" class="h5 mb-3">Verified PQSB-SegWit Spends</h2>
+          <h2 id="pqsb-feed-heading" class="h5 mb-3">Recent spends</h2>
 
           <div *ngIf="items.length === 0" class="py-3 text-muted">
             <ng-container *ngIf="feed.coverage.status === 'syncing' || feed.coverage.status === 'incomplete'; else emptyComplete">
-              No recognized spends in this filter yet while indexing completes.
+              Nothing here yet.
             </ng-container>
             <ng-template #emptyComplete>
-              No recognized PQSB-SegWit spends match the selected layout filter in the indexed range.
+              Nothing matches this filter.
             </ng-template>
           </div>
 
-          <div class="table-responsive" *ngIf="items.length > 0" tabindex="0" role="region" aria-label="Verified PQSB-SegWit spends table">
+          <div class="table-responsive" *ngIf="items.length > 0" tabindex="0" role="region" aria-label="Recent spends">
             <table class="table table-hover align-middle mb-0 pqsb-table">
               <thead>
                 <tr>
-                  <th scope="col">Block / Status</th>
-                  <th scope="col">Spend Input</th>
-                  <th scope="col">Funding Outpoint</th>
-                  <th scope="col" class="text-end">Input Value</th>
-                  <th scope="col" class="text-end">Tx Fee / Size</th>
-                  <th scope="col">Verified Layout &amp; Attributed Estimate</th>
+                  <th scope="col">Block</th>
+                  <th scope="col">Spend</th>
+                  <th scope="col">Coin</th>
+                  <th scope="col" class="text-end">Value</th>
+                  <th scope="col" class="text-end">Fee / size</th>
+                  <th scope="col">Layout</th>
                 </tr>
               </thead>
               <tbody>
@@ -185,9 +185,6 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
                       {{ shortHash(item.txid) }}
                     </a>
                     <span class="small text-muted"> #{{ item.vin }}</span>
-                    <div class="mt-1">
-                      <span class="badge pqsb-exp-badge-sm">PQSB-SegWit · Experimental</span>
-                    </div>
                   </td>
                   <td class="mono-cell">
                     <a [routerLink]="['/tx/' | relativeUrl, item.funding.txid]" [queryParams]="{ mode: 'details' }" [fragment]="'vout=' + item.funding.vout" [title]="item.funding.txid + ':' + item.funding.vout">
@@ -222,7 +219,7 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
 
           <div class="mt-3 text-center" *ngIf="nextCursor">
             <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadMore()" [disabled]="loadingMore">
-              {{ loadingMore ? 'Loading more...' : 'Load more recognized spends' }}
+              {{ loadingMore ? 'Loading…' : 'Load more' }}
             </button>
           </div>
         </section>
@@ -230,13 +227,13 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
         <!-- Expandable Methodology, Research Assumptions & References -->
         <details class="pqsb-card pqsb-methodology">
           <summary class="fw-semibold">
-            Verification proof, Espresso research assumptions, exclusions, and primary references
+            How this is checked
           </summary>
           <div class="mt-3 small">
-            <p><strong>What Bitcoin Universe Explorer verified:</strong> {{ feed.methodology.explorerVerified }}</p>
-            <p><strong>Attributed classical forgery estimates (Espresso Systems research):</strong> {{ feed.methodology.espressoAttribution }}</p>
-            <p><strong>Exclusions and unknown layouts:</strong> {{ feed.methodology.exclusions }}</p>
-            <p class="mb-2"><strong>Primary references:</strong></p>
+            <p><strong>What we check:</strong> {{ feed.methodology.explorerVerified }}</p>
+            <p><strong>Security estimates (Espresso research):</strong> {{ feed.methodology.espressoAttribution }}</p>
+            <p><strong>Left out:</strong> {{ feed.methodology.exclusions }}</p>
+            <p class="mb-2"><strong>Sources:</strong></p>
             <ul class="mb-0">
               <li *ngFor="let ref of feed.methodology.references">
                 <a [href]="ref.url" target="_blank" rel="noopener noreferrer">{{ ref.label }}</a>
@@ -423,11 +420,11 @@ export class QuantumPqsbComponent implements OnInit, OnDestroy {
   coverageLabel(status: string): string {
     switch (status) {
       case 'complete':
-        return 'Indexed to tip';
+        return 'Up to date';
       case 'syncing':
         return 'Syncing';
       case 'incomplete':
-        return 'Incomplete coverage';
+        return 'Incomplete';
       default:
         return 'Unavailable';
     }

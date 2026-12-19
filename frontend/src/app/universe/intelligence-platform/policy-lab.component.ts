@@ -15,7 +15,6 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <header class="page-header">
         <div class="title-row">
           <h1>Will it confirm?</h1>
-          <span class="badge badge-primary" *ngIf="nodeProfile">{{ nodeProfile.subversion }}</span>
         </div>
         <p class="subtitle">
           Test transactions against our node's relay rules.
@@ -24,21 +23,21 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
       <section class="card input-section mb-4">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h3 class="h5 mb-0">Package Raw Hex Transactions</h3>
-          <button class="btn btn-sm btn-outline-secondary" (click)="loadSample()">Load Sample Package</button>
+          <h3 class="h5 mb-0">Transactions (hex)</h3>
+          <button class="btn btn-sm btn-outline-secondary" (click)="loadSample()">Try an example</button>
         </div>
         <div class="card-body">
           <textarea
             class="form-control font-monospace"
             rows="5"
             [(ngModel)]="rawTransactionsInput" (ngModelChange)="invalidate()"
-            placeholder="Paste raw transaction hexes (one per line or comma separated)..."
-            aria-label="Raw transaction hex inputs"
+            placeholder="One per line"
+            aria-label="Raw transactions"
           ></textarea>
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
             <span class="text-muted small">Sent to our node for checking. Never broadcast.</span>
             <button class="btn btn-primary" [disabled]="loading || !rawTransactionsInput.trim()" (click)="evaluate()">
-              {{ loading ? 'Evaluating...' : 'Run Policy & Inclusion Analysis' }}
+              {{ loading ? 'Checking…' : 'Check' }}
             </button>
           </div>
         </div>
@@ -47,12 +46,12 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <!-- Loading State -->
       <div *ngIf="loading" class="card p-4 text-center mb-4" role="status">
         <div class="spinner-border text-primary mx-auto" role="status"></div>
-        <p class="mt-2 text-muted mb-0">Evaluating transaction package...</p>
+        <p class="mt-2 text-muted mb-0">Loading…</p>
       </div>
 
       <!-- Initial Empty State -->
       <div *ngIf="!evaluationResult && !loading && !errorMessage" class="card p-4 text-center text-muted mb-4">
-        <p class="mb-0">Paste raw transactions or load a sample.</p>
+        <p class="mb-0">Paste transactions or try an example.</p>
       </div>
 
       <!-- Error State -->
@@ -67,21 +66,21 @@ import { IntelligenceApiService } from './intelligence-api.service';
           <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
               <span class="badge" [ngClass]="evaluationResult.package_report?.overall_allowed === true ? 'badge-success' : 'badge-danger'">
-                {{ evaluationResult.package_report?.overall_allowed === true ? 'CORE POLICY ACCEPTED AT READ TIME' : evaluationResult.package_report?.overall_allowed === false ? 'CORE POLICY REJECTED' : 'POLICY UNKNOWN' }}
+                {{ evaluationResult.package_report?.overall_allowed === true ? 'Accepted' : evaluationResult.package_report?.overall_allowed === false ? 'Rejected' : 'Unknown' }}
               </span>
               <h4 class="mt-2 mb-0">Package {{ evaluationResult.package_report?.package_id }}</h4>
             </div>
             <div class="metrics-row d-flex flex-wrap gap-4">
               <div>
-                <div class="text-muted small">Package Feerate</div>
-                <div class="h5 mb-0 text-primary">{{ evaluationResult.package_report?.package_feerate_sats_vb ?? 'Unknown' }} sat/vB</div>
+                <div class="text-muted small">Fee rate</div>
+                <div class="h5 mb-0 text-primary">{{ evaluationResult.package_report?.package_feerate_sats_vb == null ? 'Unknown' : (evaluationResult.package_report?.package_feerate_sats_vb | number:'1.0-1') }} sat/vB</div>
               </div>
               <div>
-                <div class="text-muted small">Total Fees</div>
+                <div class="text-muted small">Fees</div>
                 <div class="h5 mb-0">{{ evaluationResult.package_report?.total_fees_sats === null ? 'Unknown' : (evaluationResult.package_report?.total_fees_sats | number) }} sats</div>
               </div>
               <div>
-                <div class="text-muted small">Virtual Size</div>
+                <div class="text-muted small">Size</div>
                 <div class="h5 mb-0">{{ evaluationResult.package_report?.total_vsize | number }} vB</div>
               </div>
               <div>
@@ -95,7 +94,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
         <!-- Explanations & Remediation -->
         <div *ngIf="evaluationResult.explanations?.length > 0" class="card mb-4 border-warning">
           <div class="card-header bg-warning-subtle">
-            <h4 class="h5 mb-0">Policy Diagnostics & Remediation</h4>
+            <h4 class="h5 mb-0">Why and how to fix</h4>
           </div>
           <div class="card-body">
             <div *ngFor="let expl of evaluationResult.explanations" class="mb-3 pb-3 border-bottom">
@@ -107,14 +106,14 @@ import { IntelligenceApiService } from './intelligence-api.service';
               <p class="text-muted small mb-3">{{ expl.technical_details }}</p>
 
               <div *ngIf="expl.remediations?.length > 0" class="remediations-list">
-                <h6 class="text-uppercase small text-muted">Available Remediation Options:</h6>
+                <h6 class="text-uppercase small text-muted">Options</h6>
                 <div *ngFor="let rem of expl.remediations" class="remediation-item p-2 rounded bg-dark-subtle mb-2">
                   <div class="d-flex justify-content-between">
                     <strong>{{ rem.title }}</strong>
                     <span *ngIf="rem.estimated_cost_sats" class="badge badge-secondary">~{{ rem.estimated_cost_sats }} sats</span>
                   </div>
                   <div class="small mt-1">{{ rem.description }}</div>
-                  <div class="small text-muted mt-1"><em>Tradeoffs: {{ rem.tradeoffs }}</em></div>
+                  <div class="small text-muted mt-1"><em>Trade-offs: {{ rem.tradeoffs }}</em></div>
                 </div>
               </div>
             </div>
@@ -122,31 +121,29 @@ import { IntelligenceApiService } from './intelligence-api.service';
         </div>
 
         <div *ngIf="evaluationResult.forecast as forecast" class="card mb-4">
-          <div class="card-header"><h4 class="h5">Inclusion evidence</h4></div>
+          <div class="card-header"><h4 class="h5">Queue position</h4></div>
           <div class="card-body">
             <p>{{ forecast.scope }}</p><p *ngIf="forecast.unavailable_reason">{{ forecast.unavailable_reason }}</p>
-            <div class="row"><div class="col" *ngFor="let horizon of [1,2,3,6,12,24]"><strong>{{ horizon }} blocks</strong><p>Probability unknown</p></div></div>
-            <p>Confidence interval unknown. No trained or calibrated model is available.</p>
-            <p>Observed transactions: {{ forecast.observed_transactions ?? 'Unknown' }}; virtual bytes with a higher individual feerate: {{ forecast.observed_vsize_ahead ?? 'Unknown' }}.</p>
-            <p>Nominal queue capacity: {{ forecast.queue_capacity_blocks ?? 'Unknown' }} blocks of 1,000,000 vB. This is not a confirmation estimate; miner policy, dependencies and future arrivals can change ordering.</p>
+            <p>Transactions waiting: {{ forecast.observed_transactions ?? 'Unknown' }}. Paying more ahead: {{ forecast.observed_vsize_ahead ?? 'Unknown' }} vB.</p>
+            <p>About {{ forecast.queue_capacity_blocks ?? 'Unknown' }} blocks ahead. Not a promise.</p>
           </div>
         </div>
         <p class="small">{{ evaluationResult.package_report?.scope }}</p>
         <!-- Package Members Table -->
         <div class="card mb-4">
           <div class="card-header">
-            <h4 class="h5 mb-0">Package Members</h4>
+            <h4 class="h5 mb-0">Each transaction</h4>
           </div>
           <div class="table-responsive" tabindex="0">
             <table class="table table-hover mb-0">
               <thead>
                 <tr>
-                  <th scope="col">Txid</th>
+                  <th scope="col">Transaction</th>
                   <th scope="col">Status</th>
-                  <th scope="col">Virtual Size</th>
+                  <th scope="col">Size</th>
                   <th scope="col">Fee</th>
-                  <th scope="col">Feerate</th>
-                  <th scope="col">Consensus</th>
+                  <th scope="col">Fee rate</th>
+                  <th scope="col">Valid</th>
                   <th scope="col">Relay</th>
                 </tr>
               </thead>
@@ -160,15 +157,15 @@ import { IntelligenceApiService } from './intelligence-api.service';
                   </td>
                   <td>{{ member.vsize }} vB</td>
                   <td>{{ member.fee_sats === null ? 'Unknown' : (member.fee_sats | number) }} sats</td>
-                  <td>{{ member.effective_feerate ?? 'Unknown' }} sat/vB</td>
+                  <td>{{ member.effective_feerate == null ? 'Unknown' : (member.effective_feerate | number:'1.0-1') }} sat/vB</td>
                   <td>
                     <span class="badge" [ngClass]="member.consensus_valid === true ? 'badge-success' : 'badge-secondary'">
-                      {{ member.consensus_valid === true ? 'Verified' : member.consensus_valid === false ? 'Invalid' : 'Not independently verified' }}
+                      {{ member.consensus_valid === true ? 'Yes' : member.consensus_valid === false ? 'No' : 'Unknown' }}
                     </span>
                   </td>
                   <td>
                     <span class="badge" [ngClass]="member.relay_valid === true ? 'badge-success' : 'badge-secondary'">
-                      {{ member.relay_valid === true ? 'Core allowed at read time' : member.relay_valid === false ? 'Core rejected' : 'Unknown' }}
+                      {{ member.relay_valid === true ? 'Allowed' : member.relay_valid === false ? 'Rejected' : 'Unknown' }}
                     </span>
                   </td>
                 </tr>
@@ -207,12 +204,12 @@ import { IntelligenceApiService } from './intelligence-api.service';
       vertical-align: baseline;
       border-radius: 0.25rem;
     }
-    .badge-primary { background-color: var(--bs-primary, #0d6efd); color: #fff; }
-    .badge-success { background-color: var(--bs-success, #198754); color: #fff; }
-    .badge-warning { background-color: var(--bs-warning, #ffc107); color: #000; }
-    .badge-danger { background-color: var(--bs-danger, #dc3545); color: #fff; }
-    .badge-secondary { background-color: var(--bs-secondary, #6c757d); color: #fff; }
-    .badge-outline-warning { border: 1px solid var(--bs-warning, #ffc107); color: var(--bs-warning, #ffc107); }
+    .badge-primary { background-color: var(--u-brand); color: var(--u-brand-contrast); }
+    .badge-success { background-color: var(--u-state-proven-surface); color: var(--u-state-proven); }
+    .badge-warning { background-color: var(--u-state-pending-surface); color: var(--u-state-pending); }
+    .badge-danger { background-color: var(--u-state-unavailable-surface); color: var(--u-state-unavailable); }
+    .badge-secondary { background-color: var(--u-surface-sunken); color: var(--u-text-secondary); }
+    .badge-outline-warning { border: 1px solid var(--u-state-pending); color: var(--u-state-pending); }
     .bg-dark-subtle { background-color: var(--bs-dark-bg-subtle, rgba(255,255,255,0.05)); }
   `],
 })
@@ -247,7 +244,7 @@ export class PolicyLabComponent implements OnInit, OnDestroy {
         if(!report||report.input_hash!==expected||report.network!==network||!Array.isArray(report.members)||report.members.length!==rawTxs.length){this.errorMessage='The response does not match. Try again.';this.evaluationResult=null;}
         else this.evaluationResult=res;
         this.loading=false;this.cdr.markForCheck();
-      },error:err=>{if(this.destroyed||attempt!==this.attempt)return;this.evaluationResult=null;this.errorMessage=err?.error?.error||'Policy checks are not available right now.';this.loading=false;this.cdr.markForCheck();}});
+      },error:()=>{if(this.destroyed||attempt!==this.attempt)return;this.evaluationResult=null;this.errorMessage='Not available right now.';this.loading=false;this.cdr.markForCheck();}});
     } catch { if(attempt===this.attempt){this.loading=false;this.errorMessage='Could not check these transactions.';this.cdr.markForCheck();} }
   }
 }

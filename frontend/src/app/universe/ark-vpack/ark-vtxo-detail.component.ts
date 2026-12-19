@@ -21,14 +21,14 @@ export function checkedVtxo(value: unknown, id: string, network: string): ArkVtx
 }
 @Component({ selector: 'app-ark-vtxo-detail', standalone: true, imports: [RelativeUrlPipe, CommonModule, RouterModule], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="container-xl py-4"><a [routerLink]="'/ark/vpack' | relativeUrl">Back to Ark</a>
-    <h1>VTXO Inspector</h1><p>Inspect provider-reported lifecycle and exit metadata. This view does not verify an exit proof or establish spendability.</p>
+    <h1>Ark coin</h1><p class="text-muted">Details reported by the Ark provider.</p>
     <ng-container *ngIf="vm$ | async as vm"><p class="font-monospace text-break">{{ vm.id }} · {{ vm.network }}</p>
-      <p *ngIf="vm.kind === 'loading'" role="status">Reading VTXO provider evidence…</p>
+      <p *ngIf="vm.kind === 'loading'" role="status">Loading…</p>
       <p *ngIf="vm.kind === 'error'" role="alert">{{ vm.error }}</p>
-      <dl *ngIf="vm.value as v"><dt>Provider-reported status</dt><dd>{{ v.status }}</dd><dt>Amount (sats)</dt><dd>{{ v.amountSats }}</dd>
-        <dt>Batch ID</dt><dd>{{ v.batchId }}</dd><dt>Reported timelock expiry (blocks)</dt><dd>{{ v.timelockExpiryBlocks }}</dd>
-        <dt>Tree depth / index</dt><dd>{{ v.treeDepth }} / {{ v.treeIndex }}</dd><dt>Exit transaction</dt><dd>{{ v.exitTxid || 'Not supplied' }}</dd>
-        <dt>Anchor outpoint and unilateral exit proof</dt><dd>Not established by this response.</dd></dl></ng-container></div>` })
+      <dl *ngIf="vm.value as v"><dt>Status</dt><dd>{{ v.status }}</dd><dt>Amount (sats)</dt><dd>{{ v.amountSats }}</dd>
+        <dt>Round</dt><dd>{{ v.batchId }}</dd><dt>Expires in (blocks)</dt><dd>{{ v.timelockExpiryBlocks }}</dd>
+        <dt>Position</dt><dd>{{ v.treeDepth }} / {{ v.treeIndex }}</dd><dt>Exit transaction</dt><dd>{{ v.exitTxid || 'Not supplied' }}</dd>
+        <dt>Exit proof</dt><dd>Not checked</dd></dl></ng-container></div>` })
 export class ArkVtxoDetailComponent implements OnInit, OnDestroy {
   vm$: Observable<View>;
   private readonly destroyed = new Subject<void>();
@@ -36,9 +36,9 @@ export class ArkVtxoDetailComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.vm$ = combineLatest([this.route.paramMap.pipe(map(p => p.get('vtxoId') || '')), this.state.networkChanged$.pipe(startWith(this.state.network),map(n => n || 'mainnet'),distinctUntilChanged())]).pipe(
       switchMap(([id, network]) => {
-        if (!id || id.length > 256 || /[\s\p{Cc}]/u.test(id)) return of<View>({kind:'error',id,network,error:'Enter a bounded public VTXO identifier.'});
+        if (!id || id.length > 256 || /[\s\p{Cc}]/u.test(id)) return of<View>({kind:'error',id,network,error:'This coin ID is not valid.'});
         return this.api.getArkVtxo$(id).pipe(map(value => ({kind:'ready',id,network,value:checkedVtxo(value,id,network)} as View)),
-          catchError(e => of<View>({kind:'error',id,network,error:e?.error?.error || e?.message || 'The owned Ark provider is unavailable.'})),
+          catchError(e => of<View>({kind:'error',id,network,error:'Not available right now.'})),
           startWith<View>({kind:'loading',id,network}));
       }), takeUntil(this.destroyed));
   }

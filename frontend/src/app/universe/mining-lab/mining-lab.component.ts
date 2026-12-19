@@ -16,7 +16,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterLink],
   template: `
     <div class="hub">
-      <h1 class="title" i18n="universe.mining.hub-title">Mining and consensus lab</h1>
+      <h1 class="title" i18n="universe.mining.hub-title">Mining</h1>
       <p class="lede" i18n="universe.mining.hub-lede">
         How blocks get built, and what can go wrong.
       </p>
@@ -29,9 +29,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </a>
 
       <a class="module" [routerLink]="'/labs/mining/dogecoin' | relativeUrl">
-        <h2 i18n="universe.mining.dogecoin-title">Dogecoin and AuxPoW</h2>
+        <h2 i18n="universe.mining.dogecoin-title">Dogecoin</h2>
         <p i18n="universe.mining.dogecoin-desc">
-          Check a merge mined Dogecoin block, plus Dogecoin block times.
+          Check a Dogecoin block and see block times.
         </p>
       </a>
 

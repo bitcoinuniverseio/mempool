@@ -16,24 +16,23 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Compare mining pools</h1>
-          <span class="badge bg-primary">Decentralization Index</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Measures deviation between miner-chosen transactions and centralized pool templates, demonstrating real censorship resistance.
+          How miner-built blocks differ from pool blocks.
         </p>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle" aria-label="Mining pages">
           <a class="nav-link" [routerLink]="'/mining/decentralized' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/mining/decentralized/datum' | relativeUrl">DATUM</a>
-          <a class="nav-link" [routerLink]="'/mining/decentralized/p2pool' | relativeUrl">P2Pool v2</a>
+          <a class="nav-link" [routerLink]="'/mining/decentralized/p2pool' | relativeUrl">P2Pool</a>
           <a class="nav-link" [routerLink]="'/mining/decentralized/braidpool' | relativeUrl">Braidpool</a>
-          <a class="nav-link active" [routerLink]="'/mining/decentralized/compare' | relativeUrl">Template Autonomy</a>
+          <a class="nav-link active" [routerLink]="'/mining/decentralized/compare' | relativeUrl">Compare</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Calculating template autonomy metrics...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="alert">
@@ -41,40 +40,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </div>
 
       <div *ngIf="!loading && !error" class="row g-4">
-        <div class="col-12 col-md-4">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Template Autonomy Score</div>
-            <div class="fs-3 fw-bold text-success mt-1">94.2%</div>
-            <div class="small text-muted mt-1">Shares containing miner-unique txs</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Censored Txs Salvaged</div>
-            <div class="fs-3 fw-bold text-primary mt-1">1,480 txs</div>
-            <div class="small text-muted mt-1">Included by independent miners</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Fee Premium Captured</div>
-            <div class="fs-3 fw-bold mt-1">+0.38 BTC</div>
-            <div class="small text-muted mt-1">Directly to individual hashrate owners</div>
-          </div>
-        </div>
-
         <div class="col-12">
           <div class="card p-4 bg-body-tertiary border">
-            <h2 class="h5 mb-3">Protocol Feature Comparison</h2>
-            <div class="table-responsive" tabindex="0" role="region" aria-label="Protocol Feature Comparison, scroll horizontally" i18n-aria-label>
+            <h2 class="h5 mb-3">Side by side</h2>
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Pool comparison, scroll sideways" i18n-aria-label>
               <table class="table table-hover align-middle">
                 <thead>
                   <tr>
-                    <th>Protocol</th>
-                    <th>Template Origin</th>
-                    <th>Coinbase Payout</th>
-                    <th>Uncle / Stale Handling</th>
-                    <th>Share Interval</th>
+                    <th>Pool</th>
+                    <th>Who builds blocks</th>
+                    <th>Payout</th>
+                    <th>Late shares</th>
+                    <th>Share time</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -109,7 +86,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [`
     .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+    .nav-link.active { background-color: var(--bs-primary); color: var(--u-brand-contrast); }
   `],
 })
 export class DecentralizedMiningCompareComponent implements OnInit, OnDestroy {

@@ -11,17 +11,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   selector: 'app-block-propagation-compact-blocks', standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-  <div class="container-xl py-4"><h1 class="h2 mb-3">Compact blocks</h1><nav class="nav nav-pills flex-wrap gap-2 mb-4">
+  <div class="container-xl py-4"><h1 class="h2 mb-3">Compact blocks</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Block relay pages">
 <a class="nav-link" [routerLink]="'/network/blocks' | relativeUrl">Overview</a>
-<a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live Propagation</a>
-<a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact Blocks</a>
-<a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Fork Races</a>
-<a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Stale Tips</a>
-<a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">FIBRE</a></nav>
+<a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live</a>
+<a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact</a>
+<a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Races</a>
+<a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Orphans</a>
+<a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">Fast relay</a></nav>
   
-  <div *ngIf="loading" role="status" aria-busy="true">Loading propagation evidence...</div>
+  <div *ngIf="loading" role="status" aria-busy="true">Loading…</div>
   <div *ngIf="loadError" class="text-muted" role="status">{{ loadError }}</div>
-  <section *ngIf="compactBlocks"><div class="table-responsive" tabindex="0"><table class="table table-hover"><thead><tr><th>Height</th><th>Hash</th><th>BIP152 Version</th><th>Prefilled / Short IDs</th><th>Missing / Collisions</th><th>Reconstruction</th><th>Merkle / Witness Checks</th><th>Full-block Fallback</th></tr></thead><tbody><tr *ngFor="let cb of compactBlocks"><td>{{ cb.height }}</td><td><a [routerLink]="['/network/blocks' | relativeUrl, cb.block_hash]">{{ cb.block_hash | slice:0:18 }}…</a></td><td>{{ cb.bip152_version }}</td><td>{{ cb.prefilled_tx_count }} / {{ cb.short_id_count }}</td><td>{{ cb.missing_tx_count }} / {{ cb.collision_count }}</td><td>{{ cb.reconstruction_success ? 'Source reports success' : 'Source reports failure' }}</td><td>{{ cb.merkle_root_verified ? 'Reported verified' : 'Not verified' }} / {{ cb.witness_commitment_verified ? 'Reported verified' : 'Not verified' }}</td><td>{{ cb.full_block_fallback ? 'Reported' : 'Not reported' }}</td></tr></tbody></table></div><p *ngIf="!compactBlocks.length">No compact blocks to show yet.</p></section></div>
+  <section *ngIf="compactBlocks"><div class="table-responsive" tabindex="0" role="region" aria-label="Compact blocks, scroll sideways"><table class="table table-hover"><thead><tr><th>Height</th><th>Hash</th><th>Version</th><th>Sent / Short IDs</th><th>Missing / Clashes</th><th>Rebuilt</th><th>Checks</th><th>Refetched</th></tr></thead><tbody><tr *ngFor="let cb of compactBlocks"><td>{{ cb.height }}</td><td><a [routerLink]="['/network/blocks' | relativeUrl, cb.block_hash]">{{ cb.block_hash | slice:0:18 }}…</a></td><td>{{ cb.bip152_version }}</td><td>{{ cb.prefilled_tx_count }} / {{ cb.short_id_count }}</td><td>{{ cb.missing_tx_count }} / {{ cb.collision_count }}</td><td>{{ cb.reconstruction_success ? 'Yes' : 'No' }}</td><td>{{ cb.merkle_root_verified ? 'Passed' : 'Not checked' }} / {{ cb.witness_commitment_verified ? 'Passed' : 'Not checked' }}</td><td>{{ cb.full_block_fallback ? 'Yes' : 'No' }}</td></tr></tbody></table></div><p *ngIf="!compactBlocks.length">No compact blocks to show yet.</p></section></div>
   `
 })
 export class BlockPropagationCompactBlocksComponent implements OnInit, OnDestroy {

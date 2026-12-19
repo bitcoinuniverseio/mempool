@@ -11,21 +11,21 @@
 
   <!-- Loading the first page -->
   <div *ngIf="state.phase === 'loading'" class="panel">
-    <p class="sr-only" role="status" i18n="universe.inventory.loading">Loading the asset inventory</p>
+    <p class="sr-only" role="status" i18n="universe.inventory.loading">Loading…</p>
     <p class="skeleton-line"></p>
   </div>
 
   <!-- Failure before anything could be shown: never an empty inventory -->
   <div *ngIf="state.phase === 'error'" class="panel unavailable" role="alert">
     <ng-container [ngSwitch]="state.error">
-      <p *ngSwitchCase="'not-found'" i18n="universe.inventory.error.not-found">No indexed assets yet.</p>
-      <p *ngSwitchCase="'unconfigured'" i18n="universe.inventory.error.unconfigured">Assets are not available here.</p>
-      <p *ngSwitchCase="'unavailable'" i18n="universe.inventory.error.unavailable">Assets could not be loaded. Retry in a moment.</p>
-      <p *ngSwitchCase="'timeout'" i18n="universe.inventory.error.timeout">Assets are taking too long to load. Retry in a moment.</p>
-      <p *ngSwitchCase="'wrong-network'" i18n="universe.inventory.error.wrong-network">This address does not belong to the selected network.</p>
-      <p *ngSwitchCase="'stale'" i18n="universe.inventory.error.stale">Assets changed while loading. Retry to refresh.</p>
-      <p *ngSwitchCase="'invalid'" i18n="universe.inventory.error.invalid">Assets could not be verified, so they are hidden.</p>
-      <p *ngSwitchDefault i18n="universe.inventory.error.generic">Assets could not be loaded.</p>
+      <p *ngSwitchCase="'not-found'" i18n="universe.inventory.error.not-found">No assets yet.</p>
+      <p *ngSwitchCase="'unconfigured'" i18n="universe.inventory.error.unconfigured">Not available right now.</p>
+      <p *ngSwitchCase="'unavailable'" i18n="universe.inventory.error.unavailable">Not available right now.</p>
+      <p *ngSwitchCase="'timeout'" i18n="universe.inventory.error.timeout">Taking too long. Try again soon.</p>
+      <p *ngSwitchCase="'wrong-network'" i18n="universe.inventory.error.wrong-network">This address is on a different network.</p>
+      <p *ngSwitchCase="'stale'" i18n="universe.inventory.error.stale">Assets changed. Try again.</p>
+      <p *ngSwitchCase="'invalid'" i18n="universe.inventory.error.invalid">Could not check these assets.</p>
+      <p *ngSwitchDefault i18n="universe.inventory.error.generic">Not available right now.</p>
     </ng-container>
   </div>
 
@@ -40,7 +40,7 @@
               i18n="universe.inventory.stop">Stop loading</button>
       <button *ngIf="state.hasMore" type="button" class="btn btn-outline-info btn-sm" (click)="loadMore.emit()"
               i18n="universe.inventory.load-more">Load more</button>
-      <span *ngIf="state.loadingMore" class="paging-busy" i18n="universe.inventory.loading-more">Loading the next page</span>
+      <span *ngIf="state.loadingMore" class="paging-busy" i18n="universe.inventory.loading-more">Loading…</span>
     </div>
     <p *ngIf="state.pageError" class="notice notice-warning" role="alert" i18n="universe.inventory.page-error">
       The next page could not be loaded. What is shown is incomplete; Retry continues from where it stopped.

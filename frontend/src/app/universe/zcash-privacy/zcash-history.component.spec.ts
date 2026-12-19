@@ -53,7 +53,7 @@ describe('Manual selected Zcash net history consumer', () => {
     const read = vi.fn().mockReturnValueOnce(of(receipt())).mockReturnValueOnce(pending).mockReturnValueOnce(throwError(() => ({error: {error: 'Source unavailable'}}))).mockReturnValue(of(receipt(32)));
     const {component} = fixture(read); expect(read).not.toHaveBeenCalled(); component.start(); component.continueWindow(); component.continueWindow(); expect(read).toHaveBeenCalledTimes(2);
     pending.error({status: 503}); const failed = await firstValueFrom(component.vm$); expect(failed.history.verifiedThrough.height).toBe(16); expect(failed.error).toBeTruthy();
-    component.retry(); expect((await firstValueFrom(component.vm$)).error).toBe('Source unavailable'); component.retry(); expect((await firstValueFrom(component.vm$)).history.status).toBe('COMPLETE_WINDOW_AT_OBSERVED_TIP'); component.ngOnDestroy();
+    component.retry(); expect((await firstValueFrom(component.vm$)).error).toBe('Not available right now.'); component.retry(); expect((await firstValueFrom(component.vm$)).history.status).toBe('COMPLETE_WINDOW_AT_OBSERVED_TIP'); component.ngOnDestroy();
   });
   it('cancels context and destroy reads, clears prior network evidence and refuses later requests', async () => {
     const first = new Subject<any>(), second = new Subject<any>(); const read = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
@@ -62,6 +62,6 @@ describe('Manual selected Zcash net history consumer', () => {
   });
   it('local cancellation never claims the server ledger was rolled back', async () => {
     const pending = new Subject<any>(); const {component} = fixture(vi.fn(() => pending)); component.start(); component.cancel(); expect(pending.observed).toBe(false);
-    expect((await firstValueFrom(component.vm$)).error).toContain('server may have committed'); component.ngOnDestroy();
+    expect((await firstValueFrom(component.vm$)).error).toContain('Cancelled'); component.ngOnDestroy();
   });
 });

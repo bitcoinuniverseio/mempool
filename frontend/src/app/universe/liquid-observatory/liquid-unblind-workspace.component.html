@@ -3,68 +3,66 @@
     <nav class="crumbs">
       <a [routerLink]="['/' | relativeUrl]">Home</a>
       <span class="divider">/</span>
-      <a [routerLink]="['/liquid/observatory' | relativeUrl]">Liquid Network</a>
+      <a [routerLink]="['/liquid/observatory' | relativeUrl]">Liquid</a>
       <span class="divider">/</span>
-      <span>Unblind Workspace</span>
+      <span>Reveal</span>
     </nav>
     <h1>Reveal a Liquid amount</h1>
-    <p class="summary">
-      Reveal a hidden Liquid amount in your browser. Keys never leave it.
+    <p class="summary text-muted">
+      Runs in your browser. Keys never leave it.
     </p>
   </header>
 
-  <nav class="nav-tabs">
-    <a [routerLink]="['/liquid/observatory' | relativeUrl]">Observatory</a>
-    <a [routerLink]="['/liquid/unblind' | relativeUrl]" class="active">Unblinding Workspace</a>
+  <nav class="nav nav-tabs" aria-label="Liquid pages">
+    <a [routerLink]="['/liquid/observatory' | relativeUrl]" class="nav-link">Overview</a>
+    <a [routerLink]="['/liquid/unblind' | relativeUrl]" class="nav-link active" aria-current="page">Reveal</a>
   </nav>
 
   <section class="panel">
-    <h2>Output Unblinding Form</h2>
-
     <div class="form-group">
-      <label for="blindingKeyInput">Blinding Private Key (Hex)</label>
-      <input id="blindingKeyInput" type="password" [(ngModel)]="blindingKey" (ngModelChange)="edited()" [disabled]="verifying" autocomplete="off" placeholder="64-character hex key..." />
+      <label for="blindingKeyInput">Blinding key (hex)</label>
+      <input id="blindingKeyInput" type="password" [(ngModel)]="blindingKey" (ngModelChange)="edited()" [disabled]="verifying" autocomplete="off" placeholder="64 hex characters" />
     </div>
 
     <div class="form-group">
-      <label for="outputHexInput">Serialized Output Hex (asset, value, nonce, compact-size script)</label>
+      <label for="outputHexInput">Output (hex)</label>
       <textarea id="outputHexInput" [(ngModel)]="outputHex" (ngModelChange)="edited()" [disabled]="verifying" spellcheck="false" rows="3"></textarea>
     </div>
-    <div class="form-group"><label for="rangeproofInput">Rangeproof Hex</label><textarea id="rangeproofInput" [(ngModel)]="rangeproofHex" (ngModelChange)="edited()" [disabled]="verifying" rows="3" spellcheck="false"></textarea></div>
-    <div class="form-group"><label for="surjectionproofInput">Surjection Proof Hex</label><textarea id="surjectionproofInput" [(ngModel)]="surjectionproofHex" (ngModelChange)="edited()" [disabled]="verifying" rows="3" spellcheck="false"></textarea></div>
-    <div class="form-group"><label for="generatorsInput">Ordered Input Asset Generators (33-byte hex, separated by whitespace; include issuance generators in Elements order)</label><textarea id="generatorsInput" [(ngModel)]="inputGenerators" (ngModelChange)="edited()" [disabled]="verifying" rows="3" spellcheck="false"></textarea></div>
+    <div class="form-group"><label for="rangeproofInput">Range proof (hex)</label><textarea id="rangeproofInput" [(ngModel)]="rangeproofHex" (ngModelChange)="edited()" [disabled]="verifying" rows="3" spellcheck="false"></textarea></div>
+    <div class="form-group"><label for="surjectionproofInput">Asset proof (hex)</label><textarea id="surjectionproofInput" [(ngModel)]="surjectionproofHex" (ngModelChange)="edited()" [disabled]="verifying" rows="3" spellcheck="false"></textarea></div>
+    <div class="form-group"><label for="generatorsInput">Input asset generators (hex, space separated, in order)</label><textarea id="generatorsInput" [(ngModel)]="inputGenerators" (ngModelChange)="edited()" [disabled]="verifying" rows="3" spellcheck="false"></textarea></div>
     <p *ngIf="error" role="alert" class="text-danger">{{ error }}</p>
 
     <button type="button" class="btn-primary" (click)="unblind()" [disabled]="verifying || !blindingKey.trim() || !outputHex.trim() || !rangeproofHex.trim() || !surjectionproofHex.trim() || !inputGenerators.trim()">
-      {{ verifying ? 'Verifying Rangeproofs...' : 'Unblind Locally' }}
+      {{ verifying ? 'Checking…' : 'Reveal amount' }}
     </button>
-    <button type="button" (click)="clear()">Clear Workspace</button>
+    <button type="button" (click)="clear()">Clear</button>
   </section>
 
   <ng-container *ngIf="result$ | async as res">
     <section class="panel">
-      <h2>Unblinded Output Commitment</h2>
+      <h2>Result</h2>
       <div class="metrics-grid">
         <div class="metric-card">
-          <span class="metric-label">Decrypted Amount</span>
+          <span class="metric-label">Amount</span>
           <span class="metric-value">{{ res.valueSat }}</span>
-          <span class="metric-sub">Exact asset base units</span>
+          <span class="metric-sub">Base units</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Rangeproof</span>
+          <span class="metric-label">Range proof</span>
           <span class="metric-value text-success">Valid</span>
-          <span class="metric-sub">Zero-Knowledge proven</span>
+          <span class="metric-sub">Checked</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Surjectionproof</span>
+          <span class="metric-label">Asset proof</span>
           <span class="metric-value text-success">Valid</span>
-          <span class="metric-sub">Verified against supplied input generators</span>
+          <span class="metric-sub">Checked against your inputs</span>
         </div>
       </div>
 
       <div style="margin-top: 1rem;">
-        <p><strong>Committed Asset:</strong> <span class="mono">{{ res.assetId }}</span></p>
-        <p><span class="badge badge-success">Client-Private</span> Proof evaluation was performed strictly in-browser.</p>
+        <p><strong>Asset:</strong> <span class="mono">{{ res.assetId }}</span></p>
+        <p>Checked in your browser only.</p>
       </div>
     </section>
   </ng-container>

@@ -16,7 +16,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Check a zap</h1>
-          <span class="badge bg-success">Cryptographic Linkage</span>
+          
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Check that a Lightning invoice matches its Nostr zap request.
@@ -24,22 +24,21 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">NWC Directory</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">NWC URI Inspector</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">NWC Standards</a>
-          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL Specifications</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Lightning Address</a>
-          <a class="nav-link active" [routerLink]="'/payments/zaps' | relativeUrl">NIP-57 Zaps</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
+          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
+          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
+          <a class="nav-link active" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Zap Receipt Verification</h2>
 
             <div class="mb-3">
-              <label class="form-label small text-muted" for="payment-zaps-request">Zap Request JSON (kind 9734)</label>
+              <label class="form-label small text-muted" for="payment-zaps-request">Zap request</label>
               <textarea
                 id="payment-zaps-request"
                 class="form-control font-monospace small"
@@ -49,17 +48,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
 
             <div class="mb-3">
-              <label class="form-label small text-muted" for="payment-zaps-description-hash">Lightning Invoice Description SHA-256 Hash</label>
+              <label class="form-label small text-muted" for="payment-zaps-description-hash">Invoice hash</label>
               <input type="text" class="form-control font-monospace small" id="payment-zaps-description-hash" [(ngModel)]="descriptionHash" (ngModelChange)="sampleLoaded = false" />
             </div>
 
             <div class="d-flex gap-2">
               <button class="btn btn-primary" (click)="verifyZap()" [disabled]="verifying">
                 <span *ngIf="verifying" class="spinner-border spinner-border-sm me-1"></span>
-                Verify Zap Linkage
+                Check
               </button>
               <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Load Sample
+                Try an example
               </button>
             </div>
           </div>
@@ -67,45 +66,45 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Verification Findings</h2>
+            <h2 class="h5 mb-3">Result</h2>
 
             <div *ngIf="error" class="alert alert-warning" role="alert">
               {{ error }}
             </div>
 
             <div *ngIf="!report && !verifying && !error" class="text-center py-5 text-muted">
-              Submit a zap request and invoice description hash to verify cryptographic proof.
+              Paste a zap request and hash, then press Check.
             </div>
 
             <div *ngIf="verifying" class="text-center py-5 text-muted">
               <div class="spinner-border text-primary mb-2"></div>
-              <div>Computing SHA-256 of serialized zap request and comparing hash...</div>
+              <div>Loading…</div>
             </div>
 
             <div *ngIf="report">
               <span *ngIf="sampleLoaded" class="u-sample-badge">Sample data</span>
               <div class="alert" [ngClass]="report.is_valid_zap ? 'alert-success' : 'alert-danger'">
-                <div class="fw-bold">{{ report.is_valid_zap ? 'Authentic Zap Receipt Confirmed' : 'Verification Failed' }}</div>
+                <div class="fw-bold">{{ report.is_valid_zap ? 'Zap matches the invoice' : 'Zap does not match' }}</div>
                 <div class="small mt-1" *ngIf="report.is_valid_zap">
-                  Invoice description SHA-256 matches serialized zap request JSON.
+                  The invoice was made for this zap.
                 </div>
                 <div class="small mt-1" *ngIf="!report.is_valid_zap">
-                  Invoice description hash does not match zap request.
+                  The invoice was not made for this zap.
                 </div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Computed Digest</div>
+                <div class="text-muted small">Our hash</div>
                 <div class="font-monospace small text-break mt-1">{{ report.computed_hash }}</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Provided Invoice Hash</div>
+                <div class="text-muted small">Invoice hash</div>
                 <div class="font-monospace small text-break mt-1">{{ descriptionHash }}</div>
               </div>
 
               <div class="alert alert-info py-2 px-3 small m-0">
-                A valid zap receipt (kind 9735) must be published by the lightning node key declared in the LNURL metadata.
+                The receipt must also come from the receiver's Lightning service.
               </div>
             </div>
           </div>

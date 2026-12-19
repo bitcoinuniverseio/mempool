@@ -27,7 +27,7 @@ describe('Mining template consumer context and captured comparison', () => {
   });
   it('releases a stalled transport and restores explicit retry without changing the selected source', () => {
     vi.useFakeTimers(); const { page, overview, replacement } = setup();
-    try { vi.advanceTimersByTime(15000); expect(overview.observed).toBe(false); expect(page.loadingOverview).toBe(false); expect(page.overviewError).toMatch(/unavailable/); page.refresh(); replacement.next(fixture()); expect(page.overview).not.toBeNull(); } finally { page.ngOnDestroy(); vi.useRealTimers(); }
+    try { vi.advanceTimersByTime(15000); expect(overview.observed).toBe(false); expect(page.loadingOverview).toBe(false); expect(page.overviewError).toMatch(/Not available/); page.refresh(); replacement.next(fixture()); expect(page.overview).not.toBeNull(); } finally { page.ngOnDestroy(); vi.useRealTimers(); }
   });
   it('cancels pending old-context overview and clears observations on selected network change', () => {
     const { page, state, overview, api } = setup(); state.network = 'testnet4'; state.networkChanged$.next('testnet4'); overview.next(fixture());
@@ -35,11 +35,11 @@ describe('Mining template consumer context and captured comparison', () => {
   });
   it('clears prior differences before an actual failed replacement and exposes retryable failure', () => {
     const { page, overview, diff } = setup(); overview.next(fixture()); selected(page); page.activeDiff = delta(); page.compareActiveTemplates();
-    expect(page.activeDiff).toBeNull(); diff.error(new Error('native unavailable')); expect(page.loadingDiff).toBe(false); expect(page.diffError).toMatch(/unavailable|failed/i); page.ngOnDestroy();
+    expect(page.activeDiff).toBeNull(); diff.error(new Error('native unavailable')); expect(page.loadingDiff).toBe(false); expect(page.diffError).toMatch(/not available/i); page.ngOnDestroy();
   });
   it('rejects a response for a different pair instead of publishing its result', () => {
     const { page, overview, diff } = setup(); overview.next(fixture()); selected(page); page.compareActiveTemplates(); diff.next({ ...delta(), template_b_id: 'tmpl-core-3188-foreign' });
-    expect(page.activeDiff).toBeNull(); expect(page.diffError).toMatch(/match|identity/i); page.ngOnDestroy();
+    expect(page.activeDiff).toBeNull(); expect(page.diffError).toMatch(/Not available/); page.ngOnDestroy();
   });
   it('cancels comparison when selected inputs change', () => {
     const { page, overview, diff } = setup(); overview.next(fixture()); selected(page); page.compareActiveTemplates(); page.selectedTemplateB = 'tmpl-core-3188-1';
@@ -47,16 +47,16 @@ describe('Mining template consumer context and captured comparison', () => {
   });
   it('rejects malformed overview before rendering', () => {
     const { page, overview } = setup(); overview.next({ ...fixture(), sources: { forged: true } });
-    expect(page.overview).toBeNull(); expect(page.overviewError).toMatch(/shape|invalid|match|observations/i); page.ngOnDestroy();
+    expect(page.overview).toBeNull(); expect(page.overviewError).toMatch(/Not available/); page.ngOnDestroy();
   });
   it('preserves one-satoshi fees and native weight units without guessed monetary rounding', () => {
-    const { page } = setup(); expect(typeof page.formatFees).toBe('function'); expect(page.formatFees(1)).toBe('0.00000001 BTC'); expect(page.formatWeight(1)).toBe('1 WU (basis unavailable)'); expect(page.formatFees(null)).toBe('Not reported'); page.ngOnDestroy();
+    const { page } = setup(); expect(typeof page.formatFees).toBe('function'); expect(page.formatFees(1)).toBe('0.00000001 BTC'); expect(page.formatWeight(1)).toBe('1 WU (unverified)'); expect(page.formatFees(null)).toBe('Not reported'); page.ngOnDestroy();
   });
   it('uses the explicitly selected order once and rejects a different parent before I/O', () => {
     const { page, overview, api } = setup(); const value = fixture(); value.latest_templates.push({ ...value.latest_templates[0], template_id: 'tmpl-core-3188-3', prev_block_hash: 'c'.repeat(64), observation_context: { ...value.latest_templates[0].observation_context, checkpoint: { height: 3187, block_hash: 'c'.repeat(64) } } }); value.candidate_templates_count = 3;
     overview.next(value); page.selectedTemplateA = 'tmpl-core-3188-2'; page.selectedTemplateB = 'tmpl-core-3188-1'; page.compareActiveTemplates();
     expect(api.diffTemplates$).toHaveBeenCalledWith('tmpl-core-3188-2', 'tmpl-core-3188-1'); page.compareActiveTemplates(); expect(api.diffTemplates$).toHaveBeenCalledTimes(1);
-    page.invalidateDiff(); page.selectedTemplateB = 'tmpl-core-3188-3'; page.compareActiveTemplates(); expect(api.diffTemplates$).toHaveBeenCalledTimes(1); expect(page.diffError).toMatch(/parents/); page.ngOnDestroy();
+    page.invalidateDiff(); page.selectedTemplateB = 'tmpl-core-3188-3'; page.compareActiveTemplates(); expect(api.diffTemplates$).toHaveBeenCalledTimes(1); expect(page.diffError).toMatch(/different blocks/); page.ngOnDestroy();
   });
   it('recovers from a malformed overview with a fresh correctly shaped read and never auto-compares', () => {
     const { page, overview, replacement, api } = setup(); overview.next({ ...fixture(), sources_count: 99 }); expect(page.overview).toBeNull();
@@ -68,7 +68,7 @@ describe('Mining template consumer context and captured comparison', () => {
   });
   it('publishes a correctly captured difference and rejects inconsistent reported units on retry', () => {
     const { page, overview, diff } = setup(); overview.next(fixture()); selected(page); page.compareActiveTemplates(); diff.next(delta()); expect(page.activeDiff.template_a_id).toBe('tmpl-core-3188-1');
-    page.compareActiveTemplates(); diff.next({ ...delta(), fee_delta_sats: 0.5 }); expect(page.activeDiff).toBeNull(); expect(page.diffError).toMatch(/match/); page.ngOnDestroy();
+    page.compareActiveTemplates(); diff.next({ ...delta(), fee_delta_sats: 0.5 }); expect(page.activeDiff).toBeNull(); expect(page.diffError).toMatch(/Not available/); page.ngOnDestroy();
   });
   it('retains distinct configured versus active status and rejects unsafe numeric amounts', () => {
     const { page, overview } = setup(); const value = fixture(); value.sources[0].status = 'offline'; overview.next(value); expect(page.activeSourceCount).toBe(0); expect(page.overview.sources).toHaveLength(1);
@@ -79,7 +79,7 @@ describe('Mining template consumer context and captured comparison', () => {
 describe('Mining templates observed identity and weight boundaries', () => {
   it('rejects foreign configured and observed networks, then recovers a fresh selected-context read', () => {
     const { page, overview, replacement } = setup(); overview.next({ ...fixture(), configured_network: 'mainnet' }); expect(page.overview).toBeNull();
-    page.refresh(); const value = fixture(); value.latest_templates[0].observation_context.network = 'mainnet'; replacement.next(value); expect(page.overview).toBeNull(); expect(page.overviewError).toMatch(/invalid|match/); page.ngOnDestroy();
+    page.refresh(); const value = fixture(); value.latest_templates[0].observation_context.network = 'mainnet'; replacement.next(value); expect(page.overview).toBeNull(); expect(page.overviewError).toMatch(/Not available/); page.ngOnDestroy();
   });
   it('retains unbound legacy templates with unavailable numeric comparison instead of inventing context', () => {
     const { page, overview, diff } = setup(); const value: any = fixture(); value.current_observation_context = null; for (const t of value.latest_templates) { t.observation_context = null; }
@@ -88,11 +88,11 @@ describe('Mining templates observed identity and weight boundaries', () => {
   it('never converts projection estimate to measured transaction weight or measured weight delta', () => {
     const { page, overview, diff } = setup(); const value: any = fixture(); const source = { ...value.sources[0], source_id: 'src-mempool', name: 'Backend projection', source_type: 'mempool_projection' }; value.sources.push(source); value.sources_count++;
     Object.assign(value.latest_templates[1], { source_id: source.source_id, source_name: source.name, source_type: source.source_type, total_weight: null, estimated_weight: 400, weight_basis: 'vsize-derived-estimate', observation_context: { ...value.latest_templates[0].observation_context, provenance: 'backend-mempool-projection', input_core_template_id: null } });
-    overview.next(value); expect(page.overview).not.toBeNull(); expect(page.formatWeight(null,400,'vsize-derived-estimate')).toContain('estimate; measured weight unavailable'); selected(page); page.compareActiveTemplates(); diff.next({ ...delta(), observation_context_b: value.latest_templates[1].observation_context, weight_delta: null }); expect(page.activeDiff.weight_delta).toBeNull(); page.ngOnDestroy();
+    overview.next(value); expect(page.overview).not.toBeNull(); expect(page.formatWeight(null,400,'vsize-derived-estimate')).toContain('(estimated)'); selected(page); page.compareActiveTemplates(); diff.next({ ...delta(), observation_context_b: value.latest_templates[1].observation_context, weight_delta: null }); expect(page.activeDiff.weight_delta).toBeNull(); page.ngOnDestroy();
   });
   it('rejects changed observation identity in a response and falsely numeric incomparable deltas', () => {
     const { page, overview, diff } = setup(); const value = fixture(); value.latest_templates[1].observation_context.signet_challenge = '52'; overview.next(value); selected(page); page.compareActiveTemplates();
-    diff.next({ ...delta(), observation_context_b: value.latest_templates[1].observation_context, comparison_context: 'different-observed-context', fee_delta_sats: 0, weight_delta: 0 }); expect(page.activeDiff).toBeNull(); expect(page.diffError).toMatch(/match/); page.ngOnDestroy();
+    diff.next({ ...delta(), observation_context_b: value.latest_templates[1].observation_context, comparison_context: 'different-observed-context', fee_delta_sats: 0, weight_delta: 0 }); expect(page.activeDiff).toBeNull(); expect(page.diffError).toMatch(/Not available/); page.ngOnDestroy();
   });
   it('rejects truncated-ID and checkpoint-parent inconsistencies without publishing observations', () => {
     for (const change of [(v: any) => { v.latest_templates[0].txids_returned_count = 1; }, (v: any) => { v.latest_templates[0].observation_context.checkpoint.block_hash = 'f'.repeat(64); }]) {

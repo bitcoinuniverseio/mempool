@@ -24,21 +24,21 @@ import { rawTransactionId } from '../private-submission/submission-validation';
         </nav>
       </header>
       <section class="card p-4 mb-4">
-        <h2 class="h5">Simulation request</h2>
+        <h2 class="h5">Your test</h2>
         <label for="dlc-simulate-scenario">Scenario</label>
         <select id="dlc-simulate-scenario" class="form-select mb-3" [(ngModel)]="scenarioType" (ngModelChange)="edited()">
           <option value="settlement">Settlement</option><option value="oracle_outage">Oracle outage</option>
           <option value="conflicting_attestations">Conflicting attestations</option><option value="refund_timeout">Refund timeout</option><option value="reorg">Reorganization</option>
         </select>
-        <label for="dlc-simulate-contract">Existing simulator contract ID</label>
+        <label for="dlc-simulate-contract">Contract ID</label>
         <input id="dlc-simulate-contract" class="form-control mb-3" [(ngModel)]="contractId" (ngModelChange)="edited()" maxlength="128" />
         <label for="dlc-simulate-oracle">Oracle IDs (comma separated)</label>
         <input id="dlc-simulate-oracle" class="form-control mb-3" [(ngModel)]="selectedOracle" (ngModelChange)="edited()" maxlength="2048" />
         <label for="dlc-simulate-outcome">Outcome (optional)</label>
         <input id="dlc-simulate-outcome" class="form-control mb-3" [(ngModel)]="outcome" (ngModelChange)="edited()" maxlength="128" />
-        <button class="btn btn-primary" (click)="runSimulation()" [disabled]="simulating">Request Simulation</button>
+        <button class="btn btn-primary" (click)="runSimulation()" [disabled]="simulating">Run test</button>
       </section>
-      <p *ngIf="simulating" role="status">Waiting for the simulator…</p>
+      <p *ngIf="simulating" role="status">Loading…</p>
       <p *ngIf="error" role="alert" class="text-muted">{{ error }}</p>
       <section *ngIf="result" class="card p-4">
         <h2 class="h5">Reported simulation result</h2>
@@ -95,13 +95,13 @@ export class DlcSimulateComponent implements OnInit, OnDestroy {
           this.closingTxid = rawTransactionId(result.closing_tx_hex);
           this.result = result;
         } catch {
-          this.fundingTxid = null;this.closingTxid = null;this.error = 'The simulator returned incomplete or mismatched execution data.';
+          this.fundingTxid = null;this.closingTxid = null;this.error = 'Not available right now.';
         }
         this.cdr.markForCheck();
       },
       error: error => {
         this.simulating = false;
-        this.error = typeof error?.error?.error === 'string' ? error.error.error : 'The configured DLC simulator is unavailable.';
+        this.error = 'Not available right now.';
         this.cdr.markForCheck();
       },
     });

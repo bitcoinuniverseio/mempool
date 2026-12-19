@@ -13,7 +13,7 @@ export class UtxoSetComponent implements OnInit,OnDestroy {
  constructor(@Inject(UtxoEvidenceService) private api:UtxoEvidenceService,@Inject(SeoService) private seo:SeoService){this.seo.setTitle('Coin supply');}
  checkpointBtc(value:unknown):string{return typeof value==='string'&&/^(0|[1-9][0-9]{0,15})$/.test(value)&&BigInt(value)<=2100000000000000n?atomicToDisplay(value,8):'Not reported';}
  ngOnInit(){this.subscription=combineLatest([this.api.watch$('/api/v1/utxo-set/checkpoints'),this.api.watch$('/api/v1/utxo-set/distribution'),this.api.watch$('/api/v1/utxo-set/protocols'),this.api.watch$('/api/v1/utreexo/roots')]).subscribe(([checkpoints,distribution,protocol,utreexo])=>{
-  const parts=[checkpoints,distribution,protocol,utreexo],labels=['Core checkpoints','Complete cohort projection','Protocol-bearing indexes','Utreexo accumulator'];const unavailable=parts.flatMap((p,i)=>p.kind==='unavailable'?[labels[i]+': '+p.message]:[]);
+  const parts=[checkpoints,distribution,protocol,utreexo],labels=['Checkpoints','Groups','Protocols','Utreexo'];const unavailable=parts.flatMap((p,i)=>p.kind==='unavailable'?[labels[i]+': '+p.message]:[]);
   if(parts.every(p=>p.kind==='unavailable')){this.state.next({kind:'error',message:unavailable.join(' '),unavailable});return;}
   if(parts.every(p=>p.kind==='loading')){this.state.next({kind:'loading'});return;}
   const disclosures=parts.flatMap((p,i)=>p.kind==='available'&&p.message?[labels[i]+': '+p.message]:[]);

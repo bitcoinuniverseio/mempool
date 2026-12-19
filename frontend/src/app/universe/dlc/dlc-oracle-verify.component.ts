@@ -8,15 +8,15 @@ import { DlcApiService } from './dlc.service';
 import { ORACLE_SAMPLE } from './oracle-verification-sample';
 @Component({selector:'app-dlc-oracle-verify',standalone:true,imports:[CommonModule,FormsModule],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<section class="card p-4 my-4">
- <h2 class="h5">Verify Public Oracle Signatures</h2>
+ <h2 class="h5">Check an oracle</h2>
  <p class="small text-muted">Check that an oracle really signed an announcement and outcome.</p>
  <p class="small text-muted">Works with standard and older contract files.</p>
- <label for="dlc-announcement-json">Signed Announcement JSON</label>
+ <label for="dlc-announcement-json">Announcement</label>
  <textarea id="dlc-announcement-json" class="form-control font-monospace mb-3" rows="8" [(ngModel)]="announcementInput" (ngModelChange)="edited()" spellcheck="false"></textarea>
- <label for="dlc-attestation-json">Attestation JSON (uses the announcement above)</label>
+ <label for="dlc-attestation-json">Result (uses the announcement above)</label>
  <textarea id="dlc-attestation-json" class="form-control font-monospace mb-3" rows="6" [(ngModel)]="attestationInput" (ngModelChange)="edited()" spellcheck="false"></textarea>
- <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" (click)="verify('announcement')" [disabled]="busy">Verify Announcement</button><button class="btn btn-primary" (click)="verify('attestation')" [disabled]="busy">Verify Attestation</button><button class="btn btn-outline-secondary" (click)="loadSample()">Load Signed Sample</button></div>
- <p *ngIf="busy" role="status" class="mt-3">Checking signature and event binding…</p>
+ <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" (click)="verify('announcement')" [disabled]="busy">Check announcement</button><button class="btn btn-primary" (click)="verify('attestation')" [disabled]="busy">Check result</button><button class="btn btn-outline-secondary" (click)="loadSample()">Try an example</button></div>
+ <p *ngIf="busy" role="status" class="mt-3">Checking…</p>
  <p *ngIf="error" role="alert" class="text-muted mt-3">{{ error }}</p>
  <div *ngIf="result" class="alert mt-3" [ngClass]="result.verified === true ? 'alert-success' : 'alert-danger'" role="status">
  <strong>{{ result.verified === true ? 'Signature verification passed' : 'Signature verification failed' }}</strong>
@@ -42,7 +42,7 @@ export class DlcOracleVerifyComponent implements OnInit,OnDestroy {
    let request;
    if(kind==='announcement')request=this.api.verifyAnnouncement$(announcement);
    else {const attestation=JSON.parse(this.attestationInput);if(!attestation||typeof attestation!=='object'||Array.isArray(attestation)||attestation.announcement!==undefined)throw new Error('Enter attestation fields only; the signed announcement is supplied separately above.');request=this.api.verifyAttestation$({...attestation,announcement});}
-   this.request=request.subscribe({next:result=>{if(generation===this.generation){if(!result||typeof result.verified!=='boolean'||!Array.isArray(result.errors)||!result.errors.every((error:unknown)=>typeof error==='string')||result.verified===true&&result.errors.length){this.error='The oracle verifier returned incomplete evidence.';}else{this.result=result;}this.busy=false;this.cdr.markForCheck();}},error:err=>{if(generation===this.generation){this.error=typeof err.error?.error==='string'?err.error.error:'Oracle verification service unavailable.';this.busy=false;this.cdr.markForCheck();}}});
+   this.request=request.subscribe({next:result=>{if(generation===this.generation){if(!result||typeof result.verified!=='boolean'||!Array.isArray(result.errors)||!result.errors.every((error:unknown)=>typeof error==='string')||result.verified===true&&result.errors.length){this.error='Not available right now. Result incomplete.';}else{this.result=result;}this.busy=false;this.cdr.markForCheck();}},error:err=>{if(generation===this.generation){this.error='Not available right now.';this.busy=false;this.cdr.markForCheck();}}});
   }catch(error){this.error=error instanceof Error?error.message:'Malformed JSON.';this.busy=false;}
  }
  ngOnDestroy():void{this.edited();this.networkSubscription?.unsubscribe();}

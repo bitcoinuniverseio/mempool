@@ -23,8 +23,8 @@ export function sameTemplateContext(a: TemplateObservationContext | null, b: Tem
   return !!a && !!b && a.network === b.network && a.genesis_hash === b.genesis_hash && a.block_one_hash === b.block_one_hash && a.signet_challenge === b.signet_challenge && a.checkpoint.height === b.checkpoint.height && a.checkpoint.block_hash === b.checkpoint.block_hash;
 }
 export function templateWeight(value: unknown, estimate: unknown, basis: unknown): string {
-  if (basis === 'vsize-derived-estimate') { return value === null && safeQuantity(estimate) ? `${estimate} WU (vsize-derived estimate; measured weight unavailable)` : 'Not reported'; }
-  if (basis === undefined || basis === null) { return safeQuantity(value) ? `${value} WU (basis unavailable)` : 'Not reported'; }
+  if (basis === 'vsize-derived-estimate') { return value === null && safeQuantity(estimate) ? `${estimate} WU (estimated)` : 'Not reported'; }
+  if (basis === undefined || basis === null) { return safeQuantity(value) ? `${value} WU (unverified)` : 'Not reported'; }
   return basis === 'core-transaction-weights' && safeQuantity(value) && (estimate === null || estimate === undefined) ? `${value} WU` : 'Not reported';
 }
 

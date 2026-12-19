@@ -7,24 +7,21 @@
     </nav>
     <h1>Taproot Assets</h1>
     <p class="summary">
-      Browse Taproot Assets and check an asset proof.
+      Tokens on Bitcoin. Check an asset proof.
     </p>
   </header>
 
   <nav class="nav-tabs">
-    <a [routerLink]="['/taproot-assets' | relativeUrl]" class="active">Assets & Groups</a>
-    <a [routerLink]="['/lightning/offers' | relativeUrl]">Lightning BOLT12 & RFQ</a>
+    <a [routerLink]="['/taproot-assets' | relativeUrl]" class="active">Assets</a>
+    <a [routerLink]="['/lightning/offers' | relativeUrl]">Offers</a>
   </nav>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Reading Taproot Universe directory...</p>
+      <p>Loading…</p>
     </div>
 
-    <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Taproot Assets Error</h2>
-      <p>Could not retrieve Taproot Assets from the Universe directory server.</p>
-    </div>
+    <p *ngIf="vm.kind === 'error'" class="text-muted" role="status">Not available right now.</p>
 
     <!-- Detail View -->
     <ng-container *ngIf="vm.kind === 'detail' && vm.selected">
@@ -32,29 +29,29 @@
         <h2>{{ vm.selected.name }}</h2>
         <div class="metrics-grid">
           <div class="metric-card">
-            <span class="metric-label">Asset Type</span>
+            <span class="metric-label">Type</span>
             <span class="metric-value">{{ vm.selected.assetType | uppercase }}</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">Total Amount</span>
+            <span class="metric-label">Amount</span>
             <span class="metric-value">{{ vm.selected.totalAmountAtomic }}</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">Genesis Block</span>
+            <span class="metric-label">Created at</span>
             <span class="metric-value">{{ vm.selected.genesisHeight === null ? 'not in this proof' : '#' + vm.selected.genesisHeight }}</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">Proof File</span>
+            <span class="metric-label">Proof</span>
             <span class="metric-value">Not retrieved</span>
           </div>
         </div>
 
         <div style="margin-top: 1rem;">
           <p><strong>Asset ID:</strong> <span class="mono">{{ vm.selected.assetId }}</span></p>
-          <p *ngIf="vm.selected.groupKey"><strong>Group Key:</strong> <span class="mono">{{ vm.selected.groupKey }}</span></p>
-          <p><strong>Anchor Txid:</strong> <span class="mono"><a [routerLink]="['/tx' | relativeUrl, vm.selected.anchorTxid]">{{ vm.selected.anchorTxid }}</a></span></p>
-          <p><strong>Genesis Outpoint:</strong> <span class="mono">{{ vm.selected.genesisPoint }}</span></p>
-          <p><strong>Script Key:</strong> <span class="mono">{{ vm.selected.scriptKey }}</span></p>
+          <p *ngIf="vm.selected.groupKey"><strong>Group key:</strong> <span class="mono">{{ vm.selected.groupKey }}</span></p>
+          <p><strong>Anchor transaction:</strong> <span class="mono"><a [routerLink]="['/tx' | relativeUrl, vm.selected.anchorTxid]">{{ vm.selected.anchorTxid }}</a></span></p>
+          <p><strong>First output:</strong> <span class="mono">{{ vm.selected.genesisPoint }}</span></p>
+          <p><strong>Script key:</strong> <span class="mono">{{ vm.selected.scriptKey }}</span></p>
         </div>
       </section>
     </ng-container>
@@ -62,16 +59,16 @@
     <!-- List View -->
     <ng-container *ngIf="vm.kind === 'ready' && vm.assets">
       <section class="panel">
-        <h2>Active Taproot Assets</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Active Taproot Assets, scroll horizontally">
+        <h2>Assets</h2>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Assets, scroll horizontally">
 <table class="data-table">
           <thead>
             <tr>
-              <th>Asset Name</th>
+              <th>Name</th>
               <th>Type</th>
-              <th>Total Amount</th>
-              <th>Genesis Height</th>
-              <th>Anchor Txid</th>
+              <th>Amount</th>
+              <th>Created at</th>
+              <th>Anchor</th>
               <th>Proof</th>
             </tr>
           </thead>
@@ -90,15 +87,15 @@
       </section>
 
       <section class="panel" *ngIf="vm.groups?.length">
-        <h2>Asset Groups & Tranches</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Asset Groups &amp; Tranches, scroll horizontally">
+        <h2>Groups</h2>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Groups, scroll horizontally">
 <table class="data-table">
           <thead>
             <tr>
-              <th>Group Name</th>
-              <th>Group Key</th>
-              <th>Total Assets Count</th>
-              <th>Circulating Supply</th>
+              <th>Name</th>
+              <th>Key</th>
+              <th>Assets</th>
+              <th>Supply</th>
             </tr>
           </thead>
           <tbody>
@@ -115,18 +112,18 @@
     </ng-container>
   </ng-container>
   <section class="panel">
-    <h2>Verify a supplied proof</h2>
+    <h2>Check a proof</h2>
     <p>Your proof file is sent to our server to check.</p>
     <label for="taprootProofAsset">Asset ID</label>
     <input id="taprootProofAsset" class="form-control" [(ngModel)]="proofAssetId" (ngModelChange)="invalidateProof()" maxlength="64" />
     <label for="taprootProofData">Proof file (base64)</label>
     <textarea id="taprootProofData" class="form-control" [(ngModel)]="proofData" (ngModelChange)="invalidateProof()" maxlength="1048576" rows="5"></textarea>
     <ng-container *ngIf="proofState | async as proof">
-      <button class="btn btn-primary mt-3" (click)="verifyProof()" [disabled]="proof.kind === 'loading'">Verify with owned source</button>
-      <p *ngIf="proof.kind === 'loading'" role="status">Checking proof and Bitcoin anchor...</p>
+      <button class="btn btn-primary mt-3" (click)="verifyProof()" [disabled]="proof.kind === 'loading'">Check proof</button>
+      <p *ngIf="proof.kind === 'loading'" role="status">Loading…</p>
       <div *ngIf="proof.kind !== 'idle' && proof.kind !== 'loading'" class="mt-3" role="status">
-        <h3 [class.text-success]="proof.kind === 'valid'">{{ proof.kind === 'valid' ? 'Proof and anchor verified' : proof.kind === 'invalid' ? 'Proof not valid' : 'Verification unavailable' }}</h3>
-        <p>{{ proof.message }}</p>
+        <h3 [class.text-success]="proof.kind === 'valid'">{{ proof.kind === 'valid' ? 'Proof is valid' : proof.kind === 'invalid' ? 'Proof is not valid' : 'Not available right now.' }}</h3>
+        <p *ngIf="proof.kind === 'invalid'">{{ proof.message }}</p>
         <pre *ngIf="proof.result" class="text-wrap text-break">{{ proof.result | json }}</pre>
       </div>
     </ng-container>

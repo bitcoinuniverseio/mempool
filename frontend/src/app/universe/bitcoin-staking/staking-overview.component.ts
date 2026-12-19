@@ -25,19 +25,19 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           Bitcoin staked with Babylon, its providers and penalties.
         </p>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/protocols/bitcoin-staking' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/delegations' | relativeUrl">Delegations</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Finality Providers</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/parameters' | relativeUrl">Parameters</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl">Slashing Evidence</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">PoS Reconciliation</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Providers</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/parameters' | relativeUrl">Settings</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl">Penalties</a>
+          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">Cross-check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading Bitcoin staking overview...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="status">
@@ -47,40 +47,40 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Active Staked Bitcoin</div>
+            <div class="text-muted small">Staked</div>
             <div class="fs-4 fw-bold mt-1 text-success">{{ overview.total_staked_sat ?? 'Unknown' }} sats</div>
-            <div class="small text-muted mt-1">{{ overview.total_active_delegations }} active delegations</div>
+            <div class="small text-muted mt-1">{{ overview.total_active_delegations }} active stakes</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Finality Providers</div>
+            <div class="text-muted small">Providers</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.total_finality_providers }}</div>
-            <div class="small text-muted mt-1">Staking consensus validators</div>
+            <div class="small text-muted mt-1">Validators</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Slashed Providers</div>
+            <div class="text-muted small">Penalized</div>
             <div class="fs-4 fw-bold mt-1" [ngClass]="overview.slashed_providers_count > 0 ? 'text-danger' : 'text-success'">
               {{ overview.slashed_providers_count }}
             </div>
-            <div class="small text-muted mt-1">Provider-reported slashing count</div>
+            <div class="small text-muted mt-1">As reported</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Slashing Proofs</div>
+            <div class="text-muted small">Penalty proofs</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.recent_slashing_evidences_count }}</div>
-            <div class="small text-muted mt-1">Dual-signature evidence records</div>
+            <div class="small text-muted mt-1">Records</div>
           </div>
         </div>
 
         <div class="col-12 col-lg-8">
           <div class="card p-4 bg-body-tertiary border h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h5 m-0">Delegation Lifecycle States (18 States Tracked)</h2>
-              <a [routerLink]="'/protocols/bitcoin-staking/delegations' | relativeUrl" class="small text-decoration-none">Inspect Delegations &rarr;</a>
+              <h2 class="h5 m-0">Stakes by status</h2>
+              <a [routerLink]="'/protocols/bitcoin-staking/delegations' | relativeUrl" class="small text-decoration-none">View stakes &rarr;</a>
             </div>
             <div class="row g-2">
               <div *ngFor="let state of delegationStates" class="col-6 col-md-4">
@@ -95,16 +95,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Cryptographic Architecture</h2>
-            <div class="alert alert-info py-2 px-3 small mb-3">
-              Self-Custodial Proof-of-Stake Security:
-            </div>
+            <h2 class="h5 mb-3">How it works</h2>
             <p class="small text-muted mb-0">
-              Bitcoin staking locks BTC in pure Bitcoin script trees (timelock path, unbonding path, and covenant-governed slashing burn path). Stakers never bridge funds to wrapped tokens or third-party custody.
+              Bitcoin stays locked in your own Bitcoin script. It is not bridged.
             </p>
             <div class="mt-3">
               <a [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl" class="btn btn-outline-danger btn-sm w-100">
-                Inspect EOTS Slashing Evidence &rarr;
+                Check a penalty proof &rarr;
               </a>
             </div>
           </div>
@@ -153,7 +150,7 @@ export class StakingOverviewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.sub = observeStaking(this.stakingApi.networkChanges$, () => {this.overview = null;this.loading=true;this.error=null;this.cdr.markForCheck();},
       () => this.stakingApi.getOverview$(), data => {this.overview=data;this.loading=false;this.cdr.markForCheck();},
-      err => {this.overview=null;this.error=err?.error?.error || err?.message || loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
+      err => {this.overview=null;this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
   }
 
   ngOnDestroy(): void {

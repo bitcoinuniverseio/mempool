@@ -24,7 +24,7 @@ describe('Bitcoin staking pages when the indexer is absent', () => {
     component.ngOnInit();
     expect(component.loading).toBe(false);
     expect(component.result).toBeNull();
-    expect(component.error).toContain('not connected');
+    expect(component.error).toBe('Not available right now.');
   });
 
   it('surfaces an absent evidence source instead of an empty evidence list', () => {
@@ -40,6 +40,6 @@ describe('Bitcoin staking pages when the indexer is absent', () => {
     const component = new StakingOverviewComponent(api, cdr);
     component.ngOnInit();
     expect(component.overview).toBeNull();
-    expect(component.error).toContain('not connected');
+    expect(component.error).toBe('Not available right now.');
   });
 });

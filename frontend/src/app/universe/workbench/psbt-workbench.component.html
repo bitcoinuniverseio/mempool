@@ -2,7 +2,7 @@
   <header class="page-head">
     <h1 i18n="workbench.psbt.heading">PSBT workbench</h1>
     <p class="lede" i18n="workbench.psbt.lede">
-      Read an unsigned transaction field by field, right in your browser.
+      Read a PSBT, field by field.
     </p>
   </header>
 
@@ -226,7 +226,7 @@
     </section>
 
     <section class="derivations" *ngIf="derivations.length">
-      <h2 i18n="workbench.psbt.derivation-heading">Which keys the file says must sign</h2>
+      <h2 i18n="workbench.psbt.derivation-heading">Who must sign</h2>
       <p class="field-help" i18n="workbench.psbt.derivation-note">
         A fingerprint and a path name a wallet and a position within it. They
         cannot produce the key, and nothing here tries to.
@@ -281,7 +281,7 @@
     </section>
 
     <section class="sighash" *ngIf="p.sighashFindings.length">
-      <h2 i18n="workbench.psbt.sighash-heading">What each signature would commit to</h2>
+      <h2 i18n="workbench.psbt.sighash-heading">What signatures cover</h2>
       <ul class="findings">
         <li *ngFor="let finding of p.sighashFindings" [attr.data-permissive]="finding.permissive">
           <span class="finding-head">
@@ -296,7 +296,7 @@
     </section>
 
     <section class="unrecognised" *ngIf="p.unknownRecords.length || p.proprietaryRecords.length">
-      <h2 i18n="workbench.psbt.unrecognised-heading">Fields this explorer does not define</h2>
+      <h2 i18n="workbench.psbt.unrecognised-heading">Unknown fields</h2>
       <p *ngIf="p.proprietaryRecords.length" i18n="workbench.psbt.proprietary-note">
         {{ p.proprietaryRecords.length }} proprietary records. The
         specification reserves these for other tools, so their meaning belongs
@@ -349,7 +349,7 @@
     </section>
 
     <section class="diff" *ngIf="diff as entries">
-      <h2 i18n="workbench.psbt.diff-heading">What changed between the two files</h2>
+      <h2 i18n="workbench.psbt.diff-heading">Changes</h2>
       <p *ngIf="!entries.length" i18n="workbench.psbt.diff-empty">
         The two files carry exactly the same records. Nothing was added,
         removed, or altered.
@@ -393,7 +393,7 @@
   </ng-container>
 
   <section class="boundary">
-    <h2 i18n="workbench.psbt.boundary-heading">What this page will not do</h2>
+    <h2 i18n="workbench.psbt.boundary-heading">Limits</h2>
     <ul>
       <li i18n="workbench.psbt.boundary-sign">It cannot sign.</li>
       <li i18n="workbench.psbt.boundary-network">

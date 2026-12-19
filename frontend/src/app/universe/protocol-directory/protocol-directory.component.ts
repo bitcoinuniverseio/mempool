@@ -79,7 +79,7 @@ export class ProtocolDirectoryComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.seoService.setTitle('Universe Protocols');
+    this.seoService.setTitle('Protocols');
     // The registry is the page; the live source snapshot only annotates it, so
     // a failing snapshot must not blank out the directory.
     //

@@ -25,13 +25,9 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
           <h1 class="m-0">Vault designer</h1>
-          <span class="badge bg-primary"
-            >Interactive Covenant Architecture</span
-          >
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Configure custody parameters, time-delayed withdrawal stages, and
-          emergency recovery clawback paths.
+          Set the keys and wait time for a vault.
         </p>
 
         <!-- Navigation Tabs -->
@@ -39,43 +35,43 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
           class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle"
         >
           <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl"
-            >Consensus Proposals</a
+            >Proposals</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/consensus/compare' | relativeUrl"
-            >Compare Matrix</a
+            >Compare</a
           >
           <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-            >Vaults Overview</a
+            >Vaults</a
           >
           <a
             class="nav-link active"
             [routerLink]="'/labs/vaults/designer' | relativeUrl"
-            >Vault Designer</a
+            >Designer</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal:targetBip,ctv:templateHash}"
-            >Covenant Simulator</a
+            >Simulator</a
           >
         </nav>
       </header>
 
       <!-- Designer Form -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Custody Parameters <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
+        <h2 class="h5 mb-3">Settings <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
         <form (ngSubmit)="compileVault()" #designForm="ngForm">
           <div class="row g-3">
             <div class="col-12 col-md-6">
               <label for="hotKey" class="form-label small text-muted"
-                >Hot Operating Key (Unvault Trigger)</label
+                >Everyday key</label
               >
               <input
                 id="hotKey"
                 type="text"
                 class="form-control font-monospace"
-                placeholder="02... (Compressed Public Key)"
+                placeholder="02... public key"
                 [(ngModel)]="hotKey"
                 (ngModelChange)="edited()"
                 name="hotKey"
@@ -84,13 +80,13 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
             </div>
             <div class="col-12 col-md-6">
               <label for="coldKey" class="form-label small text-muted"
-                >Cold Emergency Key (Clawback Destination)</label
+                >Backup key</label
               >
               <input
                 id="coldKey"
                 type="text"
                 class="form-control font-monospace"
-                placeholder="03... (Compressed Public Key)"
+                placeholder="03... public key"
                 [(ngModel)]="coldKey"
                 (ngModelChange)="edited()"
                 name="coldKey"
@@ -99,7 +95,7 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
             </div>
             <div class="col-12 col-md-6">
               <label for="delayBlocks" class="form-label small text-muted"
-                >Challenge Timelock Delay (Blocks)</label
+                >Wait time (blocks)</label
               >
               <input
                 id="delayBlocks"
@@ -113,13 +109,12 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
                 required
               />
               <div class="small text-muted mt-1">
-                Approx. {{ ((delayBlocks * 10) / 60).toFixed(1) }} hours at
-                10-minute block interval
+                About {{ ((delayBlocks * 10) / 60).toFixed(1) }} hours
               </div>
             </div>
             <div class="col-12 col-md-6">
               <label for="targetBip" class="form-label small text-muted"
-                >Target Covenant Primitive</label
+                >Proposal</label
               >
               <select
                 id="targetBip"
@@ -140,7 +135,7 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
           </div>
 
           <label for="vault-template-hash"
-            >Exact unvault transaction CTV hash</label
+            >Withdrawal template hash</label
           ><input
             id="vault-template-hash"
             name="templateHash"
@@ -157,14 +152,14 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
               class="btn btn-outline-secondary"
               (click)="loadDemoKeys()"
             >
-              Load Demo Keys
+              Use demo keys
             </button>
             <button
               type="submit"
               class="btn btn-primary px-4"
               [disabled]="!hotKey || !coldKey"
             >
-              Compile State Machine
+              Build vault
             </button>
           </div>
         </form>
@@ -172,50 +167,49 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
 
       <!-- State Machine Diagram & Details -->
       <div *ngIf="compiled" class="card p-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Vault script templates constructed <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
+        <h2 class="h5 mb-3">Vault scripts <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
         <p>{{ scripts?.scope }}</p>
-        <h3 class="h6">Initial witness script</h3>
+        <h3 class="h6">Vault script</h3>
         <p class="font-monospace text-break">{{ scripts?.vaultScript }}</p>
-        <h3 class="h6">Unvault witness script</h3>
+        <h3 class="h6">Withdrawal script</h3>
         <p class="font-monospace text-break">{{ scripts?.unvaultScript }}</p>
         <p>
-          The following diagram describes intended branches; it does not certify
-          a funded vault.
+          How funds move. This is a plan, not a funded vault.
         </p>
 
         <div class="row g-3 mb-4 text-center">
           <div class="col-12 col-md-4">
             <div class="p-3 border rounded bg-body h-100">
-              <div class="badge bg-primary mb-2">State 1: Vaulted</div>
+              <div class="badge bg-primary mb-2">1. Locked</div>
               <div class="small fw-semibold">
-                Balance Locked at Cold Address
+                Funds locked
               </div>
               <div class="small text-muted mt-1">
-                Spends restricted by covenant script to unvaulting trigger.
+                Can only start a withdrawal.
               </div>
             </div>
           </div>
           <div class="col-12 col-md-4">
             <div class="p-3 border rounded bg-body h-100">
               <div class="badge bg-warning text-dark mb-2">
-                State 2: Unvaulting (Pending)
+                2. Waiting
               </div>
               <div class="small fw-semibold">
-                {{ delayBlocks }} Blocks Challenge Window
+                {{ delayBlocks }} block wait
               </div>
               <div class="small text-muted mt-1">
-                Hot key initiated withdrawal. Emergency clawback can cancel.
+                Withdrawal started. The backup key can cancel it.
               </div>
             </div>
           </div>
           <div class="col-12 col-md-4">
             <div class="p-3 border rounded bg-body h-100">
               <div class="badge bg-success mb-2">
-                State 3: Settled or Recovered
+                3. Done
               </div>
-              <div class="small fw-semibold">Settled or Cold Recovery</div>
+              <div class="small fw-semibold">Paid out or recovered</div>
               <div class="small text-muted mt-1">
-                Either CSV expires to destination or cold key recovers balance.
+                Funds go out after the wait, or the backup key takes them back.
               </div>
             </div>
           </div>
@@ -226,7 +220,7 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
             [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal:targetBip,ctv:templateHash}"
             class="btn btn-primary"
           >
-            Test in Covenant Simulator &rarr;
+            Test it &rarr;
           </a>
         </div>
       </div>
@@ -240,8 +234,8 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
         border-radius: 0.375rem;
       }
       .nav-link.active {
-        background-color: var(--bs-primary, #f7931a);
-        color: #fff;
+        background-color: var(--u-brand);
+        color: var(--u-brand-contrast);
       }
     `,
   ],

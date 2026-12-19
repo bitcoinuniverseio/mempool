@@ -11,7 +11,7 @@
 
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
   <p class="loading" role="status" *ngIf="loading && !overview" i18n="node.overview.loading">
-    Asking the node about itself…
+    Loading…
   </p>
 
   <ng-container *ngIf="overview as node">
@@ -20,13 +20,12 @@
     </p>
 
     <p class="answered" *ngIf="answered.ready < answered.total" i18n="node.overview.partial">
-      {{ answered.ready }} of {{ answered.total }} sections answered. The rest
-      say below why they did not, rather than showing nothing.
+      {{ answered.ready }} of {{ answered.total }} sections loaded.
     </p>
 
     <section class="identity" *ngIf="node.network as network">
       <h2 i18n="node.overview.identity-heading">What it is</h2>
-      <p class="section-down" *ngIf="network.state !== 'ready'">{{ network.reason }}</p>
+      <p class="section-down" *ngIf="network.state !== 'ready'">Not available right now.</p>
       <dl class="facts" *ngIf="network.data as info">
         <div>
           <dt i18n="node.overview.fact-client">Client</dt>
@@ -52,7 +51,7 @@
 
     <section class="chain" *ngIf="node.chain as chainSection">
       <h2 i18n="node.overview.chain-heading">Where it has got to</h2>
-      <p class="section-down" *ngIf="chainSection.state !== 'ready'">{{ chainSection.reason }}</p>
+      <p class="section-down" *ngIf="chainSection.state !== 'ready'">Not available right now.</p>
       <dl class="facts" *ngIf="chainSection.data as info">
         <div>
           <dt i18n="node.overview.fact-chain">Chain</dt>
@@ -89,7 +88,7 @@
 
     <section class="indexes" *ngIf="node.indexes as indexSection">
       <h2 i18n="node.overview.indexes-heading">What it indexes</h2>
-      <p class="section-down" *ngIf="indexSection.state !== 'ready'">{{ indexSection.reason }}</p>
+      <p class="section-down" *ngIf="indexSection.state !== 'ready'">Not available right now.</p>
       <ng-container *ngIf="indexSection.data as indexes">
         <p *ngIf="!indexes.length" class="unnamed" i18n="node.overview.no-indexes">
           It keeps no optional index. Anything that needs one is served from
@@ -122,7 +121,7 @@
 
     <section class="policy" *ngIf="node.mempool as mempoolSection">
       <h2 i18n="node.overview.policy-heading">What it will accept</h2>
-      <p class="section-down" *ngIf="mempoolSection.state !== 'ready'">{{ mempoolSection.reason }}</p>
+      <p class="section-down" *ngIf="mempoolSection.state !== 'ready'">Not available right now.</p>
       <ng-container *ngIf="mempoolSection.data as info">
         <ul class="policy-lines">
           <li *ngFor="let line of policy; trackBy: trackByIndex">{{ line }}</li>
@@ -147,7 +146,7 @@
 
     <section class="peers" *ngIf="node.peers as peerSection">
       <h2 i18n="node.overview.peers-heading">How it is connected</h2>
-      <p class="section-down" *ngIf="peerSection.state !== 'ready'">{{ peerSection.reason }}</p>
+      <p class="section-down" *ngIf="peerSection.state !== 'ready'">Not available right now.</p>
       <ng-container *ngIf="peerSection.data as info">
         <p class="warning" *ngIf="balance?.noOutbound" role="alert" i18n="node.overview.no-outbound">
           This node has no outbound connections. Whatever its inbound count
@@ -220,7 +219,7 @@
     </section>
 
     <p class="observed" i18n="node.overview.observed">
-      Observed at {{ node.observedAt }}. This page reloads every 15 seconds.
+      Updated {{ node.observedAt }}. Refreshes every 15 seconds.
     </p>
   </ng-container>
 

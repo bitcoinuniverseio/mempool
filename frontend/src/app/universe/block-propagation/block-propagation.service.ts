@@ -36,7 +36,7 @@ function checked<T>(value: unknown, check: (v: any) => boolean): T {
 }
 export function branchVerdict(record: ForkRaceRecord, branch: ForkRaceBranch): string {
   if (record.resolution_status === 'resolved_to_most_work' && record.winning_tip_hash === branch.tip_block_hash
-    && !['invalid_branch', 'valid_stale_branch'].includes(branch.status)) return 'Source-reported winning tip';
+    && !['invalid_branch', 'valid_stale_branch'].includes(branch.status)) return 'Winner';
   return branch.status.replace(/_/g, ' ');
 }
 

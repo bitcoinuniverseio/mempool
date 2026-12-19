@@ -9,9 +9,9 @@
 
   <ng-container *ngIf="vm$ | async as vm">
     <div class="state-card loading" role="status" *ngIf="vm.kind === 'loading'">
-      <span class="spinner" aria-hidden="true"></span><span>Loading</span>
+      <span class="spinner" aria-hidden="true"></span><span>Loading…</span>
     </div>
-    <div class="state-card error" role="alert" *ngIf="vm.kind === 'error'">{{ vm.message || 'Live data is unavailable right now.' }}</div>
+    <div class="state-card error" role="alert" *ngIf="vm.kind === 'error'">Live data is not available right now.</div>
 
     <section class="panel live" *ngIf="vm.kind === 'ready'">
       <div class="result-head">

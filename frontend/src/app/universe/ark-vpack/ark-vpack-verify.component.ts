@@ -29,12 +29,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </header>
 
       <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Anchor Outpoint Verification</h5>
+        <h5 class="mb-3">Anchor output</h5>
         <label for="ark-anchor">Anchor outpoint</label>
         <input id="ark-anchor" type="text" class="form-control font-monospace mb-3" placeholder="txid:vout" [(ngModel)]="outpoint" (ngModelChange)="invalidate()">
-        <label for="ark-descriptor">Expected public descriptor (optional)</label>
+        <label for="ark-descriptor">Expected descriptor (optional)</label>
         <textarea id="ark-descriptor" class="form-control font-monospace mb-3" [(ngModel)]="descriptor" (ngModelChange)="invalidate()" placeholder="tr(public-key,...) or wsh(...)"></textarea>
-        <button class="btn btn-primary" [disabled]="loading || !outpoint.trim()" (click)="verify()">{{ loading ? 'Reading owned source…' : 'Check On-Chain Status' }}</button>
+        <button class="btn btn-primary" [disabled]="loading || !outpoint.trim()" (click)="verify()">{{ loading ? 'Checking…' : 'Check on chain' }}</button>
         <div *ngIf="error" class="text-muted mt-3" role="alert">{{ error }}</div>
         <section *ngIf="result" class="mt-3" aria-live="polite">
           <h6>Observed output: {{ result.spend_status }}</h6>
@@ -82,12 +82,12 @@ export class ArkVpackVerifyComponent implements OnDestroy {
       if (!current()) { return; }
       if (result?.source?.network !== network || result?.anchor_outpoint?.toLowerCase() !== outpoint.toLowerCase() || !/^[0-9a-f]{64}$/.test(result?.source?.block_hash || '') || !['unspent', 'spent', 'unknown', 'invalid-output'].includes(result.spend_status)
         || !Array.isArray(result.errors) || typeof result.verification_scope !== 'string') {
-        this.error = 'The anchor source returned invalid evidence.';
+        this.error = 'Not available right now.';
       } else { this.result = result; }
       this.loading = false; this.cd.markForCheck();
     }, error: response => {
       if (!current()) { return; }
-      this.error = response.error?.error || 'The owned anchor source is unavailable.';
+      this.error = 'Not available right now.';
       this.loading = false; this.cd.markForCheck();
     } });
   }

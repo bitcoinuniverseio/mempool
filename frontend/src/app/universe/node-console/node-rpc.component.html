@@ -10,8 +10,8 @@
   </header>
 
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="text-muted small" *ngIf="!hasOwnerKey">Running a method needs a <a class="text-decoration-underline" [routerLink]="'/developers' | relativeUrl">developer key</a>.</p>
-  <p class="loading" role="status" *ngIf="loading" i18n="node.rpc.loading">Fetching the list…</p>
+  <p class="text-muted small" *ngIf="!hasOwnerKey">Running a method needs an <a class="text-decoration-underline" [routerLink]="'/developers' | relativeUrl">API key</a>.</p>
+  <p class="loading" role="status" *ngIf="loading" i18n="node.rpc.loading">Loading…</p>
 
   <p class="note" *ngIf="note">{{ note }}</p>
 

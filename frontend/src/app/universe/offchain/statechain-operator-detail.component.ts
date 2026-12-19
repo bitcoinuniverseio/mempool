@@ -15,7 +15,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <header class="page-header mb-4">
         <div class="mb-2">
           <a [routerLink]="'/offchain/statechains/operators' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back to Operators
+            &larr; Operators
           </a>
         </div>
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2" *ngIf="operator">
@@ -31,72 +31,69 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading operator details...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && operator" class="row g-4">
         <div class="col-12 col-lg-7">
           <div class="card p-4 bg-body-tertiary border mb-4">
-            <h2 class="h5 mb-3">Operator Endpoints & Connectivity</h2>
+            <h2 class="h5 mb-3">Connection</h2>
             <dl class="row mb-0">
-              <dt class="col-sm-4 text-muted">Operator Key</dt>
+              <dt class="col-sm-4 text-muted">Key</dt>
               <dd class="col-sm-8 font-monospace small text-break">{{ operator.operator_public_key }}</dd>
 
-              <dt class="col-sm-4 text-muted">Clearnet Endpoint</dt>
+              <dt class="col-sm-4 text-muted">Web address</dt>
               <dd class="col-sm-8 font-monospace small text-break">{{ endpoint('clearnet') }}</dd>
 
-              <dt class="col-sm-4 text-muted">Onion Service</dt>
+              <dt class="col-sm-4 text-muted">Onion address</dt>
               <dd class="col-sm-8 font-monospace small text-break">{{ endpoint('tor_onion') }}</dd>
 
               <dt class="col-sm-4 text-muted">Protocol</dt>
               <dd class="col-sm-8"><span class="badge bg-secondary">{{ operator.protocol }}</span></dd>
 
-              <dt class="col-sm-4 text-muted">Supported Versions</dt>
+              <dt class="col-sm-4 text-muted">Versions</dt>
               <dd class="col-sm-8 font-monospace small">{{ supportedVersions() }}</dd>
 
-              <dt class="col-sm-4 text-muted">Last Successful Probe</dt>
+              <dt class="col-sm-4 text-muted">Last seen</dt>
               <dd class="col-sm-8 small">Not reported</dd>
             </dl>
           </div>
 
           <div class="card p-4 bg-body-tertiary border">
-            <h2 class="h5 mb-3">Protocol trust assumptions</h2>
-            <div class="alert alert-info py-2 px-3 small mb-2">
-              Blinded Statechain Security Notice:
-            </div>
+            <h2 class="h5 mb-3">Before you trust it</h2>
             <p class="small text-muted mb-0">
-              This configured reference does not authenticate an operator or establish custody, signing policy or deposit security. Independently check actual protocol artifacts and complete backup transaction history before relying on a transfer.
+              We have not checked this operator. Keep full backups and check every transfer.
             </p>
           </div>
         </div>
 
         <div class="col-12 col-lg-5">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Published Terms</h2>
+            <h2 class="h5 mb-3">Terms</h2>
             <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Service Fee</div>
+              <div class="text-muted small">Fee</div>
               <div class="fs-4 fw-bold">Not reported</div>
             </div>
 
             <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Minimum Deposit</div>
+              <div class="text-muted small">Min deposit</div>
               <div class="fs-5 fw-bold">Not reported</div>
             </div>
 
             <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Maximum Deposit</div>
+              <div class="text-muted small">Max deposit</div>
               <div class="fs-5 fw-bold">Not reported</div>
             </div>
 
-            <p class="small text-muted">The operator API does not report fees or deposit limits.</p>
+            <p class="small text-muted">The operator does not share fees or limits.</p>
 
             <div class="mt-auto pt-3 border-top">
               <a [routerLink]="['/offchain/statechains/verify' | relativeUrl]" class="btn btn-outline-primary w-100">
-                Verify Transfer Package with this Operator
+                Check a transfer
               </a>
             </div>
           </div>

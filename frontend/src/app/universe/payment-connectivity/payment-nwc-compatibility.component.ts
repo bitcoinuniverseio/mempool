@@ -13,56 +13,56 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Wallet Connect standards</h1>
-          <span class="badge bg-primary">NIP-44 v2 Required</span>
+          
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Detailed specification requirements for Nostr Wallet Connect event kinds, encryption upgrades, and authorization budgets.
+          What each message type does.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">NWC Directory</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">NWC URI Inspector</a>
-          <a class="nav-link active" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">NWC Standards</a>
-          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL Specifications</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Lightning Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">NIP-57 Zaps</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
+          <a class="nav-link active" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
+          <a class="nav-link" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
+          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
+          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">NWC Event Kinds</h2>
+            <h2 class="h5 mb-3">Message types</h2>
             <div class="table-responsive" tabindex="0">
               <table class="table table-sm table-bordered mb-0">
                 <thead class="table-light">
                   <tr>
                     <th>Kind</th>
                     <th>Name</th>
-                    <th>Direction</th>
+                    <th>Goes</th>
                   </tr>
                 </thead>
                 <tbody class="small font-monospace">
                   <tr>
                     <td>13194</td>
-                    <td>Info Event</td>
-                    <td>Wallet &rarr; Client (Public capabilities)</td>
+                    <td>Info</td>
+                    <td>Wallet &rarr; app (what it can do)</td>
                   </tr>
                   <tr>
                     <td>23194</td>
-                    <td>Request Event</td>
-                    <td>Client &rarr; Wallet (Encrypted command)</td>
+                    <td>Request</td>
+                    <td>App &rarr; wallet (command)</td>
                   </tr>
                   <tr>
                     <td>23195</td>
-                    <td>Response Event</td>
-                    <td>Wallet &rarr; Client (Encrypted result)</td>
+                    <td>Response</td>
+                    <td>Wallet &rarr; app (result)</td>
                   </tr>
                   <tr>
                     <td>23196</td>
-                    <td>Notification Event</td>
-                    <td>Wallet &rarr; Client (Incoming payment alert)</td>
+                    <td>Notification</td>
+                    <td>Wallet &rarr; app (payment received)</td>
                   </tr>
                 </tbody>
               </table>
@@ -72,15 +72,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Encryption Transition: NIP-04 to NIP-44</h2>
-            <div class="alert alert-warning py-2 px-3 small mb-3">
-              Deprecation Notice:
-            </div>
+            <h2 class="h5 mb-3">Encryption</h2>
             <p class="small text-muted mb-3">
               The old encryption is weak. Wallets should move to the newer one.
             </p>
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Standard Commands Supported</div>
+              <div class="text-muted small">Commands</div>
               <div class="d-flex flex-wrap gap-1 mt-1">
                 <span class="badge bg-secondary font-monospace">pay_invoice</span>
                 <span class="badge bg-secondary font-monospace">make_invoice</span>

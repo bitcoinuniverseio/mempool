@@ -49,7 +49,7 @@ export class NetworkObservatoryComponent implements OnInit, OnDestroy {
     private seo: SeoService,
     private selectedState: StateService,
   ) {
-    this.seo.setTitle('Cross-Node Mempool & Template Observatory');
+    this.seo.setTitle('Node comparison');
   }
 
   ngOnInit(): void {

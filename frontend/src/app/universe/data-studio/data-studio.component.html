@@ -9,10 +9,10 @@
 
   <ng-container *ngIf="vm$ | async as vm">
     <div class="state-card loading" role="status" *ngIf="vm.kind === 'loading'">
-      <span class="spinner" aria-hidden="true"></span><span>Loading</span>
+      <span class="spinner" aria-hidden="true"></span><span>Loading…</span>
     </div>
     <div class="state-card error" role="alert" *ngIf="vm.kind === 'error'">
-      <span>{{ vm.message || 'Data is unavailable right now.' }}</span>
+      <span>Not available right now.</span>
       <button type="button" class="btn btn-sm btn-primary" (click)="loadCatalog()">Retry</button>
     </div>
 
@@ -44,7 +44,7 @@
           <span class="muted">· {{ vm.source.network }}</span>
         </div>
       </div>
-      <p class="unavailable" *ngFor="let item of vm.unavailable | keyvalue">{{ item.key }}: {{ item.value }}</p>
+      <p class="unavailable" *ngIf="(vm.unavailable | keyvalue)?.length">Some data is not available right now.</p>
 
       <section class="panel results" id="dataQueryResults" *ngIf="vm.selectedDataset">
         <!-- Controls run the query as they change: no Run button. -->

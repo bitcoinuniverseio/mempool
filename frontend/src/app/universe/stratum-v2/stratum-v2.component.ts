@@ -15,9 +15,9 @@ const empty=():Record<Sv2Family,Panel>=>({roles:{items:[],pending:false},templat
 export class StratumV2Component implements OnInit,OnDestroy {
  private scope?:Subscription;private reads=new Map<Sv2Family,Subscription>();private revision=0;private destroyed=false;
  private readonly state=new BehaviorSubject<View>({kind:'loading',panels:empty()});readonly vm$:Observable<View>=this.state.asObservable();readonly families:Sv2Family[]=['roles','templates','declarations'];
- constructor(private api:UniverseApiService,private seo:SeoService,private network:StateService){this.seo.setTitle('Stratum V2 Job-Declaration Observatory');}
+ constructor(private api:UniverseApiService,private seo:SeoService,private network:StateService){this.seo.setTitle('Stratum V2');}
  ngOnInit():void{this.scope=this.network.networkChanged$.pipe(startWith(this.network.network),distinctUntilChanged()).subscribe(()=>this.reset());}
- private reset():void{this.revision++;this.reads.forEach(s=>s.unsubscribe());this.reads.clear();try{const configured=configuredSv2Profile(this.network.env.SV2_SOURCE_PROFILE);this.state.next({kind:'loading',configured,panels:empty()});for(const family of this.families)this.load(family);}catch(e){this.state.next({kind:'error',message:'Stratum V2 data is not available right now.',panels:empty()});}}
+ private reset():void{this.revision++;this.reads.forEach(s=>s.unsubscribe());this.reads.clear();try{const configured=configuredSv2Profile(this.network.env.SV2_SOURCE_PROFILE);this.state.next({kind:'loading',configured,panels:empty()});for(const family of this.families)this.load(family);}catch(e){this.state.next({kind:'error',message:'Not available right now.',panels:empty()});}}
  load(family:Sv2Family,more=false):void{
   const current=this.state.value,panel=current.panels[family];if(this.destroyed||!current.configured||panel.pending||more&&(!panel.page?.nextCursor||panel.restartRequired))return;
   this.reads.get(family)?.unsubscribe();

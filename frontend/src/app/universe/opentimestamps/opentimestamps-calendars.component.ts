@@ -20,16 +20,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
           <h1 class="h2 mb-1">Calendars</h1>
-          <p class="text-muted mb-0">The calendar servers this deployment submits digests to.</p>
+          <p class="text-muted mb-0">Servers that collect hashes to stamp.</p>
         </div>
-        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Overview</a>
+        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
 
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">{{ loadError }}</div>
-      <p class="text-muted" *ngIf="loading" role="status">Loading</p>
+      <p class="text-muted" role="alert" *ngIf="loadError">{{ loadError }}</p>
+      <p class="text-muted" *ngIf="loading" role="status">Loading…</p>
 
       <div class="card" *ngIf="!loading && !loadError">
-        <p class="small p-3">Counts cover bounded local record windows, not calendar-wide activity. Current anchors are checked against the owned chain at read time.</p>
+        <p class="small p-3 text-muted">Counts cover stamps made here only.</p>
         <p class="text-muted p-3 mb-0" *ngIf="!calendars.length">No calendar is configured.</p>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Calendar servers, scroll horizontally" i18n-aria-label *ngIf="calendars.length">
           <table class="table table-hover mb-0">
@@ -37,10 +37,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <tr>
                 <th>Calendar</th>
                 <th>Status</th>
-                <th>Promised, not anchored</th>
-                <th>Current chain verified</th>
+                <th>Waiting</th>
+                <th>Confirmed</th>
                 <th>Latest block</th>
-                <th>Last observed</th>
+                <th>Last checked</th>
               </tr>
             </thead>
             <tbody>
@@ -51,13 +51,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 </td>
                 <td>
                   <span class="badge" [class.badge-success]="c.health_status === 'online'" [class.badge-warning]="c.health_status === 'degraded'" [class.badge-offline]="c.health_status === 'offline'" [title]="c.health_detail">
-                    {{ c.health_status | uppercase }}
+                    {{ c.health_status | titlecase }}
                   </span>
                 </td>
                 <td>{{ c.pending_coverage?.complete === false ? 'At least ' : '' }}{{ c.pending_attestations_count | number }}</td>
                 <td>{{ c.anchored_coverage?.complete === false ? 'At least ' : '' }}{{ c.anchored_proofs_count | number }}</td>
-                <td class="fw-bold">{{ c.last_anchor_block_height ?? 'none yet' }}</td>
-                <td class="small text-muted">{{ c.health_observed_at ? (c.health_observed_at | date:'short') : 'not yet' }}</td>
+                <td class="fw-bold">{{ c.last_anchor_block_height ?? 'None yet' }}</td>
+                <td class="small text-muted">{{ c.health_observed_at ? (c.health_observed_at | date:'short') : 'Not yet' }}</td>
               </tr>
             </tbody>
           </table>
@@ -66,7 +66,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     </div>
   `,
   styles: [`
-    .badge-offline { color: #fff; background: var(--u-state-unavailable, #c0392b); }
+    .badge-offline { color: var(--u-state-unavailable); background: var(--u-state-unavailable-surface); }
   `],
 })
 export class OpenTimestampsCalendarsComponent implements OnInit, OnDestroy {

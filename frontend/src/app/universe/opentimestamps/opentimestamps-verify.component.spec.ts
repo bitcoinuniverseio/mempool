@@ -45,7 +45,7 @@ describe('OpenTimestamps verification presentation', () => {
     { ...anchored, errors: ['commitment mismatch'] }])('never treats an incomplete or conflicting HTTP 200 as verified', response => {
     const { view, component } = create(response);
     component.verifyProof(); view.detectChanges();
-    expect(view.nativeElement.textContent).not.toContain('BITCOIN CONFIRMED');
+    expect(view.nativeElement.textContent).not.toContain('Confirmed');
     expect(component.verificationResult).toBeNull();
     expect(component.loadError).toContain('No proof was verified');
   });
@@ -60,19 +60,19 @@ describe('OpenTimestamps verification presentation', () => {
     const { view, component } = create({ ...anchored, status, verified: false });
     component.verifyProof(); view.detectChanges();
     expect(view.nativeElement.textContent).toContain(heading);
-    expect(view.nativeElement.textContent).not.toContain('BITCOIN CONFIRMED');
+    expect(view.nativeElement.textContent).not.toContain('Confirmed');
   });
 
   it('renders standard anchor fields without claiming file identity when no digest was supplied', () => {
     const { view, component, api } = create();
     component.verifyProof(); view.detectChanges();
     expect(api.verifyProof$).toHaveBeenCalledWith({ proof: 'public-test-proof', network: 'mainnet' });
-    expect(view.nativeElement.textContent).toContain('BITCOIN CONFIRMED');
+    expect(view.nativeElement.textContent).toContain('Confirmed');
     expect(view.nativeElement.textContent).toContain('123');
     expect(view.nativeElement.textContent).toContain('2026-09-06T00:00:00Z');
     expect(view.nativeElement.textContent).toContain('4 step(s)');
-    expect(view.nativeElement.textContent).toContain('No file digest was supplied');
-    expect(view.nativeElement.textContent).not.toContain('Provided file digest matches');
+    expect(view.nativeElement.textContent).toContain('No file hash given');
+    expect(view.nativeElement.textContent).not.toContain('Your file hash matches');
   });
 
   it('sends and requires the exact optional digest and selected network', () => {
@@ -80,13 +80,13 @@ describe('OpenTimestamps verification presentation', () => {
     state.network = 'signet'; component.expectedDigest = digest.toUpperCase();
     component.verifyProof(); view.detectChanges();
     expect(api.verifyProof$).toHaveBeenCalledWith({ proof: 'public-test-proof', network: 'signet', digest });
-    expect(view.nativeElement.textContent).toContain('Provided file digest matches');
+    expect(view.nativeElement.textContent).toContain('Your file hash matches');
   });
 
   it.each([{ digest_matches: false }, { digest_matches: null }, { digest_matches: true, file_digest: 'ef'.repeat(32) }])('does not certify an unchecked or different requested file digest', mismatch => {
     const { component, view } = create({ ...anchored, ...mismatch });
     component.expectedDigest = digest; component.verifyProof(); view.detectChanges();
-    expect(view.nativeElement.textContent).not.toContain('BITCOIN CONFIRMED');
+    expect(view.nativeElement.textContent).not.toContain('Confirmed');
     expect(component.loadError).toContain('No proof was verified');
   });
 
@@ -102,7 +102,7 @@ describe('OpenTimestamps verification presentation', () => {
     state.network = 'signet'; component.verifyProof(); view.detectChanges();
     expect(view.nativeElement.textContent).toContain('Proof verification failed');
     expect(view.nativeElement.textContent).toContain('Reader is configured for mainnet');
-    expect(view.nativeElement.textContent).not.toContain('BITCOIN CONFIRMED');
+    expect(view.nativeElement.textContent).not.toContain('Confirmed');
   });
 
   it.each([
@@ -115,8 +115,8 @@ describe('OpenTimestamps verification presentation', () => {
     api.verifyProof$.mockReturnValue(throwError(() => new HttpErrorResponse({ status, error: { stage, error: 'Specific verifier reason' } })));
     component.verifyProof(); view.detectChanges();
     expect(view.nativeElement.textContent).toContain(heading);
-    expect(view.nativeElement.textContent).toContain('Specific verifier reason');
-    expect(view.nativeElement.textContent).not.toContain('BITCOIN CONFIRMED');
+    expect(view.nativeElement.textContent).not.toContain('Specific verifier reason');
+    expect(view.nativeElement.textContent).not.toContain('Confirmed');
   });
 
   it('clears an old result when the proof input changes', () => {
@@ -125,7 +125,7 @@ describe('OpenTimestamps verification presentation', () => {
     const proof = view.nativeElement.querySelector('textarea');
     proof.value = 'different-proof'; proof.dispatchEvent(new Event('input')); view.detectChanges();
     expect(component.verificationResult).toBeNull();
-    expect(view.nativeElement.textContent).not.toContain('BITCOIN CONFIRMED');
+    expect(view.nativeElement.textContent).not.toContain('Confirmed');
   });
 
   it('clears and cancels verification on a network change, including a late old-network response', () => {
@@ -135,6 +135,6 @@ describe('OpenTimestamps verification presentation', () => {
     response$.next(anchored); view.detectChanges();
     expect(component.verificationResult).toBeNull();
     expect(component.verifying).toBe(false);
-    expect(view.nativeElement.textContent).not.toContain('BITCOIN CONFIRMED');
+    expect(view.nativeElement.textContent).not.toContain('Confirmed');
   });
 });

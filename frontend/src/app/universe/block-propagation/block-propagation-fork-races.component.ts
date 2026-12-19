@@ -11,17 +11,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   selector: 'app-block-propagation-fork-races', standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-  <div class="container-xl py-4"><h1 class="h2 mb-3">Block races</h1><nav class="nav nav-pills flex-wrap gap-2 mb-4">
+  <div class="container-xl py-4"><h1 class="h2 mb-3">Block races</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Block relay pages">
 <a class="nav-link" [routerLink]="'/network/blocks' | relativeUrl">Overview</a>
-<a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live Propagation</a>
-<a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact Blocks</a>
-<a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Fork Races</a>
-<a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Stale Tips</a>
-<a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">FIBRE</a></nav>
+<a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live</a>
+<a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact</a>
+<a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Races</a>
+<a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Orphans</a>
+<a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">Fast relay</a></nav>
   
-  <div *ngIf="loading" role="status" aria-busy="true">Loading propagation evidence...</div>
+  <div *ngIf="loading" role="status" aria-busy="true">Loading…</div>
   <div *ngIf="loadError" class="text-muted" role="status">{{ loadError }}</div>
-  <section *ngIf="forkRaces"><div class="table-responsive" tabindex="0"><table class="table table-hover"><thead><tr><th>Race</th><th>Divergence Height</th><th>Discovered</th><th>Resolution</th><th>Reported Branches</th></tr></thead><tbody><tr *ngFor="let r of forkRaces"><td><a [routerLink]="['/network/fork-races' | relativeUrl, r.race_id]">{{ r.race_id }}</a></td><td>{{ r.divergence_height }}</td><td>{{ r.discovered_at_utc | date:'short' }}</td><td>{{ r.resolution_status }}</td><td><div *ngFor="let b of r.branches">{{ b.branch_id }}: {{ verdict(r, b) }}<br><code>{{ b.tip_block_hash }}</code></div></td></tr></tbody></table></div><p *ngIf="!forkRaces.length">No block races to show yet.</p></section></div>
+  <section *ngIf="forkRaces"><div class="table-responsive" tabindex="0" role="region" aria-label="Block races, scroll sideways"><table class="table table-hover"><thead><tr><th>Race</th><th>Height</th><th>Seen</th><th>Result</th><th>Branches</th></tr></thead><tbody><tr *ngFor="let r of forkRaces"><td><a [routerLink]="['/network/fork-races' | relativeUrl, r.race_id]">{{ r.race_id }}</a></td><td>{{ r.divergence_height }}</td><td>{{ r.discovered_at_utc | date:'short' }}</td><td>{{ r.resolution_status }}</td><td><div *ngFor="let b of r.branches">{{ b.branch_id }}: {{ verdict(r, b) }}<br><code>{{ b.tip_block_hash }}</code></div></td></tr></tbody></table></div><p *ngIf="!forkRaces.length">No block races to show yet.</p></section></div>
   `
 })
 export class BlockPropagationForkRacesComponent implements OnInit, OnDestroy {

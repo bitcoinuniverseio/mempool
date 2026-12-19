@@ -41,13 +41,13 @@ export class DataLiveStreamComponent implements OnInit, OnDestroy {
         if (row.kind === 'event') {
           const events = [...current.events.filter((e) => e.id !== row.event.id), row.event].slice(-20);
           this.state.next({ ...current, events, connection: 'connected' });
-        } else this.state.next({ ...current, connection: row.kind, streamError: row.message ?? null });
+        } else this.state.next({ ...current, connection: row.kind, streamError: row.message ? 'Reconnecting…' : null });
       },
       error: (e) =>
         this.state.next({
           ...this.state.value,
           connection: 'disconnected',
-          streamError: e.message ?? 'Live data is unavailable right now.',
+          streamError: 'Live data is not available right now.',
         }),
     });
   }

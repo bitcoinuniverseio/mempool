@@ -87,7 +87,7 @@ describe('actual Data Studio UI', () => {
     response = new Subject();
     c.runQuery();
     response.error({ error: { error: 'Snapshot expired' } });
-    expect(last(c).queryError).toBe('Snapshot expired');
+    expect(last(c).queryError).toBe('Could not load rows. Try again.');
     c.ngOnDestroy();
   });
   it('streams only received events, caps display history and disconnects on backend changes', () => {

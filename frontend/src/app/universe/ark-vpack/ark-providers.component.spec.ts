@@ -34,7 +34,7 @@ describe('Ark provider evidence', () => {
   });
   it('rejects malformed evidence', () => {
     const view = render({networkChanges$: of('signet'), getProviders$: () => of([null])});
-    expect(view.nativeElement.textContent).toContain('invalid evidence');
+    expect(view.nativeElement.textContent).toContain('Not available right now.');
   });
   it('cancels obsolete network reads and destroys both subscriptions', () => {
     const network = new BehaviorSubject('signet'); const first = new Subject<any>(); const second = new Subject<any>(); let calls = 0;

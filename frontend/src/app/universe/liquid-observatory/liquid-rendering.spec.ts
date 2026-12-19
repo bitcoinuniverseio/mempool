@@ -22,5 +22,5 @@ describe('Liquid native unknown facts', () => {
  }
  it('does not convert an unknown reserve to zero BTC',()=>{const text=render().textContent;expect(text).not.toContain('0.00 BTC');expect(text).toContain('Unknown');});
  it('shows a peg-out request without fabricating a parent explorer or payout',()=>{const element=render(false,true);expect(element.textContent).toContain('0.00200000 BTC (200000 atomic)');expect(element.textContent).toContain('Unknown; no proven parent transaction');expect([...element.querySelectorAll('a')].some(link=>link.getAttribute('href')?.includes('/tx/'))).toBe(false);});
- it('retains observed height while catalog and peg reads are unavailable',()=>{const text=render(true).textContent;expect(text).toContain('11');expect(text).toContain('Assets are not available right now.');expect(text).toContain('Peg-ins are not available right now.');});
+ it('retains observed height while catalog and peg reads are unavailable',()=>{const text=render(true).textContent;expect(text).toContain('11');expect(text).toContain('Not available right now.');expect(text).not.toContain('Assets are not available');});
 });

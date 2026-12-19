@@ -22,13 +22,12 @@ import {
       title="Verified releases"
     ></app-node-security-evidence>
     <div class="container-xl pb-4">
-      <h2>Request artifact verification</h2>
+      <h2>Check a file</h2>
       <p>
-        A checksum identifies bytes. Release signature, source binding and
-        reproducible-build evidence are separate checks.
+        A checksum identifies a file. It does not prove who built it.
       </p>
       <form (ngSubmit)="verify()">
-        <label for="artifact-sha">SHA256 checksum</label
+        <label for="artifact-sha">SHA-256</label
         ><input
           id="artifact-sha"
           class="form-control mb-3"
@@ -46,15 +45,14 @@ import {
           (ngModelChange)="reset()"
           maxlength="128"
         /><button class="btn btn-primary" [disabled]="loading">
-          {{ loading ? 'Checking source…' : 'Request verification' }}
+          {{ loading ? 'Checking…' : 'Check file' }}
         </button>
       </form>
       <p *ngIf="error" class="text-muted mt-3" role="status">
         {{ error }}
       </p>
       <p *ngIf="result" role="status">
-        State: {{ result.state }} · {{ result.stage }}. {{ result.error }} No
-        reproducible-build verdict is established by this response.
+        Not verified yet.
       </p>
     </div>`,
 })
@@ -83,7 +81,7 @@ export class NodeSecurityArtifactsComponent implements OnInit, OnDestroy {
   verify(): void {
     this.reset();
     if (!/^[0-9a-f]{64}$/i.test(this.sha256)) {
-      this.error = 'Enter a 32-byte hexadecimal checksum.';
+      this.error = 'Enter a 64-character SHA-256.';
       return;
     }
     this.loading = true;
@@ -98,7 +96,7 @@ export class NodeSecurityArtifactsComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
           if (r?.verified !== false || r?.state !== 'unverified') {
             this.error =
-              'Unsupported artifact verification response. No verification is established.';
+              'Not available right now.';
             return;
           }
           this.result = r;

@@ -36,13 +36,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Submit Contract Package</h2>
+            <h2 class="h5 mb-3">Contract</h2>
             <p class="small text-muted mb-3">
               Paste the contract JSON. It is sent to our server.
             </p>
 
             <div class="mb-3">
-              <label class="form-label small text-muted">Contract Package JSON</label>
+              <label class="form-label small text-muted">Contract file</label>
               <textarea
                 class="form-control font-monospace small"
                 rows="12"
@@ -65,7 +65,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Structural Check Report</h2>
+            <h2 class="h5 mb-3">Result</h2>
 
             <div *ngIf="!report && !verifying" class="text-center py-5 text-muted">
               Paste a public package and request structural checks.
@@ -73,7 +73,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
             <div *ngIf="verifying" class="text-center py-5 text-muted">
               <div class="spinner-border text-primary mb-2"></div>
-              <div>Checking declared payout arithmetic...</div>
+              <div>Checking…</div>
             </div>
 
             <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
@@ -84,17 +84,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Total Collateral</div>
+                <div class="text-muted small">Collateral</div>
                 <div class="fs-5 fw-bold">{{ report.total_collateral_sats === null ? 'Unknown' : (report.total_collateral_sats | number) + ' sat' }}</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">CET Count</div>
+                <div class="text-muted small">Outcomes</div>
                 <div class="fs-5 fw-bold">{{ report.cet_count }} Declared payout entries</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Refund Locktime</div>
+                <div class="text-muted small">Refund after</div>
                 <div class="font-monospace small">Not verified by the arithmetic checker</div>
               </div>
 
@@ -179,13 +179,13 @@ export class DlcInspectComponent implements OnInit, OnDestroy {
           !Number.isSafeInteger(report.cet_count) || report.cet_count < 0 || report.cet_count > 4096 ||
           !(report.total_collateral_sats === null || Number.isSafeInteger(report.total_collateral_sats) && report.total_collateral_sats >= 0 && report.total_collateral_sats <= 2100000000000000) ||
           !(report.valid === null && report.structural_checks_passed === true && report.errors.length === 0 || report.valid === false && report.structural_checks_passed === false && report.errors.length > 0)) {
-          this.error = 'The backend returned incomplete or mismatched structural evidence.';
+          this.error = 'Not available right now.';
         } else {this.report = report;}
         this.cdr.markForCheck();
       },
       error: error => {
         this.verifying = false;
-        this.error = typeof error?.error?.error === 'string' ? error.error.error : 'The contract checker is unavailable.';
+        this.error = 'Not available right now.';
         this.cdr.markForCheck();
       },
     });

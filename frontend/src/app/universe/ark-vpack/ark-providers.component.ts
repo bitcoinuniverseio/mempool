@@ -32,7 +32,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading ASP observatory...</div>
+        <div>Loading…</div>
       </div>
 
       <p *ngIf="!loading && !loadError && !providers.length" class="text-muted">No providers yet.</p>
@@ -84,7 +84,7 @@ export class ArkProvidersComponent implements OnInit, OnDestroy {
       next: (data) => {
         const valid = Array.isArray(data) && data.every(p => p && typeof p.provider_id === 'string' && typeof p.name === 'string' && typeof p.network === 'string');
         this.providers = valid ? data : [];
-        if (!valid) { this.loading = false; this.loadError = 'The provider registry returned invalid evidence.'; this.cdr.markForCheck(); return; }
+        if (!valid) { this.loading = false; this.loadError = 'Not available right now.'; this.cdr.markForCheck(); return; }
         this.loading = false;
         this.loadError = null;
         this.cdr.markForCheck();

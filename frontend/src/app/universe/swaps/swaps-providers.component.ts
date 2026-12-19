@@ -17,25 +17,25 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <h1>Swap services</h1>
-        <p class="text-muted">Swap providers we can currently check.</p>
+        <p class="text-muted">Services that run swaps.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/swaps' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/swaps/submarine' | relativeUrl">Submarine</a>
           <a class="nav-link" [routerLink]="'/swaps/reverse' | relativeUrl">Reverse</a>
-          <a class="nav-link" [routerLink]="'/swaps/chain' | relativeUrl">Chain Swaps</a>
+          <a class="nav-link" [routerLink]="'/swaps/chain' | relativeUrl">Chain</a>
           <a class="nav-link active" [routerLink]="'/swaps/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/swaps/inspect' | relativeUrl">Inspector</a>
-          <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recovery Planner</a>
-          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Simulator</a>
+          <a class="nav-link" [routerLink]="'/swaps/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recover</a>
+          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Try it</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading providers...</div>
+        <div>Loading…</div>
       </div>
 
-      <p *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</p><p *ngIf="!loading && !error && providers.length === 0" class="alert alert-secondary">No authenticated provider manifests are available for this network.</p><div *ngIf="!loading && providers" class="row g-4">
+      <p *ngIf="error" class="text-muted" role="status">Not available right now.</p><p *ngIf="!loading && !error && providers.length === 0" class="alert alert-secondary">No providers to show yet.</p><div *ngIf="!loading && providers" class="row g-4">
         <div class="col-12 col-md-6" *ngFor="let p of providers">
           <div class="card p-3 bg-body-tertiary border h-100">
             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -45,7 +45,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <p class="small text-muted font-monospace mb-2">{{ p.identity_key }}</p>
             <div class="row g-2 mb-3 small">
               <div class="col-6"><strong>Fee:</strong> {{ p.fee_percentage }}%</div>
-              <div class="col-6"><strong>Miner Est:</strong> {{ p.miner_fee_estimate_sats }} sats</div>
+              <div class="col-6"><strong>Network fee:</strong> {{ p.miner_fee_estimate_sats }} sats</div>
               <div class="col-6"><strong>Min:</strong> {{ p.minimum_amount_sats | number }} sats</div>
               <div class="col-6"><strong>Max:</strong> {{ p.maximum_amount_sats | number }} sats</div>
               <div class="col-12">
@@ -54,7 +54,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               </div>
             </div>
             <a class="btn btn-outline-primary btn-sm mt-auto" [routerLink]="[('/swaps/provider' | relativeUrl), p.provider_id]">
-              View Verification History & Manifest
+              Open
             </a>
           </div>
         </div>

@@ -17,29 +17,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">MuSig2 signing</h1>
-          <span class="badge badge-secondary">Public Transcript Verification</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Check a MuSig2 signing session. Enter public data only, in order.
+          Check a MuSig2 signing session.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/tools/multiparty' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2 Coordinator</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">BSMS Setup (BIP129)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Wallet Policies (BIP388)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels (BIP329)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Hardware Matrix</a>
+          <a class="nav-link active" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">Setup</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Policies</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Devices</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Session Public Data</h2>
 
             <div class="mb-3">
-              <label for="musig2-keys" class="form-label small text-muted">Cosigner Public Keys (33-byte compressed hex, one per line)</label>
+              <label for="musig2-keys" class="form-label small text-muted">Signer keys (one per line)</label>
               <textarea
                 id="musig2-keys"
                 class="form-control font-monospace small"
@@ -50,22 +48,22 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
 
             <div class="mb-3">
-              <label for="musig2-message" class="form-label small text-muted">Message Digest (32-byte hex)</label>
+              <label for="musig2-message" class="form-label small text-muted">Message hash</label>
               <input id="musig2-message" type="text" class="form-control font-monospace small" [(ngModel)]="messageDigest" (ngModelChange)="clearVerification()" />
             </div>
 
             <details class="mb-3">
               <summary class="py-2">Add public nonces and partial signatures</summary>
               <div class="mt-3">
-                <label for="musig2-nonces" class="form-label small text-muted">Public Nonces (66-byte hex, one per participant)</label>
+                <label for="musig2-nonces" class="form-label small text-muted">Public nonces (one per line)</label>
                 <textarea id="musig2-nonces" class="form-control font-monospace small" rows="4" [(ngModel)]="publicNoncesText" (ngModelChange)="clearVerification()"></textarea>
               </div>
               <div class="mt-3">
-                <label for="musig2-partials" class="form-label small text-muted">Partial Signatures (32-byte hex, in participant order)</label>
+                <label for="musig2-partials" class="form-label small text-muted">Partial signatures (in order)</label>
                 <textarea id="musig2-partials" class="form-control font-monospace small" rows="4" [(ngModel)]="partialSignaturesText" (ngModelChange)="clearVerification()"></textarea>
               </div>
               <div class="mt-3">
-                <label for="musig2-final" class="form-label small text-muted">Final Signature (optional 64-byte hex consistency check)</label>
+                <label for="musig2-final" class="form-label small text-muted">Final signature (optional)</label>
                 <textarea id="musig2-final" class="form-control font-monospace small" rows="2" [(ngModel)]="finalSignature" (ngModelChange)="clearVerification()"></textarea>
               </div>
             </details>
@@ -73,10 +71,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="d-flex flex-wrap gap-2">
               <button class="btn btn-primary" (click)="verifySession()" [disabled]="verifying">
                 <span *ngIf="verifying" class="spinner-border spinner-border-sm me-1"></span>
-                Verify Public Data
+                Check
               </button>
               <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Load Key Aggregation Sample
+                Load sample
               </button>
             </div>
           </div>
@@ -84,39 +82,38 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Aggregated Key & Verification Result</h2>
+            <h2 class="h5 mb-3">Result</h2>
 
             <div *ngIf="failure" class="alert alert-warning" role="alert">
               {{ failure }}
             </div>
 
             <div *ngIf="!report && !verifying && !failure" class="text-center py-5 text-muted">
-              Configure cosigner public keys and click Verify Session.
+              Add keys, then tap Check.
             </div>
 
             <div *ngIf="verifying" class="text-center py-5 text-muted">
               <div class="spinner-border text-primary mb-2"></div>
-              <div>Checking the supplied public transcript...</div>
+              <div>Checking…</div>
             </div>
 
             <div *ngIf="report">
               <div class="alert" role="status" [ngClass]="report.verified ? 'alert-success' : 'alert-info'">
-                <div class="fw-bold">{{ report.verified ? 'Public transcript verified' : 'Key aggregation verified. Session incomplete.' }}</div>
-                <div class="small mt-1" *ngFor="let warning of report.warnings">{{ warning }}</div>
+                <div class="fw-bold">{{ report.verified ? 'Session verified' : 'Keys combined. Session incomplete.' }}</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3" *ngIf="report.aggregate_public_key">
-                <div class="text-muted small">Untweaked Aggregate Public Key</div>
+                <div class="text-muted small">Combined public key</div>
                 <div class="font-monospace small text-break mt-1">{{ report.aggregate_public_key }}</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Cosigners Count</div>
+                <div class="text-muted small">Cosigners</div>
                 <div class="fs-5 fw-bold">{{ report.participant_count }} participants</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3" *ngIf="report.verified && report.final_signature">
-                <div class="text-muted small">Verified Final Signature</div>
+                <div class="text-muted small">Final signature</div>
                 <div class="font-monospace small text-break mt-1">{{ report.final_signature }}</div>
               </div>
             </div>
@@ -198,7 +195,7 @@ export class MultipartyMusig2Component implements OnDestroy {
             && Array.isArray(res.warnings) && res.warnings.every(value => typeof value === 'string')) {
             this.report = res;
           } else {
-            this.failure = 'The response did not establish a valid public verification result.';
+            this.failure = 'Could not verify this session.';
           }
           this.verifying = false;
           this.cdr.markForCheck();
@@ -208,7 +205,7 @@ export class MultipartyMusig2Component implements OnDestroy {
           this.report = null;
           const errors = err?.status === 400 && Array.isArray(err?.error?.errors)
             ? err.error.errors.filter((value: unknown) => typeof value === 'string').slice(0, 8) : [];
-          this.failure = errors.length ? errors.join(' ') : loadFailureMessage(classifyLoadFailure(err));
+          this.failure = errors.length ? 'Could not verify. Check your inputs.' : loadFailureMessage(classifyLoadFailure(err));
           this.cdr.markForCheck();
         },
       });

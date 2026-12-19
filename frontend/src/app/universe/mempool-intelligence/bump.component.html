@@ -4,11 +4,11 @@
       <a [routerLink]="['/tx' | relativeUrl, txid]" i18n="mempool.bump.back-tx">This transaction</a>
       <a [routerLink]="['/tx' | relativeUrl, txid, 'package']" i18n="mempool.bump.back-package">Its package</a>
     </nav>
-    <h1 i18n="mempool.bump.heading">Fee bump planner</h1>
+    <h1 i18n="mempool.bump.heading">Speed up</h1>
     <p class="lede" i18n="mempool.bump.lede">
-      What it would cost to make
+      What it costs to confirm
       <code>{{ short(txid) }}</code>
-      confirm sooner, both ways, priced against this node's own policy.
+      sooner.
     </p>
   </header>
 

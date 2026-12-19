@@ -99,7 +99,7 @@ export class ClusterDetailComponent implements OnInit, OnDestroy {
           // A cluster only exists while its members are unconfirmed, so the
           // most common reason for a miss is that it was mined. Saying that
           // is more useful than reporting a missing page.
-          this.error = $localize`:@@mempool.cluster.missing:No unconfirmed cluster holds that transaction. It may have been mined, replaced, or dropped since the link was made.`;
+          this.error = $localize`:@@mempool.cluster.missing:It may have been mined, replaced or dropped.`;
           this.loading = false;
           this.cd.markForCheck();
         },

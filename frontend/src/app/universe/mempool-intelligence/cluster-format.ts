@@ -36,7 +36,7 @@ export function describeFreshness(freshness: ClusterFreshness | null): Freshness
       tone: 'proven',
       ageSeconds,
       label: $localize`:@@mempool.freshness.current:Current`,
-      detail: $localize`:@@mempool.freshness.current-detail:Built from this node mempool moments ago. Clusters change as transactions arrive and blocks are found.`,
+      detail: $localize`:@@mempool.freshness.current-detail:Up to date.`,
     };
   }
   if (freshness.ageMs < STALE_AFTER_MS) {
@@ -44,14 +44,14 @@ export function describeFreshness(freshness: ClusterFreshness | null): Freshness
       tone: 'partial',
       ageSeconds,
       label: $localize`:@@mempool.freshness.aged:Slightly behind`,
-      detail: $localize`:@@mempool.freshness.aged-detail:This snapshot has aged past its budget. It still describes a real mempool, just not the one this node holds right now.`,
+      detail: $localize`:@@mempool.freshness.aged-detail:A little out of date.`,
     };
   }
   return {
     tone: 'unavailable',
     ageSeconds,
     label: $localize`:@@mempool.freshness.stale:Out of date`,
-    detail: $localize`:@@mempool.freshness.stale-detail:This snapshot is old enough that it may no longer describe the mempool. Nothing is claimed about the present from it.`,
+    detail: $localize`:@@mempool.freshness.stale-detail:May not match the mempool now.`,
   };
 }
 

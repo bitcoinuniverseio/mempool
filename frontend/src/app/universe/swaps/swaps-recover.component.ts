@@ -13,49 +13,48 @@ import { publicSwapPackage, checkRecoveryArtifact } from './swaps-package';
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
-        <h1>Swap Recovery Planner</h1>
-        <p class="text-muted">Build an unsigned Bitcoin Taproot refund from a verified lockup outpoint.</p>
+        <h1>Get a refund</h1>
+        <p class="text-muted">Build a refund if a swap fails.</p>
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle" aria-label="Swap tools">
           <a class="nav-link" [routerLink]="api.path('/swaps')">Overview</a>
           <a class="nav-link" [routerLink]="api.path('/swaps/submarine')">Submarine</a>
           <a class="nav-link" [routerLink]="api.path('/swaps/reverse')">Reverse</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/chain')">Chain Swaps</a>
+          <a class="nav-link" [routerLink]="api.path('/swaps/chain')">Chain</a>
           <a class="nav-link" [routerLink]="api.path('/swaps/providers')">Providers</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/inspect')">Inspector</a>
-          <a class="nav-link active" [routerLink]="api.path('/swaps/recover')">Recovery Planner</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/simulate')">Simulator</a>
+          <a class="nav-link" [routerLink]="api.path('/swaps/inspect')">Check</a>
+          <a class="nav-link active" [routerLink]="api.path('/swaps/recover')">Recover</a>
+          <a class="nav-link" [routerLink]="api.path('/swaps/simulate')">Try it</a>
         </nav>
       </header>
       <form class="card p-4 bg-body-tertiary border" (ngSubmit)="generate()">
-        <h2 class="h5">Public recovery package</h2>
         <p class="text-muted small">For Boltz swaps. Never paste seeds, keys, invoices or preimages.</p>
-        <label for="swap-network">Bitcoin network</label>
+        <label for="swap-network">Network</label>
         <select id="swap-network" class="form-control mb-3" name="network" [ngModel]="api.network" (ngModelChange)="changeNetwork($event)">
           <option value="mainnet">Mainnet</option><option value="signet">Signet</option><option value="testnet">Testnet</option><option value="testnet4">Testnet4</option><option value="regtest">Regtest</option>
         </select>
-        <label for="swap-package">Public package JSON</label>
+        <label for="swap-package">Swap details</label>
         <textarea id="swap-package" class="form-control font-monospace mb-2" rows="9" name="package" [(ngModel)]="raw" (ngModelChange)="reset()" maxlength="16384" required spellcheck="false" autocomplete="off" aria-describedby="swap-fields"></textarea>
-        <p id="swap-fields" class="small text-muted">Paste the public swap JSON your swap service exported.</p>
-        <label for="swap-file">Import public JSON file</label>
+        <p id="swap-fields" class="small text-muted">From your swap service.</p>
+        <label for="swap-file">Or upload the file</label>
         <input id="swap-file" class="form-control mb-3" type="file" accept="application/json,.json" (change)="importFile($event)">
-        <label for="swap-destination">Refund destination address</label>
+        <label for="swap-destination">Send refund to</label>
         <input id="swap-destination" class="form-control mb-3" name="destination" [(ngModel)]="destination" (ngModelChange)="reset()" required autocomplete="off">
-        <label for="swap-fee">Total miner fee (satoshis)</label>
+        <label for="swap-fee">Network fee (sats)</label>
         <input id="swap-fee" class="form-control mb-3" type="number" name="fee" [(ngModel)]="fee" (ngModelChange)="reset()" min="1" step="1" required>
-        <button class="btn btn-primary align-self-start" type="submit" [disabled]="loading || !raw || !destination || !fee">{{ loading ? 'Checking node evidence...' : 'Generate unsigned refund PSBT' }}</button>
+        <button class="btn btn-primary align-self-start" type="submit" [disabled]="loading || !raw || !destination || !fee">{{ loading ? 'Loading…' : 'Build refund' }}</button>
       </form>
       <div *ngIf="error" class="alert alert-danger mt-3" role="alert">{{ error }}</div>
       <section *ngIf="plan" class="card p-4 mt-3" aria-live="polite">
         <h2 class="h5">{{ plan.stage }}</h2>
         <p *ngFor="let note of plan.notes" class="small">{{ note }}</p>
-        <p *ngIf="plan.current_block_height !== null">Node height: {{ plan.current_block_height }}. Blocks remaining: {{ plan.blocks_until_refund }}.</p>
+        <p *ngIf="plan.current_block_height !== null">Height {{ plan.current_block_height }}. Blocks to wait: {{ plan.blocks_until_refund }}.</p>
         <p *ngIf="plan.source_context" class="small text-muted text-break">{{ plan.source_context.chain }}/{{ plan.source_context.network }} at {{ plan.source_context.block_hash }} ({{ plan.source_context.observed_at }})</p>
         <ng-container *ngIf="plan.unsigned_recovery_psbt && decoded">
-          <p class="text-success">Independent browser decode passed. One unsigned input and one destination output.</p>
+          <p class="text-success">Refund ready to sign.</p>
           <p>Refund output: {{ plan.recoverable_value_sats | number }} sats. Fee: {{ plan.estimated_miner_fee_sats | number }} sats.</p>
-          <label for="swap-psbt">Unsigned PSBT (Base64)</label>
+          <label for="swap-psbt">Unsigned PSBT (base64)</label>
           <textarea id="swap-psbt" class="form-control font-monospace mb-3" rows="5" readonly [value]="plan.unsigned_recovery_psbt"></textarea>
-          <div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-primary" type="button" (click)="copy()">Copy PSBT</button><button class="btn btn-primary" type="button" (click)="download()">Download PSBT</button><a class="btn btn-outline-secondary" [routerLink]="api.path('/tools/psbt')">Open PSBT workbench</a></div>
+          <div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-primary" type="button" (click)="copy()">Copy PSBT</button><button class="btn btn-primary" type="button" (click)="download()">Download PSBT</button><a class="btn btn-outline-secondary" [routerLink]="api.path('/tools/psbt')">Open in PSBT tool</a></div>
           <p class="small mt-2" *ngIf="copyStatus" role="status">{{ copyStatus }}</p>
         </ng-container>
       </section>
@@ -76,13 +75,13 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
     this.reset();
-    if (file.size > 16384) { this.error = 'Public package file exceeds 16 KiB.'; return; }
+    if (file.size > 16384) { this.error = 'File is too large.'; return; }
     const revision = this.revision;
     try {
       const raw = await file.text();
       if (revision === this.revision) this.raw = raw;
     } catch {
-      if (revision === this.revision) this.error = 'The public package file could not be read. Retry or paste its public JSON.';
+      if (revision === this.revision) this.error = 'Could not read the file. Paste the JSON instead.';
     }
     this.cdr.markForCheck();
   }
@@ -105,7 +104,7 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
         } catch (err) { this.error = err instanceof Error ? err.message : 'Independent artifact decode failed.'; }
         this.cdr.markForCheck();
       },
-      error: err => { this.loading = false; this.error = err.error?.error || 'The first-party recovery service is unavailable. Retry after its node connection is restored.'; this.cdr.markForCheck(); },
+      error: err => { this.loading = false; this.error = 'Not available right now.'; this.cdr.markForCheck(); },
     });
   }
   async copy(): Promise<void> {

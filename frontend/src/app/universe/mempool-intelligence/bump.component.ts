@@ -63,7 +63,7 @@ export class BumpComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.seo.setTitle($localize`:@@mempool.bump.title:Fee bump planner`);
+    this.seo.setTitle($localize`:@@mempool.bump.title:Speed up`);
     this.routeSubscription = combineLatest([this.route.paramMap,this.route.queryParamMap,this.network.networkChanged$.pipe(startWith(this.network.network),distinctUntilChanged())]).subscribe(([params,query]) => {
       this.clearPlan();
       this.txid = params.get('txid') ?? '';
@@ -127,7 +127,7 @@ export class BumpComponent implements OnInit, OnDestroy {
       next: (plan) => {
         if(!plan || plan.txid!==this.txid || plan.targetFeerate!==this.target || typeof plan.alreadyAtTarget!=='boolean' ||
           typeof plan.rbf?.available!=='boolean' || typeof plan.cpfp?.available!=='boolean' || !Array.isArray(plan.rbf.evictedTxids)) {
-          this.loading=false;this.error='The node returned incomplete or mismatched fee-bump evidence.';this.cd.markForCheck();return;
+          this.loading=false;this.error='Not available right now.';this.cd.markForCheck();return;
         }
         this.plan = plan;
         this.recommendation = recommend(plan);
@@ -135,14 +135,12 @@ export class BumpComponent implements OnInit, OnDestroy {
         this.loading = false;
         this.cd.markForCheck();
       },
-      error: (error) => {
+      error: () => {
         this.loading = false;
         this.plan = null;
         this.recommendation = null;
         this.warnings = [];
-        this.error = typeof error?.error === 'string' && error.error.length < 400
-          ? error.error
-          : $localize`:@@mempool.bump.failed:No plan could be built for that transaction.`;
+        this.error = $localize`:@@mempool.bump.failed:No plan could be built for that transaction.`;
         this.cd.markForCheck();
       },
     });

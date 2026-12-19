@@ -16,7 +16,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Off-chain recovery</h1>
           <span class="badge bg-secondary" *ngIf="overview">
-            {{ overview.total_operators }} Configured Entities
+            {{ overview.total_operators }} operators
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
@@ -26,60 +26,60 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/offchain/utxo' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/offchain/statechains/operators' | relativeUrl">Statechains</a>
-          <a class="nav-link" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Transfer Verifier</a>
+          <a class="nav-link" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check</a>
           <a class="nav-link" [routerLink]="'/offchain/coinswap' | relativeUrl">CoinSwap</a>
-          <a class="nav-link" [routerLink]="'/offchain/coinswap/inspect' | relativeUrl">CoinSwap Inspector</a>
-          <a class="nav-link" [routerLink]="'/offchain/recovery' | relativeUrl">Recovery Planner</a>
+          <a class="nav-link" [routerLink]="'/offchain/coinswap/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/offchain/recovery' | relativeUrl">Recover</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading off-chain UTXO telemetry...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
+        Not available right now.
       </div>
 
       <p *ngIf="overview">{{ overview.registry?.scope }} Source identifier: {{ overview.registry?.source }}. Configured CoinSwap makers: {{ overview.configured_coinswap_makers ?? 'Unknown' }}. Active makers: Unknown.</p>
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-4">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Registered Operators</div>
+            <div class="text-muted small">Operators</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.total_operators }}</div>
             <div class="small text-success mt-1">Operational status unknown</div>
           </div>
         </div>
         <div class="col-12 col-md-4">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Active Public Offers</div>
+            <div class="text-muted small">Offers</div>
             <div class="fs-4 fw-bold mt-1">Unknown</div>
-            <div class="small text-muted mt-1">Statechain deposits and maker offers</div>
+            <div class="small text-muted mt-1">Statechain and CoinSwap</div>
           </div>
         </div>
         <div class="col-12 col-md-4">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Recovery Procedures</div>
+            <div class="text-muted small">Recovery paths</div>
             <div class="fs-4 fw-bold mt-1">Unknown</div>
-            <div class="small text-muted mt-1">Unilateral locktime exits analyzed</div>
+            <div class="small text-muted mt-1">Ways to exit on your own</div>
           </div>
         </div>
 
         <div class="col-12 col-lg-8">
           <div class="card p-4 bg-body-tertiary border h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h5 m-0">Configured Protocol Operators</h2>
+              <h2 class="h5 m-0">Operators</h2>
               <a [routerLink]="'/offchain/statechains/operators' | relativeUrl" class="small text-decoration-none">View All &rarr;</a>
             </div>
-            <div class="table-responsive" tabindex="0" role="region" aria-label="Configured Protocol Operators, scroll horizontally" i18n-aria-label>
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Operators, scroll horizontally" i18n-aria-label>
               <table class="table table-sm table-hover align-middle">
                 <thead>
                   <tr>
-                    <th>Entity</th>
+                    <th>Operator</th>
                     <th>Protocol</th>
                     <th>Endpoint</th>
-                    <th>Fee Rate</th>
+                    <th>Fee</th>
                     <th>Health</th>
                   </tr>
                 </thead>
@@ -111,19 +111,19 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Security & Privacy Invariants</h2>
+            <h2 class="h5 mb-3">Stay safe</h2>
             <div class="alert alert-info py-2 px-3 small mb-3">
-              Client-side verification is mandatory. In blinded statechains, the server cannot inspect transaction internals.
+              Always check transfers yourself.
             </div>
             <ul class="list-group list-group-flush small text-muted">
               <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; No private keys, seed phrases, or cookies are ever requested or accepted.
+                &bull; We never ask for keys or seed phrases.
               </li>
               <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; Decrementing timelocks must be verified across every transfer hop.
+                &bull; Check the time locks on every transfer.
               </li>
               <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; Listing an onion address does not establish Tor routing or prevent clearnet leakage.
+                &bull; An onion address alone does not keep you private.
               </li>
             </ul>
           </div>

@@ -3,11 +3,11 @@
     <nav class="crumbs">
       <a [routerLink]="['/' | relativeUrl]">Home</a>
       <span class="divider">/</span>
-      <span>Ark Explorer</span>
+      <span>Ark</span>
     </nav>
     <h1>Ark</h1>
     <p class="summary">
-      Off-chain Bitcoin payments, batch rounds and exits.
+      Fast Bitcoin payments, settled in rounds.
     </p>
   </header>
 
@@ -38,26 +38,26 @@
       <!-- Operator Stats -->
       <div class="metrics-grid" *ngIf="vm.operators?.length">
         <div class="metric-card">
-          <span class="metric-label">ASP Operator</span>
+          <span class="metric-label">Operator</span>
           <span class="metric-value" style="font-size: 1rem;">{{ vm.operators[0].name }}</span>
           <span class="metric-sub">{{ vm.operators[0].status | uppercase }}</span>
           <span class="metric-sub" *ngIf="vm.operators[0].providerVersion">Provider version: {{ vm.operators[0].providerVersion }}</span>
           <span class="metric-sub" *ngIf="vm.operators[0].sessionDurationSeconds !== undefined">Session duration: {{ vm.operators[0].sessionDurationSeconds }} seconds</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Active VTXOs</span>
+          <span class="metric-label">Active coins</span>
           <span class="metric-value">{{ vm.operators[0].activeVtxoCount === null ? 'Unknown' : vm.operators[0].activeVtxoCount.toLocaleString() }}</span>
           <span class="metric-sub">Cadence: {{ vm.operators[0].roundIntervalSec === null ? 'Unknown' : vm.operators[0].roundIntervalSec + ' seconds' }}</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Total Volume</span>
+          <span class="metric-label">Volume</span>
           <span class="metric-value">{{ vm.operators[0].totalVolumeSats === null ? 'Unknown' : formatAtomicAmount(vm.operators[0].totalVolumeSats, 8) + ' BTC' }}</span>
           <span class="metric-sub" *ngIf="vm.operators[0].totalVolumeSats !== null">{{ vm.operators[0].totalVolumeSats }} sats</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Settlement Batch</span>
+          <span class="metric-label">Latest round</span>
           <span class="metric-value">{{ vm.operators[0].currentBatchHeight === null ? 'Unknown' : '#' + vm.operators[0].currentBatchHeight }}</span>
-          <span class="metric-sub">Provider-reported batch height</span>
+          <span class="metric-sub">Reported by the operator</span>
         </div>
       </div>
 
@@ -70,10 +70,10 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Batch ID</th>
-              <th>Anchor Txid</th>
-              <th>Root Hash</th>
-              <th>VTXOs</th>
+              <th>Round</th>
+              <th>Anchor tx</th>
+              <th>Root hash</th>
+              <th>Coins</th>
               <th>Total (BTC)</th>
               <th>Status</th>
             </tr>
@@ -93,9 +93,9 @@
       </section>
       <ng-container *ngIf="detail$ | async as detail">
         <section class="panel" *ngIf="detail.kind !== 'idle'">
-          <h2>Selected native round detail</h2>
-          <p *ngIf="detail.kind === 'loading'" role="status">Reading the selected native round...</p>
-          <p *ngIf="detail.message" role="alert">{{ detail.message }}. Select the round again to retry.</p>
+          <h2>Round details</h2>
+          <p *ngIf="detail.kind === 'loading'" role="status">Loading…</p>
+          <p *ngIf="detail.message" role="alert">Not available right now. Select the round again.</p>
           <ng-container *ngIf="detail.batch as batch">
             <p class="mono">Round {{ batch.batchId }}. Anchor transaction: {{ batch.anchorTxid }}.</p>
             <p>Root hash: {{ batch.rootHash === null ? 'Unknown' : batch.rootHash }}. Bitcoin confirmation: Unknown.</p>

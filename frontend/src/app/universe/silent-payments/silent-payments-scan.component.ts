@@ -16,35 +16,33 @@ import { SilentPaymentsApiService } from './silent-payments.service';
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Find silent payments</h1>
-          <span class="badge bg-success">Client-Side Receiver Scan</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Find payments to you. Your scan key stays in this page.
+          Find payments sent to you.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="api.path('/payments/silent')">Overview</a>
-          <a class="nav-link active" [routerLink]="api.path('/payments/silent/scan')">In-Browser Scanner</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/address')">Address Validator</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/psbt')">PSBT Inspector</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/coverage')">Indexing Coverage</a>
+          <a class="nav-link active" [routerLink]="api.path('/payments/silent/scan')">Scan</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/address')">Check</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/psbt')">PSBT</a>
+          <a class="nav-link" [routerLink]="api.path('/payments/silent/coverage')">Coverage</a>
         </nav>
       </header>
 
-      <p class="small text-muted">Shows received payments, not whether they are spent. Up to 144 blocks.</p>
+      <p class="small text-muted">Shows payments received, not spent. Up to 144 blocks.</p>
       <!-- Scan Input Parameters -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Scanner Keys & Block Range</h2>
         <form (ngSubmit)="startScan()" #scanForm="ngForm">
           <div class="row g-3">
             <div class="col-12 col-md-6">
-              <label for="scanKey" class="form-label small text-muted">Private Scan Capability (32-byte hex)</label>
+              <label for="scanKey" class="form-label small text-muted">Scan key (hex)</label>
               <input
                 id="scanKey"
                 type="password"
                 class="form-control font-monospace"
-                placeholder="Private scan key, never a seed or spend key"
+                placeholder="Scan key only, never your seed"
                 [(ngModel)]="scanKey" autocomplete="off" spellcheck="false" maxlength="64"
                 name="scanKey"
                 required
@@ -52,12 +50,12 @@ import { SilentPaymentsApiService } from './silent-payments.service';
               />
             </div>
             <div class="col-12 col-md-6">
-              <label for="spendKey" class="form-label small text-muted">Spend Public Key (hex compressed)</label>
+              <label for="spendKey" class="form-label small text-muted">Spend public key (hex)</label>
               <input
                 id="spendKey"
                 type="text"
                 class="form-control font-monospace"
-                placeholder="03... (33 bytes hex)"
+                placeholder="Paste hex"
                 [(ngModel)]="spendPubkey"
                 name="spendPubkey"
                 required
@@ -65,7 +63,7 @@ import { SilentPaymentsApiService } from './silent-payments.service';
               />
             </div>
             <div class="col-12 col-md-6">
-              <label for="startHeight" class="form-label small text-muted">Scan Start Height</label>
+              <label for="startHeight" class="form-label small text-muted">From block</label>
               <input
                 id="startHeight"
                 type="number"
@@ -78,7 +76,7 @@ import { SilentPaymentsApiService } from './silent-payments.service';
               />
             </div>
             <div class="col-12 col-md-6">
-              <label for="endHeight" class="form-label small text-muted">Scan End Height</label>
+              <label for="endHeight" class="form-label small text-muted">To block</label>
               <input
                 id="endHeight"
                 type="number"
@@ -92,32 +90,32 @@ import { SilentPaymentsApiService } from './silent-payments.service';
             </div>
           </div>
 
-          <div class="mt-3"><label for="maxLabel">Highest wallet label (change label 0 is always checked)</label><input id="maxLabel" class="form-control" type="number" [(ngModel)]="maxLabel" name="maxLabel" min="0" max="100" [disabled]="isScanning"></div>
+          <div class="mt-3"><label for="maxLabel">Highest label number</label><input id="maxLabel" class="form-control" type="number" [(ngModel)]="maxLabel" name="maxLabel" min="0" max="100" [disabled]="isScanning"></div>
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
             <span class="text-muted small">
               Cryptographic tweak derivation executes entirely in your browser thread or Web Worker.
             </span>
             <div class="d-flex gap-2">
-              <button type="button" class="btn btn-outline-secondary" (click)="cancelScan()">Cancel and clear scan key</button>
+              <button type="button" class="btn btn-outline-secondary" (click)="cancelScan()">Cancel</button>
               <button
                 type="submit"
                 class="btn btn-primary px-4"
                 [disabled]="isScanning || !scanKey || !spendPubkey"
               >
                 <span *ngIf="isScanning" class="spinner-border spinner-border-sm me-1" role="status"></span>
-                {{ isScanning ? 'Scanning Blocks...' : 'Start Scan' }}
+                {{ isScanning ? 'Scanning…' : 'Start scan' }}
               </button>
             </div>
           </div>
         </form>
       </div>
 
-      <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div><div *ngIf="scanComplete && !detectedOutputs.length" class="alert alert-info">Scan completed with no matching outputs in the selected range.</div>
+      <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div><div *ngIf="scanComplete && !detectedOutputs.length" class="alert alert-info">No payments found in these blocks.</div>
       <!-- Scan Progress -->
       <div *ngIf="isScanning || scanComplete" class="card p-4 bg-body-tertiary border mb-4">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="fw-semibold">Scan Progress: Block {{ currentScanHeight }} of {{ endHeight }}</span>
-          <span class="text-muted small">{{ scanPercentage.toFixed(0) }}% Complete</span>
+          <span class="fw-semibold">Block {{ currentScanHeight }} of {{ endHeight }}</span>
+          <span class="text-muted small">{{ scanPercentage.toFixed(0) }}% done</span>
         </div>
         <div class="progress mb-3" style="height: 8px;">
           <div class="progress-bar bg-primary" [style.width.%]="scanPercentage"></div>
@@ -126,19 +124,19 @@ import { SilentPaymentsApiService } from './silent-payments.service';
         <div class="row g-3 text-center">
           <div class="col-4">
             <div class="p-2 border rounded bg-body">
-              <div class="text-muted small">Scanned Blocks</div>
+              <div class="text-muted small">Blocks scanned</div>
               <div class="h5 m-0">{{ scannedBlocksCount }}</div>
             </div>
           </div>
           <div class="col-4">
             <div class="p-2 border rounded bg-body">
-              <div class="text-muted small">Candidate SP Outputs</div>
+              <div class="text-muted small">Outputs checked</div>
               <div class="h5 m-0">{{ candidatesEvaluated }}</div>
             </div>
           </div>
           <div class="col-4">
             <div class="p-2 border rounded bg-body">
-              <div class="text-muted small">Detected Outputs</div>
+              <div class="text-muted small">Payments found</div>
               <div class="h5 m-0 text-success">{{ detectedOutputs.length }}</div>
             </div>
           </div>
@@ -147,15 +145,15 @@ import { SilentPaymentsApiService } from './silent-payments.service';
 
       <!-- Detected Outputs List -->
       <div *ngIf="detectedOutputs.length > 0" class="card p-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3 text-success">Detected Silent Payment Outputs</h2>
+        <h2 class="h5 mb-3 text-success">Payments found</h2>
         <div class="table-responsive" tabindex="0">
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th>Block Height</th>
-                <th>Transaction ID</th>
+                <th>Block</th>
+                <th>Transaction</th>
                 <th>Vout</th>
-                <th>Derived Taproot Key</th>
+                <th>Key</th>
                 <th class="text-end">Amount</th>
               </tr>
             </thead>
@@ -245,7 +243,7 @@ export class SilentPaymentsScanComponent implements OnDestroy {
       if (finalManifest.block_hash !== previousHash) throw new Error('Chain changed during scanning. Restart the selected range.');
       if (epoch === this.epoch) this.scanComplete = true;
     } catch (error: any) {
-      if (epoch === this.epoch) { this.detectedOutputs = []; this.errorMessage = error?.error?.error || error?.message || 'Scan source is unavailable.'; }
+      if (epoch === this.epoch) { this.detectedOutputs = []; this.errorMessage = 'Not available right now.'; }
     } finally {
       if (epoch === this.epoch) { this.scanKey = ''; this.isScanning = false; this.cd.markForCheck(); }
     }

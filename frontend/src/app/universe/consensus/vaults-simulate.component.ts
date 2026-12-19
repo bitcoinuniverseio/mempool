@@ -28,7 +28,6 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
           <h1 class="m-0">Vault simulator</h1>
-          <span class="badge bg-primary">BIP119 Template Checker</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Check a vault script against a spending transaction.
@@ -39,37 +38,37 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle"
         >
           <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl"
-            >Consensus Proposals</a
+            >Proposals</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/consensus/compare' | relativeUrl"
-            >Compare Matrix</a
+            >Compare</a
           >
           <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-            >Vaults Overview</a
+            >Vaults</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/designer' | relativeUrl"
-            >Vault Designer</a
+            >Designer</a
           >
           <a
             class="nav-link active"
             [routerLink]="'/labs/vaults/simulate' | relativeUrl"
-            >Covenant Simulator</a
+            >Simulator</a
           >
         </nav>
       </header>
 
       <!-- Simulation Input Form -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Transaction Template Inputs</h2>
+        <h2 class="h5 mb-3">Inputs</h2>
         <form (ngSubmit)="runSimulation()" #simForm="ngForm">
           <div class="row g-3">
             <div class="col-12 col-md-6">
               <label for="proposalSelect" class="form-label small text-muted"
-                >Consensus Upgrade Primitive</label
+                >Proposal</label
               >
               <select
                 id="proposalSelect"
@@ -88,7 +87,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
           </div>
 
-          <label for="ctv-transaction">Spending transaction hex</label
+          <label for="ctv-transaction">Transaction (hex)</label
           ><textarea
             id="ctv-transaction"
             name="transactionHex"
@@ -98,7 +97,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             rows="4"
           ></textarea>
           <label for="ctv-script"
-            >Bare covenant script hex (20 + 32-byte hash + b3)</label
+            >Vault script (hex)</label
           ><input
             id="ctv-script"
             name="covenantScript"
@@ -106,7 +105,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             [(ngModel)]="covenantScript"
             (ngModelChange)="edited()"
           />
-          <label for="ctv-index">Executing input index</label
+          <label for="ctv-index">Input number</label
           ><input
             id="ctv-index"
             name="inputIndex"
@@ -130,8 +129,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               ></span>
               {{
                 simulating
-                  ? 'Checking Template...'
-                  : 'Check Transaction Template'
+                  ? 'Checking…'
+                  : 'Check transaction'
               }}
             </button>
           </div>
@@ -151,12 +150,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <h2 class="h5 m-0" [class.text-danger]="!result.template_matches">
             {{
               result.template_matches
-                ? 'Template matches; full execution unestablished'
+                ? 'Template matches'
                 : 'Template mismatch'
             }}
           </h2>
           <span class="badge bg-secondary"
-            >Witness weight:
+            >Size:
             {{
               result.witness_weight_estimate === null
                 ? 'Unknown'
@@ -166,18 +165,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </div>
         <p>{{ result.scope }}</p>
         <p class="font-monospace text-break">
-          Calculated template hash: {{ result.calculated_template_hash }}
+          Template hash: {{ result.calculated_template_hash }}
         </p>
 
-        <h3 class="h6 mb-2">Simulated State Transitions</h3>
+        <h3 class="h6 mb-2">Steps</h3>
         <div class="table-responsive mb-4" tabindex="0">
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th>From State</th>
-                <th>To State</th>
-                <th>Trigger Condition</th>
-                <th class="text-end">Delay (Blocks)</th>
+                <th>From</th>
+                <th>To</th>
+                <th>When</th>
+                <th class="text-end">Wait (blocks)</th>
               </tr>
             </thead>
             <tbody>
@@ -197,7 +196,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           </table>
         </div>
 
-        <h3 class="h6 mb-2">Enforced Covenant Restrictions</h3>
+        <h3 class="h6 mb-2">Rules</h3>
         <ul class="list-group list-group-flush">
           <li
             *ngFor="let r of result.covenant_restrictions_summary"
@@ -217,8 +216,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         border-radius: 0.375rem;
       }
       .nav-link.active {
-        background-color: var(--bs-primary, #f7931a);
-        color: #fff;
+        background-color: var(--u-brand);
+        color: var(--u-brand-contrast);
       }
     `,
   ],
@@ -284,7 +283,7 @@ export class VaultsSimulateComponent implements OnDestroy {
         error: (err) => {
           if (revision !== this.revision) return;
           this.errorMessage =
-            err?.error?.error || err?.message || 'Simulation failed';
+            'Could not check this transaction.';
           this.simulating = false;
           this.cd.markForCheck();
         },

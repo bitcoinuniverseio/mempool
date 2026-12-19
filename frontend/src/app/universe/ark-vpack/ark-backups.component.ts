@@ -36,26 +36,26 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="col-md-6">
             <div class="p-3 border rounded bg-body">
               <h6>Save a locked backup</h6>
-              <label for="ark-package-file" class="form-label small">Load package JSON (up to 1 MiB)</label>
+              <label for="ark-package-file" class="form-label small">Load backup file (up to 1 MB)</label>
               <input id="ark-package-file" type="file" accept=".json,application/json" class="form-control mb-2" [disabled]="busy" (change)="loadFile($event, 'package')">
-              <label for="ark-package-json" class="form-label small">Package JSON</label>
+              <label for="ark-package-json" class="form-label small">Backup</label>
               <textarea id="ark-package-json" class="form-control font-monospace mb-2" rows="8" [(ngModel)]="packageText" (ngModelChange)="resetStatus()" [disabled]="busy" autocomplete="off" spellcheck="false"></textarea>
-              <label for="ark-backup-passphrase" class="form-label small">Passphrase (at least 12 characters)</label>
+              <label for="ark-backup-passphrase" class="form-label small">Password (12+ characters)</label>
               <input id="ark-backup-passphrase" type="password" class="form-control mb-2" [(ngModel)]="passphrase" (ngModelChange)="resetStatus()" [disabled]="busy" autocomplete="new-password">
-              <label for="ark-backup-confirm" class="form-label small">Confirm passphrase for export</label>
+              <label for="ark-backup-confirm" class="form-label small">Confirm password</label>
               <input id="ark-backup-confirm" type="password" class="form-control mb-3" [(ngModel)]="confirmation" (ngModelChange)="resetStatus()" [disabled]="busy" autocomplete="new-password">
-              <button class="btn btn-outline-primary btn-sm" (click)="exportBackup()" [disabled]="busy || !packageText || !passphrase || !confirmation">Export Encrypted V-PACK</button>
+              <button class="btn btn-outline-primary btn-sm" (click)="exportBackup()" [disabled]="busy || !packageText || !passphrase || !confirmation">Save locked backup</button>
             </div>
           </div>
           <div class="col-md-6">
             <div class="p-3 border rounded bg-body">
-              <h6>Import & Decrypt Package</h6>
-              <p class="small text-muted mb-3">Load the backup and enter its passphrase above.</p>
+              <h6>Open a locked backup</h6>
+              <p class="small text-muted mb-3">Load the backup and enter its password above.</p>
               <label for="ark-envelope-file" class="form-label small">Load encrypted backup</label>
               <input id="ark-envelope-file" type="file" accept=".json,application/json" class="form-control mb-2" [disabled]="busy" (change)="loadFile($event, 'envelope')">
-              <label for="ark-envelope-json" class="form-label small">Sealed envelope JSON</label>
+              <label for="ark-envelope-json" class="form-label small">Locked backup</label>
               <textarea id="ark-envelope-json" class="form-control font-monospace mb-3" rows="8" [(ngModel)]="envelopeText" (ngModelChange)="resetStatus()" [disabled]="busy" autocomplete="off" spellcheck="false"></textarea>
-              <button class="btn btn-outline-secondary btn-sm" (click)="importBackup()" [disabled]="busy || !envelopeText || !passphrase">Import Sealed Envelope</button>
+              <button class="btn btn-outline-secondary btn-sm" (click)="importBackup()" [disabled]="busy || !envelopeText || !passphrase">Open backup</button>
             </div>
           </div>
           <div class="col-12 d-flex gap-2 align-items-center">
@@ -120,7 +120,7 @@ export class ArkBackupsComponent implements OnDestroy {
   async exportBackup(): Promise<void> {
     if (this.busy) return;
     this.resetStatus();
-    if (this.passphrase !== this.confirmation) { this.error = 'The export passphrases do not match.'; return; }
+    if (this.passphrase !== this.confirmation) { this.error = 'Passwords do not match.'; return; }
     const generation = ++this.generation;
     this.busy = 'export';
     try {

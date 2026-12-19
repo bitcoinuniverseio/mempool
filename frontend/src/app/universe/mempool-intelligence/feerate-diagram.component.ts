@@ -63,7 +63,7 @@ export class FeerateDiagramComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.seo.setTitle($localize`:@@mempool.diagram.title:Fee rate diagram`);
+    this.seo.setTitle($localize`:@@mempool.diagram.title:Fee chart`);
     this.subscription = timer(0, REFRESH_MS)
       .pipe(
         exhaustMap(() => this.api.getMempoolFeerateDiagram$().pipe(
@@ -75,7 +75,7 @@ export class FeerateDiagramComponent implements OnInit, OnDestroy {
         next: (response) => {
           if (!response) {
             if (!this.response) {
-              this.error = $localize`:@@mempool.diagram.error:The fee rate diagram is not available right now.`;
+              this.error = $localize`:@@mempool.diagram.error:Not available right now.`;
             }
             this.loading = false;
             this.cd.markForCheck();
@@ -98,7 +98,7 @@ export class FeerateDiagramComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: () => {
-          this.error = $localize`:@@mempool.diagram.error:The fee rate diagram is not available right now.`;
+          this.error = $localize`:@@mempool.diagram.error:Not available right now.`;
           this.loading = false;
           this.cd.markForCheck();
         },

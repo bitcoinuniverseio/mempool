@@ -16,26 +16,26 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Shared wallets</h1>
           <span class="badge bg-secondary" *ngIf="overview">
-            {{ overview.supported_protocols.length }} Core Protocols
+            {{ overview.supported_protocols.length }} standards
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Tools for shared wallets across different hardware devices.
+          Wallets that need more than one key.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/tools/multiparty' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2 Coordinator</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">BSMS Setup (BIP129)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Wallet Policies (BIP388)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels (BIP329)</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Hardware Matrix</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">Setup</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Policies</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels</a>
+          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Devices</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading multiparty coordination protocols...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3" role="status">
@@ -45,36 +45,36 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">MuSig2 (BIP327)</div>
+            <div class="text-muted small">MuSig2</div>
             <div class="fs-4 fw-bold mt-1 text-success">Active</div>
-            <div class="small text-muted mt-1">2-round Schnorr aggregation</div>
+            <div class="small text-muted mt-1">Many signers, one signature</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">BSMS (BIP129)</div>
+            <div class="text-muted small">Setup</div>
             <div class="fs-4 fw-bold mt-1 text-primary">Supported</div>
-            <div class="small text-muted mt-1">Multi-vendor descriptor setup</div>
+            <div class="small text-muted mt-1">Set up across devices</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Wallet Policies (BIP388)</div>
+            <div class="text-muted small">Policies</div>
             <div class="fs-4 fw-bold mt-1">Compatible</div>
-            <div class="small text-muted mt-1">Registerable hardware templates</div>
+            <div class="small text-muted mt-1">Save a wallet on a device</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Labels (BIP329)</div>
+            <div class="text-muted small">Labels</div>
             <div class="fs-4 fw-bold mt-1">Standardized</div>
-            <div class="small text-muted mt-1">Encrypted label exchange format</div>
+            <div class="small text-muted mt-1">Move labels between apps</div>
           </div>
         </div>
 
         <div class="col-12 col-lg-8">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Featured Interoperability Standards</h2>
+            <h2 class="h5 mb-3">Standards</h2>
             <div class="row g-3">
               <div *ngFor="let p of overview.featured_products" class="col-12 col-md-6">
                 <div class="p-3 border rounded bg-body h-100 d-flex flex-column">
@@ -100,12 +100,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">MuSig2 Nonce Safety</h2>
+            <h2 class="h5 mb-3">MuSig2 safety</h2>
             <div class="alert alert-danger py-2 px-3 small mb-3">
-              Critical Cryptographic Warning:
+              Important
             </div>
             <p class="small text-muted mb-3">
-              In MuSig2, reusing a generated public nonce pair for signing two distinct transaction messages leaks the signer private key. Never reuse a session nonce.
+              Never reuse a nonce. Reusing one can leak your private key.
             </p>
             <a [routerLink]="'/tools/multiparty/musig2' | relativeUrl" class="btn btn-outline-primary btn-sm w-100">
               Open MuSig2 Coordinator &rarr;

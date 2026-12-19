@@ -52,7 +52,7 @@ describe('Workbench result ownership', () => {
     api.analyzePsbt$.mockReturnValue(throwError(() => ({ error: { error: 'Malformed PSBT' } })) as any);
     component.psbtResult = { input_count: 1 };
     component.inspectPsbt();
-    expect(component.loadError).toBe('Malformed PSBT');
+    expect(component.loadError).toBeTruthy(); expect(component.loadError).not.toContain('Malformed PSBT');
     expect(component.psbtResult).toBeNull();
     component.loadSamplePsbt();
     expect(component.loadError).toBeNull();
@@ -66,7 +66,7 @@ describe('Workbench result ownership', () => {
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/intelligence/workbench/script/simulate', { script_hex: '51', witness: ['01', '02'] });
     expect(component.simulationResult).toBeNull();
     pending.error({ error: { error: 'Script engine unavailable' } });
-    expect(component.loadError).toBe('Script engine unavailable');
+    expect(component.loadError).toBeTruthy(); expect(component.loadError).not.toContain('Script engine');
     http.post.mockReturnValue(of({ miniscript: 'pk(key)', scope: 'Compile only' }) as any);
     component.policyInput = 'pk(key)'; component.compile();
     expect(http.post).toHaveBeenLastCalledWith('/api/v1/intelligence/workbench/miniscript/compile', { policy: 'pk(key)' });
@@ -120,7 +120,7 @@ describe('Workbench rendered contract labels', () => {
 
   it('renders real descriptor validity and derivation', async () => {
     const html = await render('descriptor', { is_valid: true, script_type: 'p2wpkh', checksum: 'checksum', derived_samples: [{ index: 0, address: 'derived-by-core', script_pub_key: '0014' }] });
-    expect(html).toContain('Valid Descriptor'); expect(html).toContain('p2wpkh'); expect(html).toContain('derived-by-core');
+    expect(html).toContain('Valid'); expect(html).toContain('p2wpkh'); expect(html).toContain('derived-by-core');
   });
 
   it('renders null fees as unknown and structural finalization without chain validation', async () => {

@@ -15,29 +15,22 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Knowledge Registry</h1>
+          <h1>Labels</h1>
           <span class="badge badge-success" *ngIf="labels.length > 0">
             {{ verifiedCount }} verified
           </span>
-          <span class="badge badge-secondary" *ngIf="loading">
-            Loading...
-          </span>
         </div>
         <p class="subtitle">
-          Entity labels with the evidence behind each one.
+          Known names for addresses, with sources.
         </p>
       </header>
 
-      <div *ngIf="loadError" class="text-muted mb-4" role="alert">
-        {{ loadError }}
-      </div>
-      <p *ngIf="auditError" class="text-muted" role="alert">{{ auditError }}</p>
-      <p *ngIf="auditLoading" role="status">Reading the selected network audit trail…</p>
-      <p *ngIf="!auditLoading && !auditError && auditLog.length === 0">No audit entries returned for this network.</p>
-      <button *ngIf="loadError || auditError" type="button" class="btn btn-outline-primary mb-3" (click)="reload()">Retry knowledge reads</button>
+      <p *ngIf="loading || auditLoading" role="status">Loading…</p>
+      <p *ngIf="loadError || auditError" class="text-muted" role="alert">Not available right now.</p>
+      <button *ngIf="loadError || auditError" type="button" class="btn btn-outline-primary mb-3" (click)="reload()">Try again</button>
 
       <!-- Labels Grid -->
-      <section class="card mb-4">
+      <section class="card mb-4" *ngIf="!loadError">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h4 class="mb-0">Labels <span class="text-muted small fw-normal" *ngIf="labels.length">{{ filteredLabels.length | number }} of {{ labels.length | number }}</span></h4>
           <div class="d-flex gap-2 align-items-center">
@@ -52,20 +45,20 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
         </div>
 
         <div *ngIf="!loading && filteredLabels.length === 0 && !loadError" class="p-4 text-center text-muted">
-          No label matches.
+          No matches.
         </div>
 
-        <div class="table-responsive" *ngIf="filteredLabels.length > 0" tabindex="0" role="region" aria-label="Entity Labels, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" *ngIf="filteredLabels.length > 0" tabindex="0" role="region" aria-label="Labels, scroll horizontally" i18n-aria-label>
           <table class="table table-hover mb-0">
             <thead>
               <tr>
-                <th>Entity Label</th>
-                <th>Target Identifier</th>
+                <th>Name</th>
+                <th>Address or ID</th>
                 <th>Category</th>
                 <th>Confidence</th>
-                <th>Primary Evidence Citation</th>
+                <th>Source</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th><span class="visually-hidden">Action</span></th>
               </tr>
             </thead>
             <tbody>
@@ -84,12 +77,12 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
                     <div class="text-muted">{{ label.evidence[0].description }}</div>
                   </div>
                   <div *ngIf="!label.evidence || label.evidence.length === 0" class="text-muted">
-                    No citation attached
+                    None
                   </div>
                 </td>
                 <td>
                   <span class="badge" [ngClass]="label.status === 'verified' ? 'badge-success' : 'badge-warning'">
-                    {{ label.status | uppercase }}
+                    {{ label.status | titlecase }}
                   </span>
                 </td>
                 <td>
@@ -98,7 +91,7 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
                     class="btn btn-sm btn-outline-primary"
                     (click)="selectedEvidence = label"
                   >
-                    Evidence
+                    Sources
                   </button>
                 </td>
               </tr>
@@ -113,7 +106,7 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
       <!-- Evidence Detail Drawer / Section -->
       <section class="card mb-4 border-info" *ngIf="selectedEvidence">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Evidence Citations for {{ selectedEvidence.name }}</h5>
+          <h5 class="mb-0">Sources for {{ selectedEvidence.name }}</h5>
           <button type="button" class="btn btn-sm btn-outline-secondary" (click)="selectedEvidence = null">
             Close
           </button>
@@ -126,7 +119,7 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
             <p class="small mb-1">{{ ev.description }}</p>
             <div class="small">
               <a *ngIf="referenceHref(ev.reference_uri) as href; else plainReference" [href]="href" target="_blank" rel="noopener noreferrer" class="text-break">{{ ev.reference_uri }}</a>
-              <ng-template #plainReference><code class="text-break">{{ ev.reference_uri || 'No public reference supplied.' }}</code></ng-template>
+              <ng-template #plainReference><code class="text-break">{{ ev.reference_uri || 'No public link.' }}</code></ng-template>
             </div>
           </div>
         </div>
@@ -135,16 +128,16 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
       <!-- Public Audit Trail -->
       <section class="card mb-4" *ngIf="auditLog.length > 0">
         <div class="card-header">
-          <h4 class="mb-0">Public Attribution Audit Trail</h4>
+          <h4 class="mb-0">Change history</h4>
         </div>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Public Attribution Audit Trail, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Change history, scroll horizontally" i18n-aria-label>
           <table class="table table-sm table-hover mb-0">
             <thead>
               <tr>
                 <th>Action</th>
-                <th>Actor</th>
-                <th>Evidence Summary</th>
-                <th>Timestamp</th>
+                <th>By</th>
+                <th>Summary</th>
+                <th>Time</th>
               </tr>
             </thead>
             <tbody>

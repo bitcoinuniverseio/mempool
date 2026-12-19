@@ -24,7 +24,7 @@
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
 
   <p class="loading" role="status" *ngIf="loading && !response" i18n="mempool.clusters.loading">
-    Reading the clusters in this node mempool.
+    Loading…
   </p>
 
   <ng-container *ngIf="response as data">
@@ -43,14 +43,11 @@
 
     <p class="empty" *ngIf="!data.clusters.length && !data.total && !packagesOnly"
       i18n="mempool.clusters.empty">
-      This node is holding no unconfirmed transactions, so there is no cluster
-      to show. That is different from the clusters being unavailable.
+      No waiting transactions right now.
     </p>
     <p class="empty" *ngIf="!data.clusters.length && !data.total && packagesOnly"
       i18n="mempool.packages.empty">
-      Every unconfirmed transaction this node holds stands on its own, so
-      there is no package to show. That is different from packages being
-      unavailable.
+      No packages right now.
     </p>
 
     <table class="table table-sm cluster-table" *ngIf="data.clusters.length">
@@ -102,13 +99,13 @@
   </ng-container>
 
   <section class="explainer">
-    <h2 i18n="mempool.clusters.explainer-heading">Why clusters and not transactions</h2>
+    <h2 i18n="mempool.clusters.explainer-heading">Why clusters</h2>
     <p i18n="mempool.clusters.explainer-body">
       A child cannot be mined before its parent, so both count together.
     </p>
     <p>
       <a [routerLink]="'/mempool/feerate-diagram' | relativeUrl" i18n="mempool.clusters.diagram-link">
-        See the fee rate diagram for this mempool
+        See fee chart
       </a>
     </p>
   </section>

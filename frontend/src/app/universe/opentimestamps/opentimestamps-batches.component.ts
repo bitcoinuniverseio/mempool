@@ -20,17 +20,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
           <h1 class="h2 mb-1">Anchors</h1>
-          <p class="text-muted mb-0">Bitcoin blocks that anchored proofs stamped here.</p>
+          <p class="text-muted mb-0">Bitcoin blocks holding proofs stamped here.</p>
         </div>
-        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Overview</a>
+        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
 
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">{{ loadError }}</div>
-      <p class="text-muted" *ngIf="loading" role="status">Loading</p>
+      <p class="text-muted" role="alert" *ngIf="loadError">{{ loadError }}</p>
+      <p class="text-muted" *ngIf="loading" role="status">Loading…</p>
 
       <div class="card" *ngIf="!loading && !loadError">
-        <p class="p-3 small" *ngIf="coverage">Owned-chain readback: {{ coverage.records_examined }} stored records examined (limit {{ coverage.record_limit }}). {{ coverage.complete ? 'Complete stored anchor window.' : 'Partial coverage; counts are lower bounds.' }} Proofs may become orphaned after this read.</p>
-        <p class="text-muted p-3 mb-0" *ngIf="!anchors.length">No current anchor was verified in the observed record window.</p>
+        <p class="p-3 small text-muted" *ngIf="coverage && !coverage.complete">Showing recent records only.</p>
+        <p class="text-muted p-3 mb-0" *ngIf="!anchors.length">No anchors yet.</p>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Anchors, scroll horizontally" i18n-aria-label *ngIf="anchors.length">
           <table class="table table-hover mb-0">
             <thead>
@@ -39,7 +39,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <th>Block</th>
                 <th>Block hash</th>
                 <th>Proofs</th>
-                <th>Bitcoin header Merkle root</th>
+                <th>Merkle root</th>
                 <th>Anchored</th>
               </tr>
             </thead>

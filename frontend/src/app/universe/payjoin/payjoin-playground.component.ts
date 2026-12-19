@@ -17,7 +17,6 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Payjoin playground</h1>
-          <span class="badge bg-primary">Simulation</span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Follow a simulated payment between two wallets, one step at a time.
@@ -27,24 +26,24 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/payments/payjoin' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Directories</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Relays</a>
           <a class="nav-link" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Wallets</a>
           <a class="nav-link active" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Try it</a>
         </nav>
       </header>
 
-      <p class="alert alert-secondary" id="payjoin-wallet-prerequisites">Simulation only. No real payment is created, signed or sent.</p>
+      <p class="alert alert-secondary" id="payjoin-wallet-prerequisites">Practice only. No real payment is made.</p>
       <details class="mb-3">
         <summary>About real payments</summary>
-        <p>Real Payjoin payments need a connected signing wallet, spendable funds, a compatible sender and receiver, and a service that submits the transaction. Signing and sending are unavailable here.</p>
+        <p>Real Payjoins need two compatible wallets with funds. You cannot send one here.</p>
       </details>
-      <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }} Retry the current step or reset the simulation.</div>
+      <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div>
       <!-- Start Session Card -->
       <div *ngIf="!session" class="card p-4 mb-4 bg-body-tertiary border">
         <h2 class="h5 mb-3">Start a simulation</h2>
         <div class="row g-3 align-items-end">
           <div class="col-12 col-md-6">
-            <label for="amountInput" class="form-label small text-muted">Simulated Payment Amount (Satoshis)</label>
+            <label for="amountInput" class="form-label small text-muted">Amount (sats)</label>
             <input
               id="amountInput"
               type="number"
@@ -56,7 +55,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="col-12 col-md-6">
             <button class="btn btn-primary w-100" (click)="startSession()" [disabled]="starting">
               <span *ngIf="starting" class="spinner-border spinner-border-sm me-1" role="status"></span>
-              {{ starting ? 'Initializing Session...' : 'Create Playground Session' }}
+              {{ starting ? 'Loading…' : 'Start' }}
             </button>
           </div>
         </div>
@@ -67,9 +66,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 border-bottom pb-3">
           <div>
             <h2 class="h5 m-0 text-primary">Session: <code>{{ session.session_id }}</code></h2>
-            <div class="small text-muted">Payment Value: {{ session.amount_sats | number }} sats</div>
+            <div class="small text-muted">Amount: {{ session.amount_sats | number }} sats</div>
           </div>
-          <button class="btn btn-sm btn-outline-secondary" (click)="resetSession()">Reset Playground</button>
+          <button class="btn btn-sm btn-outline-secondary" (click)="resetSession()">Start over</button>
         </div>
 
         <!-- Step Indicators -->
@@ -83,13 +82,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="col-12 col-sm-4">
             <div class="p-3 border rounded" [ngClass]="session.step === 'proposal_generated' ? 'border-primary bg-body' : 'bg-body-secondary'">
               <div class="fw-bold small">Step 2</div>
-              <div class="small">Add receiver contribution</div>
+              <div class="small">Receiver adds a coin</div>
             </div>
           </div>
           <div class="col-12 col-sm-4">
             <div class="p-3 border rounded" [ngClass]="session.step === 'signed_and_broadcast' ? 'border-success bg-body text-success' : 'bg-body-secondary'">
               <div class="fw-bold small">Step 3</div>
-              <div class="small">Explain signing and sending</div>
+              <div class="small">Sign and send</div>
             </div>
           </div>
         </div>
@@ -99,18 +98,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <span class="text-muted small">Continue to the next step.</span>
           <button class="btn btn-primary" (click)="advanceSession()" [disabled]="advancing">
             <span *ngIf="advancing" class="spinner-border spinner-border-sm me-1" role="status"></span>
-            {{ session.step === 'original_created' ? 'Explain Receiver Proposal' : 'Explain Signing & Broadcast' }}
+            {{ session.step === 'original_created' ? 'Next: receiver' : 'Next: sign and send' }}
           </button>
         </div>
 
         <div *ngIf="session.step === 'signed_and_broadcast'" class="alert alert-success mt-2 mb-0">
-          <strong>Walkthrough complete.</strong> This playground narrates the protocol; nothing was signed or broadcast and there is no transaction id.
+          <strong>Done.</strong> Nothing was signed or sent.
         </div>
       </div>
 
       <!-- Events Trace Log -->
       <div *ngIf="session && session.events_trace.length > 0" class="card p-4 bg-body-tertiary border">
-        <h3 class="h6 mb-3">Simulation activity</h3>
+        <h3 class="h6 mb-3">Steps so far</h3>
         <ul class="list-group list-group-flush">
           <li *ngFor="let ev of session.events_trace" class="list-group-item bg-transparent px-0">
             <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-1">
@@ -172,7 +171,7 @@ export class PayjoinPlaygroundComponent implements OnDestroy {
   startSession(): void {
     if (this.starting || this.advancing) return;
     if (!Number.isSafeInteger(this.amountSats) || this.amountSats <= 0 || this.amountSats > 21e14) {
-      this.errorMessage = 'Enter a positive whole number of satoshis within the Bitcoin supply limit.';
+      this.errorMessage = 'Enter a whole number of sats.';
       return;
     }
     this.cancelPending();
@@ -184,12 +183,12 @@ export class PayjoinPlaygroundComponent implements OnDestroy {
         if (generation !== this.generation) return;
         this.starting = false;
         if (this.validSession(value)) this.session = value;
-        else this.errorMessage = 'The service returned an unsupported simulation response.';
+        else this.errorMessage = 'Not available right now.';
         this.cd.markForCheck();
       },
       error: () => {
         if (generation !== this.generation) return;
-        this.errorMessage = 'Could not create the simulation session.';
+        this.errorMessage = 'Not available right now.';
         this.starting = false;
         this.cd.markForCheck();
       },
@@ -207,12 +206,12 @@ export class PayjoinPlaygroundComponent implements OnDestroy {
         if (generation !== this.generation) return;
         this.advancing = false;
         if (this.validSession(value) && value.session_id === sessionId) this.session = value;
-        else this.errorMessage = 'The service returned an unsupported simulation response.';
+        else this.errorMessage = 'Not available right now.';
         this.cd.markForCheck();
       },
       error: () => {
         if (generation !== this.generation) return;
-        this.errorMessage = 'Could not advance this simulation session.';
+        this.errorMessage = 'Not available right now.';
         this.advancing = false;
         this.cd.markForCheck();
       },

@@ -17,27 +17,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Exposed keys over time</h1>
           <span class="badge bg-secondary" *ngIf="events.length > 0">
-            {{ events.length }} Recent Reveal Events
+            {{ events.length }} recent
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Transactions that revealed public keys, and the coins they exposed.
+          Transactions that revealed public keys.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/quantum' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">PQSB-SegWit</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Script Cohorts</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Reveal Timeline</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Public Audit</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Migration Planner</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">Quantum-safe</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Scripts</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Timeline</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Plan</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading public key reveal provenance log...</div>
+        <div>Loading…</div>
       </div>
 
       <div *ngIf="error" class="text-muted my-3">
@@ -49,11 +49,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th>Block Height</th>
-                <th>Revealing Transaction</th>
-                <th>Revealed Public Key</th>
-                <th>Affected Outpoints</th>
-                <th class="text-end">Exposed Sats</th>
+                <th>Block</th>
+                <th>Transaction</th>
+                <th>Public key</th>
+                <th>Coins</th>
+                <th class="text-end">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -61,7 +61,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <td class="fw-bold">{{ ev.block_height | number }}</td>
                 <td><code class="small">{{ ev.txid.slice(0, 16) }}...</code></td>
                 <td><code class="small">{{ ev.pubkey.slice(0, 16) }}...{{ ev.pubkey.slice(-8) }}</code></td>
-                <td><span class="badge bg-warning text-dark">{{ ev.affected_outpoints_count }} UTXOs exposed</span></td>
+                <td><span class="badge bg-warning text-dark">{{ ev.affected_outpoints_count }} coins</span></td>
                 <td class="text-end fw-semibold">{{ (ev.revealed_sats / 100000000).toFixed(4) }} BTC</td>
               </tr>
             </tbody>

@@ -19,30 +19,30 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <h1 class="m-0">Bitcoin peers</h1>
           <div class="d-flex gap-2">
             <span class="badge bg-success" *ngIf="overview">
-              {{ overview.total_reachable_nodes | number }} Connected peers
+              {{ overview.total_reachable_nodes | number }} peers
             </span>
             <span class="badge bg-primary" *ngIf="overview">
-              {{ overview.sensors_count }} Source nodes
+              {{ overview.sensors_count }} sources
             </span>
           </div>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Connections reported by our Bitcoin node. This is not a global network census.
+          Nodes connected to ours, not the whole network.
         </p>
 
         <!-- Sub-navigation tabs -->
-        <nav aria-label="Peer navigation" class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav aria-label="Peer navigation" class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" aria-current="page" [routerLink]="'/network/global' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/network/global/nodes' | relativeUrl">Peers</a>
           <a class="nav-link" [routerLink]="'/network/global/snapshots' | relativeUrl">History</a>
           <a class="nav-link" [routerLink]="'/network/global/seeds' | relativeUrl">Discovery</a>
-          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Connection check</a>
+          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Check</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading owned-peer observation...</div>
+        <div>Loading…</div>
       </div>
 
       <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
@@ -64,28 +64,28 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="card p-3 h-100 bg-body-tertiary border">
               <div class="text-muted small">Connected peers</div>
               <div class="h4 my-1 text-primary">{{ overview.total_reachable_nodes | number }}</div>
-              <div class="small text-muted">Connections to this node</div>
+              <div class="small text-muted">Connected to ours</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">BIP324 v2 Encrypted Transport</div>
+              <div class="text-muted small">Encrypted</div>
               <div class="h4 my-1 text-success">{{ overview.bip324_v2_adoption_percentage === null ? 'Unknown' : overview.bip324_v2_adoption_percentage + '%' }}</div>
-              <div class="small text-muted">{{ overview.active_epoch.v2_nodes | number }} peers reported with v2 transport</div>
+              <div class="small text-muted">{{ overview.active_epoch.v2_nodes | number }} peers encrypted</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">BIP155 addrv2 Adoption</div>
+              <div class="text-muted small">New address format</div>
               <div class="h4 my-1 text-info">{{ overview.addrv2_adoption_percentage === null ? 'Unknown' : overview.addrv2_adoption_percentage + '%' }}</div>
-              <div class="small text-muted">Peer addrv2 support is not measured by this response.</div>
+              <div class="small text-muted">Not measured yet.</div>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Discovered Endpoints</div>
+              <div class="text-muted small">Discovered</div>
               <div class="h4 my-1 text-warning">{{ overview.active_epoch.discovered_nodes | number }}</div>
-              <div class="small text-muted">Connected to the owned node</div>
+              <div class="small text-muted">Addresses seen</div>
             </div>
           </div>
         </section>
@@ -94,12 +94,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="row g-4 mb-4">
           <div class="col-12 col-lg-6">
             <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">Transport Protocol Breakdown</h2>
-              <div class="table-responsive" tabindex="0" role="region" aria-label="Transport Protocol Breakdown, scroll horizontally" i18n-aria-label>
+              <h2 class="h5 mb-3">Encryption</h2>
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Encryption, scroll sideways" i18n-aria-label>
                 <table class="table table-sm table-hover align-middle mb-0">
                   <thead>
                     <tr>
-                      <th>Protocol Transport</th>
+                      <th>Type</th>
                       <th class="text-end">Nodes</th>
                     </tr>
                   </thead>
@@ -116,18 +116,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
           <div class="col-12 col-lg-6">
             <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">Top Geographic Regions</h2>
-              <div class="table-responsive" tabindex="0" role="region" aria-label="Top Geographic Regions, scroll horizontally" i18n-aria-label>
+              <h2 class="h5 mb-3">Top countries</h2>
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Top countries, scroll sideways" i18n-aria-label>
                 <table class="table table-sm table-hover align-middle mb-0">
                   <thead>
                     <tr>
-                      <th>Country Code</th>
-                      <th class="text-end">Reachable Count</th>
+                      <th>Country</th>
+                      <th class="text-end">Peers</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr *ngIf="!overview.geographic_distribution?.length">
-                      <td colspan="2" class="text-muted small">No geolocation source is configured; countries are not guessed.</td>
+                      <td colspan="2" class="text-muted small">No country data yet.</td>
                     </tr>
                     <tr *ngFor="let g of overview.geographic_distribution">
                       <td><span class="badge bg-secondary me-1">{{ g.country }}</span></td>
@@ -142,14 +142,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <!-- Software Agent Versions -->
         <section class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Client Software Diversity</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Client Software Diversity, scroll horizontally" i18n-aria-label>
+          <h2 class="h5 mb-3">Software</h2>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Software, scroll sideways" i18n-aria-label>
             <table class="table table-sm table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th>User Agent</th>
-                  <th class="text-end">Node Count</th>
-                  <th class="text-end">Observed Peer Share</th>
+                  <th>Software</th>
+                  <th class="text-end">Peers</th>
+                  <th class="text-end">Share</th>
                 </tr>
               </thead>
               <tbody>

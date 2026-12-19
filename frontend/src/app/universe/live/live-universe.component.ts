@@ -115,17 +115,25 @@ export class LiveUniverseComponent {
     }
   }
 
+  chainName(chain: string): string {
+    return chain ? chain.charAt(0).toUpperCase() + chain.slice(1) : chain;
+  }
+
+  allUnavailable(statuses: Readonly<Record<string, UniverseStreamState>>): boolean {
+    return this.chains.every(chain => statuses[chain]?.status === 'unavailable');
+  }
+
   streamLabel(state: UniverseStreamState | undefined): string {
     if (!state || state.status === 'connecting') return $localize`:@@universe.live.connecting:Connecting`;
-    if (state.status === 'live') return $localize`:@@universe.live.receiving:Receiving stream updates`;
+    if (state.status === 'live') return $localize`:@@universe.live.receiving:Live`;
     if (state.status === 'reconnecting') return $localize`:@@universe.live.reconnecting:Reconnecting`;
-    if (state.status === 'resync-required') return $localize`:@@universe.live.resync:Refreshing the source snapshot`;
+    if (state.status === 'resync-required') return $localize`:@@universe.live.resync:Refreshing`;
     return $localize`:@@universe.live.unavailable:Live data is not available right now.`;
   }
 
   private announce(chain: string, channel: string, completeness: string): void {
     if (this.verbosity() === 'off' || this.paused()) { return; }
-    this.announcement.set(`${chain} ${channel.replace(/-/g, ' ')}, ${completeness}`);
+    this.announcement.set(`${this.chainName(chain)} ${channel.replace(/-/g, ' ')}, ${completeness}`);
   }
 
   readonly filtered = computed<readonly LiveEntry[]>(() =>

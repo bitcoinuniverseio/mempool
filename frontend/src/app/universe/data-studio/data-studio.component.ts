@@ -192,7 +192,7 @@ export class DataStudioComponent implements OnInit, OnDestroy {
           ...this.state.value,
           executing: false,
           queryResult: undefined,
-          queryError: e?.error?.error ?? 'Could not load rows.',
+          queryError: 'Could not load rows. Try again.',
         });
       },
     });
@@ -364,7 +364,7 @@ export class DataStudioComponent implements OnInit, OnDestroy {
           [name]: {
             running: false,
             durationMs: Math.round(performance.now() - started),
-            error: err?.error?.error?.message || err?.error?.error || 'MCP endpoint could not complete this read-only call.',
+            error: 'Not available right now.',
           },
         };
         this.state.next({ ...this.state.value });

@@ -124,7 +124,7 @@ export function globalRead$<T>(state: StateService | null, retry: Subject<void>,
   const contexts = state?.networkChanged$ ? state.networkChanged$.pipe(startWith(null), map(() => selectedGlobalNetwork(state)), distinctUntilChanged()) : of(selectedGlobalNetwork(state));
   return merge(contexts, retry).pipe(switchMap(() => defer(read).pipe(
     map(value => ({ kind: 'ready' as const, value, error: null })),
-    catchError(() => of({ kind: 'error' as const, value: null, error: 'Peer data is not available right now.' })),
+    catchError(() => of({ kind: 'error' as const, value: null, error: 'Not available right now.' })),
     startWith({ kind: 'loading' as const, value: null, error: null }),
   )));
 }

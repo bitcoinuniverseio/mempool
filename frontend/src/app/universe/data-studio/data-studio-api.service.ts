@@ -36,7 +36,7 @@ export class DataStudioApiService {
             return { ...value, kind: 'ready' };
           }),
           catchError(() =>
-            of({ kind: 'error', message: 'Data is unavailable right now.' })
+            of({ kind: 'error', message: 'Not available right now.' })
           ),
           startWith({ kind: 'loading' })
         );
@@ -93,7 +93,7 @@ export class DataStudioApiService {
       events.onerror = () =>
         subscriber.next({
           kind: 'disconnected',
-          message: 'Stream disconnected; browser is attempting to resume within retained event coverage.',
+          message: 'Reconnecting…',
         });
       return () => events.close();
     });

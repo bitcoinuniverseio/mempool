@@ -14,21 +14,21 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <h1>Reverse swaps</h1>
-        <p class="text-muted">Lightning payment to on-chain Bitcoin UTXO claim verification.</p>
+        <p class="text-muted">Pay with Lightning, get on-chain bitcoin.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/swaps' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/swaps/submarine' | relativeUrl">Submarine</a>
           <a class="nav-link active" [routerLink]="'/swaps/reverse' | relativeUrl">Reverse</a>
-          <a class="nav-link" [routerLink]="'/swaps/chain' | relativeUrl">Chain Swaps</a>
+          <a class="nav-link" [routerLink]="'/swaps/chain' | relativeUrl">Chain</a>
           <a class="nav-link" [routerLink]="'/swaps/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/swaps/inspect' | relativeUrl">Inspector</a>
-          <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recovery Planner</a>
-          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Simulator</a>
+          <a class="nav-link" [routerLink]="'/swaps/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recover</a>
+          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Try it</a>
         </nav>
       </header>
 
       <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Reverse Swap Mechanics & Claim Verification</h5>
+        <h5 class="mb-3">How it works</h5>
         <p class="text-muted">
           The provider locks coins first. You reveal a secret to claim them.
         </p>

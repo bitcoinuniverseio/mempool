@@ -20,7 +20,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Ark backups</h1>
           <span class="badge bg-secondary" *ngIf="overview">
-            {{ overview.active_providers_count }} Registered ASPs
+            {{ overview.active_providers_count }} providers
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
@@ -40,10 +40,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading Ark V-PACK overview...</div>
+        <div>Loading…</div>
       </div>
 
-      <p *ngIf="overview?.observation_scope" class="text-muted">{{ overview.observation_scope }}</p>
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
@@ -56,27 +55,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="card p-3 bg-body-tertiary border h-100">
             <div class="text-muted small">Providers</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.active_providers_count }}</div>
-            <div class="small text-muted mt-1">{{ overview.registry_status || 'Source status not supplied' }}</div>
+            <div class="small text-muted mt-1">Known providers</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
             <div class="text-muted small">Anchors seen</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.recent_verified_anchors }}</div>
-            <div class="small text-info mt-1">Successful owned-source reads</div>
+            <div class="small text-info mt-1">Checked on chain</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
             <div class="text-muted small">Formats</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.supported_implementations.length }}</div>
-            <div class="small text-muted mt-1">Pinned native codecs</div>
+            <div class="small text-muted mt-1">Built in</div>
           </div>
         </div>
 
         <div class="col-12">
           <div class="card bg-body-tertiary border p-3">
-            <h5 class="card-title mb-3">Supported VTXO Implementation Dialects</h5>
+            <h5 class="card-title mb-3">Supported wallets</h5>
             <div class="row g-3">
               <div class="col-md-6" *ngFor="let impl of overview.supported_implementations">
                 <div class="p-3 border rounded bg-body">

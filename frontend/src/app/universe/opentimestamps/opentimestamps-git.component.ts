@@ -21,15 +21,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
           <h1 class="h2 mb-1">Timestamp a Git commit</h1>
-          <p class="text-muted mb-0">Verify Git commit hashes and releases anchored into the Bitcoin blockchain through ots-git.</p>
+          <p class="text-muted mb-0">Prove when a Git commit existed.</p>
         </div>
-        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
+        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
 
-      <div class="alert alert-warning" role="alert">
-        This deployment carries no Git attestation source yet, so there are no anchored commits to show.
-        Nothing here is a proof, and nothing here has been checked against Bitcoin.
-      </div>
+      <p class="text-muted" role="status">Not available right now.</p>
     </div>
   `
 })

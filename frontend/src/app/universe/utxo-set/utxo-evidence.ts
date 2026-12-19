@@ -47,5 +47,5 @@ export function checkedUtxoEvidence(path:string,value:unknown,network:string):{v
   default:throw Error('Unsupported UTXO evidence response path.');
  }
  const reference=path.endsWith('/overview')?'checkpoint':path.endsWith('/checkpoints')?`${v.checkpoints?.length} checkpoint records`:path.endsWith('/reconciliation')?`block ${v.block_hash}`:`checkpoint #${v.block_height??v.blockHeight} ${v.block_hash??v.blockHash}`;
- return {value,disclosure:bound?`Reported ${network} ${reference}. An independent operator source profile has not been attested; panels may refer to different checkpoints.`:'This response has no selected-network source binding. It has not been independently matched to the other panels or an operator source profile.'};
+ return {value,disclosure:bound?`From ${network} ${reference}. Not yet checked by an independent source.`:'Not yet matched to this network or the other sections.'};
 }
