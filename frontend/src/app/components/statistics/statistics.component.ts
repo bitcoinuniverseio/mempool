@@ -239,7 +239,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
     // A tenth short of the range is ordinary sampling slack, not a shortfall.
     if (covered >= requested * 0.9) return;
     this.boundedHistoryNote =
-      $localize`:@@statistics.bounded-history:Collection began ${this.describeSpan(covered)}:covered: ago, so this is all the history there is for this range.`;
+      $localize`:@@statistics.bounded-history-short:History starts ${this.describeSpan(covered)}:covered: ago.`;
   }
 
   /** A short, human span for the note above. */

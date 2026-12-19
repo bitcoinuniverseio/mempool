@@ -271,3 +271,33 @@
     }
   }
 }
+
+// Phones: one swipeable row of ranges, then the three icon tools on one line.
+// The ranges were split into two stacked button groups and the tools into two
+// more rows, so four rows of controls sat between the title and the chart.
+@media (max-width: 829.98px) {
+  .formRadioGroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--u-space-2);
+    margin-top: var(--u-space-2);
+  }
+  .btn-toggle-rows {
+    order: -1;
+    flex: 1 1 100%;
+    flex-direction: row;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+    .btn-group { flex: none; display: inline-flex; }
+    .btn { flex: none; min-height: 40px; white-space: nowrap; }
+    .btn-group:first-child > .btn:first-child { border-bottom-left-radius: var(--u-radius-pill); }
+    .btn-group:first-child > .btn:last-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .btn-group:last-child > .btn:first-child { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    .btn-group:last-child > .btn:last-child { border-top-right-radius: var(--u-radius-pill); }
+  }
+  .small-buttons { margin: 0; flex: none; }
+  .small-buttons:last-child { margin-left: auto; }
+}

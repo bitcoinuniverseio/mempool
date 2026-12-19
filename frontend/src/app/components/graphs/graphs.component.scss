@@ -77,3 +77,11 @@
   margin: var(--u-space-4) 0 var(--u-space-3);
   padding-inline: 15px;
 }
+
+// Centre the charts in the same column as every other page. They ran edge to
+// edge from 15px on wide screens, so the title and chips sat far from the content.
+:host {
+  display: block;
+  max-width: 1200px;
+  margin-inline: auto;
+}
