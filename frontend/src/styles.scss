@@ -1861,8 +1861,8 @@ th {
 // The block face paints its own light ink on every line (fee, amount, age),
 // which falls to under 2:1 on the gold plate. Everything on the plate takes
 // the plate's own ink instead.
-.bitcoin-block.blink-bg,
-.bitcoin-block.blink-bg * {
+.bitcoin-block.blink-bg .block-body,
+.bitcoin-block.blink-bg .block-body * {
   color: var(--u-special-ink) !important;
 }
 
