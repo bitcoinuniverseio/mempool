@@ -1492,3 +1492,16 @@ with a backend deploy (frontend no longer shows them).
   - Next backend step: profile the async mempool-change callback after a block (likely the block template rebuild) and/or serve the previous estimate during a short grace window. Needs a blue/green backend restart.
 - ord-029 on universe-indexers-1 is still committing at 980341. A runtime IO cap on universe-tap-replica (4M/8M on md3) did not help within 60 s and was removed (io.max verified empty). bitcoind's reads (about 58 MB/s) dominate the disk.
 - Mac48 disk was full (121 MB free), which blocked all local commands. Freed about 4.6 GB by removing caches that are re-downloaded on demand (Cypress, VS Code updater, pnpm metadata) and this session's old screenshots. The disk is still 99% used; the largest remaining caches belong to other tools and were left alone.
+
+### Execution handoff, 2026-12-19 (13): design baseline, phone pass continued (live `1f77884a3`)
+
+- Design baseline written: `docs/design/explorer-design-baseline.md`. It sets the principles, phone rules, patterns and pre-ship checks every screen is measured against.
+- Block strip on phones: hidden on the transaction and mining pages, where the page already names its block. Implemented as route data `stripHiddenOnPhone` read by `StartComponent`. Home and block pages keep it.
+- Facts as tiles on phones: a shared `table.u-facts` rule in `styles.scss` (two-column grid, label above value). The block page moved onto it, and the transaction page now uses it too. The desktop tables are unchanged.
+- Portfolio: the lede is removed. The three stacked perks are now one row of chips (chain logos, "On this device", "Free, no account").
+- Deploys `6a1e89129` and `1f77884a3`: probes 90 of 90 200 each. Verified live: transaction at 390 dark and light, block at 390 dark and 1440 dark, portfolio at 390 light.
+- Next in the pass:
+  - Landing: "Track a wallet" appears three times on home; consolidate to the hero and the closing call to action.
+  - Protocols: status chip wording.
+  - Home: card copy length.
+  - Backend: profile the post-block mempool "publishing" step (up to 42 s, keeps fees closed).
