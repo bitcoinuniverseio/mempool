@@ -4,7 +4,7 @@
  <p class="text-muted">Public Liquid blocks, assets and transfers to and from Bitcoin.</p></header>
  <nav class="nav nav-tabs" aria-label="Liquid pages"><a [routerLink]="['/liquid/observatory' | relativeUrl]" class="nav-link active" aria-current="page">Overview</a><a [routerLink]="['/liquid/unblind' | relativeUrl]" class="nav-link">Reveal</a></nav>
  <section class="panel"><h2>Source</h2><label for="elementsNetwork">Network</label>
- <select id="elementsNetwork" [(ngModel)]="network" (ngModelChange)="refreshNode()"><option value="liquidv1">Liquid mainnet</option><option value="liquidtestnet">Liquid testnet</option><option value="elementsregtest">Local test network</option></select>
+ <select class="form-control" id="elementsNetwork" [(ngModel)]="network" (ngModelChange)="refreshNode()"><option value="liquidv1">Liquid mainnet</option><option value="liquidtestnet">Liquid testnet</option><option value="elementsregtest">Local test network</option></select>
  <button type="button" (click)="refreshNode()">Refresh</button><button type="button" (click)="cancel()">Cancel</button>
  <ng-container *ngIf="node$ | async as state"><p *ngIf="state.loading" aria-busy="true">Loading…</p><p *ngIf="state.error" class="text-muted" role="status">Not available right now.</p>
  <ng-container *ngIf="state.node as node"><p>{{ node.network }}, height {{ node.blockHeight }}, {{ node.initialBlockDownload ? 'syncing' : 'in sync' }}</p><p class="mono">{{ node.blockHash }}</p><p>Signing script: <span class="mono">{{ node.signblockScript }}</span></p></ng-container></ng-container></section>

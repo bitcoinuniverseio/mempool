@@ -37,7 +37,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-5">
           <div class="card p-4 bg-body-tertiary border h-100">
-<label for="filter-verify-network">Bitcoin network</label><select id="filter-verify-network" [(ngModel)]="network" (ngModelChange)="edited()"><option value="main">Mainnet</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
+<label class="form-label small text-muted" for="filter-verify-network">Bitcoin network</label><select class="form-control mb-3" id="filter-verify-network" [(ngModel)]="network" (ngModelChange)="edited()"><option value="main">Mainnet</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
 <p>Checks 1 to 32 blocks against this node.</p>
 <button class="btn btn-outline-primary" type="button" (click)="verifyOwned()" [disabled]="verifying">Check</button>
 <p *ngIf="localHeaders !== null" role="status">{{ localHeaders }} filter headers checked against this node.</p>

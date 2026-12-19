@@ -37,7 +37,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-5">
           <div class="card p-4 bg-body-tertiary border h-100">
-<label for="filter-network">Bitcoin network</label><select id="filter-network" [(ngModel)]="network" (ngModelChange)="edited()"><option value="main">Mainnet</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
+<label class="form-label small text-muted" for="filter-network">Bitcoin network</label><select class="form-control mb-3" id="filter-network" [(ngModel)]="network" (ngModelChange)="edited()"><option value="main">Mainnet</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
 
             <div class="mb-3">
               <label class="form-label small text-muted" for="light-client-filters-block">Block hash or height</label>
@@ -78,7 +78,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <div class="col-6">
                   <div class="p-2 border rounded bg-body">
                     <div class="text-muted small">Items</div>
-                    <div class="fw-bold font-monospace">{{ filter.element_count }} items</div>
+                    <div class="fw-bold font-monospace">{{ filter.element_count }} {{ filter.element_count === 1 ? 'item' : 'items' }}</div>
                   </div>
                 </div>
                 <div class="col-6">

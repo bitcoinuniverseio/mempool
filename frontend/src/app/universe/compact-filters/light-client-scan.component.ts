@@ -36,7 +36,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-5">
           <div class="card p-4 bg-body-tertiary border h-100">
-<label for="filter-scan-network">Bitcoin network</label><select id="filter-scan-network" [(ngModel)]="network" (ngModelChange)="edited()"><option value="main">Mainnet</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
+<label class="form-label small text-muted" for="filter-scan-network">Bitcoin network</label><select class="form-control mb-3" id="filter-scan-network" [(ngModel)]="network" (ngModelChange)="edited()"><option value="main">Mainnet</option><option value="test">Testnet</option><option value="testnet4">Testnet4</option><option value="signet">Signet</option><option value="regtest">Regtest</option></select>
 <p class="small">An address or descriptor, up to 32 blocks.</p>
 <label for="filter-offline">Filter data (optional)</label><textarea id="filter-offline" [(ngModel)]="offlineRange" (ngModelChange)="edited()" rows="3" class="form-control"></textarea><p>Leave blank to use this node.</p><p *ngIf="error" role="status" class="text-muted">{{ error }}</p>
 
