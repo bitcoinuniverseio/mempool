@@ -260,11 +260,12 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
   /** Top pools for the phone legend, largest first, with the rest folded into Other. */
   legendPools(stats: MiningStats | null): { name: string; slug: string | null; share: number; color: string }[] {
     if (!stats?.pools?.length) {return [];}
-    const top = stats.pools.slice(0, 6).map((pool) => ({
+    // Same colour the donut gives each slice: the pool's own, else the palette by position.
+    const top = stats.pools.slice(0, 6).map((pool, i) => ({
       name: pool.name,
       slug: pool.slug || null,
       share: parseFloat(String(pool.share)) || 0,
-      color: poolsColor[pool.name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()] || chartChrome().axis,
+      color: poolsColor[pool.name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()] || poolChartColors[i % poolChartColors.length],
     }));
     const rest = stats.pools.slice(6).reduce((sum, pool) => sum + (parseFloat(String(pool.share)) || 0), 0);
     if (rest > 0) {
