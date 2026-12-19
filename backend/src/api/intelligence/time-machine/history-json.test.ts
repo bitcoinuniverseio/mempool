@@ -62,4 +62,24 @@ describe('bounded history JSON capture and streamed envelope', () => {
     const entry = { fee: 1 };
     expect(captureHistoryJson([entry, entry], 1024).chunks.join('')).toBe(JSON.stringify([entry, entry]));
   });
+  it('writes a mempool-sized checkpoint quickly, with the bytes JSON.stringify would write', () => {
+    const transactions = new Map<string, unknown>();
+    for (let index = 0; index < 100_000; index++) {
+      transactions.set(index.toString(16).padStart(64, '0'), { fee: index, vsize: 141, weight: 561, time: 1_766_000_000 + index, flags: [index % 3, 'rbf'] });
+    }
+    const value = { schema: 1, checkpoints: [{ checkpoint: { height: 980_765, state_hash: 'ab' }, transactions: new HistoryJsonArray(transactions) }] };
+    const started = Date.now();
+    const captured = captureHistoryJson(value, 64 * 1024 * 1024);
+    const elapsed = Date.now() - started;
+    const expected = JSON.stringify({ ...value, checkpoints: [{ ...value.checkpoints[0], transactions: [...transactions] }] });
+    expect(captured.chunks.join('')).toBe(expected);
+    expect(captured.chunks.every(chunk => chunk.length <= 16384)).toBe(true);
+    // The per-token walk took 2.4 s here, and 25 s for the production history.
+    expect(elapsed).toBeLessThan(1500);
+  });
+  it('walks a lazy array nested below an ordinary object instead of writing it as {}', () => {
+    const value = { outer: { inner: [{ deep: new HistoryJsonArray(new Map([['k', { fee: 1 }]])) }] } };
+    expect(captureHistoryJson(value, 4096).chunks.join('')).toBe('{"outer":{"inner":[{"deep":[["k",{"fee":1}]]}]}}');
+  });
 });
+
