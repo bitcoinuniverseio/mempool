@@ -138,11 +138,31 @@
     </div>
     <h2 id="closing-cta-title" i18n="dashboard.closing.title">Track any wallet. Free and private.</h2>
     <p i18n="dashboard.closing.sub">No account. Stays on your device.</p>
+    <ol class="closing-steps" aria-label="How it works" i18n-aria-label="dashboard.closing.steps">
+      <li>
+        <span class="step-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></span>
+        <span i18n="dashboard.closing.step1">Paste an address</span>
+      </li>
+      <li>
+        <span class="step-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span>
+        <span i18n="dashboard.closing.step2">See it live</span>
+      </li>
+      <li>
+        <span class="step-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+        <span i18n="dashboard.closing.step3">Save it here</span>
+      </li>
+    </ol>
     <app-track-address class="closing-track"></app-track-address>
-    <a class="closing-agents" [routerLink]="['/agents']">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>
-      <span i18n="dashboard.closing.agents">Connect an AI agent</span>
-    </a>
+    <div class="closing-links">
+      <a class="closing-agents" [routerLink]="['/agents']">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>
+        <span i18n="dashboard.closing.agents">Connect an AI agent</span>
+      </a>
+      <a class="closing-agents" href="https://github.com/bitcoinuniverseio/mempool" target="_blank" rel="noopener">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+        <span i18n="dashboard.closing.source">Open source</span>
+      </a>
+    </div>
   </section>
 </div>
 

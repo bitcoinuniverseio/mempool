@@ -54,7 +54,7 @@
       <div>
         <p class="estimate-title"><ng-container i18n="mempool.bump.estimate-more">About {{ e.extraSats | number }} sats more</ng-container></p>
         <p class="estimate-sub">
-          <ng-container i18n="mempool.bump.estimate-more-sub">Takes it from {{ e.rate }} to {{ target }} sat/vB.</ng-container>
+          <ng-container i18n="mempool.bump.estimate-more-sub">Takes it from {{ e.rate }} to {{ target }} sat/vB.</ng-container>&#32;
           <ng-container *ngIf="e.replaceable" i18n="mempool.bump.estimate-rbf">Use your wallet's "Speed up" or "Bump fee".</ng-container>
           <ng-container *ngIf="!e.replaceable" i18n="mempool.bump.estimate-cpfp">Spend one of its outputs with a higher fee.</ng-container>
         </p>

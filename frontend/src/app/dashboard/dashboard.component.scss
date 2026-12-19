@@ -987,6 +987,62 @@
 
 .closing-track { margin-top: 1rem; }
 
+.closing-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.75rem;
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  counter-reset: step;
+
+  li {
+    align-items: center;
+    color: var(--u-text-primary);
+    display: inline-flex;
+    font-size: var(--u-text-sm);
+    font-weight: 600;
+    gap: 0.5rem;
+    position: relative;
+  }
+
+  li + li::before {
+    content: "";
+    position: absolute;
+    left: -1.35rem;
+    top: 50%;
+    width: 0.9rem;
+    border-top: 2px dotted var(--u-border-strong);
+  }
+
+  .step-ico {
+    align-items: center;
+    background: var(--u-brand-subtle);
+    border-radius: 50%;
+    color: var(--u-brand);
+    display: inline-flex;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+  }
+}
+
+.closing-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+}
+
+@media (max-width: 575.98px) {
+  .closing-steps {
+    flex-direction: column;
+    align-items: flex-start;
+    li + li::before { display: none; }
+  }
+}
+
 .closing-agents {
   align-items: center;
   color: var(--u-text-secondary);
