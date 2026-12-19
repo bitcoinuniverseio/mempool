@@ -111,7 +111,7 @@ const PRODUCT_COMMANDS: ReadonlyArray<{ readonly keywords: readonly string[]; re
   { keywords: ['network', 'propagation', 'policy', 'nodes'], kind: 'product', label: 'Cross-Node Mempool & Template Observatory', path: '/network/propagation' },
   { keywords: ['taproot', 'assets', 'lightning', 'bolt12', 'rfq'], kind: 'product', label: 'Taproot Assets & Lightning Standards', path: '/taproot-assets' },
   { keywords: ['ark', 'vtxo', 'asp'], kind: 'product', label: 'Ark', path: '/ark' },
-  { keywords: ['rgb', 'consignment', 'seal'], kind: 'product', label: 'RGB Client-Side Validation Studio', path: '/rgb' },
+  { keywords: ['rgb', 'consignment', 'seal'], kind: 'product', label: 'RGB contracts', path: '/rgb' },
   { keywords: ['stratum', 'sv2', 'mining'], kind: 'product', label: 'Stratum V2 Observatory', path: '/mining/stratum-v2' },
   { keywords: ['script', 'miniscript', 'descriptor'], kind: 'product', label: 'Bitcoin Script, Miniscript & Taproot Studio', path: '/tools/script' },
   { keywords: ['l2', 'bitvm', 'citrea', 'bridge'], kind: 'product', label: 'Bitcoin bridges', path: '/l2' },

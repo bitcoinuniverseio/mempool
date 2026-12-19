@@ -940,3 +940,8 @@ main {
     .more-ic { color: var(--u-brand); }
   }
 }
+
+// Portfolio sits in the bar on desktop, so the menu copy stays mobile only.
+@media (min-width: 992px) {
+  .mobile-nav-more-menu .dropdown-item.more-mobile-only { display: none; }
+}
