@@ -452,9 +452,9 @@ export class ProtocolDirectoryComponent implements OnInit {
       return [];
     }
     if (this.statusFilter === 'all') {
-      return vm.groups;
+      return this.liveFirst(vm.groups, vm.sourcesByAuthority ?? null);
     }
-    return vm.groups
+    return this.liveFirst(vm.groups, vm.sourcesByAuthority ?? null)
       .map((group) => ({
         ...group,
         protocols: group.protocols.filter((protocol) => {
@@ -463,6 +463,41 @@ export class ProtocolDirectoryComponent implements OnInit {
         }),
       }))
       .filter((group) => group.protocols.length > 0);
+  }
+
+  /** Lower is closer to readable; a protocol with no source sorts last. */
+  private rank(protocol: ExplorerProtocolDefinition, sources: Map<string, SourceEntry> | null): number {
+    switch (this.availability(protocol, sources)) {
+      case 'available': return 0;
+      case 'catching-up': return 1;
+      case 'degraded': return 2;
+      case 'unreachable': return 3;
+      case 'unknown': return 4;
+      default: return 5;
+    }
+  }
+
+  /** Whether the tile should be demoted: nothing behind it can answer yet. */
+  isSoon(protocol: ExplorerProtocolDefinition, sources: Map<string, SourceEntry> | null): boolean {
+    return this.rank(protocol, sources) >= 5;
+  }
+
+  /**
+   * Readable protocols lead, both inside a family and across families, so the
+   * first screen is what works today. Family order breaks ties.
+   */
+  private liveFirst(groups: FamilyGroup[], sources: Map<string, SourceEntry> | null): FamilyGroup[] {
+    const ranked = groups.map((group, index) => {
+      const protocols = group.protocols
+        .map((protocol, i) => ({ protocol, i, r: this.rank(protocol, sources) }))
+        .sort((a, b) => a.r - b.r || a.i - b.i)
+        .map((entry) => entry.protocol);
+      const best = protocols.length ? this.rank(protocols[0], sources) : 9;
+      return { group: { ...group, protocols }, index, best };
+    });
+    return ranked
+      .sort((a, b) => a.best - b.best || a.index - b.index)
+      .map((entry) => entry.group);
   }
 
   trackByProtocol(index: number, protocol: ExplorerProtocolDefinition): string {

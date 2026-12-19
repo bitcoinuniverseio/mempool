@@ -133,6 +133,15 @@
       transform: translateY(-1px);
       text-decoration: none;
     }
+
+    // Nothing can answer for it yet: keep it reachable, but quieter.
+    &.is-soon {
+      background: transparent;
+      border-style: dashed;
+      .tile-mark { filter: grayscale(1); opacity: 0.6; }
+      .tile-name { color: var(--u-text-secondary); }
+    }
+    &.is-soon:hover .tile-mark, &.is-soon:focus-visible .tile-mark { filter: none; opacity: 1; }
   }
 
   .tile-mark {
