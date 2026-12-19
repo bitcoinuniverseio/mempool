@@ -60,13 +60,13 @@
       <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
       <span class="sweep"></span>
       <img class="core" src="/resources/universe/chains/bitcoin.svg" width="44" height="44" alt="">
-      <img *ngFor="let logo of watchLogos; let i = index" class="orbit" [style.--i]="i" [src]="logo.src" width="34" height="34" alt="" decoding="async">
+      <img *ngFor="let logo of watchLogos; let i = index" class="orbit" [ngClass]="'u-logo-tile-' + logo.tile" [style.--i]="i" [src]="logo.src" width="34" height="34" alt="" decoding="async">
     </div>
     <p class="watch-title" i18n="universe.pulse.watch-title">Watching every new transaction</p>
     <p class="watch-sub" i18n="universe.pulse.watch-sub">Tokens, art and names appear here the moment they move.</p>
     <div class="watch-logos">
       <a *ngFor="let logo of watchLogos" class="watch-logo" [routerLink]="['/protocols' | relativeUrl, logo.id]">
-        <img [src]="logo.src" width="20" height="20" alt="" decoding="async"> {{ logo.name }}
+        <img [ngClass]="'u-logo-tile-' + logo.tile" [src]="logo.src" width="20" height="20" alt="" decoding="async"> {{ logo.name }}
       </a>
     </div>
   </section>

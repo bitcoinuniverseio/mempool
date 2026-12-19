@@ -38,6 +38,7 @@ const ALLOWLIST = [
       'frontend/src/app/universe/protocol-detail/protocol-detail.component.scss',
       'frontend/src/app/universe/protocol-directory/protocol-directory.component.scss',
       'frontend/src/app/universe/protocol-strip/protocol-strip.component.scss',
+      'frontend/src/styles/_universe-logo-tiles.scss',
     ],
     reason:
       'Logo plates. A third-party protocol logo is drawn for one fixed ground, so its ' +

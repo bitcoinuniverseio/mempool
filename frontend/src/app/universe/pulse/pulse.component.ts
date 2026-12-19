@@ -15,6 +15,7 @@ import {
 } from '@app/universe/universe.types';
 import { shortenIdentifier } from '@app/universe/universe-evidence';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PROTOCOL_LOGOS } from '../protocol-badge/protocol-badge.component';
 
 interface ProtocolShare {
   readonly protocolId: string;
@@ -53,12 +54,13 @@ export class PulseComponent implements OnInit, OnDestroy {
   selectedProtocol: string | null = null;
   readonly shorten = shortenIdentifier;
   /** Official marks of the protocols Pulse watches, shown while nothing has moved yet. */
-  readonly watchLogos: ReadonlyArray<{ id: string; name: string; src: string }> = [
-    { id: 'ordinals', name: 'Ordinals', src: '/resources/universe/protocols/ordinals.svg' },
-    { id: 'runes', name: 'Runes', src: '/resources/universe/protocols/runes.png' },
-    { id: 'brc20', name: 'BRC-20', src: '/resources/universe/protocols/brc20.png' },
-    { id: 'stamps', name: 'Stamps', src: '/resources/universe/protocols/stamps.jpg' },
-    { id: 'alkanes', name: 'Alkanes', src: '/resources/universe/protocols/alkanes.png' },
+  /** Official marks on the tile they were drawn for, so a white mark never vanishes. */
+  readonly watchLogos: ReadonlyArray<{ id: string; name: string; src: string; tile: 'light' | 'dark' }> = [
+    { id: 'ordinals', name: 'Ordinals', ...PROTOCOL_LOGOS.ordinals },
+    { id: 'runes', name: 'Runes', ...PROTOCOL_LOGOS.runes },
+    { id: 'brc20', name: 'BRC-20', ...PROTOCOL_LOGOS.brc20 },
+    { id: 'stamps', name: 'Stamps', ...PROTOCOL_LOGOS.stamps },
+    { id: 'alkanes', name: 'Alkanes', ...PROTOCOL_LOGOS.alkanes },
   ];
 
   constructor(
