@@ -150,6 +150,7 @@
   .table-cell-satoshis {
     display: table-cell;
     text-align: right;
+    white-space: nowrap;
     @media (min-width: 768px) {
       display: none;
     }

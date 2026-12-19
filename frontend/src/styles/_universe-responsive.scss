@@ -123,7 +123,15 @@
     min-height: 44px;
     display: inline-flex;
     align-items: center;
-    padding-inline: 1.1rem;
+    padding-inline: 1.25rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .btn-outline-secondary {
+    border-color: var(--u-border-strong);
+    background: var(--u-surface-raised);
+    color: var(--u-text-primary);
   }
 }
 

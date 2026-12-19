@@ -1,0 +1,23 @@
+// Block cubes (the strip at the top of the home, block and transaction pages).
+// Each face keeps three readings: typical fee, total value and when. The fee
+// range and the transaction count stay on the block page, where they are
+// labelled, instead of crowding a 125 px face with five lines of small type.
+app-blockchain-blocks,
+app-mempool-blocks {
+  .fee-span,
+  .transaction-count {
+    display: none !important;
+  }
+
+  .fees {
+    margin-top: 24px !important;
+    margin-bottom: 6px !important;
+    font-size: 13px !important;
+  }
+
+  .block-size {
+    margin-bottom: 4px;
+    font-size: 18px !important;
+    letter-spacing: -0.01em;
+  }
+}

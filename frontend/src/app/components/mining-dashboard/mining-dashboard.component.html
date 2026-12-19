@@ -53,12 +53,9 @@
     <div class="col">
       <div class="card">
         <div class="card-body">
-          <a class="title-link" href="" [routerLink]="['/blocks' | relativeUrl]">
-            <h5 class="card-title d-inline" i18n="dashboard.recent-blocks">Recent Blocks</h5>
-            <span>&nbsp;</span>
-            <fa-icon [icon]="['fas', 'external-link-alt']" [fixedWidth]="true" style="vertical-align: text-top; font-size: 13px; color: var(--title-fg)"></fa-icon>
-          </a>
+          <h5 class="card-title" i18n="universe.mining.recent-blocks">Recent blocks</h5>
           <app-blocks-list [attr.data-cy]="'latest-blocks'" [widget]=true></app-blocks-list>
+          <div class="mt-1"><a [routerLink]="['/blocks' | relativeUrl]" class="see-all" i18n="dashboard.see-all">See all &rarr;</a></div>
         </div>
       </div>
     </div>
@@ -67,12 +64,9 @@
     <div class="col">
       <div class="card">
         <div class="card-body">
-          <a class="title-link" href="" [routerLink]="['/graphs/mining/hashrate-difficulty' | relativeUrl]">
-            <h5 class="card-title d-inline" i18n="dashboard.adjustments">Adjustments</h5>
-            <span>&nbsp;</span>
-            <fa-icon [icon]="['fas', 'external-link-alt']" [fixedWidth]="true" style="vertical-align: text-top; font-size: 13px; color: var(--title-fg)"></fa-icon>
-          </a>
+          <h5 class="card-title" i18n="universe.mining.difficulty-changes">Difficulty changes</h5>
           <app-difficulty-adjustments-table [attr.data-cy]="'difficulty-adjustments-table'"></app-difficulty-adjustments-table>
+          <div class="mt-1"><a [routerLink]="['/graphs/mining/hashrate-difficulty' | relativeUrl]" class="see-all" i18n="dashboard.see-all">See all &rarr;</a></div>
         </div>
       </div>
     </div>

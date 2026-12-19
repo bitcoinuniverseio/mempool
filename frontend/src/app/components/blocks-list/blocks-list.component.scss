@@ -302,7 +302,8 @@ tr, td, th {
 }
 
 
-.ts-ago {
+.ts-ago,
+.phone-unit {
   display: none;
 }
 
@@ -342,15 +343,17 @@ tr, td, th {
     }
   }
 
+  // Values read on their own ("2,418 txs", "0.02 BTC"), so no repeated
+  // column label sits above every row.
   table.stacks-on-phone td.fees,
   table.stacks-on-phone td.txs {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0;
+    justify-content: flex-end;
+    align-self: end;
+    color: var(--u-text-secondary);
+    white-space: nowrap;
 
     &::before {
-      font-size: 0.7rem;
-      letter-spacing: 0.04em;
+      content: none !important;
     }
   }
 
@@ -400,7 +403,8 @@ tr, td, th {
     display: none;
   }
 
-  .ts-ago {
+  .ts-ago,
+  .phone-unit {
     display: inline;
   }
 

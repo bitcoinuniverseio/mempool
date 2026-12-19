@@ -41,6 +41,7 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
     }
     .chain-chip img { width: 22px; height: 22px; border-radius: 50%; }
     .chain-chip .height { font-variant-numeric: tabular-nums; color: var(--u-text-secondary); }
+    @media (max-width: 575.98px) { .chain-chip .height { display: none; } }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--u-text-muted, #888); flex: none; }
     .dot.on { background: var(--u-state-proven); box-shadow: 0 0 0 3px var(--u-state-proven-surface); }
     .dot.slow { background: var(--u-state-partial); }
