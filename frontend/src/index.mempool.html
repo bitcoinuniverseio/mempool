@@ -65,7 +65,13 @@
 </head>
 
 <body>
-  <app-root></app-root>
+  <!-- First paint while the app code loads; Angular replaces it on start. -->
+  <app-root>
+    <div class="u-boot" role="status" aria-label="Loading Universe Explorer">
+      <img src="/resources/universe/universe-mark.svg" width="48" height="48" alt="">
+      <span class="u-boot-bar"></span>
+    </div>
+  </app-root>
 </body>
 
 </html>

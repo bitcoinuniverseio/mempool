@@ -153,3 +153,10 @@ td {
   width: 36px;
   padding-right: 0.25rem;
 }
+
+// The blocks cell was a flex box, which drops it out of the row's vertical
+// centring. Keep it a table cell.
+.table td.d-flex {
+  display: table-cell !important;
+  text-align: center;
+}
