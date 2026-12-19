@@ -1456,3 +1456,25 @@ with a backend deploy (frontend no longer shows them).
 - Fields: seven selects on the light-wallet, Zcash and Liquid pages had no class, so dark mode showed a light system control; they now use `form-control`. Filter result reads "1 item" (`414b94e82`).
 - Still open, data-dependent (all answer 503 because no source is configured): ark, accelerators, bitcoin-staking, bootstrap, collaborative custody, dlc, ecash, incidents, lightning reliability and resilience, decentralized mining, multiparty, network/global, node-security, light-wallet prober. Each needs an outside service or a curated ledger; none can be filled without inventing data.
 - Deploy of `414b94e82`: gateway switch at 10:12:39 UTC, probe 83 of 90 200. The 7 misses were not the deploy: edge log shows 503 "Service Unavailable" from the backend at 10:13:36 to 10:13:48, right after block 980781 at 10:13:33. Finding: `/api/v1/fees/recommended` fails closed after every block until the backend has processed it and finished a complete mempool poll (`fee-api.ts` `getFeeEstimate`, `node-checkpoint-unverified`), about 12 s per block on this disk. This is the tested fail-closed contract (`fee-readiness.test.ts`), so it was left unchanged; a follow-up could serve the previous block's estimate, labelled as settling, for a short grace window.
+
+### Execution handoff, 2026-12-19 (11): transaction page cleanup, Pulse root cause (live `b75fd51dd`)
+
+- Transaction page (`d7eda8cd8`, then `b75fd51dd`, both deployed, probes 90 of 90 200):
+  - Inputs and outputs on phones: cells now centre vertically. Address links keep 13px block padding for touch targets, and top-aligned cells looked misaligned.
+  - The Accelerate button is hidden outside the mempool.space build. The accelerator service is not offered here.
+  - The fee rate row is gone. The fee rating now sits on the Fee row. The effective rate row shows only with CPFP or when it differs from the paid rate.
+  - The explainer's third fact is the fee rate (sat/vB) instead of a duplicate.
+  - Features moved to the right column, so both columns now line up. Verified live at 1440 dark and 390.
+- Blocks list on phones: the widget row is one line (height, pool, txs; fees hidden at 575px and below).
+- Pulse shows no assets. Root cause is data, not the page:
+  - The batch endpoint answers in about 1 s.
+  - Most asset sources are stale or degraded (`/api/v1/universe/sources`). Ordinals, rare sats and runes come from `universe-ord-029` on universe-indexers-1, stuck at height 980341.
+  - Evidence: ord's last log line is "Committing at block height 980442" at 05:17 UTC; at 10:46 UTC it was still committing.
+  - The md3 HDD RAID is at 100% util with IO pressure about 53% full. Over 15 s: bitcoind reads about 58 MB/s, and universe-tap-replica reads 13.5 MB/s and writes 27.7 MB/s. ord reads under 0.5 MB/s.
+  - ord already runs at realtime IO priority 2. A trial at priority 4 changed nothing and was reverted. ord was not restarted: its stop is SIGINT with no timeout, and an unclean stop of the 1.1 TB redb index could force a repair lasting hours.
+  - Next: find what drives bitcoind's 58 MB/s of reads (indexer RPC scans) and throttle universe-tap-replica (IOWeight or IOReadBandwidthMax drop-in, `systemctl set-property --runtime` first), or move the ord index to SSD.
+- Incident, secret exposure (local only): while checking overlay settings on universe-indexers-2, a grep of the overlay's environment printed three credential values (ord tokens and the Dogecoin RPC password) into this session's local transcript. Nothing was sent to outside services or committed. The owner should decide on rotation. Secret-safe greps filter names only from now on.
+- Still open:
+  - Same unconfigured data sources as handoff (10).
+  - Fee endpoint about 12 s fail-closed after each block (by design).
+  - ord catch-up on universe-indexers-1.
