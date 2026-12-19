@@ -42,14 +42,13 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
         <div *ngFor="let source of overview.sources" class="col-md-4">
           <div class="card p-3 bg-dark-subtle h-100">
             <div class="d-flex justify-content-between">
-              <span class="badge badge-primary">{{ source.source_type | uppercase }}</span>
-              <span class="badge" [ngClass]="{ 'badge-success': source.status === 'active', 'badge-warning': source.status === 'degraded', 'badge-danger': source.status === 'offline', 'badge-secondary': source.status === 'not_collected' }">{{ source.status | uppercase }}</span>
+              <span class="badge badge-primary">{{ source.source_type === 'core_gbt' ? 'Bitcoin Core' : 'Mempool estimate' }}</span>
+              <span class="badge" [ngClass]="{ 'badge-success': source.status === 'active', 'badge-warning': source.status === 'degraded', 'badge-danger': source.status === 'offline', 'badge-secondary': source.status === 'not_collected' }">{{ source.status === 'active' ? 'Live' : source.status === 'degraded' ? 'Limited' : source.status === 'offline' ? 'Paused' : 'Starting' }}</span>
             </div>
             <h5 class="mt-2 mb-1">{{ source.name }}</h5>
-            <div class="small text-muted font-monospace text-break">{{ source.source_id }}</div>
             <div class="small text-muted mt-2">{{ !source.software_version || source.software_version === 'unknown until first template' ? 'Software version not reported' : source.software_version }}</div>
             <div class="small text-muted">Last collection: {{ source.last_template_at || 'Not collected' }}</div>
-            <p *ngIf="source.last_error">{{ source.last_error }}</p>
+            <p *ngIf="source.last_error" class="small text-muted">No recent template.</p>
           </div>
         </div>
       </section>

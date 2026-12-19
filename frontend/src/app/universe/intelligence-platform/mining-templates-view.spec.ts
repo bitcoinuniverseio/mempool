@@ -30,7 +30,7 @@ describe('Mining template actual consumer view', () => {
   it('renders exact one-satoshi fees, reported WU and observed offline status without inventing active software', () => {
     const { fixture } = render(); const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('0 reported active / 1 configured sources'); expect(element.textContent).toContain('0.00000001 BTC'); expect(element.textContent).toContain('1 WU'); expect(element.textContent).toContain('Software version not reported');
-    expect(element.querySelector('.badge-danger')?.textContent).toContain('OFFLINE'); expect(element.textContent).toContain('Observed genesis:'); expect(element.textContent).toContain('Network: ');
+    expect(element.querySelector('.badge-danger')?.textContent).toContain('Paused'); expect(element.textContent).toContain('Observed genesis:'); expect(element.textContent).toContain('Network: ');
     expect(element.querySelector('[role="region"]')?.getAttribute('aria-label')).toBe('Collected mining templates');
   });
   it('submits the two template IDs actually chosen through native select controls', async () => {

@@ -156,7 +156,7 @@ export class StakingEvidenceComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.sub = observeStaking(this.stakingApi.networkChanges$, () => {this.clearReport();this.evidenceList=[];this.error=null;},
       () => this.stakingApi.getEvidence$(), data => {this.evidenceList=data;this.cdr.markForCheck();},
-      err => {this.error=err?.error?.error || loadFailureMessage(classifyLoadFailure(err));this.cdr.markForCheck();});
+      err => {this.error=loadFailureMessage(classifyLoadFailure(err));this.cdr.markForCheck();});
   }
   clearReport(): void {this.verifySub?.unsubscribe();this.verifying=false;this.report=null;this.error=null;this.cdr.markForCheck();}
 
@@ -197,7 +197,7 @@ export class StakingEvidenceComponent implements OnInit, OnDestroy {
         error: (err) => {
           this.verifying = false;
           this.report = null;
-          this.error = err?.error?.error || loadFailureMessage(classifyLoadFailure(err));
+          this.error = loadFailureMessage(classifyLoadFailure(err));
           this.cdr.markForCheck();
         },
       });

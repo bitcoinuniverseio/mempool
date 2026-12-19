@@ -32,7 +32,7 @@ describe('Bitcoin staking pages when the indexer is absent', () => {
     const component = new StakingEvidenceComponent(api, cdr);
     component.ngOnInit();
     expect(component.evidenceList).toEqual([]);
-    expect(component.error).toContain('not connected');
+    expect(component.error).toBe('Not available right now.');
   });
 
   it('shows the overview error state rather than an empty overview', () => {

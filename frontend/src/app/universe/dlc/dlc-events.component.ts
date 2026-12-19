@@ -108,7 +108,7 @@ export class DlcEventsComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       },
       error: (err) => {
-        this.error = err?.error?.error || loadFailureMessage(classifyLoadFailure(err));
+        this.error = loadFailureMessage(classifyLoadFailure(err));
         this.loading = false;
         this.cdr.markForCheck();
       },

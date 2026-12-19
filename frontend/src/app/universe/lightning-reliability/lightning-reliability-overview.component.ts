@@ -148,7 +148,7 @@ export class LightningReliabilityOverviewComponent implements OnInit, OnDestroy 
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.error?.error || loadFailureMessage(classifyLoadFailure(err));
+          this.error = loadFailureMessage(classifyLoadFailure(err));
           this.loading = false;
           this.cd.markForCheck();
         },

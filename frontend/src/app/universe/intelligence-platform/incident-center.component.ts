@@ -209,7 +209,7 @@ export class IncidentCenterComponent implements OnInit, OnDestroy {
         this.incidents = [];
         this.response = null;
         this.observed = false;
-        this.loadError = err?.error?.error || loadFailureMessage(classifyLoadFailure(err));
+        this.loadError = loadFailureMessage(classifyLoadFailure(err));
         this.loading = false;
         this.cdr.markForCheck();
       },

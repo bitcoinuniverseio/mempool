@@ -38,7 +38,7 @@ import { SilentPaymentsApiService, SilentPaymentCoverageOverview } from './silen
         <div>Loading Silent Payments indexing status...</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3" role="status">
         {{ error }}
       </div>
 

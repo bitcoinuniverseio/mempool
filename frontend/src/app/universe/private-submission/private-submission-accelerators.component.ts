@@ -202,7 +202,7 @@ export class PrivateSubmissionAcceleratorsComponent
           this.providers = [];
           this.loaded = false;
           this.loadError =
-            err?.error?.error || loadFailureMessage(classifyLoadFailure(err));
+            loadFailureMessage(classifyLoadFailure(err));
         },
       });
     });

@@ -244,6 +244,6 @@ describe('accelerator directory reads the providers envelope', () => {
       listAccelerators$: () => throwError(() => err),
     } as unknown as PrivateSubmissionApiService);
     c.ngOnInit();
-    expect(c.loadError).toContain('PRE-04');
+    expect(c.loadError).toBe('Not available right now.');
   });
 });
