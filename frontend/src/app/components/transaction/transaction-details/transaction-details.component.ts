@@ -30,6 +30,13 @@ export class TransactionDetailsComponent implements OnInit {
   @Input() hasEffectiveFeeRate: boolean;
   @Input() cpfpInfo: CpfpInfo;
   @Input() hasCpfp: boolean;
+
+  /** An effective rate equal to the paid rate at display precision repeats the fee rate. */
+  get effectiveRateDiffers(): boolean {
+    const paid = this.tx?.feePerVsize;
+    const effective = this.tx?.effectiveFeePerVsize;
+    return paid == null || effective == null || Math.abs(effective - paid) >= 0.005;
+  }
   @Input() accelerationInfo: Acceleration;
   @Input() acceleratorAvailable: boolean;
   @Input() accelerateCtaType: string;

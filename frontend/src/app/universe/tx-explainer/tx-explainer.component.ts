@@ -217,6 +217,13 @@ function formatScriptTypeLabel(raw?: string): string {
     .txh-fact b { display: block; font-size: var(--u-text-base); color: var(--u-text-primary); font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .txh-fact span { display: block; font-size: var(--u-text-2xs); color: var(--u-text-secondary); line-height: 1.2; }
     .txh-fact > div { min-width: 0; }
+    /* Wide screens size each fact to its content, so three short numbers read
+       as one compact row instead of three mostly empty bars. */
+    @media (min-width: 768px) {
+      .txh-facts { grid-template-columns: repeat(3, minmax(9rem, max-content)); gap: 0.625rem; }
+      .txh-fact { padding: 0.6rem 1rem 0.6rem 0.8rem; }
+      .txh-fact b { font-size: var(--u-text-lg); }
+    }
     @media (max-width: 480px) {
       .txh-facts { gap: 0.375rem; }
       .txh-fact { padding: 0.5rem 0.6rem; }
@@ -258,7 +265,7 @@ function formatScriptTypeLabel(raw?: string): string {
         </div>
         <div class="txh-fact">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          <div><b>{{ exp.feeSats === null ? 'None' : (exp.feeSats | number) }}</b><span>{{ exp.feeSats === null ? 'Fee' : 'Fee, sats' }}</span></div>
+          <div><b>{{ exp.feeSats === null || !tx?.feePerVsize ? 'None' : (tx.feePerVsize | number:'1.0-2') }}</b><span>{{ exp.feeSats === null || !tx?.feePerVsize ? 'Fee' : 'Fee, sat/vB' }}</span></div>
         </div>
       </div>
     </section>

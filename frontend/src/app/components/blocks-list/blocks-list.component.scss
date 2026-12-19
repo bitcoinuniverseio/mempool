@@ -415,3 +415,24 @@ tr, td, th {
     display: none !important;
   }
 }
+
+// The dashboard and mining widgets have no "when" column, so the two-line
+// card above left an empty first cell and an unlabelled fee total under each
+// block. A widget block reads as one line instead: height, pool, transactions.
+@media (max-width: 575.98px) {
+  table.stacks-on-phone tbody tr:has(> td.height.widget) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "height pool txs";
+    align-items: center;
+    padding: var(--u-space-2) var(--u-space-1);
+  }
+
+  table.stacks-on-phone tbody tr:has(> td.height.widget) > td.fees {
+    display: none !important;
+  }
+
+  table.stacks-on-phone tbody tr:has(> td.height.widget) > td.txs {
+    align-self: center;
+    padding-left: var(--u-space-3) !important;
+  }
+}

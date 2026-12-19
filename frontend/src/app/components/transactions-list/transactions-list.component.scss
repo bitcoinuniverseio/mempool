@@ -537,3 +537,16 @@ h2 {
   &.total-in { background: var(--u-state-proven-surface); color: var(--u-state-proven); }
   &.total-out { background: var(--u-state-unavailable-surface); color: var(--u-state-unavailable); }
 }
+
+// On touch screens the address link grows to a 44px target, so a cell that
+// stays top-aligned leaves its amount and arrow riding above the address.
+// Centring the main input and output rows keeps each amount on its address's
+// line; the details tables nested inside keep their own alignment.
+@media (pointer: coarse), (max-width: 991.98px) {
+  .table-tx-vin > tbody > tr > td,
+  .table-tx-vin > tr > td,
+  .table-tx-vout > tbody > tr > td,
+  .table-tx-vout > tr > td {
+    vertical-align: middle;
+  }
+}
