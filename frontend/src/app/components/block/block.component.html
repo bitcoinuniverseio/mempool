@@ -42,7 +42,6 @@
 
     <button *ngIf="block?.stale" type="button" class="btn btn-sm btn-danger container-button" i18n="block.stale|Stale block state">Stale</button>
 
-    <button [routerLink]="['/' | relativeUrl]" class="btn btn-sm btn-close-page" i18n-aria-label="shared.close-and-return" aria-label="Close and return to the dashboard" i18n-title="shared.close-and-return" title="Close and return to the dashboard"><span aria-hidden="true">&#10005;</span></button>
   </div>
 
   <div class="clearfix"></div>
@@ -139,11 +138,11 @@
 
   <ng-template #restOfTable>
     <ng-container *ngIf="block && !isLoadingBlock; else loadingRest">
-      <tr *ngIf="network !== 'liquid' && network !== 'liquidtestnet'">
+      <tr *ngIf="network !== 'liquid' && network !== 'liquidtestnet' && block.tx_count > 1">
         <td i18n="block.fee-range">Fee range</td>
         <td><app-fee-rate [fee]="block.extras?.minFee" [showUnit]="false"></app-fee-rate> - <app-fee-rate [fee]="block.extras?.maxFee"></app-fee-rate></td>
       </tr>
-      <tr *ngIf="block.extras?.medianFee != undefined">
+      <tr *ngIf="block.extras?.medianFee != undefined && block.tx_count > 1">
         <td class="td-width" i18n="block.typical-fee">Typical fee</td>
         <td>~<app-fee-rate [fee]="block.extras?.medianFee" rounding="1.0-2"></app-fee-rate>
           <span class="fiat">
@@ -457,6 +456,13 @@
 
 <ng-template #emptyBlockInfo let-emptyBlock>
   @if (emptyBlock && emptyBlock.tx_count <= 5 && !(network === '' && emptyBlock.height > 100000 && emptyBlock.tx_count <= 1)) {
+    @if (network === '' && emptyBlock.height === 0) {
+      <figure class="genesis-note">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>
+        <blockquote>Chancellor on brink of second bailout for banks</blockquote>
+        <figcaption i18n="block.genesis-caption">The Times, 3 Jan 2009. Written into this block by Satoshi.</figcaption>
+      </figure>
+    } @else {
     <p class="sparse-block-note">
       @if (emptyBlock.tx_count <= 1) {
         <span i18n="block.sparse-one">Just one payment: the miner's reward.</span>
@@ -464,6 +470,7 @@
         <span i18n="block.sparse-few">Only {{ emptyBlock.tx_count }} payments in this block.</span>
       }
     </p>
+    }
   }
   @if (network === '' && emptyBlock && emptyBlock.height > 100000 && emptyBlock.tx_count <= 1) {
     <a

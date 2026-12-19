@@ -217,6 +217,11 @@ function formatScriptTypeLabel(raw?: string): string {
     .txh-fact b { display: block; font-size: var(--u-text-base); color: var(--u-text-primary); font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .txh-fact span { display: block; font-size: var(--u-text-2xs); color: var(--u-text-secondary); line-height: 1.2; }
     .txh-fact > div { min-width: 0; }
+    @media (max-width: 480px) {
+      .txh-facts { gap: 0.375rem; }
+      .txh-fact { padding: 0.5rem 0.6rem; }
+      .txh-fact svg { display: none; }
+    }
   `],
   template: `
     <section class="txh" *ngIf="explanation as exp" [attr.aria-label]="exp.headline">
@@ -253,7 +258,7 @@ function formatScriptTypeLabel(raw?: string): string {
         </div>
         <div class="txh-fact">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          <div><b>{{ exp.feeSats === null ? 'None' : (exp.feeSats | number) + ' sats' }}</b><span>Fee</span></div>
+          <div><b>{{ exp.feeSats === null ? 'None' : (exp.feeSats | number) }}</b><span>{{ exp.feeSats === null ? 'Fee' : 'Fee, sats' }}</span></div>
         </div>
       </div>
     </section>
