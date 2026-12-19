@@ -1266,3 +1266,29 @@ Still blocked (external):
 - Backend RBF 94ae5512e needs a blue/green rollout on indexers-2.
 - Asset reads wait on backend-apis #279–#281.
 - PR #205 needs a required review.
+
+## Execution Handoff, 2026-12-19 (third premium pass: landing, agents, sample data)
+
+Prompts read from GitHub (bitcoinuniverseio/prompts at 1e047c7). Live on explorer.bitcoinuniverse.io at a6437c52f (commits bb9a63019, 460480e4c, c537398b0, a6437c52f on `feat/2026-12-18-explorer-premium-ui`). Each step was verified on the live site at 390 and 1440 wide, in light and dark: no horizontal overflow and no page errors.
+
+- **Home, now a landing flow:** hero, block strip, fees, then a new "Do more with your coins" band, recent tables, and the closing track band.
+  - The band is `universe/home-features/home-features.component.ts`. It has three picture cards built from real chain and protocol logos: Track a wallet, See tokens and art, and Connect your AI (an animated diagram).
+  - Removed from the home: the four generic hero cards, the Next block treemap, the New transactions chart and the protocol strip. The treemap still lives on `/mempool-block/0` and the chart on the graphs pages.
+- **Agents page (`/agents`):**
+  - The hero has a live diagram: your AI, then Universe Explorer, then Bitcoin, Dogecoin and Zcash with their live heights and status dots.
+  - Connect tabs for Claude, Claude Desktop, Cursor and curl, each with numbered steps and a Copy button (`agents/agent-clients.ts`, spec added).
+  - "Try it now" calls the real MCP server (`tools/list`) and shows its tools in plain words, with the response time. Live response was about 230 ms.
+  - The Universe mark is drawn in the brand colour; as an image it was black and disappeared on dark surfaces.
+- **Portfolio add step:**
+  - Chain-specific confirmations, for example "2 addresses found: 1 Bitcoin, 1 Dogecoin" (`onboarding/found-copy.ts`, spec added).
+  - The heading reads "Add your wallet addresses", the label "Wallet addresses, one per line", and the note "Checked on this device. Never paste seed words or private keys."
+  - The errors are plain.
+- **Sample data labelled:**
+  - The Simplicity proof check, the Simplicity compiler and the vault designer show a "Sample data" badge while the input is still the bundled example.
+  - The badge disappears as soon as the input is edited.
+  - Zaps already had one.
+
+Still blocked (external):
+- Backend RBF 94ae5512e needs a blue/green rollout on indexers-2.
+- Asset reads wait on backend-apis #279–#281.
+- PR #205 needs a required review.
