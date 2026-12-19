@@ -1,5 +1,8 @@
 import { BumpPlan } from './mempool-intelligence.types';
 
+/** Whole satoshis with digit grouping, as the cards beside the text show them. */
+const sats = (value: number): string => Math.round(value).toLocaleString('en-US');
+
 /**
  * Turning a bump plan into the one thing a reader came for: which route to
  * take, or why neither is open.
@@ -88,8 +91,8 @@ export function recommend(plan: BumpPlan): Recommendation {
     route: cheaper,
     actionable: true,
     text: cheaper === 'replace'
-      ? $localize`:@@mempool.bump.replace-cheaper:Replacing costs ${rbf.additionalFeeSats} satoshis, which is ${saving} less than a child would.`
-      : $localize`:@@mempool.bump.child-cheaper:A child costs ${cpfp.requiredChildFeeSats} satoshis, which is ${saving} less than replacing would.`,
+      ? $localize`:@@mempool.bump.replace-cheaper:Replacing costs ${sats(rbf.additionalFeeSats)} satoshis, which is ${sats(saving)} less than a child would.`
+      : $localize`:@@mempool.bump.child-cheaper:A child costs ${sats(cpfp.requiredChildFeeSats)} satoshis, which is ${sats(saving)} less than replacing would.`,
   };
 }
 
@@ -103,10 +106,10 @@ export function recommend(plan: BumpPlan): Recommendation {
 export function warningsFor(plan: BumpPlan): string[] {
   const warnings: string[] = [];
   if (plan.rbf.available && plan.rbf.outputWouldBecomeDust) {
-    warnings.push($localize`:@@mempool.bump.warn-rbf-dust:Taking the extra fee from the largest output would leave ${plan.rbf.outputAfterBumpSats} satoshis, which is below the dust line. A node would refuse the result.`);
+    warnings.push($localize`:@@mempool.bump.warn-rbf-dust:Taking the extra fee from the largest output would leave ${sats(plan.rbf.outputAfterBumpSats)} satoshis, which is below the dust line. A node would refuse the result.`);
   }
   if (plan.cpfp.available && plan.cpfp.changeIsDust) {
-    warnings.push($localize`:@@mempool.bump.warn-child-dust:A child paying that fee would have ${plan.cpfp.changeSats} satoshis left, which is below the dust line. It would need a second input.`);
+    warnings.push($localize`:@@mempool.bump.warn-child-dust:A child paying that fee would have ${sats(plan.cpfp.changeSats)} satoshis left, which is below the dust line. It would need a second input.`);
   }
   if (plan.rbf.available && plan.rbf.evictedTxids.length) {
     warnings.push($localize`:@@mempool.bump.warn-evict:Replacing this removes ${plan.rbf.evictedTxids.length} transactions that spend from it. They would have to be made again.`);
