@@ -1354,3 +1354,18 @@ with a backend deploy (frontend no longer shows them).
   intelligence/reserves, rgb at 1440 light and 390 dark: guide present, 0 overflow, 0 errors;
   /blocks correctly has no guide.
 - Shared Drive to_do.md (Web App and Homepage/LandingPage) appended with dated entries; read-back verified.
+
+### Addendum, 2026-12-19 (2) (live `2f0a99327`)
+- 6ad08f591, 748ee231d Plain copy across every feature folder: titles, tabs, ledes; jargon badges
+  removed; "Loading…"; one muted "Not available right now." instead of raw backend/env text;
+  hard-coded sample pool comparison numbers removed. Bare /block redirects to /blocks. Broadcast and
+  test pages use plain verbs (Send, Send all, Test). Raw transaction checkbox overlap fixed.
+  Privacy and Terms keep side padding on phones.
+- a19bed71e Page-title marks sit on a white plate (`--u-logo-plate`) so dark logos read in dark mode;
+  CoinJoin duplicate tab row removed.
+- 2f0a99327 Section tabs (pills) without underline.
+- Verification: 249 routes captured at 1440 and 390, all contact sheets reviewed and defects fixed;
+  live re-sweep 0 errors, 0 overflow, 0 red banners; vitest 3,590 pass; text, colour, branding gates pass.
+- Shared Drive to_do.md (Web App and Homepage/LandingPage) appended; read-back verified.
+- External items unchanged: backend RBF 94ae5512e blue/green on indexers-2; asset reads wait on
+  backend-apis #279 to #281; PR #205 needs its required review.
