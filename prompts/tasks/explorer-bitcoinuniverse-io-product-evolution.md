@@ -1292,3 +1292,28 @@ Still blocked (external):
 - Backend RBF 94ae5512e needs a blue/green rollout on indexers-2.
 - Asset reads wait on backend-apis #279–#281.
 - PR #205 needs a required review.
+
+## Execution Handoff - 2026-12-19 (chain landings and plain block views)
+
+Live on explorer.bitcoinuniverse.io: 9084ee142 (deployed with zero downtime, release dir swap).
+
+Delivered and verified live (1440 dark/light and 390, 0 horizontal overflow, 0 console errors):
+- a2df88763 Dogecoin and Zcash dashboards rebuilt as landings: live pill, chain logo hero
+  ("Dogecoin, live."), two actions (latest block, track a wallet), three stat tiles
+  (latest block, typical fee, waiting payments) with skeletons; plain labels
+  (Cheapest/Slow/Normal/Fast, Payments, Mined by, When); real pool logos in recent blocks;
+  protocol tiles with real marks and status dots; closing "Track any <chain> wallet." band
+  with the shared tracker. Spec updated (26 pass).
+- a2df88763 /graphs: range control no longer covers the Rewards and Block size tabs.
+- a2df88763 /block/<h>: blocks with five or fewer payments show a centred note over the
+  grid ("Just one payment: the miner's reward.").
+- a2df88763 + 9084ee142 /blocks: relative times ("12 minutes ago", exact time on hover),
+  headers Mined by / Mined / Payments.
+- 8f7dfc2a7 Upcoming block tiles drop the raw koinu/zatoshi rate and range (kept as tooltip);
+  protocol names wrap instead of truncating; mining facts are two columns on phones.
+- Checked: footer "How it works" links to /docs/faq (works); /how-it-works was never a link.
+
+Gates: check-text, check-colors, check-branding pass. Builds 32 to 34 clean (existing ledger warning only).
+
+External items unchanged: backend RBF 94ae5512e blue/green on indexers-2; asset reads wait on
+backend-apis #279 to #281; PR #205 needs its required review.
