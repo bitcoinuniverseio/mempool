@@ -424,7 +424,13 @@ tr, td, th {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "height pool txs";
     align-items: center;
-    padding: var(--u-space-2) var(--u-space-1);
+    padding: 0 var(--u-space-1);
+  }
+
+  /* The height link alone sets the row: a 44px target, no extra row padding. */
+  table.stacks-on-phone tbody tr:has(> td.height.widget) > td.height.widget a {
+    line-height: 1.75rem;
+    padding-block: 0.5rem;
   }
 
   table.stacks-on-phone tbody tr:has(> td.height.widget) > td.fees {
