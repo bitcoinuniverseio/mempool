@@ -156,6 +156,25 @@
     }
   }
 
+  // Phones: two logo-first cards per row, so the whole directory reads in
+  // half the scroll and each protocol is recognised by its mark.
+  @media (max-width: 575.98px) {
+    .protocol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+    .protocol-tile {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.8rem;
+    }
+    .tile-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      img { width: 36px; height: 36px; }
+    }
+    .tile-body { width: 100%; }
+  }
+
   .tile-body {
     display: flex;
     flex-direction: column;

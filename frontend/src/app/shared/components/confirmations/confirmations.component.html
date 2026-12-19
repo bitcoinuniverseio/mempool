@@ -1,4 +1,7 @@
-<ng-template [ngIf]="confirmations">
+<ng-template [ngIf]="confirmations >= 6">
+  <button type="button" class="btn btn-sm btn-success no-cursor {{buttonClass}}" [attr.title]="(confirmations | number) + ' confirmations'" i18n="transaction.confirmed|Transaction confirmed state">Confirmed</button>
+</ng-template>
+<ng-template [ngIf]="confirmations && confirmations < 6">
   <button type="button" class="btn btn-sm btn-success no-cursor {{buttonClass}}">
     <ng-container *ngTemplateOutlet="confirmations == 1 ? confirmationSingular : confirmationPlural; context: {$implicit: (confirmations | number)}"></ng-container>
     <ng-template #confirmationSingular let-i i18n="shared.confirmation-count.singular|Transaction singular confirmation count">{{ i }} confirmation</ng-template>

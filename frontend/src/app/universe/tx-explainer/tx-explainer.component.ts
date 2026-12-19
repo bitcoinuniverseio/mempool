@@ -4,6 +4,14 @@ import { Transaction } from '@interfaces/electrs.interface';
 
 export interface DeterministicTxExplanation {
   headline: string;
+  /** Short facts for the visual card: amount, status and counts. */
+  amountBtc: string;
+  kind: 'reward' | 'confirmed' | 'pending';
+  inputs: number;
+  outputs: number;
+  feeSats: number | null;
+  feeRate: number | null;
+  blockHeight: number | null;
   bullets: string[];
   evidenceNote: string;
   plainText: string;
@@ -45,10 +53,10 @@ export function buildDeterministicTxExplanation(
     : null;
 
   const headline = isCoinbase
-    ? `Coinbase block reward transaction creating ${totalOutBtc} BTC across ${outputCount} ${outputCount === 1 ? 'output' : 'outputs'}.`
+    ? `New coins: a block reward of ${totalOutBtc} BTC.`
     : confirmed
-      ? `Confirmed Bitcoin transfer moving ${totalOutBtc} BTC from ${inputCount} ${inputCount === 1 ? 'input' : 'inputs'} to ${outputCount} ${outputCount === 1 ? 'output' : 'outputs'}.`
-      : `Unconfirmed Bitcoin transaction in the mempool moving ${totalOutBtc} BTC across ${inputCount} ${inputCount === 1 ? 'input' : 'inputs'} and ${outputCount} ${outputCount === 1 ? 'output' : 'outputs'}.`;
+      ? `Moved ${totalOutBtc} BTC from ${inputCount} ${inputCount === 1 ? 'source' : 'sources'} to ${outputCount} ${outputCount === 1 ? 'destination' : 'destinations'}. Confirmed.`
+      : `Moving ${totalOutBtc} BTC from ${inputCount} ${inputCount === 1 ? 'source' : 'sources'} to ${outputCount} ${outputCount === 1 ? 'destination' : 'destinations'}. Waiting for a block.`;
 
   const bullets: string[] = [];
 
@@ -84,7 +92,16 @@ export function buildDeterministicTxExplanation(
     : `Derived deterministically from live first-party mempool observation. Unconfirmed transactions can still be replaced or dropped before mining.`;
 
   const plainText = [headline, ...bullets.map((b) => `- ${b}`), evidenceNote].join('\n');
-  return { headline, bullets, evidenceNote, plainText };
+  return {
+    headline, bullets, evidenceNote, plainText,
+    amountBtc: totalOutBtc,
+    kind: isCoinbase ? 'reward' : confirmed ? 'confirmed' : 'pending',
+    inputs: inputCount,
+    outputs: outputCount,
+    feeSats: !isCoinbase && typeof tx.fee === 'number' ? tx.fee : null,
+    feeRate,
+    blockHeight: confirmed && typeof blockHeight === 'number' ? blockHeight : null,
+  };
 }
 
 function formatSatsToBtcString(sats: number): string {
@@ -113,91 +130,115 @@ function formatScriptTypeLabel(raw?: string): string {
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
-    .tx-explainer-card {
-      margin: 1rem 0;
-      padding: 0.9rem 1rem;
-      border: 1px solid var(--u-brand-border);
+    .txh {
+      margin: 1rem 0 1.25rem;
+      padding: 1.1rem 1.15rem;
+      border: 1px solid var(--u-border);
       border-radius: var(--u-radius-lg);
       background:
-        linear-gradient(120deg, var(--u-brand-subtle), transparent 60%),
+        radial-gradient(120% 140% at 0% 0%, var(--u-brand-subtle), transparent 55%),
         var(--u-surface-raised);
+      box-shadow: var(--u-shadow-md);
+      animation: txh-in 0.35s ease both;
     }
-    .tx-explainer-head {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
-    .tx-explainer-spark {
-      flex: none;
-      display: inline-grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--u-gradient-brand);
-      color: var(--u-brand-contrast);
-    }
-    .tx-explainer-body { flex: 1 1 auto; min-width: 0; }
-    .tx-explainer-kicker {
-      display: block;
-      font-size: var(--u-text-2xs);
-      font-weight: var(--u-weight-semibold);
-      letter-spacing: var(--u-eyebrow-tracking);
-      text-transform: uppercase;
-      color: var(--u-brand);
-      margin-bottom: 2px;
-    }
-    .tx-explainer-copy {
-      flex: none;
-      display: inline-grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border: 0;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--u-text-muted);
-      cursor: pointer;
-    }
-    .tx-explainer-copy:hover, .tx-explainer-copy:focus-visible { background: var(--u-surface-hover); color: var(--u-brand); }
-    .tx-explainer-title {
-      font-size: var(--u-text-sm);
-      font-weight: var(--u-weight-semibold);
-      color: var(--u-text-primary);
+    @keyframes txh-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .txh { animation: none; } }
+    .txh-top { display: flex; align-items: center; gap: 0.85rem; }
+    .txh-coin { flex: none; width: 44px; height: 44px; }
+    .txh-main { flex: 1 1 auto; min-width: 0; }
+    .txh-amount {
       margin: 0;
-    }
-    .tx-explainer-headline {
-      font-size: var(--u-text-base);
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      font-weight: var(--u-weight-bold);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
       color: var(--u-text-primary);
-      margin: 0;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
     }
-    .tx-explainer-list {
-      margin: 0 0 0.5rem;
-      padding-left: 1.2rem;
-      font-size: var(--u-text-sm);
-      color: var(--u-text-secondary);
-    }
-    .tx-explainer-note {
+    .txh-amount small { font-size: 0.55em; font-weight: var(--u-weight-semibold); color: var(--u-text-secondary); margin-left: 0.25em; }
+    .txh-status {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      margin-top: 0.35rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
       font-size: var(--u-text-xs);
-      color: var(--u-text-secondary);
-      margin: 0;
+      font-weight: var(--u-weight-semibold);
     }
+    .txh-status.confirmed, .txh-status.reward {
+      background: var(--u-state-proven-surface);
+      color: var(--u-state-proven);
+      border: 1px solid var(--u-state-proven-border);
+    }
+    .txh-status.pending {
+      background: var(--u-brand-subtle);
+      color: var(--u-brand);
+      border: 1px solid var(--u-brand-border);
+    }
+    .txh-status.pending .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: txh-pulse 1.4s ease-in-out infinite; }
+    @keyframes txh-pulse { 50% { opacity: 0.3; } }
+    .txh-copy {
+      flex: none; align-self: flex-start;
+      display: inline-grid; place-items: center;
+      width: 44px; height: 44px;
+      border: 0; border-radius: 12px;
+      background: transparent;
+      color: var(--u-text-secondary);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .txh-copy:hover, .txh-copy:focus-visible { background: var(--u-surface-hover); color: var(--u-brand); }
+    .txh-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .txh-fact {
+      display: flex; align-items: center; gap: 0.55rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--u-radius-md);
+      background: var(--u-surface-sunken);
+      min-width: 0;
+    }
+    .txh-fact svg { flex: none; color: var(--u-brand); }
+    .txh-fact b { display: block; font-size: var(--u-text-base); color: var(--u-text-primary); font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .txh-fact span { display: block; font-size: var(--u-text-2xs); color: var(--u-text-secondary); line-height: 1.2; }
+    .txh-fact > div { min-width: 0; }
   `],
   template: `
-    <section class="tx-explainer-card" *ngIf="explanation as exp" aria-label="Plain-English transaction summary">
-      <div class="tx-explainer-head">
-        <span class="tx-explainer-spark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
-        </span>
-        <div class="tx-explainer-body">
-          <span class="tx-explainer-kicker">Summary</span>
-          <p class="tx-explainer-headline">{{ exp.headline }}</p>
+    <section class="txh" *ngIf="explanation as exp" [attr.aria-label]="exp.headline">
+      <div class="txh-top">
+        <img class="txh-coin" src="/resources/universe/chains/bitcoin.svg" alt="" width="44" height="44">
+        <div class="txh-main">
+          <p class="txh-amount">{{ exp.amountBtc }}<small>BTC</small></p>
+          <span class="txh-status" [ngClass]="exp.kind">
+            <svg *ngIf="exp.kind !== 'pending'" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+            <span *ngIf="exp.kind === 'pending'" class="dot" aria-hidden="true"></span>
+            <ng-container *ngIf="exp.kind === 'reward'">New coins · block {{ exp.blockHeight | number }}</ng-container>
+            <ng-container *ngIf="exp.kind === 'confirmed'">Confirmed · block {{ exp.blockHeight | number }}</ng-container>
+            <ng-container *ngIf="exp.kind === 'pending'">Waiting for a block</ng-container>
+          </span>
         </div>
-        <button type="button" class="tx-explainer-copy" (click)="copy(exp.plainText)"
+        <button type="button" class="txh-copy" (click)="copy(exp.plainText)"
           [attr.aria-label]="copied ? 'Summary copied' : 'Copy summary'" [attr.title]="copied ? 'Copied' : 'Copy summary'">
           <svg *ngIf="!copied" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
           <svg *ngIf="copied" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
         </button>
+      </div>
+      <div class="txh-facts">
+        <div class="txh-fact">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l7 7-7 7"/><path d="M3 12h18"/></svg>
+          <div><b>{{ exp.kind === 'reward' ? 'Miner' : (exp.inputs | number) }}</b><span>From</span></div>
+        </div>
+        <div class="txh-fact">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h16M4 18h10"/></svg>
+          <div><b>{{ exp.outputs | number }}</b><span>To</span></div>
+        </div>
+        <div class="txh-fact">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <div><b>{{ exp.feeSats === null ? 'None' : (exp.feeSats | number) + ' sats' }}</b><span>Fee</span></div>
+        </div>
       </div>
     </section>
   `,

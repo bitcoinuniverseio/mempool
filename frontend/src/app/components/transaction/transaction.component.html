@@ -35,7 +35,7 @@
           [label]="'Tx ' + txId.slice(0, 8) + '…' + txId.slice(-6)"
         ></app-universe-bookmark-button>
         <app-confirmations
-          *ngIf="tx"
+          *ngIf="tx && (replaced || isCached || (rbfInfo?.mined && !tx?.status?.confirmed))"
           [chainTip]="latestBlock?.height"
           [height]="tx?.status?.block_height"
           [replaced]="replaced"
@@ -63,6 +63,11 @@
   }
 
   @if (!error) {
+    <app-universe-tx-explainer
+      *ngIf="tx && !isLoadingTx"
+      [tx]="tx"
+      [chainTipHeight]="latestBlock?.height"
+    ></app-universe-tx-explainer>
     <app-transaction-details
       [network]="network"
       [tx]="tx"
@@ -91,11 +96,6 @@
       (accelerateClicked)="onAccelerateClicked()"
       (toggleCpfp$)="this.showCpfpDetails = !this.showCpfpDetails"
     ></app-transaction-details>
-    <app-universe-tx-explainer
-      *ngIf="tx && !isLoadingTx"
-      [tx]="tx"
-      [chainTipHeight]="latestBlock?.height"
-    ></app-universe-tx-explainer>
   }
 
   <ng-template [ngIf]="!isLoadingTx && !error">

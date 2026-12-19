@@ -124,6 +124,19 @@
 @media (max-width: 479px) {
   .hero-cta { display: grid; grid-template-columns: 1fr; }
   .cta { justify-content: center; }
+  // One swipeable row of examples instead of two wrapped lines.
+  .hero-try {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: calc(-1 * var(--u-space-4));
+    padding-right: var(--u-space-4);
+    scroll-snap-type: x proximity;
+    &::-webkit-scrollbar { display: none; }
+  }
+  .try-chip { flex: none; scroll-snap-align: start; white-space: nowrap; }
+  .hero-chains { flex-wrap: nowrap; margin-top: var(--u-space-4); }
+  .chain-chip { padding-right: var(--u-space-3); }
 }
 
 .hero-chains {
