@@ -1505,3 +1505,20 @@ with a backend deploy (frontend no longer shows them).
   - Protocols: status chip wording.
   - Home: card copy length.
   - Backend: profile the post-block mempool "publishing" step (up to 42 s, keeps fees closed).
+
+### Execution handoff, 2026-12-19 (14): home calls to action, one sync label, merge (live `ed268abf2`)
+
+- Home:
+  - The "Track a wallet" feature card is replaced by "Who mines blocks" (Foundry USA, AntPool, F2Pool and ViaBTC logos, linking to /mining). The wallet ask now appears twice: the hero and the closing call to action.
+  - The closing call to action loses its repeated subline and the AI link, which duplicated the AI card.
+  - Card copy is cut to one short line each.
+- Protocols: "Catching up" and "Syncing" were two words for one state. Both now read "Syncing" (spec updated).
+- Deploy of `ed268abf2`: the 90-request probe loop was interrupted by the user. The site and API answered 200 afterwards, and the live config reports `ed268abf2`.
+- Merge: PR https://github.com/bitcoinuniverseio/mempool/pull/205 (feat/2026-12-18-explorer-premium-ui into develop), head `ed268abf2`.
+  - Required checks: Documentation gates, Backend build and test, Frontend build, Mobile and adaptive layout, WebKit and Firefox. No review is required.
+  - Auto-merge is disabled on the repository, so the merge is done by hand once checks pass.
+- Remaining, external or backend:
+  - ord-029 stuck at 980341 on the saturated md3 disk (Pulse empty).
+  - The post-block mempool "publishing" step (up to 42 s) keeps the fee endpoint closed.
+  - 14 unconfigured data sources.
+  - Mac48 disk at 99%.
