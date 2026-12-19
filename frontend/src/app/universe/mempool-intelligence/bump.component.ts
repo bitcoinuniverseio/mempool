@@ -7,6 +7,7 @@ import { Recommendedfees } from '@interfaces/websocket.interface';
 import { StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
+import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { BumpPlan } from './mempool-intelligence.types';
 import {
   MAX_TARGET,
@@ -51,6 +52,13 @@ export class BumpComponent implements OnInit, OnDestroy {
   readonly presets = TARGET_PRESETS;
   /** Live rates for three familiar speeds; the fastest is picked for you on arrival. */
   speeds: { key: string; label: string; hint: string; rate: number }[] = [];
+  /**
+   * When the full plan cannot be priced, the transaction's own size and fee
+   * still answer the main question: is it already fast enough, and roughly
+   * how much more would it take.
+   */
+  estimate: { rate: number; extraSats: number; replaceable: boolean } | null = null;
+  private estimateSubscription: Subscription | null = null;
   private feesSubscription: Subscription | null = null;
   readonly maxTarget = MAX_TARGET;
 
@@ -64,6 +72,7 @@ export class BumpComponent implements OnInit, OnDestroy {
     private router: Router,
     private cd: ChangeDetectorRef,
     private network: StateService,
+    private electrs?: ElectrsApiService,
   ) {}
 
   ngOnInit(): void {
@@ -80,7 +89,11 @@ export class BumpComponent implements OnInit, OnDestroy {
         { key: 'half', label: $localize`:@@mempool.bump.speed-half:Soon`, hint: $localize`:@@mempool.bump.speed-half-hint:about 30 min`, rate: fees.halfHourFee },
         { key: 'hour', label: $localize`:@@mempool.bump.speed-hour:Within an hour`, hint: $localize`:@@mempool.bump.speed-hour-hint:about 1 hour`, rate: fees.hourFee },
       ];
-      this.speeds = speeds.map(speed => ({ ...speed, rate: Math.min(MAX_TARGET, Math.max(1, Math.ceil(Number(speed.rate) || 1))) }));
+      const seen = new Set<number>();
+      // When the mempool is quiet the three speeds share one rate; show it once.
+      this.speeds = speeds
+        .map(speed => ({ ...speed, rate: Math.min(MAX_TARGET, Math.max(1, Math.ceil(Number(speed.rate) || 1))) }))
+        .filter(speed => !seen.has(speed.rate) && !!seen.add(speed.rate));
       this.cd.markForCheck();
     });
     // Smart default: with no rate in the address, aim for the next block.
@@ -95,6 +108,7 @@ export class BumpComponent implements OnInit, OnDestroy {
     this.routeSubscription?.unsubscribe();
     this.planSubscription?.unsubscribe();
     this.feesSubscription?.unsubscribe();
+    this.estimateSubscription?.unsubscribe();
   }
 
   private readQueryTarget(raw: string | null): void {
@@ -166,12 +180,34 @@ export class BumpComponent implements OnInit, OnDestroy {
         this.recommendation = null;
         this.warnings = [];
         this.error = $localize`:@@mempool.bump.failed:No plan could be built for that transaction.`;
+        this.loadEstimate();
         this.cd.markForCheck();
       },
     });
   }
 
-  clearPlan(): void {this.planSubscription?.unsubscribe();this.planSubscription=null;this.plan=null;this.recommendation=null;this.warnings=[];this.error=null;this.loading=false;this.cd.markForCheck();}
+  private loadEstimate(): void {
+    const txid = this.txid, target = this.target;
+    if (!this.electrs || !txid || target === null) { return; }
+    this.estimateSubscription?.unsubscribe();
+    this.estimateSubscription = this.electrs.getTransaction$(txid).subscribe({
+      next: tx => {
+        if (txid !== this.txid || target !== this.target || !tx || tx.status?.confirmed) { return; }
+        const vsize = Number(tx.weight) / 4, fee = Number(tx.fee);
+        if (!(vsize > 0) || !Number.isFinite(fee) || fee < 0) { return; }
+        this.estimate = {
+          rate: Math.round((fee / vsize) * 100) / 100,
+          extraSats: Math.max(0, Math.ceil(target * vsize - fee)),
+          replaceable: (tx.vin || []).some(vin => typeof vin.sequence === 'number' && vin.sequence < 0xfffffffe),
+        };
+        this.error = null;
+        this.cd.markForCheck();
+      },
+      error: () => undefined,
+    });
+  }
+
+  clearPlan(): void {this.estimateSubscription?.unsubscribe();this.estimateSubscription=null;this.estimate=null;this.planSubscription?.unsubscribe();this.planSubscription=null;this.plan=null;this.recommendation=null;this.warnings=[];this.error=null;this.loading=false;this.cd.markForCheck();}
 
   sats(value: number | null): string {
     return value === null ? $localize`:@@mempool.bump.unknown:unknown` : formatSats(value);

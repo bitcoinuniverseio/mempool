@@ -41,6 +41,28 @@
     Working out both routes…
   </p>
 
+  <section class="estimate" *ngIf="estimate as e" role="status">
+    <ng-container *ngIf="e.extraSats === 0; else needsMore">
+      <span class="estimate-icon ok" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+      <div>
+        <p class="estimate-title" i18n="mempool.bump.estimate-ok">Already fast enough</p>
+        <p class="estimate-sub" i18n="mempool.bump.estimate-ok-sub">It pays {{ e.rate }} sat/vB, at or above {{ target }} sat/vB. No need to speed it up.</p>
+      </div>
+    </ng-container>
+    <ng-template #needsMore>
+      <span class="estimate-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+      <div>
+        <p class="estimate-title"><ng-container i18n="mempool.bump.estimate-more">About {{ e.extraSats | number }} sats more</ng-container></p>
+        <p class="estimate-sub">
+          <ng-container i18n="mempool.bump.estimate-more-sub">Takes it from {{ e.rate }} to {{ target }} sat/vB.</ng-container>
+          <ng-container *ngIf="e.replaceable" i18n="mempool.bump.estimate-rbf">Use your wallet's "Speed up" or "Bump fee".</ng-container>
+          <ng-container *ngIf="!e.replaceable" i18n="mempool.bump.estimate-cpfp">Spend one of its outputs with a higher fee.</ng-container>
+        </p>
+        <p class="estimate-note" i18n="mempool.bump.estimate-note">Estimate. Your wallet sets the exact fee.</p>
+      </div>
+    </ng-template>
+  </section>
+
   <ng-container *ngIf="plan as p">
     <p class="headline" *ngIf="recommendation as advice"
       [attr.data-actionable]="advice.actionable" role="status">

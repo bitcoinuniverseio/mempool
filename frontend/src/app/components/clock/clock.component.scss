@@ -282,3 +282,9 @@
 @media (prefers-reduced-motion: reduce) {
   .kiosk-bar { transition: none; }
 }
+
+// On narrow screens the corner stats sit at the bottom, so the bar floats
+// above them, in the gap under the dial.
+@media (max-width: 600px) {
+  .kiosk-bar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px); }
+}

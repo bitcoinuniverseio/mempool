@@ -278,3 +278,34 @@ section {
 
   li { margin-bottom: 0.35rem; }
 }
+
+.estimate {
+  display: flex;
+  gap: var(--u-space-3);
+  align-items: flex-start;
+  max-width: 44rem;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-raised);
+
+  p { margin: 0; }
+}
+
+.estimate-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--u-brand-subtle);
+  color: var(--u-brand-active);
+
+  &.ok { background: var(--u-state-proven-subtle, var(--u-surface-inset)); color: var(--u-state-proven); }
+}
+
+.estimate-title { font-size: 1.15rem; font-weight: 700; color: var(--u-text-primary); }
+.estimate-sub { color: var(--u-text-secondary); margin-top: 2px !important; }
+.estimate-note { font-size: 0.8rem; color: var(--u-text-secondary); margin-top: 6px !important; }
