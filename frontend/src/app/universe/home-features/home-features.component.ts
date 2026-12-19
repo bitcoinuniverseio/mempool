@@ -65,7 +65,7 @@ const PROTOCOLS: readonly Logo[] = [
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>
             </span>
             <span class="wire"></span>
-            <span class="bubble ux"><img src="/resources/universe/universe-mark.svg" alt="" width="30" height="30"></span>
+            <span class="bubble ux"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="7.5" y="7.5" width="31" height="31" rx="3.5" fill="none" stroke="currentColor" stroke-width="5" opacity="0.45"/><rect x="25.5" y="25.5" width="31" height="31" rx="3.5" fill="currentColor"/></svg></span>
             <span class="wire back"></span>
             <span class="stack"><img *ngFor="let c of chains" [src]="c.src" alt="" width="26" height="26"></span>
           </div>
@@ -113,7 +113,7 @@ const PROTOCOLS: readonly Logo[] = [
     .stage-agent { gap: 8px; padding: 0 var(--u-space-3); }
     .bubble { border-radius: 14px; display: grid; flex: none; height: 52px; place-items: center; width: 52px; }
     .bubble.ai { background: var(--u-brand-subtle); color: var(--u-brand); }
-    .bubble.ux { background: var(--u-surface-raised); border: 1px solid var(--u-border); }
+    .bubble.ux { background: var(--u-surface-raised); border: 1px solid var(--u-border); color: var(--u-brand); }
     .wire { background: var(--u-border-strong); border-radius: 2px; flex: 1; height: 2px; max-width: 48px; position: relative; }
     .wire::after { animation: wire 1.6s linear infinite; background: var(--u-brand); border-radius: 50%; content: ''; height: 6px; left: -6px; position: absolute; top: -2px; width: 6px; }
     .wire.back::after { animation-delay: .8s; }

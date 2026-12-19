@@ -49,8 +49,7 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
     .node small { color: var(--u-text-secondary); font-size: var(--u-text-xs); font-weight: 600; }
     .bubble { border-radius: 18px; display: grid; height: 64px; place-items: center; width: 64px; }
     .bubble-ai { background: var(--u-brand-subtle); color: var(--u-brand); }
-    .bubble-ux { background: var(--u-surface-page); border: 1px solid var(--u-border); }
-    .bubble-ux img { height: 36px; width: 36px; }
+    .bubble-ux { background: var(--u-surface-page); border: 1px solid var(--u-border); color: var(--u-brand); }
     .wire { background: var(--u-border-strong); border-radius: 2px; height: 2px; position: relative; }
     .wire::after { animation: wire 1.6s linear infinite; background: var(--u-brand); border-radius: 50%; box-shadow: var(--u-glow-brand); content: ''; height: 6px; left: -6px; position: absolute; top: -2px; width: 6px; }
     .wire.back::after { animation-delay: .8s; }
@@ -134,7 +133,7 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
           </div>
           <span class="wire" aria-hidden="true"></span>
           <div class="node">
-            <span class="bubble bubble-ux" aria-hidden="true"><img src="/resources/universe/universe-mark.svg" alt="" width="36" height="36"></span>
+            <span class="bubble bubble-ux" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect x="7.5" y="7.5" width="31" height="31" rx="3.5" fill="none" stroke="currentColor" stroke-width="5" opacity="0.45"/><rect x="25.5" y="25.5" width="31" height="31" rx="3.5" fill="currentColor"/></svg></span>
             <small>Universe Explorer</small>
           </div>
           <span class="wire back" aria-hidden="true"></span>
