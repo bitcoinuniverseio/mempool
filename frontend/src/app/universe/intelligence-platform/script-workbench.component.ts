@@ -7,6 +7,15 @@ import { HttpClient } from '@angular/common/http';
 import { StateService } from '@app/services/state.service';
 import { IntelligenceApiService } from './intelligence-api.service';
 
+const SAMPLE_SCRIPT = '0014751e76e8199196d454941c45d1b3a323f1433bd6';
+const SAMPLE_DESCRIPTOR = 'wpkh(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)';
+const SAMPLE_PSBT = 'cHNidP8BAD0CAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAD/////AQAAAAAAAAAAAWoAAAAAAAAA';
+const SAMPLE_TRANSACTION = '0100000001c997a5e56e104102fa209c6a852dd90660a20b2d9c352423edce25857fcd3704000000004847304402204e45e16932b8af514961a1d3a1a25fdf3f4f7732e9d624c6c61548ab5fb8cd410220181522ec8eca07de4860a4acdd12909d831cc56cbbac4622082221a8768d1d0901ffffffff0200ca9a3b00000000434104ae1a62fe09c5f51b13905f07f06b99a2f7159b2225f374cd378d71302fa28414e7aab37397f554a7df5f142c21c1b7303b8a0626f1baded5c72a704f7e6cd84cac00286bee0000000043410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac00000000';
+const SAMPLE_SIM_SCRIPT = '935587';
+const SAMPLE_WITNESS = '02\n03';
+const SAMPLE_MINISCRIPT = 'or(pk(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798),and(pk(02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5),older(144)))';
+const SAMPLE_TAPROOT = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798,{pk(02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5),and_v(v:pk(02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9),older(144))})';
+
 @Component({
   selector: 'app-script-workbench',
   standalone: true,
@@ -50,7 +59,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <div *ngIf="activeTab === 'script'">
         <section class="card mb-4">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.5rem;">
-            <h2 class="h5 mb-0">Script hex</h2>
+            <h2 class="h5 mb-0">Script hex <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
             <div class="d-flex" style="gap: 0.5rem;">
               <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleScript()">Try sample</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!scriptInput && !scriptResult && !loadError" (click)="clearCurrentTab()">Clear</button>
@@ -79,7 +88,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
         <section *ngIf="scriptResult && !loading" class="card mb-4">
           <div class="card-header">
-            <h4 class="h5 mb-0">Result</h4>
+            <h4 class="h5 mb-0">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h4>
           </div>
           <div class="card-body">
             <div class="row g-3 mb-3">
@@ -114,7 +123,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <div *ngIf="activeTab === 'descriptor'">
         <section class="card mb-4">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.5rem;">
-            <h2 class="h5 mb-0">Output descriptor</h2>
+            <h2 class="h5 mb-0">Output descriptor <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
             <div class="d-flex" style="gap: 0.5rem;">
               <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleDescriptor()">Try sample</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!descriptorInput && !descriptorResult && !loadError" (click)="clearCurrentTab()">Clear</button>
@@ -143,7 +152,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
         <section *ngIf="descriptorResult && !loading" class="card mb-4">
           <div class="card-header">
-            <h4 class="h5 mb-0">Result</h4>
+            <h4 class="h5 mb-0">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h4>
           </div>
           <div class="card-body">
             <div class="row g-3 mb-3">
@@ -177,7 +186,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <div *ngIf="activeTab === 'psbt'">
         <section class="card mb-4">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.5rem;">
-            <h2 class="h5 mb-0">PSBT (hex or base64)</h2>
+            <h2 class="h5 mb-0">PSBT (hex or base64) <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
             <div class="d-flex" style="gap: 0.5rem;">
               <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSamplePsbt()">Try sample</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!psbtInput && !psbtResult && !loadError" (click)="clearCurrentTab()">Clear</button>
@@ -206,7 +215,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
         <section *ngIf="psbtResult && !loading" class="card mb-4">
           <div class="card-header">
-            <h4 class="h5 mb-0">PSBT Inspection Result</h4>
+            <h4 class="h5 mb-0">PSBT Inspection Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h4>
           </div>
           <div class="card-body">
             <div class="row g-3">
@@ -237,7 +246,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
       </div>
       <section *ngIf="activeTab === 'transaction'" class="card p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Check a transaction input</h2>
+          <h2 class="h5 mb-0">Check a transaction input <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
           <div class="d-flex" style="gap: 0.5rem;">
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTransaction()">Try sample</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!transactionInput && !transactionResult && !loadError" (click)="clearCurrentTab()">Clear</button>
@@ -253,7 +262,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
       </section>
       <section *ngIf="activeTab === 'simulate'" class="card p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Stack trace</h2>
+          <h2 class="h5 mb-0">Stack trace <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
           <div class="d-flex" style="gap: 0.5rem;">
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleSimulation()">Try sample</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!simulateScriptInput && !witnessInput && !simulationResult && !loadError" (click)="clearCurrentTab()">Clear</button>
@@ -274,7 +283,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
       </section>
       <section *ngIf="activeTab === 'miniscript'" class="card p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Miniscript policy</h2>
+          <h2 class="h5 mb-0">Miniscript policy <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
           <div class="d-flex" style="gap: 0.5rem;">
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleMiniscript()">Try sample</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!policyInput && !compileResult && !loadError" (click)="clearCurrentTab()">Clear</button>
@@ -294,7 +303,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
       </section>
       <section *ngIf="activeTab === 'taproot'" class="card p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-2" style="gap: 0.5rem;">
-          <h2 class="h5 mb-0">Taproot tree</h2>
+          <h2 class="h5 mb-0">Taproot tree <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
           <div class="d-flex" style="gap: 0.5rem;">
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleTaproot()">Try sample</button>
             <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="!taprootDescriptorInput && !descriptorResult && !loadError" (click)="clearCurrentTab()">Clear</button>
@@ -394,20 +403,34 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  get isSample(): boolean {
+    const t = (v: string) => (v || '').trim();
+    switch (this.activeTab) {
+      case 'script': return t(this.scriptInput) === SAMPLE_SCRIPT;
+      case 'descriptor': return t(this.descriptorInput) === SAMPLE_DESCRIPTOR;
+      case 'psbt': return t(this.psbtInput) === SAMPLE_PSBT;
+      case 'transaction': return t(this.transactionInput) === SAMPLE_TRANSACTION && Number(this.transactionIndex) === 0;
+      case 'simulate': return t(this.simulateScriptInput) === SAMPLE_SIM_SCRIPT && t(this.witnessInput) === SAMPLE_WITNESS;
+      case 'miniscript': return t(this.policyInput) === SAMPLE_MINISCRIPT;
+      case 'taproot': return t(this.taprootDescriptorInput) === SAMPLE_TAPROOT;
+      default: return false;
+    }
+  }
+
   selectTab(tab: string): void { this.invalidateResults(); this.activeTab = tab; }
 
   loadSampleScript(): void {
     this.invalidateResults();
-    this.scriptInput = '0014751e76e8199196d454941c45d1b3a323f1433bd6';
+    this.scriptInput = SAMPLE_SCRIPT;
   }
   loadSampleDescriptor(): void {
     this.invalidateResults();
-    this.descriptorInput = 'wpkh(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)';
+    this.descriptorInput = SAMPLE_DESCRIPTOR;
   }
   loadSamplePsbt(): void {
     this.invalidateResults();
     // Unsigned offline example with no UTXO data; its fee is unknown.
-    this.psbtInput = 'cHNidP8BAD0CAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAD/////AQAAAAAAAAAAAWoAAAAAAAAA';
+    this.psbtInput = SAMPLE_PSBT;
   }
   get loadingLabel(): string {
     return 'Loading…';
@@ -429,22 +452,22 @@ export class ScriptWorkbenchComponent implements OnInit, OnDestroy {
   loadSampleTransaction(): void {
     this.invalidateResults();
     // Real Bitcoin mainnet spend transaction (Block 170, txid f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16).
-    this.transactionInput = '0100000001c997a5e56e104102fa209c6a852dd90660a20b2d9c352423edce25857fcd3704000000004847304402204e45e16932b8af514961a1d3a1a25fdf3f4f7732e9d624c6c61548ab5fb8cd410220181522ec8eca07de4860a4acdd12909d831cc56cbbac4622082221a8768d1d0901ffffffff0200ca9a3b00000000434104ae1a62fe09c5f51b13905f07f06b99a2f7159b2225f374cd378d71302fa28414e7aab37397f554a7df5f142c21c1b7303b8a0626f1baded5c72a704f7e6cd84cac00286bee0000000043410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac00000000';
+    this.transactionInput = SAMPLE_TRANSACTION;
     this.transactionIndex = 0;
   }
   loadSampleSimulation(): void {
     this.invalidateResults();
     // OP_ADD OP_5 OP_EQUAL with stack items 2 and 3.
-    this.simulateScriptInput = '935587';
-    this.witnessInput = '02\n03';
+    this.simulateScriptInput = SAMPLE_SIM_SCRIPT;
+    this.witnessInput = SAMPLE_WITNESS;
   }
   loadSampleMiniscript(): void {
     this.invalidateResults();
-    this.policyInput = 'or(pk(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798),and(pk(02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5),older(144)))';
+    this.policyInput = SAMPLE_MINISCRIPT;
   }
   loadSampleTaproot(): void {
     this.invalidateResults();
-    this.taprootDescriptorInput = 'tr(0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798,{pk(02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5),and_v(v:pk(02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9),older(144))})';
+    this.taprootDescriptorInput = SAMPLE_TAPROOT;
   }
   addressHref(address: string): string {
     const net = this.state.network || '';

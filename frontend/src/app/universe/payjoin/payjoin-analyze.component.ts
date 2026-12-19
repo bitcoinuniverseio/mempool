@@ -227,6 +227,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   ? 'Proposal failed checks'
                   : 'Proposal looks fine, not signed yet'
             }}
+            <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
           </h2>
         </div>
         <p>
@@ -391,6 +392,12 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
       this.edited();
       this.cd.markForCheck();
     });
+  }
+
+  get isSample(): boolean {
+    return (this.originalPsbt || '').trim() === PAYJOIN_SAMPLE.original_psbt
+      && (this.proposalPsbt || '').trim() === PAYJOIN_SAMPLE.proposal_psbt
+      && !(this.finalPsbt || '').trim();
   }
 
   loadDemoPsbts(): void {

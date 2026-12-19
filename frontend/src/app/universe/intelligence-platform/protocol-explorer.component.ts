@@ -4,6 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { IntelligenceApiService } from './intelligence-api.service';
 
+// Example runestone: OP_RETURN OP_13, one edict of 10000 units of rune
+// 840000:1 to output 1 (Body tag, then LEB128 840000, 1, 10000, 1).
+const SAMPLE_PAYLOAD = '6a5d0800c0a23301904e01';
+
 @Component({
   selector: 'app-protocol-explorer',
   standalone: true,
@@ -27,7 +31,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
       <!-- Protocol Decoder -->
       <section class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h4 class="mb-0">Decoder</h4>
+          <h4 class="mb-0">Decoder <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h4>
           <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSamplePayload()">
             Try an example
           </button>
@@ -75,7 +79,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
           </div>
 
           <div *ngIf="decodedResults.length > 0" class="mt-4">
-            <h6 class="text-uppercase small text-muted">Results</h6>
+            <h6 class="text-uppercase small text-muted">Results <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h6>
             <div *ngFor="let dec of decodedResults" class="p-3 rounded bg-dark-subtle mb-2">
               <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
                 <strong>{{ dec.protocol_name }}</strong>
@@ -187,11 +191,11 @@ export class ProtocolExplorerComponent implements OnInit, OnDestroy {
     );
   }
 
+  get isSample(): boolean { return (this.decodeInput || '').trim() === SAMPLE_PAYLOAD; }
+
   loadSamplePayload(): void {
     if (this.destroyed || this.decoding) return;
-    // Example runestone: OP_RETURN OP_13, one edict of 10000 units of rune
-    // 840000:1 to output 1 (Body tag, then LEB128 840000, 1, 10000, 1).
-    this.decodeInput = '6a5d0800c0a23301904e01';
+    this.decodeInput = SAMPLE_PAYLOAD;
     this.decodePayload();
   }
 

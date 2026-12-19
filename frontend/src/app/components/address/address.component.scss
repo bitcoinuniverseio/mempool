@@ -258,14 +258,23 @@ h1 {
   }
 
   ::ng-deep .recon-label {
-    display: block;
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--u-text-secondary, inherit);
-    margin-bottom: 0.25rem;
+    margin: 0;
   }
 
-  ::ng-deep .recon-select { max-width: 16rem; }
+  // Label, method and actions on one row with real space between them; the
+  // row wraps on narrow screens instead of the controls touching.
+  ::ng-deep .recon-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--u-space-2);
+    margin-bottom: var(--u-space-3);
+  }
+
+  ::ng-deep .recon-select { max-width: 16rem; width: auto; min-width: 10rem; }
 }
 
 .address-hero {

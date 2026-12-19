@@ -44,8 +44,8 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
               <span class="badge" [ngClass]="{ 'badge-success': source.status === 'active', 'badge-warning': source.status === 'degraded', 'badge-danger': source.status === 'offline', 'badge-secondary': source.status === 'not_collected' }">{{ source.status === 'active' ? 'Live' : source.status === 'degraded' ? 'Limited' : source.status === 'offline' ? 'Paused' : 'Starting' }}</span>
             </div>
             <h5 class="mt-2 mb-1">{{ source.name }}</h5>
-            <div class="small text-muted mt-2">{{ !source.software_version || source.software_version === 'unknown until first template' ? 'Software version not reported' : source.software_version }}</div>
-            <div class="small text-muted">Last collection: {{ source.last_template_at || 'Not collected' }}</div>
+            <div *ngIf="source.software_version && source.software_version !== 'unknown until first template'" class="small text-muted mt-2">{{ source.software_version }}</div>
+            <div class="small text-muted" [attr.title]="source.last_template_at || null">{{ source.last_template_at ? 'Updated ' + ago(source.last_template_at) : 'Not collected yet' }}</div>
             <p *ngIf="source.last_error" class="small text-muted">No recent template.</p>
           </div>
         </div>
@@ -66,36 +66,45 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
         </div>
         <div class="card-body">
           <p>Newest {{ overview.latest_templates.length }} of {{ overview.candidate_templates_count }}.</p>
-          <label for="templateA">Template A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ t.template_id }} · {{ t.source_name }} · block {{ t.height }}</option></select>
-          <label for="templateB">Template B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ t.template_id }} · {{ t.source_name }} · block {{ t.height }}</option></select>
+          <label for="templateA">Template A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ t.source_name }} · block {{ t.height }} · {{ clock(t.observed_at_utc) }}</option></select>
+          <label for="templateB">Template B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ t.source_name }} · block {{ t.height }} · {{ clock(t.observed_at_utc) }}</option></select>
           <p *ngIf="diffError" role="alert">{{ diffError }}</p>
         </div>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Collected mining templates">
           <table class="table table-hover mb-0">
             <thead>
               <tr>
-                <th>Template</th>
                 <th>Source</th>
                 <th>Block</th>
                 <th>Transactions</th>
                 <th>Weight</th>
                 <th>Fees</th>
-                <th>Fingerprint</th>
-                <th>Parent block</th>
-                <th>Seen (UTC)</th>
+                <th>Seen</th>
+                <th><span class="visually-hidden">Details</span></th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let tmpl of overview.latest_templates">
-                <td class="font-monospace fw-bold">{{ tmpl.template_id }}</td>
-                <td>{{ tmpl.source_name }}</td>
-                <td>{{ tmpl.height }}</td>
-                <td>{{ tmpl.tx_count | number }} ({{ tmpl.txids.length }} listed)</td>
+                <td class="fw-semibold">{{ tmpl.source_name }}</td>
+                <td>{{ tmpl.height | number }}</td>
+                <td>{{ tmpl.tx_count | number }}</td>
                 <td>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</td>
                 <td>{{ formatFees(tmpl.total_fees_sats) }}</td>
-                <td class="font-monospace small text-muted">{{ tmpl.fingerprint_hash | slice:0:16 }}...</td>
-                <td class="font-monospace small text-break">{{ tmpl.prev_block_hash }}</td>
-                <td>{{ tmpl.observed_at_utc }}<p>{{ tmpl.observation_context?.provenance || 'Source not reported' }}</p><p *ngIf="tmpl.source_type === 'mempool_projection'">Core template input: {{ tmpl.observation_context?.input_core_template_id || 'Not reported' }}</p></td>
+                <td [attr.title]="tmpl.observed_at_utc">{{ ago(tmpl.observed_at_utc) }}</td>
+                <td class="tmpl-more">
+                  <details>
+                    <summary>More</summary>
+                    <dl class="small mb-0">
+                      <dt>Template</dt><dd class="font-monospace text-break">{{ tmpl.template_id }}</dd>
+                      <dt>Listed</dt><dd>{{ tmpl.txids.length | number }} of {{ tmpl.tx_count | number }}</dd>
+                      <dt>Fingerprint</dt><dd class="font-monospace text-break">{{ tmpl.fingerprint_hash | slice:0:16 }}…</dd>
+                      <dt>Parent block</dt><dd class="font-monospace text-break">{{ tmpl.prev_block_hash }}</dd>
+                      <dt>Seen (UTC)</dt><dd>{{ tmpl.observed_at_utc }}</dd>
+                      <dt>Source</dt><dd>{{ tmpl.observation_context?.provenance || 'Source not reported' }}</dd>
+                      <ng-container *ngIf="tmpl.source_type === 'mempool_projection'"><dt>Core template input</dt><dd>{{ tmpl.observation_context?.input_core_template_id || 'Not reported' }}</dd></ng-container>
+                    </dl>
+                  </details>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -141,6 +150,10 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
     </div>
   `,
   styles: [`
+    .tmpl-more summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: var(--u-text-sm); white-space: nowrap; }
+    .tmpl-more dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem var(--u-space-2); margin-top: var(--u-space-2); min-width: 16rem; }
+    .tmpl-more dt { font-weight: 600; color: var(--u-text-secondary); }
+    .tmpl-more dd { margin: 0; }
     .intelligence-page { padding-top: 2rem; padding-bottom: 4rem; }
     .page-header { margin-bottom: 2rem; }
     .title-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
@@ -169,6 +182,22 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
   constructor(private api: IntelligenceApiService, private cdr: ChangeDetectorRef, @Optional() private state: StateService = null) {}
   get network(): string { return this.state?.network || this.state?.env?.ROOT_NETWORK || 'mainnet'; }
   get activeSourceCount(): number { return this.overview?.sources?.filter((s: any) => s.status === 'active').length ?? 0; }
+  /** "3 min ago" reads faster than an ISO stamp; the full time stays in the title and details. */
+  ago(value: string | null | undefined, now = Date.now()): string {
+    const at = Date.parse(String(value || ''));
+    if (!Number.isFinite(at)) { return 'Not reported'; }
+    const s = Math.max(0, Math.round((now - at) / 1000));
+    if (s < 60) { return 'just now'; }
+    if (s < 3600) { return `${Math.floor(s / 60)} min ago`; }
+    if (s < 86400) { return `${Math.floor(s / 3600)} h ago`; }
+    return `${Math.floor(s / 86400)} d ago`;
+  }
+
+  clock(value: string | null | undefined): string {
+    const at = new Date(String(value || ''));
+    return Number.isFinite(at.getTime()) ? at.toISOString().slice(11, 16) + ' UTC' : 'time not reported';
+  }
+
   formatFees(value: unknown): string { return integer(value) ? atomicToDisplay(String(value), 8) + ' BTC' : 'Not reported'; }
   formatWeight(value: unknown, estimate?: unknown, basis?: unknown): string { return templateWeight(value, estimate, basis); }
   ngOnInit(): void {

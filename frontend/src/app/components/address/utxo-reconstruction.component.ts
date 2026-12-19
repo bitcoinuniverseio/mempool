@@ -15,16 +15,18 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
   template: `
     <section class="recon" aria-label="Unspent outputs">
       <p class="recon-lede">Read this address's unspent outputs page by page, straight from the chain.</p>
-      <label for="reconstruction-version" class="recon-label">Method</label>
-      <select id="reconstruction-version" class="form-select form-select-sm mb-2 recon-select" [value]="version" (change)="selectVersion($any($event.target).value)" [disabled]="pending || view?.status === 'PARTIAL'">
-        <option value="v1">Quick</option>
-        <option value="v2">Careful</option>
-        <option value="v3">Thorough</option>
-        <option value="v4">Most thorough</option>
-      </select>
-      <button class="btn btn-primary me-2" (click)="start()" [disabled]="pending || view?.status === 'PARTIAL'">{{ view ? 'Start over' : 'Start' }}</button>
-      <button *ngIf="view?.status === 'PARTIAL'" class="btn btn-primary me-2" (click)="advance()" [disabled]="pending">{{ error ? 'Try again' : 'Next page' }}</button>
-      <button *ngIf="view || pending" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+      <div class="recon-controls">
+        <label for="reconstruction-version" class="recon-label">Method</label>
+        <select id="reconstruction-version" class="form-select form-select-sm recon-select" [value]="version" (change)="selectVersion($any($event.target).value)" [disabled]="pending || view?.status === 'PARTIAL'">
+          <option value="v1">Quick</option>
+          <option value="v2">Careful</option>
+          <option value="v3">Thorough</option>
+          <option value="v4">Most thorough</option>
+        </select>
+        <button class="btn btn-primary" (click)="start()" [disabled]="pending || view?.status === 'PARTIAL'">{{ view ? 'Start over' : 'Start' }}</button>
+        <button *ngIf="view?.status === 'PARTIAL'" class="btn btn-primary" (click)="advance()" [disabled]="pending">{{ error ? 'Try again' : 'Next page' }}</button>
+        <button *ngIf="view || pending" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+      </div>
       <p *ngIf="pending" role="status">Reading…</p>
       <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
       <div *ngIf="view">

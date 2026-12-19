@@ -40,13 +40,13 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
       <p class="text-muted small">Public data only. Never paste keys or seed words.</p>
       <div class="row g-4">
         <section class="col-lg-6">
-          <label [for]="kind + '-verify-package'">Package</label>
+          <label [for]="kind + '-verify-package'">Package</label> <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
           <textarea class="form-control font-monospace small my-2" rows="18" [id]="kind + '-verify-package'" [(ngModel)]="packageInput" (ngModelChange)="clear()"></textarea>
           <button class="btn btn-primary me-2" (click)="verifyPackage()" [disabled]="verifying">{{ verifying ? 'Loading…' : 'Check' }}</button>
           <button class="btn btn-outline-secondary" (click)="loadSample()">Load sample</button>
         </section>
         <section class="col-lg-6" aria-live="polite">
-          <h2 class="h5">Result</h2>
+          <h2 class="h5">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
           <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
           <ng-container *ngIf="report">
             <div class="alert" [ngClass]="report.is_valid ? 'alert-success' : 'alert-danger'">{{ report.is_valid ? 'Transactions check out' : 'Check failed' }}</div>
@@ -72,6 +72,7 @@ export class OffchainPackageWorkspaceComponent implements OnDestroy {
     this.network = state.networkChanged$.subscribe(() => this.clear());
   }
   clear() { this.generation++; this.request?.unsubscribe(); this.verifying = false; this.report = null; this.error = null; this.cdr.markForCheck(); }
+  get isSample(): boolean { return (this.packageInput || '').trim() === JSON.stringify(OFFCHAIN_SIGNED_SAMPLE[this.kind], null, 2); }
   loadSample() { this.clear(); this.packageInput = JSON.stringify(OFFCHAIN_SIGNED_SAMPLE[this.kind], null, 2); }
   verifyPackage() {
     this.clear();

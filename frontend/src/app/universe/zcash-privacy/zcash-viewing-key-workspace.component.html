@@ -2,7 +2,7 @@
  <header class="page-head"><h1>Private Zcash view</h1><p class="summary">See payments to you with a viewing key. It stays in your browser.</p></header>
  <nav class="nav-tabs"><a [routerLink]="['/zcash/privacy' | relativeUrl]">Pools</a><a class="active">Your payments</a></nav>
  <section class="panel">
-  <h2>Scan with a viewing key</h2>
+  <h2>Scan with a viewing key <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
   <p>Your key is never uploaded. Shows payments received, not balance.</p>
   <div class="form-group"><label for="zcash-key-type">Key type</label><select id="zcash-key-type" [(ngModel)]="keyType" (ngModelChange)="clear()"><option value="unified-full">Unified Full Viewing Key (UFVK)</option><option value="unified-incoming">Unified Incoming Viewing Key (UIVK)</option><option value="sapling-extended-full">Sapling Extended Full Viewing Key</option><option value="sapling-incoming-hex">Sapling Incoming Key, 32-byte hex</option><option value="orchard-incoming-hex">Orchard Incoming Key, 64-byte hex</option></select></div>
   <div class="form-group"><label for="viewingKeyInput">Viewing key</label><input id="viewingKeyInput" type="password" autocomplete="off" spellcheck="false" [(ngModel)]="viewingKey" (ngModelChange)="clear()" placeholder="Paste viewing key" /></div>
@@ -14,7 +14,7 @@
   <div *ngIf="error" role="alert" class="alert alert-danger mt-3">{{ error }}</div>
  </section>
  <section class="panel" *ngIf="result$ | async as res">
-  <h2>Results</h2>
+  <h2>Results <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
   <p class="alert alert-warning">Spent payments are not tracked, so balance is unknown.</p>
   <p *ngIf="res.mode === 'compact-artifact'">From a file. No blocks scanned.</p>
   <div class="metrics-grid"><div class="metric-card"><span class="metric-label">Key type</span><span class="metric-value">{{ res.key_family }}</span></div><div class="metric-card"><span class="metric-label">Blocks</span><span class="metric-value">{{ res.scanned_blocks }}</span></div><div class="metric-card"><span class="metric-label">Payments found</span><span class="metric-value">{{ res.notes_found }}</span></div><div class="metric-card"><span class="metric-label">Received</span><span class="metric-value">{{ res.received_zatoshis }} zat</span></div></div>

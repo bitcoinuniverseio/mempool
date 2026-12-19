@@ -8,6 +8,13 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { BitcoinStakingApiService, EotsSlashingEvidence } from './bitcoin-staking.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
+const SAMPLE_EOTS_PK = '02e4d94d3b64c679b3ee38734fe0d15e9858df34ab941b38f15d2a937964177d61';
+const SAMPLE_NONCE_POINT = '028888888888888888888888888888888888888888888888888888888888888888';
+const SAMPLE_MSG_A = 'vote_block_alpha_height_858102';
+const SAMPLE_MSG_B = 'vote_block_beta_height_858102';
+const SAMPLE_SIG_A = '3045022100a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2022001';
+const SAMPLE_SIG_B = '3045022100a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2022002';
+
 @Component({
   selector: 'app-staking-evidence',
   standalone: true,
@@ -43,7 +50,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Check a proof</h2>
+            <h2 class="h5 mb-3">Check a proof <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
             <p class="small text-muted mb-3">
               Paste two signatures that reuse the same nonce.
             </p>
@@ -90,7 +97,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Result</h2>
+            <h2 class="h5 mb-3">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
 
             <div *ngIf="!report && !verifying" class="text-center py-5 text-muted">
               Enter two signatures to check.
@@ -137,12 +144,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 export class StakingEvidenceComponent implements OnInit, OnDestroy {
   evidenceList: EotsSlashingEvidence[] = [];
   error: string | null = null;
-  eotsPk = '02e4d94d3b64c679b3ee38734fe0d15e9858df34ab941b38f15d2a937964177d61';
-  noncePoint = '028888888888888888888888888888888888888888888888888888888888888888';
-  msgA = 'vote_block_alpha_height_858102';
-  msgB = 'vote_block_beta_height_858102';
-  sigA = '3045022100a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2022001';
-  sigB = '3045022100a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2022002';
+  eotsPk = SAMPLE_EOTS_PK;
+  noncePoint = SAMPLE_NONCE_POINT;
+  msgA = SAMPLE_MSG_A;
+  msgB = SAMPLE_MSG_B;
+  sigA = SAMPLE_SIG_A;
+  sigB = SAMPLE_SIG_B;
   verifying = false;
   report: any = null;
   private sub?: Subscription;
@@ -158,16 +165,23 @@ export class StakingEvidenceComponent implements OnInit, OnDestroy {
       () => this.stakingApi.getEvidence$(), data => {this.evidenceList=data;this.cdr.markForCheck();},
       err => {this.error=loadFailureMessage(classifyLoadFailure(err));this.cdr.markForCheck();});
   }
+  get isSample(): boolean {
+    const t = (v: string) => (v || '').trim();
+    const sigs = t(this.sigA) + '|' + t(this.sigB);
+    return t(this.eotsPk) === SAMPLE_EOTS_PK && t(this.noncePoint) === SAMPLE_NONCE_POINT
+      && t(this.msgA) === SAMPLE_MSG_A && t(this.msgB) === SAMPLE_MSG_B
+      && (sigs === '|' || sigs === SAMPLE_SIG_A + '|' + SAMPLE_SIG_B);
+  }
   clearReport(): void {this.verifySub?.unsubscribe();this.verifying=false;this.report=null;this.error=null;this.cdr.markForCheck();}
 
   loadSample(): void {
     this.clearReport();
     this.sigA = '';
     this.sigB = '';
-    this.eotsPk = '02e4d94d3b64c679b3ee38734fe0d15e9858df34ab941b38f15d2a937964177d61';
-    this.noncePoint = '028888888888888888888888888888888888888888888888888888888888888888';
-    this.msgA = 'vote_block_alpha_height_858102';
-    this.msgB = 'vote_block_beta_height_858102';
+    this.eotsPk = SAMPLE_EOTS_PK;
+    this.noncePoint = SAMPLE_NONCE_POINT;
+    this.msgA = SAMPLE_MSG_A;
+    this.msgB = SAMPLE_MSG_B;
     this.cdr.markForCheck();
   }
 

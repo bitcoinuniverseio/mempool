@@ -7,6 +7,10 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { MultipartyApiService, Musig2VerificationResult } from './multiparty.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
+const SAMPLE_COSIGNERS = `0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798
+02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5`;
+const SAMPLE_MESSAGE_DIGEST = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+
 @Component({
   selector: 'app-multiparty-musig2',
   standalone: true,
@@ -82,7 +86,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Result</h2>
+            <h2 class="h5 mb-3">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
 
             <div *ngIf="failure" class="alert alert-warning" role="alert">
               {{ failure }}
@@ -129,9 +133,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `],
 })
 export class MultipartyMusig2Component implements OnDestroy {
-  cosignersText = `0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798
-02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5`;
-  messageDigest = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+  cosignersText = SAMPLE_COSIGNERS;
+  messageDigest = SAMPLE_MESSAGE_DIGEST;
   publicNoncesText = '';
   partialSignaturesText = '';
   finalSignature = '';
@@ -145,11 +148,16 @@ export class MultipartyMusig2Component implements OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
+  get isSample(): boolean {
+    const t = (v: string) => (v || '').trim();
+    return t(this.cosignersText) === SAMPLE_COSIGNERS && t(this.messageDigest) === SAMPLE_MESSAGE_DIGEST
+      && !t(this.publicNoncesText) && !t(this.partialSignaturesText) && !t(this.finalSignature);
+  }
+
   loadSample(): void {
     this.clearVerification();
-    this.cosignersText = `0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798
-02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5`;
-    this.messageDigest = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+    this.cosignersText = SAMPLE_COSIGNERS;
+    this.messageDigest = SAMPLE_MESSAGE_DIGEST;
     this.publicNoncesText = '';
     this.partialSignaturesText = '';
     this.finalSignature = '';

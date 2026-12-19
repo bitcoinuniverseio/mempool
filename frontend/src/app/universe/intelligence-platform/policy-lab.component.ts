@@ -5,6 +5,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IntelligenceApiService } from './intelligence-api.service';
 
+const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010101010101010101010101010000000000ffffffff012823000000000000015100000000';
+
 @Component({
   selector: 'app-policy-lab',
   standalone: true,
@@ -23,7 +25,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
 
       <section class="card input-section mb-4">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h3 class="h5 mb-0">Transactions (hex)</h3>
+          <h3 class="h5 mb-0">Transactions (hex) <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h3>
           <button class="btn btn-sm btn-outline-secondary" (click)="loadSample()">Try an example</button>
         </div>
         <div class="card-body">
@@ -68,7 +70,7 @@ import { IntelligenceApiService } from './intelligence-api.service';
               <span class="badge" [ngClass]="evaluationResult.package_report?.overall_allowed === true ? 'badge-success' : 'badge-danger'">
                 {{ evaluationResult.package_report?.overall_allowed === true ? 'Accepted' : evaluationResult.package_report?.overall_allowed === false ? 'Rejected' : 'Unknown' }}
               </span>
-              <h4 class="mt-2 mb-0">Package {{ evaluationResult.package_report?.package_id }}</h4>
+              <h4 class="mt-2 mb-0">Package {{ evaluationResult.package_report?.package_id }} <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h4>
             </div>
             <div class="metrics-row d-flex flex-wrap gap-4">
               <div>
@@ -228,7 +230,8 @@ export class PolicyLabComponent implements OnInit, OnDestroy {
   }
   invalidate(): void { this.attempt++; this.request?.unsubscribe(); this.evaluationResult=null;this.errorMessage=null;this.loading=false;this.cdr.markForCheck(); }
   ngOnDestroy(): void { this.destroyed=true;this.attempt++;this.request?.unsubscribe();this.profileRequest?.unsubscribe();this.networkRequest?.unsubscribe(); }
-  loadSample(): void { this.invalidate(); this.rawTransactionsInput='020000000101010101010101010101010101010101010101010101010101010101010101010000000000ffffffff012823000000000000015100000000';this.cdr.markForCheck(); }
+  get isSample(): boolean { return (this.rawTransactionsInput || '').trim() === SAMPLE_TRANSACTIONS; }
+  loadSample(): void { this.invalidate(); this.rawTransactionsInput=SAMPLE_TRANSACTIONS;this.cdr.markForCheck(); }
   async evaluate(): Promise<void> {
     this.invalidate(); const source=this.rawTransactionsInput,network=this.network,attempt=this.attempt;
     const rawTxs=source.split(/[\n,]+/).map(value=>value.trim().toLowerCase()).filter(Boolean);

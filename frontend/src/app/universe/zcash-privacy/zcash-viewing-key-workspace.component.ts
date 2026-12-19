@@ -18,6 +18,7 @@ export class ZcashViewingKeyWorkspaceComponent implements OnDestroy {
  constructor(seo:SeoService,private scanner:ZcashScannerService,private cdr:ChangeDetectorRef,state:StateService){seo.setTitle('Private Zcash view');const resolved=resolveChainNetwork('zcash','mainnet',state.env);this.network=resolved.network??'';this.error=resolved.reason?resolved.reason+' Choose a Zcash network before scanning.':null;this.networkSubscription=state.networkChanged$.subscribe(()=>this.clear());}
  clear(resetResume=true){this.generation++;this.active?.cancel();this.abort?.abort();this.scanning=false;this.error=null;this.resultSubject.next(null);if(resetResume)this.resume=null;this.cdr.markForCheck();}
  clearKey(){this.clear();this.viewingKey='';}
+ get isSample():boolean{const key=(this.viewingKey||'').trim(),artifact=(this.artifactInput||'').trim();return (['sapling','orchard'] as const).some(pool=>{const sample=ZCASH_SCANNER_SAMPLES[pool];return key===sample.viewing_key&&this.mode===sample.mode&&artifact===JSON.stringify(sample.outputs,null,2);});}
  loadSample(pool:'sapling'|'orchard'){this.clear();const sample=ZCASH_SCANNER_SAMPLES[pool];this.network=sample.network;this.mode=sample.mode;this.keyType=sample.key_type;this.viewingKey=sample.viewing_key;this.artifactInput=JSON.stringify(sample.outputs,null,2);}
  async scan(resuming=false){
   const prior=resuming?this.resume:null;this.clear(false);this.resume=null;

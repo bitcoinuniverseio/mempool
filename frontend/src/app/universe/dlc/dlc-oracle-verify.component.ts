@@ -6,9 +6,11 @@ import { StateService } from '@app/services/state.service';
 import { looksLikeSecret } from '../workbench/psbt-inspect';
 import { DlcApiService } from './dlc.service';
 import { ORACLE_SAMPLE } from './oracle-verification-sample';
+const SAMPLE_ANNOUNCEMENT=JSON.stringify(ORACLE_SAMPLE.announcement,null,2);
+const SAMPLE_ATTESTATION=(()=>{const {announcement,...attestation}=ORACLE_SAMPLE.attestation;return JSON.stringify(attestation,null,2);})();
 @Component({selector:'app-dlc-oracle-verify',standalone:true,imports:[CommonModule,FormsModule],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<section class="card p-4 my-4">
- <h2 class="h5">Check an oracle</h2>
+ <h2 class="h5">Check an oracle <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
  <p class="small text-muted">Check that an oracle really signed an announcement and outcome.</p>
  <p class="small text-muted">Works with standard and older contract files.</p>
  <label for="dlc-announcement-json">Announcement</label>
@@ -19,7 +21,7 @@ import { ORACLE_SAMPLE } from './oracle-verification-sample';
  <p *ngIf="busy" role="status" class="mt-3">Checking…</p>
  <p *ngIf="error" role="alert" class="text-muted mt-3">{{ error }}</p>
  <div *ngIf="result" class="alert mt-3" [ngClass]="result.verified === true ? 'alert-success' : 'alert-danger'" role="status">
- <strong>{{ result.verified === true ? 'Signature verification passed' : 'Signature verification failed' }}</strong>
+ <strong>{{ result.verified === true ? 'Signature verification passed' : 'Signature verification failed' }}</strong> <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
  <div *ngFor="let error of result.errors">{{ error }}</div>
  <div *ngIf="result.verified === true" class="small text-break">{{ result.announcement_id || result.attestation_id }}</div>
  <div *ngIf="result.conflict_state" class="small">Conflict evidence: {{ result.conflict_state }}</div>
@@ -32,7 +34,8 @@ export class DlcOracleVerifyComponent implements OnInit,OnDestroy {
  constructor(private api:DlcApiService,private cdr:ChangeDetectorRef,private network:StateService){}
  ngOnInit():void{this.networkSubscription=this.network.networkChanged$.pipe(startWith(this.network.network),distinctUntilChanged()).subscribe(()=>this.edited());}
  edited():void{this.generation++;this.request?.unsubscribe();this.request=null;this.busy=false;this.result=null;this.error=null;this.cdr.markForCheck();}
- loadSample():void{this.edited();this.announcementInput=JSON.stringify(ORACLE_SAMPLE.announcement,null,2);const {announcement,...attestation}=ORACLE_SAMPLE.attestation;this.attestationInput=JSON.stringify(attestation,null,2);}
+ get isSample():boolean{return (this.announcementInput||'').trim()===SAMPLE_ANNOUNCEMENT&&(this.attestationInput||'').trim()===SAMPLE_ATTESTATION;}
+ loadSample():void{this.edited();this.announcementInput=SAMPLE_ANNOUNCEMENT;this.attestationInput=SAMPLE_ATTESTATION;}
  verify(kind:'announcement'|'attestation'):void{
   this.edited();const generation=this.generation;this.busy=true;
   try{

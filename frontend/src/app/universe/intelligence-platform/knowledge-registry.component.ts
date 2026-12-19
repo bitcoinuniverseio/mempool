@@ -53,39 +53,34 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Address or ID</th>
-                <th>Category</th>
+                <th>Type</th>
                 <th>Confidence</th>
                 <th>Source</th>
-                <th>Status</th>
                 <th><span class="visually-hidden">Action</span></th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let label of filteredLabels | slice:0:visibleCount">
-                <td class="fw-bold">{{ label.name }}</td>
-                <td class="font-monospace small text-break">{{ label.entity_id }}</td>
-                <td><span class="badge badge-secondary text-uppercase">{{ label.category }}</span></td>
                 <td>
-                  <span class="badge badge-primary">
-                    Level {{ label.confidence_level }} ({{ (label.confidence_score * 100).toFixed(0) }}%)
-                  </span>
+                  <div class="label-name">
+                    <img *ngIf="poolLogo(label) as logo" class="label-logo" [src]="logo" alt="" width="24" height="24" loading="lazy" (error)="onLogoError($event)" />
+                    <span class="fw-semibold">{{ label.name }}</span>
+                    <span *ngIf="label.status !== 'verified'" class="label-status">{{ label.status | titlecase }}</span>
+                  </div>
+                  <div *ngIf="!isInternalId(label.entity_id)" class="font-monospace small text-muted text-break">{{ label.entity_id }}</div>
+                </td>
+                <td><span class="label-chip">{{ humanise(label.category) }}</span></td>
+                <td>
+                  <div class="label-confidence" [attr.aria-label]="'Confidence ' + (label.confidence_score * 100).toFixed(0) + '%'">
+                    <span class="meter"><span [style.width.%]="label.confidence_score * 100"></span></span>
+                    <span class="small">{{ (label.confidence_score * 100).toFixed(0) }}%</span>
+                  </div>
                 </td>
                 <td class="small">
-                  <div *ngIf="label.evidence?.length > 0">
-                    <strong>{{ label.evidence[0].evidence_type }}</strong>
-                    <div class="text-muted">{{ label.evidence[0].description }}</div>
-                  </div>
-                  <div *ngIf="!label.evidence || label.evidence.length === 0" class="text-muted">
-                    None
-                  </div>
+                  <span *ngIf="label.evidence?.length > 0">{{ humanise(label.evidence[0].evidence_type) }}</span>
+                  <span *ngIf="!label.evidence || label.evidence.length === 0" class="text-muted">None</span>
                 </td>
-                <td>
-                  <span class="badge" [ngClass]="label.status === 'verified' ? 'badge-success' : 'badge-warning'">
-                    {{ label.status | titlecase }}
-                  </span>
-                </td>
-                <td>
+                <td class="text-end">
                   <button
                     type="button"
                     class="btn btn-sm btn-outline-primary"
@@ -114,7 +109,7 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
         <div class="card-body">
           <div *ngFor="let ev of selectedEvidence.evidence" class="p-3 rounded bg-dark-subtle mb-2">
             <div class="d-flex justify-content-between align-items-center mb-1">
-              <strong>{{ ev.evidence_type }}</strong>
+              <strong>{{ humanise(ev.evidence_type) }}</strong>
             </div>
             <p class="small mb-1">{{ ev.description }}</p>
             <div class="small">
@@ -166,6 +161,17 @@ import { checkedKnowledgeAudit, checkedKnowledgeLabels, KnowledgeAudit, Knowledg
     .badge-success { background-color: var(--success, #198754); color: #fff; }
     .badge-warning { background-color: var(--warning, #ffc107); color: #000; }
     .badge-secondary { background-color: var(--secondary, #6c757d); color: #fff; }
+    .label-name { display: flex; align-items: center; gap: var(--u-space-2); }
+    .label-logo { width: 24px; height: 24px; border-radius: 50%; flex: none; object-fit: contain; }
+    .label-status { font-size: var(--u-text-xs); color: var(--u-state-partial); font-weight: 600; }
+    .label-chip {
+      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px;
+      background: var(--u-surface-inset); color: var(--u-text-secondary);
+      font-size: var(--u-text-xs); font-weight: 600; white-space: nowrap;
+    }
+    .label-confidence { display: flex; align-items: center; gap: var(--u-space-2); min-width: 7rem; }
+    .meter { flex: 1; height: 6px; border-radius: 999px; background: var(--u-surface-inset); overflow: hidden; max-width: 5rem; }
+    .meter > span { display: block; height: 100%; background: var(--u-state-proven); border-radius: inherit; }
   `],
 })
 export class KnowledgeRegistryComponent implements OnInit, OnDestroy {
@@ -213,6 +219,29 @@ export class KnowledgeRegistryComponent implements OnInit, OnDestroy {
   }
 
   private selectedNetwork(): string { return this.state.network || this.state.env.ROOT_NETWORK || 'mainnet'; }
+
+  /** "mining_pool" and "MINING_POOL" read as "Mining pool". */
+  humanise(value: string | null | undefined): string {
+    const text = String(value || '').replace(/[_-]+/g, ' ').trim().toLowerCase();
+    return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+  }
+
+  /** Internal registry ids such as "pool-12" mean nothing to a reader. */
+  isInternalId(id: string | null | undefined): boolean {
+    return !id || /^pool-[\w-]+$/i.test(id);
+  }
+
+  /** The pool's own mark, by the same slug the mining pages use. */
+  poolLogo(label: KnowledgeLabel): string | null {
+    if (String(label.category || '').toLowerCase() !== 'mining_pool') { return null; }
+    const slug = String(label.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return slug ? `/resources/mining-pools/${slug}.svg` : null;
+  }
+
+  onLogoError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (!img.src.endsWith('/default.svg')) { img.src = '/resources/mining-pools/default.svg'; }
+  }
 
   referenceHref(value: string): string | null {
     try { const url=new URL(value);return ['https:','http:'].includes(url.protocol) ? url.href : null; } catch { return null; }

@@ -138,9 +138,10 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
         silent: true,
         symbol: 'none',
         lineStyle: {
-          color: chartChrome().markBorder,
+          color: chartChrome().axis,
           opacity: 1,
-          width: 2,
+          width: 1,
+          type: 'dotted',
         },
         data: [{
           yAxis: 1667,
@@ -160,9 +161,13 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
         smooth: false,
         showSymbol: false,
         symbol: 'none',
+        // The average was drawn in the card's own background colour and could
+        // not be seen. It now uses the label ink, dashed so it reads as a
+        // trend over the data rather than as a second series.
         lineStyle: {
           width: 2,
-          color: chartChrome().markBorder,
+          type: 'dashed',
+          color: chartChrome().label,
         }
       });
     }
