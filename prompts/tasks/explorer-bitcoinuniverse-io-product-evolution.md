@@ -1435,3 +1435,13 @@ with a backend deploy (frontend no longer shows them).
 - Landing: hero rechecked at 1440 light and 390 dark (headline, two calls to action, quick-try chips, live block card); no change needed this pass.
 - Deploy: one frontend release through the gateway drain; probe 90 of 90 requests 200.
 - Open: the unconfigured data sources and RBF snapshot restore from handoff (6).
+
+### Execution handoff, 2026-12-19 (9): RBF restore root cause, Ask answers (live `797d4129e`)
+
+- RBF snapshot restore, root cause: the indexers-1 RPC relay (`/opt/universe-bitcoin-rpc-relay/rpc_relay_v3.py`, behind both `universe-bitcoin-rpc-relay` :28332 and `-v2` :28342) sends single calls upstream with a shared id 0 for coalescing and passed error replies back unchanged. Core's "not found" (-5) therefore reached the explorer with id 0, the backend JSON-RPC identity check rejected it as `ERPC_HTTP 500`, and `checkTrees` refused the restore (66 of 154 retained transactions were plain -5). This is also why the retained history file had not been rewritten since Dec 10.
+- Fix: error replies now carry the caller's id (`_restore_request_id`), installed on universe-indexers-1 with backup `rpc_relay_v3.py.bak-20261219-errid`; both relays restarted with public probes 25 of 25 and 25 of 25 200. The relay is now tracked at `production/indexers-1/` (`e99153b97`). Verified: id 7, "abc" and JSON-RPC 2.0 error replies echo their id; a restore run against a copy of the live cache with the deployed backend code returns `load result true` (was false), 88 found, 66 absent as -5.
+- The live backend picks the fix up on its next start; it was not restarted in this pass (needs the second-instance switch).
+- Search Ask chips: tapping one re-rendered the results, removing the chip before the document click handler ran, so the dropdown closed and the answer never showed. Detached targets now count as inside; a live answer counts as a match, so "No match yet" no longer shows beneath it (`797d4129e`). Verified live at 390 light: "Is it busy?" shows the waiting-transactions card.
+- Checked as a user at 390: search suggestions (Ask, Popular with marks), "runes" autocomplete (protocol and rune with logos), "Track a wallet" opens Portfolio with paste field, example and labelled sample.
+- Deploy: probe 89 of 90 200; the one miss was probe 6, during release extraction before the switch (a backend reply over the 5 s probe limit); 20 follow-up probes all 200.
+- Open: the unconfigured data sources from handoff (6); confirm "restored" in the backend log after its next start.
