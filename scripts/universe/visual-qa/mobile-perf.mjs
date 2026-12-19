@@ -94,7 +94,13 @@ const BUDGETS = {
   // (#116) and the network prefix interceptor (#117) measures 469kB compressed,
   // 1678kB raw, which is the 480kB ceiling to the byte. The bytes bought every
   // Universe link and every backend request staying on the selected network.
-  eagerBytesGzipped: 490_000,
+  //
+  // Raised to 500kB on 2026-12-19: the premium explorer pass (PR #205)
+  // measures 493,758 bytes compressed, 1752kB raw, at ed43ec44d. The bytes
+  // bought the shell work that ships on every route: the touch floors and
+  // safe-area rules in the global stylesheet, the bottom bar's reveal logic,
+  // the shared load and empty states, and the home and transaction headers.
+  eagerBytesGzipped: 500_000,
   cls: 0.1,
 };
 

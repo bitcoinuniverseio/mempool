@@ -28,6 +28,8 @@ import { MempoolBlockComponent } from '@components/mempool-block/mempool-block.c
 import { PoolRankingComponent } from '@components/pool-ranking/pool-ranking.component';
 import { PoolComponent } from '@components/pool/pool.component';
 import { DashboardComponent } from '@app/dashboard/dashboard.component';
+import { TrackAddressComponent } from '@app/universe/track-address/track-address.component';
+import { HomeFeaturesComponent } from '@app/universe/home-features/home-features.component';
 import { CustomDashboardComponent } from '@components/custom-dashboard/custom-dashboard.component';
 import { MiningDashboardComponent } from '@components/mining-dashboard/mining-dashboard.component';
 import { AcceleratorDashboardComponent } from '@components/acceleration/accelerator-dashboard/accelerator-dashboard.component';
@@ -36,8 +38,10 @@ import { HashrateChartComponent } from '@components/hashrate-chart/hashrate-char
 import { HashrateChartPoolsComponent } from '@components/hashrates-chart-pools/hashrate-chart-pools.component';
 import { BlockHealthGraphComponent } from '@components/block-health-graph/block-health-graph.component';
 import { AddressComponent } from '@components/address/address.component';
+import { AddressActivityComponent } from '@app/universe/address-activity/address-activity.component';
 import { AddressAssetsComponent } from '@app/universe/address-assets/address-assets.component';
 import { AssetInventoryComponent } from '@app/universe/asset-inventory/asset-inventory.component';
+import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
 import { UtxoReconstructionComponent } from '@components/address/utxo-reconstruction.component';
 import { ProtocolStripComponent } from '@app/universe/protocol-strip/protocol-strip.component';
 import { WalletComponent } from '@components/wallet/wallet.component';
@@ -107,9 +111,13 @@ import { AsmStylerPipe } from '@app/shared/pipes/asm-styler/asm-styler.pipe';
     SharedModule,
     GraphsRoutingModule,
     AddressAssetsComponent,
+    AddressActivityComponent,
     AssetInventoryComponent,
+    BookmarkButtonComponent,
     UtxoReconstructionComponent,
     ProtocolStripComponent,
+    TrackAddressComponent,
+    HomeFeaturesComponent,
     NgxEchartsModule.forRoot({
       echarts: () => import('@app/graphs/echarts').then(m => m.echarts),
     })

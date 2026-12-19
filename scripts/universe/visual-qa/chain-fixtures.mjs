@@ -13,6 +13,9 @@
 // interface has to be honest about, and none of them exist on the Bitcoin
 // routes.
 
+import { deflateSync } from 'node:zlib';
+import { blockAssetActivity, blockEvent, blockProtocol } from './fixtures.mjs';
+
 const DOGE_TXID = '4c8f0b2e6a1d5937c0f4b8e2a6d0c4f8b2e6a0d4c8f2b6e0a4d8c2f6b0e4a8d2';
 const DOGE_BLOCK = 'e1b5f9d3a7c2064e8b1d5f9a3c7e0246b8d2f6a0c4e8b2d6f0a4c8e2b6d0f4a8';
 const DOGE_ADDRESS = 'DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L';
@@ -21,6 +24,8 @@ const ZEC_ADDRESS = 't1SEgZvXCu3ceE42qrq5pCeSq7HbLjX8NJv';
 const ZEC_BLOCK = '00000000004db04aba335b14021f8dd4fa02a0a954edad7da547c3a4fd917141';
 const ZEC_ZRC20 = 'ZERO';
 const DOGE_DUNE_ID = '5084000:1';
+// The Zerdinals reveal inside ZEC_BLOCK, as the block payload below lists it.
+const ZEC_INSCRIPTION_TXID = '219cadf573630d346484043ab12c1199a78730036852870872eeee682f3496d7';
 
 /**
  * A chain capability envelope. Dogecoin is at its tip and complete; Zcash is
@@ -1078,6 +1083,55 @@ export const chainFixtures = {
   '/api/v1/zcash/mining/pools': miningPoolsFixture('zcash'),
   ...chartSeriesFixtures('dogecoin'),
   ...chartSeriesFixtures('zcash'),
+  // Assets & Protocol Activity for the two chain block pages.
+  //
+  // Unregistered, so both panels rendered their error state and the capture
+  // gate failed the routes on unmatched requests. Each summary reports only
+  // what the other fixtures already prove for that block. Dogecoin: the
+  // Doginal inscribed by DOGE_TXID and the dune balance on the same output;
+  // DRC-20 is left not block-readable, so the block is partial. Zcash: the one
+  // Zerdinals inscription the block payload above lists, with ZRunes and
+  // ZRC-20 read and empty, so the block is complete.
+  // The thumbnail the block panel shows beside the Doginal event. The overlay
+  // serves inscription previews only as small raster images, so this is a real
+  // 32 by 32 PNG rather than JSON.
+  [`/api/v1/universe/inscriptions/${DOGE_TXID}i0/preview`]: {
+    __entry: true,
+    status: 200,
+    contentType: 'image/png',
+    response: solidPng(32, [0xc2, 0xa6, 0x33]),
+  },
+  ...blockAssetActivity({
+    chain: 'dogecoin',
+    hash: DOGE_BLOCK,
+    height: '5623038',
+    transactions: '112',
+    protocols: [
+      blockProtocol('doginals', 'Doginals', 'inscription', 'ord-dogecoin', ['inscribe', 'output-position']),
+      blockProtocol('dunes', 'Dunes', 'fungible', 'ord-dogecoin', ['output-position']),
+      { ...blockProtocol('drc20', 'DRC-20', 'fungible', null, []), releaseStatus: 'BLOCKED', state: 'not-block-readable', negativeCompleteness: false },
+    ],
+    events: [
+      blockEvent('dogecoin', 'doginals', 'action', 'inscribe', DOGE_TXID, 1, { protocolId: 'doginals', assetId: `${DOGE_TXID}i0`, assetKind: 'inscription' }, null, [], [`${DOGE_TXID}:0`], 'DPMFn6Yv9GsuTPZWCbTFmZ9UWjjjjcYfWr', null, 'ord-dogecoin'),
+      blockEvent('dogecoin', 'doginals', 'output-position', 'present-at-output', DOGE_TXID, 1, { protocolId: 'doginals', assetId: `${DOGE_TXID}i0`, assetKind: 'inscription' }, null, [], [`${DOGE_TXID}:0`], 'DPMFn6Yv9GsuTPZWCbTFmZ9UWjjjjcYfWr', null, 'ord-dogecoin'),
+      blockEvent('dogecoin', 'dunes', 'output-position', 'present-at-output', DOGE_TXID, 1, { protocolId: 'dunes', assetId: 'VERY•MUCH•DUNE', displayName: 'VERY•MUCH•DUNE', ticker: '▪', assetKind: 'fungible' }, '250000000000', [], [`${DOGE_TXID}:0`], 'DPMFn6Yv9GsuTPZWCbTFmZ9UWjjjjcYfWr', null, 'ord-dogecoin'),
+    ],
+  }),
+  ...blockAssetActivity({
+    chain: 'zcash',
+    hash: ZEC_BLOCK,
+    height: '3132356',
+    transactions: '17',
+    protocols: [
+      blockProtocol('zerdinals', 'Zerdinals', 'inscription', 'index-zcash-metaprotocols', ['inscribe', 'output-position']),
+      blockProtocol('zrunes', 'ZRunes', 'fungible', 'index-zcash-metaprotocols', []),
+      blockProtocol('zrc20', 'ZRC-20', 'fungible', 'index-zcash-metaprotocols', []),
+    ],
+    events: [
+      blockEvent('zcash', 'zerdinals', 'action', 'inscribe', ZEC_INSCRIPTION_TXID, 5, { protocolId: 'zerdinals', assetId: `${ZEC_INSCRIPTION_TXID}i0`, assetKind: 'inscription' }, null, [], [`${ZEC_INSCRIPTION_TXID}:0`], 't1Yidqtcf4FeDzbZi4EBZkn84HyS9sypqWU', null, 'index-zcash-metaprotocols'),
+      blockEvent('zcash', 'zerdinals', 'output-position', 'present-at-output', ZEC_INSCRIPTION_TXID, 5, { protocolId: 'zerdinals', assetId: `${ZEC_INSCRIPTION_TXID}i0`, assetKind: 'inscription' }, null, [], [`${ZEC_INSCRIPTION_TXID}:0`], 't1Yidqtcf4FeDzbZi4EBZkn84HyS9sypqWU', null, 'index-zcash-metaprotocols'),
+    ],
+  }),
 };
 
 // The dashboard aggregate carries the same buckets the bucket route serves,
@@ -1577,3 +1631,37 @@ export const chainStateScope = {
 };
 
 export const chainSampleIds = { DOGE_TXID, DOGE_BLOCK, DOGE_ADDRESS, DOGE_DUNE_ID, ZEC_TXID, ZEC_BLOCK, ZEC_ADDRESS, ZEC_ZRC20 };
+
+/** A solid-colour RGB PNG, built here so the fixture carries no binary file. */
+function solidPng(size, rgb) {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) {c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;}
+    return c >>> 0;
+  });
+  const crc = (bytes) => {
+    let c = 0xffffffff;
+    for (const byte of bytes) {c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);}
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(body));
+    return Buffer.concat([length, body, sum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header[8] = 8; // bit depth
+  header[9] = 2; // truecolour RGB
+  const row = Buffer.from([0, ...Array.from({ length: size }, () => rgb).flat()]);
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: size }, () => row)))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}

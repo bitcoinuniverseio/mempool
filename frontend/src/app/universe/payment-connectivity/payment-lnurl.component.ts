@@ -15,46 +15,46 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">LNURL Specifications & Providers</h1>
+          <h1 class="m-0">LNURL</h1>
           <span class="badge bg-secondary" *ngIf="providers.length > 0">
             {{ providers.length }} Providers
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Compliance tracking for LNURL LUD-01 through LUD-21: PayRequest, WithdrawRequest, Auth, and Payment Verification endpoints.
+          Scan one QR to pay, withdraw or log in.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/payments' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">NWC Directory</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">NWC URI Inspector</a>
-          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">NWC Standards</a>
-          <a class="nav-link active" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL Specifications</a>
-          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Lightning Address</a>
-          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">NIP-57 Zaps</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc' | relativeUrl">Wallets</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/inspect' | relativeUrl">Check link</a>
+          <a class="nav-link" [routerLink]="'/payments/nwc/compatibility' | relativeUrl">Standards</a>
+          <a class="nav-link active" [routerLink]="'/payments/lnurl' | relativeUrl">LNURL</a>
+          <a class="nav-link" [routerLink]="'/payments/lightning-address' | relativeUrl">Address</a>
+          <a class="nav-link" [routerLink]="'/payments/zaps' | relativeUrl">Zaps</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading LNURL providers...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3" role="status">
         {{ error }}
       </div>
 
       <div *ngIf="!loading && providers.length > 0" class="card p-4 bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="LNURL Specifications &amp; Providers, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="LNURL, scroll horizontally" i18n-aria-label>
           <table class="table table-hover align-middle">
             <thead>
               <tr>
                 <th>Domain</th>
-                <th>Sample Address</th>
-                <th>LUD-06 (Pay)</th>
-                <th>LUD-03 (Withdraw)</th>
-                <th>LUD-16 (Address)</th>
-                <th>LUD-21 (Verify)</th>
+                <th>Example address</th>
+                <th>Pay</th>
+                <th>Withdraw</th>
+                <th>Address</th>
+                <th>Verify</th>
                 <th>HTTPS</th>
               </tr>
             </thead>
@@ -62,11 +62,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <tr *ngFor="let p of providers">
                 <td class="fw-bold font-monospace">{{ p.domain }}</td>
                 <td class="font-monospace small text-muted">{{ p.lightning_address_sample }}</td>
-                <td><span class="badge" [ngClass]="p.capabilities.lud06_pay ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud06_pay ? 'YES' : 'NO' }}</span></td>
-                <td><span class="badge" [ngClass]="p.capabilities.lud03_withdraw ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud03_withdraw ? 'YES' : 'NO' }}</span></td>
-                <td><span class="badge" [ngClass]="p.capabilities.lud16_lightning_address ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud16_lightning_address ? 'YES' : 'NO' }}</span></td>
-                <td><span class="badge" [ngClass]="p.capabilities.lud21_payment_verification ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud21_payment_verification ? 'YES' : 'NO' }}</span></td>
-                <td><span class="badge" [ngClass]="p.is_https ? 'bg-success' : 'bg-danger'">{{ p.is_https ? 'ENFORCED' : 'INSECURE' }}</span></td>
+                <td><span class="badge" [ngClass]="p.capabilities.lud06_pay ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud06_pay ? 'Yes' : 'No' }}</span></td>
+                <td><span class="badge" [ngClass]="p.capabilities.lud03_withdraw ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud03_withdraw ? 'Yes' : 'No' }}</span></td>
+                <td><span class="badge" [ngClass]="p.capabilities.lud16_lightning_address ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud16_lightning_address ? 'Yes' : 'No' }}</span></td>
+                <td><span class="badge" [ngClass]="p.capabilities.lud21_payment_verification ? 'bg-success' : 'bg-secondary'">{{ p.capabilities.lud21_payment_verification ? 'Yes' : 'No' }}</span></td>
+                <td><span class="badge" [ngClass]="p.is_https ? 'bg-success' : 'bg-danger'">{{ p.is_https ? 'Yes' : 'No' }}</span></td>
               </tr>
             </tbody>
           </table>

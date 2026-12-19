@@ -30,16 +30,16 @@ describe('vault onboarding progress and retry', () => {
     const button = view.nativeElement.querySelector('button.primary') as HTMLButtonElement;
     button.click(); view.detectChanges();
     expect(button.disabled).toBe(true);
-    expect(button.textContent).toContain('Creating');
+    expect(button.textContent).toContain('Locking');
     button.click();
     expect(store.createVault).toHaveBeenCalledOnce();
     fail(new Error('worker unavailable'));
     await vi.waitFor(() => { view.detectChanges(); expect(button.disabled).toBe(false); });
-    expect(view.nativeElement.querySelector('[role=alert]').textContent).toContain('could not be created');
+    expect(view.nativeElement.querySelector('[role=alert]').textContent).toContain('Could not lock your portfolio');
     store.createVault.mockResolvedValueOnce();
     button.click();
     await vi.waitFor(() => { view.detectChanges(); expect(view.componentInstance.step()).toBe('input'); });
-    expect(view.nativeElement.textContent).toContain('Add one public address');
+    expect(view.nativeElement.textContent).toContain('Add your wallet addresses');
   });
 });
 

@@ -29,35 +29,35 @@ describe('Mining template actual consumer view', () => {
   }
   it('renders exact one-satoshi fees, reported WU and observed offline status without inventing active software', () => {
     const { fixture } = render(); const element = fixture.nativeElement as HTMLElement;
-    expect(element.textContent).toContain('0 reported active / 1 configured sources'); expect(element.textContent).toContain('0.00000001 BTC'); expect(element.textContent).toContain('1 WU'); expect(element.textContent).toContain('Software version not reported');
-    expect(element.querySelector('.badge-danger')?.textContent).toContain('OFFLINE'); expect(element.textContent).toContain('Observed genesis:'); expect(element.textContent).toContain('not an independent operator profile');
+    expect(element.textContent).toContain('0 of 1 live'); expect(element.textContent).toContain('0.00000001 BTC'); expect(element.textContent).toContain('1 WU'); expect(element.textContent).not.toContain('Software version not reported');
+    expect(element.querySelector('.badge-danger')?.textContent).toContain('Paused'); expect(element.textContent).toContain('Observed genesis:'); expect(element.textContent).toContain('Network: ');
     expect(element.querySelector('[role="region"]')?.getAttribute('aria-label')).toBe('Collected mining templates');
   });
   it('submits the two template IDs actually chosen through native select controls', async () => {
     const { fixture, diffTemplates$ } = render(); const element = fixture.nativeElement as HTMLElement;
     const a = element.querySelector('#templateA') as HTMLSelectElement, b = element.querySelector('#templateB') as HTMLSelectElement;
     a.value = 'tmpl-core-3188-2'; a.dispatchEvent(new Event('change')); b.value = 'tmpl-core-3188-1'; b.dispatchEvent(new Event('change')); await fixture.whenStable(); fixture.detectChanges();
-    const button = [...element.querySelectorAll('button')].find(node => node.textContent.includes('Diff Selected Templates')) as HTMLButtonElement; button.click(); fixture.detectChanges();
-    expect(diffTemplates$).toHaveBeenCalledWith('tmpl-core-3188-2', 'tmpl-core-3188-1'); expect(element.textContent).toContain('Template B minus template A');
+    const button = [...element.querySelectorAll('button')].find(node => node.textContent.includes('Compare')) as HTMLButtonElement; button.click(); fixture.detectChanges();
+    expect(diffTemplates$).toHaveBeenCalledWith('tmpl-core-3188-2', 'tmpl-core-3188-1'); expect(element.textContent).toContain('B minus A');
   });
   it('displays unavailable source as an alert instead of an empty active template directory', () => {
     const { fixture } = render(true); const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain('unavailable'); expect(element.querySelectorAll('tbody tr')).toHaveLength(0); expect(element.textContent).not.toContain('Template Sources Active');
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('Not available'); expect(element.querySelectorAll('tbody tr')).toHaveLength(0); expect(element.textContent).not.toContain('Template Sources Active');
   });
   it('renders nullable projection weight as an explicit estimate and missing Core association as not reported', () => {
     const value: any = observed(); const source = { ...value.sources[0], source_id: 'src-projection', name: 'Backend projection', source_type: 'mempool_projection' }; value.sources.push(source); value.sources_count++;
     Object.assign(value.latest_templates[1], { source_id: source.source_id, source_name: source.name, source_type: source.source_type, total_weight: null, estimated_weight: 4, weight_basis: 'vsize-derived-estimate', observation_context: { ...value.current_observation_context, provenance: 'backend-mempool-projection', input_core_template_id: null } });
-    const { fixture } = render(false,value); const text = fixture.nativeElement.textContent; expect(text).toContain('4 WU (vsize-derived estimate; measured weight unavailable)'); expect(text).toContain('Core template input: Not reported'); expect(text).toContain('Non-coinbase transaction weight');
+    const { fixture } = render(false,value); const text = fixture.nativeElement.textContent; expect(text).toContain('4 WU (estimated)'); expect(text).toContain('Core template input'); expect(text).toContain('Not reported'); expect(text).toContain('Weight');
   });
   it('retains historical templates while current chain identity is unavailable without labeling them current', () => {
     const value: any = observed(); value.current_observation_context = null; const { fixture } = render(false,value); const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Current observed chain identity unavailable'); expect(text).toContain('Retained templates may have historical observations'); expect(fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(text).toContain('Chain details are not available right now.'); expect(fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(2);
   });
 
   it('discloses incomplete browser membership for a source comparison with more than 5000 transactions', () => {
     const value: any = observed(); const txids = Array.from({ length: 5000 }, (_,i) => i.toString(16).padStart(64,'0')); for (const t of value.latest_templates) { Object.assign(t,{ tx_count: 5001, txids: [...txids], txids_returned_count: 5000, txids_truncated: true }); }
     const { fixture } = render(false,value); const page = fixture.componentInstance; page.selectedTemplateA = 'tmpl-core-3188-2'; page.selectedTemplateB = 'tmpl-core-3188-1'; page.compareActiveTemplates(); fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Full transaction membership unavailable to this browser'); expect(fixture.nativeElement.textContent).toContain('local set verification is partial');
+    expect(fixture.nativeElement.textContent).toContain('Only part of each template could be checked here.');
   });
 
 });

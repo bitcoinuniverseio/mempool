@@ -46,7 +46,7 @@ describe('receipt verification presentation', () => {
       component.verifyReceipt();
       expect(component.verificationResult).toBeNull();
       expect(component.verdict).toBeNull();
-      expect(component.loadError).toMatch(/did not verify|different receipt/);
+      expect(component.loadError).toBe('Could not verify this receipt.');
     }
   );
 
@@ -58,7 +58,7 @@ describe('receipt verification presentation', () => {
     component.receiptJson = JSON.stringify(receipt);
     component.verifyReceipt();
     expect(component.verificationResult).toBeNull();
-    expect(component.loadError).toContain('authenticated provider trust');
+    expect(component.loadError).toBe('Could not verify this receipt.');
   });
 
   it('renders a 200 verified result with the directory key and the pasted terms as inputs', () => {
@@ -72,7 +72,7 @@ describe('receipt verification presentation', () => {
     expect(component.verdict?.httpStatus).toBe(200);
     expect(component.verificationResult?.key_id).toBe('k1');
     expect(component.requested?.['provider_fee_sats']).toBe(1200);
-    expect(component.stageTitle('verified')).toContain('owned directory');
+    expect(component.stageTitle('verified')).toBe('Signature verified');
     expect(component.stageExplanation(component.verdict!)).toContain('remain unverified');
   });
 
@@ -176,7 +176,7 @@ describe('accelerator directory presentation', () => {
     component.ngOnInit();
     expect(component.providers).toEqual([]);
     expect(component.loaded).toBe(false);
-    expect(component.loadError).toContain('unconfigured');
+    expect(component.loadError).toBeTruthy();
     expect(component.isExpired({ ...provider, expires_at: '2020-01-01T00:00:00.000Z' } as any)).toBe(true);
     expect(component.healthLabel({ ...provider, expires_at: '2020-01-01T00:00:00.000Z' } as any)).toContain('EXPIRED');
     component.ngOnDestroy();

@@ -3,64 +3,62 @@
     <nav class="crumbs">
       <a [routerLink]="['/' | relativeUrl]">Home</a>
       <span class="divider">/</span>
-      <span>UTXO Intelligence</span>
+      <span>Coin supply</span>
     </nav>
-    <h1>UTXO-Set, Supply & Utreexo Observatory</h1>
+    <h1>Coin supply</h1>
     <p class="summary">
-      Coinstatsindex MuHash checkpoints, value and age cohort distributions, protocol-bearing output accounting, and Utreexo dynamic accumulator roots.
+      Every unspent coin, by size, age and type.
     </p>
   </header>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Reading UTXO-set checkpoints and accumulator state...</p>
+      <p>Loading…</p>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>UTXO-Set Observatory Unavailable</h2>
-      <p role="alert">{{ vm.message }}</p>
+      <p class="text-muted mb-0" role="status">Not available right now.</p>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready'">
-      <p class="panel" *ngFor="let unavailable of vm.unavailable" role="status">{{ unavailable }}</p>
+      <p class="panel text-muted" *ngIf="vm.unavailable?.length" role="status">Some sections are not available right now.</p>
       <p class="panel" *ngFor="let disclosure of vm.disclosures" role="status">{{ disclosure }}</p>
-      <p>Core MuHash checkpoints are node observations. They are not Utreexo roots or independent projection reconciliation.</p>
       <!-- Protocol Bearing Summary -->
       <div class="metrics-grid" *ngIf="vm.protocolUtxos">
         <div class="metric-card">
-          <span class="metric-label">Pure Bitcoin UTXOs</span>
+          <span class="metric-label">Plain coins</span>
           <span class="metric-value">{{ vm.protocolUtxos.pureBitcoinCount.toLocaleString() }}</span>
-          <span class="metric-sub">No metadata attached</span>
+          <span class="metric-sub">No extra data</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Ordinals Bearing</span>
+          <span class="metric-label">With Ordinals</span>
           <span class="metric-value">{{ vm.protocolUtxos.ordinalsBearingCount.toLocaleString() }}</span>
-          <span class="metric-sub">Inscribed satoshis</span>
+          <span class="metric-sub">Inscriptions</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Runes Bearing</span>
+          <span class="metric-label">With Runes</span>
           <span class="metric-value">{{ vm.protocolUtxos.runesBearingCount.toLocaleString() }}</span>
-          <span class="metric-sub">Edict/balance outputs</span>
+          <span class="metric-sub">Rune balances</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Stamps Bearing</span>
+          <span class="metric-label">With Stamps</span>
           <span class="metric-value">{{ vm.protocolUtxos.stampsBearingCount.toLocaleString() }}</span>
-          <span class="metric-sub">Bare multisig / P2SH</span>
+          <span class="metric-sub">Stamp data</span>
         </div>
       </div>
 
       <!-- Coinstatsindex Checkpoints -->
       <section class="panel" *ngIf="vm.checkpoints?.length">
-        <h2>Coinstatsindex & MuHash Checkpoints</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Coinstatsindex &amp; MuHash Checkpoints, scroll horizontally">
+        <h2>Checkpoints</h2>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Checkpoints, scroll horizontally">
 <table class="data-table">
           <thead>
             <tr>
-              <th>Block Height</th>
-              <th>MuHash</th>
-              <th>Total Outputs</th>
-              <th>Value in UTXOs (BTC)</th>
-              <th>Bogosize</th>
+              <th>Block</th>
+              <th>Fingerprint</th>
+              <th>Coins</th>
+              <th>Value (BTC)</th>
+              <th>Size</th>
             </tr>
           </thead>
           <tbody>
@@ -78,13 +76,13 @@
 
       <!-- Script Type Distribution -->
       <section class="panel" *ngIf="vm.scriptTypes?.length">
-        <h2>Script Type Distribution in UTXO Set</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Script Type Distribution in UTXO Set, scroll horizontally">
+        <h2>By script</h2>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="By script, scroll horizontally">
 <table class="data-table">
           <thead>
             <tr>
-              <th>Script Type</th>
-              <th>Output Count</th>
+              <th>Script</th>
+              <th>Coins</th>
               <th>Share</th>
             </tr>
           </thead>
@@ -99,14 +97,14 @@
 </div>
       </section>
 
-      <section class="panel" *ngIf="vm.valueCohorts?.length"><h2>Value Cohorts</h2><div class="table-responsive" tabindex="0" role="region" aria-label="Value Cohorts, scroll horizontally">
-<table class="data-table"><thead><tr><th>Value band</th><th>Outputs</th><th>Satoshis</th></tr></thead><tbody><tr *ngFor="let c of vm.valueCohorts"><td>{{ c.label }}</td><td>{{ c.txOutCount | number }}</td><td>{{ c.totalAmountSats }}</td></tr></tbody></table>
+      <section class="panel" *ngIf="vm.valueCohorts?.length"><h2>By value</h2><div class="table-responsive" tabindex="0" role="region" aria-label="By value, scroll horizontally">
+<table class="data-table"><thead><tr><th>Value</th><th>Coins</th><th>Satoshis</th></tr></thead><tbody><tr *ngFor="let c of vm.valueCohorts"><td>{{ c.label }}</td><td>{{ c.txOutCount | number }}</td><td>{{ c.totalAmountSats }}</td></tr></tbody></table>
 </div></section>
       <!-- Utreexo Accumulator -->
       <section class="panel" *ngIf="vm.utreexo">
-        <h2>Utreexo Accumulator State (Block #{{ vm.utreexo.blockHeight }})</h2>
-        <p>Forest rows: {{ vm.utreexo.forestRows }} | Leaves: {{ vm.utreexo.numLeaves.toLocaleString() }}</p>
-        <p><strong>Forest Root Hashes:</strong></p>
+        <h2>Utreexo (block {{ vm.utreexo.blockHeight }})</h2>
+        <p>Rows: {{ vm.utreexo.forestRows }} | Coins: {{ vm.utreexo.numLeaves.toLocaleString() }}</p>
+        <p><strong>Roots</strong></p>
         <ul style="list-style: none; padding: 0;">
           <li *ngFor="let r of vm.utreexo.roots" class="mono" style="margin-bottom: 0.35rem;">
             {{ r }}

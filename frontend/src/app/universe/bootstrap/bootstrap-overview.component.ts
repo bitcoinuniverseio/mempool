@@ -23,18 +23,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">AssumeUTXO & Node Bootstrap Snapshot Center</h1>
+          <h1 class="m-0">Fast node setup</h1>
           <span
             class="badge bg-secondary"
             *ngIf="overview && overview.recommended_snapshot_height !== null"
           >
-            Recommended Snapshot: #{{ overview.recommended_snapshot_height }}
+            Suggested snapshot #{{ overview.recommended_snapshot_height }}
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Authoritative AssumeUTXO snapshot directory, UTXO set hash
-          commitments, dual-chainstate sync telemetry, and fast node bootstrap
-          planner.
+          Start a new Bitcoin node faster from a trusted snapshot.
         </p>
 
         <nav
@@ -53,27 +51,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a
             class="nav-link"
             [routerLink]="'/node/bootstrap/verify' | relativeUrl"
-            >Integrity Verifier</a
+            >Check</a
           >
           <a
             class="nav-link"
             [routerLink]="'/node/bootstrap/planner' | relativeUrl"
-            >Bootstrap Planner</a
+            >Plan</a
           >
           <a
             class="nav-link"
             [routerLink]="'/node/bootstrap/chainstates' | relativeUrl"
-            >Dual Chainstates</a
+            >Sync</a
           >
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading AssumeUTXO status...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -85,48 +83,48 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <span class="badge" [ngClass]="f.status === 'available' ? 'bg-success' : 'bg-warning text-dark'">{{ f.status }}</span>
             </div>
             <div class="small text-muted mt-2" *ngIf="f.reason">{{ f.reason }}</div>
-            <div class="small text-muted mt-2" *ngIf="!f.reason && f.status === 'unavailable'">No reason was reported.</div>
+            <div class="small text-muted mt-2" *ngIf="!f.reason && f.status === 'unavailable'">Not available right now.</div>
           </div>
         </div>
       </div>
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Available Snapshots</div>
+            <div class="text-muted small">Snapshots</div>
             <div class="fs-4 fw-bold mt-1">
               {{
                 overview.total_snapshots === null
-                  ? 'Unavailable'
+                  ? 'Not available'
                   : overview.total_snapshots
               }}
             </div>
-            <div class="small text-muted mt-1">In the trusted catalogue</div>
+            <div class="small text-muted mt-1">In the trusted list</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Configured Nodes</div>
+            <div class="text-muted small">Nodes</div>
             <div class="fs-4 fw-bold mt-1">
               {{ overview.configured_nodes_count }}
             </div>
-            <div class="small text-muted mt-1">Connected instances</div>
+            <div class="small text-muted mt-1">Connected</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Dual Chainstate Active</div>
+            <div class="text-muted small">Syncing from snapshot</div>
             <div class="fs-4 fw-bold text-success mt-1">
               {{ overview.dual_chainstate_nodes_count }}
             </div>
-            <div class="small text-muted mt-1">Background IBD + Fast Tip</div>
+            <div class="small text-muted mt-1">Checking history behind</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Bootstrap Acceleration</div>
+            <div class="text-muted small">Time saved</div>
             <div class="fs-4 fw-bold text-primary mt-1">Not measured</div>
             <div class="small text-muted mt-1">
-              Requires a measured bootstrap run
+              Needs a real run
             </div>
           </div>
         </div>
@@ -134,7 +132,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="col-12 col-lg-8">
           <div class="card p-4 bg-body-tertiary border h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h5 m-0">Snapshots verified over their bytes</h2>
+              <h2 class="h5 m-0">Checked snapshots</h2>
               <a
                 [routerLink]="'/node/bootstrap/snapshots' | relativeUrl"
                 class="small text-decoration-none"
@@ -152,9 +150,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <thead>
                   <tr>
                     <th>Height</th>
-                    <th>UTXO Coins Count</th>
+                    <th>Coins</th>
                     <th>Size</th>
-                    <th>Core Release</th>
+                    <th>Core version</th>
                     <th>Status</th>
                   </tr>
                 </thead>
@@ -172,7 +170,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                       </a>
                     </td>
                     <td class="font-monospace small">
-                      {{ s.coins_count === null ? 'not pinned' : (s.coins_count | number) }}
+                      {{ s.coins_count === null ? 'Not set' : (s.coins_count | number) }}
                     </td>
                     <td class="small">
                       {{ (s.file_size_bytes / 1073741824).toFixed(2) }} GB
@@ -194,7 +192,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                     </td>
                   </tr>
                   <tr *ngIf="overview.featured_snapshots.length === 0">
-                    <td colspan="5" class="text-muted small">No catalogue snapshot has a verification run that reached valid on this network.</td>
+                    <td colspan="5" class="text-muted small">No checked snapshots on this network yet.</td>
                   </tr>
                 </tbody>
               </table>
@@ -204,22 +202,15 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">AssumeUTXO Safety Architecture</h2>
-            <div class="alert alert-info py-2 px-3 small mb-2">
-              Full Validation Integrity:
-            </div>
+            <h2 class="h5 mb-3">How it stays safe</h2>
             <p class="small text-muted mb-3">
-              AssumeUTXO loads an authentic serialized UTXO set at a hard-coded
-              checkpoint block. The node can immediately participate in
-              consensus and serve requests from the snapshot height while
-              simultaneously running full validation of historical blocks from
-              the genesis block in the background.
+              The node starts from the snapshot and checks older blocks in the background.
             </p>
             <a
               [routerLink]="'/node/bootstrap/planner' | relativeUrl"
               class="btn btn-outline-primary btn-sm w-100"
             >
-              Calculate Bootstrap Time &rarr;
+              Plan a node setup &rarr;
             </a>
           </div>
         </div>
@@ -234,8 +225,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         border-radius: 0.375rem;
       }
       .nav-link.active {
-        background-color: var(--bs-primary);
-        color: #fff;
+        background-color: var(--u-brand);
+        color: var(--u-brand-contrast);
       }
     `,
   ],
@@ -273,7 +264,7 @@ export class BootstrapOverviewComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                   this.overview = null;
                   this.error =
-                    err?.error?.error || 'Owned bootstrap evidence unavailable';
+                    'Not available right now.';
                   return of(null);
                 })
               )
@@ -289,7 +280,7 @@ export class BootstrapOverviewComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         },
         error: (err) => {
-          this.error = err.message || 'Failed to load bootstrap overview';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cdr.markForCheck();
         },

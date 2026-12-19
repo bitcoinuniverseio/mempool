@@ -18,6 +18,7 @@ import { AddressTypeInfo } from '@app/shared/address-utils';
 import { AddressCapabilityService, AddressLookupCapability } from '@app/services/address-capability.service';
 import { AddressFailure, classifyAddressFailure, shouldConsultCapability } from '@app/shared/address-error';
 import { addressReadDeadline } from '@app/shared/address-read-deadline';
+import { AddressInsight, addressInsights } from './address-insights';
 import { extractTapLeaves, convertTextToBuffer, PsbtKeyValue } from '@app/shared/transaction-codec.utils';
 
 class AddressStats implements ChainStats {
@@ -185,7 +186,17 @@ export class AddressComponent implements OnInit, OnDestroy {
   acceleratedTxids: Set<string> | null = null;
 
   fullyLoaded = false;
+  /** Compact activity feed by default; the full inputs and outputs list on request. */
+  activityView: 'simple' | 'detailed' = 'simple';
   chainStats: AddressStats;
+  /** Plain facts shown under the balance; see address-insights.ts. */
+  get insights(): AddressInsight[] {
+    const confirmed = this.transactions?.find((t) => t.status?.block_time);
+    return addressInsights(this.chainStats, this.mempoolStats, confirmed?.status?.block_time ?? null, Date.now() / 1000);
+  }
+  trackInsight(_: number, item: AddressInsight): string {
+    return item.text;
+  }
   mempoolStats: AddressStats;
 
   exampleChannel?: any;

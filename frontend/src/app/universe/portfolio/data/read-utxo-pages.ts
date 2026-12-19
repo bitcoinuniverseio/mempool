@@ -39,7 +39,7 @@ export function readUtxoPages(api: PortfolioV2ApiService, target: AccountReadTar
       }
       return page;
     };
-    const request = (cursor?: string) => api.getUtxos$(target.chain, target.network, target.address, cursor, 100).pipe(timeout(15000), map(accept));
+    const request = (cursor?: string) => api.getUtxos$(target.chain, target.network, target.address, cursor, 50).pipe(timeout(15000), map(accept));
     return request().pipe(
       expand(page => page.nextCursor === null ? EMPTY : request(page.nextCursor), 1),
       last(),

@@ -15,7 +15,7 @@ describe('formal artifact verdict rendering state',()=>{
  });
  it('clears previous success on malformed data or checker errors',()=>{
   const p=page(throwError(()=>({error:{stage:'checker-unavailable',error:'Owned checker missing'}})));p.verifyProof();expect(p.result.verified).toBe(false);expect(p.result.message).toBe('Owned checker missing');
-  p.manifestInput='{';p.verifyProof();expect(p.result.message).toBe('Malformed or oversized JSON manifest');
+  p.manifestInput='{';p.verifyProof();expect(p.result.message).toBe('Could not read this JSON.');
  });
  it('loads the bound Lean profile and cancels the previous in-flight checker',()=>{
   const result=new Subject();const p=page(result);p.verifyProof();p.loadLeanSample();const sample=JSON.parse(p.manifestInput);expect(sample).toMatchObject({proof_system:'lean4',proof_profile:'simplicity-u32-equality-v1',kernel_revision:'lean-4.24.0',statement:'(42 : UInt32) = (42 : UInt32)'});result.next({verified:true});expect(p.result).toBeNull();expect(p.verifying).toBe(false);p.ngOnDestroy();

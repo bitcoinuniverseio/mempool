@@ -33,7 +33,7 @@ function report(target: any) { return { chain: target.chain, network: target.net
 it('deduplicates public addresses, preserves successful performance and discloses a failed account in the rendered view', () => {
   const f = fixture(); f.requests[0].subject.next(report(f.requests[0])); f.requests[1].subject.error(Error('private upstream payload')); f.view.detectChanges();
   expect(f.requests.map(r => r.address)).toEqual(['a', 'b']); expect(f.component.reports()).toHaveLength(1);
-  expect(f.component.reads()[0].scope).toContain('One, Two'); expect(f.component.reads()[1].status).toContain('coverage unknown');
+  expect(f.component.reads()[0].prefix).toContain('One, Two'); expect(f.component.reads()[1].status).toContain('coverage unknown');
   expect(f.component.loading()).toBe(false); const text = f.view.nativeElement.textContent;
   expect(text).toContain('EUR'); expect(text).not.toContain('USD'); expect(text.replace(/[\u202f,]/g, '')).toContain('9007199254740993.12'); expect(text).toContain('coverage unknown'); expect(text).not.toContain('private upstream');
 });

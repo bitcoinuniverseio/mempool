@@ -15,27 +15,27 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="panel">
-      <h2>Verify a native Ark proof package</h2>
-      <p>Supply the complete public signed PSBT tree and DefaultVtxo policy for an observed Signet provider. A hash array cannot establish native membership or signatures.</p>
-      <label for="ark-native-proof-json">Versioned public proof JSON</label>
+      <h2>Check an Ark proof</h2>
+      <p>Paste a proof file to check it was signed into a round.</p>
+      <label for="ark-native-proof-json">Proof file (JSON)</label>
       <textarea id="ark-native-proof-json" class="form-control" rows="8" [ngModel]="text" (ngModelChange)="edit($event)"
         [ngModelOptions]="{standalone:true}" placeholder="universe-ark-native-proof-v1"></textarea>
-      <p>Verification needs an independently observed provider identity. Do not paste private keys or wallet credentials.</p>
-      <button class="btn btn-primary" (click)="verify()" [disabled]="pending || !text.trim() || !available">Verify native proof</button>
+      <p class="text-muted">Never paste private keys.</p>
+      <button class="btn btn-primary" (click)="verify()" [disabled]="pending || !text.trim() || !available">Check proof</button>
       <button class="btn btn-outline-secondary ms-2" (click)="clear()" [disabled]="!text && !pending && !verdict && !error">Clear proof</button>
       <p *ngIf="!available">Native verification is unavailable until the selected Signet provider identity is observed.</p>
-      <p *ngIf="pending" role="status" aria-live="polite">Checking native membership, original PSBTs and signatures...</p>
+      <p *ngIf="pending" role="status" aria-live="polite">Checking…</p>
       <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
       <ng-container *ngIf="verdict">
-        <h3>{{ verdict.valid === true ? 'Native proof verified within the stated scope' : verdict.valid === false ? 'Native proof invalid' : 'Native verifier unavailable' }}</h3>
+        <h3>{{ verdict.valid === true ? 'Proof verified' : verdict.valid === false ? 'Proof not valid' : 'Not available right now.' }}</h3>
         <p *ngIf="verdict.error" role="alert">{{ verdict.error }}</p>
-        <p>Unilateral exit viability: Unknown. Whole protocol verification: Unknown.</p>
+        <p>Exit on your own: Unknown. Full protocol check: Unknown.</p>
         <p>{{ verdict.scope }}</p>
         <p class="mono">Submitted package SHA-256: {{ packageDigest }}</p>
         <ng-container *ngIf="verdict.evidence as evidence">
           <p class="mono">Batch: {{ evidence.batchOutpoint }}. VTXO: {{ evidence.vtxoOutpoint }}.</p>
           <p>Observed amount: {{ formatAtomicAmount(evidence.amountAtomic,8) }} BTC ({{ evidence.amountAtomic }} sats).</p>
-          <p>Observed expiry: {{ evidence.expiryUnixSeconds }} Unix seconds. Future exit execution remains unverified.</p>
+          <p>Observed expiry: {{ evidence.expiryUnixSeconds }} Unix seconds. Exit not checked.</p>
           <p class="mono">Provider: {{ verdict.source?.profile?.providerId }}. Source profile: {{ verdict.source?.profileSha256 }}.</p>
           <p class="mono">Observed checkpoint: {{ verdict.source?.anchor?.height }} / {{ verdict.source?.anchor?.hash }} at {{ verdict.source?.observedAt }}.</p>
           <p *ngFor="let digest of evidence.nativePsbtSha256; index as i" class="mono">Original signed PSBT {{ i + 1 }} SHA-256: {{ digest }}</p>
@@ -84,7 +84,7 @@ export class ArkNativeProofComponent implements OnInit, OnChanges, OnDestroy {
     })).subscribe({next: accept, error: error => {
       if (this.destroyed || revision !== this.revision) {return;}
       if (error?.error?.schema === 'universe-ark-native-proof-verdict-v1') {accept(error.error);}
-      else {this.error = typeof error?.error?.error === 'string' ? error.error.error : 'Native proof source unavailable or bounded verification deadline exceeded. Retry or clear the package.'; this.cd.markForCheck();}
+      else {this.error = 'Not available right now. Try again.'; this.cd.markForCheck();}
     }});
   }
   ngOnDestroy(): void {this.destroyed = true; this.invalidate(); this.networkSubscription.unsubscribe();}

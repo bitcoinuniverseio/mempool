@@ -20,7 +20,7 @@ describe('Ark VTXO detail source boundaries', () => {
     c.ngOnInit(); let latest:any; c.vm$.subscribe(x=>latest=x);
     requests[0].next(record); expect(latest.kind).toBe('ready');
     params.next(convertToParamMap({vtxoId:'next-id'})); expect(latest.kind).toBe('loading');expect(latest.value).toBeUndefined();expect(requests[0].observed).toBe(false);
-    requests[1].error({status:503,error:{error:'Owned arkd unavailable'}});expect(latest.error).toBe('Owned arkd unavailable');
+    requests[1].error({status:503,error:{error:'Owned arkd unavailable'}});expect(latest.error).toBe('Not available right now.');
     state.network='regtest';network.next('regtest');expect(latest.kind).toBe('loading');
     c.ngOnDestroy();expect(requests[2].observed).toBe(false);
   });

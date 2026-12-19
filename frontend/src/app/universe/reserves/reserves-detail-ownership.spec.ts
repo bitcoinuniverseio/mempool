@@ -14,7 +14,7 @@ it('provider reads cancel together, clear route changes and reject snapshots bel
   expect(component.provider?.provider_id).toBe('a');
   route.next(params('b')); expect(component.provider).toBeNull(); expect(component.snapshots).toEqual([]);
   requests[2].subject.next({provider_id:'b'}); requests[2].subject.complete(); requests[3].subject.next([{provider_id:'a'}]); requests[3].subject.complete();
-  expect(component.provider).toBeNull(); expect(component.error).toContain('identity');
+  expect(component.provider).toBeNull(); expect(component.error).toContain('Not available');
   network.next('mainnet'); expect(component.error).toBe(''); component.ngOnDestroy(); expect(requests[4].subject.observed).toBe(false); expect(requests[5].subject.observed).toBe(false);
 });
 it('snapshot route replacement cancels pending HTTP and refuses missing or wrong IDs', () => {
@@ -23,6 +23,6 @@ it('snapshot route replacement cancels pending HTTP and refuses missing or wrong
   const component = new ReservesSnapshotDetailComponent({paramMap:route} as any,api as any,cdr,{network:'signet',networkChanged$:new Subject()} as any);
   component.ngOnInit(); route.next(params('b')); expect(requests[0].observed).toBe(false);
   requests[1].next({snapshot_id:'a'}); requests[1].complete(); expect(component.snapshot).toBeNull();
-  route.next(params(null)); expect(api.getSnapshotById).toHaveBeenCalledTimes(2); expect(component.error).toContain('required');
+  route.next(params(null)); expect(api.getSnapshotById).toHaveBeenCalledTimes(2); expect(component.error).toContain('not found');
   component.ngOnDestroy();
 });

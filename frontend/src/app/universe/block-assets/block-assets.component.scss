@@ -292,6 +292,9 @@ table {
     width: 100%;
     font-size: 0.9rem;
     padding: 0.25rem 0.4rem;
+
+    /* 16px on touch layouts, or iOS Safari zooms the page in on focus. */
+    @media (pointer: coarse), (max-width: 991.98px) { font-size: var(--u-text-field); }
     color: inherit;
     background: transparent;
     border: 1px solid var(--u-border);
@@ -359,5 +362,15 @@ table {
   .filters label,
   .filters label.wide {
     flex-basis: 100%;
+  }
+}
+
+/* Row links repeat down the table, so on touch screens each one keeps the
+   platform touch floor. Measured 42px before: the badge alone set the height. */
+@media (pointer: coarse), (max-width: 991.98px) {
+  tbody td a {
+    align-items: center;
+    display: inline-flex;
+    min-height: var(--u-touch-target);
   }
 }

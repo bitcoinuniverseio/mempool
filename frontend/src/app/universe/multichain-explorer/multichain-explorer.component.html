@@ -74,7 +74,7 @@
         <li *ngFor="let reason of notReady">
           {{ reason.text }}
           <span class="reason-raw" *ngIf="reason.kind === 'unstated' && reason.code"
-                i18n="universe.chain.reason-raw">Reported as this code, which this build has no description for.</span>
+                i18n="universe.chain.reason-raw">Unknown code.</span>
         </li>
       </ul>
     </section>
@@ -116,16 +116,16 @@
       <div class="candidate-cube" *ngFor="let cube of buckets.cubes; trackBy: trackByIndex">
         <div class="cube-block" [style.background]="cubeBackground(cube)">
           <div class="cube-body">
-            <span class="cube-median" *ngIf="cube.medianFee">
-              ~{{ cube.medianFee }}
+            <span class="cube-median" *ngIf="cube.medianFee" [attr.title]="cube.medianFee">
+              ~{{ formatCompactFee(cube.medianFee) }}
             </span>
           </div>
         </div>
         <div class="cube-metrics">
-          <span class="cube-unit">{{ buckets.unit }}</span>
-          <span class="cube-span" *ngIf="cube.feeSpan" i18n="universe.buckets.fee-span">{{ cube.feeSpan.low }} to {{ cube.feeSpan.high }}</span>
+          <span class="cube-unit" *ngIf="cube.medianFee || cube.feeSpan">{{ buckets.unit }}</span>
+          <span class="cube-span" *ngIf="cube.feeSpan" [attr.title]="cube.feeSpan.low + ' to ' + cube.feeSpan.high" i18n="universe.buckets.fee-span">{{ formatCompactFee(cube.feeSpan.low) }} to {{ formatCompactFee(cube.feeSpan.high) }}</span>
           <span class="cube-count" *ngIf="cube.txCount" [attr.title]="cube.txCount.exact"
-                i18n="universe.buckets.tx-count">{{ cube.txCount.display }} transactions</span>
+                i18n="universe.buckets.tx-count">{{ cube.txCount.display }} {{ cube.txCount.exact === '1' ? 'transaction' : 'transactions' }}</span>
           <span class="cube-size" *ngIf="cube.totalSize" [attr.title]="cube.totalSize.exact"
                 i18n="universe.buckets.size">{{ cube.totalSize.display }} bytes</span>
         </div>
@@ -258,7 +258,7 @@
       </dl>
     </section>
 
-    <section class="panel warning" *ngIf="tx.replacedByTxid || tx.conflicts.length || tx.expiry"
+    <section class="panel warning" *ngIf="!tx.block && (tx.replacedByTxid || tx.conflicts.length || tx.expiry)"
              aria-labelledby="tx-warning-heading">
       <h2 id="tx-warning-heading" i18n="universe.chain.tx-warning-title">Why this transaction may never confirm</h2>
       <p *ngIf="tx.replacedByTxid">
@@ -671,7 +671,7 @@
   <ng-container *ngIf="vm.rulesetAsset as asset">
 
     <section class="panel ruleset-ledger" aria-labelledby="ruleset-ledger-heading">
-      <h2 id="ruleset-ledger-heading" i18n="universe.chain.ruleset-title">Ledger under each ruleset</h2>
+      <h2 id="ruleset-ledger-heading" i18n="universe.chain.ruleset-title">Balances by ruleset</h2>
       <p class="panel-lede" i18n="universe.chain.ruleset-lede">
         This token is indexed once under each of these rules: {{ rulesetNames(asset.rulesets) }}. Where the readings disagree, both figures are shown. The explorer does not choose between them.
       </p>
@@ -733,7 +733,7 @@
 
     <section class="panel ruleset-unevaluated" *ngIf="asset.unevaluated.length"
              aria-labelledby="ruleset-unevaluated-heading">
-      <h2 id="ruleset-unevaluated-heading" i18n="universe.chain.ruleset-unevaluated-title">Rules neither reading evaluates</h2>
+      <h2 id="ruleset-unevaluated-heading" i18n="universe.chain.ruleset-unevaluated-title">Rules not checked</h2>
       <p class="panel-lede" i18n="universe.chain.ruleset-unevaluated-lede">
         The authority states these rules exist and explains why no reading applies them. They are part of this token's story, so they are here in the authority's own words.
       </p>
@@ -757,7 +757,7 @@
     </p>
     <p class="panel-lede" *ngIf="rulesetListTruncated(list)"
        i18n="universe.chain.ruleset-list-truncated">
-      Showing the first {{ list.shownCount }} of {{ list.totalExact }} tokens the authority reports.
+      Showing {{ rulesetListRange(list) }} of {{ list.totalExact }} tokens the authority reports.
     </p>
     <p class="panel-lede" *ngIf="list.hiddenFigureFields.length"
        i18n="universe.chain.ruleset-list-hidden">
@@ -822,15 +822,15 @@
     <section class="panel" aria-labelledby="protocol-index-heading">
       <h2 id="protocol-index-heading" i18n="universe.protoindex.title">Protocols on this chain</h2>
       <p class="panel-lede" i18n="universe.protoindex.lede">
-        What the registry lists for this chain, and how far each entry has come. A protocol is only called verified after its integration has been proven end to end; a healthy indexer alone does not earn it.
+        Every protocol on this chain and how ready it is.
       </p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="protocol-index-heading">
         <table>
           <thead>
             <tr>
               <th scope="col" i18n="universe.protoindex.col-protocol">Protocol</th>
-              <th scope="col" i18n="universe.protoindex.col-release">Release</th>
-              <th scope="col" i18n="universe.protoindex.col-authority">Indexer</th>
+              <th scope="col" i18n="universe.protoindex.col-release">Status</th>
+              <th scope="col" i18n="universe.protoindex.col-authority">Source</th>
               <th scope="col" i18n="universe.protoindex.col-coverage">Coverage</th>
             </tr>
           </thead>
@@ -851,7 +851,7 @@
     </section>
 
     <section class="panel" *ngIf="index.authorities.length" aria-labelledby="protocol-authorities-heading">
-      <h2 id="protocol-authorities-heading" i18n="universe.protoindex.authorities-title">The authorities behind them</h2>
+      <h2 id="protocol-authorities-heading" i18n="universe.protoindex.authorities-title">Who runs them</h2>
       <p class="panel-lede" i18n="universe.protoindex.authorities-lede">
         What each first-party source reports about itself right now. A failure is shown under the code the source reported, so it can be checked against the service rather than a paraphrase of it.
       </p>
@@ -986,9 +986,9 @@
   <!-- ------------------------------------------------------------------ -->
   <section class="panel" *ngIf="vm.facts.length" aria-labelledby="record-heading">
     <h2 id="record-heading" *ngIf="vm.generic; else recordExtraHeading"
-        i18n="universe.chain.record-title">What the authority reported</h2>
+        i18n="universe.chain.record-title">Details</h2>
     <ng-template #recordExtraHeading>
-      <h2 id="record-heading" i18n="universe.chain.record-extra-title">Other reported fields</h2>
+      <h2 id="record-heading" i18n="universe.chain.record-extra-title">More details</h2>
     </ng-template>
     <dl class="facts">
       <div *ngFor="let fact of vm.facts; trackBy: trackByKey">
@@ -1144,7 +1144,7 @@
 
   <!-- The exact response, for anyone who needs to check the page against it. -->
   <details class="panel evidence" *ngIf="vm.payload">
-    <summary i18n="universe.chain.evidence-summary">The response this page was built from</summary>
+    <summary i18n="universe.chain.evidence-summary">Raw data</summary>
     <p class="panel-lede" i18n="universe.chain.evidence-lede">
       Exactly what our own {{ chainName }} authority returned, unedited. Every figure above is a rendering of a value in here.
     </p>

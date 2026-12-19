@@ -97,16 +97,19 @@
   justify-content: center;
 
   .block-height {
-    font-size: calc(0.2 * var(--clock-width));
-    padding: 0;
+    font-size: calc(0.15 * var(--clock-width));
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
     margin: 0;
     // This heading overlays the transaction map in every theme. Fixed light
     // text over a dark scrim preserves contrast even on the brightest cells.
     color: #fff;
-    background: rgba(0, 0, 0, 0.82);
-    border-radius: var(--u-radius-sm, 0.25rem);
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    border-radius: 999px;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
-    padding: calc(0.025 * var(--clock-width)) calc(0.035 * var(--clock-width));
+    padding: calc(0.03 * var(--clock-width)) calc(0.06 * var(--clock-width));
   }
 }
 
@@ -125,6 +128,14 @@
     top: 0;
     width: 100%;
     height: 100%;
+    // The dial is round: clip the transaction map to it so no square
+    // background ever shows behind the ticks.
+    clip-path: circle(41% at 50% 50%);
+
+    ::ng-deep .block-overview-graph,
+    ::ng-deep .loader-wrapper {
+      background: transparent;
+    }
   }
 
   .fader {
@@ -207,4 +218,73 @@
 
   button { min-height: 44px; }
   time { overflow-wrap: anywhere; }
+}
+
+.kiosk-bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--u-surface-raised) 82%, transparent);
+  border: 1px solid var(--u-border);
+  box-shadow: var(--u-shadow-md);
+  backdrop-filter: blur(12px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+
+  &.idle:not(:focus-within):not(:hover) {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+    pointer-events: none;
+  }
+}
+
+.kiosk-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--u-text-primary);
+  transition: background 0.15s ease;
+
+  &:hover { background: var(--u-surface-inset); }
+  &:focus-visible { outline: 2px solid var(--u-focus-ring, var(--u-brand)); outline-offset: 2px; }
+}
+
+.kiosk-seg {
+  display: flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--u-surface-inset);
+
+  a {
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: var(--u-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &.active { background: var(--u-surface-raised); color: var(--u-text-primary); box-shadow: var(--u-shadow-sm, var(--u-shadow-md)); }
+    &:focus-visible { outline: 2px solid var(--u-focus-ring, var(--u-brand)); outline-offset: 2px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiosk-bar { transition: none; }
+}
+
+// On narrow screens the corner stats sit at the bottom, so the bar floats
+// above them, in the gap under the dial.
+@media (max-width: 600px) {
+  .kiosk-bar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px); }
 }

@@ -13,29 +13,29 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
+      <div class="text-muted mb-3" role="alert" *ngIf="loadError">
         {{ loadError }}
       </div>
       <header class="page-header mb-4">
-        <h1>Ark Service Provider (ASP) Observatory</h1>
-        <p class="text-muted">Registered Ark service providers with signed manifests, round frequency, and exit policies.</p>
+        <h1>Ark providers</h1>
+        <p class="text-muted">Ark services we know about.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Verify Anchor</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Translate Dialect</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Encrypted Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Unilateral Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit Simulator</a>
-          <a class="nav-link active" [routerLink]="'/ark/providers' | relativeUrl">ASP Registry</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
+          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
+          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
+          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
+          <a class="nav-link active" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading ASP observatory...</div>
+        <div>Loading…</div>
       </div>
 
-      <p *ngIf="!loading && !loadError && !providers.length" class="alert alert-info">No independently registered provider observations are available.</p>
+      <p *ngIf="!loading && !loadError && !providers.length" class="text-muted">No providers yet.</p>
       <div *ngIf="!loading && providers" class="row g-4">
         <div class="col-12 col-md-6" *ngFor="let p of providers">
           <div class="card p-3 bg-body-tertiary border h-100">
@@ -84,7 +84,7 @@ export class ArkProvidersComponent implements OnInit, OnDestroy {
       next: (data) => {
         const valid = Array.isArray(data) && data.every(p => p && typeof p.provider_id === 'string' && typeof p.name === 'string' && typeof p.network === 'string');
         this.providers = valid ? data : [];
-        if (!valid) { this.loading = false; this.loadError = 'The provider registry returned invalid evidence.'; this.cdr.markForCheck(); return; }
+        if (!valid) { this.loading = false; this.loadError = 'Not available right now.'; this.cdr.markForCheck(); return; }
         this.loading = false;
         this.loadError = null;
         this.cdr.markForCheck();

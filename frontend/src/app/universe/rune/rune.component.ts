@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, Optional } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, Subject, Subscription, catchError, combineLatest, defer, distinctUntilChanged, map, of, shareReplay, startWith, switchMap } from 'rxjs';
@@ -48,6 +48,8 @@ export class RuneComponent implements OnInit, OnDestroy {
 
   private visitSubscription?: Subscription;
   private readonly retrySubject = new Subject<void>();
+  private copyTimer?: ReturnType<typeof setTimeout>;
+  copiedKey: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -55,6 +57,7 @@ export class RuneComponent implements OnInit, OnDestroy {
     private local: UniverseLocalService,
     private seo: SeoService,
     @Optional() private router?: Router,
+    @Optional() private cdr?: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -97,6 +100,20 @@ export class RuneComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.visitSubscription?.unsubscribe();
+    if (this.copyTimer) { clearTimeout(this.copyTimer); }
+  }
+
+  copyValue(key: string, value: string): void {
+    if (!value || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) { return; }
+    void navigator.clipboard.writeText(value).then(() => {
+      this.copiedKey = key;
+      this.cdr?.markForCheck();
+      if (this.copyTimer) { clearTimeout(this.copyTimer); }
+      this.copyTimer = setTimeout(() => {
+        this.copiedKey = null;
+        this.cdr?.markForCheck();
+      }, 1800);
+    }, () => {});
   }
 
   /** Supply figures respect the rune's own divisibility, never a float. */
@@ -105,7 +122,29 @@ export class RuneComponent implements OnInit, OnDestroy {
   }
 
   progress(rune: OrdRuneView): number | null {
+    if (this.isUnlimitedCap(rune.terms?.capAtomic)) {
+      return null;
+    }
     return mintProgressPercent(rune.mintsAtomic, rune.terms?.capAtomic);
+  }
+
+  isGenesisTxid(txid?: string | null): boolean {
+    return !!txid && /^0{64}$/.test(txid.trim());
+  }
+
+  isGenesisTimestamp(timestamp?: string | null): boolean {
+    return timestamp === '0' || (!!timestamp && /^0+$/.test(timestamp.trim()));
+  }
+
+  isUnlimitedCap(capAtomic?: string | null): boolean {
+    if (!capAtomic || !/^\d+$/.test(capAtomic)) {
+      return false;
+    }
+    try {
+      return BigInt(capAtomic) >= (1n << 127n);
+    } catch {
+      return false;
+    }
   }
 
   mintStateLabel(rune: OrdRuneView): string {

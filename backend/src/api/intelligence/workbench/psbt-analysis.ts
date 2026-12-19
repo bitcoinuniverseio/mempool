@@ -105,5 +105,8 @@ export function inspectWorkbenchPsbt(encoded: string): PsbtAnalysisResult {
   if (kind === 'unsigned-transaction') warnings.push('The reported txid identifies the unsigned transaction; final scriptSig data may change it. Final virtual size and fee rate are unknown.');
   return { version: adapted.version, ...(adapted.psbt_id ? { psbt_id: adapted.psbt_id } : {}), transaction_version: unsigned.version, txid, txid_kind: kind, input_count: psbt.inputCount, output_count: psbt.txOutputs.length,
     total_fee_sats: fee, feerate_sats_vb: rate, inputs_status: statuses, is_complete: allFinalized,
-    completion_scope: 'All inputs contain final scripts; this is structural finalization, not signature or chain validation.', chain_validated: false, warnings };
+    completion_scope: allFinalized
+      ? 'All inputs contain final scripts; this is structural finalization, not signature or chain validation.'
+      : 'At least one input is missing final scriptSig or scriptWitness; this PSBT is not finalized.',
+    chain_validated: false, warnings };
 }

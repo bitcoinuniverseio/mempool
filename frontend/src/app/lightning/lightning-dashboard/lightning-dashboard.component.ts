@@ -17,6 +17,7 @@ export class LightningDashboardComponent implements OnInit, AfterViewInit, OnDes
   statistics$: Observable<INodesStatistics>;
   nodesRanking$: Observable<INodesRanking>;
   officialMempoolSpace = this.stateService.env.OFFICIAL_MEMPOOL_SPACE;
+  lightningEnabled = this.stateService.networkSupportsLightning();
   graphHeight: number = 300;
   statisticsError: string | null = null;
   rankingError: string | null = null;
@@ -39,6 +40,12 @@ export class LightningDashboardComponent implements OnInit, AfterViewInit, OnDes
 
     this.seoService.setTitle($localize`:@@142e923d3b04186ac6ba23387265d22a2fa404e0:Lightning Explorer`);
     this.seoService.setDescription($localize`:@@meta.description.lightning.dashboard:Get stats on the Lightning network (aggregate capacity, connectivity, etc), Lightning nodes (channels, liquidity, etc) and Lightning channels (status, fees, etc).`);
+
+    if (!this.lightningEnabled) {
+      this.nodesRanking$ = of(null);
+      this.statistics$ = of(null);
+      return;
+    }
 
     this.nodesRanking$ = this.scopedRead(() => this.lightningApiService.getNodesRanking$(), 'ranking');
     this.statistics$ = this.scopedRead(() => this.lightningApiService.getLatestStatistics$(), 'statistics');

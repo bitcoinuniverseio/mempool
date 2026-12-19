@@ -1,7 +1,7 @@
 <div class="container-xl pb-5 mb-4">
   <div class="text-center">
 
-    <h2 i18n="documentation.title">Documentation</h2>
+    <h1 class="h2" i18n="documentation.title">Documentation</h1>
 
     <ul ngbNav #nav="ngbNav" [animation]="false" [(activeId)]="activeTab" class="nav-tabs" role="tablist">
 
@@ -15,7 +15,7 @@
       </li>
 
       <li [ngbNavItem]="1" role="presentation">
-        <a ngbNavLink [routerLink]="['/docs/api/rest' | relativeUrl]" role="tab">API - REST</a>
+        <a ngbNavLink [routerLink]="['/docs/api/rest' | relativeUrl]" role="tab">REST API</a>
         <ng-template ngbNavContent>
 
           <app-api-docs [whichTab]="'rest'"></app-api-docs>
@@ -24,7 +24,7 @@
       </li>
 
       <li [ngbNavItem]="2" *ngIf="showWebSocketTab" role="presentation">
-        <a ngbNavLink [routerLink]="['/docs/api/websocket' | relativeUrl]" role="tab">API - WebSocket</a>
+        <a ngbNavLink [routerLink]="['/docs/api/websocket' | relativeUrl]" role="tab">Live API</a>
         <ng-template ngbNavContent>
 
           <app-api-docs [whichTab]="'websocket'"></app-api-docs>
@@ -33,7 +33,7 @@
       </li>
 
       <li [ngbNavItem]="3" *ngIf="showElectrsTab" role="presentation" class="hide-on-mobile">
-        <a ngbNavLink [routerLink]="['/docs/api/electrs' | relativeUrl]" role="tab">API - Electrum RPC</a>
+        <a ngbNavLink [routerLink]="['/docs/api/electrs' | relativeUrl]" role="tab">Electrum API</a>
         <ng-template ngbNavContent>
 
           <app-api-docs [whichTab]="'electrs'"></app-api-docs>

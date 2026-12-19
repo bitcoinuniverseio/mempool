@@ -1,5 +1,5 @@
 import { Component, OnInit, HostBinding } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Env, StateService } from '@app/services/state.service';
 import { WebsocketService } from '@app/services/websocket.service';
 import { SeoService } from '@app/services/seo.service';
@@ -23,6 +23,7 @@ export class DocsComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private stateService: StateService,
     private websocket: WebsocketService,
     private seoService: SeoService,
@@ -41,11 +42,11 @@ export class DocsComponent implements OnInit {
 
     const url = this.route.snapshot.url;
 
-    if (url[0].path === 'faq' ) {
+    if (url[0]?.path === 'faq') {
       this.activeTab = 0;
       this.seoService.setTitle($localize`:@@meta.title.docs.faq:FAQ`);
       this.seoService.setDescription($localize`:@@meta.description.docs.faq:Get answers to common questions like: What is a mempool? Why isn't my transaction confirming? How can I run my own instance of this explorer? And more.`);
-    } else if( url[1].path === 'rest' ) {
+    } else if (url[1]?.path === 'rest') {
       this.activeTab = 1;
       this.seoService.setTitle($localize`:@@meta.title.docs.rest:REST API`);
       if (this.stateService.network === 'liquid' || this.stateService.network === 'liquidtestnet' ) {
@@ -53,7 +54,7 @@ export class DocsComponent implements OnInit {
       } else {
         this.seoService.setDescription($localize`:@@meta.description.docs.rest-bitcoin:Documentation for the Universe Explorer REST API: get info on addresses, transactions, blocks, fees, mining, the Lightning network, and more.`);
       }
-    } else if( url[1].path === 'websocket' ) {
+    } else if (url[1]?.path === 'websocket') {
       this.activeTab = 2;
       this.seoService.setTitle($localize`:@@meta.title.docs.websocket:WebSocket API`);
       if( this.stateService.network === 'liquid' || this.stateService.network === 'liquidtestnet' ) {
@@ -61,10 +62,13 @@ export class DocsComponent implements OnInit {
       } else {
         this.seoService.setDescription($localize`:@@meta.description.docs.websocket-bitcoin:Documentation for the Universe Explorer WebSocket API: get real-time info on blocks, mempools, transactions, addresses, and more.`);
       }
-    } else {
+    } else if (url[1]?.path === 'electrs' && this.showElectrsTab) {
       this.activeTab = 3;
       this.seoService.setTitle($localize`:@@meta.title.docs.electrum:Electrum RPC`);
       this.seoService.setDescription($localize`:@@meta.description.docs.electrumrpc:Documentation for our Electrum RPC interface: get instant, convenient, and reliable access to an Esplora instance.`);
+    } else {
+      this.activeTab = 1;
+      this.router.navigate(['/docs/api/rest'], { replaceUrl: true });
     }
   }
 

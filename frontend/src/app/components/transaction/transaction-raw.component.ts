@@ -32,7 +32,8 @@ export class TransactionRawComponent implements OnInit, OnDestroy {
   isLoading: boolean;
   isLoadingPrevouts: boolean;
   isLoadingCpfpInfo: boolean;
-  offlineMode: boolean = false;
+  // Privacy-first default: keep unbroadcast raw transactions strictly local unless the user opts into fetching missing prevouts.
+  offlineMode: boolean = true;
   transaction: Transaction;
   error: string;
   errorPrevouts: string;
@@ -117,9 +118,14 @@ export class TransactionRawComponent implements OnInit, OnDestroy {
 
   async decodeTransaction(): Promise<void> {
     this.resetState();
+    const rawValue = (this.pushTxForm.get('txRaw')?.value || '').trim();
+    if (!rawValue) {
+      this.error = 'Paste a raw transaction hex string or base64 PSBT before previewing.';
+      return;
+    }
     this.isLoading = true;
     try {
-      const { tx, hex, psbt } = decodeRawTransaction(this.pushTxForm.get('txRaw').value.trim(), this.stateService.network);
+      const { tx, hex, psbt } = decodeRawTransaction(rawValue, this.stateService.network);
       await this.fetchPrevouts(tx);
       this.checkSignatures(tx, hex);
       await this.fetchCpfpInfo(tx);

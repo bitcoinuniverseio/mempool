@@ -106,10 +106,10 @@ describe('assetState$', () => {
 
 describe('assetStatusMessage', () => {
   it('never describes an outage as an absence', () => {
-    expect(assetStatusMessage('not-found')).toContain('no record');
-    expect(assetStatusMessage('unavailable')).toContain('could not be reached');
-    expect(assetStatusMessage('unconfigured')).toContain('no asset authority configured');
-    expect(assetStatusMessage(undefined)).toContain('could not be reached');
+    expect(assetStatusMessage('not-found')).toBe('Nothing found yet.');
+    expect(assetStatusMessage('unavailable')).toContain('right now');
+    expect(assetStatusMessage('unconfigured')).toContain('not available yet');
+    expect(assetStatusMessage(undefined)).toContain('right now');
   });
 });
 

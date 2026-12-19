@@ -87,7 +87,7 @@ describe('actual Data Studio UI', () => {
     response = new Subject();
     c.runQuery();
     response.error({ error: { error: 'Snapshot expired' } });
-    expect(last(c).queryError).toBe('Snapshot expired');
+    expect(last(c).queryError).toBe('Could not load rows. Try again.');
     c.ngOnDestroy();
   });
   it('streams only received events, caps display history and disconnects on backend changes', () => {
@@ -144,9 +144,10 @@ describe('actual Data Studio UI', () => {
         ),
       { document: '<app-data-studio></app-data-studio>', url: 'http://localhost/', allowedHosts: ['localhost'] }
     );
-    expect(html).toContain('32 exact rows');
-    expect(html).toContain('Parquet export');
+    expect(html).toContain('32 blocks');
+    expect(html).toContain('Latest blocks');
     expect(html).not.toContain('Constrained SQL query grammar');
-    expect(html).toContain('123 exact NDJSON bytes');
+    expect(html).not.toContain('Parquet');
+    expect(html).not.toContain('exact NDJSON bytes');
   });
 });

@@ -12,18 +12,18 @@
     </div>
 
     <p class="panel-lede" i18n="universe.graphs.pools-lede">
-      A block is attributed to a pool only on evidence: a coinbase tag, a known payout address, or an AuxPoW parent tag. Everything else stays Unknown.
+      Blocks are named only when they show clear signs of a pool.
     </p>
 
     <div class="chart-skeleton" *ngIf="vm.status === 'loading'" aria-hidden="true"></div>
 
     <p class="notice failure" role="alert" *ngIf="vm.status === 'error'">
-      <span i18n="universe.graphs.pools-failed">Pool shares cannot be computed right now.</span>
-      <button type="button" class="retry-button" (click)="retry()" i18n="universe.graphs.pools-retry">Retry</button>
+      <span i18n="universe.graphs.pools-failed">Not available right now.</span>
+      <button type="button" class="retry-button" (click)="retry()" i18n="universe.graphs.pools-retry">Try again</button>
     </p>
 
     <p class="notice empty" *ngIf="vm.status === 'empty'" i18n="universe.graphs.pools-empty">
-      No blocks are stored in this window yet. Shares appear as the block collector catches up.
+      No blocks in this range yet.
     </p>
 
     <ng-container *ngIf="vm.status === 'ready'">
@@ -63,10 +63,10 @@
       </div>
 
       <p class="panel-lede" *ngIf="vm.view && !vm.view.coverageComplete" i18n="universe.graphs.pools-partial">
-        Stored history does not yet span this whole window, so shares describe the covered part only.
+        Covers only part of this range.
       </p>
       <p class="secondary dataset-version" *ngIf="vm.view" i18n="universe.graphs.pools-dataset">
-        Attribution dataset {{ vm.view.attributionDatasetVersion }}
+        Pool list {{ vm.view.attributionDatasetVersion }}
       </p>
 
     </ng-container>

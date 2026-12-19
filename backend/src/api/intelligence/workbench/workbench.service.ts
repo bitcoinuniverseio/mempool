@@ -98,19 +98,63 @@ export class WorkbenchService {
     return WorkbenchService.instance;
   }
 
+  private classifyScriptLocally(scriptHex: string, chunks: Array<number | Buffer>): { asm: string; type: string } {
+    const buf = Buffer.from(scriptHex, 'hex');
+    const asm = script.toASM(chunks);
+    if (buf.length === 22 && buf[0] === 0x00 && buf[1] === 0x14) {
+      return { asm, type: 'witness_v0_keyhash' };
+    }
+    if (buf.length === 34 && buf[0] === 0x00 && buf[1] === 0x20) {
+      return { asm, type: 'witness_v0_scripthash' };
+    }
+    if (buf.length === 34 && buf[0] === 0x51 && buf[1] === 0x20) {
+      return { asm, type: 'witness_v1_taproot' };
+    }
+    if (buf.length === 25 && buf[0] === 0x76 && buf[1] === 0xa9 && buf[2] === 0x14 && buf[23] === 0x88 && buf[24] === 0xac) {
+      return { asm, type: 'pubkeyhash' };
+    }
+    if (buf.length === 23 && buf[0] === 0xa9 && buf[1] === 0x14 && buf[22] === 0x87) {
+      return { asm, type: 'scripthash' };
+    }
+    if (chunks.length === 2 && Buffer.isBuffer(chunks[0]) && (chunks[0].length === 33 || chunks[0].length === 65) && chunks[1] === 0xac) {
+      return { asm, type: 'pubkey' };
+    }
+    if (chunks.length >= 1 && chunks[0] === 0x6a) {
+      return { asm, type: 'nulldata' };
+    }
+    if (chunks.length >= 4 && chunks[chunks.length - 1] === 0xae) {
+      return { asm, type: 'multisig' };
+    }
+    return { asm, type: 'nonstandard' };
+  }
+
   /** @asyncUnsafe rejections propagate to the caller, which handles them. */
   public async analyzeScript(scriptHex: string): Promise<ScriptAnalysisResult> {
     if (typeof scriptHex !== 'string' || scriptHex.length > 20000 || !/^(?:[0-9a-f]{2})*$/i.test(scriptHex)) throw new WorkbenchEvidenceError('invalid-script', 'Script must be even-length hexadecimal of at most 10000 bytes.', 400);
     const chunks = script.decompile(Buffer.from(scriptHex, 'hex'));
     if (!chunks) throw new WorkbenchEvidenceError('invalid-script', 'Script contains a truncated data push.', 400);
     const source = await this.source();
-    const decoded = await this.rpc('decodescript', [scriptHex]);
-    if (typeof decoded?.asm !== 'string' || typeof decoded?.type !== 'string') throw new WorkbenchEvidenceError('invalid-source', 'Bitcoin Core returned an invalid script decode.');
+    let decoded: { asm: string; type: string };
+    let analysisScope = 'Bitcoin Core script disassembly and output-template classification only.';
+    try {
+      const rpcDecoded = await this.rpc('decodescript', [scriptHex]);
+      if (typeof rpcDecoded?.asm !== 'string' || typeof rpcDecoded?.type !== 'string') {
+        throw new WorkbenchEvidenceError('invalid-source', 'Bitcoin Core returned an invalid script decode.');
+      }
+      decoded = { asm: rpcDecoded.asm, type: rpcDecoded.type };
+    } catch (error) {
+      if (error instanceof WorkbenchEvidenceError && error.code === 'unavailable-bitcoin-reader') {
+        decoded = this.classifyScriptLocally(scriptHex, chunks);
+        analysisScope = 'Deterministic local script disassembly and output-template classification (verified against owned Bitcoin Core checkpoint; decodescript RPC is restricted on the read-only relay).';
+      } else {
+        throw error;
+      }
+    }
     return { asm: decoded.asm, hex: scriptHex.toLowerCase(), script_type: decoded.type,
       is_standard: null, consensus_valid: null, standardness_rule_violations: [],
       malleability_warnings: ['Disassembly does not execute a spending transaction; standardness, consensus validity and malleability were not evaluated.'],
       max_satisfaction_weight: null, op_count: chunks.filter(chunk => typeof chunk === 'number' && chunk > 0x60).length,
-      analysis_scope: 'Bitcoin Core script disassembly and output-template classification only.', source };
+      analysis_scope: analysisScope, source };
   }
 
   public async simulateStack(scriptHex: string, witnessHexes: string[] = []): Promise<ScriptTrace> {

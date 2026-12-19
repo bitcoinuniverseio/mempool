@@ -49,9 +49,10 @@ try {
 
 // Inject theme manifest if it exists (created by generate-themes.js)
 const THEME_MANIFEST_FILE = 'theme-manifest.json';
+let themeFiles = null;
 try {
   const themeManifest = fs.readFileSync(THEME_MANIFEST_FILE, 'utf-8');
-  const themeFiles = JSON.parse(themeManifest);
+  themeFiles = JSON.parse(themeManifest);
   let indexHtml = fs.readFileSync('src/index.html', 'utf-8');
   const script = `  <script>window.__env=window.__env||{};window.__env.THEME_FILES=${JSON.stringify(themeFiles)};</script>`;
   indexHtml = indexHtml.replace('</head>', `${script}\n</head>`);
@@ -69,6 +70,15 @@ try {
   console.log(`mempool version ${packetJsonVersion}`);
 } catch (e) {
   throw new Error(e);
+}
+
+if (process.env.WATCH_ONLY_SOURCE_PROFILES && !configContent.WATCH_ONLY_SOURCE_PROFILES) {
+  try {
+    configContent.WATCH_ONLY_SOURCE_PROFILES = JSON.parse(process.env.WATCH_ONLY_SOURCE_PROFILES);
+    console.log('Loaded WATCH_ONLY_SOURCE_PROFILES from environment');
+  } catch (e) {
+    console.log('Warning: Invalid WATCH_ONLY_SOURCE_PROFILES JSON in environment:', e.message);
+  }
 }
 
 for (const setting in configContent) {
@@ -97,11 +107,15 @@ if (process.env.DOCKER_COMMIT_HASH) {
   }
 }
 
+const themeBootSnippet = themeFiles
+  ? `\n    window.__env.THEME_FILES = ${JSON.stringify(themeFiles)};\n    try { var t = window.localStorage && window.localStorage.getItem('theme-preference'); if (t && window.__env.THEME_FILES[t] && typeof document !== 'undefined' && document.head && !document.getElementById('universe-theme-link')) { var l = document.createElement('link'); l.id = 'universe-theme-link'; l.rel = 'stylesheet'; l.href = '/' + window.__env.THEME_FILES[t]; document.head.appendChild(l); document.documentElement.dataset.theme = t; document.addEventListener('DOMContentLoaded', function () { if (l.parentNode === document.head) { document.head.appendChild(l); } }, { once: true }); } } catch (e) {}`
+  : '';
+
 const newConfig = `(function (window) {
   window.__env = window.__env || {};${settings.reduce((str, obj) => `${str}
     window.__env.${obj.key} = ${typeof obj.value === 'string' ? `'${obj.value}'` : isJsonObject(obj.value) ? JSON.stringify(obj.value) : obj.value};`, '')}
     window.__env.GIT_COMMIT_HASH = '${gitCommitHash}';
-    window.__env.PACKAGE_JSON_VERSION = '${packetJsonVersion}';
+    window.__env.PACKAGE_JSON_VERSION = '${packetJsonVersion}';${themeBootSnippet}
   }((typeof global !== 'undefined') ? global : this));`;
 
 // An object setting (UNIVERSE_CHAIN_NETWORKS) is substituted as a quoted JSON

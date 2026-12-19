@@ -121,17 +121,48 @@ h1 {
   }
 }
 
+// Title row: heading, the address with its QR and copy controls, and the save
+// button, all on one centre line. On a phone the address takes its own row
+// under the heading and the save button stays beside the heading.
+.title-address {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+
+  h1 {
+    margin: 0;
+    order: 1;
+  }
+
+  app-universe-bookmark-button {
+    order: 2;
+  }
+
+  @media (min-width: 576px) {
+    flex-wrap: nowrap;
+
+    app-universe-bookmark-button { order: 3; }
+  }
+}
+
 .tx-link {
   display: block;
-  height: 100%;
-  top: 9px;
   position: relative;
-	@media (min-width: 576px) {
-    max-width: calc(100% - 180px);
-    top: 11px;
-	}
-  @media (min-width: 768px) {
-    top: 17px;
+  order: 3;
+  flex: 1 1 100%;
+  min-width: 0;
+  font-family: var(--u-font-data);
+
+  @media (min-width: 576px) {
+    order: 2;
+    flex: 1 1 auto;
+    padding-top: 0.35rem;
+  }
+
+  ::ng-deep .truncate {
+    align-items: center;
   }
 }
 
@@ -176,4 +207,297 @@ h1 {
 }
 .universe-portfolio-link {
   margin: 0.75rem 0 1rem;
+}
+
+.address-tools {
+  margin: 1rem 0;
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg, 14px);
+  background: var(--u-surface-raised, var(--box-bg));
+
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+
+    &::after {
+      content: '';
+      margin-left: auto;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform 150ms ease;
+      opacity: 0.6;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-focus-ring, currentColor);
+      outline-offset: 2px;
+      border-radius: inherit;
+    }
+  }
+
+  &[open] > summary::after { transform: rotate(-135deg); }
+
+  ::ng-deep .recon {
+    padding: 0 1rem 1rem;
+  }
+
+  ::ng-deep .recon-lede {
+    color: var(--u-text-secondary, inherit);
+    margin-bottom: 0.75rem;
+  }
+
+  ::ng-deep .recon-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--u-text-secondary, inherit);
+    margin: 0;
+  }
+
+  // Label, method and actions on one row with real space between them; the
+  // row wraps on narrow screens instead of the controls touching.
+  ::ng-deep .recon-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--u-space-2);
+    margin-bottom: var(--u-space-3);
+  }
+
+  ::ng-deep .recon-select { max-width: 16rem; width: auto; min-width: 10rem; }
+}
+
+.address-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0.5rem 0 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg, 14px);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--u-brand) 12%, transparent), transparent 55%),
+    var(--u-surface-raised, var(--box-bg));
+  box-shadow: var(--u-shadow-sm);
+
+  @media (min-width: 768px) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+.address-hero-logo {
+  width: 44px;
+  height: 44px;
+}
+
+.address-hero-balance {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.address-hero-label,
+.address-hero-facts dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--u-text-secondary, var(--transparent-fg));
+}
+
+.address-hero-amount {
+  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.address-hero-pending {
+  font-size: 0.85rem;
+  color: var(--u-text-secondary, var(--transparent-fg));
+}
+
+.address-hero-facts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0;
+
+  dd {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 768px) {
+    grid-column: auto;
+  }
+}
+
+.address-hero-cta {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+
+  @media (min-width: 768px) {
+    grid-column: auto;
+  }
+}
+
+.activity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0;
+  }
+}
+
+.activity-count {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--u-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-sunken);
+
+  button {
+    min-height: 38px;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--u-text-secondary);
+    font-weight: 600;
+    transition: background-color 160ms ease, color 160ms ease;
+
+    &.active {
+      background: var(--u-surface-raised);
+      color: var(--u-text-primary);
+      box-shadow: var(--u-shadow-md);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-brand);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.address-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 34rem;
+  margin: 1.5rem auto;
+  padding: 2rem 1.5rem 1.5rem;
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg, 14px);
+  background: var(--u-surface-raised);
+  box-shadow: var(--u-shadow-md);
+
+  > span:not(.address-error-icon) {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--u-text-primary);
+  }
+
+  i {
+    font-style: normal;
+    font-size: 0.95rem;
+    color: var(--u-text-secondary);
+  }
+
+  > br {
+    display: none;
+  }
+
+  details {
+    margin-top: 0.5rem;
+  }
+}
+
+.address-error-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  color: var(--u-state-pending);
+  background: var(--u-state-pending-surface);
+}
+
+// Plain facts under the balance: a glance, not a table to read.
+.address-insights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0.25rem 0 0;
+  order: 10;
+  padding: 0;
+
+  li {
+    align-items: center;
+    background: var(--u-surface-sunken);
+    border: 1px solid var(--u-border);
+    border-radius: var(--u-radius-pill);
+    color: var(--u-text-secondary);
+    display: inline-flex;
+    font-size: 0.85rem;
+    font-weight: 600;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 12px;
+    animation: insight-in var(--u-duration-base) var(--u-ease-out) both;
+
+    &:nth-child(2) { animation-delay: 60ms; }
+    &:nth-child(3) { animation-delay: 120ms; }
+
+    &[data-tone='good'] { background: var(--u-state-proven-surface); border-color: var(--u-state-proven-border); color: var(--u-state-proven); }
+    &[data-tone='pending'] { background: var(--u-state-pending-surface); border-color: var(--u-state-pending-border); color: var(--u-state-pending); }
+  }
+}
+
+@keyframes insight-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .address-insights li { animation: none; }
 }

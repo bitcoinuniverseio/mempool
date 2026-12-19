@@ -4,6 +4,11 @@
 @use "styles/universe-portfolio-print";
 @use "styles/universe-product-narrow";
 @use "styles/universe-responsive";
+@use "styles/universe-charts";
+@use "styles/universe-boot";
+@use "styles/universe-logo-tiles";
+@use "styles/universe-cubes";
+@use "styles/universe-page-brand";
 
 /* Theme */
 $bg: #0e0a13;
@@ -200,7 +205,6 @@ $focusable: 'a[href], button, input, select, textarea, summary, [tabindex]:not([
 
 body {
   background-color: var(--u-surface-page);
-  padding-bottom: 60px;
 }
 
 // Every control a phone opens a keyboard or a picker for.
@@ -339,6 +343,18 @@ body {
   td > a {
     display: inline-block;
     padding-block: var(--u-space-3);
+  }
+
+  // The link already carries the row's height, so the cells give up their own
+  // block padding in a row that has one. Cell padding plus link padding made
+  // every listed row about 70px tall on a phone; this keeps the 44px target
+  // and brings the row back to about 46px.
+  /* Important, and three :not() classes for weight (0,3,4), because the
+     upstream component tables set their cell padding with !important on
+     class plus encapsulation selectors (0,2,1). */
+  tr:has(> td > a) > td:not(.u-a):not(.u-b):not(.u-c) {
+    padding-block: 0 !important;
+    vertical-align: middle !important;
   }
 
   // A link that is the whole value of a described field.
@@ -542,6 +558,11 @@ body {
 
 main {
   margin-top: 24px;
+}
+
+// The home hero is full-bleed and starts flush under the header.
+main:has(app-home-hero) {
+  margin-top: 0;
 }
 
 .full-height {
@@ -1056,7 +1077,8 @@ html:lang(ru) .card-title {
 .fees-wrapper-tooltip-chart-advanced,
 .tx-wrapper-tooltip-chart-advanced {
   width: 300px;
-  background: rgba($bg, 0.98);
+  background: var(--u-surface-raised);
+  color: var(--u-text-secondary);
 
   thead {
     th {
@@ -1848,6 +1870,14 @@ th {
   transition: 100ms all ease-in;
 }
 
+// The block face paints its own light ink on every line (fee, amount, age),
+// which falls to under 2:1 on the gold plate. Everything on the plate takes
+// the plate's own ink instead.
+.bitcoin-block.blink-bg .block-body,
+.bitcoin-block.blink-bg .block-body * {
+  color: var(--u-special-ink) !important;
+}
+
 .page-item {
   font-family: monospace;
 }
@@ -1864,10 +1894,8 @@ app-master-page, app-liquid-master-page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  padding-bottom: 48px;
-  @media (min-width: 992px) {
-    padding-bottom: 0px;
-  }
+  // The page column reserves room for the phone bottom bar itself; a second
+  // reservation here only left an empty band under the footer.
 }
 
 app-global-footer {
@@ -1946,6 +1974,16 @@ figcaption a {
 // Repaint the inherited Bootstrap layer from the tokens above. Must stay last.
 @include universe-bridge.universe-bootstrap-bridge;
 
+// The touch floor again, after the bridge: the bridge loads later at the same
+// weight, so its button sizes would otherwise undercut the floor on phones.
+@media (pointer: coarse), (max-width: 991.98px) {
+  .btn,
+  .page-link {
+    min-height: var(--u-touch-target);
+    min-width: var(--u-touch-target);
+  }
+}
+
 // Converted fiat figures. Quieter than the satoshi amount they follow,
 // because the on-chain number is the fact and this is an estimate of it.
 .fiat-amount {
@@ -2014,25 +2052,20 @@ h2.anchor {
   align-items: center;
   background: var(--u-surface-sunken);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
+  border-radius: 999px;
   color: var(--u-text-primary);
   cursor: pointer;
-  display: grid;
-  grid-template-columns: auto auto;
+  display: inline-flex;
+  gap: var(--u-space-2);
   min-height: 38px;
-  padding: 0 var(--u-space-2);
-  padding-right: calc(var(--u-space-2) * 2 + 0.5rem);
-  position: relative;
+  padding: 0 var(--u-space-3) 0 6px;
 
-  // A thumb, not a cursor. 38px is comfortable to click and awkward to tap,
-  // and this is one of the three controls in the header that a phone user
-  // reaches for first. Keyed on the pointer rather than the width, because a
-  // narrow desktop window is still driven by a mouse and gains nothing from
-  // the taller control.
   @media (pointer: coarse), (max-width: 991.98px) {
     min-height: var(--u-touch-target);
-    padding-inline: var(--u-space-3);
-    padding-right: calc(var(--u-space-3) * 2 + 0.5rem);
+  }
+
+  &:hover {
+    border-color: var(--u-border-strong);
   }
 
   &:focus-visible {
@@ -2040,44 +2073,38 @@ h2.anchor {
     outline-offset: 2px;
   }
 
-  // The current state occupies the second grid row. Bootstrap's generated
-  // dropdown caret otherwise becomes a third grid item below it, which leaves
-  // a detached triangle below the control on narrow screens.
   &::after {
-    margin-left: var(--u-space-2);
-    position: absolute;
-    right: var(--u-space-3);
-    top: 50%;
-    transform: translateY(-50%);
+    margin-left: 0;
+    border-top-color: var(--u-text-secondary);
   }
 }
 
-.chain-symbol {
-  font-size: var(--u-text-sm);
-  font-weight: var(--u-weight-semibold);
+.chain-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+
+  img { display: block; width: 26px; height: 26px; border-radius: 50%; }
 }
 
 .chain-name {
   display: none;
   font-size: var(--u-text-sm);
-  font-weight: var(--u-weight-medium);
-  margin-left: var(--u-space-2);
+  font-weight: var(--u-weight-semibold);
 }
 
-.chain-current-state,
-.chain-option-state,
-.chain-option-detail {
-  color: var(--u-text-secondary);
-}
+// Status in one glance: green synced, amber syncing, red down, grey unknown.
+// The words live in the button's accessible name and tooltip.
+.chain-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--u-state-neutral);
 
-.chain-current-state,
-.chain-option-detail {
-  grid-column: 1 / -1;
-}
-
-.chain-current-state {
-  font-size: var(--u-text-2xs);
-  text-align: left;
+  &.chain-dot-ok { background: var(--u-state-proven); box-shadow: 0 0 0 3px var(--u-state-proven-surface); }
+  &.chain-dot-warn { background: var(--u-state-partial); }
+  &.chain-dot-down { background: var(--u-state-unavailable); }
 }
 
 // A dropdown is a desktop shape, and on a phone it is the shape most likely to
@@ -2100,30 +2127,50 @@ h2.anchor {
   overscroll-behavior: contain;
 }
 
+.chain-menu {
+  border-radius: var(--u-radius-lg);
+  box-shadow: var(--u-shadow-lg);
+  min-width: min(15rem, calc(100vw - 1rem));
+  padding: var(--u-space-2);
+}
+
 .chain-option {
   align-items: center;
+  border-radius: var(--u-radius-md);
   column-gap: var(--u-space-3);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  row-gap: 2px;
-  white-space: normal;
+  grid-template-columns: 28px minmax(0, 1fr) auto 16px;
+  min-height: var(--u-touch-target);
+  padding: var(--u-space-2) var(--u-space-3);
+  white-space: nowrap;
 
-  @media (pointer: coarse), (max-width: 991.98px) {
-    min-height: var(--u-touch-target);
-    padding-block: var(--u-space-2);
+  &.active,
+  &:active {
+    background: var(--u-surface-selected);
+    color: var(--u-text-primary);
   }
+}
+
+.chain-option-logo {
+  border-radius: 50%;
+  display: block;
+  height: 28px;
+  width: 28px;
 }
 
 .chain-option-title {
   font-weight: var(--u-weight-semibold);
-  // The chain name and its ticker are one label and must not be broken across
-  // two lines. The detail line beneath is the part allowed to wrap.
-  white-space: nowrap;
 }
 
-.chain-option-detail {
+.chain-option-ticker {
+  color: var(--u-text-muted);
+  font-family: var(--u-font-data);
   font-size: var(--u-text-xs);
-  line-height: 1.3;
+}
+
+.chain-option-check {
+  color: var(--u-brand);
+  grid-column: 4;
 }
 
 @media (min-width: 720px) {
@@ -2141,5 +2188,101 @@ h2.anchor {
   .site-search {
     flex-basis: 100%;
     order: 5;
+  }
+}
+
+// Windows High Contrast and other forced palettes drop every background and
+// box-shadow, which is how active tabs, chosen pills and block cubes were told
+// apart. In a forced palette the state moves to a system-colour border so it
+// survives whatever colours the visitor has chosen.
+@media (forced-colors: active) {
+  .primary-nav .nav-item.active > a,
+  .nav .nav-link.active,
+  .nav-pills .nav-link.active,
+  .btn-group .btn.active,
+  .btn-check:checked + .btn,
+  [aria-selected="true"],
+  [aria-current="page"],
+  [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .nav .nav-link,
+  .nav-pills .nav-link,
+  .btn {
+    border: 1px solid ButtonText;
+  }
+
+  .bitcoin-block,
+  .mempool-block {
+    border: 1px solid CanvasText;
+  }
+
+  .bitcoin-block.blink-bg {
+    border: 3px solid Highlight;
+  }
+}
+
+/* Facts as tiles on phones (design baseline): label above value in a
+   two-column grid, the first fact spanning the width. Shared by the block
+   and transaction pages. Important where Bootstrap's striped rows and the
+   pages' own cell rules would otherwise win. */
+@media (max-width: 767.98px) {
+  table.u-facts {
+    margin-bottom: 0.75rem;
+
+    tbody {
+      display: grid;
+      gap: 0.5rem;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    tbody tr {
+      background: var(--u-surface-raised) !important;
+      border: 1px solid var(--u-border);
+      border-radius: var(--u-radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      justify-content: center;
+      min-width: 0;
+      padding: 0.625rem 0.75rem;
+    }
+
+    tbody tr:first-child {
+      align-items: center;
+      flex-direction: row;
+      grid-column: 1 / -1;
+      justify-content: space-between;
+    }
+
+    tbody td {
+      background: transparent !important;
+      border: 0;
+      padding: 0 !important;
+      text-align: left !important;
+      width: auto !important;
+    }
+
+    tbody td:first-child:not([colspan]) {
+      color: var(--u-text-secondary);
+      font-size: var(--u-text-xs);
+      font-weight: var(--u-weight-semibold);
+    }
+
+    tbody td:last-child:not([colspan]) {
+      color: var(--u-text-primary);
+      font-size: var(--u-text-base);
+      font-weight: var(--u-weight-semibold);
+      overflow-wrap: anywhere;
+    }
+
+    tbody tr:has(> td[colspan]) {
+      grid-column: 1 / -1;
+    }
   }
 }

@@ -5,36 +5,36 @@ const template = readFileSync(
   new URL('./chain-dashboard.component.html', import.meta.url),
   'utf8'
 );
-const chainPageStyles = readFileSync(
-  new URL('../_chain-page.scss', import.meta.url),
-  'utf8'
-);
 
 describe('chain dashboard template', () => {
-  it('places the block timeline before a degraded-chain explanation', () => {
-    const statusRail = template.indexOf('class="status-rail"');
+  it('opens with the chain logo and name, then the block timeline', () => {
+    const hero = template.indexOf('class="cd-hero"');
     const timeline = template.indexOf('class="panel timeline-panel"');
-    const notReady = template.indexOf('class="not-ready"');
 
-    expect(statusRail).toBeGreaterThan(-1);
-    expect(timeline).toBeGreaterThan(statusRail);
-    expect(notReady).toBeGreaterThan(timeline);
+    expect(hero).toBeGreaterThan(-1);
+    expect(template).toContain("'/resources/universe/chains/' + chain + '.png'");
+    expect(timeline).toBeGreaterThan(hero);
   });
 
-  it('allows the degraded-chain explanation to fill the dashboard width', () => {
-    expect(chainPageStyles).not.toMatch(
-      /\.not-ready\s*\{[\s\S]*?max-width:\s*var\(--u-width-prose\)/
-    );
-  });
-});
-
-describe('chain dashboard subsystem readings', () => {
-  it('renders subsystem chips from the evaluated verdict with their reasons and a stale notice', () => {
-    const subsystem = template.slice(template.indexOf('class="panel subsystems"'));
-    expect(subsystem).toContain('subsystem.stateLabel');
-    expect(subsystem).toContain('subsystem.reasons');
-    expect(subsystem).toContain('<details class="reasons"');
-    expect(template).toContain('vm.viewStale');
+  it('closes with a wallet tracker band and labels protocols with logos', () => {
+    expect(template).toContain('class="cd-closing"');
+    expect(template).toContain('<app-track-address');
+    expect(template).toContain('protocolLogo(');
   });
 
+  it('keeps indexer and subsystem diagnostics off the page', () => {
+    // Failures are logged and shown on the system status page, never as
+    // banners or status rails on a chain dashboard.
+    for (const marker of [
+      'class="status-rail"',
+      'class="status-details"',
+      'class="not-ready"',
+      'class="panel subsystems"',
+      'app-chain-health-details',
+      'vm.viewStale',
+      'protocol.reasons',
+    ]) {
+      expect(template).not.toContain(marker);
+    }
+  });
 });

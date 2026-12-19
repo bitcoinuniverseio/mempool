@@ -4,10 +4,14 @@
 
   <!-- Pool overview -->
   <div *ngIf="poolStats$ | async as poolStats; else loadingMain">
-    <div style="display:flex" class="mb-3">
-      <img width="50" height="50" src="{{ poolStats['logo'] }}" [alt]="poolStats.pool.name + ' mining pool logo'"
-        appImageFallback class="mr-3">
-      <h1 class="m-0 pt-1 pt-md-0">{{ poolStats.pool.name }}</h1>
+    <div class="pool-head mb-3">
+      <img width="56" height="56" src="{{ poolStats['logo'] }}" [alt]="poolStats.pool.name + ' mining pool logo'"
+        appImageFallback class="pool-logo">
+      <h1 class="m-0">{{ poolStats.pool.name }}</h1>
+      <span class="pool-share" *ngIf="poolStats.blockShare?.['1w'] != null">
+        <b>{{ formatNumber(100 * poolStats.blockShare['1w'], this.locale, '1.0-0') }}%</b>
+        <span i18n="mining.pool.share-week">of blocks this week</span>
+      </span>
     </div>
 
     <div class="box pool-details">
@@ -16,23 +20,6 @@
         <div class="col-lg-6">
           <table class="table table-borderless table-striped taller" style="table-layout: fixed;">
             <tbody>
-
-              <!-- Regexes desktop -->
-              <tr *ngIf="!isMobile()" class="taller-row">
-                <td class="label" i18n="mining.tags">Tags</td>
-                <td *ngIf="poolStats.pool.regexes.length else nodata" style="vertical-align: middle">
-                  <div class="scrollable">{{ poolStats.pool.regexes }}</div>
-                </td>
-              </tr>
-              <!-- Regexes mobile -->
-              <tr *ngIf="isMobile()">
-                <td colspan=2>
-                  <span class="label" i18n="mining.tags">Tags</span>
-                  <div *ngIf="poolStats.pool.regexes.length else nodatamobile" class="overflow-auto">
-                    {{ poolStats.pool.regexes }}
-                  </div>
-                </td>
-              </tr>
 
               <!-- Addresses desktop -->
               <tr *ngIf="!isMobile()" class="taller-row">
@@ -431,23 +418,6 @@
         <div class="col-lg-6">
           <table class="table table-borderless table-striped taller" style="table-layout: fixed;">
             <tbody>
-
-              <!-- Regexes desktop -->
-              <tr *ngIf="!isMobile()" class="taller-row">
-                <td class="label" i18n="mining.tags">Tags</td>
-                <td style="vertical-align: middle">
-                  <div class="skeleton-loader"></div>
-                </td>
-              </tr>
-              <!-- Regexes mobile -->
-              <tr *ngIf="isMobile()">
-                <td colspan=2>
-                  <span class="label" i18n="mining.tags">Tags</span>
-                  <div class="overflow-auto">
-                    <div class="skeleton-loader"></div>
-                  </div>
-                </td>
-              </tr>
 
               <!-- Addresses desktop -->
               <tr *ngIf="!isMobile()" class="taller-row">

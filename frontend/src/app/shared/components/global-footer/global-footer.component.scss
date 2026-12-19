@@ -61,10 +61,37 @@ footer {
 // --- Settings --------------------------------------------------------------
 
 .footer-settings {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--u-space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: var(--u-space-4);
+  max-width: 320px;
+
+  > * {
+    min-width: 0;
+  }
+
+  // The time zone carries the longest label, so it gets the whole row and is
+  // never cut off mid-word.
+  > app-timezone-selector {
+    grid-column: 1 / -1;
+    order: 5;
+  }
+
+  > app-theme-selector {
+    order: 4;
+  }
+
+  ::ng-deep .selector-field,
+  ::ng-deep .text-small {
+    width: 100%;
+  }
+
+  ::ng-deep select.custom-select {
+    box-sizing: border-box;
+    max-width: 100%;
+    width: 100%;
+  }
 }
 
 // The desktop-sized select widths made the five footer preferences look like
@@ -85,21 +112,12 @@ footer {
   .footer-settings {
     display: grid;
     gap: var(--u-space-2);
-    grid-template-areas:
-      'language currency timezone'
-      'amount theme .';
-    grid-template-columns: minmax(5.5rem, 1.15fr) minmax(3.75rem, 0.8fr) minmax(6.5rem, 1.2fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: var(--u-space-3);
 
     > * {
       min-width: 0;
     }
-
-    > :nth-child(1) { grid-area: language; }
-    > :nth-child(2) { grid-area: currency; }
-    > :nth-child(3) { grid-area: timezone; }
-    > :nth-child(4) { grid-area: amount; }
-    > :nth-child(5) { grid-area: theme; }
 
     ::ng-deep .selector-field,
     ::ng-deep .text-small {
@@ -172,8 +190,13 @@ footer {
 // --- Build line ------------------------------------------------------------
 
 .footer-build {
+  align-items: center;
   border-top: 1px solid var(--u-divider);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-2) var(--u-space-5);
   grid-column: 1 / -1;
+  justify-content: space-between;
   padding-top: var(--u-space-4);
 
   p {
@@ -184,10 +207,86 @@ footer {
 
   a {
     color: var(--u-text-secondary);
-    font-family: var(--u-font-data);
 
     &:hover {
       color: var(--u-brand);
     }
+  }
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-4);
+}
+
+.footer-version a {
+  font-family: var(--u-font-data);
+}
+
+// --- Preferences and phone density ------------------------------------------
+// Five selects used to sit open under the logo on every phone, which doubled
+// the footer's height for settings most people set once. They now fold under
+// one "Preferences" row on small screens and start open on desktop.
+
+.footer-prefs {
+  margin-top: var(--u-space-3);
+
+  > summary {
+    align-items: center;
+    border: 1px solid var(--u-border);
+    border-radius: 999px;
+    color: var(--u-text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: var(--u-text-sm);
+    gap: var(--u-space-2);
+    list-style: none;
+    min-height: var(--u-touch-target);
+    padding: 0 var(--u-space-3);
+    transition: border-color 0.15s ease, color 0.15s ease;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      border-color: var(--u-brand);
+      color: var(--u-text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] > summary {
+    color: var(--u-text-primary);
+  }
+
+  .footer-settings {
+    margin-top: var(--u-space-3);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .footer-links {
+    gap: var(--u-space-3) var(--u-space-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .links {
+    p {
+      margin: 0;
+    }
+
+    a {
+      min-height: var(--u-touch-target);
+    }
+  }
+
+  .category {
+    margin-bottom: var(--u-space-1);
   }
 }

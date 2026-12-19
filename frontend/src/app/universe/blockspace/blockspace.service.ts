@@ -77,7 +77,7 @@ export class BlockspaceApiService {
       startWith(this.stateService.network), map(() => this.stateService.network || 'mainnet'), distinctUntilChanged(),
       switchMap(() => defer(load).pipe(
         map(data => ({ kind: 'ready' as const, data })),
-        catchError(() => of({ kind: 'error' as const, error: 'Blockspace observations are unavailable for the selected network.' })),
+        catchError(() => of({ kind: 'error' as const, error: 'Not available right now.' })),
         startWith({ kind: 'loading' as const }),
       )),
     ));

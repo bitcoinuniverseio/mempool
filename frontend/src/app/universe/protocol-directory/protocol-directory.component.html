@@ -1,81 +1,55 @@
 <div class="container-xl protocol-directory" *ngIf="vm$ | async as vm">
-  <h1 i18n="universe.protocols.title">Protocols</h1>
-  <!-- The network named here is the one the registry request was addressed to. -->
-  <p class="chain-note" i18n="universe.protocols.chain-note">Showing {{ networkLabel(vm.network) }} protocols. Protocols on other chains appear on their own network views.</p>
+  <div class="dir-head">
+    <h1 i18n="universe.protocols.title">Protocols</h1>
+    <div class="status-filter-bar" role="group" aria-label="Filter protocols by availability" *ngIf="!vm.loading && !vm.error">
+      <button type="button" class="filter-pill" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">
+        All <span class="pill-count">{{ vm.totalCount }}</span>
+      </button>
+      <button type="button" class="filter-pill" [class.active]="statusFilter === 'readable'" (click)="setStatusFilter('readable')">
+        <span class="dot dot-live" aria-hidden="true"></span> Live <span class="pill-count">{{ vm.liveCount ?? '–' }}</span>
+      </button>
+      <button type="button" class="filter-pill" [class.active]="statusFilter === 'unavailable'" (click)="setStatusFilter('unavailable')">
+        <span class="dot dot-idle" aria-hidden="true"></span> Not live yet <span class="pill-count">{{ (vm.totalCount || 0) - (vm.liveCount || 0) }}</span>
+      </button>
+      <button type="button" class="refresh-btn" (click)="onRetry()" aria-label="Check again" title="Check again">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+      </button>
+    </div>
+  </div>
 
   <ng-container *ngIf="!vm.loading; else loadingSkeleton">
     <div *ngIf="vm.error" class="registry-unavailable" role="alert">
-      <h2 i18n="universe.protocols.unavailable">Protocol registry unavailable</h2>
-      <p i18n="universe.protocols.unavailable-detail">The protocol registry could not be loaded, so nothing below can be listed.</p>
-      <button type="button" class="btn btn-sm btn-primary" (click)="onRetry()" i18n="universe.protocols.retry">Retry</button>
+      <p i18n="universe.protocols.unavailable-short">Not available right now.</p>
+      <button type="button" class="btn btn-sm btn-primary" (click)="onRetry()" i18n="universe.protocols.retry">Try again</button>
     </div>
 
     <ng-container *ngIf="!vm.error">
-      <p *ngIf="vm.sourcesByAuthority !== null; else statusUnknown" class="registry-summary" role="status" i18n="universe.protocols.live-count">
+      <p class="sr-only" role="status" *ngIf="vm.sourcesByAuthority !== null" i18n="universe.protocols.live-count">
         {{ vm.liveCount }} of {{ vm.totalCount }} Bitcoin protocols can be read right now.
       </p>
-      <p *ngIf="vm.sourcesByAuthority !== null && vm.liveCount < vm.totalCount" class="registry-summary">
-        <button type="button" class="btn btn-sm btn-outline-primary" (click)="onRetry()" i18n="universe.protocols.check-again">Check again</button>
-      </p>
-      <ng-template #statusUnknown>
-        <p class="registry-summary" role="status" i18n="universe.protocols.status-unknown">Current status is unavailable for {{ vm.totalCount }} Bitcoin protocols.</p>
-      </ng-template>
 
-      <section *ngFor="let group of vm.groups; trackBy: trackByGroup" class="family-group">
+      <section *ngFor="let group of filteredGroups(vm); trackBy: trackByGroup" class="family-group">
         <h2>{{ group.label }}</h2>
-        <ul class="protocol-list">
-          <li *ngFor="let protocol of group.protocols; trackBy: trackByProtocol" class="protocol-row">
-            <div class="protocol-name">
-              <app-protocol-badge [protocol]="protocol"></app-protocol-badge>
-              <a class="display-name" [routerLink]="[protocol.id]">{{ protocol.displayName }}</a>
-            </div>
-            <div class="protocol-state">
-              <!--
-                Availability first and on its own line: what this protocol can
-                answer for now. The registry capability follows as a qualifier,
-                never as the headline.
-              -->
-              <span
-                class="state-chip state-chip-primary"
-                [ngClass]="availabilityClass(availability(protocol, vm.sourcesByAuthority))"
-              >{{ availabilityLabel(availability(protocol, vm.sourcesByAuthority)) }}</span>
-              <span class="state-chip chip-neutral">{{ capabilityLabel(protocol) }}</span>
-              <span
-                class="state-chip"
-                [ngClass]="coverageKnown(protocol, vm.registry, vm.network) ? 'chip-neutral' : 'chip-unknown'"
-              >{{ coverageLabel(protocol, vm.registry, vm.network) }}</span>
-            </div>
-            <details class="protocol-evidence" *ngIf="registryCoverageLabel(protocol) as declaration">
-              <summary i18n="universe.protocols.evidence">History details</summary>
-              <p>{{ declaration }}</p>
-            </details>
-            <p class="protocol-evidence" *ngIf="sourceFor(protocol, vm.sourcesByAuthority) as source">
-              <span *ngIf="sourceDetail(source) as detail">{{ detail }}</span>
-              <span class="checked-at" *ngIf="checkedAtSeconds(source) as checked">
-                <ng-container i18n="universe.protocols.checked">Checked</ng-container>&nbsp;<app-time kind="since" [time]="checked"></app-time>
+        <ul class="protocol-grid">
+          <li *ngFor="let protocol of group.protocols; trackBy: trackByProtocol">
+            <a class="protocol-tile" [class.is-soon]="isSoon(protocol, vm.sourcesByAuthority)" [routerLink]="[protocol.id]"
+              [attr.title]="sourceDetail(sourceFor(protocol, vm.sourcesByAuthority)) || availabilityLabel(availability(protocol, vm.sourcesByAuthority))">
+              <span class="tile-mark" aria-hidden="true" [ngClass]="logoFor(protocol) ? 'tile-' + logoFor(protocol).tile : 'monogram'">
+                <img *ngIf="logoFor(protocol) as logo" [src]="logo.src" alt="" width="30" height="30" loading="lazy" decoding="async">
+                <ng-container *ngIf="!logoFor(protocol)">{{ monogram(protocol) }}</ng-container>
               </span>
-              <span class="checked-at" *ngIf="lastGoodSeconds(source) as lastGood">
-                <ng-container i18n="universe.protocols.last-good">Last good</ng-container>&nbsp;<app-time kind="since" [time]="lastGood"></app-time>
+              <span class="tile-body">
+                <span class="tile-name">{{ protocol.displayName }}</span>
+                <span class="tile-state" [ngClass]="availabilityClass(availability(protocol, vm.sourcesByAuthority))">
+                  <span class="dot" aria-hidden="true"></span>{{ availabilityLabel(availability(protocol, vm.sourcesByAuthority)) }}
+                </span>
               </span>
-            </p>
+            </a>
           </li>
         </ul>
       </section>
 
-      <p *ngIf="!vm.groups?.length" class="no-protocols" i18n="universe.protocols.none">The registry contains no {{ networkLabel(vm.network) }} protocols.</p>
-
-      <p *ngIf="vm.sourcesByAuthority === null" class="chain-note" role="status">
-        <ng-container i18n="universe.protocols.sources-unavailable">Retry to check which protocols are available.</ng-container>
-        <button type="button" class="btn btn-sm btn-primary ml-2" (click)="onRetry()" i18n="universe.protocols.retry">Retry</button>
-      </p>
-
-      <p *ngIf="vm.otherChainCount" class="chain-note">
-        {{ vm.otherChainCount }} <ng-container i18n="universe.protocols.other-chains">protocol(s) on other chains are not listed here.</ng-container>
-      </p>
-
-      <p class="registry-version">
-        <span i18n="universe.protocols.registry-version">Registry version</span>: {{ vm.registryVersion }}
-      </p>
+      <p *ngIf="!vm.groups?.length" class="no-protocols" i18n="universe.protocols.none">No protocols to show.</p>
     </ng-container>
   </ng-container>
 
@@ -86,6 +60,6 @@
         <div class="skeleton-loader"></div>
       </div>
     </div>
-    <span class="sr-only" i18n="universe.protocols.loading">Loading protocol registry</span>
+    <span class="sr-only" i18n="universe.protocols.loading">Loading…</span>
   </ng-template>
 </div>

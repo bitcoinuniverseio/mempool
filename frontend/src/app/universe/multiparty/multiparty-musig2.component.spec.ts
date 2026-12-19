@@ -35,11 +35,11 @@ describe('public MuSig2 transcript presentation', () => {
   it('shows key-only scope without certifying a complete signing session', () => {
     const { view } = setup(partial);
     view.componentInstance.verifySession(); view.detectChanges();
-    expect(view.nativeElement.textContent).toContain('Key aggregation verified. Session incomplete.');
+    expect(view.nativeElement.textContent).toContain('Keys combined. Session incomplete.');
     expect(view.nativeElement.textContent).toContain(partial.aggregate_public_key);
     expect(view.nativeElement.textContent).toContain('2 participants');
-    expect(view.nativeElement.textContent).not.toContain('Public transcript verified');
-    expect(view.nativeElement.textContent).not.toContain('Taproot Output Key');
+    expect(view.nativeElement.textContent).not.toContain('Session verified');
+    expect(view.nativeElement.textContent).not.toContain('Taproot output key');
   });
 
   it('preserves participant order and submits the complete optional public transcript', () => {
@@ -57,7 +57,7 @@ describe('public MuSig2 transcript presentation', () => {
       public_nonces: component.publicNoncesText.split('\n'), partial_signatures: component.partialSignaturesText.split('\n'),
       final_signature: complete.final_signature,
     }));
-    expect(view.nativeElement.textContent).toContain('Public transcript verified');
+    expect(view.nativeElement.textContent).toContain('Session verified');
   });
 
   it('passes repeated participant keys to the BIP327 engine instead of inventing a uniqueness rule', () => {
@@ -71,8 +71,8 @@ describe('public MuSig2 transcript presentation', () => {
   it('clears an earlier success and displays a rejected transcript without a fabricated aggregate', () => {
     const { view } = setup({ status: 400, error: { errors: ['Participant 1 partial signature is invalid.'] } }, true);
     view.componentInstance.verifySession(); view.detectChanges();
-    expect(view.nativeElement.querySelector('[role="alert"]').textContent).toContain('Participant 1 partial signature is invalid.');
-    expect(view.nativeElement.textContent).not.toContain('Public transcript verified');
+    expect(view.nativeElement.querySelector('[role="alert"]').textContent).toContain('Check your inputs.');
+    expect(view.nativeElement.textContent).not.toContain('Session verified');
     expect(view.componentInstance.report).toBeNull();
   });
 
@@ -81,7 +81,7 @@ describe('public MuSig2 transcript presentation', () => {
       const { view } = setup(result);
       view.componentInstance.verifySession(); view.detectChanges();
       expect(view.componentInstance.report).toBeNull();
-      expect(view.nativeElement.querySelector('[role="alert"]').textContent).toContain('did not establish');
+      expect(view.nativeElement.querySelector('[role="alert"]').textContent).toContain('Could not verify');
     });
 
   it('cancels an old request when public data changes and clears its verdict', () => {

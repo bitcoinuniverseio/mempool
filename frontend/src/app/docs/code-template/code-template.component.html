@@ -1,5 +1,5 @@
 <div class="code">
-  <ul ngbNav #navCodeTemplate="ngbNav" class="nav-tabs code-tab" role="tablist">
+  <ul ngbNav #navCodeTemplate="ngbNav" class="nav-tabs code-tab" role="tablist" data-scroll-region>
     <li ngbNavItem *ngIf="code.codeTemplate.curl && method !== 'websocket'" role="presentation">
       <a ngbNavLink (click)="adjustContainerHeight( $event )" role="tab">cURL</a>
       <ng-template ngbNavContent>

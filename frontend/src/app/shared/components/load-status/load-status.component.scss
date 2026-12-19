@@ -71,3 +71,33 @@
     color: var(--u-state-partial);
   }
 }
+
+// A failed or empty panel: one picture, one short line, one action.
+.load-status-icon {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--u-surface-sunken);
+  color: var(--u-text-secondary);
+}
+
+.load-status-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--u-border-strong);
+  border-radius: var(--u-radius-pill);
+  background: var(--u-surface-raised);
+  color: var(--u-text-primary);
+  font-weight: 600;
+  transition: border-color 150ms ease, transform 150ms ease;
+
+  svg { width: 16px; height: 16px; }
+
+  &:hover { border-color: var(--u-brand); }
+  &:active { transform: scale(0.97); }
+  &:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
+}

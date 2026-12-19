@@ -1,8 +1,7 @@
 
 .selector-field {
   font-size: var(--u-text-xs);
-  overflow-x: hidden;
-  text-align: center;
+  text-align: left;
 
-  select { width: 116px; }
+  select { width: 100%; }
 }

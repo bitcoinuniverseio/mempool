@@ -19,33 +19,50 @@
 .blockchain-wrapper {
   position: relative;
 
+  // Sits in the 24px gap above the strip, clear of the block heights, so it
+  // never covers a block's numbers. The button stays 44px for touch; the
+  // circle drawn inside it is 34px.
   .reset-scroll {
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 50px;
+    top: -24px;
+    transform: none;
     z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 5px;
+    background-clip: content-box;
+    border: 0;
+    outline: 1px solid var(--u-border, rgba(127, 127, 127, 0.3));
+    outline-offset: -5px;
+    border-radius: 50%;
+    background: var(--u-surface-raised, var(--bg));
+    color: var(--u-text-primary, inherit);
+    font-size: 16px;
     cursor: pointer;
-    opacity: 0.8;
-    transition: opacity 500ms;
-    background: radial-gradient(var(--bg) 0%, transparent 50%);
+    transition: opacity 300ms, transform 150ms;
 
     &:hover {
-      opacity: 1;
-      transition: opacity 300ms;
+      color: var(--u-brand, inherit);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-focus-ring, currentColor);
+      outline-offset: -3px;
     }
 
     &.hidden {
       opacity: 0;
       cursor: inherit;
       pointer-events: none;
-      transition: opacity 500ms;
     }
   }
 
   &.time-ltr .reset-scroll{
     right: 10px;
-    transform: translateY(-50%) rotateZ(180deg);
+    transform: rotateZ(180deg);
   }
 
   &.time-rtl .reset-scroll {
@@ -211,5 +228,12 @@ body {
   87.5%, 99.9% {
     margin-top: 18vw;
     margin-left: 58%;
+  }
+}
+
+/* Phones: no block strip on pages that already show their block. */
+@media (max-width: 767.98px) {
+  .blockchain-wrapper.strip-hidden-on-phone {
+    display: none;
   }
 }

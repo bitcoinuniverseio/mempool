@@ -17,12 +17,12 @@ describe('timestamp readback rendering and lifecycle',()=>{
   const value={anchors:[{calendar_id:'calendar',block_height:1,block_hash:'ab'.repeat(32),merkle_root:'cd'.repeat(32),leaf_count:1,anchored_at:'2026-01-01'}],coverage:{record_limit:500,records_examined:500,complete:false}};
   TestBed.configureTestingModule({providers:[provideRouter([]),{provide:OpenTimestampsApiService,useValue:{getAnchorPage$:()=>of(value),watch:(request:()=>any)=>of({value,loading:false,error:null})}}]});
   const view=TestBed.createComponent(OpenTimestampsBatchesComponent);view.detectChanges();const text=view.nativeElement.textContent;
-  expect(text).toContain('Partial coverage; counts are lower bounds.');expect(text).toContain('Bitcoin header Merkle root');
+  expect(text).toContain('Showing recent records only.');expect(text).toContain('Merkle root');
  });
  it('renders unknown current count separately from historical stored anchors',()=>{
   const value={bitcoin_confirmed_proofs:null,stored_anchored_proofs:501,active_chain_coverage:{record_limit:500,records_examined:500,complete:false},active_calendars:[],recent_anchors:[],network:'mainnet',calendars_configured:true};
   TestBed.configureTestingModule({providers:[provideRouter([]),{provide:OpenTimestampsApiService,useValue:{getOverview$:()=>of(value),watch:()=>of({value,loading:false,error:null})}}]});
-  const view=TestBed.createComponent(OpenTimestampsOverviewComponent);view.detectChanges();expect(view.nativeElement.textContent).toContain('Unknown');expect(view.nativeElement.textContent).toContain('Historical stored anchors: 501');
+  const view=TestBed.createComponent(OpenTimestampsOverviewComponent);view.detectChanges();expect(view.nativeElement.textContent).toContain('Unknown');expect(view.nativeElement.textContent).not.toContain('Historical stored anchors');
  });
  it('clears the old result immediately on network switch and cancels on destroy',()=>{
   const networkChanged$=new Subject<string>();const state={network:'',networkChanged$,env:{ROOT_NETWORK:'mainnet'}};

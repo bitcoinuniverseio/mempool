@@ -9,57 +9,48 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
 @Component({
   selector: 'app-conformance-evidence',
   standalone: true,
-  styles: ['nav { gap: 1rem; }'],
   imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   template: ` <section class="container-xl py-4">
     <h1>{{ title }}</h1>
-    <p>
-      Bounded local engine evidence. Parsing success is not consensus validity; a completed campaign is not full
-      conformance certification.
-    </p>
-    <nav class="d-flex flex-wrap gap-3 mb-4" aria-label="Conformance pages">
-      <a *ngFor="let link of links" [routerLink]="link.path | relativeUrl">{{ link.label }}</a>
+    <nav class="nav nav-pills gap-2 mb-4" aria-label="Consensus test pages">
+      <a *ngFor="let link of links" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="link.path | relativeUrl">{{ link.label }}</a>
     </nav>
-    <p role="status" *ngIf="loading">Loading authenticated evidence…</p>
-    <p class="alert alert-warning" role="alert" *ngIf="error">{{ error }}</p>
+    <p role="status" *ngIf="loading">Loading…</p>
+    <p class="text-muted" role="status" *ngIf="error">{{ error }}</p>
     <ng-container *ngIf="value">
       <ng-container *ngIf="mode === 'overview' || mode === 'differential' || mode === 'corpora'">
         <p>{{ value.scope }}</p>
         <p>
-          Runner availability: <strong>{{ value.availability }}</strong>
+          Status: <strong>{{ value.availability }}</strong>
         </p>
         <dl class="row">
-          <dt class="col-sm-6">Measured input cases</dt>
+          <dt class="col-sm-6">Inputs tested</dt>
           <dd class="col-sm-6">{{ value.total_differential_cases }}</dd>
-          <dt class="col-sm-6">Measured implementations</dt>
+          <dt class="col-sm-6">Nodes tested</dt>
           <dd class="col-sm-6">{{ value.total_implementations_evaluated }}</dd>
-          <dt class="col-sm-6">Observed library or policy differences</dt>
+          <dt class="col-sm-6">Differences found</dt>
           <dd class="col-sm-6">{{ value.divergences_classified_count }}</dd>
-          <dt class="col-sm-6">Authenticated machine-proved artifacts</dt>
+          <dt class="col-sm-6">Proofs</dt>
           <dd class="col-sm-6">{{ value.machine_proved_formal_theorems_count }}</dd>
         </dl>
-        <h2 class="h4">Pinned engines</h2>
-        <p *ngIf="!value.implementations?.length">No verified engine configuration is available.</p>
+        <h2 class="h4">Nodes</h2>
+        <p *ngIf="!value.implementations?.length">No nodes yet.</p>
         <ul>
           <li *ngFor="let engine of value.implementations">
             {{ engine.name }} {{ engine.version }}: {{ engine.health_status
-            }}<small class="d-block text-break">Executable or source digest: {{ engine.build_hash }}</small>
+            }}<small class="d-block text-break">Build: {{ engine.build_hash }}</small>
           </li>
         </ul>
-        <h2 class="h4">Executable bounded corpus targets</h2>
+        <h2 class="h4">What gets tested</h2>
         <ul>
           <li *ngFor="let t of value.targets">
             <strong>{{ t.name }}</strong
             >: {{ t.description }}
           </li>
         </ul>
-        <p>
-          Corpus inputs and measured outcomes are retained with each case. Branch coverage and automatic minimization
-          have not been measured.
-        </p>
         <form class="card card-body mb-4" (ngSubmit)="runCampaign()">
-          <h2 class="h4">Run an authorized local campaign</h2>
-          <label for="conformance-target">Target</label
+          <h2 class="h4">Run a test</h2>
+          <label for="conformance-target">What to test</label
           ><select
             id="conformance-target"
             class="form-control mb-2"
@@ -68,7 +59,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
             (ngModelChange)="invalidateResult()"
           >
             <option *ngFor="let t of value.targets" [value]="t.target_id">{{ t.name }}</option></select
-          ><label for="conformance-seed">Nonnegative integer seed</label
+          ><label for="conformance-seed">Seed (whole number)</label
           ><input
             id="conformance-seed"
             class="form-control mb-2"
@@ -78,7 +69,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
             name="seed"
             [(ngModel)]="seed"
             (ngModelChange)="invalidateResult()"
-          /><label for="conformance-token">Operator execution token</label
+          /><label for="conformance-token">Access token</label
           ><input
             id="conformance-token"
             class="form-control mb-2"
@@ -89,25 +80,23 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
             (ngModelChange)="invalidateResult()"
           />
           <p class="small">
-            Use only your authorized operator token on a trusted local runner. It stays in page memory and is cleared on
-            navigation or backend changes. Execution may create and mine an isolated regtest chain; no production chain
-            is used.
+            For operators only. The token is never saved.
           </p>
           <button id="conformance-run" class="btn btn-primary" [disabled]="busy || !token">
-            {{ busy ? 'Executing bounded corpus…' : 'Run bounded campaign' }}
+            {{ busy ? 'Running…' : 'Run test' }}
           </button>
         </form>
-        <h2 class="h4">Remaining acceptance</h2>
+        <h2 class="h4">Still to do</h2>
         <ul>
           <li *ngFor="let item of value.unsupported_acceptance">{{ item }}</li>
         </ul>
       </ng-container>
       <ng-container *ngIf="mode === 'cases'"
-        ><p *ngIf="!value.cases?.length">No authenticated measured cases are available.</p>
+        ><p *ngIf="!value.cases?.length">No cases yet.</p>
         <ul>
           <li *ngFor="let c of value.cases">
             <a [routerLink]="['/labs/consensus/case' | relativeUrl, c.case_id]">{{ c.title }}</a>:
-            {{ c.has_difference ? 'Observed difference' : 'No difference in measured outputs' }}; {{ c.target }}
+            {{ c.has_difference ? 'Difference found' : 'No difference' }}; {{ c.target }}
           </li>
         </ul></ng-container
       >
@@ -116,10 +105,9 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
         <p class="text-break">Case: {{ value.case_id }}</p>
         <p>{{ value.scope }}</p>
         <p>
-          Classification: {{ value.mismatch_class }}. Severity: {{ value.severity }}. Automatic minimization:
-          {{ value.minimization_performed ? 'performed' : 'not performed' }}.
+          Type: {{ value.mismatch_class }}. Severity: {{ value.severity }}.
         </p>
-        <label for="conformance-case-hex">Recorded input hex</label
+        <label for="conformance-case-hex">Input (hex)</label
         ><textarea
           id="conformance-case-hex"
           class="form-control font-monospace"
@@ -127,18 +115,18 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
           readonly
           [value]="value.input_hex_sample"
         ></textarea>
-        <h3 class="h5 mt-3">Measured engine outcomes</h3>
+        <h3 class="h5 mt-3">Results by node</h3>
         <div *ngFor="let o of value.implementation_outcomes" class="card card-body mb-2">
           <strong>{{ o.implementation_id }}: {{ o.status }}</strong
           ><span>{{ o.execution_time_ms | number: '1.2-3' }} ms ({{ o.timing_scope }})</span
           ><code class="text-break">{{ o | json }}</code>
         </div>
-        <h3 class="h5">Independent vector expectations</h3>
+        <h3 class="h5">Expected results</h3>
         <p *ngFor="let e of value.expectations">
           {{ e.implementation_id }} expected {{ e.expected }}, observed {{ e.actual }}:
           {{ e.passed ? 'matched' : 'FAILED' }}
         </p>
-        <label for="conformance-token">Operator execution token</label
+        <label for="conformance-token">Access token</label
         ><input
           id="conformance-token"
           class="form-control mb-2"
@@ -147,13 +135,13 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
           [(ngModel)]="token"
           (ngModelChange)="invalidateResult()"
         /><button id="conformance-replay" class="btn btn-primary" (click)="replay()" [disabled]="busy || !token">
-          {{ busy ? 'Replaying recorded input…' : 'Replay actual engines' }}
+          {{ busy ? 'Replaying…' : 'Replay case' }}
         </button></ng-container
       >
       <ng-container *ngIf="mode === 'formal'"
         ><p>{{ value.availability }}</p>
         <p *ngIf="!value.formal_artifacts?.length">
-          No authenticated machine-checked proof is available from this runner.
+          No proofs yet.
         </p>
         <article *ngFor="let artifact of value.formal_artifacts">
           <h2 class="h4">{{ artifact.title }}</h2>
@@ -162,11 +150,10 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
         </article></ng-container
       >
       <ng-container *ngIf="mode === 'specifications'"
-        ><p>BIP references are specifications, not evidence that this runner formally proved them.</p>
-        <ul>
+        ><p>Links to the written rules.</p>
+        <ul class="spec-links">
           <li *ngFor="let bip of [141, 340, 341, 342]">
-            <a [href]="'https://github.com/bitcoin/bips/blob/master/bip-' + bip + '.mediawiki'">BIP {{ bip }}</a>: no
-            machine-proof claim from this runner.
+            <a [href]="'https://github.com/bitcoin/bips/blob/master/bip-' + bip + '.mediawiki'">BIP {{ bip }}</a>
           </li>
         </ul></ng-container
       >
@@ -176,22 +163,26 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
         {{
           mode === 'case'
             ? result.reproduced
-              ? 'Recorded outcomes reproduced'
-              : 'Replay outcomes differ'
-            : 'Campaign ' + result.status
+              ? 'Same result'
+              : 'Different result'
+            : 'Test ' + result.status
         }}
       </h2>
       <p>{{ result.scope }}</p>
       <p *ngIf="mode !== 'case'">
-        {{ result.total_inputs_evaluated }} inputs executed; {{ result.divergences_found }} observed differences;
-        {{ result.expectation_failures }} failed vector expectations.
+        {{ result.total_inputs_evaluated }} inputs, {{ result.divergences_found }} differences,
+        {{ result.expectation_failures }} failures.
       </p>
       <a *ngIf="mode !== 'case'" [routerLink]="'/labs/consensus/cases' | relativeUrl"
-        >Inspect measured cases and replay</a
+        >View cases</a
       >
       <pre class="text-wrap text-break">{{ result | json }}</pre>
     </article>
   </section>`,
+  styles: [`
+    /* Stacked list links sit close together; keep a full touch target each. */
+    .spec-links a { align-items: center; display: inline-flex; min-height: var(--u-touch-target); }
+  `],
 })
 export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
   @Input() mode = 'overview';
@@ -208,22 +199,22 @@ export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
   private generation = 0;
   links = [
     { label: 'Overview', path: '/labs/consensus/conformance' },
-    { label: 'Differential campaigns', path: '/labs/consensus/differential' },
-    { label: 'Measured cases', path: '/labs/consensus/cases' },
-    { label: 'Formal proofs', path: '/labs/consensus/formal' },
-    { label: 'BIP references', path: '/labs/consensus/specifications' },
-    { label: 'Corpora', path: '/labs/consensus/corpora' },
+    { label: 'Node diffs', path: '/labs/consensus/differential' },
+    { label: 'Cases', path: '/labs/consensus/cases' },
+    { label: 'Proofs', path: '/labs/consensus/formal' },
+    { label: 'Specs', path: '/labs/consensus/specifications' },
+    { label: 'Inputs', path: '/labs/consensus/corpora' },
   ];
   get title() {
     return (
       {
-        overview: 'Consensus conformance evidence',
-        differential: 'Bounded differential campaigns',
-        corpora: 'Measured corpora and seed inputs',
-        cases: 'Authenticated execution cases',
-        case: 'Recorded case and replay',
-        formal: 'Formal proof evidence',
-        specifications: 'BIP specification references',
+        overview: 'Consensus tests',
+        differential: 'Node differences',
+        corpora: 'Test inputs',
+        cases: 'Test cases',
+        case: 'Test case',
+        formal: 'Proofs',
+        specifications: 'Specifications',
       } as any
     )[this.mode];
   }
@@ -239,7 +230,7 @@ export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
           this.reset();
           const id = params.get('caseId');
           if (this.mode === 'case' && !id)
-            return of({ loading: false, value: null, error: 'This address does not name a case.' });
+            return of({ loading: false, value: null, error: 'Case not found.' });
           return this.api.watch$(
             this.mode === 'case'
               ? '/cases/' + encodeURIComponent(id ?? '')
@@ -273,7 +264,7 @@ export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
   }
   runCampaign() {
     if (!Number.isSafeInteger(this.seed) || this.seed < 0) {
-      this.error = 'Enter a nonnegative safe integer seed.';
+      this.error = 'Enter a whole number of 0 or more.';
       return;
     }
     if (!this.token || this.busy) return;
@@ -300,8 +291,8 @@ export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
         this.busy = false;
         this.error =
           e?.status === 403
-            ? 'Operator token rejected.'
-            : (e?.error?.error ?? 'Execution failed; no completed result is claimed.');
+            ? 'Access token rejected.'
+            : 'Could not run this check.';
         this.cdr.markForCheck();
       },
     });

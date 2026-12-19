@@ -166,7 +166,7 @@ describe('Chain timeline reading', () => {
       8,
       NOW
     );
-    expect(reading!.orderingDisclosure).toContain('randomized');
+    expect(reading!.orderingDisclosure).toContain('random');
   });
 
   it('returns null when neither side has anything to draw', () => {

@@ -44,21 +44,34 @@ function firstString(record: Record<string, unknown>, keys: readonly string[]): 
 export function readActivityRows(
   records: readonly Record<string, unknown>[],
 ): ProtocolActivityRow[] {
-  return records.map((record) => {
+  const mapped = records.map((record, index) => {
     const named = new Set([...IDENTITY_KEYS, ...KIND_KEYS, ...TXID_KEYS, ...HEIGHT_KEYS]);
     let unnamedFields = 0;
     for (const key of Object.keys(record)) {
       if (!named.has(key)) {unnamedFields += 1;}
     }
+    const heightAtomic = firstString(record, HEIGHT_KEYS);
+    const heightKey = heightAtomic && /^\d+$/.test(heightAtomic) ? BigInt(heightAtomic) : null;
     return {
-      id: firstString(record, IDENTITY_KEYS),
-      kind: firstString(record, KIND_KEYS),
-      txid: firstString(record, TXID_KEYS),
-      heightAtomic: firstString(record, HEIGHT_KEYS),
-      unnamedFields,
-      record,
+      index,
+      heightKey,
+      row: {
+        id: firstString(record, IDENTITY_KEYS),
+        kind: firstString(record, KIND_KEYS),
+        txid: firstString(record, TXID_KEYS),
+        heightAtomic,
+        unnamedFields,
+        record,
+      },
     };
   });
+  mapped.sort((a, b) => {
+    if (a.heightKey !== null && b.heightKey !== null && a.heightKey !== b.heightKey) {
+      return a.heightKey > b.heightKey ? -1 : 1;
+    }
+    return a.index - b.index;
+  });
+  return mapped.map((entry) => entry.row);
 }
 
 /**
@@ -83,16 +96,16 @@ export function activitySummary(
         parts.push(`${invalidations} invalidation${invalidations === 1 ? '' : 's'}`);
       }
       if (parts.length === 0) {
-        return 'The authority answered: no activity in this page of its feed.';
+        return 'No recent activity.';
       }
-      return `The authority answered: ${parts.join(', ')} in this page of its feed.`;
+      return `Latest: ${parts.join(', ')}.`;
     }
     case 'unconfigured':
       return page.degradedReason
-        ?? 'No authority for this protocol is configured in this deployment, so its activity is not shown.';
+        ?? 'Activity is not available for this protocol yet.';
     case 'unavailable':
       return page.degradedReason
-        ?? 'The authority could not answer, so its activity is not shown.';
+        ?? 'Activity is not available right now.';
     case 'unsupported':
       return page.degradedReason ?? 'This protocol has no activity feed this explorer reads yet.';
   }
@@ -148,20 +161,20 @@ export function objectsSummary(
   if (page.state === 'served' && page.ordexJournal) {
     const total = page.ordexJournal.totalVisible;
     return total === 1
-      ? `This deployment's Ordex journal answered: ${totalItems} of 1 imported order.`
-      : `This deployment's Ordex journal answered: ${totalItems} of ${total} imported orders.`;
+      ? `${totalItems} of 1 order.`
+      : `${totalItems} of ${total} orders.`;
   }
   switch (page.state) {
     case 'served':
       return totalItems === 1
-        ? 'The authority answered: 1 object in this page of its collection.'
-        : `The authority answered: ${totalItems} objects in this page of its collection.`;
+        ? '1 item.'
+        : `${totalItems} items.`;
     case 'unconfigured':
       return page.degradedReason
-        ?? 'No authority for this protocol is configured in this deployment, so its objects are not shown.';
+        ?? 'Items are not available for this protocol yet.';
     case 'unavailable':
       return page.degradedReason
-        ?? 'The authority could not answer, so its objects are not shown.';
+        ?? 'Items are not available right now.';
     case 'unsupported':
       return page.degradedReason ?? 'This protocol has no objects route this explorer reads yet.';
   }

@@ -1,0 +1,151 @@
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { Transaction } from '@interfaces/electrs.interface';
+
+export type ActivityDirection = 'in' | 'out' | 'self';
+
+export interface ActivityRow {
+  readonly txid: string;
+  readonly direction: ActivityDirection;
+  /** Net change for the address, in satoshis. */
+  readonly delta: number;
+  readonly confirmed: boolean;
+  /** Unix seconds; null while the transaction is waiting. */
+  readonly time: number | null;
+  readonly height: number | null;
+}
+
+/** Net effect of one transaction on one address: what it received minus what it spent. */
+export function toActivityRow(tx: Transaction, address: string): ActivityRow {
+  let spent = 0;
+  let received = 0;
+  for (const vin of tx.vin || []) {
+    if (vin.prevout?.scriptpubkey_address === address) {
+      spent += vin.prevout.value || 0;
+    }
+  }
+  for (const vout of tx.vout || []) {
+    if (vout.scriptpubkey_address === address) {
+      received += vout.value || 0;
+    }
+  }
+  const delta = received - spent;
+  const direction: ActivityDirection = delta > 0 ? 'in' : delta < 0 ? 'out' : 'self';
+  return {
+    txid: tx.txid,
+    direction,
+    delta,
+    confirmed: !!tx.status?.confirmed,
+    time: tx.status?.block_time ?? null,
+    height: tx.status?.block_height ?? null,
+  };
+}
+
+/** "5 min ago", "3 h ago", "2 days ago", or a date for anything older than a month. */
+export function relativeTime(unixSeconds: number | null, nowMs: number = Date.now()): string {
+  if (!unixSeconds) {
+    return 'Waiting';
+  }
+  const mins = Math.max(0, Math.round((nowMs / 1000 - unixSeconds) / 60));
+  if (mins < 1) {
+    return 'Just now';
+  }
+  if (mins < 60) {
+    return `${mins} min ago`;
+  }
+  const hours = Math.round(mins / 60);
+  if (hours < 24) {
+    return `${hours} h ago`;
+  }
+  const days = Math.round(hours / 24);
+  if (days < 31) {
+    return days === 1 ? '1 day ago' : `${days} days ago`;
+  }
+  return new Date(unixSeconds * 1000).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+/**
+ * Compact activity feed for an address: one row per transaction with direction,
+ * net amount, time and status. The full inputs and outputs view stays one tap away.
+ */
+@Component({
+  selector: 'app-universe-address-activity',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ol class="activity" *ngIf="rows.length; else emptyState" aria-label="Activity">
+      <li *ngFor="let row of rows; trackBy: trackByTxid">
+        <a class="activity-row" [routerLink]="[txBase, row.txid]">
+          <span class="activity-icon" [attr.data-dir]="row.direction" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <ng-container [ngSwitch]="row.direction">
+                <path *ngSwitchCase="'in'" d="M12 5v14M6 13l6 6 6-6"/>
+                <path *ngSwitchCase="'out'" d="M12 19V5M6 11l6-6 6 6"/>
+                <path *ngSwitchDefault d="M4 9h14l-4-4M20 15H6l4 4"/>
+              </ng-container>
+            </svg>
+          </span>
+          <span class="activity-main">
+            <span class="activity-label">{{ label(row) }}</span>
+            <span class="activity-time">{{ when(row) }}</span>
+          </span>
+          <span class="activity-side">
+            <span class="activity-amount" [attr.data-dir]="row.direction">{{ amount(row) }} <small>BTC</small></span>
+            <span class="activity-status" *ngIf="!row.confirmed">Pending</span>
+          </span>
+        </a>
+      </li>
+    </ol>
+    <ng-template #emptyState>
+      <p class="activity-empty" *ngIf="!loading">No activity yet.</p>
+    </ng-template>
+    <div class="activity-more" *ngIf="rows.length && canLoadMore">
+      <button type="button" class="activity-more-btn" (click)="more.emit()" [disabled]="loading">
+        {{ loading ? 'Loading…' : 'Show more' }}
+      </button>
+    </div>
+  `,
+  styleUrls: ['./address-activity.component.scss'],
+})
+export class AddressActivityComponent {
+  @Input() set transactions(txs: Transaction[] | null | undefined) {
+    this.txs = txs || [];
+    this.recompute();
+  }
+  @Input() set address(addr: string | null | undefined) {
+    this.addr = addr || '';
+    this.recompute();
+  }
+  @Input() txBase = '/tx';
+  @Input() loading = false;
+  @Input() canLoadMore = true;
+  @Output() more = new EventEmitter<void>();
+
+  rows: ActivityRow[] = [];
+  private txs: Transaction[] = [];
+  private addr = '';
+
+  private recompute(): void {
+    this.rows = this.addr ? this.txs.map((tx) => toActivityRow(tx, this.addr)) : [];
+  }
+
+  label(row: ActivityRow): string {
+    return row.direction === 'in' ? 'Received' : row.direction === 'out' ? 'Sent' : 'Moved';
+  }
+
+  when(row: ActivityRow): string {
+    return row.confirmed ? relativeTime(row.time) : 'Waiting for a block';
+  }
+
+  amount(row: ActivityRow): string {
+    const btc = Math.abs(row.delta) / 1e8;
+    const text = btc.toLocaleString('en', { minimumFractionDigits: 0, maximumFractionDigits: 8 });
+    return row.delta > 0 ? `+${text}` : row.delta < 0 ? `−${text}` : text;
+  }
+
+  trackByTxid(_: number, row: ActivityRow): string {
+    return row.txid;
+  }
+}

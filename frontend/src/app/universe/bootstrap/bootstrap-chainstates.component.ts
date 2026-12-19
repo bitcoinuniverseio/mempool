@@ -26,15 +26,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Dual-Chainstate Synchronization Observatory</h1>
+          <h1 class="m-0">Node sync progress</h1>
           <span class="badge bg-secondary" *ngIf="nodes.length > 0">
-            {{ nodes.length }} Connected Nodes
+            {{ nodes.length }} nodes
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Live monitoring of Bitcoin Core nodes running dual chainstates:
-          snapshot chainstate (tip sync) vs background chainstate (historical
-          IBD).
+          Nodes that started from a snapshot and are checking history behind it.
         </p>
 
         <nav
@@ -51,27 +49,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a
             class="nav-link"
             [routerLink]="'/node/bootstrap/verify' | relativeUrl"
-            >Integrity Verifier</a
+            >Check</a
           >
           <a
             class="nav-link"
             [routerLink]="'/node/bootstrap/planner' | relativeUrl"
-            >Bootstrap Planner</a
+            >Plan</a
           >
           <a
             class="nav-link active"
             [routerLink]="'/node/bootstrap/chainstates' | relativeUrl"
-            >Dual Chainstates</a
+            >Sync</a
           >
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading node chainstate telemetry...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -104,7 +102,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </p>
             <div class="my-3">
               <div class="d-flex justify-content-between small text-muted mb-1">
-                <span>Core Estimated Verification Progress</span>
+                <span>Sync progress</span>
                 <span class="fw-bold font-monospace"
                   >{{ n.sync_percent.toFixed(1) }}%</span
                 >
@@ -120,7 +118,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="row g-2 mb-3">
               <div class="col-6">
                 <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Background IBD Height</div>
+                  <div class="text-muted small">History checked to</div>
                   <div class="fw-bold font-monospace">
                     {{
                       n.background_ibd_height === null
@@ -132,7 +130,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               </div>
               <div class="col-6">
                 <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Active Chainstate Tip</div>
+                  <div class="text-muted small">Tip</div>
                   <div class="fw-bold font-monospace">#{{ n.tip_height }}</div>
                 </div>
               </div>
@@ -140,16 +138,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
             <div class="p-2 border rounded bg-body mb-3">
               <div class="text-muted small">
-                Estimated Background Validation Completion
+                Time to finish
               </div>
               <div class="small font-monospace fw-bold">Not measured</div>
             </div>
 
-            <div class="alert alert-info py-2 px-3 small m-0 mt-auto">
-              Once background IBD reaches the snapshot block height, Bitcoin
-              Core confirms the state hashes match and gracefully decommissions
-              the background chainstate.
-            </div>
+            
           </div>
         </div>
       </div>
@@ -163,8 +157,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         border-radius: 0.375rem;
       }
       .nav-link.active {
-        background-color: var(--bs-primary);
-        color: #fff;
+        background-color: var(--u-brand);
+        color: var(--u-brand-contrast);
       }
     `,
   ],
@@ -194,8 +188,7 @@ export class BootstrapChainstatesComponent implements OnInit, OnDestroy {
                 catchError((err) => {
                   this.nodes = [];
                   this.error =
-                    err?.error?.error ||
-                    'Owned chainstate evidence unavailable';
+                    'Not available right now.';
                   return of(null);
                 })
               )
@@ -211,7 +204,7 @@ export class BootstrapChainstatesComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         },
         error: (err) => {
-          this.error = err.message || 'Failed to load node chainstates';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cdr.markForCheck();
         },

@@ -148,11 +148,9 @@
     width: 25%;
   }
   .table-cell-satoshis {
-    display: none;
+    display: table-cell;
     text-align: right;
-    @media (min-width: 576px) {
-      display: table-cell;
-    }
+    white-space: nowrap;
     @media (min-width: 768px) {
       display: none;
     }
@@ -196,29 +194,35 @@
   .table-cell-height {
     width: 15%;
   }
+  .table-cell-pool {
+    width: 38%;
+    max-width: 0;
+  }
   .table-cell-mined {
-    width: 35%;
+    width: 27%;
     text-align: left;
+    color: var(--u-text-secondary);
   }
   .table-cell-transaction-count {
-    display: none;
     text-align: right;
     width: 20%;
-    display: table-cell;
+    font-variant-numeric: tabular-nums;
   }
-  .table-cell-size {
-    display: none;
-    text-align: center;
-    width: 30%;
-    @media (min-width: 485px) {
-      display: table-cell;
-    }
-    @media (min-width: 768px) {
-      display: none;
-    }
-    @media (min-width: 992px) {
-      display: table-cell;
-    }
+  .pool-cell {
+    align-items: center;
+    color: var(--u-text-primary);
+    display: inline-flex;
+    gap: 8px;
+    max-width: 100%;
+    text-decoration: none;
+
+    img { border-radius: 5px; flex: none; }
+    span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    &:hover, &:focus-visible { color: var(--u-brand); }
+  }
+  @media (max-width: 479px) {
+    .table-cell-mined { display: none; }
+    .table-cell-pool { width: 50%; }
   }
 }
 
@@ -509,10 +513,20 @@
   @media (min-width: 992px) {
     gap: var(--u-space-5);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "fees fees"
+      "feat feat"
+      "rbf recent";
 
-    // The Lens is the tallest thing here and the reason to come back, so it
-    // holds a column rather than being cropped into a row.
-    .panel-lens { grid-row: span 2; }
+    // Fees lead, the feature band follows, then the two six-row tables.
+    .panel-fees { grid-area: fees; }
+    .panel-features { grid-area: feat; }
+    .panel-lens { grid-area: lens; }
+    .panel-difficulty { grid-area: diff; }
+    .panel-protocols { grid-area: proto; }
+    .panel-replacements { grid-area: rbf; }
+    .panel-recent { grid-area: recent; }
+    .panel-flow { grid-area: flow; }
   }
 }
 
@@ -520,6 +534,7 @@
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
   border-radius: var(--u-radius-lg);
+  box-shadow: var(--u-shadow-sm);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -542,6 +557,21 @@
   display: flex;
   flex-wrap: wrap;
   margin-bottom: var(--u-space-3);
+}
+
+// A two-colour key for the arrivals chart, read at a glance.
+.panel-legend {
+  align-items: center;
+  color: var(--u-text-muted);
+  display: inline-flex;
+  flex-wrap: wrap;
+  font-size: var(--u-text-xs);
+  gap: 6px 8px;
+  margin-left: auto;
+
+  .legend-dot { border-radius: 50%; display: inline-block; height: 8px; width: 8px; }
+  .legend-dot.ok { background: var(--u-chart-4); }
+  .legend-dot.busy { background: var(--u-chart-1); margin-left: 6px; }
 }
 
 .panel-title {
@@ -659,6 +689,15 @@
 // inside its own panel keeps every figure at full size and keeps the page
 // itself from scrolling sideways.
 
+// Every cell centres on the row, so a link sized for a thumb never pushes its
+// neighbours out of line.
+.table-scroll .table {
+  th,
+  td {
+    vertical-align: middle;
+  }
+}
+
 .table-scroll {
   margin: 0 calc(-1 * var(--u-space-4));
   overflow-x: auto;
@@ -677,6 +716,10 @@
 }
 
 @media (max-width: 575px) {
+  .table-scroll > .latest-transactions .table-cell-txid {
+    width: 40%;
+  }
+
   .table-scroll > .lastest-replacements-table {
     min-width: 0;
 
@@ -785,11 +828,43 @@
 // Difficulty's difficulty and halving switch. Two links separated by a pipe at
 // 8px is not a control; this makes the choice visible and reachable.
 .panel-difficulty {
+  position: relative;
+
+  // The widget's own phone rules pad its title and body by 18px, which beat
+  // the panel reset and pushed this one heading in from every other card.
+  ::ng-deep .main-title,
+  ::ng-deep .card-wrapper .card-body {
+    padding: 0;
+  }
+
+  // Title and the difficulty or halving switch share one row, like the
+  // "See all" link on the other panels, instead of a lone grey pill above.
+  ::ng-deep .main-title {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    padding-right: 150px;
+
+    @media (pointer: coarse), (max-width: 991.98px) {
+      min-height: var(--u-touch-target);
+    }
+  }
+
   ::ng-deep .widget-toggler {
     display: flex;
-    gap: var(--u-space-2);
+    gap: var(--u-space-1);
     justify-content: flex-end;
-    position: static;
+    padding: 0;
+    position: absolute;
+    right: var(--u-space-4);
+    top: var(--u-space-4);
+
+    @media (min-width: 768px) {
+      right: var(--u-space-5);
+      top: var(--u-space-5);
+    }
+
+    span { display: none; }
 
     .toggler-option {
       align-items: center;
@@ -815,5 +890,176 @@
         color: var(--u-text-primary);
       }
     }
+  }
+}
+
+// A txid link is inline by default, so the truncate inside it measured itself
+// against its own text (509px) instead of the 136px cell and the tail was
+// clipped with no ellipsis on phones. A block link gives it a width to fit.
+.latest-transactions,
+.lastest-replacements-table {
+  .table-cell-txid > a {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+}
+
+// Block size: the figure first, the fill as a slim meter beneath it. A full
+// pink slab with an 8px caption under it read as an error bar.
+.lastest-blocks-table .table-cell-size .progress {
+  background: var(--u-surface-inset);
+  border-radius: var(--u-radius-pill);
+  height: 6px;
+  margin-bottom: 0 !important;
+  margin-top: 20px;
+  max-width: 160px;
+  overflow: visible;
+  position: relative;
+
+  .progress-bar {
+    border-radius: var(--u-radius-pill);
+  }
+
+  .progress-text {
+    color: var(--u-text-secondary);
+    font-size: var(--u-text-xs);
+    font-variant-numeric: tabular-nums;
+    left: 0;
+    line-height: 1;
+    position: absolute;
+    text-align: left;
+    top: -16px;
+    width: auto;
+  }
+}
+
+// Closing call to action: one promise, two choices.
+.closing-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 1140px;
+  margin: 1.5rem auto 2.5rem;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  border-radius: 20px;
+  border: 1px solid var(--u-border);
+  background:
+    radial-gradient(70% 120% at 50% 0%, color-mix(in srgb, var(--u-brand) 16%, transparent), transparent 70%),
+    var(--u-surface-raised);
+  box-shadow: var(--u-shadow-md);
+
+  h2 {
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--u-text-primary);
+  }
+
+  p {
+    margin: 0;
+    color: var(--u-text-secondary);
+  }
+}
+
+.closing-logos {
+  display: flex;
+
+  img {
+    border-radius: 50%;
+    border: 3px solid var(--u-surface-raised);
+    box-shadow: var(--u-shadow-md);
+    transition: transform 200ms ease;
+
+    + img {
+      margin-left: -10px;
+    }
+  }
+
+  &:hover img {
+    transform: translateY(-3px);
+  }
+}
+
+.closing-track { margin-top: 1rem; }
+
+.closing-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.75rem;
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  counter-reset: step;
+
+  li {
+    align-items: center;
+    color: var(--u-text-primary);
+    display: inline-flex;
+    font-size: var(--u-text-sm);
+    font-weight: 600;
+    gap: 0.5rem;
+    position: relative;
+  }
+
+  li + li::before {
+    content: "";
+    position: absolute;
+    left: -1.35rem;
+    top: 50%;
+    width: 0.9rem;
+    border-top: 2px dotted var(--u-border-strong);
+  }
+
+  .step-ico {
+    align-items: center;
+    background: var(--u-brand-subtle);
+    border-radius: 50%;
+    color: var(--u-brand);
+    display: inline-flex;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+  }
+}
+
+.closing-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+}
+
+@media (max-width: 575.98px) {
+  .closing-steps {
+    flex-direction: column;
+    align-items: flex-start;
+    li + li::before { display: none; }
+  }
+}
+
+.closing-agents {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: inline-flex;
+  font-size: var(--u-text-sm);
+  font-weight: 600;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  text-decoration: none;
+
+  &:hover { color: var(--u-brand); text-decoration: none; }
+  &:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; border-radius: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closing-logos img {
+    transition: none;
   }
 }

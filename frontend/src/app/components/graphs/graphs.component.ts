@@ -30,4 +30,8 @@ export class GraphsComponent implements OnInit {
 
     handleDemoRedirect(this.route, this.router);
   }
+
+  isLightningRouteDisabled(): boolean {
+    return !this.stateService.networkSupportsLightning() && this.router.url.includes('/graphs/lightning');
+  }
 }

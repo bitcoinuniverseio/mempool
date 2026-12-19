@@ -8,7 +8,7 @@
  * network request, and the wizard never fakes progress or data.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Address, NETWORK } from '@scure/btc-signer';
 import { sha256 } from '@scure/btc-signer/utils';
@@ -25,6 +25,7 @@ import {
   classifyExtendedKey,
 } from '../shared/derivation';
 import type { LocalAccount, LocalPortfolio, ScriptKind } from '../stores/portfolio-model';
+import { foundCopy } from './found-copy';
 import { importCsv, importJson, type ImportEntry } from '../workspace/workspace-import';
 
 type EntryChoice =
@@ -61,59 +62,86 @@ function addressContext(address: string): { chain: string; network: string } | n
         } @else {
           <h1 i18n="@@universe.portfolio.onboarding.title">Create your portfolio</h1>
           <p class="soft" i18n="@@universe.portfolio.onboarding.copy">
-            Everything private stays in this browser, encrypted. Watch-only: seed phrases and
-            private keys are never accepted.
+            Encrypted in this browser. Never asks for seed phrases or private keys.
           </p>
+          <ol class="stepper" aria-label="Progress">
+            @for (label of stepLabels; track label; let i = $index) {
+              <li [class.done]="i < stepIndex()" [class.current]="i === stepIndex()" [attr.aria-current]="i === stepIndex() ? 'step' : null">
+                <span class="dot">{{ i + 1 }}</span><span class="label">{{ label }}</span>
+              </li>
+            }
+          </ol>
         }
       </header>
 
       @switch (step()) {
         @case ('choose') {
           <section class="choices" aria-label="Entry choices">
-            <button type="button" [disabled]="preparingManual()" (click)="choose('address')">
+            @if (hasUniverseExtension()) {
+              <button type="button" [disabled]="preparingManual() || importingExtension()" (click)="importFromUniverseWallet()">
+                <strong>Import from Universe Wallet Extension (Read-only)</strong>
+                <span>Reads public addresses only. Explorer never requests signing or private keys.</span>
+              </button>
+            }
+            <button type="button" class="choice featured" [disabled]="preparingManual()" (click)="choose('address')">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg></span>
               <strong i18n="@@universe.portfolio.onboarding.from-address">Create from one address</strong>
-              <span i18n="@@universe.portfolio.onboarding.from-address-copy">Track one public address with labels and history.</span>
+              <span i18n="@@universe.portfolio.onboarding.from-address-copy">Paste an address. See its balance and history.</span>
+              <em class="badge" i18n="@@universe.portfolio.onboarding.recommended">Easiest</em>
             </button>
-            <button type="button" [disabled]="preparingManual()" (click)="choose('watch-only')">
+            <button type="button" class="choice" [disabled]="preparingManual()" (click)="choose('watch-only')">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg></span>
               <strong i18n="@@universe.portfolio.onboarding.watch-only">Add a Bitcoin watch-only wallet</strong>
-              <span i18n="@@universe.portfolio.onboarding.watch-only-copy">Derive addresses from an xpub, ypub, zpub, or descriptor. The key never leaves this browser.</span>
+              <span i18n="@@universe.portfolio.onboarding.watch-only-copy">Paste the public key from your wallet app. Finds every address.</span>
             </button>
-            <button type="button" [disabled]="preparingManual()" (click)="choose('list')">
+            <button type="button" class="choice" [disabled]="preparingManual()" (click)="choose('list')">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M4 6h2v2H4V6Zm4 0h12v2H8V6Zm-4 5h2v2H4v-2Zm4 0h12v2H8v-2Zm-4 5h2v2H4v-2Zm4 0h12v2H8v-2Z"/></svg></span>
               <strong i18n="@@universe.portfolio.onboarding.list">Import an address list</strong>
-              <span i18n="@@universe.portfolio.onboarding.list-copy">Paste one public address per line.</span>
+              <span i18n="@@universe.portfolio.onboarding.list-copy">Paste one address per line.</span>
             </button>
-            <button type="button" [disabled]="preparingManual()" (click)="choose('manual')">
-              <strong i18n="@@universe.portfolio.onboarding.manual">Create a manual-only portfolio</strong>
-              <span i18n="@@universe.portfolio.onboarding.manual-copy">Keep explicit, user-entered positions. Clearly separated from chain facts.</span>
-            </button>
-            <button type="button" [disabled]="preparingManual()" (click)="choose('ephemeral')">
-              <strong i18n="@@universe.portfolio.onboarding.ephemeral">Open one address without saving</strong>
-              <span i18n="@@universe.portfolio.onboarding.ephemeral-copy">No vault, no record, no history.</span>
-            </button>
+            <details class="more-ways">
+              <summary i18n="@@universe.portfolio.onboarding.more-ways">More ways</summary>
+              <div class="more-grid">
+                <button type="button" class="choice" [disabled]="preparingManual()" (click)="choose('manual')">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 17.2V21h3.8l11-11-3.8-3.8-11 11ZM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8L20.7 7Z"/></svg></span>
+                  <strong i18n="@@universe.portfolio.onboarding.manual">Create a manual-only portfolio</strong>
+                  <span i18n="@@universe.portfolio.onboarding.manual-copy">Type in amounts yourself.</span>
+                </button>
+                <button type="button" class="choice" [disabled]="preparingManual()" (click)="choose('ephemeral')">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span>
+                  <strong i18n="@@universe.portfolio.onboarding.ephemeral">Open one address without saving</strong>
+                  <span i18n="@@universe.portfolio.onboarding.ephemeral-copy">Nothing is saved.</span>
+                </button>
+                <button type="button" class="choice" [disabled]="preparingManual()" (click)="openRestore()">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M5 20h14v-2H5v2Zm7-16-5 5h3v6h4V9h3l-5-5Z"/></svg></span>
+                  <strong i18n="@@universe.portfolio.onboarding.restore">Restore a backup</strong>
+                  <span i18n="@@universe.portfolio.onboarding.restore-copy">Open a .universe-portfolio file.</span>
+                </button>
+              </div>
+            </details>
           </section>
           @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
           @if (preparingManual()) { <p class="soft" role="status" i18n="@@universe.portfolio.onboarding.manual-preparing">Preparing your manual portfolio…</p> }
         }
         @case ('vault') {
           <section class="panel">
-            <h2 i18n="@@universe.portfolio.onboarding.vault-title">Protect your portfolio</h2>
+            <h2 i18n="@@universe.portfolio.onboarding.vault-title">Pick a passphrase</h2>
             <p class="soft" i18n="@@universe.portfolio.onboarding.vault-copy">
-              Choose a passphrase. It derives the encryption key in this browser and is never stored
-              or sent. Losing it means losing local access to these definitions - the blockchain is untouched.
+              It locks your portfolio on this device. We never see it and cannot reset it.
             </p>
-            <label>
+            <label for="vault-passphrase">
               <span i18n="@@universe.portfolio.onboarding.passphrase">Passphrase</span>
-              <input #passInput type="password" autocomplete="new-password" required minlength="8" />
+              <input id="vault-passphrase" #passInput type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8" />
             </label>
-            <label>
+            <label for="vault-passphrase-repeat">
               <span i18n="@@universe.portfolio.onboarding.passphrase-repeat">Repeat passphrase</span>
-              <input #repeatInput type="password" autocomplete="new-password" required />
+              <input id="vault-passphrase-repeat" #repeatInput type="password" autocomplete="new-password" placeholder="Repeat passphrase" required />
             </label>
             @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
             <div class="actions">
               <button type="button" class="primary" [disabled]="creatingVault()" (click)="createVault(passInput.value, repeatInput.value)">
-                @if (creatingVault()) { <span i18n="@@universe.portfolio.onboarding.vault-creating">Creating encrypted vault…</span> }
-                @else { <span i18n="@@universe.portfolio.onboarding.vault-create">Create encrypted vault</span> }
+                @if (creatingVault()) { <span i18n="@@universe.portfolio.onboarding.vault-creating">Locking…</span> }
+                @else { <span i18n="@@universe.portfolio.onboarding.vault-create">Lock and continue</span> }
               </button>
               <button type="button" [disabled]="creatingVault()" (click)="step.set('choose')" i18n="@@universe.portfolio.onboarding.back">Back</button>
             </div>
@@ -158,18 +186,18 @@ function addressContext(address: string): { chain: string; network: string } | n
               </select>
               <p class="soft">Select the exact source network. Test-family public key encoding does not distinguish Testnet, Signet and Testnet4.</p>
             }
-            <label>
+            <label for="onboarding-material">
               <span>{{ inputLabel() }}</span>
               @if (stepChoice() === 'watch-only') {
-                <textarea [disabled]="saving()" #materialInput rows="3" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
+                <textarea id="onboarding-material" [disabled]="saving()" #materialInput rows="3" placeholder="xpub..., ypub..., zpub..., or output descriptor" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
               } @else {
-                <textarea #materialInput rows="4" (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
+                <textarea id="onboarding-material" #materialInput rows="4" [value]="prefilledMaterial()" placeholder="bc1q..., 1..., 3..., D..., or t1..." (input)="validateMaterial(materialInput.value, materialInput)"></textarea>
               }
             </label>
             @if (rejection(); as message) { <p class="error" role="alert">{{ message }}</p> }
             @if (validation(); as validation) { <p class="ok">{{ validation }}</p> }
             <p class="soft" i18n="@@universe.portfolio.onboarding.input-note">
-              Detection runs locally before anything is sent or stored. Rejected input is discarded immediately.
+              Checked on this device. Never paste seed words or private keys.
             </p>
             <div class="actions">
               <button type="button" class="primary" [disabled]="!valid() || saving()" (click)="save()">
@@ -198,22 +226,76 @@ function addressContext(address: string): { chain: string; network: string } | n
     `
       .wrap { max-width: 560px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 16px; }
       .choices { display: flex; flex-direction: column; gap: 10px; }
-      .choices button, .panel { text-align: left; padding: 16px; border-radius: 12px; border: 1px solid var(--u-separator, rgba(0,0,0,0.1)); background: var(--u-surface, #fff); cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-height: 44px; }
-      .choices button strong { font-size: 14.5px; }
-      .choices button span { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
+      .choices button.choice {
+        display: grid; grid-template-columns: 40px 1fr auto; grid-template-rows: auto auto;
+        column-gap: 14px; row-gap: 2px; align-items: center; padding: 14px 16px;
+        transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+      }
+      .choices button.choice:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+      .choices button.choice .ico {
+        grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+        background: rgba(247,147,26,.14); color: #f7931a;
+      }
+      .choice strong { grid-column: 2; }
+      .choice > span:not(.ico) { grid-column: 2; }
+      .choice .badge {
+        grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-size: 11px; font-weight: 700;
+        padding: 3px 10px; border-radius: 999px; background: var(--u-brand); color: var(--u-brand-contrast);
+      }
+      .choice.featured { border-color: var(--u-brand); }
+      .more-ways > summary {
+        cursor: pointer; color: var(--u-text-secondary); font-size: 14px; padding: 10px 4px; min-height: 44px;
+        display: flex; align-items: center; gap: 8px; list-style: none;
+      }
+      .more-ways > summary::-webkit-details-marker { display: none; }
+      .more-ways > summary::after {
+        content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+        transform: rotate(45deg) translateY(-2px); transition: transform .15s ease;
+      }
+      .more-ways[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+      .more-ways > summary:hover { color: var(--u-text-primary); }
+      .more-grid { display: flex; flex-direction: column; gap: 10px; }
+      .stepper { list-style: none; display: flex; gap: 6px; padding: 0; margin: 14px 0 0; flex-wrap: wrap; }
+      .stepper li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--u-text-muted); }
+      .stepper li + li::before { content: ''; width: 18px; height: 1px; background: var(--u-border-strong); margin-right: 2px; }
+      .stepper .dot {
+        width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700;
+        border: 1px solid var(--u-border-strong); color: var(--u-text-secondary);
+      }
+      .stepper li.current { color: var(--u-text-primary); font-weight: 600; }
+      .stepper li.current .dot { background: var(--u-brand); border-color: var(--u-brand); color: var(--u-brand-contrast); }
+      .stepper li.done .dot { background: var(--u-state-proven-surface, rgba(28,124,49,.12)); border-color: transparent; color: var(--u-state-proven, #1c7c31); }
+      @media (prefers-reduced-motion: reduce) { .choices button.choice { transition: none; transform: none !important; } }
+      .choices button, .choices a.choice-link, .panel {
+        text-align: left; padding: 16px; border-radius: 12px;
+        border: 1px solid var(--u-border);
+        background: var(--u-surface-raised);
+        color: var(--u-text-primary);
+        text-decoration: none;
+        cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-height: 44px;
+      }
+      .choices button:hover, .choices a.choice-link:hover { border-color: var(--u-brand); }
+      .choices button strong, .choices a.choice-link strong { font-size: 14.5px; color: var(--u-text-primary); }
+      .choices button span, .choices a.choice-link span { font-size: 12.5px; color: var(--u-text-muted); }
       .panel { cursor: default; }
-      h1 { margin: 0; font-size: 20px; }
-      h2 { margin: 0 0 8px; font-size: 16px; }
-      label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; }
-      input, textarea, select { padding: 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.16)); font: inherit; }
+      h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.01em; color: var(--u-text-primary); }
+      h2 { margin: 0 0 8px; font-size: 16px; color: var(--u-text-primary); }
+      label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; color: var(--u-text-primary); }
+      input, textarea, select {
+        padding: 10px; border-radius: 8px;
+        border: 1px solid var(--u-border-strong);
+        background: var(--u-surface-page);
+        color: var(--u-text-primary);
+        font: inherit;
+      }
       textarea { font-family: monospace; font-size: 12.5px; }
-      .actions { display: flex; gap: 10px; margin-top: 8px; }
-      button.primary, button { border-radius: 9px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); background: transparent; padding: 10px 16px; min-height: 44px; cursor: pointer; }
-      button.primary { background: var(--u-brand, #c40059); color: #fff; border: none; font-weight: 600; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+      button.primary, button { border-radius: 9px; border: 1px solid var(--u-border-strong); background: var(--u-surface-raised); color: var(--u-text-primary); padding: 10px 16px; min-height: 44px; cursor: pointer; }
+      button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; font-weight: 600; }
       button:disabled { opacity: 0.5; cursor: not-allowed; }
-      .error { color: #a02020; font-size: 13px; }
-      .ok { color: #1c7c31; font-size: 13px; }
-      .soft { font-size: 12.5px; color: var(--u-fg-soft, inherit); }
+      .error { color: var(--u-danger, #d93025); font-size: 13px; }
+      .ok { color: var(--u-success, #1c7c31); font-size: 13px; }
+      .soft { font-size: 12.5px; color: var(--u-text-muted); }
     `,
   ],
 })
@@ -223,12 +305,89 @@ export class OnboardingComponent implements OnInit {
   private readonly route = inject(ActivatedRoute, { optional: true });
 
   readonly step = signal<'choose' | 'vault' | 'unlock' | 'input' | 'done'>('choose');
+  readonly stepLabels = [
+    $localize`:@@universe.portfolio.onboarding.step-choose:Choose`,
+    $localize`:@@universe.portfolio.onboarding.step-protect:Protect`,
+    $localize`:@@universe.portfolio.onboarding.step-add:Add`,
+  ];
+  readonly stepIndex = computed(() => {
+    switch (this.step()) {
+      case 'choose': return 0;
+      case 'vault': case 'unlock': return 1;
+      default: return 2;
+    }
+  });
   readonly stepChoice = signal<EntryChoice>('address');
   readonly error = signal('');
   readonly creatingVault = signal(false);
   readonly saving = signal(false);
   readonly unlockingVault = signal(false);
+
+  protected hasUniverseExtension(): boolean {
+    if (typeof window === 'undefined') return false;
+    const provider = (window as any).universe ?? (window as any).bitcoinUniverse;
+    return Boolean(provider && (provider.isBitcoinUniverse || typeof provider.requestAccounts === 'function' || typeof provider.getAccounts === 'function'));
+  }
+
+  protected async importFromUniverseWallet(): Promise<void> {
+    if (this.importingExtension() || typeof window === 'undefined') return;
+    const provider = (window as any).universe ?? (window as any).bitcoinUniverse;
+    if (!provider) {
+      this.error.set('Universe Wallet extension is not available in this browser tab.');
+      return;
+    }
+    this.error.set('');
+    this.importingExtension.set(true);
+    try {
+      const candidates: string[] = [];
+      const readList = (value: unknown): void => {
+        if (typeof value === 'string' && value.trim()) {
+          candidates.push(value.trim());
+        } else if (Array.isArray(value)) {
+          for (const item of value) {
+            if (typeof item === 'string' && item.trim()) candidates.push(item.trim());
+            else if (item && typeof item === 'object' && typeof (item as any).address === 'string') candidates.push((item as any).address.trim());
+          }
+        } else if (value && typeof value === 'object' && typeof (value as any).address === 'string') {
+          candidates.push((value as any).address.trim());
+        }
+      };
+
+      if (typeof provider.requestAccounts === 'function') {
+        readList(await provider.requestAccounts());
+      } else if (typeof provider.getAccounts === 'function') {
+        readList(await provider.getAccounts());
+      }
+      if (typeof provider.getDogecoinAccount === 'function') {
+        try { readList(await provider.getDogecoinAccount()); } catch { /* Optional chain scope may be unavailable. */ }
+      }
+      if (typeof provider.getZcashAccount === 'function') {
+        try { readList(await provider.getZcashAccount()); } catch { /* Optional chain scope may be unavailable. */ }
+      }
+
+      const uniqueValid = Array.from(new Set(candidates)).filter((addr) => addressContext(addr) !== null);
+      if (!uniqueValid.length) {
+        this.error.set('Universe Wallet did not return a recognized public Bitcoin, Dogecoin, or Zcash address. Unlock the extension or paste your public address below.');
+        return;
+      }
+      const joined = uniqueValid.join('\n');
+      this.choose('list', joined);
+    } catch (err: any) {
+      const msg = err && typeof err === 'object' && typeof err.message === 'string' && err.message.trim()
+        ? err.message.trim()
+        : 'Unable to read public accounts from Universe Wallet extension.';
+      this.error.set(`Universe Wallet read-only import did not complete: ${msg}`);
+    } finally {
+      this.importingExtension.set(false);
+    }
+  }
+
+  protected openRestore(): void {
+    void this.router.navigate(['/portfolio/settings']);
+  }
   readonly preparingManual = signal(false);
+  readonly importingExtension = signal(false);
+  readonly prefilledMaterial = signal('');
   readonly rejection = signal('');
   readonly validation = signal('');
   readonly valid = signal(false);
@@ -240,14 +399,19 @@ export class OnboardingComponent implements OnInit {
   private material = '';
 
   ngOnInit(): void {
-    if (this.route?.snapshot.queryParamMap.get('mode') === 'ephemeral') {this.choose('ephemeral');}
+    if (this.route?.snapshot.queryParamMap.get('mode') === 'ephemeral') {this.choose('ephemeral');return;}
+    // "Save to my portfolio" hands the address over in navigation state, so
+    // it never appears in the URL and the person does not paste it twice.
+    const handed = typeof history !== 'undefined' ? (history.state as { address?: unknown } | null)?.address : undefined;
+    if (typeof handed === 'string' && addressContext(handed.trim()) !== null) {this.choose('address', handed.trim());}
   }
 
-  protected choose(choice: EntryChoice): void {
+  protected choose(choice: EntryChoice, initialMaterial = ''): void {
     if (this.preparingManual() || this.saving()) {return;}
     this.error.set('');
     this.stepChoice.set(choice);
-    this.validateMaterial('');
+    this.prefilledMaterial.set(initialMaterial);
+    this.validateMaterial(initialMaterial);
     if (choice === 'ephemeral') {
       this.step.set('input');
       return;
@@ -258,8 +422,9 @@ export class OnboardingComponent implements OnInit {
   protected inputTitle(): string {
     switch (this.stepChoice()) {
       case 'ephemeral':
+        return $localize`:@@universe.portfolio.onboarding.lookup-title:Look up one address`;
       case 'address':
-        return $localize`:@@universe.portfolio.onboarding.address-title:Add one public address`;
+        return $localize`:@@universe.portfolio.onboarding.address-title:Add your wallet addresses`;
       case 'watch-only':
         return $localize`:@@universe.portfolio.onboarding.watch-title:Add a watch-only wallet`;
       default:
@@ -274,7 +439,7 @@ export class OnboardingComponent implements OnInit {
       case 'watch-only':
         return $localize`:@@universe.portfolio.onboarding.watch-label:Extended public key or output descriptor`;
       default:
-        return $localize`:@@universe.portfolio.onboarding.address-label:Public address(es)`;
+        return $localize`:@@universe.portfolio.onboarding.address-label:Wallet addresses, one per line`;
     }
   }
 
@@ -295,7 +460,7 @@ export class OnboardingComponent implements OnInit {
       if (this.stepChoice() === 'manual') {await this.finishManual();}
       else {this.step.set('input');}
     } catch {
-      this.error.set('The encrypted vault could not be created. Check browser storage availability and retry.');
+      this.error.set('Could not lock your portfolio. Check that this browser allows storage, then try again.');
     } finally {
       this.creatingVault.set(false);
     }
@@ -325,10 +490,10 @@ export class OnboardingComponent implements OnInit {
       const context = addressContext(text);
       const recognized = context?.chain === chain && context.network === network;
       if (!recognized) {
-        this.rejection.set($localize`:@@universe.portfolio.onboarding.single-address-bad:Enter one public address on the selected chain and network. Lists and private credentials are not accepted.`);
+        this.rejection.set($localize`:@@universe.portfolio.onboarding.single-address-bad:Paste one address from the chain you picked.`);
         return;
       }
-      this.validation.set($localize`:@@universe.portfolio.onboarding.single-address-ok:Public address recognized. Nothing will be saved.`);
+      this.validation.set($localize`:@@universe.portfolio.onboarding.single-address-ok:Address found. Nothing is saved.`);
       this.valid.set(true);
       return;
     }
@@ -368,14 +533,12 @@ export class OnboardingComponent implements OnInit {
     });
     if (addresses.length === 0 || unknown.length > 0 || imported.rejected > 0) {
       this.rejection.set(
-        $localize`:@@universe.portfolio.onboarding.addresses-bad:Some entries are not recognized public addresses on a supported chain.`,
+        $localize`:@@universe.portfolio.onboarding.addresses-bad:One or more lines is not a Bitcoin, Dogecoin or Zcash address.`,
       );
       return;
     }
     this.importedEntries = imported.entries;
-    this.validation.set(
-      $localize`:@@universe.portfolio.onboarding.addresses-ok:${addresses.length}:count: address(es) recognized.`,
-    );
+    this.validation.set(foundCopy(addresses.map((address) => addressContext(address)?.chain ?? '')));
     this.valid.set(true);
   }
 

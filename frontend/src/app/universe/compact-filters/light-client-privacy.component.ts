@@ -13,50 +13,49 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Light-Client Privacy Architecture</h1>
-          <span class="badge bg-info text-dark">Zero Address Transmission</span>
+          <h1 class="m-0">Light wallet privacy</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Configuration and security principles for client-side filtering, multi-peer isolation, and decoy block requests.
+          Ways a light wallet can hide what it is looking for.
         </p>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle" aria-label="Light wallet pages">
           <a class="nav-link" [routerLink]="'/network/light-client' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/filters' | relativeUrl">Filter Explorer</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/verify' | relativeUrl">Header Verifier</a>
-          <a class="nav-link" [routerLink]="'/network/light-client/scan' | relativeUrl">Local Scanner</a>
-          <a class="nav-link active" [routerLink]="'/network/light-client/privacy' | relativeUrl">Privacy Controls</a>
+          <a class="nav-link" [routerLink]="'/network/light-client/providers' | relativeUrl">Servers</a>
+          <a class="nav-link" [routerLink]="'/network/light-client/filters' | relativeUrl">Filters</a>
+          <a class="nav-link" [routerLink]="'/network/light-client/verify' | relativeUrl">Headers</a>
+          <a class="nav-link" [routerLink]="'/network/light-client/scan' | relativeUrl">Scan</a>
+          <a class="nav-link active" [routerLink]="'/network/light-client/privacy' | relativeUrl">Privacy</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Privacy Guardrails</h2><p role="status">Tor, decoy block retrieval and split-peer routing are not connected. These controls cannot enable protection in this deployment.</p>
+            <h2 class="h5 mb-3">Privacy settings</h2><p role="status" class="text-muted">Not available right now.</p>
             <div class="mb-3">
-              <label class="form-check form-switch mb-2 touch-check-label">
-                <input class="form-check-input" type="checkbox" disabled id="torRoute" [(ngModel)]="torOnly" />
-                <span class="form-check-label fw-bold">Route Block Queries over Tor / Onion</span>
-              </label>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" disabled id="torRoute" [(ngModel)]="torOnly" />
+                <label class="form-check-label fw-bold" for="torRoute">Use Tor</label>
+              </div>
               <p class="small text-muted mb-3">
-                Prevents peer correlation between your IP address and the specific block heights fetched after filter matches.
+                Hides which blocks you fetch from your IP address.
               </p>
 
-              <label class="form-check form-switch mb-2 touch-check-label">
-                <input class="form-check-input" type="checkbox" disabled id="decoyReqs" [(ngModel)]="decoyRequests" />
-                <span class="form-check-label fw-bold">Inject Decoy Block Requests</span>
-              </label>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" disabled id="decoyReqs" [(ngModel)]="decoyRequests" />
+                <label class="form-check-label fw-bold" for="decoyReqs">Add decoy requests</label>
+              </div>
               <p class="small text-muted mb-3">
-                Downloads random neighboring blocks alongside true filter matches to obscure the exact transaction timing.
+                Fetches extra random blocks to hide the real matches.
               </p>
 
-              <label class="form-check form-switch mb-2 touch-check-label">
-                <input class="form-check-input" type="checkbox" disabled id="splitProviders" [(ngModel)]="splitPeers" />
-                <span class="form-check-label fw-bold">Separate Filter Peer from Block Peer</span>
-              </label>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" disabled id="splitProviders" [(ngModel)]="splitPeers" />
+                <label class="form-check-label fw-bold" for="splitProviders">Use separate servers</label>
+              </div>
               <p class="small text-muted mb-0">
-                Never requests block bodies from the same peer that supplied the compact filter.
+                Fetches blocks and filters from different peers.
               </p>
             </div>
           </div>
@@ -64,36 +63,36 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Comparison: Bloom Filters vs Compact Filters</h2>
-            <div class="table-responsive" tabindex="0" role="region" aria-label="Comparison: Bloom Filters vs Compact Filters, scroll horizontally" i18n-aria-label>
+            <h2 class="h5 mb-3">Old vs new light wallets</h2>
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Old vs new light wallets, scroll sideways" i18n-aria-label>
               <table class="table table-sm table-bordered">
                 <thead class="table-light">
                   <tr>
                     <th>Feature</th>
-                    <th>BIP37 (Bloom Filters)</th>
-                    <th>BIP157/158 (Compact Filters)</th>
+                    <th>Old (Bloom)</th>
+                    <th>New (block filters)</th>
                   </tr>
                 </thead>
                 <tbody class="small">
                   <tr>
-                    <td>Filter Construction</td>
-                    <td class="text-danger">Client sends filter to server</td>
-                    <td class="text-success">Node computes identical filter</td>
+                    <td>Who builds the filter</td>
+                    <td class="text-danger">Wallet sends it to the server</td>
+                    <td class="text-success">Server builds the same one for all</td>
                   </tr>
                   <tr>
-                    <td>Address Leakage</td>
-                    <td class="text-danger">High (statistical intersection)</td>
-                    <td class="text-success">Local script matching; public height requests remain observable</td>
+                    <td>Leaks your addresses</td>
+                    <td class="text-danger">Yes, often</td>
+                    <td class="text-success">No, but which blocks you fetch is visible</td>
                   </tr>
                   <tr>
                     <td>Bandwidth</td>
                     <td>Minimal</td>
-                    <td>Modest (~4KB per block)</td>
+                    <td>About 4 KB per block</td>
                   </tr>
                   <tr>
-                    <td>Denial of Service</td>
-                    <td class="text-danger">Severe CPU burden on nodes</td>
-                    <td class="text-success">O(1) static disk lookup</td>
+                    <td>Load on servers</td>
+                    <td class="text-danger">Heavy</td>
+                    <td class="text-success">Light</td>
                   </tr>
                 </tbody>
               </table>
@@ -105,7 +104,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [`
     .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+    .nav-link.active { background-color: var(--bs-primary); color: var(--u-brand-contrast); }
   `],
 })
 export class LightClientPrivacyComponent {

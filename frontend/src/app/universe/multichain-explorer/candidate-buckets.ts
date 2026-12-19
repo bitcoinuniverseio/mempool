@@ -199,11 +199,11 @@ export function readCandidateBuckets(
   return {
     semanticsNotice:
       semantics === 'zip317-eligibility-tiers'
-        ? $localize`:@@universe.buckets.semantics-tiers:What is waiting, in the tiers ZIP-317 defines. No order is implied between or within them.`
-        : $localize`:@@universe.buckets.semantics-ordered:What is waiting, ordered as the fee policy prices it. Not a forecast of the next mined block.`,
+        ? $localize`:@@universe.buckets.semantics-tiers:Waiting, by ZIP-317 tier. Unordered.`
+        : $localize`:@@universe.buckets.semantics-ordered:Waiting, by fee. Not a block forecast.`,
     unit,
     cadenceNotice: targetSeconds
-      ? $localize`:@@universe.buckets.cadence:This chain targets a block every ${targetSeconds}:SECONDS: seconds. A target is not an arrival time, so no countdown is shown.`
+      ? $localize`:@@universe.buckets.cadence:Target: one block every ${targetSeconds}:SECONDS: s.`
       : '',
     facts,
     disclosures: Array.isArray(payload.disclosures)

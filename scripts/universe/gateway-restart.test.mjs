@@ -126,7 +126,7 @@ async function streamingGateway(t, handler, secure = false) {
     gateway.kill();
   }));
   await gateway.ready;
-  return ports;
+  return Object.assign(ports, { gateway });
 }
 
 for (const secure of [false, true]) {
@@ -381,4 +381,16 @@ test('the index administrative surface is refused rather than proxied', async (t
   const internal = await ask(ports.gatewayPort, '/api/internal/txs');
   assert.equal(internal.status, 404, 'the index administrative routes must not be public');
   assert.equal(reachedTheIndex, false, 'the request must not have reached the index at all');
+});
+
+test('a restart lets a slow request finish instead of cutting it at five seconds', async t => {
+  const ports = await streamingGateway(t, (request, response) => {
+    setTimeout(() => response.end('{"plan":true}'), 6500);
+  });
+  const answer = fetch(`http://127.0.0.1:${ports.gatewayPort}/api/v1/mempool/bump/slow`, { signal: AbortSignal.timeout(15000) });
+  await sleep(300);
+  ports.gateway.kill('SIGTERM');
+  const response = await answer;
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { plan: true });
 });

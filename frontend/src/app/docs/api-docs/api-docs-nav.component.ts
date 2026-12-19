@@ -19,6 +19,7 @@ export class ApiDocsNavComponent implements OnInit {
   private destroy$: Subject<any> = new Subject<any>();
   env: Env;
   tabData: any[];
+  filterQuery = '';
   auditEnabled: boolean;
   officialMempoolInstance: boolean;
   isMempoolSpaceBuild: boolean;
@@ -45,6 +46,20 @@ export class ApiDocsNavComponent implements OnInit {
     } else if (this.whichTab === 'electrs') {
       this.tabData = electrumApiDocsData;
     }
+  }
+
+  get filteredTabData(): any[] {
+    const q = this.filterQuery.trim().toLowerCase();
+    if (!q || !this.tabData) {
+      return this.tabData || [];
+    }
+    return this.tabData.filter((item) => {
+      if (item.type === 'category') {
+        return false;
+      }
+      const haystack = `${item.title || ''} ${item.fragment || ''} ${item.category || ''} ${item.urlString || ''}`.toLowerCase();
+      return haystack.includes(q);
+    });
   }
 
   navLinkClick(event, fragment) {

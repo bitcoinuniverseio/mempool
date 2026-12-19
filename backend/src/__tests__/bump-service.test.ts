@@ -190,3 +190,10 @@ test.each([{fee:NaN},{weight:0},{adjustedVsize:Infinity},{vout:[{}]},{vin:[{sequ
 test('missing ancestor source never substitutes target-only totals',()=>{
  fakeMempool={[id('a')]:entry({label:'a'})};const spy=jest.spyOn(intelligence,'getPackageFor').mockReturnValue(null);try{expect(()=>buildTarget(id('a'),fakeMempool,new Map())).toThrow('unavailable');}finally{spy.mockRestore();}
 });
+test('a fractional size the cluster engine rounds down still plans (140.25 vB, as seen live)',()=>{
+ fakeMempool={[id('a')]:{...entry({label:'a',fee:432}),vsize:140.25,adjustedVsize:140.25,weight:561} as any};
+ const target=buildTarget(id('a'),fakeMempool,new Map());expect(target?.vsize).toBe(140.25);expect(target?.ancestorVsize).toBe(140.25);expect(target?.ancestorFeeSats).toBe(432);
+});
+test('a group well under the transaction size is still missing evidence',()=>{
+ fakeMempool={[id('a')]:entry({label:'a'})};const spy=jest.spyOn(intelligence,'getPackageFor').mockReturnValue({cluster:{transactions:[{txid:id('a'),ancestorVsize:100,ancestorFeeSats:1000}]}} as any);try{expect(()=>buildTarget(id('a'),fakeMempool,new Map())).toThrow('unavailable');}finally{spy.mockRestore();}
+});

@@ -3,11 +3,7 @@
   <h1 class="title" i18n="universe.pwa.page.title">This device</h1>
 
   <p class="lede" i18n="universe.pwa.page.lede">
-    The explorer keeps three things in this browser: its own interface, so
-    the transaction and privacy tools open without a network; recent answers
-    from the chain, each marked with the time it was captured; and your own
-    saved items. Everything below is on this device. Nothing here is sent
-    anywhere.
+    What this browser keeps for offline use. Nothing is sent anywhere.
   </p>
 
   <p class="unsupported" *ngIf="!supported" role="note" i18n="universe.pwa.page.unsupported">
@@ -22,9 +18,7 @@
       {{ storageLine$ | async }}
     </p>
     <p class="hint" i18n="universe.pwa.storage.hint">
-      Stored chain answers are only ever shown while the network is away, and
-      always with their capture time, so a stored answer can never pose as a
-      live one.
+      Saved answers only show offline, with the time they were saved.
     </p>
 
     <div class="actions">
@@ -44,8 +38,7 @@
     <h2 class="heading" i18n="universe.pwa.personal.heading">Your own data</h2>
 
     <p class="detail" i18n="universe.pwa.personal.detail">
-      Saved items, recent pages, and display preferences live here too, and
-      they are yours to remove on their own.
+      Saved items, recent pages and settings. Remove them anytime.
     </p>
 
     <div class="actions">
@@ -76,8 +69,7 @@
     </div>
 
     <p class="detail" *ngIf="!(updateReady$ | async) && !(installable$ | async)" i18n="universe.pwa.build.current">
-      This is the newest build, and the explorer is installed or your browser
-      has not offered installation.
+      You have the newest version.
     </p>
   </section>
 

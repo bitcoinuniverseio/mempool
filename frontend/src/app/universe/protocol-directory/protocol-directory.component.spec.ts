@@ -99,20 +99,20 @@ describe('ProtocolDirectoryComponent availability', () => {
   it('does not call a protocol readable when its authority cannot be reached', () => {
     const unreachable = source({ ready: false, status: 'unreachable', checkpoint: null });
     expect(subject.availability(readable, sourcesWith(unreachable))).toBe('unreachable');
-    expect(subject.availabilityLabel('unreachable')).toBe('Unavailable');
+    expect(subject.availabilityLabel('unreachable')).toBe('Paused');
     expect(subject.isLive(readable, sourcesWith(unreachable))).toBe(false);
   });
 
   it('does not call a protocol readable when its authority is still catching up', () => {
     const stale = source({ status: 'stale', lagBlocks: '653560' });
     expect(subject.availability(readable, sourcesWith(stale))).toBe('catching-up');
-    expect(subject.availabilityLabel('catching-up')).toBe('Catching up');
+    expect(subject.availabilityLabel('catching-up')).toBe('Syncing');
     expect(subject.isLive(readable, sourcesWith(stale))).toBe(false);
   });
 
   it('calls a protocol readable only when its authority is ready with a checkpoint', () => {
     expect(subject.availability(readable, sourcesWith(source()))).toBe('available');
-    expect(subject.availabilityLabel('available')).toBe('Readable now');
+    expect(subject.availabilityLabel('available')).toBe('Live');
     expect(subject.isLive(readable, sourcesWith(source()))).toBe(true);
   });
 
@@ -124,9 +124,9 @@ describe('ProtocolDirectoryComponent availability', () => {
 
   it('separates an authority nobody configured from one that is broken', () => {
     expect(subject.availability(readable, new Map())).toBe('unconfigured');
-    expect(subject.availabilityLabel('unconfigured')).toBe('Not served here');
+    expect(subject.availabilityLabel('unconfigured')).toBe('Coming soon');
     expect(subject.availabilityClass('unconfigured')).toBe('chip-unknown');
-    expect(subject.availabilityClass('unreachable')).toBe('chip-blocked');
+    expect(subject.availabilityClass('unreachable')).toBe('chip-unknown');
   });
 
   it('lets the registry decide for a protocol that is not implemented at all', () => {

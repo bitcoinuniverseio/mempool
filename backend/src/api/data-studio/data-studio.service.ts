@@ -358,10 +358,12 @@ export class DataStudioService {
           resumeScope: 'Last64 persisted events from this network and writer; not every node transaction event.',
         },
       ],
-      mcpTools: MCP_TOOLS.map((t) => ({
+      mcpTools: MCP_TOOLS.map((t, index) => ({
         ...t,
         parameters: t.inputSchema,
         sampleCall: JSON.stringify({
+          jsonrpc: '2.0',
+          id: index + 1,
           method: 'tools/call',
           params: {
             name: t.name,

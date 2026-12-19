@@ -25,7 +25,7 @@ describe('public offchain verification', () => {
   it('renders API contract results and keeps unavailable source distinct',()=>{
     const {component,result,api}=fixture();component.kind='coinswap';component.loadSample();component.verifyPackage();expect(api.verifyCoinswapPackage$).toHaveBeenCalledOnce();
     result.next({is_valid:true,protocol_verified:null,recovery_state:'unknown'});expect(component.report.protocol_verified).toBeNull();
-    component.verifyPackage();result.error({error:{error:'Owned node unavailable'}});expect(component.report).toBeNull();expect(component.error).toBe('Owned node unavailable');component.ngOnDestroy();
+    component.verifyPackage();result.error({error:{error:'Owned node unavailable'}});expect(component.report).toBeNull();expect(component.error).toBe('Not available right now.');component.ngOnDestroy();
   });
   it('does not transmit rejected fields',()=>{const {component,api}=fixture();component.packageInput='{"secret":"private"}';component.verifyPackage();expect(api.verifyStatechainTransfer$).not.toHaveBeenCalled();component.ngOnDestroy();});
 });

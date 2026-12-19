@@ -137,7 +137,7 @@ describe('OpenTimestamps stamp page', () => {
     answer.next(stamped); view.detectChanges();
     expect(component.stampResult).toBeNull();
     expect(component.stamping).toBe(false);
-    expect(view.nativeElement.textContent).not.toContain('PENDING');
+    expect(view.nativeElement.textContent).not.toContain('Waiting');
   });
 
   it('labels an attestation the reader did not verify as answered, not anchored', () => {
@@ -151,7 +151,7 @@ describe('OpenTimestamps stamp page', () => {
     }));
     component.checkAttestation(); view.detectChanges();
     expect(view.nativeElement.textContent).toContain('answered, not verified');
-    expect(view.nativeElement.textContent).not.toContain('BITCOIN CONFIRMED');
+    expect(view.nativeElement.textContent).not.toContain('Confirmed');
     expect(view.nativeElement.textContent).toContain('did not verify');
   });
 });

@@ -3,10 +3,10 @@
  * delete with an explicit explanation, switch, set default.
  */
 
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { PortfoliosStore } from '../stores/portfolios.store';
-import { findDuplicateAddresses } from '../stores/portfolio-model';
+import { findDuplicateAddresses, newLocalId } from '../stores/portfolio-model';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
@@ -23,9 +23,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </header>
 
       @if (store.vaultKind() !== 'unlocked') {
-        <p class="soft" i18n="@@universe.portfolio.manage.locked">
-          The vault is locked. Unlock from the portfolio home to manage stored portfolios.
-        </p>
+        <div class="locked-banner">
+          <p class="soft" i18n="@@universe.portfolio.manage.locked">
+            The vault is locked. Unlock your vault to view or manage stored portfolios.
+          </p>
+          <a class="primary" [routerLink]="'/portfolio/settings' | relativeUrl" i18n="@@universe.portfolio.manage.unlock-link">Unlock vault</a>
+        </div>
       }
 
       <ul class="list">
@@ -34,8 +37,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <div class="row">
               <div class="info">
                 @if (renaming() === portfolio.id) {
-                  <input #renameInput type="text" [value]="portfolio.name" (keydown.enter)="confirmRename(portfolio.id, renameInput.value)" />
-                  <button type="button" (click)="confirmRename(portfolio.id, renameInput.value)" i18n="@@universe.portfolio.manage.save">Save</button>
+                  <div class="rename-inline">
+                    <input #renameInput type="text" [value]="portfolio.name" (keydown.enter)="confirmRename(portfolio.id, renameInput.value)" (keydown.escape)="cancelRename()" />
+                    <button type="button" (click)="confirmRename(portfolio.id, renameInput.value)" i18n="@@universe.portfolio.manage.save">Save</button>
+                    <button type="button" (click)="cancelRename()" i18n="@@universe.portfolio.manage.cancel">Cancel</button>
+                  </div>
+                  @if (renameError()) {
+                    <p class="warning" role="alert">{{ renameError() }}</p>
+                  }
                 } @else {
                   <strong>{{ portfolio.name }}</strong>
                   <span class="meta">
@@ -68,9 +77,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       @if (deleting(); as id) {
         <div class="dialog" role="alertdialog" aria-labelledby="delete-title">
           <div class="dialog-panel">
-            <h2 id="delete-title" i18n="@@universe.portfolio.manage.delete-title">Delete this portfolio?</h2>
+            <h2 id="delete-title" i18n="@@universe.portfolio.manage.delete-title">Delete "{{ deletingPortfolioName() }}"?</h2>
             <p i18n="@@universe.portfolio.manage.delete-copy">
-              This removes the local portfolio definition, its accounts, labels, views, and
+              This removes the local portfolio definition for <strong>{{ deletingPortfolioName() }}</strong>, its accounts, labels, views, and
               snapshots from the encrypted vault on this device. Your blockchain assets are
               untouched - this deletes only what this browser stored.
             </p>
@@ -89,7 +98,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       .manage { max-width: 760px; margin: 0 auto; padding: 16px 8px; display: flex; flex-direction: column; gap: 14px; }
       .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
       h1 { margin: 0; font-size: 20px; }
-      a.primary { background: var(--u-brand, #c40059); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+      a.primary { background: var(--u-brand); color: var(--u-brand-contrast); text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
       .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
       .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; border: 1px solid var(--u-separator, rgba(0,0,0,0.08)); border-radius: 12px; padding: 12px 14px; }
       .info strong { font-size: 14.5px; }
@@ -101,11 +110,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       input { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.16)); font: inherit; }
       .warning { font-size: 12.5px; color: #8a6100; margin: 6px 4px 0; }
       .dialog { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-      .dialog-panel { background: var(--u-surface, #fff); border-radius: 14px; padding: 22px; max-width: 460px; }
+      .dialog-panel { background: var(--u-surface-raised); color: var(--u-text-primary); border: 1px solid var(--u-border); border-radius: 14px; padding: 22px; max-width: 460px; }
       .dialog h2 { margin: 0 0 8px; font-size: 16px; }
       .actions { display: flex; gap: 10px; margin-top: 14px; }
       .actions button { border-radius: 8px; border: 1px solid var(--u-separator, rgba(0,0,0,0.14)); background: transparent; padding: 8px 14px; cursor: pointer; min-height: 44px; }
       .actions .danger { color: #fff; background: #a02020; border: none; }
+      .rename-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .rename-inline button { min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--u-border); background: var(--u-surface-sunken); color: var(--u-text-primary); cursor: pointer; font-size: 12.5px; }
       .soft { color: var(--u-fg-soft, inherit); font-size: 13px; }
     `,
   ],
@@ -115,7 +126,12 @@ export class ManagePortfoliosComponent {
   private readonly router = inject(Router);
 
   readonly renaming = signal('');
+  readonly renameError = signal('');
   readonly deleting = signal('');
+  readonly deletingPortfolioName = computed(() => {
+    const id = this.deleting();
+    return this.store.portfolios().find((p) => p.id === id)?.name ?? 'this portfolio';
+  });
   readonly deleteBusy = signal(false);
   readonly deleteError = signal('');
 
@@ -129,9 +145,18 @@ export class ManagePortfoliosComponent {
     return $localize`:@@universe.portfolio.manage.restore:Restore`;
   }
 
+  protected cancelRename(): void {
+    this.renameError.set('');
+    this.renaming.set('');
+  }
+
   protected async confirmRename(id: string, name: string): Promise<void> {
     const trimmed = name.trim();
-    if (trimmed.length === 0) return;
+    if (trimmed.length === 0) {
+      this.renameError.set($localize`:@@universe.portfolio.manage.rename-blank:Portfolio name cannot be blank.`);
+      return;
+    }
+    this.renameError.set('');
     await this.store.updatePortfolio(id, (portfolio) => ({ ...portfolio, name: trimmed }));
     this.renaming.set('');
   }
@@ -139,15 +164,27 @@ export class ManagePortfoliosComponent {
   protected async duplicate(portfolio: { id: string; name: string }): Promise<void> {
     const source = this.store.portfolios().find((candidate) => candidate.id === portfolio.id);
     if (source === undefined) return;
-    // Duplicate settings only - no account data unless the user selects it later.
     const copy = await this.store.createPortfolio(`${source.name} - copy`);
+    const clonedAccounts = source.accounts.map((account) => ({
+      ...account,
+      id: newLocalId(),
+      addresses: [...account.addresses],
+      tags: [...account.tags],
+    }));
+    const clonedManualEntries = (source.manualEntries ?? []).map((entry) => ({
+      ...entry,
+      id: newLocalId(),
+    }));
     await this.store.updatePortfolio(copy.id, (current) => ({
       ...current,
-      groups: source.groups,
-      tags: source.tags,
+      accounts: clonedAccounts,
+      manualEntries: clonedManualEntries,
+      annotations: { ...source.annotations },
+      groups: [...source.groups],
+      tags: [...source.tags],
       quoteCurrency: source.quoteCurrency,
-      privacy: source.privacy,
-      snapshotPolicy: source.snapshotPolicy,
+      privacy: { ...source.privacy },
+      snapshotPolicy: { ...source.snapshotPolicy },
     }));
   }
 
