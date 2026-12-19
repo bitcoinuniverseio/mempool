@@ -301,3 +301,8 @@ div.scrollable {
   font-size: var(--u-text-sm);
   b { color: var(--u-brand); font-size: var(--u-text-lg); }
 }
+
+// Stat headings wrap on phones instead of clipping to "Hashrate (2...".
+@media (max-width: 575.98px) {
+  .data-title.clip { white-space: normal; overflow: visible; text-overflow: clip; }
+}
