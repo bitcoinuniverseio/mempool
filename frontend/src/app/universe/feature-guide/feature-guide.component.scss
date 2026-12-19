@@ -3,6 +3,7 @@
 }
 
 .feature-guide {
+  color: var(--u-text-primary); /* ink for text on the faint brand tint */
   margin: var(--u-space-6) auto calc(var(--u-space-6) * 1.5);
   max-width: 1140px;
   padding: var(--u-space-6);

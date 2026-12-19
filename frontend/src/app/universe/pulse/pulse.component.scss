@@ -306,6 +306,7 @@
 
 // Nothing has moved yet: a quiet radar with the protocols being watched.
 .pulse-watch {
+  color: var(--u-text-primary); /* ink for text on the faint brand tint */
   display: flex;
   flex-direction: column;
   align-items: center;

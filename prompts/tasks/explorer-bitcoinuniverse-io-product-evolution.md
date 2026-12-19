@@ -1461,7 +1461,7 @@ with a backend deploy (frontend no longer shows them).
 
 - Transaction page (`d7eda8cd8`, then `b75fd51dd`, both deployed, probes 90 of 90 200):
   - Inputs and outputs on phones: cells now centre vertically. Address links keep 13px block padding for touch targets, and top-aligned cells looked misaligned.
-  - The Accelerate button is hidden outside the mempool.space build. The accelerator service is not offered here.
+  - The Accelerate button is hidden outside the upstream build. The accelerator service is not offered here.
   - The fee rate row is gone. The fee rating now sits on the Fee row. The effective rate row shows only with CPFP or when it differs from the paid rate.
   - The explainer's third fact is the fee rate (sat/vB) instead of a duplicate.
   - Features moved to the right column, so both columns now line up. Verified live at 1440 dark and 390.
