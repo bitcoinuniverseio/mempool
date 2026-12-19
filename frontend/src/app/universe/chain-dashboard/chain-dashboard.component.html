@@ -1,14 +1,59 @@
 <div class="container-xl chain-page" *ngIf="vm$ | async as vm; else dashLoading">
-  <header class="chain-hero">
-    <img class="chain-hero-logo" [src]="'/resources/universe/chains/' + chain + '.png'" alt="" width="56" height="56" decoding="async">
-    <div class="chain-hero-text">
-      <h1 i18n="universe.dash.heading">{{ profile.name }}</h1>
-      <p class="chain-hero-lede">
-        <span class="chain-hero-ticker">{{ profile.ticker }}</span>
-        <ng-container i18n="universe.dash.lede">Live blocks, fees and transactions.</ng-container>
+  <header class="cd-hero">
+    <div class="cd-hero-text">
+      <p class="cd-live" *ngIf="vm.recentBlocks[0] as tip">
+        <span class="cd-dot" aria-hidden="true"></span>
+        <ng-container i18n="universe.dash.live">Live</ng-container>
+        <span class="cd-sep" aria-hidden="true"></span>
+        <ng-container i18n="universe.dash.live-block">Block {{ heightFormatted(tip)?.display }}</ng-container>
       </p>
+      <h1>
+        <img class="cd-logo" [src]="'/resources/universe/chains/' + chain + '.png'" alt="" width="56" height="56" decoding="async">
+        <span>{{ profile.name }}, <em i18n="universe.dash.live-word">live.</em></span>
+      </h1>
+      <p class="cd-lede" i18n="universe.dash.lede">Every block, fee and payment as it happens.</p>
+      <div class="cd-actions">
+        <a class="cd-cta primary" *ngIf="vm.recentBlocks[0] as tip" [routerLink]="['/' | relativeUrl, chain, 'block', tip.hash]">
+          <ng-container i18n="universe.dash.cta-latest">See the latest block</ng-container>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="cd-cta ghost" routerLink="/portfolio">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>
+          <ng-container i18n="universe.dash.cta-track">Track a wallet</ng-container>
+        </a>
+      </div>
     </div>
+    <dl class="cd-stats">
+      <div class="cd-stat">
+        <dt i18n="universe.dash.stat-latest">Latest block</dt>
+        <dd>
+          <ng-container *ngIf="vm.recentBlocks[0] as tip; else statDash">
+            <strong>{{ heightFormatted(tip)?.display }}</strong>
+            <small>{{ ago(tip) }}</small>
+          </ng-container>
+        </dd>
+      </div>
+      <div class="cd-stat">
+        <dt i18n="universe.dash.stat-fee">Typical fee</dt>
+        <dd>
+          <ng-container *ngIf="headlineFee(vm) as fee; else statDash">
+            <strong>{{ fee.display }}</strong>
+            <small>{{ fee.unit }}</small>
+          </ng-container>
+        </dd>
+      </div>
+      <div class="cd-stat">
+        <dt i18n="universe.dash.stat-waiting">Waiting</dt>
+        <dd>
+          <ng-container *ngIf="vm.mempool?.txCount as count; else statDash">
+            <strong [attr.title]="count.exact">{{ count.display }}</strong>
+            <small i18n="universe.dash.stat-waiting-unit">payments</small>
+          </ng-container>
+        </dd>
+      </div>
+    </dl>
   </header>
+  <ng-template #statDash><strong class="cd-skel" aria-label="Loading"></strong></ng-template>
 
   <!-- An invalid network setting stops every read of this chain. Say so
        plainly rather than show another network's data under its name. -->
@@ -60,9 +105,7 @@
   <div class="dash-grid">
     <!-- Transaction fees -->
     <section class="panel" aria-labelledby="dash-fees-heading">
-      <h2 id="dash-fees-heading" i18n="universe.dash.fees-title">
-        Transaction fees
-      </h2>
+      <h2 id="dash-fees-heading" i18n="universe.dash.fees-title">Fees</h2>
       <ng-container *ngIf="vm.fees; else feesUnavailable">
         <ng-container *ngIf="vm.feeLevels.length">
           <div class="figure-row fee-levels">
@@ -76,7 +119,7 @@
                 [attr.title]="level.amount.exact + ' koinu/kB, ' + level.basis"
               >
                 {{ level.amount.display }}
-                <span class="figure-unit">{{ profile.ticker }}/kB</span>
+                <span class="figure-unit">{{ profile.ticker }} per kB</span>
               </span>
             </div>
           </div>
@@ -95,23 +138,9 @@
                 <span class="figure-unit">{{ profile.ticker }}</span>
               </span>
             </div>
-            <div class="figure" *ngIf="zf.marginal">
-              <span class="figure-label" i18n="universe.dash.fee-marginal"
-                >Per logical action</span
-              >
-              <span
-                class="figure-value"
-                [attr.title]="zf.marginal.exact + ' zatoshi per action'"
-              >
-                {{ zf.marginal.display }}
-                <span class="figure-unit" i18n="universe.dash.fee-zat-action"
-                  >zatoshi</span
-                >
-              </span>
-            </div>
             <div class="figure" *ngIf="zf.paidSharePercent !== null">
               <span class="figure-label" i18n="universe.dash.fee-paid-share"
-                >Pending set paying it</span
+                >Paying the standard fee</span
               >
               <span class="figure-value"
                 >{{ zf.paidSharePercent
@@ -133,9 +162,7 @@
 
     <!-- Universe Lens -->
     <section class="panel lens-panel" aria-labelledby="dash-lens-heading">
-      <h2 id="dash-lens-heading" i18n="universe.dash.lens-title">
-        Universe Lens
-      </h2>
+      <h2 id="dash-lens-heading" i18n="universe.dash.lens-title">Next block</h2>
       <app-chain-lens
         [chain]="chain"
         [payload]="vm.pendingPayload"
@@ -149,69 +176,36 @@
     <section class="panel" aria-labelledby="dash-mining-heading">
       <h2 id="dash-mining-heading" i18n="universe.dash.mining-title">Mining</h2>
       <ng-container *ngIf="vm.mining as mining; else miningUnavailable">
-        <dl class="facts">
+        <dl class="facts cd-facts">
+          <div *ngIf="mining.networkRate">
+            <dt i18n="universe.dash.mining-rate">Hash rate</dt>
+            <dd [attr.title]="mining.networkRate.exact">{{ mining.networkRate.display }}</dd>
+          </div>
           <div *ngIf="mining.difficulty">
             <dt i18n="universe.dash.mining-difficulty">Difficulty</dt>
-            <dd [attr.title]="mining.difficulty.exact">
-              {{ mining.difficulty.display }}
-            </dd>
+            <dd [attr.title]="mining.difficulty.exact">{{ mining.difficulty.display }}</dd>
           </div>
-          <div *ngIf="mining.networkRate">
-            <dt i18n="universe.dash.mining-rate">Network rate</dt>
-            <dd [attr.title]="mining.networkRate.exact">
-              {{ mining.networkRate.display }}
-            </dd>
-          </div>
-          <div>
-            <dt i18n="universe.dash.mining-algorithm">Algorithm</dt>
-            <dd>
-              {{ mining.algorithm
-              }}<span
-                class="secondary"
-                *ngIf="mining.mergedMining"
-                i18n="universe.dash.mining-merged"
-              >
-                merged mined</span
-              >
-            </dd>
-          </div>
-          <div *ngIf="mining.target">
-            <dt i18n="universe.dash.mining-target">Target block time</dt>
-            <dd [attr.title]="mining.target.exact + ' seconds'">
-              {{ mining.target.display }}
-            </dd>
-          </div>
-          <div *ngIf="mining.observed">
-            <dt i18n="universe.dash.mining-observed">Observed recently</dt>
-            <dd [attr.title]="mining.observed.exact + ' seconds'">
-              {{ mining.observed.display }}
-            </dd>
+          <div *ngIf="mining.observed || mining.target">
+            <dt i18n="universe.dash.mining-every">New block every</dt>
+            <dd [attr.title]="mining.target ? ('Target ' + mining.target.display) : null">{{ (mining.observed || mining.target)?.display }}</dd>
           </div>
           <div *ngIf="mining.subsidy">
-            <dt i18n="universe.dash.mining-subsidy">Block subsidy</dt>
-            <dd [attr.title]="mining.subsidy.exact">
-              {{ mining.subsidy.display }} {{ profile.ticker }}
-            </dd>
-          </div>
-          <div *ngIf="mining.meanFees">
-            <dt i18n="universe.dash.mining-fees">Mean fees per block</dt>
-            <dd [attr.title]="mining.meanFees.exact">
-              {{ mining.meanFees.display }} {{ profile.ticker }}
-            </dd>
+            <dt i18n="universe.dash.mining-subsidy">Reward</dt>
+            <dd [attr.title]="mining.subsidy.exact">{{ mining.subsidy.display }} {{ profile.ticker }}</dd>
           </div>
         </dl>
+        <p class="cd-chip" *ngIf="mining.mergedMining && chain === 'dogecoin'" i18n="universe.dash.mining-merged">Mined together with Litecoin</p>
         <p class="panel-link">
           <a
             [routerLink]="['/' | relativeUrl, chain, 'mining']"
             i18n="universe.dash.mining-link"
-            >Open the mining dashboard</a
+            >Mining →</a
           >
         </p>
       </ng-container>
       <ng-template #miningUnavailable>
         <p class="notice empty" i18n="universe.dash.mining-unavailable">
-          Mining readings are not available right now. The node that would
-          report them is not answering.
+          Mining stats are not available right now.
         </p>
       </ng-template>
     </section>
@@ -225,18 +219,10 @@
         <div class="figure-row">
           <div class="figure" *ngIf="pool.txCount">
             <span class="figure-label" i18n="universe.dash.mempool-count"
-              >Transactions</span
+              >Payments</span
             >
             <span class="figure-value" [attr.title]="pool.txCount.exact">{{
               pool.txCount.display
-            }}</span>
-          </div>
-          <div class="figure" *ngIf="pool.totalSize">
-            <span class="figure-label" i18n="universe.dash.mempool-size"
-              >Bytes waiting</span
-            >
-            <span class="figure-value" [attr.title]="pool.totalSize.exact">{{
-              pool.totalSize.display
             }}</span>
           </div>
           <div class="figure" *ngIf="pool.totalFees">
@@ -248,24 +234,18 @@
               <span class="figure-unit">{{ profile.ticker }}</span></span
             >
           </div>
-          <div class="figure" *ngIf="pool.arrivalRate">
-            <span class="figure-label" i18n="universe.dash.mempool-rate"
-              >Arriving per second</span
-            >
-            <span class="figure-value">{{ pool.arrivalRate }}</span>
-          </div>
         </div>
         <p class="panel-link">
           <a
             [routerLink]="['/' | relativeUrl, chain, 'mempool']"
             i18n="universe.dash.mempool-link"
-            >Open pending transactions</a
+            >All waiting →</a
           >
         </p>
       </ng-container>
       <ng-template #mempoolUnavailable>
         <p class="notice empty" i18n="universe.dash.mempool-unavailable">
-          The pending set cannot be summarized right now.
+          Not available right now.
         </p>
       </ng-template>
     </section>
@@ -282,66 +262,36 @@
         role="region"
         aria-labelledby="dash-blocks-heading"
       >
-        <table>
+        <table class="cd-table">
           <thead>
             <tr>
               <th scope="col" i18n="universe.dash.col-height">Height</th>
-              <th scope="col" class="numeric col-optional" i18n="universe.dash.col-txs">
-                Transactions
-              </th>
-              <th scope="col" class="numeric" i18n="universe.dash.col-fees">
-                Fees
-              </th>
               <th scope="col" i18n="universe.dash.col-miner">Mined by</th>
+              <th scope="col" class="col-optional" i18n="universe.dash.col-when">When</th>
+              <th scope="col" class="numeric" i18n="universe.dash.col-txs">Payments</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let block of vm.recentBlocks; trackBy: trackByHash">
               <td>
-                <a
-                  class="identifier"
-                  [routerLink]="['/' | relativeUrl, chain, 'block', block.hash]"
-                  *ngIf="heightFormatted(block) as height"
-                  [attr.title]="block.hash"
-                  >{{ height.display }}</a
-                >
+                <a class="cd-height" [routerLink]="['/' | relativeUrl, chain, 'block', block.hash]"
+                   *ngIf="heightFormatted(block) as height" [attr.title]="block.hash">{{ height.display }}</a>
               </td>
-              <td
-                class="numeric col-optional"
-                *ngIf="txCountFormatted(block) as count"
-                [attr.title]="count.exact"
-              >
-                {{ count.display }}
+              <td>
+                <span class="cd-pool">
+                  <img [src]="poolLogo(block)" alt="" width="20" height="20" loading="lazy" (error)="poolLogoMissing($event)">
+                  <span [class.secondary]="!block.miner.name">{{ block.miner.name || 'Unknown' }}</span>
+                </span>
               </td>
-              <td class="numeric" [class.secondary]="!feesFormatted(block)">
-                <ng-container
-                  *ngIf="feesFormatted(block) as fees; else feesUnknown"
-                  >{{ fees.display }} {{ profile.ticker }}</ng-container
-                >
-                <ng-template #feesUnknown
-                  ><ng-container i18n="universe.dash.fees-unknown"
-                    >not derived</ng-container
-                  ></ng-template
-                >
-              </td>
-              <td [class.secondary]="!block.miner.name">
-                <ng-container *ngIf="block.miner.name; else minerUnknown">{{
-                  block.miner.name
-                }}</ng-container>
-                <ng-template #minerUnknown
-                  ><ng-container i18n="universe.dash.miner-unknown"
-                    >Unknown</ng-container
-                  ></ng-template
-                >
-              </td>
+              <td class="col-optional secondary">{{ ago(block) }}</td>
+              <td class="numeric"><ng-container *ngIf="txCountFormatted(block) as count">{{ count.display }}</ng-container></td>
             </tr>
           </tbody>
         </table>
       </div>
       <ng-template #blocksUnavailable>
         <p class="notice empty" i18n="universe.dash.blocks-unavailable">
-          No recent blocks are stored yet. They appear as the collector catches
-          up.
+          No blocks yet. They appear here as they arrive.
         </p>
       </ng-template>
     </section>
@@ -358,38 +308,19 @@
         role="region"
         aria-labelledby="dash-recent-heading"
       >
-        <table>
+        <table class="cd-table">
           <thead>
             <tr>
-              <th scope="col" i18n="universe.dash.col-tx">Transaction</th>
-              <th scope="col" class="numeric" i18n="universe.dash.col-size">
-                Bytes
-              </th>
-              <th scope="col" class="numeric" i18n="universe.dash.col-fee">
-                Fee
-              </th>
+              <th scope="col" i18n="universe.dash.col-tx">Payment</th>
+              <th scope="col" class="numeric" i18n="universe.dash.col-fee">Fee</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let item of vm.recent; trackBy: trackByTxid">
-              <td>
-                <a
-                  class="identifier"
-                  [routerLink]="['/' | relativeUrl, chain, 'tx', item.txid]"
-                  >{{ item.txid.slice(0, 20) }}&#8230;</a
-                >
-              </td>
-              <td class="numeric">{{ item.sizeBytes }}</td>
+              <td><a class="cd-height" [routerLink]="['/' | relativeUrl, chain, 'tx', item.txid]" [attr.title]="item.txid">{{ shortId(item.txid) }}</a></td>
               <td class="numeric" [class.secondary]="!feeFormatted(item)">
-                <ng-container
-                  *ngIf="feeFormatted(item) as fee; else recentNoFee"
-                  >{{ fee.display }} {{ profile.ticker }}</ng-container
-                >
-                <ng-template #recentNoFee
-                  ><ng-container i18n="universe.dash.fee-not-reported"
-                    >not reported</ng-container
-                  ></ng-template
-                >
+                <ng-container *ngIf="feeFormatted(item) as fee; else recentNoFee">{{ fee.display }} <small class="secondary">{{ profile.ticker }}</small></ng-container>
+                <ng-template #recentNoFee>–</ng-template>
               </td>
             </tr>
           </tbody>
@@ -397,7 +328,7 @@
       </div>
       <ng-template #recentUnavailable>
         <p class="notice empty" i18n="universe.dash.recent-unavailable">
-          Nothing has arrived recently, or the pending feed is not answering.
+          Nothing new in the last moment.
         </p>
       </ng-template>
     </section>
@@ -407,21 +338,23 @@
       <h2 id="dash-protocols-heading" i18n="universe.dash.protocols-title">
         Protocols
       </h2>
-      <ul
-        class="protocol-strip-list"
-        *ngIf="vm.protocols.length; else protocolsUnavailable"
-      >
+      <ul class="cd-protocols" *ngIf="vm.protocols.length; else protocolsUnavailable">
         <li *ngFor="let protocol of vm.protocols; trackBy: trackByProtocol">
-          <a
-            *ngIf="protocol.routeId; else protocolNoPage"
-            [routerLink]="['/' | relativeUrl, chain, 'protocols', protocol.routeId]"
-            >{{ protocol.label }}</a
-          >
-          <ng-template #protocolNoPage
-            ><span>{{ protocol.label }}</span></ng-template
-          >
+          <a class="cd-protocol" *ngIf="protocol.routeId; else protocolNoPage"
+             [routerLink]="['/' | relativeUrl, chain, 'protocols', protocol.routeId]">
+            <ng-container *ngTemplateOutlet="protocolBody; context: { $implicit: protocol }"></ng-container>
+          </a>
+          <ng-template #protocolNoPage>
+            <span class="cd-protocol muted"><ng-container *ngTemplateOutlet="protocolBody; context: { $implicit: protocol }"></ng-container></span>
+          </ng-template>
         </li>
       </ul>
+      <ng-template #protocolBody let-protocol>
+        <img *ngIf="protocolLogo(protocol.protocolId) as logo; else protocolLetter" [src]="logo" alt="" width="36" height="36" loading="lazy">
+        <ng-template #protocolLetter><span class="cd-letter" aria-hidden="true">{{ protocol.label.charAt(0) }}</span></ng-template>
+        <span class="cd-protocol-name">{{ protocol.label }}</span>
+        <span class="cd-state" [ngClass]="'tone-' + protocol.tone">{{ protocol.stateLabel }}</span>
+      </ng-template>
       <ng-template #protocolsUnavailable>
         <p class="notice empty" i18n="universe.dash.protocols-unavailable">
           Protocols unavailable.
@@ -431,12 +364,18 @@
         <a
           [routerLink]="['/' | relativeUrl, chain, 'protocols']"
           i18n="universe.dash.protocols-link"
-          >Open protocols</a
+          >All protocols →</a
         >
       </p>
     </section>
   </div>
 
+  <section class="cd-closing" aria-labelledby="cd-closing-title">
+    <img [src]="'/resources/universe/chains/' + chain + '.png'" alt="" width="48" height="48">
+    <h2 id="cd-closing-title" i18n="universe.dash.closing-title">Track any {{ profile.name }} wallet.</h2>
+    <p i18n="universe.dash.closing-body">Free. No account. Stays on your device.</p>
+    <app-track-address></app-track-address>
+  </section>
 </div>
 
 <ng-template #dashLoading>

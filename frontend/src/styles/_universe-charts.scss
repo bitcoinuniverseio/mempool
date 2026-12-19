@@ -14,8 +14,17 @@ app-graphs {
     color: var(--u-text-primary);
   }
 
-  .formRadioGroup {
+  // The upstream layout lifts the range control 100px into the chart tab
+  // row, where it covers the last tabs. Keep it in the header flow instead.
+  .formRadioGroup,
+  .formRadioGroup.mining,
+  .formRadioGroup.no-menu,
+  .full-container .card-header .formRadioGroup {
+    position: static !important;
+    top: auto !important;
+    float: none !important;
     max-width: 100%;
+    margin-top: 0;
   }
 
   .btn-group-toggle {

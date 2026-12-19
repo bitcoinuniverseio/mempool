@@ -302,7 +302,9 @@ tr, td, th {
 }
 
 
-.ts-ago,
+// Plain relative times ("12 minutes ago") everywhere; the exact time is the
+// cell's tooltip.
+.ts-full,
 .phone-unit {
   display: none;
 }

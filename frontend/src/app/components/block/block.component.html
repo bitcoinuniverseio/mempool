@@ -456,6 +456,15 @@
 </div>
 
 <ng-template #emptyBlockInfo let-emptyBlock>
+  @if (emptyBlock && emptyBlock.tx_count <= 5 && !(network === '' && emptyBlock.height > 100000 && emptyBlock.tx_count <= 1)) {
+    <p class="sparse-block-note">
+      @if (emptyBlock.tx_count <= 1) {
+        <span i18n="block.sparse-one">Just one payment: the miner's reward.</span>
+      } @else {
+        <span i18n="block.sparse-few">Only {{ emptyBlock.tx_count }} payments in this block.</span>
+      }
+    </p>
+  }
   @if (network === '' && emptyBlock && emptyBlock.height > 100000 && emptyBlock.tx_count <= 1) {
     <a
       class="info-bubble-link badge badge-primary"

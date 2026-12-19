@@ -8,12 +8,18 @@ const template = readFileSync(
 
 describe('chain dashboard template', () => {
   it('opens with the chain logo and name, then the block timeline', () => {
-    const hero = template.indexOf('class="chain-hero"');
+    const hero = template.indexOf('class="cd-hero"');
     const timeline = template.indexOf('class="panel timeline-panel"');
 
     expect(hero).toBeGreaterThan(-1);
     expect(template).toContain("'/resources/universe/chains/' + chain + '.png'");
     expect(timeline).toBeGreaterThan(hero);
+  });
+
+  it('closes with a wallet tracker band and labels protocols with logos', () => {
+    expect(template).toContain('class="cd-closing"');
+    expect(template).toContain('<app-track-address');
+    expect(template).toContain('protocolLogo(');
   });
 
   it('keeps indexer and subsystem diagnostics off the page', () => {

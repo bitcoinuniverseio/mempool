@@ -187,6 +187,7 @@ h1 {
 }
 
 .chart-container{
+  position: relative;
   margin: 20px auto;
   @media (min-width: 768px) {
     margin: auto;
@@ -355,4 +356,23 @@ h1 {
 // button wrapping onto its own row only adds clutter.
 @media (max-width: 575.98px) {
   .title-block .btn-close-page { display: none; }
+}
+
+// A block with a handful of payments draws a few specks in a large grid.
+// Say so in the middle of the grid instead of leaving it looking broken.
+.sparse-block-note {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  max-width: 80%;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--u-surface-raised);
+  box-shadow: var(--u-shadow-md);
+  color: var(--u-text-primary);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
 }
