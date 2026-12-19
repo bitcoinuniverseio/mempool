@@ -278,6 +278,7 @@
 @media (max-width: 829.98px) {
   .formRadioGroup {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     width: 100%;
     max-width: 100%;
