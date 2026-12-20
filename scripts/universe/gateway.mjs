@@ -1521,5 +1521,6 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
     setTimeout(() => process.exit(0), DRAIN_LIMIT_MS).unref();
   };
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, drain);
-  if (!ESPLORA) warmNewestBlock();
+  // Opt out with UNIVERSE_GATEWAY_WARM_TIP=0, e.g. in tests that count upstream calls.
+  if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
 }
