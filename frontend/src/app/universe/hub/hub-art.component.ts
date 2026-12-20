@@ -3,9 +3,10 @@ import { CommonModule } from '@angular/common';
 import { orbHue } from './universe-hub.service';
 
 /**
- * Artwork with a graceful fallback. Real artwork fades in once decoded; when
- * there is none, or it fails to load, a coloured orb with the symbol or
- * initial stands in, so a grid never shows a broken image.
+ * Artwork with a graceful fallback. A soft sheen holds the place while real
+ * artwork loads, then it fades in. When there is none, or it fails to load, a
+ * coloured orb with the symbol or initial stands in, so a grid never shows a
+ * broken image.
  */
 @Component({
   selector: 'app-hub-art',
@@ -13,8 +14,8 @@ import { orbHue } from './universe-hub.service';
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="art" [class.loaded]="loaded" [class.pixel]="pixel" [style.--orb-hue]="hue">
-      <span class="orb" *ngIf="!loaded" aria-hidden="true">{{ glyph }}</span>
+    <span class="art" [class.loaded]="loaded" [class.waiting]="!loaded && !failed" [class.pixel]="pixel" [style.--orb-hue]="hue">
+      <span class="orb" *ngIf="failed" aria-hidden="true">{{ glyph }}</span>
       <img *ngIf="src && !failed" [src]="src" [attr.alt]="alt" [attr.loading]="eager ? 'eager' : 'lazy'"
         decoding="async" (load)="onLoad($event)" (error)="onError()" draggable="false">
     </span>
@@ -28,6 +29,12 @@ import { orbHue } from './universe-hub.service';
         radial-gradient(120% 120% at 30% 20%, hsl(var(--orb-hue) 85% 68%), hsl(calc(var(--orb-hue) + 40) 70% 38%) 60%, hsl(calc(var(--orb-hue) + 70) 60% 18%));
     }
     .art.loaded { background: var(--u-surface-sunken); }
+    /* While real art loads: a quiet sheen, not a letter that then swaps out. */
+    .art.waiting {
+      background: linear-gradient(100deg, var(--u-skeleton) 30%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 70%) 0 0 / 300% 100%;
+      animation: art-sheen 1.4s ease-in-out infinite;
+    }
+    @keyframes art-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
     .orb {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       color: #fff; font-weight: 800; font-size: clamp(14px, 38cqw, 64px); line-height: 1;
@@ -41,7 +48,7 @@ import { orbHue } from './universe-hub.service';
     }
     .loaded img { opacity: 1; transform: scale(1); }
     .pixel img { image-rendering: pixelated; }
-    @media (prefers-reduced-motion: reduce) { img { transition: none; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { img { transition: none; transform: none; } .art.waiting { animation: none; } }
   `],
 })
 export class HubArtComponent implements OnChanges {

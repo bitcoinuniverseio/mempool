@@ -117,7 +117,9 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     // Larger files are usually finished pieces; tiny ones are often trait layers.
     this.images = mixImages(summary.images);
     this.shown = this.pageSize();
-    this.labels = uniqueLabels(summary.labels);
+    // Names first; a run of block bitmaps is already counted in the Bitmap chip, so three are enough.
+    const labels = uniqueLabels(summary.labels);
+    this.labels = [...labels.filter(l => l.protocol !== 'bitmap'), ...labels.filter(l => l.protocol === 'bitmap').slice(0, 3)];
     const anything = c.inscriptions + c.runes > 0;
     this.state = anything ? 'ready' : 'empty';
     this.cd.markForCheck();

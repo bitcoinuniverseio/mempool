@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostBinding, Input, OnChanges, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription, of, switchMap } from 'rxjs';
@@ -24,6 +24,8 @@ const PROTOCOL_NAMES: Readonly<Record<string, string>> = {
 })
 export class TxArtComponent implements OnChanges, OnDestroy {
   @Input() txid: string | null = null;
+  /** Lets the page lay the art out beside the summary only when there is some. */
+  @HostBinding('class.has-art') get hasArt(): boolean { return !!this.art; }
   /** Changes when the transaction confirms or is replaced. */
   @Input() revision: string | null = null;
 
