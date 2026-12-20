@@ -45,7 +45,8 @@ const SLUGS = new Set(option('--slugs', '').split(',').filter(Boolean));
 const CHROME = process.env.CHROME
   || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const WORK = path.join(tmpdir(), 'universe-share-work');
-const PARALLEL = Number(option('--parallel', '4'));
+// More than three Chrome renders at once starts to time out on a laptop.
+const PARALLEL = Number(option('--parallel', '3'));
 
 const MARK = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7.5" y="7.5" width="31" height="31" rx="3.5" fill="none" stroke="currentColor" stroke-width="5" opacity="0.45"/><rect x="25.5" y="25.5" width="31" height="31" rx="3.5" fill="currentColor"/></svg>`;
 
@@ -139,15 +140,16 @@ async function inline(url) {
   if (!url) return null;
   if (!artCache.has(url)) {
     artCache.set(url, (async () => {
-      for (let attempt = 0; attempt < 2; attempt += 1) {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        if (attempt) await new Promise((done) => setTimeout(done, 1500 * attempt));
         try {
           const response = await fetch(url, { headers: { 'user-agent': 'universe-share-cards' }, signal: AbortSignal.timeout(45_000) });
           const type = (response.headers.get('content-type') || '').split(';')[0].trim();
           if (!response.ok || !/^image\/(png|jpe?g|webp|gif|svg\+xml|avif)$/.test(type)) return null;
           const bytes = Buffer.from(await response.arrayBuffer());
-          if (bytes.length < 200) return null;
+          if (bytes.length < 40) return null;
           return `data:${type};base64,${bytes.toString('base64')}`;
-        } catch { /* one retry */ }
+        } catch { /* retried with a growing pause */ }
       }
       return null;
     })());
@@ -201,6 +203,8 @@ function page(css, body) {
 
 /** Art-led split card: copy on the left, a tilted wall of art on the right. */
 function mosaicCard({ title, lede, art, round = false }) {
+  // A wall with gaps reads as broken. Refuse rather than ship a bare card.
+  if (art.length < 12) throw new Error(`only ${art.length} pictures loaded for "${title.replace(/<[^>]+>/g, '')}"`);
   const tiles = art.slice(0, 16).map((src) => `<img class="tile" src="${src}" alt="">`).join('');
   return page(`
     .wall { position: absolute; top: -150px; right: -170px; width: 860px; height: 930px;
@@ -383,11 +387,12 @@ async function pool(jobs) {
     while (next < jobs.length) {
       const job = jobs[next++];
       try {
-        const size = await render(job.html, job.out);
+        const html = job.html ?? await job.make();
+        const size = await render(html, job.out);
         console.log(`${path.relative(repo, job.out).startsWith('..') ? job.out : path.relative(repo, job.out)}  ${(size / 1024).toFixed(0)} KB`);
       } catch (error) {
         failed += 1;
-        console.error(`failed ${job.out}: ${error.message}`);
+        console.error(`failed ${job.out}: ${error.killed ? "timed out" : `exit ${error.code} ${error.signal || ""}`} ${String(error.stderr || "").trim().split("\n").slice(-2).join(" | ")}`);
       }
     }
   }
@@ -413,7 +418,7 @@ async function main() {
     art,
   }));
   section('collections', mosaicCard({
-    title: 'Collections <span class="pink">on Bitcoin</span>',
+    title: 'Collections<br><span class="pink">on Bitcoin</span>',
     lede: `${all.length} communities and their art, owners and prices in one place.`,
     art: pick(37),
   }));
@@ -428,6 +433,7 @@ async function main() {
   const seenLogo = new Set();
   const wall = bitcoinProtocols.filter((p) => p.data && !seenLogo.has(p.logo.src) && seenLogo.add(p.logo.src))
     .map((p) => ({ data: p.data, tile: p.logo.tile }));
+  if (want('protocols') && wall.length < 12) throw new Error(`only ${wall.length} protocol logos loaded`);
   section('protocols', protocolsCard(wall.slice(0, 16), bitcoinProtocols.length));
   section('pulse', mosaicCard({
     title: 'What is moving <span class="pink">on Bitcoin</span>',
@@ -450,13 +456,20 @@ async function main() {
   if (want('collection') && !flag('--skip-collections')) {
     for (const collection of all) {
       if (SLUGS.size && !SLUGS.has(collection.slug)) continue;
-      collection.data = await inline(collection.art);
-      if (!collection.data) {
-        const detail = await json(`/hub/collection-cache/collections/${encodeURIComponent(collection.slug)}`).catch(() => null);
-        collection.data = await inline(hubArt((detail?.data || detail)?.image_url));
-      }
-      if (!collection.data) collection.items4 = await loadable(await itemArt(collection.slug), 4);
-      jobs.push({ out: path.join(COLLECTIONS_OUT, `${collection.slug}.jpg`), html: collectionCard(collection) });
+      // Pictures are read inside the workers, so slow item lists overlap.
+      jobs.push({
+        out: path.join(COLLECTIONS_OUT, `${collection.slug}.jpg`),
+        make: async () => {
+          collection.data = await inline(collection.art);
+          if (!collection.data) {
+            const detail = await json(`/hub/collection-cache/collections/${encodeURIComponent(collection.slug)}`).catch(() => null);
+            collection.data = await inline(hubArt((detail?.data || detail)?.image_url));
+          }
+          if (!collection.data && collection.art) console.warn(`cover unavailable for ${collection.slug}, drawing a tile`);
+          if (!collection.data) collection.items4 = await loadable(await itemArt(collection.slug), 4);
+          return collectionCard(collection);
+        },
+      });
     }
   }
   const failed = await pool(jobs);
