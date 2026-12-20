@@ -41,7 +41,7 @@ const routes: Routes = [
     ChainPoolsRankingComponent,
     RouterModule.forChild(routes),
     NgxEchartsModule.forRoot({
-      echarts: () => import('@app/graphs/echarts').then((m) => m.echarts),
+      echarts: () => import('@app/graphs/echarts').then((m) => m.fittedEcharts),
     }),
   ],
 })
