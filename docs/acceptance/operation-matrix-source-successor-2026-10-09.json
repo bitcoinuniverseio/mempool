@@ -3128,9 +3128,9 @@
     },
     {
       "path": "frontend/src/app/universe/data-studio/data-studio.component.ts",
-      "sha256": "36a3ef41ba1ae2b7fca67c670d85ac39bb8263715d20d0013a7e1e63c65b0804",
+      "sha256": "ef78821b8c0fc4cd4474dace334e4315e34a8667ff9194a4e7386301cde9ad7c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 15210
+      "bytes": 15520
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-event-detail.component.ts",
@@ -4016,9 +4016,9 @@
     },
     {
       "path": "frontend/src/app/universe/pulse/pulse.component.ts",
-      "sha256": "2a6a1a3a833e5563f3715d225bdf6477f155e7b61ea81c74f0de88f88819a402",
+      "sha256": "a6758fb67a09d2c29aa4ef0b3831e8a586dcb6091235347df15fca5096265279",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7065
+      "bytes": 7346
     },
     {
       "path": "frontend/src/app/universe/pwa/offline-page.component.ts",
@@ -6943,7 +6943,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/data-studio/data-studio.component.ts",
-          "sha256": "36a3ef41ba1ae2b7fca67c670d85ac39bb8263715d20d0013a7e1e63c65b0804",
+          "sha256": "ef78821b8c0fc4cd4474dace334e4315e34a8667ff9194a4e7386301cde9ad7c",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15427,7 +15427,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/pulse/pulse.component.ts",
-          "sha256": "2a6a1a3a833e5563f3715d225bdf6477f155e7b61ea81c74f0de88f88819a402",
+          "sha256": "a6758fb67a09d2c29aa4ef0b3831e8a586dcb6091235347df15fca5096265279",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -52253,7 +52253,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/data-studio/data-studio.component.ts",
-          "sha256": "36a3ef41ba1ae2b7fca67c670d85ac39bb8263715d20d0013a7e1e63c65b0804",
+          "sha256": "ef78821b8c0fc4cd4474dace334e4315e34a8667ff9194a4e7386301cde9ad7c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -52382,7 +52382,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/data-studio/data-studio.component.ts",
-          "sha256": "36a3ef41ba1ae2b7fca67c670d85ac39bb8263715d20d0013a7e1e63c65b0804",
+          "sha256": "ef78821b8c0fc4cd4474dace334e4315e34a8667ff9194a4e7386301cde9ad7c",
           "sha256Encoding": "utf8-lf"
         }
       ],

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BehaviorSubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { PULSE_BATCH_LIMIT, PulseState, UniversePulseService, protocolIdsOf } from '@app/universe/universe-pulse.service';
 import { sharesOf } from '@app/universe/pulse/pulse.component';
 import { stripEntries } from '@app/universe/protocol-strip/protocol-strip.component';
@@ -411,6 +411,89 @@ describe('UniversePulseService observation', () => {
     expect(h.state().checked).toBe(2);
     expect(entries.map((entry) => entry.count)).toEqual([1, 0]);
     expect(entries.reduce((sum, entry) => sum + (entry.count ?? 0), 0)).toBeLessThanOrEqual(h.state().checked);
+    h.service.stop();
+  });
+});
+
+describe('UniversePulseService fast lane', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  /** The service with an HTTP client: transactions are read from our own node first. */
+  function fastHarness(transactions: Record<string, unknown>, recent: string[] = []) {
+    const transactions$ = new BehaviorSubject<{ txid: string }[] | null>(null);
+    const stateService = { isBrowser: true, network: '', networkChanged$: new Subject<string>(), transactions$, isTabHidden$: of(false) };
+    const requests: { batch: string[]; response: Subject<TransactionBatchResponse> }[] = [];
+    const api = {
+      getTransactionFlows$: (batch: string[]) => {
+        const response = new Subject<TransactionBatchResponse>();
+        requests.push({ batch: batch.slice(), response });
+        return response;
+      },
+    };
+    const urls: string[] = [];
+    const http = {
+      get: (url: string) => {
+        urls.push(url);
+        if (url.endsWith('/api/mempool/recent')) {return of(recent.map((id) => ({ txid: id })));}
+        const id = url.split('/').pop() as string;
+        return id in transactions ? of(transactions[id]) : throwError(() => new Error('not found'));
+      },
+    };
+    const service = new UniversePulseService(stateService as unknown as StateService, api as unknown as UniverseApiService, http as never);
+    let current!: PulseState;
+    service.state$.subscribe((value) => { current = value; });
+    return { service, requests, urls, state: () => current, arrive: (...ids: string[]) => transactions$.next(ids.map((id) => ({ txid: id }))) };
+  }
+
+  const rune = (id: string) => ({ txid: id, status: { confirmed: false }, vin: [], vout: [{ scriptpubkey: '6a5d0b00c0a233' }] });
+  const plain = (id: string) => ({ txid: id, status: { confirmed: false }, vin: [], vout: [{ scriptpubkey: '0014' + 'cd'.repeat(20) }] });
+
+  it('counts every transaction read and tallies detected protocols without waiting for the authority', async () => {
+    const h = fastHarness({ [txid(1)]: rune(txid(1)), [txid(2)]: plain(txid(2)) }, [txid(1), txid(2)]);
+    h.service.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.urls).toContain(`/api/tx/${txid(1)}`);
+    expect(h.state()).toMatchObject({ observation: 'observed', checked: 2, withAssets: 1 });
+    expect(h.state().protocolCounts.get('runes')).toBe(1);
+    expect(h.state().recent[0]).toMatchObject({ txid: txid(1), hint: 'Runestone', status: 'mempool-candidate' });
+    // Only the detected transaction is sent to the authority.
+    expect(h.requests.map((request) => request.batch)).toEqual([[txid(1)]]);
+    h.service.stop();
+  });
+
+  it('adds the authority detail when it answers, without counting a protocol twice', async () => {
+    const h = fastHarness({ [txid(1)]: rune(txid(1)) }, [txid(1)]);
+    h.service.start();
+    await vi.advanceTimersByTimeAsync(0);
+    h.requests[0].response.next({ results: [ok(txid(1), ['runes', 'alkanes'])] });
+    h.requests[0].response.complete();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.state().protocolCounts.get('runes')).toBe(1);
+    expect(h.state().protocolCounts.get('alkanes')).toBe(1);
+    expect(h.state().recent[0].protocolIds).toEqual(['alkanes', 'runes']);
+    expect(h.state().recent[0].actions.length).toBe(2);
+    h.service.stop();
+  });
+
+  it('keeps the detected tally when the authority fails', async () => {
+    const h = fastHarness({ [txid(1)]: rune(txid(1)) }, [txid(1)]);
+    h.service.start();
+    await vi.advanceTimersByTimeAsync(0);
+    h.requests[0].response.error(new Error('authority down'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(h.state()).toMatchObject({ observation: 'observed', checked: 1, withAssets: 1 });
+    h.service.stop();
+  });
+
+  it('reports unavailable only after several rounds where nothing could be read', async () => {
+    const h = fastHarness({});
+    h.service.start();
+    for (let round = 1; round <= 3; round += 1) {
+      h.arrive(txid(round));
+      await vi.advanceTimersByTimeAsync(2500);
+    }
+    expect(h.state()).toMatchObject({ observation: 'unavailable', checked: 0 });
     h.service.stop();
   });
 });

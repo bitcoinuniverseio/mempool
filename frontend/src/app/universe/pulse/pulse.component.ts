@@ -128,7 +128,7 @@ export class PulseComponent implements OnInit, OnDestroy {
 
   actionSummary(event: PulseEvent): string {
     if (!event.actions?.length) {
-      return $localize`:@@universe.pulse.holds-assets:Moves assets`;
+      return event.hint || $localize`:@@universe.pulse.holds-assets:Moves assets`;
     }
     const types = [...new Set(event.actions.map((action) => action.actionType).filter(Boolean))];
     return types.join(', ');
@@ -175,7 +175,10 @@ export class PulseComponent implements OnInit, OnDestroy {
 function nameIndex(protocols: readonly ExplorerProtocolDefinition[]): Map<string, string> {
   const names = new Map<string, string>();
   for (const protocol of protocols) {
-    names.set(protocol.id, protocol.shortName || protocol.displayName || protocol.id);
+    // The display name reads as a word ("Runes"); the short name is often a
+    // ticker in capitals ("RUNES"). Prefer the word unless it is long.
+    const display = protocol.displayName && protocol.displayName.length <= 16 ? protocol.displayName : '';
+    names.set(protocol.id, display || protocol.shortName || protocol.displayName || protocol.id);
   }
   return names;
 }
