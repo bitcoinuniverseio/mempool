@@ -151,12 +151,41 @@ function normalizeAttachments(rawAttachments: unknown, rawPositions: unknown): O
   return attachments;
 }
 
+export interface ExpectedReceiptIdentity {
+  txid?: string;
+  vout?: number;
+  chain?: string;
+  network?: string;
+}
+
+function assertExpectedIdentity(
+  actual: { txid: string; vout?: number; chain: string; network: string },
+  expected?: ExpectedReceiptIdentity,
+): void {
+  if (!expected) {return;}
+  if (expected.txid && actual.txid.toLowerCase() !== expected.txid.toLowerCase()) {
+    throw new Error('Response txid does not match requested transaction identity.');
+  }
+  if (typeof expected.vout === 'number' && actual.vout !== expected.vout) {
+    throw new Error('Response vout does not match requested outpoint identity.');
+  }
+  if (expected.chain && actual.chain.toLowerCase() !== expected.chain.toLowerCase()) {
+    throw new Error('Response chain does not match requested chain identity.');
+  }
+  if (expected.network && actual.network.toLowerCase() !== expected.network.toLowerCase()) {
+    throw new Error('Response network does not match requested network identity.');
+  }
+}
+
 /**
  * Normalizes a live `universe-outpoint-verdict-v1` wire payload into the
- * frontend `OutpointVerdictDocument` shape. Rejects empty or malformed 200
- * responses instead of letting them look like an empty or safe output.
+ * frontend `OutpointVerdictDocument` shape. Rejects empty, malformed, or
+ * mismatched-identity 200 responses instead of letting them look safe.
  */
-export function normalizeOutpointVerdict(raw: unknown): OutpointVerdictDocument {
+export function normalizeOutpointVerdict(
+  raw: unknown,
+  expected?: ExpectedReceiptIdentity,
+): OutpointVerdictDocument {
   if (!isRecord(raw)) {
     throw new Error('Malformed outpoint verdict response: expected JSON object.');
   }
@@ -169,6 +198,7 @@ export function normalizeOutpointVerdict(raw: unknown): OutpointVerdictDocument 
   const verdict = normalizeVerdict(verdictRaw);
   const chain = asString(raw.chain) ?? 'bitcoin';
   const network = asString(raw.network) ?? 'mainnet';
+  assertExpectedIdentity({ txid, vout, chain, network }, expected);
   const generatedAt = asString(raw.generatedAt) ?? asString(raw.checkedAt) ?? new Date().toISOString();
   const coveredProtocols = Array.isArray(raw.coveredProtocolIds)
     ? raw.coveredProtocolIds.map((p) => asString(p)).filter((p): p is string => p !== null)
@@ -400,9 +430,13 @@ function buildPerAssetReceipts(params: {
 /**
  * Normalizes a live `universe-transfer-receipt-v1` wire response from
  * `backend-apis` (or an already-normalized frontend document) into a complete,
- * fail-closed `TransferReceiptDocument`. Rejects empty or malformed 200 bodies.
+ * fail-closed `TransferReceiptDocument`. Rejects empty, malformed, or
+ * mismatched-identity 200 bodies.
  */
-export function normalizeTransferReceipt(raw: unknown): TransferReceiptDocument {
+export function normalizeTransferReceipt(
+  raw: unknown,
+  expected?: ExpectedReceiptIdentity,
+): TransferReceiptDocument {
   if (!isRecord(raw)) {
     throw new Error('Malformed transfer receipt response: expected JSON object.');
   }
@@ -413,6 +447,7 @@ export function normalizeTransferReceipt(raw: unknown): TransferReceiptDocument 
   }
   const chain = asString(raw.chain) ?? 'bitcoin';
   const network = asString(raw.network) ?? 'mainnet';
+  assertExpectedIdentity({ txid, chain, network }, expected);
   const generatedAt = asString(raw.generatedAt) ?? asString(raw.checkedAt) ?? new Date().toISOString();
 
   const confirmedBool =

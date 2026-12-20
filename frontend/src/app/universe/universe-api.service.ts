@@ -1336,7 +1336,7 @@ export class UniverseApiService {
       this.apiBaseUrl + '/api/v1/universe/outpoints/' + encodeURIComponent(txid) + '/' + encodeURIComponent(String(vout)) + '/verdict?' + params.toString(),
     ).pipe(
       switchMap((raw) => from(import('./receipt/receipt-normalizer')).pipe(
-        map((mod) => mod.normalizeOutpointVerdict(raw)),
+        map((mod) => mod.normalizeOutpointVerdict(raw, { txid, vout, chain, network })),
       )),
     );
   }
@@ -1358,7 +1358,7 @@ export class UniverseApiService {
       this.apiBaseUrl + '/api/v1/universe/receipt/' + encodeURIComponent(txid) + '?' + params.toString(),
     ).pipe(
       switchMap((raw) => from(import('./receipt/receipt-normalizer')).pipe(
-        map((mod) => mod.normalizeTransferReceipt(raw)),
+        map((mod) => mod.normalizeTransferReceipt(raw, { txid, chain, network })),
       )),
     );
   }

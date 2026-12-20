@@ -15,6 +15,7 @@
         name="chain"
         class="chain-select"
         [(ngModel)]="selectedChain"
+        (ngModelChange)="onChainChange()"
       >
         <option value="bitcoin">Bitcoin</option>
         <option value="dogecoin">Dogecoin</option>
@@ -49,20 +50,41 @@
     </div>
   </form>
 
-  <div *ngIf="errorMessage" class="alert-box alert-error" role="alert">
+  <div *ngIf="validationError" class="alert-box alert-error" role="alert">
+    <strong>Invalid lookup input:</strong> {{ validationError }}
+  </div>
+
+  <div *ngIf="transportError" class="alert-box alert-error" role="alert">
     <div>
       <span class="state-chip chip-warn">Partial / Unavailable</span>
       <strong>Protocol receipt evidence unavailable{{ lastErrorStatus ? ' (HTTP ' + lastErrorStatus + ')' : '' }}:</strong>
-      {{ errorMessage }}
+      {{ transportError }}
       <span>Chain confirmation stays separate; unknown protocol coverage does not mean no assets.</span>
     </div>
-    <button type="button" class="btn-secondary" [disabled]="loading" (click)="lookup(!!receipt)">
+    <button type="button" class="btn-secondary" [disabled]="loading" (click)="retryCurrentTarget()">
       Retry receipt
     </button>
   </div>
 
+  <details *ngIf="historicalSnapshot && !receipt" class="alert-box">
+    <summary>
+      Dated historical record for {{ historicalSnapshot.txid.slice(0, 12) }}... (captured {{ historicalSnapshot.generatedAt }}, not current actionable verdict)
+    </summary>
+    <p class="meta-text">
+      Prior status: {{ historicalSnapshot.inclusion.status }} at block {{ historicalSnapshot.inclusion.blockHeightAtomic ?? 'Mempool' }}.
+      Retry the lookup above to verify current state before acting.
+    </p>
+  </details>
+
   <div *ngIf="recoveredFromOutage && receipt" class="alert-box" role="status">
-    <strong>Recovered after outage:</strong> Fresh receipt evidence loaded at {{ receipt.generatedAt }}.
+    <ng-container *ngIf="receipt.complete; else partialRecoveryNotice">
+      <strong>Recovered after outage:</strong> Verified complete receipt loaded at {{ receipt.generatedAt }}.
+    </ng-container>
+    <ng-template #partialRecoveryNotice>
+      <strong>Recovered after outage:</strong> Partial receipt loaded at {{ receipt.generatedAt }}
+      ({{ receipt.unresolvedAuthorities.length }} unresolved
+      {{ receipt.unresolvedAuthorities.length === 1 ? 'authority' : 'authorities' }}; coverage is incomplete).
+    </ng-template>
   </div>
 
   <section *ngIf="replayDiff" class="replay-diff-box" aria-live="polite">

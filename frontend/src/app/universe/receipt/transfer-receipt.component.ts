@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, TimeoutError, distinctUntilChanged, map, merge } from 'rxjs';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import {
   OutpointSafetyState,
@@ -37,6 +37,13 @@ import {
 
 const TXID_RE = /^[0-9a-fA-F]{64}$/;
 const OUTPOINT_RE = /^([0-9a-fA-F]{64}):(\d+)$/;
+const VOUT_RE = /^\d+$/;
+
+interface ReceiptTarget {
+  chain: 'bitcoin' | 'dogecoin' | 'zcash';
+  txid: string;
+  vout: number | null;
+}
 
 @Component({
   selector: 'app-transfer-receipt',
@@ -51,13 +58,16 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
   selectedVout: number | null = null;
 
   loading = false;
-  errorMessage: string | null = null;
+  validationError: string | null = null;
+  transportError: string | null = null;
   lastErrorStatus: number | null = null;
   recoveredFromOutage = false;
   receipt: TransferReceiptDocument | null = null;
+  historicalSnapshot: TransferReceiptDocument | null = null;
   focusedVerdict: OutpointVerdictDocument | null = null;
   previousReceipt: TransferReceiptDocument | null = null;
   replayDiff: ReceiptReplayDiff | null = null;
+  activeTarget: ReceiptTarget | null = null;
 
   // Local-only invoice matcher state (never sent over network)
   invoiceOpen = false;
@@ -102,6 +112,10 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
   queueCsvPreview = '';
 
   private routeSub: Subscription | null = null;
+  private receiptSub: Subscription | null = null;
+  private verdictSub: Subscription | null = null;
+  private requestGeneration = 0;
+  private failedTransportTargetKey: string | null = null;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -111,105 +125,338 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadPoolFeePolicies();
-    this.routeSub = this.route.paramMap.subscribe((params) => {
-      const txidParam = (params.get('txid') ?? '').trim();
-      if (txidParam) {
-        this.queryInput = txidParam;
-        this.lookup();
+    this.routeSub = merge(
+      this.route.paramMap,
+      this.route.queryParamMap,
+    ).pipe(
+      map(() => {
+        const params = this.route.snapshot.paramMap;
+        const queryParams = this.route.snapshot.queryParamMap;
+        const txidParam = (params.get('txid') ?? '').trim();
+        const voutParam = (queryParams.get('vout') ?? '').trim();
+        const chainParam = (queryParams.get('chain') ?? '').trim().toLowerCase();
+        const parsedVout = VOUT_RE.test(voutParam) ? Number(voutParam) : null;
+        const validVout = parsedVout !== null && Number.isSafeInteger(parsedVout) ? parsedVout : null;
+        const chain =
+          chainParam === 'bitcoin' || chainParam === 'dogecoin' || chainParam === 'zcash'
+            ? chainParam
+            : this.selectedChain;
+        return {
+          txidParam,
+          validVout,
+          chain,
+          key: `${chain}:${txidParam.toLowerCase()}:${validVout === null ? '' : validVout}`,
+        };
+      }),
+      distinctUntilChanged((a, b) => a.key === b.key),
+    ).subscribe(({ txidParam, validVout, chain }) => {
+      this.selectedChain = chain;
+      if (!txidParam) {
+        this.cancelInFlight();
+        this.clearActionableState(false);
+        this.activeTarget = null;
+        return;
       }
+      this.queryInput = validVout !== null ? `${txidParam}:${validVout}` : txidParam;
+      this.selectedVout = validVout;
+      this.lookup(false);
     });
   }
 
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
+    this.cancelInFlight();
+  }
+
+  onChainChange(): void {
+    this.cancelInFlight();
+    this.validationError = null;
+    this.transportError = null;
+    this.lastErrorStatus = null;
+    this.recoveredFromOutage = false;
+    this.failedTransportTargetKey = null;
+    this.clearActionableState(false);
+    const parsed = this.parseQuery(this.queryInput);
+    if (parsed) {
+      this.onSubmitLookup();
+    }
   }
 
   onSubmitLookup(): void {
     const parsed = this.parseQuery(this.queryInput);
     if (!parsed) {
-      this.errorMessage = 'Enter a 64-character hex txid or outpoint (txid:vout).';
+      this.handleValidationError('Enter a 64-character hex txid or outpoint (txid:vout).');
       return;
     }
+    this.validationError = null;
     this.selectedVout = parsed.vout;
     const currentParam = (this.route.snapshot.paramMap.get('txid') ?? '').trim();
-    if (currentParam.toLowerCase() !== parsed.txid.toLowerCase()) {
-      void this.router.navigate(['/receipt', parsed.txid]);
+    const currentVout = (this.route.snapshot.queryParamMap.get('vout') ?? '').trim();
+    const currentChain = (this.route.snapshot.queryParamMap.get('chain') ?? 'bitcoin').trim().toLowerCase();
+    const desiredVout = parsed.vout !== null ? String(parsed.vout) : '';
+    const sameRoute =
+      currentParam.toLowerCase() === parsed.txid.toLowerCase() &&
+      currentVout === desiredVout &&
+      currentChain === this.selectedChain;
+
+    if (!sameRoute) {
+      this.cancelInFlight();
+      this.transportError = null;
+      this.lastErrorStatus = null;
+      this.recoveredFromOutage = false;
+      this.clearActionableState(false);
+      void this.router.navigate(['/receipt', parsed.txid], {
+        queryParams: {
+          vout: parsed.vout !== null ? parsed.vout : null,
+          chain: this.selectedChain === 'bitcoin' ? null : this.selectedChain,
+        },
+      });
     } else {
-      this.lookup();
+      this.lookup(false);
     }
+  }
+
+  retryCurrentTarget(): void {
+    if (!this.activeTarget) {
+      this.onSubmitLookup();
+      return;
+    }
+    this.selectedChain = this.activeTarget.chain;
+    this.selectedVout = this.activeTarget.vout;
+    this.queryInput =
+      this.activeTarget.vout !== null
+        ? `${this.activeTarget.txid}:${this.activeTarget.vout}`
+        : this.activeTarget.txid;
+    const canRecheckHistorical =
+      this.historicalSnapshot !== null &&
+      this.historicalSnapshot.txid.toLowerCase() === this.activeTarget.txid.toLowerCase() &&
+      this.historicalSnapshot.chain.toLowerCase() === this.activeTarget.chain.toLowerCase();
+    this.lookup(canRecheckHistorical);
   }
 
   lookup(isRecheck = false): void {
     const parsed = this.parseQuery(this.queryInput);
     if (!parsed) {
-      this.errorMessage = 'Enter a 64-character hex txid or outpoint (txid:vout).';
+      this.handleValidationError('Enter a 64-character hex txid or outpoint (txid:vout).');
       return;
     }
-    this.selectedVout = parsed.vout;
-    const hadError = this.errorMessage !== null;
-    this.errorMessage = null;
+
+    const target: ReceiptTarget = {
+      chain: this.selectedChain,
+      txid: parsed.txid,
+      vout: parsed.vout,
+    };
+    const reqKey = this.targetKey(target);
+    const prevKey = this.activeTarget ? this.targetKey(this.activeTarget) : null;
+    const sameTxAsCurrent =
+      this.receipt !== null &&
+      this.receipt.txid.toLowerCase() === target.txid.toLowerCase() &&
+      this.receipt.chain.toLowerCase() === target.chain.toLowerCase();
+    const sameTxAsHistorical =
+      this.historicalSnapshot !== null &&
+      this.historicalSnapshot.txid.toLowerCase() === target.txid.toLowerCase() &&
+      this.historicalSnapshot.chain.toLowerCase() === target.chain.toLowerCase();
+
+    this.cancelInFlight();
+    const gen = ++this.requestGeneration;
+    this.activeTarget = target;
+    this.selectedVout = target.vout;
+    this.validationError = null;
+    this.transportError = null;
     this.lastErrorStatus = null;
     this.recoveredFromOutage = false;
     this.loading = true;
     this.copyFeedback = '';
 
-    if (isRecheck && this.receipt && this.receipt.txid.toLowerCase() === parsed.txid.toLowerCase()) {
+    if (prevKey !== null && prevKey !== reqKey) {
+      // Target changed: clear all prior actionable verdicts, replay diffs, exports, and failure markers.
+      this.clearActionableState(false);
+    } else if (isRecheck && sameTxAsCurrent && this.receipt) {
       this.previousReceipt = this.receipt;
+      this.historicalSnapshot = this.receipt;
+    } else if (isRecheck && sameTxAsHistorical && this.historicalSnapshot) {
+      this.previousReceipt = this.historicalSnapshot;
     } else if (!isRecheck) {
-      this.previousReceipt = null;
-      this.replayDiff = null;
+      this.clearActionableState(false);
     }
 
+    const replayBaseline = isRecheck ? this.previousReceipt : null;
     const replayOptions =
-      isRecheck && this.receipt && this.receipt.txid.toLowerCase() === parsed.txid.toLowerCase()
+      replayBaseline &&
+      replayBaseline.txid.toLowerCase() === target.txid.toLowerCase() &&
+      replayBaseline.chain.toLowerCase() === target.chain.toLowerCase()
         ? {
-          sinceReplayKey: this.receipt.replayKey || null,
-          onlyAuthorities: this.receipt.unresolvedAuthorities.map((u) => u.sourceId),
+          sinceReplayKey: replayBaseline.replayKey || null,
+          onlyAuthorities: replayBaseline.unresolvedAuthorities.map((u) => u.sourceId),
         }
         : undefined;
 
-    this.universeApi.getTransferReceipt$(parsed.txid, this.selectedChain, replayOptions).subscribe({
-      next: (doc) => {
-        this.loading = false;
-        this.recoveredFromOutage = hadError;
-        if (this.previousReceipt && this.previousReceipt.txid === doc.txid) {
-          this.replayDiff = diffTransferReceipts(this.previousReceipt, doc);
-        }
-        this.receipt = doc;
-        this.invoiceForm.expectedNetwork = doc.network;
-        if (parsed.vout !== null) {
-          this.focusedVerdict =
-            doc.outputs.find((o) => o.vout === parsed.vout) ?? null;
-          this.fetchDirectOutpointVerdict(parsed.txid, parsed.vout);
-        } else {
-          this.focusedVerdict = null;
-        }
-        if (this.exportOpen) {
-          this.refreshExportPreview();
-        }
-      },
-      error: (err) => {
-        this.loading = false;
-        const status = typeof err?.status === 'number' ? err.status : null;
-        this.lastErrorStatus = status;
-        const msg =
-          err?.error?.message ||
-          err?.message ||
-          'Protocol receipt evidence could not be loaded. Chain confirmation stays separate from protocol coverage.';
-        this.errorMessage = String(msg);
-      },
-    });
+    this.receiptSub = this.universeApi
+      .getTransferReceipt$(target.txid, target.chain, replayOptions)
+      .subscribe({
+        next: (doc) => {
+          if (gen !== this.requestGeneration) {return;}
+          if (
+            doc.txid.toLowerCase() !== target.txid.toLowerCase() ||
+            doc.chain.toLowerCase() !== target.chain.toLowerCase()
+          ) {
+            this.handleTransportFailure(
+              gen,
+              target,
+              isRecheck,
+              null,
+              'Response identity did not match the requested transaction; foreign evidence was rejected.',
+            );
+            return;
+          }
+          this.loading = false;
+          this.recoveredFromOutage = this.failedTransportTargetKey === reqKey;
+          if (this.failedTransportTargetKey === reqKey) {
+            this.failedTransportTargetKey = null;
+          }
+          if (
+            this.previousReceipt &&
+            this.previousReceipt.txid.toLowerCase() === doc.txid.toLowerCase() &&
+            this.previousReceipt.chain.toLowerCase() === doc.chain.toLowerCase()
+          ) {
+            this.replayDiff = diffTransferReceipts(this.previousReceipt, doc);
+          } else {
+            this.replayDiff = null;
+          }
+          this.historicalSnapshot = null;
+          this.receipt = doc;
+          this.invoiceForm.expectedNetwork = doc.network;
+          if (target.vout !== null) {
+            const matchedOut = doc.outputs.find(
+              (o) =>
+                o.vout === target.vout &&
+                o.txid.toLowerCase() === target.txid.toLowerCase(),
+            );
+            this.focusedVerdict = matchedOut ?? null;
+            this.fetchDirectOutpointVerdict(gen, target);
+          } else {
+            this.focusedVerdict = null;
+          }
+          if (this.exportOpen) {
+            this.refreshExportPreview();
+          }
+        },
+        error: (err) => {
+          if (gen !== this.requestGeneration) {return;}
+          const status = typeof err?.status === 'number' ? err.status : null;
+          this.handleTransportFailure(
+            gen,
+            target,
+            isRecheck,
+            status,
+            this.sanitizeTransportError(err, status),
+          );
+        },
+      });
   }
 
-  private fetchDirectOutpointVerdict(txid: string, vout: number): void {
-    this.universeApi.getOutpointVerdict$(txid, vout, this.selectedChain).subscribe({
-      next: (verdict) => {
-        this.focusedVerdict = verdict;
-      },
-      error: () => {
-        // Receipt output fallback already populated when available.
-      },
-    });
+  private fetchDirectOutpointVerdict(gen: number, target: ReceiptTarget): void {
+    if (target.vout === null) {return;}
+    this.verdictSub?.unsubscribe();
+    this.verdictSub = this.universeApi
+      .getOutpointVerdict$(target.txid, target.vout, target.chain)
+      .subscribe({
+        next: (verdict) => {
+          if (gen !== this.requestGeneration) {return;}
+          if (
+            verdict.txid.toLowerCase() !== target.txid.toLowerCase() ||
+            verdict.vout !== target.vout ||
+            verdict.chain.toLowerCase() !== target.chain.toLowerCase()
+          ) {
+            // Reject foreign outpoint verdict rather than mixing identities.
+            return;
+          }
+          this.focusedVerdict = verdict;
+        },
+        error: () => {
+          // Receipt output fallback (already identity-checked) remains in place when available.
+        },
+      });
+  }
+
+  private handleValidationError(message: string): void {
+    this.cancelInFlight();
+    ++this.requestGeneration;
+    this.loading = false;
+    this.validationError = message;
+    this.transportError = null;
+    this.lastErrorStatus = null;
+    this.recoveredFromOutage = false;
+    this.failedTransportTargetKey = null;
+    this.activeTarget = null;
+    this.clearActionableState(false);
+  }
+
+  private handleTransportFailure(
+    gen: number,
+    target: ReceiptTarget,
+    isRecheck: boolean,
+    status: number | null,
+    message: string,
+  ): void {
+    if (gen !== this.requestGeneration) {return;}
+    this.loading = false;
+    this.lastErrorStatus = status;
+    this.transportError = message;
+    this.recoveredFromOutage = false;
+    this.failedTransportTargetKey = this.targetKey(target);
+    const keepHistorical =
+      isRecheck &&
+      this.historicalSnapshot !== null &&
+      this.historicalSnapshot.txid.toLowerCase() === target.txid.toLowerCase() &&
+      this.historicalSnapshot.chain.toLowerCase() === target.chain.toLowerCase();
+    this.clearActionableState(keepHistorical);
+  }
+
+  private clearActionableState(preserveHistorical: boolean): void {
+    this.receipt = null;
+    this.focusedVerdict = null;
+    this.invoiceResult = null;
+    this.psbtResult = null;
+    this.exportOpen = false;
+    this.exportJsonPreview = '';
+    this.copyFeedback = '';
+    this.priorCompareError = null;
+    if (!preserveHistorical) {
+      this.historicalSnapshot = null;
+      this.previousReceipt = null;
+      this.replayDiff = null;
+    }
+  }
+
+  private cancelInFlight(): void {
+    this.receiptSub?.unsubscribe();
+    this.receiptSub = null;
+    this.verdictSub?.unsubscribe();
+    this.verdictSub = null;
+  }
+
+  private targetKey(target: ReceiptTarget): string {
+    return `${target.chain.toLowerCase()}:${target.txid.toLowerCase()}:${target.vout === null ? '' : target.vout}`;
+  }
+
+  private sanitizeTransportError(err: unknown, status: number | null): string {
+    if (err instanceof TimeoutError) {
+      return 'Receipt lookup timed out while waiting for protocol authorities.';
+    }
+    if (err instanceof Error && /does not match requested/i.test(err.message)) {
+      return 'Response identity did not match the requested transaction; foreign evidence was rejected.';
+    }
+    if (status === 503) {
+      return 'Protocol receipt service is temporarily unavailable.';
+    }
+    if (status === 502 || status === 504) {
+      return 'Protocol gateway could not reach receipt authorities.';
+    }
+    if (status === 404) {
+      return 'No receipt record was found for this transaction on the selected chain.';
+    }
+    return 'Protocol receipt evidence could not be loaded.';
   }
 
   runInvoiceMatch(): void {
@@ -323,7 +570,10 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     }
     try {
       const parsed = JSON.parse(this.priorReceiptJsonInput);
-      const prior = normalizeTransferReceipt(parsed);
+      const prior = normalizeTransferReceipt(parsed, {
+        txid: this.receipt.txid,
+        chain: this.receipt.chain,
+      });
       this.previousReceipt = prior;
       this.replayDiff = diffTransferReceipts(prior, this.receipt);
     } catch (err) {
