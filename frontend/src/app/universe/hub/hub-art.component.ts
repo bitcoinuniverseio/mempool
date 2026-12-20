@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { orbHue } from './universe-hub.service';
 
@@ -16,7 +16,7 @@ import { orbHue } from './universe-hub.service';
   template: `
     <span class="art" [class.loaded]="loaded" [class.waiting]="!loaded && !failed" [class.pixel]="pixel" [style.--orb-hue]="hue">
       <span class="orb" *ngIf="failed" aria-hidden="true">{{ glyph }}</span>
-      <img *ngIf="src && !failed" [src]="src" [attr.alt]="alt" [attr.loading]="eager ? 'eager' : 'lazy'"
+      <img *ngIf="current && !failed" [src]="current" [attr.alt]="alt" [attr.loading]="eager ? 'eager' : 'lazy'"
         decoding="async" (load)="onLoad($event)" (error)="onError()" draggable="false">
     </span>
   `,
@@ -51,7 +51,7 @@ import { orbHue } from './universe-hub.service';
     @media (prefers-reduced-motion: reduce) { img { transition: none; transform: none; } .art.waiting { animation: none; } }
   `],
 })
-export class HubArtComponent implements OnChanges {
+export class HubArtComponent implements OnChanges, OnDestroy {
   @Input() src: string | null = null;
   @Input() name = '';
   @Input() symbol: string | null = null;
@@ -60,6 +60,10 @@ export class HubArtComponent implements OnChanges {
   @Input() alt = '';
 
   loaded = false;
+  /** The source being shown: `src`, or `src` tagged for a retry after a failed read. */
+  current: string | null = null;
+  private attempts = 0;
+  private retryTimer?: ReturnType<typeof setTimeout>;
   pixel = false;
   failed = false;
   hue = 300;
@@ -68,6 +72,9 @@ export class HubArtComponent implements OnChanges {
   constructor(private cd: ChangeDetectorRef) {}
 
   ngOnChanges(): void {
+    this.clearRetry();
+    this.attempts = 0;
+    this.current = this.src;
     this.loaded = false;
     this.failed = !this.src;
     this.hue = orbHue(this.name || this.symbol || '?');
@@ -83,9 +90,35 @@ export class HubArtComponent implements OnChanges {
     this.cd.markForCheck();
   }
 
+  /**
+   * A busy moment upstream can fail one read of art that is really there. Try
+   * twice more, a little later each time, before settling on the orb; the
+   * sheen keeps showing meanwhile.
+   */
   onError(): void {
-    this.failed = true;
     this.loaded = false;
+    if (this.src && this.attempts < 2) {
+      this.attempts++;
+      const src = this.src;
+      const tag = (src.includes('?') ? '&' : '?') + 'retry=' + this.attempts;
+      this.current = null;
+      this.clearRetry();
+      this.retryTimer = setTimeout(() => {
+        this.current = src + tag;
+        this.cd.markForCheck();
+      }, 1500 * this.attempts);
+      this.cd.markForCheck();
+      return;
+    }
+    this.failed = true;
     this.cd.markForCheck();
+  }
+
+  ngOnDestroy(): void {
+    this.clearRetry();
+  }
+
+  private clearRetry(): void {
+    if (this.retryTimer) { clearTimeout(this.retryTimer); this.retryTimer = undefined; }
   }
 }
