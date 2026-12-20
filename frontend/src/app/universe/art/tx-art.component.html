@@ -1,4 +1,4 @@
-<section class="tx-art" *ngIf="art" aria-labelledby="tx-art-title">
+<section class="tx-art" *ngIf="art && !onlyLead" aria-labelledby="tx-art-title">
   <h2 id="tx-art-title" class="sr-only">Inscriptions and runes in this transaction</h2>
 
   <div class="ta-pieces" *ngIf="pieces.length" [class.single]="pieces.length === 1" role="list">
@@ -22,11 +22,11 @@
   </div>
 
   <div class="ta-ops" *ngIf="operations.length || art.rune">
-    <a class="op-pill rune" *ngIf="art.rune as r" [routerLink]="r.mint ? ['/rune', r.mint] : ['/tx', art.txid]">
+    <a class="op-pill rune" *ngIf="art.rune as r" [routerLink]="(r.mint || r.id) ? ['/rune', r.mint || r.id] : ['/tx', art.txid]">
       <img [src]="logo('runes').src" [ngClass]="'u-logo-tile-' + logo('runes').tile" alt="" width="22" height="22">
       <span class="verb">{{ r.kind === 'etch' ? 'Etch' : r.kind === 'mint' ? 'Mint' : 'Rune transfer' }}</span>
       <span class="sym" *ngIf="r.symbol || mint?.symbol" aria-hidden="true">{{ r.symbol || mint?.symbol }}</span>
-      <strong *ngIf="r.name || mint">{{ r.name || mint?.name }}</strong>
+      <strong *ngIf="r.name || mint" [attr.title]="r.name || mint?.name">{{ short(r.name || mint?.name) }}</strong>
     </a>
     <a class="op-pill" *ngFor="let o of operations; trackBy: trackId" [routerLink]="['/inscription', o.id]">
       <img [src]="logo(o.protocol).src" [ngClass]="'u-logo-tile-' + logo(o.protocol).tile" alt="" width="22" height="22">
