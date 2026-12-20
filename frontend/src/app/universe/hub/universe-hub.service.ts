@@ -384,9 +384,14 @@ export function formatCount(value: number | null | undefined): string {
   return String(Math.round(value));
 }
 
-/** Sats as a short unit price: 51k sats, 2.25 sats, 0.63 sats. */
+/**
+ * Sats as a short unit price: 51k sats, 2.25 sats, 0.63 sats. A price too
+ * small to show at two decimals reads "<0.01 sats" rather than a false zero,
+ * and no price at all reads as a dash.
+ */
 export function formatSats(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) {return '–';}
+  if (value === null || value === undefined || !Number.isFinite(value) || value <= 0) {return '–';}
+  if (value < 0.01) {return '<0.01 sats';}
   if (value >= 1e8) {return formatBtc(value) + ' BTC';}
   if (value >= 1000) {return formatCount(value) + ' sats';}
   if (value >= 10) {return Math.round(value) + ' sats';}
