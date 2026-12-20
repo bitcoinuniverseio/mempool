@@ -28,6 +28,16 @@ export class CollectionPageComponent {
   readonly skeleton = Array.from({ length: 12 });
   readonly formatBtc = formatBtc;
   readonly formatCount = formatCount;
+
+  itemsCount(view: CollectionView): string {
+    const shown = view.items?.length || 0;
+    const total = view.detail?.items || 0;
+    return total > shown ? `${shown} of ${formatCount(total)}` : String(shown);
+  }
+
+  hasPrices(items: HubItem[] | null | undefined): boolean {
+    return !!items?.some(item => !!item.price);
+  }
   private readonly retry$ = new BehaviorSubject<number>(0);
 
   readonly view$: Observable<CollectionView> = combineLatest([this.route.paramMap, this.retry$]).pipe(
