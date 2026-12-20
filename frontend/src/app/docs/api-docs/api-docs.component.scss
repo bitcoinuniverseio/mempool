@@ -684,3 +684,10 @@ fa-icon {
   padding: 2rem 0;
   text-align: center;
 }
+
+// With the sidebar gone the FAQ shows its own section headings on every width.
+.faq-content h3 {
+  display: block;
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+}
