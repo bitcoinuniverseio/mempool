@@ -1,5 +1,9 @@
 <app-indexing-progress *ngIf="showLoadingIndicator"></app-indexing-progress>
 
+<app-universe-showcase *ngIf="showHero"></app-universe-showcase>
+
+<app-home-hero *ngIf="showHero" [compact]="true"></app-home-hero>
+
 <ng-container *ngIf="specialEvent">
   <div class="pyro">
     <div class="inner a"></div>
@@ -11,7 +15,7 @@
 
 <div *ngIf="countdown > 0" class="warning-label">{{ eventName }} in {{ countdown | number }} block{{ countdown === 1 ? '' : 's' }}!</div>
 
-<div class="blockchain-wrapper" [class.time-ltr]="timeLtr" [class.time-rtl]="!timeLtr" #blockchainWrapper>
+<div class="blockchain-wrapper" [class.time-ltr]="timeLtr" [class.time-rtl]="!timeLtr" [class.strip-hidden-on-phone]="stripHiddenOnPhone" #blockchainWrapper>
   <!-- The block timeline is the one place in this product that scrolls
        sideways on purpose. Blocks are a sequence, and the whole point of the
        view is the run of them either side of the tip, so stacking them or
@@ -46,9 +50,10 @@
       (mempoolOffsetChange)="onMempoolOffsetChange($event)"
     ></app-blockchain>
   </div>
-  <div class="reset-scroll" [class.hidden]="pageIndex === 0" (click)="resetScroll()">
-    <fa-icon [icon]="['fas', 'circle-left']" [fixedWidth]="true"></fa-icon>
-  </div>
+  <button type="button" class="reset-scroll" [class.hidden]="pageIndex === 0" [attr.tabindex]="pageIndex === 0 ? -1 : null"
+          (click)="resetScroll()" aria-label="Back to latest blocks" i18n-aria-label="blockchain.back-to-latest" title="Back to latest blocks" i18n-title="blockchain.back-to-latest">
+    <fa-icon [icon]="['fas', 'arrow-left']" [fixedWidth]="true"></fa-icon>
+  </button>
 </div>
 
 <ng-container *serverOnly>

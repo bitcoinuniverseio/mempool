@@ -82,7 +82,7 @@ describe('asset inventory template', () => {
       events: [event('a', true), event('b', false)],
     }));
     const text = element.textContent ?? '';
-    expect(text).toContain('Asset inventory');
+    expect(text).toContain('Assets');
     expect(text).toContain('2 assets found so far');
     expect(element.querySelectorAll('section.protocol-section').length).toBe(2);
     expect(text).toContain('BRC-20');
@@ -93,7 +93,7 @@ describe('asset inventory template', () => {
     expect(text).toContain('2.5 ordi');
     expect(text).toContain('Unknown, not proven empty');
     expect(element.querySelector(`a[href="/inscription/${inscription.nativeId}"]`)).not.toBeNull();
-    expect(element.querySelector('button.refresh')?.textContent).toContain('Retry');
+    expect(element.querySelector('button.refresh')).toBeNull();
   });
 
   it('renders overall, available and reserved separately for an address ledger', () => {

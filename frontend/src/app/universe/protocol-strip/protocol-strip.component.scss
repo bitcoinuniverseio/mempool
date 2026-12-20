@@ -8,16 +8,49 @@
 }
 
 .universe-strip {
-  padding-top: 0.25rem;
+  padding-top: 0.1rem;
 }
 
 .strip-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  margin-bottom: 0.85rem;
 }
+
+.strip-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+// Says "Live" only when the sample is flowing. Paused or waiting states are
+// not the visitor's problem and are logged, not shown.
+.strip-state {
+  align-items: center;
+  background: var(--u-state-proven-surface);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-state-proven);
+  display: inline-flex;
+  font-size: var(--u-text-xs);
+  font-weight: var(--u-weight-semibold);
+  gap: 6px;
+  padding: 2px 10px 2px 8px;
+}
+
+.strip-state-dot {
+  animation: strip-pulse 2s ease-in-out infinite;
+  background: currentColor;
+  border-radius: 50%;
+  height: 7px;
+  width: 7px;
+}
+
+@keyframes strip-pulse { 50% { opacity: 0.35; } }
 
 .strip-link {
   font-size: 0.85rem;
@@ -25,78 +58,119 @@
   @include u.universe-touch-box;
 }
 
-.strip-note {
-  margin: 0.35rem 0 0.75rem;
-  font-size: 0.85rem;
-  color: var(--u-text-muted);
+.strip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--u-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 
-  &.warning {
-    color: var(--universe-state-partial);
+.strip-tile {
+  align-items: center;
+  background: var(--u-surface-sunken);
+  border: 1px solid transparent;
+  border-radius: var(--u-radius-lg);
+  color: var(--u-text-primary);
+  display: flex;
+  gap: var(--u-space-3);
+  min-height: 64px;
+  padding: var(--u-space-3) var(--u-space-4);
+  text-decoration: none;
+
+  @include u.universe-motion;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--u-surface-raised);
+    border-color: var(--u-brand-border);
+    box-shadow: var(--u-shadow-md);
+    color: var(--u-text-primary);
+    text-decoration: none;
+
+    .strip-arrow { color: var(--u-brand); transform: translateX(2px); }
   }
 }
 
-.strip-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0 0 0.75rem;
-  padding: 0;
+.strip-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  overflow: hidden;
 
-  a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    padding: 0.25em 0.65em;
-    border: 1px solid var(--u-border);
-    border-radius: 0.25rem;
-    min-height: 32px;
+  img { width: 32px; height: 32px; object-fit: contain; }
 
-    @include u.universe-motion;
+  &.tile-dark { background: #111; }
+  &.tile-light { background: #fff; border: 1px solid var(--u-border); }
 
-    // The strip is a row of protocol chips, all the same shape, all leading
-    // somewhere. Repeated controls sitting side by side are the case the
-    // platform floor is written for, because a near miss lands on the chip
-    // next to the one that was aimed at rather than on nothing.
-    @media (pointer: coarse), (max-width: 991.98px) {
-      min-height: var(--u-touch-target);
-    }
-
-    &:hover,
-    &:focus-visible {
-      border-color: var(--universe-protocol-runes);
-    }
+  &.monogram {
+    --mark: var(--universe-protocol-fallback);
+    font-size: 0.85rem;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+    color: var(--mark);
+    background: color-mix(in srgb, var(--mark) 15%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 35%, transparent);
   }
+
+  &.protocol-ordinals, &.protocol-rare_sats, &.protocol-op_inscriptions { --mark: var(--universe-protocol-ordinals); }
+  &.protocol-runes { --mark: var(--universe-protocol-runes); }
+  &.protocol-alkanes { --mark: var(--universe-protocol-alkanes); }
+  &.protocol-stamps, &.protocol-src20, &.protocol-src101 { --mark: var(--universe-protocol-stamps); }
+  &.protocol-atomicals_nft, &.protocol-realms, &.protocol-subrealms, &.protocol-arc20 { --mark: var(--universe-protocol-atomicals); }
+  &.protocol-op_return, &.protocol-op_names, &.protocol-op_drop, &.protocol-drops { --mark: var(--universe-protocol-op-data); }
+}
+
+.strip-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .strip-name {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: var(--u-text-base);
+  font-weight: var(--u-weight-semibold);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .strip-count {
+  color: var(--u-text-muted);
+  font-size: var(--u-text-xs);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  color: var(--universe-protocol-runes);
-
-  // No sample yet: not a measurement, so it is quieter still and says so.
-  &.unknown {
-    color: var(--u-text-muted);
-    font-variant-numeric: normal;
-  }
-
-  // A zero is a real measurement, not a failure, so it stays legible but quiet.
-  &.zero {
-    color: var(--u-text-muted);
-    font-weight: 400;
-  }
 }
 
-.strip-all {
-  font-size: 0.85rem;
+.strip-arrow {
+  color: var(--u-text-faint);
+  flex: none;
+  transition: transform var(--u-duration-fast) var(--u-ease-out), color var(--u-duration-fast);
+}
 
-  // Wraps onto two lines on a narrow screen, so it takes room around the text
-  // rather than a fixed height that would cut the second line off.
-  @include u.universe-touch-line;
+.strip-empty {
+  color: var(--u-text-muted);
+  font-size: var(--u-text-sm, 0.875rem);
+  margin: 0.25rem 0 0;
+}
+
+.strip-tile.skeleton {
+  pointer-events: none;
+
+  .strip-mark,
+  .sk-line {
+    animation: strip-shimmer 1.4s ease-in-out infinite;
+    background: var(--u-surface-inset);
+  }
+  .sk-line { border-radius: 4px; display: block; height: 12px; width: 50%; }
+}
+
+@keyframes strip-shimmer { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  .strip-tile.skeleton .strip-mark, .strip-tile.skeleton .sk-line, .strip-state-dot { animation: none; }
 }

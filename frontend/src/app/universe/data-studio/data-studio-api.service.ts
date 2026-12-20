@@ -36,7 +36,7 @@ export class DataStudioApiService {
             return { ...value, kind: 'ready' };
           }),
           catchError(() =>
-            of({ kind: 'error', message: 'Owned Data Studio evidence is unavailable for this backend.' })
+            of({ kind: 'error', message: 'Not available right now.' })
           ),
           startWith({ kind: 'loading' })
         );
@@ -52,6 +52,9 @@ export class DataStudioApiService {
       }
       return value;
     }));
+  }
+  mcpRpc$(payload: unknown): Observable<any> {
+    return this.http.post<any>(this.prefix + '/api/v1/data/mcp/rpc', payload);
   }
   exportUrl(id: string, dataset: string, format: string) {
     return (
@@ -90,7 +93,7 @@ export class DataStudioApiService {
       events.onerror = () =>
         subscriber.next({
           kind: 'disconnected',
-          message: 'Stream disconnected; browser is attempting to resume within retained event coverage.',
+          message: 'Reconnecting…',
         });
       return () => events.close();
     });

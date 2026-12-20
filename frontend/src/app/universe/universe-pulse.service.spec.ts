@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject, Subject, of } from 'rxjs';
-import { PulseState, UniversePulseService, protocolIdsOf } from '@app/universe/universe-pulse.service';
+import { PULSE_BATCH_LIMIT, PulseState, UniversePulseService, protocolIdsOf } from '@app/universe/universe-pulse.service';
 import { sharesOf } from '@app/universe/pulse/pulse.component';
 import { stripEntries } from '@app/universe/protocol-strip/protocol-strip.component';
 import type { StateService } from '@app/services/state.service';
@@ -335,9 +335,11 @@ describe('UniversePulseService observation', () => {
   it('stops sampling at the session ceiling and says so', async () => {
     const h = harness();
     h.service.start();
-    // 4000 resolved: 160 batches of 25.
-    for (let batch = 0; batch < 160; batch += 1) {
-      const ids = Array.from({ length: 25 }, (_, i) => txid(batch * 25 + i + 1));
+    // 4000 resolved in batches of PULSE_BATCH_LIMIT (the last one partial).
+    const size = PULSE_BATCH_LIMIT;
+    const batches = Math.ceil(4000 / size);
+    for (let batch = 0; batch < batches; batch += 1) {
+      const ids = Array.from({ length: Math.min(size, 4000 - batch * size) }, (_, i) => txid(batch * size + i + 1));
       h.arrive(...ids);
       await h.tick();
       await h.answer(batch, ids.map((id) => ok(id)));
@@ -345,7 +347,7 @@ describe('UniversePulseService observation', () => {
     expect(h.state().checked).toBe(4000);
     h.arrive(txid(5000));
     await h.tick();
-    expect(h.requests).toHaveLength(160);
+    expect(h.requests).toHaveLength(batches);
     expect(h.state().ceilingReached).toBe(true);
     h.service.stop();
   });

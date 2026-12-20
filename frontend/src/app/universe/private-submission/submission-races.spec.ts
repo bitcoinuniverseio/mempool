@@ -63,7 +63,7 @@ describe('Private submission exact identity and cancellation', () => {
     c.submitPrivate();
     requests[0].next({ ...record, ...change });
     expect(c.broadcastReceipt).toBeNull();
-    expect(c.loadError).toContain('bound');
+    expect(c.loadError).toContain('not a broadcast record');
     c.ngOnDestroy();
   });
   it('rejects a different refresh token and never ignores failed abort', () => {

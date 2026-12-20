@@ -45,7 +45,7 @@ import type { PortfolioDelta } from '@app/shared/universe-portfolio-v2.types';
       <p class="soft">Comparisons are per public address at 00:00 UTC on each selected date. They are not summed into portfolio performance.</p>
       @for (warning of warnings(); track $index) { <p class="warning">{{ warning }}</p> }
       @for (result of results(); track result.key) {
-        <h2>{{ result.scope }}</h2>
+        <h2>{{ result.prefix }} · {{ session.valuesHidden() ? masked() : result.address }}</h2>
         @if (result.error) { <p role="note">{{ result.error }}</p> }
         @if (result.delta; as delta) {
         <section class="result">
@@ -144,7 +144,7 @@ export class TimeMachineComponent {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly warnings = signal<readonly string[]>([]);
-  readonly results = signal<readonly { key: string; scope: string; delta: PortfolioDelta | null; error: string }[]>([]);
+  readonly results = signal<readonly { key: string; prefix: string; address: string; delta: PortfolioDelta | null; error: string }[]>([]);
   private request?: Subscription;
 
   constructor() {
@@ -176,7 +176,7 @@ export class TimeMachineComponent {
       this.error.set('Choose valid dates in order, no later than today (UTC).'); return;
     }
     if (!scope.targets.length) { this.error.set('No public addresses are available for historical reconstruction.'); return; }
-    this.results.set(scope.targets.map(target => ({ key: target.key, scope: `${target.accounts.join(', ')} · ${target.chain}/${target.network} · ${target.address}`, delta: null, error: 'Pending' })));
+    this.results.set(scope.targets.map(target => ({ key: target.key, prefix: `${target.accounts.join(', ')} · ${target.chain}/${target.network}`, address: target.address, delta: null, error: 'Pending' })));
     this.loading.set(true);
     this.request = from(scope.targets).pipe(concatMap(target => this.api.getDelta$(target.chain, target.network, target.address,
       { timestamp: `${fromDate}T00:00:00Z` }, { timestamp: `${toDate}T00:00:00Z` }).pipe(
@@ -192,6 +192,10 @@ export class TimeMachineComponent {
       next: result => this.results.update(rows => rows.map(row => row.key === result.target.key ? { ...row, delta: result.delta, error: result.error } : row)),
       complete: () => this.loading.set(false),
     });
+  }
+
+  protected masked(): string {
+    return maskedValue();
   }
 
   protected show(value: string, currency: string): string {

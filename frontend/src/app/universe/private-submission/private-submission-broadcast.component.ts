@@ -78,7 +78,7 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
   switch (status) {
     case 'broadcast_completed':
       return {
-        heading: 'Relay reports completed; acknowledgement evidence unverified',
+        heading: 'Relay says done (not verified)',
         badge: 'REPORTED COMPLETED',
         tone: 'secondary',
       };
@@ -100,25 +100,25 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
       return { heading: 'Broadcast failed', badge: 'FAILED', tone: 'danger' };
     case 'relaying':
       return {
-        heading: 'Relaying through the owned private endpoint',
+        heading: 'Relaying privately',
         badge: 'RELAYING',
         tone: 'warning',
       };
     case 'submitted':
       return {
-        heading: 'Accepted by the owned node; awaiting confirmation',
+        heading: 'Accepted; waiting to confirm',
         badge: 'SUBMITTED',
         tone: 'warning',
       };
     case 'confirmed':
       return {
-        heading: 'Confirmed on the owned node',
+        heading: 'Confirmed',
         badge: 'CONFIRMED',
         tone: 'success',
       };
     case 'rejected':
       return {
-        heading: 'Rejected by the owned node',
+        heading: 'Rejected',
         badge: 'REJECTED',
         tone: 'danger',
       };
@@ -153,35 +153,34 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
         class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom"
       >
         <div>
-          <h1 class="h2 mb-1">Private Broadcast</h1>
+          <h1 class="h2 mb-1">Private broadcast</h1>
           <p class="text-muted mb-0">
-            Relay a raw transaction over Tor, I2P or public P2P.
+            Send a transaction without revealing your IP.
           </p>
         </div>
         <a
           [routerLink]="'/mempool/submission' | relativeUrl"
           class="btn btn-outline-secondary btn-sm"
-          >Back to Overview</a
+          >Back</a
         >
       </div>
 
-      <div class="alert alert-warning" role="alert" *ngIf="capabilityError">
-        <div class="fw-semibold">Private relay unavailable</div>
-        <div class="small">{{ capabilityError }}</div>
+      <div class="text-muted" role="alert" *ngIf="capabilityError">
+        {{ capabilityError }}
       </div>
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
+      <div class="text-muted" role="alert" *ngIf="loadError">
         {{ loadError }}
       </div>
 
       <div class="row g-4" *ngIf="!capabilityError">
         <div class="col-lg-6">
           <div class="card bg-dark border-secondary p-3">
-            <h5 class="card-title mb-3">Submit Raw Transaction</h5>
+            <h2 class="h5 card-title mb-3">Send a transaction</h2>
             <div class="mb-3">
               <label
-                class="form-label text-muted small text-uppercase"
+                class="form-label text-muted small"
                 for="rawTxHex"
-                >Raw Hex Transaction</label
+                >Transaction (hex)</label
               >
               <textarea
                 id="rawTxHex"
@@ -195,18 +194,18 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
             </div>
 
             <div class="mb-3">
-              <div class="text-muted small text-uppercase mb-1">Relay path</div>
+              <div class="text-muted small mb-1">Send via</div>
               <div
                 *ngIf="!capabilities && !capabilityError"
                 class="text-muted small"
               >
-                Reading relay capabilities...
+                Loading…
               </div>
               <div
                 *ngIf="capabilities && choices.length === 0"
                 class="text-muted small"
               >
-                This deployment reports no enabled relay path.
+                No route available.
               </div>
               <label
                 class="form-check touch-check-label"
@@ -237,7 +236,7 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
               (click)="submitPrivate()"
               [disabled]="!canSubmit"
             >
-              {{ submitting ? 'Submitting...' : 'Submit to relay' }}
+              {{ submitting ? 'Sending…' : 'Send' }}
             </button>
           </div>
         </div>
@@ -248,20 +247,20 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
             *ngIf="broadcastReceipt as receipt"
           >
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5
-                class="card-title mb-0"
+              <h2
+                class="h5 card-title mb-0"
                 [ngClass]="'text-' + presentation.tone"
               >
                 {{ presentation.heading }}
-              </h5>
+              </h2>
               <span class="badge" [ngClass]="'bg-' + presentation.tone">{{
                 presentation.badge
               }}</span>
             </div>
 
             <div class="mb-3">
-              <div class="text-muted small text-uppercase">
-                Submission Token
+              <div class="text-muted small">
+                Token
               </div>
               <code
                 class="p-2 bg-black rounded text-light d-block text-break"
@@ -269,7 +268,7 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
               >
             </div>
             <div class="mb-3">
-              <div class="text-muted small text-uppercase">Transaction ID</div>
+              <div class="text-muted small">Transaction ID</div>
               <code class="p-2 bg-black rounded text-info d-block text-break">{{
                 receipt.txid
               }}</code>
@@ -294,7 +293,7 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
               class="alert alert-danger bg-dark border-danger small"
               *ngIf="receipt.last_error"
             >
-              {{ receipt.last_error }}
+              The relay reported an error.
             </div>
 
             <div class="d-flex gap-2">
@@ -303,7 +302,7 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
                 (click)="refreshStatus()"
                 [disabled]="refreshing || isTerminal(receipt.status)"
               >
-                {{ refreshing ? 'Refreshing...' : 'Refresh status' }}
+                {{ refreshing ? 'Refreshing…' : 'Refresh' }}
               </button>
               <button
                 class="btn btn-outline-danger btn-sm"
@@ -311,7 +310,7 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
                 (click)="abort()"
                 [disabled]="aborting"
               >
-                {{ aborting ? 'Aborting...' : 'Abort' }}
+                {{ aborting ? 'Cancelling…' : 'Cancel' }}
               </button>
             </div>
           </div>
@@ -321,7 +320,7 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
             *ngIf="!broadcastReceipt"
           >
             <p class="text-muted mb-0">
-              Paste raw transaction hex and pick a relay path.
+              Paste a transaction and pick a route.
             </p>
           </div>
         </div>
@@ -362,7 +361,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
       this.capabilityRequest = this.api.getCapabilities$().subscribe({
         next: (c) => {
           if (!validCapabilities(c)) {
-            this.capabilityError = 'Malformed relay capabilities.';
+            this.capabilityError = 'Not available right now.';
             return;
           }
           this.capabilities = c;
@@ -371,7 +370,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
         },
         error: (e) => {
           this.capabilityError =
-            e?.error?.error || loadFailureMessage(classifyLoadFailure(e));
+            loadFailureMessage(classifyLoadFailure(e));
         },
       });
     });
@@ -420,7 +419,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
         network: this.api.network,
       };
     } catch {
-      this.loadError = 'Malformed transaction serialization.';
+      this.loadError = 'This is not a valid transaction.';
       return;
     }
     this.submitting = true;
@@ -432,7 +431,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
       error: (e) => {
         this.broadcastReceipt = null;
         this.loadError =
-          e?.error?.error || loadFailureMessage(classifyLoadFailure(e));
+          loadFailureMessage(classifyLoadFailure(e));
         this.submitting = false;
       },
     });
@@ -453,7 +452,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
       error: (e) => {
         this.broadcastReceipt = null;
         this.loadError =
-          e?.error?.error || loadFailureMessage(classifyLoadFailure(e));
+          loadFailureMessage(classifyLoadFailure(e));
         this.refreshing = false;
       },
     });
@@ -474,7 +473,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
           // nothing was reversed. Refresh status shows the record's real state.
           this.loadError =
             r?.status === 'abort-too-late'
-              ? 'The relay had already started; the abort changed nothing.'
+              ? 'Too late to cancel. The relay already started.'
               : 'The relay did not confirm an abort.';
           return;
         }
@@ -483,7 +482,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
       error: (e) => {
         this.aborting = false;
         this.loadError =
-          e?.error?.error || loadFailureMessage(classifyLoadFailure(e));
+          loadFailureMessage(classifyLoadFailure(e));
       },
     });
   }
@@ -510,7 +509,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
       !Number.isFinite(Date.parse(r.queued_at_utc))
     ) {
       this.loadError =
-        'The relay response is not a broadcast record bound to this transaction, path, network and token.';
+        'Could not confirm this broadcast (not a broadcast record for this transaction).';
       return null;
     }
     e.token = r.submission_token;

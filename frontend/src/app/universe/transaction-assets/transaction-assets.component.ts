@@ -274,6 +274,11 @@ export class TransactionAssetsComponent implements OnChanges, OnDestroy {
       this.state$ = of({ kind: 'loading' as const });
       return;
     }
+    // A deployment without the overlay asset routes shows nothing and asks nothing.
+    if (this.universeApiService.assetReadsEnabled?.() === false) {
+      this.state$ = of({ kind: 'unconfigured' as const });
+      return;
+    }
     const txid = this.txid;
     const chain = this.chain;
     this.state$ = this.retry$.pipe(

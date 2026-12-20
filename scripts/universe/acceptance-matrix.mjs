@@ -627,7 +627,10 @@ export function buildMatrix({ evidencePath } = {}) {
     reason: 'Resource routes validate the broader shared contract; only seven kinds are advertised by Explorer. Retain unknown/unadvertised-kind behavior for acceptance without inventing additional products.' });
   // Preserve all source controls/handler records, including those without an operation candidate ID.
   const sourceCandidates = { additionalDeclaredPaths: controls.additionalDeclaredPaths,
-    components: controls.components.map(component => ({ ...component, currentSource: ref(component.source) })),
+    // A component whose source was deleted (ANIMA, PATINA, TANDEM) stays in the
+    // historical control record and is marked removed instead of failing the read.
+    components: controls.components.map(component => ({ ...component,
+      currentSource: existsSync(resolve(root, cleanPath(component.source))) ? ref(component.source) : { artifact: cleanPath(component.source), removed: true } })),
     unresolved: controls.unresolved, limitations: controls.limitations };
   if (evidencePath) {
     assert.equal(overlay.schemaVersion, 'universe-operation-evidence-v1');

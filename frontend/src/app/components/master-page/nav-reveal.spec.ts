@@ -29,16 +29,20 @@ function navList(opts: {
   clientWidth: number;
   active?: Rect;
   listRect?: Rect;
+  hiddenActiveFirst?: boolean;
 }): { el: HTMLElement; moved: () => number } {
   const active = opts.active
-    ? { getBoundingClientRect: (): Rect => opts.active }
+    ? { getBoundingClientRect: (): Rect => opts.active, getClientRects: (): unknown[] => [opts.active] }
     : null;
+  // A destination folded into More: display:none, so no client rects.
+  const hidden = { getBoundingClientRect: (): Rect => ({ left: 0, right: 0 }), getClientRects: (): unknown[] => [] };
+  const actives = [...(opts.hiddenActiveFirst ? [hidden] : []), ...(active ? [active] : [])];
   const el = {
     scrollWidth: opts.scrollWidth,
     clientWidth: opts.clientWidth,
     scrollLeft: 0,
     getBoundingClientRect: (): Rect => opts.listRect ?? { left: 0, right: opts.clientWidth },
-    querySelector: (sel: string): unknown => (sel === '.nav-item.active' ? active : null),
+    querySelectorAll: (sel: string): unknown[] => (sel === '.nav-item.active' ? actives : []),
   } as unknown as HTMLElement;
   return { el, moved: () => el.scrollLeft };
 }
@@ -85,6 +89,21 @@ describe('the bottom bar reveals the current destination', () => {
 
     // 110 to bring its right edge to the bar's, and 24 more so it does not sit
     // flush against the edge looking like the last destination there is.
+    expect(moved()).toBe(134);
+  });
+
+  it('reveals the visible destination when a hidden copy is also current', () => {
+    // On a phone on its side, Charts is folded into More: the hidden Charts
+    // item still carries the active class and measures as a zero box.
+    const { el, moved } = navList({
+      scrollWidth: 480,
+      clientWidth: 320,
+      active: { left: 360, right: 430 },
+      hiddenActiveFirst: true,
+    });
+
+    withImmediateFrame(() => reveal(component(true, el)));
+
     expect(moved()).toBe(134);
   });
 

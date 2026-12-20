@@ -15,67 +15,67 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Simplicity Smart Contract Explorer</h1>
+          <h1 class="m-0">Simplicity contracts</h1>
           <span class="badge bg-secondary" *ngIf="overview">
-            {{ overview.total_programs }} Programs Registered
+            {{ overview.total_programs }} programs
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Typed functional smart-contract language for Liquid Network with static resource bounds and formal verification.
+          Smart contracts you can check before they run.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link active" [routerLink]="'/liquid/simplicity' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/liquid/simplicity/contracts' | relativeUrl">Contract Programs</a>
-          <a class="nav-link" [routerLink]="'/tools/simplicity' | relativeUrl">Compiler Workbench</a>
-          <a class="nav-link" [routerLink]="'/tools/simplicity/verify' | relativeUrl">Formal Proof Verifier</a>
+          <a class="nav-link" [routerLink]="'/liquid/simplicity/contracts' | relativeUrl">Programs</a>
+          <a class="nav-link" [routerLink]="'/tools/simplicity' | relativeUrl">Compiler</a>
+          <a class="nav-link" [routerLink]="'/tools/simplicity/verify' | relativeUrl">Verify</a>
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading Simplicity contract overview...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
-        {{ error }}
+      <div *ngIf="error" class="text-muted my-3">
+        Not available right now.
       </div>
 
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Registered Programs</div>
+            <div class="text-muted small">Programs</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.total_programs }}</div>
-            <div class="small text-muted mt-1">Unique Commitment Merkle Roots</div>
+            <div class="small text-muted mt-1">Unique programs</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">On-Chain Occurrences</div>
+            <div class="text-muted small">Times used</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.total_occurrences }}</div>
-            <div class="small text-muted mt-1">Liquid network spend witnesses</div>
+            <div class="small text-muted mt-1">On Liquid</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Formally Verified</div>
+            <div class="text-muted small">Checked</div>
             <div class="fs-4 fw-bold text-success mt-1">{{ overview.verified_proofs_count }}</div>
-            <div class="small text-muted mt-1">Source-reported checked profiles; inspect exact evidence</div>
+            <div class="small text-muted mt-1">Proofs checked</div>
           </div>
         </div>
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Recognized Jets</div>
+            <div class="text-muted small">Jets</div>
             <div class="fs-4 fw-bold mt-1">{{ overview.active_toolchain.supported_jets_count }}</div>
-            <div class="small text-muted mt-1">Optimized C consensus primitives</div>
+            <div class="small text-muted mt-1">Built-in fast functions</div>
           </div>
         </div>
 
         <div class="col-12 col-lg-8">
           <div class="card p-4 bg-body-tertiary border h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h5 m-0">Featured Simplicity Contracts</h2>
-              <a [routerLink]="'/liquid/simplicity/contracts' | relativeUrl" class="small text-decoration-none">View All &rarr;</a>
+              <h2 class="h5 m-0">Programs</h2>
+              <a [routerLink]="'/liquid/simplicity/contracts' | relativeUrl" class="small text-decoration-none">All programs &rarr;</a>
             </div>
             <div class="table-responsive" tabindex="0">
               <table class="table table-sm table-hover align-middle">
@@ -107,7 +107,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                     <td class="font-monospace small">{{ p.resource_bounds.max_cost_weight }} WU</td>
                     <td>
                       <span class="badge" [ngClass]="(p.formal_verification_state === 'proof_checked') ? 'bg-success' : 'bg-secondary'">
-                        {{ (p.formal_verification_state === 'proof_checked') ? 'VERIFIED' : 'UNPROVEN' }}
+                        {{ (p.formal_verification_state === 'proof_checked') ? 'Checked' : 'Not checked' }}
                       </span>
                     </td>
                   </tr>
@@ -119,17 +119,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-4">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Toolchain Revisions</h2>
+            <h2 class="h5 mb-3">Versions</h2>
             <div *ngFor="let tc of [overview.active_toolchain]" class="p-3 border rounded bg-body mb-2">
               <div class="d-flex justify-content-between align-items-center">
                 <div class="fw-bold">{{ tc.version }}</div>
-                <span class="badge bg-info text-dark">{{ (tc.is_active ? 'Active registry entry' : 'Inactive registry entry') }}</span>
+                <span class="badge bg-info text-dark">{{ (tc.is_active ? 'Current' : 'Old') }}</span>
               </div>
               <div class="text-muted small font-monospace mt-1">libSimplicity: {{ tc.libsimplicity_rev }}</div>
               <div class="text-muted small font-monospace">SimplicityHL: {{ tc.simplicity_hl_rev }}</div>
-            </div>
-            <div class="alert alert-info py-2 px-3 small m-0 mt-3">
-              Consensus validation rules are strictly separated from high-level compiler experimental features.
             </div>
           </div>
         </div>

@@ -98,6 +98,7 @@ import {
 } from '@app/universe/node-console/node-console.types';
 import { fractalProfile, requireCatTokenId, requireFractal, validateFractalRead } from './fractal/fractal-evidence';
 import { Cat20Page, Cat20PageRequest, Cat20TokenDetail, FractalTip } from './universe.types';
+import { withoutRemovedProtocols } from './removed-protocols';
 import { OwnerKeyService } from '@app/universe/intelligence-platform/owner-key.service';
 
 /** Server-side batch ceilings. Callers must not exceed them. */
@@ -355,7 +356,9 @@ export class UniverseApiService {
           if (binding && (binding.chain !== chain || binding.deploymentNetwork !== network)) {
             throw new Error('protocol-registry-context-mismatch');
           }
-          return response;
+          return Array.isArray(response.protocols)
+            ? { ...response, protocols: withoutRemovedProtocols(response.protocols) }
+            : response;
         }),
         catchError(error => {
           // A cancelled/late scope cannot evict another chain's successful cache.
@@ -403,7 +406,9 @@ export class UniverseApiService {
   }
 
   getSources$(chain = 'bitcoin'): Observable<SourcesResponse> {
-    return this.scopedRequest<SourcesResponse>(this.apiBaseUrl + '/api/v1/universe/sources', undefined, chain);
+    return this.scopedRequest<SourcesResponse>(this.apiBaseUrl + '/api/v1/universe/sources', undefined, chain).pipe(
+      map(response => Array.isArray(response?.sources) ? { ...response, sources: withoutRemovedProtocols(response.sources) } : response),
+    );
   }
 
   /**
@@ -564,6 +569,11 @@ export class UniverseApiService {
    * (see decodeAssetInventory), so a late or misrouted response is an error,
    * never another scope's inventory.
    */
+  /** Whether this deployment serves the overlay asset routes (config UNIVERSE_ASSET_READS). */
+  assetReadsEnabled(): boolean {
+    return this.stateService.env?.UNIVERSE_ASSET_READS !== false;
+  }
+
   getAssetInventory$(kind: InventoryScopeKind, key: string, options: {
     cursor?: string | null;
     chain?: string;

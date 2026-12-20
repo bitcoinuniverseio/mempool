@@ -5,6 +5,6 @@ import { SubmissionEvidenceComponent } from './submission-evidence.component';
   standalone: true,
   imports: [SubmissionEvidenceComponent],
   template:
-    '<app-submission-evidence view="ordering" title="Transaction Ordering Observations"></app-submission-evidence>',
+    '<app-submission-evidence view="ordering" title="Transaction order"></app-submission-evidence>',
 })
 export class PrivateSubmissionOrderingComponent {}

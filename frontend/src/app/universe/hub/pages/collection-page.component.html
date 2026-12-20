@@ -1,0 +1,92 @@
+<ng-container *ngIf="view$ | async as view">
+  <section class="banner" *ngIf="view.state !== 'missing'">
+    <div class="banner-art" aria-hidden="true">
+      <img *ngIf="view.detail?.image as image" [src]="image" alt="" decoding="async">
+    </div>
+    <div class="banner-inner">
+      <a class="back" routerLink="/collections" aria-label="All collections">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        Collections
+      </a>
+      <div class="identity">
+        <div class="avatar">
+          <app-hub-art *ngIf="view.detail; else avatarSkel" [src]="view.detail.image" [name]="view.detail.name" [eager]="true"></app-hub-art>
+          <ng-template #avatarSkel><span class="skel" style="width:100%;height:100%"></span></ng-template>
+        </div>
+        <div class="identity-text">
+          <h1 *ngIf="view.detail; else titleSkel">
+            {{ view.detail.name }}
+            <svg *ngIf="view.detail.verified" class="verified" width="24" height="24" viewBox="0 0 24 24" aria-label="Verified" role="img"><path fill="currentColor" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8 12.2l2.7 2.6L16.2 9.3"/></svg>
+          </h1>
+          <ng-template #titleSkel><span class="skel" style="height:38px;width:240px"></span></ng-template>
+          <p class="by" *ngIf="view.detail?.creator as creator">by <b>{{ creator }}</b></p>
+        </div>
+      </div>
+
+      <dl class="stats">
+        <div><dt>Items</dt><dd>{{ formatCount(view.detail?.items) }}</dd></div>
+        <div><dt>Floor</dt><dd>{{ view.floor?.floor ? formatBtc(view.floor?.floor) + ' BTC' : '–' }}</dd></div>
+        <div><dt>Listed</dt><dd>{{ formatCount(view.floor?.listed) }}</dd></div>
+        <div>
+          <dt>30 days</dt>
+          <dd [class.up]="(view.floor?.change30d ?? 0) > 0" [class.down]="(view.floor?.change30d ?? 0) < 0">
+            <ng-container *ngIf="view.floor?.change30d !== null && view.floor?.change30d !== undefined; else dash">{{ (view.floor?.change30d ?? 0) > 0 ? '+' : '' }}{{ view.floor?.change30d | number:'1.0-1' }}%</ng-container>
+            <ng-template #dash>–</ng-template>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="actions" *ngIf="view.detail as d">
+        <a class="btn-hub trade" [href]="tradeUrl(d.slug)" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+          Trade
+        </a>
+        <a *ngIf="d.website as site" class="btn-hub glass" [href]="site" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+          {{ hostOf(site) }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="hub-page" *ngIf="view.state !== 'missing'">
+    <p class="about" *ngIf="view.detail?.description as about">{{ about }}</p>
+
+    <div class="hub-head items-head">
+      <div class="hub-title-row"><h2>Items</h2><span class="hub-count" *ngIf="view.items?.length">{{ view.items?.length }}</span></div>
+    </div>
+
+    <div class="item-grid" *ngIf="view.items?.length" role="list">
+      <a *ngFor="let item of view.items; let i = index; trackBy: trackItem" class="item" role="listitem"
+        [routerLink]="['/inscription', item.inscriptionId]" [attr.aria-label]="item.name || ('Inscription ' + (item.number ?? item.inscriptionId))">
+        <span class="item-art"><app-hub-art [src]="item.image" [name]="view.detail?.name || ''" [eager]="i < 8"></app-hub-art></span>
+        <span class="item-meta">
+          <span class="item-no">{{ itemLabel(item, view.detail?.name) }}</span>
+          <span class="item-price" *ngIf="item.price">{{ formatBtc(item.price) }} BTC</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="item-grid" *ngIf="view.items === undefined" aria-hidden="true">
+      <span *ngFor="let s of skeleton" class="skel" style="aspect-ratio:1"></span>
+    </div>
+
+    <div class="hub-state" *ngIf="view.items === null" role="alert">
+      <p>Items are not loading right now.</p>
+      <button type="button" class="btn-hub ghost" (click)="retry(view.detail?.slug || '')">Try again</button>
+    </div>
+
+    <div class="hub-state" *ngIf="view.items && !view.items.length">
+      <span class="state-ic" aria-hidden="true">🖼️</span>
+      <p>No items to show yet.</p>
+    </div>
+  </div>
+
+  <div class="hub-page" *ngIf="view.state === 'missing'">
+    <div class="hub-state" role="alert">
+      <span class="state-ic" aria-hidden="true">🧭</span>
+      <p>This collection could not be found.</p>
+      <a class="btn-hub" routerLink="/collections">All collections</a>
+    </div>
+  </div>
+</ng-container>

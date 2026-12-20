@@ -30,7 +30,7 @@ export class WildkinComponent implements OnInit {
     private api: UniverseApiService,
     private seo: SeoService,
   ) {
-    this.seo.setTitle('Wildkin Evidence Explorer');
+    this.seo.setTitle('Wildkin');
   }
 
   ngOnInit(): void {

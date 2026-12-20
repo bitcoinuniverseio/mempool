@@ -65,6 +65,48 @@
   }
 }
 
+.speeds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--u-space-3);
+  margin-bottom: var(--u-space-3);
+  max-width: 44rem;
+}
+
+.speed {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--u-border);
+  background: var(--u-surface-raised);
+  color: var(--u-text-primary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover { border-color: var(--u-border-strong); transform: translateY(-1px); }
+  &:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+
+  &.chosen {
+    border-color: var(--u-brand);
+    box-shadow: 0 0 0 1px var(--u-brand);
+  }
+
+  .speed-label { font-weight: 600; }
+  .speed-rate { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .speed-rate small { font-size: 0.75rem; font-weight: 500; color: var(--u-text-secondary); }
+  .speed-hint { font-size: 0.8rem; color: var(--u-text-secondary); }
+}
+
+@media (prefers-reduced-motion: reduce) { .speed { transition: none; } }
+
+.custom {
+  margin-bottom: var(--u-space-2);
+
+  summary { cursor: pointer; font-size: 0.9rem; color: var(--u-text-secondary); margin-bottom: var(--u-space-2); }
+}
+
 .typed {
   display: flex;
   flex-wrap: wrap;
@@ -91,8 +133,7 @@
 }
 
 .error,
-.prompt,
-.loading {
+.prompt {
   @include u.universe-surface;
 
   padding: 0.75rem 1rem;
@@ -235,4 +276,65 @@ section {
   ul { margin-bottom: 0; }
 
   li { margin-bottom: 0.35rem; }
+}
+
+.estimate {
+  display: flex;
+  gap: var(--u-space-3);
+  align-items: flex-start;
+  max-width: 44rem;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--u-border);
+  background: var(--u-surface-raised);
+
+  p { margin: 0; }
+}
+
+.estimate-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--u-brand-subtle);
+  color: var(--u-brand-active);
+
+  &.ok { background: var(--u-state-proven-subtle, var(--u-surface-inset)); color: var(--u-state-proven); }
+}
+
+.estimate-title { font-size: 1.15rem; font-weight: 700; color: var(--u-text-primary); }
+.estimate-sub { color: var(--u-text-secondary); margin-top: 2px !important; }
+.estimate-note { font-size: 0.8rem; color: var(--u-text-secondary); margin-top: 6px !important; }
+
+// The plan takes a few seconds to price both routes, so the two cards it will
+// fill appear at once, in place, rather than a line of text that then jumps.
+.route-skel {
+  display: grid;
+  gap: 0.6rem;
+  min-height: 9.5rem;
+  border-top-color: var(--u-skeleton);
+}
+
+.skel {
+  display: block;
+  height: 0.8rem;
+  border-radius: 0.4rem;
+  background: linear-gradient(90deg, var(--u-skeleton) 25%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 75%);
+  background-size: 200% 100%;
+  animation: bump-sheen 1.3s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+.skel-title { width: 40%; height: 1rem; }
+.skel-figure { width: 55%; height: 1.9rem; }
+.skel-line { width: 90%; }
+.skel-line.short { width: 60%; }
+
+@keyframes bump-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
 }

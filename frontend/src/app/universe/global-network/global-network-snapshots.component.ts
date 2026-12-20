@@ -18,20 +18,20 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Peer history</h1>
           <span class="badge bg-secondary" *ngIf="snapshots.length > 0">
-            {{ snapshots.length }} Archives Available
+            {{ snapshots.length }} saved
           </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Saved observations of our node's connections, with the original network shown on each record.
+          Past snapshots of our node's peers.
         </p>
 
         <!-- Sub-navigation tabs -->
-        <nav aria-label="Peer navigation" class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
+        <nav aria-label="Peer navigation" class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/network/global' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/network/global/nodes' | relativeUrl">Peers</a>
           <a class="nav-link active" aria-current="page" [routerLink]="'/network/global/snapshots' | relativeUrl">History</a>
           <a class="nav-link" [routerLink]="'/network/global/seeds' | relativeUrl">Discovery</a>
-          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Connection check</a>
+          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Check</a>
         </nav>
       </header>
 
@@ -41,14 +41,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <p class="small text-muted">Configured network {{ report.configured_network }}. {{ report.scope }}.
           This configured selection does not attest an independently observed node identity.</p>
       </details>
-      <p *ngIf="!loading && report && !snapshots.length">No observations have been saved yet.</p>
+      <p *ngIf="!loading && report && !snapshots.length">No snapshots yet.</p>
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading saved observations...</div>
+        <div>Loading…</div>
       </div>
 
       <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
-      <div *ngIf="error" role="alert" class="alert alert-danger my-3">
+      <div *ngIf="error" role="alert" class="text-muted my-3">
         {{ error }}
       </div>
 
@@ -57,18 +57,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-2">
             <div>
               <div class="h5 m-0 text-primary">{{ s.snapshot_id }}</div>
-              <div class="small text-muted">{{ s.network }} &bull; {{ s.scope }}<br>Captured at Block Height {{ s.block_height | number }} &bull; {{ s.timestamp_utc }}</div>
+              <div class="small text-muted">{{ s.network }} &bull; {{ s.scope }}<br>Block {{ s.block_height | number }} &bull; {{ s.timestamp_utc }}</div>
             </div>
             <div class="d-flex gap-2">
-              <span class="badge bg-success">{{ s.v2_percentage === null ? 'Unknown' : s.v2_percentage + '%' }} BIP324 v2</span>
-              <span class="badge bg-info">{{ s.total_nodes | number }} Reachable Nodes</span>
+              <span class="badge bg-success">{{ s.v2_percentage === null ? 'Unknown' : s.v2_percentage + '%' }} encrypted</span>
+              <span class="badge bg-info">{{ s.total_nodes | number }} peers</span>
             </div>
           </div>
 
           <div class="row g-4">
             <!-- Top ASNs -->
             <div class="col-12 col-md-4">
-              <h2 class="h6 mb-2">Hosting ASNs</h2>
+              <h2 class="h6 mb-2">Hosting networks</h2>
               <ul class="list-group list-group-sm">
                 <li *ngIf="!s.top_asns.length" class="list-group-item bg-transparent text-muted px-2">Not reported</li>
                 <li *ngFor="let asn of s.top_asns" class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-2">
@@ -80,7 +80,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
             <!-- Top Clients -->
             <div class="col-12 col-md-4">
-              <h2 class="h6 mb-2">Top Client Implementations</h2>
+              <h2 class="h6 mb-2">Top software</h2>
               <ul class="list-group list-group-sm">
                 <li *ngIf="!s.top_clients.length" class="list-group-item bg-transparent text-muted px-2">Not reported</li>
                 <li *ngFor="let c of s.top_clients" class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-2">
@@ -92,7 +92,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
             <!-- Geographic Spread -->
             <div class="col-12 col-md-4">
-              <h2 class="h6 mb-2">Top Jurisdictions</h2>
+              <h2 class="h6 mb-2">Top countries</h2>
               <ul class="list-group list-group-sm">
                 <li *ngIf="!s.geo_distribution.length" class="list-group-item bg-transparent text-muted px-2">No location data</li>
                 <li *ngFor="let g of s.geo_distribution" class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-2">

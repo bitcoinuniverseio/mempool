@@ -7,45 +7,40 @@
       <span class="divider">/</span>
       <span>Bloodlines</span>
     </nav>
-    <h1>Wildkin Bloodlines & Braid Ceremonies</h1>
+    <h1>Wildkin bloodlines</h1>
     <p class="summary">
-      Dual-parent inscription provenance, inheritance commitments, and source-reported reproduction limits.
+      Family trees of Wildkin creatures.
     </p>
   </header>
 
   <nav class="nav-tabs">
     <a [routerLink]="['/wildkin' | relativeUrl]">Overview</a>
     <a [routerLink]="['/wildkin/creatures' | relativeUrl]">Creatures</a>
-    <a [routerLink]="['/wildkin/bloodlines' | relativeUrl]" class="active">Bloodlines & Braids</a>
+    <a [routerLink]="['/wildkin/bloodlines' | relativeUrl]" class="active">Families</a>
   </nav>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading braid ceremony history...</p>
+      <p>Loading…</p>
     </div>
 
-    <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Braid History Unavailable</h2>
-      <p role="alert">{{ vm.message }}</p>
-    </div>
+    <p *ngIf="vm.kind === 'error'" class="text-muted" role="status">Not available right now.</p>
 
     <ng-container *ngIf="vm.kind === 'ready'">
       <section class="panel">
-        <h2>Reported Braid Ceremonies</h2>
-        <p>
-          A transaction is a valid braid when it spends the binding UTXO of both named parents, commits the inheritance manifest hash, and inscribes exactly one heir creature as a child of both parents.
-        </p>
+        <h2>Braids</h2>
+        <p class="text-muted">A braid joins two parents into one new creature.</p>
 
         <table class="data-table" *ngIf="vm.braids?.length">
           <thead>
             <tr>
-              <th>Braid Txid</th>
-              <th>Heir Creature</th>
-              <th>Parent Alpha</th>
-              <th>Parent Beta</th>
-              <th>Inheritance Manifest</th>
+              <th>Transaction</th>
+              <th>Child</th>
+              <th>Parent 1</th>
+              <th>Parent 2</th>
+              <th>Inheritance</th>
               <th>Block</th>
-              <th>Validity</th>
+              <th>Valid</th>
             </tr>
           </thead>
           <tbody>

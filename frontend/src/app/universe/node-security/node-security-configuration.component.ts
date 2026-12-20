@@ -8,34 +8,20 @@ export const LOCAL_RPC_EXAMPLE =
   standalone: true,
   imports: [RouterModule, RelativeUrlPipe],
   template: ` <div class="container-xl py-4">
-    <h1>Bitcoin Core Local RPC Configuration Example</h1>
+    <h1>Node settings example</h1>
     <a [routerLink]="'/node/security' | relativeUrl">Back to node security</a>
     <p>
-      This example describes Bitcoin Core 29 defaults. It is not an audit of
-      your installed version, network, operating system, effective configuration
-      or resource limits.
+      An example for Bitcoin Core 29. It does not check your setup.
     </p>
     <h2>Local cookie authentication</h2>
     <pre class="card p-3" style="white-space:pre-wrap" tabindex="0">{{
       example
     }}</pre>
     <p>
-      With no configured RPC password, Core generates a fresh cookie credential
-      at startup. Local clients need access to the correct network/datadir
-      cookie under the node's operating-system account. Existing
-      password/authentication overrides must be reviewed before using cookie
-      authentication.
+      Without an RPC password, Bitcoin Core creates a login cookie at startup.
     </p>
     <p>
-      RPC defaults to loopback. Review all configuration includes, command-line
-      overrides and container port mappings before enabling it. This page has
-      not inspected the effective listener or file permissions. It does not
-      generate credentials or change your node.
-    </p>
-    <p>
-      Choose memory budgets, peer settings and service startup options from the
-      installed version's help and the actual host requirements. No production
-      hardening verdict is established here.
+      RPC only listens on this machine by default. Check your overrides.
     </p>
     <a
       href="https://github.com/bitcoin/bitcoin/blob/v29.0/doc/JSON-RPC-interface.md#security"

@@ -12,6 +12,6 @@ import { ScriptWorkbenchComponent } from '../intelligence-platform/script-workbe
 })
 export class ScriptStudioComponent {
   constructor(seo: SeoService) {
-    seo.setTitle('Bitcoin Script, Miniscript & Taproot Studio');
+    seo.setTitle('Script studio');
   }
 }

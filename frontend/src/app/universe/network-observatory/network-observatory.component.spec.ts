@@ -163,7 +163,7 @@ describe('Network observatory selected source fences', () => {
 describe('Network template measured and estimated weight', () => {
   it('renders unknown measured weight separately from an explicit vsize-derived estimate', () => {
     const view = build({ getObserverNodes$: () => of({ nodes: [node], total: 1 }), getPropagationObservation$: () => of({ network: 'signet' } as any), getBlockTemplateComparison$: () => of(noTemplates as any) });
-    expect(view.templateWeight(null,null,null)).toBe('Not reported'); expect(view.templateWeight(1,null,'core-transaction-weights')).toBe('1 WU'); expect(view.templateWeight(null,4,'vsize-derived-estimate')).toContain('vsize-derived estimate; measured weight unavailable'); view.ngOnDestroy();
+    expect(view.templateWeight(null,null,null)).toBe('Not reported'); expect(view.templateWeight(1,null,'core-transaction-weights')).toBe('1 WU'); expect(view.templateWeight(null,4,'vsize-derived-estimate')).toBe('4 WU (estimated)'); view.ngOnDestroy();
   });
   it('rejects a template from a foreign source context instead of presenting a ready telemetry aggregate', () => {
     const templates: any = { ...noTemplates, state: 'observed', candidateTemplates: [{ configuredNetwork: 'mainnet', totalWeight: null, estimatedWeight: 4, weightBasis: 'vsize-derived-estimate' }] };

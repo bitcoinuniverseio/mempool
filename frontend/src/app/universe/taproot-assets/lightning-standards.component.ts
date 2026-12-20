@@ -58,7 +58,7 @@ export class LightningStandardsComponent implements OnInit, OnDestroy {
     private networkState: StateService,
     private cdr: ChangeDetectorRef,
   ) {
-    this.seo.setTitle('Lightning Standards Intelligence');
+    this.seo.setTitle('Lightning offers');
   }
 
   ngOnInit(): void {
@@ -123,7 +123,7 @@ export class LightningStandardsComponent implements OnInit, OnDestroy {
   decode(): void {
     this.clearDecode();
     const input = this.offerInput.trim();
-    if (!/^lno1/i.test(input) || new TextEncoder().encode(input).length>16384) { this.decodeError='Enter a BOLT12 offer beginning lno1, at most 16 KiB.'; return; }
+    if (!/^lno1/i.test(input) || new TextEncoder().encode(input).length>16384) { this.decodeError='Paste an offer that starts with lno1.'; return; }
     const revision=this.revision, network=this.api.network||'mainnet', digest=bytesToHex(sha256(new TextEncoder().encode(input)));
     this.decoding=true;
     this.decodingRequest=this.api.decodeBolt12Offer$(input).subscribe({

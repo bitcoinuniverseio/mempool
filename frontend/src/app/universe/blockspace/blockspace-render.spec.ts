@@ -23,6 +23,6 @@ describe('rendered blockspace unknown evidence', () => {
   TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: BlockspaceApiService, useValue: { watch: () => of({ kind: 'ready', data }), getOverview: () => of(data), getComposition: () => of(data), getTaxonomy: () => of(data) } }] });
   const view = TestBed.createComponent(component as any); view.detectChanges(); const text = view.nativeElement.textContent;
   expect(text).toContain('Unknown'); expect(text).not.toContain('NaN'); expect(text).not.toContain('Infinity'); expect(text).not.toContain('0.00000000 BTC');
-  if(component === BlockspaceOverviewComponent) { expect(text).toContain('Median of Observed Block Medians'); expect(text).toContain('coverage is unknown'); }
+  if(component === BlockspaceOverviewComponent) { expect(text).toContain('Typical fee'); expect(text).toContain('Time range unknown'); }
  });
 });

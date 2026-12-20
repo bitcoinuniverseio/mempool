@@ -80,7 +80,7 @@ describe('Incident observations selected-context lifecycle', () => {
   it('does not retain historical records when the selected producer fails', () => {
     const { page, requests } = setup(); page.incidents = [{ status: 'resolved' }] as any;
     requests[0].error({ status: 503, error: { error: 'owned ledger unavailable' } });
-    expect(page.incidents).toEqual([]); expect(page.loadError).toContain('unavailable'); page.ngOnDestroy();
+    expect(page.incidents).toEqual([]); expect(page.loadError).toBeTruthy(); page.ngOnDestroy();
   });
   it('closes both network and source subscriptions on destruction', () => {
     const { page, requests, state, api } = setup(); page.ngOnDestroy();

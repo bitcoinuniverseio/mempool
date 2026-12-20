@@ -35,19 +35,19 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading event details...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3">
         {{ error }}
       </div>
 
       <div *ngIf="!loading && event" class="row g-4">
         <div class="col-12 col-lg-7">
           <div class="card p-4 bg-body-tertiary border mb-4">
-            <h2 class="h5 mb-3">Event Announcement Specification</h2>
+            <h2 class="h5 mb-3">Event</h2>
             <dl class="row mb-0">
-              <dt class="col-sm-4 text-muted">Descriptor Type</dt>
+              <dt class="col-sm-4 text-muted">Type</dt>
               <dd class="col-sm-8"><span class="badge bg-secondary">{{ event.event_descriptor.descriptor_type }}</span></dd>
 
               <dt class="col-sm-4 text-muted" *ngIf="event.event_descriptor.outcomes">Allowed Outcomes</dt>
@@ -65,16 +65,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <dt class="col-sm-4 text-muted">Maturity (UTC)</dt>
               <dd class="col-sm-8">{{ event.maturity_formatted }}</dd>
 
-              <dt class="col-sm-4 text-muted">Maturity Epoch</dt>
+              <dt class="col-sm-4 text-muted">Maturity (Unix)</dt>
               <dd class="col-sm-8 font-monospace small">{{ event.event_maturity_epoch }}</dd>
 
-              <dt class="col-sm-4 text-muted">Announcement Sig</dt>
+              <dt class="col-sm-4 text-muted">Signature</dt>
               <dd class="col-sm-8 font-monospace small text-break">{{ event.announcement_signature }}</dd>
             </dl>
           </div>
 
           <div class="card p-4 bg-body-tertiary border">
-            <h2 class="h5 mb-3">Committed Nonces ({{ event.nonces.length }})</h2>
+            <h2 class="h5 mb-3">Nonces ({{ event.nonces.length }})</h2>
             <p class="small text-muted mb-2">
               Public nonces committed for this event. Verification checks duplicates within the submitted announcement; registry-wide nonce reuse requires separate evidence.
             </p>
@@ -86,24 +86,24 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-5">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Attestation Verification</h2>
+            <h2 class="h5 mb-3">Result</h2>
             <div *ngIf="event.attestation">
               <div class="alert alert-secondary py-2 px-3 small mb-3">
                 Registry-supplied attestation. Use the signature verifier above with the full signed announcement.
               </div>
 
               <div class="mb-3">
-                <div class="text-muted small">Signed Outcome</div>
+                <div class="text-muted small">Outcome</div>
                 <div class="fs-5 fw-bold font-monospace">{{ event.attestation.outcomes.join(', ') }}</div>
               </div>
 
               <div class="mb-3">
-                <div class="text-muted small">Attestation Timestamp</div>
+                <div class="text-muted small">Signed at</div>
                 <div class="small">{{ event.attestation.attestation_time }}</div>
               </div>
 
               <div class="mb-3">
-                <div class="text-muted small">Attestation Delay</div>
+                <div class="text-muted small">Delay</div>
                 <div class="small">{{ event.attestation.attestation_delay_seconds }} seconds after maturity</div>
               </div>
 
@@ -116,7 +116,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
 
             <div *ngIf="!event.attestation" class="text-center py-4 text-muted">
-              <div class="badge bg-secondary mb-2">No attestation in this response</div>
+              <div class="badge bg-secondary mb-2">Not signed yet</div>
               <p class="small m-0">This response does not establish whether an attestation has been published elsewhere.</p>
             </div>
           </div>
@@ -142,14 +142,14 @@ export class DlcEventDetailComponent implements OnInit, OnDestroy {
     this.sub=combineLatest([this.route.paramMap,(this.state ? this.state.networkChanged$.pipe(startWith(null)) : of(null))]).subscribe(([params])=>{
       this.request?.unsubscribe();this.event=null;this.error=null;this.loading=false;
       const id=params.get('eventId');
-      if(!id){this.error='Missing requested identifier.';this.cdr.markForCheck();return;}
+      if(!id){this.error='No ID in this link.';this.cdr.markForCheck();return;}
       this.loading=true;this.cdr.markForCheck();
       this.request=this.dlcApi.getEventById$(id).subscribe({next:data=>{
         this.loading=false;
-        if(!data||data.event_id!==id){this.error='Response does not match the requested identifier.';}
+        if(!data||data.event_id!==id){this.error='Not available right now.';}
         else this.event=data;
         this.cdr.markForCheck();
-      },error:err=>{this.loading=false;this.error=err?.error?.error||'Source unavailable; no observation established.';this.cdr.markForCheck();}});
+      },error:err=>{this.loading=false;this.error='Not available right now.';this.cdr.markForCheck();}});
     });
   }
   ngOnDestroy(): void {this.sub?.unsubscribe();this.request?.unsubscribe();this.event=null;this.loading=false;}

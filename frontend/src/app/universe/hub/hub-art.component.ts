@@ -1,0 +1,84 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { orbHue } from './universe-hub.service';
+
+/**
+ * Artwork with a graceful fallback. Real artwork fades in once decoded; when
+ * there is none, or it fails to load, a coloured orb with the symbol or
+ * initial stands in, so a grid never shows a broken image.
+ */
+@Component({
+  selector: 'app-hub-art',
+  standalone: true,
+  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <span class="art" [class.loaded]="loaded" [class.pixel]="pixel" [style.--orb-hue]="hue">
+      <span class="orb" *ngIf="!loaded" aria-hidden="true">{{ glyph }}</span>
+      <img *ngIf="src && !failed" [src]="src" [attr.alt]="alt" [attr.loading]="eager ? 'eager' : 'lazy'"
+        decoding="async" (load)="onLoad($event)" (error)="onError()" draggable="false">
+    </span>
+  `,
+  styles: [`
+    :host { display: block; width: 100%; height: 100%; }
+    .art {
+      position: relative; display: block; width: 100%; height: 100%; overflow: hidden;
+      border-radius: inherit; container-type: inline-size;
+      background:
+        radial-gradient(120% 120% at 30% 20%, hsl(var(--orb-hue) 85% 68%), hsl(calc(var(--orb-hue) + 40) 70% 38%) 60%, hsl(calc(var(--orb-hue) + 70) 60% 18%));
+    }
+    .art.loaded { background: var(--u-surface-sunken); }
+    .orb {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: clamp(14px, 38cqw, 64px); line-height: 1;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      letter-spacing: -0.02em;
+    }
+    img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 0; transition: opacity 360ms ease, transform 600ms cubic-bezier(.2,.7,.2,1);
+      transform: scale(1.03);
+    }
+    .loaded img { opacity: 1; transform: scale(1); }
+    .pixel img { image-rendering: pixelated; }
+    @media (prefers-reduced-motion: reduce) { img { transition: none; transform: none; } }
+  `],
+})
+export class HubArtComponent implements OnChanges {
+  @Input() src: string | null = null;
+  @Input() name = '';
+  @Input() symbol: string | null = null;
+  @Input() eager = false;
+  @Input() pixelated = false;
+  @Input() alt = '';
+
+  loaded = false;
+  pixel = false;
+  failed = false;
+  hue = 300;
+  glyph = '';
+
+  constructor(private cd: ChangeDetectorRef) {}
+
+  ngOnChanges(): void {
+    this.loaded = false;
+    this.failed = !this.src;
+    this.hue = orbHue(this.name || this.symbol || '?');
+    const clean = (this.name || '').replace(/[^A-Za-z0-9]/g, '');
+    this.glyph = this.symbol && this.symbol.length <= 3 ? this.symbol : (clean.charAt(0) || '?').toUpperCase();
+  }
+
+  onLoad(event?: Event): void {
+    const img = event?.target as HTMLImageElement | undefined;
+    // Small sources are pixel art: scale them up crisp, never blurred.
+    this.pixel = this.pixelated || (!!img && img.naturalWidth > 0 && img.naturalWidth <= 160);
+    this.loaded = true;
+    this.cd.markForCheck();
+  }
+
+  onError(): void {
+    this.failed = true;
+    this.loaded = false;
+    this.cd.markForCheck();
+  }
+}

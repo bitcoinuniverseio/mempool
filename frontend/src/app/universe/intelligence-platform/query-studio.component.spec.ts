@@ -159,7 +159,7 @@ describe('Developer usage observation states', () => {
     const failed = new DeveloperPlatformComponent({ ...base, getDeveloperUsage$: () => throwError(() => ({ status: 503, error: { error: 'ledger down' } })) } as unknown as IntelligenceApiService, ownerKey, cdr);
     failed.ngOnInit();
     expect(failed.usage).toBeNull();
-    expect(failed.usageError).toBe('ledger down');
+    expect(failed.usageError).toBe('Not available right now.');
 
     const shapeless = new DeveloperPlatformComponent({ ...base, getDeveloperUsage$: () => of({ monthly_requests: 3 } as any) } as unknown as IntelligenceApiService, ownerKey, cdr);
     shapeless.ngOnInit();

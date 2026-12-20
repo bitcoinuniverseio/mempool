@@ -48,12 +48,13 @@ export class ShareReceiverComponent implements OnDestroy {
   readonly resolution$: Observable<Resolution> = this.browser
     ? this.route.queryParamMap.pipe(
         map((params) => {
+          const normalizedNetwork = (this.stateService.network || 'mainnet') as Network;
           const target = routeForSharedValue(
             params.get('text'),
             params.get('url'),
             {
               origin: window.location.origin,
-              network: this.stateService.network as Network,
+              network: normalizedNetwork,
             },
           );
           return { target, title: params.get('title'), network: this.stateService.network };

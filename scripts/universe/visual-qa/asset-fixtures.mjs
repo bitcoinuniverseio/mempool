@@ -34,7 +34,70 @@ const CHECKPOINT = {
   observedAt: '2026-08-29T04:00:00.000Z',
 };
 
+/**
+ * The reveal transaction for INSCRIPTION_ID, in the esplora shape /api/tx
+ * returns.
+ *
+ * The inscription page reads it to decode the envelope itself, so the witness
+ * carries a real ord envelope: an `image/svg+xml` body of exactly the 4182
+ * bytes the lookup above reports, split into 520-byte pushes the way ord
+ * writes it. SVG is not a raster type the page will render from chain data,
+ * so the preview correctly falls back to the overlay thumbnail. The fee and
+ * output value match the lookup (12400 and 10000 sats).
+ */
+function buildRevealTransaction() {
+  const hex = (bytes) => Buffer.from(bytes).toString('hex');
+  const push = (bytes) => {
+    if (bytes.length < 76) {return [bytes.length, ...bytes];}
+    if (bytes.length < 256) {return [0x4c, bytes.length, ...bytes];}
+    return [0x4d, bytes.length & 0xff, bytes.length >> 8, ...bytes];
+  };
+  const open = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#f7931a"/><circle cx="32" cy="32" r="18" fill="#fff"/>';
+  const close = '</svg>';
+  const body = Buffer.from(open + ' '.repeat(4182 - open.length - close.length) + close);
+  const internalKey = Buffer.from('6a3e9c1f5b7d2048c6e0a4f8b2d6c0e4a8f2b6d0c4e8a2f6b0d4c8e2a6f0b4d8', 'hex');
+  const script = [
+    ...push([...internalKey]), 0xac, 0x00, 0x63,
+    ...push([...Buffer.from('ord')]), 0x01, 0x01, ...push([...Buffer.from('image/svg+xml')]), 0x00,
+  ];
+  for (let offset = 0; offset < body.length; offset += 520) {
+    script.push(...push([...body.subarray(offset, offset + 520)]));
+  }
+  script.push(0x68);
+  const value = 10_000;
+  const fee = 12_400;
+  return {
+    txid: INSCRIPTION_TXID, version: 2, locktime: 0,
+    vin: [{
+      txid: '5b1d9f3a7c2e6048b0d4f8a2c6e0b4d8f2a6c0e4b8d2f6a0c4e8b2d6f0a4c8e2', vout: 0, is_coinbase: false,
+      scriptsig: '', scriptsig_asm: '', sequence: 4_294_967_293,
+      prevout: {
+        scriptpubkey: '5120' + internalKey.toString('hex'),
+        scriptpubkey_asm: 'OP_PUSHNUM_1 OP_PUSHBYTES_32 ' + internalKey.toString('hex'),
+        scriptpubkey_type: 'v1_p2tr',
+        scriptpubkey_address: 'bc1pdglfc86m05sy33hq5nut94kquj509dkscn529a4s6nyw9fhsknvqqlju7j',
+        value: value + fee,
+      },
+      witness: ['7c'.repeat(64), hex(script), 'c0' + internalKey.toString('hex')],
+      inner_redeemscript_asm: '', inner_witnessscript_asm: '', is_pegin: false,
+    }],
+    vout: [{
+      scriptpubkey: '0014e8df018c7e326cc253faac7e46cdc51e68542c42',
+      scriptpubkey_asm: 'OP_0 OP_PUSHBYTES_20 e8df018c7e326cc253faac7e46cdc51e68542c42',
+      scriptpubkey_type: 'v0_p2wpkh',
+      scriptpubkey_address: OWNER,
+      value,
+    }],
+    size: 4_452, weight: 4_698, sigops: 0, fee,
+    status: { confirmed: true, block_height: 884_120, block_hash: '00000000000000000001c6e2a8f4b0d6c2e8a4f0b6d2c8e4a0f6b2d8c4e0a6f2', block_time: 1_772_000_000 },
+  };
+}
+
 export const assetFixtures = {
+  // The reveal transaction the inscription page decodes its preview from.
+  // Unregistered, so the request was unmatched and failed the capture gate.
+  [`/api/tx/${INSCRIPTION_TXID}`]: buildRevealTransaction(),
+
   '/api/v1/universe/blocks/887412/inscriptions': {
     schemaVersion: 'universe-asset-lookup-v1',
     status: 'ok',

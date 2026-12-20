@@ -8,15 +8,15 @@
   </nav>
 
   <p class="loading" role="status" *ngIf="loading" i18n="mempool.cluster.loading">
-    Reading this cluster from the node mempool.
+    Loading…
   </p>
 
   <div class="missing" role="alert" *ngIf="error && !loading">
-    <h1 i18n="mempool.cluster.missing-heading">This cluster is not in the mempool</h1>
+    <h1 i18n="mempool.cluster.missing-heading">Cluster not found</h1>
     <p>{{ error }}</p>
     <p>
       <a [routerLink]="['/tx' | relativeUrl, reference]" i18n="mempool.cluster.try-tx">
-        Look the transaction up instead
+        View transaction
       </a>
     </p>
   </div>
@@ -26,8 +26,7 @@
       <div>
         <h1 i18n="mempool.cluster.heading">Cluster {{ short(c.id) }}</h1>
         <p class="lede" i18n="mempool.cluster.lede">
-          {{ c.txCount }} unconfirmed transactions a miner has to take in
-          order, split into {{ c.chunks.length }} mining groups.
+          {{ c.txCount }} waiting transactions in {{ c.chunks.length }} mining groups.
         </p>
       </div>
       <div class="freshness" *ngIf="freshness as f" [attr.data-tone]="f.tone">

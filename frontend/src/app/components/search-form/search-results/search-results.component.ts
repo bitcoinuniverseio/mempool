@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { StateService } from '@app/services/state.service';
+import { searchKindIcon } from '../search-kind-icon';
+import { PROTOCOL_LOGOS } from '@app/universe/protocol-badge/protocol-badge.component';
 import { AddressCapabilityService, AddressLookupCapability } from '@app/services/address-capability.service';
 
 @Component({
@@ -12,6 +14,11 @@ import { AddressCapabilityService, AddressLookupCapability } from '@app/services
 export class SearchResultsComponent implements OnChanges, OnDestroy {
   @Input() results: any = {};
   @Output() selectedResult = new EventEmitter();
+  /** A ready question the reader tapped; the form types it for them. */
+  @Output() ask = new EventEmitter<string>();
+
+  /** Questions search answers on the spot, offered before anything is typed. */
+  readonly askExamples = ['Fees now', 'Latest block', 'Is it busy?', 'Next halving'];
 
   /**
    * What the deployment says about its address index, read only once a search
@@ -26,6 +33,24 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
    * be there yet.
    */
   addressIndex: AddressLookupCapability | null = null;
+
+  /** One glyph per result kind, so a row reads at a glance without a text label. */
+  kindIcon(candidate: { kind?: string } | null | undefined): [string, string] {
+    return searchKindIcon(candidate?.kind);
+  }
+
+  /** Opens the page behind an instant answer and closes the dropdown. */
+  openAnswer(route: string[]): void {
+    this.selectedResult.emit({ universeRoute: route });
+    this.results = null;
+  }
+
+  /** The official logo for a protocol result, so a known brand reads by its mark. */
+  protocolLogo(candidate: { universeRoute?: unknown } | null | undefined): { src: string; tile: 'light' | 'dark' } | null {
+    const route = candidate?.universeRoute;
+    if (!Array.isArray(route) || route.length !== 2 || route[0] !== '/protocols') {return null;}
+    return PROTOCOL_LOGOS[String(route[1])] ?? null;
+  }
   private addressIndexSubscription: Subscription | undefined;
 
   isMobile = (window.innerWidth <= 1150);
@@ -68,6 +93,10 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
     return this.universeOffset + (this.results?.universe?.length || 0);
   }
 
+  get universeExamplesOffset(): number {
+    return this.universeRecentOffset + (this.results?.universeRecent?.length || 0);
+  }
+
   ngOnDestroy(): void {
     this.addressIndexSubscription?.unsubscribe();
   }
@@ -81,10 +110,14 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
         .subscribe((capability) => { this.addressIndex = capability; });
     }
     if (this.results) {
-      this.resultsFlattened = [...(this.results.hashQuickMatch ? [this.results.searchText] : []), ...this.results.addresses, ...this.results.pools, ...this.results.nodes, ...this.results.channels, ...this.results.otherNetworks, ...(this.results.universe || []), ...(this.results.universeRecent || [])];
+      this.resultsFlattened = [...(this.results.hashQuickMatch ? [this.results.searchText] : []), ...this.results.addresses, ...this.results.pools, ...this.results.nodes, ...this.results.channels, ...this.results.otherNetworks, ...(this.results.universe || []), ...(this.results.universeRecent || []), ...(this.results.universeExamples || [])];
       // If searchText is a public key corresponding to a node, select it by default
       if (this.results.publicKey && this.results.nodes.length > 0) {
         this.activeIdx = 1;
+      }
+      // An instant answer sits on top and is what Enter opens; arrows move into the list.
+      if (this.results.liveAnswer) {
+        this.activeIdx = -1;
       }
     }
   }
@@ -108,6 +141,10 @@ export class SearchResultsComponent implements OnChanges, OnDestroy {
         break;
       case 'Enter':
         event.preventDefault();
+        if (this.results?.liveAnswer && this.activeIdx < 0) {
+          this.openAnswer(this.results.liveAnswer.route);
+          return;
+        }
         if (this.resultsFlattened[this.activeIdx]?.isNetworkAvailable === false) {
           return;
         }

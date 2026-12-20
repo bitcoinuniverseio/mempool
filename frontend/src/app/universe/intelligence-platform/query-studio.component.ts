@@ -44,11 +44,10 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Query Studio</h1>
-          <span class="badge badge-secondary">Read-only SQL</span>
+          <h1>Query studio</h1>
         </div>
         <p class="subtitle">
-          One bounded SELECT over one allowlisted table of the owned read-only analytics replica. Big numbers are returned as exact strings.
+          Run a read-only query on one table.
         </p>
       </header>
 
@@ -58,20 +57,18 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
         <div class="col-md-4 order-2 order-md-1">
           <div class="card h-100">
             <div class="card-header">
-              <h5 class="mb-0">Table Schema Explorer</h5>
+              <h5 class="mb-0">Tables</h5>
             </div>
             <div class="card-body p-2">
-              <div *ngIf="schemaLoading" class="small text-muted p-2">Discovering the allowlisted tables...</div>
-              <div *ngIf="schemaError" class="alert alert-warning small mb-2" role="alert">
-                <div class="fw-bold">{{ failureTitle(schemaError) }}</div>
-                <div>{{ schemaError.message }}</div>
-                <div class="text-muted" *ngIf="schemaError.stage">Reason code: <code>{{ schemaError.stage }}</code><span *ngIf="schemaError.reason"> ({{ schemaError.reason }})</span></div>
+              <div *ngIf="schemaLoading" class="small text-muted p-2">Loading…</div>
+              <div *ngIf="schemaError" class="small text-muted mb-2 px-2" role="alert">
+                Not available right now.
               </div>
               <div *ngIf="schemaInfo" class="small text-muted mb-2 px-2">
-                {{ schemaInfo.source }}, {{ schemaInfo.network }}, observed {{ schemaInfo.observed_at }}.
-                <span *ngIf="schemaInfo.missing_tables?.length">Allowlisted but not on the replica: {{ schemaInfo.missing_tables.join(', ') }}.</span>
+                Updated {{ schemaInfo.observed_at }}.
+                <span *ngIf="schemaInfo.missing_tables?.length">Not available: {{ schemaInfo.missing_tables.join(', ') }}.</span>
               </div>
-              <div *ngIf="schemaInfo && schema.length === 0 && !schemaError" class="small text-muted p-2">The replica carries none of the allowlisted tables.</div>
+              <div *ngIf="schemaInfo && schema.length === 0 && !schemaError" class="small text-muted p-2">No tables available.</div>
               <div *ngFor="let table of schema" class="mb-3 p-2 rounded bg-dark-subtle">
                 <div class="fw-bold font-monospace text-primary">{{ table.table_name }}</div>
                 <div class="small text-muted mb-2">{{ table.description }}</div>
@@ -81,7 +78,7 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
                     <span class="text-muted">{{ col.type }}{{ col.nullable ? '?' : '' }}</span>
                   </li>
                 </ul>
-                <div class="small text-muted mt-1" *ngIf="table.indexes?.length">indexes: {{ table.indexes.join(', ') }}</div>
+                <div class="small text-muted mt-1" *ngIf="table.indexes?.length">Indexes: {{ table.indexes.join(', ') }}</div>
               </div>
               <div *ngIf="schemaInfo?.grammar" class="small text-muted p-2 border-top">{{ schemaInfo.grammar }}</div>
             </div>
@@ -95,9 +92,8 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
               <h5 class="mb-0">Query</h5>
               <div class="d-flex gap-2 align-items-center">
                 <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleQuery()">
-                  Example
+                  Use example
                 </button>
-                <span class="small text-muted">SELECT only</span>
               </div>
             </div>
             <div class="card-body">
@@ -112,11 +108,10 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
               <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <span *ngIf="queryError" class="text-danger small" role="alert">
                   <strong>{{ failureTitle(queryError) }}</strong> {{ queryError.message }}
-                  <span *ngIf="queryError.position !== null">(at position {{ queryError.position }})</span>
-                  <span *ngIf="queryError.stage" class="text-muted">[{{ queryError.stage }}<ng-container *ngIf="queryError.reason">: {{ queryError.reason }}</ng-container>]</span>
+                  <span *ngIf="queryError.position !== null">(at character {{ queryError.position }})</span>
                 </span>
                 <span *ngIf="!queryError && queryResult" class="text-success small">
-                  {{ queryResult.row_count }} rows in {{ queryResult.execution_time_ms }} ms from {{ queryResult.source?.table }} on {{ queryResult.source?.engine }}
+                  {{ queryResult.row_count }} rows in {{ queryResult.execution_time_ms }} ms
                 </span>
                 <button
                   type="button"
@@ -124,7 +119,7 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
                   [disabled]="loading || !sqlQuery.trim()"
                   (click)="executeQuery()"
                 >
-                  {{ loading ? 'Executing...' : 'Run Query' }}
+                  {{ loading ? 'Loading…' : 'Run query' }}
                 </button>
               </div>
             </div>
@@ -132,17 +127,17 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
 
           <!-- Empty Initial State -->
           <div *ngIf="!queryResult && !loading && !queryError" class="p-4 rounded bg-dark-subtle text-muted text-center">
-            Run a SELECT query to see results.
+            Run a query to see results.
           </div>
 
           <!-- Query Results -->
           <div *ngIf="queryResult" class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
               <h5 class="mb-0">Results</h5>
-              <span class="badge badge-secondary">{{ rows.length }} rows loaded</span>
+              <span class="badge badge-secondary">{{ rows.length }} rows</span>
             </div>
             <div class="small text-muted px-3 pt-2" *ngIf="queryResult.truncated">
-              This page was cut at {{ queryResult.source?.max_rows }} rows or {{ queryResult.source?.result_bytes_limit }} bytes; more rows exist.
+              Showing the first {{ queryResult.source?.max_rows }} rows. More exist.
             </div>
             <div class="small text-muted px-3 pt-2" *ngIf="queryResult.precision">{{ queryResult.precision }}</div>
             <div class="table-responsive" tabindex="0">
@@ -163,9 +158,9 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
               </table>
             </div>
             <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2" *ngIf="queryResult.next_cursor">
-              <span class="small text-muted">More rows are available for this statement.</span>
+              <span class="small text-muted">More rows available.</span>
               <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="loading" (click)="loadMore()">
-                {{ loading ? 'Loading...' : 'Load next page' }}
+                {{ loading ? 'Loading…' : 'Load more' }}
               </button>
             </div>
           </div>

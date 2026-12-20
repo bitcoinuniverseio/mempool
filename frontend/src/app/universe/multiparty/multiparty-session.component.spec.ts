@@ -18,7 +18,7 @@ describe('unavailable signing session presentation', () => {
     view.detectChanges();
     const content = view.nativeElement.textContent;
     expect(content).toContain('session-does-not-exist');
-    expect(view.nativeElement.querySelector('[role="alert"]').textContent).toContain('cannot establish whether');
+    expect(view.nativeElement.querySelector('[role="alert"]').textContent).toContain('cannot tell');
     expect(content).toContain('Not verified');
     expect(content).not.toMatch(/COMPLETE|ROUND 2|1\/2|a89c7d8e|2 participants|created in-memory/);
     expect(view.nativeElement.querySelector('a').getAttribute('href')).toBe('/tools/multiparty/musig2');

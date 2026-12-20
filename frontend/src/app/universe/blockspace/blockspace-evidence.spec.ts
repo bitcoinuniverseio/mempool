@@ -37,7 +37,7 @@ describe('blockspace unknown presentation and selected source', () => {
     responses[0].next({ network: 'signet', taxonomy_classes: [], composition_timeseries: [] });
     expect(view.overview).toBeNull();
     responses[1].error(new Error('unavailable'));
-    expect(view.error).toContain('unavailable'); expect(view.overview).toBeNull();
+    expect(view.error).toContain('Not available'); expect(view.overview).toBeNull();
     state.network = 'mainnet'; state.networkChanged$.next('mainnet');
     expect(responses).toHaveLength(3); expect(view.error).toBe('');
     view.ngOnDestroy(); responses[2].next({ network: 'mainnet', taxonomy_classes: [], composition_timeseries: [] });

@@ -40,45 +40,44 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">AssumeUTXO Snapshot Verifier</h1>
-          <span class="badge bg-success">Verification over the bytes</span>
+          <h1 class="m-0">Check a snapshot</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Starts a backend verification run over the catalogue snapshot's actual bytes: file size, SHA-256, manifest signature, network magic, base block, coin count and the streamed UTXO commitment against the operator-pinned Bitcoin Core value. Checksums you enter are compared and reported; they never decide the outcome.
+          Compare a snapshot file with what Bitcoin Core expects.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/node/bootstrap' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/node/bootstrap/snapshots' | relativeUrl">Snapshots</a>
-          <a class="nav-link active" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Integrity Verifier</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Bootstrap Planner</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/chainstates' | relativeUrl">Dual Chainstates</a>
+          <a class="nav-link active" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Plan</a>
+          <a class="nav-link" [routerLink]="'/node/bootstrap/chainstates' | relativeUrl">Sync</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-5">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Start a verification run</h2>
+            <h2 class="h5 mb-3">Check</h2>
 
             <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-verify-height">Catalogue snapshot height</label>
+              <label class="form-label small text-muted" for="bootstrap-verify-height">Snapshot height</label>
               <input type="number" class="form-control" id="bootstrap-verify-height" [(ngModel)]="snapshotHeight" (ngModelChange)="clear()" />
             </div>
 
             <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-verify-checksum">Your file SHA-256 (optional, compared only)</label>
+              <label class="form-label small text-muted" for="bootstrap-verify-checksum">File SHA-256 (optional)</label>
               <input type="text" class="form-control font-monospace small" id="bootstrap-verify-checksum" [(ngModel)]="computedSha256" (ngModelChange)="clear()" />
             </div>
 
             <div class="mb-3">
-              <label class="form-label small text-muted" for="bootstrap-verify-utxo-hash">Your hash_serialized_3 (optional, compared only)</label>
+              <label class="form-label small text-muted" for="bootstrap-verify-utxo-hash">Snapshot hash (optional)</label>
               <input type="text" class="form-control font-monospace small" id="bootstrap-verify-utxo-hash" [(ngModel)]="computedUtxoHash" (ngModelChange)="clear()" />
             </div>
 
             <button class="btn btn-primary w-100" (click)="verifyChecksum()" [disabled]="verifying || polling">
               <span *ngIf="verifying || polling" class="spinner-border spinner-border-sm me-1"></span>
-              {{ polling ? 'Verification running...' : 'Verify snapshot bytes' }}
+              {{ polling ? 'Checking…' : 'Check' }}
             </button>
             <button *ngIf="polling" class="btn btn-outline-secondary w-100 mt-2" (click)="clear()">Stop waiting</button>
           </div>
@@ -86,21 +85,19 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
 
         <div class="col-12 col-lg-7">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Verification run</h2>
+            <h2 class="h5 mb-3">Result</h2>
 
-            <div *ngIf="failure" class="alert alert-warning" role="alert">
+            <div *ngIf="failure" class="text-muted" role="status">
               <div class="fw-bold">{{ failureTitle(failure) }}</div>
-              <div class="small mt-1">{{ failure.message }}</div>
-              <div class="small text-muted mt-1" *ngIf="failure.stage">Reason code: <code>{{ failure.stage }}</code></div>
             </div>
 
             <div *ngIf="!report && !verifying && !failure" class="text-center py-5 text-muted">
-              Enter a catalogue snapshot height and start a run.
+              Enter a snapshot height to start.
             </div>
 
             <div *ngIf="verifying" class="text-center py-5 text-muted">
               <div class="spinner-border text-primary mb-2"></div>
-              <div>Requesting a verification run...</div>
+              <div>Loading…</div>
             </div>
 
             <div *ngIf="report">
@@ -110,8 +107,8 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
                 <div class="small text-muted mt-1">
                   Run {{ report.verification_id }} for snapshot {{ report.snapshot_id }} on {{ report.network }}; requested {{ report.requested_at }}<span *ngIf="report.finished_at">, finished {{ report.finished_at }}</span>.
                 </div>
-                <div class="small mt-1" *ngIf="polling">Reading the run back every {{ pollSeconds }} s (readback {{ polls }} of {{ maxPolls }}).</div>
-                <div class="small mt-1" *ngIf="pollExhausted">Stopped reading back after {{ maxPolls }} readbacks; the run may still be in progress. Start again to read run {{ report.verification_id }} back.</div>
+                <div class="small mt-1" *ngIf="polling">Checking again every {{ pollSeconds }} s.</div>
+                <div class="small mt-1" *ngIf="pollExhausted">Stopped checking. It may still be running. Try again later.</div>
               </div>
 
               <div class="table-responsive mb-3" tabindex="0" role="region" aria-label="Verification checks, scroll horizontally" i18n-aria-label>
@@ -130,12 +127,12 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Your inputs (compared with the run, not the authority)</div>
+                <div class="text-muted small">Your inputs</div>
                 <dl class="row mb-0 small mt-1">
-                  <dt class="col-4 text-muted">Height</dt><dd class="col-8 font-monospace">{{ report.caller_inputs.height ?? 'not given' }}</dd>
-                  <dt class="col-4 text-muted">SHA-256</dt><dd class="col-8 font-monospace text-break">{{ report.caller_inputs.sha256 ?? 'not given' }}</dd>
-                  <dt class="col-4 text-muted">hash_serialized_3</dt><dd class="col-8 font-monospace text-break">{{ report.caller_inputs.utxo_hash ?? 'not given' }}</dd>
-                  <dt class="col-4 text-muted">Match the run</dt><dd class="col-8">{{ report.caller_inputs.matched === null ? 'not compared yet' : report.caller_inputs.matched ? 'yes' : 'no' }}</dd>
+                  <dt class="col-4 text-muted">Height</dt><dd class="col-8 font-monospace">{{ report.caller_inputs.height ?? 'Not given' }}</dd>
+                  <dt class="col-4 text-muted">SHA-256</dt><dd class="col-8 font-monospace text-break">{{ report.caller_inputs.sha256 ?? 'Not given' }}</dd>
+                  <dt class="col-4 text-muted">Snapshot hash</dt><dd class="col-8 font-monospace text-break">{{ report.caller_inputs.utxo_hash ?? 'Not given' }}</dd>
+                  <dt class="col-4 text-muted">Matches</dt><dd class="col-8">{{ report.caller_inputs.matched === null ? 'Not compared yet' : report.caller_inputs.matched ? 'Yes' : 'No' }}</dd>
                 </dl>
               </div>
 
@@ -158,9 +155,7 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
                 </ul>
               </div>
 
-              <div class="alert alert-info py-2 px-3 small m-0">
-                Core independently checks its pinned serialized UTXO commitment during snapshot loading. No node operation is performed here.
-              </div>
+              
             </div>
           </div>
         </div>
@@ -169,7 +164,7 @@ const HEX64 = /^[0-9a-fA-F]{64}$/;
   `,
   styles: [`
     .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+    .nav-link.active { background-color: var(--u-brand); color: var(--u-brand-contrast); }
   `],
 })
 export class BootstrapVerifyComponent implements OnInit, OnDestroy {
@@ -206,7 +201,7 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
     return BOOTSTRAP_VERIFICATION_CHECKS.map((name) => ({ name, check: report.checks?.[name] ?? { status: 'not-evaluated', reason: 'The run did not report this check.' } }));
   }
   stateClass(state: NodeBootstrapVerification['state']): string {
-    return state === 'valid' ? 'alert-success' : state === 'invalid' ? 'alert-danger' : state === 'unavailable' ? 'alert-warning' : 'alert-info';
+    return state === 'valid' ? 'alert-success' : state === 'invalid' ? 'alert-danger' : state === 'unavailable' ? 'alert-secondary' : 'alert-info';
   }
   stateTitle(state: NodeBootstrapVerification['state']): string {
     switch (state) {

@@ -179,26 +179,29 @@ class Capabilities {
     try { return await active; } finally { if (this.inFlight === active) this.inFlight = null; }
   }
 
+  /** @asyncUnsafe */
   private async $buildReport(): Promise<CapabilitiesResponse> {
-    let optional: Awaited<ReturnType<typeof $optionalCapabilityReports>> | Record<string, never>;
-    try {
-      optional = await $optionalCapabilityReports(
+    const [optional, statistics, mining, addressLookup] = await Promise.all([
+      $optionalCapabilityReports(
         (feature) => this.routesRegistered(feature),
         this.mempoolSize(),
-      );
-    } catch (e) {
-      logger.debug('Optional capability probes failed: ' + (e instanceof Error ? e.message : e));
-      optional = {};
-    }
+      ).catch((e) => {
+        logger.debug('Optional capability probes failed: ' + (e instanceof Error ? e.message : e));
+        return {} as Record<string, never>;
+      }),
+      this.$statisticsReport(),
+      this.$miningReport(),
+      this.$addressLookupReport(),
+    ]);
     const value: CapabilitiesResponse = {
       schemaVersion: 'universe-explorer-capabilities-v1',
       releaseSha: backendInfo.getBackendInfo().gitCommit,
       network: config.MEMPOOL.NETWORK,
       generatedAt: new Date().toISOString(),
       features: {
-        statistics: await this.$statisticsReport(),
-        mining: await this.$miningReport(),
-        addressLookup: await this.$addressLookupReport(),
+        statistics,
+        mining,
+        addressLookup,
         // Optional subsystems stay in the document even when a deployment
         // does not run them, so a switched-off feature reads as switched
         // off rather than as missing.
@@ -266,10 +269,9 @@ class Capabilities {
 
     try {
       const [rows]: any[] = await DB.query(
-        `SELECT COUNT(*) AS total,
-                MIN(added) AS oldest,
-                MAX(added) AS newest
-         FROM statistics`
+        `SELECT (SELECT COUNT(*) FROM statistics) AS total,
+                (SELECT MIN(added) FROM statistics) AS oldest,
+                (SELECT MAX(added) FROM statistics) AS newest`
       );
       const total = Number(rows[0]?.total ?? 0);
       const oldest: Date | null = rows[0]?.oldest ?? null;
@@ -440,11 +442,10 @@ class Capabilities {
 
     try {
       const [rows]: any[] = await DB.query(
-        `SELECT COUNT(*) AS total,
-                MIN(height) AS lowest,
-                MAX(height) AS highest,
-                MAX(blockTimestamp) AS newest
-         FROM blocks`
+        `SELECT (SELECT COUNT(*) FROM blocks) AS total,
+                (SELECT MIN(height) FROM blocks) AS lowest,
+                (SELECT MAX(height) FROM blocks) AS highest,
+                (SELECT MAX(blockTimestamp) FROM blocks) AS newest`
       );
       const total = Number(rows[0]?.total ?? 0);
       const lowest = rows[0]?.lowest === null || rows[0]?.lowest === undefined ? null : Number(rows[0].lowest);

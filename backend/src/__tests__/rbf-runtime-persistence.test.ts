@@ -90,7 +90,7 @@ describe('real compact cache and complete body persistence', () => {
     const save = first.saveHistory(directory, 'signet'); first.add([tx(2)], tx(3)); await save;
     expect(fs.existsSync(join(directory, superseded))).toBe(false);
     expect(state.diagnostic()).toMatchObject({ status: 'available', reason: null });
-    expect(await read(first, id(1))).toEqual(replacement); expect(await read(first, id(3))).toEqual(tx(3));
+    expect(await read(first, id(1))).toEqual(replacement); expect(await read(first, id(3))).toEqual({ ...tx(3), replacement: true });
   });
   it('releases the oldest departed history at the memory-only retention bound and stays available', async () => {
     const state = require('../api/rbf-snapshot').rbfRestoreState;

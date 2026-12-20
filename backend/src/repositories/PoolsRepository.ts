@@ -37,7 +37,7 @@ class PoolsRepository {
 
     let query = `
       SELECT
-        COUNT(blocks.height) As blockCount,
+        COUNT(*) As blockCount,
           pool_id AS poolId,
           pools.name AS name,
           pools.link AS link,
@@ -56,7 +56,7 @@ class PoolsRepository {
     }
 
     query += ` GROUP BY pool_id
-      ORDER BY COUNT(blocks.height) DESC`;
+      ORDER BY COUNT(*) DESC`;
 
     try {
       const [rows] = await DB.query(query);

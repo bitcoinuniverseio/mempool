@@ -228,6 +228,7 @@ const CONTENT_TYPES = new Map(Object.entries({
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
   '.xml': 'application/xml; charset=utf-8',
@@ -284,8 +285,8 @@ const CONTENT_SECURITY_POLICY_PARTS = [
  * policy with 'unsafe-inline', its hash is allowed by name. Anything else
  * inline stays blocked.
  */
-function inlineScriptHashes() {
-  const index = join(ROOT, 'index.html');
+function inlineScriptHashes(documentFile = join(ROOT, 'index.html')) {
+  const index = documentFile || join(ROOT, 'index.html');
   if (!existsSync(index)) return [];
   let html;
   try {
@@ -327,8 +328,8 @@ function inlineScriptHashes() {
  * kilobytes and this is the same file the response is about to serve, so the
  * saving was never worth the class of bug it kept open.
  */
-export function contentSecurityPolicy() {
-  const hashes = inlineScriptHashes();
+export function contentSecurityPolicy(documentFile = join(ROOT, 'index.html')) {
+  const hashes = inlineScriptHashes(documentFile);
   return CONTENT_SECURITY_POLICY_PARTS.map((part) =>
     part.startsWith('script-src') && hashes.length
       ? `${part} ${hashes.join(' ')}`
@@ -336,14 +337,33 @@ export function contentSecurityPolicy() {
   ).join('; ');
 }
 
-function withSecurityHeaders(headers, isDocument) {
+function withSecurityHeaders(headers, isDocument, documentFile = join(ROOT, 'index.html')) {
   const merged = { ...headers, ...SECURITY_HEADERS };
-  if (isDocument) merged['content-security-policy'] = contentSecurityPolicy();
+  if (isDocument) merged['content-security-policy'] = contentSecurityPolicy(documentFile);
   return merged;
 }
 
+/** Shipped localized sub-paths served alongside the English root bundle. */
+const LOCALE_PREFIXES = ['es', 'pt', 'zh'];
+const LOCALE_BARE_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})$`);
+const LOCALE_SEGMENT_PATH = new RegExp(`^/(${LOCALE_PREFIXES.join('|')})(?:/|$)`);
+
+export function localeRedirectFor(pathname) {
+  const match = pathname.match(LOCALE_BARE_PATH);
+  return match ? `/${match[1]}/` : null;
+}
+
+export function spaFallbackFor(pathname, root = ROOT) {
+  const match = pathname.match(LOCALE_SEGMENT_PATH);
+  if (match) {
+    const localized = join(root, match[1], 'index.html');
+    if (existsSync(localized)) return localized;
+  }
+  return join(root, 'index.html');
+}
+
 /** Requests for a mining pool logo the build does not carry. */
-const MINING_POOL_LOGO = /^\/resources\/mining-pools\/[A-Za-z0-9._-]+\.svg$/;
+const MINING_POOL_LOGO = /^\/(?:(?:es|pt|zh)\/)?resources\/mining-pools\/[A-Za-z0-9._-]+\.svg$/;
 
 /** Build output is content hashed, so it can be cached hard. Entry points cannot. */
 const HASHED_ASSET = /\.[0-9a-f]{16,}\.(?:js|css|woff2?|ttf|png|jpe?g|svg|webp|avif|wasm)$/i;
@@ -374,6 +394,176 @@ const MEDIA_OBJECT_PATH = /^\/universe-media\/v1\/objects\/[0-9a-f]{64}$/;
 const MEDIA = process.env.UNIVERSE_GATEWAY_MEDIA
   ? new URL(process.env.UNIVERSE_GATEWAY_MEDIA)
   : null;
+
+/**
+ * The Universe hub: read-only collection, token and artwork reads from the
+ * Universe production gateway, served under this origin so the page keeps its
+ * `img-src 'self'` and `connect-src 'self'` policy and never learns another
+ * origin. Every path is matched against an allowlist; anything else under
+ * `/hub` is refused. Only GET and HEAD pass, cookies and credentials are never
+ * forwarded, and artwork is served with a sandboxing policy so an HTML or SVG
+ * inscription opened directly cannot run script on this origin.
+ */
+const HUB = new URL(process.env.UNIVERSE_GATEWAY_HUB || 'https://api.bitcoinuniverse.io');
+const HUB_SITE = new URL(process.env.UNIVERSE_GATEWAY_HUB_SITE || 'https://bitcoinuniverse.io');
+const HUB_IDCLUB = new URL(process.env.UNIVERSE_GATEWAY_HUB_IDCLUB || 'https://cdn.idclub.io');
+const HUB_DATA_PATHS = [
+  /^\/collection-cache\/catalog\/ordinals$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/market-items$/,
+  /^\/runes\/market$/,
+  /^\/runes\/index$/,
+  /^\/alkanes\/trade$/,
+  /^\/op20\/indexer$/,
+  /^\/satflow\/collection-stats\/floors$/,
+  /^\/market\/prices$/,
+];
+const HUB_MEDIA_PATHS = [
+  /^\/collection-media\/assets\/[0-9a-f]{64}\/[a-z]{1,20}$/,
+  /^\/universe-media\/v1\/objects\/[0-9a-f]{64}$/,
+  /^\/ordinals\/content\/[0-9a-f]{64}i[0-9]{1,6}$/,
+];
+const HUB_SITE_MEDIA = /^\/hub-site(\/img\/op20\/[A-Za-z0-9_.%-]{1,80}\.(?:png|jpe?g|webp|gif|svg))$/;
+const HUB_IDCLUB_MEDIA = /^\/hub-ext\/idclub(\/alkanes\/[0-9][0-9_-]{0,23}\.(?:png|jpe?g|webp|gif|svg))$/;
+const HUB_QUERY_LIMIT = 600;
+
+/** The hub route for a path, `undefined` when the path is not a hub path at all. */
+export function hubRouteFor(pathname, originalUrl) {
+  const query = (() => {
+    const index = originalUrl.indexOf('?');
+    return index < 0 ? '' : originalUrl.slice(index);
+  })();
+  if (pathname === '/hub' || pathname.startsWith('/hub/')) {
+    const rest = pathname.slice('/hub'.length);
+    if (HUB_MEDIA_PATHS.some((pattern) => pattern.test(rest))) {
+      // Media is content addressed; a query string is not forwarded except the
+      // revision tag collection covers carry, which only selects a cached copy.
+      const revision = /^\?rev=[0-9a-f]{64}$/.test(query) ? query : '';
+      return { upstream: HUB, path: rest + revision, hub: 'media' };
+    }
+    if (HUB_DATA_PATHS.some((pattern) => pattern.test(rest))) {
+      if (query.length > HUB_QUERY_LIMIT) return { upstream: null, status: 414 };
+      return { upstream: HUB, path: rest + query, hub: 'data' };
+    }
+    return { upstream: null, status: 404 };
+  }
+  const site = HUB_SITE_MEDIA.exec(pathname);
+  if (site) return { upstream: HUB_SITE, path: site[1], hub: 'media' };
+  const idclub = HUB_IDCLUB_MEDIA.exec(pathname);
+  if (idclub) return { upstream: HUB_IDCLUB, path: idclub[1], hub: 'media' };
+  if (pathname.startsWith('/hub-site/') || pathname.startsWith('/hub-ext/')) {
+    return { upstream: null, status: 404 };
+  }
+  return undefined;
+}
+
+/*
+ * Hub data cache. The marketplace reads behind /hub can take 15 to 30 seconds
+ * when their own caches are cold, and the home page waits on several of them.
+ * Each answer is kept for a minute and then served stale for up to fifteen
+ * while one background read refreshes it, so only the first reader after a
+ * quiet spell pays the upstream delay. Only complete 200 answers are kept;
+ * concurrent misses share one upstream read.
+ */
+const HUB_FRESH_MS = 60_000;
+const HUB_STALE_MS = 15 * 60_000;
+const HUB_CACHE_MAX = 400;
+const HUB_BODY_MAX = 4 * 1024 * 1024;
+const hubCache = new Map();
+const hubInflight = new Map();
+
+async function fetchHubData(route, now) {
+  const url = new URL(route.path, route.upstream);
+  const upstream = await fetch(url, {
+    headers: { accept: 'application/json', 'user-agent': 'universe-explorer-gateway' },
+    redirect: 'manual',
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+  });
+  const body = Buffer.from(await upstream.arrayBuffer());
+  return {
+    status: upstream.status,
+    type: upstream.headers.get('content-type') || 'application/json; charset=utf-8',
+    body,
+    at: now(),
+  };
+}
+
+function refreshHubData(route, now = Date.now) {
+  const key = route.path;
+  let pending = hubInflight.get(key);
+  if (!pending) {
+    pending = fetchHubData(route, now)
+      .then((entry) => {
+        if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX) {
+          hubCache.delete(key);
+          hubCache.set(key, entry);
+          while (hubCache.size > HUB_CACHE_MAX) hubCache.delete(hubCache.keys().next().value);
+        }
+        return entry;
+      })
+      .finally(() => hubInflight.delete(key));
+    hubInflight.set(key, pending);
+  }
+  return pending;
+}
+
+/** Answers a hub data read from the cache, refreshing it in the background. */
+export async function serveHubData(request, response, route, now = Date.now) {
+  const hit = hubCache.get(route.path);
+  const age = hit ? now() - hit.at : Infinity;
+  let entry = null;
+  let state = 'miss';
+  if (hit && age < HUB_STALE_MS) {
+    entry = hit;
+    state = age < HUB_FRESH_MS ? 'fresh' : 'stale';
+    if (state === 'stale') refreshHubData(route, now).catch(() => {});
+  } else {
+    try {
+      entry = await refreshHubData(route, now);
+    } catch {
+      entry = null;
+    }
+  }
+  if (response.headersSent || response.writableEnded || response.destroyed) return;
+  if (!entry || (entry.status >= 300 && entry.status < 400)) {
+    response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    response.end(JSON.stringify({ error: entry ? 'upstream-redirect-refused' : 'upstream-unavailable' }));
+    return;
+  }
+  const headers = hubResponseHeaders(
+    { 'content-type': entry.type, 'content-length': String(entry.body.length) },
+    'data',
+    entry.status,
+  );
+  headers['x-hub-cache'] = state;
+  response.writeHead(entry.status, headers);
+  response.end(request.method === 'HEAD' ? undefined : entry.body);
+}
+
+/** Test seam: forget every cached hub answer. */
+export function clearHubDataCache() {
+  hubCache.clear();
+  hubInflight.clear();
+}
+
+/** Response headers for a hub read: no cookies, a cache life, and a sandbox for artwork. */
+function hubResponseHeaders(headers, kind, statusCode) {
+  const out = {};
+  for (const name of ['content-type', 'content-length', 'content-encoding', 'etag', 'last-modified', 'vary']) {
+    if (headers[name] !== undefined) out[name] = headers[name];
+  }
+  const ok = statusCode >= 200 && statusCode < 300;
+  out['cache-control'] = !ok
+    ? 'no-store'
+    : kind === 'media'
+      ? 'public, max-age=86400, stale-while-revalidate=604800'
+      : 'public, max-age=60, stale-while-revalidate=300';
+  if (kind === 'media') {
+    out['content-security-policy'] = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
+  }
+  out['x-content-type-options'] = 'nosniff';
+  return out;
+}
 
 const OVERLAY_CHAIN_PREFIXES = [
   '/api/v1/chains',
@@ -434,6 +624,8 @@ export function routeFor(pathname, originalUrl, acceptsHtml = false) {
   if (pathname === '/v2/universe' || pathname.startsWith('/v2/universe/')) {
     return { upstream: null, status: 404 };
   }
+  const hub = hubRouteFor(pathname, originalUrl);
+  if (hub !== undefined) return hub;
   const network = NETWORK_API_PATH.exec(pathname);
   if (network) {
     const prefix = `/${network[1]}`;
@@ -704,10 +896,17 @@ function proxy(request, response, route) {
     const options = {
       protocol: upstream.protocol,
       hostname: upstream.hostname,
-      port: upstream.port,
+      port: upstream.port || undefined,
       method: request.method,
       path: route.path,
-      headers: { ...request.headers, host: upstream.host },
+      headers: route.hub
+        ? {
+          host: upstream.host,
+          accept: request.headers.accept || '*/*',
+          'accept-encoding': request.headers['accept-encoding'] || 'identity',
+          'user-agent': 'universe-explorer-gateway',
+        }
+        : { ...request.headers, host: upstream.host },
       timeout: UPSTREAM_TIMEOUT_MS,
     };
     const transport = upstream.protocol === 'https:' ? https : http;
@@ -749,7 +948,9 @@ function proxy(request, response, route) {
         // without a content policy.
         response.writeHead(
           upstreamResponse.statusCode || 502,
-          withSecurityHeaders(upstreamResponse.headers, false),
+          withSecurityHeaders(route.hub
+            ? hubResponseHeaders(upstreamResponse.headers, route.hub, upstreamResponse.statusCode || 502)
+            : upstreamResponse.headers, false),
         );
       } catch {
         cleanup();
@@ -851,9 +1052,10 @@ function serveFile(response, file, status = 200) {
     response.end('Not found');
     return;
   }
+  const isHtml = headers['content-type'].startsWith('text/html');
   response.writeHead(
     status,
-    withSecurityHeaders(headers, headers['content-type'].startsWith('text/html')),
+    withSecurityHeaders(headers, isHtml, isHtml ? file : undefined),
   );
   const stream = createReadStream(file);
   stream.on('error', () => response.destroy());
@@ -897,12 +1099,31 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  if (pathname === '/api/docs' || pathname === '/api/docs/') {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405, withSecurityHeaders({ allow: 'GET, HEAD' }, false));
+      response.end();
+      return;
+    }
+    response.writeHead(301, withSecurityHeaders({
+      location: '/docs/api/rest',
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end();
+    return;
+  }
+
   const route = routeFor(pathname, request.url,
     request.method === 'GET' && (request.headers.accept || '').includes('text/html'));
   if (route) {
     // A route with no upstream is one this gateway refuses outright. It is
     // answered as absent rather than as forbidden, because saying "forbidden"
     // confirms the path exists behind here.
+    if (route.hub && request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405, withSecurityHeaders({ allow: 'GET, HEAD', 'cache-control': 'no-store' }, false));
+      response.end();
+      return;
+    }
     if (!route.upstream) {
       response.writeHead(route.status || 404, {
         'content-type': 'application/json; charset=utf-8',
@@ -911,12 +1132,32 @@ const server = http.createServer((request, response) => {
       response.end(JSON.stringify(route.body || { error: 'not-found' }));
       return;
     }
+    if (route.hub === 'data') {
+      serveHubData(request, response, route).catch(() => {
+        if (!response.headersSent) {
+          response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+          response.end(JSON.stringify({ error: 'upstream-unavailable' }));
+        }
+      });
+      return;
+    }
     proxy(request, response, route);
     return;
   }
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { allow: 'GET, HEAD' });
+    response.end();
+    return;
+  }
+
+  const localeRedirect = localeRedirectFor(pathname);
+  if (localeRedirect) {
+    const parsed = new URL(request.url, 'http://gateway.invalid');
+    response.writeHead(301, withSecurityHeaders({
+      location: `${localeRedirect}${parsed.search}`,
+      'cache-control': 'public, max-age=300',
+    }, false));
     response.end();
     return;
   }
@@ -941,13 +1182,13 @@ const server = http.createServer((request, response) => {
   // Single page application: an unknown path is a client route, not a 404,
   // unless it looks like a missing asset request.
   // Peer addresses contain dots but are application identifiers, not assets.
-  const peerPage = /^\/(?:(?:signet|testnet|testnet4)\/)?network\/global\/node\/[^/]+\/?$/.test(pathname);
+  const peerPage = /^\/(?:(?:es|pt|zh)\/)?(?:(?:signet|testnet|testnet4)\/)?network\/global\/node\/[^/]+\/?$/.test(pathname);
   if (extname(pathname) && !peerPage) {
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     response.end('Not found');
     return;
   }
-  const index = join(ROOT, 'index.html');
+  const index = spaFallbackFor(pathname);
   if (existsSync(index)) {
     serveFile(response, index);
     return;
@@ -975,7 +1216,66 @@ server.on('upgrade', (request, socket, head) => {
     return;
   }
   const upstream = route.upstream;
-  const connected = () => {
+  const secure = upstream.protocol === 'https:';
+  const options = {
+    host: upstream.hostname,
+    port: Number(upstream.port || (secure ? 443 : 80)),
+  };
+  const wsRetryDelays = [250, 500, 1000];
+  let wsAttempt = 0;
+  let clientClosed = false;
+  let activeProxied = null;
+  let retryTimer = null;
+
+  const cleanup = () => {
+    clientClosed = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    activeProxied?.destroy();
+    socket.destroy();
+  };
+  socket.on('error', cleanup);
+  socket.on('close', () => {
+    clientClosed = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  });
+
+  const connectUpgrade = () => {
+    if (clientClosed) return;
+    let opened = false;
+    const proxied = secure
+      ? tls.connect({ ...options, servername: net.isIP(upstream.hostname) ? undefined : upstream.hostname }, () => {
+        opened = true;
+        connected(proxied);
+      })
+      : net.connect(options, () => {
+        opened = true;
+        connected(proxied);
+      });
+    activeProxied = proxied;
+    proxied.on('error', (err) => {
+      if (!opened && !clientClosed && upstreamIsRestarting(err) && wsAttempt < wsRetryDelays.length) {
+        const delay = wsRetryDelays[wsAttempt++];
+        proxied.destroy();
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
+          connectUpgrade();
+        }, delay);
+        return;
+      }
+      cleanup();
+    });
+  };
+  const connected = (proxied) => {
+    if (clientClosed) {
+      proxied.destroy();
+      return;
+    }
     const lines = [`${request.method} ${route.path} HTTP/1.1`];
     for (const [name, value] of Object.entries(request.headers)) {
       if (name.toLowerCase() === 'host') continue;
@@ -989,20 +1289,23 @@ server.on('upgrade', (request, socket, head) => {
     proxied.pipe(socket);
     socket.pipe(proxied);
   };
-  const secure = upstream.protocol === 'https:';
-  const options = {
-    host: upstream.hostname,
-    port: Number(upstream.port || (secure ? 443 : 80)),
-  };
-  const proxied = secure
-    ? tls.connect({ ...options, servername: net.isIP(upstream.hostname) ? undefined : upstream.hostname }, connected)
-    : net.connect(options, connected);
-  const close = () => {
-    socket.destroy();
-    proxied.destroy();
-  };
-  proxied.on('error', close);
-  socket.on('error', close);
+  connectUpgrade();
+});
+
+/**
+ * Requests still being answered, and upgraded sockets still open, so a restart
+ * can wait for the first and close the second.
+ */
+let inFlightRequests = 0;
+const upgradedSockets = new Set();
+const DRAIN_LIMIT_MS = Number(process.env.UNIVERSE_GATEWAY_DRAIN_MS || 30_000);
+server.on('request', (_request, response) => {
+  inFlightRequests += 1;
+  response.once('close', () => { inFlightRequests -= 1; });
+});
+server.on('upgrade', (_request, socket) => {
+  upgradedSockets.add(socket);
+  socket.once('close', () => upgradedSockets.delete(socket));
 });
 
 server.headersTimeout = 60_000;
@@ -1070,10 +1373,26 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
     server.listen({ fd: inherited }, announce);
   }
 
-  for (const signal of ['SIGTERM', 'SIGINT']) {
-    process.on(signal, () => {
-      server.close(() => process.exit(0));
-      setTimeout(() => process.exit(0), 5000).unref();
-    });
-  }
+  // A restart must not cut a request short. The plan endpoints answer in a few
+  // seconds, and the old five second cap ended those mid-response, which nginx
+  // reported as a timeout. Under socket activation the listening socket stays
+  // open in systemd, so new connections queue for the next process while this
+  // one finishes what it has. Upgraded sockets are closed at once: the live
+  // feed reconnects by itself, and an open feed would otherwise hold the
+  // process until the cap.
+  let draining = false;
+  const drain = () => {
+    if (draining) return;
+    draining = true;
+    server.close();
+    server.closeIdleConnections?.();
+    for (const socket of upgradedSockets) socket.destroy();
+    const settle = setInterval(() => {
+      server.closeIdleConnections?.();
+      if (inFlightRequests === 0) process.exit(0);
+    }, 100);
+    settle.unref();
+    setTimeout(() => process.exit(0), DRAIN_LIMIT_MS).unref();
+  };
+  for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, drain);
 }

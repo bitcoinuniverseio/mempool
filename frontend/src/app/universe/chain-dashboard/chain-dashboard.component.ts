@@ -1,4 +1,3 @@
-import { ChainHealthDetailsComponent } from '../multichain-explorer/chain-health-details.component';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -56,8 +55,8 @@ import {
   readStatusRail,
 } from '@app/universe/multichain-explorer/multichain-view';
 import { ChainReasonReading, describeChainReasons } from '@app/universe/multichain-explorer/chain-reasons';
-import { ChainReasonListComponent } from '@app/universe/multichain-explorer/chain-reason-list.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { TrackAddressComponent } from '@app/universe/track-address/track-address.component';
 
 import {
   ChainBlockSummary,
@@ -144,10 +143,18 @@ export interface SubsystemReading {
 
 /** Bitcoin's four-level fee vocabulary, reused so the panels read alike. */
 const FEE_LEVEL_LABELS: Record<string, string> = {
-  none: $localize`:@@universe.dash.fee-none:No Priority`,
-  low: $localize`:@@universe.dash.fee-low:Low Priority`,
-  medium: $localize`:@@universe.dash.fee-medium:Medium Priority`,
-  high: $localize`:@@universe.dash.fee-high:High Priority`,
+  none: $localize`:@@universe.dash.fee-none:Cheapest`,
+  low: $localize`:@@universe.dash.fee-low:Slow`,
+  medium: $localize`:@@universe.dash.fee-medium:Normal`,
+  high: $localize`:@@universe.dash.fee-high:Fast`,
+};
+
+const PROTOCOL_LOGOS: Record<string, string> = {
+  doginals: '/resources/universe/protocols/doginals.svg',
+  drc20: '/resources/universe/protocols/drc20.svg',
+  'doge-tap': '/resources/universe/protocols/tap-doge.svg',
+  zerdinals: '/resources/universe/protocols/zerdinals.svg',
+  zrc20: '/resources/universe/protocols/zrc20.svg',
 };
 
 const FEE_BASIS_LABELS: Record<string, string> = {
@@ -166,8 +173,8 @@ const FEE_BASIS_LABELS: Record<string, string> = {
     RouterModule,
     ChainTimelineComponent,
     ChainLensComponent,
-    ChainHealthDetailsComponent,
-   ChainReasonListComponent],
+    TrackAddressComponent,
+  ],
   templateUrl: './chain-dashboard.component.html',
   styleUrls: ['./chain-dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -340,6 +347,53 @@ export class ChainDashboardComponent implements OnInit {
       observed: formatElapsed(row.observedAt ?? null, now),
       reasons: describeChainReasons([...new Set(reasons)]),
     };
+  }
+
+  /** "3 minutes ago" for a block, or null when its time cannot be read. */
+  ago(block: ChainBlockSummary): string | null {
+    return formatElapsed(block.time, Date.now());
+  }
+
+  /** The pool's logo when we carry one; a missing file falls back in poolLogoMissing. */
+  poolLogo(block: ChainBlockSummary): string {
+    const id = block.miner.poolId;
+    return id && /^[a-z0-9-]+$/.test(id) ? `/resources/mining-pools/${id}.svg` : '/resources/mining-pools/unknown.svg';
+  }
+
+  poolLogoMissing(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (!img.src.endsWith('/default.svg')) {
+      img.src = '/resources/mining-pools/default.svg';
+    }
+  }
+
+  /** Plain status words for a protocol tile: no indexer vocabulary. */
+  protocolStatus(tone: string): string {
+    switch (tone) {
+      case 'proven': return $localize`:@@universe.dash.protocol-live:Live`;
+      case 'partial': return $localize`:@@universe.dash.protocol-limited:Limited`;
+      case 'pending': return $localize`:@@universe.dash.protocol-starting:Starting`;
+      case 'unavailable': return $localize`:@@universe.dash.protocol-paused:Paused`;
+      default: return $localize`:@@universe.dash.protocol-listed:Listed`;
+    }
+  }
+
+  protocolLogo(protocolId: string): string | null {
+    return PROTOCOL_LOGOS[protocolId] ?? null;
+  }
+
+  /** ab12cd34…ef56: enough to recognise, short enough for a phone. */
+  shortId(txid: string): string {
+    return txid.length > 14 ? `${txid.slice(0, 8)}…${txid.slice(-4)}` : txid;
+  }
+
+  /** The one fee a visitor needs: Zcash's typical transaction, or Dogecoin's normal rate. */
+  headlineFee(vm: DashboardViewModel): { display: string; unit: string } | null {
+    if (vm.zcashFee?.typical) {
+      return { display: vm.zcashFee.typical.display, unit: this.profile.ticker };
+    }
+    const level = vm.feeLevels.find((l) => l.label === FEE_LEVEL_LABELS.medium) ?? vm.feeLevels[0];
+    return level ? { display: level.amount.display, unit: `${this.profile.ticker}/kB` } : null;
   }
 
   feesFormatted(block: ChainBlockSummary): ExactNumber | null {

@@ -29,13 +29,13 @@ const DIGEST = /^[0-9a-f]{64}$/i;
     <div class="container-xl py-4">
       <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">Stamp a digest</h1>
+          <h1 class="h2 mb-1">Stamp a file</h1>
           <p class="text-muted mb-0">The file is hashed here; only its SHA-256 is sent to the calendars.</p>
         </div>
-        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Overview</a>
+        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
 
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">{{ loadError }}</div>
+      <p class="text-muted" role="alert" *ngIf="loadError">{{ loadError }}</p>
       <p class="small text-muted" role="note">Network: {{ api.network }}</p>
 
       <div class="row g-4">
@@ -44,17 +44,17 @@ const DIGEST = /^[0-9a-f]{64}$/i;
             <div class="mb-3">
               <label for="ots-file" class="form-label">File</label>
               <input id="ots-file" type="file" class="form-control" (change)="hashFile($event)" [disabled]="hashing || stamping">
-              <p class="small text-muted mt-2 mb-0" *ngIf="hashing" role="status">Hashing {{ fileName }}</p>
+              <p class="small text-muted mt-2 mb-0" *ngIf="hashing" role="status">Hashing {{ fileName }}…</p>
               <p class="small text-muted mt-2 mb-0" *ngIf="!hashing && fileName">{{ fileName }}, {{ fileSize | number }} bytes</p>
             </div>
             <div class="mb-3">
-              <label for="ots-digest" class="form-label">SHA-256 digest</label>
+              <label for="ots-digest" class="form-label">SHA-256 hash</label>
               <input id="ots-digest" type="text" class="form-control font-monospace" placeholder="64 hexadecimal characters"
                 [(ngModel)]="digest" (ngModelChange)="digestEdited()" autocomplete="off" spellcheck="false" [attr.aria-invalid]="digest && !digestValid ? true : null">
-              <p class="small text-muted mt-2 mb-0" *ngIf="digest && !digestValid">A SHA-256 digest has 64 hexadecimal characters.</p>
+              <p class="small text-muted mt-2 mb-0" *ngIf="digest && !digestValid">A SHA-256 hash has 64 hexadecimal characters.</p>
             </div>
             <button class="btn btn-primary w-100" (click)="stamp()" [disabled]="stamping || hashing || !digestValid">
-              {{ stamping ? 'Submitting to calendars' : 'Stamp' }}
+              {{ stamping ? 'Stamping…' : 'Stamp file' }}
             </button>
           </div>
         </div>
@@ -62,9 +62,9 @@ const DIGEST = /^[0-9a-f]{64}$/i;
         <div class="col-lg-6">
           <div class="card p-3 h-100" *ngIf="stampResult; else empty" role="status" aria-live="polite">
             <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-              <h2 class="h5 mb-0">{{ upgrade?.verified ? 'Anchored in Bitcoin' : 'Stamped, waiting for a calendar' }}</h2>
+              <h2 class="h5 mb-0">{{ upgrade?.verified ? 'In Bitcoin' : 'Stamped, waiting' }}</h2>
               <span class="badge" [class.badge-success]="upgrade?.verified" [class.badge-warning]="!upgrade?.verified">
-                {{ upgrade?.verified ? 'BITCOIN CONFIRMED' : 'PENDING' }}
+                {{ upgrade?.verified ? 'Confirmed' : 'Waiting' }}
               </span>
             </div>
 
@@ -90,17 +90,17 @@ const DIGEST = /^[0-9a-f]{64}$/i;
 
             <div class="d-flex flex-wrap gap-2">
               <button class="btn btn-outline-primary btn-sm" type="button" (click)="checkAttestation()" [disabled]="upgrading || upgrade?.verified">
-                {{ upgrading ? 'Asking the calendars' : 'Check for the Bitcoin attestation' }}
+                {{ upgrading ? 'Checking…' : 'Check again' }}
               </button>
               <button class="btn btn-outline-secondary btn-sm" type="button" (click)="copyProof()">{{ copied ? 'Copied' : 'Copy proof' }}</button>
               <a class="btn btn-outline-secondary btn-sm" [href]="proofHref" [download]="proofFileName">Download .ots</a>
             </div>
-            <p class="small text-muted mt-3 mb-0" *ngIf="!upgrade?.verified">Calendars anchor on their own schedule, usually within hours. Keep the proof; it is the only copy.</p>
+            <p class="small text-muted mt-3 mb-0" *ngIf="!upgrade?.verified">Usually confirmed within hours. Keep the proof: it is the only copy.</p>
             <p class="small text-muted mt-2 mb-0" *ngIf="upgradeNote">{{ upgradeNote }}</p>
           </div>
           <ng-template #empty>
             <div class="card p-4 h-100 d-flex justify-content-center text-center">
-              <p class="text-muted mb-0">Choose a file or paste a SHA-256 digest.</p>
+              <p class="text-muted mb-0">Choose a file or paste its SHA-256 hash.</p>
             </div>
           </ng-template>
         </div>

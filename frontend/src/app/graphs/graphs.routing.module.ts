@@ -41,7 +41,7 @@ const routes: Routes = [
       },
       {
         path: 'mining',
-        data: { networks: ['bitcoin'] },
+        data: { networks: ['bitcoin'], stripHiddenOnPhone: true },
         component: StartComponent,
         children: [
           {
@@ -179,6 +179,7 @@ const routes: Routes = [
       {
         path: '',
         component: StartComponent,
+        data: { homeHero: !isCustomized },
         children: [{
           path: '',
           component: isCustomized ? CustomDashboardComponent : DashboardComponent,

@@ -7,28 +7,24 @@
       <span class="divider">/</span>
       <span>Creatures</span>
     </nav>
-    <h1>Wildkin Creatures Catalog</h1>
+    <h1>Wildkin creatures</h1>
     <p class="summary">
-      Every settled creature inscription with CBOR genome validation, generation level, and binding UTXO state.
+      Every Wildkin creature on Bitcoin.
     </p>
   </header>
 
   <nav class="nav-tabs">
     <a [routerLink]="['/wildkin' | relativeUrl]">Overview</a>
     <a [routerLink]="['/wildkin/creatures' | relativeUrl]" class="active">Creatures</a>
-    <a [routerLink]="['/wildkin/bloodlines' | relativeUrl]">Bloodlines & Braids</a>
+    <a [routerLink]="['/wildkin/bloodlines' | relativeUrl]">Families</a>
   </nav>
 
   <ng-container *ngIf="vm$ | async as vm">
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Reading creature ledger...</p>
+      <p>Loading…</p>
     </div>
 
-    <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Ledger Error</h2>
-      <p>The creature record could not be loaded from the Wildkin authority.</p>
-      <p role="alert">{{ vm.message }}</p>
-    </div>
+    <p *ngIf="vm.kind === 'error'" class="text-muted" role="status">Not available right now.</p>
 
     <!-- Detail View -->
     <ng-container *ngIf="vm.kind === 'detail' && vm.selected">
@@ -48,21 +44,21 @@
             <span class="metric-value">{{ vm.selected.status }}</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">Lifetime Braids</span>
-            <span class="metric-value">{{ vm.selected.hasBraided ? '1 / 1 (Max)' : '0 / 1 (Available)' }}</span>
+            <span class="metric-label">Braids</span>
+            <span class="metric-value">{{ vm.selected.hasBraided ? '1 of 1 (used)' : '0 of 1 (open)' }}</span>
           </div>
         </div>
 
         <div style="margin-top: 1rem;">
-          <p><strong>Binding UTXO:</strong> <span class="mono">{{ vm.selected.bindingUtxo }}</span></p>
+          <p><strong>Coin:</strong> <span class="mono">{{ vm.selected.bindingUtxo }}</span></p>
           <p><strong>Owner:</strong> <span class="mono">{{ vm.selected.ownerAddress }}</span></p>
           <p *ngIf="vm.selected.parentAId">
-            <strong>Parentage:</strong>
+            <strong>Parents:</strong>
             <a [routerLink]="['/wildkin/creature' | relativeUrl, vm.selected.parentAId]">{{ vm.selected.parentAId }}</a> and
             <a [routerLink]="['/wildkin/creature' | relativeUrl, vm.selected.parentBId]">{{ vm.selected.parentBId }}</a>
           </p>
-          <p><strong>Genome Hex (CBOR):</strong> <span class="mono">{{ vm.selected.genomeHex }}</span></p>
-          <p><strong>Ruleset Version:</strong> v{{ vm.selected.rulesetVersion }} (draft)</p>
+          <p><strong>Genome:</strong> <span class="mono">{{ vm.selected.genomeHex }}</span></p>
+          <p><strong>Rules:</strong> v{{ vm.selected.rulesetVersion }} (draft)</p>
         </div>
       </section>
     </ng-container>
@@ -73,12 +69,12 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Creature ID</th>
+              <th>ID</th>
               <th>Name</th>
               <th>Generation</th>
               <th>Status</th>
-              <th>Binding UTXO</th>
-              <th>Parentage</th>
+              <th>Coin</th>
+              <th>Parents</th>
             </tr>
           </thead>
           <tbody>
@@ -88,7 +84,7 @@
               <td>Gen {{ c.generation }}</td>
               <td><span class="badge badge-success">{{ c.status }}</span></td>
               <td class="mono">{{ c.bindingUtxo.slice(0, 16) }}...</td>
-              <td>{{ c.parentAId ? (c.parentAId + ' + ' + c.parentBId) : 'Gen 0 Alpha' }}</td>
+              <td>{{ c.parentAId ? (c.parentAId + ' + ' + c.parentBId) : 'None (first generation)' }}</td>
             </tr>
           </tbody>
         </table>

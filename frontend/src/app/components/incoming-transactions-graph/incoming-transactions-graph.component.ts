@@ -138,9 +138,10 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
         silent: true,
         symbol: 'none',
         lineStyle: {
-          color: chartChrome().markBorder,
+          color: chartChrome().axis,
           opacity: 1,
-          width: 2,
+          width: 1,
+          type: 'dotted',
         },
         data: [{
           yAxis: 1667,
@@ -160,9 +161,13 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
         smooth: false,
         showSymbol: false,
         symbol: 'none',
+        // The average was drawn in the card's own background colour and could
+        // not be seen. It now uses the label ink, dashed so it reads as a
+        // trend over the data rather than as a second series.
         lineStyle: {
           width: 2,
-          color: chartChrome().markBorder,
+          type: 'dashed',
+          color: chartChrome().label,
         }
       });
     }
@@ -257,8 +262,11 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
           if (this.outlierCappingEnabled && value.max >= (this.medianVbytesPerSecond * OUTLIERS_MEDIAN_MULTIPLIER)) {
             cappedMax = Math.round(this.medianVbytesPerSecond * OUTLIERS_MEDIAN_MULTIPLIER);
           }
-          // always show the clearing rate line, plus a small margin
-          return Math.max(1800, cappedMax);
+          // always show the clearing rate line, plus a small margin, and end
+          // on a round number so the top label never sits on a grid label.
+          const top = Math.max(1800, cappedMax);
+          const step = Math.pow(10, Math.floor(Math.log10(top)));
+          return Math.ceil(top / step) * step;
         },
         type: 'value',
         axisLabel: {
@@ -280,33 +288,15 @@ export class IncomingTransactionsGraphComponent implements OnInit, OnChanges, On
         show: false,
         top: 50,
         right: 10,
+        // Two states only: arriving slower than blocks can clear them, or
+        // faster. 1667 vB/s is one full block every ten minutes.
         pieces: [{
           gt: 0,
           lte: 1667,
-          color: chartChrome().series[5]
-        },
-        {
-          gt: 1667,
-          lte: 2000,
-          color: chartChrome().series[4]
-        },
-        {
-          gt: 2000,
-          lte: 2500,
           color: chartChrome().series[3]
         },
         {
-          gt: 2500,
-          lte: 3000,
-          color: chartChrome().series[2]
-        },
-        {
-          gt: 3000,
-          lte: 3500,
-          color: chartChrome().series[1]
-        },
-        {
-          gt: 3500,
+          gt: 1667,
           color: chartChrome().series[0]
         }],
         outOfRange: {

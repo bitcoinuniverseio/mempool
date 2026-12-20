@@ -1,3 +1,4 @@
+<ng-container *ngIf="lightningEnabled; else lightningDisabled">
 <app-nodes-channels-map [style]="'widget'"></app-nodes-channels-map>
 
 <div class="container-xl dashboard-container">
@@ -92,3 +93,18 @@
   </div>
 
 </div>
+</ng-container>
+
+<ng-template #lightningDisabled>
+  <div class="container-xl dashboard-container py-5">
+    <section class="u-soon" role="status">
+      <span class="u-soon-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+      <h1>Lightning is coming soon</h1>
+      <p>Nodes, channels and fast payments will show up here.</p>
+      <div class="u-soon-actions">
+        <a class="btn btn-primary btn-sm" [routerLink]="['/' | relativeUrl]">Explore Bitcoin</a>
+        <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/graphs/mempool' | relativeUrl]">See charts</a>
+      </div>
+    </section>
+  </div>
+</ng-template>

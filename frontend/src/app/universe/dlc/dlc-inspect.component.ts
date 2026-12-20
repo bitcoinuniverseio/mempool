@@ -18,31 +18,31 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">DLC Contract Inspector</h1>
+          <h1 class="m-0">Check a contract</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Check declared collateral and payout arithmetic. Public contract JSON is sent to this explorer backend; cryptographic contract verification is not established.
+          Check that a contract's collateral and payouts add up.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
           <a class="nav-link" [routerLink]="'/contracts/dlc/events' | relativeUrl">Events</a>
-          <a class="nav-link active" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Contract Inspector</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Regtest Simulator</a>
+          <a class="nav-link active" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Try it</a>
         </nav>
       </header>
 
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Submit Contract Package</h2>
+            <h2 class="h5 mb-3">Contract</h2>
             <p class="small text-muted mb-3">
-              Paste public JSON with parties, CET payouts and refund payouts. No private keys are needed. Adaptor signatures, funding UTXOs, transaction scripts and timelock maturity are outside these arithmetic checks.
+              Paste the contract JSON. It is sent to our server.
             </p>
 
             <div class="mb-3">
-              <label class="form-label small text-muted">Contract Package JSON</label>
+              <label class="form-label small text-muted">Contract file</label>
               <textarea
                 class="form-control font-monospace small"
                 rows="12"
@@ -65,7 +65,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Structural Check Report</h2>
+            <h2 class="h5 mb-3">Result</h2>
 
             <div *ngIf="!report && !verifying" class="text-center py-5 text-muted">
               Paste a public package and request structural checks.
@@ -73,7 +73,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
             <div *ngIf="verifying" class="text-center py-5 text-muted">
               <div class="spinner-border text-primary mb-2"></div>
-              <div>Checking declared payout arithmetic...</div>
+              <div>Checking…</div>
             </div>
 
             <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
@@ -84,17 +84,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Total Collateral</div>
+                <div class="text-muted small">Collateral</div>
                 <div class="fs-5 fw-bold">{{ report.total_collateral_sats === null ? 'Unknown' : (report.total_collateral_sats | number) + ' sat' }}</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">CET Count</div>
+                <div class="text-muted small">Outcomes</div>
                 <div class="fs-5 fw-bold">{{ report.cet_count }} Declared payout entries</div>
               </div>
 
               <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Refund Locktime</div>
+                <div class="text-muted small">Refund after</div>
                 <div class="font-monospace small">Not verified by the arithmetic checker</div>
               </div>
 
@@ -179,13 +179,13 @@ export class DlcInspectComponent implements OnInit, OnDestroy {
           !Number.isSafeInteger(report.cet_count) || report.cet_count < 0 || report.cet_count > 4096 ||
           !(report.total_collateral_sats === null || Number.isSafeInteger(report.total_collateral_sats) && report.total_collateral_sats >= 0 && report.total_collateral_sats <= 2100000000000000) ||
           !(report.valid === null && report.structural_checks_passed === true && report.errors.length === 0 || report.valid === false && report.structural_checks_passed === false && report.errors.length > 0)) {
-          this.error = 'The backend returned incomplete or mismatched structural evidence.';
+          this.error = 'Not available right now.';
         } else {this.report = report;}
         this.cdr.markForCheck();
       },
       error: error => {
         this.verifying = false;
-        this.error = typeof error?.error?.error === 'string' ? error.error.error : 'The contract checker is unavailable.';
+        this.error = 'Not available right now.';
         this.cdr.markForCheck();
       },
     });

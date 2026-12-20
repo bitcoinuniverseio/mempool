@@ -31,9 +31,13 @@
           <input type="text" inputmode="numeric" class="form-control" id="calculator-satoshis" aria-label="Satoshi amount" i18n-aria-label="calculator.satoshis-label" formControlName="satoshis" (input)="transformInput('satoshis')" (click)="selectAll($event)">
           <app-clipboard [button]="true" [text]="copyValue('satoshis')" ariaLabel="Copy satoshi amount" i18n-ariaLabel="calculator.copy-satoshis" [class]="'btn btn-lg btn-secondary ml-1'"></app-clipboard>
         </div>
-        <p id="calculator-fiat-status" role="status" *ngIf="!fiatAvailable" i18n="calculator.fiat-unavailable">Fiat conversion is unavailable. Bitcoin and satoshi conversion remains available.</p>
+        <p id="calculator-fiat-status" role="status" *ngIf="!fiatAvailable" i18n="calculator.fiat-unavailable">Fiat prices are not available right now.</p>
       </form>
 
+    </div>
+
+    <div class="row justify-content-center mt-2" *ngIf="inputError">
+      <div class="alert alert-danger" role="alert">{{ inputError }}</div>
     </div>
 
     <div class="row justify-content-center mt-3" *ngIf="isMaxSupply">
@@ -47,8 +51,15 @@
     <div class="row justify-content-center">
       <div class="bitcoin-satoshis-text">
         ₿
-         <span [innerHTML]="form.get('bitcoin').value | bitcoinsatoshis"></span> 
-        <span class="sats" i18n="shared.sats">sats</span>
+        <span [innerHTML]="form.get('bitcoin').value | bitcoinsatoshis"></span>
+        <span class="sats">BTC</span>
+      </div>
+    </div>
+    <div class="row justify-content-center mt-1" *ngIf="form.get('satoshis')?.value !== null && form.get('satoshis')?.value !== ''">
+      <div class="small text-muted">
+        {{ form.get('satoshis').value | number }}
+        <span *ngIf="+form.get('satoshis').value === 1; else pluralSats">sat</span>
+        <ng-template #pluralSats><span i18n="shared.sats">sats</span></ng-template>
       </div>
     </div>
 

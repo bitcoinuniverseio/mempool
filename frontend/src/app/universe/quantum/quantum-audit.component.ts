@@ -17,30 +17,30 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Public-Data Quantum Audit</h1>
-          <span class="badge bg-success">Noncustodial Public Key Audit</span>
+          <h1 class="m-0">Check an address</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Assess vulnerability to Shor's algorithm for public addresses and outpoints. The public identifier is sent to the configured server. Never input private keys or recovery phrases.
+          Check an address for quantum risk. Never enter private keys.
         </p>
 
         <!-- Navigation Tabs -->
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/intelligence/quantum' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Script Cohorts</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Reveal Timeline</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Public Audit</a>
-          <a class="nav-link" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Migration Planner</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/pqsb' | relativeUrl">Quantum-safe</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/exposure' | relativeUrl">Scripts</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/history' | relativeUrl">Timeline</a>
+          <a class="nav-link active" [routerLink]="'/intelligence/quantum/audit' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/intelligence/quantum/migration' | relativeUrl">Plan</a>
         </nav>
       </header>
 
       <!-- Input Form -->
       <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Audit Public Identifier</h2>
+        <h2 class="h5 mb-3">Address or coin</h2>
         <form (ngSubmit)="audit()" #auditForm="ngForm">
           <div class="mb-3">
             <label for="identifierInput" class="form-label small text-muted">
-              Bitcoin Address (e.g. 1..., bc1q..., bc1p...) or Outpoint (txid:vout)
+              Address or coin (transaction ID:output)
             </label>
             <input
               id="identifierInput"
@@ -61,7 +61,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               class="btn btn-outline-secondary"
               (click)="loadDemoIdentifier()"
             >
-              Load Sample Address
+              Try an example
             </button>
             <button
               type="submit"
@@ -69,14 +69,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               [disabled]="auditing || !identifier"
             >
               <span *ngIf="auditing" class="spinner-border spinner-border-sm me-1" role="status"></span>
-              {{ auditing ? 'Auditing...' : 'Run Quantum Audit' }}
+              {{ auditing ? 'Checking…' : 'Check' }}
             </button>
           </div>
         </form>
       </div>
 
       <!-- Error State -->
-      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
+      <div *ngIf="errorMessage" class="text-muted mb-4" role="alert">
         {{ errorMessage }}
       </div>
 
@@ -84,7 +84,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div *ngIf="result" class="card p-4 bg-body-tertiary border">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-2">
           <h2 class="h5 m-0" [ngClass]="result.is_exposed ? 'text-danger' : 'text-success'">
-            {{ result.is_exposed ? 'Source Reports Public Key Exposure' : 'Source Reports No Public Key Exposure' }}
+            {{ result.is_exposed ? 'Public key visible' : 'Public key hidden' }}
           </h2>
           <span class="badge bg-secondary">{{ result.script_type | uppercase }}</span>
         </div>
@@ -92,22 +92,22 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="row g-3 mb-3">
           <div class="col-12 col-md-6">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Vulnerability Classification</div>
+              <div class="text-muted small">Risk</div>
               <div class="h5 my-1" [ngClass]="result.is_exposed ? 'text-danger' : 'text-success'">
                 {{ result.exposure_reason | uppercase }}
               </div>
               <div class="small text-muted" *ngIf="result.is_exposed">
-                The source reports a public key revealed on-chain. An adversary with a cryptographically relevant quantum computer could compute the private key.
+                The public key is on-chain. A strong quantum computer could find the private key.
               </div>
               <div class="small text-muted" *ngIf="!result.is_exposed">
-                The source reports hash protection for this output. This does not establish future quantum safety or complete address history.
+                The public key is hidden for now. This is not a guarantee.
               </div>
             </div>
           </div>
 
           <div class="col-12 col-md-6">
             <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Associated Outpoint</div>
+              <div class="text-muted small">Coin</div>
               <code class="small text-break fw-bold">{{ result.outpoint }}</code>
               <div class="small text-muted mt-2">
                 Value: {{ (result.amount_sats / 100000000).toFixed(4) }} BTC ({{ result.amount_sats | number }} sats)
@@ -118,7 +118,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
         <div *ngIf="result.is_exposed" class="d-flex justify-content-end">
           <a [routerLink]="'/intelligence/quantum/migration' | relativeUrl" class="btn btn-warning text-dark">
-            Generate Migration Plan &rarr;
+            Make plan &rarr;
           </a>
         </div>
       </div>
@@ -168,12 +168,12 @@ export class QuantumAuditComponent implements OnDestroy {
   audit(): void {
     this.clear();
     const input = this.identifier.trim();
-    if (!publicIdentifier(input, this.api.network)) { this.errorMessage = 'Enter a valid public Bitcoin address or txid:vout. Nothing was sent.'; return; }
+    if (!publicIdentifier(input, this.api.network)) { this.errorMessage = 'Enter a valid address or coin. Nothing was sent.'; return; }
     this.auditing = true;
     this.request = this.api.auditIdentifier$(input).subscribe({
       next: res => {
         if (validExposure(res, input)) this.result = res;
-        else this.errorMessage = 'The source returned malformed or inconsistent evidence.';
+        else this.errorMessage = 'Not available right now.';
         this.auditing = false;
         this.cd.markForCheck();
       },

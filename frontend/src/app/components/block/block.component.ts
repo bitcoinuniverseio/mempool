@@ -76,7 +76,8 @@ export class BlockComponent implements OnInit, OnDestroy {
   isMobile = window.innerWidth <= 767.98;
   hoverTx: string;
   numMissing: number = 0;
-  paginationMaxSize = window.matchMedia('(max-width: 670px)').matches ? 3 : 5;
+  // Pager items are 44px touch targets: seven fit from 360px, six below it.
+  paginationMaxSize = window.innerWidth < 360 ? 2 : window.matchMedia('(max-width: 670px)').matches ? 3 : 5;
   numUnexpected: number = 0;
   mode: 'projected' | 'actual' | 'stale' = 'projected';
   currentQueryParams: Params;
@@ -911,7 +912,7 @@ export class BlockComponent implements OnInit, OnDestroy {
     const isMobile = target.innerWidth <= 767.98;
     const changed = isMobile !== this.isMobile;
     this.isMobile = isMobile;
-    this.paginationMaxSize = target.innerWidth < 670 ? 3 : 5;
+    this.paginationMaxSize = target.innerWidth < 360 ? 2 : target.innerWidth < 670 ? 3 : 5;
 
     if (changed) {
       this.changeMode(this.mode);

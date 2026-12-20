@@ -1,0 +1,32 @@
+# Source: production/linux/universe-dogecoin-explorer-rpc-bridge.py, installed on idx2 as
+# /opt/universe-dogecoin-explorer-rpc-bridge/bridge.py. Client credential file holds the
+# overlay's UNIVERSE_DOGECOIN_RPC_USER:UNIVERSE_DOGECOIN_RPC_PASSWORD (root 0600).
+[Unit]
+Description=Loopback Dogecoin Core RPC bridge for the Universe explorer overlay (read methods and broadcast, cookie auth upstream)
+After=network.target universe-dogecoin-mainnet.service
+Wants=universe-dogecoin-mainnet.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+LoadCredential=rpc.cookie:/var/lib/universe-dogecoin-mainnet/.cookie
+LoadCredential=client.auth:/etc/universe-dogecoin/explorer-rpc-client.auth
+ExecStart=/usr/bin/python3 /opt/universe-dogecoin-explorer-rpc-bridge/bridge.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryMax=512M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

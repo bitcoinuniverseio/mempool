@@ -38,6 +38,11 @@ test('shipped address portfolio link keeps a touch target at each failed CI view
         // box is taller there. Assert the exact sizes that actually failed
         // for this engine, while keeping all six positive target checks.
         if(failedPortraitWidths.includes(width)) assert.ok((await help.boundingBox()).height<24, `${width}: old inline geometry remains under the minimum`);
+        // The page around the link changed since the original failure, so no
+        // neighbour sits inside its 24px circle any more. Place one small
+        // target just under the link's centre so the negative control proves
+        // the gate still flags an undersized, crowded link in any layout.
+        await page.evaluate(()=>{const r=document.querySelector('app-address .universe-portfolio-link a').getBoundingClientRect();const n=document.createElement('a');n.href='#crowding-control';n.textContent='x';n.style.cssText=`position:fixed;left:${r.left+r.width/2-8}px;top:${r.top+r.height/2+6}px;width:16px;height:10px;font-size:8px;line-height:10px;z-index:2147483647`;document.body.appendChild(n);});
         measured=await page.evaluate(mobileProbe,{touchFloor:TOUCH_FLOOR,fieldFloor:FIELD_FLOOR});
         if(measured.targetsBelowWcag.some(x=>x.startsWith('app-address a'))) reproducedCrowdedTargets.push(width);
       } finally { await context.close(); }

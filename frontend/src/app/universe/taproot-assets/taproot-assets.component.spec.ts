@@ -32,7 +32,7 @@ describe('Taproot Assets proof and directory evidence', () => {
   });
   it('keeps invalid proofs distinct from unavailable verification', () => {
     const {page,responses}=setup();page.verifyProof();responses[0].next({valid:false,stage:'invalid-proof',error:'Signature mismatch'});expect(page.proofState.value.kind).toBe('invalid');
-    page.verifyProof();responses[1].error({status:503,error:{error:'Owned verifier unavailable'}});expect(page.proofState.value).toMatchObject({kind:'unavailable',message:'Owned verifier unavailable'});page.ngOnDestroy();
+    page.verifyProof();responses[1].error({status:503,error:{error:'Owned verifier unavailable'}});expect(page.proofState.value).toMatchObject({kind:'unavailable',message:'Not available right now.'});page.ngOnDestroy();
   });
   it.each([{proof_sha256:'d'.repeat(64)},{network:'regtest'},{source:{...valid.source,genesis_hash:'0'.repeat(64)}},{source:{...valid.source,tapd_block_height:102}},{source:null}])('withholds success for a mismatched proof or source checkpoint %j', changes => {
     const {page,responses}=setup();page.verifyProof();responses[0].next({...valid,...changes});expect(page.proofState.value.kind).toBe('unavailable');page.ngOnDestroy();

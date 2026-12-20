@@ -3,81 +3,77 @@
     <nav class="crumbs">
       <a [routerLink]="['/' | relativeUrl]">Home</a>
       <span class="divider">/</span>
-      <span>Ark Explorer</span>
+      <span>Ark</span>
     </nav>
-    <h1>Arkade / Ark VTXO & Exit Explorer</h1>
+    <h1>Ark</h1>
     <p class="summary">
-      Virtual UTXO (VTXO) lifecycle, Ark Service Provider (ASP) operators, batch rounds, off-chain virtual mempool, and unilateral exit proofs.
+      Fast Bitcoin payments, settled in rounds.
     </p>
   </header>
 
   <ng-container *ngIf="vm$ | async as vm">
     <section class="panel">
-      <h2>Read a completed-round window</h2>
-      <p>Choose a bounded native observation window. No complete batch catalogue or continuation token is supplied.</p>
-      <label for="ark-round-after">After Unix seconds</label>
+      <h2>Find rounds</h2>
+      <label for="ark-round-after">From (Unix time)</label>
       <input id="ark-round-after" class="form-control" [(ngModel)]="afterSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
-      <label for="ark-round-before">Before Unix seconds (blank: now)</label>
+      <label for="ark-round-before">To (Unix time, blank for now)</label>
       <input id="ark-round-before" class="form-control" [(ngModel)]="beforeSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
-      <label for="ark-round-limit">Native round limit (1 to 100)</label>
+      <label for="ark-round-limit">How many (1 to 100)</label>
       <input id="ark-round-limit" class="form-control" [(ngModel)]="windowLimit" [ngModelOptions]="{standalone:true}" type="number" min="1" max="100">
-      <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'">Read window</button>
-      <button class="btn btn-outline-secondary mt-2 ms-2" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry current window</button>
+      <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'">Show rounds</button>
+      <button class="btn btn-outline-secondary mt-2 ms-2" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry</button>
       <p *ngIf="windowError" role="alert">{{ windowError }}</p>
     </section>
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Reading Ark ASP round state...</p>
+      <p>Loading Ark…</p>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <h2>Ark Provider Unavailable</h2>
-      <p role="alert">{{ vm.message }}</p>
+      <p class="text-muted" role="status" [attr.title]="vm.message">Ark data is not available right now.</p>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready'">
-      <p *ngIf="vm.operatorFailure" class="alert alert-warning" role="alert">Operator identity unavailable: {{ vm.operatorFailure }}</p>
-      <p *ngIf="vm.batchFailure" class="alert alert-warning" role="alert">Batch directory unavailable: {{ vm.batchFailure }}. Displayed operator observations do not establish batch or VTXO availability.</p>
+      <p *ngIf="vm.operatorFailure" class="text-muted" role="alert">Operator details are not available right now.</p>
+      <p *ngIf="vm.batchFailure" class="text-muted" role="alert">Batch rounds are not available right now.</p>
       <!-- Operator Stats -->
       <div class="metrics-grid" *ngIf="vm.operators?.length">
         <div class="metric-card">
-          <span class="metric-label">ASP Operator</span>
+          <span class="metric-label">Operator</span>
           <span class="metric-value" style="font-size: 1rem;">{{ vm.operators[0].name }}</span>
           <span class="metric-sub">{{ vm.operators[0].status | uppercase }}</span>
           <span class="metric-sub" *ngIf="vm.operators[0].providerVersion">Provider version: {{ vm.operators[0].providerVersion }}</span>
           <span class="metric-sub" *ngIf="vm.operators[0].sessionDurationSeconds !== undefined">Session duration: {{ vm.operators[0].sessionDurationSeconds }} seconds</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Active VTXOs</span>
+          <span class="metric-label">Active coins</span>
           <span class="metric-value">{{ vm.operators[0].activeVtxoCount === null ? 'Unknown' : vm.operators[0].activeVtxoCount.toLocaleString() }}</span>
           <span class="metric-sub">Cadence: {{ vm.operators[0].roundIntervalSec === null ? 'Unknown' : vm.operators[0].roundIntervalSec + ' seconds' }}</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Total Volume</span>
+          <span class="metric-label">Volume</span>
           <span class="metric-value">{{ vm.operators[0].totalVolumeSats === null ? 'Unknown' : formatAtomicAmount(vm.operators[0].totalVolumeSats, 8) + ' BTC' }}</span>
           <span class="metric-sub" *ngIf="vm.operators[0].totalVolumeSats !== null">{{ vm.operators[0].totalVolumeSats }} sats</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Settlement Batch</span>
+          <span class="metric-label">Latest round</span>
           <span class="metric-value">{{ vm.operators[0].currentBatchHeight === null ? 'Unknown' : '#' + vm.operators[0].currentBatchHeight }}</span>
-          <span class="metric-sub">Provider-reported batch height</span>
+          <span class="metric-sub">Reported by the operator</span>
         </div>
       </div>
 
       <!-- Batches Table -->
       <section class="panel" *ngIf="vm.batchPage as page">
-        <h2>Bounded completed-round window</h2>
-        <p>Total catalogue size: Unknown. Bitcoin confirmation: Unknown.</p>
-        <p>After {{ page.after }}, before {{ page.before }} Unix seconds; limit {{ page.limit }}. Native rounds observed: {{ page.nativeObservedCount }}. Completed rounds exposed: {{ page.observedCount }}.</p>
-        <p>This is an incomplete catalogue observation. No continuation cursor is available; select another interval explicitly.</p>
-        <p *ngIf="!vm.batches?.length">No completed round was observed in this bounded window. This does not establish an empty provider inventory.</p>
+        <h2>Rounds</h2>
+                <p class="text-muted">{{ page.observedCount }} completed of {{ page.nativeObservedCount }} found.</p>
+                <p *ngIf="!vm.batches?.length">No rounds in this time range.</p>
         <div class="table-responsive" role="region" aria-label="Ark completed-round observation table" tabindex="0" *ngIf="vm.batches?.length">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Batch ID</th>
-              <th>Anchor Txid</th>
-              <th>Root Hash</th>
-              <th>VTXOs</th>
+              <th>Round</th>
+              <th>Anchor tx</th>
+              <th>Root hash</th>
+              <th>Coins</th>
               <th>Total (BTC)</th>
               <th>Status</th>
             </tr>
@@ -97,9 +93,9 @@
       </section>
       <ng-container *ngIf="detail$ | async as detail">
         <section class="panel" *ngIf="detail.kind !== 'idle'">
-          <h2>Selected native round detail</h2>
-          <p *ngIf="detail.kind === 'loading'" role="status">Reading the selected native round...</p>
-          <p *ngIf="detail.message" role="alert">{{ detail.message }}. Select the round again to retry.</p>
+          <h2>Round details</h2>
+          <p *ngIf="detail.kind === 'loading'" role="status">Loading…</p>
+          <p *ngIf="detail.message" role="alert">Not available right now. Select the round again.</p>
           <ng-container *ngIf="detail.batch as batch">
             <p class="mono">Round {{ batch.batchId }}. Anchor transaction: {{ batch.anchorTxid }}.</p>
             <p>Root hash: {{ batch.rootHash === null ? 'Unknown' : batch.rootHash }}. Bitcoin confirmation: Unknown.</p>

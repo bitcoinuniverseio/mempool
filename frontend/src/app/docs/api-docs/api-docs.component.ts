@@ -59,6 +59,7 @@ export class ApiDocsComponent implements OnInit, AfterViewInit {
     const that = this;
     this.viewInitTimer = setTimeout( () => {
       if( this.route.snapshot.fragment ) {
+        this.faqOpen[this.route.snapshot.fragment] = true;
         this.openEndpointContainer( this.route.snapshot.fragment );
         if (document.getElementById( this.route.snapshot.fragment )) {
           const vOffset = ( window.innerWidth <= 992 ) ? 100 : 60;
@@ -140,7 +141,20 @@ export class ApiDocsComponent implements OnInit, AfterViewInit {
     this.desktopDocsNavPosition = ( window.pageYOffset > 115 ) ? 'fixed' : 'relative';
   };
 
+  /** Desktop FAQ answers start folded; the linked one opens. */
+  faqOpen: Record<string, boolean> = {};
+
+  faqHeaderClick(event: Event, fragment: string): void {
+    // Same fold on every screen: a tap opens the answer in place.
+    event.preventDefault();
+    this.faqOpen[fragment] = !this.faqOpen[fragment];
+    window.history.replaceState({}, null, document.location.href.split('#')[0] + (this.faqOpen[fragment] ? '#' + fragment : ''));
+  }
+
   anchorLinkClick( e ) {
+    if (this.whichTab === 'faq' && e?.fragment) {
+      this.faqOpen[e.fragment] = true;
+    }
     const targetId = e.fragment;
     const vOffset = ( window.innerWidth <= 992 ) ? 100 : 60;
     window.scrollTo({

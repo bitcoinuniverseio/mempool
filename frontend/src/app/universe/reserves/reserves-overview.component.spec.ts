@@ -23,7 +23,7 @@ describe('reserves pages on an absent attestation ingest', () => {
     page.ngOnInit();
     expect(page.loading).toBe(false);
     expect(page.overview).toBeNull();
-    expect(page.error).toBe('The service behind this panel is unavailable.');
+    expect(page.error).toBe('Not available right now.');
   });
 
   it('shows the unavailable message on the provider directory instead of an empty list', () => {
@@ -31,6 +31,6 @@ describe('reserves pages on an absent attestation ingest', () => {
     page.ngOnInit();
     expect(page.loading).toBe(false);
     expect(page.providers).toEqual([]);
-    expect(page.error).toBe('The service behind this panel is unavailable.');
+    expect(page.error).toBe('Not available right now.');
   });
 });

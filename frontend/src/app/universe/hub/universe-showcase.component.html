@@ -1,0 +1,178 @@
+<section class="stage" aria-labelledby="stage-title">
+  <div class="stage-glow" aria-hidden="true"></div>
+  <div class="stage-inner">
+    <div class="stage-copy">
+      <h1 id="stage-title">Everything built on&nbsp;Bitcoin.</h1>
+      <p class="lede">Collections, tokens and protocols. Live from the chain.</p>
+      <div class="stage-actions">
+        <a class="btn-hub" routerLink="/collections">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Collections
+        </a>
+        <a class="btn-hub glass" routerLink="/tokens">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M15.5 9.5a6 6 0 1 1-6 6"/></svg>
+          Tokens
+        </a>
+        <a class="btn-hub glass" routerLink="/protocols">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>
+          Protocols
+        </a>
+      </div>
+      <ul class="stage-stats">
+        <li *ngIf="collections$ | async as list"><b>{{ list.length }}</b> collections</li>
+        <li *ngIf="protocolCount$ | async as count"><b>{{ count }}</b> protocols</li>
+      </ul>
+    </div>
+
+    <div class="orbit" *ngIf="orbit$ | async as orbit" role="list" aria-label="Protocols and collections">
+      <div class="ring ring-outer" aria-hidden="true"></div>
+      <div class="ring ring-inner" aria-hidden="true"></div>
+      <div class="core" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="32" fill="#f7931a"/><path fill="#fff" d="M45.3 28.1c.6-4.2-2.6-6.4-6.9-7.9l1.4-5.6-3.4-.8-1.4 5.5c-.9-.2-1.8-.4-2.7-.6l1.4-5.5-3.4-.9-1.4 5.6c-.7-.2-1.5-.3-2.2-.5l-4.7-1.2-.9 3.6s2.5.6 2.5.6c1.4.3 1.6 1.3 1.6 2l-1.6 6.4c.1 0 .2.1.4.1l-.4-.1-2.2 9c-.2.4-.6 1-1.6.8 0 0-2.5-.6-2.5-.6l-1.7 3.9 4.4 1.1c.8.2 1.6.4 2.4.6l-1.4 5.7 3.4.8 1.4-5.6c.9.3 1.8.5 2.7.7l-1.4 5.6 3.4.8 1.4-5.7c5.9 1.1 10.3.7 12.1-4.6 1.5-4.3-.1-6.7-3.2-8.3 2.2-.5 3.9-2 4.4-5zm-7.9 11c-1 4.3-8.2 2-10.5 1.4l1.9-7.6c2.3.6 9.8 1.7 8.6 6.2zm1.1-11.1c-1 3.9-7 1.9-8.9 1.4l1.7-6.9c1.9.5 8.2 1.4 7.2 5.5z"/></svg>
+      </div>
+
+      <div class="spin spin-inner" [style.--n]="orbit.inner.length">
+        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo" role="listitem"
+          [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label" [class.tile-light]="item.tile === 'light'">
+          <span class="sat-body">
+            <img *ngIf="item.image" [src]="item.image" alt="" width="44" height="44" decoding="async">
+            <span class="sat-label">{{ item.label }}</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="spin spin-outer" [style.--n]="orbit.outer.length || 1">
+        <a *ngFor="let item of orbit.outer; let i = index; trackBy: trackKey" class="sat sat-art" role="listitem"
+          [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
+          <span class="sat-body">
+            <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>
+            <span class="sat-label">{{ item.label }}</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hub-page showcase-sections">
+  <!-- Collections -->
+  <section class="block" aria-labelledby="sc-collections">
+    <div class="hub-head">
+      <div class="hub-title-row"><h2 id="sc-collections">Top collections</h2></div>
+      <a class="see-all" routerLink="/collections">See all
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <ng-container *ngIf="top$ | async as top; else collectionsPending">
+      <div class="rail-wrap">
+        <button type="button" class="rail-btn prev" (click)="scrollRail(-1)" aria-label="Scroll back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="rail" #rail role="list">
+          <app-collection-card *ngFor="let c of top; let i = index; trackBy: trackSlug" role="listitem" [collection]="c" [eager]="i < 5"></app-collection-card>
+        </div>
+        <button type="button" class="rail-btn next" (click)="scrollRail(1)" aria-label="Scroll forward">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </ng-container>
+    <ng-template #collectionsPending>
+      <div class="rail" *ngIf="(top$ | async) === undefined; else collectionsError" aria-hidden="true">
+        <div *ngFor="let s of skeleton"><span class="skel" style="aspect-ratio:1"></span><span class="skel line"></span></div>
+      </div>
+    </ng-template>
+    <ng-template #collectionsError>
+      <div class="hub-state" role="alert">
+        <p>Collections are not loading right now.</p>
+        <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
+      </div>
+    </ng-template>
+  </section>
+
+  <!-- Tokens -->
+  <section class="block" aria-labelledby="sc-tokens" *ngIf="tokens$ | async as tokens">
+    <div class="hub-head">
+      <div class="hub-title-row"><h2 id="sc-tokens">Top tokens</h2></div>
+      <a class="see-all" routerLink="/tokens" [queryParams]="tabLink(tokens.kind)">See all
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="chips token-tabs" role="tablist" aria-label="Token type">
+      <button *ngFor="let t of tabs" type="button" role="tab" class="chip" [class.active]="t.kind === tokens.kind"
+        [attr.aria-selected]="t.kind === tokens.kind" (click)="selectTab(t.kind)">
+        <img [src]="t.logo" alt="" width="20" height="20">{{ t.label }}
+      </button>
+    </div>
+    <div class="t-list" *ngIf="tokens.rows; else tokensPending" role="tabpanel">
+      <app-token-row *ngFor="let token of tokens.rows; let i = index; trackBy: trackToken" [token]="token" [rank]="i + 1"></app-token-row>
+    </div>
+    <ng-template #tokensPending>
+      <div class="t-list" *ngIf="tokens.rows === undefined; else tokensError" aria-hidden="true">
+        <span *ngFor="let s of rowSkeleton" class="skel" style="height:72px"></span>
+      </div>
+    </ng-template>
+    <ng-template #tokensError>
+      <div class="hub-state" role="alert">
+        <p>Tokens are not loading right now.</p>
+        <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
+      </div>
+    </ng-template>
+  </section>
+
+  <!-- Protocols -->
+  <section class="block" aria-labelledby="sc-protocols">
+    <div class="hub-head">
+      <div class="hub-title-row"><h2 id="sc-protocols">Protocols</h2></div>
+      <a class="see-all" routerLink="/protocols">See all
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <ul class="proto-grid">
+      <li *ngFor="let p of protocols; trackBy: trackProtocol">
+        <a class="proto" [routerLink]="['/protocols', p.id]">
+          <span class="proto-logo" [class.tile-light]="p.tile === 'light'">
+            <img *ngIf="p.logo" [src]="p.logo" alt="" width="56" height="56" loading="lazy" decoding="async">
+          </span>
+          <span class="proto-name">{{ p.name }}</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Communities -->
+  <section class="block" aria-labelledby="sc-communities" *ngIf="communities$ | async as communities">
+    <ng-container *ngIf="communities.length">
+      <div class="hub-head">
+        <div class="hub-title-row"><h2 id="sc-communities">Communities</h2></div>
+      </div>
+      <div class="community-grid">
+        <article *ngFor="let c of communities; trackBy: trackCommunity" class="community">
+          <div class="community-cover" aria-hidden="true">
+            <img *ngIf="c.detail.image" [src]="c.detail.image" alt="" loading="lazy" decoding="async">
+          </div>
+          <div class="community-body">
+            <a class="community-avatar" [routerLink]="['/collection', c.detail.slug]" tabindex="-1" aria-hidden="true">
+              <app-hub-art [src]="c.detail.image" [name]="c.detail.name"></app-hub-art>
+            </a>
+            <div class="community-text">
+              <a class="community-name" [routerLink]="['/collection', c.detail.slug]">{{ c.detail.name }}</a>
+              <span class="community-by" *ngIf="c.detail.creator">by {{ c.detail.creator }}</span>
+            </div>
+            <div class="community-stats">
+              <span><b>{{ formatCount(c.detail.items) }}</b> items</span>
+              <span *ngIf="c.ranked.floor?.floor as floor"><b>{{ formatBtc(floor) }}</b> BTC floor</span>
+            </div>
+            <div class="community-actions">
+              <a class="btn-hub" [routerLink]="['/collection', c.detail.slug]">View</a>
+              <a *ngIf="c.detail.website as site" class="btn-hub ghost" [href]="site" target="_blank" rel="noopener noreferrer"
+                [attr.aria-label]="'Visit ' + hostOf(site)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+                {{ hostOf(site) }}
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </ng-container>
+  </section>
+</div>

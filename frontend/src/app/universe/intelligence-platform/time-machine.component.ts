@@ -52,53 +52,51 @@ function validHistoryCoverage(value: any, network: string): boolean {
     <div class="intelligence-page container-xl">
       <header class="page-header">
         <div class="title-row">
-          <h1>Historical Mempool Time Machine</h1>
-          <span class="badge badge-primary">Event-Sourced Replay</span>
+          <h1>Time machine</h1>
         </div>
         <p class="subtitle">
-          Replay the mempool as this node observed it at a past block height or time.
+          See the mempool as it was at a past block or time.
         </p>
       </header>
 
       <!-- Coverage Indicator -->
       <div *ngIf="coverage" class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div *ngIf="coverage.total_checkpoints > 0; else noCoverage">
-          <strong>Coverage</strong>
-          <span> heights {{ coverage.earliest_checkpoint_height | number }} to {{ coverage.latest_checkpoint_height | number }}, since {{ coverage.observing_since_utc | date:'short' }}</span>
-          <span class="badge badge-secondary ms-2">{{ coverage.total_checkpoints }} checkpoints</span>
+          <strong>History</strong>
+          <span> blocks {{ coverage.earliest_checkpoint_height | number }} to {{ coverage.latest_checkpoint_height | number }}, since {{ coverage.observing_since_utc | date:'short' }}</span>
+          <span class="badge badge-secondary ms-2">{{ coverage.total_checkpoints }} snapshots</span>
         </div>
-        <ng-template #noCoverage><span>No checkpoint recorded yet; the first one arrives with the next block.</span></ng-template>
+        <ng-template #noCoverage><span>Nothing saved yet. The first snapshot comes with the next block.</span></ng-template>
       </div>
-      <p *ngIf="coverageError" role="alert">{{ coverageError }}</p>
+      <p *ngIf="coverageError" role="alert" class="text-muted">Not available right now.</p>
       <ng-container *ngIf="coverage">
-        <p>History persistence: {{ coverage.persistence.enabled ? 'Enabled' : 'Disabled' }}{{ coverage.persistence.pending ? ' · Pending write' : '' }}</p>
-        <p *ngIf="coverage.persistence.error" role="alert">{{ coverage.persistence.error }}</p>
-        <details *ngIf="coverage.coverage_gaps.length"><summary>Observed coverage gaps</summary><pre>{{ coverage.coverage_gaps | json }}</pre></details>
+        <p *ngIf="!coverage.persistence.enabled || coverage.persistence.error" class="text-muted" role="status">History is not being saved right now.</p>
+        <details *ngIf="coverage.coverage_gaps.length"><summary>Gaps in history</summary><pre>{{ coverage.coverage_gaps | json }}</pre></details>
       </ng-container>
 
       <!-- Scrub Controls -->
       <section class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h4 class="mb-0">Replay Target</h4>
+          <h4 class="mb-0">Pick a moment</h4>
           <button type="button" class="btn btn-sm btn-outline-secondary" *ngIf="coverage?.latest_checkpoint_height != null" (click)="loadLatestCheckpoint()">
-            Latest checkpoint ({{ coverage.latest_checkpoint_height | number }})
+            Latest ({{ coverage.latest_checkpoint_height | number }})
           </button>
         </div>
         <div class="card-body">
           <div class="row g-3 align-items-end">
             <div class="col-md-5">
-              <label class="form-label small text-muted" for="targetHeight">Block height</label>
+              <label class="form-label small text-muted" for="targetHeight">Block</label>
               <input
                 id="targetHeight"
                 type="number"
                 class="form-control font-monospace"
                 [(ngModel)]="targetHeight"
                 (ngModelChange)="invalidate()"
-                [placeholder]="coverage?.latest_checkpoint_height ? 'e.g. ' + coverage.latest_checkpoint_height : 'height'"
+                [placeholder]="coverage?.latest_checkpoint_height ? 'e.g. ' + coverage.latest_checkpoint_height : 'Block'"
               />
             </div>
             <div class="col-md-4">
-              <label class="form-label small text-muted" for="targetTimestamp">Or time (ISO 8601, UTC)</label>
+              <label class="form-label small text-muted" for="targetTimestamp">Or time (UTC)</label>
               <input
                 id="targetTimestamp"
                 type="text"
@@ -115,12 +113,12 @@ function validHistoryCoverage(value: any, network: string): boolean {
                 [disabled]="loading || (targetHeight == null && !targetTimestamp.trim())"
                 (click)="runReplay()"
               >
-                {{ loading ? 'Replaying Events...' : 'Replay Mempool State' }}
+                {{ loading ? 'Loading…' : 'Replay' }}
               </button>
             </div>
           </div>
 
-          <div *ngIf="replayError" role="alert" class="alert alert-danger mt-3 mb-0">
+          <div *ngIf="replayError" role="alert" class="text-muted mt-3 mb-0">
             {{ replayError }}
           </div>
         </div>
@@ -136,58 +134,57 @@ function validHistoryCoverage(value: any, network: string): boolean {
         <div class="card mb-4 border-primary">
           <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-              <span class="badge badge-primary">RETAINED OBSERVATIONS: {{ currentState.coverage_status }}</span>
-              <p>Coverage describes this node's retained observation window. Observation gaps and events outside that window remain unknown.</p>
+              <span class="badge badge-primary">History: {{ currentState.coverage_status }}</span>
               <h4 class="mt-1 mb-0 font-monospace text-break">{{ currentState.state_hash }}</h4>
             </div>
             <div class="btn-group">
-              <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="exporting" (click)="exportData('json')">Export JSON</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="exporting" (click)="exportData('parquet')">Export Parquet</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="exporting" (click)="exportData('json')">Download JSON</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="exporting" (click)="exportData('parquet')">Download Parquet</button>
             </div>
           </div>
           <div class="card-body">
-            <p *ngIf="exportError" role="alert">{{ exportError }}</p>
-            <p *ngIf="currentState.gap_intervals?.length">Recorded observation gaps: {{ currentState.gap_intervals | json }}</p>
+            <p *ngIf="exportError" role="alert" class="text-muted">{{ exportError }}</p>
+            <p *ngIf="currentState.gap_intervals?.length">Gaps: {{ currentState.gap_intervals | json }}</p>
             <div class="row text-center g-3 mb-4">
               <div class="col-md-3 col-6">
                 <div class="p-3 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Mempool Transactions</div>
+                  <div class="small text-muted">Transactions</div>
                   <div class="h3 my-1">{{ currentState.total_transactions | number }}</div>
-                  <div class="small text-muted">Height {{ currentState.target_block_height }}</div>
+                  <div class="small text-muted">Block {{ currentState.target_block_height }}</div>
                 </div>
               </div>
               <div class="col-md-3 col-6">
                 <div class="p-3 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Total Mempool Weight</div>
+                  <div class="small text-muted">Size</div>
                   <div class="h3 my-1 text-primary">{{ formatWeight(currentState.total_weight) }}</div>
-                  <div class="small text-muted">{{ currentState.projected_blocks_count }} projected blocks</div>
+                  <div class="small text-muted">{{ currentState.projected_blocks_count }} blocks' worth</div>
                 </div>
               </div>
               <div class="col-md-3 col-6">
                 <div class="p-3 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Total Unconfirmed Fees</div>
+                  <div class="small text-muted">Fees waiting</div>
                   <div class="h3 my-1">{{ formatFees(currentState.total_fees_sats) }}</div>
                   <div class="small text-muted">{{ currentState.total_fees_sats | number }} sats</div>
                 </div>
               </div>
               <div class="col-md-3 col-6">
                 <div class="p-3 rounded bg-dark-subtle h-100">
-                  <div class="small text-muted">Median Feerate</div>
-                  <div class="h3 my-1 text-success">{{ currentState.median_feerate_sats_vb }} sat/vB</div>
-                  <div class="small text-muted">At checkpoint {{ currentState.nearest_checkpoint_id }}</div>
+                  <div class="small text-muted">Typical fee</div>
+                  <div class="h3 my-1 text-success">{{ currentState.median_feerate_sats_vb | number:'1.0-1' }} sat/vB</div>
+                  <div class="small text-muted">Snapshot {{ currentState.nearest_checkpoint_id }}</div>
                 </div>
               </div>
             </div>
 
             <!-- Historical Fee Histogram -->
-            <h5 class="mb-3" *ngIf="currentState.fee_distribution">Fee Rate Distribution At State</h5>
+            <h5 class="mb-3" *ngIf="currentState.fee_distribution">Fees at that moment</h5>
             <div class="table-responsive" *ngIf="currentState.fee_distribution" tabindex="0">
               <table class="table table-sm table-hover mb-0">
                 <thead>
                   <tr>
-                    <th>Feerate Band</th>
+                    <th>Fee rate</th>
                     <th>Transactions</th>
-                    <th>Virtual bytes</th>
+                    <th>Size</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -253,14 +250,14 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
     this.coverageRead = this.api.getTimeMachineCoverage$().subscribe({
         next: (res) => {
           if (this.destroyed || this.network !== network) { return; }
-          if (!validHistoryCoverage(res, network)) { this.coverageError = 'History coverage does not match the selected network or contains incomplete observations.'; this.cdr.markForCheck(); return; }
+          if (!validHistoryCoverage(res, network)) { this.coverageError = 'Not available right now.'; this.cdr.markForCheck(); return; }
           this.coverage = res;
           this.cdr.markForCheck();
         },
         error: () => {
           if (this.destroyed || this.network !== network) { return; }
           this.coverage = null;
-          this.coverageError = 'Owned history coverage unavailable.';
+          this.coverageError = 'Not available right now.';
           this.cdr.markForCheck();
         },
       });
@@ -293,7 +290,7 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
     this.invalidate(); const height = this.targetHeight, timestamp = this.targetTimestamp.trim(), revision = this.revision, network = this.network;
     if (height == null && !timestamp) { return; }
     if ((height != null && timestamp) || (height != null && (!Number.isSafeInteger(height) || height < 0)) || (timestamp && !validHistoryUtc(timestamp))) {
-      this.replayError = 'Supply one nonnegative integer block height or one ISO 8601 UTC timestamp.'; return;
+      this.replayError = 'Enter a block number or a UTC time.'; return;
     }
     this.loading = true;
     this.replayError = null;
@@ -303,15 +300,15 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
         next: (res) => {
           if (this.destroyed || revision !== this.revision || network !== this.network || height !== this.targetHeight || timestamp !== this.targetTimestamp.trim()) { return; }
           if (!validHistorySummary(res, network) || (height != null && res.target_block_height !== height) || (timestamp && Date.parse(res.target_timestamp_utc) !== Date.parse(timestamp))) {
-            this.replayError = 'Historical evidence does not match the selected target.'; this.loading = false; this.cdr.markForCheck(); return;
+            this.replayError = 'Not available right now.'; this.loading = false; this.cdr.markForCheck(); return;
           }
           this.currentState = res;
           this.loading = false;
           this.cdr.markForCheck();
         },
-        error: (err) => {
+        error: () => {
           if (this.destroyed || revision !== this.revision || network !== this.network) { return; }
-          this.replayError = err?.error?.error || err?.message || 'Historical replay failed for target';
+          this.replayError = 'Not available right now.';
           this.loading = false;
           this.cdr.markForCheck();
         },
@@ -320,7 +317,7 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
 
   exportData(format: string): void {
     if (!this.currentState || !['json', 'parquet'].includes(format) || this.exporting || !this.state?.isBrowser) { return; }
-    if (format === 'parquet' && !this.parquet) { this.exportError = 'The isolated Parquet reader is unavailable.'; this.cdr.markForCheck(); return; }
+    if (format === 'parquet' && !this.parquet) { this.exportError = 'Download not available right now.'; this.cdr.markForCheck(); return; }
     const hash = this.currentState.state_hash, revision = this.revision, network = this.network;
     // The producer may cache another replay summary under the same membership hash.
     const capturedSummary = JSON.stringify(sortedHistoryState(this.currentState));
@@ -331,19 +328,19 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
     );
     this.exportRead = request.subscribe({next: async result => {
       if (this.destroyed || revision !== this.revision || network !== this.network || this.currentState?.state_hash !== hash) { return; }
-      if (result?.format !== format || result?.state?.state_hash !== hash || JSON.stringify(sortedHistoryState(result.state)) !== capturedSummary || !Array.isArray(result.txids) || result.txids.length !== transactionCount || new Set(result.txids).size !== transactionCount || result.txids.some((id: unknown) => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) || format === 'parquet' && !(result.parquetBytes instanceof ArrayBuffer)) { this.exporting = false; this.exportError = 'Export does not match the selected retained state.'; this.cdr.markForCheck(); return; }
+      if (result?.format !== format || result?.state?.state_hash !== hash || JSON.stringify(sortedHistoryState(result.state)) !== capturedSummary || !Array.isArray(result.txids) || result.txids.length !== transactionCount || new Set(result.txids).size !== transactionCount || result.txids.some((id: unknown) => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) || format === 'parquet' && !(result.parquetBytes instanceof ArrayBuffer)) { this.exporting = false; this.exportError = 'Download not available right now.'; this.cdr.markForCheck(); return; }
       try {
         const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(checkpointHash + ':' + [...result.txids].sort().join(','))));
         if (this.destroyed || revision !== this.revision || network !== this.network || this.currentState?.state_hash !== hash) { return; }
         this.exporting = false;
-        if (Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') !== hash) { this.exportError = 'Export membership does not match the selected retained state.'; this.cdr.markForCheck(); return; }
+        if (Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') !== hash) { this.exportError = 'Download not available right now.'; this.cdr.markForCheck(); return; }
         const blob = format === 'json' ? new Blob([JSON.stringify(result, null, 2)], {type: 'application/json'}) : new Blob([result.parquetBytes], {type: 'application/vnd.apache.parquet'});
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a'); link.href = url; link.download = 'mempool-state-' + hash + '.' + format;
         try { link.click(); } finally { URL.revokeObjectURL(url); }
-      } catch { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.exporting = false; this.exportError = 'Unable to verify or download the retained ' + format + ' state.'; }
+      } catch { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.exporting = false; this.exportError = 'Download not available right now.'; }
       this.cdr.markForCheck();
-    }, error: () => { if (revision === this.revision && !this.destroyed && network === this.network) { this.exporting = false; this.exportError = 'Retained ' + format + ' export unavailable or verification failed.'; this.cdr.markForCheck(); } }});
+    }, error: () => { if (revision === this.revision && !this.destroyed && network === this.network) { this.exporting = false; this.exportError = 'Download not available right now.'; this.cdr.markForCheck(); } }});
   }
 
   ngOnDestroy(): void {

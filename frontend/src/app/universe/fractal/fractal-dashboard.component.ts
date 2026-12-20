@@ -36,7 +36,7 @@ export class FractalDashboardComponent implements OnInit, OnDestroy {
     private api: UniverseApiService,
     private seo: SeoService,
   ) {
-    this.seo.setTitle('Fractal Bitcoin Explorer');
+    this.seo.setTitle('Fractal Bitcoin');
   }
 
   ngOnInit(): void {

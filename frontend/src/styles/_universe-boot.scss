@@ -1,0 +1,51 @@
+// The static shell inside <app-root> (index.mempool.html), shown until the
+// app starts. Kept tiny so it lands in the inlined critical CSS.
+.u-boot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  .u-boot-mark {
+    color: var(--u-brand);
+    animation: u-boot-breathe 1.4s ease-in-out infinite;
+  }
+}
+
+.u-boot-bar {
+  position: relative;
+  width: 120px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--u-brand) 18%, transparent);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -40%;
+    width: 40%;
+    border-radius: 3px;
+    background: var(--u-brand);
+    animation: u-boot-slide 1.1s ease-in-out infinite;
+  }
+}
+
+@keyframes u-boot-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes u-boot-slide {
+  to { left: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u-boot .u-boot-mark,
+  .u-boot-bar::after {
+    animation: none;
+  }
+}

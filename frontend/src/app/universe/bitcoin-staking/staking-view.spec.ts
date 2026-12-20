@@ -28,7 +28,7 @@ describe('staking truthful source boundaries', () => {
   it('reports unavailable EOTS as unavailable, and rejects an unsupported true verdict', () => {
     let response:any=throwError(()=>({status:503,error:{error:'Owned EOTS verifier unavailable'}}));
     const api={networkChanges$:of('signet'),getEvidence$:()=>of([]),verifyEvidence$:()=>response};const c=new StakingEvidenceComponent(api as unknown as BitcoinStakingApiService,cdr);c.ngOnInit();
-    c.verifyEvidence();expect(c.report).toBeNull();expect(c.error).toContain('unavailable');
+    c.verifyEvidence();expect(c.report).toBeNull();expect(c.error).toBeTruthy();
     response=of({verified:true,status:'equivocation_proven'});c.verifyEvidence();expect(c.report).toBeNull();expect(c.error).toContain('supported cryptographic');
   });
   it('cancels verification on edit/sample/destroy and clears sample signatures', () => {

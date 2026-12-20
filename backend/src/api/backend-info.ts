@@ -3,13 +3,14 @@ import path from 'path';
 import os from 'os';
 import { IBackendInfo } from '../mempool.interfaces';
 import config from '../config';
-import bitcoinClient from './bitcoin/bitcoin-client';
+import bitcoinClient, { addressBitcoinClient } from './bitcoin/bitcoin-client';
 import logger from '../logger';
 
 export class BackendInfo {
   private backendInfo: IBackendInfo;
   private timer;
   private syncTimer;
+  private syncInflight = false;
 
   constructor() {
     // This file is created by ./fetch-version.ts during building
@@ -47,7 +48,8 @@ export class BackendInfo {
     void this.$updateCoreVersion(); // starting immediately
 
     // Sync state changes far more often than the version does, and a stale
-    // answer here would defeat the point of publishing it at all.
+    // answer here would defeat the point of publishing it at all. The poll reads
+    // the interactive RPC pool and skips a tick while one read is in flight.
     this.syncTimer = setInterval(async () => {
       await this.$updateChainSync();
     }, 30 * 1000);
@@ -78,8 +80,12 @@ export class BackendInfo {
    * @asyncSafe
    */
   public async $updateChainSync(): Promise<void> {
+    if (this.syncInflight) {
+      return;
+    }
+    this.syncInflight = true;
     try {
-      const info = await bitcoinClient.getBlockchainInfo();
+      const info = await addressBitcoinClient.getBlockchainInfo();
       this.backendInfo.chainSync = {
         blocks: info.blocks,
         headers: info.headers,
@@ -92,6 +98,8 @@ export class BackendInfo {
       };
     } catch (e) {
       logger.debug(`Could not read chain sync state. Reason: ${(e instanceof Error ? e.message : e)}`);
+    } finally {
+      this.syncInflight = false;
     }
   }
 

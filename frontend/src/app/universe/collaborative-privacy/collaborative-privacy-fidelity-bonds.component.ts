@@ -12,30 +12,25 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl py-4">
-      <div class="alert alert-warning" role="alert" *ngIf="loadError">
-        {{ loadError }}
-      </div>
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h1 class="h2 mb-1">JoinMarket Fidelity Bonds Observatory</h1>
-          <p class="text-muted mb-0">Reported bond observations. UTXO, locktime and signature verification require connected evidence sources.</p>
+          <h1 class="h2 mb-1">JoinMarket bonds</h1>
+          <p class="text-muted mb-0">Coins makers lock up to show they are real.</p>
         </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back to Overview</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
+      <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>
 
       <div class="card bg-dark border-secondary mb-4">
-        <div class="card-header border-secondary">
-          <h5 class="card-title mb-0">Reported Fidelity Bonds</h5>
-        </div>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Reported Fidelity Bonds, scroll horizontally" i18n-aria-label>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Bonds, scroll horizontally" i18n-aria-label>
           <table class="table table-dark table-hover mb-0">
             <thead>
               <tr>
-                <th>Bond Identifier</th>
-                <th>Maker Public Key</th>
-                <th>Locked Amount</th>
-                <th>Lock Expiry Block</th>
-                <th>Fidelity Score</th>
+                <th>Bond</th>
+                <th>Maker</th>
+                <th>Amount</th>
+                <th>Unlocks at block</th>
+                <th>Score</th>
                 <th>Status</th>
               </tr>
             </thead>

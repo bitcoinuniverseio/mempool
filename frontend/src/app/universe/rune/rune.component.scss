@@ -69,4 +69,62 @@
   .mint dd {
     font-variant-numeric: tabular-nums;
   }
+
+  .copyable-value {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .copy-inline-btn {
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--u-radius-sm);
+    border: 1px solid var(--u-border-strong);
+    background: var(--u-surface-raised);
+    color: var(--u-text-primary);
+    font-size: var(--u-text-xs);
+    font-weight: 600;
+    cursor: pointer;
+
+    @media (pointer: coarse), (max-width: 991.98px) {
+      align-items: center;
+      display: inline-flex;
+      justify-content: center;
+      min-height: var(--u-touch-target);
+      min-width: var(--u-touch-target);
+    }
+
+    &:hover {
+      border-color: var(--u-brand);
+      color: var(--u-brand);
+    }
+  }
+
+  .mint-checked-height {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--u-text-primary);
+  }
+}
+
+.state-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+
+  h2, p { margin: 0; }
+  .asof { font-size: var(--u-text-xs); color: var(--u-text-secondary); }
+}
+.state-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--u-brand-subtle);
+  color: var(--u-brand);
 }

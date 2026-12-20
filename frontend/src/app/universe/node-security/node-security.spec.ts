@@ -88,7 +88,7 @@ describe('Node security actual backend contracts and stale evidence', () => {
     requests[0].next({ node_id: 'stale' });
     expect(page.vm.data).toBeUndefined();
     requests[1].error({ error: { error: 'Inventory unavailable' } });
-    expect(page.vm.error).toBe('Inventory unavailable');
+    expect(page.vm.error).toBe('Not available right now.');
     network$.next('testnet');
     expect(requests).toHaveLength(3);
     requests[2].next({ node_id: 'second' });
@@ -134,7 +134,7 @@ describe('Node security actual backend contracts and stale evidence', () => {
     page.verify();
     request.next({ verified: true, state: 'reproducible_build_verified' });
     expect(page.result).toBeNull();
-    expect(page.error).toContain('Unsupported');
+    expect(page.error).toContain('Not available');
     page.verify();
     page.reset();
     request.next({ verified: false, state: 'unverified' });
@@ -196,10 +196,10 @@ describe('Node security actual backend contracts and stale evidence', () => {
       );
     const html = await render(NodeSecurityReleasesComponent);
     expect(html).toContain('Release signature: Not verified');
-    expect(html).toContain('not established by this release record');
+    expect(html).toContain('Reproducible build: not checked');
     expect(html).not.toContain('100% REPRODUCED');
     const config = await render(NodeSecurityConfigurationComponent);
-    expect(config).toContain('not an audit');
+    expect(config).toContain('does not check your setup');
     expect(config).not.toContain('rpcpassword=');
   });
 });

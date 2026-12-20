@@ -21,11 +21,13 @@ a.disabled {
 
 .badge-ord {
 	background-color: var(--grey);
+	color: var(--u-brand-contrast);
 	position: relative;
 	top: -2px;
 	font-size: 81%;
 	&.primary {
 		background-color: var(--primary);
+		color: var(--u-brand-contrast);
 	}
 }
 

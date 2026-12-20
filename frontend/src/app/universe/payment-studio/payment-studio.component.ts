@@ -118,7 +118,7 @@ export class PaymentStudioComponent implements OnDestroy {
 
   constructor(private seo: SeoService, private state: StateService, private cdr: ChangeDetectorRef,
     private http: HttpClient, private verifier: Bip353VerifierService) {
-    this.seo.setTitle('Payment Standards & Private-Discovery Studio');
+    this.seo.setTitle('Payment links');
     this.networkSubscription = this.state.networkChanged$.subscribe(() => {
       this.clearBip21();
       this.clearBip353();

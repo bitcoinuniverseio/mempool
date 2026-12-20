@@ -6,8 +6,16 @@ process.env.UNIVERSE_GATEWAY_NO_LISTEN = '1';
 // A media origin is configured so the content-addressed object route can be
 // exercised; the unconfigured case is asserted by its own route test.
 process.env.UNIVERSE_GATEWAY_MEDIA = 'http://127.0.0.1:8997';
-const { routeFor, websocketUpstreamFor, inheritedListenerFd, contentSecurityPolicy } =
-  await import('./gateway.mjs');
+const {
+  routeFor,
+  websocketUpstreamFor,
+  inheritedListenerFd,
+  contentSecurityPolicy,
+  localeRedirectFor,
+  spaFallbackFor,
+  serveHubData,
+  clearHubDataCache,
+} = await import('./gateway.mjs');
 
 /**
  * The path rewrite is load bearing. The explorer backend registers every route
@@ -568,5 +576,167 @@ test('media ingestion and administration are refused at the edge, not proxied', 
     '/universe-media/internal/jobs',
   ]) {
     assert.deepEqual(routeFor(path, path), { upstream: null, status: 404 });
+  }
+});
+
+test('localized frontend routes redirect bare locale prefixes and resolve localized SPA shells', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+
+  assert.equal(localeRedirectFor('/es'), '/es/');
+  assert.equal(localeRedirectFor('/pt'), '/pt/');
+  assert.equal(localeRedirectFor('/zh'), '/zh/');
+  assert.equal(localeRedirectFor('/es/'), null);
+  assert.equal(localeRedirectFor('/tx/abc'), null);
+
+  const root = mkdtempSync(join(tmpdir(), 'universe-gw-locale-'));
+  try {
+    writeFileSync(join(root, 'index.html'), '<html lang="en"></html>');
+    for (const locale of ['es', 'pt', 'zh']) {
+      mkdirSync(join(root, locale), { recursive: true });
+      writeFileSync(join(root, locale, 'index.html'), `<html lang="${locale}"></html>`);
+      assert.equal(spaFallbackFor(`/${locale}/`, root), join(root, locale, 'index.html'));
+      assert.equal(spaFallbackFor(`/${locale}/protocols`, root), join(root, locale, 'index.html'));
+      assert.equal(routeFor(`/${locale}/`, `/${locale}/`, true), null);
+    }
+    assert.equal(spaFallbackFor('/protocols', root), join(root, 'index.html'));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+/** A stand-in upstream that counts reads and answers from a script. */
+async function hubUpstream(answer) {
+  const { createServer } = await import('node:http');
+  let reads = 0;
+  const server = createServer((req, res) => {
+    reads += 1;
+    const [status, body, headers] = answer(reads, req);
+    res.writeHead(status, { 'content-type': 'application/json', ...(headers || {}) });
+    res.end(body);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return {
+    upstream: `http://127.0.0.1:${server.address().port}`,
+    reads: () => reads,
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
+}
+
+/** A minimal response recorder with the fields serveHubData reads. */
+function recorder() {
+  return {
+    headersSent: false,
+    writableEnded: false,
+    destroyed: false,
+    status: 0,
+    headers: {},
+    body: undefined,
+    writeHead(status, headers) { this.status = status; this.headers = headers; this.headersSent = true; },
+    end(body) { this.body = body; this.writableEnded = true; },
+  };
+}
+
+test('hub data: a miss reads upstream once, then fresh and stale hits are served from memory', async () => {
+  clearHubDataCache();
+  const up = await hubUpstream((n) => [200, JSON.stringify({ n })]);
+  try {
+    const route = { upstream: up.upstream, path: '/catalog?x=1', hub: 'data' };
+    const get = { method: 'GET' };
+    let clock = 1_000_000;
+    const now = () => clock;
+
+    const first = recorder();
+    await serveHubData(get, first, route, now);
+    assert.equal(first.status, 200);
+    assert.equal(first.headers['x-hub-cache'], 'miss');
+    assert.equal(JSON.parse(first.body).n, 1);
+
+    clock += 30_000;
+    const second = recorder();
+    await serveHubData(get, second, route, now);
+    assert.equal(second.headers['x-hub-cache'], 'fresh');
+    assert.equal(up.reads(), 1);
+
+    // Past the fresh window the old answer is served and one refresh runs.
+    clock += 60_000;
+    const third = recorder();
+    await serveHubData(get, third, route, now);
+    assert.equal(third.headers['x-hub-cache'], 'stale');
+    assert.equal(JSON.parse(third.body).n, 1);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(up.reads(), 2);
+
+    const head = recorder();
+    await serveHubData({ method: 'HEAD' }, head, route, () => Date.now());
+    assert.equal(head.body, undefined);
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
+test('hub data: concurrent misses share one upstream read', async () => {
+  clearHubDataCache();
+  const up = await hubUpstream(() => [200, '{"ok":true}']);
+  try {
+    const route = { upstream: up.upstream, path: '/floors?s=a', hub: 'data' };
+    const a = recorder();
+    const b = recorder();
+    await Promise.all([serveHubData({ method: 'GET' }, a, route), serveHubData({ method: 'GET' }, b, route)]);
+    assert.equal(a.status, 200);
+    assert.equal(b.status, 200);
+    assert.equal(up.reads(), 1);
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
+test('hub data: errors are passed on but never kept, and redirects are refused', async () => {
+  clearHubDataCache();
+  const up = await hubUpstream((n, req) => req.url === '/moved'
+    ? [302, '', { location: 'https://elsewhere.example/' }]
+    : [n === 1 ? 503 : 200, JSON.stringify({ n })]);
+  try {
+    const route = { upstream: up.upstream, path: '/market', hub: 'data' };
+    const failed = recorder();
+    await serveHubData({ method: 'GET' }, failed, route);
+    assert.equal(failed.status, 503);
+    assert.equal(failed.headers['cache-control'], 'no-store');
+    const retried = recorder();
+    await serveHubData({ method: 'GET' }, retried, route);
+    assert.equal(retried.status, 200);
+    assert.equal(retried.headers['x-hub-cache'], 'miss');
+    assert.equal(up.reads(), 2);
+
+    const moved = recorder();
+    await serveHubData({ method: 'GET' }, moved, { upstream: up.upstream, path: '/moved', hub: 'data' });
+    assert.equal(moved.status, 502);
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
+test('hub data: an unreachable upstream answers 502 without caching', async () => {
+  clearHubDataCache();
+  const route = { upstream: 'http://127.0.0.1:9', path: '/down', hub: 'data' };
+  const res = recorder();
+  await serveHubData({ method: 'GET' }, res, route);
+  assert.equal(res.status, 502);
+  assert.equal(res.headers['cache-control'], 'no-store');
+  clearHubDataCache();
+});
+
+test('hub media: alkane icons are read by their dashed id, and nothing else under idclub', () => {
+  const icon = routeFor('/hub-ext/idclub/alkanes/2-62083.webp', '/hub-ext/idclub/alkanes/2-62083.webp', false);
+  assert.equal(icon.hub, 'media');
+  assert.equal(icon.path, '/alkanes/2-62083.webp');
+  assert.equal(icon.upstream.hostname, 'cdn.idclub.io');
+  for (const bad of ['/hub-ext/idclub/alkanes/../x.png', '/hub-ext/idclub/other/1.png', '/hub-ext/idclub/alkanes/-1.png']) {
+    const route = routeFor(bad, bad, false);
+    assert.ok(!route || !route.upstream, bad);
   }
 });

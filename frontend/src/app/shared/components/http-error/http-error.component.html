@@ -1,4 +1,34 @@
-<div class="http-error">
-  <p><b><ng-content></ng-content></b></p>
-  <i class="small">({{ error | httpErrorMsg }})</i>
+<div class="http-error" role="alert" [class.missing]="kind !== 'failed'">
+  <span class="http-error-icon" aria-hidden="true">
+    @if (kind === 'failed') {
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>
+      </svg>
+    } @else {
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8.5 11h5"/>
+      </svg>
+    }
+  </span>
+  <p class="http-error-title" [hidden]="showMissingTitle"><ng-content></ng-content></p>
+  @if (showMissingTitle) {
+    <p class="http-error-title">{{ missingTitle }}</p>
+  }
+  @if (kind === 'failed') {
+    <p class="http-error-hint" i18n="http-error.hint">Check the link, or try again in a moment.</p>
+  } @else {
+    <p class="http-error-hint" i18n="http-error.hint-missing">Check the link. It may not exist yet, or may be on another network.</p>
+  }
+  <div class="http-error-actions">
+    @if (kind === 'missing') {
+      <a class="http-error-btn primary" routerLink="/" i18n="shared.go-home">Go home</a>
+    } @else {
+      <button type="button" class="http-error-btn primary" (click)="retry()" i18n="shared.try-again">Try again</button>
+      <a class="http-error-btn" routerLink="/" i18n="shared.go-home">Go home</a>
+    }
+  </div>
+  <details class="http-error-details" *ngIf="error">
+    <summary i18n="shared.details">Details</summary>
+    <span>{{ error | httpErrorMsg }}</span>
+  </details>
 </div>

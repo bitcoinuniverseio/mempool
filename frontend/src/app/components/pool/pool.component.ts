@@ -13,7 +13,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { StratumJob } from '@interfaces/websocket.interface';
 import { WebsocketService } from '@app/services/websocket.service';
 import { MiningService } from '@app/services/mining.service';
-import { chartChrome, chartDataZoomStyle, rampStops } from '@app/shared/chart-theme';
+import { chartChrome, chartDataZoomStyle } from '@app/shared/chart-theme';
 
 interface AccelerationTotal {
   cost: number,
@@ -185,10 +185,8 @@ export class PoolComponent implements OnInit {
     this.chartOptions = {
       title: title,
       animation: false,
-      color: [
-        new echarts.graphic.LinearGradient(0, 0, 0, 0.65, rampStops('scale')),
-        '#D81B60',
-      ],
+      // One colour per line, and the legend uses the same two.
+      color: [chartChrome().series[1], chartChrome().series[0]],
       grid: {
         right: this.right,
         left: this.left,
@@ -243,9 +241,6 @@ export class PoolComponent implements OnInit {
               color: chartChrome().label,
             },
             icon: 'roundRect',
-            itemStyle: {
-              color: chartChrome().series[3],
-            },
           },
           {
             name: $localize`:mining.pool-dominance:Pool Dominance`,
@@ -297,6 +292,12 @@ export class PoolComponent implements OnInit {
           lineStyle: {
             width: 2,
           },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: chartChrome().series[1] + '38' },
+              { offset: 1, color: chartChrome().series[1] + '00' },
+            ]),
+          },
         },
         {
           zlevel: 0,
@@ -308,6 +309,7 @@ export class PoolComponent implements OnInit {
           yAxisIndex: 1,
           lineStyle: {
             width: 2,
+            type: 'dashed',
           },
         }
       ],
@@ -319,9 +321,8 @@ export class PoolComponent implements OnInit {
         minSpan: 10,
         moveOnMouseMove: false,
       }, {
-        fillerColor: '#aaaaff15',
-        borderColor: chartChrome().markBorder,
         showDetail: false,
+        height: 22,
         show: true,
         type: 'slider',
         ...chartDataZoomStyle(),

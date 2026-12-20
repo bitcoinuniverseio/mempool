@@ -22,12 +22,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Covenant Proposal Comparison Matrix</h1>
-          <span class="badge bg-primary">Proposal reference comparison</span>
+          <h1 class="m-0">Compare covenant ideas</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Reference descriptions of Bitcoin covenant proposals across
-          expressiveness, computational weight, and consensus risk.
+          How the proposals compare.
         </p>
 
         <!-- Navigation Tabs -->
@@ -35,35 +33,35 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle"
         >
           <a class="nav-link" [routerLink]="'/labs/consensus' | relativeUrl"
-            >Consensus Proposals</a
+            >Proposals</a
           >
           <a
             class="nav-link active"
             [routerLink]="'/labs/consensus/compare' | relativeUrl"
-            >Compare Matrix</a
+            >Compare</a
           >
           <a class="nav-link" [routerLink]="'/labs/vaults' | relativeUrl"
-            >Vaults Overview</a
+            >Vaults</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/designer' | relativeUrl"
-            >Vault Designer</a
+            >Designer</a
           >
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/simulate' | relativeUrl"
-            >Covenant Simulator</a
+            >Simulator</a
           >
         </nav>
       </header>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading comparative analysis...</div>
+        <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="alert alert-danger my-3">
+      <div *ngIf="error" class="text-muted my-3" role="status">
         {{ error }}
       </div>
 
@@ -75,19 +73,19 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           class="table-responsive"
           tabindex="0"
           role="region"
-          aria-label="Covenant Proposal Comparison Matrix, scroll horizontally"
+          aria-label="Proposal comparison, scroll sideways"
           i18n-aria-label
         >
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
                 <th>Proposal</th>
-                <th>Covenant Classification</th>
+                <th>Type</th>
                 <th>Expressiveness</th>
-                <th>Security Surface</th>
+                <th>Risk</th>
                 <th>Opcodes</th>
-                <th>Activation Path</th>
-                <th class="text-end">Actions</th>
+                <th>Activation</th>
+                <th class="text-end"><span class="visually-hidden">Details</span></th>
               </tr>
             </thead>
             <tbody>
@@ -151,7 +149,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                     ]"
                     class="btn btn-sm btn-outline-primary"
                   >
-                    Inspect
+                    View
                   </a>
                 </td>
               </tr>
@@ -175,8 +173,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         border-radius: 0.375rem;
       }
       .nav-link.active {
-        background-color: var(--bs-primary, #f7931a);
-        color: #fff;
+        background-color: var(--u-brand);
+        color: var(--u-brand-contrast);
       }
     `,
   ],
@@ -201,7 +199,7 @@ export class ConsensusCompareComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: () => {
-          this.error = 'Proposal data is unavailable. Reload to try again.';
+          this.error = 'Not available right now.';
           this.loading = false;
           this.cd.markForCheck();
         },

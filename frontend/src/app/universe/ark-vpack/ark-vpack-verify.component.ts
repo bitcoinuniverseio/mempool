@@ -15,27 +15,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
-        <h1>Verify V-PACK Public Anchor</h1>
-        <p class="text-muted">Read current anchor output evidence from the owned Bitcoin source and optionally compare a public descriptor commitment.</p>
+        <h1>Check an Ark backup</h1>
+        <p class="text-muted">Check whether an Ark anchor output is still on chain.</p>
         <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/ark/vpack/verify' | relativeUrl">Verify Anchor</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Translate Dialect</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Encrypted Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Unilateral Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit Simulator</a>
-          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">ASP Registry</a>
+          <a class="nav-link active" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
+          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
+          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
+          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
+          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
         </nav>
       </header>
 
       <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Anchor Outpoint Verification</h5>
+        <h5 class="mb-3">Anchor output</h5>
         <label for="ark-anchor">Anchor outpoint</label>
         <input id="ark-anchor" type="text" class="form-control font-monospace mb-3" placeholder="txid:vout" [(ngModel)]="outpoint" (ngModelChange)="invalidate()">
-        <label for="ark-descriptor">Expected public descriptor (optional)</label>
+        <label for="ark-descriptor">Expected descriptor (optional)</label>
         <textarea id="ark-descriptor" class="form-control font-monospace mb-3" [(ngModel)]="descriptor" (ngModelChange)="invalidate()" placeholder="tr(public-key,...) or wsh(...)"></textarea>
-        <button class="btn btn-primary" [disabled]="loading || !outpoint.trim()" (click)="verify()">{{ loading ? 'Reading owned source…' : 'Check On-Chain Status' }}</button>
-        <div *ngIf="error" class="alert alert-danger mt-3" role="alert">{{ error }}</div>
+        <button class="btn btn-primary" [disabled]="loading || !outpoint.trim()" (click)="verify()">{{ loading ? 'Checking…' : 'Check on chain' }}</button>
+        <div *ngIf="error" class="text-muted mt-3" role="alert">{{ error }}</div>
         <section *ngIf="result" class="mt-3" aria-live="polite">
           <h6>Observed output: {{ result.spend_status }}</h6>
           <p>Confirmed on-chain: {{ result.exists_onchain === null ? 'Unknown' : result.exists_onchain ? 'Yes' : 'No' }} · Confirmations: {{ result.confirmations ?? 'Unknown' }}</p>
@@ -82,12 +82,12 @@ export class ArkVpackVerifyComponent implements OnDestroy {
       if (!current()) { return; }
       if (result?.source?.network !== network || result?.anchor_outpoint?.toLowerCase() !== outpoint.toLowerCase() || !/^[0-9a-f]{64}$/.test(result?.source?.block_hash || '') || !['unspent', 'spent', 'unknown', 'invalid-output'].includes(result.spend_status)
         || !Array.isArray(result.errors) || typeof result.verification_scope !== 'string') {
-        this.error = 'The anchor source returned invalid evidence.';
+        this.error = 'Not available right now.';
       } else { this.result = result; }
       this.loading = false; this.cd.markForCheck();
     }, error: response => {
       if (!current()) { return; }
-      this.error = response.error?.error || 'The owned anchor source is unavailable.';
+      this.error = 'Not available right now.';
       this.loading = false; this.cd.markForCheck();
     } });
   }

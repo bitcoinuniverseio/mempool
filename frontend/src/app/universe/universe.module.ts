@@ -5,6 +5,7 @@ import { UniverseRoutingModule } from '@app/universe/universe-routing.module';
 import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { ProtocolDirectoryComponent } from '@app/universe/protocol-directory/protocol-directory.component';
 import { ProtocolDetailComponent } from '@app/universe/protocol-detail/protocol-detail.component';
+import { ProtocolShowcaseComponent } from '@app/universe/hub/protocol-showcase.component';
 
 @NgModule({
   declarations: [
@@ -16,6 +17,7 @@ import { ProtocolDetailComponent } from '@app/universe/protocol-detail/protocol-
     SharedModule,
     UniverseRoutingModule,
     UniverseSharedModule,
+    ProtocolShowcaseComponent,
   ],
   exports: [
     UniverseSharedModule,

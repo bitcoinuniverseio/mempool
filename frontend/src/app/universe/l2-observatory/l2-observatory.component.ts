@@ -40,7 +40,7 @@ export class L2ObservatoryComponent implements OnInit, OnDestroy {
     @Optional() private networkState: StateService = null,
     @Optional() private route: ActivatedRoute = null,
   ) {
-    this.seo.setTitle('BitVM & Bitcoin L2 Bridge Observatory');
+    this.seo.setTitle('Bitcoin bridges');
   }
 
   ngOnInit(): void {

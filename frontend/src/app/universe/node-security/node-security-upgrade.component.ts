@@ -23,11 +23,10 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   template: ` <div class="container-xl py-4">
-    <h1>Fleet Upgrade Readiness Assessment</h1>
-    <a [routerLink]="'/node/security' | relativeUrl">Node security overview</a>
+    <h1>Node upgrade check</h1>
+    <a [routerLink]="'/node/security' | relativeUrl">Node security</a>
     <p>
-      A plan requires the owned fleet inventory, release compatibility and
-      configuration evidence. No upgrade is executed here.
+      Plan a node upgrade. Nothing is changed on your node.
     </p>
     <form (ngSubmit)="generatePlan()">
       <label for="upgrade-from">Current version</label
@@ -55,37 +54,37 @@ import {
         [disabled]="generating || !fromVersion.trim() || !targetVersion.trim()"
       >
         {{
-          generating ? 'Reading fleet evidence…' : 'Request upgrade assessment'
+          generating ? 'Loading…' : 'Check'
         }}
       </button>
     </form>
-    <p *ngIf="loadError" role="alert" class="alert alert-warning mt-3">
+    <p *ngIf="loadError" role="status" class="text-muted mt-3">
       {{ loadError }}
     </p>
     <section *ngIf="plan">
-      <h2>Upgrade plan {{ plan.plan_id }}</h2>
+      <h2>Upgrade plan</h2>
       <p>
         {{ plan.target_software }} · {{ plan.from_version }} to
         {{ plan.target_version }} · {{ plan.nodes_count }} nodes
       </p>
-      <h3>Required intermediate versions</h3>
+      <h3>Versions in between</h3>
       <p>
-        {{ plan.intermediate_versions_required.join(', ') || 'None reported' }}
+        {{ plan.intermediate_versions_required.join(', ') || 'None' }}
       </p>
-      <h3>Configuration changes</h3>
+      <h3>Setting changes</h3>
       <p *ngFor="let c of plan.configuration_changes_required">
         {{ c.option }} · {{ c.action }} · {{ c.notes }}
       </p>
-      <h3>Canary stages</h3>
+      <h3>Stages</h3>
       <ol>
         <li *ngFor="let s of plan.canary_stages">
-          Stage {{ s.stage_number }}: {{ s.node_ids.join(', ') }} · verify for
+          Stage {{ s.stage_number }}: {{ s.node_ids.join(', ') }} · wait
           {{ s.verification_wait_minutes }} minutes
         </li>
       </ol>
-      <p>Rollback boundary: {{ plan.rollback_boundary }}</p>
+      <p>Rollback point: {{ plan.rollback_boundary }}</p>
       <p>Estimated downtime: {{ plan.estimated_downtime_seconds }} seconds</p>
-      <p>This assessment is not an executed or verified fleet upgrade.</p>
+      <p>This is a plan. Nothing was changed.</p>
     </section>
   </div>`,
 })
@@ -122,7 +121,7 @@ export class NodeSecurityUpgradeComponent implements OnInit, OnDestroy {
       target_version.length > 128
     ) {
       this.loadError =
-        'Enter both release versions, at most 128 characters each.';
+        'Enter both versions (up to 128 characters).';
       return;
     }
     this.generating = true;

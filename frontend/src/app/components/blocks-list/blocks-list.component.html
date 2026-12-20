@@ -14,8 +14,8 @@
       <tr role="row">
         <th role="columnheader" class="height text-left" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}" i18n="latest-blocks.height">Height</th>
         <th role="columnheader" *ngIf="isMempoolModule" class="pool text-left" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}" i18n="mining.pool-name"
-          i18n-ngbTooltip="mining.pool-name" ngbTooltip="Pool" placement="bottom" #miningpool [disableTooltip]="!isEllipsisActive(miningpool)">Pool</th>
-        <th role="columnheader" class="timestamp" i18n="latest-blocks.timestamp" *ngIf="!widget" [class]="isMempoolModule ? '' : 'legacy'">Timestamp</th>
+          i18n-ngbTooltip="mining.pool-name" ngbTooltip="Mined by" placement="bottom" #miningpool [disableTooltip]="!isEllipsisActive(miningpool)">Mined by</th>
+        <th role="columnheader" class="timestamp" i18n="latest-blocks.timestamp" *ngIf="!widget" [class]="isMempoolModule ? '' : 'legacy'">Mined</th>
         <th role="columnheader" *ngIf="auditAvailable" class="health text-right" i18n="latest-blocks.health" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}"
           i18n-ngbTooltip="latest-blocks.health" ngbTooltip="Health" placement="bottom" #health [disableTooltip]="!isEllipsisActive(health)">Health</th>
         <th role="columnheader" *ngIf="isMempoolModule" class="reward text-right" i18n="latest-blocks.reward" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}"
@@ -23,8 +23,8 @@
         <th role="columnheader" *ngIf="isMempoolModule && !auditAvailable || isMempoolModule && !widget" class="fees text-right" i18n="latest-blocks.fees" [class]="isMempoolModule ? '' : 'legacy'">Fees</th>
         <th role="columnheader" *ngIf="auditAvailable && !widget" class="fee-delta" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}"></th>
         <th role="columnheader" *ngIf="isMempoolModule" class="txs text-right" i18n="dashboard.txs" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}"
-          i18n-ngbTooltip="dashboard.txs" ngbTooltip="TXs" placement="bottom" #txs [disableTooltip]="!isEllipsisActive(txs)">TXs</th>
-        <th role="columnheader" *ngIf="!isMempoolModule" class="txs text-right" i18n="dashboard.txs" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}">Transactions</th>
+          i18n-ngbTooltip="dashboard.txs" ngbTooltip="Payments" placement="bottom" #txs [disableTooltip]="!isEllipsisActive(txs)">Payments</th>
+        <th role="columnheader" *ngIf="!isMempoolModule" class="txs text-right" i18n="dashboard.txs" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}">Payments</th>
         <th role="columnheader" class="size" i18n="latest-blocks.size" *ngIf="!widget" [class]="isMempoolModule ? '' : 'legacy'">Size</th>
       </tr>
       </thead>
@@ -49,8 +49,9 @@
               <span *ngIf="!widget" class="tooltiptext badge badge-secondary scriptmessage">{{ block.extras.coinbaseRaw | hex2ascii }}</span>
             </div>
           </td>
-          <td role="cell" i18n-data-label="latest-blocks.timestamp" data-label="Timestamp" class="timestamp" *ngIf="!widget" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}">
-            <app-timestamp [customFormat]="'yyyy-MM-dd HH:mm:ss'" [unixTime]="block.timestamp" [hideTimeSince]="true"></app-timestamp>
+          <td role="cell" i18n-data-label="latest-blocks.timestamp" data-label="Timestamp" class="timestamp" *ngIf="!widget" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}" [title]="block.timestamp * 1000 | date:'yyyy-MM-dd HH:mm'">
+            <app-timestamp class="ts-full" [customFormat]="'yyyy-MM-dd HH:mm:ss'" [unixTime]="block.timestamp" [hideTimeSince]="true"></app-timestamp>
+            <span class="ts-ago"><app-time kind="since" [time]="block.timestamp" [fastRender]="true"></app-time></span>
           </td>
           <td role="cell" i18n-data-label="latest-blocks.health" data-label="Health" *ngIf="auditAvailable" class="health text-right" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}">
             <a
@@ -78,7 +79,7 @@
             </span>
           </td>
           <td role="cell" i18n-data-label="dashboard.txs" data-label="Transactions" class="txs text-right" [ngClass]="{'widget': widget, 'legacy': !isMempoolModule}">
-            {{ block.tx_count | number }}
+            {{ block.tx_count | number }}<span class="phone-unit" i18n="universe.blocks.txs-unit"> txs</span>
           </td>
           <td role="cell" i18n-data-label="latest-blocks.size" data-label="Size" class="size" *ngIf="!widget" [class]="isMempoolModule ? '' : 'legacy'">
             <div class="progress" role="progressbar" i18n-aria-label="blocks.block-size|Block size" aria-label="Block size">

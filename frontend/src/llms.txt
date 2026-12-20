@@ -1,0 +1,36 @@
+# Universe Explorer
+
+> First-party, read-only multi-chain block, mempool, and asset-protocol explorer for Bitcoin, Dogecoin, and Zcash. No keys, no accounts, no trackers, no in-app LLM inference.
+
+## Agent and API Entry Points
+
+- [Agent Guide (Markdown)](https://explorer.bitcoinuniverse.io/AGENTS.md): Capabilities, evidence rules, error semantics, and read-only endpoints.
+- [Agents Hub (Web)](https://explorer.bitcoinuniverse.io/agents): Interactive quickstart for AI agents and MCP clients.
+- [OpenAPI 3.1 Specification](https://explorer.bitcoinuniverse.io/openapi.json): Machine-readable schema for core public read endpoints.
+- [REST API Documentation](https://explorer.bitcoinuniverse.io/docs/api/rest): Full endpoint reference and cURL examples.
+- [Data Studio and MCP Playground](https://explorer.bitcoinuniverse.io/data): Interactive dataset queries, SSE snapshots, and read-only MCP JSON-RPC tools.
+
+## Live Capability and Freshness Endpoints
+
+- `GET https://explorer.bitcoinuniverse.io/api/v1/capabilities`: Live feature and address-index readiness (`universe-explorer-capabilities-v1`).
+- `GET https://explorer.bitcoinuniverse.io/api/v1/chains`: Live Bitcoin, Dogecoin, and Zcash chain status (`universe-chain-capability-v1`).
+- `GET https://explorer.bitcoinuniverse.io/api/v1/universe/protocols`: Protocol roster and declared read operations (`universe-explorer-protocol-manifest-v1`).
+- `GET https://explorer.bitcoinuniverse.io/api/v1/universe/sources`: Live authority checkpoints, lag, and status.
+- `GET https://explorer.bitcoinuniverse.io/api/v1/backend-info`: Bitcoin Core sync checkpoint and release commit.
+
+## Core Read Endpoints
+
+- Fees and mempool: `/api/v1/fees/recommended`, `/api/v1/fees/mempool-blocks`, `/api/mempool`, `/api/mempool/recent`
+- Blocks and transactions: `/api/v1/blocks`, `/api/block/:hash`, `/api/tx/:txid`, `/api/address/:address`, `/api/address/:address/utxo`
+- Asset evidence: `/api/v1/universe/transactions/:txid`, `/api/v1/universe/outpoints/:txid/:vout`, `/api/v1/universe/inscriptions/:id`, `/api/v1/universe/runes/:nameOrId`, `/api/v1/universe/sats/:sat`
+- Multi-chain: `/api/v1/dogecoin/{status,mempool,block/:hash,tx/:txid,address/:address}`, `/api/v1/zcash/{status,mempool,block/:hash,tx/:txid,address/:address}`
+- Quantum / PQSB-SegWit (Bitcoin mainnet, read-only): `/api/v1/intelligence/quantum/pqsb`, `/api/v1/intelligence/quantum/pqsb/tx/:txid`, `/api/v1/intelligence/quantum/pqsb/health` (UI: `https://explorer.bitcoinuniverse.io/intelligence/quantum/pqsb`)
+- Read-only MCP JSON-RPC: `POST /api/v1/data/mcp/rpc` (`data_catalog`, `data_query`)
+- Live streams: `wss://explorer.bitcoinuniverse.io/api/v1/ws`, `wss://explorer.bitcoinuniverse.io/api/v1/universe/ws`, `GET /api/v1/data/live/snapshots`
+
+## Evidence and Precision Rules
+
+- Always check `/api/v1/chains` and `/api/v1/universe/sources` before interpreting empty responses.
+- Amounts on Universe endpoints are decimal strings; preserve exact precision without floating-point conversion.
+- Zcash display is transparent-only; shielded senders, recipients, and amounts are never inferred.
+- Public endpoints are rate-limited; back off on HTTP 429 and treat HTTP 503 as unavailable rather than empty.

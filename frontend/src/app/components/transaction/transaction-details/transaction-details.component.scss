@@ -193,7 +193,10 @@
 // A bare Bootstrap badge with an inline colour, which lost to the badge
 // rules the bundle already carried and printed near-white on a light row.
 .badge.pool-credit {
+  align-items: center;
   background-color: transparent;
+  display: inline-flex;
+  min-height: 24px;
   color: var(--u-text-primary);
   font-size: var(--u-text-sm);
   font-weight: var(--u-weight-medium);

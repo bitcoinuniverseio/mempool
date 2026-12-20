@@ -11,17 +11,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   selector: 'app-block-propagation-live', standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-  <div class="container-xl py-4"><h1 class="h2 mb-3">Live Block Announcement Stream</h1><nav class="nav nav-pills flex-wrap gap-2 mb-4">
+  <div class="container-xl py-4"><h1 class="h2 mb-3">New blocks, live</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Block relay pages">
 <a class="nav-link" [routerLink]="'/network/blocks' | relativeUrl">Overview</a>
-<a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live Propagation</a>
-<a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact Blocks</a>
-<a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Fork Races</a>
-<a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Stale Tips</a>
-<a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">FIBRE</a></nav>
-  <p class="text-muted">Observations reported by the configured source; this page does not independently validate sensor coverage or chain consensus.</p>
-  <div *ngIf="loading" role="status" aria-busy="true">Loading propagation evidence...</div>
-  <div *ngIf="loadError" class="alert alert-warning" role="alert">{{ loadError }}</div>
-  <p>The live operation requires the owned propagation sensor fleet. This page requests its current source status; it does not establish a live stream or an active probe count.</p><p>INV/CMPCTBLOCK events, first-seen sensors, timing thresholds, missing transactions and FIBRE observations remain unavailable until a telemetry source contract is connected.</p></div>
+<a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live</a>
+<a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact</a>
+<a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Races</a>
+<a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Orphans</a>
+<a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">Fast relay</a></nav>
+  
+  <div *ngIf="loading" role="status" aria-busy="true">Loading…</div>
+  <div *ngIf="loadError" class="text-muted" role="status">{{ loadError }}</div>
+</div>
   `
 })
 export class BlockPropagationLiveComponent implements OnInit, OnDestroy {
