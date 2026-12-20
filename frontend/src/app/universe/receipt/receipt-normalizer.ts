@@ -555,7 +555,7 @@ export function normalizeTransferReceipt(
     : [];
 
   const seenOutputVouts = new Set<number>();
-  const outputs: OutpointVerdictDocument[] = raw.outputs.map((rawOut, idx) => {
+  const outputs: OutpointVerdictDocument[] = raw.outputs.map((rawOut, idx): OutpointVerdictDocument => {
     if (!isRecord(rawOut)) {
       throw new Error(`Malformed transfer receipt output at index ${idx}.`);
     }
