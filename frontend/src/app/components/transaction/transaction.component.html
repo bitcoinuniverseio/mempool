@@ -165,6 +165,9 @@
       </details>
     </section>
 
+    <!-- Artwork, token operations and runestone decoded from this transaction -->
+    <app-tx-art *ngIf="txId" [txid]="txId" [revision]="tx?.status?.block_hash || (tx?.status?.confirmed ? 'confirmed' : 'unconfirmed')"></app-tx-art>
+
     <!-- Universe protocol asset flow -->
     <app-universe-transaction-assets *ngIf="txId" [txid]="txId" chain="bitcoin"
       [statusRevision]="tx?.status?.block_hash || tx?.status?.confirmed || null"></app-universe-transaction-assets>

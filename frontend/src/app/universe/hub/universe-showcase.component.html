@@ -89,6 +89,11 @@
     </ng-template>
   </section>
 
+  <!-- Fresh on chain: decoded from our own node -->
+  <div class="block">
+    <app-art-wall></app-art-wall>
+  </div>
+
   <!-- Tokens -->
   <section class="block" aria-labelledby="sc-tokens" *ngIf="tokens$ | async as tokens">
     <div class="hub-head">

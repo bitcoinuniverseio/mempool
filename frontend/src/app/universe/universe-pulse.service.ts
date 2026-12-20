@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy, Optional } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subscription, firstValueFrom, timer } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription, catchError, firstValueFrom, forkJoin, of, timeout, timer } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { UniverseApiService, UNIVERSE_TRANSACTION_BATCH_LIMIT } from '@app/universe/universe-api.service';
 import {
@@ -8,6 +8,7 @@ import {
   ExplorerTransactionAssetFlow,
   TransactionBatchItem,
 } from '@app/universe/universe.types';
+import { BaseTransactionLike, detectProtocols } from '@app/universe/pulse-detect';
 
 /**
  * Live protocol activity in the mempool.
@@ -38,6 +39,9 @@ const POLL_INTERVAL_MS = 2500;
  * page counted nothing at all. Small batches answer, and keep the feed moving.
  */
 export const PULSE_BATCH_LIMIT = 3;
+/** Transactions read per tick from our own node when the fast lane is on. */
+export const PULSE_BASE_BATCH = 8;
+const BASE_TIMEOUT_MS = 8000;
 const MAXIMUM_QUEUE = 400;
 const MAXIMUM_RECENT = 40;
 /** Ceiling on resolutions per page visit, so a long session cannot drift into unbounded work. */
@@ -51,6 +55,8 @@ export interface PulseEvent {
   readonly actions: readonly ExplorerAssetAction[];
   readonly status: ExplorerTransactionAssetFlow['status'];
   readonly seenAt: number;
+  /** What the script markers show, when the asset authority has not described the actions yet. */
+  readonly hint?: string;
 }
 
 /**
@@ -116,6 +122,9 @@ export class UniversePulseService implements OnDestroy {
   private generation = 0;
   private sampledNetwork: string | undefined;
   private paused = false;
+  /** Detected transactions waiting for the asset authority to describe their actions. */
+  private enrichQueue: string[] = [];
+  private enrichInFlight = false;
 
   constructor(
     private stateService: StateService,
@@ -190,6 +199,8 @@ export class UniversePulseService implements OnDestroy {
     this.queue = [];
     this.seen = new Set();
     this.inFlight = false;
+    this.enrichQueue = [];
+    this.enrichInFlight = false;
     this.consecutiveFailures = 0;
     this.tabHidden = false;
     this.sampledNetwork = undefined;
@@ -207,6 +218,8 @@ export class UniversePulseService implements OnDestroy {
     this.queue = [];
     this.seen = new Set();
     this.inFlight = false;
+    this.enrichQueue = [];
+    this.enrichInFlight = false;
     this.consecutiveFailures = 0;
     this.stateSubject.next({ ...EMPTY_STATE, startedAt: Date.now() });
 
@@ -276,6 +289,10 @@ export class UniversePulseService implements OnDestroy {
       return;
     }
 
+    if (this.http) {
+      return this.drainBase();
+    }
+
     const generation = this.generation;
     const batch = this.queue.splice(0, Math.min(PULSE_BATCH_LIMIT, UNIVERSE_TRANSACTION_BATCH_LIMIT));
     this.inFlight = true;
@@ -291,6 +308,133 @@ export class UniversePulseService implements OnDestroy {
         this.inFlight = false;
       }
     }
+  }
+
+  /**
+   * Fast lane: read each transaction from our own node and detect protocols
+   * from its scripts. Every transaction read counts toward the denominator.
+   * Detected ones then go to the asset authority, one small batch at a time,
+   * which fills in the actions when it answers.
+   */
+  private async drainBase(): Promise<void> {
+    const http = this.http as HttpClient;
+    const generation = this.generation;
+    const prefix = this.sampledNetwork ? '/' + this.sampledNetwork : '';
+    const batch = this.queue.splice(0, PULSE_BASE_BATCH);
+    this.inFlight = true;
+    try {
+      const reads = batch.map((txid) => http.get<BaseTransactionLike>(`${prefix}/api/tx/${txid}`).pipe(
+        timeout(BASE_TIMEOUT_MS),
+        catchError(() => of(null)),
+      ));
+      const transactions = await firstValueFrom(forkJoin(reads));
+      if (generation !== this.generation || this.paused) {return;}
+      const read = transactions.filter((tx): tx is BaseTransactionLike => !!tx && typeof tx.txid === 'string');
+      if (!read.length) {
+        this.noteFailure(false);
+        return;
+      }
+      this.applyDetected(read);
+    } finally {
+      if (generation === this.generation) {
+        this.inFlight = false;
+      }
+    }
+    void this.enrich();
+  }
+
+  private applyDetected(transactions: readonly BaseTransactionLike[]): void {
+    this.consecutiveFailures = 0;
+    const previous = this.stateSubject.value;
+    const protocolCounts = new Map(previous.protocolCounts);
+    const recent = [...previous.recent];
+    let checked = previous.checked;
+    let withAssets = previous.withAssets;
+    const now = Date.now();
+
+    for (const tx of transactions) {
+      checked += 1;
+      const detected = detectProtocols(tx);
+      if (!detected.protocolIds.length) {continue;}
+      withAssets += 1;
+      for (const protocolId of detected.protocolIds) {
+        protocolCounts.set(protocolId, (protocolCounts.get(protocolId) ?? 0) + 1);
+      }
+      recent.unshift({
+        txid: tx.txid as string,
+        protocolIds: detected.protocolIds,
+        actions: [],
+        status: tx.status?.confirmed ? 'confirmed' : 'mempool-candidate',
+        seenAt: now,
+        hint: detected.hint,
+      });
+      this.enrichQueue.push(tx.txid as string);
+    }
+    // Only the newest detected transactions are worth the authority's time.
+    if (this.enrichQueue.length > MAXIMUM_RECENT) {
+      this.enrichQueue.splice(0, this.enrichQueue.length - MAXIMUM_RECENT);
+    }
+
+    this.stateSubject.next({
+      checked,
+      withAssets,
+      protocolCounts,
+      recent: recent.slice(0, MAXIMUM_RECENT),
+      observation: 'observed',
+      lastSampleAt: now,
+      startedAt: previous.startedAt || now,
+      ceilingReached: previous.ceilingReached,
+    });
+  }
+
+  /**
+   * Slow lane: asks the asset authority about detected transactions. Its
+   * answer only adds detail (actions, status, protocols the scripts could
+   * not show); its silence never changes the tally.
+   */
+  private async enrich(): Promise<void> {
+    if (this.enrichInFlight || !this.enrichQueue.length || this.paused || this.tabHidden) {return;}
+    const generation = this.generation;
+    const batch = this.enrichQueue.splice(-PULSE_BATCH_LIMIT);
+    this.enrichInFlight = true;
+    try {
+      const response = await firstValueFrom(this.api.getTransactionFlows$(batch));
+      if (generation !== this.generation) {return;}
+      this.mergeEnrichment(response?.results ?? []);
+    } catch {
+      // The authority is optional here; detected events stay as they are.
+    } finally {
+      if (generation === this.generation) {
+        this.enrichInFlight = false;
+      }
+    }
+  }
+
+  private mergeEnrichment(results: readonly TransactionBatchItem[]): void {
+    const resolved = new Map(results.filter((item) => item.status === 'ok' && !!item.flow).map((item) => [item.txid, item.flow]));
+    if (!resolved.size) {return;}
+    const previous = this.stateSubject.value;
+    const protocolCounts = new Map(previous.protocolCounts);
+    let changed = false;
+    const recent = previous.recent.map((event) => {
+      const flow = resolved.get(event.txid);
+      if (!flow) {return event;}
+      changed = true;
+      const merged = new Set(event.protocolIds);
+      for (const protocolId of protocolIdsOf(flow)) {
+        if (merged.has(protocolId)) {continue;}
+        merged.add(protocolId);
+        protocolCounts.set(protocolId, (protocolCounts.get(protocolId) ?? 0) + 1);
+      }
+      return {
+        ...event,
+        protocolIds: [...merged].sort(),
+        actions: flow.actions?.length ? flow.actions : event.actions,
+        status: flow.status || event.status,
+      };
+    });
+    if (!changed) {return;}
+    this.stateSubject.next({ ...previous, protocolCounts, recent });
   }
 
   /**

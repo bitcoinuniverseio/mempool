@@ -7,6 +7,7 @@ import { SharedModule } from '@app/shared/shared.module';
 import { TxBowtieModule } from '@components/tx-bowtie-graph/tx-bowtie.module';
 import { TransactionExtrasModule } from '@components/transaction/transaction-extras.module';
 import { GraphsModule } from '@app/graphs/graphs.module';
+import { TxArtComponent } from '@app/universe/art/tx-art.component';
 import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { AssetInventoryComponent } from '@app/universe/asset-inventory/asset-inventory.component';
 import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
@@ -56,6 +57,7 @@ export class TransactionRoutingModule { }
     AssetInventoryComponent,
     BookmarkButtonComponent,
     TxExplainerComponent,
+    TxArtComponent,
     TxBowtieModule,
     TransactionExtrasModule,
   ],

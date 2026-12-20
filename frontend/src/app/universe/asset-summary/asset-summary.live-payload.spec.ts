@@ -131,24 +131,22 @@ describe('the panel rendering the live production payload', () => {
     return view;
   }
 
-  it('says partial and nothing found so far, never that there are none', () => {
-    const text = render().nativeElement.textContent as string;
-    expect(text).toContain('Partial');
-    expect(text).toContain('0 assets found so far');
-    // The distinction the whole feature rests on: unknown is not empty.
+  // Most transactions carry no assets, so the page hides the panel when the
+  // answer is partial and nothing was found. Hiding it must never be replaced
+  // by a claim that the transaction has no assets.
+  it('hides the panel when nothing was found, and never says there are none', () => {
+    const element = render().nativeElement as HTMLElement;
+    const text = element.textContent as string;
+    expect(element.querySelector('section.universe-transaction-assets')).toBeNull();
     expect(text).not.toContain('No supported assets');
     expect(text).not.toContain('reports no supported assets');
   });
 
-  it('states every unread protocol as a limit rather than as waiting', () => {
+  it('offers no retry and no waiting message for limits a retry cannot clear', () => {
     const element = render().nativeElement as HTMLElement;
     const text = element.textContent as string;
-    expect(text).toContain('Coverage details for 31 of 31 sources');
-    expect(text).toContain('No source set up');
-    expect(text).toContain('No source reads this protocol per transaction');
     expect(text).not.toContain('Waiting on');
-    // Nothing here could clear on a retry, so no retry is offered.
-    expect(element.querySelector('.summary-coverage .summary-retry')).toBeNull();
+    expect(element.querySelector('.summary-retry')).toBeNull();
   });
 
   it('renders no asset table and no fabricated row', () => {

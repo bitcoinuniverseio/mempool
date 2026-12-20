@@ -452,7 +452,15 @@ export class ProtocolDirectoryComponent implements OnInit {
       return [];
     }
     if (this.statusFilter === 'all') {
-      return this.liveFirst(vm.groups, vm.sourcesByAuthority ?? null);
+      // Everything readable now leads in one group; each family below keeps
+      // only what is still to come, so nothing shows twice.
+      const sources = vm.sourcesByAuthority ?? null;
+      const ordered = this.liveFirst(vm.groups, sources);
+      const live = ordered.flatMap((group) => group.protocols.filter((protocol) => this.isLive(protocol, sources)));
+      const rest = ordered
+        .map((group) => ({ ...group, protocols: group.protocols.filter((protocol) => !this.isLive(protocol, sources)) }))
+        .filter((group) => group.protocols.length > 0);
+      return live.length ? [{ family: 'live', label: 'Live now', protocols: live }, ...rest] : ordered;
     }
     return this.liveFirst(vm.groups, vm.sourcesByAuthority ?? null)
       .map((group) => ({

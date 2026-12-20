@@ -697,6 +697,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
 
           this.tx = tx;
           this.setFeatures();
+          this.setFlowEnabled();
           this.isCached = false;
           if (tx.fee === undefined) {
             this.tx.fee = 0;
@@ -1161,7 +1162,10 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   setFlowEnabled() {
-    this.flowEnabled = (this.overrideFlowPreference != null ? this.overrideFlowPreference : !this.hideFlow);
+    // New coins go to one or two outputs: the diagram adds nothing, so it
+    // stays folded unless someone asks for it.
+    const coinbase = !!this.tx?.vin?.some(v => v.is_coinbase);
+    this.flowEnabled = (this.overrideFlowPreference != null ? this.overrideFlowPreference : !this.hideFlow && !coinbase);
   }
 
   expandGraph() {
