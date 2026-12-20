@@ -203,6 +203,30 @@ describe('TransactionAssetsComponent request lifecycle', () => {
     expect(last.model).toBeUndefined();
   });
 
+  it('keeps the panel visible with retryable partial evidence on HTTP 503 while hiding config-disabled deployments (§15)', () => {
+    const http503 = componentWith(() => throwError(() => new HttpErrorResponse({ status: 503 })));
+    http503.ngOnChanges(txidChange());
+    const states = collect(http503);
+    const last = states[states.length - 1];
+    expect(last.kind).toBe('unconfigured');
+    expect(last.disabledByConfig).toBeUndefined();
+    expect(http503.showPanel(last)).toBe(true);
+
+    const disabledApi = {
+      assetReadsEnabled: () => false,
+      getTransactionAssets$: () => of(summary()),
+      getProtocols$: () => of({ protocols: PROTOCOLS }),
+    } as never;
+    const disabledComponent = new TransactionAssetsComponent(disabledApi);
+    disabledComponent.txid = TXID;
+    disabledComponent.ngOnChanges(txidChange());
+    const disabledStates = collect(disabledComponent);
+    const disabledLast = disabledStates[disabledStates.length - 1];
+    expect(disabledLast.kind).toBe('unconfigured');
+    expect(disabledLast.disabledByConfig).toBe(true);
+    expect(disabledComponent.showPanel(disabledLast)).toBe(false);
+  });
+
   it('re-requests exactly once per explicit retry', () => {
     let calls = 0;
     const component = componentWith(() => {

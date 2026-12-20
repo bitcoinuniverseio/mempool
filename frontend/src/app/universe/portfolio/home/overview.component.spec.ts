@@ -75,4 +75,25 @@ describe('overview local-only valuation disclosure', () => {
     expect(labels.some(l => l.startsWith('DOGE '))).toBe(true);
     expect(labels.some(l => l.startsWith('ZEC '))).toBe(true);
   });
+
+  it('shows explicit Unknown instead of 0 USD when sources are incomplete and holdings are empty (§15)', () => {
+    const portfolio = emptyPortfolio('genesis', 'Genesis watch', '2026-12-20');
+    const { component, data } = fixture({ ...portfolio, accounts: [{
+      id: 'genesis-1', name: 'Genesis', kind: 'address', chain: 'bitcoin', network: 'mainnet', tags: [], createdAt: '2026-12-20',
+    }] });
+    data.update(current => ({
+      ...current,
+      aggregation: {
+        ...current.aggregation!,
+        state: 'partial',
+        pricedTotal: '0',
+        holdings: [],
+        unknownValueBucket: 'present',
+      } as AggregationResult,
+    }));
+    expect(component.isIncompleteEmpty()).toBe(true);
+    expect(component.pricedTotalLabel()).toBe('Unknown');
+    expect(component.quote()).toBe('');
+    expect(component.coverageLabel()).toContain('incomplete');
+  });
 });

@@ -54,6 +54,9 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
             <span class="coverage" i18n="@@universe.portfolio.overview.coverage">
               {{ coverageLabel() }}
             </span>
+            @if (!localOnly() && isIncompleteEmpty()) {
+              <button type="button" class="retry-btn" (click)="retry()" i18n="@@universe.portfolio.overview.retry">Retry</button>
+            }
           </p>
         </div>
         <dl class="hero-stats">
@@ -173,7 +176,8 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
       .hero-value { margin: 0; font-size: 34px; font-variant-numeric: tabular-nums; }
       .hero-value .quote { font-size: 14px; margin-left: 6px; color: var(--u-fg-soft, inherit); }
       .masked { letter-spacing: 2px; }
-      .hero-sub { display: flex; gap: 10px; align-items: center; margin: 8px 0 0; }
+      .hero-sub { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0 0; }
+      .retry-btn { min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--u-separator, currentColor); background: var(--u-brand); color: var(--u-brand-contrast); cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; }
       .local-state { font-size: 12px; white-space: nowrap; }
       .hero-stats { display: grid; grid-template-columns: repeat(2, auto); gap: 8px 28px; margin: 0; align-content: center; }
       .hero-stats dt { font-size: 11.5px; color: var(--u-fg-soft, inherit); }
@@ -202,7 +206,8 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
   ],
 })
 export class OverviewComponent {
-  readonly data = inject(PortfolioDataService).state;
+  private readonly dataService = inject(PortfolioDataService);
+  readonly data = this.dataService.state;
   readonly store = inject(PortfoliosStore);
   readonly session = inject(PortfolioSessionService);
   readonly portfolioId = input<string>('');
@@ -214,15 +219,25 @@ export class OverviewComponent {
   readonly aggregation = computed(() => this.data().aggregation);
   readonly localOnly = computed(() => isLocalOnlyPortfolio(this.store.activePortfolio()));
 
+  readonly isIncompleteEmpty = computed(() => {
+    const aggregation = this.aggregation();
+    if (!aggregation || this.localOnly()) { return false; }
+    const hasHoldings = Array.isArray(aggregation.holdings) && aggregation.holdings.length > 0;
+    return aggregation.state !== 'proven'
+      && !hasHoldings
+      && (aggregation.pricedTotal === null || aggregation.pricedTotal === '0');
+  });
+
   readonly pricedTotalLabel = computed(() => {
     if (this.localOnly()) { return '-'; }
+    if (this.isIncompleteEmpty()) { return $localize`:@@universe.portfolio.overview.unknown-value:Unknown`; }
     const total = this.aggregation()?.pricedTotal ?? null;
     if (total === null) return $localize`:@@universe.portfolio.overview.unpriced-value:Unpriced`;
     return formatExact(total, 'en');
   });
 
   readonly quote = computed(() => {
-    if (this.localOnly()) { return ''; }
+    if (this.localOnly() || this.isIncompleteEmpty()) { return ''; }
     const total = this.aggregation()?.pricedTotal ?? null;
     if (total === null) { return ''; }
     return this.aggregation()?.quoteCurrency ?? 'USD';
@@ -234,11 +249,21 @@ export class OverviewComponent {
     if (this.localOnly()) { return $localize`:@@universe.portfolio.overview.local-coverage:Manual entries stay separate from address-derived totals.`; }
     const aggregation = this.aggregation();
     if (aggregation === null) return '';
+    if (this.isIncompleteEmpty()) {
+      return $localize`:@@universe.portfolio.overview.coverage-unknown:Sources are incomplete; balance is unknown until all sources answer.`;
+    }
     if (aggregation.unknownValueBucket === 'present') {
       return $localize`:@@universe.portfolio.overview.coverage-partial:Priced subtotal - unpriced holdings stay visible`;
     }
     return $localize`:@@universe.portfolio.overview.coverage-full:Priced in ${aggregation.quoteCurrency}:QUOTE:`;
   });
+
+  retry(): void {
+    const active = this.store.activePortfolio();
+    if (active && typeof this.dataService.loadPortfolio === 'function') {
+      void this.dataService.loadPortfolio(active);
+    }
+  }
 
   readonly completedLabel = computed(() => {
     const at = this.data().completedAt;

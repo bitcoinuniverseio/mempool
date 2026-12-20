@@ -31,6 +31,10 @@
 
     <span class="summary-count" *ngIf="state.kind === 'loading'" role="status" aria-live="polite"
       i18n="universe.transaction-assets.loading">Checking</span>
+
+    <span class="universe-chip summary-badge state-partial"
+      *ngIf="state.kind === 'unconfigured' || state.kind === 'unavailable' || state.kind === 'timeout' || state.kind === 'error'"
+      role="status" i18n="universe.transaction-assets.partial-badge">Partial</span>
   </header>
 
   <ng-container [ngSwitch]="state.kind">
@@ -43,13 +47,16 @@
     <p class="summary-notice" *ngSwitchCase="'not-found'" role="status"
       i18n="universe.transaction-assets.not-found">This transaction was not found.</p>
 
-    <p class="summary-notice" *ngSwitchCase="'unconfigured'" role="status"
-      i18n="universe.transaction-assets.unconfigured">Asset sources are not set up for this network, so we cannot say
-      what this transaction carries.</p>
+    <div class="summary-notice" *ngSwitchCase="'unconfigured'" role="status">
+      <span i18n="universe.transaction-assets.unconfigured">Protocol asset evidence is unavailable right now. Chain
+        confirmation stays separate, and we cannot verify what protocol assets this transaction carries.</span>
+      <button type="button" class="summary-retry" (click)="retry()" [disabled]="retryCooldown"
+        i18n="universe.transaction-assets.retry">Try again</button>
+    </div>
 
     <div class="summary-notice" *ngSwitchCase="'unavailable'" role="status">
-      <span i18n="universe.transaction-assets.unavailable">The asset sources could not be reached, so we cannot say what
-        this transaction carries.</span>
+      <span i18n="universe.transaction-assets.unavailable">The asset sources could not be reached. Chain confirmation
+        stays separate, and we cannot verify what protocol assets this transaction carries.</span>
       <button type="button" class="summary-retry" (click)="retry()" [disabled]="retryCooldown"
         i18n="universe.transaction-assets.retry">Try again</button>
     </div>

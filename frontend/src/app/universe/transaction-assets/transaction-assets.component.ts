@@ -61,6 +61,8 @@ export interface SummaryViewState {
   summary?: TransactionAssetSummary;
   /** Everything the template renders, computed once when the response arrives. */
   model?: SummaryViewModel;
+  /** True only when asset reads were intentionally disabled in runtime config. */
+  disabledByConfig?: boolean;
 }
 
 /** One asset row, with its identity, amounts and disclosure content. */
@@ -276,7 +278,7 @@ export class TransactionAssetsComponent implements OnChanges, OnDestroy {
     }
     // A deployment without the overlay asset routes shows nothing and asks nothing.
     if (this.universeApiService.assetReadsEnabled?.() === false) {
-      this.state$ = of({ kind: 'unconfigured' as const });
+      this.state$ = of({ kind: 'unconfigured' as const, disabledByConfig: true });
       return;
     }
     const txid = this.txid;
@@ -331,11 +333,15 @@ export class TransactionAssetsComponent implements OnChanges, OnDestroy {
   /**
    * Show the panel for any resolved assets, any incomplete/partial coverage
    * (so lagging or unconfigured sources are never silently hidden as empty),
-   * or any retryable read failure. Hide only proved-empty results (#216).
+   * or any HTTP 503/outage/timeout/error read failure. Hide only proved-empty
+   * results or deployments where asset reads are explicitly disabled in config.
    */
   showPanel(state: SummaryViewState): boolean {
     if (state.kind === 'summary') {
       return !!state.model && (state.model.rows.length > 0 || !state.model.provenEmpty);
+    }
+    if (state.kind === 'unconfigured') {
+      return !state.disabledByConfig;
     }
     return state.kind === 'unavailable' || state.kind === 'timeout' || state.kind === 'error';
   }

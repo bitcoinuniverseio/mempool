@@ -3860,21 +3860,21 @@
     },
     {
       "path": "frontend/src/app/universe/portfolio/holdings/holdings.component.ts",
-      "sha256": "559a0c6bd69c0d24d74be3348f29e025ec36217731f022e9c68b9917be2b564c",
+      "sha256": "d48fe42fb918c5c20e1ccecfd500b90ac45c0bcd6592807964b9a2c4fec62b18",
       "sha256Encoding": "utf8-lf",
-      "bytes": 13553
+      "bytes": 14331
     },
     {
       "path": "frontend/src/app/universe/portfolio/home/ephemeral-portfolio.component.ts",
-      "sha256": "a359970315f46277554b123066f37c51c4bdec25a384379755b368d6af8b56ae",
+      "sha256": "ff941b00033d62c657fec1082f82e361d1994dcadfa590b64877519b20168ac3",
       "sha256Encoding": "utf8-lf",
-      "bytes": 12821
+      "bytes": 17958
     },
     {
       "path": "frontend/src/app/universe/portfolio/home/overview.component.ts",
-      "sha256": "2bb035267c87dd6f4c4d9af4af4e71f5362795408b9b998150f77402222bf2ea",
+      "sha256": "cd0644bda1d44080aa16960461cd311afb2e7f590690145a0fbe602e83b73437",
       "sha256Encoding": "utf8-lf",
-      "bytes": 16949
+      "bytes": 18400
     },
     {
       "path": "frontend/src/app/universe/portfolio/home/portfolio-home.component.ts",
@@ -21864,7 +21864,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/home/overview.component.ts",
-          "sha256": "2bb035267c87dd6f4c4d9af4af4e71f5362795408b9b998150f77402222bf2ea",
+          "sha256": "cd0644bda1d44080aa16960461cd311afb2e7f590690145a0fbe602e83b73437",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -21903,7 +21903,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/holdings/holdings.component.ts",
-          "sha256": "559a0c6bd69c0d24d74be3348f29e025ec36217731f022e9c68b9917be2b564c",
+          "sha256": "d48fe42fb918c5c20e1ccecfd500b90ac45c0bcd6592807964b9a2c4fec62b18",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22523,7 +22523,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/home/ephemeral-portfolio.component.ts",
-          "sha256": "a359970315f46277554b123066f37c51c4bdec25a384379755b368d6af8b56ae",
+          "sha256": "ff941b00033d62c657fec1082f82e361d1994dcadfa590b64877519b20168ac3",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -77273,7 +77273,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/home/overview.component.ts",
-          "sha256": "2bb035267c87dd6f4c4d9af4af4e71f5362795408b9b998150f77402222bf2ea",
+          "sha256": "cd0644bda1d44080aa16960461cd311afb2e7f590690145a0fbe602e83b73437",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -77337,7 +77337,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/holdings/holdings.component.ts",
-          "sha256": "559a0c6bd69c0d24d74be3348f29e025ec36217731f022e9c68b9917be2b564c",
+          "sha256": "d48fe42fb918c5c20e1ccecfd500b90ac45c0bcd6592807964b9a2c4fec62b18",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -77401,7 +77401,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/holdings/holdings.component.ts",
-          "sha256": "559a0c6bd69c0d24d74be3348f29e025ec36217731f022e9c68b9917be2b564c",
+          "sha256": "d48fe42fb918c5c20e1ccecfd500b90ac45c0bcd6592807964b9a2c4fec62b18",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -77465,7 +77465,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/holdings/holdings.component.ts",
-          "sha256": "559a0c6bd69c0d24d74be3348f29e025ec36217731f022e9c68b9917be2b564c",
+          "sha256": "d48fe42fb918c5c20e1ccecfd500b90ac45c0bcd6592807964b9a2c4fec62b18",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -77529,7 +77529,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/holdings/holdings.component.ts",
-          "sha256": "559a0c6bd69c0d24d74be3348f29e025ec36217731f022e9c68b9917be2b564c",
+          "sha256": "d48fe42fb918c5c20e1ccecfd500b90ac45c0bcd6592807964b9a2c4fec62b18",
           "sha256Encoding": "utf8-lf"
         }
       ],

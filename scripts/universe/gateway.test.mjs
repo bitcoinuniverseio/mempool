@@ -17,6 +17,8 @@ const {
   serveHubData,
   warmHubData,
   clearHubDataCache,
+  saveHubCache,
+  loadHubCache,
   immutableApiKeyFor,
   serveImmutableApi,
   clearImmutableApiCache,
@@ -953,4 +955,54 @@ test('hub routes allowlist collection traits, trait values, items, rarity, and m
     hubRouteFor('/hub/collection-cache/collections/../secret/traits', '/hub/collection-cache/collections/../secret/traits')?.status,
     404,
   );
+});
+
+test('hub cache restart persistence serves fresh copies and rejects stale, empty, corrupt, wrong-upstream, and mismatched generations (§15)', async () => {
+  const { mkdtempSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'gw-hub-cache-'));
+  const file = join(dir, 'hub-cache.json');
+  clearHubDataCache();
+  const up = await hubUpstream((n) => [200, JSON.stringify({ n, ok: true })]);
+  try {
+    let clock = 1_700_000_000_000;
+    const now = () => clock;
+    const route = { upstream: up.upstream, path: '/collection-cache/catalog/ordinals', hub: 'data', freshMs: 60_000, staleMs: 600_000 };
+
+    const first = recorder();
+    await serveHubData({ method: 'GET' }, first, route, now);
+    assert.equal(first.status, 200);
+    assert.equal(saveHubCache(file, { upstream: up.upstream, generation: 'gen-A' }), 1);
+
+    // 1. Fresh restart with matching generation serves immediately without upstream read
+    clearHubDataCache();
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream, expectedGeneration: 'gen-A' }), 1);
+    const restarted = recorder();
+    await serveHubData({ method: 'GET' }, restarted, route, now);
+    assert.equal(restarted.headers['x-hub-cache'], 'fresh');
+    assert.equal(up.reads(), 1);
+
+    // 2. Mismatched generation is rejected cleanly on restart
+    clearHubDataCache();
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream, expectedGeneration: 'gen-B' }), 0);
+
+    // 3. Wrong upstream is rejected cleanly on restart
+    clearHubDataCache();
+    assert.equal(loadHubCache(file, now, { upstream: 'http://127.0.0.1:9999/', expectedGeneration: 'gen-A' }), 0);
+
+    // 4. Stale / expired rows past staleMs are rejected cleanly on restart
+    clearHubDataCache();
+    assert.equal(loadHubCache(file, () => clock + 700_000, { upstream: up.upstream, expectedGeneration: 'gen-A' }), 0);
+
+    // 5. Empty and corrupt files fail safe without throwing
+    writeFileSync(file, '');
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream }), 0);
+    writeFileSync(file, '{not-json');
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream }), 0);
+  } finally {
+    clearHubDataCache();
+    await up.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
