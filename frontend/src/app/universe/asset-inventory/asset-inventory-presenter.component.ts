@@ -67,6 +67,13 @@ export class AssetInventoryPresenterComponent {
     return this.state?.model ?? null;
   }
 
+  /** An address card that found nothing and could not check a single protocol says nothing. */
+  get silent(): boolean {
+    const m = this.model;
+    return this.scope === 'address' && this.state?.phase === 'ready' && !!m
+      && m.distinctAssets === 0 && !m.coverage.some((row) => row.state === 'complete');
+  }
+
   rowsFor(group: SubgroupSection): readonly AssetRow[] {
     return group.assets.slice(0, this.limit(group.id));
   }

@@ -1,4 +1,4 @@
-<section class="asset-inventory" *ngIf="state && !(state.phase === 'error' && state.error === 'not-found') && ((scope !== 'address' && scope !== 'transaction' && scope !== 'block') || (state.phase === 'ready' && (scope === 'address' || !!model?.sections?.length)))" [attr.aria-labelledby]="'asset-inventory-title-' + scope" [attr.aria-busy]="state.phase === 'loading' || state.loadingMore">
+<section class="asset-inventory" *ngIf="state && !silent && !(state.phase === 'error' && state.error === 'not-found') && ((scope !== 'address' && scope !== 'transaction' && scope !== 'block') || (state.phase === 'ready' && (scope === 'address' || !!model?.sections?.length)))" [attr.aria-labelledby]="'asset-inventory-title-' + scope" [attr.aria-busy]="state.phase === 'loading' || state.loadingMore">
   <header class="inventory-header">
     <h2 [id]="'asset-inventory-title-' + scope">
       <ng-container *ngIf="scope === 'block'; else assetsTitle" i18n="universe.inventory.title.block">On outputs</ng-container>

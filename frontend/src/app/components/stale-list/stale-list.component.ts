@@ -5,7 +5,7 @@ import { StaleTip, BlockExtended } from '@interfaces/node-api.interface';
 import { ApiService } from '@app/services/api.service';
 import { StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
-import { seoDescriptionNetwork } from '@app/shared/common.utils';
+import { seoDescriptionNetwork, typicalBlockFee } from '@app/shared/common.utils';
 
 @Component({
   selector: 'app-stale-list',
@@ -15,6 +15,7 @@ import { seoDescriptionNetwork } from '@app/shared/common.utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StaleList implements OnInit {
+  readonly typicalFee = typicalBlockFee;
   chainTips$: Observable<StaleTip[]>;
   nextChainTipSubject = new BehaviorSubject(null);
   urlFragmentSubscription: Subscription;

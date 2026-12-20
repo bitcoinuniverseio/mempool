@@ -43,6 +43,7 @@ import { EnterpriseService } from '@app/services/enterprise.service';
 import { ZONE_SERVICE } from '@app/injection-tokens';
 import { MiningService, MiningStats } from '@app/services/mining.service';
 import { ETA, EtaService } from '@app/services/eta.service';
+import { TxArt } from '@app/universe/art/onchain-art.service';
 
 export interface Pool {
   id: number;
@@ -79,6 +80,8 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   network = '';
   tx: Transaction;
   txId: string;
+  /** Decoded inscriptions and runestone, so the summary can lead with them. */
+  txArt: TxArt | null = null;
   txInBlockIndex: number;
   mempoolPosition: MempoolPosition;
   gotInitialPosition = false;

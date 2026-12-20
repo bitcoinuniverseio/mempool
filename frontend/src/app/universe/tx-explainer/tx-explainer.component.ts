@@ -3,6 +3,70 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { Transaction } from '@interfaces/electrs.interface';
+import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
+import { TxArt, shortRuneName } from '@app/universe/art/onchain-art.service';
+
+/** What an asset transaction does, shown before its BTC amount. */
+export interface TxLead {
+  readonly kicker: string;
+  readonly title: string;
+  readonly logo: { readonly src: string; readonly tile: 'light' | 'dark' };
+  readonly link: readonly string[] | null;
+  /** The whole name when the title shortens it. */
+  readonly full?: string | null;
+}
+
+const LEAD_PROTOCOLS: Readonly<Record<string, string>> = { brc20: 'BRC-20', tap: 'TAP', bitmap: 'Bitmap', names: 'Name' };
+const LEAD_KINDS: Readonly<Record<string, string>> = {
+  image: 'Image', delegate: 'Image', html: 'Web page', audio: 'Audio', video: 'Video', text: 'Text', json: 'Data',
+};
+
+/** 1202854917.5 reads as 1,202,854,917.5; anything that is not a plain number stays as it is. */
+export function groupDigits(amount: string | null | undefined): string {
+  if (!amount) {return '';}
+  const match = /^(\d+)(\.\d+)?$/.exec(amount.trim());
+  return match ? match[1].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (match[2] || '') : amount;
+}
+
+/** The lead for a transaction's decoded art: a rune, a token operation or the inscribed piece. */
+export function txLeadOf(art: TxArt | null | undefined): TxLead | null {
+  if (!art) {return null;}
+  const first = art.inscriptions[0] || null;
+  const picture = art.inscriptions.find(i => i.kind === 'image' || i.kind === 'delegate') || null;
+  const fallback = { src: '/resources/universe/protocols/ordinals.svg', tile: 'dark' as const };
+  const count = art.inscriptions.length;
+  const rune = art.rune;
+  if (rune && (rune.kind === 'etch' || rune.kind === 'mint')) {
+    const id = rune.mint || rune.id || null;
+    return {
+      kicker: rune.kind === 'etch' ? 'New rune' : 'Rune mint',
+      title: [rune.symbol, rune.name ? shortRuneName(rune.name) : (id ? `Rune ${id}` : 'Rune')].filter(Boolean).join(' '),
+      full: rune.name || null,
+      logo: protocolLogo('runes') || fallback,
+      link: id ? ['/rune', id] : null,
+    };
+  }
+  const op = art.inscriptions.find(i => !!i.protocol && (!!i.tick || !!i.label));
+  if (op && op.protocol) {
+    const verb = op.op ? op.op.charAt(0).toUpperCase() + op.op.slice(1) : '';
+    return {
+      kicker: LEAD_PROTOCOLS[op.protocol] || 'Token',
+      title: [verb, groupDigits(op.amt), op.tick || op.label].filter(Boolean).join(' '),
+      logo: protocolLogo(op.protocol) || fallback,
+      link: ['/inscription', op.id],
+    };
+  }
+  if (first) {
+    const lead = picture || first;
+    return {
+      kicker: count > 1 ? `${count} inscriptions` : 'Inscription',
+      title: LEAD_KINDS[lead.kind] || 'Inscription',
+      logo: protocolLogo('ordinals') || fallback,
+      link: ['/inscription', lead.id],
+    };
+  }
+  return null;
+}
 
 export interface DeterministicTxExplanation {
   headline: string;
@@ -147,6 +211,24 @@ function formatScriptTypeLabel(raw?: string): string {
     @media (prefers-reduced-motion: reduce) { .txh { animation: none; } }
     .txh-top { display: flex; align-items: center; gap: 0.85rem; }
     .txh-coin { flex: none; width: 44px; height: 44px; }
+    .txh-art {
+      flex: none; width: 52px; height: 52px; border-radius: var(--u-radius-md); overflow: hidden;
+      background: var(--u-surface-sunken, var(--u-surface)); box-shadow: 0 0 0 1px var(--u-border);
+      transition: transform 0.15s ease;
+    }
+    .txh-art:hover { transform: scale(1.04); }
+    .txh-art.no-link { pointer-events: none; }
+    .txh-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .txh-kicker {
+      display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.15rem;
+      font-size: var(--u-text-xs); font-weight: var(--u-weight-semibold); color: var(--u-text-secondary);
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .txh-title {
+      font-size: clamp(1.15rem, 4vw, 1.6rem);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal;
+    }
+    .txh-status { white-space: nowrap; }
     .txh-main { flex: 1 1 auto; min-width: 0; }
     .txh-amount {
       margin: 0;
@@ -213,7 +295,8 @@ function formatScriptTypeLabel(raw?: string): string {
       background: var(--u-surface-sunken);
       min-width: 0;
     }
-    .txh-fact svg { flex: none; color: var(--u-brand); }
+    .txh-fact svg, .txh-fact > img { flex: none; color: var(--u-brand); }
+    .txh-facts.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .txh-fact b { display: block; font-size: var(--u-text-base); color: var(--u-text-primary); font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .txh-fact span { display: block; font-size: var(--u-text-2xs); color: var(--u-text-secondary); line-height: 1.2; }
     .txh-fact > div { min-width: 0; }
@@ -221,21 +304,29 @@ function formatScriptTypeLabel(raw?: string): string {
        as one compact row instead of three mostly empty bars. */
     @media (min-width: 768px) {
       .txh-facts { grid-template-columns: repeat(3, minmax(9rem, max-content)); gap: 0.625rem; }
+      .txh-facts.four { grid-template-columns: repeat(4, minmax(7.5rem, max-content)); }
       .txh-fact { padding: 0.6rem 1rem 0.6rem 0.8rem; }
       .txh-fact b { font-size: var(--u-text-lg); }
     }
     @media (max-width: 480px) {
       .txh-facts { gap: 0.375rem; }
       .txh-fact { padding: 0.5rem 0.6rem; }
-      .txh-fact svg { display: none; }
+      .txh-fact svg, .txh-fact > img { display: none; }
     }
   `],
   template: `
     <section class="txh" *ngIf="explanation as exp" [attr.aria-label]="exp.headline">
       <div class="txh-top">
-        <img class="txh-coin" src="/resources/universe/chains/bitcoin.svg" alt="" width="44" height="44">
+        <a *ngIf="lead as l; else coin" class="txh-art" [routerLink]="l.link" [class.no-link]="!l.link" [attr.aria-label]="l.kicker + ': ' + l.title">
+          <img [src]="l.logo.src" [ngClass]="'u-logo-tile-' + l.logo.tile" alt="" width="52" height="52">
+        </a>
+        <ng-template #coin><img class="txh-coin" src="/resources/universe/chains/bitcoin.svg" alt="" width="44" height="44"></ng-template>
         <div class="txh-main">
-          <p class="txh-amount">{{ exp.amountBtc }}<small>BTC</small></p>
+          <ng-container *ngIf="lead as l; else amountLead">
+            <p class="txh-kicker">{{ l.kicker }}</p>
+            <p class="txh-amount txh-title" [attr.title]="l.full || l.title">{{ l.title }}</p>
+          </ng-container>
+          <ng-template #amountLead><p class="txh-amount">{{ exp.amountBtc }}<small>BTC</small></p></ng-template>
           <span class="txh-status" [ngClass]="exp.kind">
             <svg *ngIf="exp.kind !== 'pending'" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
             <span *ngIf="exp.kind === 'pending'" class="dot" aria-hidden="true"></span>
@@ -254,7 +345,11 @@ function formatScriptTypeLabel(raw?: string): string {
           <svg *ngIf="copied" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
         </button>
       </div>
-      <div class="txh-facts">
+      <div class="txh-facts" [class.four]="!!lead">
+        <div class="txh-fact" *ngIf="lead">
+          <img src="/resources/universe/chains/bitcoin.svg" alt="" width="18" height="18">
+          <div><b>{{ exp.amountBtc }}</b><span>BTC</span></div>
+        </div>
         <div class="txh-fact">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l7 7-7 7"/><path d="M3 12h18"/></svg>
           <div><b>{{ exp.kind === 'reward' ? 'Miner' : (exp.inputs | number) }}</b><span>From</span></div>
@@ -275,7 +370,12 @@ export class TxExplainerComponent {
   @Input() tx: Transaction | null | undefined;
   @Input() chainTipHeight?: number | null;
   @Input() fastestFee?: number | null;
+  /** The transaction's decoded inscriptions and runestone, when it carries any. */
+  @Input() set art(value: TxArt | null | undefined) {
+    this.lead = txLeadOf(value);
+  }
 
+  lead: TxLead | null = null;
   copied = false;
 
   get explanation(): DeterministicTxExplanation | null {

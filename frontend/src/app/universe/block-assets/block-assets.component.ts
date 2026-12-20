@@ -172,6 +172,12 @@ export class BlockAssetsComponent implements OnChanges, OnDestroy {
     return this.state.kind === 'ready' ? this.state.summary : null;
   }
 
+  /** A partial read that found nothing has nothing to say, and would contradict the art wall. */
+  get silent(): boolean {
+    const s = this.summary;
+    return !!s && s.completeness === 'partial' && s.counts.assetBearingTransactionsAtomic === '0' && !this.filtersActive;
+  }
+
   notices(summary: BlockAssetActivitySummary): BlockCoverageNotice[] {
     return coverageNotices(summary);
   }

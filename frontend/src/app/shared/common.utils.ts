@@ -280,3 +280,26 @@ export function md5(inputString): string {
     }
     return rh(a)+rh(b)+rh(c)+rh(d);
 }
+
+/**
+ * The fee rate most transactions in a block paid, in sat/vB.
+ *
+ * `medianFee` can read 0 for blocks whose transactions pay under 1 sat/vB,
+ * because one of the paths that fills it takes Bitcoin Core's whole-number
+ * percentiles. `feeRange` carries the same percentiles with decimals
+ * (min, 10, 25, 50, 75, 90, max), so its middle value is used instead.
+ */
+export function typicalBlockFee(extras: { medianFee?: number; feeRange?: number[] } | null | undefined): number | undefined {
+  if (!extras) {
+    return undefined;
+  }
+  const median = extras.medianFee;
+  if (typeof median === 'number' && median > 0) {
+    return median;
+  }
+  const middle = extras.feeRange?.length === 7 ? extras.feeRange[3] : undefined;
+  if (typeof middle === 'number' && middle > 0) {
+    return middle;
+  }
+  return median;
+}
