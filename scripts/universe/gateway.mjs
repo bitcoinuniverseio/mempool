@@ -224,7 +224,7 @@ export function llmsDocument() {
     '- Agent Instructions: /AGENTS.md',
     '- Agent Card (A2A): /.well-known/agent-card.json',
     '- Web App Manifest: /manifest.webmanifest',
-    '- MCP Streamable HTTP (JSON-RPC 2.0, POST only): /api/v1/data/mcp/rpc',
+    '- MCP Streamable HTTP (JSON-RPC 2.0, POST only): /api/v1/data/mcp/rpc (tools: data_catalog, data_query, explorer_search, explorer_coverage, explorer_receipt_compare)',
     '- Capabilities & Readiness: /api/v1/capabilities',
     '- Protocol Registry: /api/v1/universe/protocols',
     '',
@@ -262,6 +262,7 @@ export function agentCardDocument() {
         method: 'POST',
         endpoint: '/api/v1/data/mcp/rpc',
         streaming: false,
+        tools: ['data_catalog', 'data_query', 'explorer_search', 'explorer_coverage', 'explorer_receipt_compare'],
       },
       rest: {
         basePath: '/api/v1',

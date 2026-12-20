@@ -2,7 +2,10 @@
 
 Public origin: https://explorer.bitcoinuniverse.io
 Machine summary: https://explorer.bitcoinuniverse.io/llms.txt
+Agent card: https://explorer.bitcoinuniverse.io/.well-known/agent-card.json
+Web app manifest: https://explorer.bitcoinuniverse.io/manifest.webmanifest
 OpenAPI specification: https://explorer.bitcoinuniverse.io/openapi.json
+Transfer receipt inspector: https://explorer.bitcoinuniverse.io/receipt
 Interactive human guide: https://explorer.bitcoinuniverse.io/agents
 REST API docs: https://explorer.bitcoinuniverse.io/docs/api/rest
 Data Studio and MCP playground: https://explorer.bitcoinuniverse.io/data
@@ -48,9 +51,11 @@ Always inspect live readiness and coverage before relying on a chain or protocol
 - `GET /api/v1/zcash/mempool?network=mainnet`
 - `GET /api/v1/zcash/block/:hash?network=mainnet`, `GET /api/v1/zcash/tx/:txid?network=mainnet`, `GET /api/v1/zcash/address/:address?network=mainnet`
 
-### Universe asset evidence and protocols
+### Universe asset evidence, transfer receipts, and protocols
 - `GET /api/v1/universe/transactions/:txid` (accepts `?chain=bitcoin&network=mainnet`)
-- `GET /api/v1/universe/outpoints/:txid/:vout`
+- `GET /api/v1/universe/transactions/:txid/assets`
+- `GET /api/v1/universe/receipt/:txid` (supports changed-only replay via `?sinceReplayKey=...&onlyAuthorities=...`)
+- `GET /api/v1/universe/outpoints/:txid/:vout` and `GET /api/v1/universe/outpoints/:txid/:vout/verdict`
 - `GET /api/v1/universe/inscriptions/:id`, `GET /api/v1/universe/runes/:nameOrId`, `GET /api/v1/universe/sats/:sat`
 - `GET /api/v1/universe/addresses/:address/holdings?limit=50&offset=0`
 - `GET /api/v1/universe/blocks/:reference/assets?chain=bitcoin&network=mainnet`
@@ -61,7 +66,7 @@ Always inspect live readiness and coverage before relying on a chain or protocol
 - `GET /api/v1/data/catalog`: available datasets, fields, and query bounds.
 - `POST /api/v1/data/query`: bounded read-only dataset query.
 - `GET /api/v1/data/live/snapshots`: Server-Sent Events stream of live chain snapshots.
-- `POST /api/v1/data/mcp/rpc`: read-only MCP JSON-RPC endpoint supporting `tools/list` and `tools/call` (`data_catalog`, `data_query`).
+- `POST /api/v1/data/mcp/rpc`: read-only MCP JSON-RPC endpoint supporting `tools/list` and `tools/call` (`data_catalog`, `data_query`, `explorer_search`, `explorer_coverage`, `explorer_receipt_compare`). Signing, broadcasting, arbitrary URL fetching, and secret/key inputs are rejected.
 
 ### Quantum Readiness and Espresso PQSB-SegWit (Bitcoin mainnet)
 - `GET /api/v1/intelligence/quantum/pqsb` (alias `/api/v1/intelligence/quantum/pqsb/feed`): bounded cursor-paginated feed of locally verified Espresso PQSB-SegWit spends from block 978243 to tip (`?limit=25&layout=p2wsh-pins&cursor=...`), plus coverage status and summary totals.

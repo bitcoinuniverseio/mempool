@@ -909,3 +909,18 @@ REF: https://github.com/bitcoinuniverseio/prompts/blob/main/findings/explorer.bi
   1. Private host service repairs, B2 media bucket configuration, Inscribe shared-indexer coordination, and authorized deployment of merged `main` builds (`e8b7c3c9e`, `df6e5bee0`, `06001b5fc`).
   2. Policy resolution on `mempool/develop` pre-existing `check-text.mjs` and `check-branding.mjs` violations in untouched files so `#206`, `#205`, and `#207` can pass `Documentation gates` without check suppression.
   3. Post-release live desktop and mobile browser verification across staging and production builds, plus `bitcoinuniverseio/wallet#399` owner approval.
+
+---
+
+## 2026-12-20 A-2 Phase 1 Verification & Open Gates
+
+- **Local Commits Ready for Push & Protected CI (all trees clean, zero bypasses):**
+  - `mempool` (`.tmp/worktrees/mempool-repair`, branch `feat/explorer-authority-repair-and-receipts`, PR `#207`): restored visible partial asset warnings on `#216`, aligned `/receipt/:txid` wire schema (`receipt-normalizer.ts`) with live `backend-apis 79c26e49b` and per-asset freshness receipts, added changed-only replay and bounded merchant exception queue, added read-only MCP tools (`explorer_search`, `explorer_coverage`, `explorer_receipt_compare`) and updated `/llms.txt`, `/AGENTS.md`, `/.well-known/agent-card.json`, and `/manifest.webmanifest`, fixed PR `#207` `modes-check.mjs` (14/14 PASS), fixed all 16 `mobile-check.mjs` failures across Chromium/WebKit/Firefox (`0` failures), cut eager payload from `532 kB` to `476 kB` (`<= 488 kB` `mobile-perf.mjs` budget, `home` CLS `0.026`), fixed `pulse` `<dl>`, `tx` `.total-btn` contrast (`5.83:1` light / `9.78:1` dark), and `home` orbit `.sat` keyboard focus (`0` axe violations, `0` invisible focus stops).
+  - `backend-apis` (`.tmp/backend-apis`, branch `feat/per-asset-receipts-and-input-attribution`, commit `1443708`): fixed `unknownAttachmentCount`, added `inputs[]` attribution, `perAssetReceipts[]`, and changed-only replay (`102/102` Jest PASS including retired `anima`/`patina`/`tandem` guards).
+  - `index-doge-tap` (`.tmp/index-doge-tap`, branch `fix/doge-tap-indexed-stream-length-fallback`, commit `e5fb11c`): bounded `resolveStreamLength` fallback to exact indexed iterator count (`#24`, `9/9` tests PASS).
+- **Live Closure Snapshot (2026-12-20 ~14:10Z):**
+  - `sources`: `4/22` ready (`index-chainbloom`, `index-drops-and-opdrop`, `index-mezcal`, `mempool-backend`).
+  - Espresso PQSB-SegWit: advancing tip `980937` (`lagBlocks: 0`, `6106` recognized spends, `99` excluded unknowns, 5/5 mainnet anchors and 100-item cursor pagination deduplication verified).
+  - Checkpoint receipt `6fb976ab...`: HTTP `200`, confirmed height `767430`, `complete: false`, `4` unresolved authorities (`HOLD_PENDING_STRUCTURAL_ENVELOPE`).
+- **Remaining Open Gates (External / Codex-Retained):**
+  - GitHub push auth in A-2 isolated Home (`GIT_TERMINAL_PROMPT=0` non-interactive push unavailable), protected CI on `#207`, `#206` `[skip ci]` workflow resolution, live host indexer/RPC/tunnel/Dogecoin/CRC20/Zcash/B2 repairs, Wallet `#399`/publisher, and authorized production release verification.
