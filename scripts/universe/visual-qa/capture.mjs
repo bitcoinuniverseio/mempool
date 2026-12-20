@@ -67,6 +67,7 @@ export const ROUTES = [
   { id: 'block', path: `/block/${sampleIds.BLOCK_HASH}`, name: 'Block detail' },
   { id: 'mempool-block', path: '/mempool-block/0', name: 'Projected block' },
   { id: 'tx', path: `/tx/${sampleIds.TXID_A}`, name: 'Transaction detail' },
+  { id: 'tx-push', path: '/tx/push', name: 'Broadcast transaction' },
   { id: 'address', path: `/address/${sampleIds.ADDRESS}`, name: 'Address' },
   { id: 'protocols', path: '/protocols', name: 'Protocol directory' },
   { id: 'pulse', path: '/pulse', name: 'Universe Pulse' },

@@ -3,13 +3,14 @@ import { Injectable } from '@angular/core';
 import {
   Observable,
   catchError,
+  exhaustMap,
   map,
   merge,
   of,
   scan,
   shareReplay,
-  switchMap,
   throttleTime,
+  timeout,
   timer,
 } from 'rxjs';
 import { UniverseApiService } from '@app/universe/universe-api.service';
@@ -53,6 +54,8 @@ export function isNetworkNotOffered(failure: unknown): boolean {
 
 /** How often the page re-reads when no live event arrives first. */
 const POLL_MS = 15_000;
+/** Hard per-request ceiling so a stalled overlay read settles honestly instead of holding the page blank. */
+const REQUEST_TIMEOUT_MS = 15_000;
 
 /**
  * One data feed per chain, shared by every widget on the page. The
@@ -79,6 +82,7 @@ export class ChainDashboardService {
     if (!stream) {
       stream = this.refreshing$(chain, () =>
         this.api.getChainDashboard$(chain).pipe(
+          timeout({ first: REQUEST_TIMEOUT_MS }),
           map((view): ChainDashboardState => ({ view, error: null, stale: false })),
           catchError((failure: unknown) =>
             of<ChainDashboardState>({
@@ -116,6 +120,7 @@ export class ChainDashboardService {
     if (!stream) {
       stream = this.refreshing$(chain, () =>
         this.api.getChainMempool$(chain, 400).pipe(
+          timeout({ first: REQUEST_TIMEOUT_MS }),
           map((payload): ChainPendingState => ({ payload, error: null, stale: false })),
           catchError(() =>
             of<ChainPendingState>({
@@ -142,7 +147,7 @@ export class ChainDashboardService {
   ): Observable<T> {
     return merge(timer(0, POLL_MS), this.live.stream$(chain)).pipe(
       throttleTime(3000, undefined, { leading: true, trailing: true }),
-      switchMap(() => request()),
+      exhaustMap(() => request()),
       shareReplay({ bufferSize: 1, refCount: true })
     );
   }

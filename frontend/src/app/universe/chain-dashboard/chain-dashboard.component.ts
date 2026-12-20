@@ -5,11 +5,13 @@ import {
   OnInit,
 } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { Observable, combineLatest, map } from 'rxjs';
+import { Observable, combineLatest, map, startWith } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import {
   ChainDashboardService,
+  ChainPendingState,
 } from '@app/universe/chain-dashboard/chain-dashboard.service';
+import { explorerChainFromUrl } from '@app/universe/universe-chain-routing';
 import {
   ChainTimelineComponent,
 } from '@app/universe/chain-dashboard/chain-timeline.component';
@@ -194,10 +196,8 @@ export class ChainDashboardComponent implements OnInit {
     private readonly seo: SeoService,
     private readonly state: StateService
   ) {
-    this.chain =
-      router.url.split(/[?#]/, 1)[0].split('/').filter(Boolean)[0] === 'dogecoin'
-        ? 'dogecoin'
-        : 'zcash';
+    const detected = explorerChainFromUrl(router.url);
+    this.chain = detected === 'dogecoin' ? 'dogecoin' : 'zcash';
     this.profile = chainProfile(this.chain);
     const resolved = resolveChainNetwork(this.chain, (this.state.network || 'mainnet') as ExplorerNetwork, this.state.env);
     this.networkLabel = resolved.network ?? '';
@@ -213,8 +213,12 @@ export class ChainDashboardComponent implements OnInit {
     );
     this.vm$ = combineLatest([
       this.data.dashboard$(this.chain),
-      this.data.pending$(this.chain),
-      this.data.capability$(this.chain),
+      this.data.pending$(this.chain).pipe(
+        startWith<ChainPendingState>({ payload: null, error: null, stale: false })
+      ),
+      this.data.capability$(this.chain).pipe(
+        startWith<ChainCapabilityEnvelope | null>(null)
+      ),
     ]).pipe(
       map(([dashboard, pending, capability]) =>
         this.viewModel(capability, dashboard.view, dashboard.error, pending.payload, pending.error, dashboard.stale === true)

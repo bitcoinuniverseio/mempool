@@ -469,12 +469,11 @@ jobs:
         run: node scripts/universe/frontend-ci-artifact.mjs seal
 
       - name: Keep the build for all browser jobs
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: bitcoinuniverseio/universe-ci-actions/universe-build-store@49c5ceb7e97bd33b567513b3135e0eb5525d89e5 # v1
         with:
-          name: universe-frontend-${{ github.sha }}
           path: frontend/dist
-          if-no-files-found: error
-          retention-days: 1
+          mode: save
+          key-suffix: universe-frontend
 
       # Kept when there is something to look at, which is when a gate failed.
       #
@@ -489,6 +488,7 @@ jobs:
       - name: Keep the contrast report and the route screenshots
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        continue-on-error: true
         with:
           name: universe-visual-qa-broad
           path: scripts/universe/visual-qa/artifacts-broad
@@ -564,10 +564,11 @@ jobs:
           node-version: '24.19.0'
 
       - name: Take the exact frontend artifact
-        uses: actions/download-artifact@v4
+        uses: bitcoinuniverseio/universe-ci-actions/universe-build-store@49c5ceb7e97bd33b567513b3135e0eb5525d89e5 # v1
         with:
-          name: universe-frontend-${{ github.sha }}
           path: frontend/dist
+          mode: restore
+          key-suffix: universe-frontend
 
       - name: Verify source and all downloaded bytes
         run: node scripts/universe/frontend-ci-artifact.mjs verify
@@ -702,10 +703,11 @@ jobs:
           node-version: '24.19.0'
 
       - name: Take the exact frontend artifact
-        uses: actions/download-artifact@v4
+        uses: bitcoinuniverseio/universe-ci-actions/universe-build-store@49c5ceb7e97bd33b567513b3135e0eb5525d89e5 # v1
         with:
-          name: universe-frontend-${{ github.sha }}
           path: frontend/dist
+          mode: restore
+          key-suffix: universe-frontend
 
       - name: Verify source and all downloaded bytes
         run: node scripts/universe/frontend-ci-artifact.mjs verify
@@ -847,6 +849,8 @@ jobs:
       # reports the context as closed. Four gigabytes because the route pass
       # below runs three engines at once.
       options: --shm-size=4gb --ipc=host
+      volumes:
+        - /home/runner/.universe-build-store:/home/runner/.universe-build-store
     timeout-minutes: 90
     defaults:
       run:
@@ -860,11 +864,17 @@ jobs:
         with:
           node-version: '24.19.0'
 
+      - name: Ensure zstd is available for build store restore
+        run: command -v zstd >/dev/null || (apt-get update -qq && apt-get install -y -qq --no-install-recommends zstd)
+
       - name: Take the exact frontend artifact
-        uses: actions/download-artifact@v4
+        uses: bitcoinuniverseio/universe-ci-actions/universe-build-store@49c5ceb7e97bd33b567513b3135e0eb5525d89e5 # v1
+        env:
+          UNIVERSE_BUILD_STORE: /home/runner/.universe-build-store
         with:
-          name: universe-frontend-${{ github.sha }}
           path: frontend/dist
+          mode: restore
+          key-suffix: universe-frontend
 
       - name: Verify source and all downloaded bytes
         run: node scripts/universe/frontend-ci-artifact.mjs verify
