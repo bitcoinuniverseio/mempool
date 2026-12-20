@@ -198,17 +198,22 @@ function attr(value) {
 }
 
 /**
- * The document with its title and its META block replaced. Anything else in
- * it, inline scripts included, is left byte for byte as it was, so the script
- * hashes the content security policy is built from still match.
+ * The document with the preview tags in its META block replaced. The page
+ * title and the plain description meta are left alone: the app reads both at
+ * start-up as the base it builds every later title and description from, so
+ * a per-page value there would stick to every page the visitor opens next.
+ * Previews read the og: and twitter: tags, which are the ones written here.
+ * Anything else, inline scripts included, is left byte for byte as it was, so
+ * the script hashes the content security policy is built from still match.
  */
 export function rewriteShareMeta(html, meta) {
   const start = html.indexOf('<!-- META -->');
   const end = html.indexOf('<!-- END META -->');
-  let out = html.replace(/<title>[^<]*<\/title>/, `<title>${attr(meta.title)}</title>`);
-  if (start < 0 || end < start) return out;
+  if (start < 0 || end < start) return html;
+  const block = html.slice(start, end);
+  const description = block.match(/<meta name="description"[^>]*>/)?.[0];
   const tags = [
-    `<meta name="description" content="${attr(meta.description)}" />`,
+    ...(description ? [description] : []),
     '<meta property="og:type" content="website" />',
     `<meta property="og:site_name" content="${SITE}" />`,
     `<meta property="og:title" content="${attr(meta.title)}" />`,
@@ -229,7 +234,5 @@ export function rewriteShareMeta(html, meta) {
       `<meta name="twitter:image:alt" content="${attr(meta.alt)}" />`,
     ] : []),
   ];
-  const s = out.indexOf('<!-- META -->');
-  const e = out.indexOf('<!-- END META -->');
-  return `${out.slice(0, s)}<!-- META -->\n  ${tags.join('\n  ')}\n  ${out.slice(e)}`;
+  return `${html.slice(0, start)}<!-- META -->\n  ${tags.join('\n  ')}\n  ${html.slice(end)}`;
 }

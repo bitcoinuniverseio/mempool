@@ -81,7 +81,6 @@ test('a missing card set leaves the preview without a picture rather than a brok
 test('the document gets the page preview, escaped, and nothing else changes', () => {
   const meta = shareMetaFor('/collection/BK2', context());
   const html = rewriteShareMeta(template, meta);
-  assert.match(html, /<title>BK2 &lt;script&gt; \| Universe Explorer<\/title>/);
   assert.match(html, /<meta property="og:title" content="BK2 &lt;script&gt; \| Universe Explorer" \/>/);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image" \/>/);
   assert.equal((html.match(/<meta property="og:image" /g) || []).length, 1);
@@ -89,8 +88,17 @@ test('the document gets the page preview, escaped, and nothing else changes', ()
   const scripts = (doc) => [...doc.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)]
     .map((m) => createHash('sha256').update(m[2]).digest('base64'));
   assert.deepEqual(scripts(html), scripts(template));
-  const outside = (doc) => doc.replace(/<!-- META -->[\s\S]*<!-- END META -->/, '').replace(/<title>[^<]*<\/title>/, '');
+  const outside = (doc) => doc.replace(/<!-- META -->[\s\S]*<!-- END META -->/, '');
   assert.equal(outside(html), outside(template));
+});
+
+test('the page title and plain description stay the app base values', () => {
+  // The app reads both at start-up and builds every later title from them, so
+  // a per-page value here showed up as "KNOT HEADS - KNOT HEADS | ..." in tabs.
+  const html = rewriteShareMeta(template, shareMetaFor('/collection/pizza-pets', context()));
+  assert.equal(html.match(/<title>[^<]*<\/title>/)[0], template.match(/<title>[^<]*<\/title>/)[0]);
+  assert.equal(html.match(/<meta name="description"[^>]*>/)[0], template.match(/<meta name="description"[^>]*>/)[0]);
+  assert.equal((html.match(/<meta name="description"/g) || []).length, 1);
 });
 
 test('copy stays plain: no em dashes anywhere in a preview', () => {
