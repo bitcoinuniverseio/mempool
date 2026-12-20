@@ -28,6 +28,16 @@
 </ng-template>
 
 <ng-template #loading>
+  <div class="tx-summary-skeleton" *ngIf="view === 'summary'; else fullSkeleton" aria-busy="true">
+    <div class="tx-summary-skeleton-row" *ngFor="let i of [1, 2, 3, 4, 5, 6]">
+      <span class="skeleton-loader"></span>
+      <span class="skeleton-loader"></span>
+      <span class="skeleton-loader"></span>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #fullSkeleton>
   <div class="tx-skeleton">
     <ng-container *ngIf="(txsLoadingStatus$ | async) as txsLoadingStatus; else headerLoader">
       <div class="header-bg box">

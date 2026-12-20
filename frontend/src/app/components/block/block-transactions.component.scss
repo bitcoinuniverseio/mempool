@@ -75,3 +75,23 @@
     outline-offset: 2px;
   }
 }
+
+.tx-summary-skeleton {
+  margin-bottom: 1rem;
+  border: 1px solid var(--u-divider);
+  border-radius: var(--u-radius-lg);
+  background: var(--u-surface-raised);
+  overflow: hidden;
+}
+
+.tx-summary-skeleton-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--u-divider);
+
+  &:first-child { border-top: 0; }
+
+  .skeleton-loader { max-width: none; }
+}
