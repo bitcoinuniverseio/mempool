@@ -181,7 +181,16 @@ td {
   }
   .swatch { flex: none; width: 8px; height: 8px; border-radius: 50%; }
   img { flex: none; border-radius: 4px; }
-  .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    flex: 1 1 auto;
+    line-height: 1.2;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
   .share { flex: none; color: var(--u-text-secondary); font-variant-numeric: tabular-nums; }
 }
 
