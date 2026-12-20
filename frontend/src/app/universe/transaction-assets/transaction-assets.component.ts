@@ -328,6 +328,12 @@ export class TransactionAssetsComponent implements OnChanges, OnDestroy {
     if (this.cooldownTimer !== null) {clearTimeout(this.cooldownTimer);}
   }
 
+  /** Show the panel only for assets or for a failure a retry could fix. */
+  showPanel(state: SummaryViewState): boolean {
+    if (state.kind === 'summary') {return !!state.model?.rows.length;}
+    return state.kind === 'unavailable' || state.kind === 'timeout' || state.kind === 'error';
+  }
+
   /**
    * Distinguishes the failure kinds a visitor needs told apart.
    *

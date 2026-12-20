@@ -16,9 +16,10 @@
   behind a hover or a title tooltip.
 -->
 <ng-container *ngIf="state$ | async as state">
-<!-- A transaction the asset sources do not know carries no indexed assets:
-     nothing to say, so no panel, rather than a "not found" next to a found tx. -->
-<section class="universe-transaction-assets" *ngIf="state.kind !== 'not-found' && state.kind !== 'unconfigured'">
+<!-- The panel appears only when there is something to show: assets, or a
+     failure a retry could fix. Most transactions carry no assets, so a
+     loading box or an empty answer on each one would be noise. -->
+<section class="universe-transaction-assets" *ngIf="showPanel(state)">
   <header class="summary-header">
     <h2 i18n="universe.transaction-assets.heading">Assets</h2>
 
