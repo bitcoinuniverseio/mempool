@@ -448,4 +448,27 @@ details.agents {
     th:last-child, td:last-child { padding-right: 0; }
     td.mono { font-size: 0.8rem; }
   }
+
+  // A column past the edge fades out so the table reads as scrollable, and the
+  // fade lifts once the last column is in view. With no overflow the scroll
+  // timeline is inactive and nothing fades.
+  .query-results-scroll {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--ds-fade)), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - var(--ds-fade)), transparent);
+    animation-name: ds-edge-fade;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@property --ds-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes ds-edge-fade {
+  0%, 92% { --ds-fade: 28px; }
+  100% { --ds-fade: 0px; }
 }
