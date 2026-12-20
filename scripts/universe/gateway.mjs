@@ -424,7 +424,7 @@ const HUB_MEDIA_PATHS = [
   /^\/ordinals\/content\/[0-9a-f]{64}i[0-9]{1,6}$/,
 ];
 const HUB_SITE_MEDIA = /^\/hub-site(\/img\/op20\/[A-Za-z0-9_.%-]{1,80}\.(?:png|jpe?g|webp|gif|svg))$/;
-const HUB_IDCLUB_MEDIA = /^\/hub-ext\/idclub(\/alkanes\/[0-9_]{1,24}\.(?:png|jpe?g|webp|gif|svg))$/;
+const HUB_IDCLUB_MEDIA = /^\/hub-ext\/idclub(\/alkanes\/[0-9][0-9_-]{0,23}\.(?:png|jpe?g|webp|gif|svg))$/;
 const HUB_QUERY_LIMIT = 600;
 
 /** The hub route for a path, `undefined` when the path is not a hub path at all. */
@@ -455,6 +455,95 @@ export function hubRouteFor(pathname, originalUrl) {
     return { upstream: null, status: 404 };
   }
   return undefined;
+}
+
+/*
+ * Hub data cache. The marketplace reads behind /hub can take 15 to 30 seconds
+ * when their own caches are cold, and the home page waits on several of them.
+ * Each answer is kept for a minute and then served stale for up to fifteen
+ * while one background read refreshes it, so only the first reader after a
+ * quiet spell pays the upstream delay. Only complete 200 answers are kept;
+ * concurrent misses share one upstream read.
+ */
+const HUB_FRESH_MS = 60_000;
+const HUB_STALE_MS = 15 * 60_000;
+const HUB_CACHE_MAX = 400;
+const HUB_BODY_MAX = 4 * 1024 * 1024;
+const hubCache = new Map();
+const hubInflight = new Map();
+
+async function fetchHubData(route, now) {
+  const url = new URL(route.path, route.upstream);
+  const upstream = await fetch(url, {
+    headers: { accept: 'application/json', 'user-agent': 'universe-explorer-gateway' },
+    redirect: 'manual',
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+  });
+  const body = Buffer.from(await upstream.arrayBuffer());
+  return {
+    status: upstream.status,
+    type: upstream.headers.get('content-type') || 'application/json; charset=utf-8',
+    body,
+    at: now(),
+  };
+}
+
+function refreshHubData(route, now = Date.now) {
+  const key = route.path;
+  let pending = hubInflight.get(key);
+  if (!pending) {
+    pending = fetchHubData(route, now)
+      .then((entry) => {
+        if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX) {
+          hubCache.delete(key);
+          hubCache.set(key, entry);
+          while (hubCache.size > HUB_CACHE_MAX) hubCache.delete(hubCache.keys().next().value);
+        }
+        return entry;
+      })
+      .finally(() => hubInflight.delete(key));
+    hubInflight.set(key, pending);
+  }
+  return pending;
+}
+
+/** Answers a hub data read from the cache, refreshing it in the background. */
+export async function serveHubData(request, response, route, now = Date.now) {
+  const hit = hubCache.get(route.path);
+  const age = hit ? now() - hit.at : Infinity;
+  let entry = null;
+  let state = 'miss';
+  if (hit && age < HUB_STALE_MS) {
+    entry = hit;
+    state = age < HUB_FRESH_MS ? 'fresh' : 'stale';
+    if (state === 'stale') refreshHubData(route, now).catch(() => {});
+  } else {
+    try {
+      entry = await refreshHubData(route, now);
+    } catch {
+      entry = null;
+    }
+  }
+  if (response.headersSent || response.writableEnded || response.destroyed) return;
+  if (!entry || (entry.status >= 300 && entry.status < 400)) {
+    response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    response.end(JSON.stringify({ error: entry ? 'upstream-redirect-refused' : 'upstream-unavailable' }));
+    return;
+  }
+  const headers = hubResponseHeaders(
+    { 'content-type': entry.type, 'content-length': String(entry.body.length) },
+    'data',
+    entry.status,
+  );
+  headers['x-hub-cache'] = state;
+  response.writeHead(entry.status, headers);
+  response.end(request.method === 'HEAD' ? undefined : entry.body);
+}
+
+/** Test seam: forget every cached hub answer. */
+export function clearHubDataCache() {
+  hubCache.clear();
+  hubInflight.clear();
 }
 
 /** Response headers for a hub read: no cookies, a cache life, and a sandbox for artwork. */
@@ -1041,6 +1130,15 @@ const server = http.createServer((request, response) => {
         'cache-control': 'no-store',
       });
       response.end(JSON.stringify(route.body || { error: 'not-found' }));
+      return;
+    }
+    if (route.hub === 'data') {
+      serveHubData(request, response, route).catch(() => {
+        if (!response.headersSent) {
+          response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+          response.end(JSON.stringify({ error: 'upstream-unavailable' }));
+        }
+      });
       return;
     }
     proxy(request, response, route);
