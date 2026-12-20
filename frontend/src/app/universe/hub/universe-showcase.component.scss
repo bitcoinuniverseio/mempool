@@ -127,7 +127,7 @@
   position: relative;
   width: var(--size);
 
-  @media (max-width: 420px) { --sat-out: calc(var(--size) * 0.155); --sat-in: calc(var(--size) * 0.12); }
+  @media (max-width: 420px) { --r-out: calc(var(--size) * 0.415); --sat-out: calc(var(--size) * 0.155); --sat-in: calc(var(--size) * 0.12); }
 }
 
 .ring {
@@ -161,9 +161,12 @@
 
 .spin {
   animation: orbit-spin var(--period) linear infinite;
-  inset: 0;
+  height: 0;
+  left: 50%;
   pointer-events: none;
   position: absolute;
+  top: 50%;
+  width: 0;
 
   &.spin-inner { animation-direction: reverse; animation-duration: calc(var(--period) * 0.75); }
 }
@@ -172,10 +175,10 @@
   --angle: calc(var(--i) * 360deg / var(--n));
   display: block;
   height: 0;
-  left: 50%;
+  left: 0;
   pointer-events: auto;
   position: absolute;
-  top: 50%;
+  top: 0;
   transform: rotate(var(--angle)) translateX(var(--r)) rotate(calc(var(--angle) * -1));
   width: 0;
   z-index: 1;

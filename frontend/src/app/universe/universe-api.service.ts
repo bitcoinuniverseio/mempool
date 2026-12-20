@@ -6,12 +6,8 @@ import { configuredSv2Profile, validateSv2Page } from './stratum-v2/stratum-v2.e
 import { LiquidAssetPage, LiquidPegPage, LiquidNetwork, LiquidObservatoryCoverage } from './liquid-observatory/liquid-observatory.types';
 import { liquidProfile, requireLiquid, validateLiquidRead } from './liquid-observatory/liquid-evidence';
 import { Injectable } from '@angular/core';
-import {
-  normalizeOutpointVerdict,
-  normalizeTransferReceipt,
-} from './receipt/receipt-normalizer';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of, shareReplay, throwError, defer, distinctUntilChanged, startWith, switchMap, take, timeout } from 'rxjs';
+import { Observable, catchError, forkJoin, from, map, of, shareReplay, throwError, defer, distinctUntilChanged, startWith, switchMap, take, timeout } from 'rxjs';
 import { TransactionAssetSummary, decodeTransactionAssetSummary } from './transaction-assets/transaction-assets.types';
 import { AssetInventory, InventoryScopeKind, decodeAssetInventory } from './asset-inventory/asset-inventory.types';
 import { StateService } from '@app/services/state.service';
@@ -1338,7 +1334,11 @@ export class UniverseApiService {
     const params = new URLSearchParams({ chain, network });
     return this.httpClient.get<unknown>(
       this.apiBaseUrl + '/api/v1/universe/outpoints/' + encodeURIComponent(txid) + '/' + encodeURIComponent(String(vout)) + '/verdict?' + params.toString(),
-    ).pipe(map((raw) => normalizeOutpointVerdict(raw)));
+    ).pipe(
+      switchMap((raw) => from(import('./receipt/receipt-normalizer')).pipe(
+        map((mod) => mod.normalizeOutpointVerdict(raw)),
+      )),
+    );
   }
 
   getTransferReceipt$(
@@ -1356,7 +1356,11 @@ export class UniverseApiService {
     }
     return this.httpClient.get<unknown>(
       this.apiBaseUrl + '/api/v1/universe/receipt/' + encodeURIComponent(txid) + '?' + params.toString(),
-    ).pipe(map((raw) => normalizeTransferReceipt(raw)));
+    ).pipe(
+      switchMap((raw) => from(import('./receipt/receipt-normalizer')).pipe(
+        map((mod) => mod.normalizeTransferReceipt(raw)),
+      )),
+    );
   }
 
   getPoolFeePolicies$(window: '144' | '24h' | '7d' = '144'): Observable<PoolFeePolicyReport> {
