@@ -115,4 +115,25 @@ describe('UniverseHubService collection & protocol metadata fidelity', () => {
     expect(vals?.[0].value).toBe('Bitcoin Orange');
     expect(vals?.[0].totalCount).toBe(769);
   });
+
+  it('returns cursor pagination metadata and deduplicates items in itemsPage$', async () => {
+    const id1 = '1'.repeat(64) + 'i0';
+    const id2 = '2'.repeat(64) + 'i0';
+    const http = {
+      get: vi.fn(() => of({
+        generationId: 'gen-page-1',
+        nextCursor: 'cursor-abc',
+        items: [
+          { inscriptionId: id1, name: 'Item 1' },
+          { inscriptionId: id1, name: 'Item 1 duplicate' },
+          { inscriptionId: id2, name: 'Item 2' },
+        ],
+      })),
+    };
+    const svc = new UniverseHubService(http as any);
+    const page = await firstValueFrom(svc.itemsPage$('bitcoin-frogs', 48));
+    expect(page?.items).toHaveLength(2);
+    expect(page?.nextCursor).toBe('cursor-abc');
+    expect(page?.generationId).toBe('gen-page-1');
+  });
 });

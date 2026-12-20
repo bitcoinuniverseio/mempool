@@ -191,6 +191,18 @@
       <button type="button" class="btn-hub ghost" *ngIf="view.activeFilterCount > 0" (click)="clearFilters()">Clear filters</button>
     </div>
 
+    <div class="coverage-banner" *ngIf="view.generationDrift" role="status">
+      <strong>Snapshot changed while paging:</strong>
+      <span>Later pages came from a newer collection snapshot generation. Reload to pin all pages to one generation.</span>
+      <button type="button" class="btn-hub ghost" (click)="retry(view.slug)">Reload snapshot</button>
+    </div>
+
+    <div class="pagination-bar" *ngIf="view.nextCursor">
+      <button type="button" class="btn-hub ghost" [disabled]="view.loadingMore" (click)="loadMore(view.slug, view.nextCursor, view.health?.generationId ?? null)">
+        {{ view.loadingMore ? 'Loading more items…' : 'Load more items' }}
+      </button>
+    </div>
+
     <details class="metadata-receipt-drawer">
       <summary>Local Metadata Change Receipt (compare two pinned snapshots)</summary>
       <div class="drawer-content">

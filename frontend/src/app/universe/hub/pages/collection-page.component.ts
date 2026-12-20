@@ -35,6 +35,9 @@ interface CollectionView {
   readonly rarity: RarityQualification;
   readonly rawItems: readonly HubItem[] | null | undefined;
   readonly items: readonly HubItem[] | null | undefined;
+  readonly nextCursor: string | null;
+  readonly loadingMore: boolean;
+  readonly generationDrift: boolean;
   readonly selection: TraitFilterSelection;
   readonly activeFilterCount: number;
   readonly sort: CollectionSortMode;
@@ -57,6 +60,13 @@ export class CollectionPageComponent {
   readonly missingToken = MISSING_TRAIT_VALUE_TOKEN;
 
   private readonly retry$ = new BehaviorSubject<number>(0);
+  private readonly extraPages$ = new BehaviorSubject<{ slug: string; items: HubItem[]; nextCursor: string | null; generationDrift: boolean }>({
+    slug: '',
+    items: [],
+    nextCursor: null,
+    generationDrift: false,
+  });
+  private readonly loadingMore$ = new BehaviorSubject<boolean>(false);
   readonly expandedTraitValues = new Map<string, Observable<CollectionTraitValue[] | null | undefined>>();
   readonly openTraits = new Set<string>();
 
@@ -81,9 +91,11 @@ export class CollectionPageComponent {
       this.hub.collection$(slug).pipe(startWith(undefined)),
       this.hub.floors$([slug]).pipe(map(m => m?.get(slug) || null), startWith(null)),
       this.hub.traits$(slug).pipe(startWith(undefined)),
-      this.hub.items$(slug, 48).pipe(startWith(undefined)),
+      this.hub.itemsPage$(slug, 48).pipe(startWith(undefined)),
+      this.extraPages$,
+      this.loadingMore$,
     ]).pipe(
-      map(([detail, floor, traits, rawItems]) => {
+      map(([detail, floor, traits, firstPage, extra, loadingMore]) => {
         const health: CollectionHealth | null = traits?.health
           ? {
             ...traits.health,
@@ -91,6 +103,41 @@ export class CollectionPageComponent {
           }
           : null;
         const rarity = evaluateRarityQualification(health);
+        let rawItems: HubItem[] | null | undefined;
+        let nextCursor: string | null = null;
+        let generationDrift = false;
+        if (firstPage === undefined) {
+          rawItems = undefined;
+        } else if (firstPage === null) {
+          rawItems = null;
+        } else {
+          const seen = new Set<string>();
+          const merged: HubItem[] = [];
+          const baseGen = firstPage.generationId ?? health?.generationId ?? null;
+          for (const item of firstPage.items) {
+            const key = `${item.protocol ?? 'unknown'}:${item.itemKey}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              merged.push(item);
+            }
+          }
+          if (extra.slug === slug && extra.items.length > 0) {
+            for (const item of extra.items) {
+              const key = `${item.protocol ?? 'unknown'}:${item.itemKey}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                merged.push(item);
+              }
+            }
+            nextCursor = extra.nextCursor;
+            generationDrift = extra.generationDrift || (
+              !!baseGen && extra.items.some(i => i.generationId && i.generationId !== baseGen)
+            );
+          } else {
+            nextCursor = firstPage.nextCursor;
+          }
+          rawItems = merged;
+        }
         const items = rawItems ? filterCollectionItems(rawItems, selection, sort, rarity.published) : rawItems;
         const activeFilterCount = Object.values(selection.selected).reduce((sum, list) => sum + list.length, 0);
         const supplyDiscrepancy =
@@ -117,6 +164,9 @@ export class CollectionPageComponent {
           rarity,
           rawItems,
           items,
+          nextCursor,
+          loadingMore,
+          generationDrift,
           selection,
           activeFilterCount,
           sort,
@@ -165,10 +215,40 @@ export class CollectionPageComponent {
     this.hub.forget('collection:' + slug);
     this.hub.forget('traits:' + slug);
     this.hub.forget('trait-values:' + slug);
+    this.hub.forget('items-page:' + slug);
     this.hub.forget('items:' + slug);
     this.hub.forget('floors:' + slug);
     this.expandedTraitValues.clear();
+    this.extraPages$.next({ slug: '', items: [], nextCursor: null, generationDrift: false });
+    this.loadingMore$.next(false);
     this.retry$.next(this.retry$.value + 1);
+  }
+
+  loadMore(slug: string, cursor: string | null, expectedGenerationId: string | null): void {
+    if (!cursor || this.loadingMore$.value) {return;}
+    this.loadingMore$.next(true);
+    this.hub.itemsPage$(slug, 48, cursor).subscribe({
+      next: page => {
+        this.loadingMore$.next(false);
+        if (!page) {return;}
+        const prev = this.extraPages$.value.slug === slug
+          ? this.extraPages$.value
+          : { slug, items: [], nextCursor: null, generationDrift: false };
+        const drifted = Boolean(
+          prev.generationDrift ||
+          (expectedGenerationId && page.generationId && page.generationId !== expectedGenerationId),
+        );
+        this.extraPages$.next({
+          slug,
+          items: [...prev.items, ...page.items],
+          nextCursor: page.nextCursor,
+          generationDrift: drifted,
+        });
+      },
+      error: () => {
+        this.loadingMore$.next(false);
+      },
+    });
   }
 
   toggleTraitDrawer(slug: string, trait: CollectionTraitType): void {

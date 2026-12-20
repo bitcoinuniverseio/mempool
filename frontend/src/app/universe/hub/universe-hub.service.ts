@@ -56,6 +56,12 @@ export interface HubCollectionDetail extends HubCollection {
   readonly syncedAt: string | null;
 }
 
+export interface HubItemsPage {
+  readonly items: readonly HubItem[];
+  readonly nextCursor: string | null;
+  readonly generationId: string | null;
+}
+
 export interface HubTraitsResponse {
   readonly traits: readonly CollectionTraitType[];
   readonly nextCursor: string | null;
@@ -385,14 +391,15 @@ export class UniverseHubService {
       });
   }
 
-  items$(slug: string, limit = 48, cursor?: string | null): Observable<HubItem[] | null> {
+  itemsPage$(slug: string, limit = 48, cursor?: string | null): Observable<HubItemsPage | null> {
     const cursorPart = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
-    return this.read<any, HubItem[]>(`items:${slug}:${limit}:${cursor || ''}`,
+    return this.read<any, HubItemsPage>(`items-page:${slug}:${limit}:${cursor || ''}`,
       `${HUB}/collection-cache/collections/${encodeURIComponent(slug)}/market-items?limit=${limit}&listingStatus=all&sort=price&sortDirection=asc${cursorPart}`,
       body => {
         const rows: any[] = body?.items || body?.data || [];
         const seen = new Set<string>();
         const out: HubItem[] = [];
+        const pageGenerationId = safeText(body?.generationId ?? body?.generation_id ?? body?.health?.generationId);
         for (const row of rows) {
           if (!row || typeof row !== 'object') {continue;}
           const rawInscriptionId = safeText(row.inscriptionId ?? row.inscription_id ?? row.listingData?.ask?.inscriptionId);
@@ -415,14 +422,26 @@ export class UniverseHubService {
             image: display || (validInscriptionId ? inscriptionArt(validInscriptionId) : null),
             price: num(row.price ?? row.listingData?.price),
             contentType: safeText(row.universe?.contentType ?? row.listingData?.ask?.inscriptionContentType ?? row.contentType),
-            generationId: safeText(row.generationId ?? row.generation_id ?? body?.generationId ?? body?.health?.generationId),
+            generationId: safeText(row.generationId ?? row.generation_id ?? pageGenerationId),
             rarityRank: num(row.rarityRank ?? row.rarity_rank ?? row.rarity?.rank),
             rarityScore: num(row.rarityScore ?? row.rarity_score ?? row.rarity?.score),
             attributes: extractItemAttributes(row),
           });
         }
-        return out;
+        const rawNextCursor = body?.nextCursor ?? body?.next_cursor ?? body?.pagination?.nextCursor ?? null;
+        const nextCursor = typeof rawNextCursor === 'string' && rawNextCursor.trim().length > 0 ? rawNextCursor.trim() : null;
+        return {
+          items: out,
+          nextCursor,
+          generationId: pageGenerationId,
+        };
       });
+  }
+
+  items$(slug: string, limit = 48, cursor?: string | null): Observable<HubItem[] | null> {
+    return this.itemsPage$(slug, limit, cursor).pipe(
+      map(page => (page ? [...page.items] : null)),
+    );
   }
 
   runes$(): Observable<HubToken[] | null> {

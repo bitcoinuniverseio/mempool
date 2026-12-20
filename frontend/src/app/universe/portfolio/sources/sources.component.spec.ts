@@ -16,14 +16,15 @@ afterEach(() => TestBed.resetTestingModule());
 const account = (name: string, addresses: string[]) => ({ id: name, name, kind: 'addresses', chain: 'bitcoin', network: 'signet', addresses });
 function fixture() {
   const activePortfolio = signal<any>({ accounts: [account('One', ['a', 'b']), account('Two', ['a', 'c'])] });
+  const valuesHidden = signal(false);
   const requests: any[] = [];
   const api = { getCoverage$: vi.fn((chain, network, address) => {
     const subject = new Subject<any>(); requests.push({ chain, network, address, subject }); return subject;
   }) };
-  TestBed.configureTestingModule({ providers: [{ provide: PortfoliosStore, useValue: { activePortfolio } }, { provide: PortfolioSessionService, useValue: { valuesHidden: signal(false), identifiersHidden: signal(false) } }, { provide: PortfolioV2ApiService, useValue: api }] });
+  TestBed.configureTestingModule({ providers: [{ provide: PortfoliosStore, useValue: { activePortfolio } }, { provide: PortfolioSessionService, useValue: { valuesHidden, identifiersHidden: signal(false) } }, { provide: PortfolioV2ApiService, useValue: api }] });
   TestBed.overrideComponent(SourcesComponent, { set: { template: '', imports: [] } });
   const view = TestBed.createComponent(SourcesComponent); view.detectChanges();
-  return { view, component: view.componentInstance, activePortfolio, requests };
+  return { view, component: view.componentInstance, activePortfolio, valuesHidden, requests };
 }
 it('reads every distinct address and preserves answered rows when another source fails', () => {
   const { component, requests } = fixture();
@@ -57,4 +58,17 @@ it('includes discovered public branches and explicitly bounds incomplete or unav
   expect(scope.warnings.join(' ')).toContain('discovery is incomplete');
   expect(scope.warnings.join(' ')).toContain('Missing');
   expect(scope.warnings.join(' ')).toContain('3 additional');
+});
+it('EXP-WEB-124: redacts address-derived account names and prefixes in source headings under privacy mode', () => {
+  const { component, valuesHidden } = fixture();
+  const addr = 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh';
+  valuesHidden.set(true);
+  const readLabel = (component as any).readHeading({ accounts: ['bc1qxy2kgdyg…'], chain: 'bitcoin', network: 'mainnet', address: addr });
+  const groupLabel = (component as any).groupHeading({ prefix: 'bc1qxy2kgdyg… · BTC (mainnet)', address: addr });
+  expect(readLabel).toContain('Protected account');
+  expect(readLabel).not.toContain('bc1qxy2kgdyg');
+  expect(readLabel).not.toContain(addr);
+  expect(groupLabel).toContain('Protected account');
+  expect(groupLabel).not.toContain('bc1qxy2kgdyg');
+  expect(groupLabel).not.toContain(addr);
 });

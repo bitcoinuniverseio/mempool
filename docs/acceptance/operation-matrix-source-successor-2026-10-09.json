@@ -3908,9 +3908,9 @@
     },
     {
       "path": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-      "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+      "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
       "sha256Encoding": "utf8-lf",
-      "bytes": 19996
+      "bytes": 20130
     },
     {
       "path": "frontend/src/app/universe/portfolio/settings/portfolio-settings.component.ts",
@@ -3932,9 +3932,9 @@
     },
     {
       "path": "frontend/src/app/universe/portfolio/sources/sources.component.ts",
-      "sha256": "a21b6171eb3094c6a8cdf882280a30356feaec58b86259d8898ea6abb928f04f",
+      "sha256": "1fe21f47019e41f747c2db17bcf19966b25ebb28e9a7087ffdf4ddad8867849f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7887
+      "bytes": 8383
     },
     {
       "path": "frontend/src/app/universe/portfolio/time-machine/time-machine.component.ts",
@@ -22174,7 +22174,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/sources/sources.component.ts",
-          "sha256": "a21b6171eb3094c6a8cdf882280a30356feaec58b86259d8898ea6abb928f04f",
+          "sha256": "1fe21f47019e41f747c2db17bcf19966b25ebb28e9a7087ffdf4ddad8867849f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22378,7 +22378,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -78094,7 +78094,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -78259,7 +78259,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -78424,7 +78424,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -78589,7 +78589,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -78754,7 +78754,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -78919,7 +78919,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -79084,7 +79084,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -79249,7 +79249,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -79414,7 +79414,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -79579,7 +79579,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -79744,7 +79744,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/reports/report-builder.component.ts",
-          "sha256": "d1492c4872a5f1a6403dddf981155454bcee110a10b78c052683e57378828949",
+          "sha256": "9488a5a5c78e50301e4a2a8482fe2135f4a26453ae40e3888b8383fe0d3270cc",
           "sha256Encoding": "utf8-lf"
         }
       ],
