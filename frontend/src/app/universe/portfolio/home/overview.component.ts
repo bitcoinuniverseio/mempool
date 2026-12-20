@@ -66,11 +66,11 @@ type RangeKey = '24h' | '7d' | '30d' | '90d' | '1y' | 'all';
           </div>
           <div>
             <dt i18n="@@universe.portfolio.overview.unpriced">Unpriced holdings</dt>
-            <dd>{{ aggregation()?.unpricedCount ?? 0 }}</dd>
+            <dd>{{ countsUnknown() ? 'Unknown' : (aggregation()?.unpricedCount ?? 0) }}</dd>
           </div>
           <div>
             <dt i18n="@@universe.portfolio.overview.internal-moves">Internal transfers</dt>
-            <dd>{{ aggregation()?.internalTransfers?.length ?? 0 }}</dd>
+            <dd>{{ countsUnknown() ? 'Unknown' : (aggregation()?.internalTransfers?.length ?? 0) }}</dd>
           </div>
           <div>
             <dt i18n="@@universe.portfolio.overview.last-refresh">Last complete refresh</dt>
@@ -226,6 +226,11 @@ export class OverviewComponent {
     return aggregation.state !== 'proven'
       && !hasHoldings
       && (aggregation.pricedTotal === null || aggregation.pricedTotal === '0');
+  });
+
+  readonly countsUnknown = computed(() => {
+    if (this.localOnly()) { return false; }
+    return this.isIncompleteEmpty() || this.state() === 'unavailable';
   });
 
   readonly pricedTotalLabel = computed(() => {

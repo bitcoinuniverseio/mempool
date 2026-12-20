@@ -43,7 +43,7 @@ import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { artRouteFor, createArtService } from './art-service.mjs';
 
@@ -655,24 +655,48 @@ export async function warmHubData(now = Date.now) {
 
 const HUB_CACHE_SCHEMA_VERSION = 1;
 const HUB_SAVE_MAX_BYTES = 16 * 1024 * 1024;
+const HUB_SAVE_MAX_FILE_BYTES = 24 * 1024 * 1024;
+const BASE64_PATTERN = /^[A-Za-z0-9+/]*={0,2}$/;
+
+/**
+ * Deterministic generation token binding persisted hub cache saves and restores
+ * to the exact deployed gateway generation and upstream.
+ */
+export function currentHubGeneration(root = ROOT, upstream = HUB.href) {
+  const configured = String(process.env.UNIVERSE_GATEWAY_HUB_GENERATION || '').trim();
+  if (configured) return configured;
+  const hash = createHash('sha256').update(`${HUB_CACHE_SCHEMA_VERSION}:${upstream}:`);
+  try {
+    const indexHtml = join(root, 'index.html');
+    if (existsSync(indexHtml)) {
+      hash.update(readFileSync(indexHtml));
+    } else {
+      hash.update(root);
+    }
+  } catch {
+    hash.update(root);
+  }
+  return `hub-gen-${hash.digest('hex').slice(0, 16)}`;
+}
 
 /**
  * Saves warm hub reads atomically so a gateway restart serves the last verified
- * copy without waiting on cold upstreams. Carries an optional generation tag so
- * callers can reject mismatched snapshot generations cleanly on reload.
+ * copy without waiting on cold upstreams. Binds every snapshot to a validated
+ * generation token and upstream, and cleans up temporary files on write errors.
  */
 export function saveHubCache(file, options = {}) {
   if (!file) return 0;
   const targetUpstream = options.upstream ? new URL(options.upstream).href : HUB.href;
   const generation = typeof options.generation === 'string' && options.generation.trim()
     ? options.generation.trim()
-    : null;
+    : currentHubGeneration(ROOT, targetUpstream);
   const rows = [];
   let bytes = 0;
   for (const [path, want] of hubWanted) {
     const hit = hubCache.get(path);
     const wantUpstream = want?.route?.upstream ? new URL(String(want.route.upstream)).href : '';
     if (!hit || hit.status !== 200 || wantUpstream !== targetUpstream) continue;
+    if (hit.body.length > HUB_BODY_MAX) continue;
     bytes += hit.body.length;
     if (bytes > HUB_SAVE_MAX_BYTES) break;
     rows.push({
@@ -685,27 +709,39 @@ export function saveHubCache(file, options = {}) {
       body: hit.body.toString('base64'),
     });
   }
+  const tmpFile = `${file}.${process.pid}.${Date.now()}.tmp`;
   try {
-    writeFileSync(
-      `${file}.tmp`,
-      JSON.stringify({ v: HUB_CACHE_SCHEMA_VERSION, upstream: targetUpstream, generation, rows }),
-    );
-    renameSync(`${file}.tmp`, file);
+    const payload = JSON.stringify({ v: HUB_CACHE_SCHEMA_VERSION, upstream: targetUpstream, generation, rows });
+    if (Buffer.byteLength(payload, 'utf8') > (options.maxFileBytes ?? HUB_SAVE_MAX_FILE_BYTES)) {
+      return 0;
+    }
+    writeFileSync(tmpFile, payload);
+    renameSync(tmpFile, file);
+    return rows.length;
   } catch {
-    // Only a head start; the live cache is unaffected.
+    try {
+      unlinkSync(tmpFile);
+    } catch {
+      // Ignore cleanup errors when disk or directory is read-only.
+    }
+    return 0;
   }
-  return rows.length;
 }
 
 /**
- * Loads saved hub reads inside their stale window. Ignores missing, empty, or
- * malformed files, rows from another upstream, expired rows, and snapshots
- * whose generation tag does not match `expectedGeneration`.
+ * Loads saved hub reads inside their stale window. Rejects missing, empty,
+ * oversized, or malformed files, rows from another upstream, expired rows,
+ * oversized bodies, and snapshots whose generation tag does not match.
  */
 export function loadHubCache(file, now = Date.now, options = {}) {
   if (!file) return 0;
+  const maxFileBytes = Number.isFinite(options.maxFileBytes) && options.maxFileBytes > 0
+    ? options.maxFileBytes
+    : HUB_SAVE_MAX_FILE_BYTES;
   let saved;
   try {
+    const st = statSync(file);
+    if (!st.isFile() || st.size === 0 || st.size > maxFileBytes) return 0;
     const raw = readFileSync(file, 'utf8');
     if (!raw || !raw.trim()) return 0;
     saved = JSON.parse(raw);
@@ -715,29 +751,34 @@ export function loadHubCache(file, now = Date.now, options = {}) {
   const expectedUpstream = options.upstream ? new URL(options.upstream).href : HUB.href;
   const expectedGeneration = typeof options.expectedGeneration === 'string' && options.expectedGeneration.trim()
     ? options.expectedGeneration.trim()
-    : null;
+    : currentHubGeneration(ROOT, expectedUpstream);
   if (
     !saved ||
     saved.v !== HUB_CACHE_SCHEMA_VERSION ||
     saved.upstream !== expectedUpstream ||
+    typeof saved.generation !== 'string' ||
+    saved.generation !== expectedGeneration ||
     !Array.isArray(saved.rows)
   ) {
     return 0;
   }
-  if (expectedGeneration !== null && saved.generation !== expectedGeneration) {
-    return 0;
-  }
   const routeUpstream = options.upstream ? new URL(options.upstream) : HUB;
   let loaded = 0;
+  let totalBytes = 0;
   for (const row of saved.rows) {
     if (
       typeof row?.path !== 'string' ||
       !row.path.startsWith('/') ||
       typeof row.body !== 'string' ||
+      !BASE64_PATTERN.test(row.body) ||
       !Number.isFinite(row.at)
     ) {
       continue;
     }
+    const body = Buffer.from(row.body, 'base64');
+    if (body.length > HUB_BODY_MAX) continue;
+    totalBytes += body.length;
+    if (totalBytes > HUB_SAVE_MAX_BYTES) break;
     const route = {
       upstream: routeUpstream,
       path: row.path,
@@ -751,7 +792,7 @@ export function loadHubCache(file, now = Date.now, options = {}) {
       hubCache.set(row.path, {
         status: 200,
         type: String(row.type || 'application/json; charset=utf-8'),
-        body: Buffer.from(row.body, 'base64'),
+        body,
         at: row.at,
       });
     }
@@ -763,7 +804,12 @@ export function loadHubCache(file, now = Date.now, options = {}) {
 
 /** Seeds the home page's reads and keeps every wanted read warm; persists across restarts when given a file. */
 export function startHubWarm(now = Date.now, file = null, options = {}) {
-  loadHubCache(file, now, options);
+  const upstream = options.upstream ? new URL(options.upstream).href : HUB.href;
+  const generation = typeof options.generation === 'string' && options.generation.trim()
+    ? options.generation.trim()
+    : currentHubGeneration(ROOT, upstream);
+  const boundOptions = { ...options, upstream, generation, expectedGeneration: options.expectedGeneration ?? generation };
+  loadHubCache(file, now, boundOptions);
   for (const path of HUB_HOME_PATHS) {
     if (!hubWanted.has(path)) wantHubData({ upstream: HUB, path, hub: 'data' }, now);
   }
@@ -776,7 +822,7 @@ export function startHubWarm(now = Date.now, file = null, options = {}) {
       running = false;
       if (hubChanges !== savedAt) {
         savedAt = hubChanges;
-        saveHubCache(file, options);
+        saveHubCache(file, boundOptions);
       }
     });
   };
@@ -1904,10 +1950,22 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   // one finishes what it has. Upgraded sockets are closed at once: the live
   // feed reconnects by itself, and an open feed would otherwise hold the
   // process until the cap.
+  const hubCacheFile = process.env.STATE_DIRECTORY
+    ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json')
+    : null;
+  const hubGeneration = currentHubGeneration(ROOT, HUB.href);
+  const hubCacheOptions = {
+    upstream: HUB.href,
+    generation: hubGeneration,
+    expectedGeneration: hubGeneration,
+  };
   let draining = false;
   const drain = () => {
     if (draining) return;
     draining = true;
+    if (hubCacheFile && hubChanges > 0) {
+      saveHubCache(hubCacheFile, hubCacheOptions);
+    }
     server.close();
     server.closeIdleConnections?.();
     for (const socket of upgradedSockets) socket.destroy();
@@ -1923,9 +1981,8 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') {
-    startHubWarm(
-      Date.now,
-      process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null,
-    );
+    startHubWarm(Date.now, hubCacheFile, hubCacheOptions);
+  } else if (hubCacheFile && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') {
+    loadHubCache(hubCacheFile, Date.now, hubCacheOptions);
   }
 }

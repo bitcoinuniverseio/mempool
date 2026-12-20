@@ -76,6 +76,11 @@ import type {
               @else if (isUnpriced(summary)) { <span i18n="@@universe.portfolio.ephemeral.unpriced">Unpriced</span> }
               @else { {{ formatExact(summary.valuation.pricedValue, 'en') }} <span class="quote">{{ summary.valuation.quoteCurrency }}</span> }
             </p>
+            <p class="soft">
+              <span>Holdings count: <strong>{{ holdingsCountLabel(summary) }}</strong></span>
+              <span> · </span>
+              <span>Checkpoint: <strong>{{ checkpointLabel(summary) }}</strong></span>
+            </p>
           </div>
           <app-portfolio-data-state [state]="summary.aggregateState" />
         </section>
@@ -272,6 +277,22 @@ export class EphemeralPortfolioComponent implements OnInit {
     if (!hasHoldings && (val.pricedValue === '0' || val.pricedHoldingCount === 0)) { return true; }
     if (summary.envelope?.chainTip === null && !hasHoldings) { return true; }
     return false;
+  }
+
+  holdingsCountLabel(summary: PortfolioV2SummaryResponse): string {
+    const count = this.holdings()?.holdings.length ?? 0;
+    if (count === 0 && (this.isIncomplete(summary) || this.holdings()?.sourceState !== 'proven')) {
+      return 'Unknown';
+    }
+    return String(count);
+  }
+
+  checkpointLabel(summary: PortfolioV2SummaryResponse): string {
+    const tip = summary.envelope?.chainTip;
+    if (!tip) {
+      return 'Missing checkpoint proof';
+    }
+    return `Block ${tip.heightAtomic}`;
   }
 
   protected truncated(): string {

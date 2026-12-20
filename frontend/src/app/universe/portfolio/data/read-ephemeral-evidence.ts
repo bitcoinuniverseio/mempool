@@ -52,8 +52,57 @@ export function readEphemeralEvidence(api: PortfolioV2ApiService, chain: string,
       if (holdings.nextCursor) warnings.push('More holdings remain beyond the bounded read; this view is partial.');
       if (activity.nextCursor) warnings.push('More activity remains beyond the bounded read; this view is partial.');
       const acceptedHoldings = holdingsPage as PortfolioV2HoldingsPage | null;
-      const acceptedActivity = activityPage as PortfolioSemanticActivityPage | null;
-      observer.next({ summary: { ...summary, aggregateState: holdings.complete && activity.complete ? summary.aggregateState : 'partial' }, holdings: acceptedHoldings ? { ...acceptedHoldings, holdings: holdings.rows, nextCursor: holdings.nextCursor ?? null, sourceState: holdings.complete ? acceptedHoldings.sourceState : 'partial' } : null, activity: acceptedActivity ? { ...acceptedActivity, events: activity.rows, nextCursor: activity.nextCursor ?? null, sourceState: activity.complete ? acceptedActivity.sourceState : 'partial' } : null, warnings });
+      let acceptedActivity = activityPage as PortfolioSemanticActivityPage | null;
+      let generationConflict = false;
+      // Prevent joining holdings and activity from conflicting non-null checkpoints/generations (§16).
+      if (
+        holdingsCheckpoint !== undefined &&
+        holdingsCheckpoint !== 'null' &&
+        activityCheckpoint !== undefined &&
+        activityCheckpoint !== 'null' &&
+        holdingsCheckpoint !== activityCheckpoint
+      ) {
+        generationConflict = true;
+        acceptedActivity = null;
+        warnings.push('Activity checkpoint conflicted with holdings checkpoint; conflicting generations were not joined.');
+      }
+      // Flag activity that claims proven without a block checkpoint proof when events exist or summary is not proven (§16).
+      let activityDowngraded = false;
+      if (
+        acceptedActivity !== null &&
+        acceptedActivity.sourceState === 'proven' &&
+        acceptedActivity.checkpoint === null &&
+        (activity.rows.length > 0 || summary.aggregateState !== 'proven')
+      ) {
+        activityDowngraded = true;
+        warnings.push('Activity reported proven without a block checkpoint proof; treated as partial until checkpointed.');
+      }
+      const nextAggregateState = holdings.complete && activity.complete && !generationConflict && !activityDowngraded
+        ? summary.aggregateState
+        : (summary.aggregateState === 'unavailable' ? 'unavailable' : 'partial');
+      const nextActivityState = acceptedActivity
+        ? (activity.complete && !activityDowngraded ? acceptedActivity.sourceState : 'partial')
+        : null;
+      observer.next({
+        summary: { ...summary, aggregateState: nextAggregateState },
+        holdings: acceptedHoldings
+          ? {
+            ...acceptedHoldings,
+            holdings: holdings.rows,
+            nextCursor: holdings.nextCursor ?? null,
+            sourceState: holdings.complete ? acceptedHoldings.sourceState : 'partial',
+          }
+          : null,
+        activity: acceptedActivity && nextActivityState
+          ? {
+            ...acceptedActivity,
+            events: activity.rows,
+            nextCursor: activity.nextCursor ?? null,
+            sourceState: nextActivityState,
+          }
+          : null,
+        warnings,
+      });
       observer.complete();
     })().catch(error => { if (!observer.closed) observer.error(error); });
     return () => { cancel.next(); cancel.complete(); };

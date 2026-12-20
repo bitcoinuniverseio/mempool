@@ -92,6 +92,7 @@ describe('overview local-only valuation disclosure', () => {
       } as AggregationResult,
     }));
     expect(component.isIncompleteEmpty()).toBe(true);
+    expect(component.countsUnknown()).toBe(true);
     expect(component.pricedTotalLabel()).toBe('Unknown');
     expect(component.quote()).toBe('');
     expect(component.coverageLabel()).toContain('incomplete');

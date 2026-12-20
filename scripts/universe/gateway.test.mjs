@@ -995,7 +995,11 @@ test('hub cache restart persistence serves fresh copies and rejects stale, empty
     clearHubDataCache();
     assert.equal(loadHubCache(file, () => clock + 700_000, { upstream: up.upstream, expectedGeneration: 'gen-A' }), 0);
 
-    // 5. Empty and corrupt files fail safe without throwing
+    // 5. Empty, corrupt, oversized, and disk-error scenarios fail safe without corrupting prior snapshot
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream, expectedGeneration: 'gen-A', maxFileBytes: 16 }), 0);
+    // Reload valid snapshot then test read-only / non-existent directory write fails cleanly
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream, expectedGeneration: 'gen-A' }), 1);
+    assert.equal(saveHubCache(join(dir, 'no-such-subdir', 'hub-cache.json'), { upstream: up.upstream, generation: 'gen-A' }), 0);
     writeFileSync(file, '');
     assert.equal(loadHubCache(file, now, { upstream: up.upstream }), 0);
     writeFileSync(file, '{not-json');
@@ -1004,5 +1008,98 @@ test('hub cache restart persistence serves fresh copies and rejects stale, empty
     clearHubDataCache();
     await up.close();
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('real gateway process restart reuses matching generation and rejects mismatched generation (§16)', async () => {
+  const { spawn } = await import('node:child_process');
+  const { mkdtempSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join, resolve } = await import('node:path');
+  const net = await import('node:net');
+
+  const freePort = () => new Promise((res, rej) => {
+    const s = net.createServer();
+    s.listen(0, '127.0.0.1', () => {
+      const p = s.address().port;
+      s.close(() => res(p));
+    });
+    s.on('error', rej);
+  });
+
+  const stateDir = mkdtempSync(join(tmpdir(), 'gw-real-restart-state-'));
+  const staticDir = mkdtempSync(join(tmpdir(), 'gw-real-restart-root-'));
+  writeFileSync(join(staticDir, 'index.html'), '<!doctype html><html><body>ok</body></html>');
+  const up = await hubUpstream((n) => [200, JSON.stringify({ generationRead: n })]);
+
+  const startGateway = async (portNum, generation) => {
+    const child = spawn(process.execPath, [resolve('scripts/universe/gateway.mjs')], {
+      env: {
+        ...process.env,
+        UNIVERSE_GATEWAY_NO_LISTEN: '0',
+        UNIVERSE_GATEWAY_HOST: '127.0.0.1',
+        UNIVERSE_GATEWAY_PORT: String(portNum),
+        UNIVERSE_GATEWAY_ROOT: staticDir,
+        UNIVERSE_GATEWAY_HUB: up.upstream,
+        UNIVERSE_GATEWAY_WARM_TIP: '0',
+        UNIVERSE_GATEWAY_WARM_ART: '0',
+        UNIVERSE_GATEWAY_HUB_GENERATION: generation,
+        STATE_DIRECTORY: stateDir,
+      },
+      stdio: 'ignore',
+    });
+    for (let i = 0; i < 40; i += 1) {
+      try {
+        const res = await fetch(`http://127.0.0.1:${portNum}/health`);
+        if (res.status === 200) return child;
+      } catch {
+        // wait
+      }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    child.kill('SIGKILL');
+    throw new Error('Gateway failed to start in time');
+  };
+
+  const stopGateway = (child) => new Promise((res) => {
+    child.once('exit', () => res());
+    child.kill('SIGTERM');
+    setTimeout(() => { try { child.kill('SIGKILL'); } catch {} res(); }, 3000).unref();
+  });
+
+  try {
+    // Process 1: cold miss -> concurrent requests coalesce to 1 upstream read -> persisted on SIGTERM
+    const port1 = await freePort();
+    const gw1 = await startGateway(port1, 'gen-prod-1');
+    const [r1a, r1b] = await Promise.all([
+      fetch(`http://127.0.0.1:${port1}/hub/collection-cache/catalog/ordinals`),
+      fetch(`http://127.0.0.1:${port1}/hub/collection-cache/catalog/ordinals`),
+    ]);
+    assert.equal(r1a.status, 200);
+    assert.equal(r1b.status, 200);
+    assert.equal(up.reads(), 1);
+    await stopGateway(gw1);
+
+    // Process 2: restart with SAME generation -> serves fresh from persisted hub-cache.json (0 new upstream reads)
+    const port2 = await freePort();
+    const gw2 = await startGateway(port2, 'gen-prod-1');
+    const r2 = await fetch(`http://127.0.0.1:${port2}/hub/collection-cache/catalog/ordinals`);
+    assert.equal(r2.status, 200);
+    assert.equal(r2.headers.get('x-hub-cache'), 'fresh');
+    assert.equal(up.reads(), 1);
+    await stopGateway(gw2);
+
+    // Process 3: restart with MISMATCHED generation -> rejects persisted file and fetches fresh from upstream
+    const port3 = await freePort();
+    const gw3 = await startGateway(port3, 'gen-prod-2');
+    const r3 = await fetch(`http://127.0.0.1:${port3}/hub/collection-cache/catalog/ordinals`);
+    assert.equal(r3.status, 200);
+    assert.equal(r3.headers.get('x-hub-cache'), 'miss');
+    assert.equal(up.reads(), 2);
+    await stopGateway(gw3);
+  } finally {
+    await up.close();
+    rmSync(stateDir, { recursive: true, force: true });
+    rmSync(staticDir, { recursive: true, force: true });
   }
 });

@@ -52,6 +52,8 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
 
   loading = false;
   errorMessage: string | null = null;
+  lastErrorStatus: number | null = null;
+  recoveredFromOutage = false;
   receipt: TransferReceiptDocument | null = null;
   focusedVerdict: OutpointVerdictDocument | null = null;
   previousReceipt: TransferReceiptDocument | null = null;
@@ -144,7 +146,10 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
       return;
     }
     this.selectedVout = parsed.vout;
+    const hadError = this.errorMessage !== null;
     this.errorMessage = null;
+    this.lastErrorStatus = null;
+    this.recoveredFromOutage = false;
     this.loading = true;
     this.copyFeedback = '';
 
@@ -166,6 +171,7 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     this.universeApi.getTransferReceipt$(parsed.txid, this.selectedChain, replayOptions).subscribe({
       next: (doc) => {
         this.loading = false;
+        this.recoveredFromOutage = hadError;
         if (this.previousReceipt && this.previousReceipt.txid === doc.txid) {
           this.replayDiff = diffTransferReceipts(this.previousReceipt, doc);
         }
@@ -184,10 +190,12 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.loading = false;
+        const status = typeof err?.status === 'number' ? err.status : null;
+        this.lastErrorStatus = status;
         const msg =
           err?.error?.message ||
           err?.message ||
-          'Transfer receipt lookup failed. Authority or upstream may be unavailable.';
+          'Protocol receipt evidence could not be loaded. Chain confirmation stays separate from protocol coverage.';
         this.errorMessage = String(msg);
       },
     });

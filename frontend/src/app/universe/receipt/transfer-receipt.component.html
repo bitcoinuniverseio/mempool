@@ -50,7 +50,19 @@
   </form>
 
   <div *ngIf="errorMessage" class="alert-box alert-error" role="alert">
-    <strong>Lookup could not complete:</strong> {{ errorMessage }}
+    <div>
+      <span class="state-chip chip-warn">Partial / Unavailable</span>
+      <strong>Protocol receipt evidence unavailable{{ lastErrorStatus ? ' (HTTP ' + lastErrorStatus + ')' : '' }}:</strong>
+      {{ errorMessage }}
+      <span>Chain confirmation stays separate; unknown protocol coverage does not mean no assets.</span>
+    </div>
+    <button type="button" class="btn-secondary" [disabled]="loading" (click)="lookup(!!receipt)">
+      Retry receipt
+    </button>
+  </div>
+
+  <div *ngIf="recoveredFromOutage && receipt" class="alert-box" role="status">
+    <strong>Recovered after outage:</strong> Fresh receipt evidence loaded at {{ receipt.generatedAt }}.
   </div>
 
   <section *ngIf="replayDiff" class="replay-diff-box" aria-live="polite">
