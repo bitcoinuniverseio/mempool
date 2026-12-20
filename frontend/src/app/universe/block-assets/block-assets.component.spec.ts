@@ -252,10 +252,10 @@ describe('BlockAssetsComponent template', () => {
   it('renders the exact quantity, a real table and the position legend', () => {
     const element = render(summary()).nativeElement as HTMLElement;
     const text = element.textContent ?? '';
-    expect(text).toContain('Assets & Protocol Activity');
+    expect(text).toContain('Assets');
     expect(text).toContain('123,456,789,012,345,678,901,234,567,890');
     expect(text).toContain('On output');
-    expect(element.querySelectorAll('table.activity thead th[scope="col"]').length).toBe(10);
+    expect(element.querySelectorAll('table.activity thead th[scope="col"]').length).toBe(8);
     expect(element.querySelector('a[href="/rune/840000:3"]')).not.toBeNull();
     expect(element.querySelector(`a[href="/tx/${TXID}"]`)).not.toBeNull();
   });
@@ -264,8 +264,8 @@ describe('BlockAssetsComponent template', () => {
     const element = render(summary(), []).nativeElement as HTMLElement;
     const text = element.textContent ?? '';
     expect(text).toContain('cannot be read by block yet');
-    expect(text).toContain('Assets from other protocols may still exist');
-    expect(text).not.toContain('Every supported protocol proved it');
+    expect(text).toContain('could not be checked');
+    expect(text).not.toContain('No assets in this block');
   });
 
   it('shows the Zcash privacy boundary', () => {

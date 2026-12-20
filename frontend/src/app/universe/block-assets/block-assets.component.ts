@@ -105,6 +105,7 @@ export class BlockAssetsComponent implements OnChanges, OnDestroy {
   readonly quantityLabel = quantityLabel;
   readonly shorten = shortenIdentifier;
   readonly filteredEmpty = $localize`:@@universe.block-assets.filtered-empty:No records match these filters.`;
+  readonly positionHint = $localize`:@@universe.block-assets.legend:Held on this output. Not a transfer or a mint.`;
 
   private summarySubscription: Subscription | null = null;
   private liveSubscription: Subscription | null = null;
@@ -185,6 +186,16 @@ export class BlockAssetsComponent implements OnChanges, OnDestroy {
 
   emptyMessage(summary: BlockAssetActivitySummary): string {
     return emptyStateMessage(summary);
+  }
+
+  /** True while any filter narrows the activity list. */
+  get filtersActive(): boolean {
+    return !!(this.group || this.protocol || this.assetKind || this.txid || this.query);
+  }
+
+  /** Protocols with at least one record, busiest first. */
+  activeProtocols(summary: BlockAssetActivitySummary): BlockProtocolCoverage[] {
+    return breakdownRows(summary).filter((p) => p.eventCountAtomic !== '0');
   }
 
   /** Protocols worth offering as a filter: those with at least one record. */

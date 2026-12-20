@@ -645,3 +645,49 @@ fa-icon {
 @media (prefers-reduced-motion: reduce) {
   .faq-chevron, .faq-item .section-header { transition: none; }
 }
+
+.faq-content {
+  max-width: 860px;
+  margin: 0 auto;
+  float: none;
+}
+
+.faq-search {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0 1rem;
+  min-height: 48px;
+  border: 1px solid var(--u-border);
+  border-radius: 999px;
+  background: var(--u-surface-raised, var(--box-bg));
+  color: var(--u-text-secondary);
+
+  &:focus-within {
+    border-color: var(--u-brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-brand) 20%, transparent);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--u-text-primary);
+    font-size: 1rem;
+  }
+}
+
+.faq-empty {
+  padding: 2rem 0;
+  text-align: center;
+}
+
+// With the sidebar gone the FAQ shows its own section headings on every width.
+.faq-content h3 {
+  display: block;
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+}

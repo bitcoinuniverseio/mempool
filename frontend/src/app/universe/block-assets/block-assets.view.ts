@@ -150,9 +150,9 @@ export function coverageNotices(summary: BlockAssetActivitySummary): BlockCovera
 /** The headline the empty table may state, chosen from what coverage proves. */
 export function emptyStateMessage(summary: BlockAssetActivitySummary): string {
   if (summary.completeness === 'complete') {
-    return $localize`:@@universe.block-assets.empty-proven:No protocol assets in this block. Every supported protocol proved it.`;
+    return $localize`:@@universe.block-assets.empty-proven:No assets in this block.`;
   }
-  return $localize`:@@universe.block-assets.empty-unproven:No protocol activity was found by the sources that could read this block. Assets from other protocols may still exist.`;
+  return $localize`:@@universe.block-assets.empty-unproven:No assets found. Some protocols could not be checked.`;
 }
 
 /** The coverage rows worth a table row: activity, or a state other than plain read. */

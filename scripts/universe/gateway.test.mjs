@@ -15,6 +15,9 @@ const {
   spaFallbackFor,
   serveHubData,
   clearHubDataCache,
+  immutableApiKeyFor,
+  serveImmutableApi,
+  clearImmutableApiCache,
 } = await import('./gateway.mjs');
 
 /**
@@ -766,5 +769,56 @@ test('hub media: alkane icons are read by their dashed id, and nothing else unde
   for (const bad of ['/hub-ext/idclub/alkanes/../x.png', '/hub-ext/idclub/other/1.png', '/hub-ext/idclub/alkanes/-1.png']) {
     const route = routeFor(bad, bad, false);
     assert.ok(!route || !route.upstream, bad);
+  }
+});
+
+const BLOCK_HASH = '00000000000000000000a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6';
+
+test('block pages: only hash-named transaction pages on 25-item boundaries are cached', () => {
+  assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs`), `/api/block/${BLOCK_HASH}/txs`);
+  assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs/50`), `/api/block/${BLOCK_HASH}/txs/50`);
+  assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txids`), `/api/block/${BLOCK_HASH}/txids`);
+  assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs/7`), null);
+  assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs`, '?x=1'), null);
+  assert.equal(immutableApiKeyFor('/api/block/980000/txs'), null);
+  assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}`), null);
+  assert.equal(immutableApiKeyFor(`/api/v1/block/${BLOCK_HASH}/txs`), null);
+  assert.equal(immutableApiKeyFor(`/testnet/api/block/${BLOCK_HASH}/txs`), null);
+});
+
+test('block pages: a confirmed page is read once and kept; failures are never kept', async () => {
+  clearImmutableApiCache();
+  const up = await hubUpstream((n) => [n === 1 ? 503 : 200, JSON.stringify([{ n }])]);
+  try {
+    const key = `/api/block/${BLOCK_HASH}/txs/0`;
+    const route = { upstream: up.upstream, path: `/api/v1/block/${BLOCK_HASH}/txs/0` };
+    const failed = recorder();
+    await serveImmutableApi({ method: 'GET' }, failed, key, route);
+    assert.equal(failed.status, 503);
+    assert.equal(failed.headers['cache-control'], 'no-store');
+
+    const first = recorder();
+    const second = recorder();
+    await Promise.all([
+      serveImmutableApi({ method: 'GET' }, first, key, route),
+      serveImmutableApi({ method: 'GET' }, second, key, route),
+    ]);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    assert.equal(up.reads(), 2);
+
+    const third = recorder();
+    await serveImmutableApi({ method: 'GET' }, third, key, route);
+    assert.equal(third.headers['x-api-cache'], 'hit');
+    assert.equal(JSON.parse(third.body)[0].n, 2);
+    assert.equal(up.reads(), 2);
+
+    const head = recorder();
+    await serveImmutableApi({ method: 'HEAD' }, head, key, route);
+    assert.equal(head.status, 200);
+    assert.equal(head.body, undefined);
+  } finally {
+    clearImmutableApiCache();
+    await up.close();
   }
 });

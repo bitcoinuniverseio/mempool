@@ -698,17 +698,20 @@ describe('TransactionAssetsComponent rendered template', () => {
     expect(text).not.toContain('Waiting on');
   });
 
-  it('says a proven empty transaction is proven, not merely unknown', () => {
-    const view = render({
+  it('shows no panel for a proven empty transaction', () => {
+    const proven = render({
       assets: [],
       perProtocolCoverage: [
         { protocolId: 'runes', chain: 'bitcoin', network: 'signet', state: 'proven-empty', reason: 'reader-answered' },
       ],
       counts: { ...summary().counts, knownCountAtomic: '0', totalCount: 0 },
     });
-    const text = view.nativeElement.textContent as string;
-    expect(text).toContain('No supported assets');
-    expect(text).toContain('reports no supported assets');
+    expect(proven.nativeElement.querySelector('.universe-transaction-assets')).toBeNull();
+  });
+
+  it('shows no panel when nothing was found and coverage is partial', () => {
+    const unproven = render({ assets: [], counts: { ...summary().counts, knownCountAtomic: '0', totalCount: null } });
+    expect(unproven.nativeElement.querySelector('.universe-transaction-assets')).toBeNull();
   });
 
   it('says so when no source published the block it was read at', () => {
