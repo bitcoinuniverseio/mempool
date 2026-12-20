@@ -33,9 +33,10 @@
         <ul class="protocol-grid">
           <li *ngFor="let protocol of group.protocols; trackBy: trackByProtocol">
             <a class="protocol-tile" [class.is-soon]="isSoon(protocol, vm.sourcesByAuthority)" [routerLink]="[protocol.id]"
+              [style.--tile-glow]="logoFor(protocol) ? 'url(' + logoFor(protocol).src + ')' : null"
               [attr.title]="sourceDetail(sourceFor(protocol, vm.sourcesByAuthority)) || availabilityLabel(availability(protocol, vm.sourcesByAuthority))">
               <span class="tile-mark" aria-hidden="true" [ngClass]="logoFor(protocol) ? 'tile-' + logoFor(protocol).tile : 'monogram'">
-                <img *ngIf="logoFor(protocol) as logo" [src]="logo.src" alt="" width="30" height="30" loading="lazy" decoding="async">
+                <img *ngIf="logoFor(protocol) as logo" [src]="logo.src" alt="" width="52" height="52" loading="lazy" decoding="async">
                 <ng-container *ngIf="!logoFor(protocol)">{{ monogram(protocol) }}</ng-container>
               </span>
               <span class="tile-body">

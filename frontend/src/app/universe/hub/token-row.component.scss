@@ -1,0 +1,6 @@
+@use './hub';
+
+:host { display: block; min-width: 0; }
+
+.t-main { display: flex; flex-direction: column; min-width: 0; }
+.t-sym { color: var(--u-text-muted); font-weight: 600; }

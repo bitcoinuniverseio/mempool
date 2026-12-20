@@ -19,6 +19,29 @@ try {
 }
 
 PROXY_CONFIG = [
+    // Collections, tokens and artwork. Production serves these from the
+    // gateway's allowlisted /hub proxy; development reads the same sources.
+    {
+        context: ['/hub/**'],
+        target: "https://api.bitcoinuniverse.io",
+        pathRewrite: { "^/hub": "" },
+        secure: true,
+        changeOrigin: true,
+    },
+    {
+        context: ['/hub-ext/idclub/**'],
+        target: "https://cdn.idclub.io",
+        pathRewrite: { "^/hub-ext/idclub": "" },
+        secure: true,
+        changeOrigin: true,
+    },
+    {
+        context: ['/hub-site/**'],
+        target: "https://bitcoinuniverse.io",
+        pathRewrite: { "^/hub-site": "" },
+        secure: true,
+        changeOrigin: true,
+    },
     {
         context: ['*',
         '/api/**', '!/api/v1/ws',

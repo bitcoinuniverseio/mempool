@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Observable, combineLatest, interval, map, startWith } from 'rxjs';
@@ -61,6 +61,9 @@ export const FORMING_CELLS: readonly { readonly colour: string; readonly delay: 
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeHeroComponent implements OnInit {
+  /** Below the home showcase: same live diagram, a section heading instead of a page headline. */
+  @Input() @HostBinding('class.compact') compact = false;
+
   readonly examples = HERO_EXAMPLES;
   stats$: Observable<HeroStats>;
 
