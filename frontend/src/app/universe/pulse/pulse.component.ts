@@ -128,7 +128,7 @@ export class PulseComponent implements OnInit, OnDestroy {
 
   actionSummary(event: PulseEvent): string {
     if (!event.actions?.length) {
-      return $localize`:@@universe.pulse.holds-assets:Moves assets`;
+      return event.hint || $localize`:@@universe.pulse.holds-assets:Moves assets`;
     }
     const types = [...new Set(event.actions.map((action) => action.actionType).filter(Boolean))];
     return types.join(', ');

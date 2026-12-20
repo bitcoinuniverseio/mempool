@@ -513,9 +513,9 @@ export async function serveHubData(request, response, route, now = Date.now) {
   const age = hit ? now() - hit.at : Infinity;
   let entry = null;
   let state = 'miss';
-  if (hit && age < HUB_STALE_MS) {
+  if (hit && age < (route.staleMs ?? HUB_STALE_MS)) {
     entry = hit;
-    state = age < HUB_FRESH_MS ? 'fresh' : 'stale';
+    state = age < (route.freshMs ?? HUB_FRESH_MS) ? 'fresh' : 'stale';
     if (state === 'stale') refreshHubData(route, now).catch(() => {});
   } else {
     try {
@@ -535,9 +535,34 @@ export async function serveHubData(request, response, route, now = Date.now) {
     'data',
     entry.status,
   );
+  if (route.cacheControl && entry.status === 200) headers['cache-control'] = route.cacheControl;
   headers['x-hub-cache'] = state;
   response.writeHead(entry.status, headers);
   response.end(request.method === 'HEAD' ? undefined : entry.body);
+}
+
+/*
+ * The Data Studio catalog. The backend builds it from a fresh node snapshot
+ * of 10,000 mempool transactions when its last one is over 30 seconds old,
+ * which took seven seconds while the page showed nothing but a spinner. The
+ * answer is kept here for 20 seconds and served stale for three minutes while
+ * one background read refreshes it. The backend keeps the last eight
+ * snapshots and makes at most one every 30 seconds, so every export link in a
+ * catalog served from here still resolves.
+ */
+const DATA_CATALOG_PATH = '/api/v1/data/catalog';
+
+/** The cached route for a backend read, or null when the request is not one. */
+export function backendCachedRouteFor(pathname, search, method) {
+  if ((method !== 'GET' && method !== 'HEAD') || search || pathname !== DATA_CATALOG_PATH) return null;
+  return {
+    upstream: BACKEND,
+    path: DATA_CATALOG_PATH,
+    hub: 'data',
+    freshMs: 20_000,
+    staleMs: 180_000,
+    cacheControl: 'public, max-age=15',
+  };
 }
 
 /** Test seam: forget every cached hub answer. */
@@ -1248,6 +1273,16 @@ const server = http.createServer((request, response) => {
     }
     if (route.hub === 'data') {
       serveHubData(request, response, route).catch(() => {
+        if (!response.headersSent) {
+          response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+          response.end(JSON.stringify({ error: 'upstream-unavailable' }));
+        }
+      });
+      return;
+    }
+    const cachedRoute = backendCachedRouteFor(pathname, new URL(request.url, 'http://gateway').search, request.method);
+    if (cachedRoute && route.upstream === BACKEND) {
+      serveHubData(request, response, cachedRoute).catch(() => {
         if (!response.headersSent) {
           response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
           response.end(JSON.stringify({ error: 'upstream-unavailable' }));

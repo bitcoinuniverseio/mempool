@@ -4016,9 +4016,9 @@
     },
     {
       "path": "frontend/src/app/universe/pulse/pulse.component.ts",
-      "sha256": "2a6a1a3a833e5563f3715d225bdf6477f155e7b61ea81c74f0de88f88819a402",
+      "sha256": "67df4562722220ec7e3dd79bc83b541693dbb36b56d46dd4a9e314e345eb7e53",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7065
+      "bytes": 7079
     },
     {
       "path": "frontend/src/app/universe/pwa/offline-page.component.ts",
@@ -15427,7 +15427,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/pulse/pulse.component.ts",
-          "sha256": "2a6a1a3a833e5563f3715d225bdf6477f155e7b61ea81c74f0de88f88819a402",
+          "sha256": "67df4562722220ec7e3dd79bc83b541693dbb36b56d46dd4a9e314e345eb7e53",
           "sha256Encoding": "utf8-lf"
         }
       },
