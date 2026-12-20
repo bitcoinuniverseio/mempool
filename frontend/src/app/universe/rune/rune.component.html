@@ -78,8 +78,8 @@
                     </small>
                   </dd>
                 </div>
-                <div><dt>Volume 7d</dt><dd>{{ m.market?.volume ? formatBtc(m.market?.volume) + ' BTC' : '–' }}</dd></div>
-                <div><dt>Holders</dt><dd>{{ formatCount(m.market?.holders) }}</dd></div>
+                <div *ngIf="m.market?.volume"><dt>Volume 7d</dt><dd>{{ formatBtc(m.market?.volume) }} BTC</dd></div>
+                <div *ngIf="m.market?.holders"><dt>Holders</dt><dd>{{ formatCount(m.market?.holders) }}</dd></div>
                 <div><dt>Supply</dt><dd [title]="scaled(supplyAtomic(rune), rune)">{{ compact(supplyAtomic(rune), rune) }}</dd></div>
               </dl>
 
