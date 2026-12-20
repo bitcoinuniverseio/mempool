@@ -24,6 +24,16 @@ import {
   buildRedactedVoluntaryExport,
   diffTransferReceipts,
 } from './receipt-replay';
+import { normalizeTransferReceipt } from './receipt-normalizer';
+import {
+  DependencyExceptionGroup,
+  MerchantExceptionCase,
+  buildExceptionCaseFromReceipt,
+  cancelExceptionCase,
+  exportSanitizedQueueCsv,
+  groupExceptionsByDependency,
+  upsertExceptionCase,
+} from './merchant-exception-queue';
 
 const TXID_RE = /^[0-9a-fA-F]{64}$/;
 const OUTPOINT_RE = /^([0-9a-fA-F]{64}):(\d+)$/;
@@ -77,6 +87,17 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
   redactAddresses = true;
   exportJsonPreview = '';
   copyFeedback = '';
+
+  // Local prior-receipt JSON comparison (never uploaded)
+  priorCompareOpen = false;
+  priorReceiptJsonInput = '';
+  priorCompareError: string | null = null;
+
+  // Bounded local merchant exception queue (browser-only, zero tracking)
+  queueOpen = false;
+  exceptionQueue: MerchantExceptionCase[] = [];
+  exceptionGroups: DependencyExceptionGroup[] = [];
+  queueCsvPreview = '';
 
   private routeSub: Subscription | null = null;
 
@@ -134,7 +155,15 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
       this.replayDiff = null;
     }
 
-    this.universeApi.getTransferReceipt$(parsed.txid, this.selectedChain).subscribe({
+    const replayOptions =
+      isRecheck && this.receipt && this.receipt.txid.toLowerCase() === parsed.txid.toLowerCase()
+        ? {
+          sinceReplayKey: this.receipt.replayKey || null,
+          onlyAuthorities: this.receipt.unresolvedAuthorities.map((u) => u.sourceId),
+        }
+        : undefined;
+
+    this.universeApi.getTransferReceipt$(parsed.txid, this.selectedChain, replayOptions).subscribe({
       next: (doc) => {
         this.loading = false;
         if (this.previousReceipt && this.previousReceipt.txid === doc.txid) {
@@ -276,6 +305,47 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
   hasAssetRiskForRbf(): boolean {
     if (!this.receipt) {return false;}
     return this.receipt.overallSafety !== 'SAFE_BTC_SPEND';
+  }
+
+  compareAgainstPastedPriorReceipt(): void {
+    this.priorCompareError = null;
+    if (!this.receipt) {
+      this.priorCompareError = 'Inspect a current transaction receipt first.';
+      return;
+    }
+    try {
+      const parsed = JSON.parse(this.priorReceiptJsonInput);
+      const prior = normalizeTransferReceipt(parsed);
+      this.previousReceipt = prior;
+      this.replayDiff = diffTransferReceipts(prior, this.receipt);
+    } catch (err) {
+      this.priorCompareError = err instanceof Error ? err.message : 'Invalid prior receipt JSON.';
+    }
+  }
+
+  addCurrentToExceptionQueue(): void {
+    if (!this.receipt) {return;}
+    const nextCase = buildExceptionCaseFromReceipt(
+      this.receipt,
+      this.invoiceForm,
+      this.selectedVout,
+    );
+    this.exceptionQueue = upsertExceptionCase(this.exceptionQueue, nextCase);
+    this.exceptionGroups = groupExceptionsByDependency(this.exceptionQueue);
+    this.queueCsvPreview = exportSanitizedQueueCsv(this.exceptionQueue, this.redactAddresses);
+    this.queueOpen = true;
+  }
+
+  cancelQueuedException(caseId: string): void {
+    this.exceptionQueue = cancelExceptionCase(this.exceptionQueue, caseId);
+    this.exceptionGroups = groupExceptionsByDependency(this.exceptionQueue);
+    this.queueCsvPreview = exportSanitizedQueueCsv(this.exceptionQueue, this.redactAddresses);
+  }
+
+  eraseExceptionQueue(): void {
+    this.exceptionQueue = [];
+    this.exceptionGroups = [];
+    this.queueCsvPreview = '';
   }
 
   private parseQuery(raw: string): { txid: string; vout: number | null } | null {

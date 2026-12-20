@@ -27,6 +27,12 @@
       </span>
 
       <div class="container-buttons d-flex align-items-center gap-2">
+        <a
+          *ngIf="txId && !error && !isLoadingTx"
+          class="btn btn-sm btn-outline-primary universe-receipt-link"
+          [routerLink]="['/receipt', txId]"
+          i18n="universe.transaction.verify-receipt"
+        >Verify receipt</a>
         <app-universe-bookmark-button
           *ngIf="txId && !error && !isLoadingTx"
           kind="transaction"

@@ -110,4 +110,25 @@ describe('asset inventory template', () => {
     expect(element.textContent).not.toContain('Read 0 of 0');
     expect(element.textContent).toContain('1 asset found');
   });
+
+  it('hides the transaction inventory when proven empty', () => {
+    const provenEmpty = render('transaction', TXID, inventory('transaction', {
+      assets: [],
+      groups: [],
+      coverage: allCoverage(),
+    }));
+    expect(provenEmpty.querySelector('section.asset-inventory')).toBeNull();
+  });
+
+  it('keeps the transaction inventory visible when coverage is incomplete and nothing was found yet', () => {
+    const partialEmpty = render('transaction', TXID, inventory('transaction', {
+      assets: [],
+      groups: [],
+      coverage: allCoverage({ ordinals: ['unavailable', ['authority-stale']] }),
+    }));
+    const panel = partialEmpty.querySelector('section.asset-inventory');
+    expect(panel).not.toBeNull();
+    expect(panel?.textContent).toContain('Not complete');
+    expect(panel?.textContent).toContain('No assets found yet');
+  });
 });

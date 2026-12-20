@@ -121,4 +121,35 @@ describe('receipt-replay (manual recheck diff and voluntary redacted export)', (
     expect(serialized).not.toContain('secretcustomeraddress');
     expect(serialized).not.toContain('xpub');
   });
+
+  it('rejects cross-network replay and separates quantity deltas from evidence deltas', () => {
+    const prev = makeReceipt();
+    const wrongNet = makeReceipt({ network: 'testnet4' });
+    expect(() => diffTransferReceipts(prev, wrongNet)).toThrow(/Cross-network replay rejected/);
+
+    const next = makeReceipt({
+      outputs: [
+        {
+          ...prev.outputs[0],
+          verdict: 'HOLD_CONFIRMED_ASSET',
+          summary: 'Confirmed Rune attached.',
+          attachments: [
+            {
+              protocol: 'runes',
+              assetId: '840000:3',
+              displayName: 'DOG',
+              symbol: 'DOG',
+              amountAtomic: '1000',
+              sourceId: 'ord',
+            },
+          ],
+        },
+      ],
+      unresolvedAuthorities: [],
+    });
+    const diff = diffTransferReceipts(prev, next);
+    expect(diff.changed).toBe(true);
+    expect(diff.quantityChanges).toHaveLength(1);
+    expect(diff.evidenceChanges.length).toBeGreaterThanOrEqual(2);
+  });
 });

@@ -66,13 +66,19 @@
     <p *ngIf="!replayDiff.changed" class="meta-text">
       No status, block hash, output verdict, or authority checkpoint changes detected.
     </p>
-    <ul *ngIf="replayDiff.changed" class="diff-list">
-      <li *ngFor="let item of replayDiff.changes">
-        <code>{{ item.target }}</code>:
-        <span>{{ item.previousValue }}</span> -&gt; <strong>{{ item.nextValue }}</strong>
-        ({{ item.cause }})
-      </li>
-    </ul>
+    <div *ngIf="replayDiff.changed">
+      <p class="meta-text">
+        Quantity changes: <strong>{{ replayDiff.quantityChanges.length }}</strong> |
+        Evidence and coverage changes: <strong>{{ replayDiff.evidenceChanges.length }}</strong>
+      </p>
+      <ul class="diff-list">
+        <li *ngFor="let item of replayDiff.changes">
+          <code>[{{ item.scope }}] {{ item.target }}</code>:
+          <span>{{ item.previousValue }}</span> -&gt; <strong>{{ item.nextValue }}</strong>
+          ({{ item.cause }})
+        </li>
+      </ul>
+    </div>
   </section>
 
   <article *ngIf="receipt" class="receipt-card">
@@ -179,6 +185,82 @@
         </div>
       </div>
     </section>
+
+    <section *ngIf="receipt.perAssetReceipts && receipt.perAssetReceipts.length > 0" class="outputs-section" aria-label="Per-asset freshness receipts">
+      <h2>Per-Asset Freshness Receipts ({{ receipt.perAssetReceipts.length }})</h2>
+      <div class="output-list">
+        <div *ngFor="let item of receipt.perAssetReceipts" class="output-row">
+          <div class="output-head">
+            <span class="vout-badge">{{ item.side }} #{{ item.position }}</span>
+            <strong>{{ item.protocolId }}</strong>
+            <code>{{ item.assetId }}</code>
+            <span class="state-chip">{{ item.confidenceState }}</span>
+            <span *ngIf="item.exactAmountAtomic !== null" class="output-sats">{{ item.exactAmountAtomic }} atomic</span>
+          </div>
+          <p class="output-summary">{{ item.confidenceReason }}</p>
+          <p class="meta-text">
+            Authority: {{ item.authorityId }} |
+            Base height: {{ item.baseHeightAtomic ?? 'mempool' }} |
+            Indexed height: {{ item.indexedHeightAtomic ?? 'none' }} |
+            Rules: {{ item.rulesRevision }}
+          </p>
+          <p *ngIf="item.missingProof" class="meta-text">
+            Missing proof: {{ item.missingProof }}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <details class="tool-drawer" [open]="priorCompareOpen" (toggle)="priorCompareOpen = !priorCompareOpen">
+      <summary>Compare Against Prior Receipt JSON (Local Only)</summary>
+      <div class="drawer-body">
+        <p class="meta-text">
+          Paste a previously saved receipt JSON to revalidate block ancestry, detect forks, and explain quantity versus evidence changes locally.
+        </p>
+        <textarea
+          rows="4"
+          class="psbt-textarea"
+          [(ngModel)]="priorReceiptJsonInput"
+          name="priorReceiptJsonInput"
+          placeholder='{"schemaVersion":"universe-transfer-receipt-v1",...}'
+          spellcheck="false"
+        ></textarea>
+        <button type="button" class="btn-action" (click)="compareAgainstPastedPriorReceipt()">
+          Compare Locally
+        </button>
+        <p *ngIf="priorCompareError" class="reorg-warning" role="alert">{{ priorCompareError }}</p>
+      </div>
+    </details>
+
+    <details class="tool-drawer" [open]="queueOpen" (toggle)="queueOpen = !queueOpen">
+      <summary>Local Merchant Exception Queue ({{ exceptionQueue.length }} queued, Browser-Only)</summary>
+      <div class="drawer-body">
+        <p class="meta-text">
+          Group unresolved outputs by shared dependency and earliest eligible recheck window locally. Bounded to 100 cases with zero server tracking.
+        </p>
+        <div class="export-actions">
+          <button type="button" class="btn-action" (click)="addCurrentToExceptionQueue()">
+            Queue Current Exception
+          </button>
+          <button *ngIf="exceptionQueue.length > 0" type="button" class="btn-secondary" (click)="eraseExceptionQueue()">
+            Erase All Local Cases
+          </button>
+        </div>
+        <div *ngIf="exceptionGroups.length > 0" class="result-panel">
+          <div *ngFor="let grp of exceptionGroups">
+            <strong>{{ grp.authorityId }} ({{ grp.protocol }}) - {{ grp.caseCount }} case(s)</strong>
+            <p class="meta-text">Earliest recheck: {{ grp.earliestRecheckAt }}</p>
+            <ul class="diff-list">
+              <li *ngFor="let item of grp.cases">
+                <code>{{ item.txid.slice(0, 12) }}...</code> ({{ item.status }}): {{ item.reason }}
+                <button type="button" class="btn-secondary" (click)="cancelQueuedException(item.caseId)">Cancel</button>
+              </li>
+            </ul>
+          </div>
+          <pre *ngIf="queueCsvPreview" class="export-pre">{{ queueCsvPreview }}</pre>
+        </div>
+      </div>
+    </details>
 
     <details class="tool-drawer" [open]="invoiceOpen" (toggle)="invoiceOpen = !invoiceOpen">
       <summary>Local Expected Invoice Comparison (Runs Locally in Browser Only)</summary>

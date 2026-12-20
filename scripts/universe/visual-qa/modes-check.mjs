@@ -71,9 +71,38 @@ const ROUTES = [
   ['zcash', '/zcash'],
 ];
 
-/** Answer every API call from the same table the matrix uses. */
+/** Answer every API and Hub call from the same table the matrix uses. */
 async function installFixtures(context) {
   const table = { ...fixtures, ...detailFixtures, ...addressFixtures, ...chainFixtures };
+  await context.route('**/hub/**', async (route) => {
+    const p = new URL(route.request().url()).pathname;
+    if (p.includes('/collection-cache/catalog/')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: { collections: [] } }),
+      });
+    }
+    if (p.includes('/collection-stats/floors') || p.includes('/runes/market') || p.includes('/alkanes/trade') || p.includes('/op20/indexer')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
+    }
+    if (p.includes('/market-items')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ items: [] }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: null }),
+    });
+  });
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     const body = table[path] ?? Object.entries(table).find(([k]) => path.startsWith(k))?.[1];

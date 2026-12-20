@@ -600,6 +600,8 @@ test('agent discovery documents expose accurate read-only MCP and receipt contra
   assert.ok(llms.includes('/api/v1/universe/outpoints/:txid/:vout/verdict'));
   assert.ok(llms.includes('/api/v1/mining/pool-fee-policies'));
   assert.ok(llms.includes('/api/v1/data/mcp/rpc'));
+  assert.ok(llms.includes('/manifest.webmanifest'));
+  assert.ok(llms.includes('/AGENTS.md'));
 
   const card = mod.agentCardDocument();
   assert.equal(card.authentication.readOnly, true);
@@ -607,7 +609,13 @@ test('agent discovery documents expose accurate read-only MCP and receipt contra
   assert.equal(card.transport.mcp.method, 'POST');
   assert.equal(card.transport.mcp.streaming, false);
   assert.ok(card.capabilities.includes('receipt'));
+  assert.ok(card.capabilities.includes('receipt-compare'));
   assert.ok(card.prohibitedActions.includes('signing'));
+
+  const manifest = mod.manifestDocument();
+  assert.equal(manifest.start_url, '/');
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.icons.length >= 2);
 });
 
 test('localized frontend routes redirect bare locale prefixes and resolve localized SPA shells', async () => {

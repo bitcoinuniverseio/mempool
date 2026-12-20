@@ -221,7 +221,9 @@ export function llmsDocument() {
     '',
     '## Core Discovery',
     '- Documentation: https://docs.bitcoinuniverse.io',
+    '- Agent Instructions: /AGENTS.md',
     '- Agent Card (A2A): /.well-known/agent-card.json',
+    '- Web App Manifest: /manifest.webmanifest',
     '- MCP Streamable HTTP (JSON-RPC 2.0, POST only): /api/v1/data/mcp/rpc',
     '- Capabilities & Readiness: /api/v1/capabilities',
     '- Protocol Registry: /api/v1/universe/protocols',
@@ -269,10 +271,32 @@ export function agentCardDocument() {
       'search',
       'coverage',
       'receipt',
+      'receipt-compare',
       'outpoint-verdict',
       'pool-fee-policies',
     ],
     prohibitedActions: ['signing', 'custody', 'broadcast', 'arbitrary-url-fetch', 'raw-node-rpc'],
+  };
+}
+
+/**
+ * Fallback PWA manifest document served at /manifest.webmanifest when the built
+ * static site.webmanifest file is not present on disk.
+ */
+export function manifestDocument() {
+  return {
+    id: '/',
+    name: 'Universe Explorer',
+    short_name: 'Universe',
+    description: 'Bitcoin activity while it is still forming, and what it proves.',
+    icons: [
+      { src: '/resources/favicons/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/resources/favicons/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    display: 'standalone',
+    start_url: '/',
+    scope: '/',
+    lang: 'en',
   };
 }
 
@@ -1310,6 +1334,22 @@ const server = http.createServer((request, response) => {
     const body = JSON.stringify(agentCardDocument(), null, 2);
     response.writeHead(200, withSecurityHeaders({
       'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end(request.method === 'HEAD' ? undefined : body);
+    return;
+  }
+
+  if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/manifest.webmanifest') {
+    const manifestPath = join(ROOT, 'resources', 'favicons', 'site.webmanifest');
+    let body;
+    try {
+      body = fs.readFileSync(manifestPath, 'utf8');
+    } catch {
+      body = JSON.stringify(manifestDocument(), null, 2);
+    }
+    response.writeHead(200, withSecurityHeaders({
+      'content-type': 'application/manifest+json; charset=utf-8',
       'cache-control': 'public, max-age=300',
     }, false));
     response.end(request.method === 'HEAD' ? undefined : body);

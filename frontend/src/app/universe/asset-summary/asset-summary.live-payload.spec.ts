@@ -172,10 +172,14 @@ describe('the panel rendering the live production payload', () => {
     expect(state.model?.countLabel).toBe('0 assets found so far');
     expect(state.model?.incomplete).toBe(true);
     expect(state.model?.provenEmpty).toBe(false);
-    // The distinction the whole feature rests on: unknown is not empty, and an
-    // empty inconclusive summary stays hidden rather than rendering a zero box.
-    const text = view.nativeElement.textContent as string;
-    expect(view.nativeElement.querySelector('.universe-transaction-assets')).toBeNull();
+    // The distinction the whole feature rests on: unknown is not empty, so an
+    // incomplete summary MUST remain visibly rendered even with 0 resolved assets.
+    const panel = view.nativeElement.querySelector('.universe-transaction-assets');
+    expect(panel).not.toBeNull();
+    const text = panel?.textContent as string;
+    expect(text).toContain('Partial');
+    expect(text).toContain('0 assets found so far');
+    expect(text).toContain('Coverage is incomplete');
     expect(text).not.toContain('No supported assets');
     expect(text).not.toContain('reports no supported assets');
   });
@@ -192,9 +196,15 @@ describe('the panel rendering the live production payload', () => {
       expect(gap.stateLabel).not.toContain('Waiting on');
       expect(gap.retryable).toBe(false);
     }
+    const element = view.nativeElement as HTMLElement;
+    const text = element.textContent as string;
+    expect(text).toContain('Coverage details for 31 of 31 sources');
+    expect(text).toContain('No source set up');
+    expect(text).toContain('No source reads this protocol per transaction.');
+    expect(text).not.toContain('Waiting on');
     // Nothing here could clear on a retry, so no retry is offered.
     expect(state.model?.retryable).toBe(false);
-    expect(view.nativeElement.querySelector('.summary-coverage .summary-retry')).toBeNull();
+    expect(element.querySelector('.summary-coverage .summary-retry')).toBeNull();
   });
 
   it('renders no asset table and no fabricated row', () => {

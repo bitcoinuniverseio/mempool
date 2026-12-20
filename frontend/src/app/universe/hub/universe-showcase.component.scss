@@ -56,7 +56,8 @@
     background: linear-gradient(100deg, #fff 30%, #f5c27a 70%, #f7931a);
     -webkit-background-clip: text;
     background-clip: text;
-    color: transparent;
+    color: #fff;
+    -webkit-text-fill-color: transparent;
     font-size: clamp(2.1rem, 1.4rem + 3.4vw, 4rem);
     font-weight: 850;
     letter-spacing: -0.035em;

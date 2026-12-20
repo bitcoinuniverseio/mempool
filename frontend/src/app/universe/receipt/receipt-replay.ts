@@ -1,7 +1,7 @@
 import { TransferReceiptDocument } from '@app/universe/universe.types';
 
 export interface ReceiptChangeItem {
-  scope: 'inclusion' | 'reorg' | 'output-verdict' | 'authority';
+  scope: 'inclusion' | 'reorg' | 'output-verdict' | 'authority' | 'quantity' | 'evidence';
   target: string;
   previousValue: string;
   nextValue: string;
@@ -14,6 +14,8 @@ export interface ReceiptReplayDiff {
   reorgDetected: boolean;
   changed: boolean;
   changes: ReceiptChangeItem[];
+  quantityChanges: ReceiptChangeItem[];
+  evidenceChanges: ReceiptChangeItem[];
 }
 
 export interface RedactedExportOptions {
@@ -57,11 +59,34 @@ export function diffTransferReceipts(
   previous: TransferReceiptDocument,
   next: TransferReceiptDocument,
 ): ReceiptReplayDiff {
+  if (
+    previous.chain.toLowerCase() !== next.chain.toLowerCase() ||
+    previous.network.toLowerCase() !== next.network.toLowerCase()
+  ) {
+    throw new Error(
+      `Cross-network replay rejected: prior receipt is ${previous.chain}/${previous.network}, current is ${next.chain}/${next.network}.`,
+    );
+  }
+  if (previous.txid.toLowerCase() !== next.txid.toLowerCase()) {
+    throw new Error('Transaction ID mismatch: prior receipt belongs to a different transaction.');
+  }
+
   const changes: ReceiptChangeItem[] = [];
+  const quantityChanges: ReceiptChangeItem[] = [];
+  const evidenceChanges: ReceiptChangeItem[] = [];
   let reorgDetected = false;
 
+  const pushChange = (item: ReceiptChangeItem, bucket: 'quantity' | 'evidence') => {
+    changes.push(item);
+    if (bucket === 'quantity') {
+      quantityChanges.push(item);
+    } else {
+      evidenceChanges.push(item);
+    }
+  };
+
   if (previous.inclusion.status !== next.inclusion.status) {
-    changes.push({
+    pushChange({
       scope: 'inclusion',
       target: 'inclusion.status',
       previousValue: previous.inclusion.status,
@@ -69,7 +94,7 @@ export function diffTransferReceipts(
       cause: next.inclusion.status === 'confirmed'
         ? 'Transaction confirmed in a block.'
         : 'Transaction inclusion state changed.',
-    });
+    }, 'evidence');
   }
 
   if (
@@ -78,36 +103,36 @@ export function diffTransferReceipts(
     previous.inclusion.blockHash !== next.inclusion.blockHash
   ) {
     reorgDetected = true;
-    changes.push({
+    pushChange({
       scope: 'reorg',
       target: 'inclusion.blockHash',
       previousValue: `${previous.inclusion.blockHeightAtomic ?? '?'}:${previous.inclusion.blockHash.slice(0, 16)}...`,
       nextValue: `${next.inclusion.blockHeightAtomic ?? '?'}:${next.inclusion.blockHash.slice(0, 16)}...`,
-      cause: 'Block hash changed for this transaction (chain reorganization detected).',
-    });
+      cause: 'Block hash changed for this transaction (chain reorganization detected; prior descendants invalidated).',
+    }, 'evidence');
   } else if (
     previous.inclusion.blockHash &&
     !next.inclusion.blockHash &&
     next.inclusion.status === 'unconfirmed'
   ) {
     reorgDetected = true;
-    changes.push({
+    pushChange({
       scope: 'reorg',
       target: 'inclusion.blockHash',
       previousValue: `${previous.inclusion.blockHeightAtomic ?? '?'}:${previous.inclusion.blockHash.slice(0, 16)}...`,
       nextValue: 'unconfirmed',
       cause: 'Previously confirmed transaction returned to mempool after reorganization.',
-    });
+    }, 'evidence');
   }
 
   if (previous.inclusion.confirmationsAtomic !== next.inclusion.confirmationsAtomic) {
-    changes.push({
+    pushChange({
       scope: 'inclusion',
       target: 'inclusion.confirmations',
       previousValue: previous.inclusion.confirmationsAtomic ?? '0',
       nextValue: next.inclusion.confirmationsAtomic ?? '0',
       cause: 'Chain tip advanced or reorganized.',
-    });
+    }, 'evidence');
   }
 
   const prevOutByVout = new Map(previous.outputs.map((o) => [o.vout, o]));
@@ -115,13 +140,55 @@ export function diffTransferReceipts(
     const prevOut = prevOutByVout.get(nextOut.vout);
     if (!prevOut) {continue;}
     if (prevOut.verdict !== nextOut.verdict) {
-      changes.push({
+      pushChange({
         scope: 'output-verdict',
         target: `vout:${nextOut.vout}`,
         previousValue: prevOut.verdict,
         nextValue: nextOut.verdict,
         cause: nextOut.summary,
-      });
+      }, 'evidence');
+    }
+    if (prevOut.valueAtomic !== nextOut.valueAtomic) {
+      pushChange({
+        scope: 'quantity',
+        target: `vout:${nextOut.vout}:base`,
+        previousValue: prevOut.valueAtomic ?? 'unknown',
+        nextValue: nextOut.valueAtomic ?? 'unknown',
+        cause: 'Base output satoshi value changed between checks.',
+      }, 'quantity');
+    }
+    const prevAtt = new Map(prevOut.attachments.map((a) => [`${a.protocol}:${a.assetId}`, a]));
+    const nextAtt = new Map(nextOut.attachments.map((a) => [`${a.protocol}:${a.assetId}`, a]));
+    for (const [k, a] of nextAtt.entries()) {
+      const prior = prevAtt.get(k);
+      if (!prior) {
+        pushChange({
+          scope: 'quantity',
+          target: `vout:${nextOut.vout}:${k}`,
+          previousValue: 'absent',
+          nextValue: a.amountAtomic ?? 'present',
+          cause: `Asset ${k} resolved on output #${nextOut.vout}.`,
+        }, 'quantity');
+      } else if (prior.amountAtomic !== a.amountAtomic) {
+        pushChange({
+          scope: 'quantity',
+          target: `vout:${nextOut.vout}:${k}`,
+          previousValue: prior.amountAtomic ?? 'unknown',
+          nextValue: a.amountAtomic ?? 'unknown',
+          cause: `Resolved atomic amount changed for ${k} on output #${nextOut.vout}.`,
+        }, 'quantity');
+      }
+    }
+    for (const [k, prior] of prevAtt.entries()) {
+      if (!nextAtt.has(k)) {
+        pushChange({
+          scope: 'quantity',
+          target: `vout:${nextOut.vout}:${k}`,
+          previousValue: prior.amountAtomic ?? 'present',
+          nextValue: 'absent',
+          cause: `Asset ${k} no longer attributed to output #${nextOut.vout}.`,
+        }, 'quantity');
+      }
     }
   }
 
@@ -134,24 +201,24 @@ export function diffTransferReceipts(
 
   for (const [key, prevItem] of prevUnresolved.entries()) {
     if (!nextUnresolved.has(key)) {
-      changes.push({
+      pushChange({
         scope: 'authority',
         target: key,
         previousValue: prevItem.status,
         nextValue: 'resolved',
         cause: `Authority ${prevItem.sourceId} (${prevItem.protocol}) recovered and is now verified.`,
-      });
+      }, 'evidence');
     }
   }
   for (const [key, nextItem] of nextUnresolved.entries()) {
     if (!prevUnresolved.has(key)) {
-      changes.push({
+      pushChange({
         scope: 'authority',
         target: key,
         previousValue: 'resolved',
         nextValue: nextItem.status,
         cause: `Authority ${nextItem.sourceId} (${nextItem.protocol}) became unresolved: ${nextItem.reason}`,
-      });
+      }, 'evidence');
     }
   }
 
@@ -161,6 +228,8 @@ export function diffTransferReceipts(
     reorgDetected,
     changed: changes.length > 0,
     changes,
+    quantityChanges,
+    evidenceChanges,
   };
 }
 

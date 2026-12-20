@@ -216,6 +216,10 @@
           i18n="universe.transaction-assets.proven-empty">Every source that can answer for this network reports no
           supported assets on this transaction.</p>
 
+        <p class="summary-notice" *ngIf="!model.rows.length && !model.provenEmpty" role="status"
+          i18n="universe.transaction-assets.partial-empty">Coverage is incomplete, so this transaction may still carry
+          assets. Check the transfer receipt for per-output evidence.</p>
+
         <!--
           Coverage, per source, with the actual state and reason. A permanent
           limit is stated as a limit; only a temporary gap offers a retry.

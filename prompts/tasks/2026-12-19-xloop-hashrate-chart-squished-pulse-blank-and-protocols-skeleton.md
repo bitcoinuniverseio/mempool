@@ -1,11 +1,11 @@
 # Fix Squished Hashrate & Difficulty Chart Container, Blank /pulse Page, and Stuck /protocols Skeleton on Explorer
 
-STATUS: in_progress
-OWNER: antigravity-a1 / codex-desktop (authorized release deploy & live browser proof)
-UPDATED: 2026-12-19T20:20:00Z
-DONE: Verified live on 2026-12-19T19:48Z across https://explorer.bitcoinuniverse.io/graphs/mining/hashrate-difficulty, https://explorer.bitcoinuniverse.io/pulse, and https://explorer.bitcoinuniverse.io/protocols. Implemented and unit-tested all three frontend fixes on mempool#207: (1) replaced [hidden]="!hashrates" on the ECharts host in hashrate-chart.component.html with conditional mount (*ngIf="hashrates" inside *browserOnly) plus requestAnimationFrame resize() in onChartInit and state updates so ECharts never initializes in a 0x0 display:none box; (2) added startWith defaults and 15s timeouts to names$ and sources$ in pulse.component.ts so /pulse renders immediately below the header instead of waiting blankly on slow overlay probes; (3) tightened /protocols auxiliary source snapshot timeout to 4s (SOURCE_TIMEOUT_MS) so a slow /sources probe cannot trap /protocols on skeleton rows, and added (error) monogram fallback on protocol tile <img> tags so zero broken images appear. Verified 99/99 Vitest tests pass.
-NEXT: Merge mempool#207 after CI passes, deploy through authorized blue/green release, and verify /graphs/mining/hashrate-difficulty, /pulse, and /protocols live on desktop 1440px (dark & light) with 0 HTTP >=400 errors and 0 broken images.
-BLOCKER: Live release deployment and desktop/mobile browser proof await authorized Codex cutover after mempool#207 CI passes.
+STATUS: pending
+OWNER: none
+UPDATED: 2026-12-20T13:10:00Z
+DONE: Verified locally on built production bundle (desktop 1440px and mobile 390px Playwright E2E + 14/14 modes-check.mjs): /graphs/mining/hashrate-difficulty renders full-width 1160px ECharts plot (fixing 90x90 collapse), /pulse, /protocols, /tx/push, /dogecoin, and /zcash render settled content with 0 broken images, 0 horizontal overflow, and 0 page errors. Fixed #207 CI modes-check.mjs zoom-200 failure (#stage-title gradient fallback + /hub/** mocks).
+NEXT: Push and pass genuine protected CI on mempool#207, merge develop -> main, deploy via authorized zero-downtime cutover, and verify all 6 routes live on desktop 1440px/1360px and mobile 390px in dark & light themes.
+BLOCKER: Authorized CI pass, protected merge, and Codex production release deployment with live browser proof remain open.
 REF: Live audit 2026-12-19T19:48Z (`https://explorer.bitcoinuniverse.io/graphs/mining/hashrate-difficulty`, `https://explorer.bitcoinuniverse.io/pulse`, `https://explorer.bitcoinuniverse.io/protocols`)
 
 ## Requirements

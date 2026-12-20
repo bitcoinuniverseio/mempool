@@ -328,9 +328,15 @@ export class TransactionAssetsComponent implements OnChanges, OnDestroy {
     if (this.cooldownTimer !== null) {clearTimeout(this.cooldownTimer);}
   }
 
-  /** Show the panel only for assets or for a failure a retry could fix. */
+  /**
+   * Show the panel for any resolved assets, any incomplete/partial coverage
+   * (so lagging or unconfigured sources are never silently hidden as empty),
+   * or any retryable read failure. Hide only proved-empty results (#216).
+   */
   showPanel(state: SummaryViewState): boolean {
-    if (state.kind === 'summary') {return !!state.model?.rows.length;}
+    if (state.kind === 'summary') {
+      return !!state.model && (state.model.rows.length > 0 || !state.model.provenEmpty);
+    }
     return state.kind === 'unavailable' || state.kind === 'timeout' || state.kind === 'error';
   }
 
@@ -501,7 +507,7 @@ export class TransactionAssetsComponent implements OnChanges, OnDestroy {
 
   private logoKey(key: string, asset: SummaryAsset): string {
     const revision = asset.logo ? asset.logo.contentHash + '/' + asset.logo.metadataRevision : '';
-    return key + ' ' + revision;
+    return key + '\u0000' + revision;
   }
 
   /** One deterministic fallback per artwork revision. Never a request loop. */

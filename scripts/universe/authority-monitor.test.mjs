@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CorrelatedAuthorityMonitor,
+  dryRunNotificationEnvelope,
   evaluateSyntheticProbe,
   sanitizeAlertPayload,
 } from './authority-monitor.mjs';
@@ -185,4 +186,59 @@ test('detects wrong-provider HTTP 200 (TAP->ChainBloom, Stamps->DMT), Doge-TAP D
   const kinds = b2AndStale.map((s) => s.kind);
   assert.ok(kinds.includes('media-integrity'));
   assert.ok(kinds.includes('stale-data'));
+
+  const wsBroken = evaluateSyntheticProbe({
+    chain: 'bitcoin',
+    protocol: 'pulse',
+    rootDependency: 'explorer-gateway-ws',
+    epoch: '980925',
+    wsStatus: { upgradeHttpStatus: 502, heartbeatTimedOut: false },
+  });
+  assert.ok(wsBroken.some((s) => s.kind === 'ws-broken'));
+});
+
+test('20 correlated failures collapse into 1 incident, close after 2 good windows, and reopen on fresh recurrence', () => {
+  const monitor = new CorrelatedAuthorityMonitor({ openThreshold: 2, closeThreshold: 2 });
+  const twentyProbes = Array.from({ length: 20 }, (_, i) => ({
+    chain: 'bitcoin',
+    protocol: `proto_${i}`,
+    rootDependency: 'shared-core-rpc-relay',
+    firstBadHop: 'dest-a-rpc-relay',
+    lastGoodHeight: 980900,
+    owner: 'indexer-oncall',
+    epoch: '980925',
+    nodeHealthy: true,
+    feedHttpStatus: 503,
+  }));
+
+  // Window 1: pending only (no page yet)
+  const w1 = monitor.ingestPollWindow(twentyProbes, '2026-12-20T12:00:00Z');
+  assert.equal(w1.opened.length, 0);
+  assert.equal(w1.pending.length, 1);
+
+  // Window 2: opens exactly 1 incident covering all 20 children
+  const w2 = monitor.ingestPollWindow(twentyProbes, '2026-12-20T12:01:00Z');
+  assert.equal(w2.opened.length, 1);
+  assert.equal(w2.opened[0].affectedProtocols.length, 20);
+  assert.equal(w2.opened[0].firstBadHop, 'dest-a-rpc-relay');
+  assert.equal(w2.opened[0].lastGoodHeight, 980900);
+  assert.equal(w2.opened[0].suppressUnsafeClaims, true);
+
+  const envelope = dryRunNotificationEnvelope(w2);
+  assert.equal(envelope.deliveryMode, 'dry-run-no-send');
+  assert.equal(envelope.pagesToOpen, 1);
+
+  // Window 3 & 4: healthy -> closes on second good window
+  const w3 = monitor.ingestPollWindow([], '2026-12-20T12:02:00Z');
+  assert.equal(w3.resolved.length, 0);
+  assert.equal(w3.active.length, 1);
+  const w4 = monitor.ingestPollWindow([], '2026-12-20T12:03:00Z');
+  assert.equal(w4.resolved.length, 1);
+  assert.equal(w4.active.length, 0);
+
+  // Window 5 & 6: fresh recurrence reopens cleanly on second bad window
+  const w5 = monitor.ingestPollWindow(twentyProbes.slice(0, 3), '2026-12-20T12:04:00Z');
+  assert.equal(w5.opened.length, 0);
+  const w6 = monitor.ingestPollWindow(twentyProbes.slice(0, 3), '2026-12-20T12:05:00Z');
+  assert.equal(w6.opened.length, 1);
 });

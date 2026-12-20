@@ -709,9 +709,15 @@ describe('TransactionAssetsComponent rendered template', () => {
     expect(proven.nativeElement.querySelector('.universe-transaction-assets')).toBeNull();
   });
 
-  it('shows no panel when nothing was found and coverage is partial', () => {
+  it('keeps an independent partial warning visible when nothing was found and coverage is incomplete', () => {
     const unproven = render({ assets: [], counts: { ...summary().counts, knownCountAtomic: '0', totalCount: null } });
-    expect(unproven.nativeElement.querySelector('.universe-transaction-assets')).toBeNull();
+    const panel = unproven.nativeElement.querySelector('.universe-transaction-assets');
+    expect(panel).not.toBeNull();
+    const text = panel?.textContent as string;
+    expect(text).toContain('Partial');
+    expect(text).toContain('0 assets found so far');
+    expect(text).toContain('Coverage is incomplete');
+    expect(text).not.toContain('reports no supported assets');
   });
 
   it('says so when no source published the block it was read at', () => {

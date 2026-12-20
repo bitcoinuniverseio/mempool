@@ -1692,6 +1692,60 @@ export interface OutpointVerdictDocument {
   }>;
 }
 
+export type PerAssetConfidenceState =
+  | 'confirmed'
+  | 'provisional'
+  | 'stale'
+  | 'unavailable'
+  | 'unsupported'
+  | 'conflicting'
+  | 'verified_absent';
+
+export type PerAssetOperationKind =
+  | 'issuance'
+  | 'transfer'
+  | 'burn'
+  | 'return'
+  | 'fee'
+  | 'unknown';
+
+export interface PerAssetFreshnessReceipt {
+  schemaVersion: 'universe-per-asset-receipt-v1';
+  receiptKey: string;
+  chain: string;
+  network: string;
+  txid: string;
+  side: 'input' | 'output';
+  position: number;
+  protocolId: string;
+  assetId: string;
+  symbol: string | null;
+  decimals: number | null;
+  operation: PerAssetOperationKind;
+  rulesRevision: string;
+  baseHeightAtomic: string | null;
+  baseBlockHash: string | null;
+  indexedHeightAtomic: string | null;
+  indexedBlockHash: string | null;
+  coverageBounds: {
+    startHeightAtomic: string | null;
+    endHeightAtomic: string | null;
+  };
+  coverageHoles: Array<{
+    fromHeightAtomic: string;
+    toHeightAtomic: string;
+    reason: string;
+  }>;
+  observedAt: string;
+  authorityId: string;
+  exactAmountAtomic: string | null;
+  confidenceState: PerAssetConfidenceState;
+  confidenceReason: string;
+  missingProof: string | null;
+  safeNextRead: string;
+  minimumCheckpointHeightAtomic: string | null;
+}
+
 export interface TransferReceiptDocument {
   schemaVersion: 'universe-transfer-receipt-v1';
   chain: string;
@@ -1699,6 +1753,8 @@ export interface TransferReceiptDocument {
   txid: string;
   generatedAt: string;
   replayKey: string;
+  complete?: boolean;
+  waitReason?: string | null;
   digest: {
     algorithm: 'sha256';
     kind: 'unsigned-evidence-digest';
@@ -1711,6 +1767,7 @@ export interface TransferReceiptDocument {
     blockHash: string | null;
     blockTime: number | null;
     confirmationsAtomic: string | null;
+    tipHeightAtomic?: string | null;
     feeAtomic: string | null;
     vsize: number | null;
     weight: number | null;
@@ -1724,8 +1781,10 @@ export interface TransferReceiptDocument {
     vout: number | null;
     valueAtomic: string | null;
     address: string | null;
+    attachments?: OutpointVerdictAttachment[];
   }>;
   outputs: OutpointVerdictDocument[];
+  perAssetReceipts?: PerAssetFreshnessReceipt[];
   unresolvedAuthorities: OutpointVerdictUnresolvedAuthority[];
   sourceEvidence: Array<{
     sourceId: string;
@@ -1733,6 +1792,7 @@ export interface TransferReceiptDocument {
     status: string;
     heightAtomic: string | null;
     blockHash: string | null;
+    reorgEpoch?: string | null;
     reason: string | null;
   }>;
 }

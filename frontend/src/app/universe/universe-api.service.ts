@@ -6,6 +6,10 @@ import { configuredSv2Profile, validateSv2Page } from './stratum-v2/stratum-v2.e
 import { LiquidAssetPage, LiquidPegPage, LiquidNetwork, LiquidObservatoryCoverage } from './liquid-observatory/liquid-observatory.types';
 import { liquidProfile, requireLiquid, validateLiquidRead } from './liquid-observatory/liquid-evidence';
 import { Injectable } from '@angular/core';
+import {
+  normalizeOutpointVerdict,
+  normalizeTransferReceipt,
+} from './receipt/receipt-normalizer';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, forkJoin, map, of, shareReplay, throwError, defer, distinctUntilChanged, startWith, switchMap, take, timeout } from 'rxjs';
 import { TransactionAssetSummary, decodeTransactionAssetSummary } from './transaction-assets/transaction-assets.types';
@@ -1332,20 +1336,27 @@ export class UniverseApiService {
   ): Observable<OutpointVerdictDocument> {
     const network = this.chainNetwork(chain);
     const params = new URLSearchParams({ chain, network });
-    return this.httpClient.get<OutpointVerdictDocument>(
+    return this.httpClient.get<unknown>(
       this.apiBaseUrl + '/api/v1/universe/outpoints/' + encodeURIComponent(txid) + '/' + encodeURIComponent(String(vout)) + '/verdict?' + params.toString(),
-    );
+    ).pipe(map((raw) => normalizeOutpointVerdict(raw)));
   }
 
   getTransferReceipt$(
     txid: string,
     chain: ExplorerChain | string = 'bitcoin',
+    options?: { sinceReplayKey?: string | null; onlyAuthorities?: readonly string[] | null },
   ): Observable<TransferReceiptDocument> {
     const network = this.chainNetwork(chain);
     const params = new URLSearchParams({ chain, network });
-    return this.httpClient.get<TransferReceiptDocument>(
+    if (options?.sinceReplayKey) {
+      params.set('sinceReplayKey', options.sinceReplayKey);
+    }
+    if (options?.onlyAuthorities && options.onlyAuthorities.length > 0) {
+      params.set('onlyAuthorities', [...new Set(options.onlyAuthorities)].join(','));
+    }
+    return this.httpClient.get<unknown>(
       this.apiBaseUrl + '/api/v1/universe/receipt/' + encodeURIComponent(txid) + '?' + params.toString(),
-    );
+    ).pipe(map((raw) => normalizeTransferReceipt(raw)));
   }
 
   getPoolFeePolicies$(window: '144' | '24h' | '7d' = '144'): Observable<PoolFeePolicyReport> {

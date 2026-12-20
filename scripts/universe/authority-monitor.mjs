@@ -237,6 +237,23 @@ export function evaluateSyntheticProbe(probe) {
     });
   }
 
+  // 10. Broken WebSocket live feed while node is healthy
+  if (
+    probe.wsStatus &&
+    (probe.wsStatus.upgradeHttpStatus !== 101 || probe.wsStatus.heartbeatTimedOut === true)
+  ) {
+    signals.push({
+      kind: 'ws-broken',
+      chain,
+      protocol,
+      rootDependency,
+      epoch,
+      detail: probe.wsStatus.heartbeatTimedOut
+        ? 'Live WebSocket heartbeat timed out without recovery.'
+        : `Live WebSocket upgrade failed with HTTP ${probe.wsStatus.upgradeHttpStatus ?? 'error'}.`,
+    });
+  }
+
   return signals;
 }
 
@@ -302,6 +319,12 @@ export class CorrelatedAuthorityMonitor {
             chain: sig.chain,
             rootDependency: sig.rootDependency,
             epoch: sig.epoch,
+            firstBadHop: String(probe.firstBadHop || probe.authorityId || sig.rootDependency),
+            lastGoodHeight: typeof probe.lastGoodHeight === 'number'
+              ? probe.lastGoodHeight
+              : (typeof probe.authorityCheckpoint?.height === 'number' ? probe.authorityCheckpoint.height : null),
+            owner: String(probe.owner || 'explorer-oncall'),
+            rollbackLink: String(probe.rollbackLink || 'docs/operations/release-provenance-and-cutover.md#4-cutover--rollback-order'),
             affectedProtocols: new Set(),
             kinds: new Set(),
             details: [],
@@ -338,6 +361,12 @@ export class CorrelatedAuthorityMonitor {
           affectedProtocols: [],
           kinds: [],
           sampleDetails: [],
+          firstBadHop: bucket.firstBadHop,
+          lastGoodHeight: bucket.lastGoodHeight,
+          owner: bucket.owner,
+          retryPolicy: { maxAttempts: 3, backoffSeconds: [15, 60, 180] },
+          rollbackLink: bucket.rollbackLink,
+          suppressUnsafeClaims: true,
         };
         this.incidents.set(key, state);
       }
@@ -391,4 +420,20 @@ export class CorrelatedAuthorityMonitor {
       pending,
     };
   }
+}
+
+/**
+ * Builds a non-delivering synthetic alert envelope for authorized dry-run
+ * rehearsal, strictly sanitized of customer identifiers, addresses, and tokens.
+ */
+export function dryRunNotificationEnvelope(windowResult) {
+  return sanitizeAlertPayload({
+    schemaVersion: 'universe-alert-dryrun-v1',
+    deliveryMode: 'dry-run-no-send',
+    polledAt: windowResult.polledAt,
+    pagesToOpen: windowResult.opened.length,
+    pagesToResolve: windowResult.resolved.length,
+    opened: windowResult.opened,
+    resolved: windowResult.resolved,
+  });
 }
