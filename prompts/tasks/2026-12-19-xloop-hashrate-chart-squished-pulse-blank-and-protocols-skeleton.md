@@ -14,3 +14,9 @@ REF: Live audit 2026-12-19T19:48Z (`https://explorer.bitcoinuniverse.io/graphs/m
 2. **`/pulse`:** Renders an empty page below the header/navbar with no feed or status content.
 3. **`/protocols`:** Stays stuck indefinitely on skeleton loading bars (`Protocols Loading…`) with `1` broken `<img>`.
 4. **Acceptance:** All three routes render populated, full-width, readable dark & light UI on desktop `1440px` with `0` HTTP >=400 errors and `0` broken images.
+
+### Live Audit Update (`2026-12-20T01:18Z`)
+- Additional blank main-content routes detected (header straight to footer with empty body):
+  - `https://explorer.bitcoinuniverse.io/zcash` (`Zcash Synced` badge visible, dashboard content blank).
+  - `https://explorer.bitcoinuniverse.io/dogecoin` (dashboard content blank).
+  - `https://explorer.bitcoinuniverse.io/tx/push` (`Broadcast a transaction` page content blank).
