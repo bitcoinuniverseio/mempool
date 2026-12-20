@@ -1,0 +1,102 @@
+<section class="art-wall" *ngIf="available" [attr.aria-labelledby]="heading ? 'art-wall-title' : null" [attr.aria-busy]="state === 'loading'">
+  <div class="aw-head" *ngIf="heading">
+    <h2 id="art-wall-title">
+      <span class="live-dot" *ngIf="!blockHash" aria-hidden="true"></span>{{ heading }}
+    </h2>
+    <span class="aw-span" *ngIf="blockSpan() as span">{{ span }}</span>
+  </div>
+
+  <!-- Loading -->
+  <ng-container *ngIf="state === 'loading'">
+    <div class="aw-stats" aria-hidden="true">
+      <span class="skel stat-skel" *ngFor="let s of [1,2,3,4]"></span>
+    </div>
+    <div class="mosaic" aria-hidden="true">
+      <span class="tile skel" *ngFor="let s of [1,2,3,4,5,6,7,8,9,10,11,12]"></span>
+    </div>
+    <span class="sr-only">Loading fresh artwork</span>
+  </ng-container>
+
+  <!-- Error -->
+  <div class="hub-state" role="alert" *ngIf="state === 'error'">
+    <p>Fresh artwork is not loading right now.</p>
+    <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
+  </div>
+
+  <!-- Empty -->
+  <div class="hub-state" *ngIf="state === 'empty'">
+    <span class="state-ic" aria-hidden="true">◎</span>
+    <p>No inscriptions or runes {{ blockHash ? 'in this block' : 'in recent blocks' }}.</p>
+  </div>
+
+  <ng-container *ngIf="state === 'ready' && summary">
+    <ul class="aw-stats" aria-label="Activity">
+      <li class="stat" *ngFor="let s of stats; trackBy: trackKey">
+        <img *ngIf="s.logo" [src]="s.logo.src" [ngClass]="'u-logo-tile-' + s.logo.tile" alt="" width="22" height="22" loading="lazy">
+        <span *ngIf="!s.logo" class="glyph" aria-hidden="true">{{ s.glyph }}</span>
+        <strong>{{ count(s.value) }}</strong>
+        <span class="stat-label">{{ s.label }}</span>
+      </li>
+    </ul>
+
+    <div class="mosaic" role="list" *ngIf="visibleImages.length">
+      <a class="tile" role="listitem" *ngFor="let img of visibleImages; let i = index; trackBy: trackId"
+         [routerLink]="['/inscription', img.id]"
+         [class.hero]="i === 0 && !compact"
+         [class.ready]="loaded.has(img.id)"
+         [attr.aria-label]="'Inscription ' + img.id.slice(0, 8) + (img.height ? ', block ' + img.height : '')">
+        <img [src]="src(img.id)" alt="" [class.pixel]="pixel(img)"
+             [attr.loading]="i < 8 ? 'eager' : 'lazy'" decoding="async"
+             (load)="onLoad(img.id)" (error)="onError(img.id)">
+      </a>
+    </div>
+    <div class="aw-more" *ngIf="moreCount > 0">
+      <button type="button" class="btn-hub ghost" (click)="showMore()">Show {{ moreCount > pageSize() ? pageSize() : moreCount }} more</button>
+    </div>
+
+    <div class="aw-rows" *ngIf="!compact || summary.etchings.length">
+      <div class="aw-row" *ngIf="summary.etchings.length">
+        <h3><img [src]="logos.runes.src" [ngClass]="'u-logo-tile-' + logos.runes.tile" alt="" width="18" height="18">New runes</h3>
+        <div class="pill-rail" role="list">
+          <a class="pill etch" role="listitem" *ngFor="let e of summary.etchings; trackBy: trackTx" [routerLink]="['/tx', e.txid]">
+            <span class="sym" aria-hidden="true">{{ e.symbol || '◆' }}</span>
+            <span class="name">{{ e.name }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="aw-row" *ngIf="!compact && mints.length">
+        <h3><img [src]="logos.runes.src" [ngClass]="'u-logo-tile-' + logos.runes.tile" alt="" width="18" height="18">Most minted</h3>
+        <div class="pill-rail" role="list">
+          <a class="pill" role="listitem" *ngFor="let m of mints; trackBy: trackId" [routerLink]="['/rune', m.id]">
+            <span class="sym" aria-hidden="true">{{ m.symbol || '◆' }}</span>
+            <span class="name">{{ m.name }}</span>
+            <span class="n">{{ count(m.count) }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="aw-row" *ngIf="!compact && summary.tokens.length">
+        <h3><img [src]="logos.brc20.src" [ngClass]="'u-logo-tile-' + logos.brc20.tile" alt="" width="18" height="18">Token moves</h3>
+        <div class="pill-rail" role="list">
+          <a class="pill" role="listitem" *ngFor="let t of summary.tokens; trackBy: trackId" [routerLink]="['/inscription', t.id]">
+            <img [src]="(t.protocol === 'tap' ? logos.tap : logos.brc20).src" [ngClass]="'u-logo-tile-' + (t.protocol === 'tap' ? logos.tap : logos.brc20).tile" alt="" width="16" height="16">
+            <span class="name tick">{{ t.tick }}</span>
+            <span class="op">{{ t.op }}</span>
+            <span class="n">{{ count(t.count) }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="aw-row" *ngIf="!compact && summary.labels.length">
+        <h3><img [src]="logos.bitmap.src" [ngClass]="'u-logo-tile-' + logos.bitmap.tile" alt="" width="18" height="18">Bitmap and names</h3>
+        <div class="pill-rail" role="list">
+          <a class="pill" role="listitem" *ngFor="let l of summary.labels; trackBy: trackId" [routerLink]="['/inscription', l.id]">
+            <img [src]="(l.protocol === 'bitmap' ? logos.bitmap : logos.names).src" [ngClass]="'u-logo-tile-' + (l.protocol === 'bitmap' ? logos.bitmap : logos.names).tile" alt="" width="16" height="16">
+            <span class="name">{{ l.label }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</section>

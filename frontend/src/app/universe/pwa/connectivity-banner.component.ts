@@ -6,6 +6,10 @@ import { PwaService } from './pwa.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 const INSTALL_DISMISS_KEY = 'universe.pwa.install-dismissed';
+const VISITS_KEY = 'universe.pwa.visits';
+const VISIT_SEEN_KEY = 'universe.pwa.visit-counted';
+/** The install offer waits for a returning visitor instead of greeting everyone. */
+export const INSTALL_AFTER_VISITS = 3;
 
 /**
  * What the interface says about this browser's own state.
@@ -44,7 +48,7 @@ export function bannerState(
 })
 export class ConnectivityBannerComponent {
   private readonly pwa = inject(PwaService);
-  private readonly installDismissed$ = new BehaviorSubject<boolean>(this.readDismissed());
+  private readonly installDismissed$ = new BehaviorSubject<boolean>(this.readDismissed() || this.countVisit() < INSTALL_AFTER_VISITS);
 
   readonly state$: Observable<BannerState> = combineLatest([
     this.pwa.offline$,
@@ -58,6 +62,22 @@ export class ConnectivityBannerComponent {
       return typeof localStorage !== 'undefined' && localStorage.getItem(INSTALL_DISMISS_KEY) === '1';
     } catch {
       return false;
+    }
+  }
+
+  /** Counts one visit per browser session and returns the running total. */
+  private countVisit(): number {
+    try {
+      if (typeof localStorage === 'undefined' || typeof sessionStorage === 'undefined') {return 0;}
+      let visits = Number(localStorage.getItem(VISITS_KEY)) || 0;
+      if (!sessionStorage.getItem(VISIT_SEEN_KEY)) {
+        visits += 1;
+        localStorage.setItem(VISITS_KEY, String(visits));
+        sessionStorage.setItem(VISIT_SEEN_KEY, '1');
+      }
+      return visits;
+    } catch {
+      return 0;
     }
   }
 

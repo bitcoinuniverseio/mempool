@@ -6,6 +6,7 @@ import { UniverseApiService } from '@app/universe/universe-api.service';
 import { HubArtComponent } from './hub-art.component';
 import { CollectionCardComponent } from './collection-card.component';
 import { TokenRowComponent } from './token-row.component';
+import { ArtWallComponent } from '../art/art-wall.component';
 import { HUB_PROTOCOLS, HubProtocol } from './hub-protocols';
 import {
   HubCollectionDetail, HubToken, RankedCollection, TokenKind, UniverseHubService,
@@ -39,7 +40,7 @@ const TOKEN_TABS: ReadonlyArray<{ readonly kind: TokenKind; readonly label: stri
 @Component({
   selector: 'app-universe-showcase',
   standalone: true,
-  imports: [CommonModule, RouterModule, HubArtComponent, CollectionCardComponent, TokenRowComponent],
+  imports: [CommonModule, RouterModule, HubArtComponent, CollectionCardComponent, TokenRowComponent, ArtWallComponent],
   templateUrl: './universe-showcase.component.html',
   styleUrls: ['./universe-showcase.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

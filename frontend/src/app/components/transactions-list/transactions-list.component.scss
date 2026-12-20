@@ -394,6 +394,19 @@ h2 {
 	}
 }
 
+// The inscription tag sits before the amount. On a phone the amount cell is
+// too narrow for both on one line, so the tag takes its own line above the
+// amount instead of sliding over the address.
+.amount-tag {
+	margin-right: var(--u-space-2);
+	@media (max-width: 575.98px) {
+		display: flex;
+		align-items: center;
+		width: max-content;
+		margin: 0 0 var(--u-space-1) auto;
+	}
+}
+
 .scriptmessage.opreturn-msg {
 	max-width: 20px;
 	@media (min-width: 476px) {

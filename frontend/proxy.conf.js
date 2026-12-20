@@ -19,6 +19,13 @@ try {
 }
 
 PROXY_CONFIG = [
+    // On-chain art decoded by the gateway. Set UNIVERSE_ART_DEV to a local art
+    // service (for example http://127.0.0.1:8098) before production has it.
+    ...(process.env.UNIVERSE_ART_DEV ? [{
+        context: ['/api/v1/art/**'],
+        target: process.env.UNIVERSE_ART_DEV,
+        changeOrigin: true,
+    }] : []),
     // Collections, tokens and artwork. Production serves these from the
     // gateway's allowlisted /hub proxy; development reads the same sources.
     {

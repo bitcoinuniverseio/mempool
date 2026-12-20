@@ -1,0 +1,42 @@
+<section class="tx-art" *ngIf="art" aria-labelledby="tx-art-title">
+  <h2 id="tx-art-title" class="sr-only">Inscriptions and runes in this transaction</h2>
+
+  <div class="ta-pieces" *ngIf="pieces.length" [class.single]="pieces.length === 1" role="list">
+    <a class="piece" role="listitem" *ngFor="let p of pieces; trackBy: trackId" [routerLink]="['/inscription', p.id]"
+       [attr.aria-label]="'Inscription ' + p.id.slice(0, 8) + ', ' + (p.type || p.kind)">
+      <ng-container [ngSwitch]="p.kind">
+        <img *ngSwitchCase="'image'" [src]="src(p.id)" alt="" [class.pixel]="pixel(p)" decoding="async" (error)="onError(p.id)">
+        <img *ngSwitchCase="'delegate'" [src]="src(p.id)" alt="" decoding="async" (error)="onError(p.id)">
+        <iframe *ngSwitchCase="'html'" [src]="frame(p.id)" sandbox="allow-scripts" loading="lazy" title="Inscribed page" tabindex="-1"></iframe>
+        <audio *ngSwitchCase="'audio'" [src]="src(p.id)" controls preload="none"></audio>
+        <video *ngSwitchCase="'video'" [src]="src(p.id)" controls muted playsinline preload="metadata"></video>
+        <pre *ngSwitchCase="'text'" class="text">{{ p.text || '…' }}</pre>
+        <pre *ngSwitchCase="'json'" class="text">{{ p.text || '{ … }' }}</pre>
+        <span *ngSwitchDefault class="other"><img [src]="logo('ordinals').src" [ngClass]="'u-logo-tile-' + logo('ordinals').tile" alt="" width="40" height="40"></span>
+      </ng-container>
+      <span class="meta">
+        <span class="type">{{ p.type || p.kind }}</span>
+        <span class="sz">{{ size(p.size) }}</span>
+      </span>
+    </a>
+  </div>
+
+  <div class="ta-ops" *ngIf="operations.length || art.rune">
+    <a class="op-pill rune" *ngIf="art.rune as r" [routerLink]="r.mint ? ['/rune', r.mint] : ['/tx', art.txid]">
+      <img [src]="logo('runes').src" [ngClass]="'u-logo-tile-' + logo('runes').tile" alt="" width="22" height="22">
+      <span class="verb">{{ r.kind === 'etch' ? 'Etch' : r.kind === 'mint' ? 'Mint' : 'Rune transfer' }}</span>
+      <span class="sym" *ngIf="r.symbol || mint?.symbol" aria-hidden="true">{{ r.symbol || mint?.symbol }}</span>
+      <strong *ngIf="r.name || mint">{{ r.name || mint?.name }}</strong>
+    </a>
+    <a class="op-pill" *ngFor="let o of operations; trackBy: trackId" [routerLink]="['/inscription', o.id]">
+      <img [src]="logo(o.protocol).src" [ngClass]="'u-logo-tile-' + logo(o.protocol).tile" alt="" width="22" height="22">
+      <span class="verb">{{ o.op ? (o.op | titlecase) : protocolName(o.protocol) }}</span>
+      <strong *ngIf="o.tick" class="tick">{{ o.tick }}</strong>
+      <strong *ngIf="!o.tick && o.label">{{ o.label }}</strong>
+      <span class="amt" *ngIf="o.amt">{{ o.amt }}</span>
+      <span class="proto" *ngIf="o.tick">{{ protocolName(o.protocol) }}</span>
+    </a>
+  </div>
+
+  <p class="ta-more" *ngIf="extra > 0">+{{ extra }} more inscriptions</p>
+</section>

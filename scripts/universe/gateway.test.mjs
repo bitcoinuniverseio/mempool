@@ -14,6 +14,7 @@ const {
   localeRedirectFor,
   spaFallbackFor,
   serveHubData,
+  warmHubData,
   clearHubDataCache,
   immutableApiKeyFor,
   serveImmutableApi,
@@ -675,6 +676,36 @@ test('hub data: a miss reads upstream once, then fresh and stale hits are served
     const head = recorder();
     await serveHubData({ method: 'HEAD' }, head, route, () => Date.now());
     assert.equal(head.body, undefined);
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
+test('hub data: a read someone asked for is kept warm, then forgotten', async () => {
+  clearHubDataCache();
+  const up = await hubUpstream((n) => [200, JSON.stringify({ n })]);
+  try {
+    const route = { upstream: up.upstream, path: '/warm?x=1', hub: 'data' };
+    let clock = 5_000_000;
+    const now = () => clock;
+    await serveHubData({ method: 'GET' }, recorder(), route, now);
+    assert.equal(up.reads(), 1);
+
+    await warmHubData(now);
+    assert.equal(up.reads(), 1, 'a fresh answer is not read again');
+
+    clock += 90_000;
+    await warmHubData(now);
+    assert.equal(up.reads(), 2, 'a stale answer is refreshed before anyone asks');
+    const next = recorder();
+    await serveHubData({ method: 'GET' }, next, route, now);
+    assert.equal(next.headers['x-hub-cache'], 'fresh');
+    assert.equal(JSON.parse(next.body).n, 2);
+
+    clock += 7 * 60 * 60_000;
+    await warmHubData(now);
+    assert.equal(up.reads(), 2, 'a read nobody asked for in six hours is dropped');
   } finally {
     clearHubDataCache();
     await up.close();

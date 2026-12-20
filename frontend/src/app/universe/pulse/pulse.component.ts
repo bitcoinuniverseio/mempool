@@ -41,10 +41,12 @@ interface PulseViewModel {
  * decoration. Everything shown here is derived from transactions the asset
  * authority answered for since the page opened.
  */
+import { ArtWallComponent } from '@app/universe/art/art-wall.component';
+
 @Component({
   selector: 'app-universe-pulse',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, ArtWallComponent],
   templateUrl: './pulse.component.html',
   styleUrls: ['./pulse.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

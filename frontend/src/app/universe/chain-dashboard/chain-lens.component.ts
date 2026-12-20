@@ -120,11 +120,28 @@ export class ChainLensComponent implements OnChanges {
     this.asTable = !this.asTable;
   }
 
+  /** How many table rows show before "Show more". */
+  tableLimit = 12;
+
   /** Rows for the accessible table, largest first, bounded for readability. */
   get tableRows(): LensItem[] {
     return [...this.shown]
       .sort((a, b) => b.sizeBytes - a.sizeBytes)
-      .slice(0, 50);
+      .slice(0, Math.min(this.tableLimit, 50));
+  }
+
+  /** Rows the table holds back. */
+  get tableMore(): number {
+    return Math.max(0, Math.min(this.shown.length, 50) - this.tableRows.length);
+  }
+
+  /** The rate column shows only when the source reports a rate. */
+  get hasRates(): boolean {
+    return this.shown.some((item) => !!item.rateLabel);
+  }
+
+  showMoreRows(): void {
+    this.tableLimit += 12;
   }
 
   feeDisplay(item: LensItem): ExactNumber | null {
