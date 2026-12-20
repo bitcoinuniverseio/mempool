@@ -1,0 +1,25 @@
+<ul class="tx-summary" *ngIf="rows.length">
+  <li *ngFor="let row of rows; trackBy: trackByTxid" class="tx-row" [class.coinbase]="row.coinbase">
+    <span class="tx-what">
+      <ng-container *ngIf="row.coinbase">
+        <span class="tx-dot coinbase-dot" aria-hidden="true"></span>
+        <span class="tx-label" i18n="universe.block.tx-new-coins">New coins</span>
+      </ng-container>
+      <ng-container *ngIf="!row.coinbase && row.protocols.length">
+        <span *ngFor="let protocol of row.protocols" class="tx-protocol">
+          <img *ngIf="protocol.logo as l" [ngClass]="'u-logo-tile-' + l.tile" [src]="l.src" width="18" height="18" alt="" decoding="async" loading="lazy">{{ protocol.name }}
+        </span>
+      </ng-container>
+      <ng-container *ngIf="!row.coinbase && !row.protocols.length">
+        <span class="tx-dot" aria-hidden="true"></span>
+        <span class="tx-label muted" i18n="universe.block.tx-payment">Payment</span>
+      </ng-container>
+    </span>
+    <a class="tx-id" [routerLink]="['/tx' | relativeUrl, row.txid]" [attr.aria-label]="'Transaction ' + row.txid">{{ row.short }}</a>
+    <span class="tx-flow" [attr.title]="row.inputs + ' in, ' + row.outputs + ' out'">{{ row.inputs }} <span aria-hidden="true">→</span><span class="visually-hidden">in,</span> {{ row.outputs }}</span>
+    <span class="tx-amount"><app-amount [satoshis]="row.amount" digitsInfo="1.2-8" [noFiat]="true"></app-amount></span>
+    <span class="tx-fee">
+      <app-fee-rate *ngIf="row.fee !== undefined" [fee]="row.fee" [weight]="row.weight" rounding="1.0-2" unitClass="unit"></app-fee-rate>
+    </span>
+  </li>
+</ul>

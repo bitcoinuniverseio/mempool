@@ -275,6 +275,14 @@ export function runeName(n, spacers = 0n) {
   return spaced;
 }
 
+/** First reserved rune number: etchings that pick no name get one from their block and position. */
+const RESERVED_RUNE = 6402364363415443603228541259936211926n;
+
+/** The name ord gives an etching that names no rune: from its block height and position. */
+export function reservedRuneName(height, index) {
+  return runeName(RESERVED_RUNE + ((BigInt(height) << 32n) | BigInt(index)));
+}
+
 /** The runestone in a transaction: etching name and symbol, mint id, or null. */
 export function runestoneOf(tx) {
   for (const output of tx.outputs) {

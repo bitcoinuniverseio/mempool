@@ -135,10 +135,9 @@
     <div class="hub-head items-head">
       <div class="hub-title-row">
         <h2>Items</h2>
-        <span class="hub-count" *ngIf="view.items?.length !== undefined">
-          {{ view.items?.length }}<ng-container *ngIf="view.rawItems && view.items && view.items.length !== view.rawItems.length"> of {{ view.rawItems.length }}</ng-container>
-        </span>
+        <span class="hub-count" *ngIf="view.items?.length !== undefined">{{ itemsCount(view) }}</span>
       </div>
+      <span class="items-sort" *ngIf="hasPrices(view.items)">Lowest price first</span>
     </div>
 
     <div class="item-grid" *ngIf="view.items?.length" role="list">

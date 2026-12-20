@@ -8,7 +8,15 @@
 </div>
 <div class="clearfix"></div>
 
-<app-transactions-list *ngIf="transactions$ | async as transactions; else loading" [transactions]="transactions" [rowLimit]="3" [paginated]="true" [blockTime]="timestamp"></app-transactions-list>
+<div class="tx-view" role="group" aria-label="Transaction view" i18n-aria-label="universe.block.tx-view">
+  <button type="button" class="tx-view-option" [class.active]="view === 'summary'" [attr.aria-pressed]="view === 'summary'" (click)="setView('summary')" i18n="universe.block.tx-view-summary">Summary</button>
+  <button type="button" class="tx-view-option" [class.active]="view === 'full'" [attr.aria-pressed]="view === 'full'" (click)="setView('full')" i18n="universe.block.tx-view-full">Inputs and outputs</button>
+</div>
+
+<ng-container *ngIf="transactions$ | async as transactions; else loading">
+  <app-block-tx-summary *ngIf="view === 'summary'" [transactions]="transactions"></app-block-tx-summary>
+  <app-transactions-list *ngIf="view === 'full'" [transactions]="transactions" [rowLimit]="3" [paginated]="true" [blockTime]="timestamp"></app-transactions-list>
+</ng-container>
 
 <ng-template [ngIf]="transactionsError">
   <br>
@@ -20,6 +28,16 @@
 </ng-template>
 
 <ng-template #loading>
+  <div class="tx-summary-skeleton" *ngIf="view === 'summary'; else fullSkeleton" aria-busy="true">
+    <div class="tx-summary-skeleton-row" *ngFor="let i of [1, 2, 3, 4, 5, 6]">
+      <span class="skeleton-loader"></span>
+      <span class="skeleton-loader"></span>
+      <span class="skeleton-loader"></span>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #fullSkeleton>
   <div class="tx-skeleton">
     <ng-container *ngIf="(txsLoadingStatus$ | async) as txsLoadingStatus; else headerLoader">
       <div class="header-bg box">

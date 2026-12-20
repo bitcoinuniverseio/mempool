@@ -3,6 +3,8 @@
 .tx-art {
   display: grid;
   gap: var(--u-space-3);
+  // One column that never grows past the page: long rune names ellipsize.
+  grid-template-columns: minmax(0, 1fr);
   margin: var(--u-space-4) 0;
   min-width: 0;
 }

@@ -144,9 +144,9 @@
       </tr>
       <tr *ngIf="block.extras?.medianFee != undefined && block.tx_count > 1">
         <td class="td-width" i18n="block.typical-fee">Typical fee</td>
-        <td>~<app-fee-rate [fee]="block.extras?.medianFee" rounding="1.0-2"></app-fee-rate>
+        <td>~<app-fee-rate [fee]="typicalFee(block.extras)" rounding="1.0-2"></app-fee-rate>
           <span class="fiat">
-            <app-fiat [blockConversion]="blockConversion" [value]="block.extras?.medianFee * 140" digitsInfo="1.2-2"
+            <app-fiat [blockConversion]="blockConversion" [value]="typicalFee(block.extras) * 140" digitsInfo="1.2-2"
               i18n-ngbTooltip="Transaction fee tooltip" ngbTooltip="Based on average native segwit transaction of 140 vBytes"
               placement="bottom"></app-fiat>
           </span>

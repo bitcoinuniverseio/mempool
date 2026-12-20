@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { brotliCompressSync } from 'node:zlib';
 import {
-  parseBlock, parseTransaction, inscriptionsOf, runestoneOf, runeName, summarize, contentOf, transactionSummary, textProtocolOf,
+  parseBlock, parseTransaction, inscriptionsOf, reservedRuneName, runestoneOf, runeName, summarize, contentOf, transactionSummary, textProtocolOf,
 } from './onchain-art.mjs';
 import { artRouteFor, createArtService, loadHidden, loadSnapshot, mergeRecent, withoutHidden } from './art-service.mjs';
 import { createHash } from 'node:crypto';
@@ -314,6 +314,29 @@ test('a rune id is named from its own etching, read once', async () => {
   const summary = await service.txSummary(mintTxid);
   assert.deepEqual(summary.rune, { kind: 'mint', mint: '900100:1', name: 'ABC', symbol: 'A' });
   assert.equal(calls.filter((p) => p === '/api/v1/block-height/900100').length, 1, 'a name is read once');
+});
+
+test('an etching that names no rune gets its reserved name and id from its block and position', async () => {
+  // Same layout as ord: Rune::reserved(0, 0) is 27 letter A.
+  assert.equal(reservedRuneName(0, 0), 'A'.repeat(27));
+  const etching = tx({ outputs: [runestone([[2, 1], [5, 0x24]])] });
+  const txid = parseTransaction(etching).txid;
+  const hash = 'cd'.repeat(32);
+  const fetchImpl = async (url) => {
+    const ok = (body, type = 'application/json') => new Response(body, { status: 200, headers: { 'content-type': type } });
+    if (url.pathname === `/api/v1/tx/${txid}/hex`) return ok(etching.toString('hex'), 'text/plain');
+    if (url.pathname === `/api/v1/tx/${txid}/status`) return ok(JSON.stringify({ confirmed: true, block_height: 980939, block_hash: hash }));
+    if (url.pathname === `/api/v1/block/${hash}/txids`) return ok(JSON.stringify(['00'.repeat(32), 'aa'.repeat(32), txid]));
+    return new Response('nope', { status: 404 });
+  };
+  const service = createArtService({ backend: new URL('http://backend.invalid'), fetchImpl });
+  const summary = await service.txSummary(txid);
+  assert.deepEqual(summary.rune, { kind: 'etch', symbol: '$', id: '980939:2', name: reservedRuneName(980939, 2) });
+  // Unconfirmed: no id yet, and the etching still shows.
+  const pending = createArtService({ backend: new URL('http://backend.invalid'), fetchImpl: async (url) => (url.pathname.endsWith('/status')
+    ? new Response(JSON.stringify({ confirmed: false }), { status: 200 })
+    : fetchImpl(url)) });
+  assert.deepEqual((await pending.txSummary(txid)).rune, { kind: 'etch', symbol: '$' });
 });
 
 test('the recent list merges blocks newest first', () => {

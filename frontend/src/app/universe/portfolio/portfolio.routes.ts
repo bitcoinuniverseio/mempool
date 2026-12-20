@@ -19,7 +19,7 @@ export const PORTFOLIO_ROUTES: Routes = [
   { path: 'workspace', loadComponent: () => import('./home/workspace-redirect.component').then((m) => m.WorkspaceRedirectComponent) },
   {
     path: 'p/:portfolioId',
-    providers: [provideEchartsCore({ echarts: () => import('@app/graphs/echarts').then((module) => module.echarts) })],
+    providers: [provideEchartsCore({ echarts: () => import('@app/graphs/echarts').then((module) => module.fittedEcharts) })],
     loadComponent: () => import('./shell/portfolio-shell.component').then((m) => m.PortfolioShellComponent),
     children: [
       { path: '', redirectTo: 'overview', pathMatch: 'full' },

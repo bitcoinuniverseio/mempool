@@ -26,12 +26,6 @@
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
         <span class="stat-val">{{ vm.pulse.withAssets | number }}</span><span class="stat-label" i18n="universe.pulse.stat-assets-short">with assets</span>
       </li>
-      <li *ngIf="vm.sources as sources">
-        <a class="sources-link" [routerLink]="['/protocols' | relativeUrl]" title="Protocol sources online">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>
-          <span class="stat-val">{{ readySourceCount(sources) }}<span class="of">/{{ sources.length }}</span></span><span class="stat-label" i18n="universe.pulse.stat-sources-short">sources</span>
-        </a>
-      </li>
     </ul>
     <p class="notice" *ngIf="isPaused" role="status" i18n="universe.pulse.paused">Feed paused. Counters and frame enrichment are frozen until resumed.</p>
     <p class="notice" *ngIf="vm.pulse.observation === 'unavailable'" role="status" i18n="universe.pulse.authority-down-short">Asset source offline. Nothing is counted until it answers.</p>
@@ -107,13 +101,15 @@
 
     <ul class="event-list" *ngIf="visibleEvents(vm.pulse.recent).length">
       <li *ngFor="let event of visibleEvents(vm.pulse.recent); trackBy: trackByEvent" class="event">
-        <a class="event-txid identifier" [routerLink]="['/tx' | relativeUrl, event.txid]">{{ shorten(event.txid, 10) }}</a>
         <span class="event-protocols">
           <a *ngFor="let protocolId of event.protocolIds"
              class="protocol-tag"
-             [routerLink]="['/protocols' | relativeUrl, protocolId]">{{ vm.names.get(protocolId) || protocolId }}</a>
+             [routerLink]="['/protocols' | relativeUrl, protocolId]"><img *ngIf="logo(protocolId) as l" [ngClass]="'u-logo-tile-' + l.tile" [src]="l.src" width="16" height="16" alt="" decoding="async">{{ vm.names.get(protocolId) || protocolId }}</a>
         </span>
-        <span class="event-action">{{ actionSummary(event) }}</span>
+        <span class="event-meta">
+          <span class="event-action" *ngIf="actionSummary(event) as said">{{ said }}</span>
+          <a class="event-txid identifier" [routerLink]="['/tx' | relativeUrl, event.txid]">{{ shorten(event.txid, 8) }}</a>
+        </span>
         <span class="universe-chip state-partial" *ngIf="event.partial" role="status" aria-label="Partial protocol coverage">Partial</span>
         <span class="universe-chip" [ngClass]="'state-' + statusTone(event)">{{ statusLabel(event) }}</span>
       </li>

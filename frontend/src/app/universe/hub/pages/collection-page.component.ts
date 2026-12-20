@@ -63,6 +63,20 @@ export class CollectionPageComponent implements OnDestroy {
   readonly formatCount = formatCount;
   readonly missingToken = MISSING_TRAIT_VALUE_TOKEN;
 
+  itemsCount(view: CollectionView): string {
+    const shown = view.items?.length ?? 0;
+    const loaded = view.rawItems?.length ?? shown;
+    if (loaded > shown) {
+      return `${shown} of ${loaded}`;
+    }
+    const total = view.detail?.items || 0;
+    return total > shown ? `${shown} of ${formatCount(total)}` : String(shown);
+  }
+
+  hasPrices(items: HubItem[] | null | undefined): boolean {
+    return !!items?.some((item) => !!item.price);
+  }
+
   private readonly retry$ = new BehaviorSubject<number>(0);
   private readonly extraPages$ = new BehaviorSubject<{
     slug: string;

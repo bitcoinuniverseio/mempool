@@ -119,7 +119,7 @@ jobs:
         run: node scripts/universe/check-origins.mjs
 
       - name: Gateway routing
-        run: node --test scripts/universe/gateway.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs
+        run: node --test scripts/universe/gateway.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs scripts/universe/share-meta.test.mjs
 
       - name: The Explorer admin address redirects to the Control Center
         run: node --test scripts/universe/admin-redirect.test.mjs
@@ -156,6 +156,10 @@ jobs:
     concurrency:
       group: universe-ci-backend
       cancel-in-progress: false
+    # The universe runners share one 32-core host with the other Universe
+    # repositories' suites, and under that load a single in-band Jest pass
+    # takes longer than 45 minutes. Runs 910 and 921 were both cancelled by
+    # the old cap mid-test, not by a failure, so the cap matches the frontend.
     timeout-minutes: 90
     env:
       COMPOSE_PROJECT_NAME: mempool-integration-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}

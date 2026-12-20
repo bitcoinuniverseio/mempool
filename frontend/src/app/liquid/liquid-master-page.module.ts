@@ -161,7 +161,7 @@ export class LiquidRoutingModule { }
     LiquidRoutingModule,
     SharedModule,
     NgxEchartsModule.forRoot({
-      echarts: () => import('../graphs/echarts').then(m => m.echarts),
+      echarts: () => import('../graphs/echarts').then(m => m.fittedEcharts),
     })
   ],
   declarations: [

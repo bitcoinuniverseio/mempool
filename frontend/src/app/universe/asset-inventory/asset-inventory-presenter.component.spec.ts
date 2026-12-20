@@ -131,4 +131,12 @@ describe('asset inventory template', () => {
     expect(panel?.textContent).toContain('Not complete');
     expect(panel?.textContent).toContain('No assets found yet');
   });
+
+  it('stays out of the way on an address when no protocol could be checked', () => {
+    const unchecked = inventory('address', { complete: false });
+    for (const row of unchecked.coverage) { row.state = 'unconfigured'; }
+    expect(render('address', ADDRESS, unchecked).querySelector('section.asset-inventory')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(render('address', ADDRESS, inventory('address')).querySelector('section.asset-inventory')).not.toBeNull();
+  });
 });

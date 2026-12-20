@@ -268,6 +268,13 @@ describe('BlockAssetsComponent template', () => {
     expect(text).not.toContain('No assets in this block');
   });
 
+  it('stays hidden when a partial read found nothing, so it never contradicts the art wall', () => {
+    const empty = summary();
+    const element = render({ ...empty, counts: { ...empty.counts, assetBearingTransactionsAtomic: '0', distinctAssetsAtomic: '0' } }, [])
+      .nativeElement as HTMLElement;
+    expect(element.querySelector('section.block-assets')).toBeNull();
+  });
+
   it('shows the Zcash privacy boundary', () => {
     const element = render(summary({
       chain: 'zcash',

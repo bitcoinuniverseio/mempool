@@ -188,6 +188,12 @@
 .item-no { color: var(--u-text-primary); font-variant-numeric: tabular-nums; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item-price { color: var(--u-brand-hover); font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
 
+.items-sort {
+  color: var(--u-text-muted);
+  font-size: var(--u-text-sm);
+  font-weight: 600;
+}
+
 .coverage-banner {
   align-items: center;
   background: var(--u-state-partial-surface);

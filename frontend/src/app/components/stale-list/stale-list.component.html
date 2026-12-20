@@ -28,7 +28,7 @@
                 <div class="bitcoin-block mined-block stale-block" [style.background]="getBlockGradient(chainTip.stale)" [routerLink]="[('/block/' + chainTip.stale.id) | relativeUrl]"></div>
                 <div class="block-body">
                   <div *ngIf="chainTip.stale?.extras; else emptyStaleBlockFees" class="fees">
-                    ~<app-fee-rate [fee]="chainTip.stale.extras.medianFee" unitClass="" rounding="1.0-0"></app-fee-rate>
+                    ~<app-fee-rate [fee]="typicalFee(chainTip.stale.extras)" unitClass="" rounding="1.0-2"></app-fee-rate>
                   </div>
                   <ng-template #emptyStaleBlockFees>
                     <div class="fees">
@@ -74,7 +74,7 @@
               <div class="bitcoin-block mined-block canonical-block" [style.background]="getBlockGradient(chainTip.canonical)" [routerLink]="[('/block/' + chainTip.canonical.id) | relativeUrl]">
                 <div class="block-body">
                   <div *ngIf="chainTip.canonical?.extras; else emptyCanonicalBlockFees" class="fees">
-                    ~<app-fee-rate [fee]="chainTip.canonical.extras.medianFee" unitClass="" rounding="1.0-0"></app-fee-rate>
+                    ~<app-fee-rate [fee]="typicalFee(chainTip.canonical.extras)" unitClass="" rounding="1.0-2"></app-fee-rate>
                   </div>
                   <ng-template #emptyCanonicalBlockFees>
                     <div class="fees">

@@ -1,10 +1,20 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { StateService } from '@app/services/state.service';
 import { Transaction, Vout } from '@interfaces/electrs.interface';
 import { Observable, Subscription, catchError, combineLatest, map, of, startWith, switchMap, tap } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { PreloadService } from '@app/services/preload.service';
+
+const TX_VIEW_KEY = 'universe.block-tx-view';
+
+function readTxView(): 'summary' | 'full' {
+  try {
+    return globalThis.localStorage?.getItem(TX_VIEW_KEY) === 'full' ? 'full' : 'summary';
+  } catch {
+    return 'summary';
+  }
+}
 
 @Component({
   selector: 'app-block-transactions',
@@ -31,13 +41,26 @@ export class BlockTransactionsComponent implements OnInit {
   transactionSubscription: Subscription;
   txsLoadingStatus$: Observable<number>;
   nextBlockTxListSubscription: Subscription;
+  /** Summary rows by default; the full input and output list is one tap away. */
+  view: 'summary' | 'full' = readTxView();
 
   constructor(
     private stateService: StateService,
     private route: ActivatedRoute,
     private router: Router,
     private electrsApiService: ElectrsApiService,
+    private cd: ChangeDetectorRef,
   ) { }
+
+  setView(view: 'summary' | 'full'): void {
+    this.view = view;
+    try {
+      globalThis.localStorage?.setItem(TX_VIEW_KEY, view);
+    } catch {
+      // Private browsing can refuse storage; the choice still applies now.
+    }
+    this.cd.markForCheck();
+  }
 
   ngOnInit(): void {
     this.transactions$ = combineLatest([this.block$, this.route.queryParams]).pipe(

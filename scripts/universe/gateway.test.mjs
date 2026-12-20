@@ -19,6 +19,7 @@ const {
   clearHubDataCache,
   saveHubCache,
   loadHubCache,
+  currentHubGeneration,
   immutableApiKeyFor,
   serveImmutableApi,
   clearImmutableApiCache,
@@ -1007,6 +1008,46 @@ test('hub cache restart persistence serves fresh copies and rejects stale, empty
   } finally {
     clearHubDataCache();
     await up.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('hub data: warm reads are saved and served at once after a restart, stale ones dropped', async () => {
+  const { mkdtempSync, writeFileSync, readFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'hub-cache-'));
+  try {
+    clearHubDataCache();
+    const clock = 10_000_000;
+    const now = () => clock;
+    const hub = process.env.UNIVERSE_GATEWAY_HUB || 'https://api.bitcoinuniverse.io';
+    const file = join(dir, 'hub-cache.json');
+    const body = (n) => Buffer.from(JSON.stringify({ n })).toString('base64');
+    writeFileSync(file, JSON.stringify({ v: 1, upstream: new URL(hub).href, generation: currentHubGeneration(), rows: [
+      { path: '/runes/market?duration=7d', type: 'application/json', at: clock - 120_000, askedAt: clock - 120_000, body: body(7) },
+      { path: '/old', type: 'application/json', at: clock - 7 * 60 * 60_000, askedAt: clock, body: body(1) },
+      { path: 'no-slash', type: 'application/json', at: clock, askedAt: clock, body: body(2) },
+    ] }));
+    assert.equal(loadHubCache(file, now), 1, 'only the read still inside its stale window loads');
+
+    // Served from the saved copy without waiting on the upstream (unreachable here).
+    const res = recorder();
+    await serveHubData({ method: 'GET' }, res, { upstream: 'http://127.0.0.1:9', path: '/runes/market?duration=7d', hub: 'data' }, now);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers['x-hub-cache'], 'stale');
+    assert.equal(JSON.parse(res.body).n, 7);
+
+    clearHubDataCache();
+    loadHubCache(file, now);
+    const again = join(dir, 'again.json');
+    assert.equal(saveHubCache(again), 1);
+    assert.equal(JSON.parse(readFileSync(again, 'utf8')).rows[0].path, '/runes/market?duration=7d');
+    assert.equal(loadHubCache(join(dir, 'missing.json'), now), 0);
+    writeFileSync(join(dir, 'other.json'), JSON.stringify({ v: 1, upstream: 'https://elsewhere.invalid/', generation: currentHubGeneration(), rows: [] }));
+    assert.equal(loadHubCache(join(dir, 'other.json'), now), 0);
+  } finally {
+    clearHubDataCache();
     rmSync(dir, { recursive: true, force: true });
   }
 });

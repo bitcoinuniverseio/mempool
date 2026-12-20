@@ -295,7 +295,8 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
       series: [
         {
           zlevel: 0,
-          minShowLabelAngle: 1.8,
+          minShowLabelAngle: 10,
+          labelLayout: { hideOverlap: true },
           name: 'Mining pool',
           type: 'pie',
           radius: pieSize,
@@ -308,7 +309,7 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
           },
           label: {
             show: !this.compactLegend,
-            fontSize: 14,
+            fontSize: 13,
             formatter: (serie) => `${serie.name === 'Binance Pool' ? 'Binance\nPool' : serie.name}`,
           },
           itemStyle: {
@@ -338,6 +339,10 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
     }
 
     this.chartInstance = ec;
+    // A chart created while its container is hidden starts at width 0; size it once it can be seen.
+    if (typeof window !== 'undefined' && ec.getWidth?.() === 0) {
+      window.requestAnimationFrame(() => this.chartInstance?.resize());
+    }
     this.chartInstance.on('click', (e) => {
       if (e.data.data === 9999) { // "Other"
         return;

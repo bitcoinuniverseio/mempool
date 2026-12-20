@@ -17,3 +17,42 @@ echarts.use([
   CustomChart, GraphicComponent, TreeChart
 ]);
 export { echarts, EChartsCoreOption as EChartsOption, TreemapSeriesOption, LineSeriesOption, PieSeriesOption };
+
+// ngx-echarts ignores the first ResizeObserver callback after insertion. A chart that starts
+// hidden (for example behind [hidden] while data loads) is drawn at a fallback width and, when
+// it is revealed inside that first callback, never resizes. This init keeps every chart's drawn
+// size in step with its element.
+type ChartInit = typeof echarts.init;
+
+export function fitChartToElement(dom: HTMLElement, chart: ReturnType<ChartInit>): void {
+  if (typeof window === 'undefined' || !('ResizeObserver' in window)) {
+    return;
+  }
+  let frame = 0;
+  const observer = new ResizeObserver(() => {
+    if (frame) {
+      return;
+    }
+    frame = window.requestAnimationFrame(() => {
+      frame = 0;
+      if (chart.isDisposed()) {
+        observer.disconnect();
+        return;
+      }
+      const width = dom.clientWidth;
+      const height = dom.clientHeight;
+      if (width > 0 && height > 0 && (width !== chart.getWidth() || height !== chart.getHeight())) {
+        chart.resize();
+      }
+    });
+  });
+  observer.observe(dom);
+}
+
+export const fittedEcharts = {
+  init: ((dom: HTMLElement, theme?: string | object | null, opts?: Parameters<ChartInit>[2]) => {
+    const chart = echarts.init(dom, theme, opts);
+    fitChartToElement(dom, chart);
+    return chart;
+  }) as ChartInit,
+};
