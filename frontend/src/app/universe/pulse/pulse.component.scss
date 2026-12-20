@@ -259,7 +259,9 @@
 }
 
 .protocol-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   margin-right: 0.35rem;
   padding: 0.1rem 0.55rem;
   border-radius: var(--u-radius-pill);
@@ -267,6 +269,14 @@
   font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none;
+}
+
+.protocol-tag img {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+  flex: none;
 }
 
 .event-action {

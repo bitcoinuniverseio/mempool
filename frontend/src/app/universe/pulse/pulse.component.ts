@@ -161,6 +161,10 @@ export class PulseComponent implements OnInit, OnDestroy {
     }
   }
 
+  logo(protocolId: string): { src: string; tile: 'light' | 'dark' } | null {
+    return PROTOCOL_LOGOS[protocolId] ?? null;
+  }
+
   readySourceCount(sources: readonly SourceEntry[] | null): number {
     return (sources || []).filter((source) => source.ready).length;
   }

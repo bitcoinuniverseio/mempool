@@ -1,5 +1,6 @@
-<!-- An overlay failure is logged, never shown: a reader sees the block, not our indexer's health. -->
-<section class="block-assets" *ngIf="state.kind !== 'idle' && state.kind !== 'error'" aria-labelledby="block-assets-title">
+<!-- An overlay failure is logged, never shown: a reader sees the block, not our indexer's health.
+     A partial read that found nothing is hidden too: the art wall above already shows what the block holds. -->
+<section class="block-assets" *ngIf="state.kind !== 'idle' && state.kind !== 'error' && !silent" aria-labelledby="block-assets-title">
   <header class="block-assets-header">
     <h2 id="block-assets-title" i18n="universe.block-assets.title">Assets</h2>
     <span *ngIf="summary as s" class="status-chip" [ngClass]="'status-' + s.completeness" role="status">
