@@ -55,6 +55,12 @@ const REQUEST_TIMEOUT_MS = 20_000;
  */
 export const SOURCE_REFRESH_MS = 60_000;
 
+/** The protocols most people come looking for, in that order. */
+export const PROTOCOL_PROMINENCE: readonly string[] = [
+  'ordinals', 'runes', 'brc20', 'alkanes', 'bitmap', 'rare_sats', 'stamps', 'src20',
+  'atomicals_nft', 'arc20', 'tap', 'names', 'dmt', 'realms', 'op_return', 'src101',
+];
+
 // display order of protocol families; unknown families sort after the known
 // ones and before OTHER
 const FAMILY_ORDER = ['ORDINALS', 'RUNES', 'ALKANES', 'STAMPS', 'ATOMICALS', 'OP DATA', 'OTHER'];
@@ -447,30 +453,28 @@ export class ProtocolDirectoryComponent implements OnInit {
     this.statusFilter = filter;
   }
 
+  /**
+   * One grid, no family headings: the protocols people know lead, then the
+   * rest by how close they are to readable. The filter chips narrow it.
+   */
   filteredGroups(vm: DirectoryViewModel): FamilyGroup[] {
     if (!vm.groups) {
       return [];
     }
-    if (this.statusFilter === 'all') {
-      // Everything readable now leads in one group; each family below keeps
-      // only what is still to come, so nothing shows twice.
-      const sources = vm.sourcesByAuthority ?? null;
-      const ordered = this.liveFirst(vm.groups, sources);
-      const live = ordered.flatMap((group) => group.protocols.filter((protocol) => this.isLive(protocol, sources)));
-      const rest = ordered
-        .map((group) => ({ ...group, protocols: group.protocols.filter((protocol) => !this.isLive(protocol, sources)) }))
-        .filter((group) => group.protocols.length > 0);
-      return live.length ? [{ family: 'live', label: 'Live now', protocols: live }, ...rest] : ordered;
-    }
-    return this.liveFirst(vm.groups, vm.sourcesByAuthority ?? null)
-      .map((group) => ({
-        ...group,
-        protocols: group.protocols.filter((protocol) => {
-          const live = this.isLive(protocol, vm.sourcesByAuthority ?? null);
-          return this.statusFilter === 'readable' ? live : !live;
-        }),
-      }))
-      .filter((group) => group.protocols.length > 0);
+    const sources = vm.sourcesByAuthority ?? null;
+    const all = vm.groups.flatMap((group) => group.protocols);
+    const shown = this.statusFilter === 'all'
+      ? all
+      : all.filter((protocol) => this.isLive(protocol, sources) === (this.statusFilter === 'readable'));
+    const known = (protocol: ExplorerProtocolDefinition): number => {
+      const index = PROTOCOL_PROMINENCE.indexOf(protocol.id);
+      return index >= 0 ? index : PROTOCOL_PROMINENCE.length;
+    };
+    const protocols = shown
+      .map((protocol, i) => ({ protocol, i, k: known(protocol), r: this.rank(protocol, sources) }))
+      .sort((a, b) => a.k - b.k || a.r - b.r || a.i - b.i)
+      .map((entry) => entry.protocol);
+    return protocols.length ? [{ family: 'all', label: '', protocols }] : [];
   }
 
   /** Lower is closer to readable; a protocol with no source sorts last. */
@@ -488,24 +492,6 @@ export class ProtocolDirectoryComponent implements OnInit {
   /** Whether the tile should be demoted: nothing behind it can answer yet. */
   isSoon(protocol: ExplorerProtocolDefinition, sources: Map<string, SourceEntry> | null): boolean {
     return this.rank(protocol, sources) >= 5;
-  }
-
-  /**
-   * Readable protocols lead, both inside a family and across families, so the
-   * first screen is what works today. Family order breaks ties.
-   */
-  private liveFirst(groups: FamilyGroup[], sources: Map<string, SourceEntry> | null): FamilyGroup[] {
-    const ranked = groups.map((group, index) => {
-      const protocols = group.protocols
-        .map((protocol, i) => ({ protocol, i, r: this.rank(protocol, sources) }))
-        .sort((a, b) => a.r - b.r || a.i - b.i)
-        .map((entry) => entry.protocol);
-      const best = protocols.length ? this.rank(protocols[0], sources) : 9;
-      return { group: { ...group, protocols }, index, best };
-    });
-    return ranked
-      .sort((a, b) => a.best - b.best || a.index - b.index)
-      .map((entry) => entry.group);
   }
 
   trackByProtocol(index: number, protocol: ExplorerProtocolDefinition): string {

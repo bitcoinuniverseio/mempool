@@ -41,6 +41,11 @@
   width: 10px;
 }
 
+@keyframes aw-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
 @keyframes aw-pulse {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-state-proven) 55%, transparent); }
   70% { box-shadow: 0 0 0 9px transparent; }
@@ -54,6 +59,21 @@
   list-style: none;
   margin: 0 0 var(--u-space-3);
   padding: 0;
+}
+
+// Phones: one swipeable row of chips instead of three wrapped rows.
+@media (max-width: 575.98px) {
+  .aw-stats {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--u-space-3));
+    overflow-x: auto;
+    padding-inline: var(--u-space-3);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+    > li { flex: 0 0 auto; scroll-snap-align: start; }
+  }
 }
 
 .stat-skel { border-radius: var(--u-radius-pill); height: 40px; width: 112px; }
@@ -103,8 +123,9 @@
 
 .tile {
   aspect-ratio: 1;
-  background:
-    repeating-conic-gradient(var(--u-art-check-a) 0% 25%, var(--u-art-check-b) 0% 50%) 50% / 16px 16px;
+  // A soft sheen while the piece loads; the check only sits behind loaded art.
+  animation: aw-sheen 1.4s ease-in-out infinite;
+  background: linear-gradient(100deg, var(--u-skeleton) 30%, var(--u-skeleton-sheen) 50%, var(--u-skeleton) 70%) 0 0 / 300% 100%;
   border: 1px solid var(--u-border);
   border-radius: 14px;
   display: block;
@@ -128,6 +149,11 @@
     &.pixel { image-rendering: pixelated; }
   }
 
+  &.ready {
+    animation: none;
+    background: repeating-conic-gradient(var(--u-art-check-a) 0% 25%, var(--u-art-check-b) 0% 50%) 50% / 16px 16px;
+  }
+
   &.ready img { opacity: 1; }
 
   &:hover, &:focus-visible {
@@ -139,7 +165,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .live-dot { animation: none; }
-  .tile, .tile img { transition: none; }
+  .tile, .tile img { animation: none; transition: none; }
   .tile:hover { transform: none; }
 }
 
