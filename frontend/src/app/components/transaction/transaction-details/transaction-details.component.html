@@ -118,7 +118,8 @@
 <ng-template #auditRow>
   @if (network === '') {
     @if (!isLoadingTx) {
-      @if (auditStatus) {
+      <!-- A coinbase was never waiting: the "New coins" badge above already says so. -->
+      @if (auditStatus && !auditStatus.coinbase) {
         <tr>
           <td class="td-width" i18n="transaction.before-mining">Before mining</td>
           <td class="wrap-cell">

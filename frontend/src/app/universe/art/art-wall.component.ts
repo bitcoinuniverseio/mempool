@@ -1,0 +1,196 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { Observable, Subscription, of, switchMap } from 'rxjs';
+import { ArtImage, ArtSummary, NamedMint, OnchainArtService, artContentUrl, compactCount, mixImages, uniqueLabels } from './onchain-art.service';
+import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
+
+type Logo = { readonly src: string; readonly tile: 'light' | 'dark' };
+const logo = (id: string): Logo => protocolLogo(id) || { src: '/resources/universe/protocols/ordinals.svg', tile: 'dark' };
+
+interface Stat { readonly key: string; readonly label: string; readonly value: number; readonly logo: Logo | null; readonly glyph?: string }
+
+/** Below this many bytes an image is pixel art: scale it with hard edges. */
+const PIXEL_ART_BYTES = 2048;
+
+/**
+ * Fresh artwork and token activity decoded from recent blocks (or one block),
+ * read from our own node. Image mosaic first, then new runes, mints and tickers.
+ */
+@Component({
+  selector: 'app-art-wall',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  templateUrl: './art-wall.component.html',
+  styleUrls: ['./art-wall.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
+  /** When set, show this block only; otherwise the last 24 blocks. */
+  @Input() blockHash: string | null = null;
+  /** Heading level text; empty hides the heading row. */
+  @Input() heading = 'Fresh on chain';
+  /** How many images to show before "Show more". */
+  @Input() limit = 24;
+  /** Compact mode drops the token rows (used inside block pages). */
+  @Input() compact = false;
+
+  state: 'loading' | 'ready' | 'empty' | 'error' = 'loading';
+  summary: ArtSummary | null = null;
+  stats: Stat[] = [];
+  images: ArtImage[] = [];
+  mints: NamedMint[] = [];
+  labels: ArtSummary['labels'] = [];
+  shown = 24;
+  readonly logos = {
+    ordinals: logo('ordinals'), runes: logo('runes'), alkanes: logo('alkanes'), brc20: logo('brc20'),
+    tap: logo('tap'), bitmap: logo('bitmap'), names: logo('names'),
+  };
+  failed = new Set<string>();
+  loaded = new Set<string>();
+
+  private sub?: Subscription;
+
+  constructor(private art: OnchainArtService, private cd: ChangeDetectorRef, private host: ElementRef<HTMLElement>) {}
+
+  get available(): boolean {
+    return this.art.available;
+  }
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  ngOnChanges(): void {
+    if (this.sub) {this.load();}
+  }
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
+
+  retry(): void {
+    this.load();
+  }
+
+  private load(): void {
+    this.sub?.unsubscribe();
+    this.state = 'loading';
+    this.shown = this.pageSize();
+    this.failed.clear();
+    this.loaded.clear();
+    if (!this.art.available) {
+      this.state = 'empty';
+      return;
+    }
+    const read$: Observable<ArtSummary | null> = this.blockHash ? this.art.block$(this.blockHash) : this.art.recent$();
+    this.sub = read$.pipe(
+      switchMap(summary => {
+        this.apply(summary);
+        return summary && !this.compact ? this.art.namedMints$(summary.mints.slice(0, 8)) : of([] as NamedMint[]);
+      }),
+    ).subscribe(mints => {
+      this.mints = mints.filter(m => m.count > 0);
+      this.cd.markForCheck();
+    });
+  }
+
+  private apply(summary: ArtSummary | null): void {
+    this.summary = summary;
+    if (!summary) {
+      this.state = 'error';
+      this.cd.markForCheck();
+      return;
+    }
+    const c = summary.counts;
+    const stats: Stat[] = [
+      { key: 'images', label: 'Images', value: c.images, logo: this.logos.ordinals },
+      { key: 'runes', label: 'Rune moves', value: c.runes, logo: this.logos.runes },
+      { key: 'alkanes', label: 'Alkanes', value: c.alkanes ?? 0, logo: this.logos.alkanes },
+      { key: 'brc20', label: 'BRC-20', value: c.brc20, logo: this.logos.brc20 },
+      { key: 'tap', label: 'TAP', value: c.tap, logo: this.logos.tap },
+      { key: 'bitmap', label: 'Bitmap', value: c.bitmap, logo: this.logos.bitmap },
+      { key: 'names', label: 'Names', value: c.names, logo: this.logos.names },
+      { key: 'text', label: 'Text', value: c.text + c.html, logo: null, glyph: 'Aa' },
+    ];
+    this.stats = stats.filter(s => s.value > 0);
+    // Larger files are usually finished pieces; tiny ones are often trait layers.
+    this.images = mixImages(summary.images);
+    this.shown = this.pageSize();
+    // Names first; a run of block bitmaps is already counted in the Bitmap chip, so three are enough.
+    const labels = uniqueLabels(summary.labels);
+    this.labels = [...labels.filter(l => l.protocol !== 'bitmap'), ...labels.filter(l => l.protocol === 'bitmap').slice(0, 3)];
+    const anything = c.inscriptions + c.runes > 0;
+    this.state = anything ? 'ready' : 'empty';
+    this.cd.markForCheck();
+  }
+
+  get visibleImages(): ArtImage[] {
+    return this.images.filter(i => !this.failed.has(i.id)).slice(0, this.shown);
+  }
+
+  get moreCount(): number {
+    return Math.max(0, this.images.filter(i => !this.failed.has(i.id)).length - this.shown);
+  }
+
+  showMore(): void {
+    this.shown += this.pageSize();
+  }
+
+  /**
+   * Fill whole rows. The grid has as many columns as fit (88 px tiles on
+   * phones, 112 px from 768 px) and the first tile takes four cells, so the
+   * count is columns x rows minus three, with rows chosen to land near limit.
+   */
+  pageSize(): number {
+    const viewport = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const wide = viewport >= 768;
+    const width = this.host.nativeElement.clientWidth || Math.min(viewport - 32, 1296);
+    const min = wide ? 112 : 88;
+    const gap = wide ? 10 : 8;
+    const cols = Math.max(3, Math.floor((width + gap) / (min + gap)));
+    const target = wide ? this.limit : Math.min(this.limit, 12);
+    const rows = Math.max(2, Math.round((target + 3) / cols));
+    return cols * rows - 3;
+  }
+
+  src(id: string): string {
+    return artContentUrl(id);
+  }
+
+  pixel(image: ArtImage): boolean {
+    return image.size <= PIXEL_ART_BYTES || image.type === 'image/bmp';
+  }
+
+  onLoad(id: string): void {
+    this.loaded.add(id);
+    this.cd.markForCheck();
+  }
+
+  onError(id: string): void {
+    this.failed.add(id);
+    this.cd.markForCheck();
+  }
+
+  count(n: number): string {
+    return compactCount(n);
+  }
+
+  blockSpan(): string {
+    const blocks = this.summary?.blocks;
+    if (!blocks?.length) {return '';}
+    return blocks.length === 1 ? '1 block' : `${blocks.length} blocks`;
+  }
+
+  trackId(_: number, item: { id: string }): string {
+    return item.id;
+  }
+
+  trackKey(_: number, item: { key: string }): string {
+    return item.key;
+  }
+
+  trackTx(_: number, item: { txid: string }): string {
+    return item.txid;
+  }
+}

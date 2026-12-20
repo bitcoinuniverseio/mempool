@@ -2648,9 +2648,9 @@
     },
     {
       "path": "frontend/src/app/components/transaction/transaction.component.ts",
-      "sha256": "b6a75167a599a0a9cf3888f34ad9b8552a049723b3d1ee208a3d7d955faf9d69",
+      "sha256": "da99243c9924d702b8996974370a378415a312618a6db0c82b132197326d81a5",
       "sha256Encoding": "utf8-lf",
-      "bytes": 50161
+      "bytes": 50393
     },
     {
       "path": "frontend/src/app/docs/docs/docs.component.ts",
@@ -3128,9 +3128,9 @@
     },
     {
       "path": "frontend/src/app/universe/data-studio/data-studio.component.ts",
-      "sha256": "36a3ef41ba1ae2b7fca67c670d85ac39bb8263715d20d0013a7e1e63c65b0804",
+      "sha256": "ef78821b8c0fc4cd4474dace334e4315e34a8667ff9194a4e7386301cde9ad7c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 15210
+      "bytes": 15520
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-event-detail.component.ts",
@@ -4004,9 +4004,9 @@
     },
     {
       "path": "frontend/src/app/universe/protocol-directory/protocol-directory.component.ts",
-      "sha256": "5ffb5d537b62dbce2f354342f38ca6c704553abafd18d10ff5a6215825476619",
+      "sha256": "3540f2c79fad28232c41b67c463bb7ffa39eaccd9f793eace09beaaeac22cd21",
       "sha256Encoding": "utf8-lf",
-      "bytes": 23483
+      "bytes": 23433
     },
     {
       "path": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
@@ -4016,9 +4016,9 @@
     },
     {
       "path": "frontend/src/app/universe/pulse/pulse.component.ts",
-      "sha256": "de2aa7f97685313615fd239bfbeabc3af8737de3cee2fb035aa3a94994a71fa8",
+      "sha256": "68fa60ddd8892e51a4335762e4a5ac86556d454ea390f6a029e2d993656fd861",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7258
+      "bytes": 7631
     },
     {
       "path": "frontend/src/app/universe/pwa/offline-page.component.ts",
@@ -6943,7 +6943,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/data-studio/data-studio.component.ts",
-          "sha256": "36a3ef41ba1ae2b7fca67c670d85ac39bb8263715d20d0013a7e1e63c65b0804",
+          "sha256": "ef78821b8c0fc4cd4474dace334e4315e34a8667ff9194a4e7386301cde9ad7c",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15427,7 +15427,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/pulse/pulse.component.ts",
-          "sha256": "de2aa7f97685313615fd239bfbeabc3af8737de3cee2fb035aa3a94994a71fa8",
+          "sha256": "68fa60ddd8892e51a4335762e4a5ac86556d454ea390f6a029e2d993656fd861",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -20857,7 +20857,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/protocol-directory/protocol-directory.component.ts",
-          "sha256": "5ffb5d537b62dbce2f354342f38ca6c704553abafd18d10ff5a6215825476619",
+          "sha256": "3540f2c79fad28232c41b67c463bb7ffa39eaccd9f793eace09beaaeac22cd21",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -24038,7 +24038,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "b6a75167a599a0a9cf3888f34ad9b8552a049723b3d1ee208a3d7d955faf9d69",
+          "sha256": "da99243c9924d702b8996974370a378415a312618a6db0c82b132197326d81a5",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -52253,7 +52253,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/data-studio/data-studio.component.ts",
-          "sha256": "36a3ef41ba1ae2b7fca67c670d85ac39bb8263715d20d0013a7e1e63c65b0804",
+          "sha256": "ef78821b8c0fc4cd4474dace334e4315e34a8667ff9194a4e7386301cde9ad7c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -52382,7 +52382,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/data-studio/data-studio.component.ts",
-          "sha256": "36a3ef41ba1ae2b7fca67c670d85ac39bb8263715d20d0013a7e1e63c65b0804",
+          "sha256": "ef78821b8c0fc4cd4474dace334e4315e34a8667ff9194a4e7386301cde9ad7c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72326,7 +72326,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-directory/protocol-directory.component.ts",
-          "sha256": "5ffb5d537b62dbce2f354342f38ca6c704553abafd18d10ff5a6215825476619",
+          "sha256": "3540f2c79fad28232c41b67c463bb7ffa39eaccd9f793eace09beaaeac22cd21",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -82071,7 +82071,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "b6a75167a599a0a9cf3888f34ad9b8552a049723b3d1ee208a3d7d955faf9d69",
+          "sha256": "da99243c9924d702b8996974370a378415a312618a6db0c82b132197326d81a5",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -82611,7 +82611,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "b6a75167a599a0a9cf3888f34ad9b8552a049723b3d1ee208a3d7d955faf9d69",
+          "sha256": "da99243c9924d702b8996974370a378415a312618a6db0c82b132197326d81a5",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -83151,7 +83151,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "b6a75167a599a0a9cf3888f34ad9b8552a049723b3d1ee208a3d7d955faf9d69",
+          "sha256": "da99243c9924d702b8996974370a378415a312618a6db0c82b132197326d81a5",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -83691,7 +83691,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "b6a75167a599a0a9cf3888f34ad9b8552a049723b3d1ee208a3d7d955faf9d69",
+          "sha256": "da99243c9924d702b8996974370a378415a312618a6db0c82b132197326d81a5",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -84231,7 +84231,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "b6a75167a599a0a9cf3888f34ad9b8552a049723b3d1ee208a3d7d955faf9d69",
+          "sha256": "da99243c9924d702b8996974370a378415a312618a6db0c82b132197326d81a5",
           "sha256Encoding": "utf8-lf"
         }
       ],

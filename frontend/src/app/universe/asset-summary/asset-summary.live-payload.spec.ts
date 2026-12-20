@@ -164,7 +164,7 @@ describe('the panel rendering the live production payload', () => {
     };
   }
 
-  it('says partial and nothing found so far, never that there are none', () => {
+  it('says partial and nothing found so far, never hides incomplete coverage as empty', () => {
     const view = render();
     const state = readState(view);
     expect(state.kind).toBe('summary');
@@ -174,7 +174,7 @@ describe('the panel rendering the live production payload', () => {
     expect(state.model?.provenEmpty).toBe(false);
     // The distinction the whole feature rests on: unknown is not empty, so an
     // incomplete summary MUST remain visibly rendered even with 0 resolved assets.
-    const panel = view.nativeElement.querySelector('.universe-transaction-assets');
+    const panel = view.nativeElement.querySelector('section.universe-transaction-assets');
     expect(panel).not.toBeNull();
     const text = panel?.textContent as string;
     expect(text).toContain('Partial');
@@ -184,7 +184,7 @@ describe('the panel rendering the live production payload', () => {
     expect(text).not.toContain('reports no supported assets');
   });
 
-  it('states every unread protocol as a limit rather than as waiting', () => {
+  it('states every unread protocol as a limit rather than as waiting and offers no retry', () => {
     const view = render();
     const state = readState(view);
     expect(state.kind).toBe('summary');
@@ -204,6 +204,7 @@ describe('the panel rendering the live production payload', () => {
     expect(text).not.toContain('Waiting on');
     // Nothing here could clear on a retry, so no retry is offered.
     expect(state.model?.retryable).toBe(false);
+    expect(element.querySelector('.summary-retry')).toBeNull();
     expect(element.querySelector('.summary-coverage .summary-retry')).toBeNull();
   });
 

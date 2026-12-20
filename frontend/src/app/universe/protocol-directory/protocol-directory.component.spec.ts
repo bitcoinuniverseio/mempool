@@ -227,6 +227,28 @@ describe('ProtocolDirectoryComponent view model', () => {
     ]);
   });
 
+  it('shows one grid with the best known protocols first, and the chips narrow it', async () => {
+    const subject = component(
+      registry([
+        protocol({ id: 'chainbloom', family: 'OTHER' }),
+        protocol({ id: 'brc20', family: 'OTHER' }),
+        protocol({ id: 'runes', family: 'RUNES' }),
+        protocol({ id: 'ordinals', family: 'ORDINALS' }),
+      ]),
+    );
+    const vm = await settled(subject);
+    const grid = subject.filteredGroups(vm);
+    expect(grid.length).toBe(1);
+    expect(grid[0].label).toBe('');
+    expect(grid[0].protocols.map((p) => p.id)).toEqual(['ordinals', 'runes', 'brc20', 'chainbloom']);
+    subject.setStatusFilter('readable');
+    const live = subject.filteredGroups(vm);
+    subject.setStatusFilter('unavailable');
+    const rest = subject.filteredGroups(vm);
+    const count = (groups: { protocols: unknown[] }[]) => groups.reduce((n, g) => n + g.protocols.length, 0);
+    expect(count(live) + count(rest)).toBe(4);
+  });
+
   it('keeps other chains out of the list but reports how many there are', async () => {
     const subject = component(
       registry([

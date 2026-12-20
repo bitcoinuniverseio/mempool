@@ -15,10 +15,12 @@ const {
   spaFallbackFor,
   hubRouteFor,
   serveHubData,
+  warmHubData,
   clearHubDataCache,
   immutableApiKeyFor,
   serveImmutableApi,
   clearImmutableApiCache,
+  backendCachedRouteFor,
 } = await import('./gateway.mjs');
 
 /**
@@ -717,6 +719,36 @@ test('hub data: a miss reads upstream once, then fresh and stale hits are served
   }
 });
 
+test('hub data: a read someone asked for is kept warm, then forgotten', async () => {
+  clearHubDataCache();
+  const up = await hubUpstream((n) => [200, JSON.stringify({ n })]);
+  try {
+    const route = { upstream: up.upstream, path: '/warm?x=1', hub: 'data' };
+    let clock = 5_000_000;
+    const now = () => clock;
+    await serveHubData({ method: 'GET' }, recorder(), route, now);
+    assert.equal(up.reads(), 1);
+
+    await warmHubData(now);
+    assert.equal(up.reads(), 1, 'a fresh answer is not read again');
+
+    clock += 90_000;
+    await warmHubData(now);
+    assert.equal(up.reads(), 2, 'a stale answer is refreshed before anyone asks');
+    const next = recorder();
+    await serveHubData({ method: 'GET' }, next, route, now);
+    assert.equal(next.headers['x-hub-cache'], 'fresh');
+    assert.equal(JSON.parse(next.body).n, 2);
+
+    clock += 7 * 60 * 60_000;
+    await warmHubData(now);
+    assert.equal(up.reads(), 2, 'a read nobody asked for in six hours is dropped');
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
 test('hub data: concurrent misses share one upstream read', async () => {
   clearHubDataCache();
   const up = await hubUpstream(() => [200, '{"ok":true}']);
@@ -778,6 +810,48 @@ test('hub media: alkane icons are read by their dashed id, and nothing else unde
   for (const bad of ['/hub-ext/idclub/alkanes/../x.png', '/hub-ext/idclub/other/1.png', '/hub-ext/idclub/alkanes/-1.png']) {
     const route = routeFor(bad, bad, false);
     assert.ok(!route || !route.upstream, bad);
+  }
+});
+
+test('data catalog: only a plain read of the catalog is cached, on a short window', () => {
+  const route = backendCachedRouteFor('/api/v1/data/catalog', '', 'GET');
+  assert.equal(route.path, '/api/v1/data/catalog');
+  assert.equal(route.hub, 'data');
+  assert.ok(route.freshMs <= 30_000 && route.staleMs <= 240_000);
+  assert.equal(route.upstream.href, routeFor('/api/v1/data/catalog', '/api/v1/data/catalog', false).upstream.href);
+  assert.equal(backendCachedRouteFor('/api/v1/data/catalog', '', 'HEAD').path, '/api/v1/data/catalog');
+  assert.equal(backendCachedRouteFor('/api/v1/data/catalog', '?x=1', 'GET'), null);
+  assert.equal(backendCachedRouteFor('/api/v1/data/query', '', 'GET'), null);
+  assert.equal(backendCachedRouteFor('/api/v1/data/catalog', '', 'POST'), null);
+});
+
+test('data catalog: served from memory inside its window and refreshed after it', async () => {
+  clearHubDataCache();
+  const up = await hubUpstream((n) => [200, JSON.stringify({ n })]);
+  try {
+    let clock = 1_000_000;
+    const now = () => clock;
+    const route = { ...backendCachedRouteFor('/api/v1/data/catalog', '', 'GET'), upstream: up.upstream };
+    const first = recorder();
+    await serveHubData({ method: 'GET' }, first, route, now);
+    assert.equal(first.headers['x-hub-cache'], 'miss');
+    assert.equal(first.headers['cache-control'], 'public, max-age=15');
+    clock += 10_000;
+    const second = recorder();
+    await serveHubData({ method: 'GET' }, second, route, now);
+    assert.equal(second.headers['x-hub-cache'], 'fresh');
+    assert.equal(up.reads(), 1);
+    clock += 60_000;
+    const third = recorder();
+    await serveHubData({ method: 'GET' }, third, route, now);
+    assert.equal(third.headers['x-hub-cache'], 'stale');
+    clock += 400_000;
+    const fourth = recorder();
+    await serveHubData({ method: 'GET' }, fourth, route, now);
+    assert.equal(fourth.headers['x-hub-cache'], 'miss');
+  } finally {
+    clearHubDataCache();
+    await up.close();
   }
 });
 

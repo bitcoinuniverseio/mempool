@@ -11,7 +11,8 @@
     </span>
   </div>
 } @else {
-  <a class="address" [routerLink]="['/address/' | relativeUrl, address]" title="{{ address }}">
-    <app-truncate [text]="address" [lastChars]="8"></app-truncate>
+  <a class="address" [routerLink]="['/address/' | relativeUrl, address]" title="{{ address }}" [attr.aria-label]="address">
+    <app-truncate class="address-wide" [text]="address" [lastChars]="8"></app-truncate>
+    <span class="address-short" aria-hidden="true">{{ short(address) }}</span>
   </a>
 }

@@ -4,6 +4,7 @@
  *
  * One loopback listener that fronts the whole product:
  *
+ *   /api/v1/art/*       ->  on-chain art decoded from our own node (art-service.mjs)
  *   /api/v1/universe/*  ->  the protocol overlay
  *   /api/v1/chains      ->  the protocol overlay, which owns the chain domain
  *   /api/v1/bitcoin/*   ->  the protocol overlay
@@ -44,6 +45,7 @@ import tls from 'node:tls';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
+import { artRouteFor, createArtService } from './art-service.mjs';
 
 const HOST = process.env.UNIVERSE_GATEWAY_HOST || '127.0.0.1';
 const PORT = Number(process.env.UNIVERSE_GATEWAY_PORT || 8099);
@@ -558,17 +560,31 @@ export function hubRouteFor(pathname, originalUrl) {
 /*
  * Hub data cache. The marketplace reads behind /hub can take 15 to 30 seconds
  * when their own caches are cold, and the home page waits on several of them.
- * Each answer is kept for a minute and then served stale for up to fifteen
+ * Each answer is kept for a minute and then served stale for up to six hours
  * while one background read refreshes it, so only the first reader after a
  * quiet spell pays the upstream delay. Only complete 200 answers are kept;
  * concurrent misses share one upstream read.
  */
 const HUB_FRESH_MS = 60_000;
-const HUB_STALE_MS = 15 * 60_000;
+const HUB_STALE_MS = 6 * 60 * 60_000;
 const HUB_CACHE_MAX = 400;
 const HUB_BODY_MAX = 4 * 1024 * 1024;
 const hubCache = new Map();
 const hubInflight = new Map();
+// Reads visitors asked for recently, kept fresh in the background so the
+// next visitor never waits on a cold upstream. The home page's own reads are
+// seeded at start so the very first visitor is covered too.
+const HUB_WARM_EVERY_MS = 45_000;
+const HUB_WARM_WINDOW_MS = 6 * 60 * 60_000;
+const HUB_WARM_MAX = 120;
+const hubWanted = new Map();
+export const HUB_HOME_PATHS = [
+  '/collection-cache/catalog/ordinals',
+  '/runes/market?duration=7d',
+  '/alkanes/trade?page=1&limit=60&query=&order=trades&direction=desc&duration=all',
+  '/op20/indexer?tick=&status=all&limit=60&offset=1&orderBy=0&orderDir=DESC',
+  '/market/prices',
+];
 
 async function fetchHubData(route, now) {
   const url = new URL(route.path, route.upstream);
@@ -605,15 +621,58 @@ function refreshHubData(route, now = Date.now) {
   return pending;
 }
 
+/** Remembers a read so the warm loop keeps it fresh for a while. */
+function wantHubData(route, now) {
+  // The backend's own cached reads build snapshots; they are not kept warm.
+  if (route.upstream === BACKEND) return;
+  hubWanted.delete(route.path);
+  hubWanted.set(route.path, { route, askedAt: now() });
+  while (hubWanted.size > HUB_WARM_MAX) hubWanted.delete(hubWanted.keys().next().value);
+}
+
+/**
+ * One warm pass: refreshes, one at a time, every wanted read that is missing
+ * or past its fresh window, and forgets reads nobody asked for in six hours.
+ */
+export async function warmHubData(now = Date.now) {
+  for (const [key, want] of [...hubWanted]) {
+    if (now() - want.askedAt > HUB_WARM_WINDOW_MS) {
+      hubWanted.delete(key);
+      continue;
+    }
+    const hit = hubCache.get(key);
+    if (hit && now() - hit.at < (want.route.freshMs ?? HUB_FRESH_MS)) continue;
+    try {
+      await refreshHubData(want.route, now);
+    } catch {
+      // The next pass tries again; visitors still get the stale copy.
+    }
+  }
+}
+
+/** Seeds the home page's reads and keeps every wanted read warm. */
+export function startHubWarm(now = Date.now) {
+  for (const path of HUB_HOME_PATHS) wantHubData({ upstream: HUB, path, hub: 'data' }, now);
+  let running = false;
+  const pass = () => {
+    if (running) return;
+    running = true;
+    warmHubData(now).finally(() => { running = false; });
+  };
+  pass();
+  return setInterval(pass, HUB_WARM_EVERY_MS).unref();
+}
+
 /** Answers a hub data read from the cache, refreshing it in the background. */
 export async function serveHubData(request, response, route, now = Date.now) {
+  wantHubData(route, now);
   const hit = hubCache.get(route.path);
   const age = hit ? now() - hit.at : Infinity;
   let entry = null;
   let state = 'miss';
-  if (hit && age < HUB_STALE_MS) {
+  if (hit && age < (route.staleMs ?? HUB_STALE_MS)) {
     entry = hit;
-    state = age < HUB_FRESH_MS ? 'fresh' : 'stale';
+    state = age < (route.freshMs ?? HUB_FRESH_MS) ? 'fresh' : 'stale';
     if (state === 'stale') refreshHubData(route, now).catch(() => {});
   } else {
     try {
@@ -633,15 +692,41 @@ export async function serveHubData(request, response, route, now = Date.now) {
     'data',
     entry.status,
   );
+  if (route.cacheControl && entry.status === 200) headers['cache-control'] = route.cacheControl;
   headers['x-hub-cache'] = state;
   response.writeHead(entry.status, headers);
   response.end(request.method === 'HEAD' ? undefined : entry.body);
+}
+
+/*
+ * The Data Studio catalog. The backend builds it from a fresh node snapshot
+ * of 10,000 mempool transactions when its last one is over 30 seconds old,
+ * which took seven seconds while the page showed nothing but a spinner. The
+ * answer is kept here for 20 seconds and served stale for three minutes while
+ * one background read refreshes it. The backend keeps the last eight
+ * snapshots and makes at most one every 30 seconds, so every export link in a
+ * catalog served from here still resolves.
+ */
+const DATA_CATALOG_PATH = '/api/v1/data/catalog';
+
+/** The cached route for a backend read, or null when the request is not one. */
+export function backendCachedRouteFor(pathname, search, method) {
+  if ((method !== 'GET' && method !== 'HEAD') || search || pathname !== DATA_CATALOG_PATH) return null;
+  return {
+    upstream: BACKEND,
+    path: DATA_CATALOG_PATH,
+    hub: 'data',
+    freshMs: 20_000,
+    staleMs: 180_000,
+    cacheControl: 'public, max-age=15',
+  };
 }
 
 /** Test seam: forget every cached hub answer. */
 export function clearHubDataCache() {
   hubCache.clear();
   hubInflight.clear();
+  hubWanted.clear();
 }
 
 /**
@@ -737,6 +822,16 @@ export function clearImmutableApiCache() {
 }
 
 /** Reads the first transactions page of each new tip so it is ready before anyone asks. */
+/** On-chain art read from our own node (see art-service.mjs). */
+// systemd's StateDirectory gives the gateway a writable folder; without one
+// the art list simply starts cold. The hidden list lets an operator pull art
+// from every wall (one inscription id or content sha256 per line).
+export const art = createArtService({
+  backend: BACKEND,
+  hiddenFile: process.env.UNIVERSE_ART_HIDDEN_FILE || '/etc/universe-explorer/art-hidden.txt',
+  snapshotFile: process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'art-recent.json') : null,
+});
+
 function warmNewestBlock() {
   let lastTip = null;
   const tick = async () => {
@@ -1375,6 +1470,17 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  const artRoute = artRouteFor(pathname);
+  if (artRoute) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405, withSecurityHeaders({ allow: 'GET, HEAD', 'cache-control': 'no-store' }, false));
+      response.end();
+      return;
+    }
+    art.serve(request, response, artRoute);
+    return;
+  }
+
   const route = routeFor(pathname, request.url,
     request.method === 'GET' && (request.headers.accept || '').includes('text/html'));
   if (route) {
@@ -1396,6 +1502,16 @@ const server = http.createServer((request, response) => {
     }
     if (route.hub === 'data') {
       serveHubData(request, response, route).catch(() => {
+        if (!response.headersSent) {
+          response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+          response.end(JSON.stringify({ error: 'upstream-unavailable' }));
+        }
+      });
+      return;
+    }
+    const cachedRoute = backendCachedRouteFor(pathname, new URL(request.url, 'http://gateway').search, request.method);
+    if (cachedRoute && route.upstream === BACKEND) {
+      serveHubData(request, response, cachedRoute).catch(() => {
         if (!response.headersSent) {
           response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
           response.end(JSON.stringify({ error: 'upstream-unavailable' }));
@@ -1684,4 +1800,6 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, drain);
   // Opt out with UNIVERSE_GATEWAY_WARM_TIP=0, e.g. in tests that count upstream calls.
   if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
+  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
+  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm();
 }

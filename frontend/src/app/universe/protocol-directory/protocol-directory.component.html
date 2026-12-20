@@ -29,7 +29,7 @@
       </p>
 
       <section *ngFor="let group of filteredGroups(vm); trackBy: trackByGroup" class="family-group">
-        <h2>{{ group.label }}</h2>
+        <h2 *ngIf="group.label">{{ group.label }}</h2>
         <ul class="protocol-grid">
           <li *ngFor="let protocol of group.protocols; trackBy: trackByProtocol">
             <a class="protocol-tile" [class.is-soon]="isSoon(protocol, vm.sourcesByAuthority)" [routerLink]="[protocol.id]"

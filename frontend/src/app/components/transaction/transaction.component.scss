@@ -396,3 +396,15 @@
 @media (pointer: coarse), (max-width: 991.98px) {
   .container-buttons { min-height: var(--u-touch-target); }
 }
+
+// Summary first; inscribed art sits beside it on wide screens and right under it on phones.
+.tx-lead {
+  @media (min-width: 992px) {
+    &:has(app-tx-art.has-art) {
+      align-items: start;
+      column-gap: var(--u-space-5, 24px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+    }
+  }
+}

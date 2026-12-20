@@ -57,7 +57,7 @@
             <th scope="col" i18n="universe.lens.col-tx">Transaction</th>
             <th scope="col" class="numeric" i18n="universe.lens.col-size">Bytes</th>
             <th scope="col" class="numeric" i18n="universe.lens.col-fee">Fee</th>
-            <th scope="col" i18n="universe.lens.col-rate">Rate</th>
+            <th scope="col" *ngIf="hasRates" i18n="universe.lens.col-rate">Rate</th>
           </tr>
         </thead>
         <tbody>
@@ -68,10 +68,12 @@
               <ng-container *ngIf="feeDisplay(item) as fee; else noFee">{{ fee.display }} {{ ticker }}</ng-container>
               <ng-template #noFee><ng-container i18n="universe.lens.fee-not-reported">not reported</ng-container></ng-template>
             </td>
-            <td [class.secondary]="!item.rateLabel">{{ item.rateLabel ?? '' }}</td>
+            <td *ngIf="hasRates" [class.secondary]="!item.rateLabel">{{ item.rateLabel ?? '' }}</td>
           </tr>
         </tbody>
       </table>
+      <button type="button" class="lens-filter lens-more" *ngIf="tableMore > 0" (click)="showMoreRows()"
+              i18n="universe.lens.show-more">Show {{ tableMore > 12 ? 12 : tableMore }} more</button>
       <p class="notice empty" *ngIf="!shown.length" i18n="universe.lens.empty">
         Nothing is waiting right now, as far as our own node can see.
       </p>

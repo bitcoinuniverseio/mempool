@@ -452,7 +452,7 @@ export class UniverseHubService {
         id: String(row.runeId),
         name: String(row.name || row.ticker),
         symbol: row.symbol || null,
-        image: row.etchingTxid && /^[0-9a-f]{64}$/.test(row.etchingTxid) ? inscriptionArt(row.etchingTxid + 'i0') : null,
+        image: row.etchingTxid && /^[0-9a-f]{64}$/.test(row.etchingTxid) && !/^0+$/.test(row.etchingTxid) ? inscriptionArt(row.etchingTxid + 'i0') : null,
         price: num(row.floorSats),
         volume: num(row.volumeSats),
         holders: num(row.holders),
