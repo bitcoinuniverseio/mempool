@@ -20,6 +20,8 @@ import {
 import { assetRouteContext$, assetRouteState$ } from '@app/universe/asset-route-context';
 import { formatAtomicAmount, shortenIdentifier } from '@app/universe/universe-evidence';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { HubArtComponent } from '@app/universe/hub/hub-art.component';
+import { HubToken, UniverseHubService, formatBtc, formatCount, formatSats, inscriptionArt } from '@app/universe/hub/universe-hub.service';
 
 /**
  * One rune, with its mint terms and current progress stated exactly as the
@@ -32,19 +34,25 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 @Component({
   selector: 'app-universe-rune',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, BookmarkButtonComponent],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, BookmarkButtonComponent, HubArtComponent],
   templateUrl: './rune.component.html',
-  styleUrls: ['./rune.component.scss'],
+  styleUrls: ['../hub/pages/collection-page.component.scss', './rune.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RuneComponent implements OnInit, OnDestroy {
   state$: Observable<AssetViewState<OrdRuneView>>;
+  /** The rune's market row, when the hub ranks it; null otherwise. */
+  market$: Observable<HubToken | null> = of(null);
 
   readonly shorten = shortenIdentifier;
   readonly statusMessage = assetStatusMessage;
   readonly tone = assetTone;
   readonly utc = utcFromSeconds;
   readonly amount = formatAtomicAmount;
+  readonly formatSats = formatSats;
+  readonly formatBtc = formatBtc;
+  readonly formatCount = formatCount;
+  readonly inscriptionArt = inscriptionArt;
 
   private visitSubscription?: Subscription;
   private readonly retrySubject = new Subject<void>();
@@ -58,6 +66,7 @@ export class RuneComponent implements OnInit, OnDestroy {
     private seo: SeoService,
     @Optional() private router?: Router,
     @Optional() private cdr?: ChangeDetectorRef,
+    @Optional() private hub?: UniverseHubService,
   ) {}
 
   ngOnInit(): void {
@@ -82,9 +91,20 @@ export class RuneComponent implements OnInit, OnDestroy {
       shareReplay({ bufferSize: 1, refCount: true }),
     );
 
+    this.market$ = this.state$.pipe(
+      map(state => state.kind === 'ready' ? state.result?.value?.id ?? null : null),
+      distinctUntilChanged(),
+      switchMap(id => !id || !this.hub ? of(null) : this.hub.runes$().pipe(
+        map(rows => rows?.find(row => row.id === id) ?? null),
+        catchError(() => of(null)),
+      )),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+
     this.visitSubscription = this.state$.subscribe((state) => {
       if (state.kind !== 'ready' || !state.result?.value) {return;}
       const rune = state.result.value;
+      this.seo.setTitle(rune.spacedRune);
       this.local.recordVisit({
         kind: 'rune',
         value: rune.rune,
@@ -114,6 +134,43 @@ export class RuneComponent implements OnInit, OnDestroy {
         this.cdr?.markForCheck();
       }, 1800);
     }, () => {});
+  }
+
+  /** The rune's picture: its parent inscription, else the etching's first inscription. */
+  art(rune: OrdRuneView): string | null {
+    if (rune.parentInscriptionId) { return inscriptionArt(rune.parentInscriptionId); }
+    const txid = rune.etchingTxid?.trim();
+    return txid && /^[0-9a-f]{64}$/.test(txid) && !this.isGenesisTxid(txid) ? inscriptionArt(txid + 'i0') : null;
+  }
+
+  tradeUrl(rune: OrdRuneView): string {
+    return 'https://bitcoinuniverse.io/trade/runes/' + encodeURIComponent(rune.rune);
+  }
+
+  /** Premine plus everything minted so far, in atomic units. */
+  supplyAtomic(rune: OrdRuneView): string {
+    try {
+      const minted = BigInt(rune.mintsAtomic || '0') * BigInt(rune.terms?.amountAtomic || '0');
+      return (BigInt(rune.premineAtomic || '0') + minted).toString();
+    } catch {
+      return rune.premineAtomic || '0';
+    }
+  }
+
+  /** A whole-unit amount as a short figure: 100B, 2.4M, 512. */
+  compact(atomic: string, rune: OrdRuneView): string {
+    const exact = applyDivisibility(atomic || '0', rune.divisibilityAtomic);
+    const value = Number(exact.replace(/,/g, ''));
+    if (!Number.isFinite(value)) { return exact; }
+    if (value >= 1e12) { return (value / 1e12).toFixed(1).replace(/\.0$/, '') + 'T'; }
+    return value > 0 && value < 1 ? exact : formatCount(value);
+  }
+
+  /** The etching day, in the reader's own calendar. */
+  date(seconds: string): string {
+    const ms = Number(seconds) * 1000;
+    if (!Number.isFinite(ms) || ms <= 0) { return ''; }
+    return new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
   /** Supply figures respect the rune's own divisibility, never a float. */
@@ -149,8 +206,8 @@ export class RuneComponent implements OnInit, OnDestroy {
 
   mintStateLabel(rune: OrdRuneView): string {
     return rune.mintable
-      ? $localize`:@@universe.rune.mintable:Open for minting`
-      : $localize`:@@universe.rune.closed:Closed to minting`;
+      ? $localize`:@@universe.rune.mintable:Open to mint`
+      : $localize`:@@universe.rune.closed:Fully minted`;
   }
 
   mintStateTone(rune: OrdRuneView): string {
@@ -160,12 +217,12 @@ export class RuneComponent implements OnInit, OnDestroy {
   /** Explains why minting is closed only when the terms actually prove it. */
   mintExplanation(rune: OrdRuneView): string {
     if (rune.mintable) {
-      return $localize`:@@universe.rune.mintable-detail:The authority reports this rune can still be minted at the block below.`;
+      return $localize`:@@universe.rune.mintable-detail:Anyone can still mint this rune.`;
     }
     if (!rune.terms) {
-      return $localize`:@@universe.rune.no-terms:This rune was etched without mint terms, so it was never open for public minting.`;
+      return $localize`:@@universe.rune.no-terms:This rune was never open to the public. Its creator made the whole supply.`;
     }
-    return $localize`:@@universe.rune.closed-detail:The authority reports this rune can no longer be minted at the block below.`;
+    return $localize`:@@universe.rune.closed-detail:Minting is over. No more can be made.`;
   }
 
   hasHeightWindow(rune: OrdRuneView): boolean {
