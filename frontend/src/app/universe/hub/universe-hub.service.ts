@@ -60,6 +60,7 @@ export interface HubItemsPage {
   readonly items: readonly HubItem[];
   readonly nextCursor: string | null;
   readonly generationId: string | null;
+  readonly traitIndexGeneration: string | null;
 }
 
 export interface HubTraitsResponse {
@@ -400,6 +401,7 @@ export class UniverseHubService {
         const seen = new Set<string>();
         const out: HubItem[] = [];
         const pageGenerationId = safeText(body?.generationId ?? body?.generation_id ?? body?.health?.generationId);
+        const traitIndexGeneration = safeText(body?.traitIndexGeneration ?? body?.trait_index_generation ?? body?.health?.traitIndexGeneration);
         for (const row of rows) {
           if (!row || typeof row !== 'object') {continue;}
           const rawInscriptionId = safeText(row.inscriptionId ?? row.inscription_id ?? row.listingData?.ask?.inscriptionId);
@@ -434,6 +436,7 @@ export class UniverseHubService {
           items: out,
           nextCursor,
           generationId: pageGenerationId,
+          traitIndexGeneration,
         };
       });
   }

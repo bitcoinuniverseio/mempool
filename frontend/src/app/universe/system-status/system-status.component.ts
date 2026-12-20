@@ -162,7 +162,7 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
   private pendingProbes = 0;
 
   get readySourceCount(): number {
-    return this.sources.filter((s) => s?.ready).length;
+    return this.sources.filter((s) => s?.ready === true && s?.status === 'ready').length;
   }
 
   get overallTone(): string {

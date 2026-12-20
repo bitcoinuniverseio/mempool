@@ -333,14 +333,22 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!capability) {
       return 'Checking…';
     }
-    return nodeHealthLabel(capability);
+    const label = nodeHealthLabel(capability);
+    if (label === 'Synced') {
+      const health = readHealth(capability);
+      if (health && (health.summary.servicesReady === false || health.summary.allOfferedReady === false)) {
+        return 'Node synced · partial';
+      }
+    }
+    return label;
   }
 
-  /** Colour of the status dot: green synced, amber syncing, red down, grey unknown. */
+  /** Colour of the status dot: green synced, amber syncing/partial, red down, grey unknown. */
   chainStateTone(capability: ChainCapabilityEnvelope | undefined): 'ok' | 'warn' | 'down' | 'unknown' {
     switch (this.chainState(capability)) {
       case 'Synced': return 'ok';
-      case 'Syncing': return 'warn';
+      case 'Syncing':
+      case 'Node synced · partial': return 'warn';
       case 'Node unavailable': return 'down';
       default: return 'unknown';
     }

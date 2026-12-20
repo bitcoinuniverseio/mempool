@@ -61,10 +61,20 @@
 }
 
 .hero-accent {
-  background: linear-gradient(100deg, var(--u-brand-accent), var(--u-lavender));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--u-brand-accent);
+
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    background: linear-gradient(100deg, var(--u-brand-accent), var(--u-lavender));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  @media (forced-colors: active), print {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
+  }
 }
 
 .hero-lede {

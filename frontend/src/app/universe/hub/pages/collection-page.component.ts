@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { BehaviorSubject, Observable, combineLatest, map, startWith, switchMap, tap } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription, combineLatest, map, startWith, switchMap, tap } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import { HubArtComponent } from '../hub-art.component';
 import {
@@ -20,6 +20,7 @@ import {
   encodeTraitFilterParam,
   evaluateRarityQualification,
   filterCollectionItems,
+  validateNextPageSession,
 } from '../collection-metadata';
 import {
   HubCollectionDetail, HubFloor, HubItem, HubTraitsResponse, UniverseHubService, formatBtc, formatCount,
@@ -38,6 +39,9 @@ interface CollectionView {
   readonly nextCursor: string | null;
   readonly loadingMore: boolean;
   readonly generationDrift: boolean;
+  readonly driftReason: string | null;
+  readonly pinnedGenerationId: string | null;
+  readonly pinnedTraitIndexGeneration: string | null;
   readonly selection: TraitFilterSelection;
   readonly activeFilterCount: number;
   readonly sort: CollectionSortMode;
@@ -53,20 +57,31 @@ interface CollectionView {
   styleUrls: ['./pages.scss', './collection-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CollectionPageComponent {
+export class CollectionPageComponent implements OnDestroy {
   readonly skeleton = Array.from({ length: 12 });
   readonly formatBtc = formatBtc;
   readonly formatCount = formatCount;
   readonly missingToken = MISSING_TRAIT_VALUE_TOKEN;
 
   private readonly retry$ = new BehaviorSubject<number>(0);
-  private readonly extraPages$ = new BehaviorSubject<{ slug: string; items: HubItem[]; nextCursor: string | null; generationDrift: boolean }>({
+  private readonly extraPages$ = new BehaviorSubject<{
+    slug: string;
+    items: HubItem[];
+    nextCursor: string | null;
+    generationDrift: boolean;
+    driftReason: string | null;
+    seenCursors: Set<string>;
+  }>({
     slug: '',
     items: [],
     nextCursor: null,
     generationDrift: false,
+    driftReason: null,
+    seenCursors: new Set(),
   });
   private readonly loadingMore$ = new BehaviorSubject<boolean>(false);
+  private loadMoreSub: Subscription | null = null;
+  private activeSlug = '';
   readonly expandedTraitValues = new Map<string, Observable<CollectionTraitValue[] | null | undefined>>();
   readonly openTraits = new Set<string>();
 
@@ -82,11 +97,26 @@ export class CollectionPageComponent {
     this.route.queryParamMap,
     this.retry$,
   ]).pipe(
-    map(([params, query]) => ({
-      slug: params.get('slug') || '',
-      selection: decodeTraitFilterParam(query.get('traits')),
-      sort: this.parseSort(query.get('sort')),
-    })),
+    map(([params, query]) => {
+      const slug = params.get('slug') || '';
+      if (slug !== this.activeSlug) {
+        this.activeSlug = slug;
+        this.cancelLoadMore();
+        this.extraPages$.next({
+          slug,
+          items: [],
+          nextCursor: null,
+          generationDrift: false,
+          driftReason: null,
+          seenCursors: new Set(),
+        });
+      }
+      return {
+        slug,
+        selection: decodeTraitFilterParam(query.get('traits')),
+        sort: this.parseSort(query.get('sort')),
+      };
+    }),
     switchMap(({ slug, selection, sort }) => combineLatest([
       this.hub.collection$(slug).pipe(startWith(undefined)),
       this.hub.floors$([slug]).pipe(map(m => m?.get(slug) || null), startWith(null)),
@@ -106,6 +136,9 @@ export class CollectionPageComponent {
         let rawItems: HubItem[] | null | undefined;
         let nextCursor: string | null = null;
         let generationDrift = false;
+        let driftReason: string | null = null;
+        const pinnedGenerationId = firstPage?.generationId ?? health?.generationId ?? null;
+        const pinnedTraitIndexGeneration = firstPage?.traitIndexGeneration ?? null;
         if (firstPage === undefined) {
           rawItems = undefined;
         } else if (firstPage === null) {
@@ -113,7 +146,6 @@ export class CollectionPageComponent {
         } else {
           const seen = new Set<string>();
           const merged: HubItem[] = [];
-          const baseGen = firstPage.generationId ?? health?.generationId ?? null;
           for (const item of firstPage.items) {
             const key = `${item.protocol ?? 'unknown'}:${item.itemKey}`;
             if (!seen.has(key)) {
@@ -121,7 +153,7 @@ export class CollectionPageComponent {
               merged.push(item);
             }
           }
-          if (extra.slug === slug && extra.items.length > 0) {
+          if (extra.slug === slug && (extra.items.length > 0 || extra.generationDrift)) {
             for (const item of extra.items) {
               const key = `${item.protocol ?? 'unknown'}:${item.itemKey}`;
               if (!seen.has(key)) {
@@ -129,10 +161,9 @@ export class CollectionPageComponent {
                 merged.push(item);
               }
             }
-            nextCursor = extra.nextCursor;
-            generationDrift = extra.generationDrift || (
-              !!baseGen && extra.items.some(i => i.generationId && i.generationId !== baseGen)
-            );
+            nextCursor = extra.generationDrift ? null : extra.nextCursor;
+            generationDrift = extra.generationDrift;
+            driftReason = extra.driftReason;
           } else {
             nextCursor = firstPage.nextCursor;
           }
@@ -167,6 +198,9 @@ export class CollectionPageComponent {
           nextCursor,
           loadingMore,
           generationDrift,
+          driftReason,
+          pinnedGenerationId,
+          pinnedTraitIndexGeneration,
           selection,
           activeFilterCount,
           sort,
@@ -211,7 +245,20 @@ export class CollectionPageComponent {
     }
   }
 
+  ngOnDestroy(): void {
+    this.cancelLoadMore();
+  }
+
+  private cancelLoadMore(): void {
+    if (this.loadMoreSub) {
+      this.loadMoreSub.unsubscribe();
+      this.loadMoreSub = null;
+    }
+    this.loadingMore$.next(false);
+  }
+
   retry(slug: string): void {
+    this.cancelLoadMore();
     this.hub.forget('collection:' + slug);
     this.hub.forget('traits:' + slug);
     this.hub.forget('trait-values:' + slug);
@@ -219,34 +266,81 @@ export class CollectionPageComponent {
     this.hub.forget('items:' + slug);
     this.hub.forget('floors:' + slug);
     this.expandedTraitValues.clear();
-    this.extraPages$.next({ slug: '', items: [], nextCursor: null, generationDrift: false });
-    this.loadingMore$.next(false);
+    this.extraPages$.next({
+      slug,
+      items: [],
+      nextCursor: null,
+      generationDrift: false,
+      driftReason: null,
+      seenCursors: new Set(),
+    });
     this.retry$.next(this.retry$.value + 1);
   }
 
-  loadMore(slug: string, cursor: string | null, expectedGenerationId: string | null): void {
+  loadMore(view: CollectionView): void {
+    const cursor = view.nextCursor;
     if (!cursor || this.loadingMore$.value) {return;}
+    this.cancelLoadMore();
     this.loadingMore$.next(true);
-    this.hub.itemsPage$(slug, 48, cursor).subscribe({
+    const requestSlug = view.slug;
+    const prev = this.extraPages$.value.slug === requestSlug
+      ? this.extraPages$.value
+      : { slug: requestSlug, items: [], nextCursor: null, generationDrift: false, driftReason: null, seenCursors: new Set<string>() };
+    const seenKeys = new Set<string>(
+      (view.rawItems ?? []).map(i => `${i.protocol ?? 'unknown'}:${i.itemKey}`),
+    );
+    this.loadMoreSub = this.hub.itemsPage$(requestSlug, 48, cursor).subscribe({
       next: page => {
         this.loadingMore$.next(false);
+        this.loadMoreSub = null;
         if (!page) {return;}
-        const prev = this.extraPages$.value.slug === slug
-          ? this.extraPages$.value
-          : { slug, items: [], nextCursor: null, generationDrift: false };
-        const drifted = Boolean(
-          prev.generationDrift ||
-          (expectedGenerationId && page.generationId && page.generationId !== expectedGenerationId),
+        const validated = validateNextPageSession(
+          {
+            slug: this.activeSlug || requestSlug,
+            protocol: view.detail?.protocol ?? null,
+            network: view.detail?.network ?? 'mainnet',
+            generationId: view.pinnedGenerationId,
+            traitIndexGeneration: view.pinnedTraitIndexGeneration,
+            inventoryHash: view.detail?.inventoryRevision ?? null,
+            sort: view.sort,
+            filterKey: encodeTraitFilterParam(view.selection) ?? '',
+            seenCursors: prev.seenCursors,
+            seenItemKeys: seenKeys,
+          },
+          {
+            requestSlug,
+            cursor,
+            pageGenerationId: page.generationId,
+            traitIndexGeneration: page.traitIndexGeneration,
+            items: page.items,
+            nextCursor: page.nextCursor,
+          },
         );
+        if (!validated.accepted) {
+          // Reject foreign/invalid page BEFORE append, preserve verified rows, quarantine cursor.
+          this.extraPages$.next({
+            ...prev,
+            slug: requestSlug,
+            nextCursor: null,
+            generationDrift: true,
+            driftReason: validated.rejectionReason,
+          });
+          return;
+        }
+        const nextSeen = new Set(prev.seenCursors);
+        nextSeen.add(cursor);
         this.extraPages$.next({
-          slug,
-          items: [...prev.items, ...page.items],
-          nextCursor: page.nextCursor,
-          generationDrift: drifted,
+          slug: requestSlug,
+          items: [...prev.items, ...validated.acceptedItems],
+          nextCursor: validated.nextCursor,
+          generationDrift: false,
+          driftReason: null,
+          seenCursors: nextSeen,
         });
       },
       error: () => {
         this.loadingMore$.next(false);
+        this.loadMoreSub = null;
       },
     });
   }

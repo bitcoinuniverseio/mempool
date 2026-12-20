@@ -57,6 +57,8 @@ export interface PulseEvent {
   readonly seenAt: number;
   /** What the script markers show, when the asset authority has not described the actions yet. */
   readonly hint?: string;
+  /** True when the authority returned an incomplete/partial coverage flow. */
+  readonly partial?: boolean;
 }
 
 /**
@@ -396,6 +398,7 @@ export class UniversePulseService implements OnDestroy {
       lastSampleAt: now,
       startedAt: previous.startedAt || now,
       ceilingReached: previous.ceilingReached,
+      paused: this.paused,
     });
   }
 
@@ -411,7 +414,7 @@ export class UniversePulseService implements OnDestroy {
     this.enrichInFlight = true;
     try {
       const response = await firstValueFrom(this.api.getTransactionFlows$(batch));
-      if (generation !== this.generation) {return;}
+      if (generation !== this.generation || this.paused) {return;}
       this.mergeEnrichment(response?.results ?? []);
     } catch {
       // The authority is optional here; detected events stay as they are.
@@ -443,6 +446,7 @@ export class UniversePulseService implements OnDestroy {
         protocolIds: [...merged].sort(),
         actions: flow.actions?.length ? flow.actions : event.actions,
         status: flow.status || event.status,
+        partial: flow.complete === false,
       };
     });
     if (!changed) {return;}
@@ -488,6 +492,7 @@ export class UniversePulseService implements OnDestroy {
         actions: item.flow.actions ?? [],
         status: item.flow.status,
         seenAt: now,
+        partial: item.flow.complete === false,
       });
     }
 

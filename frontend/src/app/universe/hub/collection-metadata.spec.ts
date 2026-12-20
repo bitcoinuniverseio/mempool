@@ -4,6 +4,8 @@ import {
   CollectionItemMetadata,
   MISSING_TRAIT_VALUE_TOKEN,
   MetadataSnapshot,
+  SurfaceAssetEvidence,
+  compareAssetEvidence,
   compareMetadataSnapshots,
   decodeTraitFilterParam,
   encodeTraitFilterParam,
@@ -11,6 +13,7 @@ import {
   extractItemAttributes,
   filterCollectionItems,
   sanitizeMetadataUrl,
+  validateNextPageSession,
 } from './collection-metadata';
 
 describe('collection-metadata', () => {
@@ -204,5 +207,164 @@ describe('collection-metadata', () => {
     const wrongNet = compareMetadataSnapshots(prior, { ...prior, network: 'testnet4' });
     expect(wrongNet.valid).toBe(false);
     expect(wrongNet.rejectionReason).toMatch(/Cross-scope/);
+  });
+
+  it('withholds rarity on invalid >100% or negative coverage (Core #883 denominator race)', () => {
+    const over100 = evaluateRarityQualification({
+      status: 'ready',
+      generationId: 'gen-race',
+      supply: 400,
+      catalogSupply: 400,
+      metadataCoverage: 200,
+      traitCoverage: 100,
+    });
+    expect(over100.published).toBe(false);
+    expect(over100.withheldReason).toMatch(/invalid|incomplete/i);
+
+    const negative = evaluateRarityQualification({
+      status: 'ready',
+      generationId: 'gen-neg',
+      supply: 400,
+      catalogSupply: 400,
+      metadataCoverage: 100,
+      traitCoverage: -5,
+    });
+    expect(negative.published).toBe(false);
+  });
+
+  it('rejects foreign-generation, missing-marker, old-slug, repeated-cursor, and empty-drift pages BEFORE append (§13)', () => {
+    const pinned = {
+      slug: 'bitcoin-frogs',
+      protocol: 'ordinal',
+      network: 'mainnet',
+      generationId: 'gen-1',
+      traitIndexGeneration: 'tgen-1',
+      inventoryHash: 'rev-1',
+      sort: 'default' as const,
+      filterKey: '',
+      seenCursors: new Set(['c0']),
+      seenItemKeys: new Set(['ordinal:11i0']),
+    };
+    const mkItem = (itemKey: string, generationId: string | null) => ({
+      itemKey,
+      protocol: 'ordinal' as const,
+      generationId,
+    });
+
+    // Foreign page generation rejected BEFORE append with zero accepted items & cursor quarantined
+    const foreign = validateNextPageSession(pinned, {
+      requestSlug: 'bitcoin-frogs',
+      cursor: 'c1',
+      pageGenerationId: 'gen-2',
+      traitIndexGeneration: 'tgen-1',
+      items: [mkItem('22i0', 'gen-2')],
+      nextCursor: 'c2',
+    });
+    expect(foreign.accepted).toBe(false);
+    expect(foreign.acceptedItems).toEqual([]);
+    expect(foreign.quarantinedCursor).toBe('c1');
+    expect(foreign.nextCursor).toBeNull();
+
+    // Per-item foreign generation rejects entire page
+    const itemDrift = validateNextPageSession(pinned, {
+      requestSlug: 'bitcoin-frogs',
+      cursor: 'c1',
+      pageGenerationId: 'gen-1',
+      traitIndexGeneration: 'tgen-1',
+      items: [mkItem('22i0', 'gen-1'), mkItem('33i0', 'gen-9')],
+      nextCursor: 'c2',
+    });
+    expect(itemDrift.accepted).toBe(false);
+    expect(itemDrift.acceptedItems).toEqual([]);
+
+    // Missing generation marker when pinned
+    const missingGen = validateNextPageSession(pinned, {
+      requestSlug: 'bitcoin-frogs',
+      cursor: 'c1',
+      pageGenerationId: null,
+      items: [mkItem('22i0', null)],
+      nextCursor: null,
+    });
+    expect(missingGen.accepted).toBe(false);
+
+    // Trait index generation mismatch
+    const traitDrift = validateNextPageSession(pinned, {
+      requestSlug: 'bitcoin-frogs',
+      cursor: 'c1',
+      pageGenerationId: 'gen-1',
+      traitIndexGeneration: 'tgen-2',
+      items: [mkItem('22i0', 'gen-1')],
+      nextCursor: null,
+    });
+    expect(traitDrift.accepted).toBe(false);
+
+    // Empty terminal drift
+    const emptyDrift = validateNextPageSession(pinned, {
+      requestSlug: 'bitcoin-frogs',
+      cursor: 'c1',
+      pageGenerationId: 'gen-2',
+      items: [],
+      nextCursor: null,
+    });
+    expect(emptyDrift.accepted).toBe(false);
+    expect(emptyDrift.quarantinedCursor).toBe('c1');
+
+    // Delayed old slug and repeated cursor
+    expect(validateNextPageSession(pinned, {
+      requestSlug: 'old-slug',
+      cursor: 'c1',
+      pageGenerationId: 'gen-1',
+      items: [mkItem('22i0', 'gen-1')],
+      nextCursor: null,
+    }).accepted).toBe(false);
+    expect(validateNextPageSession(pinned, {
+      requestSlug: 'bitcoin-frogs',
+      cursor: 'c0',
+      pageGenerationId: 'gen-1',
+      items: [mkItem('22i0', 'gen-1')],
+      nextCursor: 'c2',
+    }).accepted).toBe(false);
+
+    // Valid matching page deduplicates already-seen native IDs and accepts new ones
+    const ok = validateNextPageSession(pinned, {
+      requestSlug: 'bitcoin-frogs',
+      cursor: 'c1',
+      pageGenerationId: 'gen-1',
+      traitIndexGeneration: 'tgen-1',
+      items: [mkItem('11i0', 'gen-1'), mkItem('22i0', 'gen-1')],
+      nextCursor: 'c2',
+    });
+    expect(ok.accepted).toBe(true);
+    expect(ok.acceptedItems.map(i => i.itemKey)).toEqual(['22i0']);
+    expect(ok.nextCursor).toBe('c2');
+  });
+
+  it('compares deterministic cross-surface asset evidence across Explorer, Core, and Wallet', () => {
+    const base: SurfaceAssetEvidence = {
+      surface: 'explorer',
+      chain: 'bitcoin',
+      network: 'mainnet',
+      blockHash: '0'.repeat(64),
+      itemKey: '11'.repeat(32) + 'i0',
+      authority: 'ord',
+      generationId: 'gen-1',
+      observedAt: '2026-12-20T15:00:00Z',
+      memberPresent: true,
+      coverageComplete: true,
+      ownerFingerprint: 'sha256:owner-a',
+      priceAtomic: '500000',
+      attributes: extractItemAttributes({ attributes: [{ trait_type: 'Background', value: 'Swamp' }] }),
+    };
+    const coreDifferentPrice: SurfaceAssetEvidence = {
+      ...base,
+      surface: 'core',
+      priceAtomic: '600000',
+    };
+    const diff = compareAssetEvidence(base, coreDifferentPrice);
+    expect(diff.comparable).toBe(true);
+    expect(diff.priceChanged).toBe(true);
+    expect(diff.membershipChanged).toBe(false);
+    expect(diff.metadataChanged).toBe(false);
+    expect(diff.ownershipChanged).toBe(false);
   });
 });

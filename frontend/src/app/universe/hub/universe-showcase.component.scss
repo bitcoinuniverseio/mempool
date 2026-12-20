@@ -53,16 +53,25 @@
   @media (min-width: 992px) { text-align: left; }
 
   h1 {
-    background: linear-gradient(100deg, #fff 30%, #f5c27a 70%, #f7931a);
-    -webkit-background-clip: text;
-    background-clip: text;
     color: #fff;
-    -webkit-text-fill-color: transparent;
     font-size: clamp(2.1rem, 1.4rem + 3.4vw, 4rem);
     font-weight: 850;
     letter-spacing: -0.035em;
     line-height: 1.02;
     margin: 0 0 var(--u-space-3);
+
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      background: linear-gradient(100deg, #fff 30%, #f5c27a 70%, #f7931a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @media (forced-colors: active), print {
+      background: none;
+      color: CanvasText;
+      -webkit-text-fill-color: currentColor;
+    }
   }
 
   .lede {

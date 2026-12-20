@@ -300,13 +300,23 @@ export function evaluateRarityQualification(health: CollectionHealth | null): Ra
       withheldReason: `Rarity withheld: collection status is "${health.status}" rather than ready.`,
     };
   }
-  if (health.metadataCoverage === null || health.metadataCoverage < 100 || health.traitCoverage === null || health.traitCoverage < 100) {
+  const invalidMeta =
+    health.metadataCoverage === null ||
+    !Number.isFinite(health.metadataCoverage) ||
+    health.metadataCoverage < 100 ||
+    health.metadataCoverage > 100;
+  const invalidTraits =
+    health.traitCoverage === null ||
+    !Number.isFinite(health.traitCoverage) ||
+    health.traitCoverage < 100 ||
+    health.traitCoverage > 100;
+  if (invalidMeta || invalidTraits) {
     return {
       published: false,
       method: null,
       denominator: health.supply,
       tiePolicy: null,
-      withheldReason: `Rarity withheld: coverage is incomplete (metadata ${health.metadataCoverage ?? 'unknown'}%, traits ${health.traitCoverage ?? 'unknown'}%).`,
+      withheldReason: `Rarity withheld: coverage is invalid or incomplete (metadata ${health.metadataCoverage ?? 'unknown'}%, traits ${health.traitCoverage ?? 'unknown'}%).`,
     };
   }
   if (health.supply === null || health.supply <= 0) {
@@ -542,5 +552,230 @@ export function compareMetadataSnapshots(
       : null,
     changedTraits,
     affectedRecordKeys,
+  };
+}
+
+export interface PinnedPageSession {
+  readonly slug: string;
+  readonly protocol: string | null;
+  readonly network: string | null;
+  readonly generationId: string | null;
+  readonly traitIndexGeneration: string | null;
+  readonly inventoryHash: string | null;
+  readonly sort: CollectionSortMode;
+  readonly filterKey: string;
+  readonly seenCursors: ReadonlySet<string>;
+  readonly seenItemKeys: ReadonlySet<string>;
+}
+
+export interface IncomingPageCandidate<T extends { itemKey: string; protocol: string | null; generationId: string | null }> {
+  readonly requestSlug: string;
+  readonly cursor: string;
+  readonly pageGenerationId: string | null;
+  readonly traitIndexGeneration?: string | null;
+  readonly items: readonly T[];
+  readonly nextCursor: string | null;
+}
+
+export interface PageValidationResult<T> {
+  readonly accepted: boolean;
+  readonly quarantinedCursor: string | null;
+  readonly rejectionReason: string | null;
+  readonly acceptedItems: readonly T[];
+  readonly nextCursor: string | null;
+}
+
+/**
+ * Validates a paginated collection response BEFORE appending a single row.
+ * Rejects foreign generations, missing generation markers when pinned,
+ * traitIndexGeneration mismatches, empty terminal drift, delayed old-slug
+ * responses, repeated cursors, and per-item foreign generations; preserves
+ * verified rows and quarantines the cursor on any mismatch.
+ */
+export function validateNextPageSession<T extends { itemKey: string; protocol: string | null; generationId: string | null }>(
+  pinned: PinnedPageSession,
+  incoming: IncomingPageCandidate<T>,
+): PageValidationResult<T> {
+  if (incoming.requestSlug !== pinned.slug) {
+    return {
+      accepted: false,
+      quarantinedCursor: incoming.cursor,
+      rejectionReason: 'Delayed response for a previous collection slug was rejected.',
+      acceptedItems: [],
+      nextCursor: null,
+    };
+  }
+  if (pinned.seenCursors.has(incoming.cursor)) {
+    return {
+      accepted: false,
+      quarantinedCursor: incoming.cursor,
+      rejectionReason: 'Repeated pagination cursor was quarantined to prevent duplicate paging.',
+      acceptedItems: [],
+      nextCursor: null,
+    };
+  }
+  if (pinned.generationId !== null) {
+    if (!incoming.pageGenerationId) {
+      return {
+        accepted: false,
+        quarantinedCursor: incoming.cursor,
+        rejectionReason: 'Page omitted its snapshot generation marker while pinned to an active generation.',
+        acceptedItems: [],
+        nextCursor: null,
+      };
+    }
+    if (incoming.pageGenerationId !== pinned.generationId) {
+      return {
+        accepted: false,
+        quarantinedCursor: incoming.cursor,
+        rejectionReason: `Foreign snapshot generation (${incoming.pageGenerationId}) rejected before append; pinned to ${pinned.generationId}.`,
+        acceptedItems: [],
+        nextCursor: null,
+      };
+    }
+  }
+  const incomingTraitGen = incoming.traitIndexGeneration ?? null;
+  if (pinned.traitIndexGeneration !== null && incomingTraitGen !== null && incomingTraitGen !== pinned.traitIndexGeneration) {
+    return {
+      accepted: false,
+      quarantinedCursor: incoming.cursor,
+      rejectionReason: `Trait index generation changed (${incomingTraitGen} vs ${pinned.traitIndexGeneration}); page rejected before append.`,
+      acceptedItems: [],
+      nextCursor: null,
+    };
+  }
+
+  const deduped: T[] = [];
+  const localSeen = new Set<string>(pinned.seenItemKeys);
+  for (const item of incoming.items) {
+    if (pinned.generationId !== null && item.generationId !== null && item.generationId !== pinned.generationId) {
+      return {
+        accepted: false,
+        quarantinedCursor: incoming.cursor,
+        rejectionReason: `Item ${item.itemKey} carried foreign generation ${item.generationId} (pinned ${pinned.generationId}); entire page rejected before append.`,
+        acceptedItems: [],
+        nextCursor: null,
+      };
+    }
+    if (pinned.generationId !== null && item.generationId === null && incoming.pageGenerationId !== pinned.generationId) {
+      return {
+        accepted: false,
+        quarantinedCursor: incoming.cursor,
+        rejectionReason: `Item ${item.itemKey} lacked generation marker under mismatched page; rejected before append.`,
+        acceptedItems: [],
+        nextCursor: null,
+      };
+    }
+    const nativeKey = `${item.protocol ?? 'unknown'}:${item.itemKey}`;
+    if (!localSeen.has(nativeKey)) {
+      localSeen.add(nativeKey);
+      deduped.push(item);
+    }
+  }
+
+  const nextCursor =
+    incoming.nextCursor && incoming.nextCursor !== incoming.cursor && !pinned.seenCursors.has(incoming.nextCursor)
+      ? incoming.nextCursor
+      : null;
+
+  return {
+    accepted: true,
+    quarantinedCursor: null,
+    rejectionReason: null,
+    acceptedItems: deduped,
+    nextCursor,
+  };
+}
+
+export type EvidenceSurface = 'explorer' | 'core' | 'inscribe' | 'wallet';
+
+export interface SurfaceAssetEvidence {
+  readonly surface: EvidenceSurface;
+  readonly chain: string;
+  readonly network: string;
+  readonly blockHash: string | null;
+  readonly itemKey: string;
+  readonly authority: string;
+  readonly generationId: string | null;
+  readonly observedAt: string;
+  readonly memberPresent: boolean;
+  readonly coverageComplete: boolean;
+  readonly ownerFingerprint: string | null;
+  readonly priceAtomic: string | null;
+  readonly attributes: readonly CollectionAttribute[];
+}
+
+export interface CrossSurfaceEvidenceDiff {
+  readonly schemaVersion: 'universe-cross-surface-evidence-diff-v1';
+  readonly comparable: boolean;
+  readonly rejectionReason: string | null;
+  readonly surfaces: readonly [EvidenceSurface, EvidenceSurface];
+  readonly blockHashMatched: boolean;
+  readonly generationMatched: boolean;
+  readonly membershipChanged: boolean;
+  readonly metadataChanged: boolean;
+  readonly priceChanged: boolean;
+  readonly ownershipChanged: boolean;
+  readonly coverageDegraded: boolean;
+  readonly redactedSummary: string;
+}
+
+/**
+ * Deterministic cross-surface per-asset evidence comparison across Explorer,
+ * Core, Inscribe, and Wallet. Separates membership, metadata, price, ownership,
+ * and coverage drift without background tracking or leaking raw owner addresses.
+ */
+export function compareAssetEvidence(
+  left: SurfaceAssetEvidence,
+  right: SurfaceAssetEvidence,
+): CrossSurfaceEvidenceDiff {
+  if (left.chain !== right.chain || left.network !== right.network || left.itemKey !== right.itemKey) {
+    return {
+      schemaVersion: 'universe-cross-surface-evidence-diff-v1',
+      comparable: false,
+      rejectionReason: 'Cross-surface comparison requires matching chain, network, and itemKey.',
+      surfaces: [left.surface, right.surface],
+      blockHashMatched: false,
+      generationMatched: false,
+      membershipChanged: false,
+      metadataChanged: false,
+      priceChanged: false,
+      ownershipChanged: false,
+      coverageDegraded: false,
+      redactedSummary: 'Incomparable asset scopes.',
+    };
+  }
+  const blockHashMatched = Boolean(left.blockHash && right.blockHash && left.blockHash === right.blockHash);
+  const generationMatched = Boolean(left.generationId && right.generationId && left.generationId === right.generationId);
+  const coverageDegraded = !left.coverageComplete || !right.coverageComplete;
+  const membershipChanged = !coverageDegraded && left.memberPresent !== right.memberPresent;
+  const leftKeys = left.attributes.map(a => `${a.normalizedType}=${a.typedKey}`).sort().join('|');
+  const rightKeys = right.attributes.map(a => `${a.normalizedType}=${a.typedKey}`).sort().join('|');
+  const metadataChanged = !coverageDegraded && leftKeys !== rightKeys;
+  const priceChanged = (left.priceAtomic ?? null) !== (right.priceAtomic ?? null);
+  const ownershipChanged = (left.ownerFingerprint ?? null) !== (right.ownerFingerprint ?? null);
+
+  const notes: string[] = [];
+  if (coverageDegraded) {notes.push('coverage incomplete on one or more surfaces');}
+  if (!blockHashMatched) {notes.push('different block hashes');}
+  if (!generationMatched) {notes.push('different snapshot generations');}
+  if (membershipChanged) {notes.push('collection membership differs');}
+  if (metadataChanged) {notes.push('trait metadata differs');}
+  if (priceChanged) {notes.push('listed price differs');}
+  if (ownershipChanged) {notes.push('ownership differs');}
+
+  return {
+    schemaVersion: 'universe-cross-surface-evidence-diff-v1',
+    comparable: true,
+    rejectionReason: null,
+    surfaces: [left.surface, right.surface],
+    blockHashMatched,
+    generationMatched,
+    membershipChanged,
+    metadataChanged,
+    priceChanged,
+    ownershipChanged,
+    coverageDegraded,
+    redactedSummary: notes.length ? notes.join('; ') : 'Exact parity across compared surfaces.',
   };
 }

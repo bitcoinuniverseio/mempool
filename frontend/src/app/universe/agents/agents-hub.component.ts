@@ -32,7 +32,9 @@ const CHAIN_META: Record<string, { name: string; logo: string }> = {
   styles: [`
     .agents-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: var(--u-space-6); margin: var(--u-space-4) 0 var(--u-space-6); }
     .agents-hero h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 var(--u-space-3); }
-    .agents-hero h1 em { background: var(--u-gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; }
+    .agents-hero h1 em { color: var(--u-brand); font-style: normal; }
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) { .agents-hero h1 em { background: var(--u-gradient-brand); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; } }
+    @media (forced-colors: active), print { .agents-hero h1 em { background: none; color: CanvasText; -webkit-text-fill-color: currentColor; } }
     .agents-hero p { color: var(--u-text-secondary); font-size: var(--u-text-lg); margin: 0; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: var(--u-space-2); margin-top: var(--u-space-4); }
     .pill { align-items: center; border-radius: 999px; display: inline-flex; font-weight: 700; gap: 8px; min-height: 48px; padding: 0 22px; text-decoration: none; transition: transform .15s ease, background-color .15s ease; }
