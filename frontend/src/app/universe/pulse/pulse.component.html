@@ -17,22 +17,22 @@
       </button>
     </div>
 
-    <dl class="pulse-stats">
-      <div>
+    <ul class="pulse-stats">
+      <li>
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-        <dd>{{ vm.pulse.checked | number }}</dd><dt i18n="universe.pulse.stat-checked-short">checked</dt>
-      </div>
-      <div class="found" [class.has]="vm.pulse.withAssets > 0">
+        <span class="stat-val">{{ vm.pulse.checked | number }}</span><span class="stat-label" i18n="universe.pulse.stat-checked-short">checked</span>
+      </li>
+      <li class="found" [class.has]="vm.pulse.withAssets > 0">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
-        <dd>{{ vm.pulse.withAssets | number }}</dd><dt i18n="universe.pulse.stat-assets-short">with assets</dt>
-      </div>
-      <div *ngIf="vm.sources as sources">
+        <span class="stat-val">{{ vm.pulse.withAssets | number }}</span><span class="stat-label" i18n="universe.pulse.stat-assets-short">with assets</span>
+      </li>
+      <li *ngIf="vm.sources as sources">
         <a class="sources-link" [routerLink]="['/protocols' | relativeUrl]" title="Protocol sources online">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>
-          <dd>{{ readySourceCount(sources) }}<span class="of">/{{ sources.length }}</span></dd><dt i18n="universe.pulse.stat-sources-short">sources</dt>
+          <span class="stat-val">{{ readySourceCount(sources) }}<span class="of">/{{ sources.length }}</span></span><span class="stat-label" i18n="universe.pulse.stat-sources-short">sources</span>
         </a>
-      </div>
-    </dl>
+      </li>
+    </ul>
     <p class="notice" *ngIf="vm.pulse.observation === 'unavailable'" role="status" i18n="universe.pulse.authority-down-short">Asset source offline. Nothing is counted until it answers.</p>
     <p class="notice" *ngIf="vm.pulse.observation === 'stale'" role="status" i18n="universe.pulse.authority-stale-short">Asset source stopped answering at {{ vm.pulse.lastSampleAt | date: 'shortTime' }}. Counts are frozen.</p>
     <p class="notice" *ngIf="vm.pulse.ceilingReached" role="status" i18n="universe.pulse.ceiling">Sampling stopped at this page's limit. Reload to start a new sample.</p>

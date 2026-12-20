@@ -429,7 +429,10 @@ export function normalizeTransferReceipt(raw: unknown): TransferReceiptDocument 
       : asString(inclusionRaw.status) === 'unconfirmed' || confirmedBool === false
         ? 'unconfirmed'
         : 'unknown';
-  const blockHeightAtomic = asString(inclusionRaw.blockHeightAtomic);
+  const blockHeightNum = asNumber(inclusionRaw.blockHeight);
+  const blockHeightAtomic =
+    asString(inclusionRaw.blockHeightAtomic) ??
+    (blockHeightNum !== null ? String(blockHeightNum) : null);
   const blockHash = asString(inclusionRaw.blockHash);
   const tipHeightAtomic = asString(inclusionRaw.tipHeightAtomic);
   const blockTime =
@@ -483,10 +486,18 @@ export function normalizeTransferReceipt(raw: unknown): TransferReceiptDocument 
       throw new Error(`Malformed transfer receipt output at index ${idx}.`);
     }
     const vout = asNumber(rawOut.vout) ?? idx;
-    const verdict = normalizeVerdict(rawOut.verdict);
     const outUnresolved = Array.isArray(rawOut.unresolvedAuthorities)
       ? normalizeUnresolvedAuthorities(rawOut.unresolvedAuthorities, tipHeightAtomic)
       : unresolvedAuthorities;
+    const attachments = normalizeAttachments(rawOut.attachments, rawOut.positions);
+    const verdict: OutpointSafetyState =
+      asString(rawOut.verdict) !== null
+        ? normalizeVerdict(rawOut.verdict)
+        : outUnresolved.length > 0 || raw.complete === false || confirmedBool !== true
+          ? 'UNVERIFIED_LAG_GAP'
+          : attachments.length > 0
+            ? 'HOLD_CONFIRMED_ASSET'
+            : 'SAFE_BTC_SPEND';
     const negativeCompleteness =
       typeof rawOut.negativeCompleteness === 'boolean'
         ? rawOut.negativeCompleteness && outUnresolved.length === 0
@@ -517,7 +528,7 @@ export function normalizeTransferReceipt(raw: unknown): TransferReceiptDocument 
       confirmationsAtomic,
       blockHeightAtomic,
       blockHash,
-      attachments: normalizeAttachments(rawOut.attachments, rawOut.positions),
+      attachments,
       structuralSignals: Array.isArray(rawOut.structuralSignals)
         ? rawOut.structuralSignals.map((s) => asString(s)).filter((s): s is string => s !== null)
         : [],

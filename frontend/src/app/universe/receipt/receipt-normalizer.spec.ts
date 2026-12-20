@@ -193,4 +193,35 @@ describe('receipt-normalizer', () => {
     expect(provenEmpty.outputs[0].negativeCompleteness).toBe(true);
     expect(provenEmpty.perAssetReceipts?.every((r) => r.confidenceState === 'verified_absent')).toBe(true);
   });
+
+  it('normalizes numeric inclusion.blockHeight and derives honest per-output verdicts when omitted', () => {
+    const positive = normalizeTransferReceipt({
+      txid: LIVE_RECEIPT_6FB976.txid,
+      chain: 'bitcoin',
+      network: 'mainnet',
+      checkedAt: '2026-12-20T12:45:00.000Z',
+      inclusion: { confirmed: true, blockHeight: 767430, blockHash: LIVE_RECEIPT_6FB976.inclusion.blockHash },
+      complete: true,
+      unresolvedAuthorities: [],
+      outputs: [
+        {
+          vout: 0,
+          valueSatsAtomic: '9678',
+          positions: [
+            {
+              asset: { protocolId: 'runes', assetId: 'rune:UNCOMMONGOODS', displayName: 'UNCOMMONGOODS', ticker: 'UNCOMMONGOODS' },
+              quantityAtomic: '1000',
+              evidence: { authorityId: 'ord', protocolId: 'runes' },
+            },
+          ],
+        },
+        { vout: 1, valueSatsAtomic: '5000', positions: [] },
+      ],
+      attestation: { evidenceDigestSha256: LIVE_RECEIPT_6FB976.attestation.evidenceDigestSha256 },
+    });
+    expect(positive.inclusion.blockHeightAtomic).toBe('767430');
+    expect(positive.outputs[0].verdict).toBe('HOLD_CONFIRMED_ASSET');
+    expect(positive.outputs[1].verdict).toBe('SAFE_BTC_SPEND');
+    expect(positive.overallSafety).toBe('HOLD_CONFIRMED_ASSET');
+  });
 });

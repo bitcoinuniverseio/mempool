@@ -174,20 +174,31 @@
 .sat {
   --angle: calc(var(--i) * 360deg / var(--n));
   display: block;
-  height: 0;
   left: 0;
   pointer-events: auto;
   position: absolute;
   top: 0;
   transform: rotate(var(--angle)) translateX(var(--r)) rotate(calc(var(--angle) * -1));
-  width: 0;
   z-index: 1;
 
   &:hover, &:focus-visible { z-index: 3; }
 }
 
-.sat-logo { --r: var(--r-in); }
-.sat-art { --r: var(--r-out); }
+.sat-logo {
+  --r: var(--r-in);
+  border-radius: 14px;
+  height: var(--sat-in);
+  margin: calc(var(--sat-in) / -2) 0 0 calc(var(--sat-in) / -2);
+  width: var(--sat-in);
+}
+
+.sat-art {
+  --r: var(--r-out);
+  border-radius: 18px;
+  height: var(--sat-out);
+  margin: calc(var(--sat-out) / -2) 0 0 calc(var(--sat-out) / -2);
+  width: var(--sat-out);
+}
 
 .sat-body {
   animation: orbit-spin var(--period) linear infinite reverse;
@@ -201,11 +212,10 @@
   background: #0d0912;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
-  height: var(--sat-in);
-  margin: calc(var(--sat-in) / -2) 0 0 calc(var(--sat-in) / -2);
+  height: 100%;
   overflow: visible;
   padding: 6px;
-  width: var(--sat-in);
+  width: 100%;
 
   img { border-radius: 9px; display: block; height: 100%; object-fit: contain; width: 100%; }
 }
@@ -215,9 +225,8 @@
 .sat-art .sat-body {
   border-radius: 18px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
-  height: var(--sat-out);
-  margin: calc(var(--sat-out) / -2) 0 0 calc(var(--sat-out) / -2);
-  width: var(--sat-out);
+  height: 100%;
+  width: 100%;
 
   app-hub-art { border-radius: inherit; overflow: hidden; }
 }
@@ -231,7 +240,7 @@
   scale: 1.22;
 }
 
-.sat:focus-visible { outline: none; }
+.sat:focus-visible { outline: 2px solid #f7931a; outline-offset: 3px; }
 
 .sat-label {
   background: rgba(10, 6, 16, 0.9);
