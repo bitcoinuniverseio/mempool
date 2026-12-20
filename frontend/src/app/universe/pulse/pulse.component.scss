@@ -235,7 +235,9 @@
 
 .event {
   display: grid;
-  grid-template-columns: minmax(9rem, max-content) minmax(6rem, 1fr) minmax(6rem, 1fr) max-content;
+  // The protocol leads: it is the part a person can read at a glance. The
+  // transaction id follows as quiet detail, still one tap from the receipt.
+  grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr) max-content;
   align-items: center;
   gap: 0.5rem 0.75rem;
   padding: 0.4rem 0;
@@ -283,10 +285,26 @@
   justify-self: end;
 }
 
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+}
+
 .event-action {
   font-size: 0.85rem;
-  color: var(--u-text-muted);
+  color: var(--u-text-primary);
   overflow-wrap: anywhere;
+}
+
+.event-txid {
+  font-size: 0.78rem;
+  color: var(--u-text-muted);
+  text-decoration: none;
+
+  &:hover, &:focus-visible { color: var(--u-brand); text-decoration: underline; }
 }
 
 @media (max-width: 767px) {
@@ -304,15 +322,14 @@
   .event {
     grid-template-columns: 1fr max-content;
     grid-template-areas:
-      'txid status'
-      'protocols action';
-    gap: 0.35rem 0.75rem;
+      'protocols status'
+      'meta meta';
+    gap: 0.3rem 0.75rem;
     padding: 0.6rem 0;
 
-    .event-txid { grid-area: txid; }
     .universe-chip { grid-area: status; }
     .event-protocols { grid-area: protocols; }
-    .event-action { grid-area: action; }
+    .event-meta { grid-area: meta; }
   }
 }
 

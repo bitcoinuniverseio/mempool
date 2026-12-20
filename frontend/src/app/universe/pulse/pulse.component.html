@@ -100,13 +100,15 @@
 
     <ul class="event-list" *ngIf="visibleEvents(vm.pulse.recent).length">
       <li *ngFor="let event of visibleEvents(vm.pulse.recent); trackBy: trackByEvent" class="event">
-        <a class="event-txid identifier" [routerLink]="['/tx' | relativeUrl, event.txid]">{{ shorten(event.txid, 10) }}</a>
         <span class="event-protocols">
           <a *ngFor="let protocolId of event.protocolIds"
              class="protocol-tag"
              [routerLink]="['/protocols' | relativeUrl, protocolId]"><img *ngIf="logo(protocolId) as l" [ngClass]="'u-logo-tile-' + l.tile" [src]="l.src" width="16" height="16" alt="" decoding="async">{{ vm.names.get(protocolId) || protocolId }}</a>
         </span>
-        <span class="event-action" *ngIf="actionSummary(event) as said">{{ said }}</span>
+        <span class="event-meta">
+          <span class="event-action" *ngIf="actionSummary(event) as said">{{ said }}</span>
+          <a class="event-txid identifier" [routerLink]="['/tx' | relativeUrl, event.txid]">{{ shorten(event.txid, 8) }}</a>
+        </span>
         <span class="universe-chip" [ngClass]="'state-' + statusTone(event)">{{ statusLabel(event) }}</span>
       </li>
     </ul>
