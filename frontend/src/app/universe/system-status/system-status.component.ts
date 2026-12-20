@@ -113,13 +113,13 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
       </section>
 
       <section class="panel" *ngIf="sources.length">
-        <h2>Protocols</h2>
-        <p class="tip">{{ readySourceCount }} of {{ sources.length }} up to date</p>
-        <div class="meter" role="progressbar" aria-label="Protocols up to date" [attr.aria-valuenow]="readySourceCount" aria-valuemin="0" [attr.aria-valuemax]="sources.length">
+        <h2>Protocol indexers</h2>
+        <p class="tip">{{ readySourceCount }} of {{ sources.length }} indexers up to date</p>
+        <div class="meter" role="progressbar" aria-label="Protocol indexers up to date" [attr.aria-valuenow]="readySourceCount" aria-valuemin="0" [attr.aria-valuemax]="sources.length">
           <div [style.width.%]="sources.length ? (100 * readySourceCount / sources.length) : 0"></div>
         </div>
         <details class="more">
-          <summary>Show each protocol</summary>
+          <summary>Show each indexer</summary>
           <div class="source-table-wrap" tabindex="0" role="region" aria-label="Protocol status" data-scroll-region="true">
             <table class="source-table">
               <thead>
