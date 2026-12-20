@@ -43,7 +43,7 @@ import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { artRouteFor, createArtService } from './art-service.mjs';
 
@@ -472,6 +472,8 @@ const HUB_STALE_MS = 6 * 60 * 60_000;
 const HUB_CACHE_MAX = 400;
 const HUB_BODY_MAX = 4 * 1024 * 1024;
 const hubCache = new Map();
+// Counts cache updates, so the saved copy is only rewritten when something changed.
+let hubChanges = 0;
 const hubInflight = new Map();
 // Reads visitors asked for recently, kept fresh in the background so the
 // next visitor never waits on a cold upstream. The home page's own reads are
@@ -513,6 +515,7 @@ function refreshHubData(route, now = Date.now) {
         if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX) {
           hubCache.delete(key);
           hubCache.set(key, entry);
+          hubChanges++;
           while (hubCache.size > HUB_CACHE_MAX) hubCache.delete(hubCache.keys().next().value);
         }
         return entry;
@@ -552,14 +555,74 @@ export async function warmHubData(now = Date.now) {
   }
 }
 
-/** Seeds the home page's reads and keeps every wanted read warm. */
-export function startHubWarm(now = Date.now) {
-  for (const path of HUB_HOME_PATHS) wantHubData({ upstream: HUB, path, hub: 'data' }, now);
+const HUB_SAVE_MAX_BYTES = 16 * 1024 * 1024;
+
+/**
+ * Saves the warm hub reads, so a restart (every deploy) serves the last copy
+ * at once instead of making the first visitors wait on cold upstreams.
+ */
+export function saveHubCache(file) {
+  if (!file) return 0;
+  const rows = [];
+  let bytes = 0;
+  for (const [path, want] of hubWanted) {
+    const hit = hubCache.get(path);
+    if (!hit || hit.status !== 200 || String(want.route.upstream) !== HUB.href) continue;
+    bytes += hit.body.length;
+    if (bytes > HUB_SAVE_MAX_BYTES) break;
+    rows.push({ path, type: hit.type, at: hit.at, askedAt: want.askedAt, freshMs: want.route.freshMs, staleMs: want.route.staleMs, body: hit.body.toString('base64') });
+  }
+  try {
+    writeFileSync(`${file}.tmp`, JSON.stringify({ v: 1, upstream: HUB.href, rows }));
+    renameSync(`${file}.tmp`, file);
+  } catch {
+    // Only a head start; the live cache is unaffected.
+  }
+  return rows.length;
+}
+
+/** Loads saved hub reads that are still inside their stale window; reads from another upstream are ignored. */
+export function loadHubCache(file, now = Date.now) {
+  if (!file) return 0;
+  let saved;
+  try {
+    saved = JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return 0;
+  }
+  if (!saved || saved.v !== 1 || saved.upstream !== HUB.href || !Array.isArray(saved.rows)) return 0;
+  let loaded = 0;
+  for (const row of saved.rows) {
+    if (typeof row?.path !== 'string' || !row.path.startsWith('/') || typeof row.body !== 'string' || !Number.isFinite(row.at)) continue;
+    const route = { upstream: HUB, path: row.path, hub: 'data', ...(Number.isFinite(row.freshMs) ? { freshMs: row.freshMs } : {}), ...(Number.isFinite(row.staleMs) ? { staleMs: row.staleMs } : {}) };
+    if (now() - row.at >= (route.staleMs ?? HUB_STALE_MS)) continue;
+    if (!hubCache.has(row.path)) {
+      hubCache.set(row.path, { status: 200, type: String(row.type || 'application/json; charset=utf-8'), body: Buffer.from(row.body, 'base64'), at: row.at });
+    }
+    hubWanted.set(row.path, { route, askedAt: Number.isFinite(row.askedAt) ? row.askedAt : now() });
+    loaded++;
+  }
+  return loaded;
+}
+
+/** Seeds the home page's reads and keeps every wanted read warm; with a file, survives restarts. */
+export function startHubWarm(now = Date.now, file = null) {
+  loadHubCache(file, now);
+  for (const path of HUB_HOME_PATHS) {
+    if (!hubWanted.has(path)) wantHubData({ upstream: HUB, path, hub: 'data' }, now);
+  }
   let running = false;
+  let savedAt = -1;
   const pass = () => {
     if (running) return;
     running = true;
-    warmHubData(now).finally(() => { running = false; });
+    warmHubData(now).finally(() => {
+      running = false;
+      if (hubChanges !== savedAt) {
+        savedAt = hubChanges;
+        saveHubCache(file);
+      }
+    });
   };
   pass();
   return setInterval(pass, HUB_WARM_EVERY_MS).unref();
@@ -1640,5 +1703,5 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   // Opt out with UNIVERSE_GATEWAY_WARM_TIP=0, e.g. in tests that count upstream calls.
   if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
-  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm();
+  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
 }
