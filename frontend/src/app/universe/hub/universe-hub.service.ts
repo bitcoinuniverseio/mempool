@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of, retry, shareReplay, switchMap, timeout } from 'rxjs';
+import { Observable, catchError, defer, filter, map, merge, of, retry, shareReplay, switchMap, takeWhile, timeout, timer } from 'rxjs';
 
 /**
  * Collections, tokens and artwork from the Universe hub, read through this
@@ -11,6 +11,8 @@ import { Observable, catchError, forkJoin, map, of, retry, shareReplay, switchMa
 
 const HUB = '/hub';
 const READ_TIMEOUT_MS = 25_000;
+/** How long the ranked list waits for slow floor batches before it shows. */
+const FLOOR_WAIT_MS = 6_000;
 
 export interface HubCollection {
   readonly slug: string;
@@ -197,14 +199,29 @@ export class UniverseHubService {
             length += c.slug.length + 3;
           }
           if (current.length) {batches.push(current);}
-          return forkJoin(batches.map(b => this.floors$(b))).pipe(map(maps => {
-            const floors = new Map<string, HubFloor>();
-            for (const m of maps) {m?.forEach((v, k) => floors.set(k, v));}
-            const size = (c: RankedCollection) => (c.floor?.floor || 0) * Math.max(c.items, 1);
-            return list
-              .map(c => ({ ...c, floor: floors.get(c.slug) || null }))
-              .sort((a, b) => (Number(!!b.image) - Number(!!a.image)) || (size(b) - size(a)) || a.name.localeCompare(b.name));
-          }));
+          // Floors arrive in batches. The list waits for all of them, but no
+          // longer than FLOOR_WAIT_MS: after that it shows what it has and
+          // updates as each slow batch lands.
+          return defer(() => {
+            const got: (Map<string, HubFloor> | null | undefined)[] = batches.map(() => undefined);
+            let late = false;
+            const settled = () => got.every(g => g !== undefined);
+            return merge(
+              ...batches.map((b, i) => this.floors$(b).pipe(map(m => { got[i] = m; }))),
+              timer(FLOOR_WAIT_MS).pipe(map(() => { late = true; })),
+            ).pipe(
+              filter(() => late || settled()),
+              map(() => {
+                const floors = new Map<string, HubFloor>();
+                for (const m of got) {m?.forEach((v, k) => floors.set(k, v));}
+                const size = (c: RankedCollection) => (c.floor?.floor || 0) * Math.max(c.items, 1);
+                return list
+                  .map(c => ({ ...c, floor: floors.get(c.slug) || null }))
+                  .sort((a, b) => (Number(!!b.image) - Number(!!a.image)) || (size(b) - size(a)) || a.name.localeCompare(b.name));
+              }),
+              takeWhile(() => !settled(), true),
+            );
+          });
         }),
         catchError(() => of(null)),
         shareReplay({ bufferSize: 1, refCount: false }),

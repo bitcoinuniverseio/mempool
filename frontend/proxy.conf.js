@@ -29,9 +29,10 @@ PROXY_CONFIG = [
         changeOrigin: true,
     },
     {
+        // Alkane icons: read through the production gateway's own allowlisted
+        // /hub-ext/idclub route, so development names no outside origin.
         context: ['/hub-ext/idclub/**'],
-        target: "https://cdn.idclub.io",
-        pathRewrite: { "^/hub-ext/idclub": "" },
+        target: "https://explorer.bitcoinuniverse.io",
         secure: true,
         changeOrigin: true,
     },
