@@ -164,7 +164,7 @@ export class PulseComponent implements OnInit, OnDestroy {
   }
 
   readySourceCount(sources: readonly SourceEntry[] | null): number {
-    return (sources || []).filter((source) => source.ready).length;
+    return (sources || []).filter((source) => source.ready === true && source.status === 'ready').length;
   }
 
   trackByShare(index: number, share: ProtocolShare): string {

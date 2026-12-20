@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { combineLatest, of, startWith, Subscription } from 'rxjs';
 import { StorageService } from '@app/services/storage.service';
 import { StateService } from '@app/services/state.service';
+import { hasValidFiatRate } from '@app/shared/fiat-conversions';
 
 @Component({
   selector: 'app-amount-selector',
@@ -28,16 +29,18 @@ export class AmountSelectorComponent implements OnInit, OnDestroy {
     this.amountForm = this.formBuilder.group({
       mode: ['btc']
     });
+    const currency$ = this.stateService.fiatCurrency$ ?? of('USD');
+    const network$ = this.stateService.networkChanged$
+      ? this.stateService.networkChanged$.pipe(startWith(this.stateService.network || ''))
+      : of(this.stateService.network || '');
     this.subs.push(
       this.stateService.viewAmountMode$.subscribe((mode) => {
         const effective = mode === 'fiat' && !this.fiatAvailable ? 'btc' : mode;
         this.amountForm.get('mode')?.setValue(effective);
         this.cdr.markForCheck();
       }),
-      this.stateService.conversions$.subscribe((conversions) => {
-        const available = !!conversions && Object.entries(conversions).some(
-          ([key, val]) => key !== 'time' && typeof val === 'number' && Number.isFinite(val) && val > 0,
-        );
+      combineLatest([this.stateService.conversions$, currency$, network$]).subscribe(([conversions, currency, network]) => {
+        const available = hasValidFiatRate(conversions, currency, network);
         if (this.fiatAvailable !== available) {
           this.fiatAvailable = available;
           if (!available && this.amountForm.get('mode')?.value === 'fiat') {

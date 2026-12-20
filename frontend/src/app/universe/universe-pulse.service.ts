@@ -79,6 +79,8 @@ export interface PulseState {
   readonly startedAt: number;
   /** True once the session ceiling is reached and sampling has stopped. */
   readonly ceilingReached: boolean;
+  /** True while the user has paused live frame enrichment and counter updates. */
+  readonly paused?: boolean;
 }
 
 const EMPTY_STATE: PulseState = {
@@ -90,6 +92,7 @@ const EMPTY_STATE: PulseState = {
   lastSampleAt: null,
   startedAt: 0,
   ceilingReached: false,
+  paused: false,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -128,12 +131,20 @@ export class UniversePulseService implements OnDestroy {
   }
 
   togglePause(): boolean {
-    this.paused = !this.paused;
+    this.setPaused(!this.paused);
     return this.paused;
   }
 
   setPaused(paused: boolean): void {
-    this.paused = paused;
+    const next = Boolean(paused);
+    if (this.paused === next) {
+      return;
+    }
+    this.paused = next;
+    this.stateSubject.next({ ...this.stateSubject.value, paused: this.paused });
+    if (!this.paused) {
+      void this.drain();
+    }
   }
 
   /**
@@ -192,6 +203,7 @@ export class UniversePulseService implements OnDestroy {
     this.inFlight = false;
     this.consecutiveFailures = 0;
     this.tabHidden = false;
+    this.paused = false;
     this.sampledNetwork = undefined;
     this.stateSubject.next(EMPTY_STATE);
   }
@@ -344,6 +356,7 @@ export class UniversePulseService implements OnDestroy {
       lastSampleAt: now,
       startedAt: previous.startedAt || now,
       ceilingReached: previous.ceilingReached,
+      paused: this.paused,
     });
   }
 

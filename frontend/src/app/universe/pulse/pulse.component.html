@@ -33,6 +33,7 @@
         </a>
       </li>
     </ul>
+    <p class="notice" *ngIf="isPaused" role="status" i18n="universe.pulse.paused">Feed paused. Counters and frame enrichment are frozen until resumed.</p>
     <p class="notice" *ngIf="vm.pulse.observation === 'unavailable'" role="status" i18n="universe.pulse.authority-down-short">Asset source offline. Nothing is counted until it answers.</p>
     <p class="notice" *ngIf="vm.pulse.observation === 'stale'" role="status" i18n="universe.pulse.authority-stale-short">Asset source stopped answering at {{ vm.pulse.lastSampleAt | date: 'shortTime' }}. Counts are frozen.</p>
     <p class="notice" *ngIf="vm.pulse.ceilingReached" role="status" i18n="universe.pulse.ceiling">Sampling stopped at this page's limit. Reload to start a new sample.</p>

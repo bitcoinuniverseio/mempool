@@ -58,10 +58,10 @@ type EventKind = 'all' | 'in' | 'out' | 'internal' | 'pending';
               </div>
               <div class="meta">
                 <app-portfolio-data-state [state]="row.state" />
-                <span class="mono">{{ row.txid }}</span>
+                <span class="mono">{{ session.valuesHidden() ? masked() : row.txid }}</span>
                 @if (row.timestamp !== null) { <time>{{ row.timestamp }}</time> }
                 @if (row.fee !== null) {
-                  <span i18n="@@universe.portfolio.activity.fee">Fee {{ row.fee }}</span>
+                  <span i18n="@@universe.portfolio.activity.fee">Fee {{ session.valuesHidden() ? masked() : row.fee }}</span>
                 }
               </div>
             </li>

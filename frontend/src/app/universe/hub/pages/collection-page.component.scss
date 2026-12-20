@@ -186,4 +186,172 @@
 }
 
 .item-no { color: var(--u-text-primary); font-variant-numeric: tabular-nums; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-price { color: var(--u-brand); font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
+.item-price { color: var(--u-brand-hover); font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
+
+.coverage-banner {
+  align-items: center;
+  background: var(--u-state-partial-surface);
+  border: 1px solid var(--u-state-partial-border);
+  border-radius: 14px;
+  color: var(--u-text-primary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--u-space-4);
+  padding: 12px 14px;
+}
+
+.traits-panel {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 16px;
+  margin-bottom: var(--u-space-5);
+  padding: 14px;
+}
+
+.traits-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.traits-title-row, .traits-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rarity-badge {
+  background: var(--u-surface-sunken);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-text-secondary);
+  font-size: var(--u-text-xs);
+  padding: 3px 10px;
+}
+
+.sort-label {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  font-size: var(--u-text-sm);
+
+  select {
+    background: var(--u-surface-page);
+    border: 1px solid var(--u-border);
+    border-radius: 10px;
+    color: var(--u-text-primary);
+    min-height: 44px;
+    padding: 0 10px;
+  }
+}
+
+.trait-groups {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.trait-group {
+  border: 1px solid var(--u-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.trait-toggle {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--u-text-primary);
+  cursor: pointer;
+  display: flex;
+  font-weight: 700;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 8px 12px;
+  width: 100%;
+
+  .trait-count { color: var(--u-text-secondary); font-size: var(--u-text-xs); font-weight: 600; }
+}
+
+.trait-values {
+  border-top: 1px solid var(--u-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.trait-val-chip {
+  align-items: center;
+  background: var(--u-surface-page);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--u-text-xs);
+  gap: 5px;
+  min-height: 36px;
+  padding: 4px 10px;
+
+  &.active {
+    background: var(--u-brand);
+    border-color: var(--u-brand);
+    color: var(--u-brand-contrast);
+  }
+
+  .val-count, .val-pct { opacity: 0.8; font-variant-numeric: tabular-nums; }
+}
+
+.item-rarity {
+  color: var(--u-text-secondary);
+  display: block;
+  font-size: var(--u-text-xs);
+  padding: 0 10px 4px;
+}
+
+.item-attrs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0 10px 10px;
+
+  li {
+    background: var(--u-surface-sunken);
+    border-radius: 6px;
+    color: var(--u-text-secondary);
+    font-size: 11px;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 2px 6px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .attr-k { font-weight: 700; color: var(--u-text-primary); }
+}
+
+.metadata-receipt-drawer {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 14px;
+  margin-top: var(--u-space-6);
+  padding: 12px 14px;
+
+  summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+  .drawer-note { color: var(--u-text-secondary); font-size: var(--u-text-sm); margin: 8px 0; }
+  .snapshot-inputs { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  textarea { width: 100%; font-family: monospace; font-size: 12px; padding: 8px; border-radius: 8px; border: 1px solid var(--u-border); background: var(--u-surface-page); color: var(--u-text-primary); }
+  .drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .diff-error { color: var(--u-state-unavailable); font-weight: 600; }
+  pre { max-height: 220px; overflow: auto; font-size: 12px; padding: 8px; border-radius: 8px; background: var(--u-surface-sunken); }
+}

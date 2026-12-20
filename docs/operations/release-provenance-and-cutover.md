@@ -1,6 +1,6 @@
 # Explorer Release Provenance, CRC20 Image Identity, Cutover, and Rollback Runbook
 
-**Updated:** 2026-12-20T12:48:00Z  
+**Updated:** 2026-12-20T12:48:00Z
 **Scope:** Authorized release cutover for Bitcoin Universe Explorer (`explorer.bitcoinuniverse.io`), overlay (`backend-apis`), and first-party protocol indexers (`index-atomicals-nfts-and-realms`, `index-atomicals`, `index-crc20`, `index-dmt`, `index-bitmap`, `index-ordinals`, `index-tap`, `index-stamps`, `index-alkanes`, `index-doge-tap`, `index-zcash-metaprotocols`).
 
 ---

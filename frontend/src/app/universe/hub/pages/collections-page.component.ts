@@ -46,7 +46,7 @@ export class CollectionsPageComponent implements OnInit {
       const q = query.trim().toLowerCase();
       let rows = q ? all.filter(c => c.name.toLowerCase().includes(q) || c.slug.includes(q)) : all.slice();
       if (sort === 'floor') {rows.sort((a, b) => (b.floor?.floor || 0) - (a.floor?.floor || 0));}
-      if (sort === 'size') {rows.sort((a, b) => b.items - a.items);}
+      if (sort === 'size') {rows.sort((a, b) => (b.items ?? -1) - (a.items ?? -1));}
       if (sort === 'name') {rows.sort((a, b) => a.name.localeCompare(b.name));}
       return { state: rows.length ? 'ready' : 'empty', rows, total: all.length };
     }),

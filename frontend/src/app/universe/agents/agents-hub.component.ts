@@ -232,7 +232,7 @@ export class AgentsHubComponent implements OnInit, OnDestroy {
           return tile;
         }
         // "Live" means the chain tip itself is synced; protocol lag is shown on System status.
-        const synced = found.sync?.state === 'ready' || found.ready === true;
+        const synced = found.ready === true && (!found.sync?.state || found.sync.state === 'ready');
         return { ...tile, ready: synced, height: found.tip?.heightAtomic ? Number(found.tip.heightAtomic) : null };
       });
       this.cdr.markForCheck();

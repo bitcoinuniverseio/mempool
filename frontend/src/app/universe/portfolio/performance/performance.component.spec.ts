@@ -18,16 +18,17 @@ const account = (name: string, addresses: string[]) => ({ id: name, name, kind: 
 class StateBadgeStub { @Input() state = ''; }
 function fixture() {
   const activePortfolio = signal<any>({ accounts: [account('One', ['a', 'b']), account('Two', ['a'])] });
+  const valuesHidden = signal(false);
   const requests: any[] = [];
   const api = { getPerformance$: vi.fn((chain, network, address) => {
     const subject = new Subject<any>(); requests.push({ chain, network, address, subject }); return subject;
   }) };
-  TestBed.configureTestingModule({ providers: [{ provide: PortfoliosStore, useValue: { activePortfolio } }, { provide: PortfolioSessionService, useValue: { valuesHidden: signal(false) } }, { provide: PortfolioV2ApiService, useValue: api }] });
+  TestBed.configureTestingModule({ providers: [{ provide: PortfoliosStore, useValue: { activePortfolio } }, { provide: PortfolioSessionService, useValue: { valuesHidden } }, { provide: PortfolioV2ApiService, useValue: api }] });
   // Isolate the shared state badge: this JIT harness does not compile its required signal-input metadata.
   // The performance parent's coverage and monetary template remain intact.
   TestBed.overrideComponent(PerformanceComponent, { remove: { imports: [PortfolioDataStateComponent] }, add: { imports: [StateBadgeStub] } });
   const view = TestBed.createComponent(PerformanceComponent); view.detectChanges();
-  return { view, component: view.componentInstance, activePortfolio, requests };
+  return { view, component: view.componentInstance, activePortfolio, valuesHidden, requests };
 }
 function report(target: any) { return { chain: target.chain, network: target.network, address: target.address, account: target, sourceState: 'unsupported', quoteCurrency: 'EUR', realizedPnl: '9007199254740993.12', unrealizedPnl: null, totalPnl: null, fees: null, warnings: [], methodology: 'Controlled evidence' }; }
 it('deduplicates public addresses, preserves successful performance and discloses a failed account in the rendered view', () => {
@@ -44,4 +45,19 @@ it('cancels on portfolio change and destroy and rejects a foreign-network respon
   expect(f.component.reports()).toHaveLength(0); expect(f.component.reads()[0].status).toContain('coverage unknown');
   f.activePortfolio.set({ accounts: [account('Last', ['d'])] }); f.view.detectChanges(); f.view.destroy();
   expect(f.requests[2].subject.observed).toBe(false);
+});
+it('EXP-WEB-124: redacts address-derived prefixes and warnings when privacy mode is enabled', () => {
+  const f = fixture();
+  const addr = 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh';
+  f.activePortfolio.set({ accounts: [account('bc1qxy2kgdyg…', [addr])] });
+  f.valuesHidden.set(true);
+  f.view.detectChanges();
+  const latest = f.requests[f.requests.length - 1];
+  latest.subject.next({ ...report(latest), warnings: ['Partial history'] });
+  f.view.detectChanges();
+  const text = f.view.nativeElement.textContent;
+  expect(text).toContain('Protected account');
+  expect(text).toContain('Partial history');
+  expect(text).not.toContain('bc1qxy2kgdyg');
+  expect(text).not.toContain(addr);
 });

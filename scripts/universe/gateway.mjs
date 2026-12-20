@@ -502,9 +502,13 @@ const HUB = new URL(process.env.UNIVERSE_GATEWAY_HUB || 'https://api.bitcoinuniv
 const HUB_SITE = new URL(process.env.UNIVERSE_GATEWAY_HUB_SITE || 'https://bitcoinuniverse.io');
 const HUB_IDCLUB = new URL(process.env.UNIVERSE_GATEWAY_HUB_IDCLUB || 'https://cdn.idclub.io');
 const HUB_DATA_PATHS = [
-  /^\/collection-cache\/catalog\/ordinals$/,
+  /^\/collection-cache\/catalog\/[a-z0-9_-]{1,32}$/,
   /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}$/,
   /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/market-items$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/traits$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/traits\/[A-Za-z0-9_.-]{1,128}\/values$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/items$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/rarity$/,
   /^\/runes\/market$/,
   /^\/runes\/index$/,
   /^\/alkanes\/trade$/,

@@ -254,6 +254,23 @@ export function evaluateSyntheticProbe(probe) {
     });
   }
 
+  // 11. Contradictory readiness (ready=true alongside stale/degraded/unreachable status)
+  if (
+    probe.reportedReady === true &&
+    typeof probe.reportedStatus === 'string' &&
+    probe.reportedStatus.trim().length > 0 &&
+    probe.reportedStatus.trim().toLowerCase() !== 'ready'
+  ) {
+    signals.push({
+      kind: 'contradictory-readiness',
+      chain,
+      protocol,
+      rootDependency,
+      epoch,
+      detail: `Authority reported ready=true alongside contradictory status=${probe.reportedStatus.trim().toLowerCase()}.`,
+    });
+  }
+
   return signals;
 }
 

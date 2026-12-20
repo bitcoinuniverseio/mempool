@@ -1,6 +1,6 @@
 import express from 'express';
 import { DataStudioRoutes } from './data-studio.routes';
-import { MCP_TOOLS } from './data-studio.service';
+import { MCP_TOOLS, isSourceTrulyReady } from './data-studio.service';
 
 describe('Explorer read-only MCP tools (search, coverage, receipt compare)', () => {
   const service: any = {
@@ -108,6 +108,13 @@ describe('Explorer read-only MCP tools (search, coverage, receipt compare)', () 
     });
     const cov = JSON.parse(covRes.json.result.content[0].text);
     expect(cov.schemaVersion).toBe('universe-mcp-coverage-v1');
+    expect(cov.authorityReadinessPolicy).toEqual({
+      requiresBothReadyFlagAndReadyStatus: true,
+      rejectsStaleWithReadyTrue: true,
+    });
+    expect(isSourceTrulyReady({ ready: true, status: 'ready' })).toBe(true);
+    expect(isSourceTrulyReady({ ready: true, status: 'stale' })).toBe(false);
+    expect(isSourceTrulyReady({ ready: false, status: 'ready' })).toBe(false);
     expect(cov.limits.signingAllowed).toBe(false);
     expect(cov.limits.rawRpcAllowed).toBe(false);
 

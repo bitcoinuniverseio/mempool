@@ -8,13 +8,19 @@ import { WebsocketService } from '@app/services/websocket.service';
 const MAX_BTC_SUPPLY = 21000000;
 const MAX_SATOSHI_SUPPLY = MAX_BTC_SUPPLY * 100_000_000;
 
+import { resolveValidFiatRate } from '@app/shared/fiat-conversions';
+
 export interface CalculatorQuote { price: number | null; time: number | null; }
-export function calculatorQuote(conversions: Record<string, number> | null | undefined, currency: string): CalculatorQuote {
-  const price = conversions?.[currency];
-  const time = conversions?.time;
+export function calculatorQuote(
+  conversions: Record<string, unknown> | null | undefined,
+  currency: string,
+  network?: string,
+): CalculatorQuote {
+  const price = resolveValidFiatRate(conversions, currency, network, { requireFreshTimestamp: false });
+  const time = conversions?.['time'];
   return {
-    price: typeof price === 'number' && Number.isFinite(price) && price > 0 ? price : null,
-    time: typeof time === 'number' && Number.isSafeInteger(time) && time > 0 && time <= Date.now() / 1000 ? time : null,
+    price,
+    time: price !== null && typeof time === 'number' && Number.isSafeInteger(time) && time > 0 && time <= Date.now() / 1000 ? time : null,
   };
 }
 
@@ -52,7 +58,7 @@ export class CalculatorComponent implements OnInit, OnDestroy {
     });
 
     this.quote$ = combineLatest([this.currency$, this.stateService.conversions$]).pipe(
-      map(([currency, conversions]) => calculatorQuote(conversions, currency)),
+      map(([currency, conversions]) => calculatorQuote(conversions, currency, this.stateService.network)),
       startWith({ price: null, time: null }),
       shareReplay({ bufferSize: 1, refCount: true }),
     );

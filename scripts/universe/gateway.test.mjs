@@ -13,6 +13,7 @@ const {
   contentSecurityPolicy,
   localeRedirectFor,
   spaFallbackFor,
+  hubRouteFor,
   serveHubData,
   clearHubDataCache,
   immutableApiKeyFor,
@@ -829,4 +830,34 @@ test('block pages: a confirmed page is read once and kept; failures are never ke
     clearImmutableApiCache();
     await up.close();
   }
+});
+
+test('hub routes allowlist collection traits, trait values, items, rarity, and multi-protocol catalogs while refusing traversal', () => {
+  assert.deepEqual(
+    hubRouteFor('/hub/collection-cache/collections/bitcoin-frogs/traits', '/hub/collection-cache/collections/bitcoin-frogs/traits')?.path,
+    '/collection-cache/collections/bitcoin-frogs/traits',
+  );
+  assert.deepEqual(
+    hubRouteFor(
+      '/hub/collection-cache/collections/bitcoin-frogs/traits/89b91df19d9d75d4/values',
+      '/hub/collection-cache/collections/bitcoin-frogs/traits/89b91df19d9d75d4/values?limit=50',
+    )?.path,
+    '/collection-cache/collections/bitcoin-frogs/traits/89b91df19d9d75d4/values?limit=50',
+  );
+  assert.deepEqual(
+    hubRouteFor('/hub/collection-cache/catalog/unat', '/hub/collection-cache/catalog/unat')?.path,
+    '/collection-cache/catalog/unat',
+  );
+  assert.deepEqual(
+    hubRouteFor('/hub/collection-cache/collections/dmtnatcats/rarity', '/hub/collection-cache/collections/dmtnatcats/rarity')?.path,
+    '/collection-cache/collections/dmtnatcats/rarity',
+  );
+  assert.equal(
+    hubRouteFor('/hub/collection-cache/collections/bitcoin-frogs/admin', '/hub/collection-cache/collections/bitcoin-frogs/admin')?.status,
+    404,
+  );
+  assert.equal(
+    hubRouteFor('/hub/collection-cache/collections/../secret/traits', '/hub/collection-cache/collections/../secret/traits')?.status,
+    404,
+  );
 });

@@ -242,3 +242,29 @@ test('20 correlated failures collapse into 1 incident, close after 2 good window
   const w6 = monitor.ingestPollWindow(twentyProbes.slice(0, 3), '2026-12-20T12:05:00Z');
   assert.equal(w6.opened.length, 1);
 });
+
+test('flags contradictory ready=true alongside status=stale (Ord 980541 lagging 397 blocks behind 980938)', () => {
+  const ordStaleProbe = {
+    chain: 'bitcoin',
+    protocol: 'ordinals',
+    rootDependency: 'ord',
+    epoch: '980938',
+    nodeHealthy: true,
+    nodeTipHeight: 980938,
+    authorityCheckpoint: { height: 980541, hash: '0'.repeat(64) },
+    maxLagBlocks: 6,
+    reportedReady: true,
+    reportedStatus: 'stale',
+  };
+  const signals = evaluateSyntheticProbe(ordStaleProbe);
+  const kinds = signals.map((s) => s.kind);
+  assert.ok(kinds.includes('contradictory-readiness'));
+  assert.ok(kinds.includes('checkpoint-divergence'));
+
+  const monitor = new CorrelatedAuthorityMonitor({ openThreshold: 2, closeThreshold: 2 });
+  const w1 = monitor.ingestPollWindow([ordStaleProbe], '2026-12-20T14:30:00Z');
+  assert.equal(w1.opened.length, 0);
+  const w2 = monitor.ingestPollWindow([ordStaleProbe], '2026-12-20T14:31:00Z');
+  assert.equal(w2.opened.length, 1);
+  assert.ok(w2.opened[0].kinds.includes('contradictory-readiness'));
+});

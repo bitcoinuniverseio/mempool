@@ -111,6 +111,16 @@ export const MCP_TOOLS = [
 const FORBIDDEN_INPUT_RE = /\b(xprv|tprv|zprv|yprv)[a-z0-9]{16,}\b|\b(xprv|tprv|zprv|yprv|mnemonic|seed\s*phrase|private\s*key|bearer\s+[a-z0-9._-]{8,})\b/i;
 const ARBITRARY_URL_RE = /^https?:\/\//i;
 
+/**
+ * Authority readiness admission rule: a source is ready only when BOTH its
+ * boolean `ready` flag is true AND its status is explicitly `'ready'`.
+ * Rejects contradictory payloads such as `{ ready: true, status: 'stale' }`.
+ */
+export function isSourceTrulyReady(source: { ready?: unknown; status?: unknown } | null | undefined): boolean {
+  if (!source || source.ready !== true) return false;
+  return typeof source.status === 'string' && source.status.trim().toLowerCase() === 'ready';
+}
+
 export function runDeterministicExplorerSearch(args: Record<string, unknown>) {
   const rawQuery = typeof args.query === 'string' ? args.query.trim() : '';
   const chain = typeof args.chain === 'string' ? args.chain.toLowerCase() : 'bitcoin';

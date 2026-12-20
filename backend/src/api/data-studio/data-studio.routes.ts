@@ -207,6 +207,10 @@ export class DataStudioRoutes {
                     receiptEndpoint: `/api/v1/universe/receipt/:txid?chain=${chain}&network=mainnet`,
                     sourcesEndpoint: '/api/v1/universe/sources',
                     protocolsEndpoint: '/api/v1/universe/protocols',
+                    authorityReadinessPolicy: {
+                      requiresBothReadyFlagAndReadyStatus: true,
+                      rejectsStaleWithReadyTrue: true,
+                    },
                     limits: { signingAllowed: false, rawRpcAllowed: false },
                   }),
                 }],

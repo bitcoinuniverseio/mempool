@@ -7,6 +7,7 @@ import { MempoolInfo, FeeEstimateSnapshot } from '@interfaces/websocket.interfac
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { ThemeService } from '@app/services/theme.service';
+import { hasValidFiatRate } from '@app/shared/fiat-conversions';
 
 @Component({
   selector: 'app-clock',
@@ -79,7 +80,7 @@ export class ClockComponent implements OnInit, OnDestroy {
     const rates$: Observable<Record<string, number> | null> = this.stateService.conversions$ ?? of(null);
     const currency$: Observable<string> = this.stateService.fiatCurrency$ ?? of('USD');
     this.priceAvailable$ = combineLatest([rates$, currency$]).pipe(
-      map(([rates, currency]: [Record<string, number> | null, string]) => typeof rates?.[currency] === 'number' && rates[currency] > 0),
+      map(([rates, currency]: [Record<string, unknown> | null, string]) => hasValidFiatRate(rates, currency, this.stateService.network)),
       distinctUntilChanged(),
     );
     this.websocketService.want(['blocks', 'stats', 'mempool-blocks']);

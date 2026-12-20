@@ -77,4 +77,40 @@ describe('routeForSharedValue', () => {
   it('treats an empty share as unrecognized, not as a route', () => {
     expect(routeForSharedValue('   ', null, CONTEXT)).toEqual({ kind: 'unrecognized', value: '' });
   });
+
+  it('extracts prose-prefixed txid, block hash, outpoint, inscription, and same-origin URL while rejecting ambiguous multi-target shares (EXP-WEB-098)', () => {
+    const txid = '6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799';
+    const other = 'b'.repeat(64);
+    expect(routeForSharedValue(`Check tx ${txid}`, null, CONTEXT)).toEqual({
+      kind: 'route',
+      path: `/tx/${txid}`,
+      label: 'transaction',
+    });
+    expect(routeForSharedValue(`txid: ${txid}`, null, CONTEXT)).toEqual({
+      kind: 'route',
+      path: `/tx/${txid}`,
+      label: 'transaction',
+    });
+    expect(routeForSharedValue(`Look at ${txid} please`, null, CONTEXT)).toEqual({
+      kind: 'ambiguous-hash',
+      value: txid,
+    });
+    expect(routeForSharedValue(`Inspect outpoint ${txid}:0`, null, CONTEXT)).toEqual({
+      kind: 'route',
+      path: `/outpoint/${txid}/0`,
+      label: 'outpoint',
+    });
+    expect(routeForSharedValue(`See https://explorer.example/tx/${txid}.`, null, CONTEXT)).toEqual({
+      kind: 'route',
+      path: `/tx/${txid}`,
+      label: 'page',
+    });
+    expect(routeForSharedValue('Block #840000', null, CONTEXT)).toEqual({
+      kind: 'route',
+      path: '/block/840000',
+      label: 'block height',
+    });
+    // Ambiguous prose with two different txids must be rejected rather than guessed
+    expect(routeForSharedValue(`Compare ${txid} and ${other}`, null, CONTEXT).kind).toBe('unrecognized');
+  });
 });

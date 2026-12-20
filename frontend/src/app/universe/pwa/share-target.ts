@@ -90,7 +90,99 @@ export function routeForSharedValue(
     return { kind: 'route', path: `/block/${value}`, label: 'block height' };
   }
 
+  // Prose-prefixed share extraction (EXP-WEB-098): e.g. "Check tx <64hex>",
+  // "txid: <64hex>", or a single same-origin URL/outpoint/address embedded in
+  // a short note. Rejects ambiguous notes containing multiple distinct targets.
+  const extracted = extractUnambiguousSharedToken(value, context, normalizedNetwork);
+  if (extracted) {
+    return extracted;
+  }
+
   return { kind: 'unrecognized', value };
+}
+
+function extractUnambiguousSharedToken(
+  value: string,
+  context: ShareContext,
+  normalizedNetwork: Network,
+): SharedTarget | null {
+  const candidates: SharedTarget[] = [];
+  const seenKey = new Set<string>();
+  const pushUnique = (target: SharedTarget): void => {
+    const key = target.kind === 'route' ? `r:${target.path}` : `h:${target.value}`;
+    if (!seenKey.has(key)) {
+      seenKey.add(key);
+      candidates.push(target);
+    }
+  };
+
+  // 1. Embedded URLs (same-origin only)
+  const urls = value.match(/https?:\/\/[^\s"'<>]+/gi) ?? [];
+  for (const rawUrl of urls) {
+    const trimmed = rawUrl.replace(/[.,;:!?)\]]+$/, '');
+    const routed = routeFromLink(trimmed, context);
+    if (routed) {pushUnique(routed);}
+  }
+  if (candidates.length === 1 && urls.length === 1) {return candidates[0];}
+  if (urls.length > 0) {return null;}
+
+  // 2. Embedded outpoints (<64hex>:<vout>) or inscriptions (<64hex>i<index>)
+  const outpoints = value.match(/\b[0-9a-f]{64}:\d{1,10}\b/gi) ?? [];
+  for (const op of outpoints) {
+    const [tx, vout] = op.toLowerCase().split(':');
+    pushUnique({ kind: 'route', path: `/outpoint/${tx}/${vout}`, label: 'outpoint' });
+  }
+  const inscriptions = value.match(/\b[0-9a-f]{64}i\d{1,10}\b/gi) ?? [];
+  for (const insc of inscriptions) {
+    pushUnique({ kind: 'route', path: `/inscription/${insc.toLowerCase()}`, label: 'inscription' });
+  }
+
+  // 3. Embedded 64-hex hashes (excluding those already captured as outpoint/inscription)
+  const stripped = value
+    .replace(/\b[0-9a-f]{64}:\d{1,10}\b/gi, ' ')
+    .replace(/\b[0-9a-f]{64}i\d{1,10}\b/gi, ' ');
+  const hashes = stripped.match(/\b[0-9a-f]{64}\b/gi) ?? [];
+  const explicitTxPrefix = /\b(?:tx|txid|transaction)\b[:#\s-]*[0-9a-f]{64}\b/i.test(stripped);
+  const explicitBlockPrefix = /\b(?:block|blockhash)\b[:#\s-]*[0-9a-f]{64}\b/i.test(stripped);
+  for (const h of hashes) {
+    const lower = h.toLowerCase();
+    if (explicitTxPrefix && !explicitBlockPrefix && hashes.length === 1) {
+      pushUnique({ kind: 'route', path: `/tx/${lower}`, label: 'transaction' });
+    } else if (explicitBlockPrefix && !explicitTxPrefix && hashes.length === 1) {
+      pushUnique({ kind: 'route', path: `/block/${lower}`, label: 'block' });
+    } else {
+      pushUnique({ kind: 'ambiguous-hash', value: lower });
+    }
+  }
+
+  // 4. Embedded Bitcoin/Dogecoin/Zcash addresses when no hash/outpoint matched
+  if (candidates.length === 0) {
+    const tokens = value.split(/[\s,;()<>"]+/).filter(Boolean);
+    const addrRegex = getRegex('address', normalizedNetwork);
+    for (const rawTok of tokens) {
+      const tok = rawTok.replace(/^[#@:]+|[.,;:!?]+$/g, '');
+      if (addrRegex.test(tok)) {
+        pushUnique({ kind: 'route', path: `/address/${tok}`, label: 'address' });
+      } else if (/^[DA9][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(tok)) {
+        pushUnique({ kind: 'route', path: `/dogecoin/address/${tok}`, label: 'Dogecoin address' });
+      } else if (/^(?:t1|t3)[a-km-zA-HJ-NP-Z1-9]{33}$/.test(tok) || /^(?:zs1|u1)[0-9a-z]{50,200}$/i.test(tok)) {
+        pushUnique({ kind: 'route', path: `/zcash/address/${tok}`, label: 'Zcash address' });
+      }
+    }
+  }
+
+  // 5. Explicit "block <height>" phrase
+  if (candidates.length === 0) {
+    const heightMatch = value.match(/^\s*block\s+#?(\d{1,9})\s*$/i);
+    if (heightMatch) {
+      const n = Number(heightMatch[1]);
+      if (n <= (context.maximumHeight ?? DEFAULT_MAXIMUM_HEIGHT)) {
+        pushUnique({ kind: 'route', path: `/block/${heightMatch[1]}`, label: 'block height' });
+      }
+    }
+  }
+
+  return candidates.length === 1 ? candidates[0] : null;
 }
 
 function routeFromLink(link: string | null | undefined, context: ShareContext): SharedTarget | null {

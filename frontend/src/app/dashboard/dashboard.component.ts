@@ -10,6 +10,7 @@ import { SeoService } from '@app/services/seo.service';
 import { ActiveFilter, FilterMode, GradientMode, toFlags } from '@app/shared/filters.utils';
 import { detectWebGL } from '@app/shared/graphs.utils';
 import { LoadState } from '@app/shared/load-state';
+import { hasValidFiatRate } from '@app/shared/fiat-conversions';
 
 interface MempoolBlocksData {
   blocks: number;
@@ -115,10 +116,9 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     this.stateService.retryLiveFeed();
   }
 
-  /** The fiat column only appears when this deployment actually has a price. */
-  hasFiatRate(conversions: Record<string, number> | null | undefined): boolean {
-    const rate = conversions?.[this.currency];
-    return typeof rate === 'number' && Number.isFinite(rate) && rate > 0;
+  /** The fiat column only appears when this deployment actually has a fresh enabled price. */
+  hasFiatRate(conversions: Record<string, unknown> | null | undefined): boolean {
+    return hasValidFiatRate(conversions, this.currency, this.stateService.network);
   }
 
   ngOnDestroy(): void {
