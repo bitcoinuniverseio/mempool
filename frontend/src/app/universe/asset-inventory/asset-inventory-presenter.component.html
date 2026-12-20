@@ -1,6 +1,9 @@
-<section class="asset-inventory" *ngIf="state && !(state.phase === 'error' && state.error === 'not-found') && ((scope !== 'address' && scope !== 'transaction') || state.phase === 'ready')" [attr.aria-labelledby]="'asset-inventory-title-' + scope" [attr.aria-busy]="state.phase === 'loading' || state.loadingMore">
+<section class="asset-inventory" *ngIf="state && !(state.phase === 'error' && state.error === 'not-found') && ((scope !== 'address' && scope !== 'transaction' && scope !== 'block') || (state.phase === 'ready' && (scope !== 'block' || !!model?.sections?.length)))" [attr.aria-labelledby]="'asset-inventory-title-' + scope" [attr.aria-busy]="state.phase === 'loading' || state.loadingMore">
   <header class="inventory-header">
-    <h2 [id]="'asset-inventory-title-' + scope" i18n="universe.inventory.title">Assets</h2>
+    <h2 [id]="'asset-inventory-title-' + scope">
+      <ng-container *ngIf="scope === 'block'; else assetsTitle" i18n="universe.inventory.title.block">On outputs</ng-container>
+      <ng-template #assetsTitle><ng-container i18n="universe.inventory.title">Assets</ng-container></ng-template>
+    </h2>
     <span *ngIf="model as m" class="status-chip" [class.status-complete]="m.complete" [class.status-partial]="!m.complete">
       <ng-container *ngIf="m.complete" i18n="universe.inventory.status.complete">Complete</ng-container>
       <ng-container *ngIf="!m.complete" i18n="universe.inventory.status.partial">Not complete</ng-container>

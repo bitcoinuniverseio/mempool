@@ -43,9 +43,14 @@ const ICONS: Record<GuideIcon, string> = {
   imports: [CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="feature-guide" *ngIf="guide" aria-labelledby="feature-guide-title">
+    <details class="fg-wrap" *ngIf="guide">
+      <summary class="fg-toggle">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        <span i18n="@@universe.feature-guide.title">How it works</span>
+      </summary>
+    <section class="feature-guide" aria-labelledby="feature-guide-title">
       <div class="fg-head">
-        <h2 id="feature-guide-title" class="fg-title" i18n="@@universe.feature-guide.title">How it works</h2>
+        <h2 id="feature-guide-title" class="visually-hidden" i18n="@@universe.feature-guide.title">How it works</h2>
         <p class="fg-summary">{{ guide.summary }}</p>
       </div>
       <ol class="fg-steps">
@@ -64,6 +69,7 @@ const ICONS: Record<GuideIcon, string> = {
         </a>
       </nav>
     </section>
+    </details>
   `,
   styleUrls: ['./feature-guide.component.scss'],
 })

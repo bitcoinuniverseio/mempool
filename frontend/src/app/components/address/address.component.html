@@ -51,9 +51,15 @@
           {{ i.text }}
         </li>
       </ul>
-      <a class="btn btn-primary address-hero-cta" *ngIf="network === ''" [routerLink]="['/portfolio/new']" [state]="{ address: addressString }">
+      <div class="address-hero-actions" *ngIf="network === ''">
+      <a class="btn btn-primary address-hero-cta" [routerLink]="['/portfolio/new']" [state]="{ address: addressString }">
         <fa-icon [icon]="['fas', 'plus']" [fixedWidth]="true" aria-hidden="true"></fa-icon> <span i18n="address.track">Track</span>
       </a>
+      <a class="btn btn-outline-primary address-hero-cta" [routerLink]="['/portfolio', 'bitcoin', 'mainnet', addressString]"
+         aria-label="Open the full portfolio for this address" i18n-aria-label="address.open-portfolio">
+        <fa-icon [icon]="['fas', 'wallet']" [fixedWidth]="true" aria-hidden="true"></fa-icon> <span i18n="address.portfolio">Portfolio</span>
+      </a>
+      </div>
     </section>
     <div class="box" *ngIf="chainStats.funded_txo_sum === undefined || !address.electrum || showTaprootPsbtButton() || network === 'liquid' || network === 'liquidtestnet'">
 
@@ -186,12 +192,6 @@
       <summary><fa-icon [icon]="['fas', 'list']" [fixedWidth]="true" aria-hidden="true"></fa-icon> <span i18n="address.list-outputs">Coins held</span></summary>
       <app-utxo-reconstruction [address]="address.address" [nativeSourceState]="utxoSourceState"></app-utxo-reconstruction>
     </details>
-
-    <p class="universe-portfolio-link" *ngIf="network === ''">
-      <a [routerLink]="['/portfolio', 'bitcoin', 'mainnet', addressString]" i18n="address.open-portfolio">
-        Open the full portfolio for this address
-      </a>
-    </p>
 
     <br>
     <div class="title-tx activity-head">

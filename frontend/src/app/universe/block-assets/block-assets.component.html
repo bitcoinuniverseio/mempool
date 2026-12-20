@@ -1,7 +1,7 @@
 <!-- An overlay failure is logged, never shown: a reader sees the block, not our indexer's health. -->
 <section class="block-assets" *ngIf="state.kind !== 'idle' && state.kind !== 'error'" aria-labelledby="block-assets-title">
   <header class="block-assets-header">
-    <h2 id="block-assets-title" i18n="universe.block-assets.title">Assets &amp; Protocol Activity</h2>
+    <h2 id="block-assets-title" i18n="universe.block-assets.title">Assets</h2>
     <span *ngIf="summary as s" class="status-chip" [ngClass]="'status-' + s.completeness" role="status">
       <ng-container [ngSwitch]="s.completeness">
         <ng-container *ngSwitchCase="'complete'" i18n="universe.block-assets.status.complete">Verified</ng-container>
@@ -9,113 +9,69 @@
         <ng-container *ngSwitchDefault i18n="universe.block-assets.status.pending">Indexing</ng-container>
       </ng-container>
     </span>
-    <button type="button" class="btn btn-outline-info btn-sm refresh" (click)="refresh()"
-            [disabled]="state.kind === 'loading'" i18n="universe.block-assets.refresh">Refresh</button>
+    <span *ngIf="summary?.completeness === 'pending'" class="progress-mini" role="progressbar"
+          [attr.aria-valuenow]="progressPercent(summary!)" aria-valuemin="0" aria-valuemax="100"
+          [attr.title]="count(summary!.progress.processedTransactionsAtomic) + ' / ' + count(summary!.progress.totalTransactionsAtomic)">
+      <span class="progress-fill" [style.width.%]="progressPercent(summary!)"></span>
+    </span>
+    <button type="button" class="refresh" (click)="refresh()" [disabled]="state.kind === 'loading'"
+            aria-label="Refresh" i18n-aria-label="universe.block-assets.refresh" title="Refresh" i18n-title="universe.block-assets.refresh">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+    </button>
   </header>
 
   <!-- Loading -->
   <div *ngIf="state.kind === 'loading'" class="panel" aria-busy="true">
     <div class="stats skeleton-stats">
-      <div class="skeleton-tile" *ngFor="let i of [1, 2, 3, 4, 5, 6]"></div>
+      <div class="skeleton-tile" *ngFor="let i of [1, 2, 3]"></div>
     </div>
-    <p class="skeleton-line"></p>
-    <p class="skeleton-line short"></p>
   </div>
 
   <ng-container *ngIf="summary as s">
-    <!-- Notices: coverage limits are stated before any number. -->
-    <ul class="notices" *ngIf="notices(s).length || s.privacy" aria-live="polite">
-      <li *ngIf="s.privacy" class="notice notice-privacy">{{ s.privacy.notice }}
-        <ng-container *ngIf="s.privacy.untrackableEventsAtomic !== '0'" i18n="universe.block-assets.privacy-count">
-          ({{ s.privacy.untrackableEventsAtomic }} assets moved into shielded components in this block.)
-        </ng-container>
-      </li>
-      <li *ngFor="let notice of notices(s)" class="notice" [ngClass]="'notice-' + notice.tone">{{ notice.text }}</li>
-    </ul>
-
-    <div *ngIf="s.completeness === 'pending'" class="progress-wrap">
-      <span class="progress-label" i18n="universe.block-assets.progress">
-        Reading transactions: {{ count(s.progress.processedTransactionsAtomic) }} of {{ count(s.progress.totalTransactionsAtomic) }}
-      </span>
-      <div class="progress" role="progressbar" [attr.aria-valuenow]="progressPercent(s)" aria-valuemin="0" aria-valuemax="100">
-        <div class="progress-bar" [style.width.%]="progressPercent(s)"></div>
-      </div>
-    </div>
-
-    <!-- Summary statistics -->
-    <dl class="stats">
-      <div class="stat">
-        <dt i18n="universe.block-assets.stat.txs">Transactions</dt>
-        <dd>{{ count(s.counts.transactionsAtomic) }}</dd>
-      </div>
-      <div class="stat">
-        <dt i18n="universe.block-assets.stat.asset-txs">With protocol activity</dt>
+    <!-- Only the numbers that say something. -->
+    <dl class="stats" *ngIf="s.counts.assetBearingTransactionsAtomic !== '0' || s.counts.outputPositionsAtomic !== '0'">
+      <div class="stat" *ngIf="s.counts.assetBearingTransactionsAtomic !== '0'">
+        <dt i18n="universe.block-assets.stat.asset-txs">Asset txs</dt>
         <dd>{{ count(s.counts.assetBearingTransactionsAtomic) }}</dd>
       </div>
-      <div class="stat">
-        <dt i18n="universe.block-assets.stat.assets">Distinct assets</dt>
+      <div class="stat" *ngIf="s.counts.distinctAssetsAtomic !== '0'">
+        <dt i18n="universe.block-assets.stat.assets">Assets</dt>
         <dd>{{ count(s.counts.distinctAssetsAtomic) }}</dd>
       </div>
-      <div class="stat">
-        <dt i18n="universe.block-assets.stat.transfers">Verified transfers</dt>
+      <div class="stat" *ngIf="s.counts.transfersAtomic !== '0'">
+        <dt i18n="universe.block-assets.stat.transfers">Transfers</dt>
         <dd>{{ count(s.counts.transfersAtomic) }}</dd>
       </div>
-      <div class="stat">
-        <dt i18n="universe.block-assets.stat.creations">Mints and creations</dt>
+      <div class="stat" *ngIf="s.counts.creationsAtomic !== '0'">
+        <dt i18n="universe.block-assets.stat.creations">Mints</dt>
         <dd>{{ count(s.counts.creationsAtomic) }}</dd>
       </div>
-      <div class="stat">
+      <div class="stat" *ngIf="s.counts.burnsAtomic !== '0'">
         <dt i18n="universe.block-assets.stat.burns">Burns</dt>
         <dd>{{ count(s.counts.burnsAtomic) }}</dd>
       </div>
-      <div class="stat">
-        <dt i18n="universe.block-assets.stat.positions">Assets on outputs</dt>
+      <div class="stat" *ngIf="s.counts.outputPositionsAtomic !== '0'">
+        <dt i18n="universe.block-assets.stat.positions">On outputs</dt>
         <dd>{{ count(s.counts.outputPositionsAtomic) }}</dd>
-      </div>
-      <div class="stat">
-        <dt i18n="universe.block-assets.stat.protocols">Protocols detected</dt>
-        <dd>{{ count(s.counts.protocolsWithActivityAtomic) }}</dd>
       </div>
     </dl>
 
-    <!-- Protocol breakdown -->
-    <div class="table-scroll" data-scroll-region *ngIf="breakdown(s).length">
-      <table class="table table-borderless table-sm breakdown">
-        <caption i18n="universe.block-assets.breakdown.caption">Activity by protocol</caption>
-        <thead>
-          <tr>
-            <th scope="col" i18n="universe.block-assets.col.protocol">Protocol</th>
-            <th scope="col" class="num" i18n="universe.block-assets.col.txs">Transactions</th>
-            <th scope="col" class="num" i18n="universe.block-assets.col.events">Records</th>
-            <th scope="col" i18n="universe.block-assets.col.coverage">Coverage</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of breakdown(s); trackBy: trackByProtocol">
-            <td>
-              <a [routerLink]="protocolLink(row.protocolId)">
-                <app-protocol-badge [protocol]="badgeFor(row.protocolId, s)"></app-protocol-badge>
-              </a>
-            </td>
-            <td class="num">{{ count(row.transactionCountAtomic) }}</td>
-            <td class="num">{{ count(row.eventCountAtomic) }}</td>
-            <td><span class="coverage" [ngClass]="'coverage-' + row.state">{{ coverageLabel(row.state) }}</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- Protocols with activity, as chips. -->
+    <ul class="protocol-chips" *ngIf="activeProtocols(s).length">
+      <li *ngFor="let row of activeProtocols(s); trackBy: trackByProtocol">
+        <a [routerLink]="protocolLink(row.protocolId)" class="protocol-chip" [attr.title]="coverageLabel(row.state)">
+          <app-protocol-badge [protocol]="badgeFor(row.protocolId, s)"></app-protocol-badge>
+          <span class="chip-count">{{ count(row.eventCountAtomic) }}</span>
+        </a>
+      </li>
+    </ul>
 
-    <details class="limits" *ngIf="limits(s).length">
-      <summary i18n="universe.block-assets.limits.summary">Protocols this block could not be checked for ({{ limits(s).length }})</summary>
-      <ul>
-        <li *ngFor="let row of limits(s); trackBy: trackByProtocol">
-          <span class="limit-name">{{ row.displayName }}</span>
-          <span class="coverage" [ngClass]="'coverage-' + row.state">{{ coverageLabel(row.state) }}</span>
-        </li>
-      </ul>
-    </details>
-
-    <!-- Filters -->
+    <!-- Filters only when there is something to filter. -->
+    <details class="filter-box" *ngIf="events.length || filtersActive" [open]="filtersActive">
+      <summary>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>
+        <span i18n="universe.block-assets.filters.toggle">Filter</span>
+      </summary>
     <form class="filters" (ngSubmit)="applyFilters()" role="search" aria-label="Filter block asset activity"
           i18n-aria-label="universe.block-assets.filters.label">
       <label>
@@ -163,38 +119,36 @@
                 i18n="universe.block-assets.filter.clear">Clear</button>
       </div>
     </form>
+    </details>
 
     <!-- Asset activity -->
     <div class="table-scroll" data-scroll-region *ngIf="events.length">
       <table class="table table-borderless table-sm activity">
-        <caption i18n="universe.block-assets.activity.caption">
+        <caption class="visually-hidden" i18n="universe.block-assets.activity.caption">
           Showing {{ count('' + events.length) }} of {{ count(eventsTotal) }} records
         </caption>
         <thead>
           <tr>
             <th scope="col" i18n="universe.block-assets.col.asset">Asset</th>
             <th scope="col" i18n="universe.block-assets.col.protocol">Protocol</th>
-            <th scope="col" i18n="universe.block-assets.col.type">Type</th>
             <th scope="col" i18n="universe.block-assets.col.operation">Operation</th>
             <th scope="col" class="num" i18n="universe.block-assets.col.quantity">Quantity</th>
             <th scope="col" i18n="universe.block-assets.col.from">From</th>
             <th scope="col" i18n="universe.block-assets.col.to">To</th>
             <th scope="col" i18n="universe.block-assets.col.tx">Transaction</th>
             <th scope="col" i18n="universe.block-assets.col.evidence">Evidence</th>
-            <th scope="col" i18n="universe.block-assets.col.details">Details</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let event of events; trackBy: trackByEvent" [class.position-row]="event.kind === 'output-position'">
-            <td class="asset" [attr.title]="event.asset?.assetId">
+            <td class="asset" [attr.title]="assetKindLabel(event.asset?.assetKind) + ': ' + (event.asset?.assetId || '')">
               <img *ngIf="previewUrl(event) as src" class="preview" [src]="src" alt="" width="32" height="32"
                    loading="lazy" decoding="async" referrerpolicy="no-referrer" (error)="previewFailed(event)">
               <a *ngIf="assetLink(event) as link; else plainAsset" [routerLink]="link">{{ assetLabel(event.asset) }}</a>
               <ng-template #plainAsset>{{ assetLabel(event.asset) }}</ng-template>
             </td>
-            <td><app-protocol-badge [protocol]="badgeFor(event.protocolId, s)"></app-protocol-badge></td>
-            <td>{{ assetKindLabel(event.asset?.assetKind) }}</td>
-            <td><span class="operation" [ngClass]="'op-' + event.operation">{{ operationLabel(event.operation) }}</span></td>
+            <td><a [routerLink]="protocolLink(event.protocolId)"><app-protocol-badge [protocol]="badgeFor(event.protocolId, s)"></app-protocol-badge></a></td>
+            <td><span class="operation" [ngClass]="'op-' + event.operation" [attr.title]="event.kind === 'output-position' ? positionHint : null">{{ operationLabel(event.operation) }}</span></td>
             <td class="num quantity" [attr.title]="event.quantityAtomic">{{ quantityLabel(event) }}</td>
             <td class="identifier">
               <ng-container *ngIf="event.inputAddress; else inputOutpoints">{{ shorten(event.inputAddress, 6) }}</ng-container>
@@ -218,9 +172,6 @@
                 {{ evidenceLabel(event) }}
               </span>
             </td>
-            <td>
-              <a [routerLink]="protocolLink(event.protocolId)" i18n="universe.block-assets.protocol-link">Protocol</a>
-            </td>
           </tr>
         </tbody>
       </table>
@@ -228,10 +179,10 @@
 
     <p *ngIf="eventsLoading" class="skeleton-line" aria-busy="true"></p>
     <p *ngIf="eventsFailed" class="notice notice-warning" role="alert" i18n="universe.block-assets.events-failed">
-      The activity list could not be loaded. The summary above still stands.
+      Activity could not be loaded.
     </p>
     <p *ngIf="!events.length && !eventsLoading && !eventsFailed && !txidInvalid && s.completeness !== 'pending'" class="empty">
-      {{ (group || protocol || assetKind || txid || query) ? filteredEmpty : emptyMessage(s) }}
+      {{ filtersActive ? filteredEmpty : emptyMessage(s) }}
     </p>
 
     <div class="more" *ngIf="nextCursor">
@@ -239,9 +190,26 @@
               i18n="universe.block-assets.load-more">Load more</button>
     </div>
 
-    <p class="legend" i18n="universe.block-assets.legend">
-      "On output" means the authority holds this asset on one of this block's outputs. It shows where the asset is,
-      not how it got there, so it is never counted as a transfer or a mint.
-    </p>
+
+    <!-- Coverage notes: one quiet toggle instead of stacked warnings. -->
+    <details class="notes" *ngIf="notices(s).length || s.privacy || limits(s).length">
+      <summary>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span i18n="universe.block-assets.notes.summary">Coverage notes</span>
+        <span class="note-count">{{ notices(s).length + (s.privacy ? 1 : 0) + (limits(s).length ? 1 : 0) }}</span>
+      </summary>
+      <ul class="notices">
+        <li *ngIf="s.privacy" class="notice notice-privacy">{{ s.privacy.notice }}
+          <ng-container *ngIf="s.privacy.untrackableEventsAtomic !== '0'" i18n="universe.block-assets.privacy-count">
+            ({{ s.privacy.untrackableEventsAtomic }} assets moved into shielded components in this block.)
+          </ng-container>
+        </li>
+        <li *ngFor="let notice of notices(s)" class="notice" [ngClass]="'notice-' + notice.tone">{{ notice.text }}</li>
+        <li *ngIf="limits(s).length" class="notice limit-list">
+          <span class="limit-title" i18n="universe.block-assets.limits.summary">Not checked ({{ limits(s).length }})</span>
+          <span *ngFor="let row of limits(s); trackBy: trackByProtocol" class="limit-name" [attr.title]="coverageLabel(row.state)">{{ row.displayName }}</span>
+        </li>
+      </ul>
+    </details>
   </ng-container>
 </section>
