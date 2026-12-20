@@ -726,9 +726,11 @@ export function clearImmutableApiCache() {
 /** Reads the first transactions page of each new tip so it is ready before anyone asks. */
 /** On-chain art read from our own node (see art-service.mjs). */
 // systemd's StateDirectory gives the gateway a writable folder; without one
-// the art list simply starts cold.
+// the art list simply starts cold. The hidden list lets an operator pull art
+// from every wall (one inscription id or content sha256 per line).
 export const art = createArtService({
   backend: BACKEND,
+  hiddenFile: process.env.UNIVERSE_ART_HIDDEN_FILE || '/etc/universe-explorer/art-hidden.txt',
   snapshotFile: process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'art-recent.json') : null,
 });
 

@@ -13,6 +13,7 @@
  * restart while the first rebuild runs, so a release never shows an empty wall.
  */
 
+import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { contentOf, parseBlock, parseTransaction, runestoneOf, summarize, transactionSummary } from './onchain-art.mjs';
 
@@ -58,7 +59,47 @@ function saveSnapshot(file, body) {
   }
 }
 
-export function createArtService({ backend, fetchImpl = fetch, now = Date.now, snapshotFile = null } = {}) {
+/**
+ * Reads the hidden list: one inscription id (<txid>i<n>) or content sha256 per line, '#' starts a comment.
+ * An operator adds a line to take art off every wall and stop serving its bytes. Missing file: nothing hidden.
+ */
+export function loadHidden(file) {
+  const hidden = new Set();
+  if (!file) return hidden;
+  let text = '';
+  try { text = readFileSync(file, 'utf8'); } catch { return hidden; }
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/#.*/, '').trim().toLowerCase();
+    if (/^[0-9a-f]{64}(i\d{1,5})?$/.test(line)) hidden.add(line);
+  }
+  return hidden;
+}
+
+/** Drops hidden art from a summary without touching the cached original. */
+export function withoutHidden(body, hidden) {
+  if (!hidden.size || !body) return body;
+  const keep = (item) => !hidden.has(String(item?.id || '').toLowerCase());
+  const out = { ...body };
+  if (Array.isArray(body.images)) out.images = body.images.filter(keep);
+  if (Array.isArray(body.inscriptions)) out.inscriptions = body.inscriptions.filter(keep);
+  return out;
+}
+
+export function createArtService({ backend, fetchImpl = fetch, now = Date.now, snapshotFile = null, hiddenFile = null } = {}) {
+  let hidden = loadHidden(hiddenFile);
+  let hiddenCheckedAt = now();
+  let hiddenMtime = 0;
+  try { hiddenMtime = hiddenFile ? statSync(hiddenFile).mtimeMs : 0; } catch { /* no list yet */ }
+  /** Picks up edits to the hidden list within 30 seconds, without a restart. */
+  function hiddenNow() {
+    if (hiddenFile && now() - hiddenCheckedAt > 30_000) {
+      hiddenCheckedAt = now();
+      let mtime = 0;
+      try { mtime = statSync(hiddenFile).mtimeMs; } catch { /* removed */ }
+      if (mtime !== hiddenMtime) { hiddenMtime = mtime; hidden = loadHidden(hiddenFile); }
+    }
+    return hidden;
+  }
   const blocks = new Map();
   const blockInflight = new Map();
   const content = new Map();
@@ -237,7 +278,13 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
   async function serve(request, response, route) {
     try {
       if (route.kind === 'content') {
-        const found = await inscriptionContent(route.txid, route.index);
+        const list = hiddenNow();
+        const found = list.has(`${route.txid}i${route.index}`) ? null : await inscriptionContent(route.txid, route.index);
+        if (!found || (list.size && list.has(found.sha256 ??= createHash('sha256').update(found.body).digest('hex')))) {
+          const error = new Error('hidden');
+          error.status = 451;
+          throw error;
+        }
         if (response.headersSent || response.destroyed) return;
         response.writeHead(200, {
           'content-type': found.type,
@@ -252,11 +299,11 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
         response.end(request.method === 'HEAD' ? undefined : found.body);
         return;
       }
-      const body = route.kind === 'recent'
+      const body = withoutHidden(route.kind === 'recent'
         ? await recentSummary()
         : route.kind === 'block'
           ? await blockSummary(route.hash)
-          : await txSummary(route.txid);
+          : await txSummary(route.txid), hiddenNow());
       if (response.headersSent || response.destroyed) return;
       const json = Buffer.from(JSON.stringify(body));
       response.writeHead(200, {
@@ -268,9 +315,9 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
       response.end(request.method === 'HEAD' ? undefined : json);
     } catch (error) {
       if (response.headersSent || response.destroyed) return;
-      const status = error?.status === 404 ? 404 : 502;
+      const status = error?.status === 404 || error?.status === 451 ? error.status : 502;
       response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      response.end(JSON.stringify({ error: status === 404 ? 'not-found' : 'upstream-unavailable' }));
+      response.end(JSON.stringify({ error: status === 404 ? 'not-found' : status === 451 ? 'hidden' : 'upstream-unavailable' }));
     }
   }
 

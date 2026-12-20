@@ -4,8 +4,9 @@ import { brotliCompressSync } from 'node:zlib';
 import {
   parseBlock, parseTransaction, inscriptionsOf, runestoneOf, runeName, summarize, contentOf, transactionSummary, textProtocolOf,
 } from './onchain-art.mjs';
-import { artRouteFor, createArtService, loadSnapshot, mergeRecent } from './art-service.mjs';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { artRouteFor, createArtService, loadHidden, loadSnapshot, mergeRecent, withoutHidden } from './art-service.mjs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -324,4 +325,36 @@ test('the recent list merges blocks newest first', () => {
   assert.equal(merged.counts.images, 2);
   assert.equal(merged.tokens[0].count, 3);
   assert.deepEqual(merged.mints, [{ id: '1:0', count: 4 }]);
+});
+
+test('hidden art is dropped from lists and its bytes are refused, by id or by content hash', async () => {
+  const revealTx = reveal({ type: 'image/png', body: PNG });
+  const txid = parseTransaction(revealTx).txid;
+  const other = 'ef'.repeat(32);
+  const dir = mkdtempSync(join(tmpdir(), 'art-hidden-'));
+  const hiddenFile = join(dir, 'art-hidden.txt');
+  try {
+    writeFileSync(hiddenFile, `# pulled by an operator\n${other}i0  # by id\nnot a line\n${createHash('sha256').update(PNG).digest('hex').toUpperCase()}\n`);
+    const hidden = loadHidden(hiddenFile);
+    assert.equal(hidden.size, 2);
+    assert.equal(loadHidden(join(dir, 'missing.txt')).size, 0);
+
+    const body = { images: [{ id: `${other}i0` }, { id: `${txid}i0` }], blocks: [] };
+    assert.deepEqual(withoutHidden(body, hidden).images.map((i) => i.id), [`${txid}i0`]);
+    assert.equal(body.images.length, 2, 'the cached original is untouched');
+
+    const fetchImpl = async (url) => url.pathname === `/api/v1/tx/${txid}/hex`
+      ? new Response(revealTx.toString('hex'), { status: 200 })
+      : new Response('nope', { status: 404 });
+    const service = createArtService({ backend: new URL('http://backend.invalid'), fetchImpl, hiddenFile });
+    const byHash = fakeResponse();
+    await service.serve({ method: 'GET' }, byHash, { kind: 'content', txid, index: 0 });
+    assert.equal(byHash.status, 451);
+    assert.equal(byHash.headers['cache-control'], 'no-store');
+    const byId = fakeResponse();
+    await service.serve({ method: 'GET' }, byId, { kind: 'content', txid: other, index: 0 });
+    assert.equal(byId.status, 451);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
