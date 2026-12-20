@@ -180,7 +180,7 @@ td {
     color: var(--u-text-primary);
   }
   .swatch { flex: none; width: 8px; height: 8px; border-radius: 50%; }
-  img { flex: none; border-radius: 4px; }
+  img { flex: none; border-radius: 5px; margin: 2px; }
   .name {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -189,7 +189,7 @@ td {
     line-height: 1.2;
     min-width: 0;
     overflow: hidden;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .share { flex: none; color: var(--u-text-secondary); font-variant-numeric: tabular-nums; }
 }
