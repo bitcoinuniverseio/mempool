@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostBinding, Input, OnChanges, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, HostBinding, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription, of, switchMap } from 'rxjs';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
-import { NamedMint, OnchainArtService, TxArt, TxInscription, artContentUrl } from './onchain-art.service';
+import { txLeadOf } from '@app/universe/tx-explainer/tx-explainer.component';
+import { NamedMint, OnchainArtService, TxArt, TxInscription, artContentUrl, shortRuneName } from './onchain-art.service';
 
 const PROTOCOL_NAMES: Readonly<Record<string, string>> = {
   brc20: 'BRC-20', tap: 'TAP', bitmap: 'Bitmap', names: 'Name',
@@ -25,9 +26,16 @@ const PROTOCOL_NAMES: Readonly<Record<string, string>> = {
 export class TxArtComponent implements OnChanges, OnDestroy {
   @Input() txid: string | null = null;
   /** Lets the page lay the art out beside the summary only when there is some. */
-  @HostBinding('class.has-art') get hasArt(): boolean { return !!this.art; }
+  @HostBinding('class.has-art') get hasArt(): boolean { return this.pieces.length > 0; }
+  /** Nothing to add when the summary already leads with the one operation this carries. */
+  @HostBinding('class.empty') get onlyLead(): boolean {
+    return !!this.art && !this.pieces.length && this.extra === 0 && (this.operations.length + (this.art.rune ? 1 : 0)) <= 1
+      && txLeadOf(this.art) !== null;
+  }
   /** Changes when the transaction confirms or is replaced. */
   @Input() revision: string | null = null;
+  /** The decoded art, or null while reading or when there is none. */
+  @Output() loaded = new EventEmitter<TxArt | null>();
 
   art: TxArt | null = null;
   mint: NamedMint | null = null;
@@ -43,13 +51,17 @@ export class TxArtComponent implements OnChanges, OnDestroy {
     if (key === this.readKey) {return;}
     this.readKey = key;
     this.sub?.unsubscribe();
+    const hadArt = !!this.art;
     this.art = null;
     this.mint = null;
     this.failed.clear();
+    // Deferred: the page reads this in the same check that ran ngOnChanges.
+    if (hadArt) {void Promise.resolve().then(() => this.loaded.emit(null));}
     if (!this.txid || !this.service.available) {return;}
     this.sub = this.service.tx$(this.txid).pipe(
       switchMap(art => {
         this.art = art && (art.inscriptions.length || art.rune) ? art : null;
+        this.loaded.emit(this.art);
         this.cd.markForCheck();
         const id = art?.rune?.mint;
         return id ? this.service.namedMints$([{ id, count: 1 }]) : of([] as NamedMint[]);
@@ -76,6 +88,10 @@ export class TxArtComponent implements OnChanges, OnDestroy {
 
   get extra(): number {
     return Math.max(0, (this.art?.inscriptions.length || 0) - 12);
+  }
+
+  short(name: string | null | undefined): string {
+    return name ? shortRuneName(name) : '';
   }
 
   src(id: string): string {

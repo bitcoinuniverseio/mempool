@@ -70,8 +70,9 @@
         *ngIf="tx && !isLoadingTx"
         [tx]="tx"
         [chainTipHeight]="latestBlock?.height"
+        [art]="txArt"
       ></app-universe-tx-explainer>
-      <app-tx-art *ngIf="txId" [txid]="txId" [revision]="tx?.status?.block_hash || (tx?.status?.confirmed ? 'confirmed' : 'unconfirmed')"></app-tx-art>
+      <app-tx-art *ngIf="txId" (loaded)="txArt = $event" [txid]="txId" [revision]="tx?.status?.block_hash || (tx?.status?.confirmed ? 'confirmed' : 'unconfirmed')"></app-tx-art>
     </div>
     <app-transaction-details
       [network]="network"

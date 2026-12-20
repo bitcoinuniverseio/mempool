@@ -119,7 +119,7 @@ import { AsmStylerPipe } from '@app/shared/pipes/asm-styler/asm-styler.pipe';
     TrackAddressComponent,
     HomeFeaturesComponent,
     NgxEchartsModule.forRoot({
-      echarts: () => import('@app/graphs/echarts').then(m => m.echarts),
+      echarts: () => import('@app/graphs/echarts').then(m => m.fittedEcharts),
     })
   ],
   exports: [

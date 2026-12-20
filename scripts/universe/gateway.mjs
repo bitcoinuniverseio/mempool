@@ -43,9 +43,10 @@ import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { artRouteFor, createArtService } from './art-service.mjs';
+import { rewriteShareMeta, shareMetaFor } from './share-meta.mjs';
 
 const HOST = process.env.UNIVERSE_GATEWAY_HOST || '127.0.0.1';
 const PORT = Number(process.env.UNIVERSE_GATEWAY_PORT || 8099);
@@ -472,6 +473,8 @@ const HUB_STALE_MS = 6 * 60 * 60_000;
 const HUB_CACHE_MAX = 400;
 const HUB_BODY_MAX = 4 * 1024 * 1024;
 const hubCache = new Map();
+// Counts cache updates, so the saved copy is only rewritten when something changed.
+let hubChanges = 0;
 const hubInflight = new Map();
 // Reads visitors asked for recently, kept fresh in the background so the
 // next visitor never waits on a cold upstream. The home page's own reads are
@@ -513,6 +516,7 @@ function refreshHubData(route, now = Date.now) {
         if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX) {
           hubCache.delete(key);
           hubCache.set(key, entry);
+          hubChanges++;
           while (hubCache.size > HUB_CACHE_MAX) hubCache.delete(hubCache.keys().next().value);
         }
         return entry;
@@ -552,14 +556,74 @@ export async function warmHubData(now = Date.now) {
   }
 }
 
-/** Seeds the home page's reads and keeps every wanted read warm. */
-export function startHubWarm(now = Date.now) {
-  for (const path of HUB_HOME_PATHS) wantHubData({ upstream: HUB, path, hub: 'data' }, now);
+const HUB_SAVE_MAX_BYTES = 16 * 1024 * 1024;
+
+/**
+ * Saves the warm hub reads, so a restart (every deploy) serves the last copy
+ * at once instead of making the first visitors wait on cold upstreams.
+ */
+export function saveHubCache(file) {
+  if (!file) return 0;
+  const rows = [];
+  let bytes = 0;
+  for (const [path, want] of hubWanted) {
+    const hit = hubCache.get(path);
+    if (!hit || hit.status !== 200 || String(want.route.upstream) !== HUB.href) continue;
+    bytes += hit.body.length;
+    if (bytes > HUB_SAVE_MAX_BYTES) break;
+    rows.push({ path, type: hit.type, at: hit.at, askedAt: want.askedAt, freshMs: want.route.freshMs, staleMs: want.route.staleMs, body: hit.body.toString('base64') });
+  }
+  try {
+    writeFileSync(`${file}.tmp`, JSON.stringify({ v: 1, upstream: HUB.href, rows }));
+    renameSync(`${file}.tmp`, file);
+  } catch {
+    // Only a head start; the live cache is unaffected.
+  }
+  return rows.length;
+}
+
+/** Loads saved hub reads that are still inside their stale window; reads from another upstream are ignored. */
+export function loadHubCache(file, now = Date.now) {
+  if (!file) return 0;
+  let saved;
+  try {
+    saved = JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return 0;
+  }
+  if (!saved || saved.v !== 1 || saved.upstream !== HUB.href || !Array.isArray(saved.rows)) return 0;
+  let loaded = 0;
+  for (const row of saved.rows) {
+    if (typeof row?.path !== 'string' || !row.path.startsWith('/') || typeof row.body !== 'string' || !Number.isFinite(row.at)) continue;
+    const route = { upstream: HUB, path: row.path, hub: 'data', ...(Number.isFinite(row.freshMs) ? { freshMs: row.freshMs } : {}), ...(Number.isFinite(row.staleMs) ? { staleMs: row.staleMs } : {}) };
+    if (now() - row.at >= (route.staleMs ?? HUB_STALE_MS)) continue;
+    if (!hubCache.has(row.path)) {
+      hubCache.set(row.path, { status: 200, type: String(row.type || 'application/json; charset=utf-8'), body: Buffer.from(row.body, 'base64'), at: row.at });
+    }
+    hubWanted.set(row.path, { route, askedAt: Number.isFinite(row.askedAt) ? row.askedAt : now() });
+    loaded++;
+  }
+  return loaded;
+}
+
+/** Seeds the home page's reads and keeps every wanted read warm; with a file, survives restarts. */
+export function startHubWarm(now = Date.now, file = null) {
+  loadHubCache(file, now);
+  for (const path of HUB_HOME_PATHS) {
+    if (!hubWanted.has(path)) wantHubData({ upstream: HUB, path, hub: 'data' }, now);
+  }
   let running = false;
+  let savedAt = -1;
   const pass = () => {
     if (running) return;
     running = true;
-    warmHubData(now).finally(() => { running = false; });
+    warmHubData(now).finally(() => {
+      running = false;
+      if (hubChanges !== savedAt) {
+        savedAt = hubChanges;
+        saveHubCache(file);
+      }
+    });
   };
   pass();
   return setInterval(pass, HUB_WARM_EVERY_MS).unref();
@@ -1244,7 +1308,133 @@ function staticFile(pathname) {
   return candidate;
 }
 
-function serveFile(response, file, status = 200) {
+/*
+ * Link previews. Each page is served with its own title, description and
+ * picture (share-meta.mjs), so a shared link to a collection shows that
+ * collection's art instead of one picture for the whole site. Section and
+ * protocol cards ship with the build under resources/universe/share; the
+ * per-collection cards live in the state directory, because the collection
+ * list changes between releases (scripts/universe/share-cards.mjs makes both).
+ */
+const PUBLIC_ORIGIN = process.env.UNIVERSE_GATEWAY_PUBLIC_ORIGIN || 'https://explorer.bitcoinuniverse.io';
+const SHARE_DIR = process.env.UNIVERSE_GATEWAY_SHARE_DIR
+  || (process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'share') : null);
+const SHARE_CARD_PATH = /^\/share\/collection\/([A-Za-z0-9_.-]{1,80})\.jpg$/;
+const SHARE_CATALOG_PATH = '/collection-cache/catalog/ordinals';
+
+/** A card's URL path with a version from its file, so a re-rendered card is fetched again. */
+function versionedCard(file, urlPath) {
+  try {
+    const stats = statSync(file);
+    return stats.isFile() ? `${urlPath}?v=${Math.floor(stats.mtimeMs / 1000).toString(36)}` : null;
+  } catch {
+    return null;
+  }
+}
+
+let shareCatalog = { body: null, bySlug: null, count: null };
+function shareCollections() {
+  const hit = hubCache.get(SHARE_CATALOG_PATH);
+  if (!hit || hit.status !== 200 || !hit.body) return shareCatalog;
+  if (shareCatalog.body !== hit.body) {
+    try {
+      const rows = (JSON.parse(hit.body.toString('utf8'))?.data?.collections || []).filter((row) => row?.slug && row?.name);
+      const bySlug = new Map();
+      for (const row of rows) {
+        bySlug.set(row.slug, row);
+        if (!bySlug.has(row.slug.toLowerCase())) bySlug.set(row.slug.toLowerCase(), row);
+      }
+      shareCatalog = { body: hit.body, bySlug, count: rows.length };
+    } catch {
+      shareCatalog = { body: hit.body, bySlug: null, count: null };
+    }
+  }
+  return shareCatalog;
+}
+
+let shareProtocols = { mtimeMs: -1, names: {} };
+function shareProtocolName(id) {
+  const file = join(ROOT, 'resources', 'universe', 'share', 'protocols.json');
+  try {
+    const { mtimeMs } = statSync(file);
+    if (mtimeMs !== shareProtocols.mtimeMs) shareProtocols = { mtimeMs, names: JSON.parse(readFileSync(file, 'utf8')) || {} };
+  } catch {
+    return null;
+  }
+  const name = shareProtocols.names[id];
+  return typeof name === 'string' ? name : null;
+}
+
+export function shareContext() {
+  const { bySlug, count } = shareCollections();
+  return {
+    origin: PUBLIC_ORIGIN,
+    collectionCount: count,
+    collection(slug) {
+      const row = bySlug?.get(slug) || bySlug?.get(slug.toLowerCase());
+      return row ? {
+        slug: row.slug,
+        name: String(row.name),
+        items: Number(row.totalItems) || 0,
+        verified: !!row.verified,
+        description: typeof row.description === 'string' ? row.description : null,
+      } : null;
+    },
+    collectionCard(slug) {
+      if (!SHARE_DIR || !/^[A-Za-z0-9_.-]{1,80}$/.test(slug)) return null;
+      const row = bySlug?.get(slug) || bySlug?.get(slug.toLowerCase());
+      const name = row?.slug || slug;
+      return versionedCard(join(SHARE_DIR, 'collection', `${name}.jpg`), `/share/collection/${name}.jpg`);
+    },
+    sectionCard(name) {
+      return /^[a-z]{1,20}$/.test(name)
+        ? versionedCard(join(ROOT, 'resources', 'universe', 'share', `${name}.jpg`), `/resources/universe/share/${name}.jpg`)
+        : null;
+    },
+    protocolCard(id) {
+      const file = id.replace(/_/g, '-');
+      return /^[a-z0-9-]{1,40}$/.test(file)
+        ? versionedCard(join(ROOT, 'resources', 'universe', 'share', 'protocol', `${file}.jpg`), `/resources/universe/share/protocol/${file}.jpg`)
+        : null;
+    },
+    protocolName: shareProtocolName,
+  };
+}
+
+/** The document for a page, with that page's link preview written in. */
+function shareDocument(file, pathname) {
+  const html = readFileSync(file, 'utf8');
+  try {
+    return Buffer.from(rewriteShareMeta(html, shareMetaFor(pathname, shareContext())), 'utf8');
+  } catch {
+    return Buffer.from(html, 'utf8');
+  }
+}
+
+function serveShareCard(response, slug) {
+  const file = SHARE_DIR ? join(SHARE_DIR, 'collection', `${slug}.jpg`) : null;
+  let size = 0;
+  try {
+    const stats = file ? statSync(file) : null;
+    if (!stats?.isFile()) throw new Error('missing');
+    size = stats.size;
+  } catch {
+    response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' });
+    response.end('Not found');
+    return;
+  }
+  response.writeHead(200, withSecurityHeaders({
+    'content-type': 'image/jpeg',
+    'content-length': String(size),
+    'x-content-type-options': 'nosniff',
+    'cache-control': 'public, max-age=86400',
+  }, false));
+  const stream = createReadStream(file);
+  stream.on('error', () => response.destroy());
+  stream.pipe(response);
+}
+
+function serveFile(response, file, status = 200, pagePath = null) {
   const extension = extname(file).toLowerCase();
   const headers = {
     'content-type': CONTENT_TYPES.get(extension) || 'application/octet-stream',
@@ -1262,6 +1452,20 @@ function serveFile(response, file, status = 200) {
     return;
   }
   const isHtml = headers['content-type'].startsWith('text/html');
+  if (isHtml && pagePath !== null && file.endsWith(`${sep}index.html`)) {
+    let body;
+    try {
+      body = shareDocument(file, pagePath);
+    } catch {
+      response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      response.end('Not found');
+      return;
+    }
+    headers['content-length'] = String(body.length);
+    response.writeHead(status, withSecurityHeaders(headers, true, file));
+    response.end(body);
+    return;
+  }
   response.writeHead(
     status,
     withSecurityHeaders(headers, isHtml, isHtml ? file : undefined),
@@ -1404,9 +1608,15 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  const shareCard = SHARE_CARD_PATH.exec(pathname);
+  if (shareCard) {
+    serveShareCard(response, shareCard[1]);
+    return;
+  }
+
   const file = staticFile(pathname);
   if (file) {
-    serveFile(response, file);
+    serveFile(response, file, 200, pathname);
     return;
   }
 
@@ -1432,7 +1642,7 @@ const server = http.createServer((request, response) => {
   }
   const index = spaFallbackFor(pathname);
   if (existsSync(index)) {
-    serveFile(response, index);
+    serveFile(response, index, 200, pathname);
     return;
   }
   response.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
@@ -1640,5 +1850,5 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   // Opt out with UNIVERSE_GATEWAY_WARM_TIP=0, e.g. in tests that count upstream calls.
   if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
-  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm();
+  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
 }

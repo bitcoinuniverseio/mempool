@@ -15,9 +15,13 @@
     &.fee {
       stroke: url(#fee-gradient);
     }
+    // Outputs that carry no bitcoin (OP_RETURN data, runestones) read as a
+    // quiet dotted stub, not a solid bar that looks like a stray button.
     &.zerovalue {
-      stroke: url(#gradient0);
+      stroke: var(--u-text-muted);
+      stroke-dasharray: 0 8;
       stroke-linecap: round;
+      stroke-width: 5px !important;
     }
 
     &.highlight {

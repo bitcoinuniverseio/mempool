@@ -43,6 +43,9 @@ interface PulseViewModel {
  */
 import { ArtWallComponent } from '@app/universe/art/art-wall.component';
 
+/** Detector hints that say nothing beyond the protocol tag already shown. */
+const PROTOCOL_ONLY_HINTS = new Set(['Runestone', 'Alkanes', 'Inscription', 'Bitmap']);
+
 @Component({
   selector: 'app-universe-pulse',
   standalone: true,
@@ -130,7 +133,9 @@ export class PulseComponent implements OnInit, OnDestroy {
 
   actionSummary(event: PulseEvent): string {
     if (!event.actions?.length) {
-      return event.hint || $localize`:@@universe.pulse.holds-assets:Moves assets`;
+      // A hint that only names the protocol repeats the tag beside it.
+      const said = (event.hint || '').split(',').map((part) => part.trim()).filter((part) => part && !PROTOCOL_ONLY_HINTS.has(part));
+      return said.join(', ');
     }
     const types = [...new Set(event.actions.map((action) => action.actionType).filter(Boolean))];
     return types.join(', ');
@@ -159,6 +164,10 @@ export class PulseComponent implements OnInit, OnDestroy {
       case 'orphaned': return 'unavailable';
       default: return 'partial';
     }
+  }
+
+  logo(protocolId: string): { src: string; tile: 'light' | 'dark' } | null {
+    return PROTOCOL_LOGOS[protocolId] ?? null;
   }
 
   readySourceCount(sources: readonly SourceEntry[] | null): number {

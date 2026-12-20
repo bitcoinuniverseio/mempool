@@ -53,7 +53,8 @@
     <p class="about" *ngIf="view.detail?.description as about">{{ about }}</p>
 
     <div class="hub-head items-head">
-      <div class="hub-title-row"><h2>Items</h2><span class="hub-count" *ngIf="view.items?.length">{{ view.items?.length }}</span></div>
+      <div class="hub-title-row"><h2>Items</h2><span class="hub-count" *ngIf="view.items?.length">{{ itemsCount(view) }}</span></div>
+      <span class="items-sort" *ngIf="hasPrices(view.items)">Lowest price first</span>
     </div>
 
     <div class="item-grid" *ngIf="view.items?.length" role="list">

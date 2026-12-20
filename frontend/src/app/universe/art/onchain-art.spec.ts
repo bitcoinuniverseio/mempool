@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { artContentUrl, compactCount, mixImages, uniqueLabels } from './onchain-art.service';
+import { artContentUrl, compactCount, mixImages, shortRuneName, uniqueLabels } from './onchain-art.service';
 
 describe('on-chain art helpers', () => {
   it('serves inscription content from our own art route', () => {
@@ -29,5 +29,13 @@ describe('on-chain art helpers', () => {
   it('lists a bitmap inscribed twice only once', () => {
     const l = (id: string, label: string) => ({ id, label, protocol: 'bitmap' });
     expect(uniqueLabels([l('a', '1.bitmap'), l('b', '2.bitmap'), l('c', '1.bitmap')]).map(x => x.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('shortRuneName', () => {
+  it('keeps short names and shortens long ones from the middle', () => {
+    expect(shortRuneName('UNCOMMON•GOODS')).toBe('UNCOMMON•GOODS');
+    expect(shortRuneName('AAAAAAAAAAAAAAABDVZBWFUCQWK')).toBe('AAA…AABDVZBWFUCQWK');
+    expect([...shortRuneName('AAAAAAAAAAAAAAABDVZBWFUCQWK')].length).toBe(18);
   });
 });

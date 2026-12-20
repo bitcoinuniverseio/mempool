@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDeterministicTxExplanation } from './tx-explainer.component';
+import { buildDeterministicTxExplanation, txLeadOf } from './tx-explainer.component';
 
 const base = {
   txid: 'a'.repeat(64),
@@ -31,5 +31,31 @@ describe('buildDeterministicTxExplanation', () => {
     expect(exp.kind).toBe('reward');
     expect(exp.feeSats).toBeNull();
     expect(exp.headline).toBe('New coins: a block reward of 2 BTC.');
+  });
+});
+
+describe('txLeadOf', () => {
+  const img = { id: 'a'.repeat(64) + 'i0', type: 'image/webp', kind: 'image', size: 4058 } as any;
+
+  it('leads a rune etching with its name and links the rune', () => {
+    const lead = txLeadOf({ txid: 'a'.repeat(64), inscriptions: [img], rune: { kind: 'etch', name: 'ABC•DEF', symbol: '$', id: '980939:2' } });
+    expect(lead?.kicker).toBe('New rune');
+    expect(lead?.title).toBe('$ ABC•DEF');
+    expect(lead?.link).toEqual(['/rune', '980939:2']);
+  });
+
+  it('leads a token operation with verb, amount and ticker', () => {
+    const op = { id: 'b'.repeat(64) + 'i0', type: 'text/plain', kind: 'text', size: 60, protocol: 'brc20', op: 'transfer', tick: 'ordi', amt: '100' } as any;
+    const lead = txLeadOf({ txid: 'b'.repeat(64), inscriptions: [op], rune: null });
+    expect(lead?.kicker).toBe('BRC-20');
+    expect(lead?.title).toBe('Transfer 100 ordi');
+    expect(txLeadOf({ txid: 'b'.repeat(64), inscriptions: [{ ...op, amt: '1202854917.5' }], rune: null })?.title).toBe('Transfer 1,202,854,917.5 ordi');
+  });
+
+  it('leads a plain inscription with its kind, and a plain payment with nothing', () => {
+    expect(txLeadOf({ txid: 'c'.repeat(64), inscriptions: [img], rune: null })?.title).toBe('Image');
+    expect(txLeadOf({ txid: 'c'.repeat(64), inscriptions: [img, img], rune: null })?.kicker).toBe('2 inscriptions');
+    expect(txLeadOf({ txid: 'd'.repeat(64), inscriptions: [], rune: { kind: 'runestone' } })).toBeNull();
+    expect(txLeadOf(null)).toBeNull();
   });
 });

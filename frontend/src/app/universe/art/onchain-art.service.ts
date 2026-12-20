@@ -62,7 +62,7 @@ export interface TxInscription {
 export interface TxArt {
   readonly txid: string;
   readonly inscriptions: readonly TxInscription[];
-  readonly rune: { readonly kind: 'etch' | 'mint' | 'runestone'; readonly name?: string; readonly symbol?: string; readonly mint?: string } | null;
+  readonly rune: { readonly kind: 'etch' | 'mint' | 'runestone'; readonly name?: string; readonly symbol?: string; readonly mint?: string; readonly id?: string } | null;
 }
 
 /** A rune id joined to its market name, symbol and art when the hub knows it. */
@@ -73,6 +73,16 @@ export interface NamedMint extends ArtMint {
 }
 
 const READ_TIMEOUT_MS = 30_000;
+
+/**
+ * Long rune names (reserved names are 27 letters, mostly A) keep their start
+ * and their distinctive end: AAA…BDVZBWFUCQWK.
+ */
+export function shortRuneName(name: string, max = 18): string {
+  const letters = [...name];
+  if (letters.length <= max) {return name;}
+  return letters.slice(0, 3).join('') + '…' + letters.slice(-(max - 4)).join('');
+}
 
 /** Runes the market list leaves out but everyone knows by name. */
 const KNOWN_RUNES: Readonly<Record<string, { name: string; symbol: string }>> = {

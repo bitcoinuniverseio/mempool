@@ -15,7 +15,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
-import { contentOf, parseBlock, parseTransaction, runestoneOf, summarize, transactionSummary } from './onchain-art.mjs';
+import { contentOf, parseBlock, parseTransaction, reservedRuneName, runestoneOf, summarize, transactionSummary } from './onchain-art.mjs';
 
 const ART_PATH = /^\/api\/v1\/art\/(recent|block\/([0-9a-f]{64})|tx\/([0-9a-f]{64})|content\/([0-9a-f]{64})i(\d{1,5}))$/;
 const RECENT_BLOCKS = 24;
@@ -170,7 +170,8 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
         if (!txid) return null;
         const hex = await read(`/api/v1/tx/${txid}/hex`, 'text');
         const stone = runestoneOf(parseTransaction(Buffer.from(hex, 'hex')));
-        return stone?.kind === 'etch' && stone.name ? { name: stone.name, symbol: stone.symbol || null } : null;
+        if (stone?.kind !== 'etch') return null;
+        return { name: stone.name || reservedRuneName(match[1], match[2]), symbol: stone.symbol || null };
       })().catch(() => {
         // A failed read is forgotten so a later request can try again.
         runeNames.delete(id);
@@ -238,9 +239,41 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
     return refreshRecent();
   }
 
+  const txidLists = new Map();
+  /** A block's txids, kept for the last few blocks so etchings in one block cost one read. */
+  function blockTxids(hash) {
+    let pending = txidLists.get(hash);
+    if (!pending) {
+      pending = read(`/api/v1/block/${hash}/txids`).catch((error) => {
+        txidLists.delete(hash);
+        throw error;
+      });
+      txidLists.set(hash, pending);
+      while (txidLists.size > 32) txidLists.delete(txidLists.keys().next().value);
+    }
+    return pending;
+  }
+
   async function txSummary(txid) {
     const hex = await read(`/api/v1/tx/${txid}/hex`, 'text');
     const summary = transactionSummary(parseTransaction(Buffer.from(hex, 'hex')));
+    if (summary.rune?.kind === 'etch') {
+      // The rune id is the etching's block height and position; an etching
+      // that names no rune gets its reserved name from the same two numbers.
+      try {
+        const status = await read(`/api/v1/tx/${txid}/status`);
+        if (status?.confirmed && Number.isInteger(status.block_height) && /^[0-9a-f]{64}$/.test(status.block_hash || '')) {
+          const txids = await blockTxids(status.block_hash);
+          const index = Array.isArray(txids) ? txids.indexOf(txid) : -1;
+          if (index >= 0) {
+            summary.rune = { ...summary.rune, id: `${status.block_height}:${index}` };
+            if (!summary.rune.name) summary.rune.name = reservedRuneName(status.block_height, index);
+          }
+        }
+      } catch {
+        // The etching still shows without its id.
+      }
+    }
     if (summary.rune?.mint && !summary.rune.name) {
       const info = await runeInfo(summary.rune.mint);
       if (info) summary.rune = { ...summary.rune, name: info.name, symbol: info.symbol };
