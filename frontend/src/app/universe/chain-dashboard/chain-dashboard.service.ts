@@ -54,8 +54,8 @@ export function isNetworkNotOffered(failure: unknown): boolean {
 
 /** How often the page re-reads when no live event arrives first. */
 const POLL_MS = 15_000;
-/** Hard per-request ceiling so a stalled overlay read settles honestly instead of holding the page blank. */
-const REQUEST_TIMEOUT_MS = 15_000;
+/** Hard per-request ceiling so cold Zcash/Dogecoin reads complete while stalled overlay reads still settle honestly. */
+const REQUEST_TIMEOUT_MS = 25_000;
 
 /**
  * One data feed per chain, shared by every widget on the page. The
