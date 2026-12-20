@@ -65,6 +65,7 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
   receipt: TransferReceiptDocument | null = null;
   historicalSnapshot: TransferReceiptDocument | null = null;
   focusedVerdict: OutpointVerdictDocument | null = null;
+  missingFocusedVoutNotice: string | null = null;
   previousReceipt: TransferReceiptDocument | null = null;
   replayDiff: ReceiptReplayDiff | null = null;
   activeTarget: ReceiptTarget | null = null;
@@ -296,17 +297,9 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (doc) => {
           if (gen !== this.requestGeneration) {return;}
-          if (
-            doc.txid.toLowerCase() !== target.txid.toLowerCase() ||
-            doc.chain.toLowerCase() !== target.chain.toLowerCase()
-          ) {
-            this.handleTransportFailure(
-              gen,
-              target,
-              isRecheck,
-              null,
-              'Response identity did not match the requested transaction; foreign evidence was rejected.',
-            );
+          const childError = this.validateReceiptChildren(doc, target);
+          if (childError !== null) {
+            this.handleTransportFailure(gen, target, isRecheck, null, childError);
             return;
           }
           this.loading = false;
@@ -330,12 +323,18 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
             const matchedOut = doc.outputs.find(
               (o) =>
                 o.vout === target.vout &&
-                o.txid.toLowerCase() === target.txid.toLowerCase(),
+                o.txid.toLowerCase() === target.txid.toLowerCase() &&
+                o.outpoint.toLowerCase() === `${target.txid.toLowerCase()}:${target.vout}`,
             );
             this.focusedVerdict = matchedOut ?? null;
+            this.missingFocusedVoutNotice =
+              matchedOut || doc.outputs.length === 0
+                ? null
+                : `Requested output :${target.vout} was not present in this transaction's outputs.`;
             this.fetchDirectOutpointVerdict(gen, target);
           } else {
             this.focusedVerdict = null;
+            this.missingFocusedVoutNotice = null;
           }
           if (this.exportOpen) {
             this.refreshExportPreview();
@@ -366,12 +365,14 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
           if (
             verdict.txid.toLowerCase() !== target.txid.toLowerCase() ||
             verdict.vout !== target.vout ||
-            verdict.chain.toLowerCase() !== target.chain.toLowerCase()
+            verdict.chain.toLowerCase() !== target.chain.toLowerCase() ||
+            verdict.outpoint.toLowerCase() !== `${target.txid.toLowerCase()}:${target.vout}`
           ) {
             // Reject foreign outpoint verdict rather than mixing identities.
             return;
           }
           this.focusedVerdict = verdict;
+          this.missingFocusedVoutNotice = null;
         },
         error: () => {
           // Receipt output fallback (already identity-checked) remains in place when available.
@@ -416,6 +417,7 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
   private clearActionableState(preserveHistorical: boolean): void {
     this.receipt = null;
     this.focusedVerdict = null;
+    this.missingFocusedVoutNotice = null;
     this.invoiceResult = null;
     this.psbtResult = null;
     this.exportOpen = false;
@@ -440,12 +442,56 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     return `${target.chain.toLowerCase()}:${target.txid.toLowerCase()}:${target.vout === null ? '' : target.vout}`;
   }
 
+  private validateReceiptChildren(
+    doc: TransferReceiptDocument,
+    target: ReceiptTarget,
+  ): string | null {
+    if (
+      doc.txid.toLowerCase() !== target.txid.toLowerCase() ||
+      doc.chain.toLowerCase() !== target.chain.toLowerCase()
+    ) {
+      return 'Response identity did not match the requested transaction; foreign evidence was rejected.';
+    }
+    const seenVouts = new Set<number>();
+    const expectedTxid = target.txid.toLowerCase();
+    const expectedChain = target.chain.toLowerCase();
+    const expectedNetwork = doc.network.toLowerCase();
+    for (const out of doc.outputs) {
+      if (!Number.isSafeInteger(out.vout) || out.vout < 0 || seenVouts.has(out.vout)) {
+        return 'Receipt contained duplicate or invalid child output index; foreign evidence was rejected.';
+      }
+      seenVouts.add(out.vout);
+      if (
+        out.txid.toLowerCase() !== expectedTxid ||
+        out.chain.toLowerCase() !== expectedChain ||
+        out.network.toLowerCase() !== expectedNetwork ||
+        out.outpoint.toLowerCase() !== `${expectedTxid}:${out.vout}`
+      ) {
+        return 'Receipt contained a foreign child outpoint; foreign evidence was rejected before display.';
+      }
+      if (out.valueAtomic !== null && !/^\d+$/.test(out.valueAtomic)) {
+        return 'Receipt contained an invalid child output amount; evidence was rejected.';
+      }
+      if (
+        out.blockHash &&
+        doc.inclusion.blockHash &&
+        out.blockHash.toLowerCase() !== doc.inclusion.blockHash.toLowerCase()
+      ) {
+        return 'Receipt contained a child output from a conflicting block generation; evidence was rejected.';
+      }
+    }
+    return null;
+  }
+
   private sanitizeTransportError(err: unknown, status: number | null): string {
     if (err instanceof TimeoutError) {
       return 'Receipt lookup timed out while waiting for protocol authorities.';
     }
-    if (err instanceof Error && /does not match requested/i.test(err.message)) {
-      return 'Response identity did not match the requested transaction; foreign evidence was rejected.';
+    if (
+      err instanceof Error &&
+      /does not match (requested|parent|child|txid)|Duplicate child|Invalid (child|negative)|conflicts with parent/i.test(err.message)
+    ) {
+      return 'Response identity did not match the requested transaction or child output; foreign evidence was rejected.';
     }
     if (status === 503) {
       return 'Protocol receipt service is temporarily unavailable.';

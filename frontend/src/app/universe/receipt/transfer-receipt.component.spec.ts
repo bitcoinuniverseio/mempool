@@ -280,4 +280,26 @@ describe('TransferReceiptComponent identity binding, races, and recovery (§16.1
     expect(() => normalizeOutpointVerdict(rawVerdict, { txid: TX_A, vout: 2, chain: 'bitcoin' })).toThrow('vout');
     expect(() => normalizeOutpointVerdict(rawVerdict, { txid: TX_B, vout: 0, chain: 'bitcoin' })).toThrow('txid');
   });
+
+  it('rejects a receipt with valid parent txid but foreign child outpoint (:3) before display or export (§16.1 R10)', () => {
+    const { component, receiptImpl, verdictImpl } = createHarness();
+    const foreignChild = sampleVerdict(TX_A, 0);
+    foreignChild.outpoint = `${'b'.repeat(64)}:3`;
+    receiptImpl.mockImplementationOnce(() => of(sampleReceipt(TX_A, { outputs: [foreignChild] })));
+    component.queryInput = `${TX_A}:0`;
+    component.onSubmitLookup();
+    expect(component.receipt).toBeNull();
+    expect(component.focusedVerdict).toBeNull();
+    expect(component.exportJsonPreview).toBe('');
+    expect(component.transportError).toContain('foreign child outpoint');
+
+    // Valid receipt with only vout 0 when user requested :3 surfaces explicit missing-output notice
+    receiptImpl.mockImplementationOnce(() => of(sampleReceipt(TX_A, { outputs: [sampleVerdict(TX_A, 0)] })));
+    verdictImpl.mockImplementationOnce(() => throwError(() => ({ status: 404 })));
+    component.queryInput = `${TX_A}:3`;
+    component.onSubmitLookup();
+    expect(component.receipt?.txid).toBe(TX_A);
+    expect(component.focusedVerdict).toBeNull();
+    expect(component.missingFocusedVoutNotice).toContain(':3');
+  });
 });

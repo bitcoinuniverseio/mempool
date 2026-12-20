@@ -115,6 +115,10 @@
     </div>
   </section>
 
+  <div *ngIf="missingFocusedVoutNotice && receipt" class="alert-box" role="status">
+    <strong>Requested output not found:</strong> {{ missingFocusedVoutNotice }}
+  </div>
+
   <article *ngIf="receipt" class="receipt-card">
     <header class="receipt-summary-bar">
       <div>

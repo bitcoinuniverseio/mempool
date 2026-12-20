@@ -16,6 +16,35 @@ const VALID_VERDICTS = new Set<OutpointSafetyState>([
   'SAFE_BTC_SPEND',
 ]);
 
+const TXID_HEX_RE = /^[0-9a-fA-F]{64}$/;
+const OUTPOINT_STRICT_RE = /^([0-9a-fA-F]{64}):(\d+)$/;
+const NON_NEGATIVE_ATOMIC_RE = /^\d+$/;
+const HEX_SCRIPT_RE = /^[0-9a-fA-F]+$/;
+
+function parseStrictOutpoint(value: string): { txid: string; vout: number } | null {
+  const m = OUTPOINT_STRICT_RE.exec(value.trim());
+  if (!m) {return null;}
+  const vout = Number(m[2]);
+  if (!Number.isSafeInteger(vout) || vout < 0) {return null;}
+  return { txid: m[1].toLowerCase(), vout };
+}
+
+function assertValidAtomicValue(rawVal: unknown, label: string): string | null {
+  if (rawVal === undefined || rawVal === null || rawVal === '') {return null;}
+  const str = typeof rawVal === 'string' ? rawVal.trim() : typeof rawVal === 'number' && Number.isSafeInteger(rawVal) ? String(rawVal) : null;
+  if (!str || !NON_NEGATIVE_ATOMIC_RE.test(str)) {
+    throw new Error(`Malformed transfer receipt: invalid atomic amount for ${label}.`);
+  }
+  return str;
+}
+
+function assertValidScriptHex(rawScript: unknown, label: string): void {
+  if (rawScript === undefined || rawScript === null || rawScript === '') {return;}
+  if (typeof rawScript !== 'string' || !HEX_SCRIPT_RE.test(rawScript.trim())) {
+    throw new Error(`Malformed transfer receipt: invalid script hex for ${label}.`);
+  }
+}
+
 const VERDICT_RANK: Record<OutpointSafetyState, number> = {
   HOLD_CONFIRMED_ASSET: 4,
   HOLD_PENDING_STRUCTURAL_ENVELOPE: 3,
@@ -192,9 +221,18 @@ export function normalizeOutpointVerdict(
   const txid = asString(raw.txid);
   const vout = asNumber(raw.vout);
   const verdictRaw = asString(raw.verdict);
-  if (!txid || vout === null || !verdictRaw || !VALID_VERDICTS.has(verdictRaw as OutpointSafetyState)) {
-    throw new Error('Malformed outpoint verdict response: missing required txid, vout, or verdict.');
+  if (!txid || !TXID_HEX_RE.test(txid) || vout === null || vout < 0 || !Number.isSafeInteger(vout) || !verdictRaw || !VALID_VERDICTS.has(verdictRaw as OutpointSafetyState)) {
+    throw new Error('Malformed outpoint verdict response: missing or invalid txid, vout, or verdict.');
   }
+  const rawOutpoint = asString(raw.outpoint);
+  if (rawOutpoint) {
+    const parsedOutpoint = parseStrictOutpoint(rawOutpoint);
+    if (!parsedOutpoint || parsedOutpoint.txid !== txid.toLowerCase() || parsedOutpoint.vout !== vout) {
+      throw new Error('Outpoint verdict response outpoint does not match txid and vout identity.');
+    }
+  }
+  const validatedValue = assertValidAtomicValue(raw.valueAtomic ?? raw.valueSatsAtomic, `outpoint ${txid}:${vout}`);
+  assertValidScriptHex(raw.scriptPubKeyHex ?? raw.scriptPubKey ?? raw.scriptpubkey, `outpoint ${txid}:${vout}`);
   const verdict = normalizeVerdict(verdictRaw);
   const chain = asString(raw.chain) ?? 'bitcoin';
   const network = asString(raw.network) ?? 'mainnet';
@@ -238,7 +276,7 @@ export function normalizeOutpointVerdict(
     summary,
     negativeCompleteness,
     negativeCompletenessScope,
-    valueAtomic: asString(raw.valueAtomic) ?? asString(raw.valueSatsAtomic),
+    valueAtomic: validatedValue,
     address: asString(raw.address),
     confirmed: typeof raw.confirmed === 'boolean' ? raw.confirmed : null,
     confirmationsAtomic: asString(raw.confirmationsAtomic),
@@ -442,8 +480,8 @@ export function normalizeTransferReceipt(
   }
   const txid = asString(raw.txid);
   const inclusionRaw = isRecord(raw.inclusion) ? raw.inclusion : null;
-  if (!txid || !inclusionRaw || !Array.isArray(raw.outputs)) {
-    throw new Error('Malformed transfer receipt response: missing txid, inclusion, or outputs.');
+  if (!txid || !TXID_HEX_RE.test(txid) || !inclusionRaw || !Array.isArray(raw.outputs)) {
+    throw new Error('Malformed transfer receipt response: missing or invalid txid, inclusion, or outputs.');
   }
   const chain = asString(raw.chain) ?? 'bitcoin';
   const network = asString(raw.network) ?? 'mainnet';
@@ -516,11 +554,67 @@ export function normalizeTransferReceipt(
     })
     : [];
 
+  const seenOutputVouts = new Set<number>();
   const outputs: OutpointVerdictDocument[] = raw.outputs.map((rawOut, idx) => {
     if (!isRecord(rawOut)) {
       throw new Error(`Malformed transfer receipt output at index ${idx}.`);
     }
-    const vout = asNumber(rawOut.vout) ?? idx;
+    const rawOutpointStr = asString(rawOut.outpoint);
+    let parsedOutpoint: { txid: string; vout: number } | null = null;
+    if (rawOutpointStr !== null) {
+      parsedOutpoint = parseStrictOutpoint(rawOutpointStr);
+      if (!parsedOutpoint) {
+        throw new Error(`Malformed transfer receipt output outpoint at index ${idx}.`);
+      }
+      if (parsedOutpoint.txid !== txid.toLowerCase()) {
+        throw new Error('Child output outpoint does not match parent transaction identity.');
+      }
+    }
+    const explicitVout = rawOut.vout !== undefined && rawOut.vout !== null ? asNumber(rawOut.vout) : null;
+    if (rawOut.vout !== undefined && rawOut.vout !== null && (explicitVout === null || explicitVout < 0)) {
+      throw new Error(`Invalid child output vout at index ${idx}.`);
+    }
+    const vout = explicitVout ?? parsedOutpoint?.vout ?? idx;
+    if (!Number.isSafeInteger(vout) || vout < 0) {
+      throw new Error(`Invalid negative child output vout at index ${idx}.`);
+    }
+    if (parsedOutpoint && parsedOutpoint.vout !== vout) {
+      throw new Error('Child output outpoint index does not match child vout identity.');
+    }
+    if (seenOutputVouts.has(vout)) {
+      throw new Error(`Duplicate child output vout ${vout} in transfer receipt.`);
+    }
+    seenOutputVouts.add(vout);
+
+    const childTxid = asString(rawOut.txid);
+    if (childTxid && childTxid.toLowerCase() !== txid.toLowerCase()) {
+      throw new Error('Child output txid does not match parent transaction identity.');
+    }
+    const childChain = asString(rawOut.chain);
+    if (childChain && childChain.toLowerCase() !== chain.toLowerCase()) {
+      throw new Error('Child output chain does not match parent chain identity.');
+    }
+    const childNetwork = asString(rawOut.network);
+    if (childNetwork && childNetwork.toLowerCase() !== network.toLowerCase()) {
+      throw new Error('Child output network does not match parent network identity.');
+    }
+    const childBlockHash = asString(rawOut.blockHash);
+    if (childBlockHash && blockHash && childBlockHash.toLowerCase() !== blockHash.toLowerCase()) {
+      throw new Error('Child output blockHash conflicts with parent receipt checkpoint.');
+    }
+    const childBlockHeight = asString(rawOut.blockHeightAtomic);
+    if (childBlockHeight && blockHeightAtomic && childBlockHeight !== blockHeightAtomic) {
+      throw new Error('Child output blockHeight conflicts with parent receipt checkpoint.');
+    }
+    const childValueAtomic = assertValidAtomicValue(
+      rawOut.valueAtomic ?? rawOut.valueSatsAtomic,
+      `output ${vout}`,
+    );
+    assertValidScriptHex(
+      rawOut.scriptPubKeyHex ?? rawOut.scriptPubKey ?? rawOut.scriptpubkey,
+      `output ${vout}`,
+    );
+
     const outUnresolved = Array.isArray(rawOut.unresolvedAuthorities)
       ? normalizeUnresolvedAuthorities(rawOut.unresolvedAuthorities, tipHeightAtomic)
       : unresolvedAuthorities;
@@ -543,7 +637,7 @@ export function normalizeTransferReceipt(
       network,
       txid,
       vout,
-      outpoint: asString(rawOut.outpoint) ?? `${txid}:${vout}`,
+      outpoint: `${txid}:${vout}`,
       generatedAt,
       verdict,
       recommendedAction:
@@ -557,7 +651,7 @@ export function normalizeTransferReceipt(
       negativeCompletenessScope:
         asString(rawOut.negativeCompletenessScope) ??
         (coveredProtocolIds.length > 0 ? coveredProtocolIds.join(', ') : 'configured authorities'),
-      valueAtomic: asString(rawOut.valueAtomic) ?? asString(rawOut.valueSatsAtomic),
+      valueAtomic: childValueAtomic,
       address: asString(rawOut.address),
       confirmed: confirmedBool,
       confirmationsAtomic,
@@ -576,17 +670,44 @@ export function normalizeTransferReceipt(
         status: ev.status,
       })),
     };
-  });
+  }).sort((a, b) => a.vout - b.vout);
 
+  const seenInputVins = new Set<number>();
   const inputs: TransferReceiptDocument['inputs'] = Array.isArray(raw.inputs)
-    ? raw.inputs.filter(isRecord).map((inp, idx) => ({
-      vin: asNumber(inp.vin) ?? idx,
-      txid: asString(inp.txid),
-      vout: asNumber(inp.vout),
-      valueAtomic: asString(inp.valueAtomic) ?? asString(inp.valueSatsAtomic),
-      address: asString(inp.address),
-      attachments: normalizeAttachments(inp.attachments, inp.positions),
-    }))
+    ? raw.inputs.map((inp, idx) => {
+      if (!isRecord(inp)) {
+        throw new Error(`Malformed transfer receipt input at index ${idx}.`);
+      }
+      const explicitVin = inp.vin !== undefined && inp.vin !== null ? asNumber(inp.vin) : null;
+      if (inp.vin !== undefined && inp.vin !== null && (explicitVin === null || explicitVin < 0)) {
+        throw new Error(`Invalid child input vin at index ${idx}.`);
+      }
+      const vin = explicitVin ?? idx;
+      if (!Number.isSafeInteger(vin) || vin < 0 || seenInputVins.has(vin)) {
+        throw new Error(`Duplicate or invalid child input vin ${vin}.`);
+      }
+      seenInputVins.add(vin);
+      const inpTxid = asString(inp.txid);
+      if (inpTxid && !TXID_HEX_RE.test(inpTxid)) {
+        throw new Error(`Invalid child input txid at vin ${vin}.`);
+      }
+      const inpVout = inp.vout !== undefined && inp.vout !== null ? asNumber(inp.vout) : null;
+      if (inp.vout !== undefined && inp.vout !== null && (inpVout === null || inpVout < 0)) {
+        throw new Error(`Invalid child input vout at vin ${vin}.`);
+      }
+      const inpValue = assertValidAtomicValue(
+        inp.valueAtomic ?? inp.valueSatsAtomic,
+        `input ${vin}`,
+      );
+      return {
+        vin,
+        txid: inpTxid,
+        vout: inpVout,
+        valueAtomic: inpValue,
+        address: asString(inp.address),
+        attachments: normalizeAttachments(inp.attachments, inp.positions),
+      };
+    }).sort((a, b) => a.vin - b.vin)
     : [];
 
   let overallSafety: OutpointSafetyState;
@@ -618,7 +739,31 @@ export function normalizeTransferReceipt(
       : outputs[0]?.summary ?? recommendedActionFor(overallSafety));
 
   const perAssetReceipts: PerAssetFreshnessReceipt[] = Array.isArray(raw.perAssetReceipts)
-    ? (raw.perAssetReceipts as PerAssetFreshnessReceipt[])
+    ? raw.perAssetReceipts.map((item, idx) => {
+      if (!isRecord(item)) {
+        throw new Error(`Malformed perAssetReceipt at index ${idx}.`);
+      }
+      const itemTxid = asString(item.txid);
+      if (itemTxid && itemTxid.toLowerCase() !== txid.toLowerCase()) {
+        throw new Error('Child perAssetReceipt txid does not match parent transaction identity.');
+      }
+      const itemChain = asString(item.chain);
+      if (itemChain && itemChain.toLowerCase() !== chain.toLowerCase()) {
+        throw new Error('Child perAssetReceipt chain does not match parent chain identity.');
+      }
+      const itemNetwork = asString(item.network);
+      if (itemNetwork && itemNetwork.toLowerCase() !== network.toLowerCase()) {
+        throw new Error('Child perAssetReceipt network does not match parent network identity.');
+      }
+      const itemOutpoint = asString(item.outpoint);
+      if (itemOutpoint) {
+        const parsed = parseStrictOutpoint(itemOutpoint);
+        if (!parsed || parsed.txid !== txid.toLowerCase()) {
+          throw new Error('Child perAssetReceipt outpoint does not match parent transaction identity.');
+        }
+      }
+      return item as unknown as PerAssetFreshnessReceipt;
+    })
     : buildPerAssetReceipts({
       chain,
       network,

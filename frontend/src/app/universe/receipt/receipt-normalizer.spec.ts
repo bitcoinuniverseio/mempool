@@ -224,4 +224,56 @@ describe('receipt-normalizer', () => {
     expect(positive.outputs[1].verdict).toBe('SAFE_BTC_SPEND');
     expect(positive.overallSafety).toBe('HOLD_CONFIRMED_ASSET');
   });
+
+  it('rejects foreign child outpoints, duplicate/negative vouts, mismatched generations, invalid scripts/amounts, and sorts shuffled valid children (§16.1 R10)', () => {
+    const foreignTxid = 'b'.repeat(64);
+    // Exact Round 10 reproduction: parent 6fb976ab intact, outputs[0].outpoint = bbbb...bbbb:3
+    const withForeignChild = structuredClone(LIVE_RECEIPT_6FB976);
+    withForeignChild.outputs[0].outpoint = `${foreignTxid}:3`;
+    expect(() => normalizeTransferReceipt(withForeignChild)).toThrow(/parent transaction identity/);
+
+    // Mismatched vout index on same parent txid
+    const withWrongIndex = structuredClone(LIVE_RECEIPT_6FB976);
+    withWrongIndex.outputs[0].outpoint = `${LIVE_RECEIPT_6FB976.txid}:3`;
+    expect(() => normalizeTransferReceipt(withWrongIndex)).toThrow(/child vout identity/);
+
+    // Duplicate vout
+    const withDupVout = structuredClone(LIVE_RECEIPT_6FB976);
+    withDupVout.outputs.push(structuredClone(LIVE_RECEIPT_6FB976.outputs[0]));
+    expect(() => normalizeTransferReceipt(withDupVout)).toThrow(/Duplicate child output vout/);
+
+    // Negative vout
+    const withNegVout = structuredClone(LIVE_RECEIPT_6FB976);
+    withNegVout.outputs[0].vout = -1;
+    withNegVout.outputs[0].outpoint = undefined as unknown as string;
+    expect(() => normalizeTransferReceipt(withNegVout)).toThrow(/Invalid child output vout/);
+
+    // Conflicting child blockHash (mixed generation)
+    const withMixedGen = structuredClone(LIVE_RECEIPT_6FB976) as Record<string, unknown>;
+    (withMixedGen.outputs as Record<string, unknown>[])[0] = {
+      ...LIVE_RECEIPT_6FB976.outputs[0],
+      blockHash: 'f'.repeat(64),
+    };
+    expect(() => normalizeTransferReceipt(withMixedGen)).toThrow(/conflicts with parent receipt checkpoint/);
+
+    // Invalid amount & invalid script hex
+    const withBadAmount = structuredClone(LIVE_RECEIPT_6FB976);
+    withBadAmount.outputs[0].valueSatsAtomic = '-100';
+    expect(() => normalizeTransferReceipt(withBadAmount)).toThrow(/invalid atomic amount/);
+
+    const withBadScript = structuredClone(LIVE_RECEIPT_6FB976);
+    withBadScript.outputs[0].scriptPubKeyHex = 'not-hex!';
+    expect(() => normalizeTransferReceipt(withBadScript)).toThrow(/invalid script hex/);
+
+    // Shuffled valid children (vout 2 before vout 0) sort deterministically by ascending vout
+    const shuffled = structuredClone(LIVE_RECEIPT_6FB976);
+    shuffled.outputs = [
+      { ...LIVE_RECEIPT_6FB976.outputs[0], vout: 2, outpoint: `${LIVE_RECEIPT_6FB976.txid}:2`, valueSatsAtomic: '1200' },
+      { ...LIVE_RECEIPT_6FB976.outputs[0], vout: 0, outpoint: `${LIVE_RECEIPT_6FB976.txid}:0`, valueSatsAtomic: '9678' },
+    ];
+    const normalized = normalizeTransferReceipt(shuffled);
+    expect(normalized.outputs.map((o) => o.vout)).toEqual([0, 2]);
+    expect(normalized.outputs[0].valueAtomic).toBe('9678');
+    expect(normalized.outputs[1].valueAtomic).toBe('1200');
+  });
 });
