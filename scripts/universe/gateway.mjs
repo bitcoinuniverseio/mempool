@@ -46,6 +46,7 @@ import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { artRouteFor, createArtService } from './art-service.mjs';
+import { rewriteShareMeta, shareMetaFor } from './share-meta.mjs';
 
 const HOST = process.env.UNIVERSE_GATEWAY_HOST || '127.0.0.1';
 const PORT = Number(process.env.UNIVERSE_GATEWAY_PORT || 8099);
@@ -1307,7 +1308,133 @@ function staticFile(pathname) {
   return candidate;
 }
 
-function serveFile(response, file, status = 200) {
+/*
+ * Link previews. Each page is served with its own title, description and
+ * picture (share-meta.mjs), so a shared link to a collection shows that
+ * collection's art instead of one picture for the whole site. Section and
+ * protocol cards ship with the build under resources/universe/share; the
+ * per-collection cards live in the state directory, because the collection
+ * list changes between releases (scripts/universe/share-cards.mjs makes both).
+ */
+const PUBLIC_ORIGIN = process.env.UNIVERSE_GATEWAY_PUBLIC_ORIGIN || 'https://explorer.bitcoinuniverse.io';
+const SHARE_DIR = process.env.UNIVERSE_GATEWAY_SHARE_DIR
+  || (process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'share') : null);
+const SHARE_CARD_PATH = /^\/share\/collection\/([A-Za-z0-9_.-]{1,80})\.jpg$/;
+const SHARE_CATALOG_PATH = '/collection-cache/catalog/ordinals';
+
+/** A card's URL path with a version from its file, so a re-rendered card is fetched again. */
+function versionedCard(file, urlPath) {
+  try {
+    const stats = statSync(file);
+    return stats.isFile() ? `${urlPath}?v=${Math.floor(stats.mtimeMs / 1000).toString(36)}` : null;
+  } catch {
+    return null;
+  }
+}
+
+let shareCatalog = { body: null, bySlug: null, count: null };
+function shareCollections() {
+  const hit = hubCache.get(SHARE_CATALOG_PATH);
+  if (!hit || hit.status !== 200 || !hit.body) return shareCatalog;
+  if (shareCatalog.body !== hit.body) {
+    try {
+      const rows = (JSON.parse(hit.body.toString('utf8'))?.data?.collections || []).filter((row) => row?.slug && row?.name);
+      const bySlug = new Map();
+      for (const row of rows) {
+        bySlug.set(row.slug, row);
+        if (!bySlug.has(row.slug.toLowerCase())) bySlug.set(row.slug.toLowerCase(), row);
+      }
+      shareCatalog = { body: hit.body, bySlug, count: rows.length };
+    } catch {
+      shareCatalog = { body: hit.body, bySlug: null, count: null };
+    }
+  }
+  return shareCatalog;
+}
+
+let shareProtocols = { mtimeMs: -1, names: {} };
+function shareProtocolName(id) {
+  const file = join(ROOT, 'resources', 'universe', 'share', 'protocols.json');
+  try {
+    const { mtimeMs } = statSync(file);
+    if (mtimeMs !== shareProtocols.mtimeMs) shareProtocols = { mtimeMs, names: JSON.parse(readFileSync(file, 'utf8')) || {} };
+  } catch {
+    return null;
+  }
+  const name = shareProtocols.names[id];
+  return typeof name === 'string' ? name : null;
+}
+
+export function shareContext() {
+  const { bySlug, count } = shareCollections();
+  return {
+    origin: PUBLIC_ORIGIN,
+    collectionCount: count,
+    collection(slug) {
+      const row = bySlug?.get(slug) || bySlug?.get(slug.toLowerCase());
+      return row ? {
+        slug: row.slug,
+        name: String(row.name),
+        items: Number(row.totalItems) || 0,
+        verified: !!row.verified,
+        description: typeof row.description === 'string' ? row.description : null,
+      } : null;
+    },
+    collectionCard(slug) {
+      if (!SHARE_DIR || !/^[A-Za-z0-9_.-]{1,80}$/.test(slug)) return null;
+      const row = bySlug?.get(slug) || bySlug?.get(slug.toLowerCase());
+      const name = row?.slug || slug;
+      return versionedCard(join(SHARE_DIR, 'collection', `${name}.jpg`), `/share/collection/${name}.jpg`);
+    },
+    sectionCard(name) {
+      return /^[a-z]{1,20}$/.test(name)
+        ? versionedCard(join(ROOT, 'resources', 'universe', 'share', `${name}.jpg`), `/resources/universe/share/${name}.jpg`)
+        : null;
+    },
+    protocolCard(id) {
+      const file = id.replace(/_/g, '-');
+      return /^[a-z0-9-]{1,40}$/.test(file)
+        ? versionedCard(join(ROOT, 'resources', 'universe', 'share', 'protocol', `${file}.jpg`), `/resources/universe/share/protocol/${file}.jpg`)
+        : null;
+    },
+    protocolName: shareProtocolName,
+  };
+}
+
+/** The document for a page, with that page's link preview written in. */
+function shareDocument(file, pathname) {
+  const html = readFileSync(file, 'utf8');
+  try {
+    return Buffer.from(rewriteShareMeta(html, shareMetaFor(pathname, shareContext())), 'utf8');
+  } catch {
+    return Buffer.from(html, 'utf8');
+  }
+}
+
+function serveShareCard(response, slug) {
+  const file = SHARE_DIR ? join(SHARE_DIR, 'collection', `${slug}.jpg`) : null;
+  let size = 0;
+  try {
+    const stats = file ? statSync(file) : null;
+    if (!stats?.isFile()) throw new Error('missing');
+    size = stats.size;
+  } catch {
+    response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' });
+    response.end('Not found');
+    return;
+  }
+  response.writeHead(200, withSecurityHeaders({
+    'content-type': 'image/jpeg',
+    'content-length': String(size),
+    'x-content-type-options': 'nosniff',
+    'cache-control': 'public, max-age=86400',
+  }, false));
+  const stream = createReadStream(file);
+  stream.on('error', () => response.destroy());
+  stream.pipe(response);
+}
+
+function serveFile(response, file, status = 200, pagePath = null) {
   const extension = extname(file).toLowerCase();
   const headers = {
     'content-type': CONTENT_TYPES.get(extension) || 'application/octet-stream',
@@ -1325,6 +1452,20 @@ function serveFile(response, file, status = 200) {
     return;
   }
   const isHtml = headers['content-type'].startsWith('text/html');
+  if (isHtml && pagePath !== null && file.endsWith(`${sep}index.html`)) {
+    let body;
+    try {
+      body = shareDocument(file, pagePath);
+    } catch {
+      response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      response.end('Not found');
+      return;
+    }
+    headers['content-length'] = String(body.length);
+    response.writeHead(status, withSecurityHeaders(headers, true, file));
+    response.end(body);
+    return;
+  }
   response.writeHead(
     status,
     withSecurityHeaders(headers, isHtml, isHtml ? file : undefined),
@@ -1467,9 +1608,15 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  const shareCard = SHARE_CARD_PATH.exec(pathname);
+  if (shareCard) {
+    serveShareCard(response, shareCard[1]);
+    return;
+  }
+
   const file = staticFile(pathname);
   if (file) {
-    serveFile(response, file);
+    serveFile(response, file, 200, pathname);
     return;
   }
 
@@ -1495,7 +1642,7 @@ const server = http.createServer((request, response) => {
   }
   const index = spaFallbackFor(pathname);
   if (existsSync(index)) {
-    serveFile(response, index);
+    serveFile(response, index, 200, pathname);
     return;
   }
   response.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
