@@ -1,0 +1,43 @@
+<div class="hub-page" *ngIf="view$ | async as view">
+  <header class="hub-head">
+    <div class="hub-title-row">
+      <h1>Tokens</h1>
+      <span class="hub-count" *ngIf="view.total">{{ view.total }}</span>
+    </div>
+    <label class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" [value]="query$.value" (input)="setQuery($any($event.target).value)" placeholder="Find a token"
+        aria-label="Find a token" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button *ngIf="query$.value" type="button" class="clear" (click)="setQuery('')" aria-label="Clear">×</button>
+    </label>
+  </header>
+
+  <div class="chips tabs" role="tablist" aria-label="Token type">
+    <button *ngFor="let t of tabs" type="button" role="tab" class="chip" [class.active]="t.kind === view.kind"
+      [attr.aria-selected]="t.kind === view.kind" (click)="select(t.kind)">
+      <img [src]="t.logo" alt="" width="20" height="20">{{ t.label }}
+    </button>
+  </div>
+
+  <div class="t-list wide" *ngIf="view.state === 'ready'" role="tabpanel">
+    <app-token-row *ngFor="let token of view.rows | slice:0:shown; let i = index; trackBy: trackToken" [token]="token" [rank]="i + 1"></app-token-row>
+  </div>
+  <div class="more-row" *ngIf="view.state === 'ready' && view.rows.length > shown">
+    <button type="button" class="btn-hub ghost" (click)="showMore()">Show more <span class="more-left">{{ view.rows.length - shown }}</span></button>
+  </div>
+
+  <div class="t-list wide" *ngIf="view.state === 'loading'" aria-hidden="true">
+    <span *ngFor="let s of skeleton" class="skel" style="height:72px"></span>
+  </div>
+
+  <div class="hub-state" *ngIf="view.state === 'empty'">
+    <span class="state-ic" aria-hidden="true">🔍</span>
+    <p>No token matches “{{ query$.value }}”.</p>
+    <button type="button" class="btn-hub ghost" (click)="setQuery('')">Show all</button>
+  </div>
+
+  <div class="hub-state" *ngIf="view.state === 'error'" role="alert">
+    <p>Tokens are not loading right now.</p>
+    <button type="button" class="btn-hub" (click)="retry(view.kind)">Try again</button>
+  </div>
+</div>

@@ -56,6 +56,7 @@ import { RouterModule } from '@angular/router';
 import { CapAddressPipe } from '@app/shared/pipes/cap-address-pipe/cap-address-pipe';
 import { StartComponent } from '@components/start/start.component';
 import { HomeHeroComponent } from '@app/universe/home-hero/home-hero.component';
+import { UniverseShowcaseComponent } from '@app/universe/hub/universe-showcase.component';
 import { TransactionsListComponent } from '@components/transactions-list/transactions-list.component';
 import { BlockOverviewGraphComponent } from '@components/block-overview-graph/block-overview-graph.component';
 import { BlockOverviewTooltipComponent } from '@components/block-overview-tooltip/block-overview-tooltip.component';
@@ -267,6 +268,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
   ],
   imports: [
     HomeHeroComponent,
+    UniverseShowcaseComponent,
     RelativeUrlPipe,
     CommonModule,
     RouterModule,

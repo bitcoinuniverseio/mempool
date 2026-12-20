@@ -106,38 +106,66 @@
     }
   }
 
+  // A gallery of marks: each protocol is recognised by its logo first, its
+  // name second and its live state as one dot.
   .protocol-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 0.6rem;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 0.75rem;
     list-style: none;
     margin: 0;
     padding: 0;
+
+    @media (max-width: 575.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
   }
 
   .protocol-tile {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.7rem;
     height: 100%;
-    padding: 0.75rem 0.9rem;
+    padding: 1.25rem 0.75rem 1rem;
     border: 1px solid var(--u-border);
-    border-radius: 0.75rem;
+    border-radius: 1.1rem;
     background: var(--u-surface-raised);
     color: var(--u-text-primary);
+    text-align: center;
     text-decoration: none;
-    transition: border-color 160ms ease, transform 160ms ease;
+    transition: border-color 160ms ease, transform 200ms cubic-bezier(.22,.61,.36,1), box-shadow 200ms ease;
+
+    // The logo, blurred, tints the card behind it.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -30% -30% 40%;
+      z-index: -1;
+      background-image: var(--tile-glow, none);
+      background-size: cover;
+      background-position: center;
+      filter: blur(28px) saturate(1.4);
+      opacity: 0.22;
+      transition: opacity 200ms ease;
+    }
 
     &:hover, &:focus-visible {
-      border-color: var(--u-border-strong);
-      transform: translateY(-1px);
+      border-color: var(--u-brand-border, var(--u-border-strong));
+      box-shadow: var(--u-shadow-md);
+      transform: translateY(-3px);
       text-decoration: none;
+      color: var(--u-text-primary);
+      &::before { opacity: 0.4; }
+      .tile-mark { transform: scale(1.06); }
     }
 
     // Nothing can answer for it yet: keep it reachable, but quieter.
     &.is-soon {
       background: transparent;
       border-style: dashed;
+      &::before { opacity: 0; }
       .tile-mark { filter: grayscale(1); opacity: 0.6; }
       .tile-name { color: var(--u-text-secondary); }
     }
@@ -148,51 +176,37 @@
     display: inline-grid;
     place-items: center;
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
     overflow: hidden;
-    font-size: 0.8rem;
-    font-weight: 750;
+    font-size: 1.2rem;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    transition: transform 200ms cubic-bezier(.22,.61,.36,1);
 
-    img { width: 30px; height: 30px; object-fit: contain; }
+    img { width: 52px; height: 52px; object-fit: contain; border-radius: 10px; }
 
     &.tile-dark { background: #111; }
-    &.tile-light { background: #fff; box-shadow: inset 0 0 0 1px var(--u-border); }
+    &.tile-light { background: #fff; box-shadow: inset 0 0 0 1px var(--u-border), 0 8px 20px rgba(0, 0, 0, 0.12); }
     &.monogram {
       color: var(--u-brand);
       background: color-mix(in srgb, var(--u-brand) 12%, transparent);
     }
   }
 
-  // Phones: two logo-first cards per row, so the whole directory reads in
-  // half the scroll and each protocol is recognised by its mark.
-  @media (max-width: 575.98px) {
-    .protocol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
-    .protocol-tile {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.6rem;
-      padding: 0.8rem;
-    }
-    .tile-mark {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      img { width: 36px; height: 36px; }
-    }
-    .tile-body { width: 100%; }
-  }
-
   .tile-body {
     display: flex;
     flex-direction: column;
+    align-items: center;
     min-width: 0;
-    gap: 0.15rem;
+    width: 100%;
+    gap: 0.2rem;
   }
 
   .tile-name {
-    font-weight: 600;
+    max-width: 100%;
+    font-weight: 750;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -205,7 +219,7 @@
     font-size: 0.78rem;
     color: var(--u-text-secondary);
 
-    &.chip-live .dot { background: var(--live); }
+    &.chip-live .dot { background: var(--live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 22%, transparent); }
     &.chip-partial .dot { background: var(--partial); }
     &.chip-blocked .dot { background: var(--blocked); }
     &.chip-unknown .dot, &.chip-disabled .dot { background: var(--u-text-secondary); opacity: .55; }
@@ -214,28 +228,29 @@
   .no-protocols { color: var(--u-text-secondary); }
 
   .loading-skeleton {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 0.75rem;
     margin-top: 1rem;
 
+    @media (max-width: 575.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
     .skeleton-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.75rem 0.25rem;
-      border-bottom: 1px solid var(--box-bg);
+      height: 148px;
+      border-radius: 1.1rem;
+      background: var(--skeleton-bg, var(--u-skeleton));
+      animation: dir-pulse 1.4s ease-in-out infinite;
 
-      .skeleton-loader {
-        height: 1rem;
-        border-radius: 0.25rem;
-        background-color: var(--skeleton-bg);
-
-        &:first-child {
-          width: 40%;
-        }
-
-        &:last-child {
-          width: 25%;
-        }
-      }
+      .skeleton-loader { display: none; }
     }
   }
+}
+
+@keyframes dir-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .protocol-directory .loading-skeleton .skeleton-row { animation: none; }
 }

@@ -1109,6 +1109,21 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
         data: { networks: ['bitcoin'] },
       },
       {
+        path: 'collections',
+        loadComponent: () => import('@app/universe/hub/pages/collections-page.component').then(m => m.CollectionsPageComponent),
+        data: { networks: ['bitcoin'] },
+      },
+      {
+        path: 'collection/:slug',
+        loadComponent: () => import('@app/universe/hub/pages/collection-page.component').then(m => m.CollectionPageComponent),
+        data: { networks: ['bitcoin'] },
+      },
+      {
+        path: 'tokens',
+        loadComponent: () => import('@app/universe/hub/pages/tokens-page.component').then(m => m.TokensPageComponent),
+        data: { networks: ['bitcoin'] },
+      },
+      {
         path: 'inscription/:reference',
         loadComponent: () => import('@app/universe/inscription/inscription.component').then(m => m.InscriptionComponent),
         data: { networkSpecific: true, networks: ['bitcoin'] },

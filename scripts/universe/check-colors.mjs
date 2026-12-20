@@ -124,6 +124,15 @@ const ALLOWLIST = [
     owner: 'Universe Explorer frontend',
   },
   {
+    paths: ['frontend/src/app/universe/hub/'],
+    reason:
+      'Collections, tokens and protocols showcase. Artwork sits on stages that stay ' +
+      'dark in every theme so collection art and logos read the same everywhere; text ' +
+      'on those stages is white or near-white over a dark scrim. The verified badge ' +
+      'keeps the blue people recognise.',
+    owner: 'Universe Explorer collections and tokens',
+  },
+  {
     paths: ['frontend/src/app/components/start/start.component.scss'],
     reason:
       'The firework spray shown when the chain reaches a named event height. Pure ' +

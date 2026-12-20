@@ -1,0 +1,5 @@
+@use './hub';
+
+:host { display: block; }
+
+.ps { margin: var(--u-space-5) 0 var(--u-space-6); }
