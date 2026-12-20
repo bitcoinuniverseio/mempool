@@ -438,3 +438,14 @@ details.agents {
   .btn-dl { height: 36px; padding: 0 0.6rem; }
   .result-head .btn-dl:first-of-type { margin-left: auto; }
 }
+
+// Phones: the default four columns fit the card instead of cutting the time
+// to "2026-" at the edge. Wider result sets still scroll sideways.
+@media (max-width: 575.98px) {
+  .result-table {
+    th, td { padding-inline: 0.4rem; }
+    th:first-child, td:first-child { padding-left: 0; }
+    th:last-child, td:last-child { padding-right: 0; }
+    td.mono { font-size: 0.8rem; }
+  }
+}

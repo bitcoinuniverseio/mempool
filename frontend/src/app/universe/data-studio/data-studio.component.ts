@@ -270,7 +270,9 @@ export class DataStudioComponent implements OnInit, OnDestroy {
       return new Date(cell * 1000).toISOString().slice(0, 16).replace('T', ' ');
     }
     if (typeof cell === 'string' && cell.length > 24 && this.isHashLike(cell)) {
-      return cell.slice(0, 10) + '…' + cell.slice(-8);
+      // Block hashes open with a run of zeros, so a long head shows nothing
+      // that tells two rows apart; the tail is what differs.
+      return cell.slice(0, 6) + '…' + cell.slice(-8);
     }
     return String(cell);
   }

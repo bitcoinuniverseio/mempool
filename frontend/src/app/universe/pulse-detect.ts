@@ -10,7 +10,9 @@
  * - Ordinals: a witness item that carries the inscription envelope
  *   OP_FALSE OP_IF "ord".
  * - BRC-20, TAP and Bitmap: an inscription whose body names that protocol.
- * - OP_RETURN: any other data carrier output.
+ *
+ * A plain OP_RETURN output is not reported: it is not a protocol by itself,
+ * and the registry's `op_return` id names OP-20, which these bytes do not prove.
  */
 
 export interface BaseTransactionLike {
@@ -27,7 +29,6 @@ export interface DetectedProtocols {
 }
 
 const RUNESTONE_PREFIX = '6a5d';
-const OP_RETURN_PREFIX = '6a';
 const INSCRIPTION_ENVELOPE = '0063036f7264';
 /** Bytes of an inscription body read for a protocol name; enough for any JSON header. */
 const BODY_PEEK_BYTES = 1024;
@@ -36,20 +37,12 @@ export function detectProtocols(tx: BaseTransactionLike | null | undefined): Det
   const ids = new Set<string>();
   const hints: string[] = [];
 
-  let dataCarrier = false;
   for (const output of tx?.vout ?? []) {
-    const script = (output?.scriptpubkey ?? '').toLowerCase();
-    if (script.startsWith(RUNESTONE_PREFIX)) {
+    if ((output?.scriptpubkey ?? '').toLowerCase().startsWith(RUNESTONE_PREFIX)) {
       ids.add('runes');
-    } else if (script.startsWith(OP_RETURN_PREFIX)) {
-      dataCarrier = true;
+      hints.push('Runestone');
+      break;
     }
-  }
-  if (ids.has('runes')) {
-    hints.push('Runestone');
-  } else if (dataCarrier) {
-    ids.add('op_return');
-    hints.push('Data output');
   }
 
   for (const input of tx?.vin ?? []) {

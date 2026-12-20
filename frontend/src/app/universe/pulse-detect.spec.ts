@@ -26,8 +26,8 @@ describe('detectProtocols', () => {
     expect(result).toEqual({ protocolIds: ['runes'], hint: 'Runestone' });
   });
 
-  it('reports any other data carrier as OP_RETURN', () => {
-    expect(detectProtocols({ vout: [{ scriptpubkey: '6a0b68656c6c6f' }] })).toEqual({ protocolIds: ['op_return'], hint: 'Data output' });
+  it('does not report a plain data output as a protocol', () => {
+    expect(detectProtocols({ vout: [{ scriptpubkey: '6a0b68656c6c6f' }] })).toEqual({ protocolIds: [], hint: '' });
   });
 
   it('reads an inscription envelope from the witness', () => {

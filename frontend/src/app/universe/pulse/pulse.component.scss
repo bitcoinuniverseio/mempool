@@ -261,9 +261,12 @@
 .protocol-tag {
   display: inline-block;
   margin-right: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--u-radius-pill);
+  background: var(--u-surface-inset);
   font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .event-action {
@@ -288,8 +291,9 @@
     grid-template-columns: 1fr max-content;
     grid-template-areas:
       'txid status'
-      'protocols protocols'
-      'action action';
+      'protocols action';
+    gap: 0.35rem 0.75rem;
+    padding: 0.6rem 0;
 
     .event-txid { grid-area: txid; }
     .universe-chip { grid-area: status; }
