@@ -2,9 +2,9 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-20T18:51:50Z
-DONE: Codex pushed and verified #207 at e240bb311. Section 16.1 records the foreign output failure, protected checks, authority probes and cross-app blockers.
-NEXT: Continue A-2 across five paths, 47 surfaces, 59 QA findings and every unresolved dependency. Repair trading independently of sync and verify cross-app navigation.
+UPDATED: 2026-12-20T19:45:50Z
+DONE: Codex pushed and verified #207 at e020c00a2. Section 16.1 records the address scan and transaction evidence, protected checks, authority probes and cross-app blockers.
+NEXT: Continue A-2 across six paths, 47 surfaces, 59 QA findings and every unresolved dependency. Repair trading independently of sync and verify cross-app navigation.
 BLOCKER: Protected checks, incomplete coverage, restore evidence, runner admission and owner approvals.
 REF: https://github.com/bitcoinuniverseio/mempool/tree/develop/prompts/tasks
 
@@ -1703,3 +1703,160 @@ Changed task snapshots follow. Carry every source step, acceptance check and rec
 * [stampdex 2026-12-18-xloop-stamp-api-503-trading-and-stamps-paused.md](https://github.com/bitcoinuniverseio/stampdex/blob/f2c277c3a73ad5d362c1757f5948909e4092aa22/prompts/tasks/2026-12-18-xloop-stamp-api-503-trading-and-stamps-paused.md)
 * [wallet 2026-12-09-universe-wallet-watch-only-accounts-and-offline-signing.md](https://github.com/bitcoinuniverseio/wallet/blob/11f39732ab8b1d0ccd2982fdae8a8bebe589c74b/prompts/tasks/2026-12-09-universe-wallet-watch-only-accounts-and-offline-signing.md)
 * [zerdinals-and-zrunes 2026-12-18-zordinals-run-premium-design-pass-2.md](https://github.com/bitcoinuniverseio/zerdinals-and-zrunes/blob/02ef33039cfdf8195cb647f6a9bd55987f23c9d9/prompts/tasks/2026-12-18-zordinals-run-premium-design-pass-2.md)
+
+#### Round 11 update to 16.1, 20 December 2026 UTC
+
+This supersedes conflicting observations only. No runtime limit or scheduled tasks. Keep every preceding requirement, issue, pending proposal, competitive benchmark, owner, approval, recovery and release gate. Do not promote partial replay. Read the round 11 evidence and rechecked current rules, the archived review, 767 backlog and 296 proposal rows and 59 proposed QA findings. Reconcile again at launch and closure.
+
+##### Delivery and independent tests
+
+* [develop 4ec0ed929](https://github.com/bitcoinuniverseio/mempool/tree/4ec0ed92985a2afac707b7ee3aac585fdc0b9750/prompts/tasks) nine entries, zero open issues at sampling. Six delivery paths including this specification, Dec 19 and Dec 20 xloops, evolution including section 25, nested Espresso PQSB and QA. Retain completed xloop regressions. Refresh share cards after additions, copy and verify actual image responses and crawler previews per section 25.
+* Codex verified clean branches, ancestry and whitespace, pushed normally and read back [#207](https://github.com/bitcoinuniverseio/mempool/pull/207) e240bb311 to e020c00a20597c2f8d1188a221cda6e4b951fb2e and [#61](https://github.com/bitcoinuniverseio/index-doge-tap/pull/61) c69d235 to e6b4558b4cbb863c9b067a1caaa4292b5b9b011a. Existing [#285](https://github.com/bitcoinuniverseio/backend-apis/pull/285) 3708b9e459b45858eccd89008c01262403863fec retained. No new delivery PRs needed. No deployment inferred.
+* #207 dirty, zero head checks. Resolve 11 merge conflicts on repair only. Preserve both sets of requirements in universe-ci.yml, operation-matrix-source-successor-2026-10-09.json, asset inventory presenter template and spec, collection page template, styles and logic, Pulse template, product evolution task, gateway and its test. Regenerate derived hashes. Compare dirty [#219](https://github.com/bitcoinuniverseio/mempool/pull/219) f31048bff partial results and preserve merged [#224](https://github.com/bitcoinuniverseio/mempool/pull/224) and [#225](https://github.com/bitcoinuniverseio/mempool/pull/225) without editing owner branches. Verify collection previews and responsive counts after integration.
+* Exact repair distribution sealed and verified 2137 files on each of three fresh local extractions. Twelve focused frontend tests passed. At 390 and 1366 mismatched child and network fixtures were rejected as partial. Retest missing requested vout including zero outputs, malformed or absent child identity, wrong atomic value, changed address, changed vout, stale replay, delayed wrong-network response, 502 then recovery and changed-only export against direct evidence. Repeat on merged candidate. Local restore is separate from hosted artifact, database and rollback proof.
+* [Backend CI](https://github.com/bitcoinuniverseio/backend-apis/actions/runs/50664850156) failed contracts and aggregate. Prepare, lint, typecheck, tests and build passed. Reproduced on Node 24.19.0 with wallet mirror, protocol manifest and Portfolio OpenAPI passing but contracts/portfolio-v2/generated/universe-portfolio-v2.types.ts stale. Review source schema, regenerate with npm run contract:portfolio-v2, inspect semantic diff and consumers, verify all four checks, line endings and cross-app compatibility. Reconcile 36 generated registry entries with live inventory. [Doge verify](https://github.com/bitcoinuniverseio/index-doge-tap/actions/runs/50669695853) failed, container skipped. All 12 reader page tests passed in an isolated JS transpilation including sparse worker gap reduction. Require green pinned lint, typecheck, tests and container before release.
+* #206 24316b5b2 blocked with zero checks. Preserve mandatory prompts-only [skip ci]. Verified develop and main require approving reviews and Documentation gates, Backend build and test, Frontend build, Mobile and adaptive layout, WebKit and Firefox. Governance owner must supply an approved compatible check producer. No empty commits, manufactured statuses, weakened protection or reruns of deterministic defects.
+
+##### Address, transfer and StampDEX proof
+
+* New Dec 20 xloop linked below. Live frontend config ea9443f6fe, backend a31ab6cc9. Desktop dark 1440 and mobile 390 on the exact Taproot fixture showed 105 transactions and 0.04867503 BTC. Coins held, Quick, Start reproduced HTTP 422 and the exact mempool identity error on both. The public mempool returned 104191 unique valid transaction IDs against the 50000 guard in backend/src/api/bitcoin/utxo-reconstruction.source.ts. Distinguish excess capacity from invalid data. Implement bounded exact snapshot comparison with paged reads, sequence and tip fences, bounded memory and session expiry. Reject duplicate and malformed IDs, retry churn safely, never truncate. Test 49999, 50000, 50001 and above 104191, cancellation, concurrent spend, reorg and cursor resume. Compare every unspent output and exact totals with independent proof, zero error banners. Preserve Quick and full scan semantics. Tokens loaded 17 with 21 images and zero broken at both widths after settling. Keep earlier blank body and four broken images open for cold load, lazy decode, failed media and recovery. Test first paint, populated rows and zero broken images in dark desktop and mobile.
+* KEVIN transaction 23765f9bc6b87e078b1f93ed213f90b9004998336575f726e46f34ddbea5e5f3. Recomputed txid from Explorer raw bytes. One input and five outputs, parent fdb0710b8 prefix, previous output object identical, both height lookups matched reported hashes. Block 788041 hash 00000000000000000003feabf4eede6662803be5bb1ac9af5e0ad6783b1b84a8. Plural spend flags false for 0 through 3 and true for 4. At 19:34 receipt confirmed, 63753 sats fee, five outputs, six covered IDs, four unresolved authorities, complete false. StampDEX market deployments/tx returned source unavailable, partial true, found false and null deployment. No evidence of absence. Verify fallback separately. Require independent node proof, same verified block, input scripts, amounts and identity before asserting settlement. Explorer supplies chain proof independently of discovery. StampDEX owner restores persisted deployments, order validation, fallback and dispenser evidence. Preserve [a7dfd54b](https://github.com/bitcoinuniverseio/stampdex/commit/a7dfd54b) regression and livepair3 and check1702 cases. Deep health degraded, STAMP deployments partial, collections 503, trading paused reproduced. Test action paths during lag and outage now without waiting for replay or making trades. Enforce lines 36 and 37 across all apps, keep per-order consent, identity, price, ownership, duplicate-spend and settlement proof. No global action gates.
+* Reported paired 333198 of 980971 remains historical. Counterparty logs 333205 to 333206 at 19:26 and 333210 to 333211 at 19:36. I/O pressure some avg10 reached 61.83. Require matched durable paired watermark and reorg replay proof before publication. No concurrent worker, restart or backfill.
+* 9638d7d0 fixture singular outspend/0 HTML 404, plural JSON 200. Independently recomputed spender ID and confirmed input 47 of 500 references vout 5 and height 951941 hash agrees. Verify plural positional mapping and singular structured response, unspent 0, unsupported path and spent controls. Require native inputs and outputs through protocol loss, explicit incomplete coverage and address proof. Repeat with real receipts and 502s across desktop and mobile. Zero false complete or empty results.
+
+##### Authority, ownership and release checks
+
+* CI log review confirmed the #285 generated file failure. Doge #61 now passes 200 hosted tests including the typed worker regression. The dependency audit fails with 28 findings (24 moderate, three high and one critical). Resolve affected direct and transitive dependencies against approved versions, regenerate the pinned lock, review runtime and compatibility changes, test the reader and service boundaries and pass the original audit and container. No automatic force fix, ignore list or audit waiver.
+* [#105](https://github.com/bitcoinuniverseio/.github-private/issues/105) and [#111](https://github.com/bitcoinuniverseio/.github-private/issues/111) open. #111 concerns dedicated Forked Felines runners. Do not repurpose them. Mempool listed zero repository runners and zero artifacts. Organization runner visibility denied and available billing summary does not demonstrate available storage. Codex rechecks on approved admission, storage proof and green candidate. Require immutable hosted upload, digest and three clean downloads and restores. Confirm backup, capacity, operator, rollback image and data restore drill before any cutover. [Wallet #399](https://github.com/bitcoinuniverseio/wallet/issues/399) and [#35](https://github.com/bitcoinuniverseio/wallet/issues/35) remain open. No inferred review, publisher or production approval. Verify signed build and publisher receipts on evidence. No new app or extension.
+* Five public samples 19:26 to 19:35. Strict readiness four of 22 with five ready flags. BTC 980971 to 980972 and DOGE 6506748 to 6506759 not ready. ZEC 3697684 to 3697704 changed from ready to not ready. Reconcile source generation and readiness before qualifying projection. Hashes checked for Mezcal and backend 980972, Drops and ChainBloom 980967, historical Ord 980541 and DMT 919430. Hash agreement at old heights does not qualify current coverage. Portfolio summary unavailable across a 28-protocol envelope, native null, holdings unavailable and activity reported proven. Expose separate coverage and verify history gaps independently.
+* Private observations include Ord 980541, stale Atomicals NFT 969052, Atomicals RPC timeout, replay 971032 on 3101, 3218 not ready, 3221 authentication challenge, 3045 schema not ready, ports 38323, 38324 and 8391 refused and 8393 height 5626925 without DRC20. Recheck exact process, overlay, provider identity, TLS trust and credential references before routing. No credential change. CRC20 running image sha256:64816f83799199f10bf221c69dd7f5018c67cddbb44210d8ecf730b7dbabee0f with writer lock and another created container. Never start a competing writer. Verify volume identity, restore and rollback before cutover. Keep previous B2, relay, replay input, capacity and alert gates.
+* Seven products at 390 and 1366, all 42 ordered destination probes at each width. 80 lacked a visible root link in this probe, Explorer reached Core twice, Wallet reached Core on desktop and mobile attempt failed. This does not establish hidden menu absence. All pairs need rendered interaction, destination and return proof per navigation requirements. Preserve sibling owners, especially Core market and DBTC, Wallet publisher, StampDEX orders, Inscribe relay, Bitmapworld and Zordinals. No cross-app signoff from reachability.
+
+##### Changed task sources
+
+Retain every original path and follow the full linked changes, including dependencies, recovery and acceptance. Owners keep their existing work. Verify the dependent result before closure.
+
+* [inscribe inscribe-ui-overhaul.md](https://github.com/bitcoinuniverseio/inscribe/blob/6bd5bfe1572f820b849e77636614b4479d3193b3/prompts/tasks/inscribe-ui-overhaul.md)
+* [inscribe 2026-12-19-inscribe-safe-delivery.md](https://github.com/bitcoinuniverseio/inscribe/blob/6bd5bfe1572f820b849e77636614b4479d3193b3/prompts/tasks/2026-12-19-inscribe-safe-delivery.md)
+* [stampdex stampdex-immersive-ui.md](https://github.com/bitcoinuniverseio/stampdex/blob/d3d64089c1c53925e024623e6b6df6aa79154bcf/prompts/tasks/stampdex-immersive-ui.md)
+* [stampdex stampdex-verified-delivery.md](https://github.com/bitcoinuniverseio/stampdex/blob/d3d64089c1c53925e024623e6b6df6aa79154bcf/prompts/tasks/stampdex-verified-delivery.md)
+* [wallet 2026-12-09-universe-wallet-watch-only-accounts-and-offline-signing.md](https://github.com/bitcoinuniverseio/wallet/blob/19e563462dcffe8b5eea6f0058564e93a5fe2dae/prompts/tasks/2026-12-09-universe-wallet-watch-only-accounts-and-offline-signing.md)
+* [core bitcoinuniverse-dbtc-proof-and-product-delivery.md](https://github.com/bitcoinuniverseio/core/blob/08b7b1d1c8f466211d51f860c41d970508ce8f90/prompts/tasks/bitcoinuniverse-dbtc-proof-and-product-delivery.md)
+* [zerdinals-and-zrunes 2026-12-18-zordinals-run-premium-design-pass-2.md](https://github.com/bitcoinuniverseio/zerdinals-and-zrunes/blob/298d44666aa501f98b352ae215d6a14a7b9b9212/prompts/tasks/2026-12-18-zordinals-run-premium-design-pass-2.md)
+* [mempool explorer-bitcoinuniverse-io-product-evolution.md](https://github.com/bitcoinuniverseio/mempool/blob/4ec0ed92985a2afac707b7ee3aac585fdc0b9750/prompts/tasks/explorer-bitcoinuniverse-io-product-evolution.md)
+* [mempool 2026-12-20-xloop-address-coins-held-contract-error-and-tokens-broken-imgs.md](https://github.com/bitcoinuniverseio/mempool/blob/4ec0ed92985a2afac707b7ee3aac585fdc0b9750/prompts/tasks/2026-12-20-xloop-address-coins-held-contract-error-and-tokens-broken-imgs.md)
+
+##### Live declared operations
+
+Two activity passes agreed. 000 means no HTTP response in budget. Dash means no declared feed tested. Carry forward all 47 surfaces, renamed entries and exclusions, including any absent here. Recheck independently at the process, durable checkpoint, API and consumer.
+
+|Chain|Protocol|Declared authority|Source row|Declared reads|Activity|
+|---|---|---|---|---|---|
+| bitcoin|ordinals|ord|stale|registry, outpoint, outpoints-batch, transaction-flow, transactions-batch, address-holdings, inscription, block-inscriptions|- |
+| bitcoin|rare_sats|ord|stale|registry, outpoint, outpoints-batch, transaction-flow, transactions-batch, address-holdings, sat|- |
+| bitcoin|names|index-names|degraded|registry, objects|- |
+| bitcoin|bitmap|index-bitmap|degraded|registry, objects|- |
+| bitcoin|unat|index-unat|unconfigured|registry, objects|- |
+| bitcoin|runes|ord|stale|registry, outpoint, outpoints-batch, transaction-flow, transactions-batch, address-holdings, rune|- |
+| bitcoin|alkanes|index-alkanes|degraded|registry, activity|502 unavailable |
+| bitcoin|mezcal|index-mezcal|ready|registry, activity|200 served |
+| bitcoin|stamps|index-stamps|degraded|registry, activity|502 unavailable |
+| bitcoin|src20|index-stamps|degraded|registry, activity|502 unavailable |
+| bitcoin|src101|index-stamps|degraded|registry, activity|502 unavailable |
+| bitcoin|atomicals_nft|index-atomicals-nfts-and-realms|degraded|registry, activity, outpoint, outpoints-batch, transaction-flow, transactions-batch, address-holdings|502 unavailable |
+| bitcoin|realms|index-atomicals-nfts-and-realms|degraded|registry, activity, outpoint, outpoints-batch, transaction-flow, transactions-batch, address-holdings|502 unavailable |
+| bitcoin|subrealms|index-atomicals-nfts-and-realms|degraded|registry, outpoint, outpoints-batch, transaction-flow, transactions-batch, address-holdings|- |
+| bitcoin|arc20|index-atomicals|degraded|registry, activity|502 unavailable |
+| bitcoin|op_return|index-op20|unreachable|registry, activity|502 unavailable |
+| bitcoin|op_names|index-op20-op-names|unconfigured|registry, activity|200 unconfigured |
+| bitcoin|op_inscriptions|index-opinscriptions|unreachable|registry, objects|- |
+| bitcoin|op_drop|index-drops-and-opdrop|ready|registry, activity|200 served |
+| bitcoin|drops|index-drops-and-opdrop|ready|registry, activity|200 served |
+| bitcoin|brc20|index-brc20|unconfigured|registry, activity|200 unconfigured |
+| bitcoin|tap|index-tap|degraded|registry, activity|502 unavailable |
+| bitcoin|dmt|index-dmt|degraded|registry, activity|502 unavailable |
+| bitcoin|dust20|index-dust20|unreachable|registry, activity|timeout |
+| bitcoin|block20|index-block20|degraded|registry, activity|502 unavailable |
+| bitcoin|chainbloom|index-chainbloom|ready|registry, objects|- |
+| bitcoin|witness_circles|index-witness-circles|unconfigured|registry, objects|- |
+| fractal|cat20|index-cat20|unmatched|registry, activity|200 unconfigured |
+| bitcoin|ordex|ordex-journal|unconfigured|registry, objects|- |
+| dogecoin|doginals|ord-dogecoin|unmatched|registry, chain-list, chain-detail|- |
+| dogecoin|drc20|ord-dogecoin|unmatched|registry, chain-list, chain-detail, holders|- |
+| dogecoin|tap_doge|index-doge-tap|unmatched|registry, activity, chain-list, chain-detail, holders, events|200 unconfigured |
+| dogecoin|dunes|ord-dogecoin|unmatched|registry, chain-list, chain-detail|- |
+| zcash|zerdinals|index-zcash-metaprotocols|unmatched|registry, chain-list, chain-detail|- |
+| zcash|zrunes|index-zcash-metaprotocols|unmatched|registry, chain-list, chain-detail|- |
+| zcash|zrc20|index-zcash-metaprotocols|unmatched|registry, chain-list, chain-detail|- |
+
+##### Final review and QA trace
+
+Organization discovery returned 169 repositories. Incremental issue scan against the earlier inventory found no new issue updates in the sampled window. Recheck the entire inventory at launch and closure, including unresolved closed issues. Preserve earlier linked work and the following changed PR dependencies. For each compare exact diff and review state, test the shared contract and verify the served revision with its owner. Do not overwrite sibling work.
+
+* [core #883](https://github.com/bitcoinuniverseio/core/pull/883) 8585516223
+* [core #896](https://github.com/bitcoinuniverseio/core/pull/896) bd03d797bd
+* [stampdex #246](https://github.com/bitcoinuniverseio/stampdex/pull/246) 43ddb61ecf
+* [wallet #532](https://github.com/bitcoinuniverseio/wallet/pull/532) 659b97ee61
+* [wallet #536](https://github.com/bitcoinuniverseio/wallet/pull/536) d677f0a7fa
+
+Every row remains open for its full original acceptance criteria in the earlier trace. These are route smoke diagnostics on e020c00a2 with simulated service loss, including retries for local server interruption and slow rendering. They cannot verify all interactions. Explicitly test EXP-WEB-106 on the actual WebSocket shape with disabled rates, positive timestamps and no valid price. Confirm Fiat remains disabled. Verify EXP-WEB-124 masks addresses in all four tabs including after navigation and reload. Record fresh assertions on integrated builds and deployed revisions. Columns give finding, viewport width, route prefix, document width, body length, heading count and raw error marker.
+
+    EXP-EXT-009 1366 / 1366 1641 2 false
+    EXP-HP-009 768 / 768 1599 2 false
+    EXP-HP-025 1366 / 1366 1090 0 false
+    EXP-HP-026 390 / 390 1575 2 false
+    EXP-WEB-040 1366 /dogecoin 1366 1149 1 false
+    EXP-WEB-052 390 / 390 91 0 false
+    EXP-WEB-067 1366 /portfolio 1366 647 1 false
+    EXP-WEB-069 390 /tx/push 390 574 1 false
+    EXP-WEB-071 1366 /mining/pool/foundry 1366 566 0 false
+    EXP-WEB-072 390 /portfolio 390 596 1 false
+    EXP-WEB-073 1366 /block/767430 1366 483 1 false
+    EXP-WEB-074 390 /portfolio/bitcoin/m 390 595 1 false
+    EXP-WEB-075 1366 /portfolio/bitcoin/m 1366 646 1 false
+    EXP-WEB-076 390 /address/1A1zP1eP5QG 390 616 1 false
+    EXP-WEB-077 1366 /saved 1366 634 1 false
+    EXP-WEB-078 390 /agents 390 819 1 false
+    EXP-WEB-079 1366 /docs/api/rest 1366 23 0 false
+    EXP-WEB-080 390 /tools/calculator 390 527 0 false
+    EXP-WEB-081 1366 /graphs/mempool 1366 728 1 false
+    EXP-WEB-082 390 /zcash/protocols 390 957 1 false
+    EXP-WEB-083 1366 / 1366 1090 0 false
+    EXP-WEB-085 390 / 390 1575 2 false
+    EXP-WEB-087 1366 /tx/test 1366 587 1 false
+    EXP-WEB-088 390 /zcash 390 1091 1 false
+    EXP-WEB-089 1366 / 1366 1090 0 false
+    EXP-WEB-090 390 /dogecoin/mining 390 1871 1 false
+    EXP-WEB-091 1366 /pulse 1366 678 1 false
+    EXP-WEB-092 390 /tx/6fb976ab49dcec01 390 653 1 false
+    EXP-WEB-093 1366 /tx/6fb976ab49dcec01 1366 670 1 false
+    EXP-WEB-094 390 /tx/6fb976ab49dcec01 390 91 0 false
+    EXP-WEB-095 1366 / 1366 142 0 false
+    EXP-WEB-096 844 /protocols 844 117 0 false
+    EXP-WEB-098 1366 /rune/BITCOIN 1366 546 1 false
+    EXP-WEB-099 390 /outpoint/6fb976ab49 390 884 1 false
+    EXP-WEB-100 1366 /sat/1 1366 142 0 false
+    EXP-WEB-101 390 /zcash/protocols 390 957 1 false
+    EXP-WEB-102 768 /mining 768 844 1 false
+    EXP-WEB-104 390 / 390 1024 0 false
+    EXP-WEB-106 1366 /docs/api/esplora 1366 23 0 false
+    EXP-WEB-107 390 /block/767430 390 91 0 false
+    EXP-WEB-110 640 / 640 109 0 false
+    EXP-WEB-111 390 /tx/preview 390 91 0 false
+    EXP-WEB-115 1366 /protocols 1366 142 0 false
+    EXP-WEB-116 390 /portfolio 390 596 1 false
+    EXP-WEB-117 1366 /mining 1366 439 1 false
+    EXP-WEB-119 390 /graphs/mempool 390 91 0 false
+    EXP-WEB-122 1366 /block/invalid 1366 574 1 false
+    EXP-WEB-124 390 /portfolio/bitcoin/m 390 595 1 false
+    EXP-WEB-125 1366 /clock/mempool/0 1366 44 0 false
+    EXP-WEB-126 390 / 390 1672 2 false
+    EXP-WEB-127 1366 /dogecoin 1366 1149 1 false
+    EXP-WEB-128 390 /tx/test 390 536 1 false
+    EXP-WEB-130 1366 /pulse 1366 142 0 false
+    EXP-WEB-131 390 /protocols 390 451 1 false
+    EXP-WEB-132 1366 /data 1366 483 1 false
+    EXP-WEB-133 390 /portfolio 390 601 1 false
+    EXP-WEB-134 1366 /mining 1366 1025 1 false
+    EXP-WEB-135 390 / 390 1672 2 false
+    EXP-WEB-136 1366 / 1366 142 0 false
