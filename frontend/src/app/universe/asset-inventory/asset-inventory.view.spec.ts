@@ -120,11 +120,11 @@ describe('inventory presenter model', () => {
 
   it('separates proven empty from unproven empty in the headline', () => {
     const proven = buildInventoryView(decodeAssetInventory(inventory('transaction'), TX));
-    expect(proven.headline).toBe('No protocol assets. Every expected protocol proved it.');
+    expect(proven.headline).toBe('No assets');
     const unproven = buildInventoryView(decodeAssetInventory(inventory('transaction', {
       coverage: allCoverage({ ordinals: ['partial', ['pending']] }),
     }), TX));
-    expect(unproven.headline).toBe('No protocol assets found so far. Some protocols could not prove absence.');
+    expect(unproven.headline).toBe('No assets found yet');
     expect(unproven.coverage[0].findingLabel).toBe('Unknown, not proven empty');
   });
 

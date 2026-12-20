@@ -10,15 +10,10 @@
     </svg>
 
     <div class="body">
-      <strong class="title" i18n="universe.pwa.offline.title">You are offline</strong>
-      <p class="detail" i18n="universe.pwa.offline.detail">
-        Pages you already visited open from this device, marked with the time
-        they were captured. Nothing here pretends a stored answer is a live
-        one.
-      </p>
+      <strong class="title" i18n="universe.pwa.offline.title">Offline. Showing saved pages.</strong>
     </div>
 
-    <a class="action" [routerLink]="'/offline' | relativeUrl" i18n="universe.pwa.offline.manage">Manage stored data</a>
+    <a class="action" [routerLink]="'/offline' | relativeUrl" i18n="universe.pwa.offline.manage">Saved pages</a>
   </div>
 
   <div class="banner update" role="status" *ngIf="state === 'update'">
@@ -28,14 +23,10 @@
     </svg>
 
     <div class="body">
-      <strong class="title" i18n="universe.pwa.update.title">A newer build is ready</strong>
-      <p class="detail" i18n="universe.pwa.update.detail">
-        It is already downloaded. Reloading applies it; staying here finishes
-        what you are reading first.
-      </p>
+      <strong class="title" i18n="universe.pwa.update.title">Update ready</strong>
     </div>
 
-    <button type="button" class="action" (click)="applyUpdate()" i18n="universe.pwa.update.apply">Reload to update</button>
+    <button type="button" class="action" (click)="applyUpdate()" i18n="universe.pwa.update.apply">Reload</button>
   </div>
 
   <div class="banner install" role="status" *ngIf="state === 'install'">
@@ -45,16 +36,14 @@
     </svg>
 
     <div class="body">
-      <strong class="title" i18n="universe.pwa.install.title">The explorer can live on this device</strong>
-      <p class="detail" i18n="universe.pwa.install.detail">
-        Installed, the transaction and privacy tools keep working without a
-        network, and recently seen pages open from storage.
-      </p>
+      <strong class="title" i18n="universe.pwa.install.title">Get the app</strong>
     </div>
 
     <div class="banner-actions">
       <button type="button" class="action" (click)="install()" i18n="universe.pwa.install.do">Install</button>
-      <button type="button" class="action dismiss" (click)="dismissInstall()" aria-label="Dismiss install banner" i18n="universe.pwa.install.dismiss">Dismiss</button>
+      <button type="button" class="dismiss" (click)="dismissInstall()" aria-label="Dismiss install banner" i18n-aria-label="universe.pwa.install.dismiss">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+      </button>
     </div>
   </div>
 

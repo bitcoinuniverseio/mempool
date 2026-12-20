@@ -2,6 +2,61 @@
   display: block;
 }
 
+.fg-wrap {
+  max-width: 1140px;
+  margin: var(--u-space-6) auto;
+  padding: 0 var(--u-space-4);
+
+  &[open] .fg-toggle {
+    margin-bottom: var(--u-space-3);
+    color: var(--u-text-primary);
+  }
+
+  .feature-guide {
+    margin: 0;
+    animation: fg-reveal 0.25s ease-out;
+  }
+}
+
+.fg-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--u-space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--u-space-4);
+  border: 1px solid var(--u-border);
+  border-radius: 999px;
+  background: var(--u-surface-raised);
+  color: var(--u-text-secondary);
+  font-size: var(--u-text-sm);
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    color: var(--u-brand);
+    border-color: var(--u-brand);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--u-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes fg-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-wrap .feature-guide { animation: none; }
+}
+
 .feature-guide {
   color: var(--u-text-primary); /* ink for text on the faint brand tint */
   margin: var(--u-space-6) auto calc(var(--u-space-6) * 1.5);

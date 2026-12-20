@@ -118,10 +118,7 @@ h1 {
 .toggle-btns {
   position: relative;
   z-index: 2;
-  top: 7px;
-  @media (min-width: 550px) {
-    top: 0px;
-  }
+  margin-bottom: 0.75rem;
 }
 
 .btn-audit {

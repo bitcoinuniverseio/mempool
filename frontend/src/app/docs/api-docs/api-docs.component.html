@@ -3,17 +3,21 @@
 
     <div id="faq" *ngIf="whichTab === 'faq'">
 
-      <div id="doc-nav-desktop" class="hide-on-mobile" [ngClass]="desktopDocsNavPosition">
-        <app-api-docs-nav (navLinkClickEvent)="anchorLinkClick( $event )" [network]="{ val: network$ | async }" [whichTab]="whichTab"></app-api-docs-nav>
-      </div>
+      <div class="doc-content no-sidebar faq-content">
 
-      <div class="doc-content">
+        <label class="faq-search">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14M21 21l-5-5"/></svg>
+          <input type="search" [value]="faqQuery" (input)="faqQuery = $any($event.target).value" autocomplete="off"
+                 placeholder="Search questions" i18n-placeholder="faq.search" aria-label="Search questions" i18n-aria-label="faq.search">
+        </label>
 
         <div id="disclaimer">
           <p class="text-muted small" i18n="faq.big-disclaimer">We only show blockchain data. For wallet help, ask your wallet provider.</p>
         </div>
 
-        <div class="doc-item-container" *ngFor="let item of faq">
+        <p class="faq-empty text-muted" *ngIf="faqQuery && !filteredFaq().length" i18n="faq.search-empty">No matching questions.</p>
+
+        <div class="doc-item-container" *ngFor="let item of filteredFaq()">
           <div *ngIf="!item.hasOwnProperty('options') || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('officialOnly') && item.options.officialOnly && officialMempoolInstance ) || ( item.hasOwnProperty('options') && item.options.hasOwnProperty('auditOnly') && item.options.auditOnly && auditEnabled )">
             <h3 *ngIf="item.type === 'category'">{{ item.title }}</h3>
             <div *ngIf="item.type !== 'category'" class="endpoint-container faq-item" id="{{ item.fragment }}"

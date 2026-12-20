@@ -83,6 +83,14 @@ export function orbHue(seed: string): number {
   return ORB_HUES[h % ORB_HUES.length];
 }
 
+/**
+ * Collections whose catalog image is a flat colour tile: the protocol's own
+ * mark reads better and is the image the community itself uses.
+ */
+const COLLECTION_ART: Readonly<Record<string, string>> = {
+  bitmap: '/resources/universe/protocols/bitmap.png',
+};
+
 function hubPath(path: string | null | undefined): string | null {
   if (!path) {return null;}
   if (path.startsWith('/collection-media/') || path.startsWith('/universe-media/') || path.startsWith('/ordinals/')) {
@@ -148,7 +156,7 @@ export class UniverseHubService {
         .map(row => ({
           slug: String(row.slug),
           name: String(row.name).trim(),
-          image: hubPath(row.imageUrl),
+          image: COLLECTION_ART[String(row.slug)] || hubPath(row.imageUrl),
           items: num(row.totalItems) || 0,
           verified: !!row.verified,
           featured: !!row.featured,
@@ -242,7 +250,7 @@ export class UniverseHubService {
         return {
           slug: row.slug,
           name: String(row.name || row.slug).trim(),
-          image: hubPath(row.image_url),
+          image: COLLECTION_ART[String(row.slug)] || hubPath(row.image_url),
           items: num(row.total_items) || 0,
           verified: !!row.verified,
           featured: !!row.featured,
