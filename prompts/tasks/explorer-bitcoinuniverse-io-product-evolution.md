@@ -2,11 +2,11 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-20T11:30Z
-DONE: Core explorer pages decluttered and live on universe-indexers-2 as b1aca1398 (mempool#216, develop e0eb8bf91): compact block Assets panel, no empty asset boxes on transactions, Track and Portfolio buttons on addresses, cleaner protocol pages, searchable docs FAQ, correct tab highlight for Mining and other top-level pages, gateway cache for confirmed block pages, operation matrix regenerated so the documentation gate passes. Earlier: collections, tokens and protocols hub (890c04cd4, handoff 17).
-NEXT: Speed up ord reads (about 2.7 s per output and 8.8 s per inscription while ord-029 catches up at 980541), which make the overlay report ord-unavailable so every asset view is empty. Close the fee endpoint gap of up to 42 s after a block. Configure or hide the 14 unconfigured data sources. Redeploy the asset overlay (backend-apis#279, #280, #281), then remove UNIVERSE_ASSET_READS=false from production config.js. Use a blue/green gateway swap for the next frontend release (a plain restart dropped 1 of 50 probes). Free disk on Mac48.
+UPDATED: 2026-12-20T14:30Z
+DONE: On-chain art from our own node is live on universe-indexers-2 as 58094cebf (mempool#220, contains #219): art wall on home, Pulse and block pages; inscribed piece and rune or token operation on transaction pages; rune mints named from their etching; warm hub reads; Pulse fast lane reading raw transactions; phone fixes (install offer, inscription tag, addresses, /data table). Core explorer pages decluttered and live on universe-indexers-2 as b1aca1398 (mempool#216, develop e0eb8bf91): compact block Assets panel, no empty asset boxes on transactions, Track and Portfolio buttons on addresses, cleaner protocol pages, searchable docs FAQ, correct tab highlight for Mining and other top-level pages, gateway cache for confirmed block pages, operation matrix regenerated so the documentation gate passes. Earlier: collections, tokens and protocols hub (890c04cd4, handoff 17).
+NEXT: Merge mempool#220 into develop and promote to main. Add a content filter for adult images on the art wall. Detect Stamps and Alkanes from raw scripts. Speed up ord reads (about 2.7 s per output and 8.8 s per inscription while ord-029 catches up at 980541), which make the overlay report ord-unavailable so every asset view is empty. Close the fee endpoint gap of up to 42 s after a block. Configure or hide the 14 unconfigured data sources. Redeploy the asset overlay (backend-apis#279, #280, #281), then remove UNIVERSE_ASSET_READS=false from production config.js. Use a blue/green gateway swap for the next frontend release (a plain restart dropped 1 of 50 probes). Free disk on Mac48.
 BLOCKER: None for the frontend work. Asset data depends on the ord backlog on universe-indexers-1 (backend).
-REF: https://github.com/bitcoinuniverseio/mempool/pull/216, https://github.com/bitcoinuniverseio/mempool/pull/213, https://github.com/bitcoinuniverseio/mempool/pull/212, https://github.com/bitcoinuniverseio/mempool/pull/211, https://github.com/bitcoinuniverseio/mempool/pull/210, https://github.com/bitcoinuniverseio/mempool/pull/205, https://github.com/bitcoinuniverseio/mempool/pull/203, https://github.com/bitcoinuniverseio/backend-apis/pull/280, https://github.com/bitcoinuniverseio/backend-apis/pull/279, https://github.com/bitcoinuniverseio/mempool/commit/8bcdbb90aa4fc72bc2757f033396c190f01f9e2c, https://github.com/bitcoinuniverseio/mempool/pull/199
+REF: https://github.com/bitcoinuniverseio/mempool/pull/220, https://github.com/bitcoinuniverseio/mempool/pull/219, https://github.com/bitcoinuniverseio/mempool/pull/216, https://github.com/bitcoinuniverseio/mempool/pull/213, https://github.com/bitcoinuniverseio/mempool/pull/212, https://github.com/bitcoinuniverseio/mempool/pull/211, https://github.com/bitcoinuniverseio/mempool/pull/210, https://github.com/bitcoinuniverseio/mempool/pull/205, https://github.com/bitcoinuniverseio/mempool/pull/203, https://github.com/bitcoinuniverseio/backend-apis/pull/280, https://github.com/bitcoinuniverseio/backend-apis/pull/279, https://github.com/bitcoinuniverseio/mempool/commit/8bcdbb90aa4fc72bc2757f033396c190f01f9e2c, https://github.com/bitcoinuniverseio/mempool/pull/199
 
 ## Task record
 
@@ -1599,3 +1599,90 @@ with a backend deploy (frontend no longer shows them).
   - Assets are empty everywhere in production, including the first inscription transaction. The overlay (`backend-apis` `79c26e49b` on :3400) reports `ord-unavailable` and `base-unavailable`. Base reads on :8996 under `/api/v1` answer in about 10 ms. The ord authority on :8380 (tunnel to universe-indexers-1) answers `/status` quickly but takes about 2.7 s per `/output` and 8.8 s per `/inscription`, which exhausts the overlay's read budget. Ord is at 980541 (tip 980908). It moved from 980341, so it is catching up slowly, not stuck.
   - Earlier items still open: fee endpoint closed up to 42 s after a block; 14 unconfigured data sources; asset overlay redeploy (backend-apis#279, #280, #281) and removal of `UNIVERSE_ASSET_READS=false`.
 - Merge: mempool#216 squash merged as `e0eb8bf91` (tree identical to the PR head `bb597152d`), with admin rights while CI sat queued behind an older main run. Locally on the head: all documentation-gate steps pass except 8 release-gate tests that fail identically on develop (Mac-only tooling). Production runs `b1aca1398`. Its frontend is the same as `e0eb8bf91`; the only later code change is the `UNIVERSE_GATEWAY_WARM_TIP=0` test opt-out in the gateway, which production does not set.
+
+### Execution handoff, 2026-12-20 (19): Pulse fast lane, phone fixes, data catalog cache (live `f31048bff`)
+
+- Goal: answer the review of handoff 18. Asset activity was empty, phone transaction addresses wrapped badly, only the core pages had been checked, and CI had not run on the merges.
+- Delivered (mempool#219):
+  - Pulse no longer waits on the slow ord overlay. It reads each new transaction from our own node (`/api/tx/<txid>`, 8 per pass, 8 s timeout) and detects assets from the raw scripts (`frontend/src/app/universe/pulse-detect.ts`):
+    - Runes: an output script that starts with `6a5d` (Runestone).
+    - Inscriptions: the `ord` envelope in a witness item.
+    - BRC-20, TAP and Bitmap: read from the inscription body.
+    - A plain OP_RETURN is not reported, because the registry's `op_return` entry means OP-20.
+  - The overlay is only asked about detected transactions (3 per pass). Its failures no longer empty the page.
+  - Pulse shows protocol names as chips and a short hint ("Runestone", "BRC-20 mint"). Phone events use two rows.
+  - Addresses on phones show a fixed first 6 and last 6 characters (`app-address-text`), with the full address in the link label.
+  - Gateway: `/api/v1/data/catalog` is cached (fresh 20 s, stale 180 s, `cache-control: public, max-age=15`). /data waited about 7 s on every visit; a cache hit now answers in milliseconds.
+  - Phone fixes:
+    - Mining chart range buttons join into one scrolling track, and the checkbox is aligned.
+    - Block fee rates show up to 3 decimals.
+    - The /data table fits height, hash and time. Hashes show as 6…8 and this year's times drop the year.
+    - The /data table fades its right edge while more columns sit off screen; the fade lifts at the end of the scroll (scroll-driven, no script).
+    - The status card reads "X of N indexers up to date".
+- Checks: 38 Pulse service specs and 7 detection specs; 63 gateway tests; source and dist gates (text, origins, colors, branding, build assets); the full documentation gate locally (exit 0); `npm run build:universe` exit 0.
+- Deploy:
+  - Releases `48bcc4309` and then `f31048bff` on universe-indexers-2. The earlier step, `383ca42b8`, was first tested on spare port 8199.
+  - Each swap replaced the release drop-in (now `20-release-f31048bff.conf`). The gateway is socket activated and drains requests on stop.
+  - 80 public probes during each swap: all answered 200, none failed. This closes the "1 of 50 probes dropped" item from handoff 18.
+  - Rollback copies are in `/var/lib/universe-explorer/rollback-20261220/`.
+- Production checks (headless Chrome, 390 px dark and 1440 px light):
+  - Pulse counts checked transactions and shows detected Runes within 15 s on both sizes.
+  - Transaction pages show short, aligned addresses.
+  - /data shows height, hash and time without cutting the time.
+  - Collections show real art.
+  - No horizontal page overflow on any captured page.
+  - Also checked on phone (dark): collections, tokens, protocols, saved, blocks, agents and status.
+- CI: this PR ran CI. The first run failed only on "The committed operation matrix is current", because the data studio file changed after the matrix was built. The matrix was regenerated in `00c915601`. The backend job of that run was cancelled by the workflow's concurrency group, not by a test.
+  - Why earlier merges never got a full CI run: the backend, frontend, visual and mobile jobs use repository-wide concurrency groups (`universe-ci-backend`, `universe-ci-frontend`, ...) on the single self-hosted `universe` runner pool. GitHub keeps one running and one waiting job per group, and a newer waiting job cancels the older one. With several branches pushing, most runs end as cancelled. Only branches that push rarely, or a quiet period, get a full run.
+- Found, not fixed:
+  - Ord: the ord authority on :8380 still reports block 980541, the same as in handoff 18, while the tip is about 980912. It has stopped catching up. It needs backend work on universe-indexers-1. Until then, detail for inscriptions and runes stays empty, though Pulse detection works.
+  - Backend load: the mempool backend (`universe-explorer-backend`) runs at 115 to 206% CPU and kswapd is active. Uncached `/api/tx` reads vary from 1 ms to 1.5 s. The gateway cache shares Pulse reads across visitors.
+  - Detection gaps: Stamps and Alkanes are not detected from raw scripts yet.
+  - Still open from earlier: the fee endpoint gap of up to 42 s after a block; 14 unconfigured data sources; the asset overlay redeploy (backend-apis#279, #280, #281) and removal of `UNIVERSE_ASSET_READS=false`.
+
+### Execution handoff, 2026-12-20 (20): on-chain art from our own node, named rune mints, warm hub reads (live `58094cebf`)
+
+- Goal: put real artwork and asset activity at the center even while the ord authority lags, using only our own node.
+- Delivered (mempool#220, which contains #219):
+  - Gateway routes `/api/v1/art/recent`, `/art/block/<hash>`, `/art/tx/<txid>` and `/art/content/<id>` (`scripts/universe/art-service.mjs`, `onchain-art.mjs`). They decode raw blocks and transactions from our backend: inscription envelopes, Runestones, BRC-20, TAP, bitmap and names. No ord, Hiro, UniSat or public APIs.
+    - The recent list covers 24 blocks. It is rebuilt at start and on every new block, and a stale copy is served while a fresh one builds, so no visitor waits.
+    - Content is served with `sandbox` CSP, `nosniff` and a one-year immutable cache.
+    - Rune mints are named from their own etching (read once, kept in a 4096-entry cache). Example: 979100:219 is BITTY B.
+  - Art wall (`app-art-wall`) on home ("Fresh on chain"), Pulse ("Latest blocks") and block pages ("Art in this block"):
+    - Stat chips with protocol logos.
+    - A mosaic, largest piece first. At most two pieces come from one transaction before the others, so one batch cannot fill the wall.
+    - Rows for new runes, most minted, token moves, and bitmap and names.
+    - Loading, error with retry, and empty states. "Show more" on phones.
+  - Transaction pages (`app-tx-art`) preview the inscribed piece (image, html in a sandboxed frame, audio, video, text) and show the rune or token operation as a pill.
+  - Transparent art sits on a mid-grey check that is the same in both themes (`--u-art-check-a/b`). Dark line art was invisible on the dark check.
+  - Gateway keeps home page hub reads warm (every 45 s, for 6 h after someone asked, at most 120), with `HUB_STALE_MS` at 6 h.
+  - Phones:
+    - The install offer shows from the third visit only, fixed above the tab bar.
+    - The inscription tag in the inputs list takes its own line instead of covering the address.
+  - Coinbase transactions fold the flow diagram and hide "Before mining".
+  - Protocols lists the live ones first.
+  - The chain lens table shows 12 rows with "Show more" and hides an empty Rate column.
+  - The asset-summary live-payload spec now expects the empty partial panel to be hidden (as #216 made it). This spec had failed CI on #219.
+  - Operation matrix regenerated for the changed sources.
+- Checks:
+  - Full vitest run: 3689 tests, and the 2 failures were the spec fixed above.
+  - Gateway and art script tests: 65/65.
+  - tsc is clean.
+  - Source and dist gates pass: colors, text, origins, branding, fills, palettes, build assets.
+  - Local documentation gate passes, except `liquid-wire-contract.test.mjs`, which needs `typescript` installed at the root (CI installs it).
+  - `npm run build:universe` exits 0.
+- Deploy:
+  - Release `58094cebf` was staged on universe-indexers-2 with `art-service.mjs` and `onchain-art.mjs` in the bundle.
+  - It was tested on spare port 8199: pages, fees, art recent, art tx, and art content (image/png, 27221 bytes).
+  - Then the drop-in was swapped (`20-release-58094cebf.conf`). 80 probes during the swap all answered 200.
+  - Rollback copies are in `/var/lib/universe-explorer/rollback-20261220b/`.
+- Production checks (headless Chrome, 1440 and 390 px, light and dark):
+  - Pages checked: home, Pulse, protocols, a transaction with art, and the tip block.
+  - No horizontal overflow and no broken images.
+  - The live home wall shows real, varied pieces with named runes and token moves.
+  - `/api/v1/art/recent` answers in 0.8 s once warm.
+  - The hub catalog reports `x-hub-cache: fresh` on a repeat read.
+- Found, not fixed:
+  - The art wall can show any image inscribed on chain. There is no content filter for adult images yet. One borderline cartoon was seen live.
+  - A cold `/art/recent` (gateway just started) takes 20 to 35 s. Visitors during that window see the skeleton.
+  - Still open: ord authority stalled at 980541; mempool backend CPU load; Stamps and Alkanes not detected from raw scripts; fee endpoint gap; 14 unconfigured sources; asset overlay redeploy (backend-apis#279, #280, #281) and `UNIVERSE_ASSET_READS=false`.

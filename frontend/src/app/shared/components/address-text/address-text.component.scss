@@ -54,3 +54,20 @@
   margin-left: .5em;
   color: var(--yellow);
 }
+// On a phone the flexible ellipsis cut each address to whatever width was left
+// beside its amount, so one column read bc1qd…, bc1q… and bc1… in a row.
+// A fixed head and tail keeps every row the same shape.
+.address-short {
+  display: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+  .address-wide {
+    display: none;
+  }
+  .address-short {
+    display: inline;
+  }
+}

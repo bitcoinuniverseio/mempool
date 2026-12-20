@@ -406,6 +406,7 @@
 
     @defer (on immediate) {
       @if (!block?.stale) {
+      <app-art-wall *ngIf="block?.id" [blockHash]="block.id" heading="Art in this block" [limit]="18" [compact]="true"></app-art-wall>
       <app-universe-block-assets chain="bitcoin" [reference]="block?.id"></app-universe-block-assets>
       <app-universe-asset-inventory scope="block" chain="bitcoin" [key]="block?.id"></app-universe-asset-inventory>
 

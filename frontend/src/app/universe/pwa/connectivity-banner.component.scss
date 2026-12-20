@@ -39,7 +39,21 @@
 }
 
 .install {
-  background: var(--u-surface-sunken);
+  // A small floating offer, out of the page flow, so it never pushes content.
+  background: var(--u-surface-raised);
+  // Above the phone tab bar; the bar is gone on wide screens.
+  bottom: calc(var(--u-bottom-nav-space, 0px) + var(--u-space-3));
+  box-shadow: 0 12px 32px -12px var(--u-shadow-color);
+  flex-wrap: nowrap;
+  left: var(--u-space-3);
+  margin: 0;
+  max-width: 22rem;
+  position: fixed;
+  width: auto;
+  z-index: 1030;
+
+  @media (min-width: 768px) { left: auto; right: var(--u-space-4); }
+  @media (min-width: 992px) { bottom: var(--u-space-4); }
 
   .mark { color: var(--u-text-secondary); }
 }
