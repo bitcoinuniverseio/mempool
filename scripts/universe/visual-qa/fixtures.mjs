@@ -25,6 +25,21 @@ export const fixtures = {
     minimumFee: 1,
   },
 
+  '/api/v1/init-data': {
+    mempoolInfo: { loaded: true, size: 31_204, bytes: 118_442_881, usage: 118_442_881, maxmempool: 300_000_000, mempoolminfee: 0.00001, minrelaytxfee: 0.00001, fullrbf: true },
+    vBytesPerSecond: 1_884,
+    fees: { fastestFee: 14, halfHourFee: 11, hourFee: 8, economyFee: 4, minimumFee: 1 },
+    da: { progressPercent: 62.4, difficultyChange: 3.18, estimatedRetargetDate: 1_772_700_000_000, remainingBlocks: 758, remainingTime: 447_600_000, previousRetarget: -1.42, previousTime: 1_771_400_000, nextRetargetHeight: 888_170, timeAvg: 590_000, adjustedTimeAvg: 588_000, timeOffset: 0, expectedBlocks: 1_290 },
+    blocks: [
+      { id: BLOCK_HASH, height: 887_412, version: 536_870_912, timestamp: 1_772_100_000, tx_count: 3_104, size: 1_612_884, weight: 3_993_112, merkle_root: TXID_A, previousblockhash: TXID_B, mediantime: 1_772_099_400, nonce: 1_884_223_901, bits: 386_101_681, difficulty: 110_568_428_300_952, extras: { totalFees: 12_884_901, medianFee: 11.2, feeRange: [1, 4, 8, 11, 17, 25, 88], reward: 325_884_901, pool: { id: 111, name: 'Universe Pool', slug: 'universe-pool' }, avgFeeRate: 12, coinbaseRaw: '', orphans: [], matchRate: 99.4, expectedFees: 12_700_000, expectedWeight: 3_992_000, similarity: 0.994 } },
+    ],
+    'mempool-blocks': [
+      { blockSize: 1_402_881, blockVSize: 997_431, nTx: 2841, totalFees: 14_882_301, medianFee: 13.4, feeRange: [4.1, 8.2, 11.0, 13.4, 18.7, 24.9, 61.2] },
+    ],
+    transactions: [],
+    backendInfo: { hostname: 'universe-explorer', version: '3.3.1', gitCommit: 'fixture0', lightning: false },
+  },
+
   '/api/v1/fees/mempool-blocks': [
     { blockSize: 1_402_881, blockVSize: 997_431, nTx: 2841, totalFees: 14_882_301, medianFee: 13.4, feeRange: [4.1, 8.2, 11.0, 13.4, 18.7, 24.9, 61.2] },
     { blockSize: 1_399_204, blockVSize: 996_002, nTx: 3120, totalFees: 9_120_774, medianFee: 8.1, feeRange: [3.0, 5.2, 7.1, 8.1, 10.4, 13.8, 22.6] },

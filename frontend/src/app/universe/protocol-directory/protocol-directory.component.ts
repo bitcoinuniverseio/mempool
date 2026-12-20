@@ -71,7 +71,7 @@ const FAMILY_ORDER = ['ORDINALS', 'RUNES', 'ALKANES', 'STAMPS', 'ATOMICALS', 'OP
 })
 export class ProtocolDirectoryComponent implements OnInit {
   vm$: Observable<DirectoryViewModel>;
-  skeletonRows = new Array(6);
+  skeletonRows = new Array(12);
   statusFilter: 'all' | 'readable' | 'unavailable' = 'all';
   private failedLogos = new Set<string>();
   private retry$ = new BehaviorSubject<number>(0);

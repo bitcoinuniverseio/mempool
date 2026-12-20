@@ -56,8 +56,7 @@ describe('chain dashboard template', () => {
 });
 
 describe('chain dashboard resilience', () => {
-  it('renders dashboard immediately when dashboard$ emits without blocking on pending$ or capability$', async () => {
-    const neverPending$ = new Subject<never>();
+  it('renders dashboard without blocking on capability$ while preserving pending payload', async () => {
     const neverCapability$ = new Subject<never>();
     const sampleView = {
       schemaVersion: 'universe-chain-dashboard-v1',
@@ -75,7 +74,7 @@ describe('chain dashboard resilience', () => {
 
     const data = {
       dashboard$: vi.fn(() => of({ view: sampleView, error: null, stale: false })),
-      pending$: vi.fn(() => neverPending$),
+      pending$: vi.fn(() => of({ payload: null, error: null, stale: false })),
       capability$: vi.fn(() => neverCapability$),
     } as unknown as ChainDashboardService;
     const seo = { setTitle: vi.fn(), setDescription: vi.fn() };

@@ -9,7 +9,6 @@ import { Observable, combineLatest, map, startWith } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import {
   ChainDashboardService,
-  ChainPendingState,
 } from '@app/universe/chain-dashboard/chain-dashboard.service';
 import { explorerChainFromUrl } from '@app/universe/universe-chain-routing';
 import {
@@ -213,9 +212,7 @@ export class ChainDashboardComponent implements OnInit {
     );
     this.vm$ = combineLatest([
       this.data.dashboard$(this.chain),
-      this.data.pending$(this.chain).pipe(
-        startWith<ChainPendingState>({ payload: null, error: null, stale: false })
-      ),
+      this.data.pending$(this.chain),
       this.data.capability$(this.chain).pipe(
         startWith<ChainCapabilityEnvelope | null>(null)
       ),

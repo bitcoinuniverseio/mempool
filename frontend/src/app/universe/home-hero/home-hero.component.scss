@@ -403,3 +403,15 @@ a.flow-stage:hover .forming, a.flow-stage:focus-visible .forming { border-color:
 
 // The examples wrap on phones. A swipe row bled past the hero's clip and
 // hid its later chips with nothing telling a keyboard user it continued.
+
+// Compact: a section under the home showcase rather than the page's headline.
+:host(.compact) {
+  .hero { border-top: 1px solid var(--u-divider); }
+
+  .hero-inner {
+    @media (min-width: 768px) { padding: var(--u-space-6) var(--u-space-4) var(--u-space-6); }
+  }
+
+  .hero-title { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); }
+  .hero-lede { display: none; }
+}

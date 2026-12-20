@@ -464,6 +464,176 @@ const MEDIA = process.env.UNIVERSE_GATEWAY_MEDIA
   ? new URL(process.env.UNIVERSE_GATEWAY_MEDIA)
   : null;
 
+/**
+ * The Universe hub: read-only collection, token and artwork reads from the
+ * Universe production gateway, served under this origin so the page keeps its
+ * `img-src 'self'` and `connect-src 'self'` policy and never learns another
+ * origin. Every path is matched against an allowlist; anything else under
+ * `/hub` is refused. Only GET and HEAD pass, cookies and credentials are never
+ * forwarded, and artwork is served with a sandboxing policy so an HTML or SVG
+ * inscription opened directly cannot run script on this origin.
+ */
+const HUB = new URL(process.env.UNIVERSE_GATEWAY_HUB || 'https://api.bitcoinuniverse.io');
+const HUB_SITE = new URL(process.env.UNIVERSE_GATEWAY_HUB_SITE || 'https://bitcoinuniverse.io');
+const HUB_IDCLUB = new URL(process.env.UNIVERSE_GATEWAY_HUB_IDCLUB || 'https://cdn.idclub.io');
+const HUB_DATA_PATHS = [
+  /^\/collection-cache\/catalog\/ordinals$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/market-items$/,
+  /^\/runes\/market$/,
+  /^\/runes\/index$/,
+  /^\/alkanes\/trade$/,
+  /^\/op20\/indexer$/,
+  /^\/satflow\/collection-stats\/floors$/,
+  /^\/market\/prices$/,
+];
+const HUB_MEDIA_PATHS = [
+  /^\/collection-media\/assets\/[0-9a-f]{64}\/[a-z]{1,20}$/,
+  /^\/universe-media\/v1\/objects\/[0-9a-f]{64}$/,
+  /^\/ordinals\/content\/[0-9a-f]{64}i[0-9]{1,6}$/,
+];
+const HUB_SITE_MEDIA = /^\/hub-site(\/img\/op20\/[A-Za-z0-9_.%-]{1,80}\.(?:png|jpe?g|webp|gif|svg))$/;
+const HUB_IDCLUB_MEDIA = /^\/hub-ext\/idclub(\/alkanes\/[0-9][0-9_-]{0,23}\.(?:png|jpe?g|webp|gif|svg))$/;
+const HUB_QUERY_LIMIT = 600;
+
+/** The hub route for a path, `undefined` when the path is not a hub path at all. */
+export function hubRouteFor(pathname, originalUrl) {
+  const query = (() => {
+    const index = originalUrl.indexOf('?');
+    return index < 0 ? '' : originalUrl.slice(index);
+  })();
+  if (pathname === '/hub' || pathname.startsWith('/hub/')) {
+    const rest = pathname.slice('/hub'.length);
+    if (HUB_MEDIA_PATHS.some((pattern) => pattern.test(rest))) {
+      // Media is content addressed; a query string is not forwarded except the
+      // revision tag collection covers carry, which only selects a cached copy.
+      const revision = /^\?rev=[0-9a-f]{64}$/.test(query) ? query : '';
+      return { upstream: HUB, path: rest + revision, hub: 'media' };
+    }
+    if (HUB_DATA_PATHS.some((pattern) => pattern.test(rest))) {
+      if (query.length > HUB_QUERY_LIMIT) return { upstream: null, status: 414 };
+      return { upstream: HUB, path: rest + query, hub: 'data' };
+    }
+    return { upstream: null, status: 404 };
+  }
+  const site = HUB_SITE_MEDIA.exec(pathname);
+  if (site) return { upstream: HUB_SITE, path: site[1], hub: 'media' };
+  const idclub = HUB_IDCLUB_MEDIA.exec(pathname);
+  if (idclub) return { upstream: HUB_IDCLUB, path: idclub[1], hub: 'media' };
+  if (pathname.startsWith('/hub-site/') || pathname.startsWith('/hub-ext/')) {
+    return { upstream: null, status: 404 };
+  }
+  return undefined;
+}
+
+/*
+ * Hub data cache. The marketplace reads behind /hub can take 15 to 30 seconds
+ * when their own caches are cold, and the home page waits on several of them.
+ * Each answer is kept for a minute and then served stale for up to fifteen
+ * while one background read refreshes it, so only the first reader after a
+ * quiet spell pays the upstream delay. Only complete 200 answers are kept;
+ * concurrent misses share one upstream read.
+ */
+const HUB_FRESH_MS = 60_000;
+const HUB_STALE_MS = 15 * 60_000;
+const HUB_CACHE_MAX = 400;
+const HUB_BODY_MAX = 4 * 1024 * 1024;
+const hubCache = new Map();
+const hubInflight = new Map();
+
+async function fetchHubData(route, now) {
+  const url = new URL(route.path, route.upstream);
+  const upstream = await fetch(url, {
+    headers: { accept: 'application/json', 'user-agent': 'universe-explorer-gateway' },
+    redirect: 'manual',
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+  });
+  const body = Buffer.from(await upstream.arrayBuffer());
+  return {
+    status: upstream.status,
+    type: upstream.headers.get('content-type') || 'application/json; charset=utf-8',
+    body,
+    at: now(),
+  };
+}
+
+function refreshHubData(route, now = Date.now) {
+  const key = route.path;
+  let pending = hubInflight.get(key);
+  if (!pending) {
+    pending = fetchHubData(route, now)
+      .then((entry) => {
+        if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX) {
+          hubCache.delete(key);
+          hubCache.set(key, entry);
+          while (hubCache.size > HUB_CACHE_MAX) hubCache.delete(hubCache.keys().next().value);
+        }
+        return entry;
+      })
+      .finally(() => hubInflight.delete(key));
+    hubInflight.set(key, pending);
+  }
+  return pending;
+}
+
+/** Answers a hub data read from the cache, refreshing it in the background. */
+export async function serveHubData(request, response, route, now = Date.now) {
+  const hit = hubCache.get(route.path);
+  const age = hit ? now() - hit.at : Infinity;
+  let entry = null;
+  let state = 'miss';
+  if (hit && age < HUB_STALE_MS) {
+    entry = hit;
+    state = age < HUB_FRESH_MS ? 'fresh' : 'stale';
+    if (state === 'stale') refreshHubData(route, now).catch(() => {});
+  } else {
+    try {
+      entry = await refreshHubData(route, now);
+    } catch {
+      entry = null;
+    }
+  }
+  if (response.headersSent || response.writableEnded || response.destroyed) return;
+  if (!entry || (entry.status >= 300 && entry.status < 400)) {
+    response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    response.end(JSON.stringify({ error: entry ? 'upstream-redirect-refused' : 'upstream-unavailable' }));
+    return;
+  }
+  const headers = hubResponseHeaders(
+    { 'content-type': entry.type, 'content-length': String(entry.body.length) },
+    'data',
+    entry.status,
+  );
+  headers['x-hub-cache'] = state;
+  response.writeHead(entry.status, headers);
+  response.end(request.method === 'HEAD' ? undefined : entry.body);
+}
+
+/** Test seam: forget every cached hub answer. */
+export function clearHubDataCache() {
+  hubCache.clear();
+  hubInflight.clear();
+}
+
+/** Response headers for a hub read: no cookies, a cache life, and a sandbox for artwork. */
+function hubResponseHeaders(headers, kind, statusCode) {
+  const out = {};
+  for (const name of ['content-type', 'content-length', 'content-encoding', 'etag', 'last-modified', 'vary']) {
+    if (headers[name] !== undefined) out[name] = headers[name];
+  }
+  const ok = statusCode >= 200 && statusCode < 300;
+  out['cache-control'] = !ok
+    ? 'no-store'
+    : kind === 'media'
+      ? 'public, max-age=86400, stale-while-revalidate=604800'
+      : 'public, max-age=60, stale-while-revalidate=300';
+  if (kind === 'media') {
+    out['content-security-policy'] = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
+  }
+  out['x-content-type-options'] = 'nosniff';
+  return out;
+}
+
 const OVERLAY_CHAIN_PREFIXES = [
   '/api/v1/chains',
   '/api/v1/bitcoin',
@@ -523,6 +693,8 @@ export function routeFor(pathname, originalUrl, acceptsHtml = false) {
   if (pathname === '/v2/universe' || pathname.startsWith('/v2/universe/')) {
     return { upstream: null, status: 404 };
   }
+  const hub = hubRouteFor(pathname, originalUrl);
+  if (hub !== undefined) return hub;
   const network = NETWORK_API_PATH.exec(pathname);
   if (network) {
     const prefix = `/${network[1]}`;
@@ -804,10 +976,17 @@ function proxy(request, response, route) {
     const options = {
       protocol: upstream.protocol,
       hostname: upstream.hostname,
-      port: upstream.port,
+      port: upstream.port || undefined,
       method: request.method,
       path: route.path,
-      headers: { ...request.headers, host: upstream.host },
+      headers: route.hub
+        ? {
+          host: upstream.host,
+          accept: request.headers.accept || '*/*',
+          'accept-encoding': request.headers['accept-encoding'] || 'identity',
+          'user-agent': 'universe-explorer-gateway',
+        }
+        : { ...request.headers, host: upstream.host },
       timeout: UPSTREAM_TIMEOUT_MS,
     };
     const transport = upstream.protocol === 'https:' ? https : http;
@@ -849,7 +1028,9 @@ function proxy(request, response, route) {
         // without a content policy.
         response.writeHead(
           upstreamResponse.statusCode || 502,
-          withSecurityHeaders(upstreamResponse.headers, false),
+          withSecurityHeaders(route.hub
+            ? hubResponseHeaders(upstreamResponse.headers, route.hub, upstreamResponse.statusCode || 502)
+            : upstreamResponse.headers, false),
         );
       } catch {
         cleanup();
@@ -1041,12 +1222,26 @@ const server = http.createServer((request, response) => {
     // A route with no upstream is one this gateway refuses outright. It is
     // answered as absent rather than as forbidden, because saying "forbidden"
     // confirms the path exists behind here.
+    if (route.hub && request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405, withSecurityHeaders({ allow: 'GET, HEAD', 'cache-control': 'no-store' }, false));
+      response.end();
+      return;
+    }
     if (!route.upstream) {
       response.writeHead(route.status || 404, withSecurityHeaders({
         'content-type': 'application/json; charset=utf-8',
         'cache-control': 'no-store',
       }, false));
       response.end(JSON.stringify(route.body || { error: 'not-found' }));
+      return;
+    }
+    if (route.hub === 'data') {
+      serveHubData(request, response, route).catch(() => {
+        if (!response.headersSent) {
+          response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+          response.end(JSON.stringify({ error: 'upstream-unavailable' }));
+        }
+      });
       return;
     }
     proxy(request, response, route);

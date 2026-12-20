@@ -470,6 +470,44 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
   context._fixtureRouter = router;
   context._unmatchedFixtureErrors = [];
 
+  await context.route('**/hub/**', async (route) => {
+    const url = new URL(route.request().url());
+    const p = url.pathname;
+    if (p.includes('/collection-cache/catalog/')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: { collections: [] } }),
+      });
+    }
+    if (p.includes('/collection-stats/floors')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
+    }
+    if (p.includes('/runes/market') || p.includes('/alkanes/trade') || p.includes('/op20/indexer')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
+    }
+    if (p.includes('/market-items')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ items: [] }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: null }),
+    });
+  });
+
   await context.route('**/api/**', async (route) => {
     const req = route.request();
     const url = new URL(req.url());
