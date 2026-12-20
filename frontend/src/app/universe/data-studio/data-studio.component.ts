@@ -267,7 +267,9 @@ export class DataStudioComponent implements OnInit, OnDestroy {
   display(column: string, cell: unknown): string {
     if (cell === null || cell === undefined) return '';
     if (column === 'time' && typeof cell === 'number' && cell > 1e9) {
-      return new Date(cell * 1000).toISOString().slice(0, 16).replace('T', ' ');
+      // Rows from this year drop the year so the column fits a phone card.
+      const iso = new Date(cell * 1000).toISOString().slice(0, 16).replace('T', ' ');
+      return iso.slice(0, 4) === String(new Date().getUTCFullYear()) ? iso.slice(5) : iso;
     }
     if (typeof cell === 'string' && cell.length > 24 && this.isHashLike(cell)) {
       // Block hashes open with a run of zeros, so a long head shows nothing
