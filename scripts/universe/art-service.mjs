@@ -9,8 +9,11 @@
  *
  * Summaries of confirmed blocks never change, so they are kept by hash. The
  * recent list is rebuilt when the tip moves and read ahead so no visitor waits.
+ * With a snapshot file, the last recent list is saved and served again after a
+ * restart while the first rebuild runs, so a release never shows an empty wall.
  */
 
+import { readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { contentOf, parseBlock, parseTransaction, runestoneOf, summarize, transactionSummary } from './onchain-art.mjs';
 
 const ART_PATH = /^\/api\/v1\/art\/(recent|block\/([0-9a-f]{64})|tx\/([0-9a-f]{64})|content\/([0-9a-f]{64})i(\d{1,5}))$/;
@@ -32,12 +35,37 @@ export function artRouteFor(pathname) {
   return { kind: 'content', txid: match[4], index: Number(match[5]) };
 }
 
-export function createArtService({ backend, fetchImpl = fetch, now = Date.now } = {}) {
+/** The saved recent list, if it is at most a day old; otherwise null. */
+export function loadSnapshot(file, nowMs = Date.now()) {
+  if (!file) return null;
+  try {
+    const at = statSync(file).mtimeMs;
+    if (nowMs - at > 24 * 3600_000) return null;
+    const body = JSON.parse(readFileSync(file, 'utf8'));
+    return body && Array.isArray(body.blocks) && Array.isArray(body.images) ? { at, body } : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSnapshot(file, body) {
+  if (!file) return;
+  try {
+    writeFileSync(`${file}.tmp`, JSON.stringify(body));
+    renameSync(`${file}.tmp`, file);
+  } catch {
+    // A snapshot is only a head start; the live list is unaffected.
+  }
+}
+
+export function createArtService({ backend, fetchImpl = fetch, now = Date.now, snapshotFile = null } = {}) {
   const blocks = new Map();
   const blockInflight = new Map();
   const content = new Map();
   let contentBytes = 0;
-  let recent = null;
+  // Served as stale: the first visitor gets it at once and starts a rebuild.
+  let recent = loadSnapshot(snapshotFile, now());
+  if (recent) recent.at = 0;
   let recentInflight = null;
   const runeNames = new Map();
 
@@ -151,6 +179,7 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now } 
       recentInflight = buildRecent()
         .then((body) => {
           recent = { at: now(), body };
+          saveSnapshot(snapshotFile, body);
           return body;
         })
         .finally(() => { recentInflight = null; });

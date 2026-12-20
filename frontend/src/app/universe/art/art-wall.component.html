@@ -82,16 +82,16 @@
           <a class="pill" role="listitem" *ngFor="let t of summary.tokens; trackBy: trackId" [routerLink]="['/inscription', t.id]">
             <img [src]="(t.protocol === 'tap' ? logos.tap : logos.brc20).src" [ngClass]="'u-logo-tile-' + (t.protocol === 'tap' ? logos.tap : logos.brc20).tile" alt="" width="16" height="16">
             <span class="name tick">{{ t.tick }}</span>
-            <span class="op">{{ t.op }}</span>
+            <span class="op" *ngIf="t.op !== 'transfer'">{{ t.op }}</span>
             <span class="n">{{ count(t.count) }}</span>
           </a>
         </div>
       </div>
 
-      <div class="aw-row" *ngIf="!compact && summary.labels.length">
+      <div class="aw-row" *ngIf="!compact && labels.length">
         <h3><img [src]="logos.bitmap.src" [ngClass]="'u-logo-tile-' + logos.bitmap.tile" alt="" width="18" height="18">Bitmap and names</h3>
         <div class="pill-rail" role="list">
-          <a class="pill" role="listitem" *ngFor="let l of summary.labels; trackBy: trackId" [routerLink]="['/inscription', l.id]">
+          <a class="pill" role="listitem" *ngFor="let l of labels; trackBy: trackId" [routerLink]="['/inscription', l.id]">
             <img [src]="(l.protocol === 'bitmap' ? logos.bitmap : logos.names).src" [ngClass]="'u-logo-tile-' + (l.protocol === 'bitmap' ? logos.bitmap : logos.names).tile" alt="" width="16" height="16">
             <span class="name">{{ l.label }}</span>
           </a>

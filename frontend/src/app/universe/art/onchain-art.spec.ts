@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { artContentUrl, compactCount, mixImages } from './onchain-art.service';
+import { artContentUrl, compactCount, mixImages, uniqueLabels } from './onchain-art.service';
 
 describe('on-chain art helpers', () => {
   it('serves inscription content from our own art route', () => {
@@ -24,5 +24,10 @@ describe('on-chain art helpers', () => {
       img('bbi0', 100), img('cci0', 50),
     ]).map(i => i.id);
     expect(mixed).toEqual(['aai0', 'aai1', 'bbi0', 'cci0', 'aai2', 'aai3']);
+  });
+
+  it('lists a bitmap inscribed twice only once', () => {
+    const l = (id: string, label: string) => ({ id, label, protocol: 'bitmap' });
+    expect(uniqueLabels([l('a', '1.bitmap'), l('b', '2.bitmap'), l('c', '1.bitmap')]).map(x => x.id)).toEqual(['a', 'b']);
   });
 });

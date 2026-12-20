@@ -288,14 +288,21 @@ export function runestoneOf(tx) {
     const ints = leb128s(Buffer.concat(pushes));
     if (!ints) return { kind: 'runestone' };
     const fields = new Map();
+    let body = false;
     for (let i = 0; i + 1 < ints.length; i += 2) {
       const tag = ints[i];
-      if (tag === 0n) break;
+      if (tag === 0n) { body = true; break; }
       if (!fields.has(tag)) fields.set(tag, []);
       fields.get(tag).push(ints[i + 1]);
     }
     const flags = (fields.get(2n) || [0n])[0];
     const out = { kind: 'runestone' };
+    // Tag 16383 carries Alkanes protostones. A stone with nothing else but the
+    // pointer (tag 22) moves no runes, so it counts as Alkanes only.
+    if (fields.has(16383n)) {
+      out.alkanes = true;
+      out.runeOps = body || [...fields.keys()].some((tag) => tag !== 16383n && tag !== 22n);
+    }
     if (flags & 1n) {
       out.kind = 'etch';
       const rune = (fields.get(4n) || [])[0];
@@ -357,7 +364,7 @@ export function textProtocolOf(body) {
  * `imageLimit` caps the gallery, newest-first order is the block's order.
  */
 export function summarize(txs, imageLimit = 240) {
-  const counts = { inscriptions: 0, images: 0, runes: 0, etchings: 0, brc20: 0, tap: 0, bitmap: 0, names: 0, text: 0, html: 0, other: 0 };
+  const counts = { inscriptions: 0, images: 0, runes: 0, alkanes: 0, etchings: 0, brc20: 0, tap: 0, bitmap: 0, names: 0, text: 0, html: 0, other: 0 };
   const images = [];
   const etchings = [];
   const ticks = new Map();
@@ -366,7 +373,8 @@ export function summarize(txs, imageLimit = 240) {
   for (const tx of txs) {
     const stone = runestoneOf(tx);
     if (stone) {
-      counts.runes++;
+      if (stone.alkanes) counts.alkanes++;
+      if (!stone.alkanes || stone.runeOps) counts.runes++;
       if (stone.kind === 'etch') {
         counts.etchings++;
         if (stone.name && etchings.length < 24) etchings.push({ txid: tx.txid, name: stone.name, symbol: stone.symbol || null });

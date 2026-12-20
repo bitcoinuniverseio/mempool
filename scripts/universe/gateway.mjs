@@ -725,7 +725,12 @@ export function clearImmutableApiCache() {
 
 /** Reads the first transactions page of each new tip so it is ready before anyone asks. */
 /** On-chain art read from our own node (see art-service.mjs). */
-export const art = createArtService({ backend: BACKEND });
+// systemd's StateDirectory gives the gateway a writable folder; without one
+// the art list simply starts cold.
+export const art = createArtService({
+  backend: BACKEND,
+  snapshotFile: process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'art-recent.json') : null,
+});
 
 function warmNewestBlock() {
   let lastTip = null;

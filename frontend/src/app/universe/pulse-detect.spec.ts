@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectProtocols } from '@app/universe/pulse-detect';
+import { detectProtocols, runestoneTags } from '@app/universe/pulse-detect';
 
 const hex = (text: string): string => Array.from(text, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
 
@@ -43,5 +43,24 @@ describe('detectProtocols', () => {
   it('names a TAP transfer and a bitmap claim', () => {
     expect(detectProtocols({ vin: [{ witness: [inscription('{"p": "tap", "op": "token-transfer"}')] }] }).protocolIds).toEqual(['ordinals', 'tap']);
     expect(detectProtocols({ vin: [{ witness: [inscription('812345.bitmap')] }] })).toEqual({ protocolIds: ['bitmap', 'ordinals'], hint: 'Bitmap' });
+  });
+
+  // Both scripts are from mainnet blocks 980900 to 980936.
+  it('reads an Alkanes call from the runestone protocol field', () => {
+    const call = '6a5d1f1600ff7f818ceca2d08bc0a88281d29590c0c12dff7fdd80c492c8d3f4d710';
+    expect(runestoneTags(call)).toEqual([22, 16383, 16383]);
+    expect(detectProtocols({ vout: [{ scriptpubkey: call }] })).toEqual({ protocolIds: ['alkanes'], hint: 'Alkanes' });
+  });
+
+  it('keeps the rune mint an Alkanes call also carries', () => {
+    const mintAndCall = '6a5d1214011400ff7f818cec82d08bc0a88281d215';
+    expect(runestoneTags(mintAndCall)).toEqual([20, 20, 16383]);
+    expect(detectProtocols({ vout: [{ scriptpubkey: mintAndCall }] }))
+      .toEqual({ protocolIds: ['alkanes', 'runes'], hint: 'Alkanes, Runestone' });
+  });
+
+  it('reads no tags from a malformed runestone', () => {
+    expect(runestoneTags('6a5d0b00c0a2330380')).toEqual([]);
+    expect(runestoneTags('6a0b68656c6c6f')).toEqual([]);
   });
 });

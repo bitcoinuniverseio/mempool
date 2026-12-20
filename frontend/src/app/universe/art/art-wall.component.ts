@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Observable, Subscription, of, switchMap } from 'rxjs';
-import { ArtImage, ArtSummary, NamedMint, OnchainArtService, artContentUrl, compactCount, mixImages } from './onchain-art.service';
+import { ArtImage, ArtSummary, NamedMint, OnchainArtService, artContentUrl, compactCount, mixImages, uniqueLabels } from './onchain-art.service';
 import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
 
 type Logo = { readonly src: string; readonly tile: 'light' | 'dark' };
@@ -40,9 +40,10 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
   stats: Stat[] = [];
   images: ArtImage[] = [];
   mints: NamedMint[] = [];
+  labels: ArtSummary['labels'] = [];
   shown = 24;
   readonly logos = {
-    ordinals: logo('ordinals'), runes: logo('runes'), brc20: logo('brc20'),
+    ordinals: logo('ordinals'), runes: logo('runes'), alkanes: logo('alkanes'), brc20: logo('brc20'),
     tap: logo('tap'), bitmap: logo('bitmap'), names: logo('names'),
   };
   failed = new Set<string>();
@@ -50,7 +51,7 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
 
   private sub?: Subscription;
 
-  constructor(private art: OnchainArtService, private cd: ChangeDetectorRef) {}
+  constructor(private art: OnchainArtService, private cd: ChangeDetectorRef, private host: ElementRef<HTMLElement>) {}
 
   get available(): boolean {
     return this.art.available;
@@ -105,6 +106,7 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     const stats: Stat[] = [
       { key: 'images', label: 'Images', value: c.images, logo: this.logos.ordinals },
       { key: 'runes', label: 'Rune moves', value: c.runes, logo: this.logos.runes },
+      { key: 'alkanes', label: 'Alkanes', value: c.alkanes ?? 0, logo: this.logos.alkanes },
       { key: 'brc20', label: 'BRC-20', value: c.brc20, logo: this.logos.brc20 },
       { key: 'tap', label: 'TAP', value: c.tap, logo: this.logos.tap },
       { key: 'bitmap', label: 'Bitmap', value: c.bitmap, logo: this.logos.bitmap },
@@ -114,6 +116,8 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     this.stats = stats.filter(s => s.value > 0);
     // Larger files are usually finished pieces; tiny ones are often trait layers.
     this.images = mixImages(summary.images);
+    this.shown = this.pageSize();
+    this.labels = uniqueLabels(summary.labels);
     const anything = c.inscriptions + c.runes > 0;
     this.state = anything ? 'ready' : 'empty';
     this.cd.markForCheck();
@@ -131,10 +135,21 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     this.shown += this.pageSize();
   }
 
-  /** Fill whole rows: three columns on phones (the first tile takes four cells). */
+  /**
+   * Fill whole rows. The grid has as many columns as fit (88 px tiles on
+   * phones, 112 px from 768 px) and the first tile takes four cells, so the
+   * count is columns x rows minus three, with rows chosen to land near limit.
+   */
   pageSize(): number {
-    const narrow = typeof window !== 'undefined' && window.innerWidth < 600;
-    return narrow ? Math.min(this.limit, 12) : this.limit;
+    const viewport = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const wide = viewport >= 768;
+    const width = this.host.nativeElement.clientWidth || Math.min(viewport - 32, 1296);
+    const min = wide ? 112 : 88;
+    const gap = wide ? 10 : 8;
+    const cols = Math.max(3, Math.floor((width + gap) / (min + gap)));
+    const target = wide ? this.limit : Math.min(this.limit, 12);
+    const rows = Math.max(2, Math.round((target + 3) / cols));
+    return cols * rows - 3;
   }
 
   src(id: string): string {

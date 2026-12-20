@@ -4,7 +4,10 @@ import { brotliCompressSync } from 'node:zlib';
 import {
   parseBlock, parseTransaction, inscriptionsOf, runestoneOf, runeName, summarize, contentOf, transactionSummary, textProtocolOf,
 } from './onchain-art.mjs';
-import { artRouteFor, createArtService, mergeRecent } from './art-service.mjs';
+import { artRouteFor, createArtService, loadSnapshot, mergeRecent } from './art-service.mjs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 // ------------------------------------------------------------ builders
 
@@ -149,6 +152,18 @@ test('a block summary counts art, tokens, new runes and mints', () => {
   assert.equal(s.labels[0].label, '980000.bitmap');
 });
 
+test('an Alkanes call is counted apart from rune moves, and its rune mint is kept', () => {
+  // Both scripts are from mainnet blocks 980900 to 980936.
+  const callOnly = Buffer.from('6a5d1f1600ff7f818ceca2d08bc0a88281d29590c0c12dff7fdd80c492c8d3f4d710', 'hex');
+  const mintAndCall = Buffer.from('6a5d1214011400ff7f818cec82d08bc0a88281d215', 'hex');
+  const txs = parseBlock(block(tx({ outputs: [callOnly] }), tx({ outputs: [mintAndCall] }), tx({ outputs: [runestone([[20, 1], [20, 0]])] })));
+  assert.deepEqual(runestoneOf(txs[0]), { kind: 'runestone', alkanes: true, runeOps: false });
+  const s = summarize(txs);
+  assert.equal(s.counts.alkanes, 2);
+  assert.equal(s.counts.runes, 2, 'the plain mint and the mint inside the call');
+  assert.deepEqual(s.mints, [{ id: '1:0', count: 2 }]);
+});
+
 test('a transaction summary keeps short text and names token operations', () => {
   const s = transactionSummary(parseTransaction(reveal(
     { type: 'image/png', body: PNG },
@@ -238,6 +253,39 @@ test('the service serves content with a sandbox and reads each block once', asyn
   await down.serve({ method: 'GET' }, failed, { kind: 'recent' });
   assert.equal(failed.status, 502);
   assert.equal(failed.headers['cache-control'], 'no-store');
+});
+
+test('the last recent list is saved and served after a restart while the backend is down', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'art-snap-'));
+  const snapshotFile = join(dir, 'art-recent.json');
+  const hash = 'ef'.repeat(32);
+  const raw = block(tx({ witnesses: [[Buffer.alloc(32)]] }), reveal({ type: 'image/png', body: PNG }));
+  const fetchImpl = async (url) => {
+    const ok = (body, type = 'application/json') => new Response(body, { status: 200, headers: { 'content-type': type } });
+    if (url.pathname === `/api/v1/block/${hash}/raw`) return ok(raw, 'application/octet-stream');
+    if (url.pathname === `/api/v1/block/${hash}`) return ok(JSON.stringify({ height: 900001 }));
+    if (url.pathname === '/api/v1/blocks') return ok(JSON.stringify([{ id: hash, height: 900001 }]));
+    if (url.pathname === '/api/v1/blocks/900000') return ok(JSON.stringify([]));
+    return new Response('nope', { status: 404 });
+  };
+  const first = createArtService({ backend: new URL('http://backend.invalid'), fetchImpl, snapshotFile });
+  const built = fakeResponse();
+  await first.serve({ method: 'GET' }, built, { kind: 'recent' });
+  assert.equal(built.status, 200);
+  assert.ok(existsSync(snapshotFile), 'the list is saved');
+
+  const restarted = createArtService({
+    backend: new URL('http://backend.invalid'),
+    fetchImpl: async () => { throw new Error('down'); },
+    snapshotFile,
+  });
+  const served = fakeResponse();
+  await restarted.serve({ method: 'GET' }, served, { kind: 'recent' });
+  assert.equal(served.status, 200);
+  assert.equal(JSON.parse(served.body).images[0].height, 900001);
+  assert.equal(loadSnapshot(join(dir, 'missing.json')), null);
+  assert.equal(loadSnapshot(snapshotFile, Date.now() + 2 * 24 * 3600_000), null, 'a day-old list is not served');
+  rmSync(dir, { recursive: true, force: true });
 });
 
 test('a rune id is named from its own etching, read once', async () => {

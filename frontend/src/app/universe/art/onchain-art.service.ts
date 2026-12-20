@@ -14,6 +14,8 @@ export interface ArtCounts {
   readonly inscriptions: number;
   readonly images: number;
   readonly runes: number;
+  /** Absent in summaries built before Alkanes were counted. */
+  readonly alkanes?: number;
   readonly etchings: number;
   readonly brc20: number;
   readonly tap: number;
@@ -158,4 +160,10 @@ export function mixImages(images: readonly ArtImage[], perTx = 2): ArtImage[] {
     (count < perTx ? first : rest).push(image);
   }
   return [...first, ...rest];
+}
+
+/** One pill per name: a bitmap or name inscribed twice in the window shows once. */
+export function uniqueLabels<T extends { label: string }>(labels: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return labels.filter(l => !seen.has(l.label) && !!seen.add(l.label));
 }
