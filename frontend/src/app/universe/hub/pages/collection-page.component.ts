@@ -325,6 +325,12 @@ export class CollectionPageComponent implements OnDestroy {
             generationDrift: true,
             driftReason: validated.rejectionReason,
           });
+          if (typeof document !== 'undefined') {
+            setTimeout(() => {
+              const target = document.getElementById('collection-drift-reload') ?? document.getElementById('collection-drift-recovery');
+              target?.focus();
+            }, 0);
+          }
           return;
         }
         const nextSeen = new Set(prev.seenCursors);

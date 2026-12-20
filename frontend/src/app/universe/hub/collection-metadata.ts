@@ -749,8 +749,14 @@ export function compareAssetEvidence(
   const generationMatched = Boolean(left.generationId && right.generationId && left.generationId === right.generationId);
   const coverageDegraded = !left.coverageComplete || !right.coverageComplete;
   const membershipChanged = !coverageDegraded && left.memberPresent !== right.memberPresent;
-  const leftKeys = left.attributes.map(a => `${a.normalizedType}=${a.typedKey}`).sort().join('|');
-  const rightKeys = right.attributes.map(a => `${a.normalizedType}=${a.typedKey}`).sort().join('|');
+  const leftKeys = left.attributes
+    .map(a => JSON.stringify([a.normalizedType, a.typedKey]))
+    .sort()
+    .join('\u0000');
+  const rightKeys = right.attributes
+    .map(a => JSON.stringify([a.normalizedType, a.typedKey]))
+    .sort()
+    .join('\u0000');
   const metadataChanged = !coverageDegraded && leftKeys !== rightKeys;
   const priceChanged = (left.priceAtomic ?? null) !== (right.priceAtomic ?? null);
   const ownershipChanged = (left.ownerFingerprint ?? null) !== (right.ownerFingerprint ?? null);

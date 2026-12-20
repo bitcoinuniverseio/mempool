@@ -114,6 +114,7 @@ class BitcoinRoutes {
           .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)
           .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)
@@ -1191,16 +1192,78 @@ class BitcoinRoutes {
     } finally { req.off('aborted', abort); res.off('close', abort); }
   }
 
+  private static isValidOutspendEntry(entry: unknown): boolean {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      return false;
+    }
+    const candidate = entry as Record<string, unknown>;
+    if (typeof candidate.spent !== 'boolean') {
+      return false;
+    }
+    if (candidate.spent === true && candidate.txid !== undefined) {
+      if (typeof candidate.txid !== 'string' || !TXID_REGEX.test(candidate.txid)) {
+        return false;
+      }
+      if (candidate.vin !== undefined && (!Number.isSafeInteger(candidate.vin) || (candidate.vin as number) < 0)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private async getTransactionOutspend(req: Request, res: Response) {
+    if (!TXID_REGEX.test(req.params.txId)) {
+      res.status(400).json({ error: 'Invalid transaction ID' });
+      return;
+    }
+    if (!/^(0|[1-9]\d{0,7})$/.test(String(req.params.vout ?? ''))) {
+      res.status(400).json({ error: 'Invalid output index' });
+      return;
+    }
+    const vout = Number(req.params.vout);
+    try {
+      const result = await bitcoinApi.$getOutspends(req.params.txId);
+      if (!Array.isArray(result)) {
+        res.status(503).json({ error: 'Malformed outspend response' });
+        return;
+      }
+      if (vout >= result.length) {
+        res.status(404).json({ error: 'Output index out of bounds' });
+        return;
+      }
+      const entry = result[vout];
+      if (!BitcoinRoutes.isValidOutspendEntry(entry)) {
+        res.status(503).json({ error: 'Malformed outspend entry' });
+        return;
+      }
+      res.json(entry);
+    } catch (e) {
+      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
+        res.status(404).json({ error: 'Transaction not found' });
+        return;
+      }
+      res.status(503).json({ error: 'Failed to get transaction outspend' });
+    }
+  }
+
   private async getTransactionOutspends(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      res.status(400).json({ error: 'Invalid transaction ID' });
       return;
     }
     try {
       const result = await bitcoinApi.$getOutspends(req.params.txId);
+      if (!Array.isArray(result) || !result.every((entry) => BitcoinRoutes.isValidOutspendEntry(entry))) {
+        res.status(503).json({ error: 'Malformed outspends response' });
+        return;
+      }
       res.json(result);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get transaction outspends');
+      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
+        res.status(404).json({ error: 'Transaction not found' });
+        return;
+      }
+      res.status(503).json({ error: 'Failed to get transaction outspends' });
     }
   }
 

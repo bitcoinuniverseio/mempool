@@ -577,14 +577,45 @@ class BitcoinApi implements AbstractBitcoinApi {
     return transaction;
   }
 
+  /**
+   * Deduplicates parent txids and hydrates them in bounded concurrency windows
+   * so large transactions (e.g. 500-input consolidations) stay well inside proxy
+   * budgets without overwhelming Bitcoin Core RPC queues.
+   *
+   * @asyncUnsafe
+   */
+  protected async $fetchParentTransactionsBounded(
+    txids: readonly string[],
+    concurrency = 16,
+  ): Promise<Map<string, IEsploraApi.Transaction>> {
+    const unique = Array.from(new Set(txids.filter((id) => typeof id === 'string' && id.length > 0)));
+    const resolved = new Map<string, IEsploraApi.Transaction>();
+    let cursor = 0;
+    const worker = async (): Promise<void> => {
+      while (cursor < unique.length) {
+        const txid = unique[cursor++];
+        const innerTx = await this.$getRawTransaction(txid, false, false);
+        resolved.set(txid, innerTx);
+      }
+    };
+    const workerCount = Math.min(Math.max(1, concurrency), unique.length);
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    return resolved;
+  }
+
   /** @asyncUnsafe */
   protected async $addPrevouts(transaction: TransactionExtended): Promise<TransactionExtended> {
+    const missingVins = transaction.vin.filter((vin) => !vin.prevout && !vin.is_coinbase && vin.txid);
+    if (missingVins.length === 0) {
+      return transaction;
+    }
+    const parents = await this.$fetchParentTransactionsBounded(missingVins.map((vin) => vin.txid));
     let addedPrevouts = false;
-    for (const vin of transaction.vin) {
-      if (vin.prevout) {
-        continue;
+    for (const vin of missingVins) {
+      const innerTx = parents.get(vin.txid);
+      if (!innerTx || !innerTx.vout?.[vin.vout]) {
+        throw new Error(`Missing prevout ${vin.txid}:${vin.vout}`);
       }
-      const innerTx = await this.$getRawTransaction(vin.txid, false, false);
       vin.prevout = innerTx.vout[vin.vout];
       transactionUtils.addInnerScriptsToVin(vin);
       addedPrevouts = true;
@@ -666,13 +697,22 @@ class BitcoinApi implements AbstractBitcoinApi {
       return transaction;
     }
     let totalIn = 0;
-
+    const hydrateIndices: number[] = [];
     for (let i = 0; i < transaction.vin.length; i++) {
       if (lazyPrevouts && i > 12) {
         transaction.vin[i].lazy = true;
         continue;
       }
-      const innerTx = await this.$getRawTransaction(transaction.vin[i].txid, false, false);
+      hydrateIndices.push(i);
+    }
+    const parents = await this.$fetchParentTransactionsBounded(
+      hydrateIndices.map((i) => transaction.vin[i].txid),
+    );
+    for (const i of hydrateIndices) {
+      const innerTx = parents.get(transaction.vin[i].txid);
+      if (!innerTx || !innerTx.vout?.[transaction.vin[i].vout]) {
+        throw new Error(`Missing prevout ${transaction.vin[i].txid}:${transaction.vin[i].vout}`);
+      }
       transaction.vin[i].prevout = innerTx.vout[transaction.vin[i].vout];
       transactionUtils.addInnerScriptsToVin(transaction.vin[i]);
       totalIn += innerTx.vout[transaction.vin[i].vout].value;

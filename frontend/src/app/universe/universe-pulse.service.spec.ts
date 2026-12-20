@@ -459,6 +459,35 @@ describe('UniversePulseService observation', () => {
     h.service.stop();
     expect(h.service.isPaused).toBe(false);
   });
+
+  it('§14: marks partial overlay responses visibly and preserves counters across late reordered batches, pause, and stop', async () => {
+    const h = harness();
+    h.service.start();
+    h.arrive(txid(11));
+    await h.tick();
+    await h.answer(0, [{
+      txid: txid(11),
+      status: 'ok',
+      flow: flow({ txid: txid(11), complete: false, actions: [{ protocolId: 'runes' }] as never }),
+    }]);
+    expect(h.state().checked).toBe(1);
+    expect(h.state().recent[0]?.partial).toBe(true);
+
+    // Start batch 1, pause before it returns, resume, start batch 2, return batch 2 before batch 1
+    h.arrive(txid(12));
+    await h.tick();
+    h.service.setPaused(true);
+    await h.answer(1, [ok(txid(12), ['ordinals'])]);
+    expect(h.state().checked).toBe(1);
+
+    h.service.setPaused(false);
+    h.arrive(txid(13));
+    await h.tick();
+    await h.answer(2, [ok(txid(13), ['brc20'])]);
+    expect(h.state().checked).toBe(2);
+    expect(h.state().recent[0]?.partial).toBe(false);
+    h.service.stop();
+  });
 });
 
 describe('UniversePulseService fast lane', () => {

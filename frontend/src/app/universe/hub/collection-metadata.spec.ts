@@ -366,5 +366,17 @@ describe('collection-metadata', () => {
     expect(diff.membershipChanged).toBe(false);
     expect(diff.metadataChanged).toBe(false);
     expect(diff.ownershipChanged).toBe(false);
+
+    // Delimiter collision safety: attributes containing "=" or "|" never collide across tuple boundaries (§14)
+    const a: SurfaceAssetEvidence = {
+      ...base,
+      attributes: extractItemAttributes({ attributes: [{ trait_type: 'a=b', value: 'c|d' }] }),
+    };
+    const b: SurfaceAssetEvidence = {
+      ...base,
+      surface: 'wallet',
+      attributes: extractItemAttributes({ attributes: [{ trait_type: 'a', value: 'b=c|d' }] }),
+    };
+    expect(compareAssetEvidence(a, b).metadataChanged).toBe(true);
   });
 });

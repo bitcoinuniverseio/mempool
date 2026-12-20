@@ -191,10 +191,10 @@
       <button type="button" class="btn-hub ghost" *ngIf="view.activeFilterCount > 0" (click)="clearFilters()">Clear filters</button>
     </div>
 
-    <div class="coverage-banner" *ngIf="view.generationDrift" role="status">
+    <div class="coverage-banner" *ngIf="view.generationDrift" role="alert" tabindex="-1" id="collection-drift-recovery">
       <strong>Snapshot changed while paging:</strong>
       <span>{{ view.driftReason || 'Later pages came from a newer collection snapshot generation and were rejected before display.' }} Reload to pin all pages to one generation.</span>
-      <button type="button" class="btn-hub ghost" (click)="retry(view.slug)">Reload snapshot</button>
+      <button type="button" class="btn-hub ghost" id="collection-drift-reload" (click)="retry(view.slug)">Reload snapshot</button>
     </div>
 
     <div class="pagination-bar" *ngIf="view.nextCursor && !view.generationDrift">

@@ -114,6 +114,7 @@
              [routerLink]="['/protocols' | relativeUrl, protocolId]">{{ vm.names.get(protocolId) || protocolId }}</a>
         </span>
         <span class="event-action">{{ actionSummary(event) }}</span>
+        <span class="universe-chip state-partial" *ngIf="event.partial" role="status" aria-label="Partial protocol coverage">Partial</span>
         <span class="universe-chip" [ngClass]="'state-' + statusTone(event)">{{ statusLabel(event) }}</span>
       </li>
     </ul>

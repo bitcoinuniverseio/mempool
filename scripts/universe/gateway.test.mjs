@@ -404,6 +404,25 @@ test('with no index configured the backend still owns the whole api surface', ()
   assert.equal(port(routeFor('/api/internal/x', '/api/internal/x')), BACKEND_PORT);
 });
 
+test('singular outspend and plural outspends routes preserve exact backend and esplora parity', () => {
+  const txid = '9638d7d006378a7c71819d4ff5627564784d60c6b31a5fd093be0e8511622a42';
+  const backendSingular = routeFor(`/api/tx/${txid}/outspend/0`, `/api/tx/${txid}/outspend/0`);
+  assert.equal(port(backendSingular), BACKEND_PORT);
+  assert.equal(backendSingular.path, `/api/v1/tx/${txid}/outspend/0`);
+
+  const backendPlural = routeFor(`/api/tx/${txid}/outspends`, `/api/tx/${txid}/outspends`);
+  assert.equal(port(backendPlural), BACKEND_PORT);
+  assert.equal(backendPlural.path, `/api/v1/tx/${txid}/outspends`);
+
+  const esploraSingular = esploraRoute(`/api/tx/${txid}/outspend/0`);
+  assert.equal(port(esploraSingular), ESPLORA_PORT);
+  assert.equal(esploraSingular.path, `/tx/${txid}/outspend/0`);
+
+  const esploraPlural = esploraRoute(`/api/tx/${txid}/outspends`);
+  assert.equal(port(esploraPlural), ESPLORA_PORT);
+  assert.equal(esploraPlural.path, `/tx/${txid}/outspends`);
+});
+
 test('the public health document states liveness and no filesystem path', async () => {
   const { healthDocument } = await import('./gateway.mjs');
   const document = healthDocument();

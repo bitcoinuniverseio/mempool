@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { BehaviorSubject, Observable, catchError, filter, from, of, shareReplay, switchMap, take, tap } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, filter, from, map, of, shareReplay, switchMap, take, tap, throwError } from 'rxjs';
 import { Transaction, Address, Outspend, Recent, Asset, ScriptHash, AddressTxSummary, Utxo } from '@interfaces/electrs.interface';
 import { StateService } from '@app/services/state.service';
 import { BlockExtended } from '@interfaces/node-api.interface';
@@ -75,12 +75,36 @@ export class ElectrsApiService {
     return this.httpClient.get<Recent[]>(this.apiBaseUrl + this.apiBasePath + '/api/mempool/recent');
   }
 
+  private validateOutspendEntry(entry: unknown): Outspend {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry) || typeof (entry as Outspend).spent !== 'boolean') {
+      throw new Error('Malformed outspend response');
+    }
+    return entry as Outspend;
+  }
+
   getOutspend$(hash: string, vout: number): Observable<Outspend> {
-    return this.httpClient.get<Outspend>(this.apiBaseUrl + this.apiBasePath + '/api/tx/' + hash + '/outspend/' + vout);
+    if (!/^[0-9a-f]{64}$/i.test(hash) || !Number.isSafeInteger(vout) || vout < 0) {
+      return throwError(() => new Error('Invalid outpoint parameters'));
+    }
+    return this.httpClient
+      .get<Outspend>(this.apiBaseUrl + this.apiBasePath + '/api/tx/' + hash + '/outspend/' + vout)
+      .pipe(map((entry) => this.validateOutspendEntry(entry)));
   }
 
   getOutspends$(hash: string): Observable<Outspend[]> {
-    return this.httpClient.get<Outspend[]>(this.apiBaseUrl + this.apiBasePath + '/api/tx/' + hash + '/outspends');
+    if (!/^[0-9a-f]{64}$/i.test(hash)) {
+      return throwError(() => new Error('Invalid transaction ID'));
+    }
+    return this.httpClient
+      .get<Outspend[]>(this.apiBaseUrl + this.apiBasePath + '/api/tx/' + hash + '/outspends')
+      .pipe(
+        map((entries) => {
+          if (!Array.isArray(entries)) {
+            throw new Error('Malformed outspends response');
+          }
+          return entries.map((entry) => this.validateOutspendEntry(entry));
+        }),
+      );
   }
 
   getOutspendsBatched$(txids: string[]): Observable<Outspend[][]> {
