@@ -362,3 +362,23 @@
     margin: 0;
   }
 }
+
+// The clock, filter and invert tools are secondary: quiet outlined icons, not
+// solid brand buttons that compete with the chart and the range selector.
+.small-buttons .btn.btn-primary {
+  align-items: center;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-divider);
+  box-shadow: none;
+  color: var(--u-text-secondary);
+  display: inline-flex;
+  justify-content: center;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    background: var(--u-surface-raised);
+    border-color: var(--u-brand);
+    color: var(--u-brand);
+  }
+}
