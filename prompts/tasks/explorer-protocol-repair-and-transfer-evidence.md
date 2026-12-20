@@ -2,7 +2,7 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-20T14:36:25Z
+UPDATED: 2026-12-20T14:38:47Z
 DONE: Codex verified partial receipts, collection trait loss, disabled Fiat regression, pinned service samples, branch separation and dry-run routing. See section 12.
 NEXT: Continue A-2 across all five paths, all 47 surfaces, every report and the 59 proposed findings. Refresh GitHub cursors and prove recovery before release.
 BLOCKER: Partial evidence, absent replay inputs, provider identity, capacity, restore and approval gaps, protected checks and incomplete review pagination.
@@ -871,6 +871,20 @@ At 14:33 Git refs still separated these paths. Normal existing GitHub CLI HTTPS 
 EXP-WEB-106 reproduced via live WebSocket and Chrome. Fiat enabled despite conversions.time 0, state disabled, every currency -1, observedAt 1787911200 and ageSeconds 9798129. Replace any-positive-key logic with supported selected currency, finite positive value, enabled fresh source and matching network. Add the full real conversions envelope including numeric metadata as a failing regression, other positive currency, persisted selection, stale reconnect, invalid values, Liquid and valid recovery. Check every consumer, footer, docs aliases and mobile. Recheck EXP-WEB-124 Time Machine prefix leakage at both widths, EXP-WEB-098 Share prefix and exact txid at 12/13, and EXP-WEB-130 paused frame enrichment separately from continued socket traffic.
 
 ### Additional dependency and closed failure checks
+
+
+### Concurrent changes at 14:38 UTC
+
+The 169-repository listing and Git fallback for changed default heads found these six changed dependency paths since the 14:20 inventory. Retain all source obligations with their owners. Core independently prioritizes every collection. Use the same snapshot fixtures for item and rarity parity. Wallet remains held pending CI, physical checks and publisher authorization. Bitmap owns discovery. Check shared block identity without editing its assets. StampDEX requires verified source storage or bootstrap before parser and tunnel qualification. Prove grid and mint availability, holdings, quota failures and migration recovery with that owner. Never use external fallback or transact.
+
+* [bitmap-universe bitmapworld-shared-block-discovery.md](https://github.com/bitcoinuniverseio/bitmap-universe/blob/692786bb8009b7f565bc3978cd91550a79fa896b/prompts/tasks/bitmapworld-shared-block-discovery.md)
+* [core bitcoinuniverse-dbtc-proof-and-product-delivery.md](https://github.com/bitcoinuniverseio/core/blob/b7a8a1bafc9bf2e786ca6a820e4a749472180caa/prompts/tasks/bitcoinuniverse-dbtc-proof-and-product-delivery.md)
+* [stampdex stamp-index-source.md](https://github.com/bitcoinuniverseio/stampdex/blob/c1c600f62ca9cc3bb532d6c261c0e03bffeec2b2/prompts/tasks/stamp-index-source.md)
+* [stampdex stampdex-immersive-ui.md](https://github.com/bitcoinuniverseio/stampdex/blob/c1c600f62ca9cc3bb532d6c261c0e03bffeec2b2/prompts/tasks/stampdex-immersive-ui.md)
+* [stampdex stampdex-verified-delivery.md](https://github.com/bitcoinuniverseio/stampdex/blob/c1c600f62ca9cc3bb532d6c261c0e03bffeec2b2/prompts/tasks/stampdex-verified-delivery.md)
+* [wallet 2026-12-09-universe-wallet-watch-only-accounts-and-offline-signing.md](https://github.com/bitcoinuniverseio/wallet/blob/7521211d8f00d2d9bee3df75a30cfa29a599283f/prompts/tasks/2026-12-09-universe-wallet-watch-only-accounts-and-offline-signing.md)
+
+[PR 220](https://github.com/bitcoinuniverseio/mempool/pull/220) advanced to e47f8d63b0713d1e1373a669eedbcaad7525fc2a, ten files +224/-22. Preserve its new art gateway snapshot under StateDirectory. Reconcile route changes in isolation and test cold start, missing writable storage, corrupted snapshot, full rows, Alkanes count and restart persistence in fixtures. PRs 206, 207, 219 and 220 remained blocked on REST refresh. Check-run requests were throttled. Fetch exact head results before relying on any prior success.
 
 * [.github-private #105](https://github.com/bitcoinuniverseio/.github-private/issues/105) Verify eligible runner, admission, queue pickup and actual required job logs with the owner before relying on shared capacity.
 * [.github-private #111](https://github.com/bitcoinuniverseio/.github-private/issues/111) Verify eligible runner, admission, queue pickup and actual required job logs with the owner before relying on shared capacity.
