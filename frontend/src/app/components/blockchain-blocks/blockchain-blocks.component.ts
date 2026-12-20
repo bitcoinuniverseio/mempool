@@ -11,6 +11,7 @@ interface BlockchainBlock extends BlockExtended {
   loading?: boolean;
 }
 
+import { typicalBlockFee } from '@app/shared/common.utils';
 @Component({
   selector: 'app-blockchain-blocks',
   templateUrl: './blockchain-blocks.component.html',
@@ -19,6 +20,7 @@ interface BlockchainBlock extends BlockExtended {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BlockchainBlocksComponent implements OnInit, OnChanges, OnDestroy {
+  readonly typicalFee = typicalBlockFee;
   @Input() static: boolean = false;
   @Input() offset: number = 0;
   @Input() height: number = 0; // max height of blocks in chunk (dynamic blocks only)

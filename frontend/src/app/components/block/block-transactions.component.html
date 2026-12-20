@@ -8,7 +8,15 @@
 </div>
 <div class="clearfix"></div>
 
-<app-transactions-list *ngIf="transactions$ | async as transactions; else loading" [transactions]="transactions" [rowLimit]="3" [paginated]="true" [blockTime]="timestamp"></app-transactions-list>
+<div class="tx-view" role="group" aria-label="Transaction view" i18n-aria-label="universe.block.tx-view">
+  <button type="button" class="tx-view-option" [class.active]="view === 'summary'" [attr.aria-pressed]="view === 'summary'" (click)="setView('summary')" i18n="universe.block.tx-view-summary">Summary</button>
+  <button type="button" class="tx-view-option" [class.active]="view === 'full'" [attr.aria-pressed]="view === 'full'" (click)="setView('full')" i18n="universe.block.tx-view-full">Inputs and outputs</button>
+</div>
+
+<ng-container *ngIf="transactions$ | async as transactions; else loading">
+  <app-block-tx-summary *ngIf="view === 'summary'" [transactions]="transactions"></app-block-tx-summary>
+  <app-transactions-list *ngIf="view === 'full'" [transactions]="transactions" [rowLimit]="3" [paginated]="true" [blockTime]="timestamp"></app-transactions-list>
+</ng-container>
 
 <ng-template [ngIf]="transactionsError">
   <br>

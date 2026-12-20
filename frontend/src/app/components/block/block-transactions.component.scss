@@ -43,3 +43,35 @@
     display: none;
   }
 }
+
+.tx-view {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0.75rem 0 0.75rem;
+  padding: 3px;
+  border-radius: var(--u-radius-pill);
+  background: var(--u-surface-inset);
+}
+
+.tx-view-option {
+  min-height: 36px;
+  padding: 0.3rem 0.9rem;
+  border: 0;
+  border-radius: var(--u-radius-pill);
+  background: transparent;
+  color: var(--u-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    background: var(--u-surface-raised);
+    color: var(--u-text-primary);
+    box-shadow: var(--u-shadow-sm);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--u-brand);
+    outline-offset: 2px;
+  }
+}

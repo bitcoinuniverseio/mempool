@@ -8,7 +8,7 @@ import { SeoService } from '@app/services/seo.service';
 import { OpenGraphService } from '@app/services/opengraph.service';
 import { BlockExtended, TransactionStripped } from '@interfaces/node-api.interface';
 import { ApiService } from '@app/services/api.service';
-import { seoDescriptionNetwork } from '@app/shared/common.utils';
+import { seoDescriptionNetwork, typicalBlockFee } from '@app/shared/common.utils';
 import { BlockOverviewGraphComponent } from '@components/block-overview-graph/block-overview-graph.component';
 import { ServicesApiServices } from '@app/services/services-api.service';
 
@@ -19,6 +19,7 @@ import { ServicesApiServices } from '@app/services/services-api.service';
   standalone: false,
 })
 export class BlockPreviewComponent implements OnInit, OnDestroy {
+  readonly typicalFee = typicalBlockFee;
   network = '';
   block: BlockExtended;
   blockHeight: number;
