@@ -603,8 +603,8 @@ export function buildInventoryView(
   let headline: string;
   if (distinctAssets === 0) {
     headline = complete
-      ? $localize`:@@universe.inventory.headline.none:No protocol assets. Every expected protocol proved it.`
-      : $localize`:@@universe.inventory.headline.none-unproven:No protocol assets found so far. Some protocols could not prove absence.`;
+      ? $localize`:@@universe.inventory.headline.none:No assets`
+      : $localize`:@@universe.inventory.headline.none-unproven:No assets found yet`;
   } else {
     headline = distinctAssets === 1
       ? (complete

@@ -546,6 +546,120 @@ export function clearHubDataCache() {
   hubInflight.clear();
 }
 
+/**
+ * The transactions of a block, named by its hash, never change: a reorg makes
+ * the block stale but leaves its contents as they were. The index answers
+ * these pages slowly while the indexers are busy, so a confirmed page is kept
+ * after the first read, concurrent reads share one upstream request, and the
+ * newest block is read ahead so the first visitor does not wait either.
+ */
+const BLOCK_TXS_PATH = /^\/api\/block\/([0-9a-f]{64})\/(?:txs(?:\/(\d{1,6}))?|txids)$/;
+const IMMUTABLE_CACHE_MAX = 600;
+const IMMUTABLE_BYTES_MAX = 64 * 1024 * 1024;
+const IMMUTABLE_BODY_MAX = 4 * 1024 * 1024;
+const immutableCache = new Map();
+const immutableInflight = new Map();
+let immutableBytes = 0;
+
+/** The cache key for a block transactions page, or null for any other path. */
+export function immutableApiKeyFor(pathname, search = '') {
+  if (search) return null;
+  const match = BLOCK_TXS_PATH.exec(pathname);
+  if (!match) return null;
+  if (match[2] !== undefined && Number(match[2]) % 25 !== 0) return null;
+  return pathname;
+}
+
+function rememberImmutable(key, entry) {
+  const previous = immutableCache.get(key);
+  if (previous) {
+    immutableBytes -= previous.body.length;
+    immutableCache.delete(key);
+  }
+  immutableCache.set(key, entry);
+  immutableBytes += entry.body.length;
+  while (immutableCache.size > IMMUTABLE_CACHE_MAX || immutableBytes > IMMUTABLE_BYTES_MAX) {
+    const [oldestKey, oldest] = immutableCache.entries().next().value;
+    immutableCache.delete(oldestKey);
+    immutableBytes -= oldest.body.length;
+  }
+}
+
+function readImmutable(key, route) {
+  let pending = immutableInflight.get(key);
+  if (!pending) {
+    pending = fetchHubData(route, Date.now)
+      .then((entry) => {
+        if (entry.status === 200 && entry.body.length <= IMMUTABLE_BODY_MAX) rememberImmutable(key, entry);
+        return entry;
+      })
+      .finally(() => immutableInflight.delete(key));
+    immutableInflight.set(key, pending);
+  }
+  return pending;
+}
+
+/** Answers a block transactions page from memory, reading it once on a miss. */
+export async function serveImmutableApi(request, response, key, route) {
+  let entry = immutableCache.get(key) || null;
+  const state = entry ? 'hit' : 'miss';
+  if (entry) {
+    immutableCache.delete(key);
+    immutableCache.set(key, entry);
+  } else {
+    try {
+      entry = await readImmutable(key, route);
+    } catch {
+      entry = null;
+    }
+  }
+  if (response.headersSent || response.writableEnded || response.destroyed) return;
+  if (!entry || (entry.status >= 300 && entry.status < 400)) {
+    response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    response.end(JSON.stringify({ error: 'upstream-unavailable' }));
+    return;
+  }
+  const ok = entry.status === 200;
+  response.writeHead(entry.status, {
+    'content-type': entry.type,
+    'content-length': String(entry.body.length),
+    'cache-control': ok ? 'public, max-age=86400' : 'no-store',
+    'access-control-allow-origin': '*',
+    'x-content-type-options': 'nosniff',
+    'x-api-cache': state,
+  });
+  response.end(request.method === 'HEAD' ? undefined : entry.body);
+}
+
+/** Test seam: forget every cached block page. */
+export function clearImmutableApiCache() {
+  immutableCache.clear();
+  immutableInflight.clear();
+  immutableBytes = 0;
+}
+
+/** Reads the first transactions page of each new tip so it is ready before anyone asks. */
+function warmNewestBlock() {
+  let lastTip = null;
+  const tick = async () => {
+    try {
+      const tip = await fetch(new URL('/api/v1/blocks/tip/hash', BACKEND), { signal: AbortSignal.timeout(10_000) });
+      const hash = (await tip.text()).trim();
+      if (tip.status !== 200 || !/^[0-9a-f]{64}$/.test(hash) || hash === lastTip) return;
+      lastTip = hash;
+      const key = `/api/block/${hash}/txs/0`;
+      if (!immutableCache.has(key)) {
+        await readImmutable(key, { upstream: BACKEND, path: `/api/v1/block/${hash}/txs/0` }).catch(() => {});
+      }
+    } catch {
+      // The next tick tries again.
+    }
+  };
+  const timer = setInterval(tick, 20_000);
+  timer.unref();
+  tick();
+}
+
 /** Response headers for a hub read: no cookies, a cache life, and a sandbox for artwork. */
 function hubResponseHeaders(headers, kind, statusCode) {
   const out = {};
@@ -1141,6 +1255,18 @@ const server = http.createServer((request, response) => {
       });
       return;
     }
+    const immutableKey = (request.method === 'GET' || request.method === 'HEAD')
+      ? immutableApiKeyFor(pathname, new URL(request.url, 'http://gateway').search)
+      : null;
+    if (immutableKey) {
+      serveImmutableApi(request, response, immutableKey, route).catch(() => {
+        if (!response.headersSent) {
+          response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+          response.end(JSON.stringify({ error: 'upstream-unavailable' }));
+        }
+      });
+      return;
+    }
     proxy(request, response, route);
     return;
   }
@@ -1395,4 +1521,6 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
     setTimeout(() => process.exit(0), DRAIN_LIMIT_MS).unref();
   };
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, drain);
+  // Opt out with UNIVERSE_GATEWAY_WARM_TIP=0, e.g. in tests that count upstream calls.
+  if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
 }

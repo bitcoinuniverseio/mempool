@@ -34,11 +34,13 @@
         <div class="detail-hero-text">
           <h1>{{ vm.protocol.displayName }}</h1>
           <p class="detail-status">
-            <span class="status-pill" [ngClass]="'state-' + availabilityTone(vm.availability)">
+            <span class="status-pill" [ngClass]="'state-' + availabilityTone(vm.availability)" [attr.title]="limitation(vm)">
               <span class="status-dot" aria-hidden="true"></span>{{ availabilityLabel(vm.availability) }}
             </span>
-            <span class="status-note" *ngIf="limitation(vm) as note">{{ note }}</span>
+            <span class="status-note" *ngIf="vm.availability !== 'catching-up' && vm.availability !== 'degraded' && limitation(vm) as note">{{ note }}</span>
+            <span class="visually-hidden" *ngIf="(vm.availability === 'catching-up' || vm.availability === 'degraded') && limitation(vm) as note">{{ note }}</span>
           </p>
+          <p class="detail-lede" *ngIf="vm.copy.summary">{{ vm.copy.summary }}</p>
         </div>
         <button type="button" class="pin" [class.pinned]="vm.pinned"
                 [attr.aria-pressed]="vm.pinned"
@@ -54,10 +56,9 @@
 
       <div class="grid">
 
-        <section class="panel about" aria-labelledby="detail-about-heading">
+        <section class="panel about" *ngIf="vm.copy.howToRead" aria-labelledby="detail-about-heading">
           <h2 id="detail-about-heading" i18n="universe.detail.about-title">About</h2>
-          <p class="summary">{{ vm.copy.summary }}</p>
-          <p class="how" *ngIf="vm.copy.howToRead">{{ vm.copy.howToRead }}</p>
+          <p class="how">{{ vm.copy.howToRead }}</p>
         </section>
 
         <section class="panel facts" aria-label="Facts">

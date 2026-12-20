@@ -53,8 +53,8 @@ const summary = (overrides: Partial<BlockAssetActivitySummary> = {}): BlockAsset
 
 describe('block asset view', () => {
   it('claims an empty block only when every protocol proved absence', () => {
-    expect(emptyStateMessage(summary())).toContain('Every supported protocol proved it');
-    expect(emptyStateMessage(summary({ completeness: 'partial' }))).toContain('may still exist');
+    expect(emptyStateMessage(summary())).toContain('No assets in this block');
+    expect(emptyStateMessage(summary({ completeness: 'partial' }))).toContain('could not be checked');
   });
 
   it('states unavailable and unreadable sources instead of hiding them', () => {

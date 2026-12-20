@@ -25,6 +25,9 @@ import {
   explorerSwitchTarget,
 } from '@app/universe/universe-chain-routing';
 
+/** Pages with their own tab in the wide top bar; More stays quiet on them. */
+const MASTER_TOP_LEVEL_PREFIXES: readonly string[] = ['/portfolio', '/mining', '/pulse', '/mempool', '/blocks'];
+
 @Component({
   selector: 'app-master-page',
   templateUrl: './master-page.component.html',
@@ -65,13 +68,15 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * More lights up for the pages it holds. On wide screens Portfolio has its
-   * own tab, so More stays quiet there and only one tab reads as current.
+   * More lights up for the pages it holds. On wide screens Portfolio, Mining,
+   * Pulse and Blocks have their own tabs, so More stays quiet there and only
+   * one tab reads as current.
    */
   moreActive(linkActive: boolean): boolean {
     if (!linkActive) {return false;}
-    const onPortfolio = this.router.url.split(/[?#]/)[0].startsWith('/portfolio');
-    return !(onPortfolio && window.innerWidth >= 992);
+    if (window.innerWidth < 992) {return true;}
+    const path = this.router.url.split(/[?#]/)[0].replace(/^\/(testnet4?|signet|regtest|dogecoin|zcash)(?=\/|$)/, '');
+    return !MASTER_TOP_LEVEL_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix + '/'));
   }
   officialMempoolSpace = this.stateService.env.OFFICIAL_MEMPOOL_SPACE;
   officialMempoolSpaceBuild = this.stateService.isMempoolSpaceBuild;

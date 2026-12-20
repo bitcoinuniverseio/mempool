@@ -1114,6 +1114,10 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
         data: { networks: ['bitcoin'] },
       },
       {
+        path: 'collections/:slug',
+        redirectTo: 'collection/:slug',
+      },
+      {
         path: 'collection/:slug',
         loadComponent: () => import('@app/universe/hub/pages/collection-page.component').then(m => m.CollectionPageComponent),
         data: { networks: ['bitcoin'] },

@@ -88,6 +88,7 @@ function startGateway({ gatewayPort, upstreamPort, esploraPort, secure = false }
       ...process.env,
       UNIVERSE_GATEWAY_NO_LISTEN: '0',
       NODE_USE_ENV_PROXY: '0',
+      UNIVERSE_GATEWAY_WARM_TIP: '0',
       UNIVERSE_GATEWAY_HOST: '127.0.0.1',
       UNIVERSE_GATEWAY_PORT: String(gatewayPort),
       UNIVERSE_GATEWAY_BACKEND: `${secure ? 'https' : 'http'}://127.0.0.1:${upstreamPort}`,

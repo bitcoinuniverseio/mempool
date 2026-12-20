@@ -143,6 +143,26 @@ export class ApiDocsComponent implements OnInit, AfterViewInit {
 
   /** Desktop FAQ answers start folded; the linked one opens. */
   faqOpen: Record<string, boolean> = {};
+  faqQuery = '';
+  private faqCache: { query: string; source: any[]; items: any[] } | null = null;
+
+  /** Questions whose title matches the search, under their categories. */
+  filteredFaq(): any[] {
+    const source = this.faq || [];
+    const query = this.faqQuery.trim().toLowerCase();
+    if (!query) {return source;}
+    if (this.faqCache?.query === query && this.faqCache.source === source) {return this.faqCache.items;}
+    const items: any[] = [];
+    let category: any = null;
+    for (const item of source) {
+      if (item.type === 'category') {category = item; continue;}
+      if (!String(item.title || '').toLowerCase().includes(query)) {continue;}
+      if (category) {items.push(category); category = null;}
+      items.push(item);
+    }
+    this.faqCache = { query, source, items };
+    return items;
+  }
 
   faqHeaderClick(event: Event, fragment: string): void {
     // Same fold on every screen: a tap opens the answer in place.

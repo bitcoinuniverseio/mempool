@@ -10,7 +10,7 @@
 // same discipline the chain sync notice follows: three signals, never colour
 // alone, and never a modal interruption.
 .banner {
-  align-items: flex-start;
+  align-items: center;
   border: 1px solid var(--u-border);
   border-radius: var(--u-radius-md);
   color: var(--u-text-primary);
@@ -18,8 +18,10 @@
   flex-wrap: wrap;
   gap: var(--u-space-2) var(--u-space-4);
   line-height: var(--u-leading-snug);
-  margin: 0 var(--u-space-3) var(--u-space-3);
-  padding: var(--u-space-3) var(--u-space-4);
+  margin: var(--u-space-2) auto var(--u-space-3);
+  max-width: 72rem;
+  padding: var(--u-space-2) var(--u-space-3);
+  width: calc(100% - 2 * var(--u-space-3));
 }
 
 .offline {
@@ -45,31 +47,23 @@
 .mark {
   flex: none;
   height: 1.25rem;
-  margin-top: 0.1rem;
   width: 1.25rem;
 }
 
 .body {
-  flex: 1 1 16rem;
+  flex: 1 1 8rem;
   min-width: 0;
 }
 
 .title {
   display: block;
-  font-size: 0.95rem;
-}
-
-.detail {
-  margin: 0.15rem 0 0;
-  font-size: 0.85rem;
-  color: var(--u-text-secondary);
+  font-size: 0.9rem;
 }
 
 .banner-actions {
-  align-self: center;
+  align-items: center;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--u-space-2);
+  gap: var(--u-space-1);
 }
 
 .action {
@@ -93,10 +87,26 @@
   }
 }
 
-.action.dismiss {
+.dismiss {
+  align-items: center;
   background: transparent;
-  border-color: var(--u-border);
+  border: 0;
+  border-radius: 999px;
   color: var(--u-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+
+  svg { height: 0.9rem; width: 0.9rem; }
+
+  &:hover { background: var(--u-surface-raised); color: var(--u-text-primary); }
+
+  &:focus-visible {
+    outline: 2px solid var(--u-focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 @media (max-height: 480px), (max-width: 360px), print {
