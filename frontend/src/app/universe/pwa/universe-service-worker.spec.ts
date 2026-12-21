@@ -7,6 +7,9 @@ import {
   OFFLINE_URL,
   SHELL_URLS,
   SNAPSHOT_HEADER,
+  STATIC_CACHE,
+  ALL_CACHES,
+  freshRequest,
   isApiPath,
   isNeverCachePath,
   isStaticAsset,
@@ -160,5 +163,18 @@ describe('the shell', () => {
   it('captures the offline document', () => {
     expect(SHELL_URLS).toContain('/');
     expect(SHELL_URLS).toContain(OFFLINE_URL);
+  });
+});
+
+describe('stored build files after the 2026-12-21 chunk mix-up', () => {
+  it('retires the v1 static cache', () => {
+    expect(STATIC_CACHE).toBe('universe.static.v2');
+    expect(ALL_CACHES).not.toContain('universe.static.v1');
+  });
+
+  it('refetches a missing build file past the browser cache', () => {
+    const request = freshRequest(getRequest('/7397.b92f285cc43507aa.js'));
+    expect(request.cache).toBe('no-cache');
+    expect(request.url).toBe('https://explorer.example/7397.b92f285cc43507aa.js');
   });
 });

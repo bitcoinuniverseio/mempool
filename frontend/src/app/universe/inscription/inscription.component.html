@@ -1,182 +1,258 @@
-<div class="container-xl universe-asset" *ngIf="state$ | async as state">
+<ng-container *ngIf="state$ | async as state">
 
-  <header class="page-head">
-    <div>
-      <h1 i18n="universe.inscription.title">Inscription</h1>
-      <p class="reference identifier">{{ state.reference }}</p>
+  <!-- Loading: the hero's shape, so nothing jumps when the inscription arrives. -->
+  <section *ngIf="state.kind === 'loading'" class="banner insc-hero" aria-busy="true" aria-label="Loading inscription">
+    <div class="banner-inner hero-grid">
+      <div class="stage"><span class="skel stage-skel"></span></div>
+      <div class="hero-side">
+        <span class="skel" style="height:18px;width:120px"></span>
+        <span class="skel" style="height:44px;width:min(280px,60vw)"></span>
+        <span class="skel" style="height:56px;width:min(420px,80vw)"></span>
+      </div>
     </div>
-    <app-universe-bookmark-button
-      *ngIf="state.kind === 'ready'"
-      kind="inscription"
-      [value]="state.result.value.id"
-      [path]="networkPath('/inscription/' + state.result.value.id)"
-      [network]="api.network"
-      [label]="'Inscription ' + state.result.value.numberAtomic"
-    ></app-universe-bookmark-button>
-  </header>
+  </section>
 
-  <ng-container [ngSwitch]="state.kind">
-
-    <div *ngSwitchCase="'loading'" class="panel" aria-busy="true">
-      <p class="skeleton-line"></p>
-      <p class="skeleton-line short"></p>
-    </div>
-
-    <div *ngSwitchCase="'invalid'" class="panel state-panel">
-      <h2 i18n="universe.inscription.invalid-title">That is not an inscription reference</h2>
+  <div *ngIf="state.kind === 'invalid'" class="hub-page">
+    <div class="empty-state">
+      <h1 i18n="universe.inscription.invalid-title">That is not an inscription reference</h1>
       <p i18n="universe.inscription.invalid-body">
         Use an inscription id, written as a transaction id followed by
         <code>i</code> and the index, or an inscription number.
       </p>
+      <a class="btn-hub" [routerLink]="networkPath('/collections')">Browse collections</a>
     </div>
+  </div>
 
-    <div *ngSwitchCase="'missing'" class="panel state-panel">
-      <h2 i18n="universe.inscription.missing-title">No such inscription</h2>
-      <p>{{ statusMessage(state.result?.status) }}</p>
-      <p class="asof" *ngIf="state.result?.checkpoint as checkpoint">
-        <ng-container i18n="universe.inscription.asof">As of block {{ checkpoint.heightAtomic }}</ng-container>
-      </p>
+  <!-- Not found and no id to read from the chain: nothing to show. -->
+  <div *ngIf="state.kind === 'missing' && !chainId(state.reference)" class="hub-page">
+    <div class="empty-state">
+      <h1 i18n="universe.inscription.missing-title">No such inscription</h1>
+      <p>{{ statusMessage($any(state).result?.status) }}</p>
+      <a class="btn-hub" [routerLink]="networkPath('/collections')">Browse collections</a>
     </div>
+  </div>
 
-    <div *ngSwitchCase="'unavailable'" class="panel state-panel unavailable">
-      <h2 i18n="universe.inscription.unavailable-title">Could not load this inscription</h2>
-      <p>{{ statusMessage(state.result?.status) }}</p>
-      <button type="button" class="btn btn-sm btn-outline-light" (click)="retry()" i18n="universe.inscription.retry">Try again</button>
+  <div *ngIf="state.kind === 'unavailable' && !chainId(state.reference)" class="hub-page">
+    <div class="empty-state">
+      <h1 i18n="universe.inscription.unavailable-title">Could not load this inscription</h1>
+      <p>{{ statusMessage($any(state).result?.status) }}</p>
+      <button type="button" class="btn-hub" (click)="retry()" i18n="universe.inscription.retry">Try again</button>
     </div>
+  </div>
 
-    <ng-container *ngSwitchCase="'ready'">
-      <section class="panel preview-panel" *ngIf="onchainFor(state.result.value.id) as onchain">
-        <div class="preview-frame" [class.is-loading]="!onchain.done">
-          <img *ngIf="onchain.url; else serverPreview"
-               [src]="onchain.url"
-               [alt]="'Inscription ' + state.result.value.numberAtomic"
-               class="preview-img" decoding="async" />
-          <ng-template #serverPreview>
-            <pre class="preview-text" *ngIf="onchain.preview?.kind === 'text'; else rasterPreview">{{ $any(onchain.preview).text }}</pre>
-          </ng-template>
-          <ng-template #rasterPreview>
-            <img *ngIf="onchain.done && safeRasterPreviewUrl(state.result.value) as previewUrl; else noPreview"
-                 [src]="previewUrl"
-                 [alt]="'Inscription ' + state.result.value.numberAtomic"
-                 class="preview-img" loading="lazy" decoding="async"
-                 (error)="onPreviewError()" />
-          </ng-template>
-          <ng-template #noPreview>
-            <div class="preview-fallback" *ngIf="onchain.done; else previewLoading">
-              <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
-              <span class="preview-mime">{{ typeLabel(state.result.value.contentType) }}</span>
-              <p class="preview-note" i18n="universe.inscription.preview-none">No preview for this file type.</p>
+  <!--
+    Ready, or not indexed yet but named by its id: the art and the trail come
+    straight from the reveal transaction, so the page is never just an error.
+  -->
+  <ng-container *ngIf="state.kind === 'ready' ? $any(state).result.value.id : (state.kind !== 'loading' ? chainId(state.reference) : null) as id">
+    <ng-container *ngIf="{ v: state.kind === 'ready' ? $any(state).result.value : null, onchain: onchainFor(id) } as page">
+      <ng-container *ngIf="artFor(page.onchain, page.v) as art; else heroNoArt">
+        <ng-container *ngTemplateOutlet="hero; context: { $implicit: page, art: art, id: id, state: state }"></ng-container>
+      </ng-container>
+      <ng-template #heroNoArt>
+        <ng-container *ngTemplateOutlet="hero; context: { $implicit: page, art: null, id: id, state: state }"></ng-container>
+      </ng-template>
+
+      <div class="hub-page insc-body">
+
+        <div class="notice" *ngIf="!page.v" role="status">
+          <span class="dot" aria-hidden="true"></span>
+          <div>
+            <b *ngIf="state.kind === 'missing'">Still indexing this one</b>
+            <b *ngIf="state.kind === 'unavailable'">Details are taking a moment</b>
+            <p>The art comes straight from the chain. Owner and number appear shortly.</p>
+          </div>
+          <button *ngIf="state.kind === 'unavailable'" type="button" class="btn-hub" (click)="retry()">Try again</button>
+        </div>
+
+        <ng-container *ngIf="page.v as v">
+          <!-- Who holds it now -->
+          <a *ngIf="v.address as address" class="owner-card" [routerLink]="[networkPath('/address'), address]">
+            <span class="owner-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h2M3 10h18"/></svg>
+            </span>
+            <span class="owner-text">
+              <small i18n="universe.inscription.location-title">Owner</small>
+              <b class="identifier">{{ shorten(address, 10) }}</b>
+            </span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+
+          <ul class="tag-list" *ngIf="v.charms.length" aria-label="Charms">
+            <li *ngFor="let charm of v.charms">{{ charmLabel(charm) }}</li>
+          </ul>
+
+          <!-- Parents, with their own art -->
+          <section *ngIf="v.parents.length" class="kin" aria-labelledby="parents-title">
+            <h2 id="parents-title" i18n="universe.inscription.field-parents">Parents</h2>
+            <div class="kin-grid">
+              <a *ngFor="let parent of v.parents" class="kin-item" [routerLink]="[networkPath('/inscription'), parent]" [title]="parent">
+                <span class="kin-art"><app-hub-art [src]="parentArt(parent)" [name]="parent" [alt]="'Parent inscription'"></app-hub-art></span>
+                <span class="identifier">{{ shorten(parent, 6) }}</span>
+              </a>
             </div>
-          </ng-template>
-          <ng-template #previewLoading><div class="preview-skeleton" aria-busy="true"></div></ng-template>
-        </div>
-        <div class="preview-meta">
-          <span class="badge-number">#{{ state.result.value.numberAtomic }}</span>
-          <span class="chip" *ngIf="state.result.value.contentType as ct">{{ typeLabel(ct) }}</span>
-          <span class="chip" *ngIf="state.result.value.contentLengthAtomic as length">{{ sizeLabel(length) }}</span>
-        </div>
-      </section>
+          </section>
 
-      <section class="panel identity">
-        <dl>
-          <dt i18n="universe.inscription.field-number">Number</dt>
-          <dd>{{ state.result.value.numberAtomic }}</dd>
+          <a *ngIf="v.rune as rune" class="owner-card" [routerLink]="[networkPath('/rune'), rune]">
+            <span class="owner-ico rune" aria-hidden="true"><img src="/resources/universe/protocols/runes.png" alt="" width="26" height="26"></span>
+            <span class="owner-text">
+              <small i18n="universe.inscription.field-rune">Rune</small>
+              <b>{{ rune }}</b>
+            </span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
 
-          <dt i18n="universe.inscription.field-id">ID</dt>
-          <dd class="identifier copy-row">
-            <span>{{ state.result.value.id }}</span>
-            <button type="button" class="copy-chip" (click)="copyInscriptionId(state.result.value.id)">
-              {{ copiedId ? 'Copied' : 'Copy' }}
-            </button>
-          </dd>
+          <details class="details">
+            <summary>Details</summary>
+            <dl>
+              <dt i18n="universe.inscription.field-number">Number</dt>
+              <dd>{{ v.numberAtomic }}</dd>
 
-          <ng-container *ngIf="revealTxid(state.result.value.id) as txid">
-            <dt i18n="universe.inscription.field-reveal">Created in</dt>
-            <dd><a class="identifier" [routerLink]="[networkPath('/tx'), txid]">{{ txid }}</a></dd>
-          </ng-container>
+              <dt i18n="universe.inscription.field-id">ID</dt>
+              <dd class="copyable-value">
+                <span class="identifier">{{ v.id }}</span>
+                <button type="button" class="copy-inline-btn" (click)="copyInscriptionId(v.id)" [attr.aria-label]="'Copy inscription id ' + v.id">
+                  {{ copiedId ? 'Copied' : 'Copy' }}
+                </button>
+              </dd>
 
-          <ng-container *ngIf="state.result.value.heightAtomic as height">
-            <dt i18n="universe.inscription.field-height">Block</dt>
-            <dd><a [routerLink]="[networkPath('/block'), height]">{{ height }}</a></dd>
-          </ng-container>
+              <ng-container *ngIf="revealTxid(v.id) as txid">
+                <dt i18n="universe.inscription.field-reveal">Created in</dt>
+                <dd><a class="identifier" [routerLink]="[networkPath('/tx'), txid]">{{ txid }}</a></dd>
+              </ng-container>
 
-          <ng-container *ngIf="state.result.value.timestampAtomic as timestamp">
-            <dt i18n="universe.inscription.field-time">Date</dt>
-            <dd>{{ utc(timestamp) }}</dd>
-          </ng-container>
+              <ng-container *ngIf="v.heightAtomic as height">
+                <dt i18n="universe.inscription.field-height">Block</dt>
+                <dd><a [routerLink]="[networkPath('/block'), height]">{{ height }}</a></dd>
+              </ng-container>
 
-          <ng-container *ngIf="state.result.value.contentType as contentType">
-            <dt i18n="universe.inscription.field-type">File type</dt>
-            <dd>{{ contentType }}</dd>
-          </ng-container>
+              <ng-container *ngIf="v.timestampAtomic as timestamp">
+                <dt i18n="universe.inscription.field-time">Date</dt>
+                <dd>{{ utc(timestamp) }}</dd>
+              </ng-container>
 
-          <ng-container *ngIf="state.result.value.contentLengthAtomic as length">
-            <dt i18n="universe.inscription.field-size">Size</dt>
-            <dd><ng-container i18n="universe.inscription.bytes">{{ amount(length) }} bytes</ng-container></dd>
-          </ng-container>
+              <ng-container *ngIf="v.contentType as contentType">
+                <dt i18n="universe.inscription.field-type">File type</dt>
+                <dd>{{ contentType }}</dd>
+              </ng-container>
 
-          <ng-container *ngIf="state.result.value.metaprotocol as metaprotocol">
-            <dt i18n="universe.inscription.field-metaprotocol">Protocol</dt>
-            <dd>{{ metaprotocol }}</dd>
-          </ng-container>
-        </dl>
-      </section>
+              <ng-container *ngIf="v.contentLengthAtomic as length">
+                <dt i18n="universe.inscription.field-size">Size</dt>
+                <dd><ng-container i18n="universe.inscription.bytes">{{ amount(length) }} bytes</ng-container></dd>
+              </ng-container>
 
-      <section class="panel location">
-        <h2 i18n="universe.inscription.location-title">Owner</h2>
-        <dl>
-          <ng-container *ngIf="outpointRoute(state.result.value.satpoint) as route">
-            <dt i18n="universe.inscription.field-output">Held in</dt>
-            <dd><a class="identifier" [routerLink]="route">{{ state.result.value.satpoint }}</a></dd>
-          </ng-container>
+              <ng-container *ngIf="v.metaprotocol as metaprotocol">
+                <dt i18n="universe.inscription.field-metaprotocol">Protocol</dt>
+                <dd>{{ metaprotocol }}</dd>
+              </ng-container>
 
-          <ng-container *ngIf="state.result.value.address as address">
-            <dt i18n="universe.inscription.field-address">Address</dt>
-            <dd><a class="identifier" [routerLink]="[networkPath('/address'), address]">{{ address }}</a></dd>
-          </ng-container>
+              <ng-container *ngIf="outpointRoute(v.satpoint) as route">
+                <dt i18n="universe.inscription.field-output">Held in</dt>
+                <dd><a class="identifier" [routerLink]="route">{{ v.satpoint }}</a></dd>
+              </ng-container>
 
-          <ng-container *ngIf="state.result.value.satAtomic as sat">
-            <dt i18n="universe.inscription.field-sat">Sat</dt>
-            <dd><a [routerLink]="[networkPath('/sat'), sat]">{{ amount(sat) }}</a></dd>
-          </ng-container>
+              <ng-container *ngIf="v.address as address">
+                <dt i18n="universe.inscription.field-address">Address</dt>
+                <dd><a class="identifier" [routerLink]="[networkPath('/address'), address]">{{ address }}</a></dd>
+              </ng-container>
 
-          <ng-container *ngIf="state.result.value.valueAtomic as value">
-            <dt i18n="universe.inscription.field-value">Value</dt>
-            <dd><ng-container i18n="universe.inscription.sats">{{ amount(value) }} sats</ng-container></dd>
-          </ng-container>
-        </dl>
-      </section>
+              <ng-container *ngIf="v.satAtomic as sat">
+                <dt i18n="universe.inscription.field-sat">Sat</dt>
+                <dd><a [routerLink]="[networkPath('/sat'), sat]">{{ amount(sat) }}</a></dd>
+              </ng-container>
 
-      <section class="panel relations"
-               *ngIf="state.result.value.charms.length || state.result.value.parents.length || state.result.value.rune">
-        <h2 i18n="universe.inscription.relations-title">More</h2>
+              <ng-container *ngIf="v.valueAtomic as value">
+                <dt i18n="universe.inscription.field-value">Value</dt>
+                <dd><ng-container i18n="universe.inscription.sats">{{ amount(value) }} sats</ng-container></dd>
+              </ng-container>
+            </dl>
+          </details>
 
-        <ul class="tag-list" *ngIf="state.result.value.charms.length">
-          <li *ngFor="let charm of state.result.value.charms">{{ charmLabel(charm) }}</li>
-        </ul>
-
-        <dl>
-          <ng-container *ngIf="state.result.value.parents.length">
-            <dt i18n="universe.inscription.field-parents">Parents</dt>
-            <dd>
-              <a class="identifier" *ngFor="let parent of state.result.value.parents"
-                 [routerLink]="[networkPath('/inscription'), parent]">{{ shorten(parent, 10) }}</a>
-            </dd>
-          </ng-container>
-
-          <ng-container *ngIf="state.result.value.rune as rune">
-            <dt i18n="universe.inscription.field-rune">Rune</dt>
-            <dd><a [routerLink]="[networkPath('/rune'), rune]">{{ rune }}</a></dd>
-          </ng-container>
-        </dl>
-      </section>
-
-      <p class="asof" *ngIf="state.result.checkpoint as checkpoint">
-        <ng-container i18n="universe.inscription.proven">Checked at block {{ checkpoint.heightAtomic }}</ng-container>
-      </p>
+          <p class="asof" *ngIf="$any(state).result?.checkpoint as checkpoint">
+            <ng-container i18n="universe.inscription.proven">Checked at block {{ checkpoint.heightAtomic }}</ng-container>
+          </p>
+        </ng-container>
+      </div>
     </ng-container>
   </ng-container>
-  <ng-container *ngIf="namesState$ | async as names">
+
+  <ng-template #hero let-page let-art="art" let-id="id" let-state="state">
+    <section class="banner insc-hero">
+      <div class="banner-art" aria-hidden="true">
+        <img *ngIf="art" [src]="art" alt="" decoding="async">
+      </div>
+      <div class="banner-inner hero-grid">
+
+        <figure class="stage" [class.pixel]="pixelArt" [class.has-art]="!!art" [class.has-text]="page.onchain?.preview?.kind === 'text'">
+          <img *ngIf="art; else noArt" [src]="art"
+               [alt]="page.v ? 'Inscription ' + page.v.numberAtomic : 'Inscription artwork'"
+               class="stage-img" decoding="async"
+               (load)="onArtLoad($event)" (error)="onPreviewError()">
+          <ng-template #noArt>
+            <pre class="stage-text" *ngIf="page.onchain?.preview?.kind === 'text'; else noText">{{ $any(page.onchain.preview).text }}</pre>
+          </ng-template>
+          <ng-template #noText>
+            <div class="stage-file" *ngIf="page.onchain?.done; else stageLoading">
+              <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+              <span>{{ typeLabel(page.v?.contentType || $any(page.onchain?.preview)?.contentType) }}</span>
+            </div>
+          </ng-template>
+          <ng-template #stageLoading><span class="skel stage-skel" aria-busy="true"></span></ng-template>
+        </figure>
+
+        <div class="hero-side">
+          <p class="kind">
+            <img src="/resources/universe/protocols/ordinals.svg" alt="" width="18" height="18">
+            Inscription
+            <span class="live-chip" *ngIf="!page.v"><i aria-hidden="true"></i>Indexing</span>
+          </p>
+          <h1>
+            <ng-container *ngIf="page.v; else shortId">#{{ page.v.numberAtomic }}</ng-container>
+            <ng-template #shortId><span class="identifier">{{ shorten(id, 8) }}</span></ng-template>
+          </h1>
+
+          <p class="chips">
+            <span class="chip" *ngIf="page.v?.contentType || $any(page.onchain?.preview)?.contentType as ct">{{ typeLabel(ct) }}</span>
+            <span class="chip" *ngIf="page.v?.contentLengthAtomic as length">{{ sizeLabel(length) }}</span>
+            <span class="chip" *ngIf="page.v?.metaprotocol as mp">{{ mp }}</span>
+            <span class="chip" *ngFor="let charm of (page.v?.charms || []).slice(0, 3)">{{ charmLabel(charm) }}</span>
+          </p>
+
+          <app-universe-trail [glass]="true" [steps]="trailFor(id, page.v?.numberAtomic ?? null, page.v?.heightAtomic ?? page.onchain?.height ?? null, art)"></app-universe-trail>
+
+          <dl class="stats">
+            <div *ngIf="createdMs(page.v, page.onchain) as ms">
+              <dt>Created</dt>
+              <dd>{{ ms | date:'MMM d, y' }}</dd>
+            </div>
+            <div *ngIf="page.v?.valueAtomic as value"><dt>Value</dt><dd>{{ amount(value) }} sats</dd></div>
+            <div *ngIf="page.v?.childCountAtomic as kids"><dt>Children</dt><dd>{{ amount(kids) }}</dd></div>
+          </dl>
+
+          <div class="actions">
+            <button type="button" class="btn-hub glass" (click)="copyInscriptionId(id)" [attr.aria-label]="'Copy inscription id ' + id">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              {{ copiedId ? 'Copied' : 'Copy id' }}
+            </button>
+            <a *ngIf="page.onchain?.url as url" class="btn-hub glass" [href]="url"
+               [attr.download]="saveName(id, $any(page.onchain.preview)?.contentType)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+              Save
+            </a>
+            <app-universe-bookmark-button *ngIf="page.v" class="glass-bookmark"
+              kind="inscription"
+              [value]="page.v.id"
+              [path]="networkPath('/inscription/' + page.v.id)"
+              [network]="api.network"
+              [label]="'Inscription ' + page.v.numberAtomic"
+            ></app-universe-bookmark-button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </ng-template>
+
+  <div class="hub-page" *ngIf="namesState$ | async as names">
     <section class="panel names-detail" *ngIf="names.kind !== 'absent'">
       <h2 i18n="universe.inscription.names-title">Name</h2>
       <p *ngIf="names.kind === 'loading'" aria-busy="true" i18n="universe.inscription.names-loading">Loading…</p>
@@ -195,8 +271,7 @@
         <p class="asof" i18n="universe.inscription.names-asof">Checked at block {{ names.value.checkpoint.heightAtomic }}</p>
         <p class="asof" i18n="universe.inscription.names-coverage">Complete SNS membership has not been verified.</p>
         <p *ngIf="names.value.kind === 'namespace'" i18n="universe.inscription.namespace-privileges">Holding this namespace inscription grants no special permission to register names.</p>
-        
       </ng-container>
     </section>
-  </ng-container>
-</div>
+  </div>
+</ng-container>

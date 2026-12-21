@@ -60,13 +60,13 @@ describe('applying a service worker update', () => {
     expect(b.reload).toHaveBeenCalledTimes(1);
   });
 
-  it('clears an update offer when another tab activates the worker', async () => {
+  it('clears an update offer when another tab activates the worker, without reloading this page', async () => {
     const b = await browser();
     b.registration.waiting = null;
     b.workers.controller = b.waiting;
     b.workers.dispatchEvent(new Event('controllerchange'));
     expect(b.ready()).toBe(false);
-    expect(b.reload).toHaveBeenCalledTimes(1);
+    expect(b.reload).not.toHaveBeenCalled();
   });
 
   it('reloads a stale offer if the waiting worker has already gone', async () => {

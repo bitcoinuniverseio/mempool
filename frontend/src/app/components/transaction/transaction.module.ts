@@ -1,3 +1,4 @@
+import { TrailComponent } from '@app/universe/trail/trail.component';
 import { NgModule, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Routes, RouterModule } from '@angular/router';
@@ -58,6 +59,7 @@ export class TransactionRoutingModule { }
     BookmarkButtonComponent,
     TxExplainerComponent,
     TxArtComponent,
+    TrailComponent,
     TxBowtieModule,
     TransactionExtrasModule,
   ],
