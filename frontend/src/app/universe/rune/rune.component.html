@@ -1,185 +1,231 @@
-<div class="container-xl universe-asset" *ngIf="state$ | async as state">
-
-  <header class="page-head">
-    <div>
-      <h1 i18n="universe.rune.title">Rune</h1>
-      <p class="reference identifier">{{ state.reference }}</p>
-    </div>
-    <app-universe-bookmark-button
-      *ngIf="state.kind === 'ready'"
-      kind="rune"
-      [value]="state.result.value.rune"
-      [path]="'/rune/' + state.result.value.rune"
-      [label]="state.result.value.spacedRune"
-    ></app-universe-bookmark-button>
-  </header>
+<ng-container *ngIf="state$ | async as state">
 
   <ng-container [ngSwitch]="state.kind">
 
-    <div *ngSwitchCase="'loading'" class="panel" aria-busy="true">
-      <p class="skeleton-line"></p>
-      <p class="skeleton-line short"></p>
+    <!-- Loading: the banner's shape, so nothing jumps when the rune arrives. -->
+    <section *ngSwitchCase="'loading'" class="banner" aria-busy="true" aria-label="Loading rune">
+      <div class="banner-inner">
+        <a class="back" [routerLink]="'/tokens' | relativeUrl">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          Tokens
+        </a>
+        <div class="identity">
+          <div class="avatar"><span class="skel" style="width:100%;height:100%"></span></div>
+          <div class="identity-text"><span class="skel" style="height:38px;width:min(320px,60vw)"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <div *ngSwitchCase="'invalid'" class="hub-page">
+      <div class="empty-state">
+        <h1 i18n="universe.rune.invalid-title">That is not a rune</h1>
+        <p i18n="universe.rune.invalid-body">Type a rune name, like DOG•GO•TO•THE•MOON, or its id, like 840000:3.</p>
+        <a class="btn-hub" [routerLink]="'/tokens' | relativeUrl">Browse tokens</a>
+      </div>
     </div>
 
-    <div *ngSwitchCase="'invalid'" class="panel state-panel">
-      <h2 i18n="universe.rune.invalid-title">That is not a rune reference</h2>
-      <p i18n="universe.rune.invalid-body">
-        Use a rune name in capital letters, with or without spacers, or a rune id
-        written as the etching block and index.
-      </p>
+    <div *ngSwitchCase="'missing'" class="hub-page">
+      <div class="empty-state">
+        <h1 i18n="universe.rune.missing-title">No such rune</h1>
+        <p>{{ statusMessage(state.result?.status) }}</p>
+        <a class="btn-hub" [routerLink]="'/tokens' | relativeUrl" i18n="universe.rune.browse">Browse tokens</a>
+      </div>
     </div>
 
-    <div *ngSwitchCase="'missing'" class="panel state-panel state-missing">
-      <span class="state-ico" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8.5 11h5"/></svg>
-      </span>
-      <h2 i18n="universe.rune.missing-title">No such rune</h2>
-      <p>{{ statusMessage(state.result?.status) }}</p>
-      <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/protocols' | relativeUrl, 'runes']" i18n="universe.rune.browse">Browse Runes</a>
-      <p class="asof" *ngIf="state.result?.checkpoint as checkpoint">
-        <ng-container i18n="universe.rune.asof">As of block {{ checkpoint.heightAtomic }}</ng-container>
-      </p>
-    </div>
-
-    <div *ngSwitchCase="'unavailable'" class="panel state-panel unavailable">
-      <h2 i18n="universe.rune.unavailable-title">Could not load this rune</h2>
-      <p>{{ statusMessage(state.result?.status) }}</p>
-      <button type="button" class="btn btn-outline-secondary" (click)="retry()" i18n="universe.asset.retry">Retry</button>
+    <div *ngSwitchCase="'unavailable'" class="hub-page">
+      <div class="empty-state">
+        <h1 i18n="universe.rune.unavailable-title">Could not load this rune</h1>
+        <p>{{ statusMessage(state.result?.status) }}</p>
+        <button type="button" class="btn-hub" (click)="retry()" i18n="universe.asset.retry">Retry</button>
+      </div>
     </div>
 
     <ng-container *ngSwitchCase="'ready'">
+      <ng-container *ngIf="state.result.value as rune">
+        <ng-container *ngIf="{ market: market$ | async } as m">
 
-      <section class="panel identity">
-        <h2 class="rune-name">
-          <span class="symbol" *ngIf="state.result.value.symbol">{{ state.result.value.symbol }}</span>
-          <span>{{ state.result.value.spacedRune }}</span>
-          <button type="button" class="copy-inline-btn" (click)="copyValue('name', state.result.value.spacedRune)"
-            [attr.aria-label]="'Copy rune name ' + state.result.value.spacedRune">
-            {{ copiedKey === 'name' ? 'Copied' : 'Copy' }}
-          </button>
-        </h2>
-        <dl>
-          <dt i18n="universe.rune.field-id">Rune id</dt>
-          <dd class="copyable-value">
-            <span>{{ state.result.value.id }}</span>
-            <button type="button" class="copy-inline-btn" (click)="copyValue('id', state.result.value.id)"
-              [attr.aria-label]="'Copy rune id ' + state.result.value.id">
-              {{ copiedKey === 'id' ? 'Copied' : 'Copy' }}
-            </button>
-          </dd>
-
-          <ng-container *ngIf="state.result.value.numberAtomic as number">
-            <dt i18n="universe.rune.field-number">Rune number</dt>
-            <dd>{{ number }}</dd>
-          </ng-container>
-
-          <ng-container *ngIf="state.result.value.blockAtomic as block">
-            <dt i18n="universe.rune.field-etched">Etched in block</dt>
-            <dd><a [routerLink]="['/block' | relativeUrl, block]">{{ block }}</a></dd>
-          </ng-container>
-
-          <ng-container *ngIf="state.result.value.etchingTxid as txid">
-            <dt i18n="universe.rune.field-etching">Etching transaction</dt>
-            <dd *ngIf="isGenesisTxid(txid); else regularEtchingTx" i18n="universe.rune.genesis-etching">
-              Protocol genesis (hardcoded in Runes specification)
-            </dd>
-            <ng-template #regularEtchingTx>
-              <dd><a class="identifier" [routerLink]="['/tx' | relativeUrl, txid]">{{ txid }}</a></dd>
-            </ng-template>
-          </ng-container>
-
-          <ng-container *ngIf="state.result.value.timestampAtomic as timestamp">
-            <dt i18n="universe.rune.field-time">Etched at</dt>
-            <dd *ngIf="isGenesisTimestamp(timestamp); else regularEtchingTime" i18n="universe.rune.genesis-time">
-              Protocol genesis (block {{ state.result.value.blockAtomic || '0' }})
-            </dd>
-            <ng-template #regularEtchingTime>
-              <dd>{{ utc(timestamp) }}</dd>
-            </ng-template>
-          </ng-container>
-
-          <dt i18n="universe.rune.field-divisibility">Divisibility</dt>
-          <dd>{{ state.result.value.divisibilityAtomic }}</dd>
-        </dl>
-      </section>
-
-      <section class="panel supply">
-        <h2 i18n="universe.rune.supply-title">Supply</h2>
-        <dl>
-          <dt i18n="universe.rune.field-mints">Mints so far</dt>
-          <dd>{{ amount(state.result.value.mintsAtomic) }}</dd>
-
-          <dt i18n="universe.rune.field-premine">Premine</dt>
-          <dd>{{ scaled(state.result.value.premineAtomic, state.result.value) }}</dd>
-
-          <dt i18n="universe.rune.field-burned">Burned</dt>
-          <dd>{{ scaled(state.result.value.burnedAtomic, state.result.value) }}</dd>
-        </dl>
-      </section>
-
-      <section class="panel mint">
-        <div class="mint-head">
-          <h2 i18n="universe.rune.mint-title">Minting</h2>
-          <span class="universe-chip" [ngClass]="'state-' + mintStateTone(state.result.value)">
-            {{ mintStateLabel(state.result.value) }}
-          </span>
-        </div>
-
-        <p>
-          {{ mintExplanation(state.result.value) }}
-          <span class="mint-checked-height" *ngIf="state.result.checkpoint as checkpoint">
-            Checked at block {{ checkpoint.heightAtomic }}.
-          </span>
-        </p>
-
-        <ng-container *ngIf="state.result.value.terms as terms">
-          <div class="mint-progress" *ngIf="progress(state.result.value) !== null">
-            <div class="mint-track" role="img"
-                 [attr.aria-label]="'Minted ' + state.result.value.mintsAtomic + ' of ' + terms.capAtomic">
-              <span class="fill" [style.width.%]="progress(state.result.value)"></span>
+          <section class="banner">
+            <div class="banner-art" aria-hidden="true">
+              <img *ngIf="art(rune) as image" [src]="image" alt="" decoding="async">
             </div>
-            <p class="mint-progress-label">
-              <ng-container i18n="universe.rune.progress">
-                {{ amount(state.result.value.mintsAtomic) }} of {{ amount(terms.capAtomic) }} mints, {{ progress(state.result.value) }} percent
+            <div class="banner-inner">
+              <a class="back" [routerLink]="'/tokens' | relativeUrl">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                Tokens
+              </a>
+
+              <div class="identity">
+                <div class="avatar">
+                  <app-hub-art [src]="art(rune)" [name]="rune.spacedRune" [symbol]="rune.symbol" [eager]="true" [alt]="rune.spacedRune"></app-hub-art>
+                </div>
+                <div class="identity-text">
+                  <p class="kind">
+                    <img src="/resources/universe/protocols/runes.png" alt="" width="18" height="18">
+                    Rune<span *ngIf="rune.symbol" class="sym">{{ rune.symbol }}</span>
+                  </p>
+                  <h1 class="rune-name"><ng-container *ngFor="let part of nameParts(rune.spacedRune); let last = last">{{ part }}<ng-container *ngIf="!last">•<wbr></ng-container></ng-container></h1>
+                </div>
+              </div>
+
+              <dl class="stats">
+                <div>
+                  <dt>Price</dt>
+                  <dd>
+                    {{ formatSats(m.market?.price) }}
+                    <small *ngIf="m.market?.change !== null && m.market?.change !== undefined"
+                      [class.up]="(m.market?.change ?? 0) > 0" [class.down]="(m.market?.change ?? 0) < 0">
+                      {{ (m.market?.change ?? 0) > 0 ? '+' : '' }}{{ m.market?.change | number:'1.0-1' }}%
+                    </small>
+                  </dd>
+                </div>
+                <div *ngIf="m.market?.volume"><dt>Volume 7d</dt><dd>{{ formatBtc(m.market?.volume) }} BTC</dd></div>
+                <div *ngIf="m.market?.holders"><dt>Holders</dt><dd>{{ formatCount(m.market?.holders) }}</dd></div>
+                <div><dt>Supply</dt><dd [title]="scaled(supplyAtomic(rune), rune)">{{ compact(supplyAtomic(rune), rune) }}</dd></div>
+              </dl>
+
+              <div class="actions">
+                <a class="btn-hub trade" [href]="tradeUrl(rune)" target="_blank" rel="noopener">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+                  Trade
+                </a>
+                <button type="button" class="btn-hub glass" (click)="copyValue('name', rune.spacedRune)"
+                  [attr.aria-label]="'Copy ' + rune.spacedRune">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                  {{ copiedKey === 'name' ? 'Copied' : 'Copy name' }}
+                </button>
+                <app-universe-bookmark-button class="glass-bookmark"
+                  kind="rune"
+                  [value]="rune.rune"
+                  [path]="'/rune/' + rune.rune"
+                  [label]="rune.spacedRune"
+                ></app-universe-bookmark-button>
+              </div>
+            </div>
+          </section>
+
+          <div class="hub-page rune-body">
+
+            <section class="mint-card" aria-labelledby="mint-title">
+              <div class="mint-head">
+                <h2 id="mint-title">Minting</h2>
+                <span class="pill" [class.open]="rune.mintable">
+                  <i aria-hidden="true"></i>{{ mintStateLabel(rune) }}
+                </span>
+              </div>
+              <ng-container *ngIf="progress(rune) as pct; else noBar">
+                <div class="mint-track" role="img" [attr.aria-label]="pct + ' percent minted'">
+                  <span class="fill" [style.width.%]="pct"></span>
+                </div>
+                <p class="mint-line">
+                  <b>{{ pct }}%</b> minted
+                  <span>{{ amount(rune.mintsAtomic) }} of {{ amount(rune.terms?.capAtomic || '0') }} mints</span>
+                </p>
               </ng-container>
-            </p>
+              <ng-template #noBar>
+                <p class="mint-line"><span>{{ mintExplanation(rune) }}</span></p>
+              </ng-template>
+            </section>
+
+            <div class="facts-grid">
+              <div class="fact">
+                <span class="fact-k">Created</span>
+                <span class="fact-v" *ngIf="!isGenesisTimestamp(rune.timestampAtomic) && rune.timestampAtomic; else genesisDate">{{ date(rune.timestampAtomic) }}</span>
+                <ng-template #genesisDate><span class="fact-v">With the protocol</span></ng-template>
+              </div>
+              <div class="fact">
+                <span class="fact-k">Burned</span>
+                <span class="fact-v">{{ compact(rune.burnedAtomic, rune) }}</span>
+              </div>
+              <div class="fact">
+                <span class="fact-k">Premine</span>
+                <span class="fact-v">{{ compact(rune.premineAtomic, rune) }}</span>
+              </div>
+              <div class="fact">
+                <span class="fact-k">Mints</span>
+                <span class="fact-v">{{ amount(rune.mintsAtomic) }}</span>
+              </div>
+            </div>
+
+            <a *ngIf="rune.parentInscriptionId as parent" class="parent-card" [routerLink]="['/inscription' | relativeUrl, parent]">
+              <span class="parent-art"><app-hub-art [src]="inscriptionArt(parent)" [name]="rune.spacedRune" [symbol]="rune.symbol"></app-hub-art></span>
+              <span class="parent-text"><b>Artwork</b><small>The inscription behind this rune</small></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </a>
+
+            <details class="details">
+              <summary>Details</summary>
+              <dl>
+                <dt i18n="universe.rune.field-id">Id</dt>
+                <dd class="copyable-value">
+                  <span>{{ rune.id }}</span>
+                  <button type="button" class="copy-inline-btn" (click)="copyValue('id', rune.id)" [attr.aria-label]="'Copy rune id ' + rune.id">
+                    {{ copiedKey === 'id' ? 'Copied' : 'Copy' }}
+                  </button>
+                </dd>
+
+                <ng-container *ngIf="rune.numberAtomic as number">
+                  <dt i18n="universe.rune.field-number">Number</dt>
+                  <dd>{{ number }}</dd>
+                </ng-container>
+
+                <ng-container *ngIf="rune.blockAtomic as block">
+                  <dt i18n="universe.rune.field-etched">Block</dt>
+                  <dd><a [routerLink]="['/block' | relativeUrl, block]">{{ block }}</a></dd>
+                </ng-container>
+
+                <ng-container *ngIf="rune.etchingTxid as txid">
+                  <dt i18n="universe.rune.field-etching">Created in</dt>
+                  <dd *ngIf="isGenesisTxid(txid); else regularEtchingTx">The protocol itself</dd>
+                  <ng-template #regularEtchingTx>
+                    <dd><a class="identifier" [routerLink]="['/tx' | relativeUrl, txid]" [title]="txid">{{ shorten(txid) }}</a></dd>
+                  </ng-template>
+                </ng-container>
+
+                <ng-container *ngIf="rune.timestampAtomic as timestamp">
+                  <ng-container *ngIf="!isGenesisTimestamp(timestamp)">
+                    <dt i18n="universe.rune.field-time">Time</dt>
+                    <dd>{{ utc(timestamp) }}</dd>
+                  </ng-container>
+                </ng-container>
+
+                <dt i18n="universe.rune.field-divisibility">Decimals</dt>
+                <dd>{{ rune.divisibilityAtomic }}</dd>
+
+                <dt i18n="universe.rune.field-premine">Premine</dt>
+                <dd>{{ scaled(rune.premineAtomic, rune) }}</dd>
+
+                <dt i18n="universe.rune.field-burned">Burned</dt>
+                <dd>{{ scaled(rune.burnedAtomic, rune) }}</dd>
+
+                <ng-container *ngIf="rune.terms as terms">
+                  <ng-container *ngIf="terms.capAtomic as capAtomic">
+                    <dt i18n="universe.rune.field-cap">Mint cap</dt>
+                    <dd>{{ isUnlimitedCap(capAtomic) ? 'Unlimited' : amount(capAtomic) }}</dd>
+                  </ng-container>
+                  <ng-container *ngIf="terms.amountAtomic as amountPerMint">
+                    <dt i18n="universe.rune.field-per-mint">Per mint</dt>
+                    <dd>{{ scaled(amountPerMint, rune) }}</dd>
+                  </ng-container>
+                  <ng-container *ngIf="hasHeightWindow(rune)">
+                    <dt i18n="universe.rune.field-height-window">Mint blocks</dt>
+                    <dd>{{ terms.heightStartAtomic || '-' }} to {{ terms.heightEndAtomic || '-' }}</dd>
+                  </ng-container>
+                  <ng-container *ngIf="hasOffsetWindow(rune)">
+                    <dt i18n="universe.rune.field-offset-window">Mint offset</dt>
+                    <dd>{{ terms.offsetStartAtomic || '-' }} to {{ terms.offsetEndAtomic || '-' }}</dd>
+                  </ng-container>
+                </ng-container>
+
+                <ng-container *ngIf="state.result.checkpoint as checkpoint">
+                  <dt>Checked at</dt>
+                  <dd>Block {{ checkpoint.heightAtomic }}</dd>
+                </ng-container>
+              </dl>
+            </details>
           </div>
 
-          <dl>
-            <ng-container *ngIf="terms.capAtomic as capAtomic">
-              <dt i18n="universe.rune.field-cap">Mint cap</dt>
-              <dd>{{ isUnlimitedCap(capAtomic) ? 'Unlimited (open mint)' : amount(capAtomic) }}</dd>
-            </ng-container>
-
-            <ng-container *ngIf="terms.amountAtomic as amountPerMint">
-              <dt i18n="universe.rune.field-per-mint">Amount per mint</dt>
-              <dd>{{ scaled(amountPerMint, state.result.value) }}</dd>
-            </ng-container>
-
-            <ng-container *ngIf="hasHeightWindow(state.result.value)">
-              <dt i18n="universe.rune.field-height-window">Mint height window</dt>
-              <dd>{{ terms.heightStartAtomic || '-' }} to {{ terms.heightEndAtomic || '-' }}</dd>
-            </ng-container>
-
-            <ng-container *ngIf="hasOffsetWindow(state.result.value)">
-              <dt i18n="universe.rune.field-offset-window">Mint offset window</dt>
-              <dd>{{ terms.offsetStartAtomic || '-' }} to {{ terms.offsetEndAtomic || '-' }}</dd>
-            </ng-container>
-          </dl>
         </ng-container>
-      </section>
-
-      <section class="panel parent" *ngIf="state.result.value.parentInscriptionId as parent">
-        <h2 i18n="universe.rune.parent-title">Parent inscription</h2>
-        <a class="identifier" [routerLink]="['/inscription' | relativeUrl, parent]">{{ parent }}</a>
-      </section>
-
-      <p class="asof" *ngIf="state.result.checkpoint as checkpoint">
-        <ng-container i18n="universe.rune.proven">
-          Proven by {{ state.result.authorityId }} at block {{ checkpoint.heightAtomic }}.
-        </ng-container>
-      </p>
-
+      </ng-container>
     </ng-container>
   </ng-container>
-</div>
+</ng-container>

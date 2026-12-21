@@ -470,7 +470,7 @@ export function hubRouteFor(pathname, originalUrl) {
  */
 const HUB_FRESH_MS = 60_000;
 const HUB_STALE_MS = 6 * 60 * 60_000;
-const HUB_CACHE_MAX = 400;
+const HUB_CACHE_MAX = 1000;
 const HUB_BODY_MAX = 4 * 1024 * 1024;
 const hubCache = new Map();
 // Counts cache updates, so the saved copy is only rewritten when something changed.
@@ -536,9 +536,60 @@ function wantHubData(route, now) {
   while (hubWanted.size > HUB_WARM_MAX) hubWanted.delete(hubWanted.keys().next().value);
 }
 
+/*
+ * Every collection's own page reads, kept warm from the catalog, so the first
+ * visitor to a quiet collection sees its cover, items and floor at once
+ * instead of waiting up to 30 seconds on a cold upstream. They refresh a few
+ * at a time after the visitors' reads, so the upstream sees a gentle trickle.
+ */
+const HUB_COLLECTION_FRESH_MS = 20 * 60_000;
+const HUB_COLLECTION_STALE_MS = 24 * 60 * 60_000;
+const HUB_COLLECTION_PER_PASS = 12;
+const HUB_CATALOG_PATH = '/collection-cache/catalog/ordinals';
+const hubPinned = new Map();
+let hubPinnedFrom = null;
+
+/** The hub reads a collection page makes, exactly as the explorer asks for them. */
+export function collectionPagePaths(slug) {
+  const s = encodeURIComponent(slug);
+  return [
+    `/collection-cache/collections/${s}`,
+    `/collection-cache/collections/${s}/market-items?limit=48&listingStatus=all&sort=price&sortDirection=asc`,
+    `/satflow/collection-stats/floors?type=ordinals&slugs=${s}`,
+  ];
+}
+
+/** Pins every catalog collection's page reads; re-reads the catalog only when it changed. */
+function pinCollectionPages() {
+  const hit = hubCache.get(HUB_CATALOG_PATH);
+  if (!hit || hit.status !== 200 || hit.body === hubPinnedFrom) return;
+  hubPinnedFrom = hit.body;
+  let rows;
+  try {
+    rows = JSON.parse(hit.body.toString('utf8'))?.data?.collections;
+  } catch {
+    return;
+  }
+  if (!Array.isArray(rows)) return;
+  hubPinned.clear();
+  for (const row of rows) {
+    if (typeof row?.slug !== 'string' || !/^[A-Za-z0-9_.-]{1,80}$/.test(row.slug)) continue;
+    for (const path of collectionPagePaths(row.slug)) {
+      hubPinned.set(path, { upstream: HUB, path, hub: 'data', freshMs: HUB_COLLECTION_FRESH_MS, staleMs: HUB_COLLECTION_STALE_MS });
+    }
+  }
+}
+
+/** Test seam: how many collection page reads are pinned. */
+export function pinnedHubCount() {
+  pinCollectionPages();
+  return hubPinned.size;
+}
+
 /**
  * One warm pass: refreshes, one at a time, every wanted read that is missing
  * or past its fresh window, and forgets reads nobody asked for in six hours.
+ * Then refreshes up to a dozen of the pinned collection page reads.
  */
 export async function warmHubData(now = Date.now) {
   for (const [key, want] of [...hubWanted]) {
@@ -554,9 +605,22 @@ export async function warmHubData(now = Date.now) {
       // The next pass tries again; visitors still get the stale copy.
     }
   }
+  pinCollectionPages();
+  let budget = HUB_COLLECTION_PER_PASS;
+  for (const [key, route] of hubPinned) {
+    if (budget <= 0) break;
+    const hit = hubCache.get(key);
+    if (hit && now() - hit.at < route.freshMs) continue;
+    budget--;
+    try {
+      await refreshHubData(route, now);
+    } catch {
+      // Tried again on a later pass.
+    }
+  }
 }
 
-const HUB_SAVE_MAX_BYTES = 16 * 1024 * 1024;
+const HUB_SAVE_MAX_BYTES = 40 * 1024 * 1024;
 
 /**
  * Saves the warm hub reads, so a restart (every deploy) serves the last copy
@@ -566,12 +630,20 @@ export function saveHubCache(file) {
   if (!file) return 0;
   const rows = [];
   let bytes = 0;
-  for (const [path, want] of hubWanted) {
+  const seen = new Set();
+  const wants = [...hubWanted].map(([path, want]) => [path, want.route, want.askedAt]);
+  const pins = [...hubPinned].map(([path, route]) => [path, route, undefined]);
+  for (const [path, route, askedAt] of [...wants, ...pins]) {
+    if (seen.has(path)) continue;
+    seen.add(path);
     const hit = hubCache.get(path);
-    if (!hit || hit.status !== 200 || String(want.route.upstream) !== HUB.href) continue;
+    if (!hit || hit.status !== 200 || String(route.upstream) !== HUB.href) continue;
     bytes += hit.body.length;
     if (bytes > HUB_SAVE_MAX_BYTES) break;
-    rows.push({ path, type: hit.type, at: hit.at, askedAt: want.askedAt, freshMs: want.route.freshMs, staleMs: want.route.staleMs, body: hit.body.toString('base64') });
+    const row = { path, type: hit.type, at: hit.at, freshMs: route.freshMs, staleMs: route.staleMs, body: hit.body.toString('base64') };
+    if (askedAt !== undefined) row.askedAt = askedAt;
+    else row.pinned = true;
+    rows.push(row);
   }
   try {
     writeFileSync(`${file}.tmp`, JSON.stringify({ v: 1, upstream: HUB.href, rows }));
@@ -600,11 +672,14 @@ export function loadHubCache(file, now = Date.now) {
     if (!hubCache.has(row.path)) {
       hubCache.set(row.path, { status: 200, type: String(row.type || 'application/json; charset=utf-8'), body: Buffer.from(row.body, 'base64'), at: row.at });
     }
-    hubWanted.set(row.path, { route, askedAt: Number.isFinite(row.askedAt) ? row.askedAt : now() });
+    // A pinned read comes back from the catalog; it is not a visitor's want.
+    if (row.pinned !== true) hubWanted.set(row.path, { route, askedAt: Number.isFinite(row.askedAt) ? row.askedAt : now() });
     loaded++;
   }
   return loaded;
 }
+
+const HUB_SAVE_EVERY_MS = 5 * 60_000;
 
 /** Seeds the home page's reads and keeps every wanted read warm; with a file, survives restarts. */
 export function startHubWarm(now = Date.now, file = null) {
@@ -614,13 +689,17 @@ export function startHubWarm(now = Date.now, file = null) {
   }
   let running = false;
   let savedAt = -1;
+  let savedWhen = -Infinity;
   const pass = () => {
     if (running) return;
     running = true;
     warmHubData(now).finally(() => {
       running = false;
-      if (hubChanges !== savedAt) {
+      // At most every five minutes: the saved copy is only a head start, and
+      // rewriting tens of megabytes every pass would load the disk for nothing.
+      if (hubChanges !== savedAt && now() - savedWhen >= HUB_SAVE_EVERY_MS) {
         savedAt = hubChanges;
+        savedWhen = now();
         saveHubCache(file);
       }
     });
@@ -693,6 +772,8 @@ export function clearHubDataCache() {
   hubCache.clear();
   hubInflight.clear();
   hubWanted.clear();
+  hubPinned.clear();
+  hubPinnedFrom = null;
 }
 
 /**
