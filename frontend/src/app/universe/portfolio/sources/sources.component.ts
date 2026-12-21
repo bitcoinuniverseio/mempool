@@ -23,7 +23,7 @@ import type { PortfolioV2CoverageEntry } from '@app/shared/universe-portfolio-v2
       @if (loading()) { <p role="status">Reading source coverage…</p> }
       @for (warning of warnings(); track $index) { <p role="note">{{ warning }}</p> }
       @for (read of reads(); track read.key) {
-        <p>{{ read.accounts.join(', ') }} · {{ chainTicker(read.chain) }} ({{ read.network }}) · {{ displayAddress(read.address) }}: {{ read.status }}</p>
+        <p>{{ readHeading(read) }}: {{ read.status }}</p>
       }
       @if (groups().length === 0) {
         <p class="soft" i18n="@@universe.portfolio.sources.empty">
@@ -32,7 +32,7 @@ import type { PortfolioV2CoverageEntry } from '@app/shared/universe-portfolio-v2
       } @else {
         @for (group of groups(); track group.key) {
           <section class="source-group">
-            <h3>{{ group.prefix }} · {{ displayAddress(group.address) }}</h3>
+            <h3>{{ groupHeading(group) }}</h3>
             <table>
               <caption class="visually-hidden" i18n="@@universe.portfolio.sources.caption">
                 Source coverage per protocol with state and checkpoints
@@ -145,6 +145,21 @@ export class SourcesComponent {
 
   protected displayAddress(address: string): string {
     return this.session.valuesHidden() ? maskedValue() : address;
+  }
+
+  protected readHeading(read: { accounts: readonly string[]; chain: string; network: string; address: string }): string {
+    const chainPart = `${this.chainTicker(read.chain)} (${read.network})`;
+    if (this.session.valuesHidden()) {
+      return `Protected account · ${chainPart} · ${maskedValue()}`;
+    }
+    return `${read.accounts.join(', ')} · ${chainPart} · ${read.address}`;
+  }
+
+  protected groupHeading(group: { prefix: string; address: string }): string {
+    if (this.session.valuesHidden()) {
+      return `Protected account · ${maskedValue()}`;
+    }
+    return `${group.prefix} · ${group.address}`;
   }
 
   protected height(value: string): string {

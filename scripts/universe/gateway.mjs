@@ -43,7 +43,7 @@ import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { artRouteFor, createArtService } from './art-service.mjs';
 import { rewriteShareMeta, shareMetaFor } from './share-meta.mjs';
@@ -187,6 +187,7 @@ const NETWORK_UPSTREAMS = new Map(NETWORK_PREFIXES.map((network) => {
   }];
 }));
 const NETWORK_API_PATH = new RegExp(`^/(${NETWORK_PREFIXES.join('|')})(/api(?:/|$)|/api$)`);
+const UNSUPPORTED_NETWORK_API_PATH = /^\/(litecoin|liquid)(\/api(?:\/|$)|\/api$)/i;
 
 for (const upstream of [
   BACKEND, OVERLAY_FALLBACK, ESPLORA,
@@ -208,6 +209,99 @@ const ROOT = resolve(process.env.UNIVERSE_GATEWAY_ROOT || 'frontend/dist/mempool
  */
 export function healthDocument() {
   return { status: 'ok' };
+}
+
+/**
+ * Machine-readable discovery index for automated agents (/llms.txt).
+ * Lists strictly read-only, first-party Bitcoin Universe Explorer endpoints.
+ */
+export function llmsDocument() {
+  return [
+    '# Bitcoin Universe Explorer - Agents - Start here!',
+    '',
+    'Read-only multi-chain explorer, protocol evidence, and transfer safety API.',
+    'Zero signing, custody, or broadcast capabilities are exposed to agents.',
+    '',
+    '## Core Discovery',
+    '- Documentation: https://docs.bitcoinuniverse.io',
+    '- Agent Instructions: /AGENTS.md',
+    '- Agent Card (A2A): /.well-known/agent-card.json',
+    '- Web App Manifest: /manifest.webmanifest',
+    '- MCP Streamable HTTP (JSON-RPC 2.0, POST only): /api/v1/data/mcp/rpc (tools: data_catalog, data_query, explorer_search, explorer_coverage, explorer_receipt_compare)',
+    '- Capabilities & Readiness: /api/v1/capabilities',
+    '- Protocol Registry: /api/v1/universe/protocols',
+    '',
+    '## Transfer Safety & Receipts (P1)',
+    '- Per-Output Verdict: GET /api/v1/universe/outpoints/:txid/:vout/verdict?chain=bitcoin&network=mainnet',
+    '- Transaction Transfer Receipt: GET /api/v1/universe/receipt/:txid?chain=bitcoin&network=mainnet',
+    '- Receipt Inspector UI: /receipt/:txid',
+    '',
+    '## Empirical Pool Fee Calibration',
+    '- Pool Fee Policies: GET /api/v1/mining/pool-fee-policies?window=144',
+    '- Address Mempool Transactions: GET /api/address/:address/txs/mempool',
+    '',
+    '## Multi-Chain Prefixes',
+    '- Bitcoin: /api/v1/*',
+    '- Dogecoin: /api/v1/dogecoin/*',
+    '- Zcash: /api/v1/zcash/*',
+    '',
+  ].join('\n');
+}
+
+/**
+ * Read-only A2A agent card (/.well-known/agent-card.json).
+ */
+export function agentCardDocument() {
+  return {
+    schemaVersion: 'universe-agent-card-v1',
+    name: 'Bitcoin Universe Explorer',
+    summary: 'Agents - Start here! Read-only multi-chain explorer, protocol authority evidence, and output safety verdicts.',
+    documentationUrl: 'https://docs.bitcoinuniverse.io',
+    llmsTxtUrl: '/llms.txt',
+    authentication: { type: 'none', readOnly: true },
+    transport: {
+      mcp: {
+        protocolVersion: '2025-03-26',
+        method: 'POST',
+        endpoint: '/api/v1/data/mcp/rpc',
+        streaming: false,
+        tools: ['data_catalog', 'data_query', 'explorer_search', 'explorer_coverage', 'explorer_receipt_compare'],
+      },
+      rest: {
+        basePath: '/api/v1',
+      },
+    },
+    capabilities: [
+      'search',
+      'coverage',
+      'receipt',
+      'receipt-compare',
+      'outpoint-verdict',
+      'pool-fee-policies',
+    ],
+    prohibitedActions: ['signing', 'custody', 'broadcast', 'arbitrary-url-fetch', 'raw-node-rpc'],
+  };
+}
+
+/**
+ * Fallback PWA manifest document served at /manifest.webmanifest when the built
+ * static site.webmanifest file is not present on disk.
+ */
+export function manifestDocument() {
+  return {
+    id: '/',
+    name: 'Universe Explorer',
+    short_name: 'Universe',
+    description: 'Bitcoin activity while it is still forming, and what it proves.',
+    icons: [
+      { src: '/resources/favicons/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/resources/favicons/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    display: 'standalone',
+    start_url: '/',
+    scope: '/',
+    lang: 'en',
+  };
 }
 
 /** Upstream request budget. Long enough for a cold index read, short enough to fail fast. */
@@ -411,9 +505,13 @@ const HUB = new URL(process.env.UNIVERSE_GATEWAY_HUB || 'https://api.bitcoinuniv
 const HUB_SITE = new URL(process.env.UNIVERSE_GATEWAY_HUB_SITE || 'https://bitcoinuniverse.io');
 const HUB_IDCLUB = new URL(process.env.UNIVERSE_GATEWAY_HUB_IDCLUB || 'https://cdn.idclub.io');
 const HUB_DATA_PATHS = [
-  /^\/collection-cache\/catalog\/ordinals$/,
+  /^\/collection-cache\/catalog\/[a-z0-9_-]{1,32}$/,
   /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}$/,
   /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/market-items$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/traits$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/traits\/[A-Za-z0-9_.-]{1,128}\/values$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/items$/,
+  /^\/collection-cache\/collections\/[A-Za-z0-9_.-]{1,80}\/rarity$/,
   /^\/runes\/market$/,
   /^\/runes\/index$/,
   /^\/alkanes\/trade$/,
@@ -473,7 +571,7 @@ const HUB_STALE_MS = 6 * 60 * 60_000;
 const HUB_CACHE_MAX = 1000;
 const HUB_BODY_MAX = 4 * 1024 * 1024;
 const hubCache = new Map();
-// Counts cache updates, so the saved copy is only rewritten when something changed.
+// Counts cache updates so persisted snapshots are rewritten only on change.
 let hubChanges = 0;
 const hubInflight = new Map();
 // Reads visitors asked for recently, kept fresh in the background so the
@@ -516,7 +614,7 @@ function refreshHubData(route, now = Date.now) {
         if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX) {
           hubCache.delete(key);
           hubCache.set(key, entry);
-          hubChanges++;
+          hubChanges += 1;
           while (hubCache.size > HUB_CACHE_MAX) hubCache.delete(hubCache.keys().next().value);
         }
         return entry;
@@ -620,14 +718,43 @@ export async function warmHubData(now = Date.now) {
   }
 }
 
+const HUB_CACHE_SCHEMA_VERSION = 1;
 const HUB_SAVE_MAX_BYTES = 40 * 1024 * 1024;
+const HUB_SAVE_MAX_FILE_BYTES = 60 * 1024 * 1024;
+const BASE64_PATTERN = /^[A-Za-z0-9+/]*={0,2}$/;
 
 /**
- * Saves the warm hub reads, so a restart (every deploy) serves the last copy
- * at once instead of making the first visitors wait on cold upstreams.
+ * Deterministic generation token binding persisted hub cache saves and restores
+ * to the exact deployed gateway generation and upstream.
  */
-export function saveHubCache(file) {
+export function currentHubGeneration(root = ROOT, upstream = HUB.href) {
+  const configured = String(process.env.UNIVERSE_GATEWAY_HUB_GENERATION || '').trim();
+  if (configured) return configured;
+  const hash = createHash('sha256').update(`${HUB_CACHE_SCHEMA_VERSION}:${upstream}:`);
+  try {
+    const indexHtml = join(root, 'index.html');
+    if (existsSync(indexHtml)) {
+      hash.update(readFileSync(indexHtml));
+    } else {
+      hash.update(root);
+    }
+  } catch {
+    hash.update(root);
+  }
+  return `hub-gen-${hash.digest('hex').slice(0, 16)}`;
+}
+
+/**
+ * Saves warm hub reads atomically so a gateway restart serves the last verified
+ * copy without waiting on cold upstreams. Binds every snapshot to a validated
+ * generation token and upstream, and cleans up temporary files on write errors.
+ */
+export function saveHubCache(file, options = {}) {
   if (!file) return 0;
+  const targetUpstream = options.upstream ? new URL(options.upstream).href : HUB.href;
+  const generation = typeof options.generation === 'string' && options.generation.trim()
+    ? options.generation.trim()
+    : currentHubGeneration(ROOT, targetUpstream);
   const rows = [];
   let bytes = 0;
   const seen = new Set();
@@ -637,53 +764,129 @@ export function saveHubCache(file) {
     if (seen.has(path)) continue;
     seen.add(path);
     const hit = hubCache.get(path);
-    if (!hit || hit.status !== 200 || String(route.upstream) !== HUB.href) continue;
+    const routeUpstream = route?.upstream ? new URL(String(route.upstream)).href : '';
+    if (!hit || hit.status !== 200 || routeUpstream !== targetUpstream) continue;
+    if (hit.body.length > HUB_BODY_MAX) continue;
     bytes += hit.body.length;
     if (bytes > HUB_SAVE_MAX_BYTES) break;
-    const row = { path, type: hit.type, at: hit.at, freshMs: route.freshMs, staleMs: route.staleMs, body: hit.body.toString('base64') };
+    const row = {
+      path,
+      type: hit.type,
+      at: hit.at,
+      freshMs: route.freshMs,
+      staleMs: route.staleMs,
+      body: hit.body.toString('base64'),
+    };
     if (askedAt !== undefined) row.askedAt = askedAt;
     else row.pinned = true;
     rows.push(row);
   }
+  const tmpFile = `${file}.${process.pid}.${Date.now()}.tmp`;
   try {
-    writeFileSync(`${file}.tmp`, JSON.stringify({ v: 1, upstream: HUB.href, rows }));
-    renameSync(`${file}.tmp`, file);
+    const payload = JSON.stringify({ v: HUB_CACHE_SCHEMA_VERSION, upstream: targetUpstream, generation, rows });
+    if (Buffer.byteLength(payload, 'utf8') > (options.maxFileBytes ?? HUB_SAVE_MAX_FILE_BYTES)) {
+      return 0;
+    }
+    writeFileSync(tmpFile, payload);
+    renameSync(tmpFile, file);
+    return rows.length;
   } catch {
-    // Only a head start; the live cache is unaffected.
+    try {
+      unlinkSync(tmpFile);
+    } catch {
+      // Ignore cleanup errors when disk or directory is read-only.
+    }
+    return 0;
   }
-  return rows.length;
 }
 
-/** Loads saved hub reads that are still inside their stale window; reads from another upstream are ignored. */
-export function loadHubCache(file, now = Date.now) {
+/**
+ * Loads saved hub reads inside their stale window. Rejects missing, empty,
+ * oversized, or malformed files, rows from another upstream, expired rows,
+ * oversized bodies, and snapshots whose generation tag does not match.
+ */
+export function loadHubCache(file, now = Date.now, options = {}) {
   if (!file) return 0;
+  const maxFileBytes = Number.isFinite(options.maxFileBytes) && options.maxFileBytes > 0
+    ? options.maxFileBytes
+    : HUB_SAVE_MAX_FILE_BYTES;
   let saved;
   try {
-    saved = JSON.parse(readFileSync(file, 'utf8'));
+    const st = statSync(file);
+    if (!st.isFile() || st.size === 0 || st.size > maxFileBytes) return 0;
+    const raw = readFileSync(file, 'utf8');
+    if (!raw || !raw.trim()) return 0;
+    saved = JSON.parse(raw);
   } catch {
     return 0;
   }
-  if (!saved || saved.v !== 1 || saved.upstream !== HUB.href || !Array.isArray(saved.rows)) return 0;
+  const expectedUpstream = options.upstream ? new URL(options.upstream).href : HUB.href;
+  const expectedGeneration = typeof options.expectedGeneration === 'string' && options.expectedGeneration.trim()
+    ? options.expectedGeneration.trim()
+    : currentHubGeneration(ROOT, expectedUpstream);
+  if (
+    !saved ||
+    saved.v !== HUB_CACHE_SCHEMA_VERSION ||
+    saved.upstream !== expectedUpstream ||
+    typeof saved.generation !== 'string' ||
+    saved.generation !== expectedGeneration ||
+    !Array.isArray(saved.rows)
+  ) {
+    return 0;
+  }
+  const routeUpstream = options.upstream ? new URL(options.upstream) : HUB;
   let loaded = 0;
+  let totalBytes = 0;
   for (const row of saved.rows) {
-    if (typeof row?.path !== 'string' || !row.path.startsWith('/') || typeof row.body !== 'string' || !Number.isFinite(row.at)) continue;
-    const route = { upstream: HUB, path: row.path, hub: 'data', ...(Number.isFinite(row.freshMs) ? { freshMs: row.freshMs } : {}), ...(Number.isFinite(row.staleMs) ? { staleMs: row.staleMs } : {}) };
-    if (now() - row.at >= (route.staleMs ?? HUB_STALE_MS)) continue;
+    if (
+      typeof row?.path !== 'string' ||
+      !row.path.startsWith('/') ||
+      typeof row.body !== 'string' ||
+      !BASE64_PATTERN.test(row.body) ||
+      !Number.isFinite(row.at)
+    ) {
+      continue;
+    }
+    const body = Buffer.from(row.body, 'base64');
+    if (body.length > HUB_BODY_MAX) continue;
+    totalBytes += body.length;
+    if (totalBytes > HUB_SAVE_MAX_BYTES) break;
+    const route = {
+      upstream: routeUpstream,
+      path: row.path,
+      hub: 'data',
+      ...(Number.isFinite(row.freshMs) ? { freshMs: row.freshMs } : {}),
+      ...(Number.isFinite(row.staleMs) ? { staleMs: row.staleMs } : {}),
+    };
+    const age = now() - row.at;
+    if (age < 0 || age >= (route.staleMs ?? HUB_STALE_MS)) continue;
     if (!hubCache.has(row.path)) {
-      hubCache.set(row.path, { status: 200, type: String(row.type || 'application/json; charset=utf-8'), body: Buffer.from(row.body, 'base64'), at: row.at });
+      hubCache.set(row.path, {
+        status: 200,
+        type: String(row.type || 'application/json; charset=utf-8'),
+        body,
+        at: row.at,
+      });
     }
     // A pinned read comes back from the catalog; it is not a visitor's want.
-    if (row.pinned !== true) hubWanted.set(row.path, { route, askedAt: Number.isFinite(row.askedAt) ? row.askedAt : now() });
-    loaded++;
+    if (row.pinned !== true) {
+      hubWanted.set(row.path, { route, askedAt: Number.isFinite(row.askedAt) ? row.askedAt : now() });
+    }
+    loaded += 1;
   }
   return loaded;
 }
 
 const HUB_SAVE_EVERY_MS = 5 * 60_000;
 
-/** Seeds the home page's reads and keeps every wanted read warm; with a file, survives restarts. */
-export function startHubWarm(now = Date.now, file = null) {
-  loadHubCache(file, now);
+/** Seeds the home page's reads and keeps every wanted read warm; persists across restarts when given a file. */
+export function startHubWarm(now = Date.now, file = null, options = {}) {
+  const upstream = options.upstream ? new URL(options.upstream).href : HUB.href;
+  const generation = typeof options.generation === 'string' && options.generation.trim()
+    ? options.generation.trim()
+    : currentHubGeneration(ROOT, upstream);
+  const boundOptions = { ...options, upstream, generation, expectedGeneration: options.expectedGeneration ?? generation };
+  loadHubCache(file, now, boundOptions);
   for (const path of HUB_HOME_PATHS) {
     if (!hubWanted.has(path)) wantHubData({ upstream: HUB, path, hub: 'data' }, now);
   }
@@ -700,7 +903,7 @@ export function startHubWarm(now = Date.now, file = null) {
       if (hubChanges !== savedAt && now() - savedWhen >= HUB_SAVE_EVERY_MS) {
         savedAt = hubChanges;
         savedWhen = now();
-        saveHubCache(file);
+        saveHubCache(file, boundOptions);
       }
     });
   };
@@ -989,6 +1192,17 @@ export function routeFor(pathname, originalUrl, acceptsHtml = false) {
       originalUrl.slice(prefix.length),
       acceptsHtml,
     );
+  }
+  const unsupportedNetwork = UNSUPPORTED_NETWORK_API_PATH.exec(pathname);
+  if (unsupportedNetwork) {
+    return {
+      upstream: null,
+      status: 503,
+      body: {
+        error: 'network-unconfigured',
+        network: unsupportedNetwork[1].toLowerCase(),
+      },
+    };
   }
   // These inherited documentation aliases share the API prefix. Browser
   // navigation must reach Angular; ordinary API consumers retain their route.
@@ -1561,26 +1775,29 @@ const server = http.createServer((request, response) => {
   try {
     pathname = new URL(request.url, 'http://gateway.invalid').pathname;
   } catch {
-    response.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
-    response.end('Bad request');
+    response.writeHead(400, withSecurityHeaders({
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    }, false));
+    response.end(JSON.stringify({ error: 'bad-request' }));
     return;
   }
 
   if (pathname === '/__gateway/health') {
-    response.writeHead(200, {
+    response.writeHead(200, withSecurityHeaders({
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
-    });
+    }, false));
     response.end(JSON.stringify(healthDocument()));
     return;
   }
 
   if (pathname === '/__gateway/overlay-route') {
     const overlay = currentOverlayRoute();
-    response.writeHead(200, {
+    response.writeHead(200, withSecurityHeaders({
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
-    });
+    }, false));
     response.end(
       JSON.stringify({
         schemaVersion: OVERLAY_ROUTE_SCHEMA,
@@ -1590,6 +1807,42 @@ const server = http.createServer((request, response) => {
         portfolioV2: overlay.portfolioV2,
       }),
     );
+    return;
+  }
+
+  if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/llms.txt') {
+    const body = llmsDocument();
+    response.writeHead(200, withSecurityHeaders({
+      'content-type': 'text/plain; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end(request.method === 'HEAD' ? undefined : body);
+    return;
+  }
+
+  if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/.well-known/agent-card.json') {
+    const body = JSON.stringify(agentCardDocument(), null, 2);
+    response.writeHead(200, withSecurityHeaders({
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end(request.method === 'HEAD' ? undefined : body);
+    return;
+  }
+
+  if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/manifest.webmanifest') {
+    const manifestPath = join(ROOT, 'resources', 'favicons', 'site.webmanifest');
+    let body;
+    try {
+      body = fs.readFileSync(manifestPath, 'utf8');
+    } catch {
+      body = JSON.stringify(manifestDocument(), null, 2);
+    }
+    response.writeHead(200, withSecurityHeaders({
+      'content-type': 'application/manifest+json; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+    }, false));
+    response.end(request.method === 'HEAD' ? undefined : body);
     return;
   }
 
@@ -1630,10 +1883,10 @@ const server = http.createServer((request, response) => {
       return;
     }
     if (!route.upstream) {
-      response.writeHead(route.status || 404, {
+      response.writeHead(route.status || 404, withSecurityHeaders({
         'content-type': 'application/json; charset=utf-8',
         'cache-control': 'no-store',
-      });
+      }, false));
       response.end(JSON.stringify(route.body || { error: 'not-found' }));
       return;
     }
@@ -1672,9 +1925,22 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.writeHead(405, { allow: 'GET, HEAD' });
+  if (request.method === 'OPTIONS') {
+    response.writeHead(204, withSecurityHeaders({
+      allow: 'GET, HEAD, OPTIONS',
+      'cache-control': 'no-store',
+    }, false));
     response.end();
+    return;
+  }
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, withSecurityHeaders({
+      allow: 'GET, HEAD, OPTIONS',
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    }, false));
+    response.end(JSON.stringify({ error: 'method-not-allowed' }));
     return;
   }
 
@@ -1913,10 +2179,22 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   // one finishes what it has. Upgraded sockets are closed at once: the live
   // feed reconnects by itself, and an open feed would otherwise hold the
   // process until the cap.
+  const hubCacheFile = process.env.STATE_DIRECTORY
+    ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json')
+    : null;
+  const hubGeneration = currentHubGeneration(ROOT, HUB.href);
+  const hubCacheOptions = {
+    upstream: HUB.href,
+    generation: hubGeneration,
+    expectedGeneration: hubGeneration,
+  };
   let draining = false;
   const drain = () => {
     if (draining) return;
     draining = true;
+    if (hubCacheFile && hubChanges > 0) {
+      saveHubCache(hubCacheFile, hubCacheOptions);
+    }
     server.close();
     server.closeIdleConnections?.();
     for (const socket of upgradedSockets) socket.destroy();
@@ -1931,5 +2209,9 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   // Opt out with UNIVERSE_GATEWAY_WARM_TIP=0, e.g. in tests that count upstream calls.
   if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
-  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
+  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') {
+    startHubWarm(Date.now, hubCacheFile, hubCacheOptions);
+  } else if (hubCacheFile && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') {
+    loadHubCache(hubCacheFile, Date.now, hubCacheOptions);
+  }
 }

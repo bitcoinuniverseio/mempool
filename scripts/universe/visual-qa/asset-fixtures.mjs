@@ -97,6 +97,18 @@ export const assetFixtures = {
   // The reveal transaction the inscription page decodes its preview from.
   // Unregistered, so the request was unmatched and failed the capture gate.
   [`/api/tx/${INSCRIPTION_TXID}`]: buildRevealTransaction(),
+  [`/api/v1/art/tx/${INSCRIPTION_TXID}`]: {
+    txid: INSCRIPTION_TXID,
+    inscriptions: [
+      {
+        id: INSCRIPTION_ID,
+        type: 'image/svg+xml',
+        kind: 'image',
+        size: 4_182,
+      },
+    ],
+    rune: null,
+  },
 
   '/api/v1/universe/blocks/887412/inscriptions': {
     schemaVersion: 'universe-asset-lookup-v1',

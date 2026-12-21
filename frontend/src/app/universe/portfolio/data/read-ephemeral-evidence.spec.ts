@@ -61,4 +61,30 @@ describe('bounded ephemeral evidence read', () => {
     const sub = readEphemeralEvidence(service as any, 'bitcoin', 'signet', 'a').subscribe(received);
     await Promise.resolve(); expect(pending.observed).toBe(true); sub.unsubscribe(); expect(pending.observed).toBe(false); pending.next(page([], null)); await Promise.resolve(); expect(received).not.toHaveBeenCalled();
   });
+  it('downgrades proven activity with null checkpoint on unavailable summary and prevents joining conflicting generations (§16)', async () => {
+    const service = api();
+    const unavailableSummary = { ...summary, aggregateState: 'unavailable' };
+    service.getSummary$.mockReturnValue(of(unavailableSummary) as any);
+    service.getHoldings$.mockReturnValue(of({ ...page([], null), sourceState: 'unavailable' }) as any);
+    service.getActivity$.mockReturnValue(of({
+      ...activity,
+      sourceState: 'proven',
+      checkpoint: null,
+      events: [{ chain: 'bitcoin', network: 'signet', eventId: 'ev-1', eventType: 'receive', timestamp: null }],
+    }) as any);
+    const missingProof = await firstValueFrom(readEphemeralEvidence(service as any, 'bitcoin', 'signet', 'a'));
+    expect(missingProof.summary.aggregateState).toBe('unavailable');
+    expect(missingProof.activity?.sourceState).toBe('partial');
+    expect(missingProof.warnings.join(' ')).toContain('without a block checkpoint proof');
+
+    const tipA = { chain: 'bitcoin', network: 'signet', heightAtomic: '100', blockHash: 'aa'.repeat(32), reorgEpoch: '0', observedAt: '2026-12-20T17:00:00Z' };
+    const tipB = { chain: 'bitcoin', network: 'signet', heightAtomic: '101', blockHash: 'bb'.repeat(32), reorgEpoch: '0', observedAt: '2026-12-20T17:01:00Z' };
+    service.getSummary$.mockReturnValue(of(summary) as any);
+    service.getHoldings$.mockReturnValue(of({ ...page([holding('first')], null), envelope: { ...envelope, chainTip: tipA } }) as any);
+    service.getActivity$.mockReturnValue(of({ ...activity, checkpoint: tipB, events: [] }) as any);
+    const conflict = await firstValueFrom(readEphemeralEvidence(service as any, 'bitcoin', 'signet', 'a'));
+    expect(conflict.summary.aggregateState).toBe('partial');
+    expect(conflict.activity).toBeNull();
+    expect(conflict.warnings.join(' ')).toContain('conflicting generations were not joined');
+  });
 });

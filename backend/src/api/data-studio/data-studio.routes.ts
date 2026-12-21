@@ -1,6 +1,13 @@
 import { Application, Request, Response } from 'express';
 import config from '../../config';
-import { DataStudioService, dataStudioService, DataStudioEvidenceError, MCP_TOOLS } from './data-studio.service';
+import {
+  DataStudioService,
+  dataStudioService,
+  DataStudioEvidenceError,
+  MCP_TOOLS,
+  compareReceiptRevisions,
+  runDeterministicExplorerSearch,
+} from './data-studio.service';
 import { streamData } from './data-studio-stream';
 function fail(res: Response, e: unknown) {
   if (res.headersSent) {
@@ -173,6 +180,45 @@ export class DataStudioRoutes {
             else if (name === 'data_query')
               result = {
                 content: [{ type: 'text', text: JSON.stringify(await this.service.$executeQuery(args)) }],
+                isError: false,
+              };
+            else if (name === 'explorer_search')
+              result = {
+                content: [{ type: 'text', text: JSON.stringify(runDeterministicExplorerSearch(args)) }],
+                isError: false,
+              };
+            else if (name === 'explorer_coverage') {
+              const chain = typeof args.chain === 'string' ? args.chain.toLowerCase() : 'bitcoin';
+              if (!['bitcoin', 'dogecoin', 'zcash'].includes(chain)) {
+                throw new DataStudioEvidenceError('unsupported-chain', 'Supported chains are bitcoin, dogecoin, and zcash.', 400);
+              }
+              const catalog = await this.service.$getCatalog();
+              result = {
+                content: [{
+                  type: 'text',
+                  text: JSON.stringify({
+                    schemaVersion: 'universe-mcp-coverage-v1',
+                    observedAt: new Date().toISOString(),
+                    provenance: { source: 'owned-explorer-backend', readOnly: true },
+                    chain,
+                    supportedScope: ['bitcoin', 'dogecoin', 'zcash'],
+                    source: catalog.source,
+                    unavailable: catalog.unavailable,
+                    receiptEndpoint: `/api/v1/universe/receipt/:txid?chain=${chain}&network=mainnet`,
+                    sourcesEndpoint: '/api/v1/universe/sources',
+                    protocolsEndpoint: '/api/v1/universe/protocols',
+                    authorityReadinessPolicy: {
+                      requiresBothReadyFlagAndReadyStatus: true,
+                      rejectsStaleWithReadyTrue: true,
+                    },
+                    limits: { signingAllowed: false, rawRpcAllowed: false },
+                  }),
+                }],
+                isError: false,
+              };
+            } else if (name === 'explorer_receipt_compare')
+              result = {
+                content: [{ type: 'text', text: JSON.stringify(compareReceiptRevisions(args)) }],
                 isError: false,
               };
             else throw new DataStudioEvidenceError('invalid-tool', 'Unknown tool or invalid tool arguments.', 400);

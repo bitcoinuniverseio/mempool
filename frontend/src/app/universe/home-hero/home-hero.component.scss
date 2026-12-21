@@ -66,6 +66,12 @@
   background-clip: text;
   color: var(--u-brand-accent);
   -webkit-text-fill-color: transparent;
+
+  @media (forced-colors: active), print {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
+  }
 }
 
 .hero-lede {

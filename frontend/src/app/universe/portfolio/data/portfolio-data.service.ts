@@ -73,6 +73,7 @@ export class PortfolioDataService {
     return [...sources.values()];
   });
 
+  private lastPortfolio: LocalPortfolio | null = null;
   private loadSequence = 0;
   private readonly cancel = new Subject<void>();
   private scope = '';
@@ -121,6 +122,7 @@ export class PortfolioDataService {
     portfolio: LocalPortfolio,
     options: { readonly includeAccounts?: readonly string[] } = {},
   ): Promise<void> {
+    this.lastPortfolio = portfolio;
     this.cancel.next();
     const sequence = ++this.loadSequence;
     const scope = JSON.stringify([portfolio.id, portfolio.accounts]);
@@ -416,10 +418,16 @@ export class PortfolioDataService {
     await this.loadPortfolio(portfolio, { includeAccounts: failed });
   }
 
+  /** Re-runs the most recently loaded portfolio when incomplete sources need retry. */
+  retryLastPortfolio(): Promise<void> {
+    return this.lastPortfolio ? this.loadPortfolio(this.lastPortfolio) : Promise.resolve();
+  }
+
   reset(): void {
     this.cancel.next();
     this.retained.clear();
     this.pages.clear();
+    this.lastPortfolio = null;
     this.scope = '';
     this.loadSequence += 1;
     this._state.set(EMPTY_STATE);

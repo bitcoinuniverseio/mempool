@@ -23,3 +23,18 @@ import { verifyManifest } from './manifest.mjs';
 const manifest=JSON.parse(fs.readFileSync(path.join(assets,'engine-manifest.json')));
 test('packaged RGB digests match every final artifact',()=>assert.equal(verifyManifest(manifest),true));
 test('every declared artifact mutation is rejected',()=>{for(const file of ['rgb_engine.js','rgb_engine_bg.wasm','rgb.worker.js'])assert.throws(()=>verifyManifest(manifest,name=>{const bytes=fs.readFileSync(path.join(assets,name));if(name===file)bytes[0]^=1;return bytes;}),/digest mismatch/);});
+test('truncated consignment and bare PSBT bytes never validate as RGB transfer proof (OVH-04)',()=>{
+  const truncated=a.consignment.slice(0,Math.floor(a.consignment.length/2)&~1);
+  assert.equal(run({...a,consignment:truncated}).status,'malformed');
+  const barePsbt='70736274ff01005202000000000100000000000000000000';
+  const psbtResult=run({...a,consignment:barePsbt});
+  assert.notEqual(psbtResult.status,'valid');
+  assert.ok(['malformed','invalid'].includes(psbtResult.status));
+});
+test('stale or missing partial witness set remains unresolved on multi-anchor vectors (OVH-04)',()=>{
+  const multi=fixtures.find(f=>Object.keys(f.request.witnesses).length>1) ?? fixtures[0];
+  const ids=Object.keys(multi.request.witnesses);
+  const partial={};
+  if(ids.length>1) partial[ids[0]]=multi.request.witnesses[ids[0]];
+  assert.equal(run({...multi.request,witnesses:partial}).status,'unresolved');
+});

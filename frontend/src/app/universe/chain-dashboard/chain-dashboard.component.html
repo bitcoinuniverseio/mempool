@@ -63,6 +63,12 @@
 
   <!-- Blocks are the first dashboard content. Status stays above them while a
        degraded-chain explanation remains supporting context below. -->
+  <p class="notice empty" role="status" *ngIf="vm.viewError && vm.view">
+    <ng-container *ngIf="vm.viewObservedAge">Showing the last verified {{ profile.name }} snapshot from {{ vm.viewObservedAge }}.</ng-container>
+    <ng-container *ngIf="!vm.viewObservedAge">Showing the last verified {{ profile.name }} snapshot while refreshing.</ng-container>
+    <button type="button" class="lens-filter ms-2" (click)="retryDashboard()">Retry</button>
+  </p>
+
   <section class="panel timeline-panel" aria-labelledby="dash-timeline-heading">
     <h2
       id="dash-timeline-heading"
@@ -75,14 +81,15 @@
       [chain]="chain"
       [ticker]="profile.ticker"
       [reading]="vm.timeline"
-      [loading]="!vm.timeline && !vm.viewError"
+      [loading]="vm.viewLoading || (!vm.timeline && !vm.viewError)"
     ></app-chain-timeline>
     <p
       class="notice empty"
-      *ngIf="!vm.timeline && vm.viewError && vm.viewError !== 'network-not-offered' && vm.viewError !== 'network-config-invalid'"
+      *ngIf="!vm.viewLoading && !vm.timeline && vm.viewError && vm.viewError !== 'network-not-offered' && vm.viewError !== 'network-config-invalid'"
       i18n="universe.dash.timeline-empty"
     >
       Blocks unavailable.
+      <button type="button" class="lens-filter ms-2" (click)="retryDashboard()">Retry</button>
     </p>
     <p
       class="notice empty"
@@ -151,10 +158,13 @@
         </ng-container>
       </ng-container>
       <ng-template #feesUnavailable>
-        <p class="notice empty" *ngIf="vm.viewError !== 'network-not-offered'" i18n="universe.dash.fees-unavailable">
+        <p class="notice empty" *ngIf="vm.viewLoading" i18n="universe.dash.fees-loading">
+          Loading fees…
+        </p>
+        <p class="notice empty" *ngIf="!vm.viewLoading && vm.viewError !== 'network-not-offered'" i18n="universe.dash.fees-unavailable">
           Fees unavailable.
         </p>
-        <p class="notice empty" *ngIf="vm.viewError === 'network-not-offered'" i18n="universe.dash.fees-not-offered">
+        <p class="notice empty" *ngIf="!vm.viewLoading && vm.viewError === 'network-not-offered'" i18n="universe.dash.fees-not-offered">
           Not offered on {{ profile.name }} {{ networkLabel }}.
         </p>
       </ng-template>
@@ -166,10 +176,16 @@
       <app-chain-lens
         [chain]="chain"
         [payload]="vm.pendingPayload"
+        [loading]="vm.pendingLoading"
+        [stale]="vm.pendingStale"
         [unavailable]="!!vm.pendingError"
         [precision]="profile.precision"
         [ticker]="profile.ticker"
       ></app-chain-lens>
+      <p class="notice empty" *ngIf="vm.pendingError">
+        <span *ngIf="vm.pendingObservedAge">Pending feed updated {{ vm.pendingObservedAge }}.</span>
+        <button type="button" class="lens-filter ms-2" (click)="retryPending()">Retry pending</button>
+      </p>
     </section>
 
     <!-- Difficulty and mining -->
@@ -204,7 +220,10 @@
         </p>
       </ng-container>
       <ng-template #miningUnavailable>
-        <p class="notice empty" i18n="universe.dash.mining-unavailable">
+        <p class="notice empty" *ngIf="vm.viewLoading" i18n="universe.dash.mining-loading">
+          Loading mining stats…
+        </p>
+        <p class="notice empty" *ngIf="!vm.viewLoading" i18n="universe.dash.mining-unavailable">
           Mining stats are not available right now.
         </p>
       </ng-template>
@@ -244,7 +263,10 @@
         </p>
       </ng-container>
       <ng-template #mempoolUnavailable>
-        <p class="notice empty" i18n="universe.dash.mempool-unavailable">
+        <p class="notice empty" *ngIf="vm.viewLoading" i18n="universe.dash.mempool-loading">
+          Loading pending count…
+        </p>
+        <p class="notice empty" *ngIf="!vm.viewLoading" i18n="universe.dash.mempool-unavailable">
           Not available right now.
         </p>
       </ng-template>
@@ -290,7 +312,10 @@
         </table>
       </div>
       <ng-template #blocksUnavailable>
-        <p class="notice empty" i18n="universe.dash.blocks-unavailable">
+        <p class="notice empty" *ngIf="vm.viewLoading" i18n="universe.dash.blocks-loading">
+          Loading recent blocks…
+        </p>
+        <p class="notice empty" *ngIf="!vm.viewLoading" i18n="universe.dash.blocks-unavailable">
           No blocks yet. They appear here as they arrive.
         </p>
       </ng-template>
@@ -327,7 +352,14 @@
         </table>
       </div>
       <ng-template #recentUnavailable>
-        <p class="notice empty" i18n="universe.dash.recent-unavailable">
+        <p class="notice empty" *ngIf="vm.pendingLoading" i18n="universe.dash.recent-loading">
+          Loading pending payments…
+        </p>
+        <p class="notice empty" *ngIf="!vm.pendingLoading && vm.pendingError" i18n="universe.dash.recent-error">
+          Pending payments are temporarily unavailable.
+          <button type="button" class="lens-filter ms-2" (click)="retryPending()">Retry</button>
+        </p>
+        <p class="notice empty" *ngIf="!vm.pendingLoading && !vm.pendingError" i18n="universe.dash.recent-unavailable">
           Nothing new in the last moment.
         </p>
       </ng-template>
@@ -350,7 +382,7 @@
         </li>
       </ul>
       <ng-template #protocolBody let-protocol>
-        <img *ngIf="protocolLogo(protocol.protocolId) as logo; else protocolLetter" [src]="logo" alt="" width="36" height="36" loading="lazy">
+        <img *ngIf="protocolLogo(protocol.protocolId) as logo; else protocolLetter" [src]="logo" alt="" width="36" height="36" loading="lazy" (error)="onProtocolLogoError($event)">
         <ng-template #protocolLetter><span class="cd-letter" aria-hidden="true">{{ protocol.label.charAt(0) }}</span></ng-template>
         <span class="cd-protocol-name">{{ protocol.label }}</span>
         <span class="cd-state" [ngClass]="'tone-' + protocol.tone">{{ protocolStatus(protocol.tone) }}</span>

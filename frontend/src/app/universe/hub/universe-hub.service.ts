@@ -1,6 +1,16 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, defer, filter, map, merge, of, retry, shareReplay, switchMap, takeWhile, timeout, timer } from 'rxjs';
+import {
+  CollectionAttribute,
+  CollectionHealth,
+  CollectionTraitType,
+  CollectionTraitValue,
+  extractItemAttributes,
+  normalizeTraitKey,
+  sanitizeMetadataText,
+  sanitizeMetadataUrl,
+} from './collection-metadata';
 
 /**
  * Collections, tokens and artwork from the Universe hub, read through this
@@ -18,10 +28,10 @@ export interface HubCollection {
   readonly slug: string;
   readonly name: string;
   readonly image: string | null;
-  readonly items: number;
+  readonly items: number | null;
   readonly verified: boolean;
   readonly featured: boolean;
-  readonly protocol: string;
+  readonly protocol: string | null;
 }
 
 export interface HubFloor {
@@ -38,16 +48,41 @@ export interface HubCollectionDetail extends HubCollection {
   readonly website: string | null;
   readonly inscriptionMin: number | null;
   readonly inscriptionMax: number | null;
+  readonly pending: boolean;
+  readonly status: string;
+  readonly source: string | null;
+  readonly network: string | null;
+  readonly inventoryRevision: string | null;
+  readonly syncedAt: string | null;
+}
+
+export interface HubItemsPage {
+  readonly items: readonly HubItem[];
+  readonly nextCursor: string | null;
+  readonly generationId: string | null;
+  readonly traitIndexGeneration: string | null;
+}
+
+export interface HubTraitsResponse {
+  readonly traits: readonly CollectionTraitType[];
+  readonly nextCursor: string | null;
+  readonly health: CollectionHealth | null;
 }
 
 export interface HubItem {
-  readonly inscriptionId: string;
+  readonly itemKey: string;
+  readonly inscriptionId: string | null;
+  readonly protocol: string | null;
   /** The item's own name, e.g. "NodeMonkes #5089", when the collection names it. */
   readonly name: string | null;
   readonly number: number | null;
-  readonly image: string;
+  readonly image: string | null;
   readonly price: number | null;
   readonly contentType: string | null;
+  readonly generationId: string | null;
+  readonly rarityRank: number | null;
+  readonly rarityScore: number | null;
+  readonly attributes: readonly CollectionAttribute[];
 }
 
 /** A collection with its market floor, when one is known. */
@@ -106,8 +141,21 @@ function hubPath(path: string | null | undefined): string | null {
 }
 
 function num(value: unknown): number | null {
+  if (value === null || value === undefined || value === '' || typeof value === 'boolean') {return null;}
   const n = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(n) ? n : null;
+}
+
+function protocolValue(value: unknown): string | null {
+  if (typeof value !== 'string') {return null;}
+  const trimmed = sanitizeMetadataText(value).trim().toLowerCase();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function safeText(value: unknown): string | null {
+  if (typeof value !== 'string') {return null;}
+  const clean = sanitizeMetadataText(value).trim();
+  return clean.length > 0 ? clean : null;
 }
 
 /** Inscription artwork served from the Universe Ord authority. */
@@ -148,19 +196,20 @@ export class UniverseHubService {
     if ('collections'.startsWith(prefix) || prefix.startsWith('floors')) {this.rankedRead = null;}
   }
 
-  collections$(): Observable<HubCollection[] | null> {
-    return this.read<any, HubCollection[]>('collections', `${HUB}/collection-cache/catalog/ordinals`, body => {
+  collections$(protocolCatalog = 'ordinals'): Observable<HubCollection[] | null> {
+    const safeCatalog = /^[a-z0-9_-]{1,32}$/.test(protocolCatalog) ? protocolCatalog : 'ordinals';
+    return this.read<any, HubCollection[]>(`collections:${safeCatalog}`, `${HUB}/collection-cache/catalog/${safeCatalog}`, body => {
       const rows: any[] = body?.data?.collections || [];
       return rows
         .filter(row => row && row.slug && row.name && row.state !== 'hidden')
         .map(row => ({
           slug: String(row.slug),
-          name: String(row.name).trim(),
+          name: sanitizeMetadataText(String(row.name)).trim(),
           image: COLLECTION_ART[String(row.slug)] || hubPath(row.imageUrl),
-          items: num(row.totalItems) || 0,
+          items: num(row.totalItems ?? row.total_items),
           verified: !!row.verified,
           featured: !!row.featured,
-          protocol: row.assetProtocol || 'ordinal',
+          protocol: protocolValue(row.assetProtocol ?? row.asset_protocol ?? row.collection_type),
         }));
     });
   }
@@ -222,7 +271,7 @@ export class UniverseHubService {
               map(() => {
                 const floors = new Map<string, HubFloor>();
                 for (const m of got) {m?.forEach((v, k) => floors.set(k, v));}
-                const size = (c: RankedCollection) => (c.floor?.floor || 0) * Math.max(c.items, 1);
+                const size = (c: RankedCollection) => (c.floor?.floor || 0) * Math.max(c.items ?? 0, 1);
                 return list
                   .map(c => ({ ...c, floor: floors.get(c.slug) || null }))
                   .sort((a, b) => (Number(!!b.image) - Number(!!a.image)) || (size(b) - size(a)) || a.name.localeCompare(b.name));
@@ -245,48 +294,157 @@ export class UniverseHubService {
     return this.read<any, HubCollectionDetail>('collection:' + slug,
       `${HUB}/collection-cache/collections/${encodeURIComponent(slug)}`, body => {
         const row = body?.data;
-        if (!row) {throw new Error('missing');}
-        const website = typeof row.website_url === 'string' && /^https:\/\//.test(row.website_url) ? row.website_url : null;
+        const topStatus = safeText(body?.status ?? row?.status ?? row?.publication_status);
+        const isPending = topStatus === 'pending' || (row && !safeText(row.slug) && !safeText(row.collection_id) && topStatus === 'pending');
+        if (!row && !isPending) {throw new Error('missing');}
+        const effectiveSlug = safeText(row?.slug) || safeText(row?.collection_id) || slug;
+        const website = sanitizeMetadataUrl(row?.website_url ?? row?.websiteUrl);
         return {
-          slug: row.slug,
-          name: String(row.name || row.slug).trim(),
-          image: COLLECTION_ART[String(row.slug)] || hubPath(row.image_url),
-          items: num(row.total_items) || 0,
-          verified: !!row.verified,
-          featured: !!row.featured,
-          protocol: row.asset_protocol || 'ordinal',
-          description: row.description || null,
-          creator: row.creator || null,
+          slug: effectiveSlug,
+          name: safeText(row?.name) || effectiveSlug,
+          image: COLLECTION_ART[effectiveSlug] || hubPath(row?.image_url ?? row?.imageUrl),
+          items: num(row?.total_items ?? row?.totalItems),
+          verified: !!row?.verified,
+          featured: !!row?.featured,
+          protocol: protocolValue(row?.asset_protocol ?? row?.assetProtocol ?? row?.collection_type),
+          description: safeText(row?.description),
+          creator: safeText(row?.creator),
           website,
-          inscriptionMin: num(row.inscription_min),
-          inscriptionMax: num(row.inscription_max),
+          inscriptionMin: num(row?.inscription_min ?? row?.inscriptionMin),
+          inscriptionMax: num(row?.inscription_max ?? row?.inscriptionMax),
+          pending: isPending,
+          status: topStatus || 'ready',
+          source: safeText(row?.source),
+          network: safeText(row?.network),
+          inventoryRevision: row?.inventory_revision !== null && row?.inventory_revision !== undefined ? String(row.inventory_revision) : null,
+          syncedAt: safeText(row?.synced_at ?? row?.syncedAt),
         };
       });
   }
 
-  items$(slug: string, limit = 48): Observable<HubItem[] | null> {
-    return this.read<any, HubItem[]>(`items:${slug}:${limit}`,
-      `${HUB}/collection-cache/collections/${encodeURIComponent(slug)}/market-items?limit=${limit}&listingStatus=all&sort=price&sortDirection=asc`,
+  traits$(slug: string): Observable<HubTraitsResponse | null> {
+    return this.read<any, HubTraitsResponse>('traits:' + slug,
+      `${HUB}/collection-cache/collections/${encodeURIComponent(slug)}/traits`, body => {
+        const rawTraits: any[] = Array.isArray(body?.data) ? body.data : [];
+        const traits: CollectionTraitType[] = rawTraits
+          .filter(t => t && (t.id || t.key))
+          .map(t => {
+            const key = safeText(t.key) || String(t.id);
+            const rawVals: any[] = Array.isArray(t.values) ? t.values : [];
+            const values: CollectionTraitValue[] = rawVals
+              .filter(v => v && (v.id !== undefined || v.value !== undefined))
+              .map(v => ({
+                id: String(v.id ?? v.normalized ?? v.value),
+                value: v.value === null ? 'null' : sanitizeMetadataText(String(v.value)),
+                normalized: normalizeTraitKey(String(v.normalized ?? v.value ?? '')),
+                totalCount: num(v.totalCount ?? v.total_count ?? v.count),
+                matchingCount: num(v.matchingCount ?? v.matching_count),
+                supplyPercentage: num(v.supplyPercentage ?? v.supply_percentage),
+              }));
+            return {
+              id: String(t.id ?? normalizeTraitKey(key)),
+              key,
+              normalized: normalizeTraitKey(String(t.normalized ?? key)),
+              valueCount: num(t.valueCount ?? t.value_count),
+              values,
+            };
+          });
+        const h = body?.health;
+        const health: CollectionHealth | null = h && typeof h === 'object' ? {
+          collectionId: safeText(h.collectionId) || slug,
+          status: safeText(h.status) || 'unknown',
+          generationId: safeText(h.generationId),
+          supply: num(h.supply),
+          catalogSupply: num(h.catalogSupply ?? h.catalog_supply),
+          metadataCoverage: num(h.metadataCoverage),
+          traitCoverage: num(h.traitCoverage),
+          processedCount: num(h.processedCount ?? h.processed),
+          missingCount: num(h.missingCount ?? h.missing),
+          excludedCount: num(h.excludedCount ?? h.excluded),
+          disputedCount: num(h.disputedCount ?? h.disputed),
+          inventoryRevision: h.inventoryRevision !== undefined && h.inventoryRevision !== null ? String(h.inventoryRevision) : null,
+          observedAt: safeText(h.observedAt ?? h.updatedAt),
+          source: safeText(h.source),
+          network: safeText(h.network),
+        } : null;
+        return {
+          traits,
+          nextCursor: safeText(body?.nextCursor),
+          health,
+        };
+      });
+  }
+
+  traitValues$(slug: string, traitId: string): Observable<CollectionTraitValue[] | null> {
+    return this.read<any, CollectionTraitValue[]>(`trait-values:${slug}:${traitId}`,
+      `${HUB}/collection-cache/collections/${encodeURIComponent(slug)}/traits/${encodeURIComponent(traitId)}/values`, body => {
+        const rows: any[] = Array.isArray(body?.data) ? body.data : [];
+        return rows
+          .filter(v => v && (v.id !== undefined || v.value !== undefined))
+          .map(v => ({
+            id: String(v.id ?? v.normalized ?? v.value),
+            value: v.value === null ? 'null' : sanitizeMetadataText(String(v.value)),
+            normalized: normalizeTraitKey(String(v.normalized ?? v.value ?? '')),
+            totalCount: num(v.totalCount ?? v.total_count ?? v.count),
+            matchingCount: num(v.matchingCount ?? v.matching_count),
+            supplyPercentage: num(v.supplyPercentage ?? v.supply_percentage),
+          }));
+      });
+  }
+
+  itemsPage$(slug: string, limit = 48, cursor?: string | null): Observable<HubItemsPage | null> {
+    const cursorPart = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+    return this.read<any, HubItemsPage>(`items-page:${slug}:${limit}:${cursor || ''}`,
+      `${HUB}/collection-cache/collections/${encodeURIComponent(slug)}/market-items?limit=${limit}&listingStatus=all&sort=price&sortDirection=asc${cursorPart}`,
       body => {
         const rows: any[] = body?.items || body?.data || [];
         const seen = new Set<string>();
         const out: HubItem[] = [];
+        const pageGenerationId = safeText(body?.generationId ?? body?.generation_id ?? body?.health?.generationId);
+        const traitIndexGeneration = safeText(body?.traitIndexGeneration ?? body?.trait_index_generation ?? body?.health?.traitIndexGeneration);
         for (const row of rows) {
-          const id: string = row.inscriptionId || row.inscription_id || row.listingData?.ask?.inscriptionId;
-          if (!id || seen.has(id) || !/^[0-9a-f]{64}i\d+$/.test(id)) {continue;}
-          seen.add(id);
-          const display = hubPath(row.universe?.displayUrl);
+          if (!row || typeof row !== 'object') {continue;}
+          const rawInscriptionId = safeText(row.inscriptionId ?? row.inscription_id ?? row.listingData?.ask?.inscriptionId);
+          const validInscriptionId = rawInscriptionId && /^[0-9a-f]{64}i\d+$/.test(rawInscriptionId) ? rawInscriptionId : null;
+          const nativeKey = validInscriptionId
+            || safeText(row.itemId ?? row.item_id ?? row.assetId ?? row.asset_id ?? row.tokenId ?? row.token_id)
+            || (row.id !== null && row.id !== undefined ? String(row.id).trim() : null);
+          if (!nativeKey) {continue;}
+          const protocol = protocolValue(row.protocol ?? row.assetProtocol ?? row.asset_protocol);
+          const dedupeKey = `${protocol ?? 'unknown'}:${nativeKey}`;
+          if (seen.has(dedupeKey)) {continue;}
+          seen.add(dedupeKey);
+          const display = hubPath(row.universe?.displayUrl ?? row.imageUrl ?? row.image_url);
           out.push({
-            inscriptionId: id,
-            name: typeof (row.name || row.collectionItemName) === 'string' ? String(row.name || row.collectionItemName).trim() || null : null,
+            itemKey: nativeKey,
+            inscriptionId: validInscriptionId,
+            protocol,
+            name: safeText(row.name ?? row.collectionItemName ?? row.meta?.name),
             number: num(row.inscriptionNumber ?? row.inscription_number ?? row.listingData?.ask?.inscriptionNumber),
-            image: display || inscriptionArt(id),
+            image: display || (validInscriptionId ? inscriptionArt(validInscriptionId) : null),
             price: num(row.price ?? row.listingData?.price),
-            contentType: row.universe?.contentType || row.listingData?.ask?.inscriptionContentType || null,
+            contentType: safeText(row.universe?.contentType ?? row.listingData?.ask?.inscriptionContentType ?? row.contentType),
+            generationId: safeText(row.generationId ?? row.generation_id ?? pageGenerationId),
+            rarityRank: num(row.rarityRank ?? row.rarity_rank ?? row.rarity?.rank),
+            rarityScore: num(row.rarityScore ?? row.rarity_score ?? row.rarity?.score),
+            attributes: extractItemAttributes(row),
           });
         }
-        return out;
+        const rawNextCursor = body?.nextCursor ?? body?.next_cursor ?? body?.pagination?.nextCursor ?? null;
+        const nextCursor = typeof rawNextCursor === 'string' && rawNextCursor.trim().length > 0 ? rawNextCursor.trim() : null;
+        return {
+          items: out,
+          nextCursor,
+          generationId: pageGenerationId,
+          traitIndexGeneration,
+        };
       });
+  }
+
+  items$(slug: string, limit = 48, cursor?: string | null): Observable<HubItem[] | null> {
+    return this.itemsPage$(slug, limit, cursor).pipe(
+      map(page => (page ? [...page.items] : null)),
+    );
   }
 
   runes$(): Observable<HubToken[] | null> {

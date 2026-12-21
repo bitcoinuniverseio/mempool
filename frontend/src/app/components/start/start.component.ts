@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Input, ChangeDetectorRef, ChangeDetectionStrategy, AfterViewChecked } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Input, ChangeDetectorRef, ChangeDetectionStrategy, AfterViewChecked, Type } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { MarkBlockState, StateService } from '@app/services/state.service';
 import { specialBlocks } from '@app/app.constants';
@@ -21,6 +21,9 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
   @Input() showLoadingIndicator = false;
   /** Set by the home route only: the hero sits above the block timeline. */
   showHero = false;
+  showcaseComponent: Type<unknown> | null = null;
+  homeHeroComponent: Type<unknown> | null = null;
+  readonly compactHeroInputs = { compact: true };
   /* Phones skip the block strip where the page already shows its block: the
      transaction hero names it and mining lists recent blocks. */
   stripHiddenOnPhone = false;
@@ -79,6 +82,17 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
 
   ngOnInit() {
     this.showHero = !!this.route.snapshot?.data?.['homeHero'];
+    if (this.showHero) {
+      void Promise.all([
+        import('@app/universe/hub/universe-showcase.component'),
+        import('@app/universe/home-hero/home-hero.component'),
+      ]).then(([showcaseMod, heroMod]) => {
+        if (this.destroyed) {return;}
+        this.showcaseComponent = showcaseMod.UniverseShowcaseComponent;
+        this.homeHeroComponent = heroMod.HomeHeroComponent;
+        this.cd.markForCheck();
+      });
+    }
     this.stripHiddenOnPhone = !!this.route.snapshot?.data?.['stripHiddenOnPhone'];
     handleDemoRedirect(this.route, this.router);
 

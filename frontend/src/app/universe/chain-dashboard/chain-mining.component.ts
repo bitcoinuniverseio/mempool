@@ -13,10 +13,16 @@ import {
   map,
   of,
   switchMap,
+  timeout,
 } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
-import { ChainDashboardService } from '@app/universe/chain-dashboard/chain-dashboard.service';
+import {
+  ChainDashboardService,
+  ChainDashboardState,
+  DASHBOARD_REQUEST_TIMEOUT_MS,
+} from '@app/universe/chain-dashboard/chain-dashboard.service';
+import { withImmediateFallback } from '@app/universe/chain-dashboard/coalesced-refresh';
 import { ChainTimelineComponent } from '@app/universe/chain-dashboard/chain-timeline.component';
 import {
   ChainTimelineReading,
@@ -74,8 +80,10 @@ interface MiningViewModel {
   readonly meanBasis: MeanBasisReading | null;
   readonly pools: MiningPoolsView | null;
   readonly poolRows: readonly PoolRowReading[];
+  readonly poolsLoading: boolean;
   readonly poolsError: boolean;
   readonly recentBlocks: readonly ChainBlockSummary[];
+  readonly viewLoading: boolean;
   readonly viewError: string | null;
 }
 
@@ -136,15 +144,29 @@ export class ChainMiningComponent implements OnInit {
     this.seo.setDescription(
       $localize`:@@universe.mining.meta:${this.profile.name}:CHAIN: difficulty, network rate, block rewards, and evidence-based pool attribution, from Bitcoin Universe's own node.`
     );
+    const initialDashboard: ChainDashboardState = {
+      view: null,
+      error: null,
+      loading: true,
+      stale: false,
+      observedAt: null,
+    };
     const pools$ = this.window$.pipe(
       switchMap((window) =>
-        this.api.getChainMiningPools$(this.chain, window).pipe(
-          map((pools) => ({ pools, error: false })),
-          catchError(() => of({ pools: null as MiningPoolsView | null, error: true }))
+        withImmediateFallback(
+          this.api.getChainMiningPools$(this.chain, window).pipe(
+            timeout({ first: DASHBOARD_REQUEST_TIMEOUT_MS }),
+            map((pools) => ({ pools, error: false, loading: false })),
+            catchError(() => of({ pools: null as MiningPoolsView | null, error: true, loading: false }))
+          ),
+          { pools: null as MiningPoolsView | null, error: false, loading: true },
         )
       )
     );
-    this.vm$ = combineLatest([this.data.dashboard$(this.chain), pools$]).pipe(
+    this.vm$ = combineLatest([
+      withImmediateFallback(this.data.dashboard$(this.chain), initialDashboard),
+      pools$,
+    ]).pipe(
       map(([dashboard, pools]) => {
         const view = dashboard.view;
         const buckets = view?.buckets
@@ -172,8 +194,10 @@ export class ChainMiningComponent implements OnInit {
           meanBasis: readMeanBasis(summary ?? null),
           pools: pools.pools,
           poolRows: this.poolRows(pools.pools),
+          poolsLoading: pools.loading,
           poolsError: pools.error,
           recentBlocks: (view?.recentBlocks?.blocks ?? []).slice(0, 15),
+          viewLoading: dashboard.loading === true,
           viewError: dashboard.error,
         };
       })

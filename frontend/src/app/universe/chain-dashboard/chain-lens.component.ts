@@ -55,6 +55,8 @@ import {
 export class ChainLensComponent implements OnChanges {
   @Input() chain: Exclude<ExplorerChain, 'bitcoin'>;
   @Input() payload: ChainExplorerPayload | null = null;
+  @Input() loading = false;
+  @Input() stale = false;
   @Input() unavailable = false;
   /** Decimal places between atomic unit and ticker, for the tooltip. */
   @Input() precision = 8;

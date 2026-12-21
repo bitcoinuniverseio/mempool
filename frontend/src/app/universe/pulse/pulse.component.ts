@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Observable, catchError, combineLatest, map, of } from 'rxjs';
+import { Observable, catchError, combineLatest, map, of, startWith, timeout } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import { WebsocketService } from '@app/services/websocket.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
@@ -103,12 +103,16 @@ export class PulseComponent implements OnInit, OnDestroy {
     this.pulse.start();
 
     const names$ = this.api.getProtocols$().pipe(
+      timeout({ first: 15_000 }),
       map((response: ProtocolsResponse) => nameIndex(response.protocols || [])),
       catchError(() => of(new Map<string, string>())),
+      startWith(new Map<string, string>()),
     );
     const sources$ = this.api.getSources$().pipe(
+      timeout({ first: 15_000 }),
       map((response: SourcesResponse) => response.sources || []),
       catchError(() => of(null)),
+      startWith(null),
     );
 
     this.vm$ = combineLatest([
@@ -171,7 +175,7 @@ export class PulseComponent implements OnInit, OnDestroy {
   }
 
   readySourceCount(sources: readonly SourceEntry[] | null): number {
-    return (sources || []).filter((source) => source.ready).length;
+    return (sources || []).filter((source) => source.ready === true && source.status === 'ready').length;
   }
 
   trackByShare(index: number, share: ProtocolShare): string {

@@ -22,7 +22,14 @@ import {
   distinctUntilChanged
 } from 'rxjs/operators';
 import { Transaction } from '@interfaces/electrs.interface';
-import { EMPTY, of, merge, Subscription, Observable, Subject, from, throwError, combineLatest, BehaviorSubject, timer } from 'rxjs';
+import { EMPTY, of, merge, Subscription, Observable, Subject, from, throwError, combineLatest, BehaviorSubject, timer, forkJoin } from 'rxjs';
+import {
+  RawTxVerificationResult,
+  applyVerifiedParentPrevouts,
+  listMissingPrevoutParentTxids,
+  resolveTransactionFeeEvidence,
+  verifyRawTransactionBytes,
+} from '@app/universe/transaction-fee-integrity';
 import { StateService } from '@app/services/state.service';
 import { CacheService } from '@app/services/cache.service';
 import { WebsocketService } from '@app/services/websocket.service';
@@ -187,6 +194,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
 
   graphContainer: ElementRef;
   private txList: TransactionsListComponent;
+  private parentRecoverySub?: Subscription;
 
   @ViewChild('txList')
   set txListSetter(component: TransactionsListComponent | undefined) {
@@ -361,12 +369,9 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
 
       if (!this.tx) {
         this.tx = tx;
-        this.setFeatures();
         this.isCached = true;
-        if (tx.fee === undefined) {
-          this.tx.fee = 0;
-        }
-        this.tx.feePerVsize = tx.fee / (tx.weight / 4);
+        this.applyFeeIntegrity(this.tx);
+        this.setFeatures();
         this.isLoadingTx = false;
         this.error = undefined;
         this.waitingForTransaction = false;
@@ -701,17 +706,14 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
           this.seoService.clearSoft404();
 
           this.tx = tx;
+          this.isCached = false;
+          this.applyFeeIntegrity(this.tx);
           this.setFeatures();
           this.setFlowEnabled();
-          this.isCached = false;
-          if (tx.fee === undefined) {
-            this.tx.fee = 0;
-          }
           if (this.tx.sigops != null) {
             this.sigops = this.tx.sigops;
             this.adjustedVsize = Math.max(this.tx.weight / 4, this.sigops * 5);
           }
-          this.tx.feePerVsize = tx.fee / (tx.weight / 4);
           this.txChanged$.next(true);
           this.isLoadingTx = false;
           this.error = undefined;
@@ -1327,10 +1329,95 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     this.blocksSubscription.unsubscribe();
     this.miningSubscription?.unsubscribe();
     this.pqsbSubscription?.unsubscribe();
+    this.parentRecoverySub?.unsubscribe();
     this.auditSubscription?.unsubscribe();
     this.txConfirmedSubscription?.unsubscribe();
     this.currencyChangeSubscription?.unsubscribe();
     this.leaveTransaction();
+  }
+
+  private applyFeeIntegrity(tx: Transaction): void {
+    this.parentRecoverySub?.unsubscribe();
+    this.parentRecoverySub = undefined;
+    const evidence = resolveTransactionFeeEvidence(tx);
+    if (evidence.kind === 'known' || evidence.kind === 'zero') {
+      tx.fee = evidence.feeSats;
+      tx.feePerVsize = evidence.feePerVsize ?? undefined;
+      return;
+    }
+    if (evidence.kind === 'coinbase') {
+      tx.fee = undefined;
+      tx.feePerVsize = undefined;
+      return;
+    }
+    // Preserve absent/unknown fee: never fabricate 0 sats or 0 sat/vB.
+    tx.fee = undefined;
+    tx.feePerVsize = undefined;
+    const targetTxid = tx.txid;
+    const targetNetwork = this.network;
+    const missingParents = listMissingPrevoutParentTxids(tx, 16);
+    if (!missingParents.length || !targetTxid) {
+      return;
+    }
+    const childHex$ = this.electrsApiService.getTransactionHex$(targetTxid).pipe(
+      catchError(() => of(null as string | null)),
+    );
+    const parentCalls = missingParents.map((parentTxid) =>
+      forkJoin({
+        parentTx: this.electrsApiService.getTransaction$(parentTxid).pipe(
+          catchError(() => of(null as Transaction | null)),
+        ),
+        parentHex: this.electrsApiService.getTransactionHex$(parentTxid).pipe(
+          catchError(() => of(null as string | null)),
+        ),
+      }).pipe(
+        map(({ parentTx, parentHex }) => ({ parentTxid, parentTx, parentHex })),
+      ),
+    );
+    this.parentRecoverySub = forkJoin({
+      childHex: childHex$,
+      parents: forkJoin(parentCalls),
+    }).subscribe(({ childHex, parents }) => {
+      if (!this.tx || this.tx.txid !== targetTxid || this.network !== targetNetwork) {
+        return;
+      }
+      // Verify raw child bytes whenever raw hex is available (reject tampered child/input refs).
+      if (childHex !== null) {
+        const childCheck: RawTxVerificationResult = verifyRawTransactionBytes(childHex, targetTxid, this.tx);
+        if (!childCheck.valid) {
+          return;
+        }
+      }
+      if (parents.some((entry) => !entry.parentTx)) {
+        return;
+      }
+      const parentMap = new Map<string, Transaction>();
+      for (const entry of parents) {
+        if (!entry.parentTx) {
+          return;
+        }
+        // Verify every recovered parent against its raw transaction bytes so a
+        // tampered parent output (e.g. +700 sats) or mismatched txid is rejected
+        // before any prevout or fee is computed.
+        if (entry.parentHex !== null) {
+          const parentCheck = verifyRawTransactionBytes(entry.parentHex, entry.parentTxid, entry.parentTx);
+          if (!parentCheck.valid) {
+            return;
+          }
+        }
+        parentMap.set(entry.parentTxid, entry.parentTx);
+      }
+      const hydrated = applyVerifiedParentPrevouts(this.tx, parentMap);
+      const recovered = resolveTransactionFeeEvidence(hydrated, parentMap);
+      if (recovered.kind === 'known' || recovered.kind === 'zero') {
+        hydrated.fee = recovered.feeSats;
+        hydrated.feePerVsize = recovered.feePerVsize ?? undefined;
+        this.tx = hydrated;
+        this.setFeatures();
+        this.txChanged$.next(true);
+        this.cd.markForCheck();
+      }
+    });
   }
 
   private loadPqsbEvidence(txid: string): void {

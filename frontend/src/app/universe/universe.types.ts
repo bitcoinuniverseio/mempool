@@ -1636,3 +1636,208 @@ export interface BlockAssetEventsPage {
   items: BlockAssetEvent[];
   nextCursor: string | null;
 }
+
+export type OutpointSafetyState =
+  | 'HOLD_CONFIRMED_ASSET'
+  | 'HOLD_PENDING_STRUCTURAL_ENVELOPE'
+  | 'UNVERIFIED_LAG_GAP'
+  | 'SAFE_BTC_SPEND';
+
+export interface OutpointVerdictAttachment {
+  protocol: string;
+  assetId: string;
+  displayName: string | null;
+  symbol: string | null;
+  amountAtomic: string | null;
+  sourceId: string | null;
+}
+
+export interface OutpointVerdictUnresolvedAuthority {
+  sourceId: string;
+  protocol: string;
+  status: string;
+  reason: string;
+  indexedHeightAtomic: string | null;
+  chainTipHeightAtomic: string | null;
+}
+
+export interface OutpointVerdictDocument {
+  schemaVersion: 'universe-outpoint-verdict-v1';
+  chain: string;
+  network: string;
+  txid: string;
+  vout: number;
+  outpoint: string;
+  generatedAt: string;
+  verdict: OutpointSafetyState;
+  recommendedAction: string;
+  summary: string;
+  negativeCompleteness: boolean;
+  negativeCompletenessScope: string;
+  valueAtomic: string | null;
+  address: string | null;
+  confirmed: boolean | null;
+  confirmationsAtomic: string | null;
+  blockHeightAtomic: string | null;
+  blockHash: string | null;
+  attachments: OutpointVerdictAttachment[];
+  structuralSignals: string[];
+  unresolvedAuthorities: OutpointVerdictUnresolvedAuthority[];
+  checkpoints: Array<{
+    sourceId: string;
+    protocol: string | null;
+    heightAtomic: string | null;
+    blockHash: string | null;
+    status: string;
+  }>;
+}
+
+export type PerAssetConfidenceState =
+  | 'confirmed'
+  | 'provisional'
+  | 'stale'
+  | 'unavailable'
+  | 'unsupported'
+  | 'conflicting'
+  | 'verified_absent';
+
+export type PerAssetOperationKind =
+  | 'issuance'
+  | 'transfer'
+  | 'burn'
+  | 'return'
+  | 'fee'
+  | 'unknown';
+
+export interface PerAssetFreshnessReceipt {
+  schemaVersion: 'universe-per-asset-receipt-v1';
+  receiptKey: string;
+  chain: string;
+  network: string;
+  txid: string;
+  side: 'input' | 'output';
+  position: number;
+  protocolId: string;
+  assetId: string;
+  symbol: string | null;
+  decimals: number | null;
+  operation: PerAssetOperationKind;
+  rulesRevision: string;
+  baseHeightAtomic: string | null;
+  baseBlockHash: string | null;
+  indexedHeightAtomic: string | null;
+  indexedBlockHash: string | null;
+  coverageBounds: {
+    startHeightAtomic: string | null;
+    endHeightAtomic: string | null;
+  };
+  coverageHoles: Array<{
+    fromHeightAtomic: string;
+    toHeightAtomic: string;
+    reason: string;
+  }>;
+  observedAt: string;
+  authorityId: string;
+  exactAmountAtomic: string | null;
+  confidenceState: PerAssetConfidenceState;
+  confidenceReason: string;
+  missingProof: string | null;
+  safeNextRead: string;
+  minimumCheckpointHeightAtomic: string | null;
+}
+
+export interface TransferReceiptDocument {
+  schemaVersion: 'universe-transfer-receipt-v1';
+  chain: string;
+  network: string;
+  txid: string;
+  generatedAt: string;
+  replayKey: string;
+  complete?: boolean;
+  waitReason?: string | null;
+  digest: {
+    algorithm: 'sha256';
+    kind: 'unsigned-evidence-digest';
+    value: string;
+  };
+  inclusion: {
+    status: 'confirmed' | 'unconfirmed' | 'unknown';
+    confirmed: boolean | null;
+    blockHeightAtomic: string | null;
+    blockHash: string | null;
+    blockTime: number | null;
+    confirmationsAtomic: string | null;
+    tipHeightAtomic?: string | null;
+    feeAtomic: string | null;
+    vsize: number | null;
+    weight: number | null;
+    rbfSignaling: boolean | null;
+  };
+  overallSafety: OutpointSafetyState;
+  summary: string;
+  inputs: Array<{
+    vin: number;
+    txid: string | null;
+    vout: number | null;
+    valueAtomic: string | null;
+    address: string | null;
+    attachments?: OutpointVerdictAttachment[];
+  }>;
+  outputs: OutpointVerdictDocument[];
+  perAssetReceipts?: PerAssetFreshnessReceipt[];
+  unresolvedAuthorities: OutpointVerdictUnresolvedAuthority[];
+  sourceEvidence: Array<{
+    sourceId: string;
+    protocol: string | null;
+    status: string;
+    heightAtomic: string | null;
+    blockHash: string | null;
+    reorgEpoch?: string | null;
+    reason: string | null;
+  }>;
+}
+
+export interface PoolFeePolicyTierReport {
+  tierSatVb: number;
+  eligibleHashShare: number;
+  ciLow: number;
+  ciHigh: number;
+  nextBlockProbability: number;
+  nextThreeBlocksProbability: number;
+  nextSixBlocksProbability: number;
+  acceptingBlocks: number;
+  attributedBlocks: number;
+}
+
+export interface PoolFeePolicyPoolReport {
+  poolSlug: string;
+  poolName: string;
+  blockCount: number;
+  shareOfAttributed: number;
+  suppressed: boolean;
+  suppressionReason: string | null;
+  observedFloorSatVb: number | null;
+  medianMinFeeSatVb: number | null;
+  tiers: Array<{
+    tierSatVb: number;
+    acceptanceShare: number | null;
+    ciLow: number | null;
+    ciHigh: number | null;
+    acceptingBlocks: number;
+    suppressed: boolean;
+  }>;
+}
+
+export interface PoolFeePolicyReport {
+  schemaVersion: 'universe-pool-fee-policies-v1';
+  generatedAt: string;
+  windowBlocks: number;
+  totalBlocks: number;
+  attributedBlocks: number;
+  excludedUnknownBlocks: number;
+  excludedUnknownShare: number;
+  minSampleThreshold: number;
+  propagationCutoffSeconds: number;
+  tiers: PoolFeePolicyTierReport[];
+  pools: PoolFeePolicyPoolReport[];
+}

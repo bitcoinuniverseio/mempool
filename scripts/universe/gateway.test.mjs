@@ -13,11 +13,13 @@ const {
   contentSecurityPolicy,
   localeRedirectFor,
   spaFallbackFor,
+  hubRouteFor,
   serveHubData,
   warmHubData,
   clearHubDataCache,
   saveHubCache,
   loadHubCache,
+  currentHubGeneration,
   immutableApiKeyFor,
   serveImmutableApi,
   clearImmutableApiCache,
@@ -407,6 +409,25 @@ test('with no index configured the backend still owns the whole api surface', ()
   assert.equal(port(routeFor('/api/internal/x', '/api/internal/x')), BACKEND_PORT);
 });
 
+test('singular outspend and plural outspends routes preserve exact backend and esplora parity', () => {
+  const txid = '9638d7d006378a7c71819d4ff5627564784d60c6b31a5fd093be0e8511622a42';
+  const backendSingular = routeFor(`/api/tx/${txid}/outspend/0`, `/api/tx/${txid}/outspend/0`);
+  assert.equal(port(backendSingular), BACKEND_PORT);
+  assert.equal(backendSingular.path, `/api/v1/tx/${txid}/outspend/0`);
+
+  const backendPlural = routeFor(`/api/tx/${txid}/outspends`, `/api/tx/${txid}/outspends`);
+  assert.equal(port(backendPlural), BACKEND_PORT);
+  assert.equal(backendPlural.path, `/api/v1/tx/${txid}/outspends`);
+
+  const esploraSingular = esploraRoute(`/api/tx/${txid}/outspend/0`);
+  assert.equal(port(esploraSingular), ESPLORA_PORT);
+  assert.equal(esploraSingular.path, `/tx/${txid}/outspend/0`);
+
+  const esploraPlural = esploraRoute(`/api/tx/${txid}/outspends`);
+  assert.equal(port(esploraPlural), ESPLORA_PORT);
+  assert.equal(esploraPlural.path, `/tx/${txid}/outspends`);
+});
+
 test('the public health document states liveness and no filesystem path', async () => {
   const { healthDocument } = await import('./gateway.mjs');
   const document = healthDocument();
@@ -586,6 +607,42 @@ test('media ingestion and administration are refused at the edge, not proxied', 
   ]) {
     assert.deepEqual(routeFor(path, path), { upstream: null, status: 404 });
   }
+});
+
+test('unsupported litecoin and liquid API prefixes return structured 503 JSON, never SPA HTML', () => {
+  for (const [prefix, network] of [['/litecoin/api/v1/blocks', 'litecoin'], ['/liquid/api/v1/blocks', 'liquid']]) {
+    assert.deepEqual(routeFor(prefix, prefix), {
+      upstream: null,
+      status: 503,
+      body: { error: 'network-unconfigured', network },
+    });
+  }
+});
+
+test('agent discovery documents expose accurate read-only MCP and receipt contracts', async () => {
+  const mod = await import('./gateway.mjs');
+  const llms = mod.llmsDocument();
+  assert.ok(llms.includes('Agents - Start here!'));
+  assert.ok(llms.includes('/api/v1/universe/receipt/:txid'));
+  assert.ok(llms.includes('/api/v1/universe/outpoints/:txid/:vout/verdict'));
+  assert.ok(llms.includes('/api/v1/mining/pool-fee-policies'));
+  assert.ok(llms.includes('/api/v1/data/mcp/rpc'));
+  assert.ok(llms.includes('/manifest.webmanifest'));
+  assert.ok(llms.includes('/AGENTS.md'));
+
+  const card = mod.agentCardDocument();
+  assert.equal(card.authentication.readOnly, true);
+  assert.equal(card.transport.mcp.protocolVersion, '2025-03-26');
+  assert.equal(card.transport.mcp.method, 'POST');
+  assert.equal(card.transport.mcp.streaming, false);
+  assert.ok(card.capabilities.includes('receipt'));
+  assert.ok(card.capabilities.includes('receipt-compare'));
+  assert.ok(card.prohibitedActions.includes('signing'));
+
+  const manifest = mod.manifestDocument();
+  assert.equal(manifest.start_url, '/');
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.icons.length >= 2);
 });
 
 test('localized frontend routes redirect bare locale prefixes and resolve localized SPA shells', async () => {
@@ -895,6 +952,90 @@ test('block pages: a confirmed page is read once and kept; failures are never ke
   }
 });
 
+test('hub routes allowlist collection traits, trait values, items, rarity, and multi-protocol catalogs while refusing traversal', () => {
+  assert.deepEqual(
+    hubRouteFor('/hub/collection-cache/collections/bitcoin-frogs/traits', '/hub/collection-cache/collections/bitcoin-frogs/traits')?.path,
+    '/collection-cache/collections/bitcoin-frogs/traits',
+  );
+  assert.deepEqual(
+    hubRouteFor(
+      '/hub/collection-cache/collections/bitcoin-frogs/traits/89b91df19d9d75d4/values',
+      '/hub/collection-cache/collections/bitcoin-frogs/traits/89b91df19d9d75d4/values?limit=50',
+    )?.path,
+    '/collection-cache/collections/bitcoin-frogs/traits/89b91df19d9d75d4/values?limit=50',
+  );
+  assert.deepEqual(
+    hubRouteFor('/hub/collection-cache/catalog/unat', '/hub/collection-cache/catalog/unat')?.path,
+    '/collection-cache/catalog/unat',
+  );
+  assert.deepEqual(
+    hubRouteFor('/hub/collection-cache/collections/dmtnatcats/rarity', '/hub/collection-cache/collections/dmtnatcats/rarity')?.path,
+    '/collection-cache/collections/dmtnatcats/rarity',
+  );
+  assert.equal(
+    hubRouteFor('/hub/collection-cache/collections/bitcoin-frogs/admin', '/hub/collection-cache/collections/bitcoin-frogs/admin')?.status,
+    404,
+  );
+  assert.equal(
+    hubRouteFor('/hub/collection-cache/collections/../secret/traits', '/hub/collection-cache/collections/../secret/traits')?.status,
+    404,
+  );
+});
+
+test('hub cache restart persistence serves fresh copies and rejects stale, empty, corrupt, wrong-upstream, and mismatched generations (§15)', async () => {
+  const { mkdtempSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'gw-hub-cache-'));
+  const file = join(dir, 'hub-cache.json');
+  clearHubDataCache();
+  const up = await hubUpstream((n) => [200, JSON.stringify({ n, ok: true })]);
+  try {
+    let clock = 1_700_000_000_000;
+    const now = () => clock;
+    const route = { upstream: up.upstream, path: '/collection-cache/catalog/ordinals', hub: 'data', freshMs: 60_000, staleMs: 600_000 };
+
+    const first = recorder();
+    await serveHubData({ method: 'GET' }, first, route, now);
+    assert.equal(first.status, 200);
+    assert.equal(saveHubCache(file, { upstream: up.upstream, generation: 'gen-A' }), 1);
+
+    // 1. Fresh restart with matching generation serves immediately without upstream read
+    clearHubDataCache();
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream, expectedGeneration: 'gen-A' }), 1);
+    const restarted = recorder();
+    await serveHubData({ method: 'GET' }, restarted, route, now);
+    assert.equal(restarted.headers['x-hub-cache'], 'fresh');
+    assert.equal(up.reads(), 1);
+
+    // 2. Mismatched generation is rejected cleanly on restart
+    clearHubDataCache();
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream, expectedGeneration: 'gen-B' }), 0);
+
+    // 3. Wrong upstream is rejected cleanly on restart
+    clearHubDataCache();
+    assert.equal(loadHubCache(file, now, { upstream: 'http://127.0.0.1:9999/', expectedGeneration: 'gen-A' }), 0);
+
+    // 4. Stale / expired rows past staleMs are rejected cleanly on restart
+    clearHubDataCache();
+    assert.equal(loadHubCache(file, () => clock + 700_000, { upstream: up.upstream, expectedGeneration: 'gen-A' }), 0);
+
+    // 5. Empty, corrupt, oversized, and disk-error scenarios fail safe without corrupting prior snapshot
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream, expectedGeneration: 'gen-A', maxFileBytes: 16 }), 0);
+    // Reload valid snapshot then test read-only / non-existent directory write fails cleanly
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream, expectedGeneration: 'gen-A' }), 1);
+    assert.equal(saveHubCache(join(dir, 'no-such-subdir', 'hub-cache.json'), { upstream: up.upstream, generation: 'gen-A' }), 0);
+    writeFileSync(file, '');
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream }), 0);
+    writeFileSync(file, '{not-json');
+    assert.equal(loadHubCache(file, now, { upstream: up.upstream }), 0);
+  } finally {
+    clearHubDataCache();
+    await up.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('hub data: warm reads are saved and served at once after a restart, stale ones dropped', async () => {
   const { mkdtempSync, writeFileSync, readFileSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
@@ -907,7 +1048,7 @@ test('hub data: warm reads are saved and served at once after a restart, stale o
     const hub = process.env.UNIVERSE_GATEWAY_HUB || 'https://api.bitcoinuniverse.io';
     const file = join(dir, 'hub-cache.json');
     const body = (n) => Buffer.from(JSON.stringify({ n })).toString('base64');
-    writeFileSync(file, JSON.stringify({ v: 1, upstream: new URL(hub).href, rows: [
+    writeFileSync(file, JSON.stringify({ v: 1, upstream: new URL(hub).href, generation: currentHubGeneration(), rows: [
       { path: '/runes/market?duration=7d', type: 'application/json', at: clock - 120_000, askedAt: clock - 120_000, body: body(7) },
       { path: '/old', type: 'application/json', at: clock - 7 * 60 * 60_000, askedAt: clock, body: body(1) },
       { path: 'no-slash', type: 'application/json', at: clock, askedAt: clock, body: body(2) },
@@ -927,7 +1068,7 @@ test('hub data: warm reads are saved and served at once after a restart, stale o
     assert.equal(saveHubCache(again), 1);
     assert.equal(JSON.parse(readFileSync(again, 'utf8')).rows[0].path, '/runes/market?duration=7d');
     assert.equal(loadHubCache(join(dir, 'missing.json'), now), 0);
-    writeFileSync(join(dir, 'other.json'), JSON.stringify({ v: 1, upstream: 'https://elsewhere.invalid/', rows: [] }));
+    writeFileSync(join(dir, 'other.json'), JSON.stringify({ v: 1, upstream: 'https://elsewhere.invalid/', generation: currentHubGeneration(), rows: [] }));
     assert.equal(loadHubCache(join(dir, 'other.json'), now), 0);
   } finally {
     clearHubDataCache();
@@ -935,3 +1076,95 @@ test('hub data: warm reads are saved and served at once after a restart, stale o
   }
 });
 
+test('real gateway process restart reuses matching generation and rejects mismatched generation (§16)', async () => {
+  const { spawn } = await import('node:child_process');
+  const { mkdtempSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join, resolve } = await import('node:path');
+  const net = await import('node:net');
+
+  const freePort = () => new Promise((res, rej) => {
+    const s = net.createServer();
+    s.listen(0, '127.0.0.1', () => {
+      const p = s.address().port;
+      s.close(() => res(p));
+    });
+    s.on('error', rej);
+  });
+
+  const stateDir = mkdtempSync(join(tmpdir(), 'gw-real-restart-state-'));
+  const staticDir = mkdtempSync(join(tmpdir(), 'gw-real-restart-root-'));
+  writeFileSync(join(staticDir, 'index.html'), '<!doctype html><html><body>ok</body></html>');
+  const up = await hubUpstream((n) => [200, JSON.stringify({ generationRead: n })]);
+
+  const startGateway = async (portNum, generation) => {
+    const child = spawn(process.execPath, [resolve('scripts/universe/gateway.mjs')], {
+      env: {
+        ...process.env,
+        UNIVERSE_GATEWAY_NO_LISTEN: '0',
+        UNIVERSE_GATEWAY_HOST: '127.0.0.1',
+        UNIVERSE_GATEWAY_PORT: String(portNum),
+        UNIVERSE_GATEWAY_ROOT: staticDir,
+        UNIVERSE_GATEWAY_HUB: up.upstream,
+        UNIVERSE_GATEWAY_WARM_TIP: '0',
+        UNIVERSE_GATEWAY_WARM_ART: '0',
+        UNIVERSE_GATEWAY_HUB_GENERATION: generation,
+        STATE_DIRECTORY: stateDir,
+      },
+      stdio: 'ignore',
+    });
+    for (let i = 0; i < 40; i += 1) {
+      try {
+        const res = await fetch(`http://127.0.0.1:${portNum}/health`);
+        if (res.status === 200) return child;
+      } catch {
+        // wait
+      }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    child.kill('SIGKILL');
+    throw new Error('Gateway failed to start in time');
+  };
+
+  const stopGateway = (child) => new Promise((res) => {
+    child.once('exit', () => res());
+    child.kill('SIGTERM');
+    setTimeout(() => { try { child.kill('SIGKILL'); } catch {} res(); }, 3000).unref();
+  });
+
+  try {
+    // Process 1: cold miss -> concurrent requests coalesce to 1 upstream read -> persisted on SIGTERM
+    const port1 = await freePort();
+    const gw1 = await startGateway(port1, 'gen-prod-1');
+    const [r1a, r1b] = await Promise.all([
+      fetch(`http://127.0.0.1:${port1}/hub/collection-cache/catalog/ordinals`),
+      fetch(`http://127.0.0.1:${port1}/hub/collection-cache/catalog/ordinals`),
+    ]);
+    assert.equal(r1a.status, 200);
+    assert.equal(r1b.status, 200);
+    assert.equal(up.reads(), 1);
+    await stopGateway(gw1);
+
+    // Process 2: restart with SAME generation -> serves fresh from persisted hub-cache.json (0 new upstream reads)
+    const port2 = await freePort();
+    const gw2 = await startGateway(port2, 'gen-prod-1');
+    const r2 = await fetch(`http://127.0.0.1:${port2}/hub/collection-cache/catalog/ordinals`);
+    assert.equal(r2.status, 200);
+    assert.equal(r2.headers.get('x-hub-cache'), 'fresh');
+    assert.equal(up.reads(), 1);
+    await stopGateway(gw2);
+
+    // Process 3: restart with MISMATCHED generation -> rejects persisted file and fetches fresh from upstream
+    const port3 = await freePort();
+    const gw3 = await startGateway(port3, 'gen-prod-2');
+    const r3 = await fetch(`http://127.0.0.1:${port3}/hub/collection-cache/catalog/ordinals`);
+    assert.equal(r3.status, 200);
+    assert.equal(r3.headers.get('x-hub-cache'), 'miss');
+    assert.equal(up.reads(), 2);
+    await stopGateway(gw3);
+  } finally {
+    await up.close();
+    rmSync(stateDir, { recursive: true, force: true });
+    rmSync(staticDir, { recursive: true, force: true });
+  }
+});

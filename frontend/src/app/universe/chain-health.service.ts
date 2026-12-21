@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject, catchError, defer, distinctUntilChanged, exhaustMap, map, merge, of, scan, shareReplay, startWith, switchMap, take, timeout, timer } from 'rxjs';
+import { Observable, Subject, catchError, defer, distinctUntilChanged, map, merge, of, scan, shareReplay, startWith, switchMap, take, timeout, timer } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { UniverseApiService } from './universe-api.service';
 import { ChainCapabilityEnvelope, ExplorerChain } from './universe.types';
+import { coalescedRefresh } from './chain-dashboard/coalesced-refresh';
 
 export interface ChainHealthState {
   capabilities: ChainCapabilityEnvelope[];
@@ -13,6 +14,8 @@ export interface ChainHealthState {
   /** True when a refresh failed and the capabilities shown are the retained last-good ones. */
   stale?: boolean;
 }
+
+const HEALTH_REQUEST_TIMEOUT_MS = 20_000;
 
 /** A single health poll shared by the picker, dashboards, details and sync notice. */
 @Injectable({ providedIn: 'root' })
@@ -27,22 +30,22 @@ export class ChainHealthService {
       map(() => state.network || 'mainnet'),
       distinctUntilChanged(),
       // Clear the previous partition immediately, including its pending request.
-      switchMap(() => merge(timer(0, 15_000), this.refresh$).pipe(
-        // A poll in flight is never cancelled by the next tick: on a slow
-        // connection a read longer than the interval would otherwise be
-        // cancelled every time and the picker would stay on "Checking".
-        exhaustMap(() => this.api.getChains$().pipe(
+      // Within the active partition, coalesce refresh triggers without aborting
+      // an in-flight read so slow responses still settle.
+      switchMap(() => coalescedRefresh(
+        this.refresh$,
+        () => this.api.getChains$().pipe(
           take(1),
-          timeout(20_000),
+          timeout({ first: HEALTH_REQUEST_TIMEOUT_MS }),
           map(capabilities => ({ capabilities, loading: false, error: null, observedAt: new Date().toISOString(), stale: false } as ChainHealthState)),
           catchError(() => of<ChainHealthState>({ capabilities: [], loading: false, error: 'Status refresh failed. Current health is unknown.', stale: true })),
-        )),
+        ),
+        timer(0, 15_000),
+      ).pipe(
         // A failed refresh keeps the last successful document and marks it
         // stale, so the page does not turn every reading into "not stated"
         // because one poll failed. The stamped observation age still ages
-        // the evidence honestly. exhaustMap above runs one read at a time,
-        // and the outer switchMap drops a read from a previous network, so no
-        // older answer can replace a newer one.
+        // the evidence honestly.
         scan((previous: ChainHealthState, next: ChainHealthState): ChainHealthState => next.error && previous.capabilities.length
           ? { ...next, capabilities: previous.capabilities, observedAt: previous.observedAt ?? null }
           : next, loading),
@@ -55,5 +58,5 @@ export class ChainHealthService {
     return this.state$.pipe(map(state => state.capabilities.find(row => row.chain === chain) ?? null));
   }
 
-  retry(): void {this.refresh$.next();}
+  retry(): void { this.refresh$.next(); }
 }

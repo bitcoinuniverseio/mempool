@@ -1,4 +1,5 @@
 import { ExplorerProtocolDefinition, SourceEntry } from '@app/universe/universe.types';
+import { evaluateSourceHealth } from '@app/universe/source-health';
 
 /** What a protocol can answer for right now, as opposed to what it implements. */
 export type ProtocolAvailability =
@@ -81,15 +82,20 @@ export function protocolAvailability(
   if (status !== 'blocked' && status !== 'verified read only' && status !== 'production verified') {
     return 'unknown';
   }
-  // The registry says this protocol has a reader, so the authority decides.
+  // The registry says this protocol has a reader, so the authority decides
+  // via the unified per-source health rule (OVH-01 & OVH-05).
   if (!sources) return 'unknown';
   const source = sourceForProtocol(protocol, sources);
   if (!source) return 'unconfigured';
-  switch (source.status) {
-    case 'ready': return source.checkpoint ? 'available' : 'degraded';
-    case 'stale': return 'catching-up';
-    case 'unreachable': return 'unreachable';
+  const evaluated = evaluateSourceHealth(source, { expectedChain: protocol.chain });
+  switch (evaluated.state) {
+    case 'ready': return 'available';
+    case 'behind':
+    case 'catching-up': return 'catching-up';
+    case 'failed': return 'unreachable';
     case 'unconfigured': return 'unconfigured';
+    case 'unsupported': return 'disabled';
+    case 'unknown': return 'unknown';
     default: return 'degraded';
   }
 }

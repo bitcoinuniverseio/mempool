@@ -114,6 +114,7 @@ class BitcoinRoutes {
           .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)
           .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)
@@ -126,6 +127,7 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)
@@ -233,18 +235,22 @@ class BitcoinRoutes {
 
   private async $getCpfpInfo(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
 
     const tx = mempool.getMempool()[req.params.txId];
     if (tx) {
+      const weightDerivedVsize = typeof tx.weight === 'number' && tx.weight > 0 ? tx.weight / 4 : null;
+      const billedVsize = typeof tx.weight === 'number' && tx.weight > 0 ? Math.ceil(tx.weight / 4) : null;
       if (tx?.cpfpChecked) {
         res.json({
           ancestors: tx.ancestors,
           bestDescendant: tx.bestDescendant || null,
           descendants: tx.descendants || null,
           effectiveFeePerVsize: tx.effectiveFeePerVsize || null,
+          weightDerivedVsize,
+          billedVsize,
           sigops: tx.sigops,
           fee: tx.fee,
           adjustedVsize: tx.adjustedVsize,
@@ -258,7 +264,11 @@ class BitcoinRoutes {
 
       const cpfpInfo = calculateMempoolTxCpfp(tx, mempool.getMempool());
 
-      res.json(cpfpInfo);
+      res.json({
+        ...cpfpInfo,
+        weightDerivedVsize,
+        billedVsize,
+      });
       return;
     } else {
       let cpfpInfo;
@@ -571,8 +581,13 @@ class BitcoinRoutes {
       if (['mainnet', 'testnet', 'signet', 'testnet4', 'regtest'].includes(config.MEMPOOL.NETWORK)) { // Bitcoin
         const height = req.params.height === undefined ? undefined : readUnsignedInteger(req.params.height);
         if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
+        const result = await blocks.$getBlocks(height, 15);
+        if (height !== undefined && (!Array.isArray(result) || result.length === 0)) {
+          handleError(req, res, 404, 'Block height out of range');
+          return;
+        }
         res.setHeader('Expires', new Date(Date.now() + 1000 * 60).toUTCString());
-        res.json(await blocks.$getBlocks(height, 15));
+        res.json(result);
       } else { // Liquid
         return await this.getLegacyBlocks(req, res);
       }
@@ -778,6 +793,32 @@ class BitcoinRoutes {
       }
       const transactions = await addressReadAdmission.run(() => bitcoinApi.$getAddressTransactions(req.params.address, lastTxId, request.signal));
       res.json(transactions);
+    } catch (e) {
+      sendAddressError(req, res, classifyAddressError(e));
+    } finally {
+      request.release();
+    }
+  }
+
+  private async getAddressMempoolTransactions(req: Request, res: Response): Promise<void> {
+    if (config.MEMPOOL.BACKEND === 'none') {
+      sendAddressError(req, res, 'address-backend-unavailable');
+      return;
+    }
+    if (!ADDRESS_REGEX.test(req.params.address)) {
+      sendAddressError(req, res, 'invalid-address');
+      return;
+    }
+
+    const request = addressRequestSignal(req, res);
+    try {
+      const transactions = await addressReadAdmission.run(() =>
+        bitcoinApi.$getAddressTransactions(req.params.address, '', request.signal),
+      );
+      const unconfirmed = Array.isArray(transactions)
+        ? transactions.filter((tx) => !tx?.status?.confirmed)
+        : [];
+      res.json(unconfirmed);
     } catch (e) {
       sendAddressError(req, res, classifyAddressError(e));
     } finally {
@@ -1151,29 +1192,98 @@ class BitcoinRoutes {
     } finally { req.off('aborted', abort); res.off('close', abort); }
   }
 
+  private static isValidOutspendEntry(entry: unknown): boolean {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      return false;
+    }
+    const candidate = entry as Record<string, unknown>;
+    if (typeof candidate.spent !== 'boolean') {
+      return false;
+    }
+    if (candidate.spent === true && candidate.txid !== undefined) {
+      if (typeof candidate.txid !== 'string' || !TXID_REGEX.test(candidate.txid)) {
+        return false;
+      }
+      if (candidate.vin !== undefined && (!Number.isSafeInteger(candidate.vin) || (candidate.vin as number) < 0)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private async getTransactionOutspend(req: Request, res: Response) {
+    if (!TXID_REGEX.test(req.params.txId)) {
+      res.status(400).json({ error: 'Invalid transaction ID' });
+      return;
+    }
+    if (!/^(0|[1-9]\d{0,7})$/.test(String(req.params.vout ?? ''))) {
+      res.status(400).json({ error: 'Invalid output index' });
+      return;
+    }
+    const vout = Number(req.params.vout);
+    try {
+      const result = await bitcoinApi.$getOutspends(req.params.txId);
+      if (!Array.isArray(result)) {
+        res.status(503).json({ error: 'Malformed outspend response' });
+        return;
+      }
+      if (vout >= result.length) {
+        res.status(404).json({ error: 'Output index out of bounds' });
+        return;
+      }
+      const entry = result[vout];
+      if (!BitcoinRoutes.isValidOutspendEntry(entry)) {
+        res.status(503).json({ error: 'Malformed outspend entry' });
+        return;
+      }
+      res.json(entry);
+    } catch (e) {
+      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
+        res.status(404).json({ error: 'Transaction not found' });
+        return;
+      }
+      res.status(503).json({ error: 'Failed to get transaction outspend' });
+    }
+  }
+
   private async getTransactionOutspends(req: Request, res: Response) {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      res.status(400).json({ error: 'Invalid transaction ID' });
       return;
     }
     try {
       const result = await bitcoinApi.$getOutspends(req.params.txId);
+      if (!Array.isArray(result) || !result.every((entry) => BitcoinRoutes.isValidOutspendEntry(entry))) {
+        res.status(503).json({ error: 'Malformed outspends response' });
+        return;
+      }
       res.json(result);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get transaction outspends');
+      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
+        res.status(404).json({ error: 'Transaction not found' });
+        return;
+      }
+      res.status(503).json({ error: 'Failed to get transaction outspends' });
     }
   }
 
   private async getTransactionMerkleProof(req: Request, res: Response): Promise<void> {
     if (!TXID_REGEX.test(req.params.txId)) {
-      handleError(req, res, 501, `Invalid transaction ID`);
+      handleError(req, res, 400, `Invalid transaction ID`);
       return;
     }
     try {
       const result = await bitcoinApi.$getTransactionMerkleProof(req.params.txId);
+      if (!result) {
+        handleError(req, res, 404, 'Transaction merkle proof not found');
+        return;
+      }
       res.json(result);
     } catch (e) {
-      handleError(req, res, 500, e instanceof Error ? e.message : 'Failed to get transaction merkle proof');
+      const msg = e instanceof Error ? e.message : 'Failed to get transaction merkle proof';
+      const status =
+        sourceNotFound(e) || /not found|unconfirmed|mempool/i.test(msg) ? 404 : 500;
+      handleError(req, res, status, msg);
     }
   }
 

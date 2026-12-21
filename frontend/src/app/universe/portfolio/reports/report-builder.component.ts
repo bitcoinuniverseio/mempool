@@ -196,6 +196,7 @@ export class ReportBuilderComponent {
     effect(() => {
       if (this.session.valuesHidden()) {
         this.valueMode.set('percentages');
+        this.addressMode.set('removed');
       }
     });
     effect(() => {
@@ -301,7 +302,7 @@ export class ReportBuilderComponent {
           ? `${formatExact(atomicToDisplay(holding.quantityAtomic, decimals), 'en')}${unitSymbol ? ` ${unitSymbol}` : ''}`
           : '';
       const locationsText =
-        this.addressMode() === 'removed'
+        this.session.valuesHidden() || this.addressMode() === 'removed'
           ? ''
           : holding.locations
               .map((location) => this.renderAddress(location.address))
@@ -326,6 +327,9 @@ export class ReportBuilderComponent {
   });
 
   private renderAddress(address: string): string {
+    if (this.session.valuesHidden()) {
+      return '';
+    }
     switch (this.addressMode()) {
       case 'removed':
         return '';

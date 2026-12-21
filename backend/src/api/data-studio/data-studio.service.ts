@@ -69,7 +69,196 @@ export const MCP_TOOLS = [
     description: 'Run a validated typed query against an immutable owned dataset snapshot.',
     inputSchema: QUERY_SCHEMA,
   },
+  {
+    name: 'explorer_search',
+    description: 'Deterministically classify a blockchain identifier (block height, txid, outpoint, inscription, alkane, rune, or address) into a read-only Explorer route and scope.',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['query'],
+      properties: {
+        query: { type: 'string', minLength: 1, maxLength: 256 },
+        chain: { type: 'string', enum: ['bitcoin', 'dogecoin', 'zcash'] },
+      },
+    },
+  },
+  {
+    name: 'explorer_coverage',
+    description: 'Return bounded read-only Explorer network, dataset, and authority coverage boundaries with provenance.',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        chain: { type: 'string', enum: ['bitcoin', 'dogecoin', 'zcash'] },
+      },
+    },
+  },
+  {
+    name: 'explorer_receipt_compare',
+    description: 'Compare two normalized transfer receipt revisions for ancestry, reorg detection, quantity changes, and authority coverage changes without storing or transmitting secrets.',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['previous', 'current'],
+      properties: {
+        previous: { type: 'object' },
+        current: { type: 'object' },
+      },
+    },
+  },
 ];
+
+const FORBIDDEN_INPUT_RE = /\b(xprv|tprv|zprv|yprv)[a-z0-9]{16,}\b|\b(xprv|tprv|zprv|yprv|mnemonic|seed\s*phrase|private\s*key|bearer\s+[a-z0-9._-]{8,})\b/i;
+const ARBITRARY_URL_RE = /^https?:\/\//i;
+
+/**
+ * Authority readiness admission rule: a source is ready only when BOTH its
+ * boolean `ready` flag is true AND its status is explicitly `'ready'`.
+ * Rejects contradictory payloads such as `{ ready: true, status: 'stale' }`.
+ */
+export function isSourceTrulyReady(source: { ready?: unknown; status?: unknown } | null | undefined): boolean {
+  if (!source || source.ready !== true) return false;
+  return typeof source.status === 'string' && source.status.trim().toLowerCase() === 'ready';
+}
+
+export function runDeterministicExplorerSearch(args: Record<string, unknown>) {
+  const rawQuery = typeof args.query === 'string' ? args.query.trim() : '';
+  const chain = typeof args.chain === 'string' ? args.chain.toLowerCase() : 'bitcoin';
+  if (!rawQuery || rawQuery.length > 256) {
+    throw new DataStudioEvidenceError('invalid-search-query', 'Query must be a non-empty string up to 256 characters.', 400);
+  }
+  if (!['bitcoin', 'dogecoin', 'zcash'].includes(chain)) {
+    throw new DataStudioEvidenceError('unsupported-chain', 'Supported chains are bitcoin, dogecoin, and zcash.', 400);
+  }
+  if (ARBITRARY_URL_RE.test(rawQuery)) {
+    throw new DataStudioEvidenceError('arbitrary-url-rejected', 'Arbitrary URL fetching is prohibited on read-only Explorer tools.', 400);
+  }
+  if (FORBIDDEN_INPUT_RE.test(rawQuery)) {
+    throw new DataStudioEvidenceError('secret-input-rejected', 'Private keys, extended private keys, and credentials are rejected.', 400);
+  }
+
+  let kind = 'unknown';
+  let route: string | null = null;
+  let apiPath: string | null = null;
+  let nextStep = 'Refine query to a block height, 64-hex txid, txid:vout outpoint, alkane block:tx, inscription id, or address.';
+
+  if (/^(0|[1-9][0-9]{0,7})$/.test(rawQuery)) {
+    kind = 'block-height';
+    route = chain === 'bitcoin' ? `/block/${rawQuery}` : `/${chain}/block/${rawQuery}`;
+    apiPath = chain === 'bitcoin' ? `/api/block-height/${rawQuery}` : `/api/v1/${chain}/block/${rawQuery}`;
+    nextStep = 'Inspect block header and transaction list at this height.';
+  } else if (/^[0-9a-fA-F]{64}:(0|[1-9][0-9]{0,9})$/.test(rawQuery)) {
+    const [txid, vout] = rawQuery.split(':');
+    kind = 'outpoint';
+    route = `/receipt/${txid.toLowerCase()}`;
+    apiPath = `/api/v1/universe/outpoints/${txid.toLowerCase()}/${vout}/verdict?chain=${chain}&network=mainnet`;
+    nextStep = 'Fetch per-output safety verdict and transfer receipt evidence.';
+  } else if (/^[0-9a-fA-F]{64}i(0|[1-9][0-9]*)$/.test(rawQuery)) {
+    kind = 'inscription';
+    route = `/inscription/${rawQuery.toLowerCase()}`;
+    apiPath = `/api/v1/universe/inscriptions/${rawQuery.toLowerCase()}`;
+    nextStep = 'Fetch inscription details and reveal outpoint evidence.';
+  } else if (/^[0-9a-fA-F]{64}$/.test(rawQuery)) {
+    kind = 'txid-or-block-hash';
+    route = chain === 'bitcoin' ? `/receipt/${rawQuery.toLowerCase()}` : `/${chain}/tx/${rawQuery.toLowerCase()}`;
+    apiPath = `/api/v1/universe/receipt/${rawQuery.toLowerCase()}?chain=${chain}&network=mainnet`;
+    nextStep = 'Fetch transaction inclusion and per-output transfer receipt.';
+  } else if (/^[1-9][0-9]*:[0-9]+$/.test(rawQuery)) {
+    kind = 'alkane-id';
+    route = `/protocols/alkanes`;
+    apiPath = `/api/v1/universe/protocols/alkanes/activity`;
+    nextStep = 'Inspect Alkanes asset reference and activity.';
+  } else if (/^(bc1[a-z0-9]{25,90}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|D[5-9A-HJ-NP-U][1-9A-HJ-NP-Za-km-z]{32}|t1[1-9A-HJ-NP-Za-km-z]{33})$/.test(rawQuery)) {
+    kind = 'address';
+    route = chain === 'bitcoin' ? `/address/${rawQuery}` : `/${chain}/address/${rawQuery}`;
+    apiPath = chain === 'bitcoin' ? `/api/address/${rawQuery}` : `/api/v1/${chain}/address/${rawQuery}`;
+    nextStep = 'Inspect address history and bounded UTXO holdings.';
+  }
+
+  return {
+    schemaVersion: 'universe-mcp-search-v1',
+    observedAt: new Date().toISOString(),
+    provenance: { source: 'deterministic-classifier', readOnly: true },
+    chain,
+    query: rawQuery,
+    kind,
+    route,
+    apiPath,
+    nextStep,
+    supportedScope: ['bitcoin', 'dogecoin', 'zcash'],
+    limits: { maxQueryLength: 256, rawRpcAllowed: false, signingAllowed: false },
+  };
+}
+
+export function compareReceiptRevisions(args: Record<string, unknown>) {
+  const previous = args.previous as Record<string, any> | undefined;
+  const current = args.current as Record<string, any> | undefined;
+  if (!previous || typeof previous !== 'object' || Array.isArray(previous) || !current || typeof current !== 'object' || Array.isArray(current)) {
+    throw new DataStudioEvidenceError('invalid-receipt-pair', 'Both previous and current receipt objects are required.', 400);
+  }
+  const serialized = JSON.stringify({ previous, current });
+  if (FORBIDDEN_INPUT_RE.test(serialized) || /"psbt"|"xpub"|"privateNotes"/i.test(serialized)) {
+    throw new DataStudioEvidenceError('secret-input-rejected', 'Private notes, PSBTs, xpubs, and key material are rejected.', 400);
+  }
+  if (previous.chain !== current.chain || previous.network !== current.network) {
+    throw new DataStudioEvidenceError('cross-network-replay-rejected', 'Previous and current receipts must match chain and network.', 400);
+  }
+  if (!previous.txid || previous.txid !== current.txid) {
+    throw new DataStudioEvidenceError('txid-mismatch', 'Previous and current receipts must refer to the same txid.', 400);
+  }
+
+  const prevHash = previous.inclusion?.blockHash ?? null;
+  const currHash = current.inclusion?.blockHash ?? null;
+  const reorgDetected = Boolean(prevHash && currHash && prevHash !== currHash);
+  const evidenceDeltas: Array<{ target: string; before: unknown; after: unknown }> = [];
+  const quantityDeltas: Array<{ target: string; before: unknown; after: unknown }> = [];
+
+  if (prevHash !== currHash) {
+    evidenceDeltas.push({ target: 'inclusion.blockHash', before: prevHash, after: currHash });
+  }
+  if ((previous.inclusion?.confirmationsAtomic ?? null) !== (current.inclusion?.confirmationsAtomic ?? null)) {
+    evidenceDeltas.push({
+      target: 'inclusion.confirmationsAtomic',
+      before: previous.inclusion?.confirmationsAtomic ?? null,
+      after: current.inclusion?.confirmationsAtomic ?? null,
+    });
+  }
+  const prevUnresolved = Array.isArray(previous.unresolvedAuthorities) ? previous.unresolvedAuthorities.length : 0;
+  const currUnresolved = Array.isArray(current.unresolvedAuthorities) ? current.unresolvedAuthorities.length : 0;
+  if (prevUnresolved !== currUnresolved) {
+    evidenceDeltas.push({ target: 'unresolvedAuthorities.length', before: prevUnresolved, after: currUnresolved });
+  }
+
+  const prevOutputs: any[] = Array.isArray(previous.outputs) ? previous.outputs : [];
+  const currOutputs: any[] = Array.isArray(current.outputs) ? current.outputs : [];
+  for (const out of currOutputs) {
+    const prior = prevOutputs.find((p) => p?.vout === out?.vout);
+    if (!prior) continue;
+    if (prior.verdict !== out.verdict) {
+      evidenceDeltas.push({ target: `vout:${out.vout}.verdict`, before: prior.verdict, after: out.verdict });
+    }
+    const prevVal = prior.valueSatsAtomic ?? prior.valueAtomic ?? null;
+    const currVal = out.valueSatsAtomic ?? out.valueAtomic ?? null;
+    if (prevVal !== currVal) {
+      quantityDeltas.push({ target: `vout:${out.vout}.valueAtomic`, before: prevVal, after: currVal });
+    }
+  }
+
+  return {
+    schemaVersion: 'universe-mcp-receipt-compare-v1',
+    observedAt: new Date().toISOString(),
+    provenance: { source: 'deterministic-receipt-diff', readOnly: true },
+    chain: current.chain,
+    network: current.network,
+    txid: current.txid,
+    reorgDetected,
+    changed: evidenceDeltas.length > 0 || quantityDeltas.length > 0,
+    quantityDeltas,
+    evidenceDeltas,
+    supportedScope: ['bitcoin', 'dogecoin', 'zcash'],
+    limits: { signingAllowed: false, storagePersisted: false },
+  };
+}
 export interface DataEvent {
   id: string;
   sequence: number;

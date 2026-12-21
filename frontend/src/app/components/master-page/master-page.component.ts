@@ -13,6 +13,7 @@ import { ChainHealthService, ChainHealthState } from '@app/universe/chain-health
 import { resolveChainNetwork } from '@app/universe/chain-network';
 import { healthServiceSummary, nodeHealthLabel, readHealth } from '@app/universe/multichain-explorer/chain-health';
 import { UniverseLocalService } from '@app/universe/universe-local.service';
+import { UNIVERSE_PRODUCTS, UniverseProductDefinition, buildUniverseProductUrl } from '@app/universe/universe-products';
 import { mainReady } from '@app/universe/main-ready';
 import { UniverseViewportService } from '@app/universe/universe-viewport.service';
 import { ChainCapabilityEnvelope, ExplorerChain, ExplorerNetwork } from '@app/universe/universe.types';
@@ -88,6 +89,7 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
   user: any = undefined;
   isDropdownVisible: boolean;
   readonly explorerChains: readonly ExplorerChain[] = ['bitcoin', 'dogecoin', 'zcash'];
+  readonly universeProducts = UNIVERSE_PRODUCTS;
   activeChain: ExplorerChain = 'bitcoin';
   chainCapabilities$: Observable<ChainCapabilityEnvelope[]>;
   chainHealth$: Observable<ChainHealthState>;
@@ -333,14 +335,22 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!capability) {
       return 'Checking…';
     }
-    return nodeHealthLabel(capability);
+    const label = nodeHealthLabel(capability);
+    if (label === 'Synced') {
+      const health = readHealth(capability);
+      if (health && (health.summary.servicesReady === false || health.summary.allOfferedReady === false)) {
+        return 'Node synced · partial';
+      }
+    }
+    return label;
   }
 
-  /** Colour of the status dot: green synced, amber syncing, red down, grey unknown. */
+  /** Colour of the status dot: green synced, amber syncing/partial, red down, grey unknown. */
   chainStateTone(capability: ChainCapabilityEnvelope | undefined): 'ok' | 'warn' | 'down' | 'unknown' {
     switch (this.chainState(capability)) {
       case 'Synced': return 'ok';
-      case 'Syncing': return 'warn';
+      case 'Syncing':
+      case 'Node synced · partial': return 'warn';
       case 'Node unavailable': return 'down';
       default: return 'unknown';
     }
@@ -385,6 +395,19 @@ export class MasterPageComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     void this.router.navigateByUrl(target.path);
+  }
+
+  universeProductHref(product: UniverseProductDefinition): string {
+    return buildUniverseProductUrl(product, {
+      pathname: this.router.url,
+      network: this.stateService.network || 'mainnet',
+    });
+  }
+
+  onUniverseMenuOpenChange(open: boolean, trigger: HTMLButtonElement): void {
+    if (!open && trigger && typeof trigger.focus === 'function') {
+      setTimeout(() => trigger.focus(), 0);
+    }
   }
 
   ngOnDestroy(): void {

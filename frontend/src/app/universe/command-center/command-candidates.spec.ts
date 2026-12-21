@@ -64,6 +64,14 @@ describe('localCandidates', () => {
     expect(candidates[0]).toMatchObject({ kind: 'block height', path: '/block/800000' });
   });
 
+  it('handles genesis height 0, Alkane 2:0, receipt shortcut, and rejects negative or huge heights', () => {
+    expect(localCandidates('0', 'mainnet')[0]).toMatchObject({ kind: 'block height', path: '/block/0' });
+    expect(localCandidates('-1', 'mainnet').some((c) => c.kind === 'block height')).toBe(false);
+    expect(localCandidates('999999999', 'mainnet').some((c) => c.kind === 'block height')).toBe(false);
+    expect(localCandidates('2:0', 'mainnet').some((c) => c.kind === 'alkane')).toBe(true);
+    expect(localCandidates('receipt', 'mainnet').some((c) => c.path === '/receipt')).toBe(true);
+  });
+
   it('returns nothing for text it does not know', () => {
     expect(localCandidates('hello there', 'mainnet')).toEqual([]);
   });

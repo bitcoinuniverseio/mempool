@@ -17,16 +17,17 @@
       </button>
     </div>
 
-    <dl class="pulse-stats">
-      <div>
+    <ul class="pulse-stats">
+      <li>
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-        <dd>{{ vm.pulse.checked | number }}</dd><dt i18n="universe.pulse.stat-checked-short">checked</dt>
-      </div>
-      <div class="found" [class.has]="vm.pulse.withAssets > 0">
+        <span class="stat-val">{{ vm.pulse.checked | number }}</span><span class="stat-label" i18n="universe.pulse.stat-checked-short">checked</span>
+      </li>
+      <li class="found" [class.has]="vm.pulse.withAssets > 0">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
-        <dd>{{ vm.pulse.withAssets | number }}</dd><dt i18n="universe.pulse.stat-assets-short">with assets</dt>
-      </div>
-    </dl>
+        <span class="stat-val">{{ vm.pulse.withAssets | number }}</span><span class="stat-label" i18n="universe.pulse.stat-assets-short">with assets</span>
+      </li>
+    </ul>
+    <p class="notice" *ngIf="isPaused" role="status" i18n="universe.pulse.paused">Feed paused. Counters and frame enrichment are frozen until resumed.</p>
     <p class="notice" *ngIf="vm.pulse.observation === 'unavailable'" role="status" i18n="universe.pulse.authority-down-short">Asset source offline. Nothing is counted until it answers.</p>
     <p class="notice" *ngIf="vm.pulse.observation === 'stale'" role="status" i18n="universe.pulse.authority-stale-short">Asset source stopped answering at {{ vm.pulse.lastSampleAt | date: 'shortTime' }}. Counts are frozen.</p>
     <p class="notice" *ngIf="vm.pulse.ceilingReached" role="status" i18n="universe.pulse.ceiling">Sampling stopped at this page's limit. Reload to start a new sample.</p>
@@ -109,6 +110,7 @@
           <span class="event-action" *ngIf="actionSummary(event) as said">{{ said }}</span>
           <a class="event-txid identifier" [routerLink]="['/tx' | relativeUrl, event.txid]">{{ shorten(event.txid, 8) }}</a>
         </span>
+        <span class="universe-chip state-partial" *ngIf="event.partial" role="status" aria-label="Partial protocol coverage">Partial</span>
         <span class="universe-chip" [ngClass]="'state-' + statusTone(event)">{{ statusLabel(event) }}</span>
       </li>
     </ul>

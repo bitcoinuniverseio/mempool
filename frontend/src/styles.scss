@@ -140,7 +140,7 @@ html {
   // Below 600px the header wraps to two rows, search on its own beneath the
   // brand and the pickers.
   scroll-padding-bottom: calc(var(--u-bottom-nav-space) + var(--u-space-4));
-  scroll-padding-top: calc(7rem + var(--u-safe-top));
+  scroll-padding-top: calc(8.25rem + var(--u-safe-top));
 
   // From 600px the header is one row again, and the bottom bar is still there.
   @media (min-width: 600px) and (max-width: 991.98px) {
@@ -186,7 +186,7 @@ $focusable: 'a[href], button, input, select, textarea, summary, [tabindex]:not([
 @media (max-width: 991.98px) {
   #{$focusable} {
     scroll-margin-bottom: calc(var(--u-bottom-nav-space) + var(--u-space-4));
-    scroll-margin-top: calc(7rem + var(--u-safe-top));
+    scroll-margin-top: calc(8.25rem + var(--u-safe-top));
   }
 
   @media (min-width: 600px) {

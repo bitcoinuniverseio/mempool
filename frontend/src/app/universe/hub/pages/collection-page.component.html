@@ -20,6 +20,7 @@
           </h1>
           <ng-template #titleSkel><span class="skel" style="height:38px;width:240px"></span></ng-template>
           <p class="by" *ngIf="view.detail?.creator as creator">by <b>{{ creator }}</b></p>
+          <p class="by" *ngIf="view.detail?.protocol as proto">Protocol: <b>{{ proto }}</b></p>
         </div>
       </div>
 
@@ -37,7 +38,7 @@
       </dl>
 
       <div class="actions" *ngIf="view.detail as d">
-        <a class="btn-hub trade" [href]="tradeUrl(d.slug)" target="_blank" rel="noopener">
+        <a class="btn-hub trade" [href]="tradeUrl(d.slug, d.protocol)" target="_blank" rel="noopener">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
           Trade
         </a>
@@ -50,22 +51,127 @@
   </section>
 
   <div class="hub-page" *ngIf="view.state !== 'missing'">
+    <div class="coverage-banner" *ngIf="view.state === 'pending'" role="status">
+      <strong>Snapshot pending for {{ view.slug }}.</strong>
+      <span>Collection membership and attributes are still building. Check back or retry once the snapshot finishes.</span>
+      <button type="button" class="btn-hub ghost" (click)="retry(view.slug)">Retry</button>
+    </div>
+
+    <div class="coverage-banner" *ngIf="view.supplyDiscrepancy || (view.health && (view.health.status !== 'ready' || (view.health.traitCoverage !== null && view.health.traitCoverage < 100)))" role="status">
+      <strong>Partial metadata coverage:</strong>
+      <span *ngIf="view.health">
+        Status: {{ view.health.status }} ·
+        Catalog: {{ formatCount(view.detail?.items) }} ·
+        Indexed supply: {{ formatCount(view.health.supply) }} ·
+        Traits: {{ view.health.traitCoverage !== null ? view.health.traitCoverage + '%' : 'unknown' }}
+        <ng-container *ngIf="view.health.generationId"> · Generation {{ view.health.generationId.slice(0, 8) }}</ng-container>
+      </span>
+      <span *ngIf="!view.rarity.published && view.rarity.withheldReason"> {{ view.rarity.withheldReason }}</span>
+    </div>
+
     <p class="about" *ngIf="view.detail?.description as about">{{ about }}</p>
 
+    <section class="traits-panel" *ngIf="view.traits?.traits?.length" aria-label="Collection traits and attributes">
+      <div class="traits-head">
+        <div class="traits-title-row">
+          <h2>Traits</h2>
+          <span class="hub-count">{{ view.traits.traits.length }} types</span>
+          <span class="rarity-badge" *ngIf="view.rarity.published">
+            Rarity: {{ view.rarity.method }} (N={{ view.rarity.denominator }}, {{ view.rarity.tiePolicy }})
+          </span>
+        </div>
+        <div class="traits-controls">
+          <label class="sort-label">
+            <span>Sort</span>
+            <select [ngModel]="view.sort" (ngModelChange)="setSort($event)" aria-label="Sort collection items">
+              <option value="default">Default</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="number-asc">Number: low to high</option>
+              <option value="number-desc">Number: high to low</option>
+              <option *ngIf="view.rarity.published" value="rarity-asc">Rarity rank</option>
+            </select>
+          </label>
+          <button type="button" class="btn-hub ghost" *ngIf="view.activeFilterCount > 0 || view.sort !== 'default'" (click)="clearFilters()">
+            Clear filters ({{ view.activeFilterCount }})
+          </button>
+        </div>
+      </div>
+
+      <div class="trait-groups" role="list">
+        <div *ngFor="let trait of view.traits.traits; trackBy: trackTrait" class="trait-group" role="listitem">
+          <button type="button" class="trait-toggle" [attr.aria-expanded]="openTraits.has(trait.id)" (click)="toggleTraitDrawer(view.slug, trait)">
+            <span class="trait-key">{{ trait.key }}</span>
+            <span class="trait-count">{{ trait.valueCount !== null ? trait.valueCount + ' options' : 'Options' }}</span>
+          </button>
+          <div class="trait-values" *ngIf="openTraits.has(trait.id)">
+            <button type="button" class="trait-val-chip" [class.active]="isTraitSelected(view.selection, trait.normalized, missingToken)"
+              (click)="toggleTraitValue(view.selection, trait.normalized, missingToken)">
+              Missing {{ trait.key }}
+            </button>
+            <ng-container *ngIf="expandedTraitValues.get(trait.id) | async as vals; else valsLoading">
+              <button *ngFor="let val of vals; trackBy: trackTraitValue" type="button" class="trait-val-chip"
+                [class.active]="isTraitSelected(view.selection, trait.normalized, val.normalized)"
+                (click)="toggleTraitValue(view.selection, trait.normalized, val.normalized)">
+                <span>{{ val.value }}</span>
+                <span class="val-count" *ngIf="val.totalCount !== null">{{ val.totalCount }}</span>
+                <span class="val-pct" *ngIf="val.supplyPercentage !== null">{{ val.supplyPercentage | number:'1.0-2' }}%</span>
+              </button>
+              <p class="trait-empty" *ngIf="!vals.length">No indexed values for this trait yet.</p>
+            </ng-container>
+            <ng-template #valsLoading>
+              <span class="trait-loading">Loading options…</span>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hub-state" *ngIf="view.traits === null" role="alert">
+      <p>Collection traits could not be loaded right now.</p>
+      <button type="button" class="btn-hub ghost" (click)="retry(view.slug)">Retry traits</button>
+    </div>
+
     <div class="hub-head items-head">
-      <div class="hub-title-row"><h2>Items</h2><span class="hub-count" *ngIf="view.items?.length">{{ itemsCount(view) }}</span></div>
+      <div class="hub-title-row">
+        <h2>Items</h2>
+        <span class="hub-count" *ngIf="view.items?.length !== undefined">{{ itemsCount(view) }}</span>
+      </div>
       <span class="items-sort" *ngIf="hasPrices(view.items)">Lowest price first</span>
     </div>
 
     <div class="item-grid" *ngIf="view.items?.length" role="list">
-      <a *ngFor="let item of view.items; let i = index; trackBy: trackItem" class="item" role="listitem"
-        [routerLink]="['/inscription', item.inscriptionId]" [attr.aria-label]="item.name || ('Inscription ' + (item.number ?? item.inscriptionId))">
-        <span class="item-art"><app-hub-art [src]="item.image" [name]="view.detail?.name || ''" [eager]="i < 8"></app-hub-art></span>
-        <span class="item-meta">
-          <span class="item-no">{{ itemLabel(item, view.detail?.name) }}</span>
-          <span class="item-price" *ngIf="item.price">{{ formatBtc(item.price) }} BTC</span>
-        </span>
-      </a>
+      <ng-container *ngFor="let item of view.items; let i = index; trackBy: trackItem">
+        <a *ngIf="itemRouterLink(item) as link; else plainItem" class="item" role="listitem"
+          [routerLink]="link" [attr.aria-label]="item.name || ('Item ' + (item.number ?? item.itemKey))">
+          <span class="item-art"><app-hub-art [src]="item.image" [name]="view.detail?.name || ''" [eager]="i < 8"></app-hub-art></span>
+          <span class="item-meta">
+            <span class="item-no">{{ itemLabel(item, view.detail?.name) }}</span>
+            <span class="item-price" *ngIf="item.price !== null">{{ formatBtc(item.price) }} BTC</span>
+          </span>
+          <span class="item-rarity" *ngIf="view.rarity.published && item.rarityRank !== null">Rank #{{ item.rarityRank }}</span>
+          <ul class="item-attrs" *ngIf="item.attributes.length" aria-label="Item attributes">
+            <li *ngFor="let attr of item.attributes.slice(0, 6)">
+              <span class="attr-k">{{ attr.traitType }}:</span> <span class="attr-v">{{ attr.displayValue }}</span>
+            </li>
+          </ul>
+        </a>
+        <ng-template #plainItem>
+          <div class="item" role="listitem">
+            <span class="item-art"><app-hub-art [src]="item.image" [name]="view.detail?.name || ''" [eager]="i < 8"></app-hub-art></span>
+            <span class="item-meta">
+              <span class="item-no">{{ itemLabel(item, view.detail?.name) }}</span>
+              <span class="item-price" *ngIf="item.price !== null">{{ formatBtc(item.price) }} BTC</span>
+            </span>
+            <span class="item-rarity" *ngIf="item.protocol">{{ item.protocol }}</span>
+            <ul class="item-attrs" *ngIf="item.attributes.length" aria-label="Item attributes">
+              <li *ngFor="let attr of item.attributes.slice(0, 6)">
+                <span class="attr-k">{{ attr.traitType }}:</span> <span class="attr-v">{{ attr.displayValue }}</span>
+              </li>
+            </ul>
+          </div>
+        </ng-template>
+      </ng-container>
     </div>
 
     <div class="item-grid" *ngIf="view.items === undefined" aria-hidden="true">
@@ -74,13 +180,64 @@
 
     <div class="hub-state" *ngIf="view.items === null" role="alert">
       <p>Items are not loading right now.</p>
-      <button type="button" class="btn-hub ghost" (click)="retry(view.detail?.slug || '')">Try again</button>
+      <button type="button" class="btn-hub ghost" (click)="retry(view.slug)">Try again</button>
     </div>
 
     <div class="hub-state" *ngIf="view.items && !view.items.length">
       <span class="state-ic" aria-hidden="true">🖼️</span>
-      <p>No items to show yet.</p>
+      <p *ngIf="view.activeFilterCount > 0">No loaded items match those selected traits.</p>
+      <p *ngIf="view.activeFilterCount === 0">No items to show yet.</p>
+      <button type="button" class="btn-hub ghost" *ngIf="view.activeFilterCount > 0" (click)="clearFilters()">Clear filters</button>
     </div>
+
+    <div class="coverage-banner" *ngIf="view.generationDrift" role="alert" tabindex="-1" id="collection-drift-recovery">
+      <strong>Snapshot changed while paging:</strong>
+      <span>{{ view.driftReason || 'Later pages came from a newer collection snapshot generation and were rejected before display.' }} Reload to pin all pages to one generation.</span>
+      <button type="button" class="btn-hub ghost" id="collection-drift-reload" (click)="retry(view.slug)">Reload snapshot</button>
+    </div>
+
+    <div class="pagination-bar" *ngIf="view.nextCursor && !view.generationDrift">
+      <button type="button" class="btn-hub ghost" [disabled]="view.loadingMore" (click)="loadMore(view)">
+        {{ view.loadingMore ? 'Loading more items…' : 'Load more items' }}
+      </button>
+    </div>
+
+    <details class="metadata-receipt-drawer">
+      <summary>Local Metadata Change Receipt (compare two pinned snapshots)</summary>
+      <div class="drawer-content">
+        <p class="drawer-note">Compares two pinned JSON snapshots locally in your browser without tracking. Separates changed traits, membership changes, and lost coverage.</p>
+        <div class="snapshot-inputs">
+          <label>
+            <span>Prior pinned snapshot JSON</span>
+            <textarea rows="4" [(ngModel)]="priorSnapshotJson" placeholder='{"schemaVersion":"universe-metadata-snapshot-v1",...}'></textarea>
+          </label>
+          <label>
+            <span>Current pinned snapshot JSON</span>
+            <textarea rows="4" [(ngModel)]="currentSnapshotJson" placeholder='{"schemaVersion":"universe-metadata-snapshot-v1",...}'></textarea>
+          </label>
+        </div>
+        <div class="drawer-actions">
+          <button type="button" class="btn-hub" (click)="runMetadataDiff()">Compare snapshots</button>
+          <button type="button" class="btn-hub ghost" *ngIf="metadataDiffReceipt?.valid" (click)="exportMetadataDiff()">Export redacted JSON</button>
+        </div>
+        <p class="diff-error" *ngIf="metadataDiffError" role="alert">{{ metadataDiffError }}</p>
+        <div class="diff-summary" *ngIf="metadataDiffReceipt?.valid as ok">
+          <p>
+            <strong>Membership:</strong> {{ metadataDiffReceipt?.membershipDelta }} ·
+            <strong>Lost coverage:</strong> {{ metadataDiffReceipt?.lostCoverage ? 'yes' : 'no' }} ·
+            <strong>Ancestry diverged:</strong> {{ metadataDiffReceipt?.ancestryDiverged ? 'yes' : 'no' }} ·
+            <strong>Changed traits:</strong> {{ metadataDiffReceipt?.changedTraits?.length }}
+          </p>
+          <p *ngIf="metadataDiffReceipt?.coverageNote">{{ metadataDiffReceipt?.coverageNote }}</p>
+          <ul *ngIf="metadataDiffReceipt?.changedTraits?.length">
+            <li *ngFor="let dt of metadataDiffReceipt?.changedTraits">
+              <b>{{ dt.traitType }}</b> ({{ dt.kind }}): {{ dt.before.join(', ') || 'none' }} -> {{ dt.after.join(', ') || 'none' }}
+            </li>
+          </ul>
+          <pre *ngIf="exportedMetadataReceiptJson">{{ exportedMetadataReceiptJson }}</pre>
+        </div>
+      </div>
+    </details>
   </div>
 
   <div class="hub-page" *ngIf="view.state === 'missing'">

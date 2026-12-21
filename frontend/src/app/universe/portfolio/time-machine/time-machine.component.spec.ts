@@ -43,3 +43,26 @@ it('rejects impossible or inverted dates without requesting sources', () => {
   component.editDate('from', '2026-03-02'); component.editDate('to', '2026-03-01');
   (component as any).compare(new Event('submit')); expect(api.getDelta$).toHaveBeenCalledTimes(1);
 });
+it('redacts both address and account-name prefix in privacy mode (EXP-WEB-124)', () => {
+  const secretAddr = 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh';
+  const activePortfolio = signal<any>(portfolio(secretAddr));
+  const valuesHidden = signal(true);
+  const api = { getDelta$: vi.fn(() => new Subject<any>()) };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: PortfoliosStore, useValue: { activePortfolio } },
+      { provide: PortfolioSessionService, useValue: { valuesHidden } },
+      { provide: PortfolioV2ApiService, useValue: api },
+    ],
+  });
+  TestBed.overrideComponent(TimeMachineComponent, { set: { template: '', imports: [] } });
+  const view = TestBed.createComponent(TimeMachineComponent);
+  view.detectChanges();
+  const row = view.componentInstance.results()[0];
+  const hiddenHeading = (view.componentInstance as any).headingFor(row);
+  expect(hiddenHeading).not.toContain('bc1q');
+  expect(hiddenHeading).not.toContain(secretAddr.slice(0, 8));
+  expect(hiddenHeading).toContain('Protected account');
+  valuesHidden.set(false);
+  expect((view.componentInstance as any).headingFor(row)).toContain(secretAddr);
+});

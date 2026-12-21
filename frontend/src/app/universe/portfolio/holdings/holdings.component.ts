@@ -48,7 +48,10 @@ type GroupMode = 'asset' | 'account' | 'chain' | 'protocol' | 'priced';
       @if (data().loading && rows().length === 0) {
         <p role="status" i18n="@@universe.portfolio.holdings.loading">Loading holdings…</p>
       } @else if (rows().length === 0 && data().aggregation && data().aggregation.state !== 'proven') {
-        <p class="soft" role="status" i18n="@@universe.portfolio.holdings.unknown-empty">Holdings are not available from all sources. Refresh to retry; an empty view does not confirm there are no holdings.</p>
+        <div class="unknown-empty" role="status">
+          <p class="soft" i18n="@@universe.portfolio.holdings.unknown-empty">Holdings are not available from all sources. Refresh to retry; an empty view does not confirm there are no holdings.</p>
+          <button type="button" class="retry-btn" (click)="retry()" i18n="@@universe.portfolio.holdings.retry">Retry</button>
+        </div>
       } @else if (rows().length === 0) {
         <p class="soft" i18n="@@universe.portfolio.holdings.empty">
           No holdings yet. Add accounts, or refresh once the addresses have activity.
@@ -178,6 +181,9 @@ type GroupMode = 'asset' | 'account' | 'chain' | 'protocol' | 'priced';
       .card-locations { padding: 8px 0 0; margin: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
       .card-locations li { display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; font-size: 12.5px; }
       .soft { color: var(--u-fg-soft, inherit); font-size: 13px; }
+      .unknown-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--u-separator, currentColor); border-radius: 10px; }
+      .unknown-empty .soft { margin: 0; }
+      .retry-btn { min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid transparent; background: var(--u-brand); color: var(--u-brand-contrast); cursor: pointer; font: inherit; font-weight: 600; }
       .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       @media (max-width: 767px) {
         .table-wrap { display: none; }
@@ -187,9 +193,14 @@ type GroupMode = 'asset' | 'account' | 'chain' | 'protocol' | 'priced';
   ],
 })
 export class HoldingsComponent {
-  readonly data = inject(PortfolioDataService).state;
+  private readonly dataService = inject(PortfolioDataService);
+  readonly data = this.dataService.state;
   readonly session = inject(PortfolioSessionService);
   readonly portfolioId = input<string>('');
+
+  retry(): void {
+    void this.dataService.retryLastPortfolio?.();
+  }
 
   readonly query = signal('');
   readonly group = signal<GroupMode>('asset');

@@ -142,6 +142,9 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
       ).subscribe((state) => {
         this.state = state;
         this.cd.markForCheck();
+        if (this.hashrates) {
+          this.scheduleChartResize();
+        }
       }),
     );
 
@@ -497,6 +500,23 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
     this.chartInstance.on('legendselectchanged', (e) => {
       this.storageService.setValue('hashrate_difficulty_legend', JSON.stringify(e.selected));
     });
+    this.scheduleChartResize();
+  }
+
+  private scheduleChartResize(): void {
+    if (!this.stateService.isBrowser) {
+      return;
+    }
+    const resize = () => {
+      if (this.chartInstance && !this.chartInstance.isDisposed?.()) {
+        this.chartInstance.resize();
+      }
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(resize);
+    } else {
+      resize();
+    }
   }
 
   isMobile() {

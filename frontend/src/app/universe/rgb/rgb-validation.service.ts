@@ -2,41 +2,243 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subscription, forkJoin } from 'rxjs';
 import { StateService } from '@app/services/state.service';
-export interface RgbResult { status: 'valid' | 'invalid' | 'unresolved' | 'malformed' | 'warnings'; reason?: string; engine?: string; contract_id?: string; schema_id?: string; anchor_txids?: string[]; transition_bundles?: number; source?: any; validation?: any; }
-@Injectable({providedIn:'root'})
-export class RgbValidationService {
- constructor(private http:HttpClient, private state:StateService) {}
- validate(consignment:string):Observable<RgbResult> {
-  return new Observable(observer=>{
-   const network=this.state.network || this.state.env.ROOT_NETWORK;
-   let worker:Worker; let request:Subscription|undefined; let phase=0; let source:any;
-   const fail=(reason:string)=>{observer.next({status:'unresolved',reason});observer.complete();};
-   if(typeof Worker==='undefined'){fail('This browser cannot check RGB files.');return;}
-   try {worker=new Worker(new URL('resources/rgb-engine/rgb.worker.js',document.baseURI));}catch{fail('Not available right now.');return;}
-   const timer=setTimeout(()=>fail('The check took too long.'),30000);
-   worker.onerror=()=>fail('Not available right now.');
-   worker.onmessage=event=>{
-    const result=event.data as RgbResult;
-    if(!result || !['valid','invalid','unresolved','malformed','warnings'].includes(result.status)){fail('Not available right now.');return;}
-    if(phase===0 && result.status==='unresolved' && Array.isArray(result.anchor_txids) && result.anchor_txids.length){
-     const ids=[...new Set(result.anchor_txids)];
-     if(ids.length>256 || ids.some(id=>! /^[0-9a-f]{64}$/.test(id))){fail('This file has too many transactions.');return;}
-     phase=1; const prefix=network===this.state.env.ROOT_NETWORK?'':'/'+network;
-     const batches=[];for(let i=0;i<ids.length;i+=16)batches.push(this.http.post<any>(prefix+'/api/v1/intelligence/rgb/anchors',{txids:ids.slice(i,i+16)}));
-     request=forkJoin(batches).subscribe({next:responses=>{
-      const witnesses:any={};let checkpoint:string|undefined;
-      for(const response of responses){
-       if(response?.source?.network!==network || typeof response.source.block_hash!=='string' || !/^[0-9a-f]{64}$/.test(response.source.block_hash) || !response.witnesses || !Array.isArray(response.unresolved) || (checkpoint && checkpoint!==response.source.block_hash)){fail('Not available right now.');return;}
-       checkpoint=response.source.block_hash;source=response.source;
-       if(Object.keys(response.witnesses).some(id=>!ids.includes(id))){fail('Not available right now.');return;}
-       Object.assign(witnesses,response.witnesses);
+
+export interface RgbResult {
+  status: 'valid' | 'invalid' | 'unresolved' | 'malformed' | 'warnings';
+  reason?: string;
+  engine?: string;
+  contract_id?: string;
+  schema_id?: string;
+  anchor_txids?: string[];
+  transition_bundles?: number;
+  source?: any;
+  validation?: any;
+}
+
+export interface RgbEngineManifest {
+  engine: string;
+  wasm_bindgen: string;
+  max_memory_bytes: number;
+  files: Record<'rgb_engine.js' | 'rgb_engine_bg.wasm' | 'rgb.worker.js', string>;
+}
+
+/**
+ * Trusted release SHA-256 digests of the packaged RGB engine artifacts
+ * (matched to `frontend/src/resources/rgb-engine/engine-manifest.json`).
+ * Any byte mutation or mixed-generation deploy fails closed before validation.
+ */
+export const TRUSTED_RGB_RELEASE_DIGESTS: Readonly<Record<'rgb_engine.js' | 'rgb_engine_bg.wasm' | 'rgb.worker.js', string>> = {
+  'rgb_engine.js': '9f1f1907fb8a7179a7b8e4f11bdbcc4875482e4ab5ccf738b82661605cbf083b',
+  'rgb_engine_bg.wasm': 'e581fac21292f78dae6e67d5040b426222e50b0615511a88c1ad3b033be58c23',
+  'rgb.worker.js': '557af7914c8dd3e1b0028aa0b37c275c2a05a29a6e56755df1566b57f414aed8',
+};
+
+const BARE_PSBT_HEX_RE = /^70736274ff/i;
+const BARE_PSBT_B64_RE = /^cHNidP8/;
+
+export function isBarePsbtInput(input: string): boolean {
+  const trimmed = (input ?? '').trim();
+  return BARE_PSBT_HEX_RE.test(trimmed) || BARE_PSBT_B64_RE.test(trimmed);
+}
+
+async function sha256Hex(buffer: ArrayBuffer): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export async function verifyPackagedRgbManifest(
+  baseUri: string,
+  fetchImpl: typeof fetch | undefined = globalThis.fetch,
+): Promise<{ ok: true; manifest: RgbEngineManifest } | { ok: false; reason: string }> {
+  if (typeof fetchImpl !== 'function' || !globalThis.crypto?.subtle) {
+    return { ok: false, reason: 'Browser cannot verify RGB engine artifact digests.' };
+  }
+  try {
+    const manifestUrl = new URL('resources/rgb-engine/engine-manifest.json', baseUri).toString();
+    const manifestResp = await fetchImpl(manifestUrl, { cache: 'no-store' });
+    if (!manifestResp || !manifestResp.ok) {
+      return { ok: false, reason: 'RGB engine manifest could not be loaded.' };
+    }
+    const manifest = (await manifestResp.json()) as RgbEngineManifest;
+    const files = ['rgb_engine.js', 'rgb_engine_bg.wasm', 'rgb.worker.js'] as const;
+    // First validate every declared digest in the manifest against the trusted release
+    // so mixed-generation manifests fail closed before downloading assets.
+    for (const name of files) {
+      const expectedRelease = TRUSTED_RGB_RELEASE_DIGESTS[name];
+      const declared = manifest?.files?.[name];
+      if (declared !== expectedRelease) {
+        return {
+          ok: false,
+          reason: `RGB engine manifest mismatch for ${name}; mixed artifact generation rejected.`,
+        };
       }
-      worker.postMessage({consignment,network,witnesses});
-     },error:err=>fail('Not available right now.')});
-    }else{observer.next({...result,source});observer.complete();}
-   };
-   worker.postMessage({consignment,network,witnesses:{}});
-   return ()=>{clearTimeout(timer);worker.terminate();request?.unsubscribe();};
-  });
- }
+    }
+    // Then verify actual served bytes of all three packaged files via SHA-256.
+    for (const name of files) {
+      const expectedRelease = TRUSTED_RGB_RELEASE_DIGESTS[name];
+      const assetUrl = new URL(`resources/rgb-engine/${name}`, baseUri).toString();
+      const assetResp = await fetchImpl(assetUrl, { cache: 'no-store' });
+      if (!assetResp || !assetResp.ok) {
+        return { ok: false, reason: `RGB engine asset ${name} could not be fetched.` };
+      }
+      const actualDigest = await sha256Hex(await assetResp.arrayBuffer());
+      if (actualDigest !== expectedRelease) {
+        return {
+          ok: false,
+          reason: `RGB engine asset ${name} failed SHA-256 integrity verification; modified bytes rejected.`,
+        };
+      }
+    }
+    return { ok: true, manifest };
+  } catch {
+    return { ok: false, reason: 'RGB engine integrity verification failed.' };
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class RgbValidationService {
+  private verifiedBaseUri: string | null = null;
+
+  constructor(private http: HttpClient, private state: StateService) {}
+
+  validate(consignment: string): Observable<RgbResult> {
+    return new Observable((observer) => {
+      const trimmed = (consignment ?? '').trim();
+      if (isBarePsbtInput(trimmed)) {
+        observer.next({
+          status: 'invalid',
+          reason: 'A bare PSBT or public inclusion never proves an RGB transfer; supply the private RGB consignment.',
+        });
+        observer.complete();
+        return;
+      }
+
+      const network = this.state.network || this.state.env.ROOT_NETWORK;
+      let worker: Worker | undefined;
+      let request: Subscription | undefined;
+      let phase = 0;
+      let source: any;
+      let closed = false;
+
+      const fail = (reason: string) => {
+        if (closed) {
+          return;
+        }
+        closed = true;
+        observer.next({ status: 'unresolved', reason });
+        observer.complete();
+      };
+
+      if (typeof Worker === 'undefined') {
+        fail('This browser cannot check RGB files.');
+        return;
+      }
+
+      const timer = setTimeout(() => fail('The check took too long.'), 30000);
+
+      const startWorker = () => {
+        if (closed) {
+          return;
+        }
+        try {
+          worker = new Worker(new URL('resources/rgb-engine/rgb.worker.js', document.baseURI));
+        } catch {
+          fail('Not available right now.');
+          return;
+        }
+        worker.onerror = () => fail('Not available right now.');
+        worker.onmessage = (event) => {
+          if (closed) {
+            return;
+          }
+          const result = event.data as RgbResult;
+          if (!result || !['valid', 'invalid', 'unresolved', 'malformed', 'warnings'].includes(result.status)) {
+            fail('Not available right now.');
+            return;
+          }
+          if (phase === 0 && result.status === 'unresolved' && Array.isArray(result.anchor_txids) && result.anchor_txids.length) {
+            const ids = [...new Set(result.anchor_txids)];
+            if (ids.length > 256 || ids.some((id) => !/^[0-9a-f]{64}$/.test(id))) {
+              fail('This file has too many transactions.');
+              return;
+            }
+            phase = 1;
+            const prefix = network === this.state.env.ROOT_NETWORK ? '' : '/' + network;
+            const batches = [];
+            for (let i = 0; i < ids.length; i += 16) {
+              batches.push(this.http.post<any>(prefix + '/api/v1/intelligence/rgb/anchors', { txids: ids.slice(i, i + 16) }));
+            }
+            request = forkJoin(batches).subscribe({
+              next: (responses) => {
+                const witnesses: any = {};
+                let checkpoint: string | undefined;
+                for (const response of responses) {
+                  if (
+                    response?.source?.network !== network ||
+                    typeof response.source.block_hash !== 'string' ||
+                    !/^[0-9a-f]{64}$/.test(response.source.block_hash) ||
+                    !response.witnesses ||
+                    !Array.isArray(response.unresolved) ||
+                    (checkpoint && checkpoint !== response.source.block_hash)
+                  ) {
+                    fail('Not available right now.');
+                    return;
+                  }
+                  checkpoint = response.source.block_hash;
+                  source = response.source;
+                  if (Object.keys(response.witnesses).some((id) => !ids.includes(id))) {
+                    fail('Not available right now.');
+                    return;
+                  }
+                  Object.assign(witnesses, response.witnesses);
+                }
+                worker?.postMessage({ consignment: trimmed, network, witnesses });
+              },
+              error: () => fail('Not available right now.'),
+            });
+          } else {
+            closed = true;
+            observer.next({ ...result, source });
+            observer.complete();
+          }
+        };
+        worker.postMessage({ consignment: trimmed, network, witnesses: {} });
+      };
+
+      // In live browser runtimes with fetch + WebCrypto, verify packaged manifest
+      // and all three artifact SHA-256 digests against the trusted release before
+      // booting the worker (OVH-04).
+      const baseUri = typeof document !== 'undefined' ? document.baseURI : '';
+      const shouldVerifyAssets =
+        typeof globalThis.fetch === 'function' &&
+        !!globalThis.crypto?.subtle &&
+        /^https?:\/\//i.test(baseUri) &&
+        this.verifiedBaseUri !== baseUri;
+
+      if (shouldVerifyAssets) {
+        void verifyPackagedRgbManifest(baseUri).then((check) => {
+          if (closed) {
+            return;
+          }
+          if (check.ok === false) {
+            fail('reason' in check ? check.reason : 'RGB engine integrity verification failed.');
+            return;
+          }
+          this.verifiedBaseUri = baseUri;
+          startWorker();
+        });
+      } else {
+        startWorker();
+      }
+
+      return () => {
+        closed = true;
+        clearTimeout(timer);
+        worker?.terminate();
+        request?.unsubscribe();
+      };
+    });
+  }
 }

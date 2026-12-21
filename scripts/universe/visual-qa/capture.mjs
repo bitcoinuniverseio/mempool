@@ -67,6 +67,7 @@ export const ROUTES = [
   { id: 'block', path: `/block/${sampleIds.BLOCK_HASH}`, name: 'Block detail' },
   { id: 'mempool-block', path: '/mempool-block/0', name: 'Projected block' },
   { id: 'tx', path: `/tx/${sampleIds.TXID_A}`, name: 'Transaction detail' },
+  { id: 'tx-push', path: '/tx/push', name: 'Broadcast transaction' },
   { id: 'address', path: `/address/${sampleIds.ADDRESS}`, name: 'Address' },
   { id: 'protocols', path: '/protocols', name: 'Protocol directory' },
   { id: 'pulse', path: '/pulse', name: 'Universe Pulse' },
@@ -468,6 +469,44 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
   const router = new FixtureRouter({ routeId, scenarioId, state });
   context._fixtureRouter = router;
   context._unmatchedFixtureErrors = [];
+
+  await context.route('**/hub/**', async (route) => {
+    const url = new URL(route.request().url());
+    const p = url.pathname;
+    if (p.includes('/collection-cache/catalog/')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: { collections: [] } }),
+      });
+    }
+    if (p.includes('/collection-stats/floors')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
+    }
+    if (p.includes('/runes/market') || p.includes('/alkanes/trade') || p.includes('/op20/indexer')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
+    }
+    if (p.includes('/market-items')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ items: [] }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: null }),
+    });
+  });
 
   await context.route('**/api/**', async (route) => {
     const req = route.request();

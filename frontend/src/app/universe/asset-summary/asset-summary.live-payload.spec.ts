@@ -131,22 +131,81 @@ describe('the panel rendering the live production payload', () => {
     return view;
   }
 
-  // Most transactions carry no assets, so the page hides the panel when the
-  // answer is partial and nothing was found. Hiding it must never be replaced
-  // by a claim that the transaction has no assets.
-  it('hides the panel when nothing was found, and never says there are none', () => {
-    const element = render().nativeElement as HTMLElement;
-    const text = element.textContent as string;
-    expect(element.querySelector('section.universe-transaction-assets')).toBeNull();
+  function readState(view: ReturnType<typeof render>): {
+    kind: string;
+    model?: {
+      chip: { state: string; label: string };
+      countLabel: string;
+      incomplete: boolean;
+      provenEmpty: boolean;
+      gaps: Array<{ stateLabel: string; reasonLabel: string; retryable: boolean }>;
+      coverage: Array<{ stateLabel: string; reasonLabel: string; retryable: boolean }>;
+      retryable: boolean;
+      rows: unknown[];
+    };
+  } {
+    let latest: unknown;
+    const sub = view.componentInstance.state$.subscribe((state) => {
+      latest = state;
+    });
+    sub.unsubscribe();
+    return latest as {
+      kind: string;
+      model?: {
+        chip: { state: string; label: string };
+        countLabel: string;
+        incomplete: boolean;
+        provenEmpty: boolean;
+        gaps: Array<{ stateLabel: string; reasonLabel: string; retryable: boolean }>;
+        coverage: Array<{ stateLabel: string; reasonLabel: string; retryable: boolean }>;
+        retryable: boolean;
+        rows: unknown[];
+      };
+    };
+  }
+
+  it('says partial and nothing found so far, never hides incomplete coverage as empty', () => {
+    const view = render();
+    const state = readState(view);
+    expect(state.kind).toBe('summary');
+    expect(state.model?.chip.label).toBe('Partial');
+    expect(state.model?.countLabel).toBe('0 assets found so far');
+    expect(state.model?.incomplete).toBe(true);
+    expect(state.model?.provenEmpty).toBe(false);
+    // The distinction the whole feature rests on: unknown is not empty, so an
+    // incomplete summary MUST remain visibly rendered even with 0 resolved assets.
+    const panel = view.nativeElement.querySelector('section.universe-transaction-assets');
+    expect(panel).not.toBeNull();
+    const text = panel?.textContent as string;
+    expect(text).toContain('Partial');
+    expect(text).toContain('0 assets found so far');
+    expect(text).toContain('Coverage is incomplete');
     expect(text).not.toContain('No supported assets');
     expect(text).not.toContain('reports no supported assets');
   });
 
-  it('offers no retry and no waiting message for limits a retry cannot clear', () => {
-    const element = render().nativeElement as HTMLElement;
+  it('states every unread protocol as a limit rather than as waiting and offers no retry', () => {
+    const view = render();
+    const state = readState(view);
+    expect(state.kind).toBe('summary');
+    expect(state.model?.gaps).toHaveLength(31);
+    expect(state.model?.coverage).toHaveLength(31);
+    for (const gap of state.model?.gaps ?? []) {
+      expect(gap.stateLabel).toBe('No source set up');
+      expect(gap.reasonLabel).toBe('No source reads this protocol per transaction.');
+      expect(gap.stateLabel).not.toContain('Waiting on');
+      expect(gap.retryable).toBe(false);
+    }
+    const element = view.nativeElement as HTMLElement;
     const text = element.textContent as string;
+    expect(text).toContain('Coverage details for 31 of 31 sources');
+    expect(text).toContain('No source set up');
+    expect(text).toContain('No source reads this protocol per transaction.');
     expect(text).not.toContain('Waiting on');
+    // Nothing here could clear on a retry, so no retry is offered.
+    expect(state.model?.retryable).toBe(false);
     expect(element.querySelector('.summary-retry')).toBeNull();
+    expect(element.querySelector('.summary-coverage .summary-retry')).toBeNull();
   });
 
   it('renders no asset table and no fabricated row', () => {

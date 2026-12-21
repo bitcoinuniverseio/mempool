@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy, Input, ChangeDetectorRef, O
 import { Observable, Subscription } from 'rxjs';
 import { Price } from '@app/services/price.service';
 import { StateService } from '@app/services/state.service';
+import { resolveValidFiatRate } from '@app/shared/fiat-conversions';
 
 @Component({
   selector: 'app-fiat',
@@ -57,10 +58,8 @@ export class FiatComponent implements OnInit, OnDestroy {
    * showing it as one is the same class of error as reporting a failed query
    * as an empty result.
    */
-  rateFrom(conversions: Record<string, number> | null | undefined): number | null {
-    if (!conversions) {return null;}
-    const preferred = conversions[this.currency];
-    return typeof preferred === 'number' && Number.isFinite(preferred) && preferred > 0 ? preferred : null;
+  rateFrom(conversions: Record<string, unknown> | null | undefined): number | null {
+    return resolveValidFiatRate(conversions, this.currency, this.stateService.network);
   }
 
   /** Same, for a price pinned to the block being viewed. */

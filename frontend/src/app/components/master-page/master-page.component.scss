@@ -815,7 +815,137 @@ main {
 .ecosystem-menu {
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
+  border-radius: 14px;
+  box-shadow: var(--u-shadow-lg);
+  min-width: 310px;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 10px;
+
+  @media (max-width: 767.98px) {
+    position: fixed !important;
+    inset: auto 8px 8px 8px !important;
+    transform: none !important;
+    max-width: calc(100vw - 16px);
+    max-height: 78vh;
+    overflow-y: auto;
+    z-index: 1060;
+    border-radius: 18px;
+    padding: 14px;
+  }
+}
+
+.eco-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 8px;
+  border-bottom: 1px solid var(--u-border);
+  margin-bottom: 6px;
+}
+
+.eco-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--u-text-secondary);
+}
+
+.eco-close {
+  border: 1px solid var(--u-border);
+  background: transparent;
+  color: var(--u-text-primary);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  line-height: 1;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.eco-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eco-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
   border-radius: 10px;
+  min-height: 44px;
+  white-space: normal;
+  color: var(--u-text-primary);
+
+  &.eco-current {
+    background: var(--u-brand-subtle);
+  }
+}
+
+.eco-dot {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  background: var(--u-brand);
+  color: var(--u-brand-contrast);
+}
+
+.eco-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.eco-name {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--u-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eco-here {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--u-brand);
+  color: var(--u-brand-contrast);
+}
+
+.eco-desc {
+  font-size: 0.76rem;
+  color: var(--u-text-secondary);
+  line-height: 1.25;
+}
+
+.eco-divider {
+  height: 1px;
+  background: var(--u-border);
+  margin: 8px 0 6px;
+}
+
+.eco-tools {
+  display: flex;
+  gap: 6px;
+
+  a {
+    flex: 1;
+    text-align: center;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
 }
 
 // Icon-only utilities: square, quiet, and named for screen readers.

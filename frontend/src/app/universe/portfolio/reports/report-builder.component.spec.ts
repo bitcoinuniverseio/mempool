@@ -215,4 +215,27 @@ describe('portfolio report sharing controls', () => {
     expect(csv).toContain('"10%"');
   });
 
+  it('EXP-WEB-124: strips addresses from report preview and CSV export when privacy mode is enabled', () => {
+    const { view, component, data, valuesHidden } = fixture();
+    const addr = 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh';
+    component.addressMode.set('included');
+    data.update(state => ({
+      ...state,
+      aggregation: {
+        ...state.aggregation!,
+        holdings: [{ ...state.aggregation!.holdings[0], locations: [{ address: addr }] }],
+      } as any,
+    }));
+    valuesHidden.set(true);
+    view.detectChanges();
+    let csv = '';
+    vi.stubGlobal('Blob', class { constructor(parts: string[]) { csv = parts.join(''); } });
+    vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:test'), revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    (component as any).downloadCsv();
+    expect(component.reportRows()[0].holding).not.toContain('bc1qxy2k');
+    expect(csv).not.toContain('bc1qxy2k');
+    expect(csv).not.toContain(addr);
+  });
+
 });

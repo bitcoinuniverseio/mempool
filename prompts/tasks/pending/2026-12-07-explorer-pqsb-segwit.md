@@ -104,3 +104,12 @@ Reuse the [Quantum Readiness Center](https://explorer.bitcoinuniverse.io/intelli
 ### Next Action Once GitHub Actions Is Enabled
 1. Repository admin enables GitHub Actions at `https://github.com/bitcoinuniverseio/mempool/actions`.
 2. Merge documentation PR #198 (`docs/explorer-pqsb-segwit`) and this implementation PR (`feat/explorer-pqsb-segwit`) through normal required checks on `develop`, then move this task file from `prompts/tasks/pending/` to `prompts/tasks/completed/`.
+
+### Live Continuity Verification (2026-12-19 20:01 UTC, release `a31ab6cc9`)
+- Verified live `GET https://explorer.bitcoinuniverse.io/api/v1/intelligence/quantum/pqsb?limit=3` returns HTTP `200` (`schemaVersion: universe-pqsb-segwit-feed-v1`, `chain: bitcoin`, `network: mainnet`, `rulesRevision: pqsb-segwit-v1`, `coverage.status: complete`, `startHeight: 978243`, `indexedTipHeight: 980835`, `observedTipHeight: 980835`, `lagBlocks: 0`, `reorgCount: 0`, `lastSyncedAt: 2026-12-19T20:01:12.224Z`, `gapNote: null`).
+- Espresso PQSB-SegWit feed remains continuously synced to live Bitcoin mainnet tip on release `a31ab6cc9` with zero regression. Pending only final post-merge lifecycle archival (`pending/` -> `completed/`) once all Explorer release gates close.
+
+### Live Continuity Verification (2026-12-20 13:53 UTC, A-2 Phase 1 audit)
+- Verified live `GET https://explorer.bitcoinuniverse.io/api/v1/intelligence/quantum/pqsb?limit=3` and `/health` return HTTP `200` at advancing Bitcoin mainnet tip `980934` (`00000000000000000000113e773cd986c996159237cf97fcfaeb2a8b5561c60d`, `lagBlocks: 0`, `coverage.status: complete`, `recognizedSpendInputs: 6106`, `unknownSegwitCandidatesExcluded: 99`, `reorgCount: 0`).
+- Verified all 5 mainnet anchor transactions live on `/api/v1/intelligence/quantum/pqsb/tx/:txid`: positive matches on `9e663c23...` (`978245`, funding `eba4784c...:6`), `aa73b481...` (`978456`, funding `287ee9f2...:4`), and `fa160ab0...` (`978542`, funding `0f48e4ae...:11`); exact exclusions on negative fixtures `d3bbe667...` (`978653`, `hasRecognizedSpend: false`, `unknownCandidatesExcluded: 1`) and `ec6e7734...` (`978560`, `hasRecognizedSpend: false`, `unknownCandidatesExcluded: 0`).
+- Verified 2-page cursor pagination (`limit=50` + `nextCursor`) returned `100` unique `eventKey` entries with `0` duplicates. Kept in `pending/` until protected CI merge and authorized release verification complete.

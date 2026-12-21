@@ -102,12 +102,19 @@ import {
   distinctUntilChanged,
   map,
   of,
+  scan,
   switchMap,
+  take,
   takeUntil,
   throttleTime,
+  timeout,
   timer,
   merge,
 } from 'rxjs';
+import {
+  coalescedRefresh,
+  withImmediateFallback,
+} from '@app/universe/chain-dashboard/coalesced-refresh';
 
 type MultichainPage =
   | 'mempool'
@@ -311,42 +318,84 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
           : merge(timer(0, 15_000), this.live.stream$(this.chain)).pipe(
               throttleTime(3000, undefined, { leading: true, trailing: true })
             );
-        return triggers$.pipe(
-          switchMap(() =>
-            combineLatest([
-              this.health.state$.pipe(map(status => ({
-                capability: status.capabilities.find(row => row.chain === this.chain) ?? null,
-                error: status.error,
-              }))),
-              this.pageRequest$(context).pipe(
-                map((payload) => ({ payload, error: null })),
-                catchError((error) =>
-                  of({ payload: null, error: this.errorMessage(error) })
-                )
-              ),
-              // The bucket view beside the pending list. Its failure is not
-              // the page's failure: the list stands on its own, so a bucket
-              // request that cannot answer simply renders no cubes.
-              context.page === 'mempool'
-                ? this.api.getChainCandidateBuckets$(this.chain).pipe(
-                    catchError(() => of(null))
-                  )
-                : of(null),
-              // The asset holdings beside the address view. Same rule: a
-              // protocol authority that cannot answer costs the asset
-              // sections, never the address page.
-              context.page === 'address' && this.reference
-                ? this.api
-                    .getChainAddressHoldings$(
-                      this.chain,
-                      this.reference,
-                      LIST_PAGE_SIZE,
-                      (context.listPage - 1) * LIST_PAGE_SIZE
-                    )
-                    .pipe(catchError(() => of(null)))
-                : of(null),
-            ])
+        const pageTimeoutMs = 20_000;
+        const auxiliaryTimeoutMs = 15_000;
+
+        const health$ = withImmediateFallback(
+          this.health.state$.pipe(
+            map(status => ({
+              capability: status.capabilities.find(row => row.chain === this.chain) ?? null,
+              error: status.error,
+            }))
           ),
+          { capability: null as ChainCapabilityEnvelope | null, error: null as string | null },
+        );
+
+        const pageState$ = withImmediateFallback(
+          coalescedRefresh(triggers$, () =>
+            this.pageRequest$(context).pipe(
+              take(1),
+              timeout({ first: pageTimeoutMs }),
+              map((payload) => ({ payload, error: null as string | null })),
+              catchError((error) =>
+                of({ payload: null as ChainExplorerPayload | null, error: this.errorMessage(error) })
+              )
+            )
+          ).pipe(
+            // Preserve the last verified payload on a transient refresh error
+            // so slow/flaky refreshes never blank out a loaded sub-route.
+            scan(
+              (prev, next) =>
+                next.error && prev.payload ? { payload: prev.payload, error: next.error } : next,
+              { payload: null as ChainExplorerPayload | null, error: null as string | null },
+            ),
+          ),
+          { payload: null as ChainExplorerPayload | null, error: null as string | null },
+        );
+
+        // The bucket view beside the pending list. Independent coalesced read
+        // with immediate fallback so a slow buckets endpoint never blocks the
+        // mempool page from rendering.
+        const bucketsState$ = context.page === 'mempool'
+          ? withImmediateFallback(
+              coalescedRefresh(triggers$, () =>
+                this.api.getChainCandidateBuckets$(this.chain).pipe(
+                  take(1),
+                  timeout({ first: auxiliaryTimeoutMs }),
+                  catchError(() => of(null as ChainExplorerPayload | null)),
+                )
+              ).pipe(
+                scan((prev, next) => next ?? prev, null as ChainExplorerPayload | null),
+              ),
+              null as ChainExplorerPayload | null,
+            )
+          : of(null as ChainExplorerPayload | null);
+
+        // The asset holdings beside the address view. Same rule: independent
+        // non-blocking read so slow holdings never hide the address page.
+        const holdingsState$ = context.page === 'address' && this.reference
+          ? withImmediateFallback(
+              coalescedRefresh(triggers$, () =>
+                this.api
+                  .getChainAddressHoldings$(
+                    this.chain,
+                    this.reference,
+                    LIST_PAGE_SIZE,
+                    (context.listPage - 1) * LIST_PAGE_SIZE
+                  )
+                  .pipe(
+                    take(1),
+                    timeout({ first: auxiliaryTimeoutMs }),
+                    catchError(() => of(null as ChainExplorerPayload | null)),
+                  )
+              ).pipe(
+                scan((prev, next) => next ?? prev, null as ChainExplorerPayload | null),
+              ),
+              null as ChainExplorerPayload | null,
+            )
+          : of(null as ChainExplorerPayload | null);
+
+        return combineLatest([health$, pageState$, bucketsState$, holdingsState$]).pipe(
           map(([status, result, bucketsPayload, holdingsPayload]): ExplorerViewModel =>
             this.viewModel(
               status.capability,

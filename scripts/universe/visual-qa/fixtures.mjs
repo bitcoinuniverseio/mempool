@@ -25,6 +25,21 @@ export const fixtures = {
     minimumFee: 1,
   },
 
+  '/api/v1/init-data': {
+    mempoolInfo: { loaded: true, size: 31_204, bytes: 118_442_881, usage: 118_442_881, maxmempool: 300_000_000, mempoolminfee: 0.00001, minrelaytxfee: 0.00001, fullrbf: true },
+    vBytesPerSecond: 1_884,
+    fees: { fastestFee: 14, halfHourFee: 11, hourFee: 8, economyFee: 4, minimumFee: 1 },
+    da: { progressPercent: 62.4, difficultyChange: 3.18, estimatedRetargetDate: 1_772_700_000_000, remainingBlocks: 758, remainingTime: 447_600_000, previousRetarget: -1.42, previousTime: 1_771_400_000, nextRetargetHeight: 888_170, timeAvg: 590_000, adjustedTimeAvg: 588_000, timeOffset: 0, expectedBlocks: 1_290 },
+    blocks: [
+      { id: BLOCK_HASH, height: 887_412, version: 536_870_912, timestamp: 1_772_100_000, tx_count: 3_104, size: 1_612_884, weight: 3_993_112, merkle_root: TXID_A, previousblockhash: TXID_B, mediantime: 1_772_099_400, nonce: 1_884_223_901, bits: 386_101_681, difficulty: 110_568_428_300_952, extras: { totalFees: 12_884_901, medianFee: 11.2, feeRange: [1, 4, 8, 11, 17, 25, 88], reward: 325_884_901, pool: { id: 111, name: 'Universe Pool', slug: 'universe-pool' }, avgFeeRate: 12, coinbaseRaw: '', orphans: [], matchRate: 99.4, expectedFees: 12_700_000, expectedWeight: 3_992_000, similarity: 0.994 } },
+    ],
+    'mempool-blocks': [
+      { blockSize: 1_402_881, blockVSize: 997_431, nTx: 2841, totalFees: 14_882_301, medianFee: 13.4, feeRange: [4.1, 8.2, 11.0, 13.4, 18.7, 24.9, 61.2] },
+    ],
+    transactions: [],
+    backendInfo: { hostname: 'universe-explorer', version: '3.3.1', gitCommit: 'fixture0', lightning: false },
+  },
+
   '/api/v1/fees/mempool-blocks': [
     { blockSize: 1_402_881, blockVSize: 997_431, nTx: 2841, totalFees: 14_882_301, medianFee: 13.4, feeRange: [4.1, 8.2, 11.0, 13.4, 18.7, 24.9, 61.2] },
     { blockSize: 1_399_204, blockVSize: 996_002, nTx: 3120, totalFees: 9_120_774, medianFee: 8.1, feeRange: [3.0, 5.2, 7.1, 8.1, 10.4, 13.8, 22.6] },
@@ -461,6 +476,92 @@ export const detailFixtures = {
   // spend inside the indexed range, so the honest answer is a complete lookup
   // with no recognized spend and no funding link, which keeps the evidence
   // card hidden exactly as it is for any ordinary transaction.
+  '/api/v1/art/recent': {
+    counts: {
+      inscriptions: 3,
+      images: 1,
+      runes: 2,
+      alkanes: 0,
+      etchings: 1,
+      brc20: 0,
+      tap: 0,
+      bitmap: 0,
+      names: 0,
+      text: 1,
+      html: 0,
+      other: 1,
+    },
+    images: [],
+    etchings: [
+      { txid: TXID_A, name: 'UNIVERSE', symbol: 'U', height: 887_412 },
+    ],
+    tokens: [],
+    mints: [
+      { id: '1:0', count: 4, name: 'UNCOMMON•GOODS', symbol: '⧉' },
+    ],
+    labels: [],
+    height: 887_412,
+    hash: BLOCK_HASH,
+    txCount: 3_104,
+    blocks: [
+      { hash: BLOCK_HASH, height: 887_412, txCount: 3_104, images: 0 },
+    ],
+  },
+
+  [`/api/v1/art/block/${BLOCK_HASH}`]: {
+    counts: {
+      inscriptions: 1,
+      images: 0,
+      runes: 1,
+      alkanes: 0,
+      etchings: 0,
+      brc20: 0,
+      tap: 0,
+      bitmap: 0,
+      names: 0,
+      text: 1,
+      html: 0,
+      other: 0,
+    },
+    images: [],
+    etchings: [],
+    tokens: [],
+    mints: [],
+    labels: [],
+    height: 887_412,
+    hash: BLOCK_HASH,
+    txCount: 3_104,
+  },
+
+  [`/api/v1/art/tx/${TXID_A}`]: {
+    txid: TXID_A,
+    inscriptions: [],
+    rune: {
+      kind: 'runestone',
+      name: 'UNIVERSE',
+      symbol: 'U',
+      id: '887000:12',
+    },
+  },
+
+  [`/api/tx/${TXID_B}`]: {
+    ...buildTransaction(),
+    txid: TXID_B,
+    fee: 1_988,
+    size: 222,
+    weight: 888,
+    status: { confirmed: false },
+  },
+
+  [`/api/tx/${TXID_C}`]: {
+    ...buildTransaction(),
+    txid: TXID_C,
+    fee: 9_880,
+    size: 247,
+    weight: 988,
+    status: { confirmed: false },
+  },
+
   [`/api/v1/intelligence/quantum/pqsb/tx/${TXID_A}`]: {
     schemaVersion: 'universe-pqsb-segwit-tx-v1',
     chain: 'bitcoin',

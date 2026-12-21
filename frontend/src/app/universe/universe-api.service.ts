@@ -7,7 +7,7 @@ import { LiquidAssetPage, LiquidPegPage, LiquidNetwork, LiquidObservatoryCoverag
 import { liquidProfile, requireLiquid, validateLiquidRead } from './liquid-observatory/liquid-evidence';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of, shareReplay, throwError, defer, distinctUntilChanged, startWith, switchMap, take, timeout } from 'rxjs';
+import { Observable, catchError, forkJoin, from, map, of, shareReplay, throwError, defer, distinctUntilChanged, startWith, switchMap, take, timeout } from 'rxjs';
 import { TransactionAssetSummary, decodeTransactionAssetSummary } from './transaction-assets/transaction-assets.types';
 import { AssetInventory, InventoryScopeKind, decodeAssetInventory } from './asset-inventory/asset-inventory.types';
 import { StateService } from '@app/services/state.service';
@@ -83,6 +83,9 @@ import {
   BlockAssetActivitySummary,
   BlockAssetEventQuery,
   BlockAssetEventsPage,
+  OutpointVerdictDocument,
+  TransferReceiptDocument,
+  PoolFeePolicyReport,
 } from '@app/universe/universe.types';
 import {
   BumpPlan,
@@ -1319,6 +1322,50 @@ export class UniverseApiService {
   getWildkinBraids$(): Observable<{ braids: WildkinBraidCeremony[]; total: number }> {
     return this.httpClient.get<{ braids: WildkinBraidCeremony[]; total: number }>(
       this.backendBase + '/api/v1/wildkin/braids'
+    );
+  }
+
+  getOutpointVerdict$(
+    txid: string,
+    vout: number,
+    chain: ExplorerChain | string = 'bitcoin',
+  ): Observable<OutpointVerdictDocument> {
+    const network = this.chainNetwork(chain);
+    const params = new URLSearchParams({ chain, network });
+    return this.httpClient.get<unknown>(
+      this.apiBaseUrl + '/api/v1/universe/outpoints/' + encodeURIComponent(txid) + '/' + encodeURIComponent(String(vout)) + '/verdict?' + params.toString(),
+    ).pipe(
+      switchMap((raw) => from(import('./receipt/receipt-normalizer')).pipe(
+        map((mod) => mod.normalizeOutpointVerdict(raw, { txid, vout, chain, network })),
+      )),
+    );
+  }
+
+  getTransferReceipt$(
+    txid: string,
+    chain: ExplorerChain | string = 'bitcoin',
+    options?: { sinceReplayKey?: string | null; onlyAuthorities?: readonly string[] | null },
+  ): Observable<TransferReceiptDocument> {
+    const network = this.chainNetwork(chain);
+    const params = new URLSearchParams({ chain, network });
+    if (options?.sinceReplayKey) {
+      params.set('sinceReplayKey', options.sinceReplayKey);
+    }
+    if (options?.onlyAuthorities && options.onlyAuthorities.length > 0) {
+      params.set('onlyAuthorities', [...new Set(options.onlyAuthorities)].join(','));
+    }
+    return this.httpClient.get<unknown>(
+      this.apiBaseUrl + '/api/v1/universe/receipt/' + encodeURIComponent(txid) + '?' + params.toString(),
+    ).pipe(
+      switchMap((raw) => from(import('./receipt/receipt-normalizer')).pipe(
+        map((mod) => mod.normalizeTransferReceipt(raw, { txid, chain, network })),
+      )),
+    );
+  }
+
+  getPoolFeePolicies$(window: '144' | '24h' | '7d' = '144'): Observable<PoolFeePolicyReport> {
+    return this.httpClient.get<PoolFeePolicyReport>(
+      this.backendBase + '/api/v1/mining/pool-fee-policies?window=' + encodeURIComponent(window),
     );
   }
 }

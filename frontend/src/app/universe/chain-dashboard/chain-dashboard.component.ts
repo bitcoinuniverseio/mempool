@@ -5,11 +5,15 @@ import {
   OnInit,
 } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { Observable, combineLatest, map } from 'rxjs';
+import { Observable, combineLatest, map, startWith } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import {
   ChainDashboardService,
+  ChainDashboardState,
+  ChainPendingState,
 } from '@app/universe/chain-dashboard/chain-dashboard.service';
+import { withImmediateFallback } from '@app/universe/chain-dashboard/coalesced-refresh';
+import { explorerChainFromUrl } from '@app/universe/universe-chain-routing';
 import {
   ChainTimelineComponent,
 } from '@app/universe/chain-dashboard/chain-timeline.component';
@@ -115,6 +119,10 @@ interface DashboardViewModel {
   readonly recent: readonly LensItem[];
   readonly pendingPayload: Record<string, unknown> | null;
   readonly pendingError: string | null;
+  readonly pendingLoading: boolean;
+  readonly pendingStale: boolean;
+  readonly pendingObservedAge: string | null;
+  readonly viewLoading: boolean;
   readonly subsystems: readonly SubsystemReading[];
   /** True when the dashboard shown is the retained last-good one. */
   readonly viewStale: boolean;
@@ -153,7 +161,9 @@ const PROTOCOL_LOGOS: Record<string, string> = {
   doginals: '/resources/universe/protocols/doginals.svg',
   drc20: '/resources/universe/protocols/drc20.svg',
   'doge-tap': '/resources/universe/protocols/tap-doge.svg',
+  tap_doge: '/resources/universe/protocols/tap-doge.svg',
   zerdinals: '/resources/universe/protocols/zerdinals.svg',
+  zrunes: '/resources/universe/protocols/zrunes.svg',
   zrc20: '/resources/universe/protocols/zrc20.svg',
 };
 
@@ -194,10 +204,8 @@ export class ChainDashboardComponent implements OnInit {
     private readonly seo: SeoService,
     private readonly state: StateService
   ) {
-    this.chain =
-      router.url.split(/[?#]/, 1)[0].split('/').filter(Boolean)[0] === 'dogecoin'
-        ? 'dogecoin'
-        : 'zcash';
+    const detected = explorerChainFromUrl(router.url);
+    this.chain = detected === 'dogecoin' ? 'dogecoin' : 'zcash';
     this.profile = chainProfile(this.chain);
     const resolved = resolveChainNetwork(this.chain, (this.state.network || 'mainnet') as ExplorerNetwork, this.state.env);
     this.networkLabel = resolved.network ?? '';
@@ -211,15 +219,48 @@ export class ChainDashboardComponent implements OnInit {
     this.seo.setDescription(
       $localize`:@@universe.dash.meta:${this.profile.name}:CHAIN: blocks, pending transactions, fees, difficulty, and mining, from Bitcoin Universe's own node and indexers.`
     );
+    const initialDashboard: ChainDashboardState = {
+      view: null,
+      error: null,
+      loading: true,
+      stale: false,
+      observedAt: null,
+    };
+    const initialPending: ChainPendingState = {
+      payload: null,
+      error: null,
+      loading: true,
+      stale: false,
+      observedAt: null,
+    };
     this.vm$ = combineLatest([
-      this.data.dashboard$(this.chain),
-      this.data.pending$(this.chain),
-      this.data.capability$(this.chain),
+      withImmediateFallback(this.data.dashboard$(this.chain), initialDashboard),
+      withImmediateFallback(this.data.pending$(this.chain), initialPending),
+      withImmediateFallback(this.data.capability$(this.chain), null),
     ]).pipe(
       map(([dashboard, pending, capability]) =>
-        this.viewModel(capability, dashboard.view, dashboard.error, pending.payload, pending.error, dashboard.stale === true)
+        this.viewModel(
+          capability,
+          dashboard.view,
+          dashboard.error,
+          pending.payload,
+          pending.error,
+          dashboard.stale === true,
+          dashboard.loading === true,
+          pending.loading === true,
+          pending.stale === true,
+          pending.observedAt ?? null,
+        )
       )
     );
+  }
+
+  retryDashboard(): void {
+    this.data.retryDashboard?.(this.chain);
+  }
+
+  retryPending(): void {
+    this.data.retryPending?.(this.chain);
   }
 
   private viewModel(
@@ -228,7 +269,11 @@ export class ChainDashboardComponent implements OnInit {
     viewError: string | null,
     pendingPayload: Record<string, unknown> | null,
     pendingError: string | null,
-    viewStale = false
+    viewStale = false,
+    viewLoading = false,
+    pendingLoading = false,
+    pendingStale = false,
+    pendingObserved: string | null = null,
   ): DashboardViewModel {
     const now = Date.now();
     const buckets = view?.buckets
@@ -322,6 +367,10 @@ export class ChainDashboardComponent implements OnInit {
       recent,
       pendingPayload,
       pendingError,
+      pendingLoading,
+      pendingStale,
+      pendingObservedAge: formatElapsed(pendingObserved, now),
+      viewLoading,
       subsystems: (view?.subsystems ?? []).map((row) => this.subsystemReading(row, now)),
       viewStale,
       viewObserved: view?.observedAt ?? null,
@@ -379,7 +428,14 @@ export class ChainDashboardComponent implements OnInit {
   }
 
   protocolLogo(protocolId: string): string | null {
-    return PROTOCOL_LOGOS[protocolId] ?? null;
+    return PROTOCOL_LOGOS[protocolId] ?? PROTOCOL_LOGOS[protocolId.replace(/-/g, '_')] ?? null;
+  }
+
+  onProtocolLogoError(event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (img) {
+      img.style.display = 'none';
+    }
   }
 
   /** ab12cd34…ef56: enough to recognise, short enough for a phone. */

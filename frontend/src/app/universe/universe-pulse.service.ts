@@ -57,6 +57,8 @@ export interface PulseEvent {
   readonly seenAt: number;
   /** What the script markers show, when the asset authority has not described the actions yet. */
   readonly hint?: string;
+  /** True when the authority returned an incomplete/partial coverage flow. */
+  readonly partial?: boolean;
 }
 
 /**
@@ -85,6 +87,8 @@ export interface PulseState {
   readonly startedAt: number;
   /** True once the session ceiling is reached and sampling has stopped. */
   readonly ceilingReached: boolean;
+  /** True while the user has paused live frame enrichment and counter updates. */
+  readonly paused?: boolean;
 }
 
 const EMPTY_STATE: PulseState = {
@@ -96,6 +100,7 @@ const EMPTY_STATE: PulseState = {
   lastSampleAt: null,
   startedAt: 0,
   ceilingReached: false,
+  paused: false,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -137,12 +142,20 @@ export class UniversePulseService implements OnDestroy {
   }
 
   togglePause(): boolean {
-    this.paused = !this.paused;
+    this.setPaused(!this.paused);
     return this.paused;
   }
 
   setPaused(paused: boolean): void {
-    this.paused = paused;
+    const next = Boolean(paused);
+    if (this.paused === next) {
+      return;
+    }
+    this.paused = next;
+    this.stateSubject.next({ ...this.stateSubject.value, paused: this.paused });
+    if (!this.paused) {
+      void this.drain();
+    }
   }
 
   /**
@@ -203,6 +216,7 @@ export class UniversePulseService implements OnDestroy {
     this.enrichInFlight = false;
     this.consecutiveFailures = 0;
     this.tabHidden = false;
+    this.paused = false;
     this.sampledNetwork = undefined;
     this.stateSubject.next(EMPTY_STATE);
   }
@@ -384,6 +398,7 @@ export class UniversePulseService implements OnDestroy {
       lastSampleAt: now,
       startedAt: previous.startedAt || now,
       ceilingReached: previous.ceilingReached,
+      paused: this.paused,
     });
   }
 
@@ -399,7 +414,7 @@ export class UniversePulseService implements OnDestroy {
     this.enrichInFlight = true;
     try {
       const response = await firstValueFrom(this.api.getTransactionFlows$(batch));
-      if (generation !== this.generation) {return;}
+      if (generation !== this.generation || this.paused) {return;}
       this.mergeEnrichment(response?.results ?? []);
     } catch {
       // The authority is optional here; detected events stay as they are.
@@ -431,6 +446,7 @@ export class UniversePulseService implements OnDestroy {
         protocolIds: [...merged].sort(),
         actions: flow.actions?.length ? flow.actions : event.actions,
         status: flow.status || event.status,
+        partial: flow.complete === false,
       };
     });
     if (!changed) {return;}
@@ -476,6 +492,7 @@ export class UniversePulseService implements OnDestroy {
         actions: item.flow.actions ?? [],
         status: item.flow.status,
         seenAt: now,
+        partial: item.flow.complete === false,
       });
     }
 
@@ -488,6 +505,7 @@ export class UniversePulseService implements OnDestroy {
       lastSampleAt: now,
       startedAt: previous.startedAt || now,
       ceilingReached: previous.ceilingReached,
+      paused: this.paused,
     });
   }
 

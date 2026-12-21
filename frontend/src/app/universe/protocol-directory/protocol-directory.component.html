@@ -36,7 +36,7 @@
               [style.--tile-glow]="logoFor(protocol) ? 'url(' + logoFor(protocol).src + ')' : null"
               [attr.title]="sourceDetail(sourceFor(protocol, vm.sourcesByAuthority)) || availabilityLabel(availability(protocol, vm.sourcesByAuthority))">
               <span class="tile-mark" aria-hidden="true" [ngClass]="logoFor(protocol) ? 'tile-' + logoFor(protocol).tile : 'monogram'">
-                <img *ngIf="logoFor(protocol) as logo" [src]="logo.src" alt="" width="52" height="52" loading="lazy" decoding="async">
+                <img *ngIf="logoFor(protocol) as logo" [src]="logo.src" alt="" width="52" height="52" loading="lazy" decoding="async" (error)="onLogoError(protocol.id)">
                 <ng-container *ngIf="!logoFor(protocol)">{{ monogram(protocol) }}</ng-container>
               </span>
               <span class="tile-body">

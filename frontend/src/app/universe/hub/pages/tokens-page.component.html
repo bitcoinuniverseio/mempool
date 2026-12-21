@@ -20,20 +20,23 @@
   </div>
 
   <div class="t-list wide" *ngIf="view.state === 'ready'" role="tabpanel">
-    <app-token-row *ngFor="let token of view.rows | slice:0:shown; let i = index; trackBy: trackToken" [token]="token" [rank]="i + 1"></app-token-row>
+    <app-token-row *ngFor="let token of view.rows | slice:0:shown; let i = index; trackBy: trackToken" [token]="token" [rank]="i + 1" [eager]="i < 12"></app-token-row>
   </div>
   <div class="more-row" *ngIf="view.state === 'ready' && view.rows.length > shown">
     <button type="button" class="btn-hub ghost" (click)="showMore()">Show more <span class="more-left">{{ view.rows.length - shown }}</span></button>
   </div>
 
-  <div class="t-list wide" *ngIf="view.state === 'loading'" aria-hidden="true">
-    <span *ngFor="let s of skeleton" class="skel" style="height:72px"></span>
+  <div class="t-list wide" *ngIf="view.state === 'loading'" role="status" aria-live="polite" aria-busy="true">
+    <p class="hub-state-note">Loading tokens…</p>
+    <span *ngFor="let s of skeleton" class="skel" aria-hidden="true" style="height:72px"></span>
   </div>
 
   <div class="hub-state" *ngIf="view.state === 'empty'">
     <span class="state-ic" aria-hidden="true">🔍</span>
-    <p>No token matches “{{ query$.value }}”.</p>
-    <button type="button" class="btn-hub ghost" (click)="setQuery('')">Show all</button>
+    <p *ngIf="query$.value">No token matches “{{ query$.value }}”.</p>
+    <p *ngIf="!query$.value">No tokens are available right now.</p>
+    <button *ngIf="query$.value" type="button" class="btn-hub ghost" (click)="setQuery('')">Show all</button>
+    <button *ngIf="!query$.value" type="button" class="btn-hub" (click)="retry(view.kind)">Try again</button>
   </div>
 
   <div class="hub-state" *ngIf="view.state === 'error'" role="alert">

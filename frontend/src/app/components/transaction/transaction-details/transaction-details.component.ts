@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { ETA } from '@app/services/eta.service';
 import { MiningStats } from '@app/services/mining.service';
 import { Filter } from '@app/shared/filters.utils';
+import { resolveTransactionFeeEvidence, TransactionFeeEvidence } from '@app/universe/transaction-fee-integrity';
 
 @Component({
   selector: 'app-transaction-details',
@@ -31,8 +32,15 @@ export class TransactionDetailsComponent implements OnInit {
   @Input() cpfpInfo: CpfpInfo;
   @Input() hasCpfp: boolean;
 
+  get feeEvidence(): TransactionFeeEvidence {
+    return resolveTransactionFeeEvidence(this.tx);
+  }
+
   /** An effective rate equal to the paid rate at display precision repeats the fee rate. */
   get effectiveRateDiffers(): boolean {
+    if (this.feeEvidence.kind === 'unknown' || this.feeEvidence.kind === 'coinbase') {
+      return false;
+    }
     const paid = this.tx?.feePerVsize;
     const effective = this.tx?.effectiveFeePerVsize;
     return paid == null || effective == null || Math.abs(effective - paid) >= 0.005;

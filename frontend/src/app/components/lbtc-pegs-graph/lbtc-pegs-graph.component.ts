@@ -4,6 +4,7 @@ import { EChartsOption } from '@app/graphs/echarts';
 import { StateService } from '@app/services/state.service';
 import { map, Subscription, switchMap } from 'rxjs';
 import { PriceService } from '@app/services/price.service';
+import { resolveValidFiatRate } from '@app/shared/fiat-conversions';
 import { AmountShortenerPipe } from '@app/shared/pipes/amount-shortener.pipe';
 import { chartChrome, chartDataZoomStyle } from '@app/shared/chart-theme';
 
@@ -77,7 +78,10 @@ export class LbtcPegsGraphComponent implements OnInit, OnChanges {
       switchMap(conversions =>
         this.priceService.getPriceByBulk$(this.data.liquidPegs.labels.map((date: string) => Math.floor(new Date(date).getTime() / 1000)).slice(0, -1), 'USD')
           .pipe(
-            map(prices => this.data.liquidReserves.series.map((value, i) => value * (prices[i]?.price.USD || conversions['USD'])))
+            map(prices => {
+              const fallbackUsd = resolveValidFiatRate(conversions, 'USD', this.stateService.network) ?? 0;
+              return this.data.liquidReserves.series.map((value, i) => value * (prices[i]?.price.USD || fallbackUsd));
+            })
           )
       )
     ).subscribe((usdBanlance: any) => {

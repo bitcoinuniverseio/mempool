@@ -37,8 +37,8 @@ import type { PortfolioUtxo } from '@app/shared/universe-portfolio-v2.types';
       </header>
 
       @if (loading()) { <p role="status">Reading UTXO pages…</p> }
-      @for (warning of warnings(); track $index) { <p role="note">{{ warning }}</p> }
-      @for (read of reads(); track read.key) { <p>{{ read.prefix }} · {{ session.valuesHidden() ? masked() : read.address }}: {{ read.status }}</p> }
+      @for (warning of warnings(); track $index) { <p role="note">{{ session.valuesHidden() ? warning.body : warning.labeled }}</p> }
+      @for (read of reads(); track read.key) { <p>{{ readLabel(read) }}: {{ read.status }}</p> }
       @if (utxos().length === 0) {
         @if (isManualOnly()) {
           <p class="soft" i18n="@@universe.portfolio.utxo.manual-only">
@@ -128,27 +128,27 @@ export class UtxoCenterComponent {
   private readonly utxoSignal = signal<readonly PortfolioUtxo[]>([]);
   readonly utxos = this.utxoSignal.asReadonly();
   readonly loading = signal(false);
-  readonly warnings = signal<readonly string[]>([]);
-  readonly reads = signal<readonly { key: string; prefix: string; address: string; status: string }[]>([]);
+  readonly warnings = signal<readonly { labeled: string; body: string }[]>([]);
+  readonly reads = signal<readonly { key: string; chain: string; network: string; prefix: string; address: string; status: string }[]>([]);
 
   constructor() {
     effect(cleanup => {
       const scope = accountReadScope(this.store.activePortfolio());
       this.utxoSignal.set([]);
-      this.warnings.set(scope.warnings);
-      this.reads.set(scope.targets.map(t => ({ key: t.key, prefix: `${t.accounts.join(', ')} · ${t.chain}/${t.network}`, address: t.address, status: 'Pending' })));
+      this.warnings.set(scope.warnings.map(warning => ({ labeled: warning, body: warning })));
+      this.reads.set(scope.targets.map(t => ({ key: t.key, chain: t.chain, network: t.network, prefix: `${t.accounts.join(', ')} · ${t.chain}/${t.network}`, address: t.address, status: 'Pending' })));
       this.loading.set(scope.targets.length > 0);
       const all = new Map<string, PortfolioUtxo>();
       const sub = from(scope.targets).pipe(concatMap(target => all.size >= 10000 ? of({ target, utxos: [], status: 'Not requested: total inventory read limit', warnings: ['Inventory limit reached; account coverage is partial.'] }) : readUtxoPages(this.api, target))).subscribe({
         next: result => {
           this.reads.update(rows => rows.map(row => row.key === result.target.key ? { ...row, status: result.status } : row));
-          this.warnings.update(rows => [...rows, ...result.warnings.map(warning => `${result.target.accounts.join(', ')}: ${warning}`)]);
+          this.warnings.update(rows => [...rows, ...result.warnings.map(warning => ({ labeled: `${result.target.accounts.join(', ')}: ${warning}`, body: warning }))]);
           for (const utxo of result.utxos) {
             const key = `${utxo.chain}:${utxo.network}:${utxo.txid.toLowerCase()}:${utxo.vout}`;
             const prior = all.get(key);
             if (!prior && all.size < 10000) all.set(key, utxo);
-            else if (!prior) this.warnings.update(rows => rows.includes('Inventory limit reached; additional outputs omitted.') ? rows : [...rows, 'Inventory limit reached; additional outputs omitted.']);
-            else if (JSON.stringify(prior) !== JSON.stringify(utxo)) this.warnings.update(rows => [...rows, 'Conflicting duplicate outpoint across accounts; first observation retained. Coverage is partial.']);
+            else if (!prior) this.warnings.update(rows => rows.some(r => r.body === 'Inventory limit reached; additional outputs omitted.') ? rows : [...rows, { labeled: 'Inventory limit reached; additional outputs omitted.', body: 'Inventory limit reached; additional outputs omitted.' }]);
+            else if (JSON.stringify(prior) !== JSON.stringify(utxo)) this.warnings.update(rows => [...rows, { labeled: 'Conflicting duplicate outpoint across accounts; first observation retained. Coverage is partial.', body: 'Conflicting duplicate outpoint across accounts; first observation retained. Coverage is partial.' }]);
           }
           this.utxoSignal.set([...all.values()]);
         },
@@ -156,6 +156,13 @@ export class UtxoCenterComponent {
       });
       cleanup(() => sub.unsubscribe());
     });
+  }
+
+  protected readLabel(read: { chain: string; network: string; prefix: string; address: string }): string {
+    if (this.session.valuesHidden()) {
+      return `Protected account · ${read.chain}/${read.network} · ${this.masked()}`;
+    }
+    return `${read.prefix} · ${read.address}`;
   }
 
   readonly rows = computed(() => {

@@ -6,7 +6,7 @@
 
 import { ChangeDetectionStrategy, Component, OnInit, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { readEphemeralEvidence } from '../data/read-ephemeral-evidence';
 import { PortfolioV2ApiService } from '../data/portfolio-v2-api.service';
@@ -45,15 +45,41 @@ import type {
       @for (warning of warnings(); track $index) { <p role="note">{{ warning }}</p> }
       @if (failure(); as failure) {
         <p class="error" role="alert">{{ failure }}</p>
-        <a [routerLink]="'/portfolio' | relativeUrl" i18n="@@universe.portfolio.ephemeral.back-home">Back to Portfolio</a>
+        <div class="retry-row">
+          <button type="button" class="retry-btn" (click)="retry()" i18n="@@universe.portfolio.ephemeral.retry">Retry</button>
+          <a [routerLink]="'/portfolio' | relativeUrl" i18n="@@universe.portfolio.ephemeral.back-home">Back to Portfolio</a>
+        </div>
       } @else if (summary(); as summary) {
+        @if (isIncomplete(summary)) {
+          <div class="incomplete-banner" role="status">
+            <div class="incomplete-copy">
+              <strong i18n="@@universe.portfolio.ephemeral.incomplete-title">Balance and holdings are incomplete</strong>
+              <p>
+                @if (unresolvedCount(summary) > 0) {
+                  <span>{{ unresolvedCount(summary) }} unresolved source{{ unresolvedCount(summary) === 1 ? '' : 's' }}. </span>
+                }
+                @if (summary.envelope?.chainTip === null) {
+                  <span>Chain tip is unavailable. </span>
+                }
+                <span>Unknown does not mean empty; retry until all sources answer.</span>
+              </p>
+            </div>
+            <button type="button" class="retry-btn" (click)="retry()" i18n="@@universe.portfolio.ephemeral.retry">Retry</button>
+          </div>
+        }
         <section class="hero">
           <div>
             <p class="label" i18n="@@universe.portfolio.ephemeral.value">Priced value</p>
             <p class="value">
               @if (session.valuesHidden()) { <span class="masked">{{ masked() }}</span> }
+              @else if (isBalanceUnknown(summary)) { <span i18n="@@universe.portfolio.ephemeral.unknown-balance">Unknown</span> }
               @else if (isUnpriced(summary)) { <span i18n="@@universe.portfolio.ephemeral.unpriced">Unpriced</span> }
               @else { {{ formatExact(summary.valuation.pricedValue, 'en') }} <span class="quote">{{ summary.valuation.quoteCurrency }}</span> }
+            </p>
+            <p class="soft">
+              <span>Holdings count: <strong>{{ holdingsCountLabel(summary) }}</strong></span>
+              <span> · </span>
+              <span>Checkpoint: <strong>{{ checkpointLabel(summary) }}</strong></span>
             </p>
           </div>
           <app-portfolio-data-state [state]="summary.aggregateState" />
@@ -62,26 +88,40 @@ import type {
         <section aria-label="Holdings">
           <h2 i18n="@@universe.portfolio.ephemeral.holdings">Holdings</h2>
           @if (holdings(); as holdingsPage) {
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col" i18n="@@universe.portfolio.ephemeral.asset">Asset</th>
-                  <th scope="col" i18n="@@universe.portfolio.ephemeral.quantity">Quantity</th>
-                  <th scope="col" i18n="@@universe.portfolio.ephemeral.value">Value</th>
-                  <th scope="col" i18n="@@universe.portfolio.ephemeral.state">State</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (entry of holdingsPage.holdings; track entry.holding.assetKey) {
+            @if (holdingsPage.holdings.length > 0) {
+              <table>
+                <thead>
                   <tr>
-                    <td>{{ entry.holding.displayName ?? entry.holding.assetKey }}</td>
-                    <td>{{ session.valuesHidden() ? masked() : quantityLabel(entry.holding.quantityAtomic, entry.holding.decimals) }}</td>
-                    <td>{{ session.valuesHidden() ? masked() : (entry.holding.value !== undefined ? formatExact(entry.holding.value, 'en') : 'Unpriced') }}</td>
-                    <td><app-portfolio-data-state [state]="entry.holding.sourceState" /></td>
+                    <th scope="col" i18n="@@universe.portfolio.ephemeral.asset">Asset</th>
+                    <th scope="col" i18n="@@universe.portfolio.ephemeral.quantity">Quantity</th>
+                    <th scope="col" i18n="@@universe.portfolio.ephemeral.value">Value</th>
+                    <th scope="col" i18n="@@universe.portfolio.ephemeral.state">State</th>
                   </tr>
-                }
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  @for (entry of holdingsPage.holdings; track entry.holding.assetKey) {
+                    <tr>
+                      <td>{{ entry.holding.displayName ?? entry.holding.assetKey }}</td>
+                      <td>{{ session.valuesHidden() ? masked() : quantityLabel(entry.holding.quantityAtomic, entry.holding.decimals) }}</td>
+                      <td>{{ session.valuesHidden() ? masked() : (entry.holding.value !== undefined ? formatExact(entry.holding.value, 'en') : 'Unpriced') }}</td>
+                      <td><app-portfolio-data-state [state]="entry.holding.sourceState" /></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            } @else if (isIncomplete(summary) || holdingsPage.sourceState !== 'proven') {
+              <div class="unknown-state" role="status">
+                <p class="soft">Holdings are unknown ({{ unresolvedCount(summary) }} unresolved source{{ unresolvedCount(summary) === 1 ? '' : 's' }}). Zero rows do not confirm an empty address.</p>
+                <button type="button" class="retry-btn" (click)="retry()" i18n="@@universe.portfolio.ephemeral.retry">Retry</button>
+              </div>
+            } @else {
+              <p class="soft" i18n="@@universe.portfolio.ephemeral.proven-empty-holdings">No holdings found across all verified sources.</p>
+            }
+          } @else if (isIncomplete(summary)) {
+            <div class="unknown-state" role="status">
+              <p class="soft">Holdings could not be read from all sources. Retry until complete.</p>
+              <button type="button" class="retry-btn" (click)="retry()" i18n="@@universe.portfolio.ephemeral.retry">Retry</button>
+            </div>
           }
         </section>
 
@@ -97,7 +137,7 @@ import type {
                       {{ describe(event) }}
                       @if (eventTxid(event); as txid) {
                         <span> · </span>
-                        <a class="mono" [routerLink]="txRoute(txid)">{{ shortTxid(txid) }}</a>
+                        <a class="mono" [routerLink]="txRoute(txid)">{{ session.valuesHidden() ? masked() : shortTxid(txid) }}</a>
                       }
                     </span>
                     @if (event.timestamp !== null) {
@@ -106,11 +146,13 @@ import type {
                   </li>
                 }
               </ul>
+            } @else if (isIncomplete(summary) || activity.sourceState !== 'proven') {
+              <p class="soft" role="status" i18n="@@universe.portfolio.ephemeral.unknown-activity">Activity is unknown while sources remain unresolved. Retry to refresh.</p>
             } @else {
-              <p class="soft" i18n="@@universe.portfolio.ephemeral.no-activity">No recent activity is available for this address.</p>
+              <p class="soft" i18n="@@universe.portfolio.ephemeral.no-activity">No recent activity found across verified sources.</p>
             }
           } @else {
-            <p class="soft" i18n="@@universe.portfolio.ephemeral.no-activity">No recent activity is available for this address.</p>
+            <p class="soft" role="status" i18n="@@universe.portfolio.ephemeral.unknown-activity">Activity is unknown while sources remain unresolved. Retry to refresh.</p>
           }
         </section>
       } @else {
@@ -137,8 +179,20 @@ import type {
       .events { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
       .events li { display: flex; justify-content: space-between; gap: 12px; }
       .event-time { color: var(--u-fg-soft, inherit); font-size: 12px; }
-      .error { color: #a02020; }
+      .error { color: var(--u-state-unavailable, currentColor); }
       .soft { font-size: 13px; color: var(--u-fg-soft, inherit); }
+      .incomplete-banner, .unknown-state {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        padding: 12px 14px; border-radius: 10px; border: 1px solid var(--u-separator, currentColor);
+        background: var(--u-surface-raised, transparent);
+      }
+      .incomplete-copy p { margin: 4px 0 0; font-size: 13px; color: var(--u-fg-soft, inherit); }
+      .retry-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .retry-btn {
+        min-height: 40px; padding: 6px 14px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 600;
+        background: var(--u-brand); color: var(--u-brand-contrast); border: 1px solid transparent;
+      }
+      .retry-btn:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
     `,
   ],
 })
@@ -159,14 +213,19 @@ export class EphemeralPortfolioComponent implements OnInit {
   readonly failure = this.failureSignal.asReadonly();
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly retryTrigger = new BehaviorSubject<number>(0);
   protected readonly address = signal('');
   private readonly chain = signal('bitcoin');
 
   ngOnInit(): void {
-    this.route.paramMap.pipe(
-      map(params => ({ chain: params.get('chain') ?? '', network: params.get('network') ?? '', address: params.get('address') ?? '' })),
-      distinctUntilChanged((a, b) => a.chain === b.chain && a.network === b.network && a.address === b.address),
-      switchMap(({ chain, network, address }) => {
+    combineLatest([
+      this.route.paramMap.pipe(
+        map(params => ({ chain: params.get('chain') ?? '', network: params.get('network') ?? '', address: params.get('address') ?? '' })),
+        distinctUntilChanged((a, b) => a.chain === b.chain && a.network === b.network && a.address === b.address),
+      ),
+      this.retryTrigger,
+    ]).pipe(
+      switchMap(([{ chain, network, address }]) => {
         this.chain.set(chain || 'bitcoin');
         this.address.set(address);
         this.summarySignal.set(null);
@@ -185,6 +244,55 @@ export class EphemeralPortfolioComponent implements OnInit {
       this.activitySignal.set(result.activity);
       this.warnings.set(result.warnings);
     });
+  }
+
+  retry(): void {
+    this.retryTrigger.next(this.retryTrigger.value + 1);
+  }
+
+  unresolvedCount(summary: PortfolioV2SummaryResponse): number {
+    const envelopeUnresolved = typeof summary.envelope?.unresolvedCount === 'number'
+      ? Math.max(0, summary.envelope.unresolvedCount)
+      : 0;
+    const sourceUnresolved = Array.isArray(summary.envelope?.sources)
+      ? summary.envelope.sources.filter(source => source.state !== 'proven').length
+      : 0;
+    return Math.max(envelopeUnresolved, sourceUnresolved);
+  }
+
+  isIncomplete(summary: PortfolioV2SummaryResponse): boolean {
+    if (summary.aggregateState !== 'proven') { return true; }
+    if (this.unresolvedCount(summary) > 0) { return true; }
+    if (summary.envelope?.chainTip === null) { return true; }
+    const nativeBalance = (summary as { nativeBalance?: unknown }).nativeBalance;
+    if (nativeBalance === null) { return true; }
+    return false;
+  }
+
+  isBalanceUnknown(summary: PortfolioV2SummaryResponse): boolean {
+    if (!this.isIncomplete(summary)) { return false; }
+    const val = summary.valuation;
+    const hasHoldings = (this.holdings()?.holdings.length ?? 0) > 0;
+    if (!val || val.pricedValue === null || val.pricedValue === undefined) { return true; }
+    if (!hasHoldings && (val.pricedValue === '0' || val.pricedHoldingCount === 0)) { return true; }
+    if (summary.envelope?.chainTip === null && !hasHoldings) { return true; }
+    return false;
+  }
+
+  holdingsCountLabel(summary: PortfolioV2SummaryResponse): string {
+    const count = this.holdings()?.holdings.length ?? 0;
+    if (count === 0 && (this.isIncomplete(summary) || this.holdings()?.sourceState !== 'proven')) {
+      return 'Unknown';
+    }
+    return String(count);
+  }
+
+  checkpointLabel(summary: PortfolioV2SummaryResponse): string {
+    const tip = summary.envelope?.chainTip;
+    if (!tip) {
+      return 'Missing checkpoint proof';
+    }
+    return `Block ${tip.heightAtomic}`;
   }
 
   protected truncated(): string {

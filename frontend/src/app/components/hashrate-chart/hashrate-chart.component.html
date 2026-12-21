@@ -55,9 +55,11 @@
     </form>
   </div>
 
-  <div [class]="!widget ? 'chart' : 'chart-widget'" *browserOnly [hidden]="!hashrates" [style]="{ height: widget ? ((height + 20) + 'px') : null }" echarts [initOpts]="chartInitOptions" [options]="chartOptions"
-    (chartInit)="onChartInit($event)">
-  </div>
+  <ng-container *browserOnly>
+    <div *ngIf="hashrates" [class]="!widget ? 'chart' : 'chart-widget'" [style]="{ height: widget ? ((height + 20) + 'px') : null }" echarts [initOpts]="chartInitOptions" [options]="chartOptions"
+      (chartInit)="onChartInit($event)">
+    </div>
+  </ng-container>
   <app-load-status *ngIf="!stateService.isBrowser || !hashrates" [state]="state" label="hashrate and difficulty"
     i18n-label="mining.label.hashrate-difficulty" [minHeight]="height + 'px'" (retry)="onRetry()"></app-load-status>
 

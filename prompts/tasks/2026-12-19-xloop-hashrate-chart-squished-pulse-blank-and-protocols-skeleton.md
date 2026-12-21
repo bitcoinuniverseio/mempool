@@ -2,10 +2,10 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-19T19:50:00Z
-DONE: Verified live on 2026-12-19T19:48Z across https://explorer.bitcoinuniverse.io/graphs/mining/hashrate-difficulty, https://explorer.bitcoinuniverse.io/pulse, and https://explorer.bitcoinuniverse.io/protocols.
-NEXT: Fix the ECharts container width/height initialization on `/graphs/mining/hashrate-difficulty` so the chart renders full-width instead of collapsing to ~90x90px with overlapping axis/legend text, restore `/pulse` page rendering (currently blank white/empty body below header), and resolve `/protocols` stuck skeleton loader rows + broken image (`1/4`), then verify live with `0` HTTP errors and clean layout.
-BLOCKER: none
+UPDATED: 2026-12-20T13:10:00Z
+DONE: Verified locally on built production bundle (desktop 1440px and mobile 390px Playwright E2E + 14/14 modes-check.mjs): /graphs/mining/hashrate-difficulty renders full-width 1160px ECharts plot (fixing 90x90 collapse), /pulse, /protocols, /tx/push, /dogecoin, and /zcash render settled content with 0 broken images, 0 horizontal overflow, and 0 page errors. Fixed #207 CI modes-check.mjs zoom-200 failure (#stage-title gradient fallback + /hub/** mocks).
+NEXT: Push and pass genuine protected CI on mempool#207, merge develop -> main, deploy via authorized zero-downtime cutover, and verify all 6 routes live on desktop 1440px/1360px and mobile 390px in dark & light themes.
+BLOCKER: Authorized CI pass, protected merge, and Codex production release deployment with live browser proof remain open.
 REF: Live audit 2026-12-19T19:48Z (`https://explorer.bitcoinuniverse.io/graphs/mining/hashrate-difficulty`, `https://explorer.bitcoinuniverse.io/pulse`, `https://explorer.bitcoinuniverse.io/protocols`)
 
 ## Requirements

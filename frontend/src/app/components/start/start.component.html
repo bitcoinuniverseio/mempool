@@ -1,8 +1,9 @@
 <app-indexing-progress *ngIf="showLoadingIndicator"></app-indexing-progress>
 
-<app-universe-showcase *ngIf="showHero"></app-universe-showcase>
-
-<app-home-hero *ngIf="showHero" [compact]="true"></app-home-hero>
+<div class="universe-showcase-host" *ngIf="showHero" [class.loaded]="showcaseComponent">
+  <ng-container *ngIf="showcaseComponent" [ngComponentOutlet]="showcaseComponent"></ng-container>
+  <ng-container *ngIf="homeHeroComponent" [ngComponentOutlet]="homeHeroComponent" [ngComponentOutletInputs]="compactHeroInputs"></ng-container>
+</div>
 
 <ng-container *ngIf="specialEvent">
   <div class="pyro">

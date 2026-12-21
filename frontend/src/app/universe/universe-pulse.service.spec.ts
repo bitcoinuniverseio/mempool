@@ -413,6 +413,81 @@ describe('UniversePulseService observation', () => {
     expect(entries.reduce((sum, entry) => sum + (entry.count ?? 0), 0)).toBeLessThanOrEqual(h.state().checked);
     h.service.stop();
   });
+
+  it('EXP-WEB-130: pauses frame enrichment and freezes counters while socket traffic continues, then resumes without duplication', async () => {
+    const h = harness();
+    h.service.start();
+    h.arrive(txid(1), txid(2));
+    await h.tick();
+    expect(h.requests).toHaveLength(1);
+    await h.answer(0, [ok(txid(1), ['runes']), ok(txid(2))]);
+    expect(h.state()).toMatchObject({ checked: 2, withAssets: 1, paused: false });
+
+    // Pause while an in-flight batch is outstanding and while socket frames keep arriving
+    h.arrive(txid(3));
+    await h.tick();
+    expect(h.requests).toHaveLength(2);
+    expect(h.service.togglePause()).toBe(true);
+    expect(h.state().paused).toBe(true);
+
+    // In-flight completion during pause must NOT mutate counters or recent list
+    await h.answer(1, [ok(txid(3), ['ordinals'])]);
+    expect(h.state()).toMatchObject({ checked: 2, withAssets: 1 });
+    expect(h.state().protocolCounts.get('ordinals')).toBeUndefined();
+
+    // Continued live socket traffic while paused must NOT trigger enrichment requests
+    h.arrive(txid(4), txid(5));
+    await h.tick();
+    await h.tick();
+    expect(h.requests).toHaveLength(2);
+    expect(h.state()).toMatchObject({ checked: 2, withAssets: 1 });
+
+    // Resume: previously counted txid(1) replayed on the socket must NOT duplicate, while new txid(6) enriches once
+    expect(h.service.togglePause()).toBe(false);
+    expect(h.state().paused).toBe(false);
+    h.arrive(txid(1), txid(6));
+    await h.tick();
+    expect(h.requests).toHaveLength(3);
+    expect(h.requests[2].batch).toEqual([txid(6)]);
+    await h.answer(2, [ok(txid(6), ['brc20'])]);
+    expect(h.state()).toMatchObject({ checked: 3, withAssets: 2 });
+    expect(h.state().protocolCounts.get('runes')).toBe(1);
+    expect(h.state().protocolCounts.get('brc20')).toBe(1);
+
+    // Stopping resets paused state cleanly for next visit
+    h.service.setPaused(true);
+    h.service.stop();
+    expect(h.service.isPaused).toBe(false);
+  });
+
+  it('§14: marks partial overlay responses visibly and preserves counters across late reordered batches, pause, and stop', async () => {
+    const h = harness();
+    h.service.start();
+    h.arrive(txid(11));
+    await h.tick();
+    await h.answer(0, [{
+      txid: txid(11),
+      status: 'ok',
+      flow: flow({ txid: txid(11), complete: false, actions: [{ protocolId: 'runes' }] as never }),
+    }]);
+    expect(h.state().checked).toBe(1);
+    expect(h.state().recent[0]?.partial).toBe(true);
+
+    // Start batch 1, pause before it returns, resume, start batch 2, return batch 2 before batch 1
+    h.arrive(txid(12));
+    await h.tick();
+    h.service.setPaused(true);
+    await h.answer(1, [ok(txid(12), ['ordinals'])]);
+    expect(h.state().checked).toBe(1);
+
+    h.service.setPaused(false);
+    h.arrive(txid(13));
+    await h.tick();
+    await h.answer(2, [ok(txid(13), ['brc20'])]);
+    expect(h.state().checked).toBe(2);
+    expect(h.state().recent[0]?.partial).toBe(false);
+    h.service.stop();
+  });
 });
 
 describe('UniversePulseService fast lane', () => {

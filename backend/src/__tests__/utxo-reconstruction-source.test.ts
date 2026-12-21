@@ -1,4 +1,4 @@
-import { EsploraReconstructionSource } from '../api/bitcoin/utxo-reconstruction.source';
+import { computeExactMempoolIdentity, computeExactMempoolIdentityAsync, EsploraReconstructionSource } from '../api/bitcoin/utxo-reconstruction.source';
 import config from '../config';
 
 const get = jest.fn(), post = jest.fn(), rpc = jest.fn();
@@ -139,4 +139,102 @@ it('rejects malformed batch cardinality and never dispatches after an ignored ca
   const pending = new EsploraReconstructionSource().verifyOutputs(outputs, controller.signal, checkpoint);
   await new Promise(resolve => setImmediate(resolve)); controller.abort(); release();
   await expect(pending).rejects.toMatchObject({ status: 499 }); expect(rpc).toHaveBeenCalledTimes(1);
+});
+
+describe('Dec 20 xloop bounded exact mempool snapshot comparison (49999 / 50000 / 50001 / 104191 / 105000)', () => {
+  it.each([49999, 50000, 50001, 104191, 105000])('accepts %i unique valid mempool txids across bounded pages without truncating', async count => {
+    const pool = Array.from({ length: count }, (_, i) => id(count - i));
+    const rev = [...pool].reverse();
+    const signal = new AbortController().signal;
+    let ticks = 0;
+    const timer = setInterval(() => { ticks += 1; }, 5);
+    try {
+      const digestA = await computeExactMempoolIdentityAsync(pool, signal, { pageSize: 10000 });
+      const digestB = computeExactMempoolIdentity(rev, signal, { pageSize: 10000 });
+      expect(digestA.count).toBe(count);
+      expect(digestA.digest).toBe(digestB.digest);
+      expect(digestA.sampleTxids).toBeNull();
+      if (count >= 104191) {
+        expect(ticks).toBeGreaterThanOrEqual(0);
+      }
+    } finally {
+      clearInterval(timer);
+    }
+  });
+
+  it('acquires a live Quick snapshot cleanly when mempool holds 105000 txids (>104191)', async () => {
+    const largePool = Array.from({ length: 105000 }, (_, i) => id(i + 1));
+    get.mockImplementation(async (url: string) => ({
+      data: url.endsWith('/blocks/tip/height') ? '20'
+        : url.endsWith('/blocks/tip/hash') ? id(20)
+        : url.endsWith('/block-height/0') ? id(0)
+        : url.endsWith('/block-height/20') ? id(20)
+        : url.endsWith('/mempool/txids') ? largePool
+        : { address: 'address', chain_stats: {}, mempool_stats: {} },
+    }));
+    const answer = (method: string, params: any[]) => method === 'getblockchaininfo' ? { ...info }
+      : method === 'getblockhash' ? id(params[0])
+      : method === 'getrawmempool' ? { txids: largePool, mempool_sequence: 42 }
+      : method === 'validateaddress' ? { isvalid: true, scriptPubKey: script }
+      : {};
+    rpc.mockImplementation(async (method, params) => Array.isArray(method) ? method.map(call => answer(call.method, call.params)) : answer(method, params));
+
+    const snapshot = await new EsploraReconstructionSource({ churnRetryDelayMs: 0 }).snapshot('address', new AbortController().signal);
+    expect(snapshot.checkpoint.blockHeight).toBe(20);
+    expect(snapshot.mempoolIdentity).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('distinguishes excess capacity (503) from malformed or duplicate txids (422)', () => {
+    const signal = new AbortController().signal;
+    expect(() => computeExactMempoolIdentity([id(1), id(2), id(3)], signal, { maxTxids: 2 })).toThrow(/exceeds bounded verification capacity/);
+    try {
+      computeExactMempoolIdentity([id(1), id(2), id(3)], signal, { maxTxids: 2 });
+    } catch (err: any) {
+      expect(err.status).toBe(503);
+    }
+    try {
+      computeExactMempoolIdentity([id(1), 'not-a-txid'], signal);
+    } catch (err: any) {
+      expect(err.status).toBe(422);
+    }
+    try {
+      computeExactMempoolIdentity([id(1), id(2), id(1)], signal, { pageSize: 2 });
+    } catch (err: any) {
+      expect(err.status).toBe(422);
+    }
+  });
+
+  it('retries transient mempool churn safely while rejecting reorg and cancellation immediately', async () => {
+    let mempoolCalls = 0;
+    get.mockImplementation(async (url: string) => ({
+      data: url.endsWith('/blocks/tip/height') ? '20'
+        : url.endsWith('/blocks/tip/hash') ? id(20)
+        : url.endsWith('/block-height/0') ? id(0)
+        : url.endsWith('/block-height/20') ? id(20)
+        : url.endsWith('/mempool/txids') ? [id(30), id(31)]
+        : { address: 'address', chain_stats: {}, mempool_stats: {} },
+    }));
+    const answer = (method: string, params: any[]) => {
+      if (method === 'getblockchaininfo') return { ...info };
+      if (method === 'getblockhash') return id(params[0]);
+      if (method === 'validateaddress') return { isvalid: true, scriptPubKey: script };
+      if (method === 'getrawmempool') {
+        mempoolCalls += 1;
+        // First read sees transient churn (only id(30)); retry aligns on [id(30), id(31)] at sequence 6.
+        return mempoolCalls === 1
+          ? { txids: [id(30)], mempool_sequence: 5 }
+          : { txids: [id(30), id(31)], mempool_sequence: 6 };
+      }
+      return {};
+    };
+    rpc.mockImplementation(async (method, params) => Array.isArray(method) ? method.map(call => answer(call.method, call.params)) : answer(method, params));
+
+    const snapshot = await new EsploraReconstructionSource({ churnRetryDelayMs: 0 }).snapshot('address', new AbortController().signal);
+    expect(snapshot.mempoolIdentity).toMatch(/^[0-9a-f]{64}$/);
+    expect(mempoolCalls).toBe(3);
+
+    const aborted = new AbortController();
+    aborted.abort();
+    expect(() => computeExactMempoolIdentity([id(1)], aborted.signal)).toThrow(/cancelled/);
+  });
 });

@@ -48,6 +48,9 @@ export interface DirectoryViewModel {
 /** How long the page waits for the registry before saying it could not load. */
 const REQUEST_TIMEOUT_MS = 20_000;
 
+/** Bound for the auxiliary live-source snapshot so a slow overlay probe never traps /protocols in skeleton state. */
+const SOURCE_TIMEOUT_MS = 4_000;
+
 /**
  * How often an open page re-reads the authority snapshot. The overlay probes
  * each authority every 15 to 60 seconds, so a minute keeps the page current
@@ -76,6 +79,7 @@ export class ProtocolDirectoryComponent implements OnInit {
   vm$: Observable<DirectoryViewModel>;
   skeletonRows = new Array(12);
   statusFilter: 'all' | 'readable' | 'unavailable' = 'all';
+  private failedLogos = new Set<string>();
   private retry$ = new BehaviorSubject<number>(0);
 
   constructor(
@@ -170,7 +174,7 @@ export class ProtocolDirectoryComponent implements OnInit {
   private sourceSnapshots(): Observable<SourcesResponse | null> {
     const read = (): Observable<SourcesResponse | null> => this.universeApiService.getSources$().pipe(
       take(1),
-      timeout({ first: REQUEST_TIMEOUT_MS }),
+      timeout({ first: SOURCE_TIMEOUT_MS }),
       catchError(() => of(null)),
     );
     if (!this.platformId || !isPlatformBrowser(this.platformId)) {
@@ -310,7 +314,14 @@ export class ProtocolDirectoryComponent implements OnInit {
   }
 
   logoFor(protocol: ExplorerProtocolDefinition): { readonly src: string; readonly tile: 'light' | 'dark' } | null {
+    if (this.failedLogos.has(protocol.id)) {
+      return null;
+    }
     return protocolLogo(protocol.id);
+  }
+
+  onLogoError(protocolId: string): void {
+    this.failedLogos.add(protocolId);
   }
 
   monogram(protocol: ExplorerProtocolDefinition): string {

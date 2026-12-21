@@ -71,9 +71,38 @@ const ROUTES = [
   ['zcash', '/zcash'],
 ];
 
-/** Answer every API call from the same table the matrix uses. */
+/** Answer every API and Hub call from the same table the matrix uses. */
 async function installFixtures(context) {
   const table = { ...fixtures, ...detailFixtures, ...addressFixtures, ...chainFixtures };
+  await context.route('**/hub/**', async (route) => {
+    const p = new URL(route.request().url()).pathname;
+    if (p.includes('/collection-cache/catalog/')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: { collections: [] } }),
+      });
+    }
+    if (p.includes('/collection-stats/floors') || p.includes('/runes/market') || p.includes('/alkanes/trade') || p.includes('/op20/indexer')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
+    }
+    if (p.includes('/market-items')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ items: [] }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: null }),
+    });
+  });
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     const body = table[path] ?? Object.entries(table).find(([k]) => path.startsWith(k))?.[1];
@@ -118,24 +147,55 @@ async function sweep(label, contextOptions) {
   for (const [id, path] of ROUTES) {
     const page = await context.newPage();
     await page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
-    // Let the router finish before anything is measured.
+    // Let the router, web fonts, and first paint finish before measuring.
     await page.waitForSelector('app-root', { timeout: 20000 }).catch(() => {});
+    await page.evaluate(async () => {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready.catch(() => {});
+      }
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }).catch(() => {});
     await page.waitForTimeout(1500);
 
     const report = await readStable(page, () => {
       const doc = document.documentElement;
+      const forced = window.matchMedia && window.matchMedia('(forced-colors: active)').matches;
+      const isPrint = window.matchMedia && window.matchMedia('print').matches;
       // A page whose own content scrolls sideways has failed reflow. A rounding
       // pixel is not a failure, so the tolerance is one.
       const overflow = doc.scrollWidth - doc.clientWidth;
+      const selectors = [];
       let painted = 0;
+      const describe = (el) => {
+        const tag = el.tagName.toLowerCase();
+        const id = el.id ? '#' + el.id : '';
+        const cls = typeof el.className === 'string' && el.className.trim()
+          ? '.' + el.className.trim().split(/\s+/).slice(0, 3).join('.')
+          : '';
+        return `${tag}${id}${cls}`;
+      };
       for (const el of document.querySelectorAll('a, button, h1, h2, h3, td, th, p, label')) {
         const rect = el.getBoundingClientRect();
         if (rect.width < 2 || rect.height < 2) continue;
         const style = getComputedStyle(el);
         if (style.visibility === 'hidden' || style.opacity === '0') continue;
-        if ((el.textContent || '').trim() && style.color === style.backgroundColor) painted++;
+        if (!(el.textContent || '').trim()) continue;
+        const fillColor = forced ? style.color : (style.webkitTextFillColor || style.color);
+        const clip = style.webkitBackgroundClip || style.backgroundClip || '';
+        const hasGradientClip =
+          !forced &&
+          !isPrint &&
+          clip === 'text' &&
+          typeof style.backgroundImage === 'string' &&
+          style.backgroundImage !== 'none';
+        const transparentFill = fillColor === 'rgba(0, 0, 0, 0)' || fillColor === 'transparent';
+        if (transparentFill && hasGradientClip) continue;
+        if (transparentFill || fillColor === style.backgroundColor) {
+          painted++;
+          selectors.push(`${describe(el)} (fill=${fillColor}, bg=${style.backgroundColor}, clip=${clip})`);
+        }
       }
-      return { overflow, painted, chars: (document.body.innerText || '').trim().length };
+      return { overflow, painted, selectors, chars: (document.body.innerText || '').trim().length };
     });
 
 
@@ -174,6 +234,11 @@ for (const f of findings) {
     `${String(f.painted).padStart(15)} ${String(f.chars).padStart(11)}` +
     (problems.length ? '   ' + problems.join(', ') : ''),
   );
+  if (f.selectors && f.selectors.length) {
+    for (const sel of f.selectors.slice(0, 10)) {
+      console.log(`  -> ${sel}`);
+    }
+  }
 }
 
 if (failures.length) {
