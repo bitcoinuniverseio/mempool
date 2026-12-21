@@ -1,8 +1,8 @@
 # Explorer | Repair every authority and prove what arrived
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-21T12:30:43Z
+STATUS: active
+OWNER: codex-ovh-explorer-20261221-1417
+UPDATED: 2026-12-21T14:19:49Z
 DONE: OVH reproduced blank Zcash and Dogecoin dashboards, isolated refresh starvation, verified source and transfer samples and reconciled #229. Read section 18 first.
 NEXT: Restore all protocol authorities, decouple dashboard panels, deliver six default sources plus this proposal, reconcile ownership and retain every earlier acceptance.
 BLOCKER: Partial histories, protocol recovery, RGB integrity, CI, governance, restore evidence and owner approvals.
