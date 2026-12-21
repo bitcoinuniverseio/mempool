@@ -5,6 +5,7 @@
  * One loopback listener that fronts the whole product:
  *
  *   /api/v1/art/*       ->  on-chain art decoded from our own node (art-service.mjs)
+ *   /api/v1/showcase/*  ->  Zcash and Dogecoin collections, tokens and art (chain-showcase.mjs)
  *   /api/v1/universe/*  ->  the protocol overlay
  *   /api/v1/chains      ->  the protocol overlay, which owns the chain domain
  *   /api/v1/bitcoin/*   ->  the protocol overlay
@@ -45,7 +46,8 @@ import tls from 'node:tls';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
-import { artRouteFor, createArtService } from './art-service.mjs';
+import { artRouteFor, createArtService, loadHidden } from './art-service.mjs';
+import { createDogeRpc, createElectrum, createShowcaseService, showcaseRouteFor } from './chain-showcase.mjs';
 import { rewriteShareMeta, shareMetaFor } from './share-meta.mjs';
 
 const HOST = process.env.UNIVERSE_GATEWAY_HOST || '127.0.0.1';
@@ -879,6 +881,42 @@ export const art = createArtService({
   snapshotFile: process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'art-recent.json') : null,
 });
 
+/**
+ * Zcash and Dogecoin showcases (see chain-showcase.mjs). Dogecoin art is read
+ * from our own ElectrumX; without one configured, Doginals show no artwork
+ * rather than a third party's copy.
+ */
+const ART_HIDDEN_FILE = process.env.UNIVERSE_ART_HIDDEN_FILE || '/etc/universe-explorer/art-hidden.txt';
+let showcaseHidden = loadHidden(ART_HIDDEN_FILE);
+setInterval(() => { showcaseHidden = loadHidden(ART_HIDDEN_FILE); }, 60_000).unref();
+const DOGE_ELECTRUM = process.env.UNIVERSE_GATEWAY_DOGE_ELECTRUM || 'tcp://127.0.0.1:50021';
+// The node's loopback RPC bridge, for reading whole blocks when a piece chain
+// runs through an address too busy for ElectrumX to list. Its client login
+// arrives as a systemd credential, so it is never in the environment or a log.
+function dogeRpcAuth() {
+  const dir = process.env.CREDENTIALS_DIRECTORY;
+  if (!dir) return null;
+  try {
+    const value = readFileSync(join(dir.split(':')[0], 'doge-rpc.auth'), 'utf8').trim();
+    return /^[^:\s]+:\S+$/.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+const DOGE_RPC_AUTH = dogeRpcAuth();
+export const showcase = createShowcaseService({
+  zcashIndexer: process.env.UNIVERSE_GATEWAY_ZCASH_INDEXER || 'http://127.0.0.1:8790/zcash-metaprotocols/',
+  electrum: DOGE_ELECTRUM === 'off' ? null : (() => {
+    const target = new URL(DOGE_ELECTRUM);
+    return createElectrum({ host: target.hostname, port: Number(target.port) });
+  })(),
+  dogeRpc: DOGE_RPC_AUTH
+    ? createDogeRpc({ url: process.env.UNIVERSE_GATEWAY_DOGE_RPC || 'http://127.0.0.1:22566/', auth: DOGE_RPC_AUTH })
+    : null,
+  stateDir: process.env.STATE_DIRECTORY ? process.env.STATE_DIRECTORY.split(':')[0] : null,
+  isHidden: (id) => showcaseHidden.has(String(id).toLowerCase()),
+});
+
 function warmNewestBlock() {
   let lastTip = null;
   const tick = async () => {
@@ -1618,6 +1656,17 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  const showcaseRoute = showcaseRouteFor(pathname);
+  if (showcaseRoute) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405, withSecurityHeaders({ allow: 'GET, HEAD', 'cache-control': 'no-store' }, false));
+      response.end();
+      return;
+    }
+    showcase.serve(request, response, showcaseRoute);
+    return;
+  }
+
   const route = routeFor(pathname, request.url,
     request.method === 'GET' && (request.headers.accept || '').includes('text/html'));
   if (route) {
@@ -1931,5 +1980,6 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   // Opt out with UNIVERSE_GATEWAY_WARM_TIP=0, e.g. in tests that count upstream calls.
   if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
+  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_SHOWCASE !== '0') showcase.warm();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
 }

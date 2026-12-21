@@ -1,0 +1,140 @@
+// Styles the Zcash and Dogecoin showcase adds on top of Bitcoin's
+// (universe-showcase.component.scss, loaded first).
+
+.chain-core {
+  background: #0b0712;
+  overflow: hidden;
+
+  img {
+    border-radius: 50%;
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+}
+
+.cs-card-wrap { min-width: 0; }
+
+.cs-progress {
+  background: var(--u-surface-sunken);
+  border-radius: var(--u-radius-pill);
+  display: block;
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+
+  i { background: var(--stage-accent); display: block; height: 100%; }
+}
+
+.cs-source, .cs-note {
+  color: var(--u-text-muted);
+  font-size: var(--u-text-sm);
+  margin: var(--u-space-1) 0 0;
+
+  a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+}
+
+.cs-note { margin: calc(var(--u-space-2) * -1) 0 var(--u-space-3); }
+
+.cs-live {
+  animation: cs-pulse 2s ease-in-out infinite;
+  background: var(--u-state-proven);
+  border-radius: 50%;
+  display: inline-block;
+  height: 8px;
+  margin-left: 10px;
+  width: 8px;
+}
+
+@keyframes cs-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.cs-art-grid {
+  display: grid;
+  gap: var(--u-space-2);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @media (min-width: 640px) { gap: var(--u-space-3); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (min-width: 992px) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  @media (min-width: 1280px) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+
+.cs-art {
+  aspect-ratio: 1;
+  background: var(--u-surface-sunken);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--u-border);
+  color: #fff;
+  display: block;
+  overflow: hidden;
+  position: relative;
+  text-decoration: none;
+  transition: transform var(--u-duration-fast) ease, box-shadow var(--u-duration-fast) ease;
+
+  &:hover, &:focus-visible {
+    box-shadow: 0 0 0 2px var(--stage-accent), var(--u-shadow-md);
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible { outline: none; }
+}
+
+.cs-art-cap {
+  align-items: flex-end;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
+  bottom: 0;
+  display: flex;
+  font-size: 12px;
+  gap: 6px;
+  justify-content: space-between;
+  left: 0;
+  opacity: 0;
+  padding: 18px 8px 6px;
+  position: absolute;
+  right: 0;
+  transition: opacity var(--u-duration-fast) ease;
+}
+
+.cs-art:hover .cs-art-cap, .cs-art:focus-visible .cs-art-cap { opacity: 1; }
+
+// Touch screens have no hover: the caption stays.
+@media (hover: none) { .cs-art-cap { opacity: 1; } }
+
+.cs-art-name {
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-art-price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cs-letter {
+  align-items: center;
+  color: var(--u-text-primary);
+  display: flex;
+  font-size: 1.6rem;
+  font-weight: 850;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-live { animation: none; }
+  .cs-art { transition: none; }
+  .cs-art:hover { transform: none; }
+}

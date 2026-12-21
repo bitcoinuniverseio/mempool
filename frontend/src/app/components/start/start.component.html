@@ -1,8 +1,6 @@
 <app-indexing-progress *ngIf="showLoadingIndicator"></app-indexing-progress>
 
-<app-universe-showcase *ngIf="showHero"></app-universe-showcase>
-
-<app-home-hero *ngIf="showHero" [compact]="true"></app-home-hero>
+<app-universe-showcase *ngIf="showHero" part="stage"></app-universe-showcase>
 
 <ng-container *ngIf="specialEvent">
   <div class="pyro">
@@ -61,5 +59,9 @@
   <img *ngIf="!stateService.isLiquid()" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="pixel" style="visibility: hidden; position: absolute;" onload="(() => { const b = document.getElementById('blockchain-container'); const d = document.getElementById('divider'); if (b && d) { b.scrollLeft = d.getBoundingClientRect().x - (window.innerWidth * (window.innerWidth >= 768 ? 0.5 : 0.95)); }})()">
   <img *ngIf="stateService.isLiquid()" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="pixel" style="visibility: hidden; position: absolute;" onload="(() => { const b = document.getElementById('blockchain-container'); const d = document.getElementById('divider'); if (b && d) { b.scrollLeft = d.getBoundingClientRect().x - (window.innerWidth >= 768 ? 420 : (window.innerWidth * 0.5)); }})()">
 </ng-container>
+
+<app-universe-showcase *ngIf="showHero" part="sections"></app-universe-showcase>
+
+<app-home-hero *ngIf="showHero" [compact]="true"></app-home-hero>
 
 <router-outlet></router-outlet>
