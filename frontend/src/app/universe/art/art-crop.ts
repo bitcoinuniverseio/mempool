@@ -8,7 +8,8 @@
  */
 export type SubjectCrop =
   | { readonly kind: 'empty' }
-  | { readonly kind: 'crop'; readonly url: string };
+  | { readonly kind: 'crop'; readonly url: string; readonly light: boolean }
+  | { readonly kind: 'keep'; readonly light: boolean };
 
 /** Images larger than this are finished pieces; leave them alone. */
 const MAX_SIDE = 512;
@@ -38,10 +39,14 @@ export function cropToSubject(img: HTMLImageElement | null | undefined): Subject
   }
 
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  let luma = 0, opaque = 0;
   for (let y = 0; y < h; y++) {
     const row = y * w * 4;
     for (let x = 0; x < w; x++) {
-      if (data[row + x * 4 + 3] > ALPHA) {
+      const i = row + x * 4;
+      if (data[i + 3] > ALPHA) {
+        luma += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+        opaque++;
         if (x < x0) { x0 = x; }
         if (x > x1) { x1 = x; }
         if (y < y0) { y0 = y; }
@@ -54,7 +59,9 @@ export function cropToSubject(img: HTMLImageElement | null | undefined): Subject
   const bw = x1 - x0 + 1;
   const bh = y1 - y0 + 1;
   if (bw * bh < 4) { return { kind: 'empty' }; }
-  if (bw * bh >= w * h * FILL) { return null; }
+  // A mostly light subject needs a dark backdrop to be seen, and the reverse.
+  const light = luma / opaque > 170;
+  if (bw * bh >= w * h * FILL) { return { kind: 'keep', light }; }
 
   const side = Math.ceil(Math.max(bw, bh) * 1.16);
   try {
@@ -65,7 +72,7 @@ export function cropToSubject(img: HTMLImageElement | null | undefined): Subject
     if (!ctx) { return null; }
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, x0, y0, bw, bh, Math.floor((side - bw) / 2), Math.floor((side - bh) / 2), bw, bh);
-    return { kind: 'crop', url: out.toDataURL('image/png') };
+    return { kind: 'crop', url: out.toDataURL('image/png'), light };
   } catch {
     return null;
   }

@@ -188,7 +188,7 @@
       </div>
       <div class="banner-inner hero-grid">
 
-        <figure class="stage" [class.pixel]="pixelArt" [class.has-art]="!!art" [class.has-text]="page.onchain?.preview?.kind === 'text'">
+        <figure class="stage" [class.pixel]="pixelArt" [class.has-art]="!!art && !lightArt" [class.has-text]="page.onchain?.preview?.kind === 'text'">
           <img *ngIf="art; else noArt" [src]="stageCrop?.for === art ? stageCrop.url : art"
                [alt]="page.v ? 'Inscription ' + page.v.numberAtomic : 'Inscription artwork'"
                class="stage-img" decoding="async"

@@ -102,6 +102,7 @@ export class InscriptionComponent implements OnInit, OnDestroy {
   pixelArt = false;
   /** Zoomed copy of a trait layer, for the art it was made from. */
   stageCrop: { readonly for: string; readonly url: string } | null = null;
+  lightArt = false;
   private trailCache: { key: string; steps: TrailStep[] } | null = null;
   /** Inert preview decoded from the reveal transaction, keyed by inscription id. */
   onchain: OnchainEntry | null = null;
@@ -443,6 +444,8 @@ export class InscriptionComponent implements OnInit, OnDestroy {
     // A trait layer is zoomed to its subject so the stage is not an empty canvas.
     const crop = source ? cropToSubject(img) : null;
     this.stageCrop = crop?.kind === 'crop' && source ? { for: source, url: crop.url } : null;
+    // Light art (white on transparent) sits on the dark canvas; everything else on the light one.
+    this.lightArt = !!crop && crop.kind !== 'empty' && crop.light;
     if (this.stageCrop) { this.pixelArt = true; }
     this.cdr?.markForCheck();
   }
