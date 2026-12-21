@@ -2225,6 +2225,15 @@ h2.anchor {
   .bitcoin-block.blink-bg {
     border: 3px solid Highlight;
   }
+
+  // Gradient headings paint their letters with the background. A forced
+  // palette drops that background, so the letters take the text colour back.
+  // Important because the component rules that set the fill are more specific.
+  .stage-copy h1,
+  .hero-accent,
+  .cd-hero-text h1 em {
+    -webkit-text-fill-color: currentColor !important;
+  }
 }
 
 /* Facts as tiles on phones (design baseline): label above value in a

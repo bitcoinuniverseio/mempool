@@ -30,7 +30,7 @@
   </div>
 
   <ng-container *ngIf="state === 'ready' && summary">
-    <ul class="aw-stats" aria-label="Activity">
+    <ul class="aw-stats" aria-label="Activity" tabindex="0">
       <li class="stat" *ngFor="let s of stats; trackBy: trackKey">
         <img *ngIf="s.logo" [src]="s.logo.src" [ngClass]="'u-logo-tile-' + s.logo.tile" alt="" width="22" height="22" loading="lazy">
         <span *ngIf="!s.logo" class="glyph" aria-hidden="true">{{ s.glyph }}</span>
@@ -45,9 +45,9 @@
          [class.hero]="i === 0 && !compact"
          [class.ready]="loaded.has(img.id)"
          [attr.aria-label]="'Inscription ' + img.id.slice(0, 8) + (img.height ? ', block ' + img.height : '')">
-        <img [src]="src(img.id)" alt="" [class.pixel]="pixel(img)"
+        <img [src]="crops.get(img.id) || src(img.id)" alt="" [class.pixel]="pixel(img) || crops.has(img.id)"
              [attr.loading]="i < 8 ? 'eager' : 'lazy'" decoding="async"
-             (load)="onLoad(img.id)" (error)="onError(img.id)">
+             (load)="onLoad(img.id, $event)" (error)="onError(img.id)">
       </a>
     </div>
     <div class="aw-more" *ngIf="moreCount > 0">
@@ -57,43 +57,47 @@
     <div class="aw-rows" *ngIf="!compact || summary.etchings.length">
       <div class="aw-row" *ngIf="summary.etchings.length">
         <h3><img [src]="logos.runes.src" [ngClass]="'u-logo-tile-' + logos.runes.tile" alt="" width="18" height="18">New runes</h3>
-        <div class="pill-rail" role="list">
-          <a class="pill etch" role="listitem" *ngFor="let e of summary.etchings; trackBy: trackTx" [routerLink]="['/tx', e.txid]">
-            <span class="sym" aria-hidden="true">{{ e.symbol || '◆' }}</span>
-            <span class="name">{{ e.name }}</span>
+        <div class="coin-rail" role="list">
+          <a class="coin" role="listitem" *ngFor="let e of summary.etchings; trackBy: trackTx" [routerLink]="['/tx', e.txid]" [attr.title]="e.name">
+            <span class="face" [style.--h]="hue(e.name)" aria-hidden="true"><span class="glyph">{{ e.symbol || initial(e.name) }}</span><i class="new">New</i></span>
+            <span class="coin-name">{{ e.name }}</span>
           </a>
         </div>
       </div>
 
       <div class="aw-row" *ngIf="!compact && mints.length">
         <h3><img [src]="logos.runes.src" [ngClass]="'u-logo-tile-' + logos.runes.tile" alt="" width="18" height="18">Most minted</h3>
-        <div class="pill-rail" role="list">
-          <a class="pill" role="listitem" *ngFor="let m of mints; trackBy: trackId" [routerLink]="['/rune', m.id]">
-            <span class="sym" aria-hidden="true">{{ m.symbol || '◆' }}</span>
-            <span class="name">{{ m.name }}</span>
-            <span class="n">{{ count(m.count) }}</span>
+        <div class="coin-rail" role="list">
+          <a class="coin" role="listitem" *ngFor="let m of mints; let i = index; trackBy: trackId" [routerLink]="['/rune', m.id]" [attr.title]="m.name">
+            <span class="face" [style.--h]="hue(m.name)" aria-hidden="true"><span class="glyph">{{ m.symbol || initial(m.name) }}</span><i class="rank">{{ i + 1 }}</i></span>
+            <span class="coin-name">{{ m.name }}</span>
+            <span class="coin-n">{{ count(m.count) }} mints</span>
           </a>
         </div>
       </div>
 
       <div class="aw-row" *ngIf="!compact && summary.tokens.length">
         <h3><img [src]="logos.brc20.src" [ngClass]="'u-logo-tile-' + logos.brc20.tile" alt="" width="18" height="18">Token moves</h3>
-        <div class="pill-rail" role="list">
-          <a class="pill" role="listitem" *ngFor="let t of summary.tokens; trackBy: trackId" [routerLink]="['/inscription', t.id]">
-            <img [src]="(t.protocol === 'tap' ? logos.tap : logos.brc20).src" [ngClass]="'u-logo-tile-' + (t.protocol === 'tap' ? logos.tap : logos.brc20).tile" alt="" width="16" height="16">
-            <span class="name tick">{{ t.tick }}</span>
-            <span class="op" *ngIf="t.op !== 'transfer'">{{ t.op }}</span>
-            <span class="n">{{ count(t.count) }}</span>
+        <div class="coin-rail" role="list">
+          <a class="coin" role="listitem" *ngFor="let t of summary.tokens; trackBy: trackId" [routerLink]="['/inscription', t.id]" [attr.title]="t.tick">
+            <span class="face tick-face" [style.--h]="hue(t.tick)" aria-hidden="true">
+              <span class="glyph">{{ initial(t.tick) }}</span>
+              <img class="proto-mark" [src]="(t.protocol === 'tap' ? logos.tap : logos.brc20).src" [ngClass]="'u-logo-tile-' + (t.protocol === 'tap' ? logos.tap : logos.brc20).tile" alt="" width="20" height="20">
+            </span>
+            <span class="coin-name tick">{{ t.tick }}</span>
+            <span class="coin-n">{{ t.op !== 'transfer' ? (t.op | titlecase) + ' · ' : '' }}{{ count(t.count) }}</span>
           </a>
         </div>
       </div>
 
       <div class="aw-row" *ngIf="!compact && labels.length">
         <h3><img [src]="logos.bitmap.src" [ngClass]="'u-logo-tile-' + logos.bitmap.tile" alt="" width="18" height="18">Bitmap and names</h3>
-        <div class="pill-rail" role="list">
-          <a class="pill" role="listitem" *ngFor="let l of labels; trackBy: trackId" [routerLink]="['/inscription', l.id]">
-            <img [src]="(l.protocol === 'bitmap' ? logos.bitmap : logos.names).src" [ngClass]="'u-logo-tile-' + (l.protocol === 'bitmap' ? logos.bitmap : logos.names).tile" alt="" width="16" height="16">
-            <span class="name">{{ l.label }}</span>
+        <div class="coin-rail" role="list">
+          <a class="coin" role="listitem" *ngFor="let l of labels; trackBy: trackId" [routerLink]="['/inscription', l.id]" [attr.title]="l.label">
+            <span class="face logo-face" aria-hidden="true">
+              <img [src]="(l.protocol === 'bitmap' ? logos.bitmap : logos.names).src" [class.pixel]="l.protocol === 'bitmap'" alt="" width="52" height="52">
+            </span>
+            <span class="coin-name">{{ l.label }}</span>
           </a>
         </div>
       </div>

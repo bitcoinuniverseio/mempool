@@ -1132,7 +1132,46 @@ export const chainFixtures = {
       blockEvent('zcash', 'zerdinals', 'output-position', 'present-at-output', ZEC_INSCRIPTION_TXID, 5, { protocolId: 'zerdinals', assetId: `${ZEC_INSCRIPTION_TXID}i0`, assetKind: 'inscription' }, null, [], [`${ZEC_INSCRIPTION_TXID}:0`], 't1Yidqtcf4FeDzbZi4EBZkn84HyS9sypqWU', null, 'index-zcash-metaprotocols'),
     ],
   }),
+  ...artFixtures(),
 };
+
+/**
+ * The on-chain art the home, block, transaction and pulse pages read from the
+ * gateway's `/api/v1/art` routes. Without these the matrix failed closed on
+ * every page that shows art. Thumbnails are small real PNGs, so the art tiles
+ * are measured with an image in them rather than an empty frame.
+ */
+function artFixtures() {
+  const txid = '9f4a1c7e5b2d8036a1f4c9e7b3d5081a2c6e4f9b7d3a1c58e26f0b4d9a7c3e15';
+  const blockHash = '00000000000000000002a7c4c1e8b7d3f9a5c2e6b0d4f8a1c5e9b3d7f1a5c9e3';
+  const colours = [[0xf7, 0x93, 0x1a], [0x6d, 0x3a, 0xe0], [0x1f, 0xa8, 0x7a], [0xe0, 0x3a, 0x6d]];
+  const images = colours.map((_, i) => ({ id: `${txid}i${i}`, type: 'image/png', size: 2_048 + i * 512, height: 887_412 }));
+  const summary = {
+    counts: { inscriptions: 9, images: images.length, runes: 2, brc20: 1, tap: 0, bitmap: 1, names: 1, text: 1, html: 0, other: 0 },
+    images,
+    etchings: [{ txid, name: 'UNIVERSE•SAMPLE•RUNE', symbol: 'U', height: 887_412 }],
+    tokens: [{ protocol: 'brc20', tick: 'ordi', op: 'transfer', count: 3, id: `${txid}i5` }],
+    mints: [{ id: '840000:3', count: 12 }],
+    labels: [{ id: `${txid}i6`, protocol: 'bitmap', label: '887412.bitmap', height: 887_412 }],
+    height: 887_412,
+    hash: blockHash,
+    txCount: 3_104,
+    blocks: [{ hash: blockHash, height: 887_412, txCount: 3_104, images: images.length }],
+  };
+  const entries = {
+    '/api/v1/art/recent': summary,
+    [`/api/v1/art/block/${blockHash}`]: summary,
+    [`/api/v1/art/tx/${txid}`]: {
+      txid,
+      inscriptions: [{ id: `${txid}i0`, type: 'image/png', kind: 'image', size: 2_048 }],
+      rune: { kind: 'etch', name: 'UNIVERSE•SAMPLE•RUNE', symbol: 'U', id: '887412:1' },
+    },
+  };
+  images.forEach((image, i) => {
+    entries[`/api/v1/art/content/${image.id}`] = { __entry: true, status: 200, contentType: 'image/png', response: solidPng(32, colours[i]) };
+  });
+  return entries;
+}
 
 // The dashboard aggregate carries the same buckets the bucket route serves,
 // assigned after the table exists so there is one source for both spellings.

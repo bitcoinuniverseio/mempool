@@ -30,7 +30,7 @@ describe('actual reconstruction template version and source disclosure', () => {
     expect(text).toContain('Retained transaction proofs: none');expect(text).toContain('Retained fallback metadata: 512 bytes');
     expect(text).toContain('Global state accounting: 512 / 524288 bytes');expect(text).not.toContain('Bounded proof cache');
     expect(text).toContain('Latest observed shared tip: 325621 /');expect(text).not.toContain('\uFFFD');
-    expect(text).toContain('No eligible output list or complete balance');expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    expect(text).toContain('No eligible output list or complete balance');expect(text).not.toContain('{{');expect(text).toContain('coin list straight from the chain');expect(fixture.nativeElement.querySelector('table')).toBeNull();
     expect(fixture.nativeElement.querySelector('option[value=v4]')).not.toBeNull();
   });
   it('distinguishes actual irrelevant-proof retention from global observation and byte accounting',()=>{

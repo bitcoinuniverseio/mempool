@@ -37,7 +37,10 @@
       </div>
       <dl class="address-hero-facts">
         <div><dt i18n="address.transactions">Transactions</dt><dd>{{ (chainStats.tx_count + mempoolStats.tx_count) | number }}</dd></div>
-        <div><dt i18n="address.type">Type</dt><dd><span class="badge badge-primary"><app-address-type [address]="addressTypeInfo"></app-address-type></span></dd></div>
+        <div><dt i18n="address.type">Type</dt><dd><span class="badge badge-primary"><app-address-type [address]="addressTypeInfo"></app-address-type></span>
+          <button *ngIf="showTaprootPsbtButton() && address.electrum && network !== 'liquid' && network !== 'liquidtestnet'" type="button" class="btn btn-sm taproot-psbt-btn" (click)="taprootPsbtExpanded = !taprootPsbtExpanded" [attr.aria-expanded]="taprootPsbtExpanded" i18n-ngbTooltip="address.taproot-psbt-add-unpublished-spend-paths" ngbTooltip="Add unpublished spending paths" aria-label="Add unpublished spending paths">
+            <fa-icon [icon]="['fas', 'code-fork']" [fixedWidth]="true"></fa-icon>
+          </button></dd></div>
         <div *ngIf="chainStats.funded_txo_sum && chainStats.spent_txo_count"><dt i18n="address.received">Received</dt><dd><app-amount [satoshis]="chainStats.funded_txo_sum" [noFiat]="true" digitsInfo="1.0-4"></app-amount></dd></div>
       </dl>
       <ul class="address-insights" *ngIf="insights.length" aria-label="At a glance" i18n-aria-label="address.insights">
@@ -61,7 +64,7 @@
       </a>
       </div>
     </section>
-    <div class="box" *ngIf="chainStats.funded_txo_sum === undefined || !address.electrum || showTaprootPsbtButton() || network === 'liquid' || network === 'liquidtestnet'">
+    <div class="box" *ngIf="chainStats.funded_txo_sum === undefined || !address.electrum || network === 'liquid' || network === 'liquidtestnet'">
 
       <div class="row">
         @if (isMobile) {

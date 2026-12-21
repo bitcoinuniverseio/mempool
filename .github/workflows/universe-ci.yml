@@ -312,7 +312,14 @@ jobs:
     # sharded, because it stopped fitting: 71 minutes of a 100 minute cap on
     # its own, and on develop it reached the cap and the required check died as
     # a timeout. Budget here is for the work that is left, with room to grow.
-    timeout-minutes: 90
+    #
+    # The route pass grew to two hundred and forty-four routes at two widths.
+    # Run 50762603836 spent 35 minutes building and gating, then was cancelled
+    # at the 90 minute cap 55 minutes into the route pass with every gate
+    # before it green. No run had finished it since 2026-12-20. The pass stays
+    # in one process for the timing reason given at that step, so the cap
+    # moves instead.
+    timeout-minutes: 150
     steps:
       - name: Provide universe host tools
         uses: bitcoinuniverseio/universe-ci-actions/universe-host-tools@49c5ceb7e97bd33b567513b3135e0eb5525d89e5
@@ -465,13 +472,25 @@ jobs:
       - name: Seal the one frontend build
         run: node scripts/universe/frontend-ci-artifact.mjs seal
 
+      # Kept on the runner host, not in Actions artifact storage. The free-plan
+      # quota is full ("Artifact storage quota has been hit. Unable to upload
+      # any new artifacts", run 50752740860), so the upload failed every run
+      # and no browser job ever got a build. Every runner this workflow uses
+      # sits on one host, which keeps a shared store for exactly this:
+      # /opt/actions-runner/_local-artifacts/<owner>/<repo>/<run>/<name>, kept
+      # seven days. The seal above still proves every byte the shards read.
       - name: Keep the build for all browser jobs
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: universe-frontend-${{ github.sha }}
-          path: frontend/dist
-          if-no-files-found: error
-          retention-days: 1
+        env:
+          STORE: /opt/actions-runner/_local-artifacts/${{ github.repository }}/${{ github.run_id }}/universe-frontend-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -f frontend/dist/universe-ci-artifact.json
+          rm -rf "$STORE.partial"
+          mkdir -p "$STORE.partial"
+          cp -a frontend/dist/. "$STORE.partial/"
+          rm -rf "$STORE"
+          mv "$STORE.partial" "$STORE"
+          du -sh "$STORE"
 
       # Kept when there is something to look at, which is when a gate failed.
       #
@@ -561,10 +580,15 @@ jobs:
           node-version: '24.19.0'
 
       - name: Take the exact frontend artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: universe-frontend-${{ github.sha }}
-          path: frontend/dist
+        env:
+          STORE: /opt/actions-runner/_local-artifacts/${{ github.repository }}/${{ github.run_id }}/universe-frontend-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -f "$STORE/universe-ci-artifact.json" \
+            || { echo "the frontend job left no build at $STORE"; exit 1; }
+          rm -rf frontend/dist
+          mkdir -p frontend/dist
+          cp -a "$STORE/." frontend/dist/
 
       - name: Verify source and all downloaded bytes
         run: node scripts/universe/frontend-ci-artifact.mjs verify
@@ -699,10 +723,15 @@ jobs:
           node-version: '24.19.0'
 
       - name: Take the exact frontend artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: universe-frontend-${{ github.sha }}
-          path: frontend/dist
+        env:
+          STORE: /opt/actions-runner/_local-artifacts/${{ github.repository }}/${{ github.run_id }}/universe-frontend-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -f "$STORE/universe-ci-artifact.json" \
+            || { echo "the frontend job left no build at $STORE"; exit 1; }
+          rm -rf frontend/dist
+          mkdir -p frontend/dist
+          cp -a "$STORE/." frontend/dist/
 
       - name: Verify source and all downloaded bytes
         run: node scripts/universe/frontend-ci-artifact.mjs verify
@@ -844,6 +873,9 @@ jobs:
       # reports the context as closed. Four gigabytes because the route pass
       # below runs three engines at once.
       options: --shm-size=4gb --ipc=host
+      # The frontend build arrives through the host's local artifact store.
+      volumes:
+        - /opt/actions-runner/_local-artifacts:/opt/actions-runner/_local-artifacts
     timeout-minutes: 90
     defaults:
       run:
@@ -858,10 +890,15 @@ jobs:
           node-version: '24.19.0'
 
       - name: Take the exact frontend artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: universe-frontend-${{ github.sha }}
-          path: frontend/dist
+        env:
+          STORE: /opt/actions-runner/_local-artifacts/${{ github.repository }}/${{ github.run_id }}/universe-frontend-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -f "$STORE/universe-ci-artifact.json" \
+            || { echo "the frontend job left no build at $STORE"; exit 1; }
+          rm -rf frontend/dist
+          mkdir -p frontend/dist
+          cp -a "$STORE/." frontend/dist/
 
       - name: Verify source and all downloaded bytes
         run: node scripts/universe/frontend-ci-artifact.mjs verify

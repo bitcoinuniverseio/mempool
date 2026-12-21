@@ -56,7 +56,11 @@
     background: linear-gradient(100deg, #fff 30%, #f5c27a 70%, #f7931a);
     -webkit-background-clip: text;
     background-clip: text;
-    color: transparent;
+    // A real colour under the gradient: forced colours, reader modes and the
+    // 200 percent zoom check all see white text, not text the colour of its
+    // own background.
+    color: #fff;
+    -webkit-text-fill-color: transparent;
     font-size: clamp(2.1rem, 1.4rem + 3.4vw, 4rem);
     font-weight: 850;
     letter-spacing: -0.035em;
@@ -209,6 +213,10 @@
 .sat-logo.tile-light .sat-body { background: #fff; }
 
 .sat-art .sat-body {
+  // While art loads on the dark stage: a glass sheen, not light blocks.
+  --u-skeleton: rgba(255, 255, 255, 0.07);
+  --u-skeleton-sheen: rgba(255, 255, 255, 0.16);
+  --u-surface-sunken: #17121f;
   border-radius: 18px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
   height: var(--sat-out);

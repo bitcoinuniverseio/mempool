@@ -232,6 +232,9 @@ export const detailFixtures = {
   [`/api/tx/${TXID_A}`]: buildTransaction(),
   [`/api/tx/${TXID_A}/status`]: { confirmed: true, block_height: 887_412, block_hash: BLOCK_HASH, block_time: 1_772_100_000 },
   [`/api/tx/${TXID_A}/outspends`]: [{ spent: false }, { spent: false }],
+  // The pulse feed opens the replaced and mined transactions it lists.
+  [`/api/tx/${TXID_B}`]: { ...buildTransaction(), txid: TXID_B },
+  [`/api/tx/${TXID_C}`]: { ...buildTransaction(), txid: TXID_C },
   [`/api/v1/tx/${TXID_A}/rbf`]: { replacements: null, replaces: [] },
   [`/api/v1/tx/${TXID_A}/cached`]: null,
   [`/api/block/${BLOCK_HASH}`]: fixtures['/api/v1/blocks'][0],
