@@ -64,7 +64,8 @@
   background: linear-gradient(100deg, var(--u-brand-accent), var(--u-lavender));
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+  color: var(--u-brand-accent);
+  -webkit-text-fill-color: transparent;
 }
 
 .hero-lede {

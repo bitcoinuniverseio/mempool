@@ -456,7 +456,8 @@
     background: var(--u-gradient-brand);
     -webkit-background-clip: text;
     background-clip: text;
-    color: transparent;
+    color: var(--u-brand);
+    -webkit-text-fill-color: transparent;
     font-style: normal;
   }
 }

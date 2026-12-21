@@ -6,6 +6,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
 import { txLeadOf } from '@app/universe/tx-explainer/tx-explainer.component';
 import { NamedMint, OnchainArtService, TxArt, TxInscription, artContentUrl, shortRuneName } from './onchain-art.service';
+import { cropToSubject } from './art-crop';
 
 const PROTOCOL_NAMES: Readonly<Record<string, string>> = {
   brc20: 'BRC-20', tap: 'TAP', bitmap: 'Bitmap', names: 'Name',
@@ -46,6 +47,7 @@ export class TxArtComponent implements OnChanges, OnDestroy {
   art: TxArt | null = null;
   mint: NamedMint | null = null;
   failed = new Set<string>();
+  crops = new Map<string, string>();
   private frames = new Map<string, SafeResourceUrl>();
   private sub?: Subscription;
   private readKey = '';
@@ -61,6 +63,7 @@ export class TxArtComponent implements OnChanges, OnDestroy {
     this.art = null;
     this.mint = null;
     this.failed.clear();
+    this.crops.clear();
     // Deferred: the page reads this in the same check that ran ngOnChanges.
     if (hadArt) {void Promise.resolve().then(() => this.loaded.emit(null));}
     if (!this.txid || !this.service.available) {return;}
@@ -139,6 +142,16 @@ export class TxArtComponent implements OnChanges, OnDestroy {
   onError(id: string): void {
     this.failed.add(id);
     this.cd.markForCheck();
+  }
+
+  /** Trait layers are zoomed to their subject so the tile is not an empty square. */
+  onLoad(id: string, event: Event): void {
+    if (this.crops.has(id)) { return; }
+    const crop = cropToSubject(event.target as HTMLImageElement | null);
+    if (crop?.kind === 'crop') {
+      this.crops.set(id, crop.url);
+      this.cd.markForCheck();
+    }
   }
 
   size(bytes: number): string {

@@ -103,7 +103,7 @@
         <span class="event-protocols">
           <a *ngFor="let protocolId of event.protocolIds"
              class="protocol-tag"
-             [routerLink]="['/protocols' | relativeUrl, protocolId]"><img *ngIf="logo(protocolId) as l" [ngClass]="'u-logo-tile-' + l.tile" [src]="l.src" width="16" height="16" alt="" decoding="async">{{ vm.names.get(protocolId) || protocolId }}</a>
+             [routerLink]="['/protocols' | relativeUrl, protocolId]"><img *ngIf="logo(protocolId) as l" [ngClass]="'u-logo-tile-' + l.tile" [src]="l.src" width="26" height="26" alt="" decoding="async">{{ vm.names.get(protocolId) || protocolId }}</a>
         </span>
         <span class="event-meta">
           <span class="event-action" *ngIf="actionSummary(event) as said">{{ said }}</span>
