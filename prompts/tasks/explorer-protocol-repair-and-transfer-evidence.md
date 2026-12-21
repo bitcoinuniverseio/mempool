@@ -1,8 +1,8 @@
 # Explorer | Repair every authority and prove what arrived
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-21T07:49:24Z
+STATUS: active
+OWNER: codex-ovh-explorer-20261221-0925
+UPDATED: 2026-12-21T09:25:50Z
 DONE: Codex pushed and verified 3b15d1449 on 207. Recon0729 in section 16.1 records the fee counterexample, live probes, recovery tests and sibling dependencies.
 NEXT: Bind parent amounts to verified bytes, finish the six delivery paths and all dependent issues, 47+ surfaces, 59 QA cases and cross-product tests.
 BLOCKER: False fee, partial evidence, protected checks, recovery, capacity and approvals.
