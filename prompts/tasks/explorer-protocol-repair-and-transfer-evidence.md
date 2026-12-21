@@ -1,8 +1,8 @@
 # Explorer | Repair every authority and prove what arrived
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-21T07:08:30Z
+STATUS: active
+OWNER: codex-mac48-explorer-r12-0738
+UPDATED: 2026-12-21T07:38:51Z
 DONE: Codex pushed and verified Explorer 1fa224f1d, backend 03aef295 and Doge TAP ee0d651. Fresh21 in section 16.1 records live regressions and local checks.
 NEXT: Reconcile both 207 conflicts with develop, fix unknown fees and transfer proof, and deliver all six paths, 47+ surfaces, 59 QA cases and sibling dependencies.
 BLOCKER: Incomplete evidence, protected checks, restore, capacity and release approvals.
