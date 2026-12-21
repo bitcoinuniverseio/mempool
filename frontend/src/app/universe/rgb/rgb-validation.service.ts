@@ -22,6 +22,13 @@ export interface RgbEngineManifest {
   files: Record<'rgb_engine.js' | 'rgb_engine_bg.wasm' | 'rgb.worker.js', string>;
 }
 
+export interface VerifiedRgbAssetBundle {
+  readonly manifest: RgbEngineManifest;
+  readonly glueSource: string;
+  readonly workerSource: string;
+  readonly wasmBytes: Uint8Array;
+}
+
 /**
  * Trusted release SHA-256 digests of the packaged RGB engine artifacts
  * (matched to `frontend/src/resources/rgb-engine/engine-manifest.json`).
@@ -32,6 +39,9 @@ export const TRUSTED_RGB_RELEASE_DIGESTS: Readonly<Record<'rgb_engine.js' | 'rgb
   'rgb_engine_bg.wasm': 'e581fac21292f78dae6e67d5040b426222e50b0615511a88c1ad3b033be58c23',
   'rgb.worker.js': '557af7914c8dd3e1b0028aa0b37c275c2a05a29a6e56755df1566b57f414aed8',
 };
+
+const WORKER_IMPORT_STMT = "importScripts('./rgb_engine.js');";
+const WORKER_READY_STMT = "const ready=wasm_bindgen('./rgb_engine_bg.wasm');";
 
 const BARE_PSBT_HEX_RE = /^70736274ff/i;
 const BARE_PSBT_B64_RE = /^cHNidP8/;
@@ -48,10 +58,47 @@ async function sha256Hex(buffer: ArrayBuffer): Promise<string> {
     .join('');
 }
 
+/**
+ * Composes a self-contained Worker script directly from SHA-256 verified bytes
+ * of `rgb_engine.js` and `rgb.worker.js`, binding WASM instantiation to the
+ * verified in-memory `ArrayBuffer` passed via bootstrap `postMessage`.
+ *
+ * Eliminates TOCTOU byte replacement completely: the executing Worker performs
+ * ZERO `importScripts()` and ZERO `fetch()` calls after preflight verification,
+ * and operates cleanly under strict `script-src 'self' 'wasm-unsafe-eval'`,
+ * `connect-src 'self'`, and `worker-src 'self' blob:` CSP.
+ */
+export function buildBoundRgbWorkerSource(bundle: VerifiedRgbAssetBundle): string {
+  if (!bundle.workerSource.includes(WORKER_IMPORT_STMT) || !bundle.workerSource.includes(WORKER_READY_STMT)) {
+    throw new Error('Verified RGB worker source is missing expected bootstrap hooks.');
+  }
+  const boundBody = bundle.workerSource
+    .replace(WORKER_IMPORT_STMT, '')
+    .replace(
+      WORKER_READY_STMT,
+      'let __resolveVerifiedWasm;const ready=new Promise(r=>{__resolveVerifiedWasm=r;}).then(bytes=>wasm_bindgen({module_or_path:bytes}));',
+    );
+  return [
+    '/* Bound directly to SHA-256 verified RGB engine bytes; zero secondary network fetches. */',
+    bundle.glueSource,
+    boundBody,
+    'const __verifiedRgbOnMessage=self.onmessage;',
+    'let __verifiedWasmBound=false;',
+    'self.onmessage=event=>{',
+    '  if(!__verifiedWasmBound&&event&&event.data&&event.data.__rgbVerifiedWasm instanceof ArrayBuffer){',
+    '    __verifiedWasmBound=true;',
+    '    __resolveVerifiedWasm(event.data.__rgbVerifiedWasm);',
+    '    return;',
+    '  }',
+    '  return __verifiedRgbOnMessage(event);',
+    '};',
+  ].join('\n');
+}
+
 export async function verifyPackagedRgbManifest(
   baseUri: string,
   fetchImpl: typeof fetch | undefined = globalThis.fetch,
-): Promise<{ ok: true; manifest: RgbEngineManifest } | { ok: false; reason: string }> {
+): Promise<{ ok: true; manifest: RgbEngineManifest; bundle: VerifiedRgbAssetBundle } | { ok: false; reason: string }> {
   if (typeof fetchImpl !== 'function' || !globalThis.crypto?.subtle) {
     return { ok: false, reason: 'Browser cannot verify RGB engine artifact digests.' };
   }
@@ -75,7 +122,8 @@ export async function verifyPackagedRgbManifest(
         };
       }
     }
-    // Then verify actual served bytes of all three packaged files via SHA-256.
+    // Then fetch ONCE and verify actual served bytes of all three packaged files via SHA-256.
+    const verifiedBuffers: Partial<Record<(typeof files)[number], ArrayBuffer>> = {};
     for (const name of files) {
       const expectedRelease = TRUSTED_RGB_RELEASE_DIGESTS[name];
       const assetUrl = new URL(`resources/rgb-engine/${name}`, baseUri).toString();
@@ -83,15 +131,27 @@ export async function verifyPackagedRgbManifest(
       if (!assetResp || !assetResp.ok) {
         return { ok: false, reason: `RGB engine asset ${name} could not be fetched.` };
       }
-      const actualDigest = await sha256Hex(await assetResp.arrayBuffer());
+      const rawBuffer = await assetResp.arrayBuffer();
+      const actualDigest = await sha256Hex(rawBuffer);
       if (actualDigest !== expectedRelease) {
         return {
           ok: false,
           reason: `RGB engine asset ${name} failed SHA-256 integrity verification; modified bytes rejected.`,
         };
       }
+      verifiedBuffers[name] = rawBuffer;
     }
-    return { ok: true, manifest };
+
+    const decoder = new TextDecoder('utf-8');
+    const bundle: VerifiedRgbAssetBundle = {
+      manifest,
+      glueSource: decoder.decode(verifiedBuffers['rgb_engine.js']!),
+      workerSource: decoder.decode(verifiedBuffers['rgb.worker.js']!),
+      wasmBytes: new Uint8Array(verifiedBuffers['rgb_engine_bg.wasm']!.slice(0)),
+    };
+    // Ensure the verified worker source binds cleanly before caching.
+    buildBoundRgbWorkerSource(bundle);
+    return { ok: true, manifest, bundle };
   } catch {
     return { ok: false, reason: 'RGB engine integrity verification failed.' };
   }
@@ -99,7 +159,7 @@ export async function verifyPackagedRgbManifest(
 
 @Injectable({ providedIn: 'root' })
 export class RgbValidationService {
-  private verifiedBaseUri: string | null = null;
+  private readonly verifiedBundles = new Map<string, VerifiedRgbAssetBundle>();
 
   constructor(private http: HttpClient, private state: StateService) {}
 
@@ -117,16 +177,30 @@ export class RgbValidationService {
 
       const network = this.state.network || this.state.env.ROOT_NETWORK;
       let worker: Worker | undefined;
+      let workerBlobUrl: string | null = null;
       let request: Subscription | undefined;
       let phase = 0;
       let source: any;
       let closed = false;
+
+      const releaseResources = () => {
+        worker?.terminate();
+        worker = undefined;
+        if (workerBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+          URL.revokeObjectURL(workerBlobUrl);
+          workerBlobUrl = null;
+        }
+        request?.unsubscribe();
+        request = undefined;
+      };
 
       const fail = (reason: string) => {
         if (closed) {
           return;
         }
         closed = true;
+        clearTimeout(timer);
+        releaseResources();
         observer.next({ status: 'unresolved', reason });
         observer.complete();
       };
@@ -138,12 +212,18 @@ export class RgbValidationService {
 
       const timer = setTimeout(() => fail('The check took too long.'), 30000);
 
-      const startWorker = () => {
+      const startBoundWorker = (bundle: VerifiedRgbAssetBundle) => {
         if (closed) {
           return;
         }
+        if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+          fail('This browser cannot bind verified RGB worker bytes safely.');
+          return;
+        }
         try {
-          worker = new Worker(new URL('resources/rgb-engine/rgb.worker.js', document.baseURI));
+          const boundSource = buildBoundRgbWorkerSource(bundle);
+          workerBlobUrl = URL.createObjectURL(new Blob([boundSource], { type: 'application/javascript' }));
+          worker = new Worker(workerBlobUrl);
         } catch {
           fail('Not available right now.');
           return;
@@ -200,24 +280,31 @@ export class RgbValidationService {
             });
           } else {
             closed = true;
+            clearTimeout(timer);
+            releaseResources();
             observer.next({ ...result, source });
             observer.complete();
           }
         };
+        // Transfer the exact SHA-256 verified WASM bytes into the isolated worker first.
+        const wasmCopy = bundle.wasmBytes.slice().buffer;
+        worker.postMessage({ __rgbVerifiedWasm: wasmCopy }, [wasmCopy]);
         worker.postMessage({ consignment: trimmed, network, witnesses: {} });
       };
 
-      // In live browser runtimes with fetch + WebCrypto, verify packaged manifest
-      // and all three artifact SHA-256 digests against the trusted release before
-      // booting the worker (OVH-04).
+      // Always verify packaged manifest and all three artifact SHA-256 digests
+      // against the trusted release and bind execution strictly to those verified
+      // in-memory bytes (zero secondary network fetches, zero TOCTOU window).
       const baseUri = typeof document !== 'undefined' ? document.baseURI : '';
-      const shouldVerifyAssets =
-        typeof globalThis.fetch === 'function' &&
-        !!globalThis.crypto?.subtle &&
-        /^https?:\/\//i.test(baseUri) &&
-        this.verifiedBaseUri !== baseUri;
+      if (!/^https?:\/\//i.test(baseUri)) {
+        fail('RGB engine origin cannot be verified.');
+        return;
+      }
 
-      if (shouldVerifyAssets) {
+      const cachedBundle = this.verifiedBundles.get(baseUri);
+      if (cachedBundle) {
+        startBoundWorker(cachedBundle);
+      } else {
         void verifyPackagedRgbManifest(baseUri).then((check) => {
           if (closed) {
             return;
@@ -226,18 +313,15 @@ export class RgbValidationService {
             fail('reason' in check ? check.reason : 'RGB engine integrity verification failed.');
             return;
           }
-          this.verifiedBaseUri = baseUri;
-          startWorker();
+          this.verifiedBundles.set(baseUri, check.bundle);
+          startBoundWorker(check.bundle);
         });
-      } else {
-        startWorker();
       }
 
       return () => {
         closed = true;
         clearTimeout(timer);
-        worker?.terminate();
-        request?.unsubscribe();
+        releaseResources();
       };
     });
   }

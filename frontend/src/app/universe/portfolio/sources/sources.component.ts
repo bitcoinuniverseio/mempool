@@ -11,7 +11,8 @@ import { PortfoliosStore } from '../stores/portfolios.store';
 import { PortfolioSessionService } from '../stores/session.service';
 import { PortfolioDataStateComponent } from '../shared/data-state.component';
 import { maskedValue, truncateIdentifier } from '../shared/exact';
-import type { PortfolioV2CoverageEntry } from '@app/shared/universe-portfolio-v2.types';
+import type { PortfolioDataState, PortfolioV2CoverageEntry } from '@app/shared/universe-portfolio-v2.types';
+import { SourceHealthRegistryService } from '@app/universe/source-health-registry.service';
 
 @Component({
   selector: 'app-portfolio-sources',
@@ -93,6 +94,7 @@ export class SourcesComponent {
   readonly store = inject(PortfoliosStore);
   readonly session = inject(PortfolioSessionService);
   private readonly api = inject(PortfolioV2ApiService);
+  private readonly sourceHealthRegistry = inject(SourceHealthRegistryService, { optional: true });
   readonly portfolioId = input<string>('');
 
   private readonly entriesSignal = signal<readonly (PortfolioV2CoverageEntry & { key: string; prefix: string; address: string })[]>([]);
@@ -127,7 +129,16 @@ export class SourcesComponent {
       ))).subscribe({
         next: ({ target, coverage }) => {
           this.reads.update(rows => rows.map(row => row.key === target.key ? { ...row, status: coverage ? 'Answered; see each source state' : 'Unavailable; coverage unknown' } : row));
-          if (coverage) this.entriesSignal.update(rows => [...rows, ...coverage.roster.map(entry => ({ ...entry, key: target.key, prefix: `${target.accounts.join(', ')} · ${this.chainTicker(target.chain)} (${target.network})`, address: target.address }))]);
+          if (coverage) {
+            const evaluatedRoster = coverage.roster.map(entry => ({
+              ...entry,
+              state: this.reconcileEntryState(entry, target.chain, target.network),
+              key: target.key,
+              prefix: `${target.accounts.join(', ')} · ${this.chainTicker(target.chain)} (${target.network})`,
+              address: target.address,
+            }));
+            this.entriesSignal.update(rows => [...rows, ...evaluatedRoster]);
+          }
         },
         complete: () => this.loading.set(false),
       });
@@ -164,5 +175,48 @@ export class SourcesComponent {
 
   protected height(value: string): string {
     return truncateIdentifier(value, 9, 4);
+  }
+
+  private reconcileEntryState(
+    entry: PortfolioV2CoverageEntry,
+    chain: string,
+    network: string,
+  ): PortfolioDataState {
+    if (!this.sourceHealthRegistry || !entry.authorityId) {
+      return entry.state;
+    }
+    const mappedStatus =
+      entry.state === 'proven' ? 'ready'
+      : entry.state === 'stale' ? 'stale'
+      : entry.state === 'unavailable' ? 'unreachable'
+      : entry.state === 'partial' ? 'degraded'
+      : entry.state === 'unsupported' ? 'unsupported'
+      : 'unknown';
+    const evaluated = this.sourceHealthRegistry.observe(
+      {
+        authorityId: entry.authorityId,
+        chain,
+        network,
+        protocols: [entry.protocol],
+        status: mappedStatus,
+        ready: entry.state === 'proven',
+        stale: entry.state === 'stale',
+        degradedReason: entry.detail,
+        checkpoint: entry.checkpoint
+          ? {
+            chain,
+            network,
+            heightAtomic: entry.checkpoint.heightAtomic,
+            blockHash: entry.checkpoint.blockHash,
+            observedAt: entry.checkpoint.observedAt,
+          }
+          : null,
+      },
+      { expectedChain: chain, expectedNetwork: network },
+    );
+    if (entry.state === 'proven' && !evaluated.strictlyReady) {
+      return evaluated.state === 'behind' || evaluated.state === 'catching-up' ? 'stale' : 'partial';
+    }
+    return entry.state;
   }
 }

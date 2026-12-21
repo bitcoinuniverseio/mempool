@@ -21,6 +21,7 @@ import {
   protocolAvailability,
   sourceForProtocol,
 } from '@app/universe/protocol-availability';
+import { SourceHealthRegistryService } from '@app/universe/source-health-registry.service';
 
 export type { ProtocolAvailability } from '@app/universe/protocol-availability';
 
@@ -81,11 +82,13 @@ export class ProtocolDirectoryComponent implements OnInit {
   statusFilter: 'all' | 'readable' | 'unavailable' = 'all';
   private failedLogos = new Set<string>();
   private retry$ = new BehaviorSubject<number>(0);
+  private activeNetwork: ExplorerNetwork | null = null;
 
   constructor(
     private universeApiService: UniverseApiService,
     private seoService: SeoService,
     @Optional() @Inject(PLATFORM_ID) private platformId?: object,
+    @Optional() private sourceHealthRegistry?: SourceHealthRegistryService,
   ) { }
 
   ngOnInit(): void {
@@ -140,6 +143,15 @@ export class ProtocolDirectoryComponent implements OnInit {
       this.sourceSnapshots(),
     ]).pipe(
       map(([response, sources]: [ProtocolsResponse, SourcesResponse | null]): DirectoryViewModel => {
+        if (this.activeNetwork !== null && this.activeNetwork !== network) {
+          this.sourceHealthRegistry?.resetScope('bitcoin', this.activeNetwork);
+        }
+        this.activeNetwork = network;
+        if (sources && Array.isArray(sources.sources)) {
+          this.sourceHealthRegistry?.observeBatch(sources.sources, () => ({
+            expectedNetwork: network,
+          }));
+        }
         const bitcoinProtocols = (response.protocols || []).filter(p => p.chain === 'bitcoin');
         const otherChainCount = (response.protocols || []).length - bitcoinProtocols.length;
         const sourcesByAuthority = this.indexSources(sources);
@@ -293,7 +305,10 @@ export class ProtocolDirectoryComponent implements OnInit {
     protocol: ExplorerProtocolDefinition,
     sources: Map<string, SourceEntry> | null,
   ): ProtocolAvailability {
-    return protocolAvailability(protocol, sources);
+    return protocolAvailability(protocol, sources, {
+      tracker: this.sourceHealthRegistry?.tracker ?? null,
+      expectedNetwork: this.activeNetwork,
+    });
   }
 
   /** Whether the registry declares a reader beyond the registry entry itself. */

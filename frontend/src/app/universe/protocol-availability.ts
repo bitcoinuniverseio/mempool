@@ -1,5 +1,8 @@
 import { ExplorerProtocolDefinition, SourceEntry } from '@app/universe/universe.types';
-import { evaluateSourceHealth } from '@app/universe/source-health';
+import {
+  SourceHealthTracker,
+  evaluateSourceHealth,
+} from '@app/universe/source-health';
 
 /** What a protocol can answer for right now, as opposed to what it implements. */
 export type ProtocolAvailability =
@@ -68,9 +71,18 @@ export function sourceForProtocol(
  * Mainnet health observation is not transaction testing or an E2E PASS.
  * Preserve read-only behavior and existing legitimate supported networks.
  */
+export interface ProtocolAvailabilityOptions {
+  readonly tracker?: SourceHealthTracker | null;
+  readonly expectedNetwork?: string | null;
+  readonly chainTipHeightAtomic?: string | number | null;
+  readonly chainTipBlockHash?: string | null;
+  readonly nowMs?: number;
+}
+
 export function protocolAvailability(
   protocol: ExplorerProtocolDefinition,
   sources: SourcesByAuthority,
+  options?: ProtocolAvailabilityOptions,
 ): ProtocolAvailability {
   const status = normalizeReleaseStatus(protocol);
   if (status === 'intentionally disabled') return 'disabled';
@@ -87,7 +99,16 @@ export function protocolAvailability(
   if (!sources) return 'unknown';
   const source = sourceForProtocol(protocol, sources);
   if (!source) return 'unconfigured';
-  const evaluated = evaluateSourceHealth(source, { expectedChain: protocol.chain });
+  const evalOptions = {
+    expectedChain: protocol.chain,
+    expectedNetwork: options?.expectedNetwork ?? null,
+    chainTipHeightAtomic: options?.chainTipHeightAtomic,
+    chainTipBlockHash: options?.chainTipBlockHash,
+    nowMs: options?.nowMs,
+  };
+  const evaluated = options?.tracker
+    ? options.tracker.peek(source, evalOptions)
+    : evaluateSourceHealth(source, evalOptions);
   switch (evaluated.state) {
     case 'ready': return 'available';
     case 'behind':

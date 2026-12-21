@@ -7,6 +7,7 @@ import { of, Subject } from 'rxjs';
 import {
   RgbValidationService,
   TRUSTED_RGB_RELEASE_DIGESTS,
+  buildBoundRgbWorkerSource,
   isBarePsbtInput,
   verifyPackagedRgbManifest,
 } from './rgb-validation.service';
@@ -16,8 +17,28 @@ const id = '11'.repeat(32);
 const hash = '22'.repeat(32);
 const assetsDir = resolve(__dirname, '../../../resources/rgb-engine');
 
+const createdBlobs = new Map<string, Blob>();
+const revokedUrls: string[] = [];
+
+const origCreateObjectURL = URL.createObjectURL;
+const origRevokeObjectURL = URL.revokeObjectURL;
+
+function stubBlobUrls() {
+  createdBlobs.clear();
+  revokedUrls.length = 0;
+  let seq = 0;
+  (URL as any).createObjectURL = vi.fn((blob: Blob) => {
+    const url = `blob:rgb-verified-${++seq}`;
+    createdBlobs.set(url, blob);
+    return url;
+  });
+  (URL as any).revokeObjectURL = vi.fn((url: string) => {
+    revokedUrls.push(url);
+  });
+}
+
 function stubRealPackagedFetch() {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+  const fetchSpy = vi.fn(async (url: string) => {
     const file = String(url).split('/').pop() ?? '';
     const buf = readFileSync(resolve(assetsDir, file));
     return {
@@ -25,7 +46,9 @@ function stubRealPackagedFetch() {
       json: async () => JSON.parse(buf.toString('utf8')),
       arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength),
     };
-  }));
+  });
+  vi.stubGlobal('fetch', fetchSpy);
+  return fetchSpy;
 }
 
 async function waitForWorker(): Promise<TestWorker> {
@@ -40,11 +63,13 @@ async function waitForWorker(): Promise<TestWorker> {
 
 class TestWorker {
   static last: TestWorker | undefined;
+  readonly url: string;
   onmessage: any;
   onerror: any;
   postMessage = vi.fn();
   terminate = vi.fn();
-  constructor() {
+  constructor(url: string | URL) {
+    this.url = String(url);
     TestWorker.last = this;
   }
   reply(data: any) {
@@ -54,26 +79,100 @@ class TestWorker {
 
 afterEach(() => {
   TestWorker.last = undefined;
+  (URL as any).createObjectURL = origCreateObjectURL;
+  (URL as any).revokeObjectURL = origRevokeObjectURL;
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
-describe('RGB private worker and public anchor transport (OVH-04)', () => {
-  it('verifies real packaged manifest/bytes before booting worker, then sends only IDs to anchor API', async () => {
+describe('RGB private worker, zero-TOCTOU Blob binding, and public anchor transport (Section 19 / OVH-04)', () => {
+  it('binds Worker strictly to SHA-256 verified in-memory Blob bytes and sends only IDs to anchor API', async () => {
     vi.stubGlobal('Worker', TestWorker);
-    stubRealPackagedFetch();
+    stubBlobUrls();
+    const fetchSpy = stubRealPackagedFetch();
     const post = vi.fn(() => of({ witnesses: { [id]: { raw_tx: '00', height: null, timestamp: null } }, unresolved: [], source: { network: 'signet', block_hash: hash } }));
     const service = new RgbValidationService({ post } as any, { network: 'signet', env: { ROOT_NETWORK: 'mainnet' } } as any);
     const seen: any[] = [];
     service.validate('private-consignment').subscribe((v) => seen.push(v));
     const w = await waitForWorker();
     expect(w).toBeDefined();
+    // Worker must boot from a verified blob: URL, never a second network URL fetch.
+    expect(w.url.startsWith('blob:rgb-verified-')).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(4); // manifest + js + wasm + worker ONCE
+
+    // Verify bound Blob source has ZERO importScripts and ZERO secondary fetch of rgb_engine_bg.wasm.
+    const blob = createdBlobs.get(w.url)!;
+    const blobText = await new Promise<string>((res, rej) => {
+      const reader = new FileReader();
+      reader.onload = () => res(String(reader.result));
+      reader.onerror = () => rej(reader.error);
+      reader.readAsText(blob);
+    });
+    expect(blobText).not.toContain("importScripts('./rgb_engine.js')");
+    expect(blobText).not.toContain("wasm_bindgen('./rgb_engine_bg.wasm')");
+    expect(blobText).toContain('wasm_bindgen({module_or_path:bytes})');
+
+    // Call 0 delivers verified WASM ArrayBuffer; Call 1 delivers initial consignment check.
+    expect(w.postMessage.mock.calls[0][0].__rgbVerifiedWasm).toBeInstanceOf(ArrayBuffer);
+    expect(w.postMessage.mock.calls[0][0].__rgbVerifiedWasm.byteLength).toBeGreaterThan(1000);
+    expect(w.postMessage.mock.calls[1][0]).toEqual({ consignment: 'private-consignment', network: 'signet', witnesses: {} });
+
     w.reply({ status: 'unresolved', anchor_txids: [id] });
     expect(post).toHaveBeenCalledWith('/signet/api/v1/intelligence/rgb/anchors', { txids: [id] });
     expect(JSON.stringify(post.mock.calls)).not.toContain('private-consignment');
-    expect(w.postMessage.mock.calls[1][0]).toMatchObject({ consignment: 'private-consignment', witnesses: { [id]: { raw_tx: '00' } } });
+    expect(w.postMessage.mock.calls[2][0]).toMatchObject({ consignment: 'private-consignment', witnesses: { [id]: { raw_tx: '00' } } });
     w.reply({ status: 'invalid', reason: 'seal mismatch' });
     expect(seen[0]).toMatchObject({ status: 'invalid' });
     expect(w.terminate).toHaveBeenCalled();
+    expect(revokedUrls).toContain(w.url);
+  });
+
+  it('defeats post-preflight TOCTOU server byte replacement by reusing verified in-memory bytes with zero secondary fetches', async () => {
+    vi.stubGlobal('Worker', TestWorker);
+    stubBlobUrls();
+    let poisoned = false;
+    const fetchSpy = vi.fn(async (url: string) => {
+      if (poisoned) {
+        return {
+          ok: true,
+          json: async () => ({ poisoned: true }),
+          arrayBuffer: async () => new TextEncoder().encode('POISONED_SERVER_BYTES').buffer,
+        };
+      }
+      const file = String(url).split('/').pop() ?? '';
+      const buf = readFileSync(resolve(assetsDir, file));
+      return {
+        ok: true,
+        json: async () => JSON.parse(buf.toString('utf8')),
+        arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength),
+      };
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const service = new RgbValidationService({ post: vi.fn() } as any, { network: 'regtest', env: { ROOT_NETWORK: 'mainnet' } } as any);
+
+    // First run completes preflight (4 fetches) and boots from verified Blob bytes.
+    const seen1: any[] = [];
+    service.validate('consignment-1').subscribe((v) => seen1.push(v));
+    const w1 = await waitForWorker();
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
+
+    // Immediately replace ALL server files with poisoned bytes after preflight!
+    poisoned = true;
+    w1.reply({ status: 'valid', contract_id: 'rgb:ok' });
+    expect(seen1[0].status).toBe('valid');
+
+    // Second validation MUST NOT re-fetch poisoned server assets and MUST still run verified Blob bytes.
+    TestWorker.last = undefined;
+    const seen2: any[] = [];
+    service.validate('consignment-2').subscribe((v) => seen2.push(v));
+    const w2 = await waitForWorker();
+    expect(fetchSpy).toHaveBeenCalledTimes(4); // ZERO post-preflight fetches!
+    expect(w2.url.startsWith('blob:rgb-verified-')).toBe(true);
+    const expectedWasmLen = readFileSync(resolve(assetsDir, 'rgb_engine_bg.wasm')).byteLength;
+    expect(w2.postMessage.mock.calls[0][0].__rgbVerifiedWasm.byteLength).toBe(expectedWasmLen);
+    w2.reply({ status: 'valid', contract_id: 'rgb:still-verified' });
+    expect(seen2[0].status).toBe('valid');
   });
 
   it('rejects bare PSBT hex and base64 inputs locally without anchor calls', () => {
@@ -96,6 +195,7 @@ describe('RGB private worker and public anchor transport (OVH-04)', () => {
 
   it('rejects foreign network evidence and split/branch-replacement anchor checkpoints', async () => {
     vi.stubGlobal('Worker', TestWorker);
+    stubBlobUrls();
     stubRealPackagedFetch();
     const service = new RgbValidationService(
       { post: () => of({ witnesses: {}, unresolved: [], source: { network: 'mainnet', block_hash: hash } }) } as any,
@@ -167,10 +267,19 @@ describe('RGB private worker and public anchor transport (OVH-04)', () => {
     if (!byteFail.ok) {
       expect(byteFail.reason).toContain('SHA-256');
     }
+
+    // buildBoundRgbWorkerSource fails closed if worker hooks are missing.
+    expect(() => buildBoundRgbWorkerSource({
+      manifest: manifestJson as any,
+      glueSource: '',
+      workerSource: 'self.onmessage=()=>{};',
+      wasmBytes: new Uint8Array([0]),
+    })).toThrow();
   });
 
-  it('terminates local work and cancels public reads when unsubscribed', async () => {
+  it('terminates local work, revokes Blob URL, and cancels public reads when unsubscribed', async () => {
     vi.stubGlobal('Worker', TestWorker);
+    stubBlobUrls();
     stubRealPackagedFetch();
     const pending = new Subject<any>();
     const service = new RgbValidationService({ post: () => pending } as any, { network: 'signet', env: { ROOT_NETWORK: 'mainnet' } } as any);
@@ -181,6 +290,7 @@ describe('RGB private worker and public anchor transport (OVH-04)', () => {
     sub.unsubscribe();
     expect(pending.observed).toBe(false);
     expect(w.terminate).toHaveBeenCalled();
+    expect(revokedUrls).toContain(w.url);
   });
 
   it('clears input-dependent results on edits/network changes and destroy', () => {

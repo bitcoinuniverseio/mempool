@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -11,8 +11,10 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
 import {
   SourceEntryLike,
   SourceHealthEvaluation,
-  evaluateSourceHealth,
+  SourceHealthTracker,
+  sourceAuthorityKey,
 } from '../source-health';
+import { SourceHealthRegistryService } from '../source-health-registry.service';
 
 @Component({
   selector: 'app-system-status',
@@ -169,22 +171,64 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
   capabilityEntries: Array<{ label: string; state: string; detail: string | null; updated: string | null }> = [];
   private subs: Subscription[] = [];
   private pendingProbes = 0;
-  private previousSourcesByKey = new Map<string, SourceEntryLike>();
+  private chainsDone = false;
+  private sourcesDone = false;
+  private batchCommitted = false;
+  private readonly fallbackTracker = new SourceHealthTracker();
+  private sourceEvaluations = new Map<string, SourceHealthEvaluation>();
 
-  private sourceKey(src: SourceEntryLike): string {
-    return `${String(src?.chain || '').toLowerCase()}:${String(src?.network || '').toLowerCase()}:${String(src?.authorityId || '').toLowerCase()}`;
+  private get tracker(): SourceHealthTracker {
+    return this.sourceHealthRegistry?.tracker ?? this.fallbackTracker;
   }
 
-  private chainTipFor(chainId: string | null | undefined): string | null {
+  private sourceKey(src: SourceEntryLike): string {
+    return sourceAuthorityKey(src);
+  }
+
+  private chainTipFor(chainId: string | null | undefined, network?: string | null): { heightAtomic: string; blockHash: string | null } | null {
     if (!chainId) { return null; }
-    const match = this.chains.find((c) => String(c?.chain || '').toLowerCase() === chainId.toLowerCase());
-    return match?.tip?.heightAtomic != null ? String(match.tip.heightAtomic) : null;
+    const targetChain = chainId.toLowerCase();
+    const targetNetwork = (network || 'mainnet').toLowerCase();
+    const match = this.chains.find((c) =>
+      String(c?.chain || '').toLowerCase() === targetChain &&
+      String(c?.network || 'mainnet').toLowerCase() === targetNetwork,
+    ) ?? this.chains.find((c) => String(c?.chain || '').toLowerCase() === targetChain);
+    if (match?.tip?.heightAtomic != null) {
+      return {
+        heightAtomic: String(match.tip.heightAtomic),
+        blockHash: typeof (match.tip.blockHash ?? match.tip.hash) === 'string'
+          ? String(match.tip.blockHash ?? match.tip.hash)
+          : null,
+      };
+    }
+    const stored = this.tracker.getTrustedTip(targetChain, targetNetwork);
+    return stored ? { heightAtomic: stored.heightAtomic, blockHash: stored.blockHash ?? null } : null;
+  }
+
+  private commitSourcesBatchIfReady(): void {
+    if (!this.chainsDone || !this.sourcesDone || this.batchCommitted) {
+      return;
+    }
+    this.batchCommitted = true;
+    this.sourceEvaluations = this.tracker.observeBatch(this.sources, (src) => {
+      const tip = this.chainTipFor(src?.chain, src?.network);
+      return {
+        chainTipHeightAtomic: tip?.heightAtomic ?? null,
+        chainTipBlockHash: tip?.blockHash ?? null,
+      };
+    });
   }
 
   sourceHealth(src: SourceEntryLike): SourceHealthEvaluation {
-    return evaluateSourceHealth(src, {
-      chainTipHeightAtomic: this.chainTipFor(src?.chain),
-      previous: this.previousSourcesByKey.get(this.sourceKey(src)) ?? null,
+    const key = this.sourceKey(src);
+    const recorded = this.sourceEvaluations.get(key);
+    if (recorded) {
+      return recorded;
+    }
+    const tip = this.chainTipFor(src?.chain, src?.network);
+    return this.tracker.peek(src, {
+      chainTipHeightAtomic: tip?.heightAtomic ?? null,
+      chainTipBlockHash: tip?.blockHash ?? null,
     });
   }
 
@@ -271,6 +315,7 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
     @Inject(SeoService) private seo: SeoService,
     @Inject(StateService) public stateService: StateService,
     @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef,
+    @Optional() @Inject(SourceHealthRegistryService) private sourceHealthRegistry?: SourceHealthRegistryService,
   ) {
     this.seo.setTitle('Status | Universe Explorer');
   }
@@ -297,18 +342,39 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
     this.clearSubs();
     this.loading = true;
     this.pendingProbes = 3;
+    this.chainsDone = false;
+    this.sourcesDone = false;
+    this.batchCommitted = false;
     this.cdr.markForCheck();
 
     this.subs.push(
       this.http.get<any[]>('/api/v1/chains').pipe(timeout({ first: 8000 }), catchError(() => of([]))).subscribe((chains) => {
         this.chains = Array.isArray(chains) ? chains : [];
+        if (this.sourceHealthRegistry) {
+          this.sourceHealthRegistry.recordChainsSnapshot(this.chains);
+        } else {
+          for (const item of this.chains) {
+            if (item?.chain && item?.tip?.heightAtomic != null) {
+              this.tracker.setTrustedTip({
+                chain: String(item.chain),
+                network: String(item.network || 'mainnet'),
+                heightAtomic: String(item.tip.heightAtomic),
+                blockHash: typeof (item.tip.blockHash ?? item.tip.hash) === 'string'
+                  ? String(item.tip.blockHash ?? item.tip.hash)
+                  : null,
+              });
+            }
+          }
+        }
+        this.chainsDone = true;
+        this.commitSourcesBatchIfReady();
         this.markProbeDone();
       }),
       this.http.get<any>('/api/v1/universe/sources').pipe(timeout({ first: 8000 }), catchError(() => of({ sources: [] }))).subscribe((sources) => {
-        for (const prev of this.sources) {
-          this.previousSourcesByKey.set(this.sourceKey(prev), prev);
-        }
         this.sources = Array.isArray(sources?.sources) ? sources.sources : [];
+        this.sourceEvaluations = new Map();
+        this.sourcesDone = true;
+        this.commitSourcesBatchIfReady();
         this.markProbeDone();
       }),
       this.http.get<any>('/api/v1/capabilities').pipe(timeout({ first: 8000 }), catchError(() => of(null))).subscribe((capabilities) => {

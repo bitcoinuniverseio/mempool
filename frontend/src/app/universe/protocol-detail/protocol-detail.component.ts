@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, Optional } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, Observable, Subscription, catchError, combineLatest, map, of, shareReplay, startWith, switchMap, take, tap, throwError } from 'rxjs';
 import { ChainNetworkUnavailableError } from '@app/universe/chain-network';
@@ -25,6 +25,7 @@ import {
   protocolAvailability,
   sourceForProtocol,
 } from '@app/universe/protocol-availability';
+import { SourceHealthRegistryService } from '@app/universe/source-health-registry.service';
 import {
   ProtocolActivityRow,
   ProtocolObjectRow,
@@ -133,6 +134,7 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
     private pulse: UniversePulseService,
     private local: UniverseLocalService,
     private seo: SeoService,
+    @Optional() private sourceHealthRegistry?: SourceHealthRegistryService,
   ) {}
 
   ngOnInit(): void {
@@ -218,10 +220,16 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
         const protocol = resolution.protocol;
         return combineLatest([
           this.api.getSources$(protocol.chain).pipe(
-            map((response): ReadonlyMap<string, SourceEntry> | null =>
-              Array.isArray(response?.sources)
-                ? new Map(response.sources.map((entry) => [entry.authorityId, entry]))
-                : null),
+            map((response): ReadonlyMap<string, SourceEntry> | null => {
+              if (!Array.isArray(response?.sources)) {
+                return null;
+              }
+              this.sourceHealthRegistry?.observeBatch(response.sources, () => ({
+                expectedChain: protocol.chain,
+                expectedNetwork: resolution.network ?? null,
+              }));
+              return new Map(response.sources.map((entry) => [entry.authorityId, entry]));
+            }),
             // A snapshot that could not be read leaves availability unknown;
             // it is not an empty snapshot, which would read as unconfigured.
             catchError(() => of(null)),
@@ -230,7 +238,10 @@ export class ProtocolDetailComponent implements OnInit, OnDestroy {
           this.local.preferences$,
         ]).pipe(
           map(([sourcesByAuthority, pulse, preferences]): ProtocolDetailViewModel => {
-            const availability = protocolAvailability(protocol, sourcesByAuthority);
+            const availability = protocolAvailability(protocol, sourcesByAuthority, {
+              tracker: this.sourceHealthRegistry?.tracker ?? null,
+              expectedNetwork: resolution.network ?? null,
+            });
             return {
               kind: 'ready',
               protocol,

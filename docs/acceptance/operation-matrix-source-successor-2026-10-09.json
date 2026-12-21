@@ -3932,9 +3932,9 @@
     },
     {
       "path": "frontend/src/app/universe/portfolio/sources/sources.component.ts",
-      "sha256": "1fe21f47019e41f747c2db17bcf19966b25ebb28e9a7087ffdf4ddad8867849f",
+      "sha256": "f52d75ffbc45f1903c8384ab8d2c92e2aa2a92f65cff6652dff7f173276b2fa1",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8383
+      "bytes": 10214
     },
     {
       "path": "frontend/src/app/universe/portfolio/time-machine/time-machine.component.ts",
@@ -3998,15 +3998,15 @@
     },
     {
       "path": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-      "sha256": "fc0ce186560fd626031c5194a521ca48f25705922410191b6c10afb558b9913d",
+      "sha256": "7e813726208e2bd637ab8943a800a88dfe2f9fd9f19c5a91565dc05fa30fff4a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 25663
+      "bytes": 26242
     },
     {
       "path": "frontend/src/app/universe/protocol-directory/protocol-directory.component.ts",
-      "sha256": "3540f2c79fad28232c41b67c463bb7ffa39eaccd9f793eace09beaaeac22cd21",
+      "sha256": "59b29f4bda4dd774e22cbdd94706a1fc5fd1d2fb5260e1fc64a6ba3267ab6ca0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 23433
+      "bytes": 24169
     },
     {
       "path": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
@@ -20857,7 +20857,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/protocol-directory/protocol-directory.component.ts",
-          "sha256": "3540f2c79fad28232c41b67c463bb7ffa39eaccd9f793eace09beaaeac22cd21",
+          "sha256": "59b29f4bda4dd774e22cbdd94706a1fc5fd1d2fb5260e1fc64a6ba3267ab6ca0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -21029,7 +21029,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "fc0ce186560fd626031c5194a521ca48f25705922410191b6c10afb558b9913d",
+          "sha256": "7e813726208e2bd637ab8943a800a88dfe2f9fd9f19c5a91565dc05fa30fff4a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22174,7 +22174,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/sources/sources.component.ts",
-          "sha256": "1fe21f47019e41f747c2db17bcf19966b25ebb28e9a7087ffdf4ddad8867849f",
+          "sha256": "f52d75ffbc45f1903c8384ab8d2c92e2aa2a92f65cff6652dff7f173276b2fa1",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -72326,7 +72326,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-directory/protocol-directory.component.ts",
-          "sha256": "3540f2c79fad28232c41b67c463bb7ffa39eaccd9f793eace09beaaeac22cd21",
+          "sha256": "59b29f4bda4dd774e22cbdd94706a1fc5fd1d2fb5260e1fc64a6ba3267ab6ca0",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72411,7 +72411,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "fc0ce186560fd626031c5194a521ca48f25705922410191b6c10afb558b9913d",
+          "sha256": "7e813726208e2bd637ab8943a800a88dfe2f9fd9f19c5a91565dc05fa30fff4a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72588,7 +72588,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "fc0ce186560fd626031c5194a521ca48f25705922410191b6c10afb558b9913d",
+          "sha256": "7e813726208e2bd637ab8943a800a88dfe2f9fd9f19c5a91565dc05fa30fff4a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72765,7 +72765,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
-          "sha256": "fc0ce186560fd626031c5194a521ca48f25705922410191b6c10afb558b9913d",
+          "sha256": "7e813726208e2bd637ab8943a800a88dfe2f9fd9f19c5a91565dc05fa30fff4a",
           "sha256Encoding": "utf8-lf"
         }
       ],

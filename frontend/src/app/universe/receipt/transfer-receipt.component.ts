@@ -16,6 +16,11 @@ import {
   verifyRawTransactionBytes,
 } from '@app/universe/transaction-fee-integrity';
 import {
+  SourceHealthEvaluation,
+  SourceHealthTracker,
+} from '@app/universe/source-health';
+import { SourceHealthRegistryService } from '@app/universe/source-health-registry.service';
+import {
   DestinationDiagnosisInput,
   DestinationDiagnosisResult,
   ExpectedInvoiceInput,
@@ -137,7 +142,43 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     private readonly router: Router,
     private readonly universeApi: UniverseApiService,
     @Optional() private readonly electrsApi?: ElectrsApiService,
+    @Optional() private readonly sourceHealthRegistry?: SourceHealthRegistryService,
   ) {}
+
+  private readonly fallbackSourceTracker = new SourceHealthTracker();
+
+  private get sourceTracker(): SourceHealthTracker {
+    return this.sourceHealthRegistry?.tracker ?? this.fallbackSourceTracker;
+  }
+
+  sourceEvidenceHealth(entry: TransferReceiptDocument['sourceEvidence'][number]): SourceHealthEvaluation {
+    const chain = this.receipt?.chain ?? this.selectedChain;
+    const network = this.receipt?.network ?? 'mainnet';
+    return this.sourceTracker.peek(
+      {
+        authorityId: entry.sourceId,
+        chain,
+        network,
+        protocols: entry.protocol ? [entry.protocol] : [],
+        status: entry.status,
+        ready: entry.status === 'ready',
+        degradedReason: entry.reason,
+        checkpoint: entry.heightAtomic
+          ? {
+            chain,
+            network,
+            heightAtomic: entry.heightAtomic,
+            blockHash: entry.blockHash,
+          }
+          : null,
+      },
+      {
+        expectedChain: chain,
+        expectedNetwork: network,
+        chainTipHeightAtomic: this.receipt?.inclusion?.tipHeightAtomic ?? null,
+      },
+    );
+  }
 
   ngOnInit(): void {
     this.loadPoolFeePolicies();
@@ -333,6 +374,7 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
           }
           this.historicalSnapshot = null;
           this.receipt = doc;
+          this.recordReceiptSourceHealth(doc);
           this.invoiceForm.expectedNetwork = doc.network;
           this.verifyBitcoinRawAndSpends(doc, gen);
           if (target.vout !== null) {
@@ -458,6 +500,42 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     this.rawVerifySub = null;
     this.outspendsSub?.unsubscribe();
     this.outspendsSub = null;
+  }
+
+  private recordReceiptSourceHealth(doc: TransferReceiptDocument): void {
+    if (doc.inclusion?.tipHeightAtomic) {
+      this.sourceTracker.setTrustedTip({
+        chain: doc.chain,
+        network: doc.network,
+        heightAtomic: doc.inclusion.tipHeightAtomic,
+      });
+    }
+    for (const entry of doc.sourceEvidence || []) {
+      this.sourceTracker.observe(
+        {
+          authorityId: entry.sourceId,
+          chain: doc.chain,
+          network: doc.network,
+          protocols: entry.protocol ? [entry.protocol] : [],
+          status: entry.status,
+          ready: entry.status === 'ready',
+          degradedReason: entry.reason,
+          checkpoint: entry.heightAtomic
+            ? {
+              chain: doc.chain,
+              network: doc.network,
+              heightAtomic: entry.heightAtomic,
+              blockHash: entry.blockHash,
+            }
+            : null,
+        },
+        {
+          expectedChain: doc.chain,
+          expectedNetwork: doc.network,
+          chainTipHeightAtomic: doc.inclusion?.tipHeightAtomic ?? null,
+        },
+      );
+    }
   }
 
   private targetKey(target: ReceiptTarget): string {
