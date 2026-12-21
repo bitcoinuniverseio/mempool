@@ -1,9 +1,9 @@
 # Explorer | Repair every authority and prove what arrived
 
-STATUS: active
-OWNER: codex-ovh-explorer-20261221-0925
-UPDATED: 2026-12-21T09:30:46Z
-DONE: Verified OVH policy, protected GitHub checks, real later spends, served RGB mismatch and 4 to 3 strict sources. Read section 17 before historical records.
+STATUS: pending
+OWNER: none
+UPDATED: 2026-12-21T09:30:50Z
+DONE: Verified OVH policy, protected GitHub checks, real later spends, served RGB mismatch and 4 to 3 to 4 strict sources. Read section 17 before historical records.
 NEXT: Restore all authorities with their owners, preserve trading, repair proof and CI, deliver five develop tasks plus this proposal.
 BLOCKER: Service access, incomplete evidence, CI, docs governance, recovery and release approval.
 REF: https://github.com/bitcoinuniverseio/mempool/tree/develop/prompts/tasks
@@ -48,11 +48,11 @@ Review final worker source, generate manifest after final build, verify against 
 * Develop protected by Documentation gates, Backend build and test, Frontend build, Mobile and adaptive layout, WebKit and Firefox. #206 has zero checks. Maintain prompts-only [skip ci]. Governance owner must supply compliant real checks or approved policy path. No waiver. Keep this proposal on its own branch until the protected merge is authorized and qualified. Verify exact bytes, approval and default branch after protected merge. No dispatch. Release only via approved develop to main to production with tested recovery and served proof.
 
 
-### 17.4.1 Authenticated OVH verification, 09:25 to 09:29 UTC
+### 17.4.1 Authenticated OVH verification, 09:25 to 09:30 UTC
 
 This record supersedes older access and status snapshots. No application edits or deployments. Remote develop and 16 open PR references rechecked. No open standalone Explorer issues. #205 merged a31ab6cc9 remains intact. #207 dirty at 3b15d1449. #229 d734936ae frontend and backend running, docs passed. Preserve the separate artwork owner. #206 remains a proposal until default branch readback. The reference in the table is the preceding verified version. Do not infer merger from task publication.
 
-**P0 OVH-05, fluctuating protocol coverage.** At 09:28:59 on the same BTC tip 981047 strict readiness fell from 4 to 3 of 22. Drops and OP_DROP became degraded with the same hash at 981042, lag five, last success 09:28:22, last answer 09:28:43, zero consecutive failures. ChainBloom still reported ready at that height. Reconcile freshness per operation, threshold, TTL, observation time and generation. Test transition with a working transport and invalidate green cards without clearing verified prior evidence. Dogecoin advanced to 6507546 without history. Zcash reached 3699691 ready after its earlier intermittent failure. All three original receipt reads exceeded 12 seconds on repeat. Names and Dust20 also exceeded budget. Image and singular spend still 404. Preserve timeouts separately from HTTP status. Reduce shared fan-out, diagnose queue and RPC saturation with the service owners and verify slow-source isolation.
+**P0 OVH-05, fluctuating protocol coverage.** At 09:28:59 on the same BTC tip 981047 strict readiness fell from 4 to 3 of 22. Drops and OP_DROP became degraded with the same hash at 981042, lag five, last success 09:28:22, last answer 09:28:43, zero consecutive failures. ChainBloom still reported ready at that height. At 09:30:26 Drops returned ready with exactly the same 981042 checkpoint and five-block lag. Strict count recovered to four. This change proves no new indexed blocks. Require sustained advancing evidence through recovery. Reconcile freshness per operation, threshold, TTL, observation time and generation. Test transition with a working transport and invalidate green cards without clearing verified prior evidence. Dogecoin advanced to 6507546 without history. Zcash reached 3699691 ready after its earlier intermittent failure. All three original receipt reads exceeded 12 seconds on repeat. Names and Dust20 also exceeded budget. Image and singular spend still 404. Preserve timeouts separately from HTTP status. Reduce shared fan-out, diagnose queue and RPC saturation with the service owners and verify slow-source isolation.
 
 **Real transfers and limits.** Repeated exact raw child, parent, amount, script and fee verification for all three fixtures. Also decoded three confirmed spending transactions, matched input zero to the following original output and amount and checked the spending block hash against the public block-height route. No assertion of beneficiary identity, final asset ownership or independent private node verification.
 
