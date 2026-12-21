@@ -384,7 +384,7 @@ export class ChainDashboardComponent implements OnInit {
   }
 
   feeFormatted(item: LensItem): ExactNumber | null {
-    return formatAtomicAmount(item.feeExact, this.profile.precision);
+    return roundCoinAmount(formatAtomicAmount(item.feeExact, this.profile.precision));
   }
 
   subsystemLabel(id: string): string {

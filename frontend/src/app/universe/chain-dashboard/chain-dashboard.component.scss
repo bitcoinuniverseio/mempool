@@ -47,8 +47,20 @@
 
     // Fees and the waiting set pair up first; the Lens then takes the full
     // row so the treemap reads wide instead of towering beside short panels.
+    // Mining reads as one wide strip, so the two block tables pair up below.
     > .panel {
+      order: 5;
+    }
+
+    > .mining-panel {
+      grid-column: 1 / -1;
       order: 4;
+
+      .cd-facts {
+        display: grid;
+        gap: var(--u-space-3);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
 
     > .panel:first-child {
