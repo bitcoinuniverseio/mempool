@@ -56,7 +56,11 @@
     background: linear-gradient(100deg, #fff 30%, #f5c27a 70%, #f7931a);
     -webkit-background-clip: text;
     background-clip: text;
-    color: transparent;
+    // A real colour under the gradient: forced colours, reader modes and the
+    // 200 percent zoom check all see white text, not text the colour of its
+    // own background.
+    color: #fff;
+    -webkit-text-fill-color: transparent;
     font-size: clamp(2.1rem, 1.4rem + 3.4vw, 4rem);
     font-weight: 850;
     letter-spacing: -0.035em;
