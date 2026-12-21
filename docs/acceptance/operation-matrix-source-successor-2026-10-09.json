@@ -2930,9 +2930,9 @@
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-      "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+      "sha256": "1432b357953e1de746f0f182c3c64eb8a923dec147e9754a8632668c0a244900",
       "sha256Encoding": "utf8-lf",
-      "bytes": 16509
+      "bytes": 16633
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-mining.component.ts",
@@ -22926,7 +22926,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-          "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+          "sha256": "1432b357953e1de746f0f182c3c64eb8a923dec147e9754a8632668c0a244900",
           "sha256Encoding": "utf8-lf"
         }
       },
