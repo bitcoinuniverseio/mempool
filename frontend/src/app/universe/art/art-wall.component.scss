@@ -59,6 +59,13 @@
   list-style: none;
   margin: 0 0 var(--u-space-3);
   padding: 0;
+
+  // Focusable because it scrolls sideways on phones.
+  &:focus-visible {
+    border-radius: var(--u-radius-sm);
+    outline: 2px solid var(--u-focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 // Phones: one swipeable row of chips instead of three wrapped rows.

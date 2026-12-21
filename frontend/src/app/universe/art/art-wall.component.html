@@ -30,7 +30,7 @@
   </div>
 
   <ng-container *ngIf="state === 'ready' && summary">
-    <ul class="aw-stats" aria-label="Activity">
+    <ul class="aw-stats" aria-label="Activity" tabindex="0">
       <li class="stat" *ngFor="let s of stats; trackBy: trackKey">
         <img *ngIf="s.logo" [src]="s.logo.src" [ngClass]="'u-logo-tile-' + s.logo.tile" alt="" width="22" height="22" loading="lazy">
         <span *ngIf="!s.logo" class="glyph" aria-hidden="true">{{ s.glyph }}</span>
