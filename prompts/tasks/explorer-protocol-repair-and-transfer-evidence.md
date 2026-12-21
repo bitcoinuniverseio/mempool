@@ -1,8 +1,8 @@
 # Explorer | Repair every authority and prove what arrived
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-21T09:30:50Z
+STATUS: active
+OWNER: codex-ovh-explorer-20261221-1228
+UPDATED: 2026-12-21T12:28:21Z
 DONE: Verified OVH policy, protected GitHub checks, real later spends, served RGB mismatch and 4 to 3 to 4 strict sources. Read section 17 before historical records.
 NEXT: Restore all authorities with their owners, preserve trading, repair proof and CI, deliver five develop tasks plus this proposal.
 BLOCKER: Service access, incomplete evidence, CI, docs governance, recovery and release approval.
