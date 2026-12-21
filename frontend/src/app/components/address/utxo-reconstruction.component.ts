@@ -14,7 +14,7 @@ import { checkedReconstructionV2, UtxoReconstructionV2View } from './utxo-recons
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="recon" aria-label="Coins held">
-      <p class="recon-lede">{{ nativeSourceState === 'limit' ? 'This address holds more coins than the quick list shows. Build the full list here, page by page.' : 'Rebuild this address\'s coin list straight from the chain, page by page.' }}</p>
+      <p class="recon-lede">{{ lede }}</p>
       <div class="recon-controls">
         <label for="reconstruction-version" class="recon-label">Method</label>
         <select id="reconstruction-version" class="form-select form-select-sm recon-select" [value]="version" (change)="selectVersion($any($event.target).value)" [disabled]="pending || view?.status === 'PARTIAL'">
@@ -134,6 +134,10 @@ export class UtxoReconstructionComponent implements OnInit, OnChanges, OnDestroy
   selectVersion(value: string): void {
     if (this.destroyed || this.pending || this.view?.status === 'PARTIAL' || !['v1', 'v2', 'v3', 'v4'].includes(value)) { return; }
     this.abandon(); this.version = value as 'v1' | 'v2' | 'v3' | 'v4';
+  }
+  get lede(): string {
+    return this.nativeSourceState === 'limit' ? 'This address holds more coins than the quick list shows. Build the full list here, page by page.'
+      : 'Rebuild this address\'s coin list straight from the chain, page by page.';
   }
   /** A stopped read explains itself through its reason; a partial one is still going. */
   get stopReason(): string | null {
