@@ -124,9 +124,9 @@ const ALLOWLIST = [
     owner: 'Universe Explorer frontend',
   },
   {
-    paths: ['frontend/src/app/universe/hub/'],
+    paths: ['frontend/src/app/universe/hub/', 'frontend/src/app/universe/rune/rune.component.scss'],
     reason:
-      'Collections, tokens and protocols showcase. Artwork sits on stages that stay ' +
+      'Collections, tokens and protocols showcase, and the rune page banner built on it. Artwork sits on stages that stay ' +
       'dark in every theme so collection art and logos read the same everywhere; text ' +
       'on those stages is white or near-white over a dark scrim. The verified badge ' +
       'keeps the blue people recognise.',

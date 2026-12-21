@@ -104,6 +104,6 @@ test('the page title and plain description stay the app base values', () => {
 test('copy stays plain: no em dashes anywhere in a preview', () => {
   for (const path of ['/', '/collections', '/collection/pizza-pets', '/tokens', '/protocols', '/protocols/runes', '/pulse', '/block/1', '/tx/' + 'a'.repeat(64), '/address/bc1qxyz']) {
     const meta = shareMetaFor(path, context());
-    assert.doesNotMatch(`${meta.title} ${meta.description} ${meta.alt}`, /—/);
+    assert.doesNotMatch(`${meta.title} ${meta.description} ${meta.alt}`, /\u2014/);
   }
 });
