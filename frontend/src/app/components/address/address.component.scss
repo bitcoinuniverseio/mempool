@@ -275,6 +275,79 @@ h1 {
   }
 
   ::ng-deep .recon-select { max-width: 16rem; width: auto; min-width: 10rem; }
+
+  ::ng-deep .recon-reading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--u-text-secondary, inherit);
+  }
+
+  ::ng-deep .recon-alert {
+    strong { display: block; font-weight: 600; }
+    .recon-why { margin-top: 0.35rem; font-size: 0.8rem; opacity: 0.85; }
+    .recon-why p { margin: 0.25rem 0 0; }
+  }
+
+  ::ng-deep .recon-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  ::ng-deep .recon-chip {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--u-radius-pill);
+    background: var(--u-state-neutral-surface);
+    color: var(--u-state-neutral);
+    border: 1px solid var(--u-state-neutral-border);
+
+    &[data-state='COMPLETE_AT_OBSERVED_TIP'] { background: var(--u-state-proven-surface); color: var(--u-state-proven); border-color: var(--u-state-proven-border); }
+    &[data-state='PARTIAL'] { background: var(--u-state-partial-surface); color: var(--u-state-partial); border-color: var(--u-state-partial-border); }
+    &[data-state='INVALIDATED'], &[data-state='BLOCKED'] { background: var(--u-state-unavailable-surface); color: var(--u-state-unavailable); border-color: var(--u-state-unavailable-border); }
+  }
+
+  ::ng-deep .recon-step { color: var(--u-text-secondary, inherit); font-size: 0.9rem; }
+
+  ::ng-deep .recon-bar {
+    height: 0.4rem;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+    background: var(--u-surface-sunken);
+    .progress-bar { background: var(--u-brand); border-radius: 999px; transition: width 300ms ease; }
+  }
+
+  ::ng-deep .recon-hint { color: var(--u-text-secondary, inherit); font-size: 0.85rem; margin-bottom: 0.75rem; }
+
+  ::ng-deep .recon-total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  ::ng-deep .recon-total-n { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  ::ng-deep .recon-total-l { color: var(--u-text-secondary, inherit); font-size: 0.85rem; }
+
+  ::ng-deep .recon-table {
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    td, th { vertical-align: middle; }
+    th { font-size: 0.75rem; font-weight: 600; color: var(--u-text-secondary, inherit); border-top: 0; }
+  }
+
+  ::ng-deep .recon-coin a { font-family: var(--u-font-data); white-space: nowrap; }
+
+  ::ng-deep .recon-proof {
+    margin-top: 0.75rem;
+    color: var(--u-text-secondary, inherit);
+    > summary { cursor: pointer; font-weight: 600; margin-bottom: 0.5rem; }
+    p { margin-bottom: 0.5rem; }
+  }
 }
 
 .address-hero {
