@@ -449,7 +449,7 @@ export class InscriptionComponent implements OnInit, OnDestroy {
     }
     const txid = this.revealTxid(id);
     if (txid) {
-      steps.push({ kind: 'tx', label: trailShort(txid), link: [this.networkPath('/tx'), txid] });
+      steps.push({ kind: 'tx', label: trailShort(txid, 4), link: [this.networkPath('/tx'), txid] });
     }
     steps.push({ kind: 'inscription', label: number !== null ? `#${number}` : trailShort(id), image });
     this.trailCache = { key, steps };

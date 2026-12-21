@@ -1283,7 +1283,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     if (status?.confirmed && Number.isFinite(status.block_height)) {
       steps.push({ kind: 'block', label: String(status.block_height), link: [this.relativeUrlPipe.transform('/block'), status.block_hash || String(status.block_height)] });
     }
-    steps.push({ kind: 'tx', label: trailShort(this.txId), caption: status?.confirmed ? 'Transaction' : 'Waiting to confirm' });
+    steps.push({ kind: 'tx', label: trailShort(this.txId, 4), caption: status?.confirmed ? 'Transaction' : 'Waiting to confirm' });
     const pieces = (art?.inscriptions || []).filter((i) => !i.protocol);
     const first = pieces[0] || art?.inscriptions?.[0];
     if (first) {

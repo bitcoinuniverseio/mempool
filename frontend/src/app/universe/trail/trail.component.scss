@@ -112,10 +112,11 @@ b {
 }
 
 @media (max-width: 575.98px) {
-  .stop { gap: 8px; min-height: 44px; padding-right: 12px; }
+  .stop { gap: 6px; min-height: 44px; padding-right: 10px; }
   .ico { height: 32px; width: 32px; }
-  b { font-size: 14px; }
-  .link { width: 16px; }
+  b { font-size: 13px; }
+  small { font-size: 10px; letter-spacing: 0.02em; }
+  .link { margin: 0 2px; width: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -38,6 +38,13 @@
   width: min(100%, 440px);
 
   &.has-text { aspect-ratio: auto; min-height: 220px; place-items: stretch; }
+
+  // Images sit on a light canvas, so dark art on a transparent background
+  // stays visible on the dark banner.
+  &.has-art {
+    background: repeating-conic-gradient(#dcdce3 0% 25%, #f4f4f7 0% 50%) 50% / 20px 20px;
+    border-color: rgba(255, 255, 255, 0.5);
+  }
 }
 
 .stage-img {
@@ -141,10 +148,19 @@
 }
 
 
-.stats {
+// Stronger than the asset page's generic definition-list grid, which would
+// otherwise turn these tiles into a label column and a value column.
+.hero-side dl.stats {
+  gap: var(--u-space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+
   @media (min-width: 640px) { grid-template-columns: repeat(3, minmax(0, 170px)); }
 
   &:not(:has(> div)) { display: none; }
+
+  dt { color: rgba(255, 255, 255, 0.68); }
+  dd { color: #fff; margin: 2px 0 0; }
 }
 
 // The bookmark button sits in the dark banner: give it the glass look.
