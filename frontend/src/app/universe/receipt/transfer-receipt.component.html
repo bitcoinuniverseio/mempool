@@ -159,6 +159,16 @@
       </div>
     </div>
 
+    <div *ngIf="rawTxVerification" class="alert-box" [ngClass]="rawTxVerification.valid ? 'alert-clear' : 'alert-unverified'" role="status">
+      <strong>Raw Transaction Verification: {{ rawTxVerification.valid ? 'Verified' : 'Disagreement detected' }}</strong>
+      <p class="meta-text" *ngIf="rawTxVerification.valid">
+        Double-SHA256 txid matched {{ rawTxVerification.inputCount }} input(s) and {{ rawTxVerification.outputCount }} output(s) directly from raw bytes.
+      </p>
+      <p class="meta-text" *ngIf="!rawTxVerification.valid">
+        {{ rawTxVerification.reason }}
+      </p>
+    </div>
+
     <div *ngIf="receipt.unresolvedAuthorities.length > 0" class="alert-box alert-unverified" role="status">
       <strong>Unresolved Protocol Authorities ({{ receipt.unresolvedAuthorities.length }}):</strong>
       <p class="meta-text">
@@ -351,6 +361,19 @@
               <strong>[{{ f.severity.toUpperCase() }}] {{ f.code }}:</strong> {{ f.message }}
             </li>
           </ul>
+        </div>
+        <div *ngIf="destinationDiagnosis" class="result-panel" aria-live="polite">
+          <strong>Local Destination Diagnosis: {{ destinationDiagnosis.status }}</strong>
+          <p class="meta-text">{{ destinationDiagnosis.summary }}</p>
+          <p class="meta-text">
+            <strong>Next safe check:</strong> {{ destinationDiagnosis.walletGuidance }}
+          </p>
+          <p class="meta-text" *ngIf="destinationDiagnosis.spentByTxids.length > 0">
+            <strong>Later spend txid(s):</strong> {{ destinationDiagnosis.spentByTxids.join(', ') }}
+          </p>
+          <p class="meta-text" *ngIf="destinationDiagnosis.unresolvedAuthorityNames.length > 0">
+            <strong>Unresolved authorities:</strong> {{ destinationDiagnosis.unresolvedAuthorityNames.join(', ') }}
+          </p>
         </div>
       </div>
     </details>

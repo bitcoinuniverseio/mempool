@@ -5,6 +5,6 @@
   "files": {
     "rgb_engine.js": "9f1f1907fb8a7179a7b8e4f11bdbcc4875482e4ab5ccf738b82661605cbf083b",
     "rgb_engine_bg.wasm": "e581fac21292f78dae6e67d5040b426222e50b0615511a88c1ad3b033be58c23",
-    "rgb.worker.js": "75ba514f4bfdc8e001777a339b227b5e90ae040614eedf093ce24c5656e5e24d"
+    "rgb.worker.js": "557af7914c8dd3e1b0028aa0b37c275c2a05a29a6e56755df1566b57f414aed8"
   }
 }

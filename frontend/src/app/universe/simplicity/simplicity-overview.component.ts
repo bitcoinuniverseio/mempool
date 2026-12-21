@@ -66,7 +66,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div class="col-12 col-md-3">
           <div class="card p-3 bg-body-tertiary border h-100">
             <div class="text-muted small">Jets</div>
-            <div class="fs-4 fw-bold mt-1">{{ overview.active_toolchain.supported_jets_count }}</div>
+            <div class="fs-4 fw-bold mt-1">{{ overview.active_toolchain?.supported_jets_count ?? 0 }}</div>
             <div class="small text-muted mt-1">Built-in fast functions</div>
           </div>
         </div>
@@ -104,7 +104,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                         {{ jet }}
                       </span>
                     </td>
-                    <td class="font-monospace small">{{ p.resource_bounds.max_cost_weight }} WU</td>
+                    <td class="font-monospace small">{{ p.resource_bounds?.max_cost_weight !== undefined && p.resource_bounds?.max_cost_weight !== null ? (p.resource_bounds.max_cost_weight + ' WU') : 'Unknown' }}</td>
                     <td>
                       <span class="badge" [ngClass]="(p.formal_verification_state === 'proof_checked') ? 'bg-success' : 'bg-secondary'">
                         {{ (p.formal_verification_state === 'proof_checked') ? 'Checked' : 'Not checked' }}

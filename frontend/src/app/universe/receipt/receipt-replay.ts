@@ -1,4 +1,6 @@
 import { TransferReceiptDocument } from '@app/universe/universe.types';
+import { RawTxVerificationResult } from '@app/universe/transaction-fee-integrity';
+import { DestinationDiagnosisResult } from './invoice-matcher';
 
 export interface ReceiptChangeItem {
   scope: 'inclusion' | 'reorg' | 'output-verdict' | 'authority' | 'quantity' | 'evidence';
@@ -20,6 +22,8 @@ export interface ReceiptReplayDiff {
 
 export interface RedactedExportOptions {
   redactAddresses: boolean;
+  rawVerification?: RawTxVerificationResult | null;
+  destinationDiagnosis?: DestinationDiagnosisResult | null;
 }
 
 export interface RedactedVoluntaryExport {
@@ -48,6 +52,20 @@ export interface RedactedVoluntaryExport {
     unresolvedAuthorityCount: number;
   }>;
   unresolvedAuthorities: TransferReceiptDocument['unresolvedAuthorities'];
+  rawVerification?: RawTxVerificationResult;
+  destinationDiagnosis?: {
+    status: DestinationDiagnosisResult['status'];
+    matchedOutputVouts: readonly number[];
+    actualAssetVouts: readonly number[];
+    actualDestinations: readonly string[];
+    spentByTxids: readonly string[];
+    unresolvedAuthorityNames: readonly string[];
+    hasSharedScriptOutputs: boolean;
+    hasZeroValueMatchingOutput: boolean;
+    unconfirmedOrReorgRisk: boolean;
+    summary: string;
+    walletGuidance: string;
+  };
 }
 
 /**
@@ -274,5 +292,25 @@ export function buildRedactedVoluntaryExport(
       unresolvedAuthorityCount: out.unresolvedAuthorities.length,
     })),
     unresolvedAuthorities: receipt.unresolvedAuthorities,
+    ...(options.rawVerification ? { rawVerification: options.rawVerification } : {}),
+    ...(options.destinationDiagnosis
+      ? {
+          destinationDiagnosis: {
+            status: options.destinationDiagnosis.status,
+            matchedOutputVouts: options.destinationDiagnosis.matchedOutputVouts,
+            actualAssetVouts: options.destinationDiagnosis.actualAssetVouts,
+            actualDestinations: options.destinationDiagnosis.actualDestinations
+              .map((addr) => redactAddressValue(addr, options.redactAddresses))
+              .filter((addr): addr is string => addr !== null),
+            spentByTxids: options.destinationDiagnosis.spentByTxids,
+            unresolvedAuthorityNames: options.destinationDiagnosis.unresolvedAuthorityNames,
+            hasSharedScriptOutputs: options.destinationDiagnosis.hasSharedScriptOutputs,
+            hasZeroValueMatchingOutput: options.destinationDiagnosis.hasZeroValueMatchingOutput,
+            unconfirmedOrReorgRisk: options.destinationDiagnosis.unconfirmedOrReorgRisk,
+            summary: options.destinationDiagnosis.summary,
+            walletGuidance: options.destinationDiagnosis.walletGuidance,
+          },
+        }
+      : {}),
   };
 }

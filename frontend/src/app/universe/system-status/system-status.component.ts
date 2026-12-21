@@ -8,6 +8,11 @@ import { SeoService } from '@app/services/seo.service';
 import { StateService } from '@app/services/state.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { nodeHealthLabel } from '../multichain-explorer/chain-health';
+import {
+  SourceEntryLike,
+  SourceHealthEvaluation,
+  evaluateSourceHealth,
+} from '../source-health';
 
 @Component({
   selector: 'app-system-status',
@@ -129,7 +134,11 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
                 <tr *ngFor="let src of sources">
                   <td>{{ (src.protocols || []).join(', ') || src.authorityId }}</td>
                   <td>{{ src.chain | titlecase }}</td>
-                  <td><span class="word"><span class="dot" [ngClass]="src.ready ? 'ok' : stateTone(src.status)"></span>{{ src.ready ? 'Working' : toneWord(stateTone(src.status), src.status) }}</span></td>
+                  <td>
+                    <span class="word" [attr.title]="sourceHealth(src).detail || sourceHealth(src).label">
+                      <span class="dot" [ngClass]="sourceHealth(src).tone"></span>{{ sourceHealth(src).label }}
+                    </span>
+                  </td>
                   <td class="mono">{{ src.checkpoint?.heightAtomic ? (src.checkpoint.heightAtomic | number) : '-' }}</td>
                 </tr>
               </tbody>
@@ -160,16 +169,39 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
   capabilityEntries: Array<{ label: string; state: string; detail: string | null; updated: string | null }> = [];
   private subs: Subscription[] = [];
   private pendingProbes = 0;
+  private previousSourcesByKey = new Map<string, SourceEntryLike>();
+
+  private sourceKey(src: SourceEntryLike): string {
+    return `${String(src?.chain || '').toLowerCase()}:${String(src?.network || '').toLowerCase()}:${String(src?.authorityId || '').toLowerCase()}`;
+  }
+
+  private chainTipFor(chainId: string | null | undefined): string | null {
+    if (!chainId) { return null; }
+    const match = this.chains.find((c) => String(c?.chain || '').toLowerCase() === chainId.toLowerCase());
+    return match?.tip?.heightAtomic != null ? String(match.tip.heightAtomic) : null;
+  }
+
+  sourceHealth(src: SourceEntryLike): SourceHealthEvaluation {
+    return evaluateSourceHealth(src, {
+      chainTipHeightAtomic: this.chainTipFor(src?.chain),
+      previous: this.previousSourcesByKey.get(this.sourceKey(src)) ?? null,
+    });
+  }
 
   get readySourceCount(): number {
-    return this.sources.filter((s) => s?.ready === true && s?.status === 'ready').length;
+    return this.sources.filter((s) => this.sourceHealth(s).strictlyReady).length;
   }
 
   get overallTone(): string {
     if (!this.chains.length) { return this.loading ? 'idle' : 'bad'; }
     const tones = this.chains.map((c) => this.chainTone(c));
-    if (tones.every((t) => t === 'ok')) { return 'ok'; }
     if (tones.some((t) => t === 'bad')) { return tones.every((t) => t === 'bad') ? 'bad' : 'warn'; }
+    const configuredSources = this.sources.filter((s) => {
+      const st = this.sourceHealth(s).state;
+      return st !== 'unconfigured' && st !== 'unsupported';
+    });
+    const hasImpairedSource = configuredSources.some((s) => !this.sourceHealth(s).strictlyReady);
+    if (tones.every((t) => t === 'ok') && !hasImpairedSource) { return 'ok'; }
     return 'warn';
   }
 
@@ -273,6 +305,9 @@ export class SystemStatusComponent implements OnInit, OnDestroy {
         this.markProbeDone();
       }),
       this.http.get<any>('/api/v1/universe/sources').pipe(timeout({ first: 8000 }), catchError(() => of({ sources: [] }))).subscribe((sources) => {
+        for (const prev of this.sources) {
+          this.previousSourcesByKey.set(this.sourceKey(prev), prev);
+        }
         this.sources = Array.isArray(sources?.sources) ? sources.sources : [];
         this.markProbeDone();
       }),

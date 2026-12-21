@@ -24,9 +24,11 @@ import {
 import { Transaction } from '@interfaces/electrs.interface';
 import { EMPTY, of, merge, Subscription, Observable, Subject, from, throwError, combineLatest, BehaviorSubject, timer, forkJoin } from 'rxjs';
 import {
+  RawTxVerificationResult,
   applyVerifiedParentPrevouts,
   listMissingPrevoutParentTxids,
   resolveTransactionFeeEvidence,
+  verifyRawTransactionBytes,
 } from '@app/universe/transaction-fee-integrity';
 import { StateService } from '@app/services/state.service';
 import { CacheService } from '@app/services/cache.service';
@@ -1357,24 +1359,53 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!missingParents.length || !targetTxid) {
       return;
     }
-    const calls = missingParents.map((parentTxid) =>
-      this.electrsApiService.getTransaction$(parentTxid).pipe(
-        map((parentTx) => [parentTxid, parentTx] as const),
-        catchError(() => of(null)),
+    const childHex$ = this.electrsApiService.getTransactionHex$(targetTxid).pipe(
+      catchError(() => of(null as string | null)),
+    );
+    const parentCalls = missingParents.map((parentTxid) =>
+      forkJoin({
+        parentTx: this.electrsApiService.getTransaction$(parentTxid).pipe(
+          catchError(() => of(null as Transaction | null)),
+        ),
+        parentHex: this.electrsApiService.getTransactionHex$(parentTxid).pipe(
+          catchError(() => of(null as string | null)),
+        ),
+      }).pipe(
+        map(({ parentTx, parentHex }) => ({ parentTxid, parentTx, parentHex })),
       ),
     );
-    this.parentRecoverySub = forkJoin(calls).subscribe((entries) => {
+    this.parentRecoverySub = forkJoin({
+      childHex: childHex$,
+      parents: forkJoin(parentCalls),
+    }).subscribe(({ childHex, parents }) => {
       if (!this.tx || this.tx.txid !== targetTxid || this.network !== targetNetwork) {
         return;
       }
-      if (entries.some((e) => e === null)) {
+      // Verify raw child bytes whenever raw hex is available (reject tampered child/input refs).
+      if (childHex !== null) {
+        const childCheck: RawTxVerificationResult = verifyRawTransactionBytes(childHex, targetTxid, this.tx);
+        if (!childCheck.valid) {
+          return;
+        }
+      }
+      if (parents.some((entry) => !entry.parentTx)) {
         return;
       }
       const parentMap = new Map<string, Transaction>();
-      for (const entry of entries) {
-        if (entry && entry[1]) {
-          parentMap.set(entry[0], entry[1]);
+      for (const entry of parents) {
+        if (!entry.parentTx) {
+          return;
         }
+        // Verify every recovered parent against its raw transaction bytes so a
+        // tampered parent output (e.g. +700 sats) or mismatched txid is rejected
+        // before any prevout or fee is computed.
+        if (entry.parentHex !== null) {
+          const parentCheck = verifyRawTransactionBytes(entry.parentHex, entry.parentTxid, entry.parentTx);
+          if (!parentCheck.valid) {
+            return;
+          }
+        }
+        parentMap.set(entry.parentTxid, entry.parentTx);
       }
       const hydrated = applyVerifiedParentPrevouts(this.tx, parentMap);
       const recovered = resolveTransactionFeeEvidence(hydrated, parentMap);

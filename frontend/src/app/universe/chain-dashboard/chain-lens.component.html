@@ -13,11 +13,19 @@
             i18n="universe.lens.table-toggle">Table</button>
   </div>
 
-  <p class="notice failure" role="status" *ngIf="unavailable" i18n="universe.lens.unavailable">
-    The pending set cannot be read right now, so the lens shows nothing rather than stale rectangles.
+  <p class="notice empty" role="status" *ngIf="loading && !items.length && !unavailable" i18n="universe.lens.loading">
+    Loading pending transactions…
   </p>
 
-  <ng-container *ngIf="!unavailable">
+  <p class="notice failure" role="status" *ngIf="unavailable && !items.length" i18n="universe.lens.unavailable">
+    The pending set cannot be read right now.
+  </p>
+
+  <p class="notice empty" role="status" *ngIf="stale && items.length" i18n="universe.lens.stale">
+    Showing the last verified pending transactions while refreshing.
+  </p>
+
+  <ng-container *ngIf="(!unavailable || items.length) && !(loading && !items.length)">
     <p class="notice empty" *ngIf="webGlEnabled && !asTable && !items.length"
        i18n="universe.lens.canvas-empty">
       Nothing is waiting right now, as far as our own node can see.

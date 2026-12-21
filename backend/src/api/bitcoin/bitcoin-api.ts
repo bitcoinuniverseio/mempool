@@ -591,6 +591,7 @@ class BitcoinApi implements AbstractBitcoinApi {
     const unique = Array.from(new Set(txids.filter((id) => typeof id === 'string' && id.length > 0)));
     const resolved = new Map<string, IEsploraApi.Transaction>();
     let cursor = 0;
+    /** @asyncUnsafe */
     const worker = async (): Promise<void> => {
       while (cursor < unique.length) {
         const txid = unique[cursor++];

@@ -16,6 +16,7 @@
  *   node scripts/universe/check-build-assets.mjs [dist directory]
  */
 
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -95,6 +96,41 @@ if (!manifest) {
 
 require('/resources/mining-pools/default.svg', 'the mining pool logo fallback');
 require('/resources/config.js', 'the runtime configuration the application reads on boot');
+
+// --- Packaged RGB engine manifest integrity (OVH-04) -----------------------
+// Verify engine-manifest.json and all three RGB artifacts atomically inside the
+// built output so a changed worker/WASM or mixed generation can never ship.
+const rgbManifestPath = join(DIST, 'resources/rgb-engine/engine-manifest.json');
+checked.push('/resources/rgb-engine/engine-manifest.json');
+if (!existsSync(rgbManifestPath)) {
+  missing.push({ reference: '/resources/rgb-engine/engine-manifest.json', why: 'packaged RGB engine manifest' });
+} else {
+  let rgbManifest;
+  try {
+    rgbManifest = JSON.parse(readFileSync(rgbManifestPath, 'utf8'));
+  } catch {
+    missing.push({ reference: '/resources/rgb-engine/engine-manifest.json', why: 'RGB manifest is not valid JSON' });
+    rgbManifest = null;
+  }
+  if (rgbManifest) {
+    for (const fileName of ['rgb_engine.js', 'rgb_engine_bg.wasm', 'rgb.worker.js']) {
+      const ref = `/resources/rgb-engine/${fileName}`;
+      const assetPath = join(DIST, 'resources/rgb-engine', fileName);
+      checked.push(ref);
+      if (!existsSync(assetPath)) {
+        missing.push({ reference: ref, why: 'declared RGB engine artifact' });
+        continue;
+      }
+      const actualDigest = createHash('sha256').update(readFileSync(assetPath)).digest('hex');
+      if (rgbManifest.files?.[fileName] !== actualDigest) {
+        missing.push({
+          reference: ref,
+          why: `RGB manifest SHA-256 mismatch (manifest=${rgbManifest.files?.[fileName] ?? 'missing'}, actual=${actualDigest})`,
+        });
+      }
+    }
+  }
+}
 
 // --- Shipped localized builds (Spanish, Portuguese, Simplified Chinese) ----
 for (const locale of ['es', 'pt', 'zh']) {

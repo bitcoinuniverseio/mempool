@@ -473,6 +473,92 @@ export const detailFixtures = {
   // spend inside the indexed range, so the honest answer is a complete lookup
   // with no recognized spend and no funding link, which keeps the evidence
   // card hidden exactly as it is for any ordinary transaction.
+  '/api/v1/art/recent': {
+    counts: {
+      inscriptions: 3,
+      images: 1,
+      runes: 2,
+      alkanes: 0,
+      etchings: 1,
+      brc20: 0,
+      tap: 0,
+      bitmap: 0,
+      names: 0,
+      text: 1,
+      html: 0,
+      other: 1,
+    },
+    images: [],
+    etchings: [
+      { txid: TXID_A, name: 'UNIVERSE', symbol: 'U', height: 887_412 },
+    ],
+    tokens: [],
+    mints: [
+      { id: '1:0', count: 4, name: 'UNCOMMON•GOODS', symbol: '⧉' },
+    ],
+    labels: [],
+    height: 887_412,
+    hash: BLOCK_HASH,
+    txCount: 3_104,
+    blocks: [
+      { hash: BLOCK_HASH, height: 887_412, txCount: 3_104, images: 0 },
+    ],
+  },
+
+  [`/api/v1/art/block/${BLOCK_HASH}`]: {
+    counts: {
+      inscriptions: 1,
+      images: 0,
+      runes: 1,
+      alkanes: 0,
+      etchings: 0,
+      brc20: 0,
+      tap: 0,
+      bitmap: 0,
+      names: 0,
+      text: 1,
+      html: 0,
+      other: 0,
+    },
+    images: [],
+    etchings: [],
+    tokens: [],
+    mints: [],
+    labels: [],
+    height: 887_412,
+    hash: BLOCK_HASH,
+    txCount: 3_104,
+  },
+
+  [`/api/v1/art/tx/${TXID_A}`]: {
+    txid: TXID_A,
+    inscriptions: [],
+    rune: {
+      kind: 'runestone',
+      name: 'UNIVERSE',
+      symbol: 'U',
+      id: '887000:12',
+    },
+  },
+
+  [`/api/tx/${TXID_B}`]: {
+    ...buildTransaction(),
+    txid: TXID_B,
+    fee: 1_988,
+    size: 222,
+    weight: 888,
+    status: { confirmed: false },
+  },
+
+  [`/api/tx/${TXID_C}`]: {
+    ...buildTransaction(),
+    txid: TXID_C,
+    fee: 9_880,
+    size: 247,
+    weight: 988,
+    status: { confirmed: false },
+  },
+
   [`/api/v1/intelligence/quantum/pqsb/tx/${TXID_A}`]: {
     schemaVersion: 'universe-pqsb-segwit-tx-v1',
     chain: 'bitcoin',

@@ -120,19 +120,26 @@ function createHarness() {
   };
   const receiptImpl = vi.fn();
   const verdictImpl = vi.fn();
+  const hexImpl = vi.fn(() => of(null as string | null));
+  const outspendsImpl = vi.fn(() => of(null as unknown));
   const universeApi = {
     getTransferReceipt$: receiptImpl,
     getOutpointVerdict$: verdictImpl,
     getPoolFeePolicies$: vi.fn(() => of({} as never)),
+  };
+  const electrsApi = {
+    getTransactionHex$: hexImpl,
+    getOutspends$: outspendsImpl,
   };
 
   const component = new TransferReceiptComponent(
     route as never,
     router as never,
     universeApi as never,
+    electrsApi as never,
   );
   component.ngOnInit();
-  return { component, route, router, paramMap, queryParamMap, receiptImpl, verdictImpl };
+  return { component, route, router, paramMap, queryParamMap, receiptImpl, verdictImpl, hexImpl, outspendsImpl };
 }
 
 describe('TransferReceiptComponent identity binding, races, and recovery (§16.1 P0)', () => {
@@ -310,5 +317,63 @@ describe('TransferReceiptComponent identity binding, races, and recovery (§16.1
     expect(component.receipt?.txid).toBe(TX_A);
     expect(component.focusedVerdict).toBeNull();
     expect(component.missingFocusedVoutNotice).toContain(':0');
+  });
+
+  it('wires raw verification, plural outspends later-spend diagnosis, and redacted export across §17.4.1 fixtures (OVH-02)', () => {
+    const { component, receiptImpl, hexImpl, outspendsImpl } = createHarness();
+    const pairs = [
+      {
+        txid: '6fb976ab49dcec017f412018fb83b60fb91ac77ded15ea8f9dc076a89a220723',
+        vout: 0,
+        sats: '9678',
+        spendTxid: '2c8a11858825ae2056be90c3e49938d271671ac4245b452cd88b1475cbea8971',
+      },
+      {
+        txid: '23765f9b5e7f63a8b55264f78d56ef3c51f49a0104a8a567890123456789abcd',
+        vout: 4,
+        sats: '433313',
+        spendTxid: '661b7948f0d444e1ca7240429d5bd9aa9a3119445b4c052aaf2b5cc174361ec2',
+      },
+      {
+        txid: '9638d7d00123456789abcdef0123456789abcdef0123456789abcdef01234567',
+        vout: 4,
+        sats: '47219',
+        spendTxid: '45abf0b8bc49887ebe55e3efee6419921275195545af5dab4a6b7f608c7f2ce4',
+      },
+    ];
+
+    for (const pair of pairs) {
+      const outputs = Array.from({ length: pair.vout + 1 }, (_, i) => {
+        const v = sampleVerdict(pair.txid, i);
+        v.valueAtomic = i === pair.vout ? pair.sats : '1000';
+        return v;
+      });
+      const spends = Array.from({ length: pair.vout + 1 }, (_, i) =>
+        i === pair.vout ? { spent: true, txid: pair.spendTxid, vin: 0 } : { spent: false },
+      );
+      receiptImpl.mockImplementationOnce(() => of(sampleReceipt(pair.txid, { outputs })));
+      hexImpl.mockImplementationOnce(() => of('deadbeef')); // malformed raw hex must flag disagreement
+      outspendsImpl.mockImplementationOnce(() => of(spends));
+
+      component.queryInput = pair.txid;
+      component.onSubmitLookup();
+
+      expect(component.rawTxVerification?.valid).toBe(false);
+      component.invoiceForm.expectedProtocol = 'btc';
+      component.invoiceForm.expectedAddress = outputs[pair.vout].address ?? '';
+      component.runInvoiceMatch();
+
+      expect(component.destinationDiagnosis?.status).toBe('LATER_SPEND');
+      expect(component.destinationDiagnosis?.spentByTxids).toContain(`${pair.spendTxid}:0`);
+      expect(component.destinationDiagnosis?.localOnly).toBe(true);
+      expect(component.destinationDiagnosis?.signsRecovery).toBe(false);
+
+      component.redactAddresses = true;
+      component.refreshExportPreview();
+      const exported = JSON.parse(component.exportJsonPreview);
+      expect(exported.rawVerification?.valid).toBe(false);
+      expect(exported.destinationDiagnosis?.status).toBe('LATER_SPEND');
+      expect(exported.destinationDiagnosis?.actualDestinations.every((a: string) => a.includes('redacted'))).toBe(true);
+    }
   });
 });

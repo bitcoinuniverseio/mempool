@@ -128,6 +128,8 @@ const yieldEventLoop = (signal: AbortSignal): Promise<void> =>
  * Event-loop-friendly paged async exact mempool identity digest (Fresh21 §16.1).
  * Yields between bounded pages so 104,191+ txid digests never starve timers or
  * concurrent health/fee endpoints, while keeping exact full-set SHA-256 identity.
+ *
+ * @asyncUnsafe
  */
 export async function computeExactMempoolIdentityAsync(
   data: unknown,
@@ -146,7 +148,9 @@ export async function computeExactMempoolIdentityAsync(
   }
   const sorted = new Array<string>(count);
   for (let start = 0; start < count; start += pageSize) {
-    if (start > 0) await yieldEventLoop(signal);
+    if (start > 0) {
+      await yieldEventLoop(signal);
+    }
     active(signal);
     const end = Math.min(start + pageSize, count);
     for (let i = start; i < end; i++) {
@@ -157,14 +161,18 @@ export async function computeExactMempoolIdentityAsync(
       sorted[i] = id;
     }
   }
-  if (count > pageSize) await yieldEventLoop(signal);
+  if (count > pageSize) {
+    await yieldEventLoop(signal);
+  }
   active(signal);
   sorted.sort();
   const hasher = createHash('sha256');
   hasher.update(`${count}:`);
   let prev = '';
   for (let start = 0; start < count; start += pageSize) {
-    if (start > 0) await yieldEventLoop(signal);
+    if (start > 0) {
+      await yieldEventLoop(signal);
+    }
     active(signal);
     const end = Math.min(start + pageSize, count);
     for (let i = start; i < end; i++) {

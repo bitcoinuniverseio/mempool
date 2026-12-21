@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, Optional } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { Subscription, TimeoutError, distinctUntilChanged, map, merge } from 'rxjs';
+import { Subscription, TimeoutError, catchError, distinctUntilChanged, map, merge, of, timeout } from 'rxjs';
+import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import {
   OutpointSafetyState,
@@ -11,8 +12,16 @@ import {
   TransferReceiptDocument,
 } from '@app/universe/universe.types';
 import {
+  RawTxVerificationResult,
+  verifyRawTransactionBytes,
+} from '@app/universe/transaction-fee-integrity';
+import {
+  DestinationDiagnosisInput,
+  DestinationDiagnosisResult,
   ExpectedInvoiceInput,
   InvoiceMatchResult,
+  OutpointSpendStatus,
+  diagnoseWrongDestination,
   matchExpectedInvoice,
 } from './invoice-matcher';
 import {
@@ -83,6 +92,9 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     priorSettledTxid: '',
   };
   invoiceResult: InvoiceMatchResult | null = null;
+  destinationDiagnosis: DestinationDiagnosisResult | null = null;
+  rawTxVerification: RawTxVerificationResult | null = null;
+  outspends: OutpointSpendStatus[] | null = null;
 
   // Local-only unsigned PSBT / RBF safety inspector state (never sent over network)
   psbtOpen = false;
@@ -115,6 +127,8 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
   private routeSub: Subscription | null = null;
   private receiptSub: Subscription | null = null;
   private verdictSub: Subscription | null = null;
+  private rawVerifySub: Subscription | null = null;
+  private outspendsSub: Subscription | null = null;
   private requestGeneration = 0;
   private failedTransportTargetKey: string | null = null;
 
@@ -122,6 +136,7 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly universeApi: UniverseApiService,
+    @Optional() private readonly electrsApi?: ElectrsApiService,
   ) {}
 
   ngOnInit(): void {
@@ -319,6 +334,7 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
           this.historicalSnapshot = null;
           this.receipt = doc;
           this.invoiceForm.expectedNetwork = doc.network;
+          this.verifyBitcoinRawAndSpends(doc, gen);
           if (target.vout !== null) {
             const matchedOut = doc.outputs.find(
               (o) =>
@@ -418,6 +434,9 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     this.focusedVerdict = null;
     this.missingFocusedVoutNotice = null;
     this.invoiceResult = null;
+    this.destinationDiagnosis = null;
+    this.rawTxVerification = null;
+    this.outspends = null;
     this.psbtResult = null;
     this.exportOpen = false;
     this.exportJsonPreview = '';
@@ -435,6 +454,10 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     this.receiptSub = null;
     this.verdictSub?.unsubscribe();
     this.verdictSub = null;
+    this.rawVerifySub?.unsubscribe();
+    this.rawVerifySub = null;
+    this.outspendsSub?.unsubscribe();
+    this.outspendsSub = null;
   }
 
   private targetKey(target: ReceiptTarget): string {
@@ -507,6 +530,85 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
   runInvoiceMatch(): void {
     if (!this.receipt) {return;}
     this.invoiceResult = matchExpectedInvoice(this.receipt, this.invoiceForm);
+    this.runDestinationDiagnosis();
+  }
+
+  runDestinationDiagnosis(): void {
+    if (!this.receipt) {
+      this.destinationDiagnosis = null;
+      return;
+    }
+    const diagInput: DestinationDiagnosisInput = {
+      expectedNetwork: this.invoiceForm.expectedNetwork,
+      expectedDestination: this.invoiceForm.expectedAddress,
+      expectedProtocol: this.invoiceForm.expectedProtocol,
+      expectedAssetId: this.invoiceForm.expectedAssetId,
+      outspends: this.outspends,
+    };
+    this.destinationDiagnosis = diagnoseWrongDestination(this.receipt, diagInput);
+    if (this.exportOpen) {
+      this.refreshExportPreview();
+    }
+  }
+
+  /**
+   * Verifies child raw transaction bytes and plural outspends read-only for
+   * Bitcoin receipts without blocking the receipt render or uploading any
+   * private user expectation. Never calls the singular outspend route.
+   */
+  verifyBitcoinRawAndSpends(doc: TransferReceiptDocument, generation: number): void {
+    this.rawVerifySub?.unsubscribe();
+    this.outspendsSub?.unsubscribe();
+    this.rawTxVerification = null;
+    this.outspends = null;
+    if (!this.electrsApi || doc.chain.toLowerCase() !== 'bitcoin') {
+      return;
+    }
+    const txid = doc.txid.toLowerCase();
+    this.rawVerifySub = this.electrsApi.getTransactionHex$(txid).pipe(
+      timeout({ first: 10_000 }),
+      catchError(() => of(null as string | null)),
+    ).subscribe((hex) => {
+      if (generation !== this.requestGeneration || this.receipt?.txid.toLowerCase() !== txid) {
+        return;
+      }
+      if (!hex) {
+        return;
+      }
+      const check = verifyRawTransactionBytes(hex, txid);
+      if (check.valid && doc.outputs.length > 0 && check.outputCount !== doc.outputs.length) {
+        this.rawTxVerification = {
+          ...check,
+          valid: false,
+          reason: `Raw transaction output count (${check.outputCount}) disagrees with receipt outputs (${doc.outputs.length}).`,
+        };
+      } else {
+        this.rawTxVerification = check;
+      }
+      if (this.exportOpen) {
+        this.refreshExportPreview();
+      }
+    });
+
+    this.outspendsSub = this.electrsApi.getOutspends$(txid).pipe(
+      timeout({ first: 10_000 }),
+      catchError(() => of(null)),
+    ).subscribe((spends) => {
+      if (generation !== this.requestGeneration || this.receipt?.txid.toLowerCase() !== txid) {
+        return;
+      }
+      if (!Array.isArray(spends)) {
+        return;
+      }
+      this.outspends = spends.map((s) => ({
+        spent: s?.spent === true,
+        txid: typeof s?.txid === 'string' ? s.txid : null,
+        vin: typeof s?.vin === 'number' ? s.vin : null,
+      }));
+      if (this.destinationDiagnosis) {
+        this.runDestinationDiagnosis();
+      }
+    });
   }
 
   runPsbtInspection(): void {
@@ -563,6 +665,8 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     }
     const doc = buildRedactedVoluntaryExport(this.receipt, {
       redactAddresses: this.redactAddresses,
+      rawVerification: this.rawTxVerification,
+      destinationDiagnosis: this.destinationDiagnosis,
     });
     this.exportJsonPreview = JSON.stringify(doc, null, 2);
   }

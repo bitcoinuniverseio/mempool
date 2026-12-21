@@ -60,7 +60,10 @@
           <span class="figure-value" [attr.title]="vm.observed.exact + ' seconds'">{{ vm.observed.display }}</span>
         </div>
       </div>
-      <p class="notice empty" *ngIf="!vm.difficulty && !vm.networkRate && vm.viewError !== 'network-not-offered'" i18n="universe.mining.network-unavailable">
+      <p class="notice empty" *ngIf="vm.viewLoading && !vm.difficulty && !vm.networkRate" i18n="universe.mining.network-loading">
+        Loading mining stats…
+      </p>
+      <p class="notice empty" *ngIf="!vm.viewLoading && !vm.difficulty && !vm.networkRate && vm.viewError !== 'network-not-offered'" i18n="universe.mining.network-unavailable">
         The node that reports difficulty and network rate is not answering right now.
       </p>
       <p class="notice empty" *ngIf="!vm.difficulty && !vm.networkRate && vm.viewError === 'network-not-offered'" i18n="universe.mining.network-not-offered-panel">
@@ -150,13 +153,16 @@
         <p class="secondary dataset-version" i18n="universe.mining.dataset-version">Attribution dataset {{ pools.attributionDatasetVersion }}</p>
       </ng-container>
       <ng-template #poolsUnavailable>
-        <p class="notice empty" *ngIf="vm.poolsError && vm.viewError !== 'network-not-offered'" i18n="universe.mining.pools-error">
+        <p class="notice empty" *ngIf="vm.poolsLoading" i18n="universe.mining.pools-loading">
+          Loading pool attribution…
+        </p>
+        <p class="notice empty" *ngIf="!vm.poolsLoading && vm.poolsError && vm.viewError !== 'network-not-offered'" i18n="universe.mining.pools-error">
           Pool shares cannot be computed right now.
         </p>
-        <p class="notice empty" *ngIf="vm.poolsError && vm.viewError === 'network-not-offered'" i18n="universe.mining.pools-not-offered">
+        <p class="notice empty" *ngIf="!vm.poolsLoading && vm.poolsError && vm.viewError === 'network-not-offered'" i18n="universe.mining.pools-not-offered">
           Not offered on {{ profile.name }} {{ networkLabel }}.
         </p>
-        <p class="notice empty" *ngIf="!vm.poolsError" i18n="universe.mining.pools-empty">
+        <p class="notice empty" *ngIf="!vm.poolsLoading && !vm.poolsError" i18n="universe.mining.pools-empty">
           Pool shares appear once the block collector has stored blocks in this window.
         </p>
       </ng-template>
