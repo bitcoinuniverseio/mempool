@@ -14,7 +14,13 @@
  */
 
 export const SHELL_CACHE = 'universe.shell.v1';
-export const STATIC_CACHE = 'universe.static.v1';
+/*
+ * v2 retires every copy v1 stored. Angular names localized chunks by their
+ * hash before translations are inlined, so on 2026-12-21 visitors held
+ * un-inlined copies of 73 chunks under the current names and pages such as
+ * /inscription rendered blank. The activate step deletes v1.
+ */
+export const STATIC_CACHE = 'universe.static.v2';
 export const API_CACHE = 'universe.api.v2';
 
 export const ALL_CACHES = [SHELL_CACHE, STATIC_CACHE, API_CACHE];
@@ -188,6 +194,11 @@ const worker = typeof self !== 'undefined' ? self : undefined;
 
 if (worker && hasWorkerScope(worker)) {
   worker.addEventListener('install', (event) => {
+    // Take over at once. This worker only stores and replays what the
+    // network answered, so a page loaded under the previous worker keeps
+    // working, and visitors holding a broken stored copy are repaired on
+    // their next request instead of after every tab has closed.
+    worker.skipWaiting();
     event.waitUntil((async () => {
       const cache = await caches.open(SHELL_CACHE);
       // Individually, so one missing icon cannot fail the whole install.
@@ -258,11 +269,22 @@ function replyTo(event, message) {
   }
 }
 
+/** The same request, revalidated against the network rather than the HTTP cache. */
+export function freshRequest(request) {
+  try {
+    return new Request(request, { cache: 'no-cache' });
+  } catch {
+    return request;
+  }
+}
+
 async function cacheFirst(request) {
   const cached = await caches.match(request, { cacheName: STATIC_CACHE });
   if (cached) { return cached; }
   try {
-    const response = await fetch(request);
+    // Past the browser's own cache: a name served as immutable may still hold
+    // bytes from a build that differed (see STATIC_CACHE above).
+    const response = await fetch(freshRequest(request));
     if (response.ok) {
       const cache = await caches.open(STATIC_CACHE);
       await cache.put(request, response.clone());

@@ -11,6 +11,10 @@ const PROTOCOL_NAMES: Readonly<Record<string, string>> = {
   brc20: 'BRC-20', tap: 'TAP', bitmap: 'Bitmap', names: 'Name',
 };
 
+const KIND_LABELS: Readonly<Record<string, string>> = {
+  image: 'Image', delegate: 'Image', html: 'Web page', text: 'Text', json: 'Data', audio: 'Audio', video: 'Video',
+};
+
 /**
  * What a transaction carries, decoded from its own witness and outputs:
  * the artwork it inscribes, token operations and its runestone.
@@ -27,6 +31,8 @@ export class TxArtComponent implements OnChanges, OnDestroy {
   @Input() txid: string | null = null;
   /** Lets the page lay the art out beside the summary only when there is some. */
   @HostBinding('class.has-art') get hasArt(): boolean { return this.pieces.length > 0; }
+  /** Two or more pieces make a gallery under the summary instead of a narrow side column. */
+  @HostBinding('class.gallery') get gallery(): boolean { return this.pieces.length > 1; }
   /** Nothing to add when the summary already leads with the one operation this carries. */
   @HostBinding('class.empty') get onlyLead(): boolean {
     return !!this.art && !this.pieces.length && this.extra === 0 && (this.operations.length + (this.art.rune ? 1 : 0)) <= 1
@@ -115,6 +121,11 @@ export class TxArtComponent implements OnChanges, OnDestroy {
 
   protocolName(protocol: string | undefined): string {
     return PROTOCOL_NAMES[protocol || ''] || 'Text';
+  }
+
+  /** A plain word for what a piece is, never a MIME type. */
+  kindLabel(i: TxInscription): string {
+    return KIND_LABELS[i.kind] || 'File';
   }
 
   isImage(i: TxInscription): boolean {

@@ -105,6 +105,30 @@ for (const locale of ['es', 'pt', 'zh']) {
   }
 }
 
+// --- Translations inlined into every root script ---------------------------
+//
+// Angular names a localized build's chunks by their hash before translations
+// are inlined, so a build made without inlining ships different bytes under
+// the very same file names. Those names are served as immutable, and the edge
+// cache and every browser keep whichever copy they saw first: on 2026-12-21,
+// 73 of 334 chunks reached Brotli browsers as un-inlined copies that call
+// `$localize`, which this build never loads, and pages such as /inscription
+// rendered blank. A root script that still calls `$localize` must never ship.
+
+for (const file of readdirSync(DIST)) {
+  if (!/\.(m?js)$/.test(file)) continue;
+  const path = join(DIST, file);
+  if (!statSync(path).isFile()) continue;
+  // A call, not text: upstream charts keep `"$localize`...`"` as plain string
+  // keys for legend state, which are inert and must not trip the gate.
+  if (/(?<!["'])\$localize\s*[(`]/.test(readFileSync(path, 'utf8'))) {
+    missing.push({
+      reference: `/${file}`,
+      why: 'calls $localize at runtime; build with the universe-locales configuration so translations are inlined',
+    });
+  }
+}
+
 // --- Report ----------------------------------------------------------------
 
 if (missing.length) {
