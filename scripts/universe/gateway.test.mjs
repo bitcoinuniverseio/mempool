@@ -24,6 +24,8 @@ const {
   serveImmutableApi,
   clearImmutableApiCache,
   backendCachedRouteFor,
+  collectionPagePaths,
+  pinnedHubCount,
 } = await import('./gateway.mjs');
 
 /**
@@ -765,6 +767,28 @@ test('hub data: a read someone asked for is kept warm, then forgotten', async ()
     clock += 7 * 60 * 60_000;
     await warmHubData(now);
     assert.equal(up.reads(), 2, 'a read nobody asked for in six hours is dropped');
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
+test('hub data: every catalog collection has its page reads pinned warm', async () => {
+  clearHubDataCache();
+  const catalog = { data: { collections: [{ slug: 'nodemonkes', name: 'NodeMonkes' }, { slug: 'bitcoin-frogs', name: 'Bitcoin Frogs' }, { slug: '../etc', name: 'Bad' }] } };
+  const up = await hubUpstream(() => [200, JSON.stringify(catalog)]);
+  try {
+    assert.equal(pinnedHubCount(), 0, 'nothing is pinned before the catalog is known');
+    const route = { upstream: up.upstream, path: '/collection-cache/catalog/ordinals', hub: 'data' };
+    await serveHubData({ method: 'GET' }, recorder(), route, () => 1_000);
+    assert.equal(pinnedHubCount(), 6, 'three reads for each valid slug, none for a bad one');
+    // The paths must match the explorer's own requests byte for byte, or the
+    // warm copy is never the one a visitor reads.
+    assert.deepEqual(collectionPagePaths('nodemonkes'), [
+      '/collection-cache/collections/nodemonkes',
+      '/collection-cache/collections/nodemonkes/market-items?limit=48&listingStatus=all&sort=price&sortDirection=asc',
+      '/satflow/collection-stats/floors?type=ordinals&slugs=nodemonkes',
+    ]);
   } finally {
     clearHubDataCache();
     await up.close();

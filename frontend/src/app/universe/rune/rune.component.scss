@@ -1,130 +1,248 @@
-@use '../asset-page' as page;
 @use '../universe-tokens' as u;
 
+// The banner, stats and actions come from the collection page, so a rune and
+// a collection read as one family. This file adds only what a rune needs.
+
 :host {
-  @include page.universe-asset-page;
+  @include u.universe-protocol-tokens;
 
-  .rune-name {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    font-size: 1.25rem;
-    margin: 0 0 0.75rem;
-    overflow-wrap: anywhere;
+  display: block;
+}
 
-    .symbol {
-      color: var(--universe-protocol-runes);
-      font-size: 1.4rem;
-      line-height: 1;
-    }
-  }
-
-  .universe-chip {
-    @include u.universe-chip;
-  }
-
-  .mint-head {
-    display: flex;
-    flex-wrap: wrap;
+.identity-text {
+  .kind {
     align-items: center;
-    gap: 0.5rem 0.75rem;
-    margin-bottom: 0.5rem;
-
-    h2 {
-      margin: 0;
-    }
-  }
-
-  // Deliberately not .progress and .progress-bar. The inherited Bootstrap layer
-  // owns those names and makes the outer one a 16px flex row, which collapsed
-  // this track to zero width and printed the label on top of an empty grey
-  // rectangle. The bar had never rendered, on any release, because the rune
-  // route had no fixture and so never appeared in a screenshot.
-  .mint-progress {
-    margin: 0.75rem 0;
-  }
-
-  .mint-track {
-    height: 0.6rem;
-    border-radius: 0.3rem;
-    background: var(--u-divider);
-    overflow: hidden;
-
-    .fill {
-      display: block;
-      height: 100%;
-      background: var(--universe-protocol-runes);
-
-      @include u.universe-motion(width, 400ms);
-    }
-  }
-
-  .mint-progress-label {
-    margin: 0.4rem 0 0;
-    font-variant-numeric: tabular-nums;
-    font-size: 0.9rem;
-  }
-
-  .supply dd,
-  .mint dd {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .copyable-value {
+    color: rgba(255, 255, 255, 0.78);
     display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
+    font-size: var(--u-text-sm);
+    font-weight: 700;
+    gap: 8px;
+    margin: 0 0 6px;
 
-  .copy-inline-btn {
-    padding: 0.15rem 0.5rem;
-    border-radius: var(--u-radius-sm);
-    border: 1px solid var(--u-border-strong);
-    background: var(--u-surface-raised);
-    color: var(--u-text-primary);
-    font-size: var(--u-text-xs);
-    font-weight: 600;
-    cursor: pointer;
-
-    @media (pointer: coarse), (max-width: 991.98px) {
-      align-items: center;
-      display: inline-flex;
-      justify-content: center;
-      min-height: var(--u-touch-target);
-      min-width: var(--u-touch-target);
-    }
-
-    &:hover {
-      border-color: var(--u-brand);
-      color: var(--u-brand);
-    }
-  }
-
-  .mint-checked-height {
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-    color: var(--u-text-primary);
+    img { border-radius: 5px; }
+    .sym { font-size: 1.1rem; line-height: 1; margin-left: 2px; }
   }
 }
 
-.state-missing {
-  display: flex;
-  flex-direction: column;
+.stats dd small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-left: 4px;
+
+  &.up { color: #4ade80; }
+  &.down { color: #fb7185; }
+}
+
+// Long names wrap at the spacers, never inside a word.
+.identity-text h1.rune-name {
+  display: block;
+  overflow-wrap: break-word;
+}
+
+// The bookmark button sits in the dark banner: give it the glass look.
+.actions .glass-bookmark ::ng-deep button.universe-bookmark {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff !important;
+
+  &:hover, &:focus-visible { background: rgba(255, 255, 255, 0.18) !important; color: #fff !important; }
+  &.saved { border-color: var(--u-brand); color: #fff !important; background: rgba(255, 255, 255, 0.22) !important; }
+  .bm-icon { flex: none; }
+}
+
+.rune-body {
+  display: grid;
+  gap: var(--u-space-4);
+  max-width: 880px;
+}
+
+.mint-card {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 20px;
+  padding: var(--u-space-4);
+}
+
+.mint-head {
   align-items: center;
-  gap: 0.5rem;
-  padding: 1.5rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: var(--u-space-3);
+
+  h2 { font-size: 1.15rem; font-weight: 800; margin: 0; }
+}
+
+.pill {
+  align-items: center;
+  background: var(--u-surface-sunken);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-text-secondary);
+  display: inline-flex;
+  font-size: var(--u-text-sm);
+  font-weight: 700;
+  gap: 8px;
+  padding: 6px 12px;
+
+  i { background: var(--u-text-muted); border-radius: 50%; height: 8px; width: 8px; }
+
+  &.open {
+    background: color-mix(in srgb, #22c55e 14%, transparent);
+    color: var(--u-state-proven);
+
+    i { animation: pulse 1.6s ease-in-out infinite; background: #22c55e; }
+  }
+}
+
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+.mint-track {
+  background: var(--u-surface-sunken);
+  border-radius: 999px;
+  height: 12px;
+  overflow: hidden;
+
+  .fill {
+    background: linear-gradient(90deg, #f7931a, #ff5fa2);
+    border-radius: inherit;
+    display: block;
+    height: 100%;
+    transition: width 600ms cubic-bezier(.2, .7, .2, 1);
+  }
+}
+
+.mint-line {
+  align-items: baseline;
+  color: var(--u-text-primary);
+  display: flex;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  gap: 4px 10px;
+  margin: 10px 0 0;
+
+  b { font-size: 1.1rem; }
+  span { color: var(--u-text-secondary); }
+}
+
+.facts-grid {
+  display: grid;
+  gap: var(--u-space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (min-width: 640px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.fact {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 16px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.fact-k { color: var(--u-text-muted); font-size: var(--u-text-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.fact-v { color: var(--u-text-primary); font-size: 1.1rem; font-variant-numeric: tabular-nums; font-weight: 800; overflow-wrap: anywhere; }
+
+.parent-card {
+  align-items: center;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 20px;
+  color: var(--u-text-primary);
+  display: flex;
+  gap: 14px;
+  padding: 10px 16px 10px 10px;
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease;
+
+  &:hover, &:focus-visible { border-color: var(--u-brand); color: var(--u-text-primary); text-decoration: none; transform: translateY(-1px); }
+
+  > svg { color: var(--u-text-muted); flex: none; margin-left: auto; }
+}
+
+.parent-art { border-radius: 12px; flex: none; height: 56px; overflow: hidden; width: 56px; }
+.parent-text { display: grid; min-width: 0; small { color: var(--u-text-secondary); } }
+
+.details {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 20px;
+  padding: 0 var(--u-space-4);
+
+  summary {
+    cursor: pointer;
+    font-weight: 800;
+    list-style: none;
+    min-height: 52px;
+    padding: 14px 0;
+    position: relative;
+
+    &::-webkit-details-marker { display: none; }
+
+    &::after {
+      border-bottom: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      content: '';
+      height: 8px;
+      position: absolute;
+      right: 4px;
+      top: 20px;
+      transform: rotate(45deg);
+      transition: transform 160ms ease;
+      width: 8px;
+    }
+  }
+
+  &[open] summary::after { top: 24px; transform: rotate(-135deg); }
+
+  dl {
+    display: grid;
+    gap: 10px 16px;
+    grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+    margin: 0 0 var(--u-space-4);
+  }
+
+  dt { color: var(--u-text-muted); font-weight: 600; }
+  dd { font-variant-numeric: tabular-nums; margin: 0; overflow-wrap: anywhere; }
+}
+
+.copyable-value { align-items: center; display: inline-flex; flex-wrap: wrap; gap: 8px; }
+
+.copy-inline-btn {
+  background: var(--u-surface-sunken);
+  border: 1px solid var(--u-border-strong);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-text-primary);
+  cursor: pointer;
+  font-size: var(--u-text-xs);
+  font-weight: 700;
+  min-height: 32px;
+  padding: 0 12px;
+
+  &:hover { border-color: var(--u-brand); color: var(--u-brand); }
+}
+
+.identifier { font-family: var(--u-font-data); }
+
+.empty-state {
+  align-items: center;
+  display: grid;
+  gap: var(--u-space-3);
+  justify-items: center;
+  padding: var(--u-space-6) var(--u-space-3);
   text-align: center;
 
-  h2, p { margin: 0; }
-  .asof { font-size: var(--u-text-xs); color: var(--u-text-secondary); }
+  h1 { font-size: 1.6rem; font-weight: 850; margin: 0; }
+  p { color: var(--u-text-secondary); margin: 0; max-width: 46ch; }
 }
-.state-ico {
-  display: inline-grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--u-brand-subtle);
-  color: var(--u-brand);
+
+@media (prefers-reduced-motion: reduce) {
+  .pill.open i { animation: none; }
+  .mint-track .fill, .parent-card { transition: none; }
 }
