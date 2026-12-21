@@ -697,3 +697,40 @@
   .cd-cta, .cd-protocol { transition: none; }
   .cd-cta:hover, .cd-protocol:hover { transform: none; }
 }
+
+// Live numbers projected into the dark showcase stage: glass, white type.
+.cd-livebar {
+  margin-top: var(--u-space-5);
+
+  .cd-live {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #fff;
+
+    a { color: #fff; text-decoration: none; }
+    a:hover, a:focus-visible { text-decoration: underline; }
+  }
+
+  .cd-sep { background: rgba(255, 255, 255, 0.3); }
+
+  .cd-stats {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: none;
+    color: #fff;
+    text-align: center;
+  }
+
+  .cd-stat {
+    padding: var(--u-space-3) var(--u-space-2);
+    + .cd-stat { border-left-color: rgba(255, 255, 255, 0.12); }
+    dt { color: rgba(255, 255, 255, 0.7); }
+    small { color: rgba(255, 255, 255, 0.66); }
+    strong { color: #fff; }
+  }
+
+  .cd-skel { background: rgba(255, 255, 255, 0.14); }
+}
+
+.chain-page-top { padding-top: var(--u-space-4); }

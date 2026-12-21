@@ -130,6 +130,7 @@ const ALLOWLIST = [
       'frontend/src/app/universe/inscription/inscription.component.scss',
       'frontend/src/app/universe/trail/trail.component.scss',
       'frontend/src/app/universe/art/',
+      'frontend/src/app/universe/chain-showcase/',
     ],
     reason:
       'Collections, tokens and protocols showcase, and the rune and inscription banners, the chain trail and ' +
@@ -139,6 +140,16 @@ const ALLOWLIST = [
       'on those stages is white or near-white over a dark scrim. The verified badge ' +
       'keeps the blue people recognise.',
     owner: 'Universe Explorer collections and tokens',
+  },
+  {
+    paths: ['frontend/src/app/universe/chain-dashboard/chain-dashboard.component.scss'],
+    values: ['#fff', 'rgba(2'],
+    reason:
+      'The Zcash and Dogecoin live bar (latest block, typical fee, waiting) is projected ' +
+      'into the chain showcase stage, which stays dark in every theme like the hub stage. ' +
+      'Its text is white or white at 66% or more over that dark stage, and its glass ' +
+      'panels are translucent white on the same backdrop.',
+    owner: 'Universe Explorer chain surfaces',
   },
   {
     paths: ['frontend/src/app/components/start/start.component.scss'],

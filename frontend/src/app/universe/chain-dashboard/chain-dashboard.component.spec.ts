@@ -64,13 +64,14 @@ afterEach(() => {
 });
 
 describe('chain dashboard template', () => {
-  it('opens with the chain logo and name, then the block timeline', () => {
-    const hero = template.indexOf('class="cd-hero"');
+  it('opens with the chain showcase stage and live bar, then the block timeline', () => {
+    const stage = template.indexOf('<app-chain-showcase');
+    const livebar = template.indexOf('class="cd-livebar"');
     const timeline = template.indexOf('class="panel timeline-panel"');
 
-    expect(hero).toBeGreaterThan(-1);
-    expect(template).toContain("'/resources/universe/chains/' + chain + '.png'");
-    expect(timeline).toBeGreaterThan(hero);
+    expect(stage).toBeGreaterThan(-1);
+    expect(livebar).toBeGreaterThan(stage);
+    expect(timeline).toBeGreaterThan(livebar);
   });
 
   it('closes with a wallet tracker band and labels protocols with logos', () => {

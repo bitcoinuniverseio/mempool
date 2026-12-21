@@ -1,4 +1,4 @@
-<section class="stage" aria-labelledby="stage-title">
+<section class="stage" aria-labelledby="stage-title" *ngIf="part !== 'sections'">
   <div class="stage-glow" aria-hidden="true"></div>
   <div class="stage-inner">
     <div class="stage-copy">
@@ -54,7 +54,7 @@
   </div>
 </section>
 
-<div class="hub-page showcase-sections">
+<div class="hub-page showcase-sections" *ngIf="part !== 'stage'">
   <!-- Collections -->
   <section class="block" aria-labelledby="sc-collections">
     <div class="hub-head">
