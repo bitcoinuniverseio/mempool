@@ -45,6 +45,16 @@ describe('Chain lens reading', () => {
     expect(items[0].shielded).toBe(true);
   });
 
+  it('orders by fee over size when the node reports no rate, with no unit label', () => {
+    const items = readLensItems({
+      transactions: [
+        envelope({ fee: { amountAtomic: '2270000', rateDecimal: null, rateUnit: null }, sizeBytesAtomic: '227' }),
+      ],
+    });
+    expect(items[0].rate).toBe(10000);
+    expect(items[0].rateLabel).toBeNull();
+  });
+
   it('drops entries without a txid or a positive size', () => {
     const items = readLensItems({
       transactions: [

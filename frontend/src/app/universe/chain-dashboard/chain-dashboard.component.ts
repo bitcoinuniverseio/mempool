@@ -273,7 +273,7 @@ export class ChainDashboardComponent implements OnInit {
           algorithm: view.mining.algorithm,
           target: formatSeconds(view.mining.targetBlockSecondsAtomic),
           observed: formatSeconds(view.mining.observedIntervalSecondsDecimal),
-          subsidy: formatAtomicAmount(view.mining.subsidyAtomic, this.profile.precision),
+          subsidy: roundCoinAmount(formatAtomicAmount(view.mining.subsidyAtomic, this.profile.precision)),
           meanFees: formatAtomicAmount(view.mining.meanFeesAtomic, this.profile.precision),
           mergedMining: view.mining.mergedMining.supported,
         }
