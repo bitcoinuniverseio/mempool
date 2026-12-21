@@ -222,8 +222,8 @@ export class RgbValidationService {
           if (closed) {
             return;
           }
-          if (!check.ok) {
-            fail(check.reason);
+          if (check.ok === false) {
+            fail('reason' in check ? check.reason : 'RGB engine integrity verification failed.');
             return;
           }
           this.verifiedBaseUri = baseUri;

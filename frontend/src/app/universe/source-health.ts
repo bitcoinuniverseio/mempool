@@ -26,8 +26,8 @@ export interface SourceEntryLike {
   readonly status?: string | null;
   readonly ready?: boolean | null;
   readonly stale?: boolean | null;
-  readonly lagBlocks?: number | null;
-  readonly blocksBehind?: number | null;
+  readonly lagBlocks?: number | string | null;
+  readonly blocksBehind?: number | string | null;
   readonly degradedReason?: string | null;
   readonly observedAt?: string | null;
   readonly checkpoint?: SourceCheckpointLike | null;
@@ -81,12 +81,25 @@ function normalizeStatus(status: unknown): string {
   return String(status ?? '').trim().toLowerCase();
 }
 
-function computeLag(source: SourceEntryLike, tipHeight: bigint | null): number | null {
-  if (typeof source.blocksBehind === 'number' && Number.isFinite(source.blocksBehind) && source.blocksBehind >= 0) {
-    return Math.floor(source.blocksBehind);
+function parseLagValue(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+    return Math.floor(value);
   }
-  if (typeof source.lagBlocks === 'number' && Number.isFinite(source.lagBlocks) && source.lagBlocks >= 0) {
-    return Math.floor(source.lagBlocks);
+  if (typeof value === 'string' && /^\d+$/.test(value.trim())) {
+    const n = Number(value.trim());
+    return Number.isSafeInteger(n) && n >= 0 ? n : null;
+  }
+  return null;
+}
+
+function computeLag(source: SourceEntryLike, tipHeight: bigint | null): number | null {
+  const behind = parseLagValue(source.blocksBehind);
+  if (behind !== null) {
+    return behind;
+  }
+  const lag = parseLagValue(source.lagBlocks);
+  if (lag !== null) {
+    return lag;
   }
   const srcHeight = parseHeight(source.checkpoint?.heightAtomic);
   if (srcHeight !== null && tipHeight !== null && tipHeight >= srcHeight) {
