@@ -36,6 +36,8 @@ export class PwaService {
   private installEvent: any = null;
   private reloading = false;
   private hadController = false;
+  /** The visitor asked for the waiting update; only then does a new controller reload the page. */
+  private updateRequested = false;
   private registration: ServiceWorkerRegistration | null = null;
 
   readonly offline$: Observable<boolean> = this.offlineSubject.asObservable();
@@ -96,6 +98,9 @@ export class PwaService {
           this.hadController = true;
           return;
         }
+        // A worker that took over on its own (it activates at once) is not
+        // an update the visitor asked for, so the page they are reading stays.
+        if (!this.updateRequested) { return; }
         if (this.reloading) { return; }
         this.reloading = true;
         window.location.reload();
@@ -131,6 +136,7 @@ export class PwaService {
   applyUpdate(): void {
     if (!this.supported || this.reloading) { return; }
     this.updateSubject.next(false);
+    this.updateRequested = true;
     const waiting = this.registration?.waiting;
     if (waiting) {
       // Only the waiting worker can activate the downloaded update.

@@ -2648,9 +2648,9 @@
     },
     {
       "path": "frontend/src/app/components/transaction/transaction.component.ts",
-      "sha256": "72f9f9f26ff31e31a3382c40b92e6b59daed3c240440a515256ba8be762c48bf",
+      "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
       "sha256Encoding": "utf8-lf",
-      "bytes": 50566
+      "bytes": 52829
     },
     {
       "path": "frontend/src/app/docs/docs/docs.component.ts",
@@ -3260,9 +3260,9 @@
     },
     {
       "path": "frontend/src/app/universe/inscription/inscription.component.ts",
-      "sha256": "4e7f6f0dfc9b70c09442c8d9dafa61bc5ace1fc208a8826b4c7e6e5649079901",
+      "sha256": "a472e54043cbd24a611a48f9249b81b25d15b3a5ffc5bfea6a4588cc143471a1",
       "sha256Encoding": "utf8-lf",
-      "bytes": 13390
+      "bytes": 16872
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/developer-platform.component.ts",
@@ -16229,7 +16229,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/inscription/inscription.component.ts",
-          "sha256": "4e7f6f0dfc9b70c09442c8d9dafa61bc5ace1fc208a8826b4c7e6e5649079901",
+          "sha256": "a472e54043cbd24a611a48f9249b81b25d15b3a5ffc5bfea6a4588cc143471a1",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -24038,7 +24038,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "72f9f9f26ff31e31a3382c40b92e6b59daed3c240440a515256ba8be762c48bf",
+          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -82071,7 +82071,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "72f9f9f26ff31e31a3382c40b92e6b59daed3c240440a515256ba8be762c48bf",
+          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -82611,7 +82611,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "72f9f9f26ff31e31a3382c40b92e6b59daed3c240440a515256ba8be762c48bf",
+          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -83151,7 +83151,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "72f9f9f26ff31e31a3382c40b92e6b59daed3c240440a515256ba8be762c48bf",
+          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -83691,7 +83691,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "72f9f9f26ff31e31a3382c40b92e6b59daed3c240440a515256ba8be762c48bf",
+          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -84231,7 +84231,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "72f9f9f26ff31e31a3382c40b92e6b59daed3c240440a515256ba8be762c48bf",
+          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
           "sha256Encoding": "utf8-lf"
         }
       ],

@@ -400,7 +400,7 @@
 // Summary first; inscribed art sits beside it on wide screens and right under it on phones.
 .tx-lead {
   @media (min-width: 992px) {
-    &:has(app-tx-art.has-art) {
+    &:has(app-tx-art.has-art:not(.gallery)) {
       align-items: start;
       column-gap: var(--u-space-5, 24px);
       display: grid;

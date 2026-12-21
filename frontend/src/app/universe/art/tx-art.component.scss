@@ -17,6 +17,36 @@
   &.single { grid-template-columns: minmax(0, 360px); }
 }
 
+// A gallery spans the page under the summary: six across on desktop, three on phones.
+:host(.gallery) .ta-pieces {
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(96px, 28vw, 168px), 1fr));
+}
+
+.piece { position: relative; }
+
+.num {
+  backdrop-filter: blur(6px);
+  background: rgb(0 0 0 / 55%);
+  border-radius: var(--u-radius-pill);
+  color: #fff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  left: 8px;
+  line-height: 1;
+  min-width: 22px;
+  opacity: 0;
+  padding: 5px 7px;
+  pointer-events: none;
+  position: absolute;
+  text-align: center;
+  top: 8px;
+  transition: opacity var(--u-duration-fast) ease;
+}
+
+.piece:hover .num, .piece:focus-visible .num { opacity: 1; }
+
 .piece {
   background:
     repeating-conic-gradient(var(--u-art-check-a) 0% 25%, var(--u-art-check-b) 0% 50%) 50% / 16px 16px;

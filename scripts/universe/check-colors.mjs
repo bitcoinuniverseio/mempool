@@ -124,9 +124,17 @@ const ALLOWLIST = [
     owner: 'Universe Explorer frontend',
   },
   {
-    paths: ['frontend/src/app/universe/hub/', 'frontend/src/app/universe/rune/rune.component.scss'],
+    paths: [
+      'frontend/src/app/universe/hub/',
+      'frontend/src/app/universe/rune/rune.component.scss',
+      'frontend/src/app/universe/inscription/inscription.component.scss',
+      'frontend/src/app/universe/trail/trail.component.scss',
+      'frontend/src/app/universe/art/tx-art.component.scss',
+    ],
     reason:
-      'Collections, tokens and protocols showcase, and the rune page banner built on it. Artwork sits on stages that stay ' +
+      'Collections, tokens and protocols showcase, and the rune and inscription banners, the chain trail and ' +
+      'transaction art built on it. Inscription art sits on a light checker canvas so dark pixel art stays ' +
+      'visible; trail stops mark blocks in violet and transactions in bitcoin orange. Artwork sits on stages that stay ' +
       'dark in every theme so collection art and logos read the same everywhere; text ' +
       'on those stages is white or near-white over a dark scrim. The verified badge ' +
       'keeps the blue people recognise.',
