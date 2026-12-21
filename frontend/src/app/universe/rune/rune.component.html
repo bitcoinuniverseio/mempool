@@ -63,7 +63,7 @@
                     <img src="/resources/universe/protocols/runes.png" alt="" width="18" height="18">
                     Rune<span *ngIf="rune.symbol" class="sym">{{ rune.symbol }}</span>
                   </p>
-                  <h1>{{ rune.spacedRune }}</h1>
+                  <h1 class="rune-name"><ng-container *ngFor="let part of nameParts(rune.spacedRune); let last = last">{{ part }}<ng-container *ngIf="!last">•<wbr></ng-container></ng-container></h1>
                 </div>
               </div>
 

@@ -33,6 +33,12 @@
   &.down { color: #fb7185; }
 }
 
+// Long names wrap at the spacers, never inside a word.
+.identity-text h1.rune-name {
+  display: block;
+  overflow-wrap: break-word;
+}
+
 // The bookmark button sits in the dark banner: give it the glass look.
 .actions .glass-bookmark ::ng-deep button.universe-bookmark {
   width: 44px;

@@ -143,6 +143,11 @@ export class RuneComponent implements OnInit, OnDestroy {
     return txid && /^[0-9a-f]{64}$/.test(txid) && !this.isGenesisTxid(txid) ? inscriptionArt(txid + 'i0') : null;
   }
 
+  /** The name split at its spacers, so the heading can wrap between words. */
+  nameParts(spaced: string): string[] {
+    return (spaced || '').split('•');
+  }
+
   tradeUrl(rune: OrdRuneView): string {
     return 'https://bitcoinuniverse.io/trade/runes/' + encodeURIComponent(rune.rune);
   }
