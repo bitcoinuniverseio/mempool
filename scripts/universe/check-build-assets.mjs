@@ -119,7 +119,9 @@ for (const file of readdirSync(DIST)) {
   if (!/\.(m?js)$/.test(file)) continue;
   const path = join(DIST, file);
   if (!statSync(path).isFile()) continue;
-  if (/\$localize\s*[(`]/.test(readFileSync(path, 'utf8'))) {
+  // A call, not text: upstream charts keep `"$localize`...`"` as plain string
+  // keys for legend state, which are inert and must not trip the gate.
+  if (/(?<!["'])\$localize\s*[(`]/.test(readFileSync(path, 'utf8'))) {
     missing.push({
       reference: `/${file}`,
       why: 'calls $localize at runtime; build with the universe-locales configuration so translations are inlined',
