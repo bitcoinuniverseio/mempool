@@ -72,6 +72,8 @@ export function isNetworkNotOffered(failure: unknown): boolean {
 const POLL_MS = 15_000;
 /** Hard per-request ceiling for aggregate dashboard reads. */
 export const DASHBOARD_REQUEST_TIMEOUT_MS = 20_000;
+/** Alias retained for #231 polling specs and consumers. */
+export const CHAIN_READ_TIMEOUT_MS = DASHBOARD_REQUEST_TIMEOUT_MS;
 /** Hard per-request ceiling for pending mempool reads so slow mempools settle before the next poll. */
 export const PENDING_REQUEST_TIMEOUT_MS = 12_000;
 
@@ -267,13 +269,11 @@ export class ChainDashboardService {
     manualRetry$: Observable<void>,
     request: () => Observable<T>
   ): Observable<T> {
-    const throttledLive$ = merge(
-      concat(of(0), timer(POLL_MS, POLL_MS)),
-      this.live.stream$(chain),
-    ).pipe(
+    const throttledLive$ = this.live.stream$(chain).pipe(
       throttleTime(3000, undefined, { leading: true, trailing: true }),
     );
-    const triggers$ = merge(throttledLive$, manualRetry$);
-    return coalescedRefresh(triggers$, request);
+    const trailingTriggers$ = merge(throttledLive$, manualRetry$);
+    const pollTrigger$ = concat(of(0), timer(POLL_MS, POLL_MS));
+    return coalescedRefresh(trailingTriggers$, request, pollTrigger$);
   }
 }

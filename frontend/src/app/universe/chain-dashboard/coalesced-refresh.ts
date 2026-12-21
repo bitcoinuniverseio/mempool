@@ -3,24 +3,35 @@ import { Observable, Subscription } from 'rxjs';
 /**
  * Coalesced non-aborting refresh operator.
  *
- * Unlike `switchMap`, incoming triggers while a request is in flight never
- * cancel or starve that request. Unlike plain `exhaustMap`, triggers that
- * arrive during an in-flight request are coalesced into a single trailing
- * refresh immediately after the active request settles.
- *
- * Unsubscribing from the outer observable (for example on a chain or network
- * switch via an outer `switchMap`, or on component destroy) immediately
- * cancels both the trigger stream and any active inner request.
+ * - Never aborts or overlaps an in-flight request when same-context triggers
+ *   arrive.
+ * - `trailingTrigger$` (live websocket events, manual retries): if a request is
+ *   already in flight, coalesces all triggers during that request into a single
+ *   trailing refresh immediately after completion.
+ * - `idleTrigger$` (optional periodic poll timer): starts a request only when
+ *   idle, so a stale timer tick does not immediately re-hammer a slow endpoint
+ *   the instant a long request finishes.
+ * - Unsubscribing from the outer observable (for example on a chain or network
+ *   switch via an outer `switchMap`, or on component destroy) immediately
+ *   cancels all triggers and any active inner request.
  */
 export function coalescedRefresh<T>(
-  trigger$: Observable<unknown>,
+  trailingTrigger$: Observable<unknown>,
   request: () => Observable<T>,
+  idleTrigger$?: Observable<unknown>,
 ): Observable<T> {
   return new Observable<T>((subscriber) => {
     let inFlight = false;
     let pendingTrailing = false;
-    let triggerCompleted = false;
+    let trailingCompleted = false;
+    let idleCompleted = !idleTrigger$;
     let activeRequestSub: Subscription | null = null;
+
+    const maybeComplete = (): void => {
+      if (!inFlight && trailingCompleted && idleCompleted && !subscriber.closed) {
+        subscriber.complete();
+      }
+    };
 
     const launch = (): void => {
       if (subscriber.closed) {
@@ -42,8 +53,8 @@ export function coalescedRefresh<T>(
         }
         if (pendingTrailing) {
           launch();
-        } else if (triggerCompleted) {
-          subscriber.complete();
+        } else {
+          maybeComplete();
         }
       };
 
@@ -73,13 +84,12 @@ export function coalescedRefresh<T>(
         },
       });
 
-      // Handle synchronous completion before assignment finished.
       if (settled) {
         activeRequestSub = null;
       }
     };
 
-    const triggerSub = trigger$.subscribe({
+    const trailingSub = trailingTrigger$.subscribe({
       next: () => {
         if (inFlight) {
           pendingTrailing = true;
@@ -93,15 +103,31 @@ export function coalescedRefresh<T>(
         }
       },
       complete: () => {
-        triggerCompleted = true;
-        if (!inFlight && !subscriber.closed) {
-          subscriber.complete();
+        trailingCompleted = true;
+        maybeComplete();
+      },
+    });
+
+    const idleSub = idleTrigger$?.subscribe({
+      next: () => {
+        if (!inFlight) {
+          launch();
         }
+      },
+      error: (err) => {
+        if (!subscriber.closed) {
+          subscriber.error(err);
+        }
+      },
+      complete: () => {
+        idleCompleted = true;
+        maybeComplete();
       },
     });
 
     return () => {
-      triggerSub.unsubscribe();
+      trailingSub.unsubscribe();
+      idleSub?.unsubscribe();
       activeRequestSub?.unsubscribe();
       activeRequestSub = null;
     };

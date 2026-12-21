@@ -5,7 +5,7 @@
     <a class="piece" role="listitem" *ngFor="let p of pieces; let i = index; trackBy: trackId" [routerLink]="['/inscription', p.id]"
        [attr.aria-label]="kindLabel(p) + ' ' + (i + 1) + ' of ' + pieces.length + ', ' + size(p.size)">
       <ng-container [ngSwitch]="p.kind">
-        <img *ngSwitchCase="'image'" [src]="src(p.id)" alt="" [class.pixel]="pixel(p)" decoding="async" (error)="onError(p.id)">
+        <img *ngSwitchCase="'image'" [src]="crops.get(p.id) || src(p.id)" alt="" [class.pixel]="pixel(p) || crops.has(p.id)" decoding="async" (load)="onLoad(p.id, $event)" (error)="onError(p.id)">
         <img *ngSwitchCase="'delegate'" [src]="src(p.id)" alt="" decoding="async" (error)="onError(p.id)">
         <iframe *ngSwitchCase="'html'" [src]="frame(p.id)" sandbox="allow-scripts" loading="lazy" title="Inscribed page" tabindex="-1"></iframe>
         <audio *ngSwitchCase="'audio'" [src]="src(p.id)" controls preload="none"></audio>

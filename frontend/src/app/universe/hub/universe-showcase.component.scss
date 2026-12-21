@@ -53,25 +53,19 @@
   @media (min-width: 992px) { text-align: left; }
 
   h1 {
+    background: linear-gradient(100deg, #fff 30%, #f5c27a 70%, #f7931a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    // A real colour under the gradient: forced colours, reader modes and the
+    // 200 percent zoom check all see white text, not text the colour of its
+    // own background.
     color: #fff;
+    -webkit-text-fill-color: transparent;
     font-size: clamp(2.1rem, 1.4rem + 3.4vw, 4rem);
     font-weight: 850;
     letter-spacing: -0.035em;
     line-height: 1.02;
     margin: 0 0 var(--u-space-3);
-
-    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-      background: linear-gradient(100deg, #fff 30%, #f5c27a 70%, #f7931a);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    @media (forced-colors: active), print {
-      background: none;
-      color: CanvasText;
-      -webkit-text-fill-color: currentColor;
-    }
   }
 
   .lede {
@@ -136,7 +130,7 @@
   position: relative;
   width: var(--size);
 
-  @media (max-width: 420px) { --r-out: calc(var(--size) * 0.415); --sat-out: calc(var(--size) * 0.155); --sat-in: calc(var(--size) * 0.12); }
+  @media (max-width: 420px) { --sat-out: calc(var(--size) * 0.155); --sat-in: calc(var(--size) * 0.12); }
 }
 
 .ring {
@@ -170,12 +164,9 @@
 
 .spin {
   animation: orbit-spin var(--period) linear infinite;
-  height: 0;
-  left: 50%;
+  inset: 0;
   pointer-events: none;
   position: absolute;
-  top: 50%;
-  width: 0;
 
   &.spin-inner { animation-direction: reverse; animation-duration: calc(var(--period) * 0.75); }
 }
@@ -183,31 +174,20 @@
 .sat {
   --angle: calc(var(--i) * 360deg / var(--n));
   display: block;
-  left: 0;
+  height: 0;
+  left: 50%;
   pointer-events: auto;
   position: absolute;
-  top: 0;
+  top: 50%;
   transform: rotate(var(--angle)) translateX(var(--r)) rotate(calc(var(--angle) * -1));
+  width: 0;
   z-index: 1;
 
   &:hover, &:focus-visible { z-index: 3; }
 }
 
-.sat-logo {
-  --r: var(--r-in);
-  border-radius: 14px;
-  height: var(--sat-in);
-  margin: calc(var(--sat-in) / -2) 0 0 calc(var(--sat-in) / -2);
-  width: var(--sat-in);
-}
-
-.sat-art {
-  --r: var(--r-out);
-  border-radius: 18px;
-  height: var(--sat-out);
-  margin: calc(var(--sat-out) / -2) 0 0 calc(var(--sat-out) / -2);
-  width: var(--sat-out);
-}
+.sat-logo { --r: var(--r-in); }
+.sat-art { --r: var(--r-out); }
 
 .sat-body {
   animation: orbit-spin var(--period) linear infinite reverse;
@@ -221,10 +201,11 @@
   background: #0d0912;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
-  height: 100%;
+  height: var(--sat-in);
+  margin: calc(var(--sat-in) / -2) 0 0 calc(var(--sat-in) / -2);
   overflow: visible;
   padding: 6px;
-  width: 100%;
+  width: var(--sat-in);
 
   img { border-radius: 9px; display: block; height: 100%; object-fit: contain; width: 100%; }
 }
@@ -232,10 +213,15 @@
 .sat-logo.tile-light .sat-body { background: #fff; }
 
 .sat-art .sat-body {
+  // While art loads on the dark stage: a glass sheen, not light blocks.
+  --u-skeleton: rgba(255, 255, 255, 0.07);
+  --u-skeleton-sheen: rgba(255, 255, 255, 0.16);
+  --u-surface-sunken: #17121f;
   border-radius: 18px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
-  height: 100%;
-  width: 100%;
+  height: var(--sat-out);
+  margin: calc(var(--sat-out) / -2) 0 0 calc(var(--sat-out) / -2);
+  width: var(--sat-out);
 
   app-hub-art { border-radius: inherit; overflow: hidden; }
 }
@@ -249,7 +235,7 @@
   scale: 1.22;
 }
 
-.sat:focus-visible { outline: 2px solid #f7931a; outline-offset: 3px; }
+.sat:focus-visible { outline: none; }
 
 .sat-label {
   background: rgba(10, 6, 16, 0.9);

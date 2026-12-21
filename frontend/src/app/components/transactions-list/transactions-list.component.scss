@@ -539,7 +539,8 @@ h2 {
   background: var(--u-brand-subtle);
   border: 0;
   border-radius: var(--u-radius-pill);
-  color: var(--u-brand-hover);
+  // The amount's faded unit symbol fell to 4.4:1 on the tint in brand pink.
+  color: var(--u-brand-active);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   min-height: 32px;

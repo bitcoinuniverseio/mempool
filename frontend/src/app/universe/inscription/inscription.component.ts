@@ -37,6 +37,7 @@ import { UniverseApiService } from '@app/universe/universe-api.service';
 import { UniverseLocalService } from '@app/universe/universe-local.service';
 import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
 import { TrailComponent, TrailStep, trailShort } from '@app/universe/trail/trail.component';
+import { cropToSubject } from '@app/universe/art/art-crop';
 import { HubArtComponent } from '@app/universe/hub/hub-art.component';
 import { inscriptionArt } from '@app/universe/hub/universe-hub.service';
 import {
@@ -99,6 +100,9 @@ export class InscriptionComponent implements OnInit, OnDestroy {
   previewFailed = false;
   copiedId = false;
   pixelArt = false;
+  /** Zoomed copy of a trait layer, for the art it was made from. */
+  stageCrop: { readonly for: string; readonly url: string } | null = null;
+  lightArt = false;
   private trailCache: { key: string; steps: TrailStep[] } | null = null;
   /** Inert preview decoded from the reveal transaction, keyed by inscription id. */
   onchain: OnchainEntry | null = null;
@@ -433,9 +437,16 @@ export class InscriptionComponent implements OnInit, OnDestroy {
   }
 
   /** Small artwork is pixel art: keep its edges crisp when scaled up. */
-  onArtLoad(event: Event): void {
+  onArtLoad(event: Event, source?: string | null): void {
     const img = event.target as HTMLImageElement | null;
+    if (img?.src.startsWith('data:')) { return; }
     this.pixelArt = !!img && img.naturalWidth > 0 && img.naturalWidth <= 256;
+    // A trait layer is zoomed to its subject so the stage is not an empty canvas.
+    const crop = source ? cropToSubject(img) : null;
+    this.stageCrop = crop?.kind === 'crop' && source ? { for: source, url: crop.url } : null;
+    // Light art (white on transparent) sits on the dark canvas; everything else on the light one.
+    this.lightArt = !!crop && crop.kind !== 'empty' && crop.light;
+    if (this.stageCrop) { this.pixelArt = true; }
     this.cdr?.markForCheck();
   }
 

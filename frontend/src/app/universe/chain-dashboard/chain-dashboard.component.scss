@@ -453,21 +453,12 @@
   margin: 0 0 var(--u-space-2);
 
   em {
+    background: var(--u-gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
     color: var(--u-brand);
+    -webkit-text-fill-color: transparent;
     font-style: normal;
-
-    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-      background: var(--u-gradient-brand);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    @media (forced-colors: active), print {
-      background: none;
-      color: CanvasText;
-      -webkit-text-fill-color: currentColor;
-    }
   }
 }
 

@@ -8,6 +8,12 @@ import { orbHue } from './universe-hub.service';
  * coloured orb with the symbol or initial stands in, so a grid never shows a
  * broken image.
  */
+/**
+ * Sources that failed every retry in this visit, such as a rune whose etching
+ * carries no inscription. The orb shows at once instead of three more misses.
+ */
+const MISSING_ART = new Set<string>();
+
 @Component({
   selector: 'app-hub-art',
   standalone: true,
@@ -74,10 +80,11 @@ export class HubArtComponent implements OnChanges, OnDestroy {
   ngOnChanges(): void {
     this.clearRetry();
     this.attempts = 0;
-    this.current = this.src;
     this.loaded = false;
+    // Art that failed every try earlier in this visit is not asked for again.
     const cleanSrc = (this.src || '').trim();
-    this.failed = !cleanSrc;
+    this.failed = !cleanSrc || MISSING_ART.has(cleanSrc);
+    this.current = this.failed ? null : cleanSrc;
     this.hue = orbHue(this.name || this.symbol || '?');
     const clean = (this.name || '').replace(/[^A-Za-z0-9]/g, '');
     this.glyph = this.symbol && this.symbol.length <= 3 ? this.symbol : (clean.charAt(0) || '?').toUpperCase();
@@ -115,6 +122,7 @@ export class HubArtComponent implements OnChanges, OnDestroy {
       this.cd.markForCheck();
       return;
     }
+    if (this.src) { MISSING_ART.add(this.src); }
     this.failed = true;
     this.cd.markForCheck();
   }

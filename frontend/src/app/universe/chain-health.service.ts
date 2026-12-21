@@ -15,7 +15,7 @@ export interface ChainHealthState {
   stale?: boolean;
 }
 
-const HEALTH_REQUEST_TIMEOUT_MS = 15_000;
+const HEALTH_REQUEST_TIMEOUT_MS = 20_000;
 
 /** A single health poll shared by the picker, dashboards, details and sync notice. */
 @Injectable({ providedIn: 'root' })
@@ -33,13 +33,14 @@ export class ChainHealthService {
       // Within the active partition, coalesce refresh triggers without aborting
       // an in-flight read so slow responses still settle.
       switchMap(() => coalescedRefresh(
-        merge(timer(0, 15_000), this.refresh$),
+        this.refresh$,
         () => this.api.getChains$().pipe(
           take(1),
           timeout({ first: HEALTH_REQUEST_TIMEOUT_MS }),
           map(capabilities => ({ capabilities, loading: false, error: null, observedAt: new Date().toISOString(), stale: false } as ChainHealthState)),
           catchError(() => of<ChainHealthState>({ capabilities: [], loading: false, error: 'Status refresh failed. Current health is unknown.', stale: true })),
         ),
+        timer(0, 15_000),
       ).pipe(
         // A failed refresh keeps the last successful document and marks it
         // stale, so the page does not turn every reading into "not stated"

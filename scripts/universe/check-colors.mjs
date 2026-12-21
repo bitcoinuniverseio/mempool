@@ -129,12 +129,12 @@ const ALLOWLIST = [
       'frontend/src/app/universe/rune/rune.component.scss',
       'frontend/src/app/universe/inscription/inscription.component.scss',
       'frontend/src/app/universe/trail/trail.component.scss',
-      'frontend/src/app/universe/art/tx-art.component.scss',
+      'frontend/src/app/universe/art/',
     ],
     reason:
       'Collections, tokens and protocols showcase, and the rune and inscription banners, the chain trail and ' +
       'transaction art built on it. Inscription art sits on a light checker canvas so dark pixel art stays ' +
-      'visible; trail stops mark blocks in violet and transactions in bitcoin orange. Artwork sits on stages that stay ' +
+      'visible; trail stops mark blocks in violet and transactions in bitcoin orange; rune and ticker coins take a hue from their name. Artwork sits on stages that stay ' +
       'dark in every theme so collection art and logos read the same everywhere; text ' +
       'on those stages is white or near-white over a dark scrim. The verified badge ' +
       'keeps the blue people recognise.',
