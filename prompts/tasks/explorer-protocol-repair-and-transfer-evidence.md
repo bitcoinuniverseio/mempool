@@ -1,12 +1,55 @@
 # Explorer | Repair every authority and prove what arrived
 
-STATUS: active
-OWNER: codex-ovh-explorer-20261221-1228
-UPDATED: 2026-12-21T12:28:21Z
-DONE: Verified OVH policy, protected GitHub checks, real later spends, served RGB mismatch and 4 to 3 to 4 strict sources. Read section 17 before historical records.
-NEXT: Restore all authorities with their owners, preserve trading, repair proof and CI, deliver five develop tasks plus this proposal.
-BLOCKER: Service access, incomplete evidence, CI, docs governance, recovery and release approval.
+STATUS: pending
+OWNER: none
+UPDATED: 2026-12-21T12:30:43Z
+DONE: OVH reproduced blank Zcash and Dogecoin dashboards, isolated refresh starvation, verified source and transfer samples and reconciled #229. Read section 18 first.
+NEXT: Restore all protocol authorities, decouple dashboard panels, deliver six default sources plus this proposal, reconcile ownership and retain every earlier acceptance.
+BLOCKER: Partial histories, protocol recovery, RGB integrity, CI, governance, restore evidence and owner approvals.
 REF: https://github.com/bitcoinuniverseio/mempool/tree/develop/prompts/tasks
+
+## 18. OVH update, 21 December 2026 at 12:30 UTC
+
+This section replaces older counts, builds, branch positions and access routing. Retain the entire product, competitive experiments, earlier requirements and release evidence below. Only the main coordinator handles shared authentication and dispatch. Keep the bound conversation and workspace. Do not start another run, change shared credentials, displace a writer or wait on unrelated CI.
+
+### Priority dashboard regression OVH-06
+
+[December 21 dashboard task](https://github.com/bitcoinuniverseio/mempool/blob/0076ebb598718ce8b51e5c0a6abb21a69ca2d181/prompts/tasks/2026-12-21-xloop-zcash-and-dogecoin-dashboard-blank-and-slow-hydration.md) is the sixth open develop source. It has requirements and lacks standard ownership headers. Count it even if a header scanner omits it. Develop 0076ebb59 added only this file. Also retain the December 19 and 20 reports, full evolution, nested Espresso PQSB, QA and completed December 18 regressions. Add this proposed #206 specification. [Draft #230](https://github.com/bitcoinuniverseio/mempool/pull/230) is a separate Codex governance dependency, not an installed workflow. Seventeen open PRs and no standalone Explorer issues at review.
+
+**Reproduction.** Isolated Chrome, first-party GETs and Explorer WebSocket only, served UI 03c04cd and backend a31ab6cc9. Cold 1366 dark /zcash and /dogecoin main contained only the chain label after 5 and 12 seconds. Zcash mempool and mining showed only How it works at 12 seconds. Dogecoin mempool became readable by 12 seconds. Dogecoin mining and protocols and both graph pages had content by 5 seconds. Later 1366 light and 390 dark dashboard samples populated by 5 seconds. Do not attribute to theme. No completed zero-width image in these samples, which does not clear intermittent image failures.
+
+**Isolated challenge.** In fresh contexts delay only matching mempool GETs by five seconds for the first 11.5 seconds, keeping live refreshes. Dashboard requests completed at 2.86 seconds ZEC and 2.74 seconds DOGE. At ten seconds the main text lengths were still 10 and 14. Four ZEC and three DOGE pending requests aborted. By 16 seconds after removing delays both pages were populated. A normal repeat populated both by five seconds. This reproduces starvation without changing production. It does not prove the source of every slow response.
+
+**Repair and test.** In chain-dashboard.component.ts around 214, combineLatest needs a first emission from each stream. In chain-dashboard.service.ts scan seeds do not emit until a result and refreshing$ uses a three-second throttle followed by switchMap for same-chain refreshes. Emit explicit unknown states immediately. Render navigation, available tip, recent blocks, fees, timeline and pending panels independently. Bound each read. Coalesce same-context events while in flight, allow completion, then perform one trailing refresh. Cancel old chain or network generations. Preserve last verified values with age, stale and retry states. Trace upstream delays separately. Never infer an empty mempool or disable actions. Add virtual-time and served-browser tests with event bursts, hanging, aborted, delayed and failed pending or aggregate responses, recovery, wrong networks and reversed completion. First paint must have usable navigation and visible state. No completed dashboard payload may wait for pending data. Test cold and warm 390 and 1366 dark and light, Bitcoin to Dogecoin to Zcash and reverse, back navigation, valid address, transaction and block search for each chain. Verify every sub-route above, icons, no broken media, explicit deadlines and recovery with real matching data. Record first useful paint and final settlement per panel. Chain switch and search proof remain open.
+
+### Concurrent work and release
+
+* [229](https://github.com/bitcoinuniverseio/mempool/pull/229) 03c04cd6b replaces d734936ae. Keep keyboard art statistics, contrast and fixture improvements. [Backend job](https://github.com/bitcoinuniverseio/mempool/actions/runs/50784044789/job/156717876379) failed rpc-lifecycle.test.ts line 92, recovery getblockcount exceeded its deadline after cancellation. Check whether the 10 ms abort beats the first request body and leaves the next call receiving the intended hanging response. Synchronize the test to observed request acceptance and separately exercise early cancellation. Verify one abort, resource release and subsequent result 7 under contention, with no timeout masking. Docs passed, frontend route capture running at inspection. No rerun.
+* Merge preview against #207 3b15d1449 conflicts in universe-ci.yml, workflow-safety.test.mjs, operation matrix JSON, transactions-list.component.scss, tx-art.component.html and product evolution task. Preserve owners and both sets of requirements. #229 proposes a host-local per-run directory, #207 the shared build-store action. Use one approved sealed transport and consistent three consumers. The #229 focused browser handoff contract passed locally, no restore inferred. Verify attempt separation, atomic handoff, digest, common mount and isolation, browser container access and retention before release. Preserve protected tests and reconcile only after owners release the files. #205 and #228 remain intact.
+* #206 still requires five protected contexts. No manual trigger, substitution or admin merge. #230 remains review only. Its historical diagnostic is pinned to the earlier head. Rebind the proof to current head, base and merge before any decision. The new application baseline and real eligible trigger must independently qualify. No rollout or owner signoff implied. Backend #285 and Doge #61 remain open clean, Wallet #399 open. Keep every earlier Codex gate.
+
+### Data and sibling changes
+
+Both chains and sources initially exceeded 14 seconds. Subsequent requests took 14.08 and 7.58 seconds, later 0.69 and 0.53 seconds. Strict readiness moved from 3 to 4 of 22 as the backend changed from stale to ready. Ord moved from 980641 to 980741 but remains 317 behind BTC 981058. DMT still 919430. All six supplied checkpoint hashes agreed with same-height public route reads. DOGE 6507714 to 6507715 still lacks confirmed and address history. ZEC 3700133 to 3700135 became unready with address-read-failed. Three earlier raw child and parent checks passed again, but all receipts returned 200 incomplete. Singular spend and token image still 404. Continue section 17 recovery immediately in parallel with hydration and lag-independent operations. Preserve Inscribe's Ord catch-up and verify the next durable commit. Share one BRC20 catalog and coverage qualification with Core and Inscribe. Do not add another writer.
+
+51 responsible repositories refreshed, 41 open issue entries. Atomicals documentation #8 changed. Verify the proposed source delta before moving pins. Preserve Wallet #532 and #538, Core #900, Zordinals #577 and Bitmap #384 ownership. Check Bitmap #381 and #382 outcomes before relying on changes. Keep completed image fixes as regressions. Updated task sources below are dependencies or regressions, never permission to take over sibling work.
+
+* https://github.com/bitcoinuniverseio/inscribe/blob/ea91a75b4ab1c871122e3f13e93e865b76a03300/prompts/tasks/2026-12-18-full-ord-029-stalled.md
+* https://github.com/bitcoinuniverseio/inscribe/blob/ea91a75b4ab1c871122e3f13e93e865b76a03300/prompts/tasks/2026-12-18-xloop-brc20-503-and-runes-broken-images.md
+* https://github.com/bitcoinuniverseio/inscribe/blob/ea91a75b4ab1c871122e3f13e93e865b76a03300/prompts/tasks/2026-12-19-inscribe-safe-delivery.md
+* https://github.com/bitcoinuniverseio/inscribe/blob/ea91a75b4ab1c871122e3f13e93e865b76a03300/prompts/tasks/2026-12-21-xloop-explore-broken-images-and-brc20-token-list-unavailable.md
+* https://github.com/bitcoinuniverseio/inscribe/blob/ea91a75b4ab1c871122e3f13e93e865b76a03300/prompts/tasks/inscribe-ui-overhaul.md
+* https://github.com/bitcoinuniverseio/inscribe/blob/ea91a75b4ab1c871122e3f13e93e865b76a03300/prompts/tasks/qa-inscribe-2026-12-17.md
+* https://github.com/bitcoinuniverseio/wallet/blob/121e72837719a71c0d1022a848aae96f629fe677/prompts/tasks/2026-12-09-universe-wallet-watch-only-accounts-and-offline-signing.md
+* https://github.com/bitcoinuniverseio/wallet/blob/121e72837719a71c0d1022a848aae96f629fe677/prompts/tasks/2026-12-19-universe-wallet-immersive-overhaul.md
+* https://github.com/bitcoinuniverseio/core/blob/843327304d0c2db0142f20873c4512ca13d5502b/prompts/tasks/2026-12-21-xloop-brc20-trade-market-unavailable.md
+* https://github.com/bitcoinuniverseio/core/blob/843327304d0c2db0142f20873c4512ca13d5502b/prompts/tasks/bitcoinuniverse-dbtc-proof-and-product-delivery.md
+* https://github.com/bitcoinuniverseio/zerdinals-and-zrunes/blob/0b14c6c70c0989240f38892ed442b42b0de39816/prompts/tasks/2026-12-18-zordinals-run-premium-design-pass-2.md
+* https://github.com/bitcoinuniverseio/zerdinals-and-zrunes/blob/0b14c6c70c0989240f38892ed442b42b0de39816/prompts/tasks/2026-12-21-xloop-market-collection-cover-images-broken.md
+* https://github.com/bitcoinuniverseio/mempool/blob/0076ebb598718ce8b51e5c0a6abb21a69ca2d181/prompts/tasks/2026-12-21-xloop-zcash-and-dogecoin-dashboard-blank-and-slow-hydration.md
+* https://github.com/bitcoinuniverseio/bitmap-universe/blob/8fbd72c0343277d6cc1d5691ed3cb80d2f58aaa3/prompts/tasks/bitmapworld-immersive-ui-overhaul.md
+* https://github.com/bitcoinuniverseio/bitmap-universe/blob/8fbd72c0343277d6cc1d5691ed3cb80d2f58aaa3/prompts/tasks/bitmapworld-shared-block-discovery.md
+
 
 ## 17. OVH recovery and release decision | 21 December 2026 UTC
 
