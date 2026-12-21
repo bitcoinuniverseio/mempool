@@ -7,13 +7,17 @@ const template = readFileSync(
 );
 
 describe('chain dashboard template', () => {
-  it('opens with the chain logo and name, then the block timeline', () => {
-    const hero = template.indexOf('class="cd-hero"');
+  it('opens with the chain showcase stage, then the block cubes, then the showcase sections', () => {
+    // The owner asked for the block cubes directly under the first banner on
+    // every network: stage (logo orbit and live bar) first, cubes next.
+    const stage = template.indexOf('<app-chain-showcase [chain]="chain" part="stage">');
     const timeline = template.indexOf('class="panel timeline-panel"');
+    const sections = template.indexOf('<app-chain-showcase [chain]="chain" part="sections">');
 
-    expect(hero).toBeGreaterThan(-1);
-    expect(template).toContain("'/resources/universe/chains/' + chain + '.png'");
-    expect(timeline).toBeGreaterThan(hero);
+    expect(stage).toBeGreaterThan(-1);
+    expect(timeline).toBeGreaterThan(stage);
+    expect(sections).toBeGreaterThan(timeline);
+    expect(template).toContain('class="cd-livebar"');
   });
 
   it('closes with a wallet tracker band and labels protocols with logos', () => {
