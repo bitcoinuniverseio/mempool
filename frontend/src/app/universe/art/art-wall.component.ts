@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Observable, Subscription, of, switchMap } from 'rxjs';
 import { ArtImage, ArtSummary, NamedMint, OnchainArtService, artContentUrl, compactCount, mixImages, uniqueLabels } from './onchain-art.service';
+import { cropToSubject } from './art-crop';
 import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
 
 type Logo = { readonly src: string; readonly tile: 'light' | 'dark' };
@@ -48,6 +49,8 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
   };
   failed = new Set<string>();
   loaded = new Set<string>();
+  /** Zoomed copies of trait layers, keyed by inscription id. */
+  crops = new Map<string, string>();
 
   private sub?: Subscription;
 
@@ -79,6 +82,7 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     this.shown = this.pageSize();
     this.failed.clear();
     this.loaded.clear();
+    this.crops.clear();
     if (!this.art.available) {
       this.state = 'empty';
       return;
@@ -162,7 +166,21 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     return image.size <= PIXEL_ART_BYTES || image.type === 'image/bmp';
   }
 
-  onLoad(id: string): void {
+  /** Trait layers are zoomed to their subject; a blank canvas is dropped. */
+  onLoad(id: string, event?: Event): void {
+    if (!this.crops.has(id)) {
+      const crop = cropToSubject(event?.target as HTMLImageElement | null);
+      if (crop?.kind === 'empty') {
+        this.failed.add(id);
+        this.cd.markForCheck();
+        return;
+      }
+      if (crop?.kind === 'crop') {
+        this.crops.set(id, crop.url);
+        this.cd.markForCheck();
+        return;
+      }
+    }
     this.loaded.add(id);
     this.cd.markForCheck();
   }
@@ -170,6 +188,19 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
   onError(id: string): void {
     this.failed.add(id);
     this.cd.markForCheck();
+  }
+
+  /** A stable colour for a name, so the same rune always wears the same coin. */
+  hue(name: string | null | undefined): number {
+    let h = 0;
+    for (const ch of name || '') { h = (h * 31 + ch.codePointAt(0)!) % 360; }
+    return h;
+  }
+
+  /** The first letter of a name, skipping spacers. */
+  initial(name: string | null | undefined): string {
+    const m = (name || '').match(/[\p{L}\p{N}]/u);
+    return m ? m[0].toUpperCase() : '◆';
   }
 
   count(n: number): string {

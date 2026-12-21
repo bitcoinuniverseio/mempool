@@ -199,66 +199,129 @@
   }
 }
 
-.pill-rail {
+// Rails of coins: each rune, ticker or name is a coloured face with its symbol.
+.coin-rail {
   display: flex;
-  gap: 8px;
+  gap: 10px;
+  margin: 0 calc(var(--u-space-2) * -1);
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding-bottom: 6px;
+  padding: 4px var(--u-space-2) 8px;
+  scroll-padding-inline: var(--u-space-2);
   scroll-snap-type: x proximity;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
 }
 
-.pill {
+.coin {
   align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
+  border-radius: 16px;
   color: var(--u-text-primary);
-  display: inline-flex;
+  display: flex;
   flex: none;
-  gap: 8px;
-  max-width: 280px;
-  min-height: 40px;
-  padding: 0 14px 0 10px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 6px 8px;
   scroll-snap-align: start;
+  text-align: center;
   text-decoration: none;
-  transition: border-color var(--u-duration-fast) ease, background var(--u-duration-fast) ease;
+  transition: background var(--u-duration-fast) ease, transform var(--u-duration-fast) ease;
+  width: 96px;
 
-  img { border-radius: 4px; flex: none; }
+  &:hover, &:focus-visible {
+    background: var(--u-surface-hover);
+    color: var(--u-text-primary);
+    text-decoration: none;
+    transform: translateY(-2px);
 
-  &:hover, &:focus-visible { background: var(--u-surface-hover); border-color: var(--u-border-strong); color: var(--u-text-primary); text-decoration: none; }
-
-  &.etch { border-color: color-mix(in srgb, var(--u-brand) 40%, var(--u-border)); }
+    .face { box-shadow: 0 10px 24px -8px hsl(var(--h, 30) 80% 45% / 70%), inset 0 0 0 2px rgb(255 255 255 / 35%); }
+  }
 }
 
-.sym { flex: none; font-size: 18px; line-height: 1; }
+.face {
+  --h: 30;
+  align-items: center;
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 45%), transparent 46%),
+    linear-gradient(145deg, hsl(var(--h) 85% 62%), hsl(calc(var(--h) + 40) 72% 38%));
+  border-radius: 50%;
+  box-shadow: 0 6px 16px -8px hsl(var(--h) 80% 40% / 60%), inset 0 0 0 2px rgb(255 255 255 / 22%);
+  color: #fff;
+  display: flex;
+  flex: none;
+  height: 56px;
+  justify-content: center;
+  position: relative;
+  transition: box-shadow var(--u-duration-fast) ease;
+  width: 56px;
 
-.name {
-  font-size: var(--u-text-sm);
-  font-weight: 700;
-  min-width: 0;
+  .glyph {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+  }
+
+  i {
+    background: var(--u-surface-raised);
+    border: 1px solid var(--u-border);
+    border-radius: var(--u-radius-pill);
+    bottom: -4px;
+    color: var(--u-text-primary);
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 1;
+    padding: 3px 6px;
+    position: absolute;
+    right: -6px;
+  }
+
+  .new { background: var(--u-brand); border-color: transparent; color: #fff; letter-spacing: 0.02em; }
+
+  .badge {
+    border-radius: 6px;
+    bottom: -3px;
+    box-shadow: 0 0 0 2px var(--u-surface-raised);
+    position: absolute;
+    right: -3px;
+  }
+
+  &.logo-face {
+    background: var(--u-surface-sunken);
+    overflow: hidden;
+
+    img { height: 100%; object-fit: cover; width: 100%; }
+    img.pixel { image-rendering: pixelated; }
+  }
+}
+
+.coin-name {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.2;
+  max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 
   &.tick { text-transform: uppercase; }
 }
 
-.op {
-  background: var(--u-surface-sunken);
-  border-radius: var(--u-radius-pill);
+.coin-n {
   color: var(--u-text-secondary);
-  font-size: var(--u-text-xs);
-  font-weight: 700;
-  padding: 1px 7px;
-}
-
-.n {
-  color: var(--u-text-secondary);
-  font-size: var(--u-text-xs);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
+  margin-top: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin, .face { transition: none; }
+  .coin:hover { transform: none; }
 }
 
 .sr-only {
