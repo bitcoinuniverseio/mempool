@@ -1,8 +1,8 @@
 # Explorer | Repair every authority and prove what arrived
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-20T19:45:50Z
+STATUS: active
+OWNER: codex-mac48-explorer-fresh21-0657
+UPDATED: 2026-12-21T06:57:24Z
 DONE: Codex pushed and verified #207 at e020c00a2. Section 16.1 records the address scan and transaction evidence, protected checks, authority probes and cross-app blockers.
 NEXT: Continue A-2 across six paths, 47 surfaces, 59 QA findings and every unresolved dependency. Repair trading independently of sync and verify cross-app navigation.
 BLOCKER: Protected checks, incomplete coverage, restore evidence, runner admission and owner approvals.
