@@ -48,7 +48,8 @@ import { EnterpriseService } from '@app/services/enterprise.service';
 import { ZONE_SERVICE } from '@app/injection-tokens';
 import { MiningService, MiningStats } from '@app/services/mining.service';
 import { ETA, EtaService } from '@app/services/eta.service';
-import { TxArt } from '@app/universe/art/onchain-art.service';
+import { TxArt, artContentUrl } from '@app/universe/art/onchain-art.service';
+import { TrailStep, trailShort } from '@app/universe/trail/trail.component';
 
 export interface Pool {
   id: number;
@@ -87,6 +88,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   txId: string;
   /** Decoded inscriptions and runestone, so the summary can lead with them. */
   txArt: TxArt | null = null;
+  private trailCache: { key: string; steps: TrailStep[] } | null = null;
   txInBlockIndex: number;
   mempoolPosition: MempoolPosition;
   gotInitialPosition = false;
@@ -1265,6 +1267,47 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   retryRbfHistory(): void {
     if (!this.tx && this.rbfCachedUnavailable) { this.fetchCachedTx$.next(this.txId); }
     else { this.fetchRbfHistory$.next(this.txId); }
+  }
+
+  /**
+   * Block, then this transaction, then the assets it carries: the visual
+   * trail across the top of the page. Built once per change of its inputs.
+   */
+  trailSteps(): TrailStep[] {
+    if (!this.txId || !this.tx) {return [];}
+    const status = this.tx.status;
+    const art = this.txArt?.txid === this.txId ? this.txArt : null;
+    const key = [this.txId, status?.block_height ?? '', art ? art.inscriptions.length : -1, art?.rune?.name ?? art?.rune?.mint ?? ''].join('|');
+    if (this.trailCache?.key === key) {return this.trailCache.steps;}
+    const steps: TrailStep[] = [];
+    if (status?.confirmed && Number.isFinite(status.block_height)) {
+      steps.push({ kind: 'block', label: String(status.block_height), link: [this.relativeUrlPipe.transform('/block'), status.block_hash || String(status.block_height)] });
+    }
+    steps.push({ kind: 'tx', label: trailShort(this.txId, 4), caption: status?.confirmed ? 'Transaction' : 'Waiting to confirm' });
+    const pieces = (art?.inscriptions || []).filter((i) => !i.protocol);
+    const first = pieces[0] || art?.inscriptions?.[0];
+    if (first) {
+      const more = (art?.inscriptions.length || 1) - 1;
+      steps.push({
+        kind: 'inscription',
+        label: (first.tick ? first.tick.toUpperCase() : trailShort(first.id, 4)) + (more > 0 ? ` +${more}` : ''),
+        caption: first.protocol ? first.protocol.toUpperCase() : (more > 0 ? 'Inscriptions' : 'Inscription'),
+        link: [this.relativeUrlPipe.transform('/inscription'), first.id],
+        image: first.kind === 'image' ? artContentUrl(first.id) : null,
+      });
+    }
+    const rune = art?.rune;
+    const runeRef = rune?.name || rune?.mint || rune?.id;
+    if (rune && runeRef) {
+      steps.push({
+        kind: 'rune',
+        label: (rune.symbol ? rune.symbol + ' ' : '') + trailShort(rune.name || runeRef, 10),
+        caption: rune.kind === 'etch' ? 'Rune created' : rune.kind === 'mint' ? 'Rune mint' : 'Rune',
+        link: [this.relativeUrlPipe.transform('/rune'), runeRef],
+      });
+    }
+    this.trailCache = { key, steps };
+    return steps;
   }
 
   ngOnDestroy() {

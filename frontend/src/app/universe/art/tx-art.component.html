@@ -2,8 +2,8 @@
   <h2 id="tx-art-title" class="sr-only">Inscriptions and runes in this transaction</h2>
 
   <div class="ta-pieces" *ngIf="pieces.length" [class.single]="pieces.length === 1" role="list">
-    <a class="piece" role="listitem" *ngFor="let p of pieces; trackBy: trackId" [routerLink]="['/inscription', p.id]"
-       [attr.aria-label]="'Inscription ' + p.id.slice(0, 8) + ', ' + (p.type || p.kind)">
+    <a class="piece" role="listitem" *ngFor="let p of pieces; let i = index; trackBy: trackId" [routerLink]="['/inscription', p.id]"
+       [attr.aria-label]="kindLabel(p) + ' ' + (i + 1) + ' of ' + pieces.length + ', ' + size(p.size)">
       <ng-container [ngSwitch]="p.kind">
         <img *ngSwitchCase="'image'" [src]="src(p.id)" alt="" [class.pixel]="pixel(p)" decoding="async" (error)="onError(p.id)">
         <img *ngSwitchCase="'delegate'" [src]="src(p.id)" alt="" decoding="async" (error)="onError(p.id)">
@@ -14,10 +14,11 @@
         <pre *ngSwitchCase="'json'" class="text">{{ p.text || '{ … }' }}</pre>
         <span *ngSwitchDefault class="other"><img [src]="logo('ordinals').src" [ngClass]="'u-logo-tile-' + logo('ordinals').tile" alt="" width="40" height="40"></span>
       </ng-container>
-      <span class="meta">
-        <span class="type">{{ p.type || p.kind }}</span>
+      <span class="meta" *ngIf="pieces.length === 1">
+        <span class="type">{{ kindLabel(p) }}</span>
         <span class="sz">{{ size(p.size) }}</span>
       </span>
+      <span class="num" *ngIf="pieces.length > 1" aria-hidden="true">{{ i + 1 }}</span>
     </a>
   </div>
 
@@ -38,6 +39,6 @@
     </a>
   </div>
 
-  <p class="ta-more" *ngIf="extra > 0">+{{ extra }} more inscriptions</p>
+  <p class="ta-more" *ngIf="extra > 0">+{{ extra }} more</p>
   <p class="ta-more" *ngIf="pieces.length || operations.length || art.rune">On-chain script preview; verify full multi-protocol evidence in the receipt panel.</p>
 </section>

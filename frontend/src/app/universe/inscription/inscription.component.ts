@@ -36,6 +36,9 @@ import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { UniverseLocalService } from '@app/universe/universe-local.service';
 import { BookmarkButtonComponent } from '@app/universe/bookmark-button/bookmark-button.component';
+import { TrailComponent, TrailStep, trailShort } from '@app/universe/trail/trail.component';
+import { HubArtComponent } from '@app/universe/hub/hub-art.component';
+import { inscriptionArt } from '@app/universe/hub/universe-hub.service';
 import {
   OrdInscriptionView,
   ExplorerNetwork,
@@ -53,6 +56,18 @@ import {
   shortenIdentifier,
 } from '@app/universe/universe-evidence';
 
+/** What the reveal transaction itself says, read straight from the chain. */
+export interface OnchainEntry {
+  id: string;
+  preview: OnchainPreview | null;
+  url: string | null;
+  done: boolean;
+  /** Block the reveal confirmed in, or null while unconfirmed or unknown. */
+  height: number | null;
+  /** Block time in seconds. */
+  time: number | null;
+}
+
 const INSCRIPTION_ID = /^[0-9a-f]{64}i(0|[1-9][0-9]{0,9})$/;
 const INSCRIPTION_NUMBER = /^-?(0|[1-9][0-9]{0,18})$/;
 
@@ -66,9 +81,9 @@ const INSCRIPTION_NUMBER = /^-?(0|[1-9][0-9]{0,18})$/;
 @Component({
   selector: 'app-universe-inscription',
   standalone: true,
-  imports: [CommonModule, RouterModule, BookmarkButtonComponent],
+  imports: [CommonModule, RouterModule, BookmarkButtonComponent, TrailComponent, HubArtComponent],
   templateUrl: './inscription.component.html',
-  styleUrls: ['./inscription.component.scss'],
+  styleUrls: ['../hub/pages/collection-page.component.scss', './inscription.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InscriptionComponent implements OnInit, OnDestroy {
@@ -83,8 +98,10 @@ export class InscriptionComponent implements OnInit, OnDestroy {
 
   previewFailed = false;
   copiedId = false;
+  pixelArt = false;
+  private trailCache: { key: string; steps: TrailStep[] } | null = null;
   /** Inert preview decoded from the reveal transaction, keyed by inscription id. */
-  onchain: { id: string; preview: OnchainPreview | null; url: string | null; done: boolean } | null = null;
+  onchain: OnchainEntry | null = null;
 
   private readonly namesRetryTrigger$ = new Subject<void>();
   private readonly retryTrigger$ = new Subject<void>();
@@ -105,15 +122,15 @@ export class InscriptionComponent implements OnInit, OnDestroy {
    * returns what is known so far. Images become a blob: URL shown in an <img>,
    * so nothing on chain ever runs inside the explorer.
    */
-  onchainFor(id: string): { id: string; preview: OnchainPreview | null; url: string | null; done: boolean } | null {
+  onchainFor(id: string): OnchainEntry | null {
     if (this.onchain?.id === id) {return this.onchain;}
     this.releaseOnchainUrl();
     const parsed = parseInscriptionId(id);
     if (!parsed || !this.electrs) {
-      this.onchain = { id, preview: null, url: null, done: true };
+      this.onchain = { id, preview: null, url: null, done: true, height: null, time: null };
       return this.onchain;
     }
-    const entry: { id: string; preview: OnchainPreview | null; url: string | null; done: boolean } = { id, preview: null, url: null, done: false };
+    const entry: OnchainEntry = { id, preview: null, url: null, done: false, height: null, time: null };
     this.onchain = entry;
     this.electrs.getTransaction$(parsed.txid).pipe(take(1)).subscribe({
       next: (tx) => {
@@ -123,12 +140,17 @@ export class InscriptionComponent implements OnInit, OnDestroy {
         if (preview?.kind === 'image' && typeof URL !== 'undefined' && URL.createObjectURL) {
           url = URL.createObjectURL(new Blob([preview.bytes as BlobPart], { type: preview.contentType }));
         }
-        this.onchain = { id, preview, url, done: true };
+        const status = (tx as { status?: { confirmed?: boolean; block_height?: number; block_time?: number } } | null)?.status;
+        this.onchain = {
+          id, preview, url, done: true,
+          height: status?.confirmed && Number.isFinite(status.block_height) ? Number(status.block_height) : null,
+          time: status?.confirmed && Number.isFinite(status.block_time) ? Number(status.block_time) : null,
+        };
         this.cdr?.markForCheck();
       },
       error: () => {
         if (this.onchain !== entry) {return;}
-        this.onchain = { id, preview: null, url: null, done: true };
+        this.onchain = { id, preview: null, url: null, done: true, height: null, time: null };
         this.cdr?.markForCheck();
       },
     });
@@ -379,6 +401,59 @@ export class InscriptionComponent implements OnInit, OnDestroy {
     if (n < 1024) {return `${n} B`;}
     if (n < 1024 * 1024) {return `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`;}
     return `${(n / 1024 / 1024).toFixed(1)} MB`;
+  }
+
+  /** An inscription id the page can still show from the chain itself, or null. */
+  chainId(reference: string | null | undefined): string | null {
+    return reference && INSCRIPTION_ID.test(reference) ? reference : null;
+  }
+
+  /** The artwork to show: decoded from the chain first, then the inert preview. */
+  artFor(onchain: OnchainEntry | null, inscription: OrdInscriptionView | null): string | null {
+    if (onchain?.url) {return onchain.url;}
+    if (!onchain?.done || !inscription) {return null;}
+    return this.safeRasterPreviewUrl(inscription);
+  }
+
+  /** When it was created, in milliseconds, from the index or the chain. */
+  createdMs(inscription: OrdInscriptionView | null, onchain: OnchainEntry | null): number | null {
+    const seconds = Number(inscription?.timestampAtomic ?? onchain?.time ?? NaN);
+    return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : null;
+  }
+
+  parentArt(id: string): string {
+    return inscriptionArt(id);
+  }
+
+  /** File name for saving decoded artwork, e.g. "abc…i0.png". */
+  saveName(id: string, contentType: string | null | undefined): string {
+    const sub = (contentType || '').split(';')[0].split('/')[1] || 'bin';
+    const ext = sub.replace(/^x-/, '').replace(/\+xml$/, '').replace('jpeg', 'jpg').split(/[.+-]/)[0] || 'bin';
+    return `inscription-${id}.${ext}`;
+  }
+
+  /** Small artwork is pixel art: keep its edges crisp when scaled up. */
+  onArtLoad(event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    this.pixelArt = !!img && img.naturalWidth > 0 && img.naturalWidth <= 256;
+    this.cdr?.markForCheck();
+  }
+
+  /** Block, then the reveal transaction, then this inscription. */
+  trailFor(id: string, number: string | null, height: string | number | null, image: string | null): TrailStep[] {
+    const key = `${id}|${number}|${height}|${image}`;
+    if (this.trailCache?.key === key) {return this.trailCache.steps;}
+    const steps: TrailStep[] = [];
+    if (height !== null && height !== undefined && height !== '') {
+      steps.push({ kind: 'block', label: String(height), link: [this.networkPath('/block'), String(height)] });
+    }
+    const txid = this.revealTxid(id);
+    if (txid) {
+      steps.push({ kind: 'tx', label: trailShort(txid, 4), link: [this.networkPath('/tx'), txid] });
+    }
+    steps.push({ kind: 'inscription', label: number !== null ? `#${number}` : trailShort(id), image });
+    this.trailCache = { key, steps };
+    return steps;
   }
 
   onPreviewError(): void {

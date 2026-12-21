@@ -1,0 +1,155 @@
+:host { display: block; min-width: 0; }
+
+.trail {
+  margin: 0 0 var(--u-space-4, 16px);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+
+  // Only when stops are cut off: fade that edge so it reads as "swipe for more".
+  &.more-end { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+  &.more-start { mask-image: linear-gradient(90deg, transparent, #000 40px); }
+  &.more-start.more-end { mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+}
+
+ol {
+  align-items: center;
+  display: flex;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 2px;
+  width: max-content;
+}
+
+li { align-items: center; display: flex; }
+
+.stop {
+  align-items: center;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 999px;
+  color: var(--u-text-primary);
+  display: inline-flex;
+  gap: 10px;
+  min-height: 48px;
+  padding: 5px 16px 5px 5px;
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+a.stop:hover, a.stop:focus-visible {
+  border-color: var(--u-brand);
+  box-shadow: 0 6px 18px -10px var(--u-brand);
+  color: var(--u-text-primary);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.here .stop {
+  background: color-mix(in srgb, var(--u-brand) 10%, var(--u-surface-raised));
+  border-color: color-mix(in srgb, var(--u-brand) 55%, var(--u-border));
+}
+
+.ico {
+  align-items: center;
+  background: color-mix(in srgb, var(--u-brand) 14%, var(--u-surface-sunken, var(--u-surface-raised)));
+  border-radius: 50%;
+  color: var(--u-brand);
+  display: inline-flex;
+  flex: none;
+  height: 36px;
+  justify-content: center;
+  overflow: hidden;
+  width: 36px;
+
+  &.art { background: var(--u-surface-sunken, #222); border-radius: 10px; }
+  img { height: 100%; object-fit: cover; width: 100%; }
+}
+
+[data-kind='block'] .ico { background: color-mix(in srgb, #8b5cf6 18%, transparent); color: #8b5cf6; }
+[data-kind='tx'] .ico { background: color-mix(in srgb, #f7931a 18%, transparent); color: #f7931a; }
+
+.txt { display: grid; line-height: 1.15; min-width: 0; }
+
+small {
+  color: var(--u-text-muted, var(--u-text-secondary));
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+// The joint between two stops: a short line with a moving pulse along it.
+.link {
+  display: inline-block;
+  height: 2px;
+  margin: 0 4px;
+  overflow: hidden;
+  position: relative;
+  width: 28px;
+  background: color-mix(in srgb, var(--u-brand) 30%, var(--u-border));
+
+  i {
+    animation: trail-pulse 1.8s ease-in-out infinite;
+    background: var(--u-brand);
+    border-radius: 2px;
+    height: 2px;
+    left: -10px;
+    position: absolute;
+    top: 0;
+    width: 10px;
+  }
+}
+
+@keyframes trail-pulse {
+  from { transform: translateX(0); }
+  to { transform: translateX(48px); }
+}
+
+@media (max-width: 575.98px) {
+  .stop { gap: 5px; min-height: 44px; padding: 4px 9px 4px 4px; }
+  .ico { height: 30px; width: 30px; }
+  b { font-size: 13px; }
+  small { font-size: 9.5px; letter-spacing: 0.02em; }
+  .link { margin: 0 1px; width: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link i { animation: none; display: none; }
+  .stop { transition: none; }
+}
+
+// On a dark, art-filled banner: glass stops and light text in both themes.
+:host(.glass) {
+  .trail { margin: 0; }
+
+  .stop {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+
+  a.stop:hover, a.stop:focus-visible { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+
+  .here .stop { background: rgba(247, 147, 26, 0.2); border-color: rgba(247, 147, 26, 0.7); }
+
+  small { color: rgba(255, 255, 255, 0.68); }
+
+  .ico { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  [data-kind='block'] .ico { background: rgba(139, 92, 246, 0.35); color: #fff; }
+  [data-kind='tx'] .ico { background: rgba(247, 147, 26, 0.35); color: #fff; }
+
+  .link { background: rgba(255, 255, 255, 0.25); }
+  .link i { background: #f7931a; }
+}

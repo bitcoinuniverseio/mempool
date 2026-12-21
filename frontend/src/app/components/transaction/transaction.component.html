@@ -71,6 +71,7 @@
   @if (!error) {
     <div class="txh-reserve" *ngIf="isLoadingTx" aria-hidden="true"></div>
     <!-- The summary and, when the transaction carries any, its inscribed art side by side. -->
+    <app-universe-trail *ngIf="tx && !isLoadingTx && trailSteps().length > 1" class="tx-trail" [steps]="trailSteps()"></app-universe-trail>
     <div class="tx-lead">
       <app-universe-tx-explainer
         *ngIf="tx && !isLoadingTx"
