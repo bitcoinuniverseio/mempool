@@ -68,6 +68,7 @@ import {
   FeeRecommendationsView,
 } from '@app/universe/universe.types';
 import { resolveChainNetwork } from '@app/universe/chain-network';
+import { ChainShowcaseComponent } from '@app/universe/chain-showcase/chain-showcase.component';
 import { StateService } from '@app/services/state.service';
 
 interface FeeLevelReading {
@@ -174,6 +175,7 @@ const FEE_BASIS_LABELS: Record<string, string> = {
     ChainTimelineComponent,
     ChainLensComponent,
     TrackAddressComponent,
+    ChainShowcaseComponent,
   ],
   templateUrl: './chain-dashboard.component.html',
   styleUrls: ['./chain-dashboard.component.scss'],

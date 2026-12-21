@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { BehaviorSubject, Observable, catchError, combineLatest, forkJoin, map, of, shareReplay, startWith, switchMap } from 'rxjs';
@@ -46,6 +46,14 @@ const TOKEN_TABS: ReadonlyArray<{ readonly kind: TokenKind; readonly label: stri
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UniverseShowcaseComponent {
+  /**
+   * The home page places the block cubes straight under the first banner, so
+   * it renders the showcase twice: the stage above the cubes and the
+   * collection, token and protocol sections below them. Data is cached in the
+   * hub service, so the two halves share one set of requests.
+   */
+  @Input() part: 'all' | 'stage' | 'sections' = 'all';
+
   @ViewChild('rail') rail?: ElementRef<HTMLElement>;
 
   readonly tabs = TOKEN_TABS;

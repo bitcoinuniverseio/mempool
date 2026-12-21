@@ -1,11 +1,20 @@
 @use './hub';
 
-:host { display: block; }
+:host {
+  display: block;
+  // The stage's accent. Bitcoin's orange by default; the Zcash and Dogecoin
+  // showcases reuse these styles with their own colours.
+  --stage-accent: #f7931a;
+  --stage-accent-rgb: 247, 147, 26;
+  --stage-accent-soft: #f5c27a;
+  --stage-accent-hover: #ffa940;
+  --stage-accent-ink: #1a0f00;
+}
 
 // The stage stays dark in both themes: artwork reads best on night sky.
 .stage {
   background:
-    radial-gradient(80% 90% at 78% 40%, rgba(247, 147, 26, 0.16), transparent 60%),
+    radial-gradient(80% 90% at 78% 40%, rgba(var(--stage-accent-rgb), 0.16), transparent 60%),
     radial-gradient(60% 80% at 10% 0%, rgba(168, 85, 247, 0.28), transparent 60%),
     linear-gradient(180deg, #120a1c 0%, #0b0712 100%);
   color: #fff;
@@ -53,7 +62,7 @@
   @media (min-width: 992px) { text-align: left; }
 
   h1 {
-    background: linear-gradient(100deg, #fff 30%, #f5c27a 70%, #f7931a);
+    background: linear-gradient(100deg, #fff 30%, var(--stage-accent-soft) 70%, var(--stage-accent));
     -webkit-background-clip: text;
     background-clip: text;
     // A real colour under the gradient: forced colours, reader modes and the
@@ -84,10 +93,10 @@
   @media (min-width: 992px) { justify-content: flex-start; }
 
   .btn-hub {
-    background: #f7931a;
-    color: #1a0f00;
+    background: var(--stage-accent);
+    color: var(--stage-accent-ink);
 
-    &:hover, &:focus-visible { background: #ffa940; color: #1a0f00; }
+    &:hover, &:focus-visible { background: var(--stage-accent-hover); color: var(--stage-accent-ink); }
   }
 
   .btn-hub.glass {
@@ -148,7 +157,7 @@
 .core {
   animation: core-pulse 4s ease-in-out infinite;
   border-radius: 50%;
-  box-shadow: 0 0 60px rgba(247, 147, 26, 0.55), 0 0 140px rgba(247, 147, 26, 0.25);
+  box-shadow: 0 0 60px rgba(var(--stage-accent-rgb), 0.55), 0 0 140px rgba(var(--stage-accent-rgb), 0.25);
   height: calc(var(--size) * 0.2);
   left: 50%;
   position: absolute;
@@ -158,8 +167,8 @@
 }
 
 @keyframes core-pulse {
-  0%, 100% { box-shadow: 0 0 50px rgba(247, 147, 26, 0.5), 0 0 120px rgba(247, 147, 26, 0.2); }
-  50% { box-shadow: 0 0 70px rgba(247, 147, 26, 0.7), 0 0 170px rgba(247, 147, 26, 0.32); }
+  0%, 100% { box-shadow: 0 0 50px rgba(var(--stage-accent-rgb), 0.5), 0 0 120px rgba(var(--stage-accent-rgb), 0.2); }
+  50% { box-shadow: 0 0 70px rgba(var(--stage-accent-rgb), 0.7), 0 0 170px rgba(var(--stage-accent-rgb), 0.32); }
 }
 
 .spin {
@@ -231,7 +240,7 @@
 }
 
 .sat:hover .sat-body, .sat:focus-visible .sat-body {
-  box-shadow: 0 0 0 2px #f7931a, 0 14px 40px rgba(247, 147, 26, 0.45);
+  box-shadow: 0 0 0 2px var(--stage-accent), 0 14px 40px rgba(var(--stage-accent-rgb), 0.45);
   scale: 1.22;
 }
 

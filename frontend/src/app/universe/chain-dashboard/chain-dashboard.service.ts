@@ -3,13 +3,14 @@ import { Injectable } from '@angular/core';
 import {
   Observable,
   catchError,
+  exhaustMap,
   map,
   merge,
   of,
   scan,
   shareReplay,
-  switchMap,
   throttleTime,
+  timeout,
   timer,
 } from 'rxjs';
 import { UniverseApiService } from '@app/universe/universe-api.service';
@@ -55,6 +56,13 @@ export function isNetworkNotOffered(failure: unknown): boolean {
 const POLL_MS = 15_000;
 
 /**
+ * A read that has not answered by now is reported as failed, so the next
+ * tick can try again. Without it a hung read would hold the page forever,
+ * because a read in flight is never cancelled (see refreshing$).
+ */
+export const CHAIN_READ_TIMEOUT_MS = 20_000;
+
+/**
  * One data feed per chain, shared by every widget on the page. The
  * dashboard, the timeline, the fee panel, and the lens all subscribe to
  * the same replayed stream, so adding a widget never adds a polling loop.
@@ -79,6 +87,7 @@ export class ChainDashboardService {
     if (!stream) {
       stream = this.refreshing$(chain, () =>
         this.api.getChainDashboard$(chain).pipe(
+          timeout(CHAIN_READ_TIMEOUT_MS),
           map((view): ChainDashboardState => ({ view, error: null, stale: false })),
           catchError((failure: unknown) =>
             of<ChainDashboardState>({
@@ -116,6 +125,7 @@ export class ChainDashboardService {
     if (!stream) {
       stream = this.refreshing$(chain, () =>
         this.api.getChainMempool$(chain, 400).pipe(
+          timeout(CHAIN_READ_TIMEOUT_MS),
           map((payload): ChainPendingState => ({ payload, error: null, stale: false })),
           catchError(() =>
             of<ChainPendingState>({
@@ -140,9 +150,13 @@ export class ChainDashboardService {
     chain: Exclude<ExplorerChain, 'bitcoin'>,
     request: () => Observable<T>
   ): Observable<T> {
+    // exhaustMap, not switchMap: live events arrive every few seconds, so on
+    // a slow connection switchMap cancelled each read before it answered and
+    // the page never left its loading state. A tick that arrives while a read
+    // is in flight is dropped; the read in flight still lands.
     return merge(timer(0, POLL_MS), this.live.stream$(chain)).pipe(
       throttleTime(3000, undefined, { leading: true, trailing: true }),
-      switchMap(() => request()),
+      exhaustMap(() => request()),
       shareReplay({ bufferSize: 1, refCount: true })
     );
   }
