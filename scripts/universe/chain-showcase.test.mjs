@@ -107,7 +107,11 @@ test('summaries and media only serve what a summary produced', async () => {
     if (href.includes('bafymeta/0.json')) return json({ img: 'https://ipfs.io/ipfs/bafyart/0.png', website: 'https://zgods.xyz', twitter: 'https://x.com/zgods' });
     if (href.includes('tokens?')) return json({ total: '1', items: [{ tick: 'ZERO', tick_key: '7a65726f', decimals: '0', rulesets: { zord: { holders: '9', max_supply: '100', minted: '50' } } }] });
     if (href.includes('zrunes?')) return json({ items: [] });
-    if (href.includes('inscriptions?')) return json({ items: [{ id: 'c'.repeat(64) + 'i0', content_type: 'image/png', genesis_height: '7', sequence: '42' }] });
+    if (href.includes('inscriptions?')) return json({ items: [
+      { id: 'c'.repeat(64) + 'i0', content_type: 'image/png', content_length: '2900', content_hash: 'h1', genesis_height: '7', sequence: '42' },
+      { id: 'd'.repeat(64) + 'i0', content_type: 'image/png', content_length: '69', content_hash: 'h2', genesis_height: '7', sequence: '41' },
+      { id: 'e'.repeat(64) + 'i0', content_type: 'image/png', content_length: '2900', content_hash: 'h1', genesis_height: '6', sequence: '40' },
+    ] });
     if (href.includes('bafyart/0.png') || href.includes('/content')) {
       return { status: 200, headers: new Headers({ 'content-type': 'image/png', 'content-length': String(png.length) }), arrayBuffer: async () => png };
     }
@@ -119,6 +123,7 @@ test('summaries and media only serve what a summary produced', async () => {
   assert.equal(body.collections[0].website, 'https://zgods.xyz/');
   assert.equal(body.tokens[0].progress, 0.5);
   assert.equal(body.stats.inscriptions, 42);
+  assert.deepEqual(body.art.filter(a => !a.label).map(a => a.id), ['c'.repeat(64) + 'i0'], 'flat-colour stubs and repeated content are skipped');
   const cover = await service.mediaFor(body.collections[0].image.split('/').pop());
   assert.equal(cover.type, 'image/png');
   assert.equal(await service.mediaFor('0'.repeat(24)), null, 'unknown media ids are not fetched');

@@ -230,7 +230,15 @@ export class ChainShowcaseComponent implements OnChanges {
     if (value >= 1000) {return this.count(value);}
     if (value >= 1) {return value.toLocaleString('en-US', { maximumFractionDigits: 2 });}
     if (value >= 0.01) {return value.toLocaleString('en-US', { maximumFractionDigits: 4 });}
-    return value.toPrecision(2);
+    if (value >= 0.0001) {return value.toLocaleString('en-US', { maximumSignificantDigits: 2 });}
+    if (value <= 0) {return '0';}
+    // Tiny meme-token prices: 0.0₁₀52 instead of 5.2e-11 (subscript = count of zeros).
+    let zeros = Math.max(0, -Math.floor(Math.log10(value)) - 1);
+    let scaled = Math.round(value * Math.pow(10, zeros + 2));
+    if (scaled >= 100) { zeros -= 1; scaled = Math.round(scaled / 10); }
+    const digits = String(scaled).padStart(2, '0').slice(0, 2).replace(/0$/, '');
+    const sub = String(zeros).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
+    return `0.0${sub}${digits}`;
   }
 
   percent(value: number | null | undefined): string {

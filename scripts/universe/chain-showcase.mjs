@@ -36,6 +36,7 @@ const PIECE_CHAIN_MAX = 80;
 const BLOCK_SCAN_MAX = 720;
 const READ_DEADLINE_MS = 150_000;
 const IMAGE_TYPE = /^image\/(png|jpe?g|gif|webp|avif|svg\+xml|bmp)$/;
+const MIN_ART_BYTES = 200;
 const URL_HOSTS = new Set([
   'gateway.pinata.cloud', 'ipfs.io', 'doggy.market', 'api.doggy.market', 'zecfruits-assets.pages.dev',
 ]);
@@ -515,7 +516,7 @@ export function createShowcaseService({
       getJson(new URL('nft-collections?sort=minted&order=desc&limit=50', zcashBase)),
       getJson(new URL('tokens?sort=holders&limit=12', zcashBase)),
       getJson(new URL('zrunes?sort=holders&limit=8', zcashBase)).catch(() => null),
-      getJson(new URL('inscriptions?order=newest&media=image&kind=artifact&limit=30', zcashBase)).catch(() => null),
+      getJson(new URL('inscriptions?order=newest&media=image&kind=artifact&limit=60', zcashBase)).catch(() => null),
     ]);
     const live = (collections.items || []).filter(c => toNumber(c.minted) > 0 && !/\btest/i.test(c.collection));
     const built = await limitAll(live.slice(0, 8), 3, async (c) => {
@@ -566,8 +567,18 @@ export function createShowcaseService({
       status: r.mint_open ? 'minting' : 'minted',
       protocol: 'zrunes',
     }));
+    // Skip single-pixel / flat-colour stubs (a 1x1 PNG is ~70 bytes) and exact
+    // repeats of the same content, so the wall shows distinct artwork.
+    const seenContent = new Set();
     const art = (newest?.items || [])
       .filter(i => IMAGE_TYPE.test(String(i.content_type || '')) && !isHidden(i.id))
+      .filter(i => i.content_length === null || i.content_length === undefined || Number(i.content_length) >= MIN_ART_BYTES)
+      .filter(i => {
+        const key = i.content_hash || i.id;
+        if (seenContent.has(key)) return false;
+        seenContent.add(key);
+        return true;
+      })
       .slice(0, 24)
       .map(i => ({ id: i.id, image: media(`zcash:${i.id}`, used), height: toNumber(i.genesis_height), label: null, price: null }));
     // Collection art fills the wall when the newest inscriptions are few.
