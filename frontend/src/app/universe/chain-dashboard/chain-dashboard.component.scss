@@ -616,59 +616,6 @@
   img { border-radius: 50%; flex: none; height: 20px; width: 20px; }
 }
 
-.cd-protocols {
-  display: grid;
-  gap: var(--u-space-2);
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.cd-protocol {
-  align-items: center;
-  background: var(--u-surface-page);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
-  color: var(--u-text-primary);
-  display: grid;
-  gap: 2px 10px;
-  grid-template-columns: 36px minmax(0, 1fr);
-  min-height: 60px;
-  padding: 10px 12px;
-  text-decoration: none;
-  transition: transform .15s ease, border-color .15s ease;
-
-  img, .cd-letter { border-radius: 10px; grid-row: span 2; height: 36px; object-fit: contain; width: 36px; }
-
-  &:hover, &:focus-visible { border-color: var(--u-brand-border); color: var(--u-text-primary); text-decoration: none; transform: translateY(-1px); }
-  &.muted { opacity: .75; }
-}
-
-.cd-letter {
-  align-items: center;
-  background: var(--u-brand-subtle);
-  color: var(--u-brand);
-  display: inline-flex;
-  font-weight: 800;
-  justify-content: center;
-}
-
-.cd-protocol-name { font-weight: 700; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
-
-.cd-state {
-  align-items: center;
-  color: var(--u-text-secondary);
-  display: inline-flex;
-  font-size: var(--u-text-xs);
-  gap: 5px;
-
-  &::before { background: var(--u-text-muted); border-radius: 50%; content: ''; height: 7px; width: 7px; }
-  &.tone-proven::before { background: var(--u-state-proven); }
-  &.tone-partial::before, &.tone-pending::before { background: var(--u-state-partial); }
-  &.tone-unavailable::before { background: var(--u-state-unavailable); }
-}
-
 .cd-closing {
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
@@ -694,8 +641,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cd-dot, .cd-skel { animation: none; }
-  .cd-cta, .cd-protocol { transition: none; }
-  .cd-cta:hover, .cd-protocol:hover { transform: none; }
+  .cd-cta { transition: none; }
+  .cd-cta:hover { transform: none; }
 }
 
 // Live numbers projected into the dark showcase stage: glass, white type.

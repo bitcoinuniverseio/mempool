@@ -683,6 +683,7 @@ export function createShowcaseService({
           x: cleanUrl(t.twitterUrl),
         };
       });
+    await dropDeadImages(tokenRows, used);
     return {
       body: {
         chain: 'dogecoin',
@@ -805,6 +806,22 @@ export function createShowcaseService({
       mediaInflight.set(id, pending);
     }
     return pending;
+  }
+
+  /**
+   * Fetch each row's image once while the summary is built and clear the ones
+   * whose source refuses us (doggy.market answers 403 for DRC-20 logos), so the
+   * page draws its monogram at once instead of asking for a picture that fails.
+   */
+  async function dropDeadImages(rows, used) {
+    await limitAll(rows.filter(row => row.image), 4, async (row) => {
+      const id = String(row.image).split('/').pop();
+      const found = await mediaFor(id).catch(() => null);
+      if (!found) {
+        row.image = null;
+        if (used) delete used[id];
+      }
+    });
   }
 
   function warmMedia(ids) {

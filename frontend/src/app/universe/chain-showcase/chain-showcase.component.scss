@@ -122,9 +122,11 @@
   white-space: nowrap;
 }
 
+// A protocol with no published mark: the network's accent on the dark tile,
+// so the letter reads in both themes.
 .cs-letter {
   align-items: center;
-  color: var(--u-text-primary);
+  color: var(--stage-accent);
   display: flex;
   font-size: 1.6rem;
   font-weight: 850;

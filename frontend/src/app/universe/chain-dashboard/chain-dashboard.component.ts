@@ -29,6 +29,7 @@ import {
   formatFeePerKb,
   formatNetworkRate,
   formatSeconds,
+  roundCoinAmount,
 } from '@app/universe/chain-dashboard/chain-dashboard-format';
 import {
   CandidateBucketsReading,
@@ -38,7 +39,6 @@ import {
   ChainProfile,
   CoverageReading,
   ExactNumber,
-  ProtocolReading,
   ReadCapability,
   SourceDetail,
   StatusReading,
@@ -50,7 +50,6 @@ import {
   readCapabilities,
   readHistoryCoverage,
   readNotReadyReasons,
-  readProtocolCoverage,
   readSourceDetails,
   readStatusRail,
 } from '@app/universe/multichain-explorer/multichain-view';
@@ -83,7 +82,6 @@ interface DashboardViewModel {
   readonly notReady: readonly ChainReasonReading[] | null;
   readonly reads: readonly ReadCapability[];
   readonly coverage: readonly CoverageReading[];
-  readonly protocols: readonly ProtocolReading[];
   readonly sourceDetails: readonly SourceDetail[];
   readonly view: ChainDashboardView | null;
   readonly viewError: string | null;
@@ -148,14 +146,6 @@ const FEE_LEVEL_LABELS: Record<string, string> = {
   low: $localize`:@@universe.dash.fee-low:Slow`,
   medium: $localize`:@@universe.dash.fee-medium:Normal`,
   high: $localize`:@@universe.dash.fee-high:Fast`,
-};
-
-const PROTOCOL_LOGOS: Record<string, string> = {
-  doginals: '/resources/universe/protocols/doginals.svg',
-  drc20: '/resources/universe/protocols/drc20.svg',
-  'doge-tap': '/resources/universe/protocols/tap-doge.svg',
-  zerdinals: '/resources/universe/protocols/zerdinals.svg',
-  zrc20: '/resources/universe/protocols/zrc20.svg',
 };
 
 const FEE_BASIS_LABELS: Record<string, string> = {
@@ -292,9 +282,8 @@ export class ChainDashboardComponent implements OnInit {
       ? {
           txCount: formatExactInteger(view.mempool.txCountAtomic),
           totalSize: formatExactInteger(view.mempool.totalSizeBytesAtomic),
-          totalFees: formatAtomicAmount(
-            view.mempool.totalFeesAtomic,
-            this.profile.precision
+          totalFees: roundCoinAmount(
+            formatAtomicAmount(view.mempool.totalFeesAtomic, this.profile.precision)
           ),
           arrivalRate: view.mempool.arrivalRatePerSecondDecimal,
         }
@@ -309,7 +298,6 @@ export class ChainDashboardComponent implements OnInit {
       notReady: readNotReadyReasons(capability),
       reads: readCapabilities(capability),
       coverage: readHistoryCoverage(capability),
-      protocols: readProtocolCoverage(capability, this.profile),
       sourceDetails: readSourceDetails(capability),
       view,
       viewError,
@@ -369,21 +357,6 @@ export class ChainDashboardComponent implements OnInit {
     }
   }
 
-  /** Plain status words for a protocol tile: no indexer vocabulary. */
-  protocolStatus(tone: string): string {
-    switch (tone) {
-      case 'proven': return $localize`:@@universe.dash.protocol-live:Live`;
-      case 'partial': return $localize`:@@universe.dash.protocol-limited:Limited`;
-      case 'pending': return $localize`:@@universe.dash.protocol-starting:Starting`;
-      case 'unavailable': return $localize`:@@universe.dash.protocol-paused:Paused`;
-      default: return $localize`:@@universe.dash.protocol-listed:Listed`;
-    }
-  }
-
-  protocolLogo(protocolId: string): string | null {
-    return PROTOCOL_LOGOS[protocolId] ?? null;
-  }
-
   /** ab12cd34…ef56: enough to recognise, short enough for a phone. */
   shortId(txid: string): string {
     return txid.length > 14 ? `${txid.slice(0, 8)}…${txid.slice(-4)}` : txid;
@@ -433,10 +406,6 @@ export class ChainDashboardComponent implements OnInit {
 
   trackByCode(_index: number, item: { code: string }): string {
     return item.code;
-  }
-
-  trackByProtocol(_index: number, item: { protocolId: string }): string {
-    return item.protocolId;
   }
 
   trackByHash(_index: number, block: ChainBlockSummary): string {

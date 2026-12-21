@@ -44,7 +44,7 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
       { kind: 'runes', label: 'ZRunes', logo: '/resources/universe/protocols/zrunes.svg' },
     ],
     artTitle: 'Fresh on chain',
-    artNote: 'Newest Zerdinals, read from our own node.',
+    artNote: 'Newest Zerdinals.',
   },
   dogecoin: {
     name: 'Dogecoin',
@@ -66,7 +66,7 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
       { kind: 'tokens', label: 'DRC-20', logo: '/resources/universe/protocols/drc20.svg' },
     ],
     artTitle: 'Just traded',
-    artNote: 'Recent Doginals sales. Art read from our own node.',
+    artNote: 'Recent Doginals sales.',
   },
 };
 

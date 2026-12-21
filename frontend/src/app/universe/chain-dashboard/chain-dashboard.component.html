@@ -330,42 +330,6 @@
           </p>
         </ng-template>
       </section>
-
-      <!-- Protocol activity -->
-      <section class="panel" aria-labelledby="dash-protocols-heading">
-        <h2 id="dash-protocols-heading" i18n="universe.dash.protocols-title">
-          Protocols
-        </h2>
-        <ul class="cd-protocols" *ngIf="vm.protocols.length; else protocolsUnavailable">
-          <li *ngFor="let protocol of vm.protocols; trackBy: trackByProtocol">
-            <a class="cd-protocol" *ngIf="protocol.routeId; else protocolNoPage"
-               [routerLink]="['/' | relativeUrl, chain, 'protocols', protocol.routeId]">
-              <ng-container *ngTemplateOutlet="protocolBody; context: { $implicit: protocol }"></ng-container>
-            </a>
-            <ng-template #protocolNoPage>
-              <span class="cd-protocol muted"><ng-container *ngTemplateOutlet="protocolBody; context: { $implicit: protocol }"></ng-container></span>
-            </ng-template>
-          </li>
-        </ul>
-        <ng-template #protocolBody let-protocol>
-          <img *ngIf="protocolLogo(protocol.protocolId) as logo; else protocolLetter" [src]="logo" alt="" width="36" height="36" loading="lazy">
-          <ng-template #protocolLetter><span class="cd-letter" aria-hidden="true">{{ protocol.label.charAt(0) }}</span></ng-template>
-          <span class="cd-protocol-name">{{ protocol.label }}</span>
-          <span class="cd-state" [ngClass]="'tone-' + protocol.tone">{{ protocolStatus(protocol.tone) }}</span>
-        </ng-template>
-        <ng-template #protocolsUnavailable>
-          <p class="notice empty" i18n="universe.dash.protocols-unavailable">
-            Protocols unavailable.
-          </p>
-        </ng-template>
-        <p class="panel-link">
-          <a
-            [routerLink]="['/' | relativeUrl, chain, 'protocols']"
-            i18n="universe.dash.protocols-link"
-            >All protocols →</a
-          >
-        </p>
-      </section>
     </div>
 
     <section class="cd-closing" aria-labelledby="cd-closing-title">

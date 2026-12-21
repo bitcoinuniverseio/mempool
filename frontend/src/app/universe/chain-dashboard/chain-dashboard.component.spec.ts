@@ -20,10 +20,12 @@ describe('chain dashboard template', () => {
     expect(template).toContain('class="cd-livebar"');
   });
 
-  it('closes with a wallet tracker band and labels protocols with logos', () => {
+  it('closes with a wallet tracker band and lists protocols only once', () => {
     expect(template).toContain('class="cd-closing"');
     expect(template).toContain('<app-track-address');
-    expect(template).toContain('protocolLogo(');
+    // The showcase sections own the protocol grid with logos; a second
+    // protocols panel in the dashboard grid only repeated it.
+    expect(template).not.toContain('dash-protocols-heading');
   });
 
   it('keeps indexer and subsystem diagnostics off the page', () => {

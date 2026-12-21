@@ -29,6 +29,7 @@ import {
   ChainExplorerPayload,
   RecentBlocksView,
 } from '@app/universe/universe.types';
+import { roundCoinAmount } from '@app/universe/chain-dashboard/chain-dashboard-format';
 
 export interface TimelineFutureSlot {
   /** "6,353,487", derived from the freshest tip. Null without a tip. */
@@ -130,7 +131,7 @@ function confirmedCube(
     },
     hash: block.hash,
     medianFeeRate: block.medianFeeRateDecimal,
-    totalFees: formatAtomicAmount(block.feesAtomic, precision),
+    totalFees: roundCoinAmount(formatAtomicAmount(block.feesAtomic, precision)),
     txCount: formatExactInteger(block.txCountAtomic),
     sizeBytes: formatExactInteger(block.sizeBytesAtomic),
     age: ageLabel(block.time, nowMs),
