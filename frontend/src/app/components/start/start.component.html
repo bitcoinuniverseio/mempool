@@ -1,6 +1,8 @@
 <app-indexing-progress *ngIf="showLoadingIndicator"></app-indexing-progress>
 
-<app-universe-showcase *ngIf="showHero" part="stage"></app-universe-showcase>
+<div class="universe-showcase-host" *ngIf="showHero" [class.loaded]="showcaseComponent">
+  <ng-container *ngIf="showcaseComponent" [ngComponentOutlet]="showcaseComponent" [ngComponentOutletInputs]="showcaseStageInputs"></ng-container>
+</div>
 
 <ng-container *ngIf="specialEvent">
   <div class="pyro">
@@ -60,8 +62,8 @@
   <img *ngIf="stateService.isLiquid()" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="pixel" style="visibility: hidden; position: absolute;" onload="(() => { const b = document.getElementById('blockchain-container'); const d = document.getElementById('divider'); if (b && d) { b.scrollLeft = d.getBoundingClientRect().x - (window.innerWidth >= 768 ? 420 : (window.innerWidth * 0.5)); }})()">
 </ng-container>
 
-<app-universe-showcase *ngIf="showHero" part="sections"></app-universe-showcase>
+<ng-container *ngIf="showHero && showcaseComponent" [ngComponentOutlet]="showcaseComponent" [ngComponentOutletInputs]="showcaseSectionsInputs"></ng-container>
 
-<app-home-hero *ngIf="showHero" [compact]="true"></app-home-hero>
+<ng-container *ngIf="showHero && homeHeroComponent" [ngComponentOutlet]="homeHeroComponent" [ngComponentOutletInputs]="compactHeroInputs"></ng-container>
 
 <router-outlet></router-outlet>

@@ -23,6 +23,8 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
   showHero = false;
   showcaseComponent: Type<unknown> | null = null;
   homeHeroComponent: Type<unknown> | null = null;
+  readonly showcaseStageInputs = { part: 'stage' as const };
+  readonly showcaseSectionsInputs = { part: 'sections' as const };
   readonly compactHeroInputs = { compact: true };
   /* Phones skip the block strip where the page already shows its block: the
      transaction hero names it and mining lists recent blocks. */
