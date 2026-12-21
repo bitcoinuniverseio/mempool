@@ -7,6 +7,11 @@
   scrollbar-width: none;
 
   &::-webkit-scrollbar { display: none; }
+
+  // Only when stops are cut off: fade that edge so it reads as "swipe for more".
+  &.more-end { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+  &.more-start { mask-image: linear-gradient(90deg, transparent, #000 40px); }
+  &.more-start.more-end { mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
 }
 
 ol {
@@ -112,11 +117,11 @@ b {
 }
 
 @media (max-width: 575.98px) {
-  .stop { gap: 6px; min-height: 44px; padding-right: 10px; }
-  .ico { height: 32px; width: 32px; }
+  .stop { gap: 5px; min-height: 44px; padding: 4px 9px 4px 4px; }
+  .ico { height: 30px; width: 30px; }
   b { font-size: 13px; }
-  small { font-size: 10px; letter-spacing: 0.02em; }
-  .link { margin: 0 2px; width: 10px; }
+  small { font-size: 9.5px; letter-spacing: 0.02em; }
+  .link { margin: 0 1px; width: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostBinding, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, Input, NgZone, OnDestroy, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
@@ -37,7 +37,7 @@ export function trailShort(id: string | null | undefined, keep = 6): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./trail.component.scss'],
   template: `
-    <nav class="trail" aria-label="Where this sits on chain" *ngIf="steps?.length">
+    <nav #strip class="trail" aria-label="Where this sits on chain" *ngIf="steps?.length" (scroll)="edges()">
       <ol>
         <li *ngFor="let step of steps; let last = last; trackBy: trackStep" [class.here]="!step.link">
           <a *ngIf="step.link; else here" class="stop" [routerLink]="step.link" [attr.data-kind]="step.kind">
@@ -72,11 +72,43 @@ export function trailShort(id: string | null | undefined, keep = 6): string {
     </ng-template>
   `,
 })
-export class TrailComponent {
+export class TrailComponent implements OnDestroy {
   @Input() steps: readonly TrailStep[] | null = null;
   /** Glass look for use on a dark, art-filled banner. */
   @HostBinding('class.glass') @Input() glass = false;
   readonly captions = CAPTIONS;
+
+  private readonly zone = inject(NgZone);
+  private strip: HTMLElement | null = null;
+  private resize: ResizeObserver | null = null;
+
+  /** Fades the edge that hides more stops, so a cut stop reads as "swipe for more". */
+  @ViewChild('strip') set stripRef(ref: ElementRef<HTMLElement> | undefined) {
+    this.resize?.disconnect();
+    this.strip = ref?.nativeElement ?? null;
+    if (!this.strip) { return; }
+    if (typeof ResizeObserver !== 'undefined') {
+      this.zone.runOutsideAngular(() => {
+        this.resize = new ResizeObserver(() => this.edges());
+        this.resize.observe(this.strip as HTMLElement);
+        const list = this.strip?.firstElementChild;
+        if (list) { this.resize.observe(list); }
+      });
+    }
+    this.edges();
+  }
+
+  edges(): void {
+    const el = this.strip;
+    if (!el) { return; }
+    const more = el.scrollWidth - el.clientWidth;
+    el.classList.toggle('more-end', more > 2 && el.scrollLeft < more - 2);
+    el.classList.toggle('more-start', more > 2 && el.scrollLeft > 2);
+  }
+
+  ngOnDestroy(): void {
+    this.resize?.disconnect();
+  }
 
   trackStep(_: number, step: TrailStep): string {
     return `${step.kind}:${step.label}`;
