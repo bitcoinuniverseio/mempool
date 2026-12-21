@@ -12,10 +12,15 @@ test('all browser jobs consume one sealed frontend instead of rebuilding on cach
   const source = workflow('universe-ci');
   const browserJobs = source.slice(source.indexOf('  visual:'));
   assert.doesNotMatch(browserJobs, /npm run build:universe|actions\/cache\/restore/);
-  assert.equal((browserJobs.match(/uses: actions\/download-artifact@v4/g) || []).length, 3);
+  // The build travels through the runner host's local store, not Actions
+  // artifact storage, whose free-plan quota is full.
+  assert.doesNotMatch(source, /actions\/(upload|download)-artifact@[^\n]*\n\s+with:\n\s+name: universe-frontend-/);
+  const store = /STORE: \/opt\/actions-runner\/_local-artifacts\/\$\{\{ github\.repository \}\}\/\$\{\{ github\.run_id \}\}\/universe-frontend-\$\{\{ github\.sha \}\}/g;
+  assert.equal((source.match(store) || []).length, 4);
+  assert.equal((browserJobs.match(store) || []).length, 3);
   assert.equal((browserJobs.match(/frontend-ci-artifact\.mjs verify/g) || []).length, 3);
   assert.equal((source.match(/frontend-ci-artifact\.mjs seal/g) || []).length, 1);
-  assert.equal((source.match(/name: universe-frontend-\$\{\{ github.sha \}\}/g) || []).length, 4);
+  assert.match(source.slice(source.indexOf('  mobile-engines:')), /- \/opt\/actions-runner\/_local-artifacts:\/opt\/actions-runner\/_local-artifacts/);
   const engines = source.slice(source.indexOf('  mobile-engines:'));
   assert.doesNotMatch(engines, /pids=|2>&1 &/);
   assert.match(engines, /A third engine[^\n]*\n\s+if: \$\{\{ !cancelled\(\) \}\}/);
