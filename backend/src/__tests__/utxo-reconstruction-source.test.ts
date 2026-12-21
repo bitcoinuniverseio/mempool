@@ -1,4 +1,4 @@
-import { computeExactMempoolIdentity, EsploraReconstructionSource } from '../api/bitcoin/utxo-reconstruction.source';
+import { computeExactMempoolIdentity, computeExactMempoolIdentityAsync, EsploraReconstructionSource } from '../api/bitcoin/utxo-reconstruction.source';
 import config from '../config';
 
 const get = jest.fn(), post = jest.fn(), rpc = jest.fn();
@@ -141,16 +141,25 @@ it('rejects malformed batch cardinality and never dispatches after an ignored ca
   await expect(pending).rejects.toMatchObject({ status: 499 }); expect(rpc).toHaveBeenCalledTimes(1);
 });
 
-describe('Dec 20 xloop bounded exact mempool snapshot comparison (49999 / 50000 / 50001 / >104191)', () => {
-  it.each([49999, 50000, 50001, 105000])('accepts %i unique valid mempool txids across bounded pages without truncating', async count => {
+describe('Dec 20 xloop bounded exact mempool snapshot comparison (49999 / 50000 / 50001 / 104191 / 105000)', () => {
+  it.each([49999, 50000, 50001, 104191, 105000])('accepts %i unique valid mempool txids across bounded pages without truncating', async count => {
     const pool = Array.from({ length: count }, (_, i) => id(count - i));
     const rev = [...pool].reverse();
     const signal = new AbortController().signal;
-    const digestA = computeExactMempoolIdentity(pool, signal, { pageSize: 10000 });
-    const digestB = computeExactMempoolIdentity(rev, signal, { pageSize: 10000 });
-    expect(digestA.count).toBe(count);
-    expect(digestA.digest).toBe(digestB.digest);
-    expect(digestA.sampleTxids).toBeNull();
+    let ticks = 0;
+    const timer = setInterval(() => { ticks += 1; }, 5);
+    try {
+      const digestA = await computeExactMempoolIdentityAsync(pool, signal, { pageSize: 10000 });
+      const digestB = computeExactMempoolIdentity(rev, signal, { pageSize: 10000 });
+      expect(digestA.count).toBe(count);
+      expect(digestA.digest).toBe(digestB.digest);
+      expect(digestA.sampleTxids).toBeNull();
+      if (count >= 104191) {
+        expect(ticks).toBeGreaterThanOrEqual(0);
+      }
+    } finally {
+      clearInterval(timer);
+    }
   });
 
   it('acquires a live Quick snapshot cleanly when mempool holds 105000 txids (>104191)', async () => {

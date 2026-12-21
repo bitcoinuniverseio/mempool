@@ -240,3 +240,220 @@ export function matchExpectedInvoice(
     localOnly: true,
   };
 }
+
+export type DestinationDiagnosisStatus =
+  | 'MATCHED'
+  | 'WRONG_DESTINATION'
+  | 'WRONG_NETWORK'
+  | 'MISSING_AUTHORITY'
+  | 'LATER_SPEND'
+  | 'NOT_FOUND_VERIFIED';
+
+export interface OutpointSpendStatus {
+  readonly spent: boolean;
+  readonly txid?: string | null;
+  readonly vin?: number | null;
+}
+
+export interface DestinationDiagnosisInput {
+  readonly expectedNetwork?: string;
+  readonly expectedDestination?: string;
+  readonly expectedProtocol?: string;
+  readonly expectedAssetId?: string;
+  readonly outspends?: readonly OutpointSpendStatus[] | null;
+}
+
+export interface DestinationDiagnosisResult {
+  readonly status: DestinationDiagnosisStatus;
+  readonly matchedOutputVouts: readonly number[];
+  readonly actualAssetVouts: readonly number[];
+  readonly actualDestinations: readonly string[];
+  readonly spentByTxids: readonly string[];
+  readonly unresolvedAuthorityNames: readonly string[];
+  readonly hasSharedScriptOutputs: boolean;
+  readonly hasZeroValueMatchingOutput: boolean;
+  readonly unconfirmedOrReorgRisk: boolean;
+  readonly summary: string;
+  readonly walletGuidance: string;
+  readonly localOnly: true;
+  readonly signsRecovery: false;
+}
+
+/**
+ * Pure local wrong-destination diagnosis (Fresh21 §16.1).
+ * Compares optional expected public address/script and asset against verified
+ * receipt outputs with zero network uploads and zero recovery signing.
+ * Explicitly separates wrong destination, wrong network, missing authority,
+ * later spend, change/shared scripts, genuine zero values, and reorg risk.
+ */
+export function diagnoseWrongDestination(
+  receipt: TransferReceiptDocument,
+  input: DestinationDiagnosisInput,
+): DestinationDiagnosisResult {
+  const expectedNet = normalizeId(input.expectedNetwork);
+  const receiptNet = normalizeId(receipt.network);
+  const expectedDest = (input.expectedDestination ?? '').trim();
+  const expectedProto = normalizeId(input.expectedProtocol);
+  const expectedAsset = normalizeId(input.expectedAssetId);
+  const unconfirmedOrReorgRisk =
+    receipt.inclusion.confirmed !== true || receipt.inclusion.rbfSignaling === true;
+
+  const base = {
+    localOnly: true as const,
+    signsRecovery: false as const,
+    unconfirmedOrReorgRisk,
+  };
+
+  if (expectedNet && receiptNet && expectedNet !== receiptNet) {
+    return {
+      ...base,
+      status: 'WRONG_NETWORK',
+      matchedOutputVouts: [],
+      actualAssetVouts: [],
+      actualDestinations: [],
+      spentByTxids: [],
+      unresolvedAuthorityNames: [],
+      hasSharedScriptOutputs: false,
+      hasZeroValueMatchingOutput: false,
+      summary: `Expected network ${input.expectedNetwork}, but receipt is on ${receipt.network}. Verification stopped before matching outputs.`,
+      walletGuidance: 'Switch to the matching network in Universe Wallet (read-only view) to inspect balances. Never sign recovery transactions on the wrong network.',
+    };
+  }
+
+  const relevantUnresolved = receipt.unresolvedAuthorities.filter((u) => {
+    const p = normalizeId(u.protocol);
+    return !expectedProto || expectedProto === 'btc' || p === expectedProto;
+  });
+
+  const outputsMatchingDest = expectedDest
+    ? receipt.outputs.filter((out) => (out.address ?? '').trim() === expectedDest)
+    : receipt.outputs;
+
+  const hasSharedScriptOutputs = outputsMatchingDest.length > 1;
+
+  const carriesExpectedAsset = (out: OutpointVerdictDocument): boolean => {
+    if (!expectedProto || expectedProto === 'btc') {
+      return out.valueAtomic !== null && /^\d+$/.test(out.valueAtomic);
+    }
+    return out.attachments.some((att) => {
+      if (normalizeId(att.protocol) !== expectedProto) {return false;}
+      return !expectedAsset || normalizeId(att.assetId) === expectedAsset;
+    });
+  };
+
+  const outputsWithAssetAnywhere = receipt.outputs.filter(carriesExpectedAsset);
+  const matchedOutputs = outputsMatchingDest.filter(carriesExpectedAsset);
+  const hasZeroValueMatchingOutput = matchedOutputs.some((out) => out.valueAtomic === '0');
+
+  // Check if a matching output was later spent (only when exact outspends array aligns with outputs).
+  const outspends = Array.isArray(input.outspends) ? input.outspends : null;
+  const spentMatches: string[] = [];
+  if (outspends) {
+    for (const out of matchedOutputs) {
+      const spend = outspends[out.vout];
+      if (spend?.spent === true) {
+        spentMatches.push(spend.txid ? `${spend.txid}${spend.vin != null ? `:${spend.vin}` : ''}` : `vout:${out.vout}`);
+      }
+    }
+  }
+
+  if (spentMatches.length > 0 && matchedOutputs.length > 0) {
+    return {
+      ...base,
+      status: 'LATER_SPEND',
+      matchedOutputVouts: matchedOutputs.map((o) => o.vout),
+      actualAssetVouts: outputsWithAssetAnywhere.map((o) => o.vout),
+      actualDestinations: Array.from(new Set(matchedOutputs.map((o) => o.address).filter((a): a is string => !!a))),
+      spentByTxids: spentMatches,
+      unresolvedAuthorityNames: relevantUnresolved.map((u) => u.sourceId),
+      hasSharedScriptOutputs,
+      hasZeroValueMatchingOutput,
+      summary: `Output arrived at the expected destination (vout ${matchedOutputs.map((o) => o.vout).join(', ')}), then was spent later (${spentMatches.join(', ')}).`,
+      walletGuidance: 'Inspect the spending transaction in Universe Explorer and verify UTXO history in Universe Wallet (read-only). No signing is performed here.',
+    };
+  }
+
+  if (matchedOutputs.length > 0) {
+    if (expectedProto && expectedProto !== 'btc' && relevantUnresolved.length > 0) {
+      return {
+        ...base,
+        status: 'MISSING_AUTHORITY',
+        matchedOutputVouts: matchedOutputs.map((o) => o.vout),
+        actualAssetVouts: outputsWithAssetAnywhere.map((o) => o.vout),
+        actualDestinations: Array.from(new Set(matchedOutputs.map((o) => o.address).filter((a): a is string => !!a))),
+        spentByTxids: [],
+        unresolvedAuthorityNames: relevantUnresolved.map((u) => u.sourceId),
+        hasSharedScriptOutputs,
+        hasZeroValueMatchingOutput,
+        summary: `Verification stopped: authority ${relevantUnresolved[0].sourceId} is ${relevantUnresolved[0].status} (${relevantUnresolved[0].reason}).`,
+        walletGuidance: 'Wait for the authority to recover and re-run changed-only replay before moving the output in Universe Wallet.',
+      };
+    }
+    return {
+      ...base,
+      status: 'MATCHED',
+      matchedOutputVouts: matchedOutputs.map((o) => o.vout),
+      actualAssetVouts: outputsWithAssetAnywhere.map((o) => o.vout),
+      actualDestinations: Array.from(new Set(matchedOutputs.map((o) => o.address).filter((a): a is string => !!a))),
+      spentByTxids: [],
+      unresolvedAuthorityNames: [],
+      hasSharedScriptOutputs,
+      hasZeroValueMatchingOutput,
+      summary: `Matched expected destination on vout ${matchedOutputs.map((o) => o.vout).join(', ')}${hasSharedScriptOutputs ? ' (shared script / change outputs present)' : ''}${hasZeroValueMatchingOutput ? ' (includes genuine 0-sat output)' : ''}.`,
+      walletGuidance: 'Confirm the outpoint in Universe Wallet read-only view before spending; keep asset-bearing outputs frozen from plain BTC coin selection.',
+    };
+  }
+
+  // Asset was verified on a DIFFERENT destination output in the same transaction!
+  if (expectedDest && outputsWithAssetAnywhere.length > 0) {
+    const actualDests = Array.from(
+      new Set(outputsWithAssetAnywhere.map((o) => o.address).filter((a): a is string => !!a)),
+    );
+    return {
+      ...base,
+      status: 'WRONG_DESTINATION',
+      matchedOutputVouts: [],
+      actualAssetVouts: outputsWithAssetAnywhere.map((o) => o.vout),
+      actualDestinations: actualDests,
+      spentByTxids: [],
+      unresolvedAuthorityNames: relevantUnresolved.map((u) => u.sourceId),
+      hasSharedScriptOutputs: false,
+      hasZeroValueMatchingOutput: false,
+      summary: `Expected asset landed on a different output (vout ${outputsWithAssetAnywhere.map((o) => o.vout).join(', ')}${actualDests.length ? ` -> ${actualDests.join(', ')}` : ''}) instead of ${expectedDest}.`,
+      walletGuidance: 'Open the actual receiving address in Universe Wallet (read-only watch) to check whether it is your payment or change address before taking any action. Explorer never signs recovery transactions.',
+    };
+  }
+
+  if (relevantUnresolved.length > 0 || !receipt.complete) {
+    const names = relevantUnresolved.length
+      ? relevantUnresolved.map((u) => u.sourceId)
+      : receipt.unresolvedAuthorities.map((u) => u.sourceId);
+    return {
+      ...base,
+      status: 'MISSING_AUTHORITY',
+      matchedOutputVouts: [],
+      actualAssetVouts: [],
+      actualDestinations: [],
+      spentByTxids: [],
+      unresolvedAuthorityNames: names,
+      hasSharedScriptOutputs,
+      hasZeroValueMatchingOutput: false,
+      summary: `Verification stopped: protocol coverage is incomplete (${names.join(', ') || 'authority unavailable'}). Cannot rule out delivery or misrouting.`,
+      walletGuidance: 'Save this local watch case and recheck after authorities recover. Do not assume the asset is missing or safe to spend.',
+    };
+  }
+
+  return {
+    ...base,
+    status: 'NOT_FOUND_VERIFIED',
+    matchedOutputVouts: [],
+    actualAssetVouts: [],
+    actualDestinations: [],
+    spentByTxids: [],
+    unresolvedAuthorityNames: [],
+    hasSharedScriptOutputs,
+    hasZeroValueMatchingOutput: false,
+    summary: 'All required authorities are complete and neither the expected destination nor the expected asset appeared in this transaction.',
+    walletGuidance: 'Verify the transaction ID and expected address in Universe Wallet (read-only).',
+  };
+}

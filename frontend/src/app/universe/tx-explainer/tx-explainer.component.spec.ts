@@ -29,8 +29,53 @@ describe('buildDeterministicTxExplanation', () => {
   it('calls a coinbase a block reward with no fee', () => {
     const exp = buildDeterministicTxExplanation({ ...base, vin: [{ is_coinbase: true }], status: { confirmed: true, block_height: 1 } }, 5)!;
     expect(exp.kind).toBe('reward');
+    expect(exp.feeKind).toBe('coinbase');
     expect(exp.feeSats).toBeNull();
     expect(exp.headline).toBe('New coins: a block reward of 2 BTC.');
+  });
+
+  it('distinguishes unknown fee from coinbase and proven zero, and absent outputs from genuine 0-sat outputs (Fresh21 P0)', () => {
+    const unknownFee = buildDeterministicTxExplanation({
+      ...base,
+      fee: undefined,
+      vin: [{ txid: '3'.repeat(64), vout: 0, is_coinbase: false, sequence: 0xffffffff }],
+      status: { confirmed: true, block_height: 767430 },
+    }, 981036)!;
+    expect(unknownFee.feeKind).toBe('unknown');
+    expect(unknownFee.feeSats).toBeNull();
+    expect(unknownFee.feeRate).toBeNull();
+    expect(unknownFee.bullets.some((b) => b.includes('Fee: unknown'))).toBe(true);
+
+    const feeOnlyOmitted = buildDeterministicTxExplanation({
+      ...base,
+      fee: undefined,
+      vin: [{ txid: '3'.repeat(64), vout: 0, is_coinbase: false, prevout: { value: 10000 } }],
+      vout: [{ value: 9678, scriptpubkey_type: 'v1_p2tr' }],
+      weight: 640,
+      status: { confirmed: true, block_height: 767430 },
+    }, 981036)!;
+    expect(feeOnlyOmitted.feeKind).toBe('known');
+    expect(feeOnlyOmitted.feeSats).toBe(322);
+
+    const genuineZeroOut = buildDeterministicTxExplanation({
+      ...base,
+      fee: 1000,
+      vin: [{ txid: '3'.repeat(64), vout: 0, is_coinbase: false, prevout: { value: 1000 } }],
+      vout: [{ value: 0, scriptpubkey_type: 'op_return' }],
+      status: { confirmed: true, block_height: 767430 },
+    }, 981036)!;
+    expect(genuineZeroOut.outputs).toBe(1);
+    expect(genuineZeroOut.amountBtc).toBe('0');
+
+    const absentVout = buildDeterministicTxExplanation({
+      ...base,
+      fee: undefined,
+      vout: undefined,
+      status: { confirmed: true, block_height: 767430 },
+    }, 981036)!;
+    expect(absentVout.outputs).toBeNull();
+    expect(absentVout.amountBtc).toBeNull();
+    expect(absentVout.feeKind).toBe('unknown');
   });
 });
 

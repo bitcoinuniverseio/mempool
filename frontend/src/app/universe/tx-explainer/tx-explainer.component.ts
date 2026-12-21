@@ -5,6 +5,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 import { Transaction } from '@interfaces/electrs.interface';
 import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
 import { TxArt, shortRuneName } from '@app/universe/art/onchain-art.service';
+import { resolveTransactionFeeEvidence, TransactionFeeKind } from '@app/universe/transaction-fee-integrity';
 
 /** What an asset transaction does, shown before its BTC amount. */
 export interface TxLead {
@@ -71,10 +72,11 @@ export function txLeadOf(art: TxArt | null | undefined): TxLead | null {
 export interface DeterministicTxExplanation {
   headline: string;
   /** Short facts for the visual card: amount, status and counts. */
-  amountBtc: string;
+  amountBtc: string | null;
   kind: 'reward' | 'confirmed' | 'pending';
-  inputs: number;
-  outputs: number;
+  inputs: number | null;
+  outputs: number | null;
+  feeKind: TransactionFeeKind;
   feeSats: number | null;
   feeRate: number | null;
   blockHeight: number | null;
@@ -101,28 +103,38 @@ export function buildDeterministicTxExplanation(
     ? chainTipHeight - blockHeight + 1
     : null;
 
-  const isCoinbase = Array.isArray(tx.vin) && tx.vin.length > 0 && tx.vin.every((v) => v.is_coinbase);
-  const inputCount = Array.isArray(tx.vin) ? tx.vin.length : 0;
-  const outputCount = Array.isArray(tx.vout) ? tx.vout.length : 0;
-  const totalOutSats = (tx.vout || []).reduce((sum, out) => sum + (Number.isSafeInteger(out?.value) ? out.value : 0), 0);
-  const totalOutBtc = formatSatsToBtcString(totalOutSats);
+  const feeEvidence = resolveTransactionFeeEvidence(tx);
+  const isCoinbase = feeEvidence.kind === 'coinbase';
+  const inputCount = Array.isArray(tx.vin) ? tx.vin.length : null;
+  const outputCount = Array.isArray(tx.vout) ? tx.vout.length : null;
+  const totalOutBtc =
+    feeEvidence.hasCompleteOutputs && feeEvidence.totalOutputSats !== null
+      ? formatSatsToBtcString(Number(feeEvidence.totalOutputSats))
+      : null;
 
-  const scriptTypes = Array.from(new Set((tx.vout || [])
+  const scriptTypes = Array.from(new Set((Array.isArray(tx.vout) ? tx.vout : [])
     .map((o) => formatScriptTypeLabel(o?.scriptpubkey_type))
     .filter(Boolean)));
-  const opReturnCount = (tx.vout || []).filter((o) => o?.scriptpubkey_type === 'op_return').length;
-  const signalsRbf = !isCoinbase && (tx.vin || []).some((v) => typeof v.sequence === 'number' && v.sequence < 0xfffffffe);
+  const opReturnCount = (Array.isArray(tx.vout) ? tx.vout : []).filter((o) => o?.scriptpubkey_type === 'op_return').length;
+  const signalsRbf = !isCoinbase && (Array.isArray(tx.vin) ? tx.vin : []).some((v) => typeof v.sequence === 'number' && v.sequence < 0xfffffffe);
 
   const vsize = tx.weight ? Math.ceil(tx.weight / 4) : (tx.size || 0);
-  const feeRate = !isCoinbase && typeof tx.fee === 'number' && vsize > 0
-    ? Number((tx.fee / vsize).toFixed(2))
-    : null;
+  const feeRate =
+    (feeEvidence.kind === 'known' || feeEvidence.kind === 'zero') &&
+    feeEvidence.feeSats !== null &&
+    vsize > 0
+      ? Number((feeEvidence.feeSats / vsize).toFixed(2))
+      : null;
+
+  const amountLabel = totalOutBtc !== null ? `${totalOutBtc} BTC` : 'an unverified BTC amount';
+  const inLabel = inputCount !== null ? `${inputCount} ${inputCount === 1 ? 'source' : 'sources'}` : 'unknown inputs';
+  const outLabel = outputCount !== null ? `${outputCount} ${outputCount === 1 ? 'destination' : 'destinations'}` : 'unknown outputs';
 
   const headline = isCoinbase
-    ? `New coins: a block reward of ${totalOutBtc} BTC.`
+    ? `New coins: a block reward of ${amountLabel}.`
     : confirmed
-      ? `Moved ${totalOutBtc} BTC from ${inputCount} ${inputCount === 1 ? 'source' : 'sources'} to ${outputCount} ${outputCount === 1 ? 'destination' : 'destinations'}. Confirmed.`
-      : `Moving ${totalOutBtc} BTC from ${inputCount} ${inputCount === 1 ? 'source' : 'sources'} to ${outputCount} ${outputCount === 1 ? 'destination' : 'destinations'}. Waiting for a block.`;
+      ? `Moved ${amountLabel} from ${inLabel} to ${outLabel}. Confirmed.`
+      : `Moving ${amountLabel} from ${inLabel} to ${outLabel}. Waiting for a block.`;
 
   const bullets: string[] = [];
 
@@ -133,7 +145,7 @@ export function buildDeterministicTxExplanation(
     bullets.push(`Settlement: pending in the mempool (${signalsRbf ? 'signals opt-in RBF' : 'does not signal BIP-125 RBF'}).`);
   }
 
-  if (!isCoinbase && typeof tx.fee === 'number' && feeRate !== null) {
+  if ((feeEvidence.kind === 'known' || feeEvidence.kind === 'zero') && feeEvidence.feeSats !== null && feeRate !== null) {
     let feeContext = '';
     if (!confirmed && typeof fastestFee === 'number' && fastestFee > 0) {
       if (feeRate >= fastestFee) {
@@ -142,7 +154,9 @@ export function buildDeterministicTxExplanation(
         feeContext = ` (below the current next-block estimate of ${fastestFee} sat/vB)`;
       }
     }
-    bullets.push(`Fee: ${tx.fee.toLocaleString()} sats (${feeRate} sat/vB across ${vsize.toLocaleString()} vB)${feeContext}.`);
+    bullets.push(`Fee: ${feeEvidence.feeSats.toLocaleString()} sats (${feeRate} sat/vB across ${vsize.toLocaleString()} vB)${feeContext}.`);
+  } else if (feeEvidence.kind === 'unknown') {
+    bullets.push('Fee: unknown (missing verified input values or fee field).');
   }
 
   if (scriptTypes.length) {
@@ -164,7 +178,8 @@ export function buildDeterministicTxExplanation(
     kind: isCoinbase ? 'reward' : confirmed ? 'confirmed' : 'pending',
     inputs: inputCount,
     outputs: outputCount,
-    feeSats: !isCoinbase && typeof tx.fee === 'number' ? tx.fee : null,
+    feeKind: feeEvidence.kind,
+    feeSats: feeEvidence.feeSats,
     feeRate,
     blockHeight: confirmed && typeof blockHeight === 'number' ? blockHeight : null,
   };
@@ -326,7 +341,7 @@ function formatScriptTypeLabel(raw?: string): string {
             <p class="txh-kicker">{{ l.kicker }}</p>
             <p class="txh-amount txh-title" [attr.title]="l.full || l.title">{{ l.title }}</p>
           </ng-container>
-          <ng-template #amountLead><p class="txh-amount">{{ exp.amountBtc }}<small>BTC</small></p></ng-template>
+          <ng-template #amountLead><p class="txh-amount">{{ exp.amountBtc !== null ? exp.amountBtc : 'Unknown' }}<small *ngIf="exp.amountBtc !== null">BTC</small></p></ng-template>
           <span class="txh-status" [ngClass]="exp.kind">
             <svg *ngIf="exp.kind !== 'pending'" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
             <span *ngIf="exp.kind === 'pending'" class="dot" aria-hidden="true"></span>
@@ -348,19 +363,22 @@ function formatScriptTypeLabel(raw?: string): string {
       <div class="txh-facts" [class.four]="!!lead">
         <div class="txh-fact" *ngIf="lead">
           <img src="/resources/universe/chains/bitcoin.svg" alt="" width="18" height="18">
-          <div><b>{{ exp.amountBtc }}</b><span>BTC</span></div>
+          <div><b>{{ exp.amountBtc !== null ? exp.amountBtc : 'Unknown' }}</b><span>BTC</span></div>
         </div>
         <div class="txh-fact">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l7 7-7 7"/><path d="M3 12h18"/></svg>
-          <div><b>{{ exp.kind === 'reward' ? 'Miner' : (exp.inputs | number) }}</b><span>From</span></div>
+          <div><b>{{ exp.kind === 'reward' ? 'Miner' : (exp.inputs !== null ? (exp.inputs | number) : 'Unknown') }}</b><span>From</span></div>
         </div>
         <div class="txh-fact">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h16M4 18h10"/></svg>
-          <div><b>{{ exp.outputs | number }}</b><span>To</span></div>
+          <div><b>{{ exp.outputs !== null ? (exp.outputs | number) : 'Unknown' }}</b><span>To</span></div>
         </div>
         <div class="txh-fact">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          <div><b>{{ exp.feeSats === null || !tx?.feePerVsize ? 'None' : (tx.feePerVsize | number:'1.0-2') }}</b><span>{{ exp.feeSats === null || !tx?.feePerVsize ? 'Fee' : 'Fee, sat/vB' }}</span></div>
+          <div>
+            <b>{{ exp.feeKind === 'coinbase' ? 'None' : exp.feeKind === 'unknown' ? 'Unknown' : exp.feeKind === 'zero' ? '0' : (exp.feeRate !== null ? (exp.feeRate | number:'1.0-2') : 'Unknown') }}</b>
+            <span>{{ exp.feeKind === 'coinbase' || exp.feeKind === 'unknown' ? 'Fee' : 'Fee, sat/vB' }}</span>
+          </div>
         </div>
       </div>
     </section>

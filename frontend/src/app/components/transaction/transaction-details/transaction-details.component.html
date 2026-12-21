@@ -214,14 +214,21 @@
   @if (!isLoadingTx) {
     <tr>
       <td class="td-width" i18n="transaction.fee|Transaction fee">Fee</td>
-      <td class="text-wrap">{{ (tx.fee | number) ?? '-' }} <span class="symbol" i18n="shared.sats">sats</span>
-        @if (isAcceleration && (accelerationInfo?.bidBoost ?? tx.feeDelta > 0)) {
-          <span class="oobFees" i18n-ngbTooltip="Acceleration Fees" ngbTooltip="Acceleration fees paid out-of-band"> +{{ accelerationInfo?.bidBoost ?? tx.feeDelta | number }} </span><span class="symbol" i18n="shared.sats">sats</span>
-        }
-        <span class="fiat"><app-fiat *ngIf="tx.fee >= 0" [blockConversion]="tx.price" [value]="tx.fee + (isAcceleration ? ((accelerationInfo?.bidBoost ?? tx.feeDelta) || 0) : 0)"></app-fiat></span>
-        <!-- The summary above shows the fee rate, so this row carries the amount and the rating once. -->
-        @if (tx?.status?.confirmed && tx.fee && !hasEffectiveFeeRate && !accelerationInfo) {
-          &nbsp;<app-tx-fee-rating [tx]="tx"></app-tx-fee-rating>
+      <td class="text-wrap">
+        @if (feeEvidence.kind === 'coinbase') {
+          <span class="text-muted" i18n="transaction.fee.coinbase">None (coinbase)</span>
+        } @else if (feeEvidence.kind === 'unknown' || feeEvidence.feeSats === null) {
+          <span class="text-muted" i18n="transaction.fee.unknown">Unknown</span>
+        } @else {
+          {{ feeEvidence.feeSats | number }} <span class="symbol" i18n="shared.sats">sats</span>
+          @if (isAcceleration && (accelerationInfo?.bidBoost ?? tx.feeDelta > 0)) {
+            <span class="oobFees" i18n-ngbTooltip="Acceleration Fees" ngbTooltip="Acceleration fees paid out-of-band"> +{{ accelerationInfo?.bidBoost ?? tx.feeDelta | number }} </span><span class="symbol" i18n="shared.sats">sats</span>
+          }
+          <span class="fiat"><app-fiat [blockConversion]="tx.price" [value]="feeEvidence.feeSats + (isAcceleration ? ((accelerationInfo?.bidBoost ?? tx.feeDelta) || 0) : 0)"></app-fiat></span>
+          <!-- The summary above shows the fee rate, so this row carries the amount and the rating once. -->
+          @if (tx?.status?.confirmed && feeEvidence.feeSats > 0 && !hasEffectiveFeeRate && !accelerationInfo) {
+            &nbsp;<app-tx-fee-rating [tx]="tx"></app-tx-fee-rating>
+          }
         }
       </td>
     </tr>
@@ -235,10 +242,16 @@
     <tr>
       <td i18n="transaction.fee-rate|Transaction fee rate">Fee rate</td>
       <td>
-        <app-fee-rate [fee]="tx.feePerVsize"></app-fee-rate>
-        @if (tx?.status?.confirmed && tx.fee && !hasEffectiveFeeRate && !accelerationInfo) {
-          &nbsp;
-          <app-tx-fee-rating [tx]="tx"></app-tx-fee-rating>
+        @if (feeEvidence.kind === 'coinbase') {
+          <span class="text-muted" i18n="transaction.fee.coinbase">None (coinbase)</span>
+        } @else if (feeEvidence.kind === 'unknown' || feeEvidence.feePerVsize === null) {
+          <span class="text-muted" i18n="transaction.fee.unknown">Unknown</span>
+        } @else {
+          <app-fee-rate [fee]="feeEvidence.feePerVsize"></app-fee-rate>
+          @if (tx?.status?.confirmed && feeEvidence.feeSats && !hasEffectiveFeeRate && !accelerationInfo) {
+            &nbsp;
+            <app-tx-fee-rating [tx]="tx"></app-tx-fee-rating>
+          }
         }
       </td>
     </tr>

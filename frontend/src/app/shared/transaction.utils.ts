@@ -934,17 +934,24 @@ export function getTransactionFlags(tx: Transaction, cpfpInfo?: CpfpInfo, replac
 
   // fast but bad heuristic to detect possible coinjoins
   // (at least 5 inputs and 5 outputs, less than half of which are unique amounts, with no address reuse)
+  const hasCompleteVin = Array.isArray(tx.vin) && tx.vin.length > 0;
+  const hasCompleteVout = Array.isArray(tx.vout) && tx.vout.length > 0;
+  const hasAllPrevouts =
+    hasCompleteVin &&
+    tx.vin.every((v) => v?.is_coinbase || (v?.prevout != null && typeof v.prevout.value === 'number'));
   const addressReuse = Object.keys(reusedOutputAddresses).reduce((acc, key) => Math.max(acc, (reusedInputAddresses[key] || 0) + (reusedOutputAddresses[key] || 0)), 0) > 1;
-  if (!addressReuse && tx.vin.length >= 5 && tx.vout.length >= 5 && (Object.keys(inValues).length + Object.keys(outValues).length) <= (tx.vin.length + tx.vout.length) / 2 ) {
-    flags |= TransactionFlags.coinjoin;
-  }
-  // more than 5:1 input:output ratio
-  if (tx.vin.length / tx.vout.length >= 5) {
-    flags |= TransactionFlags.consolidation;
-  }
-  // less than 1:5 input:output ratio
-  if (tx.vin.length / tx.vout.length <= 0.2) {
-    flags |= TransactionFlags.batch_payout;
+  if (hasCompleteVin && hasCompleteVout && hasAllPrevouts) {
+    if (!addressReuse && tx.vin.length >= 5 && tx.vout.length >= 5 && (Object.keys(inValues).length + Object.keys(outValues).length) <= (tx.vin.length + tx.vout.length) / 2 ) {
+      flags |= TransactionFlags.coinjoin;
+    }
+    // more than 5:1 input:output ratio (never divide by 0 when vout is empty/missing!)
+    if (tx.vin.length / tx.vout.length >= 5) {
+      flags |= TransactionFlags.consolidation;
+    }
+    // less than 1:5 input:output ratio
+    if (tx.vin.length / tx.vout.length <= 0.2) {
+      flags |= TransactionFlags.batch_payout;
+    }
   }
 
   if (isNonStandard(tx, height, network)) {

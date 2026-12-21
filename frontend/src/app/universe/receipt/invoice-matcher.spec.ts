@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { TransferReceiptDocument } from '@app/universe/universe.types';
-import { matchExpectedInvoice } from './invoice-matcher';
+import { diagnoseWrongDestination, matchExpectedInvoice } from './invoice-matcher';
 
 function baseReceipt(overrides: Partial<TransferReceiptDocument> = {}): TransferReceiptDocument {
   return {
@@ -157,5 +157,79 @@ describe('matchExpectedInvoice (local-only invoice matcher)', () => {
     expect(codes).toContain('DUPLICATE_PAYMENT_TXID');
     expect(codes).toContain('RBF_REPLACEMENT_RISK');
     expect(codes).toContain('INSUFFICIENT_CONFIRMATIONS');
+  });
+});
+
+describe('diagnoseWrongDestination (Fresh21 §16.1)', () => {
+  it('separates wrong destination, wrong network, missing authority, later spend, shared scripts, zero values, and reorg risk', () => {
+    const receipt = baseReceipt();
+
+    // 1. Wrong destination: Rune 840000:3 landed on vout 0 (bc1qdest...) instead of user's ordinal address
+    const wrongDest = diagnoseWrongDestination(receipt, {
+      expectedNetwork: 'mainnet',
+      expectedDestination: 'bc1pexpectedordinal000000000000000000000000000000',
+      expectedProtocol: 'runes',
+      expectedAssetId: '840000:3',
+    });
+    expect(wrongDest.status).toBe('WRONG_DESTINATION');
+    expect(wrongDest.actualAssetVouts).toEqual([0]);
+    expect(wrongDest.localOnly).toBe(true);
+    expect(wrongDest.signsRecovery).toBe(false);
+    expect(wrongDest.walletGuidance).toContain('read-only');
+
+    // 2. Wrong network
+    const wrongNet = diagnoseWrongDestination(receipt, {
+      expectedNetwork: 'signet',
+      expectedDestination: 'bc1qdest0000000000000000000000000000000000',
+      expectedProtocol: 'runes',
+      expectedAssetId: '840000:3',
+    });
+    expect(wrongNet.status).toBe('WRONG_NETWORK');
+
+    // 3. Later spend
+    const laterSpend = diagnoseWrongDestination(receipt, {
+      expectedNetwork: 'mainnet',
+      expectedDestination: 'bc1qdest0000000000000000000000000000000000',
+      expectedProtocol: 'runes',
+      expectedAssetId: '840000:3',
+      outspends: [{ spent: true, txid: 'e'.repeat(64), vin: 1 }],
+    });
+    expect(laterSpend.status).toBe('LATER_SPEND');
+    expect(laterSpend.spentByTxids).toEqual([`${'e'.repeat(64)}:1`]);
+
+    // 4. Missing authority during outage (zero false certainty)
+    const outageReceipt = baseReceipt({
+      complete: false,
+      outputs: [{ ...receipt.outputs[0], attachments: [] }],
+      unresolvedAuthorities: [
+        { sourceId: 'ord', protocol: 'runes', status: 'stale', reason: 'Lagging 400 blocks', indexedHeightAtomic: '980641', chainTipHeightAtomic: '981036' },
+      ],
+    });
+    const missingAuth = diagnoseWrongDestination(outageReceipt, {
+      expectedNetwork: 'mainnet',
+      expectedDestination: 'bc1qdest0000000000000000000000000000000000',
+      expectedProtocol: 'runes',
+      expectedAssetId: '840000:3',
+    });
+    expect(missingAuth.status).toBe('MISSING_AUTHORITY');
+    expect(missingAuth.unresolvedAuthorityNames).toEqual(['ord']);
+
+    // 5. Shared scripts / change + genuine zero-value output + unconfirmed/reorg flag
+    const sharedZeroReceipt = baseReceipt({
+      inclusion: { ...receipt.inclusion, confirmed: false, rbfSignaling: true },
+      outputs: [
+        { ...receipt.outputs[0], vout: 0, valueAtomic: '0' },
+        { ...receipt.outputs[0], vout: 1, outpoint: `${receipt.txid}:1`, valueAtomic: '546' },
+      ],
+    });
+    const sharedMatch = diagnoseWrongDestination(sharedZeroReceipt, {
+      expectedNetwork: 'mainnet',
+      expectedDestination: 'bc1qdest0000000000000000000000000000000000',
+      expectedProtocol: 'btc',
+    });
+    expect(sharedMatch.status).toBe('MATCHED');
+    expect(sharedMatch.hasSharedScriptOutputs).toBe(true);
+    expect(sharedMatch.hasZeroValueMatchingOutput).toBe(true);
+    expect(sharedMatch.unconfirmedOrReorgRisk).toBe(true);
   });
 });

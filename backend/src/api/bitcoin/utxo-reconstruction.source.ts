@@ -108,6 +108,82 @@ export function computeExactMempoolIdentity(
     sampleTxids: count <= 100 ? sorted : null,
   };
 }
+
+const yieldEventLoop = (signal: AbortSignal): Promise<void> =>
+  new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new ReconstructionError(499, 'Reconstruction cancelled or exceeded its deadline'));
+      return;
+    }
+    setImmediate(() => {
+      if (signal.aborted) {
+        reject(new ReconstructionError(499, 'Reconstruction cancelled or exceeded its deadline'));
+      } else {
+        resolve();
+      }
+    });
+  });
+
+/**
+ * Event-loop-friendly paged async exact mempool identity digest (Fresh21 §16.1).
+ * Yields between bounded pages so 104,191+ txid digests never starve timers or
+ * concurrent health/fee endpoints, while keeping exact full-set SHA-256 identity.
+ */
+export async function computeExactMempoolIdentityAsync(
+  data: unknown,
+  signal: AbortSignal,
+  options?: { maxTxids?: number; pageSize?: number },
+): Promise<ExactMempoolIdentityDigest> {
+  active(signal);
+  if (!Array.isArray(data)) {
+    throw new ReconstructionError(422, 'Exact mempool identity has an invalid contract');
+  }
+  const maxTxids = options?.maxTxids ?? MEMPOOL_IDENTITY_MAX_TXIDS;
+  const pageSize = Math.max(1, options?.pageSize ?? MEMPOOL_IDENTITY_PAGE_SIZE);
+  const count = data.length;
+  if (count > maxTxids) {
+    throw new ReconstructionError(503, `Exact mempool snapshot (${count}) exceeds bounded verification capacity (${maxTxids})`);
+  }
+  const sorted = new Array<string>(count);
+  for (let start = 0; start < count; start += pageSize) {
+    if (start > 0) await yieldEventLoop(signal);
+    active(signal);
+    const end = Math.min(start + pageSize, count);
+    for (let i = start; i < end; i++) {
+      const id = data[i];
+      if (typeof id !== 'string' || !TXID_HEX_RE.test(id)) {
+        throw new ReconstructionError(422, 'Exact mempool identity contains a malformed transaction identifier');
+      }
+      sorted[i] = id;
+    }
+  }
+  if (count > pageSize) await yieldEventLoop(signal);
+  active(signal);
+  sorted.sort();
+  const hasher = createHash('sha256');
+  hasher.update(`${count}:`);
+  let prev = '';
+  for (let start = 0; start < count; start += pageSize) {
+    if (start > 0) await yieldEventLoop(signal);
+    active(signal);
+    const end = Math.min(start + pageSize, count);
+    for (let i = start; i < end; i++) {
+      const current = sorted[i];
+      if (i > 0 && current === prev) {
+        throw new ReconstructionError(422, 'Exact mempool identity contains duplicate transaction identifiers');
+      }
+      prev = current;
+      hasher.update(current);
+      hasher.update('\n');
+    }
+  }
+  active(signal);
+  return {
+    count,
+    digest: hasher.digest('hex'),
+    sampleTxids: count <= 100 ? sorted : null,
+  };
+}
 /** Pinned configured origin: reconstruction never silently changes providers. */
 export class EsploraReconstructionSource implements ReconstructionSource {
   private origin: string;
@@ -262,8 +338,8 @@ export class EsploraReconstructionSource implements ReconstructionSource {
     if (addressInfo?.isvalid !== true || typeof addressInfo.scriptPubKey !== 'string' || !/^(?:[0-9a-f]{2})+$/.test(addressInfo.scriptPubKey)) throw new ReconstructionError(400, 'Address is invalid for the configured Core source');
     if (exactMempool && (!coreMempool || !Number.isSafeInteger(coreMempool.mempool_sequence) || coreMempool.mempool_sequence < 0)) throw new ReconstructionError(503, 'Core did not provide an exact mempool sequence');
     const mempoolOpts = { maxTxids: this.maxMempoolTxids, pageSize: this.mempoolPageSize };
-    const indexIdentity = exactMempool ? computeExactMempoolIdentity(indexMempool, signal, mempoolOpts) : null;
-    const coreIdentity = exactMempool ? computeExactMempoolIdentity(coreMempool.txids, signal, mempoolOpts) : null;
+    const indexIdentity = exactMempool ? await computeExactMempoolIdentityAsync(indexMempool, signal, mempoolOpts) : null;
+    const coreIdentity = exactMempool ? await computeExactMempoolIdentityAsync(coreMempool.txids, signal, mempoolOpts) : null;
     if (exactMempool && (indexIdentity!.count !== coreIdentity!.count || indexIdentity!.digest !== coreIdentity!.digest)) {
       throw new MempoolChurnError('Index and Core mempool identities differ');
     }
@@ -278,7 +354,7 @@ export class EsploraReconstructionSource implements ReconstructionSource {
       if (!afterMempool || afterMempool.mempool_sequence !== coreMempool.mempool_sequence) {
         throw new MempoolChurnError('Active chain or exact mempool identity moved during source acquisition');
       }
-      const afterIdentity = computeExactMempoolIdentity(afterMempool.txids, signal, mempoolOpts);
+      const afterIdentity = await computeExactMempoolIdentityAsync(afterMempool.txids, signal, mempoolOpts);
       if (afterIdentity.count !== coreIdentity!.count || afterIdentity.digest !== coreIdentity!.digest) {
         throw new MempoolChurnError('Active chain or exact mempool identity moved during source acquisition');
       }
