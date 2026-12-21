@@ -73,7 +73,7 @@ export class CollectionPageComponent implements OnDestroy {
     return total > shown ? `${shown} of ${formatCount(total)}` : String(shown);
   }
 
-  hasPrices(items: HubItem[] | null | undefined): boolean {
+  hasPrices(items: readonly HubItem[] | null | undefined): boolean {
     return !!items?.some((item) => !!item.price);
   }
 
