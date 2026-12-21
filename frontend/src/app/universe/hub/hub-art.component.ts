@@ -69,7 +69,8 @@ export class HubArtComponent implements OnChanges {
 
   ngOnChanges(): void {
     this.loaded = false;
-    this.failed = !this.src;
+    const cleanSrc = (this.src || '').trim();
+    this.failed = !cleanSrc;
     this.hue = orbHue(this.name || this.symbol || '?');
     const clean = (this.name || '').replace(/[^A-Za-z0-9]/g, '');
     this.glyph = this.symbol && this.symbol.length <= 3 ? this.symbol : (clean.charAt(0) || '?').toUpperCase();
@@ -77,6 +78,10 @@ export class HubArtComponent implements OnChanges {
 
   onLoad(event?: Event): void {
     const img = event?.target as HTMLImageElement | undefined;
+    if (img && img.naturalWidth === 0) {
+      this.onError();
+      return;
+    }
     // Small sources are pixel art: scale them up crisp, never blurred.
     this.pixel = this.pixelated || (!!img && img.naturalWidth > 0 && img.naturalWidth <= 160);
     this.loaded = true;

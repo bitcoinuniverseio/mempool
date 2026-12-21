@@ -8,31 +8,121 @@ import { IEsploraApi } from './esplora-api.interface';
 import { ReconstructionError, ReconstructionOutput, ReconstructionSnapshot, ReconstructionSource } from './utxo-reconstruction.service';
 
 const hash = (value: string): string => createHash('sha256').update(value).digest('hex');
+export const MEMPOOL_IDENTITY_PAGE_SIZE = 10000;
+export const MEMPOOL_IDENTITY_MAX_TXIDS = 500000;
+export const MEMPOOL_CHURN_MAX_RETRIES = 2;
+const MEMPOOL_HTTP_MAX_BYTES = 64 * 1024 * 1024;
+const TXID_HEX_RE = /^[0-9a-f]{64}$/;
 export interface CanonicalAnchorProof { heightAtomic: string; blockHash: string }
 export type AnchoredReconstructionSnapshot = ReconstructionSnapshot & { canonicalAnchor?: CanonicalAnchorProof };
 export type ConfirmedReconstructionSnapshot = Omit<AnchoredReconstructionSnapshot, 'mempoolIdentity'> & { mempoolIdentity: null };
 export type GlobalReconstructionSnapshot = AnchoredReconstructionSnapshot & {
   globalMempool: { transactionCount: number; sequenceAtomic: string; txids: string[] | null };
 };
+export interface ExactMempoolIdentityDigest {
+  count: number;
+  digest: string;
+  sampleTxids: string[] | null;
+}
+export interface ReconstructionSourceOptions {
+  maxMempoolTxids?: number;
+  mempoolPageSize?: number;
+  churnMaxRetries?: number;
+  churnRetryDelayMs?: number;
+}
 export class ReconstructionAcquisitionError extends ReconstructionError {
   constructor(public readonly phase: string, public readonly upstreamStatus: number | undefined, public readonly causeCode: string) {
     super(causeCode === 'DEADLINE' ? 504 : 503, 'Bounded reconstruction source acquisition failed');
   }
 }
-const active = (signal: AbortSignal): void => { if (signal.aborted) throw new ReconstructionError(499, 'Reconstruction cancelled or exceeded its deadline'); };
-const txids = (data: unknown): string[] => {
-  if (!Array.isArray(data) || data.length > 50000 || data.some(id => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) || new Set(data).size !== data.length) {
-    throw new ReconstructionError(422, 'Exact mempool identity exceeds capacity or has an invalid contract');
+class MempoolChurnError extends ReconstructionError {
+  constructor(message: string) {
+    super(409, message);
   }
-  return [...data].sort();
+}
+const active = (signal: AbortSignal): void => { if (signal.aborted) throw new ReconstructionError(499, 'Reconstruction cancelled or exceeded its deadline'); };
+const sleep = (ms: number, signal: AbortSignal): Promise<void> => {
+  active(signal);
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const onAbort = (): void => { clearTimeout(timer); reject(new ReconstructionError(499, 'Reconstruction cancelled or exceeded its deadline')); };
+    const timer = setTimeout(() => { signal.removeEventListener('abort', onAbort); resolve(); }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
 };
+/**
+ * Bounded, paged exact mempool identity digest.
+ * Distinguishes excess capacity (503) from malformed or duplicate contract data (422),
+ * never truncates, validates and hashes in bounded pages with cancellation fences,
+ * and avoids multi-copy JSON serialization or duplicate Set allocations.
+ */
+export function computeExactMempoolIdentity(
+  data: unknown,
+  signal: AbortSignal,
+  options?: { maxTxids?: number; pageSize?: number },
+): ExactMempoolIdentityDigest {
+  active(signal);
+  if (!Array.isArray(data)) {
+    throw new ReconstructionError(422, 'Exact mempool identity has an invalid contract');
+  }
+  const maxTxids = options?.maxTxids ?? MEMPOOL_IDENTITY_MAX_TXIDS;
+  const pageSize = Math.max(1, options?.pageSize ?? MEMPOOL_IDENTITY_PAGE_SIZE);
+  const count = data.length;
+  if (count > maxTxids) {
+    throw new ReconstructionError(503, `Exact mempool snapshot (${count}) exceeds bounded verification capacity (${maxTxids})`);
+  }
+  const sorted = new Array<string>(count);
+  for (let start = 0; start < count; start += pageSize) {
+    active(signal);
+    const end = Math.min(start + pageSize, count);
+    for (let i = start; i < end; i++) {
+      const id = data[i];
+      if (typeof id !== 'string' || !TXID_HEX_RE.test(id)) {
+        throw new ReconstructionError(422, 'Exact mempool identity contains a malformed transaction identifier');
+      }
+      sorted[i] = id;
+    }
+  }
+  active(signal);
+  sorted.sort();
+  const hasher = createHash('sha256');
+  hasher.update(`${count}:`);
+  let prev = '';
+  for (let start = 0; start < count; start += pageSize) {
+    active(signal);
+    const end = Math.min(start + pageSize, count);
+    for (let i = start; i < end; i++) {
+      const current = sorted[i];
+      if (i > 0 && current === prev) {
+        throw new ReconstructionError(422, 'Exact mempool identity contains duplicate transaction identifiers');
+      }
+      prev = current;
+      hasher.update(current);
+      hasher.update('\n');
+    }
+  }
+  active(signal);
+  return {
+    count,
+    digest: hasher.digest('hex'),
+    sampleTxids: count <= 100 ? sorted : null,
+  };
+}
 /** Pinned configured origin: reconstruction never silently changes providers. */
 export class EsploraReconstructionSource implements ReconstructionSource {
   private origin: string;
   private sourceId: string;
   private socketPath: string | undefined;
-  private http = axios.create({ timeout: 10000, maxContentLength: 16 * 1024 * 1024, maxBodyLength: 1024 * 1024 });
-  constructor() {
+  private maxMempoolTxids: number;
+  private mempoolPageSize: number;
+  private churnMaxRetries: number;
+  private churnRetryDelayMs: number;
+  private http = axios.create({ timeout: 10000, maxContentLength: MEMPOOL_HTTP_MAX_BYTES, maxBodyLength: 1024 * 1024 });
+  constructor(options?: ReconstructionSourceOptions) {
+    this.maxMempoolTxids = options?.maxMempoolTxids ?? MEMPOOL_IDENTITY_MAX_TXIDS;
+    this.mempoolPageSize = options?.mempoolPageSize ?? MEMPOOL_IDENTITY_PAGE_SIZE;
+    this.churnMaxRetries = options?.churnMaxRetries ?? MEMPOOL_CHURN_MAX_RETRIES;
+    this.churnRetryDelayMs = options?.churnRetryDelayMs ?? 25;
     const nativeHttp = config.MEMPOOL.BACKEND === 'electrum' ? config.ELECTRUM.ADDRESS_HTTP_URL : undefined;
     if ((config.MEMPOOL.BACKEND !== 'esplora' && !nativeHttp) || !['mainnet', 'signet', 'testnet', 'testnet4', 'regtest'].includes(config.MEMPOOL.NETWORK)) {
       throw new ReconstructionError(503, 'Bounded reconstruction requires an explicitly configured Bitcoin history source');
@@ -46,7 +136,7 @@ export class EsploraReconstructionSource implements ReconstructionSource {
         throw new ReconstructionError(503, 'Native reconstruction requires the explicitly qualified loopback HTTP reader');
       }
       this.origin = url.origin;
-      this.http = axios.create({ timeout: 10000, maxContentLength: 16 * 1024 * 1024, maxBodyLength: 1024 * 1024,
+      this.http = axios.create({ timeout: 10000, maxContentLength: MEMPOOL_HTTP_MAX_BYTES, maxBodyLength: 1024 * 1024,
         httpAgent: new http.Agent({ keepAlive: true, maxSockets: 1, maxTotalSockets: 1 }), proxy: false, maxRedirects: 0 });
     }
     this.sourceId = hash(JSON.stringify({ origin: this.origin, socket: this.socketPath || null, network: config.MEMPOOL.NETWORK,
@@ -113,6 +203,22 @@ export class EsploraReconstructionSource implements ReconstructionSource {
   }
   /** @asyncUnsafe */
   private async acquire(address: string, signal: AbortSignal, exactMempool: boolean, anchor?: AddressSourceCheckpoint, includeGlobal = false): Promise<AnchoredReconstructionSnapshot | ConfirmedReconstructionSnapshot> {
+    const maxAttempts = exactMempool ? 1 + Math.max(0, this.churnMaxRetries) : 1;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        return await this.acquireOnce(address, signal, exactMempool, anchor, includeGlobal);
+      } catch (error) {
+        if (error instanceof MempoolChurnError && attempt + 1 < maxAttempts) {
+          await sleep(this.churnRetryDelayMs, signal);
+          continue;
+        }
+        throw error;
+      }
+    }
+    throw new ReconstructionError(409, 'Active chain or exact mempool identity moved during source acquisition');
+  }
+  /** @asyncUnsafe */
+  private async acquireOnce(address: string, signal: AbortSignal, exactMempool: boolean, anchor?: AddressSourceCheckpoint, includeGlobal = false): Promise<AnchoredReconstructionSnapshot | ConfirmedReconstructionSnapshot> {
     active(signal);
     const before = await this.rpc('getblockchaininfo', [], signal);
     if (before.initialblockdownload !== false) throw new ReconstructionError(503, 'Owned Core is not ready for exact reconstruction');
@@ -155,18 +261,37 @@ export class EsploraReconstructionSource implements ReconstructionSource {
     ]);
     if (addressInfo?.isvalid !== true || typeof addressInfo.scriptPubKey !== 'string' || !/^(?:[0-9a-f]{2})+$/.test(addressInfo.scriptPubKey)) throw new ReconstructionError(400, 'Address is invalid for the configured Core source');
     if (exactMempool && (!coreMempool || !Number.isSafeInteger(coreMempool.mempool_sequence) || coreMempool.mempool_sequence < 0)) throw new ReconstructionError(503, 'Core did not provide an exact mempool sequence');
-    const indexIds = exactMempool ? txids(indexMempool) : [], coreIds = exactMempool ? txids(coreMempool.txids) : [];
-    if (JSON.stringify(indexIds) !== JSON.stringify(coreIds)) throw new ReconstructionError(409, 'Index and Core mempool identities differ');
+    const mempoolOpts = { maxTxids: this.maxMempoolTxids, pageSize: this.mempoolPageSize };
+    const indexIdentity = exactMempool ? computeExactMempoolIdentity(indexMempool, signal, mempoolOpts) : null;
+    const coreIdentity = exactMempool ? computeExactMempoolIdentity(coreMempool.txids, signal, mempoolOpts) : null;
+    if (exactMempool && (indexIdentity!.count !== coreIdentity!.count || indexIdentity!.digest !== coreIdentity!.digest)) {
+      throw new MempoolChurnError('Index and Core mempool identities differ');
+    }
     const [after, afterMempool, afterTip] = await Promise.all([
       this.rpc('getblockchaininfo', [], signal), exactMempool ? this.rpc('getrawmempool', [false, true], signal) : Promise.resolve(null), this.get('/blocks/tip/hash', signal),
     ]);
     if (after.initialblockdownload !== false || after.bestblockhash !== before.bestblockhash || after.blocks !== before.blocks ||
-        after.signet_challenge !== before.signet_challenge || afterTip !== checkpoint.blockHash ||
-        exactMempool && (afterMempool.mempool_sequence !== coreMempool.mempool_sequence || JSON.stringify(txids(afterMempool.txids)) !== JSON.stringify(coreIds))) {
+        after.signet_challenge !== before.signet_challenge || afterTip !== checkpoint.blockHash) {
       throw new ReconstructionError(409, exactMempool ? 'Active chain or exact mempool identity moved during source acquisition' : 'Active chain moved during confirmed source acquisition');
     }
-    return { checkpoint, sourceId: this.sourceId, mempoolIdentity: exactMempool ? hash(JSON.stringify({ ids: coreIds, sequence: coreMempool.mempool_sequence })) : null, scriptPubKey: addressInfo.scriptPubKey, summary, ...(canonicalAnchor ? { canonicalAnchor } : {}),
-      ...(includeGlobal ? { globalMempool: { transactionCount: coreIds.length, sequenceAtomic: String(coreMempool.mempool_sequence), txids: coreIds.length <= 100 ? coreIds : null } } : {}) };
+    if (exactMempool) {
+      if (!afterMempool || afterMempool.mempool_sequence !== coreMempool.mempool_sequence) {
+        throw new MempoolChurnError('Active chain or exact mempool identity moved during source acquisition');
+      }
+      const afterIdentity = computeExactMempoolIdentity(afterMempool.txids, signal, mempoolOpts);
+      if (afterIdentity.count !== coreIdentity!.count || afterIdentity.digest !== coreIdentity!.digest) {
+        throw new MempoolChurnError('Active chain or exact mempool identity moved during source acquisition');
+      }
+    }
+    return {
+      checkpoint,
+      sourceId: this.sourceId,
+      mempoolIdentity: exactMempool ? hash(JSON.stringify({ digest: coreIdentity!.digest, count: coreIdentity!.count, sequence: coreMempool.mempool_sequence })) : null,
+      scriptPubKey: addressInfo.scriptPubKey,
+      summary,
+      ...(canonicalAnchor ? { canonicalAnchor } : {}),
+      ...(includeGlobal ? { globalMempool: { transactionCount: coreIdentity!.count, sequenceAtomic: String(coreMempool.mempool_sequence), txids: coreIdentity!.sampleTxids } } : {}),
+    };
   }
   history(address: string, after: string | undefined, limit: number, signal: AbortSignal): Promise<IEsploraApi.Transaction[]> {
     if (after && !/^[0-9a-f]{64}$/.test(after)) throw new ReconstructionError(400, 'Invalid native history cursor');

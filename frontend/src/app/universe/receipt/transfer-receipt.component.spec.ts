@@ -301,5 +301,14 @@ describe('TransferReceiptComponent identity binding, races, and recovery (§16.1
     expect(component.receipt?.txid).toBe(TX_A);
     expect(component.focusedVerdict).toBeNull();
     expect(component.missingFocusedVoutNotice).toContain(':3');
+
+    // Valid receipt with ZERO outputs when user requested :0 ALSO surfaces explicit missing-output notice (§16.1 R11)
+    receiptImpl.mockImplementationOnce(() => of(sampleReceipt(TX_A, { outputs: [] })));
+    verdictImpl.mockImplementationOnce(() => throwError(() => ({ status: 404 })));
+    component.queryInput = `${TX_A}:0`;
+    component.onSubmitLookup();
+    expect(component.receipt?.txid).toBe(TX_A);
+    expect(component.focusedVerdict).toBeNull();
+    expect(component.missingFocusedVoutNotice).toContain(':0');
   });
 });

@@ -327,10 +327,9 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
                 o.outpoint.toLowerCase() === `${target.txid.toLowerCase()}:${target.vout}`,
             );
             this.focusedVerdict = matchedOut ?? null;
-            this.missingFocusedVoutNotice =
-              matchedOut || doc.outputs.length === 0
-                ? null
-                : `Requested output :${target.vout} was not present in this transaction's outputs.`;
+            this.missingFocusedVoutNotice = matchedOut
+              ? null
+              : `Requested output :${target.vout} was not present in this transaction's outputs.`;
             this.fetchDirectOutpointVerdict(gen, target);
           } else {
             this.focusedVerdict = null;
