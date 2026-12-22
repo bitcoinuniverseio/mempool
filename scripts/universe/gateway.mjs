@@ -774,6 +774,31 @@ export function backendCachedRouteFor(pathname, search, method) {
   };
 }
 
+/*
+ * Who mined the last day, three days, week or month on Dogecoin and Zcash.
+ * The overlay counts every block in the window on each request: a week of
+ * Dogecoin took nine seconds. The answer moves slowly, so it is kept here for
+ * ten minutes and then served stale while one background read replaces it.
+ */
+const CHAIN_POOLS_PATH = /^\/api\/v1\/(?:dogecoin|zcash)\/mining\/pools$/;
+const CHAIN_POOLS_WINDOWS = ['24h', '3d', '1w', '1m'];
+
+/** The cached route for a pool ranking, or null when the request is not one. */
+export function chainPoolsRouteFor(pathname, search, method, upstream) {
+  if ((method !== 'GET' && method !== 'HEAD') || !CHAIN_POOLS_PATH.test(pathname)) return null;
+  const query = new URLSearchParams(search);
+  const window = query.get('window') ?? '1w';
+  if ((query.get('network') ?? 'mainnet') !== 'mainnet' || !CHAIN_POOLS_WINDOWS.includes(window)) return null;
+  return {
+    upstream,
+    path: `${pathname}?network=mainnet&window=${window}`,
+    hub: 'data',
+    freshMs: 10 * 60_000,
+    staleMs: 24 * 60 * 60_000,
+    cacheControl: 'public, max-age=60',
+  };
+}
+
 /** Test seam: forget every cached hub answer. */
 export function clearHubDataCache() {
   hubCache.clear();
@@ -1807,8 +1832,13 @@ const server = http.createServer((request, response) => {
       });
       return;
     }
-    const cachedRoute = backendCachedRouteFor(pathname, new URL(request.url, 'http://gateway').search, request.method);
-    if (cachedRoute && route.upstream === BACKEND) {
+    const { search } = new URL(request.url, 'http://gateway');
+    const cachedRoute = route.upstream === BACKEND
+      ? backendCachedRouteFor(pathname, search, request.method)
+      : route.dynamicOverlay
+        ? chainPoolsRouteFor(pathname, search, request.method, route.upstream)
+        : null;
+    if (cachedRoute) {
       serveHubData(request, response, cachedRoute).catch(() => {
         if (!response.headersSent) {
           response.writeHead(502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });

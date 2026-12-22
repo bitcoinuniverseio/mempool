@@ -24,140 +24,109 @@
   border: 0;
 }
 
-.mining-grid {
+.tiles {
   display: grid;
   gap: var(--u-space-3);
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 var(--u-space-3);
 
-  .panel {
-    margin-bottom: 0;
-    min-width: 0;
-  }
+  @media (min-width: 992px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-@media (min-width: 992px) {
-  .mining-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .pools-panel,
-  .blocks-panel {
-    grid-column: 1 / -1;
-  }
-}
-
-.window-controls {
-  display: flex;
-  // Thumb-sized pills are wider than the labels, so the row has to be
-  // allowed to wrap rather than push the panel sideways on a phone.
-  flex-wrap: wrap;
-  gap: var(--u-space-2);
-  margin-bottom: var(--u-space-3);
-}
-
-.window-option {
+.tile {
+  background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
-  background: var(--u-surface-raised);
-  color: var(--u-text-secondary);
-  font-size: var(--u-text-sm);
-  padding: 0.3rem 0.8rem;
-  cursor: pointer;
+  border-radius: 20px;
+  min-width: 0;
+  padding: var(--u-space-4);
 
-  @include u.universe-motion(all, var(--u-duration-fast));
-
-  &:hover {
-    border-color: var(--u-brand-border);
-    color: var(--u-brand);
+  dt {
+    color: var(--u-text-secondary);
+    font-size: var(--u-text-sm);
+    font-weight: 600;
+    margin-bottom: 6px;
   }
 
-  &.active {
-    background: var(--u-brand-subtle);
-    border-color: var(--u-brand-border);
-    color: var(--u-brand);
-    font-weight: var(--u-weight-semibold);
+  dd {
+    font-size: clamp(1.15rem, 0.9rem + 1vw, 1.6rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--u-focus-ring);
-    outline-offset: 2px;
-  }
-
-  // A pill a finger has to hit. 44 is the smallest target a thumb can be
-  // expected to land on, and these repeat in a row where a miss selects the
-  // neighbour.
-  @media (pointer: coarse), (max-width: 991.98px) {
-    align-items: center;
-    display: inline-flex;
-    justify-content: center;
-    min-height: 44px;
-    // A label as short as "1w" is narrower than a thumb even when it is
-    // tall enough, so the target is square rather than only tall.
-    min-width: 44px;
-    padding-inline: var(--u-space-3);
+  small {
+    color: var(--u-text-secondary);
+    font-size: var(--u-text-sm);
+    font-weight: 500;
+    letter-spacing: 0;
   }
 }
 
-.share-col {
-  min-width: 10rem;
+.block-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li + li { border-top: 1px solid var(--u-divider); }
 }
 
-.share-bar {
-  display: inline-block;
-  vertical-align: middle;
-  width: 6rem;
-  height: 0.5rem;
-  margin-right: var(--u-space-2);
-  border-radius: var(--u-radius-pill);
-  background: var(--u-surface-raised);
+.block-row {
+  align-items: center;
+  border-radius: 12px;
+  color: var(--u-text-primary);
+  display: grid;
+  gap: var(--u-space-3);
+  grid-template-columns: 40px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  margin-inline: calc(-1 * var(--u-space-2));
+  padding: var(--u-space-3) var(--u-space-2);
+  text-decoration: none;
+
+  @include u.universe-motion(background-color, var(--u-duration-fast));
+
+  &:hover { background: var(--u-surface-raised); color: var(--u-text-primary); text-decoration: none; }
+  &:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: -2px; }
+
+  strong { font-variant-numeric: tabular-nums; }
+  small { color: var(--u-text-secondary); font-weight: 500; }
+  .secondary { color: var(--u-text-secondary); font-size: var(--u-text-sm); }
+}
+
+.block-main,
+.block-count,
+.block-reward {
+  display: grid;
+  min-width: 0;
+}
+
+.block-main .secondary {
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.share-fill {
-  display: block;
-  height: 100%;
-  border-radius: var(--u-radius-pill);
-  background: var(--u-brand);
+.block-reward { justify-items: end; text-align: right; }
+
+@media (max-width: 575.98px) {
+  .block-row { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .block-count { display: none; }
 }
 
-.unknown-row .share-fill {
-  background: var(--u-text-faint);
+.miner-logo {
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--u-border);
+  border-radius: 12px;
+  color: #3b3340;
+  display: flex;
+  font-weight: 800;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+
+  img { height: 24px; object-fit: contain; width: 24px; }
 }
 
-.share-value {
-  font-variant-numeric: tabular-nums;
-}
-
-.dataset-version {
-  margin: var(--u-space-2) 0 0;
-  font-size: var(--u-text-xs);
-}
-
-.reward-note {
-  margin-top: var(--u-space-3);
-}
-
-.panel-link {
-  margin: var(--u-space-3) 0 0;
-  font-size: var(--u-text-sm);
-
-  a {
-    color: var(--u-brand);
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
-
-  a {
-    // A column of repeated targets on a phone. A line of text is about 24
-    // pixels tall; 44 is the smallest a thumb can be expected to hit.
-    @media (pointer: coarse), (max-width: 991.98px) {
-      align-items: center;
-      display: inline-flex;
-      min-height: 44px;
-    }
-  }
-}
+.none { margin: 0; }

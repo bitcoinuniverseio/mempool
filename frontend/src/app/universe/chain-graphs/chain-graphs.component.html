@@ -1,25 +1,19 @@
 <div class="container-xl chain-page">
 
   <header class="title-block">
-    <span class="chain-mark" [ngClass]="'chain-mark-' + chain" aria-hidden="true"></span>
+    <img class="chain-logo" [src]="'/resources/universe/chains/' + chain + '.png'" alt="" width="40" height="40">
     <h1 i18n="universe.graphs.heading">{{ profile.name }} charts</h1>
   </header>
 
-  <p class="lede" i18n="universe.graphs.lede">
-    From our own {{ profile.name }} node.
-  </p>
-
   <nav class="graph-nav" aria-label="Chart pages" i18n-aria-label="universe.graphs.nav-label">
-    <div class="graph-nav-group" *ngFor="let group of navGroups; trackBy: trackByGroup">
-      <span class="graph-nav-group-label">{{ group.label }}</span>
-      <div class="graph-nav-links">
-        <a *ngFor="let link of group.links; trackBy: trackByLink"
-           class="graph-nav-link"
-           [routerLink]="link.path"
-           routerLinkActive="active"
-           [routerLinkActiveOptions]="{ exact: true }">{{ link.label }}</a>
-      </div>
-    </div>
+    <ng-container *ngFor="let group of navGroups; trackBy: trackByGroup">
+      <a *ngFor="let link of group.links; trackBy: trackByLink"
+         class="graph-nav-link"
+         [routerLink]="link.path"
+         routerLinkActive="active"
+         ariaCurrentWhenActive="page"
+         [routerLinkActiveOptions]="{ exact: true }">{{ link.label }}</a>
+    </ng-container>
   </nav>
 
   <router-outlet></router-outlet>

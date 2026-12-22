@@ -121,21 +121,21 @@ export const CHART_CONFIGS: Record<string, ChartPageConfig> = {
     cards: [
       {
         id: 'mempool-count',
-        title: $localize`:@@universe.graphs.card-mempool-count:Pending transactions`,
+        title: $localize`:@@universe.graphs.card-mempool-count:Waiting transactions`,
         seriesIds: ['mempool-count'],
         kind: 'line',
         valueKind: 'count',
       },
       {
         id: 'mempool-size',
-        title: $localize`:@@universe.graphs.card-mempool-size:Pending set size`,
+        title: $localize`:@@universe.graphs.card-mempool-size:Size of the queue`,
         seriesIds: ['mempool-size'],
         kind: 'area',
         valueKind: 'bytes',
       },
       {
         id: 'mempool-fees',
-        title: $localize`:@@universe.graphs.card-mempool-fees:Pending fees`,
+        title: $localize`:@@universe.graphs.card-mempool-fees:Waiting fees`,
         seriesIds: ['mempool-fees'],
         kind: 'area',
         valueKind: 'atomic-amount',
@@ -144,11 +144,11 @@ export const CHART_CONFIGS: Record<string, ChartPageConfig> = {
   },
   'hashrate-difficulty': {
     id: 'hashrate-difficulty',
-    title: $localize`:@@universe.graphs.page-hashrate:Hashrate and difficulty`,
+    title: $localize`:@@universe.graphs.page-hashrate:Mining power`,
     cards: [
       {
         id: 'hashrate-difficulty',
-        title: $localize`:@@universe.graphs.card-hashrate:Network rate and difficulty`,
+        title: $localize`:@@universe.graphs.card-hashrate:Mining power and difficulty`,
         seriesIds: ['hashrate', 'difficulty'],
         kind: 'dual-axis',
         valueKind: 'rate',
@@ -158,7 +158,7 @@ export const CHART_CONFIGS: Record<string, ChartPageConfig> = {
   },
   'pools-dominance': {
     id: 'pools-dominance',
-    title: $localize`:@@universe.graphs.page-dominance:Pools dominance`,
+    title: $localize`:@@universe.graphs.page-dominance:Pool share over time`,
     cards: [
       {
         id: 'pools-dominance',
@@ -184,11 +184,11 @@ export const CHART_CONFIGS: Record<string, ChartPageConfig> = {
   },
   'block-fees-subsidy': {
     id: 'block-fees-subsidy',
-    title: $localize`:@@universe.graphs.page-fees-subsidy:Block fees versus subsidy`,
+    title: $localize`:@@universe.graphs.page-fees-subsidy:Fees and new coins`,
     cards: [
       {
         id: 'block-fees-subsidy',
-        title: $localize`:@@universe.graphs.card-fees-subsidy:Fees and subsidy per block`,
+        title: $localize`:@@universe.graphs.card-fees-subsidy:Fees and new coins per block`,
         seriesIds: ['block-fees-subsidy'],
         kind: 'stacked-area',
         valueKind: 'atomic-amount',
@@ -210,7 +210,7 @@ export const CHART_CONFIGS: Record<string, ChartPageConfig> = {
   },
   'block-fee-rates': {
     id: 'block-fee-rates',
-    title: $localize`:@@universe.graphs.page-fee-rates:Block fee rates`,
+    title: $localize`:@@universe.graphs.page-fee-rates:Fee rates`,
     cards: [
       {
         id: 'block-fee-rates',
@@ -236,11 +236,11 @@ export const CHART_CONFIGS: Record<string, ChartPageConfig> = {
   },
   'block-interval': {
     id: 'block-interval',
-    title: $localize`:@@universe.graphs.page-block-interval:Block interval`,
+    title: $localize`:@@universe.graphs.page-block-interval:Time between blocks`,
     cards: [
       {
         id: 'block-interval',
-        title: $localize`:@@universe.graphs.card-block-interval:Observed interval against target`,
+        title: $localize`:@@universe.graphs.card-block-interval:Time between blocks`,
         seriesIds: ['block-interval'],
         kind: 'multi-line',
         valueKind: 'seconds',

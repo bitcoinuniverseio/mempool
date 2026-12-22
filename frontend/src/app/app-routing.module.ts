@@ -355,7 +355,7 @@ if (browserWindowEnv && browserWindowEnv.BASE_MODULE === 'liquid') {
 if (!window['isMempoolSpaceBuild']) {
   routes.push({
     path: '**',
-    redirectTo: ''
+    loadChildren: () => import('@app/universe/not-found/not-found.module').then(m => m.NotFoundModule),
   });
 }
 

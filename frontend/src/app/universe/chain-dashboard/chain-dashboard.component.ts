@@ -5,7 +5,7 @@ import {
   OnInit,
 } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { Observable, combineLatest, map } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import {
   ChainDashboardService,
@@ -13,9 +13,6 @@ import {
 import {
   ChainTimelineComponent,
 } from '@app/universe/chain-dashboard/chain-timeline.component';
-import {
-  ChainLensComponent,
-} from '@app/universe/chain-dashboard/chain-lens.component';
 import {
   ChainTimelineReading,
   readChainTimeline,
@@ -163,7 +160,6 @@ const FEE_BASIS_LABELS: Record<string, string> = {
     CommonModule,
     RouterModule,
     ChainTimelineComponent,
-    ChainLensComponent,
     TrackAddressComponent,
     ChainShowcaseComponent,
   ],
@@ -198,18 +194,16 @@ export class ChainDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.seo.setTitle(
-      $localize`:@@universe.dash.title:${this.profile.name}:CHAIN: dashboard`
+      $localize`:@@universe.dash.title:${this.profile.name}:CHAIN: blocks, tokens and collections`
     );
     this.seo.setDescription(
       $localize`:@@universe.dash.meta:${this.profile.name}:CHAIN: blocks, pending transactions, fees, difficulty, and mining, from Bitcoin Universe's own node and indexers.`
     );
-    this.vm$ = combineLatest([
-      this.data.dashboard$(this.chain),
-      this.data.pending$(this.chain),
-      this.data.capability$(this.chain),
-    ]).pipe(
-      map(([dashboard, pending, capability]) =>
-        this.viewModel(capability, dashboard.view, dashboard.error, pending.payload, pending.error, dashboard.stale === true)
+    // Only the dashboard read: the pending list and the health report have
+    // their own pages, and waiting for them held this one back.
+    this.vm$ = this.data.dashboard$(this.chain).pipe(
+      map((dashboard) =>
+        this.viewModel(null, dashboard.view, dashboard.error, null, null, dashboard.stale === true)
       )
     );
   }
@@ -344,24 +338,6 @@ export class ChainDashboardComponent implements OnInit {
     return formatElapsed(block.time, Date.now());
   }
 
-  /** The pool's logo when we carry one; a missing file falls back in poolLogoMissing. */
-  poolLogo(block: ChainBlockSummary): string {
-    const id = block.miner.poolId;
-    return id && /^[a-z0-9-]+$/.test(id) ? `/resources/mining-pools/${id}.svg` : '/resources/mining-pools/unknown.svg';
-  }
-
-  poolLogoMissing(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (!img.src.endsWith('/default.svg')) {
-      img.src = '/resources/mining-pools/default.svg';
-    }
-  }
-
-  /** ab12cd34…ef56: enough to recognise, short enough for a phone. */
-  shortId(txid: string): string {
-    return txid.length > 14 ? `${txid.slice(0, 8)}…${txid.slice(-4)}` : txid;
-  }
-
   /** The one fee a visitor needs: Zcash's typical transaction, or Dogecoin's normal rate. */
   headlineFee(vm: DashboardViewModel): { display: string; unit: string } | null {
     if (vm.zcashFee?.typical) {
@@ -371,20 +347,8 @@ export class ChainDashboardComponent implements OnInit {
     return level ? { display: level.amount.display, unit: `${this.profile.ticker}/kB` } : null;
   }
 
-  feesFormatted(block: ChainBlockSummary): ExactNumber | null {
-    return formatAtomicAmount(block.feesAtomic, this.profile.precision);
-  }
-
   heightFormatted(block: ChainBlockSummary): ExactNumber | null {
     return formatExactInteger(block.heightAtomic);
-  }
-
-  txCountFormatted(block: ChainBlockSummary): ExactNumber | null {
-    return formatExactInteger(block.txCountAtomic);
-  }
-
-  feeFormatted(item: LensItem): ExactNumber | null {
-    return roundCoinAmount(formatAtomicAmount(item.feeExact, this.profile.precision));
   }
 
   subsystemLabel(id: string): string {
@@ -398,25 +362,5 @@ export class ChainDashboardComponent implements OnInit {
       'protocol-indexers': $localize`:@@universe.dash.sub-protocols:Protocol indexers`,
     };
     return labels[id] ?? id;
-  }
-
-  trackById(_index: number, item: { id: string }): string {
-    return item.id;
-  }
-
-  trackByCode(_index: number, item: { code: string }): string {
-    return item.code;
-  }
-
-  trackByHash(_index: number, block: ChainBlockSummary): string {
-    return block.hash;
-  }
-
-  trackByTxid(_index: number, item: LensItem): string {
-    return item.txid;
-  }
-
-  trackByIndex(index: number): number {
-    return index;
   }
 }

@@ -29,414 +29,9 @@
   padding-bottom: var(--u-space-3);
 }
 
-// Two columns at desktop, one below; each panel keeps its own height.
-.dash-grid {
-  display: grid;
-  gap: var(--u-space-3);
-  grid-template-columns: minmax(0, 1fr);
-
-  .panel {
-    margin-bottom: 0;
-    min-width: 0;
-  }
-}
-
-@media (min-width: 992px) {
-  .dash-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-
-    // Fees and the waiting set pair up first; the Lens then takes the full
-    // row so the treemap reads wide instead of towering beside short panels.
-    // Mining reads as one wide strip, so the two block tables pair up below.
-    > .panel {
-      order: 5;
-    }
-
-    > .mining-panel {
-      grid-column: 1 / -1;
-      order: 4;
-
-      .cd-facts {
-        display: grid;
-        gap: var(--u-space-3);
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
-
-    > .panel:first-child {
-      order: 1;
-    }
-
-    > .mempool-panel {
-      order: 2;
-    }
-
-    > .lens-panel {
-      grid-column: 1 / -1;
-      order: 3;
-    }
-  }
-}
-
-.fee-levels .figure-value {
-  font-size: var(--u-text-2xl);
-}
-
-.panel-link {
-  margin: var(--u-space-3) 0 0;
-  font-size: var(--u-text-sm);
-
-  a {
-    color: var(--u-brand);
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
-    }
-
-    // One of these ends every panel, so on a phone they are a column of
-    // repeated targets. A line of text is about 24 pixels tall; 44 is the
-    // smallest a thumb can be expected to hit.
-    @media (pointer: coarse), (max-width: 991.98px) {
-      align-items: center;
-      display: inline-flex;
-      min-height: 44px;
-    }
-  }
-}
-
-.protocol-strip-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--u-space-2);
-
-  li {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--u-space-2);
-    padding: var(--u-space-2) 0;
-    border-top: 1px solid var(--u-divider);
-
-    &:first-child {
-      border-top: 0;
-      padding-top: 0;
-    }
-
-    a {
-      color: var(--u-text-primary);
-      font-weight: var(--u-weight-semibold);
-      text-decoration: none;
-
-      &:hover,
-      &:focus-visible {
-        color: var(--u-brand);
-      }
-
-      // A column of one protocol per row, which on a phone is a stack of
-      // repeated targets a thumb has to pick between.
-      @media (pointer: coarse), (max-width: 991.98px) {
-        align-items: center;
-        display: inline-flex;
-        min-height: 44px;
-      }
-    }
-  }
-}
-
-.subsystems {
-  margin-top: var(--u-space-3);
-}
-
-.subsystem-observed {
-  margin: 0 0 var(--u-space-2);
-  color: var(--u-text-secondary);
-  font-size: var(--u-text-sm);
-}
-
-.subsystem-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: var(--u-space-2) var(--u-space-4);
-
-  // Label, chip and the closed "Why" sit on one line; an opened "Why" takes
-  // the full row width beneath them so the list never squeezes the chip.
-  li {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--u-space-2);
-    min-width: 0;
-  }
-
-  .subsystem-label {
-    font-size: var(--u-text-sm);
-  }
-
-  .reasons[open] {
-    flex-basis: 100%;
-  }
-}
-
-// The words behind a chip that is not green, closed by default, keyboard
-// reachable, and wrapping on narrow screens rather than overflowing.
-.reasons {
-  min-width: 0;
-  font-size: var(--u-text-sm);
-  color: var(--u-text-secondary);
-
-  &[open] {
-    flex-basis: 100%;
-  }
-
-  summary {
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 var(--u-space-1);
-    color: var(--u-brand);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-
-    &:focus-visible {
-      outline: 2px solid var(--u-focus-ring);
-      outline-offset: 2px;
-    }
-  }
-
-  ul {
-    margin: 0;
-    padding-left: var(--u-space-4);
-  }
-
-  li {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-}
-
-.status-drawer {
-  margin-top: var(--u-space-3);
-
-  summary {
-    cursor: pointer;
-    font-weight: var(--u-weight-semibold);
-
-    &:focus-visible {
-      outline: 2px solid var(--u-focus-ring);
-      outline-offset: 2px;
-    }
-  }
-
-  .drawer-body {
-    margin-top: var(--u-space-3);
-  }
-
-  h3 {
-    font-size: var(--u-text-base);
-    font-weight: var(--u-weight-semibold);
-    color: var(--u-text-secondary);
-    margin: var(--u-space-4) 0 var(--u-space-2);
-
-    &:first-of-type {
-      margin-top: 0;
-    }
-  }
-}
-
-.read-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 20rem));
-  gap: var(--u-space-2) var(--u-space-4);
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: var(--u-space-2);
-    padding: var(--u-space-2) 0;
-    border-top: 1px solid var(--u-divider);
-  }
-
-  .read-label {
-    flex: 0 1 auto;
-    min-width: 0;
-    font-size: var(--u-text-sm);
-  }
-
-  li.off .read-label {
-    color: var(--u-text-muted);
-  }
-}
-
-.coverage-drawer {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--u-space-2);
-
-  li {
-    display: grid;
-    grid-template-columns: minmax(0, 10rem) minmax(0, max-content);
-    align-items: center;
-    gap: var(--u-space-2);
-  }
-
-  .coverage-label {
-    font-size: var(--u-text-sm);
-    font-weight: var(--u-weight-semibold);
-  }
-
-  .coverage-detail {
-    grid-column: 1 / -1;
-    color: var(--u-text-muted);
-    font-size: var(--u-text-xs);
-  }
-}
-
-.source-list {
-  margin: 0;
-
-  dt {
-    color: var(--u-text-muted);
-    font-size: var(--u-text-xs);
-    font-weight: var(--u-weight-medium);
-    margin-top: var(--u-space-2);
-  }
-
-  dd {
-    margin: 0.2rem 0 0;
-    overflow-wrap: anywhere;
-    font-family: var(--u-font-data);
-    font-size: var(--u-text-sm);
-  }
-}
-
-// One collapsed home for diagnostics, below the content.
-.status-details {
-  margin-top: var(--u-space-4);
-  border-top: 1px solid var(--u-border-subtle);
-  padding-top: var(--u-space-3);
-
-  > summary {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--u-space-2);
-    cursor: pointer;
-    font-weight: var(--u-weight-semibold);
-    color: var(--u-text-secondary);
-    min-height: 44px;
-
-    &:focus-visible {
-      outline: 2px solid var(--u-focus-ring);
-      outline-offset: 2px;
-    }
-  }
-
-  &[open] > summary {
-    margin-bottom: var(--u-space-3);
-  }
-}
-
-// Phones: drop the column the block cube already shows, so height, fees and
-// miner fit the card without a sideways scroll.
-@media (max-width: 575.98px) {
-  .col-optional {
-    display: none;
-  }
-
-  .table-wrap tbody td {
-    vertical-align: middle;
-  }
-}
-
-// The chain's own mark and name, large, instead of a coloured dot and a
-// status rail: what chain this is should be the only thing said up here.
-.chain-hero {
-  align-items: center;
-  display: flex;
-  gap: var(--u-space-4);
-  margin: var(--u-space-2) 0 var(--u-space-5);
-
-  h1 {
-    color: var(--u-text-primary);
-    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
-    font-weight: 750;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    margin: 0;
-  }
-}
-
-.chain-hero-logo {
-  border-radius: 50%;
-  box-shadow: var(--u-shadow-md);
-  flex: none;
-  height: 56px;
-  width: 56px;
-}
-
-.chain-hero-lede {
-  align-items: center;
-  color: var(--u-text-secondary);
-  display: flex;
-  flex-wrap: wrap;
-  font-size: var(--u-text-base);
-  gap: var(--u-space-2);
-  margin: var(--u-space-1) 0 0;
-}
-
-.chain-hero-ticker {
-  background: var(--u-surface-inset);
-  border-radius: var(--u-radius-pill);
-  color: var(--u-text-primary);
-  font-family: var(--u-font-data);
-  font-size: var(--u-text-xs);
-  font-weight: var(--u-weight-semibold);
-  padding: 2px 8px;
-}
-
 // ---------------------------------------------------------------------------
-// Landing treatment shared with the Bitcoin home: a live hero with three
-// numbers, plain labels, real pool and protocol marks, and a closing band.
-
-.cd-hero {
-  align-items: center;
-  display: grid;
-  gap: var(--u-space-5);
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  margin: var(--u-space-5) 0 var(--u-space-5);
-
-  @media (max-width: 991.98px) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--u-space-4);
-    margin-top: var(--u-space-3);
-  }
-}
-
-.cd-live {
-  align-items: center;
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-pill);
-  display: inline-flex;
-  font-size: var(--u-text-sm);
-  font-weight: 600;
-  gap: 8px;
-  margin: 0 0 var(--u-space-3);
-  padding: 4px 12px;
-}
+// Landing treatment shared with the Bitcoin home: three live numbers in the
+// stage, and a closing band.
 
 .cd-dot {
   animation: cd-pulse 2s ease-in-out infinite;
@@ -446,73 +41,20 @@
   width: 8px;
 }
 
-.cd-sep {
-  background: var(--u-border-strong);
-  height: 12px;
-  width: 1px;
-}
-
 @keyframes cd-pulse { 50% { box-shadow: 0 0 0 5px var(--u-state-proven-surface); } }
 
-.cd-hero h1 {
-  align-items: center;
-  display: flex;
-  font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.4rem);
-  font-weight: 800;
-  gap: var(--u-space-3);
-  letter-spacing: -0.035em;
-  line-height: 1.02;
-  margin: 0 0 var(--u-space-2);
-
-  em {
-    background: var(--u-gradient-brand);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: var(--u-brand);
-    -webkit-text-fill-color: transparent;
-    font-style: normal;
-  }
-}
-
-.cd-logo {
-  border-radius: 50%;
-  box-shadow: var(--u-shadow-md);
-  flex: none;
-  height: clamp(44px, 3vw + 28px, 64px);
-  width: clamp(44px, 3vw + 28px, 64px);
-}
-
-.cd-lede {
-  color: var(--u-text-secondary);
-  font-size: var(--u-text-lg);
-  margin: 0 0 var(--u-space-4);
-}
-
-.cd-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--u-space-2);
-}
-
-.cd-cta {
-  align-items: center;
-  border-radius: var(--u-radius-pill);
-  display: inline-flex;
-  font-weight: 700;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 22px;
+// The size of the number says it is the point of the tile; a line under it on
+// top of that reads as a mistake.
+.cd-tip {
+  line-height: inherit;
   text-decoration: none;
-  transition: transform .15s ease, background-color .15s ease;
+  align-items: center;
+  color: inherit;
+  display: inline-flex;
+  gap: 8px;
+  justify-content: center;
 
-  &:hover, &:focus-visible { text-decoration: none; transform: translateY(-1px); }
-  &:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
-
-  &.primary { background: var(--u-brand); box-shadow: var(--u-glow-brand); color: var(--u-brand-contrast); }
-  &.primary:hover { background: var(--u-brand-hover); color: var(--u-brand-contrast); }
-  &.ghost { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); color: var(--u-text-primary); }
-
-  @media (max-width: 575.98px) { flex: 1 1 100%; justify-content: center; }
+  &:hover, &:focus-visible { color: inherit; text-decoration: underline; }
 }
 
 .cd-stats {
@@ -525,6 +67,8 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   overflow: hidden;
+
+  @media (max-width: 575.98px) { grid-template-columns: 1.25fr 1fr 1fr; }
 }
 
 .cd-stat {
@@ -551,7 +95,14 @@
 
   small { color: var(--u-text-secondary); font-size: var(--u-text-xs); }
 
-  @media (max-width: 575.98px) { padding: var(--u-space-3) var(--u-space-2); }
+  // The block height is the longest of the three, so on a phone it takes the
+  // room the other two do not need, and the dot gives up its place.
+  @media (max-width: 575.98px) {
+    padding: var(--u-space-3) var(--u-space-2);
+
+    strong { font-size: 1.125rem; }
+    .cd-dot { display: none; }
+  }
 }
 
 .cd-skel {
@@ -566,74 +117,14 @@
 
 @keyframes cd-shimmer { 50% { opacity: .45; } }
 
-// Plain figures: sentence-case labels and proportional numbers, not a
-// terminal readout.
-.figure-label {
-  color: var(--u-text-secondary);
-  font-size: var(--u-text-sm);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.figure-value {
-  font-family: inherit;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-.facts.cd-facts {
-  @media (max-width: 575.98px) {
-    display: grid;
-    gap: var(--u-space-3);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  dd { font-size: var(--u-text-lg); font-weight: 700; }
-}
-
-.cd-chip {
-  background: var(--u-brand-subtle);
-  border-radius: var(--u-radius-pill);
-  color: var(--u-brand);
-  display: inline-flex;
-  font-size: var(--u-text-sm);
-  font-weight: 600;
-  margin: var(--u-space-2) 0 0;
-  padding: 4px 12px;
-}
-
-.cd-table {
-  th { font-size: var(--u-text-sm); letter-spacing: 0; text-transform: none; }
-  td { vertical-align: middle; }
-}
-
-.cd-height {
-  align-items: center;
-  color: var(--u-brand);
-  display: inline-flex;
-  min-height: var(--u-touch-target);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  text-decoration: none;
-
-  &:hover, &:focus-visible { text-decoration: underline; }
-}
-
-.cd-pool {
-  align-items: center;
-  display: inline-flex;
-  gap: 8px;
-  white-space: nowrap;
-
-  img { border-radius: 50%; flex: none; height: 20px; width: 20px; }
-}
-
 .cd-closing {
-  background: var(--u-surface-raised);
+  background:
+    radial-gradient(70% 120% at 50% 0%, color-mix(in srgb, var(--u-brand) 16%, transparent), transparent 70%),
+    var(--u-surface-raised);
   border: 1px solid var(--u-border);
-  border-radius: 24px;
-  margin: var(--u-space-5) auto var(--u-space-4);
-  max-width: 920px;
+  border-radius: 20px;
+  box-shadow: var(--u-shadow-md);
+  margin: var(--u-space-4) 0;
   padding: var(--u-space-6) var(--u-space-4);
   text-align: center;
 
@@ -653,24 +144,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cd-dot, .cd-skel { animation: none; }
-  .cd-cta { transition: none; }
-  .cd-cta:hover { transform: none; }
 }
 
 // Live numbers projected into the dark showcase stage: glass, white type.
 .cd-livebar {
   margin-top: var(--u-space-5);
-
-  .cd-live {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #fff;
-
-    a { color: #fff; text-decoration: none; }
-    a:hover, a:focus-visible { text-decoration: underline; }
-  }
-
-  .cd-sep { background: rgba(255, 255, 255, 0.3); }
 
   .cd-stats {
     backdrop-filter: blur(10px);

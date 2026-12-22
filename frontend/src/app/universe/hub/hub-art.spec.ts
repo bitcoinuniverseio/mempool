@@ -20,6 +20,7 @@ describe('HubArtComponent', () => {
     const first = mount(src);
     expect(first.current).toBe(sized);
     first.onError();
+    expect(first.retrying).toBe(true);
     vi.advanceTimersByTime(1500);
     expect(first.current).toBe(sized + '&retry=1');
     first.onError();

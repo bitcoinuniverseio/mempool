@@ -39,6 +39,9 @@
   padding: var(--u-space-2) var(--u-space-2)
     var(--u-space-2) calc(0.16 * var(--cube-size, 125px) + var(--u-space-2));
   --cube-size: 125px;
+
+  // Small enough on a phone that the next block and two mined ones are in view.
+  @media (max-width: 575.98px) { --cube-size: 88px; }
 }
 
 // Flipping time direction mirrors the whole strip, so the newest block
@@ -186,6 +189,11 @@ a.cube-block {
   margin: 0;
   font-size: var(--u-text-sm);
   color: var(--u-text-secondary);
+}
+
+// Nothing waiting: a faint cube holds the next block's place.
+.quiet .cube-block {
+  opacity: 0.45;
 }
 
 .timeline-note {

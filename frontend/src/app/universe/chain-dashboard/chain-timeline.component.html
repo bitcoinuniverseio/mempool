@@ -16,26 +16,26 @@
         <div class="timeline-cube candidate-cube" role="listitem"
              *ngFor="let slot of futureDisplay; trackBy: trackBySlot">
           <span class="cube-height" *ngIf="slot.height as height" [attr.title]="height.exact">{{ height.display }}</span>
-          <span class="cube-height placeholder" *ngIf="!slot.height" i18n="universe.timeline.height-unknown">height pending</span>
+          <span class="cube-height placeholder" *ngIf="!slot.height" i18n="universe.timeline.height-unknown">Next</span>
           <div class="cube-block" [style.background]="cubeBackground(slot.cube)"></div>
           <div class="cube-readings">
-            <span class="cube-count" *ngIf="slot.cube.txCount"
-                  [attr.title]="slot.cube.medianFee ? ('~' + slot.cube.medianFee + ' ' + strip.unit) : slot.cube.txCount.exact">
-              {{ slot.cube.txCount.display }} {{ slot.cube.txCount.exact === '1' ? 'transaction' : 'transactions' }}
+            <span class="cube-median" *ngIf="slot.cube.medianFee as fee" [attr.title]="fee + ' ' + strip.unit">{{ friendlyFee(fee, strip.unit, ticker) }}</span>
+            <span class="cube-count" *ngIf="slot.cube.txCount" [attr.title]="slot.cube.txCount.exact">
+              {{ slot.cube.txCount.display }} {{ slot.cube.txCount.exact === '1' ? 'payment' : 'payments' }}
             </span>
             <span class="cube-eta" *ngIf="slot.targetMinutes !== null"
                   title="Target spacing, not a promise"
                   i18n-title="universe.timeline.eta-title"
                   i18n="universe.timeline.eta">In ~{{ slot.targetMinutes }} min</span>
           </div>
-          <div class="cube-caption">
-            <span class="universe-chip" *ngIf="slot.cube.tierLabel" [ngClass]="'state-' + slot.cube.tierTone">{{ slot.cube.tierLabel }}</span>
-            <span class="universe-chip state-neutral" *ngIf="slot.cube.overflow" i18n="universe.timeline.overflow">Everything after these</span>
+        </div>
+        <div class="timeline-cube candidate-cube quiet" role="listitem" *ngIf="!strip.future.length">
+          <span class="cube-height placeholder" i18n="universe.timeline.next">Next</span>
+          <div class="cube-block"></div>
+          <div class="cube-readings">
+            <span class="cube-count" i18n="universe.timeline.no-pending">Nothing waiting</span>
           </div>
         </div>
-        <p class="timeline-empty" *ngIf="!strip.future.length" i18n="universe.timeline.no-pending">
-          Nothing is waiting right now, as far as our own node can see.
-        </p>
       </div>
 
       <!-- The divider carries the direction toggle, as the Bitcoin strip's does. -->
@@ -59,11 +59,9 @@
              [style.background]="confirmedBackground(block)"
              [attr.aria-label]="'Block ' + block.height.exact"></a>
           <div class="cube-readings">
-            <span class="cube-median" *ngIf="block.medianFeeRate" [attr.title]="block.medianFeeRate">~{{ formatCompactFee(block.medianFeeRate) }}</span>
-            <span class="cube-unit" *ngIf="block.medianFeeRate">{{ strip.unit }}</span>
-            <span class="cube-count" *ngIf="block.totalFees" [attr.title]="block.totalFees.exact">{{ block.totalFees.display }} {{ ticker }}</span>
+            <span class="cube-median" *ngIf="block.medianFeeRate as fee" [attr.title]="fee + ' ' + strip.unit">{{ friendlyFee(fee, strip.unit, ticker) }}</span>
             <span class="cube-count" *ngIf="block.txCount" [attr.title]="block.txCount.exact">
-              {{ block.txCount.display }} {{ block.txCount.exact === '1' ? 'transaction' : 'transactions' }}
+              {{ block.txCount.display }} {{ block.txCount.exact === '1' ? 'payment' : 'payments' }}
             </span>
             <span class="cube-eta" [attr.title]="block.timeExact">{{ block.age }}</span>
           </div>
@@ -75,15 +73,13 @@
           </div>
         </div>
         <p class="timeline-empty" *ngIf="!strip.confirmed.length" i18n="universe.timeline.no-blocks">
-          No recent blocks are stored yet. They appear as the collector catches up.
+          No blocks yet.
         </p>
       </div>
 
     </div>
   </div>
 
-  <p class="timeline-note" *ngIf="strip.cadenceNotice">{{ strip.cadenceNotice }}</p>
-  <p class="timeline-note" *ngIf="strip.orderingDisclosure">{{ strip.orderingDisclosure }}</p>
   <p class="timeline-note" *ngIf="strip.partial" i18n="universe.timeline.partial">Upcoming blocks may be incomplete.</p>
 </div>
 

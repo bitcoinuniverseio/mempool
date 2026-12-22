@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, Input, OnChanges, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { BehaviorSubject, Observable, map, switchMap } from 'rxjs';
+import { BehaviorSubject, Observable, map, shareReplay, switchMap } from 'rxjs';
 import { HubArtComponent } from '@app/universe/hub/hub-art.component';
 import {
   ChainShowcaseService, ShowcaseArt, ShowcaseChain, ShowcaseCollection, ShowcaseReading, ShowcaseToken,
@@ -20,7 +20,6 @@ interface ChainLook {
   readonly protocols: ReadonlyArray<{ readonly id: string; readonly name: string; readonly logo: string | null }>;
   readonly tokenTabs: ReadonlyArray<{ readonly kind: 'tokens' | 'runes'; readonly label: string; readonly logo: string }>;
   readonly artTitle: string;
-  readonly artNote: string;
 }
 
 const LOOKS: Record<ShowcaseChain, ChainLook> = {
@@ -29,7 +28,7 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
     coin: 'ZEC',
     logo: '/resources/universe/chains/zcash.png',
     title: 'Everything built on Zcash.',
-    lede: 'Zerdinals, ZRC-20, ZRunes and ZRC-721. Live from our own node.',
+    lede: 'Collections, tokens and art, live.',
     accent: '#f4b728',
     accentRgb: '244, 183, 40',
     accentSoft: '#fbe3a6',
@@ -44,14 +43,13 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
       { kind: 'runes', label: 'ZRunes', logo: '/resources/universe/protocols/zrunes.svg' },
     ],
     artTitle: 'Fresh on chain',
-    artNote: 'Newest Zerdinals.',
   },
   dogecoin: {
     name: 'Dogecoin',
     coin: 'DOGE',
     logo: '/resources/universe/chains/dogecoin.png',
     title: 'Everything built on Dogecoin.',
-    lede: 'Doginals, DRC-20 and the communities behind them.',
+    lede: 'Collections, tokens and art, live.',
     accent: '#d9b23b',
     accentRgb: '217, 178, 59',
     accentSoft: '#f3e2a4',
@@ -66,7 +64,6 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
       { kind: 'tokens', label: 'DRC-20', logo: '/resources/universe/protocols/drc20.svg' },
     ],
     artTitle: 'Just traded',
-    artNote: 'Recent Doginals sales.',
   },
 };
 
@@ -78,9 +75,18 @@ interface OrbitItem {
   readonly href: string | null;
 }
 
+/** Collections with real artwork lead; the rest keep their order after them. */
+export function artFirst<T extends { readonly collections: readonly ShowcaseCollection[] } | null | undefined>(reading: T): T {
+  if (!reading) {return reading;}
+  const withArt = reading.collections.filter(c => c.image);
+  // With enough real artwork, the row needs no letter tiles at all.
+  const collections = withArt.length >= 5 ? withArt : [...withArt, ...reading.collections.filter(c => !c.image)];
+  return { ...reading, collections };
+}
+
 /**
  * Zcash's and Dogecoin's own first screen: their collections, tokens,
- * protocols and communities, with real artwork, in the same shape as
+ * art and protocols, with real artwork, in the same shape as
  * Bitcoin's. `part` splits it around the block cubes: the stage goes above
  * them, the sections below. Live block stats are projected into the stage.
  */
@@ -110,7 +116,11 @@ export class ChainShowcaseComponent implements OnChanges {
   private readonly chain$ = new BehaviorSubject<ShowcaseChain>('zcash');
   readonly tab$ = new BehaviorSubject<'tokens' | 'runes'>('tokens');
 
-  readonly data$: Observable<ShowcaseReading> = this.chain$.pipe(switchMap(chain => this.showcase.showcase$(chain)));
+  readonly data$: Observable<ShowcaseReading> = this.chain$.pipe(
+    switchMap(chain => this.showcase.showcase$(chain)),
+    map(artFirst),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
 
   readonly orbit$: Observable<{ inner: OrbitItem[]; outer: OrbitItem[] }> = this.data$.pipe(
     map(data => {
@@ -136,13 +146,6 @@ export class ChainShowcaseComponent implements OnChanges {
       kind,
       rows: data === undefined ? undefined : data === null ? null : (kind === 'runes' ? data.runes : data.tokens).slice(0, 10),
     })))),
-  );
-
-  readonly communities$: Observable<ShowcaseCollection[]> = this.data$.pipe(
-    map(data => {
-      const ready = (data?.collections || []).filter(c => c.website || c.x);
-      return ready.slice(0, ready.length >= 6 ? 6 : ready.length >= 3 ? 3 : ready.length);
-    }),
   );
 
   constructor(private showcase: ChainShowcaseService) {}
@@ -205,15 +208,6 @@ export class ChainShowcaseComponent implements OnChanges {
     if (a.label) {return a.label;}
     if (a.number !== null && a.number !== undefined) {return `#${this.count(a.number)}`;}
     return a.height ? `Block ${this.count(a.height)}` : 'Inscription';
-  }
-
-  hostOf(url: string | null): string {
-    if (!url) {return '';}
-    try {
-      return new URL(url).host.replace(/^www\./, '');
-    } catch {
-      return '';
-    }
   }
 
   count(value: number | null | undefined): string {

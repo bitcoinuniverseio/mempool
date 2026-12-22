@@ -34,7 +34,7 @@
   margin-bottom: 0.4rem;
   .divider { margin: 0 0.35rem; }
   a {
-    color: var(--u-accent);
+    color: var(--u-brand);
     text-decoration: none;
     &:hover { text-decoration: underline; }
   }
@@ -263,8 +263,8 @@
 
   &.badge-success {
     background: var(--u-surface-hover);
-    color: var(--universe-state-confirmed);
-    border: 1px solid var(--universe-state-confirmed);
+    color: var(--u-state-proven);
+    border: 1px solid var(--u-state-proven);
   }
 
   &.badge-warning {
@@ -275,8 +275,8 @@
 
   &.badge-info {
     background: var(--u-surface-hover);
-    color: var(--u-accent);
-    border: 1px solid var(--u-accent);
+    color: var(--u-brand);
+    border: 1px solid var(--u-brand);
   }
 }
 
@@ -322,7 +322,7 @@
     font-size: 0.9rem;
     &:focus {
       outline: none;
-      border-color: var(--u-accent);
+      border-color: var(--u-brand);
     }
   }
 }
@@ -336,7 +336,7 @@
 }
 
 .text-success {
-  color: var(--universe-state-confirmed);
+  color: var(--u-state-proven);
 }
 .read-action {
   min-height: 44px;

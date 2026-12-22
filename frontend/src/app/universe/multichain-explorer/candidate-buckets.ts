@@ -70,9 +70,9 @@ function decimal(value: unknown): string | null {
 }
 
 const TIER_LABELS: Record<string, string> = {
-  paid: $localize`:@@universe.buckets.tier-paid:Pays its conventional fee`,
-  unpaid: $localize`:@@universe.buckets.tier-unpaid:Pays less than convention`,
-  'fee-unknown': $localize`:@@universe.buckets.tier-fee-unknown:Fee not readable`,
+  paid: $localize`:@@universe.buckets.tier-paid:Standard fee`,
+  unpaid: $localize`:@@universe.buckets.tier-unpaid:Below standard`,
+  'fee-unknown': $localize`:@@universe.buckets.tier-fee-unknown:Fee unknown`,
   expiring: $localize`:@@universe.buckets.tier-expiring:Expiring`,
 };
 
@@ -96,6 +96,30 @@ const DISCLOSURE_COPY: Record<string, string> = {
   'expiry-drops-candidates': $localize`:@@universe.buckets.d-expiry:An expiring transaction may never confirm at all. Zcash transactions carry an expiry height; past it they leave the pending set without a block.`,
   'unpaid-admission-not-modeled': $localize`:@@universe.buckets.d-unpaid:Whether an underpaying transaction is admitted depends on each block producer's unpaid budget, which this explorer does not model. The tier states eligibility only.`,
 };
+
+/**
+ * A fee rate in the coin people hold, "0.022 DOGE/kB" rather than
+ * "2,205,109 koinu/kB". The exact atomic rate stays in the tooltip. A unit
+ * this build does not know keeps its own name and number.
+ */
+export function friendlyFee(
+  raw: string | null | undefined,
+  unit: string,
+  ticker: string
+): string {
+  const value = decimal(raw?.trim());
+  if (!value) {
+    return '';
+  }
+  const per: Record<string, string> = {
+    'koinu/kB': 'kB',
+    'zatoshi/logical-action': 'action',
+  };
+  const base = per[unit];
+  const amount = base ? Number(value) / 1e8 : Number(value);
+  const shown = amount.toLocaleString('en-US', { maximumSignificantDigits: 2, maximumFractionDigits: 20 });
+  return base ? `${shown} ${ticker}/${base}` : `${shown} ${unit}`.trim();
+}
 
 function readCube(entry: unknown): CandidateCubeReading | null {
   if (!isRecord(entry)) {

@@ -12,40 +12,27 @@
 
 @include page.universe-chain-title;
 
+// One row on every screen. It scrolls sideways on a phone, so the chart is on
+// the first screen rather than under a block of links.
 .graph-nav {
-  @include u.universe-surface;
-
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--u-space-3) var(--u-space-5);
-  padding: var(--u-space-3) var(--u-space-4);
+  gap: var(--u-space-2);
   margin-bottom: var(--u-space-3);
-}
+  overflow-x: auto;
+  padding: 3px;
+  scrollbar-width: none;
 
-.graph-nav-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--u-space-2);
-  min-width: 0;
-}
+  &::-webkit-scrollbar { display: none; }
 
-.graph-nav-group-label {
-  color: var(--u-text-muted);
-  font-size: var(--u-text-2xs);
-  font-weight: var(--u-weight-semibold);
-  letter-spacing: var(--u-eyebrow-tracking);
-  text-transform: uppercase;
-}
-
-.graph-nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--u-space-2);
+  @media (min-width: 992px) { flex-wrap: wrap; }
 }
 
 .graph-nav-link {
   border: 1px solid var(--u-border);
   border-radius: var(--u-radius-pill);
+  flex: none;
+  text-decoration: none;
+  white-space: nowrap;
   background: var(--u-surface-raised);
   color: var(--u-text-secondary);
   font-size: var(--u-text-sm);

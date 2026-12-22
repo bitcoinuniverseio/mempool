@@ -71,13 +71,8 @@
 
 .lens-canvas {
   position: relative;
-  aspect-ratio: 16 / 10;
-
-  @media (min-width: 992px) {
-    aspect-ratio: 3 / 1;
-  }
-  min-height: 240px;
-  max-height: 340px;
+  // A set height, so the map always fills the panel from side to side.
+  height: clamp(260px, 34vw, 400px);
   border-radius: var(--u-radius-md);
   max-width: 100%;
   overflow: hidden;

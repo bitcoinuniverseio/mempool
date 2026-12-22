@@ -148,7 +148,7 @@
   animation: ds-spin 0.8s linear infinite;
   border: 2px solid var(--u-border);
   border-radius: 50%;
-  border-top-color: var(--u-brand, var(--u-accent));
+  border-top-color: var(--u-brand);
   display: inline-block;
   height: 16px;
   width: 16px;
@@ -178,18 +178,18 @@
   text-align: left;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
-  &:hover { border-color: var(--u-brand, var(--u-accent)); }
+  &:hover { border-color: var(--u-brand); }
   &:active { transform: scale(0.99); }
   &.selected {
-    border-color: var(--u-brand, var(--u-accent));
-    box-shadow: 0 0 0 1px var(--u-brand, var(--u-accent)) inset;
+    border-color: var(--u-brand);
+    box-shadow: 0 0 0 1px var(--u-brand) inset;
   }
 
   .tile-icon {
     align-items: center;
-    background: color-mix(in srgb, var(--u-brand, var(--u-accent)) 12%, transparent);
+    background: color-mix(in srgb, var(--u-brand) 12%, transparent);
     border-radius: 10px;
-    color: var(--u-brand, var(--u-accent));
+    color: var(--u-brand);
     display: inline-flex;
     flex-shrink: 0;
     height: 40px;
@@ -211,9 +211,9 @@
   justify-self: start;
 
   .dot {
-    background: var(--u-positive);
+    background: var(--u-state-proven);
     border-radius: 50%;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-positive) 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-state-proven) 25%, transparent);
     height: 8px;
     width: 8px;
   }
@@ -253,7 +253,7 @@
   justify-content: center;
   width: 36px;
 
-  &:hover:not(:disabled) { border-color: var(--u-brand, var(--u-accent)); }
+  &:hover:not(:disabled) { border-color: var(--u-brand); }
   &:disabled { cursor: default; opacity: 0.4; }
   svg { transition: transform 0.2s ease; }
   svg.flip { transform: rotate(180deg); }
@@ -282,11 +282,11 @@
   text-decoration: none;
 
   &.on {
-    background: color-mix(in srgb, var(--u-brand, var(--u-accent)) 14%, transparent);
+    background: color-mix(in srgb, var(--u-brand) 14%, transparent);
     border-color: transparent;
     color: var(--u-text-primary);
   }
-  &.link:hover { border-color: var(--u-brand, var(--u-accent)); color: var(--u-text-primary); }
+  &.link:hover { border-color: var(--u-brand); color: var(--u-text-primary); }
 }
 
 .result-head {
@@ -385,7 +385,7 @@ details.agents {
 
   .dot { background: var(--u-text-muted); border-radius: 50%; height: 8px; width: 8px; }
   &.connected { color: var(--u-text-primary); }
-  &.connected .dot { animation: ds-pulse 1.6s ease-in-out infinite; background: var(--u-positive); }
+  &.connected .dot { animation: ds-pulse 1.6s ease-in-out infinite; background: var(--u-state-proven); }
   &.connecting .dot { background: var(--u-state-partial); }
 }
 @keyframes ds-pulse { 50% { opacity: 0.35; } }

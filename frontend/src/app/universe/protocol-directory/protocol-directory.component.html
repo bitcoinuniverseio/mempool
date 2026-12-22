@@ -11,9 +11,6 @@
       <button type="button" class="filter-pill" [class.active]="statusFilter === 'unavailable'" (click)="setStatusFilter('unavailable')">
         <span class="dot dot-idle" aria-hidden="true"></span> Not live yet <span class="pill-count">{{ (vm.totalCount || 0) - (vm.liveCount || 0) }}</span>
       </button>
-      <button type="button" class="refresh-btn" (click)="onRetry()" aria-label="Check again" title="Check again">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
-      </button>
     </div>
   </div>
 

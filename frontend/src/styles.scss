@@ -561,7 +561,8 @@ main {
 }
 
 // The home stage is full-bleed and starts flush under the header.
-main:has(app-universe-showcase .stage) {
+main:has(app-universe-showcase .stage),
+main:has(app-chain-showcase .stage) {
   margin-top: 0;
 }
 
@@ -1215,6 +1216,12 @@ tr {
 
 h1, h2, h3 {
   margin-bottom: 1rem;
+}
+
+// One voice for page titles. Object pages set their own category label.
+h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 @media (max-width: 767.98px) {

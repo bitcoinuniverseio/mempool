@@ -1,11 +1,9 @@
-import { ChainHealthService } from '../chain-health.service';
-import { ChainHealthDetailsComponent } from './chain-health-details.component';
+import { ChainLensComponent } from '@app/universe/chain-dashboard/chain-lens.component';
 import { BlockAssetsComponent } from '@app/universe/block-assets/block-assets.component';
 import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   OnDestroy,
   OnInit,
@@ -25,7 +23,6 @@ import {
   UniverseLocalService,
 } from '@app/universe/universe-local.service';
 import {
-  ChainCapabilityEnvelope,
   ChainExplorerPayload,
   ExplorerChain,
 } from '@app/universe/universe.types';
@@ -35,39 +32,27 @@ import {
   ChainProfile,
   ChainShape,
   CollectionReading,
-  CoverageReading,
   EmptyListReading,
   Fact,
   OutpointReading,
-  ProtocolReading,
-  ReadCapability,
-  SourceDetail,
-  StatusReading,
   TransactionListReading,
   TransactionReading,
   chainProfile,
   classifyPayload,
   readAddress,
   readBlock,
-  readCapabilities,
   readCollection,
   readEmptyList,
-  readHistoryCoverage,
   readIdentifierList,
-  readNotReadyReasons,
   readOutpoint,
-  readProtocolCoverage,
   readAddressHoldings,
   readRecordFacts,
-  readSourceDetails,
-  readStatusRail,
   readTransaction,
   readTransactionList,
   shortenIdentifier,
   AddressHoldingsReading,
   OutpointAssetsReading,
 } from '@app/universe/multichain-explorer/multichain-view';
-import { ChainReasonReading } from '@app/universe/multichain-explorer/chain-reasons';
 import {
   RulesetAssetListReading,
   RulesetAssetReading,
@@ -84,6 +69,7 @@ import {
   CandidateBucketsReading,
   CandidateCubeReading,
   cubeGradient,
+  friendlyFee,
   readCandidateBuckets,
 } from '@app/universe/multichain-explorer/candidate-buckets';
 import { ThemeService } from '@app/services/theme.service';
@@ -122,17 +108,8 @@ type MultichainPage =
   | 'protocol-events';
 
 interface ExplorerViewModel {
-  readonly capability: ChainCapabilityEnvelope | null;
-  readonly capabilityError: string | null;
   readonly payload: ChainExplorerPayload | null;
   readonly payloadError: string | null;
-  readonly rail: readonly StatusReading[];
-  /** Why the chain withholds readiness. Null when it does not. */
-  readonly notReady: readonly ChainReasonReading[] | null;
-  readonly reads: readonly ReadCapability[];
-  readonly coverage: readonly CoverageReading[];
-  readonly protocols: readonly ProtocolReading[];
-  readonly sourceDetails: readonly SourceDetail[];
   readonly shape: ChainShape;
   readonly transaction: TransactionReading | null;
   readonly block: BlockReading | null;
@@ -227,6 +204,16 @@ const PRESENTED_FIELDS: Partial<Record<ChainShape, readonly string[]>> = {
   record: ['chain', 'network'],
 };
 
+/** The marks these protocols published themselves. Dunes has none. */
+const PROTOCOL_LOGOS: Record<string, string> = {
+  zerdinals: '/resources/universe/protocols/zerdinals.svg',
+  zrc20: '/resources/universe/protocols/zrc20.svg',
+  zrunes: '/resources/universe/protocols/zrunes.svg',
+  doginals: '/resources/universe/protocols/doginals.svg',
+  drc20: '/resources/universe/protocols/drc20.svg',
+  'doge-tap': '/resources/universe/protocols/tap-doge.svg',
+};
+
 @Component({
   selector: 'app-multichain-explorer',
   standalone: true,
@@ -234,7 +221,7 @@ const PRESENTED_FIELDS: Partial<Record<ChainShape, readonly string[]>> = {
     RelativeUrlPipe,
     CommonModule,
     RouterModule,
-    ChainHealthDetailsComponent,
+    ChainLensComponent,
     UniverseSharedModule,
     BlockAssetsComponent,
   ],
@@ -252,6 +239,8 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
   readonly protocolIds: readonly string[];
   page: MultichainPage = 'mempool';
   reference = '';
+  /** How many rows of the payments list are on the page. */
+  paymentRows = 15;
   saved = false;
   switchedFrom: string | null = null;
   vm$: Observable<ExplorerViewModel>;
@@ -260,12 +249,10 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly api: UniverseApiService,
-    private readonly health: ChainHealthService,
     private readonly live: UniverseWebsocketService,
     private readonly local: UniverseLocalService,
     private readonly seo: SeoService,
-    private readonly theme: ThemeService,
-    private readonly changes: ChangeDetectorRef
+    private readonly theme: ThemeService
   ) {
     this.chain = this.chainFromUrl(router.url);
     this.profile = chainProfile(this.chain);
@@ -314,10 +301,6 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         return triggers$.pipe(
           switchMap(() =>
             combineLatest([
-              this.health.state$.pipe(map(status => ({
-                capability: status.capabilities.find(row => row.chain === this.chain) ?? null,
-                error: status.error,
-              }))),
               this.pageRequest$(context).pipe(
                 map((payload) => ({ payload, error: null })),
                 catchError((error) =>
@@ -347,10 +330,8 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
                 : of(null),
             ])
           ),
-          map(([status, result, bucketsPayload, holdingsPayload]): ExplorerViewModel =>
+          map(([result, bucketsPayload, holdingsPayload]): ExplorerViewModel =>
             this.viewModel(
-              status.capability,
-              status.error,
               result.payload,
               result.error,
               bucketsPayload,
@@ -369,8 +350,6 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
   }
 
   private viewModel(
-    capability: ChainCapabilityEnvelope | null,
-    capabilityError: string | null,
     payload: ChainExplorerPayload | null,
     payloadError: string | null,
     bucketsPayload: ChainExplorerPayload | null = null,
@@ -425,16 +404,8 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         : []),
     ];
     return {
-      capability,
-      capabilityError,
       payload,
       payloadError,
-      rail: readStatusRail(capability, this.profile, Date.now()),
-      notReady: readNotReadyReasons(capability),
-      reads: readCapabilities(capability),
-      coverage: readHistoryCoverage(capability),
-      protocols: readProtocolCoverage(capability, this.profile),
-      sourceDetails: readSourceDetails(capability),
       shape,
       transaction,
       block,
@@ -536,16 +507,36 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** One sentence saying what the reader is looking at, under the heading. */
-  pageLede(): string {
+  /** The page's own title: "Dogecoin block", "Zerdinals on Zcash". */
+  pageTitleText(): string {
+    const protocol = this.profile.protocols.find((tab) => tab.id === this.activeProtocolId())?.label;
     switch (this.page) {
       case 'mempool':
-        return $localize`:@@universe.chain.lede-mempool:Transactions seen by our own ${this.chainName}:CHAIN: node and not yet in a block.`;
-      case 'protocols':
-        return $localize`:@@universe.chain.lede-protocols:The asset protocols this explorer indexes on ${this.chainName}:CHAIN:, and the state of each indexer.`;
+        return $localize`:@@universe.chain.title-mempool:Waiting on ${this.chainName}:CHAIN:`;
+      case 'protocol-list':
+        return protocol
+          ? $localize`:@@universe.chain.title-protocol:${protocol}:PROTOCOL: on ${this.chainName}:CHAIN:`
+          : `${this.chainName} ${this.pageLabel()}`;
+      case 'protocol-detail':
+        return this.reference || `${this.chainName} ${this.pageLabel()}`;
+      case 'protocol-holders':
+      case 'protocol-events':
+        return this.reference ? `${this.reference} ${this.pageLabel()}` : `${this.chainName} ${this.pageLabel()}`;
       default:
-        return '';
+        return `${this.chainName} ${this.pageLabel()}`;
     }
+  }
+
+  /** A protocol's official mark, or null when it has published none. */
+  protocolLogo(id: string): string | null {
+    return PROTOCOL_LOGOS[id] ?? null;
+  }
+
+  readonly friendlyFee = friendlyFee;
+
+  /** True when some token on the page is counted differently by two indexers. */
+  rulesetListDiffers(list: RulesetAssetListReading): boolean {
+    return list.rows.some((row) => row.diverges);
   }
 
   /** Query parameters for a link to another page of the current list. */
@@ -581,43 +572,32 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     );
   }
 
+  /** A waiting payment's age, in the shortest words that say it. */
+  ago(iso: string): string {
+    const seconds = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+    if (seconds < 60) {
+      return $localize`:@@universe.chain.ago-now:just now`;
+    }
+    const minutes = Math.round(seconds / 60);
+    if (minutes < 60) {
+      return $localize`:@@universe.chain.ago-minutes:${minutes}:MINUTES: min ago`;
+    }
+    const hours = Math.round(minutes / 60);
+    return hours < 48
+      ? $localize`:@@universe.chain.ago-hours:${hours}:HOURS: h ago`
+      : $localize`:@@universe.chain.ago-days:${Math.round(hours / 24)}:DAYS: d ago`;
+  }
+
   short(value: string, lead = 8): string {
     return shortenIdentifier(value, lead);
   }
 
-  identifierList(values: unknown): readonly string[] {
-    return readIdentifierList(values);
-  }
 
   trackByIndex(index: number): number {
     return index;
   }
 
-  /**
-   * "inscriptions (3), zrune events (1)".
-   *
-   * The count sits beside the name rather than in front of it. The names come
-   * from the response's own field names, which are already plural, so "1
-   * inscriptions" is what putting the number first produces, for every list
-   * with one entry in it.
-   */
-  unlistedSummary(entries: readonly { label: string; count: number }[]): string {
-    return entries
-      .map((entry) => `${entry.label.toLowerCase()} (${entry.count})`)
-      .join(', ');
-  }
 
-  /**
-   * True when the authority's own divergence summary and the divergence the
-   * figures actually show do not name the same fields. The two are kept apart
-   * on purpose, and a drift between them is a finding the page states rather
-   * than a difference it smooths over.
-   */
-  rulesetClaimDiffers(asset: RulesetAssetReading): boolean {
-    const observed = [...asset.divergingFields].sort().join(',');
-    const stated = [...asset.statedDivergingFields].sort().join(',');
-    return observed !== stated;
-  }
 
   /** True when the authority reports more tokens than this page shows. */
   rulesetListTruncated(list: RulesetAssetListReading): boolean {
@@ -633,28 +613,6 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     const start = (page - 1) * LIST_PAGE_SIZE + 1;
     const end = start + Math.max(0, list.shownCount - 1);
     return list.shownCount > 0 ? `${start}-${end}` : '0';
-  }
-
-  /** Compact human-readable fee rate for bucket cubes, preserving exact values in tooltips. */
-  formatCompactFee(raw: string | null | undefined): string {
-    if (!raw) {
-      return '';
-    }
-    const trimmed = raw.trim();
-    if (!/^\d+(?:\.\d+)?$/.test(trimmed)) {
-      return trimmed;
-    }
-    const num = Number(trimmed);
-    if (!Number.isFinite(num)) {
-      return trimmed;
-    }
-    if (num >= 1000) {
-      return Math.round(num).toLocaleString('en-US');
-    }
-    if (num >= 1) {
-      return num.toFixed(2).replace(/\.?0+$/, '');
-    }
-    return num.toPrecision(3).replace(/\.?0+$/, '');
   }
 
   /** The cube's background, from its own quantiles and the theme ramp. */
@@ -678,55 +636,12 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
   }
 
-  /**
-   * The identifier a technical detail was last copied from.
-   *
-   * Kept so the confirmation names what was copied rather than appearing next
-   * to every row at once, and cleared on the next copy rather than on a timer,
-   * because a message that vanishes on its own is one a screen reader can miss.
-   */
-  copiedDetailId: string | null = null;
-
-  /**
-   * What the copy control is called, naming the value it copies.
-   *
-   * A row of buttons all reading "Copy" is unusable without the table around
-   * them, which a screen reader is under no obligation to convey, and the
-   * confirmation has to reach the same place the action did.
-   */
-  copyActionLabel(detail: { id: string; label: string }): string {
-    return this.copiedDetailId === detail.id
-      ? $localize`:@@universe.chain.source-copied-label:Copied ${detail.label}:LABEL:`
-      : $localize`:@@universe.chain.source-copy-label:Copy ${detail.label}:LABEL:`;
-  }
-
-  async copyDetail(detail: { id: string; exact: string | null }): Promise<void> {
-    if (!detail.exact) {
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(detail.exact);
-      this.copiedDetailId = detail.id;
-      this.changes.markForCheck();
-    } catch {
-      // A browser that refuses the clipboard has still shown the exact value,
-      // which is selectable. Saying "copied" when nothing was would be worse
-      // than saying nothing.
-      this.copiedDetailId = null;
-      this.changes.markForCheck();
-    }
-  }
-
   trackById(_index: number, item: { id: string }): string {
     return item.id;
   }
 
   trackByKey(_index: number, item: { key: string }): string {
     return item.key;
-  }
-
-  trackByProtocol(_index: number, item: { protocolId: string }): string {
-    return item.protocolId;
   }
 
   trackByText(_index: number, value: string): string {
@@ -930,7 +845,7 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       return $localize`:@@universe.chain.error-unavailable:The ${this.chainName}:CHAIN: authority is not answering right now. Nothing here is stale data presented as current: the page shows no facts rather than old ones.`;
     }
     if (status === '400') {
-      return $localize`:@@universe.chain.error-malformed:That identifier is not a valid ${this.chainName}:CHAIN: reference, so no lookup was made.`;
+      return $localize`:@@universe.chain.error-malformed:That does not look like a ${this.chainName}:CHAIN: address, block or payment. Check it and try again.`;
     }
     return $localize`:@@universe.chain.error-generic:The request to the ${this.chainName}:CHAIN: authority did not complete.`;
   }

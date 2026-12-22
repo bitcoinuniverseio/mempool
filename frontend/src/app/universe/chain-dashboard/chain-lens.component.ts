@@ -86,7 +86,6 @@ export class ChainLensComponent implements OnChanges {
   items: LensItem[] = [];
   shown: LensItem[] = [];
   hovered: LensItem | null = null;
-  asTable = false;
   /**
    * The renderer lays rectangles out against this capacity. For a lens over
    * the whole pending set the shown transactions ARE the capacity, so the
@@ -114,10 +113,6 @@ export class ChainLensComponent implements OnChanges {
   setFilter(id: LensFilterId): void {
     this.activeFilter = id;
     this.refresh();
-  }
-
-  toggleTable(): void {
-    this.asTable = !this.asTable;
   }
 
   /** How many table rows show before "Show more". */

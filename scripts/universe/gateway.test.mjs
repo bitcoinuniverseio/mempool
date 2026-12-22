@@ -22,6 +22,7 @@ const {
   serveImmutableApi,
   clearImmutableApiCache,
   backendCachedRouteFor,
+  chainPoolsRouteFor,
   collectionPagePaths,
   pinnedHubCount,
 } = await import('./gateway.mjs');
@@ -812,6 +813,19 @@ test('data catalog: only a plain read of the catalog is cached, on a short windo
   assert.equal(backendCachedRouteFor('/api/v1/data/catalog', '?x=1', 'GET'), null);
   assert.equal(backendCachedRouteFor('/api/v1/data/query', '', 'GET'), null);
   assert.equal(backendCachedRouteFor('/api/v1/data/catalog', '', 'POST'), null);
+});
+
+test('pool rankings: only the known mainnet windows are cached, under one key each', () => {
+  const upstream = new URL('http://127.0.0.1:3400');
+  const path = '/api/v1/dogecoin/mining/pools';
+  const route = chainPoolsRouteFor(path, '?window=1w&network=mainnet', 'GET', upstream);
+  assert.equal(route.path, `${path}?network=mainnet&window=1w`);
+  assert.equal(route.upstream, upstream);
+  assert.equal(chainPoolsRouteFor(path, '', 'GET', upstream).path, route.path);
+  assert.equal(chainPoolsRouteFor(path, '?window=9y', 'GET', upstream), null);
+  assert.equal(chainPoolsRouteFor(path, '?network=testnet', 'GET', upstream), null);
+  assert.equal(chainPoolsRouteFor('/api/v1/dogecoin/mining/summary', '', 'GET', upstream), null);
+  assert.equal(chainPoolsRouteFor(path, '', 'POST', upstream), null);
 });
 
 test('data catalog: served from memory inside its window and refreshed after it', async () => {

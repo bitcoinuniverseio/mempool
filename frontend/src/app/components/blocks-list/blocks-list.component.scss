@@ -7,7 +7,7 @@
 }
 
 .container-xl {
-  max-width: 1400px;
+  max-width: var(--u-width-page);
 }
 .container-xl.widget {
   padding-left: 0px;
@@ -223,6 +223,7 @@ tr, td, th {
 }
 
 .size {
+  text-align: right;
   width: 10%;
   @media (max-width: 1000px) {
     width: 13%;
@@ -391,6 +392,7 @@ tr, td, th {
   .timestamp {
     grid-area: when;
     align-self: end;
+    white-space: nowrap;
     color: var(--u-text-secondary);
   }
 
@@ -449,4 +451,10 @@ tr, td, th {
     align-self: center;
     padding-left: var(--u-space-3) !important;
   }
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
