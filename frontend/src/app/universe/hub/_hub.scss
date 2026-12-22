@@ -249,6 +249,8 @@
   @media (min-width: 992px) { grid-auto-columns: calc((100% - 4 * var(--u-space-4)) / 5); margin: 0; padding: 6px 0 var(--u-space-3); }
 }
 
+.rail-wrap.fits .rail-btn { display: none; }
+
 .rail-btn {
   align-items: center;
   background: var(--u-surface-raised);

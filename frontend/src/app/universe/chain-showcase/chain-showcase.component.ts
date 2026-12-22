@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, Input, OnChanges, ViewChild } from '@angular/core';
+import { AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, HostBinding, Input, OnChanges, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { BehaviorSubject, Observable, map, shareReplay, switchMap } from 'rxjs';
@@ -98,7 +98,7 @@ export function artFirst<T extends { readonly collections: readonly ShowcaseColl
   styleUrls: ['../hub/universe-showcase.component.scss', './chain-showcase.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChainShowcaseComponent implements OnChanges {
+export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
   @Input({ required: true }) chain!: ShowcaseChain;
   @Input() part: 'all' | 'stage' | 'sections' = 'all';
   @ViewChild('rail') rail?: ElementRef<HTMLElement>;
@@ -165,6 +165,12 @@ export class ChainShowcaseComponent implements OnChanges {
 
   selectTab(kind: 'tokens' | 'runes'): void {
     this.tab$.next(kind);
+  }
+
+  /** The arrows only show when there is something to scroll to. */
+  ngAfterViewChecked(): void {
+    const el = this.rail?.nativeElement;
+    el?.parentElement?.classList.toggle('fits', el.scrollWidth <= el.clientWidth + 1);
   }
 
   scrollRail(direction: 1 | -1): void {

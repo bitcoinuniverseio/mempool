@@ -88,7 +88,7 @@
               </span>
               <span class="c-name"><span>{{ c.name }}</span></span>
               <span class="c-meta">
-                <ng-container *ngIf="c.owners; else mintedMeta">{{ count(c.owners) }} owners · {{ count(c.supply) }} items</ng-container>
+                <ng-container *ngIf="c.owners; else mintedMeta">{{ count(c.owners) }} owners<ng-container *ngIf="!c.change7d"> · {{ count(c.supply) }} items</ng-container></ng-container>
                 <ng-template #mintedMeta>{{ count(c.minted) }} of {{ count(c.supply) }} minted</ng-template>
                 <ng-container *ngIf="c.change7d">
                   · <span [class.up]="c.change7d > 0" [class.down]="c.change7d < 0">{{ percent(c.change7d) }}</span>

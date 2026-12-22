@@ -179,7 +179,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(130px, 45%), 1fr));
 
   dd { overflow-wrap: anywhere; text-transform: none; }
-  dd small { color: var(--u-text-secondary); font-weight: 600; }
+  dd small { color: var(--u-text-secondary); display: inline-block; font-weight: 600; }
 }
 
 .flow-grid {
@@ -498,7 +498,8 @@
   display: inline-flex;
   gap: 8px;
 
-  img { border-radius: 50%; }
+  // The marks are drawn for a dark ground; on white their letters disappear.
+  img { background: var(--u-logo-plate-dark); border-radius: 6px; padding: 2px; }
 }
 
 .proto-tiles {

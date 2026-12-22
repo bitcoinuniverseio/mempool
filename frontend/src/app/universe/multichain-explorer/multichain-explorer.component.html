@@ -21,7 +21,7 @@
   </ng-template>
 
   <header class="title-block">
-    <img class="chain-logo" [src]="titleLogo()" alt="" width="40" height="40">
+    <img class="chain-logo" [class.on-tile]="titleLogo().includes('/protocols/')" [src]="titleLogo()" alt="" width="40" height="40">
     <h1>{{ vm.runeCard?.name ?? (vm.block?.height ? 'Block ' + vm.block.height.display : pageTitleText()) }}</h1>
     <span class="txid" *ngIf="reference && !activeProtocolId()">
       <span class="identifier" [attr.title]="vm.block?.hash || reference">{{ short(vm.block?.hash || reference, 10) }}</span>
@@ -774,7 +774,7 @@
 <ng-template #pageLoading>
   <div class="container-xl chain-page" aria-busy="true">
     <header class="title-block">
-      <img class="chain-logo" [src]="titleLogo()" alt="" width="40" height="40">
+      <img class="chain-logo" [class.on-tile]="titleLogo().includes('/protocols/')" [src]="titleLogo()" alt="" width="40" height="40">
       <h1>{{ pageTitleText() }}</h1>
     </header>
     <span class="visually-hidden" role="status" i18n="universe.chain.loading">Loading</span>

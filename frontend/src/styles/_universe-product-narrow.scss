@@ -61,7 +61,9 @@
     }
 
     // A badge holding a long state word wraps rather than pushing the row out.
+    // It wraps between words, never inside one.
     .badge {
+      overflow-wrap: normal;
       white-space: normal;
     }
   }

@@ -33,8 +33,8 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
       <p class="text-muted">Check signed transactions against the chain.</p>
       <nav class="nav nav-pills gap-2 mb-4">
         <a class="nav-link" [routerLink]="'/offchain/utxo' | relativeUrl">Overview</a>
-        <a class="nav-link" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check</a>
-        <a class="nav-link" [routerLink]="'/offchain/coinswap/inspect' | relativeUrl">Check</a>
+        <a class="nav-link" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check transfer</a>
+        <a class="nav-link" [routerLink]="'/offchain/coinswap/inspect' | relativeUrl">Check swap</a>
         <a class="nav-link" [routerLink]="'/offchain/recovery' | relativeUrl">Recover</a>
       </nav>
       <p class="text-muted small">Public data only. Never paste keys or seed words.</p>

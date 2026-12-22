@@ -254,7 +254,7 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
 
   /** Phones in the dashboard card: a clean donut plus a logo legend, no leader lines. */
   get compactLegend(): boolean {
-    return this.widget && isMobile();
+    return this.widget && window.innerWidth < 992;
   }
 
   /** Top pools for the phone legend, largest first, with the rest folded into Other. */
