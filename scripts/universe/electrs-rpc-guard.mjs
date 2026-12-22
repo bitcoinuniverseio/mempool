@@ -10,6 +10,9 @@
  * electrs reads every transaction on an address page from the node, then every
  * transaction that funded it, one after another. The funding ones are fetched
  * ahead, side by side, as soon as the first arrives.
+ *
+ * With a second relay it changes over when one stalls, then stays with the one
+ * that answered.
  */
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
@@ -151,6 +154,7 @@ export const createElectrsRpcGuard = ({
   upstream: upstreamUrl,
   holdMs = 8 * 60_000,
   attemptTimeoutMs = 120_000,
+  switchAfterMs = 20_000,
   firstDelayMs = 250,
   maxDelayMs = 5_000,
   maxSockets = 32,
@@ -158,7 +162,8 @@ export const createElectrsRpcGuard = ({
   prefetchLimit = 6,
   log = () => undefined,
 }) => {
-  const upstream = new URL(upstreamUrl);
+  const upstreams = upstreamUrl.split(',').map((url) => new URL(url.trim()));
+  let current = 0;
   const agent = new http.Agent({ keepAlive: true, maxSockets });
   const cache = new TransactionCache(cacheBytes);
   const inFlight = new Map();
@@ -184,7 +189,7 @@ export const createElectrsRpcGuard = ({
       entry.started = true;
       const body = Buffer.from(JSON.stringify({ method: 'getrawtransaction', params: [txid, false], id: 0 }));
       prefetching++;
-      attempt(upstream, agent, { method: 'POST', url: '/', headers }, body, 20_000)
+      attempt(upstreams[current], agent, { method: 'POST', url: '/', headers }, body, 20_000)
         .then(rawResult, () => null)
         .then((hex) => {
           if (hex) { cache.set(txid, hex); }
@@ -247,8 +252,11 @@ export const createElectrsRpcGuard = ({
     for (let tries = 1; !gone; tries++) {
       let reason;
       let last;
+      const used = current;
+      // Each relay gets one short try. After that a slow answer is worth waiting for.
+      const patience = !broadcast && upstreams.length > 1 && tries <= upstreams.length ? switchAfterMs : attemptTimeoutMs;
       try {
-        last = await attempt(upstream, agent, request, body, attemptTimeoutMs);
+        last = await attempt(upstreams[used], agent, request, body, Math.min(patience, attemptTimeoutMs));
         if (!RETRY_STATUSES.has(last.status)) {
           if (tries > 1) {
             log(`recovered after ${tries} tries in ${Date.now() - startedAt} ms`);
@@ -268,6 +276,9 @@ export const createElectrsRpcGuard = ({
           answer(502, 'text/plain', Buffer.from('broadcast result unknown'));
           return;
         }
+      }
+      if (current === used) {
+        current = (used + 1) % upstreams.length;
       }
       if (Date.now() - startedAt + delay > holdMs) {
         log(`gave up after ${tries} tries: ${reason}`);

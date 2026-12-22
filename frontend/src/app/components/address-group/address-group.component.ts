@@ -1,13 +1,13 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
-import { switchMap, catchError } from 'rxjs/operators';
+import { switchMap, catchError, startWith } from 'rxjs/operators';
 import { Address, Transaction } from '@interfaces/electrs.interface';
 import { WebsocketService } from '@app/services/websocket.service';
 import { StateService } from '@app/services/state.service';
 import { AudioService } from '@app/services/audio.service';
 import { ApiService } from '@app/services/api.service';
-import { of, Subscription, forkJoin } from 'rxjs';
+import { of, Subject, Subscription, combineLatest, forkJoin } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import { AddressInformation } from '@interfaces/node-api.interface';
 
@@ -29,6 +29,7 @@ export class AddressGroupComponent implements OnInit, OnDestroy {
   seenTxs: { [txid: string ]: boolean } = {};
   isLoadingAddress = true;
   error: any;
+  retry$ = new Subject<void>();
   mainSubscription: Subscription;
   wsSubscription: Subscription;
 
@@ -55,22 +56,29 @@ export class AddressGroupComponent implements OnInit, OnDestroy {
     this.stateService.networkChanged$.subscribe((network) => this.network = network);
     this.websocketService.want(['blocks']);
 
-    this.mainSubscription = this.route.queryParamMap
+    this.mainSubscription = combineLatest([this.route.queryParamMap, this.retry$.pipe(startWith(undefined as void))])
       .pipe(
-        switchMap((params: ParamMap) => {
+        switchMap(([params]: [ParamMap, void]) => {
           this.error = undefined;
           this.isLoadingAddress = true;
           this.addresses = {};
           this.addressInfo = {};
           this.balance = 0;
+          this.confirmed = 0;
+          this.page = [];
+          this.cd.markForCheck();
 
-          this.addressStrings = params.get('addresses').split(',').map(address => {
+          this.addressStrings = (params.get('addresses') || '').split(',').filter(Boolean).map(address => {
             if (/^[A-Z]{2,5}1[AC-HJ-NP-Z02-9]{8,100}|04[a-fA-F0-9]{128}|(02|03)[a-fA-F0-9]{64}$/.test(address)) {
               return address.toLowerCase();
             } else {
               return address;
             }
           });
+
+          if (!this.addressStrings.length) {
+            return of([]);
+          }
 
           return forkJoin(this.addressStrings.map(address => {
             const getLiquidInfo = ((this.stateService.network === 'liquid' || this.stateService.network === 'liquidtestnet') && /^([a-zA-HJ-NP-Z1-9]{26,35}|[a-z]{2,5}1[ac-hj-np-z02-9]{8,100}|[a-km-zA-HJ-NP-Z1-9]{80})$/.test(address));
@@ -79,12 +87,11 @@ export class AddressGroupComponent implements OnInit, OnDestroy {
               this.electrsApiService.getAddress$(address),
               (getLiquidInfo ? this.apiService.validateAddress$(address) : of(null)),
             ]);
+          })).pipe(catchError((error) => {
+            this.error = error;
+            return of([]);
           }));
         }),
-        catchError(e => {
-          this.error = e;
-          return of([]);
-        })
       ).subscribe((addresses) => {
         for (const addressData of addresses) {
           const address = addressData[0];
@@ -99,9 +106,12 @@ export class AddressGroupComponent implements OnInit, OnDestroy {
           }
           this.addressInfo[address] = addressData[2] ? addressData[2] as AddressInformation : null;
         }
-        this.websocketService.startTrackAddresses(this.addressStrings);
         this.isLoadingAddress = false;
         this.pageChange(this.pageIndex);
+        if (!this.error && this.addressStrings.length) {
+          this.websocketService.startTrackAddresses(this.addressStrings);
+        }
+        this.cd.markForCheck();
       });
 
     this.wsSubscription = this.stateService.multiAddressTransactions$.subscribe(update => {

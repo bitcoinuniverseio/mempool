@@ -2516,9 +2516,9 @@
     },
     {
       "path": "frontend/src/app/components/address-group/address-group.component.ts",
-      "sha256": "478b8141c9d758fa13e6874df97e4469b3f8537c35c141496583eae1133c91ea",
+      "sha256": "f4321c56dcfcfd76bb2a8e380b88c60960cfbdb6e21e49da6f180b286dee26db",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7511
+      "bytes": 7967
     },
     {
       "path": "frontend/src/app/components/block-view/block-view.component.ts",
@@ -2552,9 +2552,9 @@
     },
     {
       "path": "frontend/src/app/components/eight-blocks/eight-blocks.component.ts",
-      "sha256": "1d0ebcbd1a7384113fd0636c7d2946298b300c2c3f94783155aef09d6548575e",
+      "sha256": "b51b2a889ca1dba839b978fcd4d60538628da0056fb3db20c9fb94b8b64b7a52",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8659
+      "bytes": 8688
     },
     {
       "path": "frontend/src/app/components/faucet/faucet.component.ts",
@@ -20501,7 +20501,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/address-group/address-group.component.ts",
-          "sha256": "478b8141c9d758fa13e6874df97e4469b3f8537c35c141496583eae1133c91ea",
+          "sha256": "f4321c56dcfcfd76bb2a8e380b88c60960cfbdb6e21e49da6f180b286dee26db",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -20805,7 +20805,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/eight-blocks/eight-blocks.component.ts",
-          "sha256": "1d0ebcbd1a7384113fd0636c7d2946298b300c2c3f94783155aef09d6548575e",
+          "sha256": "b51b2a889ca1dba839b978fcd4d60538628da0056fb3db20c9fb94b8b64b7a52",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -71903,7 +71903,7 @@
         },
         {
           "artifact": "frontend/src/app/components/address-group/address-group.component.ts",
-          "sha256": "478b8141c9d758fa13e6874df97e4469b3f8537c35c141496583eae1133c91ea",
+          "sha256": "f4321c56dcfcfd76bb2a8e380b88c60960cfbdb6e21e49da6f180b286dee26db",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72193,7 +72193,7 @@
         },
         {
           "artifact": "frontend/src/app/components/eight-blocks/eight-blocks.component.ts",
-          "sha256": "1d0ebcbd1a7384113fd0636c7d2946298b300c2c3f94783155aef09d6548575e",
+          "sha256": "b51b2a889ca1dba839b978fcd4d60538628da0056fb3db20c9fb94b8b64b7a52",
           "sha256Encoding": "utf8-lf"
         }
       ],

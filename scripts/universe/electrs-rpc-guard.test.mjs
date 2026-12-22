@@ -184,3 +184,27 @@ test('a failed read ahead is asked for again', async () => {
     assert.equal(failed, 2);
   });
 });
+
+test('a stalled relay is left for the second one, which is then kept', async () => {
+  const seen = { stalled: 0, healthy: 0 };
+  const stalled = http.createServer((request) => { seen.stalled++; request.resume(); });
+  const healthy = http.createServer((request, response) => { seen.healthy++; request.resume(); response.end('{"result":1}'); });
+  const ports = [await listen(stalled), await listen(healthy)];
+  const guard = createElectrsRpcGuard({
+    upstream: ports.map((port) => `http://127.0.0.1:${port}`).join(','),
+    firstDelayMs: 5,
+    switchAfterMs: 50,
+  });
+  const port = await listen(guard);
+  const call = () => fetch(`http://127.0.0.1:${port}/`, { method: 'POST', body: '{"method":"getblockcount","id":1}' });
+  try {
+    assert.equal((await call()).status, 200);
+    assert.equal((await call()).status, 200);
+    assert.deepEqual(seen, { stalled: 1, healthy: 2 });
+  } finally {
+    for (const server of [guard, stalled, healthy]) {
+      server.closeAllConnections();
+      server.close();
+    }
+  }
+});

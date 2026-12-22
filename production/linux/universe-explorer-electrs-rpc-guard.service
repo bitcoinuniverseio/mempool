@@ -10,7 +10,7 @@ Before=universe-explorer-electrs-ovh.service
 [Service]
 Type=simple
 DynamicUser=yes
-Environment=UNIVERSE_ELECTRS_RPC_UPSTREAM=http://127.0.0.1:28332
+Environment=UNIVERSE_ELECTRS_RPC_UPSTREAM=http://127.0.0.1:28342,http://127.0.0.1:28332
 Environment=UNIVERSE_ELECTRS_RPC_GUARD_PORT=28352
 ExecStart=/opt/node-v24.19.0-linux-x64/bin/node /opt/universe-explorer/electrs-rpc-guard/electrs-rpc-guard.mjs
 Restart=always

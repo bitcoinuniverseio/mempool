@@ -4,11 +4,19 @@
     <h3 i18n="addresses.balance">Balances</h3>
     <div class="spacer"></div>
   </div>
-  <table class="table table-borderless table-striped table-fixed">
+  <p *ngIf="error || (!isLoadingAddress && !addressStrings.length); else balances" class="message" role="status">
+    <ng-container *ngIf="error; else noAddresses">
+      <span i18n="addresses.unavailable">Balances did not load.</span>
+      <button type="button" class="btn btn-sm btn-primary" (click)="retry$.next()" i18n="addresses.retry">Try again</button>
+    </ng-container>
+    <ng-template #noAddresses><span i18n="addresses.none">No addresses to show.</span></ng-template>
+  </p>
+  <ng-template #balances>
+  <table class="table table-borderless table-striped table-fixed" [attr.aria-busy]="isLoadingAddress">
     <tr>
       <th class="address" i18n="addresses.total">Total</th>
-      <th class="btc"><app-amount [satoshis]="balance" [digitsInfo]="digitsInfo" [noFiat]="true"></app-amount></th>
-      <th class="fiat"><app-fiat [value]="balance"></app-fiat></th>
+      <th class="btc"><span *ngIf="isLoadingAddress; else total" class="skeleton-loader"></span><ng-template #total><app-amount [satoshis]="balance" [digitsInfo]="digitsInfo" [noFiat]="true"></app-amount></ng-template></th>
+      <th class="fiat"><app-fiat *ngIf="!isLoadingAddress" [value]="balance"></app-fiat></th>
     </tr>
     <tr *ngFor="let address of page">
       <td class="address">
@@ -18,7 +26,8 @@
       <td class="fiat"><app-fiat [value]="addresses[address]"></app-fiat></td>
     </tr>
   </table>
-  <div *ngIf="addressStrings.length > itemsPerPage" class="pagination">
+  </ng-template>
+  <div *ngIf="!error && addressStrings.length > itemsPerPage" class="pagination">
     <ngb-pagination class="pagination-container float-right" [collectionSize]="addressStrings.length" [rotate]="true" [pageSize]="itemsPerPage" [(page)]="pageIndex" (pageChange)="pageChange(pageIndex)" [boundaryLinks]="false" [ellipses]="false"></ngb-pagination>
   </div>
 </div>
