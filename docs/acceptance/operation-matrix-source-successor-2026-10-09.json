@@ -3680,21 +3680,21 @@
     },
     {
       "path": "frontend/src/app/universe/offchain/coinswap-overview.component.ts",
-      "sha256": "9b4432027077f87ae55957b4cec880f2fc64ca67a0b0311db177912feedfa80a",
+      "sha256": "eaf5cb3d380e5158c0c10a7c73928dba1df4a089e7cf638e23068bb9414d36aa",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5087
+      "bytes": 5101
     },
     {
       "path": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
-      "sha256": "a0fcc9bb422f873bd738aac043dba5f4ea5ca348a32bb069b133c14735c5e462",
+      "sha256": "70178204482752df92ea77f727c90c36cdb60a47a0709c4aa7307c67f6bb53de",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8200
+      "bytes": 8214
     },
     {
       "path": "frontend/src/app/universe/offchain/offchain-utxo.component.ts",
-      "sha256": "a0e18e78834024017b1c3e309c0aac2f041219e36d69514cec1be003d3c9a612",
+      "sha256": "63c90dc9fd05f022412b7c7faded23be2935e23780d680d1d3284744dc716d34",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7174
+      "bytes": 7188
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-operator-detail.component.ts",
@@ -3704,9 +3704,9 @@
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-operators.component.ts",
-      "sha256": "0b58dd691d5626ff7d43e1c17c5450e6418e562b723b6e58cf77fc73d7dd3510",
+      "sha256": "a166a4ab7ce6218e9c01d0b8442ed332f4493894c447b3442010ba1d5ae50ac9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5277
+      "bytes": 5291
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-verify.component.ts",
@@ -12901,7 +12901,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/offchain-utxo.component.ts",
-          "sha256": "a0e18e78834024017b1c3e309c0aac2f041219e36d69514cec1be003d3c9a612",
+          "sha256": "63c90dc9fd05f022412b7c7faded23be2935e23780d680d1d3284744dc716d34",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12960,7 +12960,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/statechain-operators.component.ts",
-          "sha256": "0b58dd691d5626ff7d43e1c17c5450e6418e562b723b6e58cf77fc73d7dd3510",
+          "sha256": "a166a4ab7ce6218e9c01d0b8442ed332f4493894c447b3442010ba1d5ae50ac9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13142,7 +13142,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/coinswap-overview.component.ts",
-          "sha256": "9b4432027077f87ae55957b4cec880f2fc64ca67a0b0311db177912feedfa80a",
+          "sha256": "eaf5cb3d380e5158c0c10a7c73928dba1df4a089e7cf638e23068bb9414d36aa",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13282,7 +13282,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
-          "sha256": "a0fcc9bb422f873bd738aac043dba5f4ea5ca348a32bb069b133c14735c5e462",
+          "sha256": "70178204482752df92ea77f727c90c36cdb60a47a0709c4aa7307c67f6bb53de",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -61348,7 +61348,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
-          "sha256": "a0fcc9bb422f873bd738aac043dba5f4ea5ca348a32bb069b133c14735c5e462",
+          "sha256": "70178204482752df92ea77f727c90c36cdb60a47a0709c4aa7307c67f6bb53de",
           "sha256Encoding": "utf8-lf"
         }
       ],
