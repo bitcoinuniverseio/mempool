@@ -77,6 +77,14 @@ ul {
     .when::before { margin-right: 6px; }
     strong { font-size: 1.15rem; }
   }
+
+  // Four across on a phone: tighter, so no label touches its edge.
+  @media (max-width: 479px) {
+    padding: 12px 8px;
+
+    .when { font-size: 12px; }
+    .when::before { height: 7px; margin-right: 4px; width: 7px; }
+  }
 }
 
 .skel {

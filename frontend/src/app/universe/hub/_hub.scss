@@ -427,6 +427,8 @@
   text-decoration: none;
   transition: background var(--u-duration-fast) ease, transform var(--u-duration-fast) ease;
 
+  svg { flex: none; }
+
   &:hover, &:focus-visible { background: var(--u-brand-hover); color: var(--u-brand-contrast); text-decoration: none; transform: translateY(-1px); }
 
   &.ghost {

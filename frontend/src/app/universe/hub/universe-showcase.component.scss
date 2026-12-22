@@ -100,8 +100,8 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
 
-    .btn-hub { font-size: 14px; gap: 6px; padding-inline: 6px; width: 100%; }
-    .btn-hub svg { height: 16px; width: 16px; }
+    .btn-hub { font-size: 13px; gap: 5px; padding-inline: 4px; width: 100%; }
+    .btn-hub svg { height: 15px; width: 15px; }
   }
 
   .btn-hub {
