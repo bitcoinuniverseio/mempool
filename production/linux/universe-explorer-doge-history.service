@@ -1,5 +1,5 @@
 # Confirmed Dogecoin history for the explorer overlay (loopback :19138).
-# Install: copy this repository's scripts/universe/{doge-history,chain-showcase}.mjs
+# Install: copy this repository's scripts/universe/{doge-history,chain-showcase,media-cache}.mjs
 # to /opt/universe-explorer/doge-history/current, then enable this unit.
 [Unit]
 Description=Universe Dogecoin history, read from our node and ElectrumX

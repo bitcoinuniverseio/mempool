@@ -16,7 +16,7 @@
  */
 import http from 'node:http';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createElectrum } from './chain-showcase.mjs';
@@ -26,6 +26,9 @@ const BLOCK_PAGE = 1000;
 const RPC_BATCH = 100;
 /** Blocks the address index may trail the node by and still count as in sync. */
 const SYNC_SLACK = 2;
+const HISTORY_ATTEMPTS = 6;
+/** The overlay gives up at 25 s and the gateway at 30. */
+const READ_LIMIT_MS = 22_000;
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
 class HttpError extends Error {
@@ -115,6 +118,7 @@ const pageFrom = (value, fallback, max) => {
 export function createHistory({ node, electrum, release = 'local', now = Date.now }) {
   const outputs = new Map(); // txid -> [{ value, addresses }]
   const heights = new Map(); // block hash -> height
+  const histories = new Map(); // scripthash -> read
   let tip = null;
 
   const slimOutputs = tx => tx.vout.map(out => ({
@@ -203,6 +207,38 @@ export function createHistory({ node, electrum, release = 'local', now = Date.no
     };
   }
 
+  /**
+   * A long history is thousands of scattered disk reads and can outlast one
+   * ElectrumX request. Every attempt leaves more of it in memory, so the read
+   * goes on after a reader has given up, and the next visit finds it done.
+   */
+  function historyOf(key) {
+    const known = histories.get(key);
+    if (known && (known.pending || now() - known.at < 60_000)) return known.read;
+    const entry = { pending: true, at: 0, read: null };
+    entry.read = (async () => {
+      for (let attempt = 1; ; attempt += 1) {
+        try {
+          return await electrum.call('blockchain.scripthash.get_history', [key]);
+        } catch (error) {
+          if (attempt >= HISTORY_ATTEMPTS) throw error;
+        }
+      }
+    })();
+    entry.read.then(
+      () => { entry.pending = false; entry.at = now(); },
+      () => { if (histories.get(key) === entry) histories.delete(key); },
+    );
+    histories.delete(key);
+    remember(histories, key, entry, 2_000);
+    return entry.read;
+  }
+
+  const within = (promise, ms) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('still reading')), ms);
+    promise.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+
   const keyOf = (address) => {
     const key = addressScripthash(address);
     if (!key) throw missing();
@@ -213,7 +249,7 @@ export function createHistory({ node, electrum, release = 'local', now = Date.no
     const key = keyOf(value);
     const [balance, history] = await Promise.all([
       electrum.call('blockchain.scripthash.get_balance', [key]),
-      electrum.call('blockchain.scripthash.get_history', [key]),
+      within(historyOf(key), READ_LIMIT_MS),
     ]);
     // Confirmed first to last, then waiting payments: newest first is the reverse.
     const ids = history.map(entry => entry.tx_hash).reverse();
@@ -269,13 +305,13 @@ export function createServer(answer) {
   });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const env = process.env;
   const auth = readFileSync(path.join(env.CREDENTIALS_DIRECTORY || '', 'rpc.cookie'), 'utf8').trim();
   const answer = createHistory({
     node: createNode({ url: env.DOGE_NODE_URL || 'http://127.0.0.1:22598/', auth }),
     electrum: createElectrum({
-      host: '127.0.0.1', port: Number(env.DOGE_ELECTRUM_PORT || 50021), timeoutMs: 20_000, parse: parseExact,
+      host: '127.0.0.1', port: Number(env.DOGE_ELECTRUM_PORT || 50021), timeoutMs: 35_000, parse: parseExact,
     }),
     release: env.DOGE_HISTORY_RELEASE || 'local',
   });

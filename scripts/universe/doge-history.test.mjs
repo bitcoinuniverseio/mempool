@@ -75,3 +75,16 @@ test('the status names the lagging height', async () => {
   const status = await answer('/api/v2');
   assert.deepEqual([status.blockbook.inSync, status.blockbook.bestHeight, status.backend.blocks], [true, 99, 100]);
 });
+
+test('a long history is read once, survives a timeout, and is kept', async () => {
+  let reads = 0;
+  const slow = { call: (method, params) => {
+    if (method !== 'blockchain.scripthash.get_history') return electrum.call(method, params);
+    reads += 1;
+    return reads === 1 ? Promise.reject(new Error('electrum timeout')) : electrum.call(method, params);
+  } };
+  const read = createHistory({ node, electrum: slow });
+  await Promise.all([read(`/api/v2/address/${ADDRESS}`), read(`/api/v2/address/${ADDRESS}`)]);
+  await read(`/api/v2/address/${ADDRESS}?page=1`);
+  assert.equal(reads, 2);
+});
