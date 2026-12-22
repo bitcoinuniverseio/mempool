@@ -80,7 +80,7 @@ for (const route of ROUTES) {
     if (errors.length) failures.push(`${where}: console errors ${JSON.stringify(errors.slice(0, 2))}`);
     if (failed.length) failures.push(`${where}: failed requests ${JSON.stringify(failed.slice(0, 3))}`);
 
-    const required = ['Dashboard', 'Mining', 'Mempool', 'Protocols', 'Charts', 'Docs'];
+    const required = ['Home', 'Mining', 'Mempool', 'Protocols', 'Charts', 'Docs'];
     const missing = required.filter((r) => !facts.navItems.includes(r));
     if (missing.length) failures.push(`${where}: navigation missing ${missing.join(', ')}`);
 

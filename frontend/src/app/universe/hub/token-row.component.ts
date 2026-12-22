@@ -12,10 +12,10 @@ import { HubToken, formatBtc, formatCount, formatSats } from './universe-hub.ser
   template: `
     <ng-template #body>
       <span class="rank">{{ rank }}</span>
-      <span class="t-art"><app-hub-art [src]="token.image" [name]="token.name" [symbol]="token.symbol"></app-hub-art></span>
+      <span class="t-art"><app-hub-art [src]="token.image" [name]="token.name" [symbol]="token.symbol" size="small"></app-hub-art></span>
       <span class="t-main">
-        <span class="t-name">{{ token.name }}<span class="t-sym" *ngIf="token.symbol && token.symbol.length <= 3"> {{ token.symbol }}</span></span>
-        <span class="t-sub" *ngIf="token.kind === 'runes'">{{ formatBtc(token.volume) }} BTC · 7d</span>
+        <span class="t-name">{{ breakable(token.name) }}<span class="t-sym" *ngIf="token.symbol && token.symbol.length <= 3"> {{ token.symbol }}</span></span>
+        <span class="t-sub" *ngIf="token.kind === 'runes' && token.volume">{{ formatBtc(token.volume) }} BTC · 7d</span>
         <span class="t-sub" *ngIf="token.kind === 'alkanes'">{{ formatCount(token.holders) }} holders</span>
         <span class="t-sub" *ngIf="token.kind === 'op20'">{{ formatCount(token.holders) }} holders</span>
       </span>
@@ -41,6 +41,9 @@ import { HubToken, formatBtc, formatCount, formatSats } from './universe-hub.ser
 export class TokenRowComponent {
   @Input({ required: true }) token!: HubToken;
   @Input() rank = 1;
+
+  /** Lets a long rune name wrap after a spacer dot. */
+  breakable(name: string): string { return name.replace(/•/g, '•\u200b'); }
 
   readonly formatBtc = formatBtc;
   readonly formatCount = formatCount;

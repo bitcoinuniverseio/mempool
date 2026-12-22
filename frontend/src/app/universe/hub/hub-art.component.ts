@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { orbHue } from './universe-hub.service';
+import { ArtSize, sizedArt } from './art-size';
 
 /**
  * Artwork with a graceful fallback. A soft sheen holds the place while real
@@ -64,6 +65,8 @@ export class HubArtComponent implements OnChanges, OnDestroy {
   @Input() eager = false;
   @Input() pixelated = false;
   @Input() alt = '';
+  /** How large it is drawn. The server sends a copy cut to fit. */
+  @Input() size: ArtSize = 'medium';
 
   loaded = false;
   /** The source being shown: `src`, or `src` tagged for a retry after a failed read. */
@@ -83,7 +86,7 @@ export class HubArtComponent implements OnChanges, OnDestroy {
     this.loaded = false;
     // Art that failed every try earlier in this visit is not asked for again.
     this.failed = !this.src || MISSING_ART.has(this.src);
-    this.current = this.failed ? null : this.src;
+    this.current = this.failed ? null : sizedArt(this.src, this.size);
     this.hue = orbHue(this.name || this.symbol || '?');
     const clean = (this.name || '').replace(/[^A-Za-z0-9]/g, '');
     this.glyph = this.symbol && this.symbol.length <= 3 ? this.symbol : (clean.charAt(0) || '?').toUpperCase();
@@ -106,7 +109,7 @@ export class HubArtComponent implements OnChanges, OnDestroy {
     this.loaded = false;
     if (this.src && this.attempts < 2) {
       this.attempts++;
-      const src = this.src;
+      const src = sizedArt(this.src, this.size) as string;
       const tag = (src.includes('?') ? '&' : '?') + 'retry=' + this.attempts;
       this.current = null;
       this.clearRetry();

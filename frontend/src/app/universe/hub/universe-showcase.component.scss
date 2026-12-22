@@ -81,6 +81,9 @@
     color: rgba(255, 255, 255, 0.78);
     font-size: clamp(1rem, 0.95rem + 0.3vw, 1.2rem);
     margin: 0 0 var(--u-space-5);
+    text-wrap: balance;
+
+    @media (max-width: 575px) { margin-bottom: var(--u-space-4); }
   }
 }
 
@@ -91,6 +94,15 @@
   justify-content: center;
 
   @media (min-width: 992px) { justify-content: flex-start; }
+
+  // Three equal buttons on one line, never two and a straggler.
+  @media (max-width: 575px) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    .btn-hub { font-size: 14px; gap: 6px; padding-inline: 6px; width: 100%; }
+    .btn-hub svg { height: 16px; width: 16px; }
+  }
 
   .btn-hub {
     background: var(--stage-accent);
@@ -112,6 +124,9 @@
 }
 
 .stage-stats {
+  // On a phone the space goes to the art.
+  @media (max-width: 575px) { display: none !important; }
+
   color: rgba(255, 255, 255, 0.66);
   display: flex;
   font-size: var(--u-text-sm);

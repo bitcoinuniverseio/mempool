@@ -505,6 +505,16 @@
   }
 }
 
+.dashboard.on-home {
+  padding-bottom: var(--u-space-3);
+  padding-top: 0;
+
+  .closing-cta {
+    margin: 0;
+    max-width: none;
+  }
+}
+
 .dashboard-grid {
   display: grid;
   gap: var(--u-space-4);
@@ -515,12 +525,10 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       "fees fees"
-      "feat feat"
       "rbf recent";
 
-    // Fees lead, the feature band follows, then the two six-row tables.
+    // Fees lead, then the two six-row tables.
     .panel-fees { grid-area: fees; }
-    .panel-features { grid-area: feat; }
     .panel-lens { grid-area: lens; }
     .panel-difficulty { grid-area: diff; }
     .panel-protocols { grid-area: proto; }
@@ -1028,12 +1036,6 @@
   }
 }
 
-.closing-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem 1rem;
-}
 
 @media (max-width: 575.98px) {
   .closing-steps {
@@ -1043,20 +1045,6 @@
   }
 }
 
-.closing-agents {
-  align-items: center;
-  color: var(--u-text-secondary);
-  display: inline-flex;
-  font-size: var(--u-text-sm);
-  font-weight: 600;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 0.75rem;
-  text-decoration: none;
-
-  &:hover { color: var(--u-brand); text-decoration: none; }
-  &:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; border-radius: 8px; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .closing-logos img {

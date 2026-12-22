@@ -55,7 +55,7 @@ import { AmountComponent } from '@components/amount/amount.component';
 import { RouterModule } from '@angular/router';
 import { CapAddressPipe } from '@app/shared/pipes/cap-address-pipe/cap-address-pipe';
 import { StartComponent } from '@components/start/start.component';
-import { HomeHeroComponent } from '@app/universe/home-hero/home-hero.component';
+import { FeeStripComponent } from '@app/universe/fee-strip/fee-strip.component';
 import { UniverseShowcaseComponent } from '@app/universe/hub/universe-showcase.component';
 import { TransactionsListComponent } from '@components/transactions-list/transactions-list.component';
 import { BlockOverviewGraphComponent } from '@components/block-overview-graph/block-overview-graph.component';
@@ -267,7 +267,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     BitcoinInvoiceComponent,
   ],
   imports: [
-    HomeHeroComponent,
+    FeeStripComponent,
     UniverseShowcaseComponent,
     RelativeUrlPipe,
     CommonModule,

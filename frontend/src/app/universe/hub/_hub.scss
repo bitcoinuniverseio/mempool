@@ -296,6 +296,13 @@
   text-decoration: none;
   transition: border-color var(--u-duration-fast) ease, transform var(--u-duration-fast) ease, box-shadow var(--u-duration-fast) ease;
 
+  @media (max-width: 575px) {
+    gap: 12px;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+
+    .rank { display: none; }
+  }
+
   &:hover, &:focus-visible {
     border-color: var(--u-brand-border);
     box-shadow: var(--u-shadow-md);
@@ -326,6 +333,16 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    // On a phone a long name takes a second line instead of losing its end.
+    @media (max-width: 575px) {
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      display: -webkit-box;
+      font-size: 15px;
+      line-height: 1.2;
+      white-space: normal;
+    }
   }
 
   .t-sub {

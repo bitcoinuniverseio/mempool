@@ -16,14 +16,15 @@ describe('HubArtComponent', () => {
   it('retries twice, then shows the orb and does not ask again in this visit', () => {
     vi.useFakeTimers();
     const src = '/hub/ordinals/content/missing-spec-i0';
+    const sized = src + '?w=480';
     const first = mount(src);
-    expect(first.current).toBe(src);
+    expect(first.current).toBe(sized);
     first.onError();
     vi.advanceTimersByTime(1500);
-    expect(first.current).toBe(src + '?retry=1');
+    expect(first.current).toBe(sized + '&retry=1');
     first.onError();
     vi.advanceTimersByTime(3000);
-    expect(first.current).toBe(src + '?retry=2');
+    expect(first.current).toBe(sized + '&retry=2');
     first.onError();
     expect(first.failed).toBe(true);
 
@@ -33,9 +34,9 @@ describe('HubArtComponent', () => {
     vi.useRealTimers();
   });
 
-  it('still loads other art normally', () => {
+  it('still loads other art normally, at the size it is drawn', () => {
     const art = mount('/hub/ordinals/content/present-spec-i0');
     expect(art.failed).toBe(false);
-    expect(art.current).toBe('/hub/ordinals/content/present-spec-i0');
+    expect(art.current).toBe('/hub/ordinals/content/present-spec-i0?w=480');
   });
 });
