@@ -48,6 +48,7 @@ import { createReadStream, existsSync, readFileSync, renameSync, statSync, write
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { artRouteFor, createArtService, loadHidden } from './art-service.mjs';
 import { createDogeRpc, createElectrum, createShowcaseService, showcaseRouteFor } from './chain-showcase.mjs';
+import { createMediaCache, createShrinker, firstOf, requestedWidth } from './media-cache.mjs';
 import { rewriteShareMeta, shareMetaFor } from './share-meta.mjs';
 
 const HOST = process.env.UNIVERSE_GATEWAY_HOST || '127.0.0.1';
@@ -443,8 +444,8 @@ export function hubRouteFor(pathname, originalUrl) {
     if (HUB_MEDIA_PATHS.some((pattern) => pattern.test(rest))) {
       // Media is content addressed; a query string is not forwarded except the
       // revision tag collection covers carry, which only selects a cached copy.
-      const revision = /^\?rev=[0-9a-f]{64}$/.test(query) ? query : '';
-      return { upstream: HUB, path: rest + revision, hub: 'media' };
+      const revision = /[?&]rev=([0-9a-f]{64})(?:&|$)/.exec(query);
+      return { upstream: HUB, path: rest + (revision ? `?rev=${revision[1]}` : ''), hub: 'media' };
     }
     if (HUB_DATA_PATHS.some((pattern) => pattern.test(rest))) {
       if (query.length > HUB_QUERY_LIMIT) return { upstream: null, status: 414 };
@@ -695,7 +696,7 @@ export function startHubWarm(now = Date.now, file = null) {
   const pass = () => {
     if (running) return;
     running = true;
-    warmHubData(now).finally(() => {
+    warmHubData(now).then(() => warmHubMedia()).catch(() => {}).finally(() => {
       running = false;
       // At most every five minutes: the saved copy is only a head start, and
       // rewriting tens of megabytes every pass would load the disk for nothing.
@@ -872,14 +873,112 @@ export function clearImmutableApiCache() {
 
 /** Reads the first transactions page of each new tip so it is ready before anyone asks. */
 /** On-chain art read from our own node (see art-service.mjs). */
+const STATE_DIR = process.env.STATE_DIRECTORY ? process.env.STATE_DIRECTORY.split(':')[0] : null;
+const shrinker = createShrinker(process.env.UNIVERSE_GATEWAY_SHARP || null, { log: (line) => console.error(line) });
+/** Every artwork this gateway has read, on disk, in the sizes pages ask for (see media-cache.mjs). */
+export const mediaCache = createMediaCache({ dir: STATE_DIR ? join(STATE_DIR, 'media') : null, shrinker });
+
 // systemd's StateDirectory gives the gateway a writable folder; without one
 // the art list simply starts cold. The hidden list lets an operator pull art
 // from every wall (one inscription id or content sha256 per line).
 export const art = createArtService({
   backend: BACKEND,
   hiddenFile: process.env.UNIVERSE_ART_HIDDEN_FILE || '/etc/universe-explorer/art-hidden.txt',
-  snapshotFile: process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'art-recent.json') : null,
+  snapshotFile: STATE_DIR ? join(STATE_DIR, 'art-recent.json') : null,
+  media: mediaCache,
 });
+
+/** One artwork from the hub. Three tries: a cold hub answers a burst with 503 for a moment. */
+async function readHubMedia(route) {
+  let last = null;
+  for (const wait of [0, 700, 2000]) {
+    if (wait) await new Promise((done) => setTimeout(done, wait));
+    try {
+      const upstream = await fetch(new URL(route.path, route.upstream), {
+        headers: { accept: '*/*', 'user-agent': 'universe-explorer-gateway' },
+        redirect: 'manual',
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      });
+      if (upstream.status === 200) {
+        return { type: upstream.headers.get('content-type') || 'application/octet-stream', body: Buffer.from(await upstream.arrayBuffer()) };
+      }
+      await upstream.body?.cancel();
+      last = Object.assign(new Error(`upstream ${upstream.status}`), { status: upstream.status === 410 ? 404 : upstream.status });
+      if (last.status === 404) break;
+    } catch (error) {
+      last = error;
+    }
+  }
+  throw last;
+}
+
+const HUB_INSCRIPTION = /^\/ordinals\/content\/(([0-9a-f]{64})i(\d{1,5}))$/;
+
+/** Hub artwork through the cache. Inscriptions come from our own node first, with the hub as backup. */
+export function hubMedia(route, { width = null, background = false } = {}) {
+  const inscription = HUB_INSCRIPTION.exec(route.path);
+  if (!inscription) {
+    return mediaCache.get(`hub:${route.upstream.host}${route.path}`, () => readHubMedia(route), { width, background });
+  }
+  const [, id, txid, index] = inscription;
+  return art.visibleContent(id, {
+    width,
+    background,
+    load: () => firstOf([() => art.inscriptionContent(txid, Number(index)), () => readHubMedia(route)]),
+  });
+}
+
+async function serveHubMedia(request, response, route) {
+  try {
+    const found = await hubMedia(route, { width: requestedWidth(request.url) });
+    if (response.headersSent || response.destroyed) return;
+    // Named by content or by revision, so a copy never goes out of date. Site logos may be replaced.
+    const permanent = route.upstream === HUB;
+    response.writeHead(200, {
+      ...hubResponseHeaders({ 'content-type': found.type, 'content-length': String(found.body.length) }, 'media', 200),
+      ...(permanent ? { 'cache-control': 'public, max-age=31536000, immutable' } : {}),
+      'cross-origin-resource-policy': 'same-origin',
+    });
+    response.end(request.method === 'HEAD' ? undefined : found.body);
+  } catch (error) {
+    if (response.headersSent || response.destroyed) return;
+    const status = error?.status === 404 || error?.status === 451 ? error.status : 502;
+    response.writeHead(status, {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': status === 404 ? 'public, max-age=600' : 'no-store',
+    });
+    response.end(JSON.stringify({ error: status === 404 ? 'not-found' : status === 451 ? 'hidden' : 'upstream-unavailable' }));
+  }
+}
+
+const MEDIA_IN_DATA = /(\/collection-media\/assets\/[0-9a-f]{64}\/[a-z]{1,20}(?:\?rev=[0-9a-f]{64})?)|"(?:inscriptionId|inscription_id)":"([0-9a-f]{64}i\d{1,5})"|"etchingTxid":"([0-9a-f]{64})"/g;
+const MEDIA_WARM_PER_ANSWER = 64;
+const mediaWarmed = new Map();
+
+/** The artwork a hub answer refers to, so it can be read before a visitor scrolls to it. */
+export function mediaPathsIn(text, limit = MEDIA_WARM_PER_ANSWER) {
+  const paths = new Set();
+  for (const [, asset, inscription, etching] of text.matchAll(MEDIA_IN_DATA)) {
+    if (etching && /^0+$/.test(etching)) continue;
+    paths.add(asset || `/ordinals/content/${inscription || `${etching}i0`}`);
+    if (paths.size >= limit) break;
+  }
+  return [...paths];
+}
+
+/** Reads artwork for every hub answer that changed since the last pass, a few files at a time. */
+export async function warmHubMedia(perPass = 160) {
+  const wanted = [];
+  for (const [key, hit] of hubCache) {
+    if (mediaWarmed.get(key) === hit.body || wanted.length >= perPass) continue;
+    mediaWarmed.set(key, hit.body);
+    // The catalog names every collection's cover; a page of items shows the first few dozen.
+    wanted.push(...mediaPathsIn(hit.body.toString('utf8'), key === HUB_CATALOG_PATH ? 400 : MEDIA_WARM_PER_ANSWER));
+  }
+  for (const key of mediaWarmed.keys()) if (!hubCache.has(key)) mediaWarmed.delete(key);
+  await Promise.allSettled(wanted.map((path) => hubMedia({ upstream: HUB, path }, { width: 480, background: true })));
+  return wanted.length;
+}
 
 /**
  * Zcash and Dogecoin showcases (see chain-showcase.mjs). Dogecoin art is read
@@ -913,8 +1012,9 @@ export const showcase = createShowcaseService({
   dogeRpc: DOGE_RPC_AUTH
     ? createDogeRpc({ url: process.env.UNIVERSE_GATEWAY_DOGE_RPC || 'http://127.0.0.1:22566/', auth: DOGE_RPC_AUTH })
     : null,
-  stateDir: process.env.STATE_DIRECTORY ? process.env.STATE_DIRECTORY.split(':')[0] : null,
+  stateDir: STATE_DIR,
   isHidden: (id) => showcaseHidden.has(String(id).toLowerCase()),
+  resize: (id, found, width) => mediaCache.get(`show:${id}`, async () => found, { width }),
 });
 
 function warmNewestBlock() {
@@ -1686,6 +1786,10 @@ const server = http.createServer((request, response) => {
       response.end(JSON.stringify(route.body || { error: 'not-found' }));
       return;
     }
+    if (route.hub === 'media') {
+      serveHubMedia(request, response, route);
+      return;
+    }
     if (route.hub === 'data') {
       serveHubData(request, response, route).catch(() => {
         if (!response.headersSent) {
@@ -1979,6 +2083,8 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, drain);
   // Opt out with UNIVERSE_GATEWAY_WARM_TIP=0, e.g. in tests that count upstream calls.
   if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
+  setTimeout(() => mediaCache.trim(), 10 * 60_000).unref();
+  setInterval(() => mediaCache.trim(), 12 * 3600_000).unref();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_SHOWCASE !== '0') showcase.warm();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);

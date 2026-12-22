@@ -26,6 +26,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import net from 'node:net';
+import { requestedWidth } from './media-cache.mjs';
 
 const SHOWCASE_PATH = /^\/api\/v1\/showcase\/(?:(zcash|dogecoin)|media\/([0-9a-f]{24}))$/;
 const SUMMARY_TTL_MS = 10 * 60_000;
@@ -408,6 +409,8 @@ export function createShowcaseService({
   fetchImpl = fetch,
   now = Date.now,
   isHidden = () => false,
+  /** (id, { type, body }, width) => a smaller copy, when the gateway can make one. */
+  resize = null,
 } = {}) {
   const zcashBase = zcashIndexer.endsWith('/') ? zcashIndexer : `${zcashIndexer}/`;
   const mediaDir = stateDir ? join(stateDir, 'showcase-media') : null;
@@ -833,7 +836,9 @@ export function createShowcaseService({
       if (route.kind === 'media') {
         const source = sources.get(route.id);
         const hiddenId = source && /^(doge|zcash):/.test(source) ? source.split(':')[1] : null;
-        const found = hiddenId && isHidden(hiddenId) ? null : await mediaFor(route.id);
+        let found = hiddenId && isHidden(hiddenId) ? null : await mediaFor(route.id);
+        const width = requestedWidth(request.url);
+        if (found && resize && width) found = await resize(route.id, found, width).catch(() => found);
         if (response.headersSent || response.destroyed) return;
         if (!found) {
           response.writeHead(404, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' });
