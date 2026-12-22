@@ -337,7 +337,7 @@ export class UtxoGraphComponent implements OnChanges, OnDestroy {
           const utxo = params.data[1] as Utxo;
           const valueStr = renderSats(utxo.value, this.stateService.network);
           return `
-          <b style="color: white;">${utxo.txid.slice(0, 6)}...${utxo.txid.slice(-6)}:${utxo.vout}</b>
+          <b style="color: var(--u-text-primary);">${utxo.txid.slice(0, 6)}...${utxo.txid.slice(-6)}:${utxo.vout}</b>
           <br>
           ${valueStr}
           <br>

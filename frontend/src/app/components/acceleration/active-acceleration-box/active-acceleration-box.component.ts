@@ -89,7 +89,7 @@ export class ActiveAccelerationBox implements OnChanges {
       data.push(getDataItem(
         pool.lastEstimatedHashrate,
         color,
-        `<b style="color: white">${pool.name} (${poolShare}%)</b>`,
+        `<b style="color: var(--u-text-primary)">${pool.name} (${poolShare}%)</b>`,
         true,
       ) as PieSeriesOption);
     });

@@ -133,7 +133,7 @@ export class AccelerationFeesGraphComponent implements OnInit, OnChanges, OnDest
     if (data.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`No accelerated transaction for this timeframe`,
@@ -171,7 +171,7 @@ export class AccelerationFeesGraphComponent implements OnInit, OnChanges, OnDest
         },
         borderColor: chartChrome().markBorder,
         formatter: (ticks) => {
-          let tooltip = `<b style="color: white; margin-left: 2px">${formatterXAxis(this.locale, this.timespan, parseInt(ticks[0].axisValue, 10))}</b><br>`;
+          let tooltip = `<b style="color: var(--u-text-primary); margin-left: 2px">${formatterXAxis(this.locale, this.timespan, parseInt(ticks[0].axisValue, 10))}</b><br>`;
 
           for (const tick of ticks) {
             if (tick.seriesName === 'Total bid boost') {

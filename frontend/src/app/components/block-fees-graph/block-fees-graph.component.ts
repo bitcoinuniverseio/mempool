@@ -125,7 +125,7 @@ export class BlockFeesGraphComponent implements OnInit {
     if (data.blockFees.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`:@@23555386d8af1ff73f297e89dd4af3f4689fb9dd:Indexing blocks`,
@@ -142,7 +142,7 @@ export class BlockFeesGraphComponent implements OnInit {
       ],
       animation: false,
       grid: {
-        top: 30,
+        top: 40,
         bottom: 80,
         right: this.right,
         left: this.left,
@@ -165,7 +165,7 @@ export class BlockFeesGraphComponent implements OnInit {
           if (data.length <= 0) {
             return '';
           }
-          let tooltip = `<b style="color: white; margin-left: 2px">
+          let tooltip = `<b style="color: var(--u-text-primary); margin-left: 2px">
             ${formatterXAxis(this.locale, this.timespan, parseInt(data[0].axisValue, 10))}</b><br>`;
 
           for (const tick of data) {
@@ -188,7 +188,8 @@ export class BlockFeesGraphComponent implements OnInit {
           hideOverlap: true,
         }
       },
-      legend: data.blockFees.length === 0 ? undefined : {
+      // One line needs no legend: the title already names it.
+      legend: data.blockFees.length === 0 || !data.blockFeesFiat?.length ? undefined : {
         data: [
           {
             name: 'Fees BTC',

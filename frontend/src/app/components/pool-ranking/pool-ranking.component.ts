@@ -201,11 +201,11 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
               let hashrate = pool.lastEstimatedHashrate;
               if ('3d' === this.miningWindowPreference) { hashrate = pool.lastEstimatedHashrate3d; }
               if ('1w' === this.miningWindowPreference) { hashrate = pool.lastEstimatedHashrate1w; }
-              return `<b style="color: white">${pool.name} (${pool.share}%)</b><br>` +
+              return `<b style="color: var(--u-text-primary)">${pool.name} (${pool.share}%)</b><br>` +
                 hashrate.toFixed(2) + ' ' + miningStats.miningUnits.hashrateUnit +
                 `<br>` + $localize`${ i }:INTERPOLATION: blocks`;
             } else {
-              return `<b style="color: white">${pool.name} (${pool.share}%)</b><br>` +
+              return `<b style="color: var(--u-text-primary)">${pool.name} (${pool.share}%)</b><br>` +
                 $localize`${ i }:INTERPOLATION: blocks`;
             }
           }
@@ -240,9 +240,9 @@ export class PoolRankingComponent implements OnInit, OnDestroy {
         formatter: () => {
           const i = totalBlockOther.toString();
           if (['24h', '3d', '1w'].includes(this.miningWindowPreference)) {
-            return `<b style="color: white">` + $localize`Other (${percentage})` + `</b><br>` + totalEstimatedHashrateOther.toFixed(2) + ' ' + miningStats.miningUnits.hashrateUnit + `<br>` + $localize`${ i }:INTERPOLATION: blocks`;
+            return `<b style="color: var(--u-text-primary)">` + $localize`Other (${percentage})` + `</b><br>` + totalEstimatedHashrateOther.toFixed(2) + ' ' + miningStats.miningUnits.hashrateUnit + `<br>` + $localize`${ i }:INTERPOLATION: blocks`;
           } else {
-            return `<b style="color: white">` + $localize`Other (${percentage})` + `</b><br>` + $localize`${ i }:INTERPOLATION: blocks`;
+            return `<b style="color: var(--u-text-primary)">` + $localize`Other (${percentage})` + `</b><br>` + $localize`${ i }:INTERPOLATION: blocks`;
           }
         }
       },

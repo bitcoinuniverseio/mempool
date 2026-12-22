@@ -3,6 +3,7 @@ const LOGO_FILES: Record<string, string> = {
   antpool: 'antpool',
   emcd: 'emcdpool',
   f2pool: 'f2pool',
+  foundry: 'foundryusa',
   luxor: 'luxor',
   'mining-dutch': 'miningdutch',
   nicehash: 'nicehash',

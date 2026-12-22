@@ -23,6 +23,8 @@
   // and use !important, so changing the inherited body colour is insufficient.
   .text-body { color: var(--u-text-primary) !important; }
   .text-muted { color: var(--u-text-muted) !important; }
+  // Upstream spinners are white, which on the light page is no spinner at all.
+  .spinner-border.text-light { color: var(--u-brand) !important; }
   .text-secondary { color: var(--u-text-secondary) !important; }
   .text-primary { color: var(--u-brand) !important; }
   .text-success { color: var(--u-state-proven) !important; }

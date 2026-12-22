@@ -102,7 +102,7 @@ export class NodesPerCountryChartComponent implements OnInit {
           borderColor: chartChrome().markBorder,
           formatter: () => {
             const nodeCount = country.count.toString();
-            return `<b style="color: white">${country.name.en} (${country.share}%)</b><br>` +
+            return `<b style="color: var(--u-text-primary)">${country.name.en} (${country.share}%)</b><br>` +
               $localize`${nodeCount} nodes` + `<br>` +
               $localize`${this.amountShortenerPipe.transform(country.capacity / 100000000, 2)} BTC capacity`
             ;
@@ -115,7 +115,7 @@ export class NodesPerCountryChartComponent implements OnInit {
     // 'Other'
     data.push({
       itemStyle: {
-        color: 'grey',
+        color: chartChrome().label,
       },
       value: totalShareOther,
       name: $localize`Other (${totalShareOther.toFixed(2) + '%'})`,
@@ -135,7 +135,7 @@ export class NodesPerCountryChartComponent implements OnInit {
         borderColor: chartChrome().markBorder,
         formatter: () => {
           const nodeCount = totalNodeOther.toString();
-          return `<b style="color: white">` + $localize`Other (${totalShareOther.toFixed(2) + '%'})` + `</b><br>` +
+          return `<b style="color: var(--u-text-primary)">` + $localize`Other (${totalShareOther.toFixed(2) + '%'})` + `</b><br>` +
             $localize`${nodeCount} nodes`;
         },
       },

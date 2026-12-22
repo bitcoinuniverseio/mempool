@@ -152,7 +152,7 @@ export class ChainMiningComponent implements OnInit {
   }
 
   rewardFormatted(block: ChainBlockSummary): ExactNumber | null {
-    return formatAtomicAmount(block.rewardAtomic, this.profile.precision);
+    return shortAmount(block.rewardAtomic, this.profile.precision);
   }
 
   trackByHash(_index: number, block: ChainBlockSummary): string {

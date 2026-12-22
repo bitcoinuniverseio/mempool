@@ -60,7 +60,7 @@
           </span>
           <span class="block-count">
             <strong [attr.title]="txCountFormatted(block)?.exact">{{ txCountFormatted(block)?.display ?? '–' }}</strong>
-            <span class="secondary" i18n="universe.mining.col-txs">transactions</span>
+            <span class="secondary"><ng-container *ngIf="block.txCountAtomic === '1'; else manyTxs" i18n="universe.mining.col-tx">transaction</ng-container><ng-template #manyTxs i18n="universe.mining.col-txs">transactions</ng-template></span>
           </span>
           <span class="block-reward">
             <strong [attr.title]="rewardFormatted(block)?.exact">{{ rewardFormatted(block)?.display ?? '–' }} <small *ngIf="rewardFormatted(block)">{{ profile.ticker }}</small></strong>

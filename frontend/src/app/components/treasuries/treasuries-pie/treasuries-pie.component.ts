@@ -165,7 +165,7 @@ export class TreasuriesPieComponent implements OnChanges {
           },
           borderColor: chartChrome().markBorder,
           formatter: () => {
-            return `<b style="color: white">${entry.label} (${entry.share.toFixed(2)}%)</b><br>
+            return `<b style="color: var(--u-text-primary)">${entry.label} (${entry.share.toFixed(2)}%)</b><br>
             ${formatNumber(entry.balance / 100_000_000, this.locale, '1.3-3')} BTC<br>`;
           }
         },
@@ -197,7 +197,7 @@ export class TreasuriesPieComponent implements OnChanges {
           },
           borderColor: chartChrome().markBorder,
           formatter: () => {
-            return `<b style="color: white">${otherEntry.label} (${otherEntry.share.toFixed(2)}%)</b><br>
+            return `<b style="color: var(--u-text-primary)">${otherEntry.label} (${otherEntry.share.toFixed(2)}%)</b><br>
             ${formatNumber(otherEntry.balance / 100_000_000, this.locale, '1.3-3')} BTC<br>`;
           }
         },
