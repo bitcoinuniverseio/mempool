@@ -520,7 +520,7 @@ function refreshHubData(route, now = Date.now) {
   if (!pending) {
     pending = fetchHubData(route, now)
       .then((entry) => {
-        if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX) {
+        if (entry.status === 200 && entry.body.length <= HUB_BODY_MAX && (!route.keep || route.keep(entry))) {
           hubCache.delete(key);
           hubCache.set(key, entry);
           hubChanges++;
@@ -536,8 +536,9 @@ function refreshHubData(route, now = Date.now) {
 
 /** Remembers a read so the warm loop keeps it fresh for a while. */
 function wantHubData(route, now) {
-  // The backend's own cached reads build snapshots; they are not kept warm.
-  if (route.upstream === BACKEND) return;
+  // The backend's own cached reads build snapshots, and a single record is
+  // read when someone asks for it; neither is kept warm.
+  if (route.upstream === BACKEND || route.warm === false) return;
   hubWanted.delete(route.path);
   hubWanted.set(route.path, { route, askedAt: now() });
   while (hubWanted.size > HUB_WARM_MAX) hubWanted.delete(hubWanted.keys().next().value);
@@ -744,7 +745,7 @@ export async function serveHubData(request, response, route, now = Date.now) {
     'data',
     entry.status,
   );
-  if (route.cacheControl && entry.status === 200) headers['cache-control'] = route.cacheControl;
+  if (route.cacheControl && entry.status === 200 && (!route.keep || route.keep(entry))) headers['cache-control'] = route.cacheControl;
   headers['x-hub-cache'] = state;
   response.writeHead(entry.status, headers);
   response.end(request.method === 'HEAD' ? undefined : entry.body);
@@ -796,6 +797,31 @@ export function chainPoolsRouteFor(pathname, search, method, upstream) {
     freshMs: 10 * 60_000,
     staleMs: 24 * 60 * 60_000,
     cacheControl: 'public, max-age=60',
+  };
+}
+
+/*
+ * One inscription or one rune. The index reads these from a slow disk while
+ * it catches up, so an answer can take ten seconds and outlive the visitor.
+ * The shared read finishes and is kept: the next visitor sees it at once, and
+ * a copy older than a minute is replaced in the background.
+ */
+const ORD_RECORD_PATH = /^\/api\/v1\/universe\/(?:inscriptions\/[0-9a-f]{64}i\d{1,7}|runes\/[A-Z\u2022.%0-9]{1,120})$/;
+
+/** The cached route for one inscription or rune, or null when the request is not one. */
+export function ordRecordRouteFor(pathname, search, method, upstream) {
+  if ((method !== 'GET' && method !== 'HEAD') || !ORD_RECORD_PATH.test(pathname)) return null;
+  if (search && search !== '?chain=bitcoin&network=mainnet') return null;
+  return {
+    upstream,
+    path: `${pathname}?chain=bitcoin&network=mainnet`,
+    hub: 'data',
+    warm: false,
+    // "Not found yet" and "busy" are answers for one visitor, not for six hours.
+    keep: (entry) => entry.body.includes('"status":"ok"'),
+    freshMs: 60_000,
+    staleMs: 6 * 60 * 60_000,
+    cacheControl: 'public, max-age=30',
   };
 }
 
@@ -1836,7 +1862,8 @@ const server = http.createServer((request, response) => {
     const cachedRoute = route.upstream === BACKEND
       ? backendCachedRouteFor(pathname, search, request.method)
       : route.dynamicOverlay
-        ? chainPoolsRouteFor(pathname, search, request.method, route.upstream)
+        ? chainPoolsRouteFor(pathname, search, request.method, route.upstream) ||
+          ordRecordRouteFor(pathname, search, request.method, route.upstream)
         : null;
     if (cachedRoute) {
       serveHubData(request, response, cachedRoute).catch(() => {

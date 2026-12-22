@@ -12,24 +12,13 @@
   </header>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <section class="panel">
-      <h2>Find rounds</h2>
-      <label for="ark-round-after">From (Unix time)</label>
-      <input id="ark-round-after" class="form-control" [(ngModel)]="afterSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
-      <label for="ark-round-before">To (Unix time, blank for now)</label>
-      <input id="ark-round-before" class="form-control" [(ngModel)]="beforeSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
-      <label for="ark-round-limit">How many (1 to 100)</label>
-      <input id="ark-round-limit" class="form-control" [(ngModel)]="windowLimit" [ngModelOptions]="{standalone:true}" type="number" min="1" max="100">
-      <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'">Show rounds</button>
-      <button class="btn btn-outline-secondary mt-2 ms-2" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry</button>
-      <p *ngIf="windowError" role="alert">{{ windowError }}</p>
-    </section>
     <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
       <p>Loading Ark…</p>
     </div>
 
     <div *ngIf="vm.kind === 'error'" class="panel">
-      <p class="text-muted" role="status" [attr.title]="vm.message">Ark data is not available right now.</p>
+      <p class="text-muted" role="status" [attr.title]="vm.message">Not available right now.</p>
+      <button type="button" class="btn btn-outline-secondary" (click)="retry()">Try again</button>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready'">
@@ -108,5 +97,17 @@
       </ng-container>
       <app-ark-native-proof [operators]="vm.operators || []"></app-ark-native-proof>
     </ng-container>
+    <details class="panel" *ngIf="vm.kind === 'ready' || windowError" [open]="!!windowError">
+      <summary>Find older rounds</summary>
+      <label for="ark-round-after">From (Unix time)</label>
+      <input id="ark-round-after" class="form-control" [(ngModel)]="afterSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
+      <label for="ark-round-before">To (Unix time, blank for now)</label>
+      <input id="ark-round-before" class="form-control" [(ngModel)]="beforeSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
+      <label for="ark-round-limit">How many (1 to 100)</label>
+      <input id="ark-round-limit" class="form-control" [(ngModel)]="windowLimit" [ngModelOptions]="{standalone:true}" type="number" min="1" max="100">
+      <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'">Show rounds</button>
+      <button class="btn btn-outline-secondary mt-2 ms-2" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry</button>
+      <p *ngIf="windowError" role="alert">{{ windowError }}</p>
+    </details>
   </ng-container>
 </div>

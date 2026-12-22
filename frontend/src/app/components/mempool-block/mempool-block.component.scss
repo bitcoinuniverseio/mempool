@@ -123,6 +123,11 @@ h1 {
 
 .tx-list-table {
   font-variant-numeric: tabular-nums;
+  td { white-space: nowrap; }
+  @media (max-width: 575.98px) {
+    .wide-only { display: none; }
+    th, td { padding-left: 8px; padding-right: 8px; }
+  }
   .txid-cell {
     font-family: monospace;
   }

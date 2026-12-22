@@ -137,6 +137,7 @@
     </div>
 
 
+    <p class="empty" *ngIf="s.privacy" i18n="universe.block-assets.private">Private payments stay private, so they are not listed.</p>
     <p class="empty" *ngIf="s.completeness === 'partial'" [attr.title]="unchecked(s)" i18n="universe.block-assets.partial">There may be more we could not check.</p>
   </ng-container>
 </section>

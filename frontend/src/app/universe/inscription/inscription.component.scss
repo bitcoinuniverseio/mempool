@@ -195,9 +195,7 @@
   padding: 14px 18px;
 
   .dot { animation: pulse 1.6s ease-in-out infinite; background: #f7931a; border-radius: 50%; flex: none; height: 10px; width: 10px; }
-  > div { flex: 1 1 220px; min-width: 0; }
-  b { color: var(--u-text-primary); }
-  p { color: var(--u-text-secondary); margin: 2px 0 0; }
+  p { color: var(--u-text-primary); flex: 1 1 200px; font-weight: 600; margin: 0; min-width: 0; }
 }
 
 .owner-card {

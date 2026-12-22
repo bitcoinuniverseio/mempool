@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import 'zone.js';
+import { ChangeDetectorRef } from '@angular/core';
+import { HubArtComponent } from '@app/universe/hub/hub-art.component';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { firstValueFrom, of } from 'rxjs';
 import { AddressAssetsComponent } from './address-assets.component';
@@ -508,6 +510,7 @@ describe('address holdings rendered panel', () => {
       configurable: true,
       value: () => [{ type: UniverseApiService }],
     });
+    Object.defineProperty(HubArtComponent, 'ctorParameters', { configurable: true, value: () => [{ type: ChangeDetectorRef }] });
     await resolveTemplates(import.meta.url);
     TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
   });
@@ -550,108 +553,62 @@ describe('address holdings rendered panel', () => {
   ];
   const ONE_UTXO = [{ txid: 'a'.repeat(64), vout: 0 }];
 
-  it('labels the quantity Held and never implies a whole wallet', () => {
-    const view = render(HOLDING, ONE_UTXO);
-    const text = view.nativeElement.textContent as string;
-    expect(text).toContain('Held');
-    expect(text).toContain('Positions');
+  it('shows a name, a protocol and an amount, and never implies a wallet value', () => {
+    const text = render(HOLDING, ONE_UTXO).nativeElement.textContent as string;
+    expect(text).toContain('Tokens and art');
+    expect(text).toContain('Uncommon Goods');
+    expect(text).toContain('Runes');
     expect(text).toContain('12.34');
-    // Not a wallet valuation and not a fiat total.
-    expect(text).not.toContain('Received');
     expect(text).not.toContain('Balance');
     expect(text).not.toContain('$');
   });
 
-  it('keeps a real table with a row header', () => {
-    const element = render(HOLDING, ONE_UTXO).nativeElement as HTMLElement;
-    expect(element.querySelector('table.summary-table')).not.toBeNull();
-    const rowHeader = element.querySelector('tbody th[scope="row"]');
-    expect(rowHeader).not.toBeNull();
-    expect(rowHeader?.querySelector('.asset-identity-box')).not.toBeNull();
-  });
-
-  it('states the checked and total scope with a denominator', () => {
-    const view = render(HOLDING, [...ONE_UTXO, { txid: 'b'.repeat(64), vout: 1 }]);
-    expect(view.nativeElement.textContent).toContain('Checked 1 of 2 unspent outputs');
-  });
-
-  it('moves every outpoint link into the row details, network-correct', () => {
+  it('keeps the id, exact amount and coins one tap away, network-correct', () => {
     const view = render(HOLDING, ONE_UTXO);
     const element = view.nativeElement as HTMLElement;
-    // Not above everything else by default: the panel is not a wall of links.
     expect(element.querySelector('.outpoint-list')).toBeNull();
-    (element.querySelector('button.asset-disclose') as HTMLButtonElement).click();
+    const button = element.querySelector('button.holding-toggle') as HTMLButtonElement;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('aria-controls')).toBeTruthy();
+    expect(button.getAttribute('aria-label')).toContain('Uncommon Goods');
+    button.click();
     view.detectChanges();
+    expect(element.querySelector('.holding-details')?.textContent).toContain('UNCOMMON.GOODS');
+    expect(element.querySelector('.holding-details')?.textContent).toContain('12.34');
     const links = element.querySelectorAll('.outpoint-list a');
     expect(links).toHaveLength(1);
-    // The defect this closes: a bare /outpoint route resolves against the root
-    // network, so on signet the link pointed at the mainnet outpoint.
+    // A bare /outpoint route would resolve against the root network.
     expect(links[0].getAttribute('href')).toBe(`/signet/outpoint/${'a'.repeat(64)}/0`);
-  });
-
-  it('shows the full id and the exact amount only in the details', () => {
-    const view = render(HOLDING, ONE_UTXO);
-    const element = view.nativeElement as HTMLElement;
-    (element.querySelector('button.asset-disclose') as HTMLButtonElement).click();
-    view.detectChanges();
-    const details = element.querySelector('.asset-details-row');
-    expect(details?.textContent).toContain('UNCOMMON.GOODS');
-    expect(details?.textContent).toContain('bitcoin / signet / runes');
-    expect(details?.textContent).toContain('strict'.slice(0, 0) + '12.34');
-  });
-
-  it('names the disclosure and says what it controls', () => {
-    const element = render(HOLDING, ONE_UTXO).nativeElement as HTMLElement;
-    const button = element.querySelector('button.asset-disclose');
-    expect(button?.getAttribute('aria-expanded')).toBe('false');
-    expect(button?.getAttribute('aria-controls')).toBeTruthy();
-    expect(button?.getAttribute('aria-label')).toContain('Uncommon Goods');
+    expect(element.querySelector('a.holding-main')?.getAttribute('href')).toBe('/signet/rune/UNCOMMONGOODS');
   });
 
   it('says smallest units rather than scaling an unknown divisibility', () => {
     const view = render(
-      [
-        scoped({
-          positions: [
-            positionAt(OUT_A, { protocolId: 'runes', assetId: 'A', assetKind: 'fungible', displayName: 'A' }, '1234'),
-          ] as never,
-        }),
-      ],
+      [scoped({ positions: [positionAt(OUT_A, { protocolId: 'runes', assetId: 'A', assetKind: 'fungible', displayName: 'A' }, '1234')] as never })],
       ONE_UTXO,
     );
     expect(view.nativeElement.textContent).toContain('smallest units');
   });
 
-  it('says Not published rather than hiding an unknown amount', () => {
+  it('shows no amount rather than inventing one', () => {
     const view = render(
-      [
-        scoped({
-          positions: [
-            positionAt(OUT_A, { protocolId: 'runes', assetId: 'A', assetKind: 'fungible', displayName: 'A' }),
-          ] as never,
-        }),
-      ],
+      [scoped({ positions: [positionAt(OUT_A, { protocolId: 'runes', assetId: 'A', assetKind: 'fungible', displayName: 'A' })] as never })],
       ONE_UTXO,
     );
-    expect(view.nativeElement.textContent).toContain('Not published');
+    expect(view.nativeElement.querySelector('.holding')).not.toBeNull();
+    expect(view.nativeElement.querySelector('.holding-amount')).toBeNull();
   });
 
-  it('words a proven empty address differently from a partial one', () => {
-    const proven = render([scoped()], ONE_UTXO);
-    expect(proven.nativeElement.textContent).toContain('Every unspent output this address holds was checked');
-    expect(proven.nativeElement.querySelector('.summary-count')?.textContent).toContain('None held');
-
+  it('shows nothing for an address without assets, checked or not', () => {
+    expect((render([scoped()], ONE_UTXO).nativeElement.textContent as string).trim()).toBe('');
     TestBed.resetTestingModule();
     const partial = render([scoped({ status: 'unavailable' as never })], ONE_UTXO);
-    const text = partial.nativeElement.textContent as string;
-    expect(text).toContain('not every output could be checked');
-    expect(text).toContain('not proof');
-    expect(partial.nativeElement.querySelector('.summary-count')?.textContent).toContain('Not verified');
-    expect(partial.nativeElement.querySelector('.summary-count')?.textContent).not.toContain('None held');
+    expect((partial.nativeElement.textContent as string).trim()).toBe('');
   });
 
-  it('offers a retry while the scope is partial', () => {
-    const view = render([scoped({ status: 'unavailable' as never })], ONE_UTXO);
-    expect(view.nativeElement.querySelector('.summary-coverage .summary-retry')).not.toBeNull();
+  it('says there may be more, with a way to check, when some coins were not read', () => {
+    const element = render(HOLDING, [...ONE_UTXO, { txid: 'b'.repeat(64), vout: 1 }]).nativeElement as HTMLElement;
+    expect(element.querySelector('.more-note')?.textContent).toContain('There may be more');
+    expect(element.querySelector('.more-note button')).not.toBeNull();
   });
 });
