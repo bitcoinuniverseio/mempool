@@ -5,6 +5,11 @@
  * up again, so a one second node hiccup became a long address outage. The guard
  * holds the request and retries it instead. Credentials pass through untouched
  * and are never logged.
+ *
+ * It also remembers confirmed transactions, which never change. In light mode
+ * electrs reads every transaction on an address page from the node, then every
+ * transaction that funded it, one after another. The funding ones are fetched
+ * ahead, side by side, as soon as the first arrives.
  */
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
@@ -26,6 +31,83 @@ const readBody = async (stream, limit = Infinity) => {
   }
   return Buffer.concat(chunks);
 };
+
+/** `getrawtransaction [txid, false, blockhash]`, the read of a confirmed transaction. */
+export function confirmedRead(body) {
+  if (body.length > 512 || !body.includes('"getrawtransaction"')) {
+    return null;
+  }
+  try {
+    const { method, params, id } = JSON.parse(body.toString('utf8'));
+    const [txid, verbose, blockHash] = Array.isArray(params) ? params : [];
+    const hash = /^[0-9a-f]{64}$/;
+    return method === 'getrawtransaction' && !verbose && hash.test(txid) && hash.test(blockHash) ? { txid, id } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The ids of the transactions a raw transaction spends from, or none where it cannot be read. */
+export function fundingTxids(hex, limit = 60) {
+  const raw = Buffer.from(hex, 'hex');
+  let at = 4;
+  const compact = () => {
+    const first = raw.readUInt8(at++);
+    if (first < 0xfd) { return first; }
+    const size = first === 0xfd ? 2 : 4;
+    if (first === 0xff) { throw new RangeError('count too large'); }
+    at += size;
+    return raw.readUIntLE(at - size, size);
+  };
+  try {
+    if (raw[4] === 0 && raw[5] === 1) { at = 6; }
+    const count = compact();
+    const txids = new Set();
+    for (let i = 0; i < count && txids.size < limit; i++) {
+      const txid = Buffer.from(raw.subarray(at, at + 32)).reverse().toString('hex');
+      at += 36;
+      const script = compact();
+      at += script + 4;
+      if (at > raw.length) { return []; }
+      if (!/^0{64}$/.test(txid)) { txids.add(txid); }
+    }
+    return [...txids];
+  } catch {
+    return [];
+  }
+}
+
+/** Raw transactions by id, the oldest dropped first once the size limit is met. */
+class TransactionCache {
+  #entries = new Map();
+  #bytes = 0;
+
+  constructor(maxBytes) {
+    this.maxBytes = maxBytes;
+  }
+
+  get(txid) {
+    const hex = this.#entries.get(txid);
+    if (hex !== undefined) {
+      this.#entries.delete(txid);
+      this.#entries.set(txid, hex);
+    }
+    return hex;
+  }
+
+  set(txid, hex) {
+    if (this.#entries.has(txid) || hex.length > this.maxBytes / 100) {
+      return;
+    }
+    this.#entries.set(txid, hex);
+    this.#bytes += hex.length;
+    for (const [oldest, value] of this.#entries) {
+      if (this.#bytes <= this.maxBytes) { break; }
+      this.#entries.delete(oldest);
+      this.#bytes -= value.length;
+    }
+  }
+}
 
 /** One upstream attempt. `sent` tells whether the node may have seen it. */
 const attempt = (upstream, agent, request, body, timeoutMs) => new Promise((resolve, reject) => {
@@ -72,10 +154,60 @@ export const createElectrsRpcGuard = ({
   firstDelayMs = 250,
   maxDelayMs = 5_000,
   maxSockets = 32,
+  cacheBytes = 384 * 1024 * 1024,
+  prefetchLimit = 6,
   log = () => undefined,
 }) => {
   const upstream = new URL(upstreamUrl);
   const agent = new http.Agent({ keepAlive: true, maxSockets });
+  const cache = new TransactionCache(cacheBytes);
+  const inFlight = new Map();
+  const queue = [];
+  let prefetching = 0;
+
+  const rawResult = ({ status, payload }) => {
+    if (status !== 200) { return null; }
+    try {
+      const { result, error } = JSON.parse(payload.toString('utf8'));
+      return !error && typeof result === 'string' && /^(?:[0-9a-f]{2})+$/.test(result) ? result : null;
+    } catch {
+      return null;
+    }
+  };
+
+  /** Fetches queued funding transactions. A failure is left for electrs to ask for itself. */
+  const pump = () => {
+    while (prefetching < prefetchLimit && queue.length) {
+      const { txid, headers } = queue.shift();
+      const entry = inFlight.get(txid);
+      if (!entry) { continue; }
+      entry.started = true;
+      const body = Buffer.from(JSON.stringify({ method: 'getrawtransaction', params: [txid, false], id: 0 }));
+      prefetching++;
+      attempt(upstream, agent, { method: 'POST', url: '/', headers }, body, 20_000)
+        .then(rawResult, () => null)
+        .then((hex) => {
+          if (hex) { cache.set(txid, hex); }
+          prefetching--;
+          entry.done(hex);
+          inFlight.delete(txid);
+          pump();
+        });
+    }
+  };
+
+  const prefetchFunding = (hex, headers) => {
+    for (const txid of fundingTxids(hex)) {
+      if (queue.length >= 600) { return; }
+      if (inFlight.has(txid) || cache.get(txid) !== undefined) { continue; }
+      let done;
+      const promise = new Promise((resolve) => { done = resolve; });
+      inFlight.set(txid, { promise, done, started: false });
+      queue.push({ txid, headers: { authorization: headers.authorization } });
+    }
+    pump();
+  };
+
   // electrs writes its own minimal HTTP: bare line feeds and no Host header.
   // The guard listens on loopback only, so accepting that is safe.
   const server = http.createServer({ insecureHTTPParser: true, requireHostHeader: false }, async (request, response) => {
@@ -95,6 +227,19 @@ export const createElectrsRpcGuard = ({
       answer(413, 'text/plain', Buffer.from('request too large'));
       return;
     }
+    const confirmed = confirmedRead(body);
+    if (confirmed) {
+      const ahead = inFlight.get(confirmed.txid);
+      if (ahead && !ahead.started) {
+        // Still waiting its turn: electrs needs it now, so it is read directly.
+        inFlight.delete(confirmed.txid);
+      }
+      const hex = cache.get(confirmed.txid) ?? (ahead?.started ? await ahead.promise : null);
+      if (hex) {
+        answer(200, 'application/json', Buffer.from(JSON.stringify({ result: hex, error: null, id: confirmed.id }) + '\n'));
+        return;
+      }
+    }
     // A broadcast the node may already have taken is never sent twice.
     const broadcast = body.includes('"sendrawtransaction"') || body.includes('"submitpackage"');
     const startedAt = Date.now();
@@ -109,6 +254,11 @@ export const createElectrsRpcGuard = ({
             log(`recovered after ${tries} tries in ${Date.now() - startedAt} ms`);
           }
           answer(last.status, last.type, last.payload);
+          const hex = confirmed && rawResult(last);
+          if (hex) {
+            cache.set(confirmed.txid, hex);
+            prefetchFunding(hex, request.headers);
+          }
           return;
         }
         reason = `status ${last.status}`;
