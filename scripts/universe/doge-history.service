@@ -1,0 +1,33 @@
+# Confirmed Dogecoin history for the explorer overlay (loopback :19138).
+# Install: copy this repository's scripts/universe/{doge-history,chain-showcase}.mjs
+# to /opt/universe-explorer/doge-history/current, then enable this unit.
+[Unit]
+Description=Universe Dogecoin history, read from our node and ElectrumX
+After=network.target universe-dogecoin-mainnet.service universe-doge-electrumx.service
+Wants=universe-dogecoin-mainnet.service universe-doge-electrumx.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+# The node's own rotating login. A restart of the node changes it; the service
+# then exits and comes back with the new one.
+LoadCredential=rpc.cookie:/var/lib/universe-dogecoin-mainnet/.cookie
+ExecStart=/opt/node-v24.19.0-linux-x64/bin/node /opt/universe-explorer/doge-history/current/doge-history.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryMax=1G
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

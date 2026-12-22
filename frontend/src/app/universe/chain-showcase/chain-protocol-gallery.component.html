@@ -1,0 +1,112 @@
+<section class="hub-state soon" *ngIf="kind === 'soon'; else live">
+  <p class="soon-title">{{ protocolName }} is not available yet</p>
+  <a class="btn-hub ghost" [routerLink]="protocolLink('doginals')">See Doginals</a>
+</section>
+
+<ng-template #live>
+  <div class="gallery" *ngIf="data$ | async as data; else pending">
+
+    <ng-container *ngIf="kind === 'art'; else tokenList">
+      <section *ngIf="data.collections.length" aria-labelledby="pg-collections">
+        <h2 id="pg-collections" class="pg-title">Collections</h2>
+        <div class="c-grid">
+          <ng-container *ngFor="let c of data.collections; let i = index; trackBy: trackId">
+            <ng-template #cardBody>
+              <span class="c-art">
+                <app-hub-art [src]="c.image" [name]="c.name" [eager]="i < 6"></app-hub-art>
+                <span class="c-floor" *ngIf="c.floor">{{ coin(c.floor) }} {{ look.coin }}</span>
+              </span>
+              <span class="c-name"><span>{{ c.name }}</span></span>
+              <span class="c-meta">
+                <ng-container *ngIf="c.owners; else mintedMeta">{{ count(c.owners) }} owners</ng-container>
+                <ng-template #mintedMeta>{{ count(c.minted) }} of {{ count(c.supply) }} minted</ng-template>
+                <ng-container *ngIf="c.change7d">
+                  · <span [class.up]="c.change7d > 0" [class.down]="c.change7d < 0">{{ percent(c.change7d) }}</span>
+                </ng-container>
+              </span>
+            </ng-template>
+            <a *ngIf="collectionHref(c) as href; else plainCard" class="c-card" [href]="href" target="_blank" rel="noopener noreferrer"
+              [attr.aria-label]="c.name + ' (opens in a new tab)'">
+              <ng-container *ngTemplateOutlet="cardBody"></ng-container>
+            </a>
+            <ng-template #plainCard><div class="c-card still"><ng-container *ngTemplateOutlet="cardBody"></ng-container></div></ng-template>
+          </ng-container>
+        </div>
+        <p class="cs-source" *ngIf="!data.source.ownNode">
+          Prices and owners from <a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a>
+        </p>
+      </section>
+
+      <section *ngIf="data.art.length" aria-labelledby="pg-art">
+        <h2 id="pg-art" class="pg-title">{{ look.artTitle }}</h2>
+        <ul class="cs-art-grid">
+          <li *ngFor="let a of data.art; trackBy: trackId">
+            <a class="cs-art" [routerLink]="inscriptionLink(a)" [attr.aria-label]="artLabel(a)">
+              <app-hub-art [src]="a.image" [name]="artLabel(a)"></app-hub-art>
+              <span class="cs-art-cap" *ngIf="a.label || a.price">
+                <span class="cs-art-name">{{ artLabel(a) }}</span>
+                <span class="cs-art-price" *ngIf="a.price">{{ coin(a.price) }} {{ look.coin }}</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+
+    <ng-template #tokenList>
+      <section [attr.aria-label]="protocolName + ' tokens'">
+        <div class="t-list" *ngIf="rows(data).length; else noTokens">
+          <ng-container *ngFor="let t of rows(data); let i = index; trackBy: trackId">
+            <ng-template #rowBody>
+              <span class="rank">{{ i + 1 }}</span>
+              <span class="t-art"><app-hub-art [src]="t.image || null" [name]="t.tick" [symbol]="t.symbol || null"></app-hub-art></span>
+              <span class="t-main">
+                <span class="t-name">{{ t.tick }}</span>
+                <span class="t-sub">{{ count(t.holders) }} holders</span>
+              </span>
+              <span class="t-num" *ngIf="t.price; else progressNum">
+                {{ coin(t.price) }} {{ look.coin }}
+                <small *ngIf="t.change24h" [class.up]="t.change24h > 0" [class.down]="t.change24h < 0">{{ percent(t.change24h) }}</small>
+              </span>
+              <ng-template #progressNum>
+                <span class="t-num" *ngIf="t.progress !== null">
+                  {{ t.progress * 100 | number:'1.0-0' }}% minted
+                  <span class="bar" aria-hidden="true"><i [style.width.%]="t.progress * 100"></i></span>
+                </span>
+              </ng-template>
+            </ng-template>
+            <a *ngIf="tokenLink(t) as link; else rowExternal" class="t-row" [routerLink]="link" [attr.aria-label]="t.tick">
+              <ng-container *ngTemplateOutlet="rowBody"></ng-container>
+            </a>
+            <ng-template #rowExternal>
+              <a class="t-row" [href]="tokenHref(t)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t.tick + ' (opens in a new tab)'">
+                <ng-container *ngTemplateOutlet="rowBody"></ng-container>
+              </a>
+            </ng-template>
+          </ng-container>
+        </div>
+        <ng-template #noTokens><div class="hub-state"><p>No tokens yet.</p></div></ng-template>
+        <p class="cs-source" *ngIf="total(data) || !data.source.ownNode">
+          <ng-container *ngIf="total(data) as all">Top {{ rows(data).length }} of {{ count(all) }}</ng-container><ng-container *ngIf="!data.source.ownNode"><ng-container *ngIf="total(data)">, </ng-container>prices from <a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a></ng-container>
+        </p>
+      </section>
+    </ng-template>
+  </div>
+
+  <ng-template #pending>
+    <div *ngIf="(data$ | async) === undefined; else failed" role="status" aria-label="Loading">
+      <div class="c-grid" *ngIf="kind === 'art'; else rowsPending" aria-hidden="true">
+        <div *ngFor="let s of artSkeleton"><span class="skel" style="aspect-ratio:1"></span><span class="skel line"></span></div>
+      </div>
+      <ng-template #rowsPending>
+        <div class="t-list" aria-hidden="true"><span *ngFor="let s of artSkeleton" class="skel" style="height:72px"></span></div>
+      </ng-template>
+    </div>
+  </ng-template>
+  <ng-template #failed>
+    <div class="hub-state" role="alert">
+      <p>{{ protocolName }} is not loading right now.</p>
+      <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
+    </div>
+  </ng-template>
+</ng-template>

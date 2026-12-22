@@ -284,7 +284,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--u-space-2);
-  margin-bottom: var(--u-space-3);
+  margin-bottom: var(--u-space-5);
 
   a {
     border: 1px solid var(--u-border);
@@ -607,3 +607,99 @@
 .holdings h3 {
   margin-top: var(--u-space-4);
 }
+
+.ruleset-list tbody td {
+  text-transform: capitalize;
+  vertical-align: middle;
+}
+
+.token-cell {
+  text-transform: none;
+  align-items: center;
+  color: var(--u-text-primary);
+  display: inline-flex;
+  font-weight: 700;
+  gap: var(--u-space-2);
+  min-height: 44px;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover, &:focus-visible { color: var(--u-brand); }
+}
+
+.token-art {
+  border-radius: 50%;
+  flex: 0 0 32px;
+  height: 32px;
+  overflow: hidden;
+  width: 32px;
+}
+
+.token-card {
+  align-items: center;
+  display: grid;
+  gap: var(--u-space-4) var(--u-space-5);
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+
+.token-hero {
+  border-radius: 50%;
+  height: 96px;
+  overflow: hidden;
+  width: 96px;
+}
+
+.token-mint {
+  display: grid;
+  gap: var(--u-space-2);
+
+  strong { font-size: var(--u-text-xl); }
+}
+
+.token-bar {
+  background: var(--u-surface-sunken);
+  border-radius: var(--u-radius-pill);
+  height: 10px;
+  overflow: hidden;
+
+  i { background: var(--u-brand); border-radius: inherit; display: block; height: 100%; }
+}
+
+.token-tiles {
+  display: grid;
+  gap: var(--u-space-3);
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+
+  @media (min-width: 640px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (min-width: 992px) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+  > div {
+    background: var(--u-surface-sunken);
+    border-radius: 14px;
+    padding: var(--u-space-3);
+  }
+
+  dt { color: var(--u-text-secondary); font-size: var(--u-text-sm); font-weight: 500; }
+
+  dd {
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+    margin: 0;
+    text-transform: capitalize;
+  }
+}
+
+details.ruleset-ledger > summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 700;
+  min-height: 44px;
+
+  &::after { content: '+'; font-size: 1.4rem; margin-left: auto; }
+}
+
+details.ruleset-ledger[open] > summary::after { content: '–'; }

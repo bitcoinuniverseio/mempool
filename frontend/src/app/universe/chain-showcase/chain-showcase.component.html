@@ -80,7 +80,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
         </button>
         <div class="rail" #rail role="list">
-          <div *ngFor="let c of data.collections; let i = index; trackBy: trackId" role="listitem" class="cs-card-wrap">
+          <div *ngFor="let c of data.collections.slice(0, 18); let i = index; trackBy: trackId" role="listitem" class="cs-card-wrap">
             <ng-template #cardBody>
               <span class="c-art">
                 <app-hub-art [src]="c.image" [name]="c.name" [eager]="i < 5"></app-hub-art>
@@ -199,10 +199,10 @@
         </div>
       </div>
       <ul class="cs-art-grid">
-        <li *ngFor="let a of data.art; let i = index; trackBy: trackId">
+        <li *ngFor="let a of data.art.slice(0, 24); let i = index; trackBy: trackId">
           <a class="cs-art" [routerLink]="inscriptionLink(a)" [attr.aria-label]="artLabel(a)">
             <app-hub-art [src]="a.image" [name]="artLabel(a)" [eager]="i < 6"></app-hub-art>
-            <span class="cs-art-cap">
+            <span class="cs-art-cap" *ngIf="a.label || a.price">
               <span class="cs-art-name">{{ artLabel(a) }}</span>
               <span class="cs-art-price" *ngIf="a.price">{{ coin(a.price) }} {{ look.coin }}</span>
             </span>

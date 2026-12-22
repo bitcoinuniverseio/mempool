@@ -1,5 +1,7 @@
 import { ChainLensComponent } from '@app/universe/chain-dashboard/chain-lens.component';
 import { BlockAssetsComponent } from '@app/universe/block-assets/block-assets.component';
+import { ChainProtocolGalleryComponent, galleryKind } from '@app/universe/chain-showcase/chain-protocol-gallery.component';
+import { HubArtComponent } from '@app/universe/hub/hub-art.component';
 import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { CommonModule } from '@angular/common';
 import {
@@ -56,6 +58,7 @@ import {
 import {
   RulesetAssetListReading,
   RulesetAssetReading,
+  RulesetFigure,
   readRulesetAsset,
   readRulesetAssetList,
 } from '@app/universe/multichain-explorer/ruleset-assets';
@@ -121,6 +124,7 @@ interface ExplorerViewModel {
   readonly transactionList: TransactionListReading | null;
   /** One asset whose ledger is reported under more than one ruleset. */
   readonly rulesetAsset: RulesetAssetReading | null;
+  readonly runeCard: RuneCard | null;
   /** A page of such assets, each row carrying its own ledger. */
   readonly rulesetList: RulesetAssetListReading | null;
   /** One dune, whose quantities shift by its own divisibility. */
@@ -214,6 +218,50 @@ const PROTOCOL_LOGOS: Record<string, string> = {
   'doge-tap': '/resources/universe/protocols/tap-doge.svg',
 };
 
+interface RuneCard {
+  readonly name: string;
+  readonly symbol: string | null;
+  readonly percent: number;
+  readonly open: boolean;
+  readonly tiles: ReadonlyArray<{ key: string; label: string; value: string; exact?: string; link?: string[] }>;
+}
+
+function compactCount(value: unknown): string {
+  const number = Number(value);
+  if (value === null || value === undefined || !Number.isFinite(number)) { return '–'; }
+  return number >= 1e6
+    ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(number)
+    : number.toLocaleString('en-US');
+}
+
+/** A ZRune as a person asks about it: how much is minted, who holds it, can I still mint. */
+function readRuneCard(payload: unknown, chain: string): RuneCard | null {
+  const rune = payload as Record<string, unknown> | null;
+  const name = rune?.display_name ?? rune?.name;
+  if (!rune || typeof name !== 'string') { return null; }
+  const count = (key: string, label: string) => ({ key, label, value: compactCount(rune[key]), exact: String(rune[key] ?? '') });
+  return {
+    name,
+    symbol: typeof rune.symbol === 'string' ? rune.symbol : null,
+    percent: Math.min(100, Math.max(0, Number(rune.minted_percent) || 0)),
+    open: rune.mint_open === true,
+    tiles: [
+      count('holders', 'Holders'),
+      count('circulating', 'Circulating'),
+      count('max_supply', 'Max supply'),
+      count('amount', 'Per mint'),
+      count('remaining_mints', 'Mints left'),
+      ...(typeof rune.etch_txid === 'string'
+        ? [{ key: 'etch', label: 'Created', value: `Block ${compactBlock(rune.etch_height)}`, link: [`/${chain}/tx/${rune.etch_txid}`] }]
+        : []),
+    ],
+  };
+}
+
+function compactBlock(height: unknown): string {
+  return Number.isFinite(Number(height)) ? Number(height).toLocaleString('en-US') : '';
+}
+
 @Component({
   selector: 'app-multichain-explorer',
   standalone: true,
@@ -224,6 +272,8 @@ const PROTOCOL_LOGOS: Record<string, string> = {
     ChainLensComponent,
     UniverseSharedModule,
     BlockAssetsComponent,
+    ChainProtocolGalleryComponent,
+    HubArtComponent,
   ],
   templateUrl: './multichain-explorer.component.html',
   styleUrls: ['./multichain-explorer.component.scss'],
@@ -390,7 +440,9 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       ...(transactionList ? ['transactions', 'items'] : []),
       // The ruleset reading owns the ledger, the divergence prose, the lens,
       // and the decimals it states prominently. `tick` repeats the heading.
-      ...(rulesetAsset ? ['rulesets', 'divergence', 'lens', 'decimals', 'tick'] : []),
+      ...(rulesetAsset ? ['rulesets', 'divergence', 'lens', 'decimals', 'tick', 'tick_key'] : []),
+      // How far the index has read is the network status page's subject.
+      'schemaVersion', 'checkpoint', 'coverage',
       // The list owns its rows, and its lede states the lens, the ruleset
       // names and the authority's total.
       ...(rulesetList ? ['items', 'rulesets', 'lens', 'total'] : []),
@@ -417,6 +469,7 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       collection,
       transactionList,
       rulesetAsset,
+      runeCard: this.page === 'protocol-detail' && this.activeProtocolId() === 'zrunes' ? readRuneCard(payload, this.chain) : null,
       rulesetList,
       duneAsset,
       duneList,
@@ -515,10 +568,10 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         return $localize`:@@universe.chain.title-mempool:Waiting on ${this.chainName}:CHAIN:`;
       case 'protocol-list':
         return protocol
-          ? $localize`:@@universe.chain.title-protocol:${protocol}:PROTOCOL: on ${this.chainName}:CHAIN:`
+          ? protocol
           : `${this.chainName} ${this.pageLabel()}`;
       case 'protocol-detail':
-        return this.reference || `${this.chainName} ${this.pageLabel()}`;
+        return (this.activeProtocolId() === 'zrc20' ? this.reference.toUpperCase() : this.reference) || `${this.chainName} ${this.pageLabel()}`;
       case 'protocol-holders':
       case 'protocol-events':
         return this.reference ? `${this.reference} ${this.pageLabel()}` : `${this.chainName} ${this.pageLabel()}`;
@@ -534,9 +587,55 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
 
   readonly friendlyFee = friendlyFee;
 
-  /** True when some token on the page is counted differently by two indexers. */
-  rulesetListDiffers(list: RulesetAssetListReading): boolean {
-    return list.rows.some((row) => row.diverges);
+  /** A protocol page carries that protocol's mark; every other page the network's. */
+  titleLogo(): string {
+    const protocol = this.page === 'protocol-list' ? this.protocolLogo(this.activeProtocolId()) : null;
+    return protocol ?? `/resources/universe/chains/${this.chain}.png`;
+  }
+
+  /** True when this protocol's page is the art and token gallery. */
+  gallery(): boolean {
+    return this.page === 'protocol-list' && galleryKind(this.chain, this.activeProtocolId()) !== null;
+  }
+
+  /** How far the mint has got, from the first indexer that reports both figures. */
+  mintedShare(asset: RulesetAssetReading): { percent: number; minted: string; max: string } | null {
+    const read = (key: string): RulesetFigure | undefined => asset.figures.find((figure) => figure.key === key);
+    const minted = read('minted');
+    const max = read('max_supply');
+    const plain = (figure?: RulesetFigure): number => Number(figure?.readings[0].amount?.display.replace(/,/g, '') ?? NaN);
+    const share = plain(minted) / plain(max);
+    if (!minted || !max || !Number.isFinite(share)) { return null; }
+    const percent = Math.min(100, share * 100);
+    return {
+      percent: percent > 0 && percent < 1 ? Math.max(0.01, Number(percent.toFixed(2))) : Math.floor(percent),
+      minted: this.cellText(minted),
+      max: this.cellText(max),
+    };
+  }
+
+  assetTiles(asset: RulesetAssetReading): RulesetFigure[] {
+    return ['holders', 'circulating', 'shielded', 'burned', 'mint_limit', 'status']
+      .map((key) => asset.figures.find((figure) => figure.key === key))
+      .filter((figure): figure is RulesetFigure => !!figure && (!!figure.readings[0].amount || !!figure.readings[0].word));
+  }
+
+  /** Short enough for a phone column: 21M rather than 21,000,000. The title holds the exact amount. */
+  cellText(figure: RulesetFigure): string {
+    const { amount, word } = figure.readings[0];
+    if (!amount) { return word ?? '–'; }
+    const value = Number(amount.display.replace(/,/g, ''));
+    return Number.isFinite(value) && value >= 1e6
+      ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
+      : amount.display;
+  }
+
+  /** The exact amount, or each indexer's count when they do not match. */
+  cellTitle(figure: RulesetFigure | null): string | null {
+    if (!figure) { return null; }
+    return figure.diverges
+      ? figure.readings.map((r) => `${r.ruleset}: ${r.amount?.exact ?? r.word ?? '–'}`).join(' · ')
+      : figure.readings[0].amount?.exact ?? null;
   }
 
   /** Query parameters for a link to another page of the current list. */
@@ -703,6 +802,8 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       case 'protocols':
         return this.api.getChainProtocols$(this.chain);
       case 'protocol-list':
+        // The gallery reads its own data, so the page does not wait on an index it will not show.
+        if (galleryKind(this.chain, protocol)) { return of({}); }
         return this.api.getChainProtocolList$(
           this.chain,
           protocol,
@@ -830,7 +931,7 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         ? String((error as { status: unknown }).status)
         : '';
     if (status === '404') {
-      return $localize`:@@universe.chain.error-not-found:The ${this.chainName}:CHAIN: authority has no record of this object. It may not exist, or it may be outside the range this indexer covers.`;
+      return $localize`:@@universe.chain.error-not-found:We could not find this on ${this.chainName}:CHAIN:.`;
     }
     if (status === '503') {
       // The configured network is not one this overlay serves. Name it: the
@@ -840,13 +941,13 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         : typeof body === 'object' && body !== null ? [(body as { error?: unknown }).error, (body as { message?: unknown }).message] : [];
       if (reasons.includes(`${this.chain}-network-unavailable`)) {
         const network = this.api.chainNetwork(this.chain);
-        return $localize`:@@universe.chain.error-network-unavailable:The ${this.chainName}:CHAIN: authority does not serve ${network}:NETWORK:, the network this deployment is configured to read. Nothing is shown from another network.`;
+        return $localize`:@@universe.chain.error-network-unavailable:${this.chainName}:CHAIN: ${network}:NETWORK: is not available here.`;
       }
-      return $localize`:@@universe.chain.error-unavailable:The ${this.chainName}:CHAIN: authority is not answering right now. Nothing here is stale data presented as current: the page shows no facts rather than old ones.`;
+      return $localize`:@@universe.chain.error-unavailable:Not available right now. Try again soon.`;
     }
     if (status === '400') {
       return $localize`:@@universe.chain.error-malformed:That does not look like a ${this.chainName}:CHAIN: address, block or payment. Check it and try again.`;
     }
-    return $localize`:@@universe.chain.error-generic:The request to the ${this.chainName}:CHAIN: authority did not complete.`;
+    return $localize`:@@universe.chain.error-generic:This did not load. Check your connection and try again.`;
   }
 }

@@ -23,8 +23,8 @@
   </ng-template>
 
   <header class="title-block">
-    <img class="chain-logo" [src]="'/resources/universe/chains/' + chain + '.png'" alt="" width="40" height="40">
-    <h1>{{ pageTitleText() }}</h1>
+    <img class="chain-logo" [src]="titleLogo()" alt="" width="40" height="40">
+    <h1>{{ vm.runeCard?.name ?? pageTitleText() }}</h1>
     <span class="txid" *ngIf="reference && !activeProtocolId()">{{ reference }}</span>
 
     <div class="container-buttons" *ngIf="savable() && !vm.payloadError">
@@ -45,7 +45,7 @@
     That page only exists on {{ switchedFrom }}. This is {{ chainName }}.
   </p>
 
-  <p class="notice failure" role="alert" *ngIf="vm.payloadError">
+  <p class="notice failure" role="alert" *ngIf="vm.payloadError && !gallery()">
     {{ vm.payloadError }}
   </p>
 
@@ -57,6 +57,8 @@
        [routerLink]="['/' | relativeUrl, chain, 'protocols', protocol.id]"
        [class.current]="activeProtocolId() === protocol.id"><img *ngIf="protocolLogo(protocol.id) as logo" [src]="logo" alt="" width="20" height="20">{{ protocol.label }}</a>
   </nav>
+
+  <app-chain-protocol-gallery *ngIf="gallery()" [chain]="$any(chain)" [protocol]="activeProtocolId()"></app-chain-protocol-gallery>
 
   <!-- ------------------------------------------------------------------ -->
   <!-- The waiting payments: drawn by size and fee, then grouped by fee     -->
@@ -584,26 +586,41 @@
   <!-- ------------------------------------------------------------------ -->
   <!-- An asset whose ledger is reported under more than one ruleset       -->
   <!-- ------------------------------------------------------------------ -->
+  <section class="panel token-card" aria-label="Token" *ngIf="vm.runeCard as rune">
+    <span class="token-hero"><app-hub-art [src]="null" [name]="rune.name" [symbol]="rune.symbol"></app-hub-art></span>
+    <div class="token-mint">
+      <strong>{{ rune.percent }}% minted</strong>
+      <span class="token-bar" aria-hidden="true"><i [style.width.%]="rune.percent"></i></span>
+      <span class="secondary">{{ rune.open ? 'Minting is open' : 'Minting is closed' }}</span>
+    </div>
+    <dl class="token-tiles">
+      <div *ngFor="let tile of rune.tiles; trackBy: trackByKey">
+        <dt>{{ tile.label }}</dt>
+        <dd [attr.title]="tile.exact"><a *ngIf="tile.link; else plainTile" [routerLink]="tile.link">{{ tile.value }}</a><ng-template #plainTile>{{ tile.value }}</ng-template></dd>
+      </div>
+    </dl>
+  </section>
+
   <ng-container *ngIf="vm.rulesetAsset as asset">
 
-    <section class="panel ruleset-ledger" aria-labelledby="ruleset-ledger-heading">
-      <h2 id="ruleset-ledger-heading" i18n="universe.chain.ruleset-title">Balances by ruleset</h2>
-
-      <dl class="facts ruleset-context">
-        <div *ngIf="asset.decimalsExact">
-          <dt i18n="universe.chain.ruleset-decimals">Decimals</dt>
-          <dd [attr.title]="asset.decimalsExact">
-            {{ asset.decimalsExact }}
-          </dd>
-        </div>
-        <div *ngIf="asset.lens">
-          <dt i18n="universe.chain.ruleset-lens">Default reading</dt>
-          <dd>{{ asset.lens }}</dd>
+    <section class="panel token-card" aria-label="Token">
+      <span class="token-hero"><app-hub-art [src]="null" [name]="asset.tick"></app-hub-art></span>
+      <div class="token-mint" *ngIf="mintedShare(asset) as share">
+        <strong>{{ share.percent }}% minted</strong>
+        <span class="token-bar" aria-hidden="true"><i [style.width.%]="share.percent"></i></span>
+        <span class="secondary">{{ share.minted }} of {{ share.max }}</span>
+      </div>
+      <dl class="token-tiles">
+        <div *ngFor="let tile of assetTiles(asset); trackBy: trackByKey">
+          <dt>{{ tile.label }}</dt>
+          <dd [attr.title]="cellTitle(tile)">{{ cellText(tile) }}</dd>
         </div>
       </dl>
+      <p class="notice failure" *ngIf="asset.decimals === null" i18n="universe.chain.ruleset-no-decimals">Amounts are not available for this token.</p>
+    </section>
 
-      <p class="notice failure" *ngIf="asset.decimals === null" i18n="universe.chain.ruleset-no-decimals">This token's decimals could not be read, so amounts are hidden.</p>
-
+    <details class="panel ruleset-ledger" *ngIf="asset.rulesets.length > 1">
+      <summary id="ruleset-ledger-heading" i18n="universe.chain.ruleset-title">Compare indexers</summary>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="ruleset-ledger-heading">
         <table>
           <thead>
@@ -616,14 +633,14 @@
             <tr *ngFor="let figure of asset.figures; trackBy: trackByKey" [class.diverges]="figure.diverges">
               <th scope="row">
                 {{ figure.label }}
-                <span class="universe-chip state-partial" *ngIf="figure.diverges" i18n="universe.chain.ruleset-differs">Readings differ</span>
+                <span class="universe-chip state-partial" *ngIf="figure.diverges" i18n="universe.chain.ruleset-differs">Differs</span>
               </th>
               <td class="numeric" *ngFor="let value of figure.readings; trackBy: trackByIndex"
                   [class.secondary]="!value.amount && !value.word"
                   [attr.title]="value.amount?.exact">
                 <ng-container *ngIf="value.amount">{{ value.amount.display }}</ng-container>
                 <ng-container *ngIf="value.word">{{ value.word }}</ng-container>
-                <ng-container *ngIf="!value.amount && !value.word" i18n="universe.chain.ruleset-not-shown">not shown</ng-container>
+                <ng-container *ngIf="!value.amount && !value.word" i18n="universe.chain.ruleset-not-shown">–</ng-container>
               </td>
             </tr>
           </tbody>
@@ -631,19 +648,7 @@
       </div>
 
       <p class="panel-lede" *ngIf="asset.absentFrom.length" i18n="universe.chain.ruleset-absent">Not found by {{ rulesetNames(asset.absentFrom) }}.</p>
-    </section>
-
-    <section class="panel ruleset-unevaluated" *ngIf="asset.unevaluated.length"
-             aria-labelledby="ruleset-unevaluated-heading">
-      <h2 id="ruleset-unevaluated-heading" i18n="universe.chain.ruleset-unevaluated-title">Rules not checked</h2>
-      <p class="panel-lede" i18n="universe.chain.ruleset-unevaluated-lede">The indexer names these rules but does not apply them.</p>
-      <ul class="rule-list">
-        <li *ngFor="let rule of asset.unevaluated; trackBy: trackById">
-          <p class="rule-summary">{{ rule.summary }}</p>
-          <p class="rule-reason secondary">{{ rule.reason }}</p>
-        </li>
-      </ul>
-    </section>
+    </details>
 
   </ng-container>
 
@@ -660,40 +665,23 @@
           <tr>
             <th scope="col" i18n="universe.chain.ruleset-list-tick">Token</th>
             <th scope="col" *ngFor="let column of list.columns; trackBy: trackByKey"
+                [class.wide-only]="column.key === 'status' || column.key === 'max_supply'"
                 [class.numeric]="column.kind !== 'word'">{{ column.label }}</th>
-            <th scope="col" *ngIf="rulesetListDiffers(list)" i18n="universe.chain.ruleset-list-agreement">Indexers</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of list.rows; trackBy: trackByIndex" [class.diverges]="row.diverges">
+          <tr *ngFor="let row of list.rows; trackBy: trackByIndex" >
             <td>
-              <a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'protocols', activeProtocolId(), row.tick]">{{ row.tick }}</a>
+              <a class="token-cell" [routerLink]="['/' | relativeUrl, chain, 'protocols', activeProtocolId(), row.tick]">
+                <span class="token-art"><app-hub-art [src]="null" [name]="row.tick"></app-hub-art></span>{{ row.tick }}</a>
             </td>
             <td *ngFor="let cell of row.cells; trackBy: trackByKey"
+                [class.wide-only]="cell.key === 'status' || cell.key === 'max_supply'"
                 [class.numeric]="cell.figure?.kind !== 'word'"
                 [class.secondary]="!cell.figure"
-                [attr.title]="cell.figure && !cell.figure.diverges ? cell.figure.readings[0].amount?.exact : null">
-              <ng-container *ngIf="cell.figure as figure; else noFigure">
-                <ng-container *ngIf="!figure.diverges; else divergingCell">
-                  {{ figure.readings[0].amount?.display ?? figure.readings[0].word ?? '' }}
-                </ng-container>
-                <ng-template #divergingCell>
-                  <span class="reading-stack" *ngFor="let value of figure.readings; trackBy: trackByIndex"
-                        [attr.title]="value.amount?.exact">
-                    {{ value.amount?.display ?? value.word ?? '' }}
-                    <span class="secondary">{{ value.ruleset }}</span>
-                  </span>
-                </ng-template>
-              </ng-container>
-              <ng-template #noFigure><ng-container i18n="universe.chain.ruleset-list-no-figure">not reported</ng-container></ng-template>
-            </td>
-            <td *ngIf="rulesetListDiffers(list)">
-              <span class="universe-chip"
-                    [ngClass]="row.diverges ? 'state-partial' : 'state-proven'"
-                    [attr.title]="row.diverges ? row.reading.divergingFields.join(', ') : null">
-                <ng-container *ngIf="row.diverges; else rowAgrees" i18n="universe.chain.ruleset-list-differ">Differ</ng-container>
-                <ng-template #rowAgrees><ng-container i18n="universe.chain.ruleset-list-agree">Agree</ng-container></ng-template>
-              </span>
+                [attr.title]="cellTitle(cell.figure)">
+              <ng-container *ngIf="cell.figure as figure; else noFigure">{{ cellText(figure) }}</ng-container>
+              <ng-template #noFigure>–</ng-template>
             </td>
           </tr>
         </tbody>
@@ -821,7 +809,7 @@
   <!-- ------------------------------------------------------------------ -->
   <!-- Anything else the authority returned                                -->
   <!-- ------------------------------------------------------------------ -->
-  <section class="panel" *ngIf="page !== 'mempool' && vm.facts.length" aria-labelledby="record-heading">
+  <section class="panel" *ngIf="page !== 'mempool' && page !== 'protocol-list' && !vm.runeCard && vm.facts.length" aria-labelledby="record-heading">
     <h2 id="record-heading" *ngIf="vm.generic; else recordExtraHeading"
         i18n="universe.chain.record-title">Details</h2>
     <ng-template #recordExtraHeading>
@@ -927,7 +915,7 @@
     </p>
   </section>
 
-  <p class="notice empty" *ngIf="!vm.payloadError && vm.shape === 'empty'"
+  <p class="notice empty" *ngIf="!vm.payloadError && vm.shape === 'empty' && !gallery()"
      i18n="universe.chain.empty">Nothing here yet.</p>
 
   <!-- Where this list sits, and how to reach the rest of it. Both links are
@@ -946,7 +934,7 @@
   </ng-template>
 
   <!-- The exact response, for anyone who needs to check the page against it. -->
-  <details class="evidence" *ngIf="vm.payload && page !== 'mempool' && page !== 'protocols'">
+  <details class="evidence" *ngIf="vm.payload && page !== 'mempool' && page !== 'protocols' && page !== 'protocol-list'">
     <summary i18n="universe.chain.evidence-summary">Raw data</summary>
     <pre>{{ vm.payload | json }}</pre>
   </details>
@@ -956,7 +944,7 @@
 <ng-template #pageLoading>
   <div class="container-xl chain-page" aria-busy="true">
     <header class="title-block">
-      <img class="chain-logo" [src]="'/resources/universe/chains/' + chain + '.png'" alt="" width="40" height="40">
+      <img class="chain-logo" [src]="titleLogo()" alt="" width="40" height="40">
       <h1>{{ pageTitleText() }}</h1>
     </header>
     <span class="visually-hidden" role="status" i18n="universe.chain.loading">Loading</span>
