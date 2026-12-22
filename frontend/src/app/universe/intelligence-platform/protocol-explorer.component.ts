@@ -1,4 +1,5 @@
 import { FactListComponent } from '@app/universe/fact-list/fact-list.component';
+import { humanizeFieldName } from '@app/universe/field-label';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -56,12 +57,12 @@ const SAMPLE_PAYLOAD = '6a5d0800c0a23301904e01';
         <h2 id="decoder-reads">What it reads</h2>
         <ul>
           <li *ngFor="let p of protocols">
-            <a [href]="p.specification_url" target="_blank" rel="noopener" [attr.aria-label]="p.name || p.protocol_id">
+            <a [href]="p.specification_url" target="_blank" rel="noopener" [attr.aria-label]="nameOf(p)">
               <span class="mark" [class.light]="logo(p.protocol_id)?.tile === 'light'">
                 <img *ngIf="logo(p.protocol_id) as l; else pLetter" [src]="l.src" alt="" width="36" height="36" loading="lazy">
-                <ng-template #pLetter>{{ p.name?.charAt(0) }}</ng-template>
+                <ng-template #pLetter>{{ nameOf(p).charAt(0) }}</ng-template>
               </span>
-              <strong>{{ p.name }}</strong>
+              <strong>{{ nameOf(p) }}</strong>
             </a>
           </li>
         </ul>
@@ -85,7 +86,7 @@ const SAMPLE_PAYLOAD = '6a5d0800c0a23301904e01';
     button { border: 0; border-radius: 999px; cursor: pointer; font-weight: 700; min-height: 44px; }
     button:focus-visible, a:focus-visible, pre:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
     .go { background: var(--u-brand); color: var(--u-brand-contrast); padding: 0 24px; }
-    .go:disabled { cursor: not-allowed; opacity: 0.55; }
+    .go:disabled { background: var(--u-surface-hover); color: var(--u-text-muted); cursor: not-allowed; }
     .ghost { background: transparent; color: var(--u-text-secondary); width: 44px; }
     .example { background: var(--u-brand-subtle); color: var(--u-brand); margin-top: 14px; padding: 0 18px; }
     .note { color: var(--u-text-secondary); margin: 1.25rem 0 0; }
@@ -174,6 +175,10 @@ export class ProtocolExplorerComponent implements OnInit, OnDestroy {
 
   logo(id: string): { readonly src: string; readonly tile: 'light' | 'dark' } | null {
     return protocolLogo(id);
+  }
+
+  nameOf(p: { readonly name?: string; readonly protocol_id: string }): string {
+    return p.name?.replace(/ (Protocol|Token Standard)$/, '') || humanizeFieldName(p.protocol_id);
   }
 
   resetDecode(): void {

@@ -3296,9 +3296,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-      "sha256": "819b384ba73a4197183e2bdfb6a7cd96eac0da9031d9079c2c969167aaa4dcba",
+      "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10256
+      "bytes": 10543
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/query-studio.component.ts",
@@ -3896,9 +3896,9 @@
     },
     {
       "path": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-      "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+      "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
       "sha256Encoding": "utf8-lf",
-      "bytes": 38745
+      "bytes": 38795
     },
     {
       "path": "frontend/src/app/universe/portfolio/performance/performance.component.ts",
@@ -8849,7 +8849,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "819b384ba73a4197183e2bdfb6a7cd96eac0da9031d9079c2c969167aaa4dcba",
+          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -21365,7 +21365,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -57212,7 +57212,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "819b384ba73a4197183e2bdfb6a7cd96eac0da9031d9079c2c969167aaa4dcba",
+          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -57333,7 +57333,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "819b384ba73a4197183e2bdfb6a7cd96eac0da9031d9079c2c969167aaa4dcba",
+          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -57454,7 +57454,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "819b384ba73a4197183e2bdfb6a7cd96eac0da9031d9079c2c969167aaa4dcba",
+          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73059,7 +73059,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73256,7 +73256,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73453,7 +73453,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73650,7 +73650,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73847,7 +73847,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -74044,7 +74044,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -74241,7 +74241,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -74438,7 +74438,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -74635,7 +74635,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],

@@ -289,7 +289,7 @@
   font-weight: 500;
   cursor: pointer;
   &:hover, &:focus-visible { background: var(--u-brand-hover); color: var(--u-brand-contrast); }
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
+  &:disabled { background: var(--u-surface-hover); color: var(--u-text-muted); cursor: not-allowed; }
 }
 
 .btn-secondary {
