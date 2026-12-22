@@ -55,6 +55,14 @@ describe('actual Bitcoin network Clock route configuration', () => {
     const { ClockModule } = await import('@components/clock/clock.module');
     expect(await matchClock('/signet/clock/mempool/0').route.loadChildren()).toBe(ClockModule);
   });
+  it('only redirects a bare Clock link, never a complete one', () => {
+    const redirects = appRoutes.filter(route => route.path?.startsWith('clock') && route.redirectTo);
+    expect(redirects.map(route => route.pathMatch)).toEqual(['full', 'full']);
+  });
+  it('never pairs a lazy page with an empty child list, which would open blank', () => {
+    const visit = (routes: Routes): Route[] => routes.flatMap(route => [route, ...visit(route.children ?? [])]);
+    expect(visit(appRoutes).filter(route => route.loadChildren && route.children)).toEqual([]);
+  });
   it('retains the existing root Clock routes and redirects', () => {
     expect(appRoutes.filter(route => route.path?.startsWith('clock')).map(route => ({ path: route.path, redirectTo: route.redirectTo }))).toEqual([
       { path: 'clock', redirectTo: 'clock/mempool/0' }, { path: 'clock/:mode', redirectTo: 'clock/:mode/0' }, { path: 'clock/:mode/:index', redirectTo: undefined },

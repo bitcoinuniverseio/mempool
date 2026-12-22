@@ -27,7 +27,6 @@ export let routes: Routes = [
       },
       {
         path: 'widget/wallet',
-        children: [],
         loadChildren: () => import('@components/address-group/address-group.module').then(m => m.AddressGroupModule),
         data: {
           networkSpecific: true,
@@ -66,7 +65,6 @@ export let routes: Routes = [
       },
       {
         path: 'wallet',
-        children: [],
         loadChildren: () => import('@components/address-group/address-group.module').then(m => m.AddressGroupModule),
         data: {
           networkSpecific: true,
@@ -110,7 +108,6 @@ export let routes: Routes = [
       },
       {
         path: 'widget/wallet',
-        children: [],
         loadChildren: () => import('@components/address-group/address-group.module').then(m => m.AddressGroupModule),
         data: {
           networkSpecific: true,
@@ -154,7 +151,6 @@ export let routes: Routes = [
       },
       {
         path: 'widget/wallet',
-        children: [],
         loadChildren: () => import('@components/address-group/address-group.module').then(m => m.AddressGroupModule),
         data: {
           networkSpecific: true,
@@ -195,7 +191,6 @@ export let routes: Routes = [
   },
   {
     path: 'widget/wallet',
-    children: [],
     loadChildren: () => import('@components/address-group/address-group.module').then(m => m.AddressGroupModule),
     data: {
       networkSpecific: true,
@@ -226,18 +221,7 @@ export let routes: Routes = [
       },
     ],
   },
-  {
-    path: 'clock',
-    redirectTo: 'clock/mempool/0'
-  },
-  {
-    path: 'clock/:mode',
-    redirectTo: 'clock/:mode/0'
-  },
-  {
-    path: 'clock/:mode/:index',
-    loadChildren: () => import('@components/clock/clock.module').then(m => m.ClockModule),
-  },
+  ...bitcoinClockRoutes(),
   {
     path: 'view/block/:id',
     loadChildren: () => import('@components/block-view/block-view.module').then(m => m.BlockViewModule),
@@ -280,7 +264,6 @@ if (browserWindowEnv && browserWindowEnv.BASE_MODULE === 'liquid') {
         },
         {
           path: 'widget/wallet',
-          children: [],
           loadChildren: () => import('@components/address-group/address-group.module').then(m => m.AddressGroupModule),
           data: {
             networkSpecific: true,
@@ -315,7 +298,6 @@ if (browserWindowEnv && browserWindowEnv.BASE_MODULE === 'liquid') {
     },
     {
       path: 'widget/wallet',
-      children: [],
       loadChildren: () => import('@components/address-group/address-group.module').then(m => m.AddressGroupModule),
       data: {
         networkSpecific: true,
