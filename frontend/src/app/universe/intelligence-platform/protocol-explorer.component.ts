@@ -1,3 +1,4 @@
+import { FactListComponent } from '@app/universe/fact-list/fact-list.component';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +13,7 @@ const SAMPLE_PAYLOAD = '6a5d0800c0a23301904e01';
 @Component({
   selector: 'app-protocol-explorer',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FactListComponent, CommonModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page container-xl">
@@ -48,7 +49,7 @@ const SAMPLE_PAYLOAD = '6a5d0800c0a23301904e01';
         <ul *ngIf="dec.issues?.length" class="issues">
           <li *ngFor="let issue of dec.issues">{{ issue }}</li>
         </ul>
-        <pre tabindex="0">{{ dec.parameters | json }}</pre>
+        <app-fact-list [record]="dec.parameters"></app-fact-list>
       </section>
 
       <section *ngIf="protocols.length" class="reads" aria-labelledby="decoder-reads">

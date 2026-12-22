@@ -21,6 +21,7 @@ const BRANDS: ReadonlyArray<readonly [string, PageBrand]> = [
   ['l2', { src: B + 'bitvm.png', name: 'BitVM' }],
   ['liquid', { src: B + 'blockstream.jpg', name: 'Liquid' }],
   ['tools/simplicity', { src: B + 'blockstream.jpg', name: 'Simplicity' }],
+  ['simplicity', { src: B + 'blockstream.jpg', name: 'Simplicity' }],
   ['mining/decentralized/braidpool', { src: B + 'braidpool.png', name: 'Braidpool' }],
   ['mining/decentralized/datum', { src: B + 'ocean.png', name: 'OCEAN' }],
   ['mining/stratum-v2', { src: B + 'stratum-v2.png', name: 'Stratum V2' }],

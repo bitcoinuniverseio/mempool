@@ -1,3 +1,4 @@
+import { FactListComponent } from '@app/universe/fact-list/fact-list.component';
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, Input, OnDestroy, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6,7 +7,7 @@ import { StateService } from '@app/services/state.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-ark-package-tool', standalone: true, imports: [CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-ark-package-tool', standalone: true, imports: [FactListComponent, CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *ngIf="!hideInput"><label class="form-label">Paste your Ark backup</label>
     <textarea class="form-control font-monospace mb-3" rows="8" [(ngModel)]="input" (ngModelChange)="invalidate()" aria-label="Ark backup"></textarea></ng-container>
@@ -22,7 +23,7 @@ import { Subscription } from 'rxjs';
       <p>{{ result.verification_scope || result.scope }}</p>
       <p>Full Ark protocol verification: Not established · Exit viability: Not established</p>
       <p *ngFor="let warning of result.warnings" class="text-warning">{{ warning }}</p>
-      <pre class="border rounded p-3" style="max-height:36rem;overflow:auto">{{ result | json }}</pre>
+      <app-fact-list [record]="result"></app-fact-list>
     </section>`,
 })
 export class ArkPackageToolComponent implements OnDestroy, OnChanges {

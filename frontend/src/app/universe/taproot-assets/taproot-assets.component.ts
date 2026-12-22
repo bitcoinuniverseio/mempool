@@ -1,3 +1,4 @@
+import { FactListComponent } from '@app/universe/fact-list/fact-list.component';
 import { ChangeDetectionStrategy, Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -31,7 +32,7 @@ interface TaprootViewModel {
   templateUrl: './taproot-assets.component.html',
   styleUrls: ['../product-page.scss'],
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [FactListComponent, RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaprootAssetsComponent implements OnInit, OnDestroy {

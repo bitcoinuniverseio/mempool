@@ -172,7 +172,7 @@ describe('Submission source contract rendering', () => {
     );
     expect(html).toContain('abc.onion');
     expect(html).toContain('not probed yet');
-    expect(html).toContain('submitted');
+    expect(html).toContain('Submitted');
     expect(html).not.toContain('total_private_broadcasts_24h');
     expect(html).toContain('/signet/mempool/private-broadcast');
     expect(html).toContain('/signet/mempool/receipts');

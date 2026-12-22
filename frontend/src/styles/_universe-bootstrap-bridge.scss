@@ -86,7 +86,9 @@
   }
 
   // Bootstrap 4 paints these one fixed light grey, which glares on dark.
-  .border, .border-top, .border-bottom, .border-secondary-subtle { border-color: var(--u-border) !important; }
+  .border, .border-top, .border-bottom, .border-secondary, .border-secondary-subtle { border-color: var(--u-border) !important; }
+  // A page title keeps its weight when a size class makes it smaller.
+  h1.h2, h1.h3, h1.h4 { font-weight: 800; }
 
   .ms-auto { margin-inline-start: auto !important; }
   .fw-bold { font-weight: 700 !important; }

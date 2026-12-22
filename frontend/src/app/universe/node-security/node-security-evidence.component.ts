@@ -1,3 +1,4 @@
+import { FactListComponent } from '@app/universe/fact-list/fact-list.component';
 import {
   Component,
   Inject,
@@ -16,7 +17,7 @@ export const securityError = (_e?: any): string => 'Not available right now.';
 @Component({
   selector: 'app-node-security-evidence',
   standalone: true,
-  imports: [CommonModule, RouterModule, RelativeUrlPipe],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, FactListComponent],
   templateUrl: './node-security-evidence.component.html',
   styles: [
     '.nav .nav-link { display:inline-flex; align-items:center; min-height:44px; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } td,dd { overflow-wrap:anywhere; }',

@@ -1,3 +1,4 @@
+import { FactListComponent } from '@app/universe/fact-list/fact-list.component';
 import {
   Component,
   Input,
@@ -42,7 +43,7 @@ export const ORDERING_STATE_LABELS: Record<OrderingEvidenceState, string> = {
 @Component({
   selector: 'app-submission-evidence',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
+  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe, FactListComponent],
   templateUrl: './submission-evidence.component.html',
   styles: [
     'nav{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}',
