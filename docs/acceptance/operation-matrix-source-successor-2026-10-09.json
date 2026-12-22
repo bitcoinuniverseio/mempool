@@ -2948,9 +2948,9 @@
     },
     {
       "path": "frontend/src/app/universe/chain-graphs/chain-graphs.component.ts",
-      "sha256": "a32b1e3c9ef417ec5e3a48eb4948610028ebe0e5cb4db0ef2627156fd323ec71",
+      "sha256": "c89d466edc4c638bdcd3f3e6e972d98c49be656579448fa0f94d9f82640bc9ff",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3273
+      "bytes": 3832
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-coordinators.component.ts",
@@ -25130,7 +25130,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/chain-graphs/chain-graphs.component.ts",
-          "sha256": "a32b1e3c9ef417ec5e3a48eb4948610028ebe0e5cb4db0ef2627156fd323ec71",
+          "sha256": "c89d466edc4c638bdcd3f3e6e972d98c49be656579448fa0f94d9f82640bc9ff",
           "sha256Encoding": "utf8-lf"
         }
       },
