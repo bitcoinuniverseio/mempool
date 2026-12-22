@@ -269,7 +269,7 @@ class BitcoinApi implements AbstractBitcoinApi {
   }
 
   private verboseBlocks = new Map<string, { at: number; block: Promise<IBitcoinApi.VerboseBlock> }>();
-  private verboseBlockReads = pLimit(2);
+  private verboseBlockReads?: ReturnType<typeof pLimit>;
 
   /**
    * One page of a block's transactions, with every spent output, from a single
@@ -312,6 +312,7 @@ class BitcoinApi implements AbstractBitcoinApi {
     if (held && Date.now() - held.at < 300_000) {
       return held.block;
     }
+    this.verboseBlockReads ??= pLimit(2);
     const block = this.verboseBlockReads(() => this.bitcoindClient.getBlock(hash, 3)).then((read: IBitcoinApi.VerboseBlock) => {
       if (!read || read.hash !== hash || !Array.isArray(read.tx) || !(read.confirmations > 0)) {
         throw new Error('Block ' + hash + ' is not an active-chain block with transactions');
