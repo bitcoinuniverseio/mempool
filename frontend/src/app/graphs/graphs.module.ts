@@ -1,3 +1,4 @@
+import { TransactionsListModule } from '@components/transactions-list/transactions-list.module';
 import { NgModule } from '@angular/core';
 import { NgxEchartsModule } from 'ngx-echarts';
 import { GraphsRoutingModule } from '@app/graphs/graphs.routing.module';
@@ -108,6 +109,7 @@ import { AsmStylerPipe } from '@app/shared/pipes/asm-styler/asm-styler.pipe';
   imports: [
     CommonModule,
     SharedModule,
+    TransactionsListModule,
     GraphsRoutingModule,
     AddressAssetsComponent,
     AddressActivityComponent,

@@ -235,7 +235,7 @@
 }
 
 .party-main a,
-.holding-name a { text-decoration: none; }
+a.holding-name { text-decoration: none; }
 
 .party-name {
   flex: 1 1 auto;
@@ -339,9 +339,11 @@
 }
 
 .holding-name {
+  align-content: center;
   display: grid;
   flex: 1 1 auto;
   font-weight: 700;
+  min-height: 44px;
   min-width: 0;
   overflow-wrap: anywhere;
 

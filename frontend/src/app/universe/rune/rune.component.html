@@ -38,7 +38,7 @@
         <ng-container *ngIf="{ market: market$ | async } as m">
 
           <section class="banner">
-            <div class="banner-art" aria-hidden="true">
+            <div class="banner-art" data-clip-ok aria-hidden="true">
               <img *ngIf="art(rune) as image" [src]="image" alt="" decoding="async">
             </div>
             <div class="banner-inner">
@@ -225,7 +225,7 @@
 
 <ng-template #early let-known let-reference="reference" let-busy="busy">
   <section class="banner" [attr.aria-busy]="busy">
-    <div class="banner-art" aria-hidden="true">
+    <div class="banner-art" data-clip-ok aria-hidden="true">
       <img *ngIf="known?.image as image" [src]="image" alt="" decoding="async">
     </div>
     <div class="banner-inner">

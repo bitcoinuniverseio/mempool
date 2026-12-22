@@ -1,3 +1,4 @@
+import { TransactionsListModule } from '@components/transactions-list/transactions-list.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '@app/shared/shared.module';
@@ -68,6 +69,7 @@ import { NodeChannels } from '@app/lightning/nodes-channels/node-channels.compon
   imports: [
     CommonModule,
     SharedModule,
+    TransactionsListModule,
     RouterModule,
     LightningRoutingModule,
     GraphsModule,

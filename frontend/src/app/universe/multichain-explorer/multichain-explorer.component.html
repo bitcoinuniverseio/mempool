@@ -334,11 +334,16 @@
       <ul class="holding-list">
         <li *ngFor="let row of holdingRows(hold); trackBy: trackByIndex">
           <span class="token-art"><app-hub-art [src]="null" [name]="row.name"></app-hub-art></span>
-          <span class="holding-name">
-            <a *ngIf="row.link; else holdingPlain" [routerLink]="row.link" [attr.title]="row.assetId">{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</a>
-            <ng-template #holdingPlain><span [attr.title]="row.assetId">{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</span></ng-template>
+          <a class="holding-name" *ngIf="row.link; else holdingPlain" [routerLink]="row.link" [attr.title]="row.assetId">
+            <span>{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</span>
             <span class="secondary">{{ row.protocolLabel }}</span>
-          </span>
+          </a>
+          <ng-template #holdingPlain>
+            <span class="holding-name" [attr.title]="row.assetId">
+              <span>{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</span>
+              <span class="secondary">{{ row.protocolLabel }}</span>
+            </span>
+          </ng-template>
           <strong class="holding-quantity" *ngIf="row.quantity" [attr.title]="row.quantity.exact">{{ row.quantity.display }}</strong>
         </li>
       </ul>

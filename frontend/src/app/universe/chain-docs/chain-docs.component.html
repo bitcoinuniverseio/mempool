@@ -5,7 +5,7 @@
     <h1 i18n="universe.docs.heading">{{ profile.name }} guide</h1>
   </header>
 
-  <nav class="docs-nav" *ngIf="{ active: activeSection$ | async } as state"
+  <nav class="docs-nav u-edge-fade" data-scroll-region *ngIf="{ active: activeSection$ | async } as state"
        aria-label="Guide sections" i18n-aria-label="universe.docs.nav-label">
     <a *ngFor="let section of sections; trackBy: trackById"
        [routerLink]="['/' | relativeUrl, chain, 'docs', section.id]"

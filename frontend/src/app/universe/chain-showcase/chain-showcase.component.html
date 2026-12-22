@@ -27,7 +27,7 @@
       <ng-content></ng-content>
     </div>
 
-    <div class="orbit" *ngIf="orbit$ | async as orbit" role="list" [attr.aria-label]="look.name + ' protocols and collections'">
+    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="list" [attr.aria-label]="look.name + ' protocols and collections'">
       <div class="ring ring-outer" aria-hidden="true"></div>
       <div class="ring ring-inner" aria-hidden="true"></div>
       <div class="core chain-core" aria-hidden="true">
@@ -79,7 +79,7 @@
         <button type="button" class="rail-btn prev" (click)="scrollRail(-1)" aria-label="Scroll back">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
         </button>
-        <div class="rail" #rail role="list">
+        <div class="rail" data-scroll-region #rail role="list">
           <div *ngFor="let c of data.collections.slice(0, 18); let i = index; trackBy: trackId" role="listitem" class="cs-card-wrap">
             <ng-template #cardBody>
               <span class="c-art">
@@ -116,7 +116,7 @@
       </p>
     </ng-container>
     <ng-template #collectionsPending>
-      <div class="rail" *ngIf="(data$ | async) === undefined; else collectionsError" aria-hidden="true">
+      <div class="rail" data-scroll-region *ngIf="(data$ | async) === undefined; else collectionsError" aria-hidden="true">
         <div *ngFor="let s of skeleton"><span class="skel" style="aspect-ratio:1"></span><span class="skel line"></span></div>
       </div>
     </ng-template>

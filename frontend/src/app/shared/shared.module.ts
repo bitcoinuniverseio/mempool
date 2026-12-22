@@ -20,7 +20,6 @@ import { ReadableTextPipe } from '@app/shared/pipes/readable-text/readable-text.
 import { Decimal2HexPipe } from '@app/shared/pipes/decimal2hex/decimal2hex.pipe';
 import { FeeRoundingPipe } from '@app/shared/pipes/fee-rounding/fee-rounding.pipe';
 import { AsmStylerPipe } from '@app/shared/pipes/asm-styler/asm-styler.pipe';
-import { AsmComponent } from '@app/shared/components/asm/asm.component';
 import { AbsolutePipe } from '@app/shared/pipes/absolute/absolute.pipe';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { ImageFallbackDirective } from '@app/shared/directives/image-fallback.directive';
@@ -57,17 +56,12 @@ import { CapAddressPipe } from '@app/shared/pipes/cap-address-pipe/cap-address-p
 import { StartComponent } from '@components/start/start.component';
 import { FeeStripComponent } from '@app/universe/fee-strip/fee-strip.component';
 import { UniverseShowcaseComponent } from '@app/universe/hub/universe-showcase.component';
-import { TransactionsListComponent } from '@components/transactions-list/transactions-list.component';
 import { BlockOverviewGraphComponent } from '@components/block-overview-graph/block-overview-graph.component';
 import { BlockOverviewTooltipComponent } from '@components/block-overview-tooltip/block-overview-tooltip.component';
 import { BlockFiltersComponent } from '@components/block-filters/block-filters.component';
-import { AddressGroupComponent } from '@components/address-group/address-group.component';
 import { SearchFormComponent } from '@components/search-form/search-form.component';
 import { AddressLabelsComponent } from '@components/address-labels/address-labels.component';
 import { FooterComponent } from '@components/footer/footer.component';
-import { AssetComponent } from '@components/asset/asset.component';
-import { AssetsComponent } from '@components/assets/assets.component';
-import { AssetsNavComponent } from '@components/assets/assets-nav/assets-nav.component';
 import { StatusViewComponent } from '@components/status-view/status-view.component';
 import { ServerHealthComponent } from '@components/server-health/server-health.component';
 import { ServerStatusComponent } from '@components/server-health/server-status.component';
@@ -83,8 +77,6 @@ import { RbfTimelineTooltipComponent } from '@components/rbf-timeline/rbf-timeli
 import { AccelerationTimelineTooltipComponent } from '@components/acceleration-timeline/acceleration-timeline-tooltip.component';
 import { PushTransactionComponent } from '@components/push-transaction/push-transaction.component';
 import { TestTransactionsComponent } from '@components/test-transactions/test-transactions.component';
-import { AssetsFeaturedComponent } from '@components/assets/assets-featured/assets-featured.component';
-import { AssetGroupComponent } from '@components/assets/asset-group/asset-group.component';
 import { AssetCirculationComponent } from '@components/asset-circulation/asset-circulation.component';
 import { AmountShortenerPipe } from '@app/shared/pipes/amount-shortener.pipe';
 import { DifficultyAdjustmentsTable } from '@components/difficulty-adjustments-table/difficulty-adjustments-table.components';
@@ -117,15 +109,8 @@ import { AccelerationsListComponent } from '@components/acceleration/acceleratio
 import { PendingStatsComponent } from '@components/acceleration/pending-stats/pending-stats.component';
 import { AccelerationStatsComponent } from '@components/acceleration/acceleration-stats/acceleration-stats.component';
 import { AccelerationSparklesComponent } from '@components/acceleration/sparkles/acceleration-sparkles.component';
-import { OrdDataComponent } from '@components/ord-data/ord-data.component';
 
-import { BlockViewComponent } from '@components/block-view/block-view.component';
-import { EightBlocksComponent } from '@components/eight-blocks/eight-blocks.component';
-import { MempoolBlockViewComponent } from '@components/mempool-block-view/mempool-block-view.component';
 import { MempoolBlockOverviewComponent } from '@components/mempool-block-overview/mempool-block-overview.component';
-import { ClockchainComponent } from '@components/clockchain/clockchain.component';
-import { ClockFaceComponent } from '@components/clock-face/clock-face.component';
-import { ClockComponent } from '@components/clock/clock.component';
 import { CalculatorComponent } from '@components/calculator/calculator.component';
 import { BitcoinsatoshisPipe } from '@app/shared/pipes/bitcoinsatoshis.pipe';
 import { HttpErrorComponent } from '@app/shared/components/http-error/http-error.component';
@@ -160,7 +145,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     Hex2asciiPipe,
     ReadableTextPipe,
     AsmStylerPipe,
-    AsmComponent,
     AbsolutePipe,
     BytesPipe,
     VbytesPipe,
@@ -176,9 +160,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     BrowserOnlyDirective,
     ServerOnlyDirective,
     BlockchainComponent,
-    BlockViewComponent,
-    EightBlocksComponent,
-    MempoolBlockViewComponent,
     MempoolBlocksComponent,
     BlockchainBlocksComponent,
     AmountComponent,
@@ -188,13 +169,9 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     BlockOverviewGraphComponent,
     BlockOverviewTooltipComponent,
     BlockFiltersComponent,
-    TransactionsListComponent,
-    AddressGroupComponent,
     SearchFormComponent,
     AddressLabelsComponent,
     FooterComponent,
-    AssetComponent,
-    AssetsComponent,
     StatusViewComponent,
     ServerHealthComponent,
     ServerStatusComponent,
@@ -210,9 +187,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     AccelerationTimelineTooltipComponent,
     PushTransactionComponent,
     TestTransactionsComponent,
-    AssetsNavComponent,
-    AssetsFeaturedComponent,
-    AssetGroupComponent,
     AssetCirculationComponent,
     AmountShortenerPipe,
     DifficultyAdjustmentsTable,
@@ -242,13 +216,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     GlobalFooterComponent,
     CalculatorComponent,
     BitcoinsatoshisPipe,
-    BlockViewComponent,
-    EightBlocksComponent,
-    MempoolBlockViewComponent,
     MempoolBlockOverviewComponent,
-    ClockchainComponent,
-    ClockComponent,
-    ClockFaceComponent,
     OnlyVsizeDirective,
     OnlyWeightDirective,
     MempoolErrorComponent,
@@ -256,7 +224,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     AccelerationStatsComponent,
     PendingStatsComponent,
     AccelerationSparklesComponent,
-    OrdDataComponent,
     HttpErrorComponent,
     TwitterWidgetComponent,
     SimpleProofWidgetComponent,
@@ -349,13 +316,9 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     BlockOverviewGraphComponent,
     BlockOverviewTooltipComponent,
     BlockFiltersComponent,
-    TransactionsListComponent,
-    AddressGroupComponent,
     SearchFormComponent,
     AddressLabelsComponent,
     FooterComponent,
-    AssetComponent,
-    AssetsComponent,
     StatusViewComponent,
     ServerHealthComponent,
     ServerStatusComponent,
@@ -371,9 +334,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     AccelerationTimelineTooltipComponent,
     PushTransactionComponent,
     TestTransactionsComponent,
-    AssetsNavComponent,
-    AssetsFeaturedComponent,
-    AssetGroupComponent,
     AssetCirculationComponent,
     AmountShortenerPipe,
     DifficultyAdjustmentsTable,
@@ -406,7 +366,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     AccelerationStatsComponent,
     PendingStatsComponent,
     AccelerationSparklesComponent,
-    OrdDataComponent,
     HttpErrorComponent,
     TwitterWidgetComponent,
     SimpleProofWidgetComponent,
@@ -417,9 +376,6 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     BitcoinsatoshisPipe,
 
     MempoolBlockOverviewComponent,
-    ClockchainComponent,
-    ClockComponent,
-    ClockFaceComponent,
 
     OnlyVsizeDirective,
     OnlyWeightDirective,

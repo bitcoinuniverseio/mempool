@@ -37,7 +37,7 @@ export function trailShort(id: string | null | undefined, keep = 6): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./trail.component.scss'],
   template: `
-    <nav #strip class="trail" aria-label="Where this sits on chain" *ngIf="steps?.length" (scroll)="edges()">
+    <nav #strip class="trail" data-scroll-region aria-label="Where this sits on chain" *ngIf="steps?.length" (scroll)="edges()">
       <ol>
         <li *ngFor="let step of steps; let last = last; trackBy: trackStep" [class.here]="!step.link">
           <a *ngIf="step.link; else here" class="stop" [routerLink]="step.link" [attr.data-kind]="step.kind">

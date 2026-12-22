@@ -5,13 +5,14 @@
     <h1 i18n="universe.graphs.heading">{{ profile.name }} charts</h1>
   </header>
 
-  <nav class="graph-nav" aria-label="Chart pages" i18n-aria-label="universe.graphs.nav-label">
+  <nav #strip class="graph-nav u-edge-fade" data-scroll-region aria-label="Chart pages" i18n-aria-label="universe.graphs.nav-label">
     <ng-container *ngFor="let group of navGroups; trackBy: trackByGroup">
       <a *ngFor="let link of group.links; trackBy: trackByLink"
          class="graph-nav-link"
          [routerLink]="link.path"
          routerLinkActive="active"
          ariaCurrentWhenActive="page"
+         (isActiveChange)="showActive($event)"
          [routerLinkActiveOptions]="{ exact: true }">{{ link.label }}</a>
     </ng-container>
   </nav>

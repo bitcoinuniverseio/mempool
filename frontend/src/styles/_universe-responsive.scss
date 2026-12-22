@@ -160,3 +160,25 @@
   letter-spacing: .08em;
   text-transform: uppercase;
 }
+
+/* A wide table scrolls inside its own box. Without its own position, labels
+   hidden for screen readers in the last columns escape it and widen the page. */
+.table-responsive { position: relative; }
+
+/* A row of chips that scrolls sideways fades at whichever edge has more. */
+@property --u-fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --u-fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+@keyframes u-edge-fade {
+  0% { --u-fade-start: 0px; --u-fade-end: 36px; }
+  10%, 90% { --u-fade-start: 36px; --u-fade-end: 36px; }
+  100% { --u-fade-start: 36px; --u-fade-end: 0px; }
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+  .u-edge-fade {
+    animation: u-edge-fade linear both;
+    animation-timeline: scroll(self inline);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--u-fade-start), #000 calc(100% - var(--u-fade-end)), transparent);
+  }
+}

@@ -1,6 +1,6 @@
 <ng-container *ngIf="view$ | async as view">
   <section class="banner" *ngIf="view.state !== 'missing'">
-    <div class="banner-art" aria-hidden="true">
+    <div class="banner-art" data-clip-ok aria-hidden="true">
       <img *ngIf="view.detail?.image as image" [src]="image" alt="" decoding="async">
     </div>
     <div class="banner-inner">

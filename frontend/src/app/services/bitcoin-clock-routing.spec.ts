@@ -25,7 +25,7 @@ function matchClock(url: string): { route: Route; mode?: string; index?: string;
       const destination = String(route.redirectTo).replace(':mode', match.posParams?.mode?.path || '');
       return { route, redirected: `/${network ? network + '/' : ''}${destination}` };
     }
-    if (route.component && segments.length === match.consumed.length) {
+    if (route.loadChildren && segments.length === match.consumed.length) {
       return { route, mode: match.posParams.mode.path, index: match.posParams.index.path };
     }
   }
@@ -39,23 +39,27 @@ describe('actual Bitcoin network Clock route configuration', () => {
     expect(children.findIndex(route => route.path === 'clock/:mode/:index')).toBeLessThan(children.findIndex(route => route.path === '**'));
     for (const mode of ['mempool', 'mined']) {
       const url = `/${network}/clock/${mode}/0?stats=false#clock`;
-      expect(matchClock(url)).toMatchObject({ route: { component: ClockComponent }, mode, index: '0' });
+      expect(matchClock(url)).toMatchObject({ route: { path: 'clock/:mode/:index' }, mode, index: '0' });
       expect(matchClock(new DefaultUrlSerializer().serialize(new DefaultUrlSerializer().parse(url)))).toMatchObject({ mode, index: '0' });
     }
   });
   it.each(['testnet', 'testnet4', 'signet', 'regtest'])('keeps defaults relative to the %s parent', network => {
     const first = matchClock(`/${network}/clock`).redirected;
     expect(first).toBe(`/${network}/clock/mempool/0`);
-    expect(matchClock(first)).toMatchObject({ route: { component: ClockComponent }, mode: 'mempool', index: '0' });
+    expect(matchClock(first)).toMatchObject({ route: { path: 'clock/:mode/:index' }, mode: 'mempool', index: '0' });
     const mined = matchClock(`/${network}/clock/mined`).redirected;
     expect(mined).toBe(`/${network}/clock/mined/0`);
     expect(matchClock(mined)).toMatchObject({ mode: 'mined', index: '0' });
+  });
+  it('loads the Clock only when its page opens', async () => {
+    const { ClockModule } = await import('@components/clock/clock.module');
+    expect(await matchClock('/signet/clock/mempool/0').route.loadChildren()).toBe(ClockModule);
   });
   it('retains the existing root Clock routes and redirects', () => {
     expect(appRoutes.filter(route => route.path?.startsWith('clock')).map(route => ({ path: route.path, redirectTo: route.redirectTo }))).toEqual([
       { path: 'clock', redirectTo: 'clock/mempool/0' }, { path: 'clock/:mode', redirectTo: 'clock/:mode/0' }, { path: 'clock/:mode/:index', redirectTo: undefined },
     ]);
-    expect(matchClock('/clock/mempool/0')).toMatchObject({ route: { component: ClockComponent }, mode: 'mempool', index: '0' });
+    expect(matchClock('/clock/mempool/0')).toMatchObject({ route: { path: 'clock/:mode/:index' }, mode: 'mempool', index: '0' });
   });
   it('uses the real URL network selection and existing Clock shared fee state on a Signet deep link', () => {
     vi.useFakeTimers();
