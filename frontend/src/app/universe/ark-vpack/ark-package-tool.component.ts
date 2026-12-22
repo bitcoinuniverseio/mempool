@@ -9,10 +9,10 @@ import { Subscription } from 'rxjs';
   selector: 'app-ark-package-tool', standalone: true, imports: [CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *ngIf="!hideInput"><label class="form-label">Paste your Ark backup</label>
-    <textarea class="form-control font-monospace mb-3" rows="8" [(ngModel)]="input" (ngModelChange)="invalidate()" aria-label="V-PACK package request JSON"></textarea></ng-container>
+    <textarea class="form-control font-monospace mb-3" rows="8" [(ngModel)]="input" (ngModelChange)="invalidate()" aria-label="Ark backup"></textarea></ng-container>
     <ng-container *ngIf="operation.startsWith('exit/')">
       <label class="form-label">Fee rate (sat/vB)</label>
-      <input class="form-control mb-3" type="number" min="0.001" max="1000000" [(ngModel)]="feeRate" (ngModelChange)="invalidate()">
+      <input class="form-control mb-3" type="number" aria-label="Fee rate (sat/vB)" min="0.001" max="1000000" [(ngModel)]="feeRate" (ngModelChange)="invalidate()">
       <label class="form-label">Recovery address (optional)</label>
       <input class="form-control mb-3" [(ngModel)]="recoveryAddress" (ngModelChange)="invalidate()" aria-label="Recovery address">
     </ng-container>

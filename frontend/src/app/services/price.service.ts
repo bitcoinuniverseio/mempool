@@ -89,10 +89,26 @@ export interface ConversionDict {
   exchangeRates: ExchangeRates;
 }
 
+/** Early history is stored once a week. */
+const PRICE_REACH_SECONDS = 8 * 86400;
+/** How old a block may be and still be worth about what bitcoin is worth now. */
+const LIVE_PRICE_REACH_SECONDS = 86400;
+
 @Injectable({
   providedIn: 'root'
 })
 export class PriceService {
+  /**
+   * A price only describes a block near it in time. When the stored history
+   * stops, the last one must not be stretched over every block that follows.
+   * Returns undefined for a recent block, which means "use the live price",
+   * and an empty price, which shows nothing, for an older one.
+   */
+  private nearestPrice(price: Price, priceTime: number, blockTimestamp: number): Price | undefined {
+    if (Math.abs(blockTimestamp - priceTime) <= PRICE_REACH_SECONDS) { return price; }
+    return Date.now() / 1000 - blockTimestamp <= LIVE_PRICE_REACH_SECONDS ? undefined : this.getEmptyPrice();
+  }
+
   priceObservable$: Observable<Conversion>;
   singlePriceObservable$: Observable<Conversion>;
 
@@ -167,7 +183,7 @@ export class PriceService {
           if (conversion.prices.length <= 0) {
             return undefined;
           }
-          return {
+          const found = {
             price: this.stateService.env.ADDITIONAL_CURRENCIES ? {
               USD: conversion.prices[0].USD, EUR: conversion.prices[0].EUR, GBP: conversion.prices[0].GBP, CAD: conversion.prices[0].CAD,
               CHF: conversion.prices[0].CHF, AUD: conversion.prices[0].AUD, JPY: conversion.prices[0].JPY, BGN: conversion.prices[0].BGN,
@@ -184,6 +200,7 @@ export class PriceService {
             },
             exchangeRates: conversion.exchangeRates,
           };
+          return this.nearestPrice(found, conversion.prices[0].time ?? blockTimestamp, blockTimestamp);
         })
       );
     }
@@ -237,10 +254,10 @@ export class PriceService {
           for (const t of priceTimestamps) {
             const priceTimestamp = parseInt(t, 10);
             if (blockTimestamp > priceTimestamp) {
-              return {
+              return this.nearestPrice({
                 price: historicalPrice.prices[priceTimestamp],
                 exchangeRates: historicalPrice.exchangeRates,
-              };
+              }, priceTimestamp, blockTimestamp);
             }
           }
 
@@ -311,10 +328,10 @@ export class PriceService {
 
           if (match !== -1) {
             const priceTimestamp = priceTimestamps[match];
-            prices.push({
+            prices.push(this.nearestPrice({
               price: historicalPrice.prices[priceTimestamp],
               exchangeRates: historicalPrice.exchangeRates,
-            });
+            }, priceTimestamp, timestamp));
           }
         }
         return prices;

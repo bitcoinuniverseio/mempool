@@ -55,7 +55,7 @@ const SAMPLE_PAYLOAD = '6a5d0800c0a23301904e01';
         <h2 id="decoder-reads">What it reads</h2>
         <ul>
           <li *ngFor="let p of protocols">
-            <a [href]="p.specification_url" target="_blank" rel="noopener">
+            <a [href]="p.specification_url" target="_blank" rel="noopener" [attr.aria-label]="p.name || p.protocol_id">
               <span class="mark" [class.light]="logo(p.protocol_id)?.tile === 'light'">
                 <img *ngIf="logo(p.protocol_id) as l; else pLetter" [src]="l.src" alt="" width="36" height="36" loading="lazy">
                 <ng-template #pLetter>{{ p.name?.charAt(0) }}</ng-template>
