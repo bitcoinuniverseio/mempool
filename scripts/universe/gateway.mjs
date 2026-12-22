@@ -45,10 +45,11 @@ import net from 'node:net';
 import tls from 'node:tls';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { artRouteFor, createArtService, loadHidden } from './art-service.mjs';
 import { createDogeRpc, createElectrum, createShowcaseService, showcaseRouteFor } from './chain-showcase.mjs';
 import { createMediaCache, createShrinker, firstOf, requestedWidth } from './media-cache.mjs';
+import { routeMapFor, withPreloads } from './route-preloads.mjs';
 import { rewriteShareMeta, shareMetaFor } from './share-meta.mjs';
 
 const HOST = process.env.UNIVERSE_GATEWAY_HOST || '127.0.0.1';
@@ -373,6 +374,9 @@ const MINING_POOL_LOGO = /^\/(?:(?:es|pt|zh)\/)?resources\/mining-pools\/[A-Za-z
 
 /** Build output is content hashed, so it can be cached hard. Entry points cannot. */
 const HASHED_ASSET = /\.[0-9a-f]{16,}\.(?:js|css|woff2?|ttf|png|jpe?g|svg|webp|avif|wasm)$/i;
+
+/** Logos and pictures the build carries under a plain name. A day old is fine; asking every time is not. */
+const LOGO_ASSET = /[\\/]resources[\\/].*\.(?:png|jpe?g|svg|webp|avif|gif|ico)$/i;
 
 /**
  * Chain-domain routes the overlay owns. The overlay registers them under the
@@ -1622,7 +1626,9 @@ export function shareContext() {
 
 /** The document for a page, with that page's link preview written in. */
 function shareDocument(file, pathname) {
-  const html = readFileSync(file, 'utf8');
+  const source = readFileSync(file, 'utf8');
+  const localPath = pathname.replace(LOCALE_SEGMENT_PATH, '/');
+  const html = withPreloads(source, routeMapFor(dirname(file)), localPath);
   try {
     return Buffer.from(rewriteShareMeta(html, shareMetaFor(pathname, shareContext())), 'utf8');
   } catch {
@@ -1660,7 +1666,9 @@ function serveFile(response, file, status = 200, pagePath = null) {
     'x-content-type-options': 'nosniff',
     'cache-control': HASHED_ASSET.test(file)
       ? 'public, max-age=31536000, immutable'
-      : 'no-cache',
+      : LOGO_ASSET.test(file)
+        ? 'public, max-age=86400, stale-while-revalidate=604800'
+        : 'no-cache',
   };
   try {
     headers['content-length'] = String(statSync(file).size);
@@ -2085,6 +2093,7 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   if (!ESPLORA && process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0') warmNewestBlock();
   setTimeout(() => mediaCache.trim(), 10 * 60_000).unref();
   setInterval(() => mediaCache.trim(), 12 * 3600_000).unref();
+  routeMapFor(ROOT);
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_SHOWCASE !== '0') showcase.warm();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
