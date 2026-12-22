@@ -178,6 +178,11 @@ export class BlockAssetsComponent implements OnChanges, OnDestroy {
     return !!s && s.completeness === 'partial' && s.counts.assetBearingTransactionsAtomic === '0' && !this.filtersActive;
   }
 
+  /** The protocols this block was not checked for, by name. */
+  unchecked(summary: BlockAssetActivitySummary): string | null {
+    return this.limits(summary).map((row) => row.displayName).join(', ') || null;
+  }
+
   notices(summary: BlockAssetActivitySummary): BlockCoverageNotice[] {
     return coverageNotices(summary);
   }

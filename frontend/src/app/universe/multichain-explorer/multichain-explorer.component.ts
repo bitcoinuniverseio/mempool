@@ -1,6 +1,8 @@
 import { ChainLensComponent } from '@app/universe/chain-dashboard/chain-lens.component';
 import { BlockAssetsComponent } from '@app/universe/block-assets/block-assets.component';
 import { ChainProtocolGalleryComponent, galleryKind } from '@app/universe/chain-showcase/chain-protocol-gallery.component';
+import { ChainShowcaseService, ShowcaseArt } from '@app/universe/chain-showcase/chain-showcase.service';
+import { SharedModule } from '@app/shared/shared.module';
 import { HubArtComponent } from '@app/universe/hub/hub-art.component';
 import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { CommonModule } from '@angular/common';
@@ -53,6 +55,8 @@ import {
   readTransactionList,
   shortenIdentifier,
   AddressHoldingsReading,
+  ExactNumber,
+  HoldingRow,
   OutpointAssetsReading,
 } from '@app/universe/multichain-explorer/multichain-view';
 import {
@@ -91,9 +95,13 @@ import {
   distinctUntilChanged,
   map,
   of,
+  retry,
+  startWith,
   switchMap,
   takeUntil,
+  tap,
   throttleTime,
+  throwError,
   timer,
   merge,
 } from 'rxjs';
@@ -274,6 +282,7 @@ function compactBlock(height: unknown): string {
     BlockAssetsComponent,
     ChainProtocolGalleryComponent,
     HubArtComponent,
+    SharedModule,
   ],
   templateUrl: './multichain-explorer.component.html',
   styleUrls: ['./multichain-explorer.component.scss'],
@@ -287,6 +296,9 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
   readonly chainName: string;
   readonly ticker: string;
   readonly protocolIds: readonly string[];
+  partyRows = 10;
+  coinRows = 10;
+  txRows = 12;
   page: MultichainPage = 'mempool';
   reference = '';
   /** How many rows of the payments list are on the page. */
@@ -302,7 +314,8 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     private readonly live: UniverseWebsocketService,
     private readonly local: UniverseLocalService,
     private readonly seo: SeoService,
-    private readonly theme: ThemeService
+    private readonly theme: ThemeService,
+    private readonly showcase: ChainShowcaseService
   ) {
     this.chain = this.chainFromUrl(router.url);
     this.profile = chainProfile(this.chain);
@@ -342,6 +355,13 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         this.seo.setTitle(this.pageTitle(context));
         this.seo.setDescription(this.pageDescription(context));
         this.recordVisit(context);
+        this.partyRows = this.coinRows = 10;
+        this.txRows = 12;
+        // The last good answers. A slow or failed refresh never blanks a page
+        // a reader is already looking at, and tokens never hold up a balance.
+        let lastPayload: ChainExplorerPayload | null = null;
+        let lastBuckets: ChainExplorerPayload | null = null;
+        let lastHoldings: ChainExplorerPayload | null = null;
         const isStaticProtocolView = context.page.startsWith('protocol');
         const triggers$ = isStaticProtocolView
           ? timer(0, 30_000)
@@ -352,9 +372,18 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
           switchMap(() =>
             combineLatest([
               this.pageRequest$(context).pipe(
+                // One quiet second try: a first read of a cold record can run
+                // past the server's limit and succeed a moment later.
+                retry({
+                  count: 1,
+                  delay: (error) => error?.status === 503 ? timer(1500) : throwError(() => error),
+                }),
+                tap((payload) => { lastPayload = payload; }),
                 map((payload) => ({ payload, error: null })),
                 catchError((error) =>
-                  of({ payload: null, error: this.errorMessage(error) })
+                  of(lastPayload && context.page !== 'mempool'
+                    ? { payload: lastPayload, error: null }
+                    : { payload: null, error: this.errorMessage(error) })
                 )
               ),
               // The bucket view beside the pending list. Its failure is not
@@ -362,7 +391,9 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
               // request that cannot answer simply renders no cubes.
               context.page === 'mempool'
                 ? this.api.getChainCandidateBuckets$(this.chain).pipe(
-                    catchError(() => of(null))
+                    tap((payload) => { lastBuckets = payload; }),
+                    catchError(() => of(null)),
+                    startWith(lastBuckets)
                   )
                 : of(null),
               // The asset holdings beside the address view. Same rule: a
@@ -376,7 +407,11 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
                       LIST_PAGE_SIZE,
                       (context.listPage - 1) * LIST_PAGE_SIZE
                     )
-                    .pipe(catchError(() => of(null)))
+                    .pipe(
+                      tap((payload) => { lastHoldings = payload; }),
+                      catchError(() => of(lastHoldings)),
+                      startWith(lastHoldings)
+                    )
                 : of(null),
             ])
           ),
@@ -523,7 +558,7 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       case 'block':
         return $localize`:@@universe.chain.page-block:block`;
       case 'transaction':
-        return $localize`:@@universe.chain.page-transaction:transaction`;
+        return $localize`:@@universe.chain.page-transaction:payment`;
       case 'address':
         return $localize`:@@universe.chain.page-address:address`;
       case 'outpoint':
@@ -575,6 +610,10 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       case 'protocol-holders':
       case 'protocol-events':
         return this.reference ? `${this.reference} ${this.pageLabel()}` : `${this.chainName} ${this.pageLabel()}`;
+      case 'block':
+      case 'transaction':
+      case 'address':
+        return this.pageLabel().charAt(0).toUpperCase() + this.pageLabel().slice(1);
       default:
         return `${this.chainName} ${this.pageLabel()}`;
     }
@@ -682,9 +721,95 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       return $localize`:@@universe.chain.ago-minutes:${minutes}:MINUTES: min ago`;
     }
     const hours = Math.round(minutes / 60);
-    return hours < 48
-      ? $localize`:@@universe.chain.ago-hours:${hours}:HOURS: h ago`
-      : $localize`:@@universe.chain.ago-days:${Math.round(hours / 24)}:DAYS: d ago`;
+    if (hours < 48) {
+      return $localize`:@@universe.chain.ago-hours:${hours}:HOURS: h ago`;
+    }
+    const days = Math.round(hours / 24);
+    if (days < 60) {
+      return $localize`:@@universe.chain.ago-days:${days}:DAYS: days ago`;
+    }
+    return days < 730
+      ? $localize`:@@universe.chain.ago-months:${Math.round(days / 30.4)}:MONTHS: months ago`
+      : $localize`:@@universe.chain.ago-years:${Math.floor(days / 365.25)}:YEARS: years ago`;
+  }
+
+  /** How long ago an exact time was, whether it came as ISO text or epoch seconds. */
+  since(when: ExactNumber): string {
+    return this.ago(/^\d+$/.test(when.exact) ? new Date(Number(when.exact) * 1000).toISOString() : when.exact);
+  }
+
+  bytes(size: ExactNumber): string {
+    const value = Number(size.exact);
+    if (!Number.isFinite(value) || value < 1000) { return `${size.display} B`; }
+    return value < 1e6 ? `${(value / 1000).toFixed(1)} kB` : `${(value / 1e6).toFixed(2)} MB`;
+  }
+
+  /** One side's share of the money, for its bar. Exact arithmetic up to the final percentage. */
+  shareOf(amount: ExactNumber | null, total: ExactNumber | null): number | null {
+    if (!amount || !total) { return null; }
+    const plain = (value: ExactNumber): number => Number(value.display.replace(/,/g, ''));
+    const share = plain(amount) / plain(total) * 100;
+    return Number.isFinite(share) && share > 0 ? Math.max(1, Math.min(100, share)) : null;
+  }
+
+  hasPrivatePart(tx: TransactionReading): boolean {
+    return !!tx.shielded?.components.some((part) => part.count && part.count.exact !== '0');
+  }
+
+  fullyPrivate(tx: TransactionReading): boolean {
+    return this.hasPrivatePart(tx) && !tx.inputs.length && !tx.outputs.length;
+  }
+
+  /** The block beside this one: by hash when the source gives it, otherwise by height. */
+  neighbour(block: BlockReading, step: 1 | -1): string | null {
+    const hash = step < 0 ? block.previousBlockHash : block.nextBlockHash;
+    if (hash) { return hash; }
+    const height = Number(block.height?.exact);
+    if (!block.height || !Number.isSafeInteger(height) || height + step < 0) { return null; }
+    // A chain tip has no next block yet, and a source that counts confirmations says so.
+    const seconds = Number(block.time?.exact);
+    if (step > 0 && (block.confirmations || !(Date.now() / 1000 - seconds > 600))) { return null; }
+    return String(height + step);
+  }
+
+  holdingRows(holdings: AddressHoldingsReading): HoldingRow[] {
+    // Two indexers can report the same token. It is one token here.
+    const seen = new Set<string>();
+    return [...holdings.aggregates, ...holdings.addressLevel].filter((row) => {
+      const key = `${row.protocolLabel}|${row.name}`;
+      return !seen.has(key) && !!seen.add(key);
+    });
+  }
+
+  actionLogo(label: string): string | null {
+    const id = this.profile.protocols.find((tab) => tab.label === label)?.id;
+    return id ? this.protocolLogo(id) : null;
+  }
+
+  private readonly artReads = new Map<string, Observable<ShowcaseArt[] | null>>();
+
+  /** Showcase pieces that match, or null for none. One stable stream per key, so a refresh never restarts it. */
+  private art(key: string, matches: (art: ShowcaseArt) => boolean): Observable<ShowcaseArt[] | null> {
+    let read = this.artReads.get(key);
+    if (!read) {
+      read = this.showcase.showcase$(this.chain).pipe(
+        map((body) => {
+          const pieces = (body?.art ?? []).filter(matches);
+          return pieces.length ? pieces : null;
+        })
+      );
+      this.artReads.set(key, read);
+    }
+    return read;
+  }
+
+  /** The artwork this payment made, when the showcase has it. */
+  madeArt(txid: string): Observable<ShowcaseArt[] | null> {
+    return this.art(`tx:${txid}`, (art) => art.id.startsWith(`${txid}i`));
+  }
+
+  blockArt(height: ExactNumber | null): Observable<ShowcaseArt[] | null> {
+    return this.art(`block:${height?.exact}`, (art) => !!height && String(art.height) === height.exact);
   }
 
   short(value: string, lead = 8): string {
