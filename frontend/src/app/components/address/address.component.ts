@@ -4,20 +4,20 @@ import { Component, OnInit, OnDestroy, HostListener, Optional } from '@angular/c
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
-import { switchMap, filter, catchError, map, tap, startWith, distinctUntilChanged, shareReplay } from 'rxjs/operators';
+import { switchMap, filter, catchError, map, tap, startWith, distinctUntilChanged, shareReplay, ignoreElements } from 'rxjs/operators';
 import { Address, ChainStats, Transaction, Utxo, Vin } from '@interfaces/electrs.interface';
 import { WebsocketService } from '@app/services/websocket.service';
 import { StateService } from '@app/services/state.service';
 import { AudioService } from '@app/services/audio.service';
 import { ApiService } from '@app/services/api.service';
-import { of, merge, Subscription, Observable, forkJoin, Subject, EMPTY, combineLatest } from 'rxjs';
+import { of, merge, Subscription, Observable, Subject, EMPTY, combineLatest } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import { seoDescriptionNetwork } from '@app/shared/common.utils';
 import { AddressInformation } from '@interfaces/node-api.interface';
 import { AddressTypeInfo } from '@app/shared/address-utils';
 import { AddressCapabilityService, AddressLookupCapability } from '@app/services/address-capability.service';
 import { AddressFailure, classifyAddressFailure, shouldConsultCapability } from '@app/shared/address-error';
-import { addressReadDeadline } from '@app/shared/address-read-deadline';
+import { addressReadDeadline, retryOnceIfBusy } from '@app/shared/address-read-deadline';
 import { AddressInsight, addressInsights } from './address-insights';
 import { extractTapLeaves, convertTextToBuffer, PsbtKeyValue } from '@app/shared/transaction-codec.utils';
 
@@ -110,6 +110,7 @@ export class AddressComponent implements OnInit, OnDestroy {
   showQR: boolean = false;
   private readonly addressRetry$ = new Subject<ParamMap>();
   private loadMoreSubscription?: Subscription;
+  private firstTransactions$?: Observable<Transaction[]>;
   private refreshAfterLoading = false;
 
   private deferLiveUpdate(): boolean {
@@ -418,16 +419,23 @@ export class AddressComponent implements OnInit, OnDestroy {
 
           this.addressTypeInfo = new AddressTypeInfo(this.stateService.network || 'mainnet', this.addressString);
 
+          const isPubkey = /04[a-fA-F0-9]{128}|(02|03)[a-fA-F0-9]{64}/.test(this.addressString);
+          // Read alongside the balance rather than after it: the two answers do
+          // not depend on each other, and either can be slow on a cold address.
+          this.firstTransactions$ = isPubkey ? undefined
+            : this.electrsApiService.getAddressTransactions$(this.addressString).pipe(retryOnceIfBusy(), addressReadDeadline(), shareReplay({ bufferSize: 1, refCount: true }));
+
           return merge(
             of(true),
             this.stateService.connectionState$
               .pipe(filter((state) => state === 2 && this.transactions && this.transactions.length > 0))
           )
           .pipe(
-            switchMap(() => (
-              this.addressString.match(/04[a-fA-F0-9]{128}|(02|03)[a-fA-F0-9]{64}/)
-              ? this.electrsApiService.getPubKeyAddress$(this.addressString)
-              : this.electrsApiService.getAddress$(this.addressString)
+            switchMap(() => merge(
+              (isPubkey
+                ? this.electrsApiService.getPubKeyAddress$(this.addressString)
+                : this.electrsApiService.getAddress$(this.addressString)).pipe(retryOnceIfBusy()),
+              (this.firstTransactions$ ?? EMPTY).pipe(ignoreElements(), catchError(() => EMPTY)),
             ).pipe(
                 addressReadDeadline(),
                 catchError((err) => {
@@ -463,22 +471,30 @@ export class AddressComponent implements OnInit, OnDestroy {
           this.isLoadingTransactions = true;
           const utxoCount = this.chainStats.utxos + this.mempoolStats.utxos;
           this.utxoSourceState = utxoCount > 500 ? 'limit' : utxoCount > 0 ? 'loading' : 'complete';
-          return forkJoin([
-            address.is_pubkey
-              ? this.electrsApiService.getScriptHashTransactions$((address.address.length === 66 ? '21' : '41') + address.address + 'ac')
-              : this.electrsApiService.getAddressTransactions$(address.address),
-            (utxoCount > 0 && utxoCount <= 500 ? (address.is_pubkey
-              ? this.electrsApiService.getScriptHashUtxos$((address.address.length === 66 ? '21' : '41') + address.address + 'ac')
-              : this.electrsApiService.getAddressUtxos$(address.address)) : of(utxoCount === 0 ? [] : null)).pipe(
-                catchError((error) => {
-                  const body = error?.error;
-                  this.utxoSourceState = body?.code === 'address-history-too-large' ||
-                    typeof body === 'string' && /^Too many unspent transaction outputs \(>\d+\)\./.test(body)
-                    ? 'limit' : 'unavailable';
-                  return of(null);
-                })
-              )
-          ]).pipe(
+          const firstTransactions$ = address.is_pubkey
+            ? this.electrsApiService.getScriptHashTransactions$((address.address.length === 66 ? '21' : '41') + address.address + 'ac')
+            : this.firstTransactions$ ?? this.electrsApiService.getAddressTransactions$(address.address);
+          // Only the first page of a visit is read early; a reconnect reads a new one.
+          this.firstTransactions$ = undefined;
+          const utxos$ = (utxoCount > 0 && utxoCount <= 500 ? (address.is_pubkey
+            ? this.electrsApiService.getScriptHashUtxos$((address.address.length === 66 ? '21' : '41') + address.address + 'ac')
+            : this.electrsApiService.getAddressUtxos$(address.address)) : of(utxoCount === 0 ? [] : null)).pipe(
+              addressReadDeadline(),
+              catchError((error) => {
+                const body = error?.error;
+                this.utxoSourceState = body?.code === 'address-history-too-large' ||
+                  typeof body === 'string' && /^Too many unspent transaction outputs \(>\d+\)\./.test(body)
+                  ? 'limit' : 'unavailable';
+                return of(null);
+              }),
+              tap((utxos: Utxo[] | null) => {
+                this.utxos = utxos;
+                if (Array.isArray(utxos)) {this.utxoSourceState = 'complete';}
+              }),
+              ignoreElements(),
+            );
+          // The activity list does not wait for the coins held.
+          return merge(utxos$, firstTransactions$.pipe(
             addressReadDeadline(),
             catchError(error => {
               this.isLoadingAddress = false;
@@ -487,12 +503,9 @@ export class AddressComponent implements OnInit, OnDestroy {
               this.setError(error);
               return EMPTY;
             }),
-          );
+          ));
         }),
-        switchMap(([transactions, utxos]) => {
-          this.utxos = utxos;
-          if (Array.isArray(utxos)) {this.utxoSourceState = 'complete';}
-
+        switchMap((transactions) => {
           this.tempTransactions = transactions;
           if (transactions.length) {
             this.lastTransactionTxId = transactions[transactions.length - 1].txid;

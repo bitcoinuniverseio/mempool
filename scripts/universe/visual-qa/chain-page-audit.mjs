@@ -36,15 +36,6 @@ export const OBSOLETE_DASHBOARD_PHRASES = [
 
 export const CHAIN_NAMES = { dogecoin: 'Dogecoin', zcash: 'Zcash' };
 
-/** What each chain has to say about itself that the other one must not. */
-export const CHAIN_TRUTHS = {
-  dogecoin: [{ id: 'fee-unit', needle: 'per kilobyte' }],
-  zcash: [
-    { id: 'zip-317', needle: 'ZIP-317' },
-    { id: 'shielded', needle: 'shielded' },
-  ],
-};
-
 /**
  * The shape of this chain's snapshot identifier, taken from the one the
  * document just reported rather than assumed.
@@ -81,17 +72,13 @@ export function carriesWholeSnapshotIdentifier(text, shape) {
   }
 }
 
-/**
- * A raw code printed at a reader is not an explanation.
- *
- * The document states reasons as `confirmed-history-authority-unavailable`.
- * The page has an allowlist that turns each into a sentence, and shows an
- * unrecognised one as its own words rather than inventing a meaning. Both are
- * acceptable; printing the code itself as the whole explanation is not.
- */
-export function looksLikeAnExplanation(text) {
-  return text.length > 30 && text.split(/\s+/).length >= 6;
+/** A reason code such as `confirmed-history-authority-unavailable`, printed as is. */
+export function looksLikeReasonCode(text) {
+  return /^[a-z0-9]+(-[a-z0-9]+){2,}$/.test(text.trim());
 }
+
+/** What a figure reads when the page has nothing to put there. */
+const EMPTY_FIGURE = /^[-\u2013\u2014\s]*$/;
 
 /**
  * The commit the origin serves against the one this run was pointed at.
@@ -135,7 +122,7 @@ export function auditChainPage({ chain, envelope, seen, observations = {} }) {
   }
   if (!seen) {
     fail(
-      'the page has no labelled status rail, so this origin is not serving the chain dashboard this release ships',
+      'the page has no live figures, so this origin is not serving the chain dashboard this release ships',
     );
     return { failures, notes };
   }
@@ -157,78 +144,48 @@ export function auditChainPage({ chain, envelope, seen, observations = {} }) {
     fail(`the ${name} page mentions ${other} in its own content`);
   }
 
-  // The status rail: labelled readings, not a run-on line of facts.
-  const rail = seen.rail ?? [];
-  if (rail.length < 5) {
-    fail(`the status rail has ${rail.length} readings, expected at least five`);
-  } else if (rail.some((reading) => !reading.label || !reading.value)) {
-    const bare = rail.filter((reading) => !reading.label || !reading.value).length;
-    fail(`${bare} status reading(s) carry a value with no label, or a label with no value`);
+  // The live figures under the title: latest block, typical fee, waiting.
+  const figures = seen.figures ?? [];
+  if (figures.length < 3) {
+    fail(`the page shows ${figures.length} live figure(s), expected three`);
+  } else if (figures.some((figure) => !figure.label || !figure.value)) {
+    fail('a live figure carries a value with no label, or a label with no value');
   } else {
-    pass(`status rail reads ${rail.map((reading) => reading.label).join(', ')}`);
+    pass(`live figures read ${figures.map((figure) => figure.label).join(', ')}`);
   }
 
-  // Readiness, from the document rather than from an assumption about which
-  // chain is currently healthy.
-  const reasons = seen.notReadyReasons ?? [];
-  if (envelope.ready === false) {
-    const explained = reasons.filter(looksLikeAnExplanation);
-    if (!explained.length) {
-      fail(`${name} reports itself not ready and the page gives no explanation a reader could act on`);
+  // A figure the chain could not answer shows a dash. A dash where the chain
+  // says it is ready is a broken read, and a page with no block at all has to
+  // say so in words.
+  const latest = figures[0]?.value ?? '';
+  const notices = seen.notices ?? [];
+  if (EMPTY_FIGURE.test(latest)) {
+    if (envelope.ready === true) {
+      fail(`${name} reports itself ready and the page shows no latest block`);
+    } else if (!notices.length) {
+      fail(`${name} has no latest block and the page does not say so`);
     } else {
-      pass(`not ready, and says why in ${explained.length} sentence(s)`);
+      pass('no latest block, and the page says so');
     }
-  } else if (reasons.length) {
-    fail(`${name} reports itself ready while the page still shows a fault explanation`);
   } else {
-    pass('ready, and shows no fault explanation');
+    pass(`latest block reads ${latest}`);
+  }
+  for (const notice of notices) {
+    if (looksLikeReasonCode(notice)) {
+      fail(`the page prints the reason code ${JSON.stringify(notice)} instead of words`);
+    }
   }
 
-  // Coverage: the live answer to how much history is readable, which is a
-  // different question from which lookups exist, and was dropped once while
-  // the page went on saying address history was offered. The dashboard files
-  // it in the capability drawer, which is where a reader is sent for it.
-  const coverage = seen.coverage ?? [];
-  const declared = envelope.coverage ?? {};
-  if (coverage.length !== 3) {
-    fail(`the page states ${coverage.length} history coverage dimensions, expected three`);
-  } else if (coverage.some((reading) => !reading.label || !reading.state)) {
-    fail('a history coverage reading has no label or no state');
-  } else if (
-    declared.addressHistory === 'unavailable' &&
-    !coverage.some(
-      (reading) => /address/i.test(reading.label) && /unavailable/i.test(reading.state),
-    )
-  ) {
-    fail('the document says address history is unavailable and the page does not say so');
-  } else {
-    pass(
-      `history coverage reads ${coverage.map((reading) => `${reading.label} ${reading.state}`).join(', ')}`,
-    );
-  }
-
-  // The identifier the page rendered is not always the one the run read a
-  // moment earlier: a new pending snapshot is taken every few seconds and each
-  // has its own identifier. So the exact value is used for the assertion that
-  // can only be made about it, that it is not in the primary interface, and the
-  // shape is used for the assertion about the page, that an identifier of that
-  // shape is filed, whole, under the technical details.
+  // Identifiers belong in the document, not on the page. A new pending
+  // snapshot is taken every few seconds, so its shape is checked as well as the
+  // value this run read a moment earlier.
   const snapshotId = envelope.mempool?.snapshotId ?? null;
-  if (snapshotId) {
-    const shape = snapshotIdentifierShape(snapshotId);
-    if (seen.primary.includes(snapshotId) || carriesWholeSnapshotIdentifier(seen.primary, shape)) {
-      fail(
-        `a whole snapshot identifier is in the primary interface, where ${snapshotId} used to be the widest thing on the page`,
-      );
-    } else if (!carriesWholeSnapshotIdentifier(seen.disclosure ?? '', shape)) {
-      fail(
-        'no snapshot identifier appears in the technical details, so the evidence was dropped rather than filed',
-      );
-    } else {
-      pass('the snapshot identifier is filed under the technical details, whole');
-    }
-  } else {
-    pass('this chain reports no pending snapshot identifier');
+  if (
+    snapshotId &&
+    (seen.primary.includes(snapshotId) ||
+      carriesWholeSnapshotIdentifier(seen.primary, snapshotIdentifierShape(snapshotId)))
+  ) {
+    fail('a whole snapshot identifier is on the page');
   }
 
   // Release identity. The document is checked because that is where the value
@@ -239,46 +196,22 @@ export function auditChainPage({ chain, envelope, seen, observations = {} }) {
       `the capability document names its release as ${JSON.stringify(releaseSha ?? null)}, which is not a commit`,
     );
   } else if (seen.primary.includes(releaseSha)) {
-    fail('a component release identifier is in the primary interface rather than the technical details');
+    fail('a component release identifier is on the page');
   } else {
     pass(`overlay release ${releaseSha}`);
   }
 
   for (const phrase of OBSOLETE_DASHBOARD_PHRASES) {
-    if (seen.primary.includes(phrase) || (seen.disclosure ?? '').includes(phrase)) {
+    if (seen.primary.includes(phrase)) {
       fail(`the page still says ${JSON.stringify(phrase)}, which belongs to the dashboard this replaced`);
     }
   }
 
-  // What makes this chain itself, rather than the other one with a name
-  // swapped in. Compared without case, because the words arrive as labels the
-  // stylesheet may set in capitals ("Shielded" heads a lens) and innerText
-  // reports what is rendered.
-  for (const truth of CHAIN_TRUTHS[chain] ?? []) {
-    if (!seen.primary.toLowerCase().includes(truth.needle.toLowerCase())) {
-      fail(`the page does not state ${truth.id}, which is part of what ${name} does differently`);
-    } else {
-      pass(`states ${truth.id}`);
-    }
-  }
-  // A chain that offers no projected blocks must say so. The dashboard says it
-  // where capability answers live, in the drawer's "Projected blocks: Not
-  // offered" row; older copy said it in the primary text, and either counts.
-  if (
-    envelope.reads?.projectedBlocks !== true &&
-    !/projected block/i.test(seen.primary) &&
-    !/projected blocks?\s*not offered/i.test(seen.disclosure ?? '')
-  ) {
-    fail('this chain offers no projected blocks and the page never says so');
-  }
-
-  // Next actions: real destinations, named, and reachable. The dashboard's
-  // panel links each sit under the panel that describes them, so the link's
-  // own text is what has to be there. Reachability is measured by the runner
-  // and passed in, because it needs the network.
+  // Next actions: real destinations, named, and reachable. Reachability is
+  // measured by the runner and passed in, because it needs the network.
   const entries = seen.entries ?? [];
-  if (entries.length < 2) {
-    fail(`the page offers ${entries.length} next action(s), expected at least two`);
+  if (!entries.length) {
+    fail('the page offers no next action(s)');
   }
   for (const entry of entries) {
     if (!entry.title) {

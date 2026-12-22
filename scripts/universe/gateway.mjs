@@ -854,7 +854,8 @@ export function immutableApiKeyFor(pathname, search = '') {
   if (search) return null;
   const match = BLOCK_TXS_PATH.exec(pathname);
   if (!match) return null;
-  if (match[2] !== undefined && Number(match[2]) % 25 !== 0) return null;
+  // Pages start every 10 transactions from the backend and every 25 from Esplora.
+  if (match[2] !== undefined && Number(match[2]) % 5 !== 0) return null;
   return pathname;
 }
 

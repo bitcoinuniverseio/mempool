@@ -216,23 +216,27 @@ export function contrastProbe() {
 
       if (cs.backgroundImage && cs.backgroundImage !== 'none') {
         if (/url\(/.test(cs.backgroundImage)) unknown = true;
-        // One element can stack several gradients, the first one on top. Each is
-        // its own layer: a glow that fades out reveals the solid gradient under
-        // it, not the page behind the element.
+        // One element can stack several gradients, the first one on top. A glow
+        // or a scroll shadow that fades out reveals the solid gradient under it,
+        // not the page behind the element, so the solid one is its own layer.
+        // The faded ones share a layer: two edge shadows never overlap.
         for (const image of cs.backgroundImage.split(/,\s*(?=(?:repeating-)?(?:linear|radial|conic)-gradient\(|url\()/)) {
-          const stops = gradientStops(image);
+          const stops = gradientStops(image).map((c) => ({ r: c.r, g: c.g, b: c.b, a: c.a * alpha }));
           if (!stops.length) continue;
-          layers.push(stops.map((c) => ({ r: c.r, g: c.g, b: c.b, a: c.a * alpha })));
           // A gradient with no transparent stop covers whatever is beneath it.
-          if (stops.every((c) => c.a >= 1) && alpha >= 1 && !/url\(/.test(image)) {
+          if (stops.every((c) => c.a >= 1)) {
+            if (layer.length) layers.push(layer.splice(0));
+            layer.push(...stops);
             opaque = true;
             break;
           }
+          layer.push(...stops);
         }
       }
 
       const bg = parse(cs.backgroundColor);
       if (!opaque && bg && bg.a > 0) {
+        if (layer.length) layers.push(layer.splice(0));
         layer.push({ r: bg.r, g: bg.g, b: bg.b, a: bg.a * alpha });
         if (bg.a >= 1 && alpha >= 1) opaque = true;
       }

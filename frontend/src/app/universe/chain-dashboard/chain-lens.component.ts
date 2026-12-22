@@ -90,7 +90,9 @@ export class ChainLensComponent implements OnChanges {
    * The renderer lays rectangles out against this capacity. For a lens over
    * the whole pending set the shown transactions ARE the capacity, so the
    * treemap fills the canvas whatever the set's absolute size; against a
-   * fixed block limit a quiet mempool drew rectangles too small to see.
+   * fixed block limit a quiet mempool drew rectangles too small to see. The
+   * largest payment never takes more than a sixth, or a mempool of one would
+   * be a single slab of colour.
    */
   lensLimit = 1;
 
@@ -183,7 +185,8 @@ export class ChainLensComponent implements OnChanges {
     // items exist, so the first layout already has a real capacity.
     this.lensLimit = Math.max(
       1,
-      this.items.reduce((sum, item) => sum + item.sizeBytes, 0)
+      this.items.reduce((sum, item) => sum + item.sizeBytes, 0),
+      6 * this.items.reduce((max, item) => Math.max(max, item.sizeBytes), 0)
     );
     const rates = this.shown
       .map((item) => item.rate)

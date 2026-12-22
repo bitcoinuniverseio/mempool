@@ -892,6 +892,7 @@ const BLOCK_HASH = '00000000000000000000a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4
 test('block pages: only hash-named transaction pages on 25-item boundaries are cached', () => {
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs`), `/api/block/${BLOCK_HASH}/txs`);
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs/50`), `/api/block/${BLOCK_HASH}/txs/50`);
+  assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs/10`), `/api/block/${BLOCK_HASH}/txs/10`);
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txids`), `/api/block/${BLOCK_HASH}/txids`);
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs/7`), null);
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs`, '?x=1'), null);
