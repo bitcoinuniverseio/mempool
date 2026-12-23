@@ -28,6 +28,8 @@ import { addressReadAdmission } from './address-read-admission';
 import poolsUpdater from '../../tasks/pools-updater';
 import chainTips from '../chain-tips';
 import { readUnsignedInteger, sourceNotFound } from './route-input';
+import { ConfirmedReads, liveOrProven } from './confirmed-reads';
+import { OperatedIndex } from './operated-index';
 import { initUtxoReconstructionRoutes } from './utxo-reconstruction.routes';
 import { initChainSourceIdentityRoutes } from './chain-source-identity.routes';
 
@@ -37,6 +39,21 @@ const ADDRESS_REGEX = /^[a-z0-9]{2,120}$/i;
 const SCRIPT_HASH_REGEX = /^[a-f0-9]{64}$/i;
 
 /** Cancel optional native address reads on disconnect; completed responses are harmless. */
+let confirmedIndex: ConfirmedReads | null | undefined;
+/** Built on first use. A mistake in this optional setting must not stop the backend. */
+function confirmedReads(): ConfirmedReads | null {
+  if (confirmedIndex === undefined) {
+    confirmedIndex = null;
+    try {
+      const url = config.ELECTRUM.INDEX_HTTP_URL;
+      if (url) { confirmedIndex = new ConfirmedReads(new OperatedIndex(url, config.MEMPOOL.NETWORK, () => blocks.getBlocks())); }
+    } catch (e) {
+      logger.err('Confirmed reads from the index are off: ' + (e instanceof Error ? e.message : e));
+    }
+  }
+  return confirmedIndex;
+}
+
 function addressRequestSignal(req: Request, res: Response): { signal: AbortSignal; release: () => void } {
   const controller = new AbortController();
   const abort = (): void => controller.abort();
@@ -304,6 +321,21 @@ class BitcoinRoutes {
     });
   }
 
+  private static isMissing(error: unknown): boolean {
+    const text = error instanceof Error ? error.message : String((error as { message?: unknown } | null)?.message ?? error);
+    // Core answers "no such transaction" while it is still building its index.
+    return !/process of being indexed/i.test(text)
+      && (sourceNotFound(error) || BitcoinRoutes.isTransactionNotFoundError(error));
+  }
+
+  /** Marks an answer that came from the index, so that a check can tell the two apart. @asyncUnsafe */
+  private static async $liveOrProven<T>(res: Response, live: () => Promise<T>, proven: (index: ConfirmedReads) => Promise<T>): Promise<T> {
+    const index = confirmedReads();
+    const answer = await liveOrProven(live, index && (() => proven(index)), BitcoinRoutes.isMissing);
+    if (answer.proven) { res.setHeader('X-Universe-Source', 'confirmed-index'); }
+    return answer.value;
+  }
+
   /**
    * Answers a failed lookup: 404 only when the source said the thing does not
    * exist, otherwise 503. A 500 "Failed to get ..." could mean either, and the
@@ -311,10 +343,7 @@ class BitcoinRoutes {
    * payment look missing.
    */
   private static sendLookupError(req: Request, res: Response, error: unknown, thing: string): void {
-    const text = error instanceof Error ? error.message : String((error as { message?: unknown } | null)?.message ?? error);
-    // Core answers "no such transaction" while it is still building its index.
-    const missing = !/process of being indexed/i.test(text)
-      && (sourceNotFound(error) || BitcoinRoutes.isTransactionNotFoundError(error));
+    const missing = BitcoinRoutes.isMissing(error);
     handleError(req, res, missing ? 404 : 503, missing ? `${thing} not found` : `${thing} is temporarily unavailable`);
   }
 
@@ -353,8 +382,9 @@ class BitcoinRoutes {
       return;
     }
     try {
-      const transaction = await transactionUtils.$getTransactionExtended(req.params.txId, true, false, false, true);
-      res.json(transaction);
+      res.json(await BitcoinRoutes.$liveOrProven<object>(res,
+        () => transactionUtils.$getTransactionExtended(req.params.txId, true, false, false, true),
+        async index => transactionUtils.extendMempoolTransaction(await index.transaction(req.params.txId))));
     } catch (e) {
       BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
@@ -366,9 +396,11 @@ class BitcoinRoutes {
       return;
     }
     try {
-      const transaction: IEsploraApi.Transaction = await bitcoinApi.$getRawTransaction(req.params.txId, true);
+      const hex = await BitcoinRoutes.$liveOrProven(res,
+        async () => (await bitcoinApi.$getRawTransaction(req.params.txId, true)).hex,
+        index => index.hex(req.params.txId));
       res.setHeader('content-type', 'text/plain');
-      res.send(transaction.hex);
+      res.send(hex);
     } catch (e) {
       BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
@@ -448,8 +480,9 @@ class BitcoinRoutes {
       return;
     }
     try {
-      const transaction = await transactionUtils.$getTransactionExtended(req.params.txId, true);
-      res.json(transaction.status);
+      res.json(await BitcoinRoutes.$liveOrProven(res,
+        async () => (await transactionUtils.$getTransactionExtended(req.params.txId, true)).status,
+        index => index.status(req.params.txId)));
     } catch (e) {
       BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
@@ -748,8 +781,7 @@ class BitcoinRoutes {
     const height = readUnsignedInteger(req.params.height);
     if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
     try {
-      const blockHash = await bitcoinApi.$getBlockHash(height);
-      res.send(blockHash);
+      res.send(await BitcoinRoutes.$liveOrProven(res, () => bitcoinApi.$getBlockHash(height), index => index.blockHash(height)));
     } catch (e) {
       const notFound = sourceNotFound(e);
       handleError(req, res, notFound ? 404 : 503, notFound ? 'Block not found at requested height' : 'Block at height is unavailable');

@@ -415,6 +415,13 @@ suite can see that.
    query for a known address. Every configured source, fallbacks included, has
    to be loopback or a Unix socket, so a third-party API cannot be introduced
    through the one path nobody watches.
+
+   `ELECTRUM.INDEX_HTTP_URL` is optional and names an operated loopback electrs
+   HTTP origin. When the node does not answer, `/tx/:txid`, its `/status` and
+   `/hex`, and `/block-height/:height` may use it for confirmed facts that match
+   the blocks the backend already holds. Such an answer carries the header
+   `X-Universe-Source: confirmed-index`. It never says that a transaction is
+   missing or unconfirmed, or that a coin is unspent; those stay a 503.
 5. `universe-explorer-release cutover <sha>` runs the gates again, swaps the
    `current` symlink atomically, restarts what has to restart, and verifies.
 
