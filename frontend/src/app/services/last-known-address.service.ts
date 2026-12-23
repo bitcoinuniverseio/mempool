@@ -1,0 +1,153 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, catchError, concat, defer, forkJoin, map, of, switchMap, timeout, timer } from 'rxjs';
+import { StateService } from '@app/services/state.service';
+import { addressErrorCode } from '@app/shared/address-error';
+import { ChainStats, MempoolStats, Transaction } from '@interfaces/electrs.interface';
+
+/** An address as the index last recorded it. Never current, never spendable, never a payment proof. */
+export interface LastKnownAddress {
+  address: string;
+  /** Confirmed history is complete up to this block. `blockTime` is in seconds. */
+  asOf: { height: number; blockHash: string; blockTime: number };
+  /** Blocks between `asOf` and the newest one the Explorer holds. The chain itself may be further on. */
+  behindKnownTip: number;
+  chain_stats: ChainStats;
+  /** Partial: the index stops following unconfirmed payments while its node is unreachable. */
+  mempool_stats: MempoolStats;
+  /** Newest first. A row shown as unconfirmed may already be confirmed or replaced. */
+  transactions: Transaction[];
+}
+
+export type AddressView<T> =
+  | { kind: 'live'; live: T }
+  | { kind: 'last-known'; lastKnown: LastKnownAddress; error: unknown }
+  | { kind: 'failed'; error: unknown };
+
+/** The live read is asked again this often, more slowly the longer it stays down. */
+export const LIVE_RETRY_MS: readonly number[] = [30_000, 60_000, 120_000];
+const LAST_KNOWN_DEADLINE_MS = 15_000;
+const PAGE = 10;
+
+/**
+ * The reasons that mean the live index cannot answer at all. Read from the raw
+ * code: classifyAddressFailure() also turns `address-source-disagreement` into
+ * "unavailable", and old data must not appear while two sources disagree.
+ */
+const INDEX_DOWN: ReadonlySet<string> = new Set(['upstream-unavailable', 'address-query-timeout', 'address-backend-syncing']);
+export const canShowLastKnown = (error: unknown): boolean => INDEX_DOWN.has(addressErrorCode(error) ?? '');
+/** The index is working and only asks for a pause, so nothing we show has become wrong. */
+const isBusy = (error: unknown): boolean => addressErrorCode(error) === 'address-backend-busy';
+
+@Injectable({ providedIn: 'root' })
+export class LastKnownAddressService {
+  private basePath = '';
+
+  constructor(private http: HttpClient, private stateService: StateService) {
+    this.stateService.networkChanged$.subscribe((network) => {
+      this.basePath = network && network !== this.stateService.env.ROOT_NETWORK ? '/' + network : '';
+    });
+  }
+
+  /**
+   * One state for the page. `live$` is the page's own complete live read, with
+   * its own deadline, and is subscribed again for every retry.
+   *
+   * It completes on a live answer, and on a failure that old data must not
+   * cover. While the index is down it stays open and keeps asking. Unsubscribe
+   * when the address or the network changes.
+   */
+  view$<T>(address: string, live$: Observable<T>): Observable<AddressView<T>> {
+    return defer(() => {
+      const base = this.basePath;
+      let shown: LastKnownAddress | null = null;
+      const attempt = (round: number): Observable<AddressView<T>> => live$.pipe(
+        map((live): AddressView<T> => ({ kind: 'live', live })),
+        catchError((error: unknown): Observable<AddressView<T>> => {
+          const down = canShowLastKnown(error);
+          if (!this.stateService.isBrowser || !down && !(isBusy(error) && round > 0)) {
+            return of({ kind: 'failed', error });
+          }
+          const next$ = timer(LIVE_RETRY_MS[Math.min(round, LIVE_RETRY_MS.length - 1)]).pipe(switchMap(() => attempt(round + 1)));
+          // What is on screen stays as it is. Changing it would undo the reader's paging.
+          if (shown || !down) { return next$; }
+          return concat(this.read$(base, address).pipe(
+            map((lastKnown): AddressView<T> => {
+              shown = lastKnown;
+              return { kind: 'last-known', lastKnown, error };
+            }),
+            catchError((): Observable<AddressView<T>> => of({ kind: 'failed', error })),
+          ), next$);
+        }),
+      );
+      return attempt(0);
+    });
+  }
+
+  /** The next page of a last-known history. It must reach at least as far as the block already named. */
+  older$(view: LastKnownAddress): Observable<Transaction[]> {
+    return defer(() => {
+      const last = view.transactions[view.transactions.length - 1];
+      if (!last) { return of([]); }
+      return this.page$(this.basePath, view.address, last.txid).pipe(map(({ asOf, transactions }) => {
+        const seen = new Set(view.transactions.map(tx => tx.txid));
+        if (asOf.height < view.asOf.height || asOf.height === view.asOf.height && asOf.blockHash !== view.asOf.blockHash
+          || transactions.some(tx => seen.has(tx.txid))) { throw refused(); }
+        return transactions;
+      }));
+    });
+  }
+
+  private read$(base: string, address: string): Observable<LastKnownAddress> {
+    return forkJoin([this.get$(base, address, ''), this.page$(base, address)]).pipe(map(([body, page]) => {
+      const summary = state(body, address);
+      // Two reads, two proofs. Only the lower block is true of both.
+      if (summary.asOf.height === page.asOf.height && summary.asOf.blockHash !== page.asOf.blockHash) { throw refused(); }
+      const { asOf, behindKnownTip } = summary.asOf.height <= page.asOf.height ? summary : page;
+      const { chain_stats, mempool_stats } = body as { chain_stats: unknown; mempool_stats: unknown };
+      if (!isStats(chain_stats) || !isStats(mempool_stats)
+        || chain_stats.funded_txo_sum < chain_stats.spent_txo_sum || chain_stats.funded_txo_count < chain_stats.spent_txo_count) { throw refused(); }
+      return { address, asOf, behindKnownTip, chain_stats, mempool_stats, transactions: page.transactions };
+    }));
+  }
+
+  private page$(base: string, address: string, after?: string): Observable<State & { transactions: Transaction[] }> {
+    return this.get$(base, address, '/txs', after).pipe(map((body) => {
+      const transactions = (body as { transactions?: unknown } | null)?.transactions;
+      if (!Array.isArray(transactions) || transactions.length > PAGE || !transactions.every(isTransaction)
+        || new Set(transactions.map(tx => tx.txid)).size !== transactions.length) { throw refused(); }
+      return { ...state(body, address), transactions };
+    }));
+  }
+
+  private get$(base: string, address: string, path: string, after?: string): Observable<unknown> {
+    const params = after ? new HttpParams().set('after_txid', after) : new HttpParams();
+    return this.http.get<unknown>(`${base}/api/address/${encodeURIComponent(address)}/last-known${path}`, { params })
+      .pipe(timeout({ first: LAST_KNOWN_DEADLINE_MS }));
+  }
+}
+
+type State = Pick<LastKnownAddress, 'asOf' | 'behindKnownTip'>;
+const refused = (): Error => new Error('Last known address answer is not usable');
+const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+const isHash = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+
+/** An answer without its own limits, or about another address, is no answer. */
+function state(body: unknown, address: string): State {
+  const { asOf, behindKnownTip, ...rest } = (body ?? {}) as Record<string, any>;
+  if (rest.address !== address || rest.spendable !== false || rest.unconfirmed !== 'partial' || !isCount(behindKnownTip)
+    || typeof asOf?.heightAtomic !== 'string' || !/^(0|[1-9][0-9]{0,9})$/.test(asOf.heightAtomic)
+    || !isHash(asOf.blockHash) || !isCount(asOf.blockTime) || asOf.blockTime === 0) { throw refused(); }
+  return { asOf: { height: Number(asOf.heightAtomic), blockHash: asOf.blockHash, blockTime: asOf.blockTime }, behindKnownTip };
+}
+
+function isStats(value: unknown): value is ChainStats {
+  return !!value && ['funded_txo_count', 'funded_txo_sum', 'spent_txo_count', 'spent_txo_sum', 'tx_count']
+    .every(field => isCount((value as Record<string, unknown>)[field]));
+}
+
+function isTransaction(value: any): value is Transaction {
+  return isHash(value?.txid) && Array.isArray(value.vin) && Array.isArray(value.vout)
+    && (value.status?.confirmed === false
+      || value.status?.confirmed === true && isCount(value.status.block_height) && isHash(value.status.block_hash));
+}
