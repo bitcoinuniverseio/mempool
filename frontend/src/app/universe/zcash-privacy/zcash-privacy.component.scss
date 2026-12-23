@@ -1,0 +1,105 @@
+.act {
+  background: var(--u-brand);
+  border: 0;
+  border-radius: var(--u-radius-pill);
+  color: var(--u-brand-contrast);
+  font-weight: var(--u-weight-semibold);
+  margin: 0 var(--u-space-2) var(--u-space-2) 0;
+  min-height: 44px;
+  padding: 0 var(--u-space-5);
+
+  &:hover { background: var(--u-brand-hover); }
+  &:disabled { background: var(--u-surface-disabled); color: var(--u-text-muted); }
+  &:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+}
+
+.off {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-3);
+
+  .act { margin: 0 0 0 auto; }
+}
+
+.hold { display: grid; gap: var(--u-space-3); }
+
+.hold-line {
+  background: var(--u-surface-sunken);
+  border-radius: var(--u-radius-sm);
+  height: 1.25rem;
+  width: 45%;
+
+  &.wide { height: 2.5rem; width: 70%; }
+  &.bar { border-radius: var(--u-radius-pill); height: 1.5rem; width: 100%; }
+}
+
+.share {
+  align-items: center;
+  display: flex;
+  gap: var(--u-space-4);
+
+  p { color: var(--u-text-secondary); font-size: var(--u-text-lg); margin: 0; }
+  strong { color: var(--u-text-primary); font-size: var(--u-text-2xl); }
+}
+
+// Private pools share the brand colour in steps; public money stays neutral.
+.part, .key {
+  background: var(--u-text-muted);
+
+  &.orchard { background: var(--u-brand); }
+  &.sapling { background: var(--info); }
+  &.sprout { background: var(--success); }
+  &.ironwood { background: var(--u-brand-accent); }
+  &.lockbox { background: var(--u-border-strong); }
+}
+
+.split {
+  border-radius: var(--u-radius-pill);
+  display: flex;
+  gap: 2px;
+  height: 1.5rem;
+  margin: var(--u-space-4) 0;
+  overflow: hidden;
+}
+
+.part { flex-basis: 0; }
+
+.pools, .upgrades { list-style: none; margin: 0; padding: 0; }
+
+.pools {
+  display: grid;
+  gap: var(--u-space-3) var(--u-space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+
+  li { align-items: center; display: flex; gap: var(--u-space-3); }
+  small { color: var(--u-text-secondary); display: block; font-size: var(--u-text-sm); font-weight: var(--u-weight-normal); }
+}
+
+.key { border-radius: 4px; height: 1rem; width: 1rem; }
+.pool-name { color: var(--u-text-primary); font-weight: var(--u-weight-semibold); }
+
+.pool-size {
+  color: var(--u-text-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--u-weight-semibold);
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.panel .asof { color: var(--u-text-secondary); font-size: var(--u-text-sm); margin: var(--u-space-4) 0 0; }
+
+.upgrades li {
+  border-left: 3px solid var(--u-brand);
+  display: grid;
+  gap: 0.15rem;
+  padding: 0 0 var(--u-space-4) var(--u-space-4);
+
+  &:last-child { padding-bottom: 0; }
+  strong { color: var(--u-text-primary); }
+  .when, .what { color: var(--u-text-secondary); font-size: var(--u-text-sm); overflow-wrap: anywhere; }
+}
+
+.visually-hidden { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }

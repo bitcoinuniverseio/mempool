@@ -19,7 +19,7 @@ interface PrivacyViewModel {
 @Component({
   selector: 'app-zcash-privacy',
   templateUrl: './zcash-privacy.component.html',
-  styleUrls: ['../product-page.scss'],
+  styleUrls: ['../product-page.scss', './zcash-privacy.component.scss'],
   standalone: true,
   imports: [RelativeUrlPipe, CommonModule, RouterModule, ZcashHistoryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

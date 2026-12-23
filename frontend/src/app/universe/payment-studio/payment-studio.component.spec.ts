@@ -151,4 +151,27 @@ describe('BIP21 component result lifecycle', () => {
     view.close();
     expect(view.state.networkChanged$.observed).toBe(false);
   });
+
+  it('reads a link or a name from one box, and marks only its own example', () => {
+    const view = create();
+    const resolve = vi.spyOn(view.component, 'resolveBip353').mockImplementation(() => undefined);
+    view.component.edit(uri('label=a@b'));
+    view.component.read();
+    expect(view.component.isName).toBe(false);
+    expect(view.result()).toMatchObject({ address: testAddress, label: 'a@b' });
+    view.component.edit('alice@example.com');
+    expect(view.result()).toBeNull();
+    view.component.read();
+    expect(view.component.bip353Name).toBe('alice@example.com');
+    expect(resolve).toHaveBeenCalledOnce();
+    expect(view.component.canTryExample).toBe(false);
+    view.state.network = '';
+    expect(view.component.canTryExample).toBe(true);
+    view.component.tryExample();
+    expect(view.result()).toMatchObject({ amountSats: '5000000000' });
+    expect(view.component.isExample).toBe(true);
+    view.component.edit('x');
+    expect(view.component.isExample).toBe(false);
+    view.close();
+  });
 });
