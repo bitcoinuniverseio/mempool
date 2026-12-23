@@ -16,9 +16,9 @@ describe('names on Bitcoin', () => {
   });
 
   it('puts pools finding blocks first, largest first, then names with a logo, then the rest by name', () => {
-    const active = miningNow({ pools: [{ name: 'BTC.com', slug: 'btccom', blockCount: 1 }, { name: 'AntPool', slug: 'antpool', blockCount: 3 }] });
-    const { now, others } = arrange([label('zeta'), label('Poolin'), label('BTC.com'), label('Alpha'), label('AntPool')], active);
-    expect(now.map((l) => l.name)).toEqual(['AntPool', 'BTC.com']); expect(others.map((l) => l.name)).toEqual(['Poolin', 'Alpha', 'zeta']);
+    const active = miningNow({ pools: [{ name: 'Mining-Dutch', slug: 'miningdutch', blockCount: 1 }, { name: 'AntPool', slug: 'antpool', blockCount: 3 }] });
+    const { now, others } = arrange([label('zeta'), label('Poolin'), label('Mining-Dutch'), label('Alpha'), label('AntPool')], active);
+    expect(now.map((l) => l.name)).toEqual(['AntPool', 'Mining-Dutch']); expect(others.map((l) => l.name)).toEqual(['Poolin', 'Alpha', 'zeta']);
     expect(active.get('antpool')?.share).toBe(0.75);
   });
 
