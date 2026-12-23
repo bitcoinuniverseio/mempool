@@ -793,7 +793,9 @@ jobs:
       group: universe-ci-mobile
       cancel-in-progress: false
     runs-on: [self-hosted, Linux, X64, universe]
-    timeout-minutes: 45
+    # 783 page loads. Three at a time took about seven seconds each with the
+    # host at five times its load, so 45 minutes left almost nothing spare.
+    timeout-minutes: 90
     steps:
       - name: Provide universe host tools
         uses: bitcoinuniverseio/universe-ci-actions/universe-host-tools@49c5ceb7e97bd33b567513b3135e0eb5525d89e5
@@ -974,7 +976,8 @@ jobs:
       # The frontend build arrives through the host's local artifact store.
       volumes:
         - /opt/actions-runner/_local-artifacts:/opt/actions-runner/_local-artifacts
-    timeout-minutes: 90
+    # The same 783 page loads, one at a time.
+    timeout-minutes: 180
     defaults:
       run:
         shell: bash
