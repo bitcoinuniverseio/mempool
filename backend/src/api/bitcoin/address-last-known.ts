@@ -1,8 +1,6 @@
-import axios from 'axios';
-import http from 'http';
-import { isFirstPartyEndpoint } from '../capabilities.preflight';
 import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
+import { HeldBlock, OperatedIndex, behind, disagrees } from './operated-index';
 
 /**
  * An address as an operated index last recorded it, for when the live address
@@ -27,18 +25,11 @@ export interface LastKnownState {
 export type LastKnownAddress = LastKnownState & Pick<IEsploraApi.Address, 'address' | 'chain_stats' | 'mempool_stats'>;
 export type LastKnownHistory = LastKnownState & { address: string; transactions: IEsploraApi.Transaction[] };
 
-/** A block this backend took from the owned node earlier and still holds. */
-export interface KnownBlock {
-  height: number; id: string; timestamp: number;
+export interface KnownBlock extends HeldBlock {
+  timestamp: number;
   extras?: { coinbaseAddress?: string | null; coinbaseAddresses?: string[] | null };
 }
 
-const GENESIS: Readonly<Record<string, string>> = {
-  mainnet: '000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f',
-  testnet: '000000000933ea01ad0ee984209779baaec3ced90fa3f408719526f8d77f4943',
-  testnet4: '00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043',
-  // Every custom Signet has the same genesis, so without the node none can be told apart.
-};
 /** Past this age the answer is more likely to mislead than to help. */
 const MAX_AGE_SECONDS = 12 * 60 * 60;
 /** Blocks tried below the index's header tip, whose history may not be written yet. */
@@ -48,27 +39,12 @@ const PAGE = 10;
 const MAX_MONEY = 21_000_000 * 100_000_000;
 const isHash = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const failure = (message: string, code: string): Error => Object.assign(new Error(message), { code });
-const disagreement = (): Error => failure('Last known address source disagreement', 'EADDRESSSOURCE');
-const behind = (): Error => failure('Last known address source is too far behind', 'EADDRESSBEHIND');
+const disagreement = (): Error => disagrees('Last known address source disagreement');
 
 export class LastKnownAddressReader {
-  private readonly origin: string;
-  // Its own few sockets: a failing live read must not be able to use these up.
-  private readonly connection = axios.create({
-    httpAgent: new http.Agent({ keepAlive: true, maxSockets: 4, maxTotalSockets: 4 }),
-    proxy: false, maxRedirects: 0, maxContentLength: 8 * 1024 * 1024,
-    responseType: 'text', transformResponse: [], headers: { 'Cache-Control': 'no-store' },
-  });
   private proof: { at: number; block: Promise<KnownBlock> } | null = null;
 
-  constructor(url: string, private readonly network: string, private readonly blocks: () => readonly KnownBlock[],
-    private readonly budgetMs = 6000, private readonly now: () => number = Date.now) {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'http:' || !isFirstPartyEndpoint(url) || parsed.search || parsed.hash || parsed.pathname !== '/') {
-      throw new Error('ADDRESS_FALLBACK_HTTP_URL requires an explicit operated loopback HTTP origin');
-    }
-    this.origin = parsed.origin;
-  }
+  constructor(private readonly index: OperatedIndex<KnownBlock>, private readonly budgetMs = 6000, private readonly now: () => number = Date.now) { }
 
   /** @asyncUnsafe */
   summary(address: string, caller?: AbortSignal): Promise<LastKnownAddress> {
@@ -103,11 +79,10 @@ export class LastKnownAddressReader {
       // The proof comes first: what is read afterwards holds at least that much.
       const block = await this.proven();
       if (signal.aborted) { throw new Error('cancelled'); }
-      const value = accept(await this.read('/address/' + encodeURIComponent(address) + path, signal, true));
+      const value = accept(await this.asked('/address/' + encodeURIComponent(address) + path, signal));
       // A reorganisation during the read would leave rows from two chains.
-      if (await this.read('/block-height/' + block.height, signal) !== block.id) { throw disagreement(); }
-      const known = this.blocks(), tip = known[known.length - 1];
-      if (!known.some(candidate => candidate.height === block.height && candidate.id === block.id)) { throw disagreement(); }
+      if (!await this.index.stillHolds(block, signal)) { throw disagreement(); }
+      const known = this.index.blocks(), tip = known[known.length - 1];
       return {
         asOf: { heightAtomic: String(block.height), blockHash: block.id, blockTime: block.timestamp },
         knownTip: { heightAtomic: String(tip.height), blockHash: tip.id },
@@ -143,25 +118,21 @@ export class LastKnownAddressReader {
    * @asyncUnsafe
    */
   private async prove(signal: AbortSignal): Promise<KnownBlock> {
-    const known = this.blocks(), genesis = GENESIS[this.network];
-    if (!genesis || !known.length) { throw failure('No verified chain to compare the address source with', 'EADDRESSBEHIND'); }
-    const [indexed, first] = await Promise.all([this.read('/blocks/tip/height', signal), this.read('/block-height/0', signal)]);
-    if (!Number.isSafeInteger(indexed) || (indexed as number) < 0 || first !== genesis) { throw disagreement(); }
-    const top = Math.min(indexed as number, known[known.length - 1].height);
-    for (let height = top; height >= 0 && height > top - MAX_DEPTH; height--) {
+    const top = await this.index.anchor(), known = this.index.blocks();
+    for (let height = top.height; height >= 0 && height > top.height - MAX_DEPTH; height--) {
       const block = known.find(candidate => candidate.height === height);
-      if (!block || this.now() / 1000 - block.timestamp > MAX_AGE_SECONDS) { throw behind(); }
-      if (await this.read('/block-height/' + height, signal) !== block.id) { throw disagreement(); }
+      if (!block || this.now() / 1000 - block.timestamp > MAX_AGE_SECONDS) { throw behind('Last known address source is too old'); }
+      if (await this.index.text('/block-height/' + height, signal) !== block.id) { throw disagreement(); }
       if (await this.written(block, signal)) { return block; }
     }
-    throw behind();
+    throw behind('Address history is not written near the tip');
   }
 
   /** @asyncUnsafe */
   private async written(block: KnownBlock, signal: AbortSignal): Promise<boolean> {
     const miners = new Set([...(block.extras?.coinbaseAddresses ?? []), block.extras?.coinbaseAddress].filter((value): value is string => !!value));
     for (const miner of [...miners].slice(0, 2)) {
-      const rows = await this.read('/address/' + encodeURIComponent(miner) + '/txs/chain?max_txs=25', signal);
+      const rows = await this.index.json('/address/' + encodeURIComponent(miner) + '/txs/chain?max_txs=25', signal);
       if (!Array.isArray(rows)) { throw disagreement(); }
       if (rows.some(row => row?.vin?.[0]?.is_coinbase === true && row.status?.confirmed === true
         && row.status.block_height === block.height && row.status.block_hash === block.id)) { return true; }
@@ -170,15 +141,13 @@ export class LastKnownAddressReader {
   }
 
   /** @asyncUnsafe */
-  private async read(path: string, signal: AbortSignal, asked = false): Promise<unknown> {
+  private async asked(path: string, signal: AbortSignal): Promise<unknown> {
     try {
-      const { data } = await this.connection.get<string>(this.origin + path, { signal, timeout: this.budgetMs });
-      return path.startsWith('/block-height/') ? data.trim() : JSON.parse(data);
+      return await this.index.json(path, signal);
     } catch (error) {
       const status = (error as { response?: { status?: number } } | null)?.response?.status;
-      // Only the caller's own address or cursor can be the caller's mistake.
-      if (asked && status === 400) { throw new Error('Invalid Bitcoin address'); }
-      if (asked && status === 422) { throw failure('Unknown address transaction cursor', 'EADDRESSCURSOR'); }
+      if (status === 400) { throw new Error('Invalid Bitcoin address'); }
+      if (status === 422) { throw failure('Unknown address transaction cursor', 'EADDRESSCURSOR'); }
       throw error;
     }
   }

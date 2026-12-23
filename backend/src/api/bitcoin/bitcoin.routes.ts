@@ -24,11 +24,13 @@ import { rbfRestoreState, RbfSnapshotError } from '../rbf-snapshot';
 import { calculateMempoolTxCpfp } from '../cpfp';
 import { handleError } from '../../utils/api';
 import { classifyAddressError, sendAddressError } from './address-errors';
-import { LastKnownAddressReader } from './address-last-known';
+import { KnownBlock, LastKnownAddressReader } from './address-last-known';
 import { addressReadAdmission } from './address-read-admission';
 import poolsUpdater from '../../tasks/pools-updater';
 import chainTips from '../chain-tips';
 import { readUnsignedInteger, sourceNotFound } from './route-input';
+import { ConfirmedReads, liveOrProven } from './confirmed-reads';
+import { OperatedIndex } from './operated-index';
 import { initUtxoReconstructionRoutes } from './utxo-reconstruction.routes';
 import { initChainSourceIdentityRoutes } from './chain-source-identity.routes';
 
@@ -38,19 +40,23 @@ const ADDRESS_REGEX = /^[a-z0-9]{2,120}$/i;
 const SCRIPT_HASH_REGEX = /^[a-f0-9]{64}$/i;
 
 /** Cancel optional native address reads on disconnect; completed responses are harmless. */
-let lastKnownReader: LastKnownAddressReader | null | undefined;
+type IndexReaders = { confirmed: ConfirmedReads; lastKnown: LastKnownAddressReader };
+let indexReaders: IndexReaders | null | undefined;
 /** Built on first use. A mistake in this optional setting must not stop the backend. */
-function lastKnownAddressReader(): LastKnownAddressReader | null {
-  if (lastKnownReader === undefined) {
-    lastKnownReader = null;
+function operatedIndexReaders(): IndexReaders | null {
+  if (indexReaders === undefined) {
+    indexReaders = null;
     try {
-      const url = config.ELECTRUM.ADDRESS_FALLBACK_HTTP_URL;
-      if (url) { lastKnownReader = new LastKnownAddressReader(url, config.MEMPOOL.NETWORK, () => blocks.getBlocks()); }
+      const url = config.ELECTRUM.INDEX_HTTP_URL;
+      if (url) {
+        const index = new OperatedIndex<KnownBlock>(url, config.MEMPOOL.NETWORK, () => blocks.getBlocks());
+        indexReaders = { confirmed: new ConfirmedReads(index), lastKnown: new LastKnownAddressReader(index) };
+      }
     } catch (e) {
-      logger.err('Last known address reads are off: ' + (e instanceof Error ? e.message : e));
+      logger.err('Reads from the index are off: ' + (e instanceof Error ? e.message : e));
     }
   }
-  return lastKnownReader;
+  return indexReaders;
 }
 
 function addressRequestSignal(req: Request, res: Response): { signal: AbortSignal; release: () => void } {
@@ -322,6 +328,32 @@ class BitcoinRoutes {
     });
   }
 
+  private static isMissing(error: unknown): boolean {
+    const text = error instanceof Error ? error.message : String((error as { message?: unknown } | null)?.message ?? error);
+    // Core answers "no such transaction" while it is still building its index.
+    return !/process of being indexed/i.test(text)
+      && (sourceNotFound(error) || BitcoinRoutes.isTransactionNotFoundError(error));
+  }
+
+  /** Marks an answer that came from the index, so that a check can tell the two apart. @asyncUnsafe */
+  private static async $liveOrProven<T>(res: Response, live: () => Promise<T>, proven: (index: ConfirmedReads) => Promise<T>): Promise<T> {
+    const index = operatedIndexReaders()?.confirmed ?? null;
+    const answer = await liveOrProven(live, index && (() => proven(index)), BitcoinRoutes.isMissing);
+    if (answer.proven) { res.setHeader('X-Universe-Source', 'confirmed-index'); }
+    return answer.value;
+  }
+
+  /**
+   * Answers a failed lookup: 404 only when the source said the thing does not
+   * exist, otherwise 503. A 500 "Failed to get ..." could mean either, and the
+   * website shows it as something that may not exist, so an outage made a real
+   * payment look missing.
+   */
+  private static sendLookupError(req: Request, res: Response, error: unknown, thing: string): void {
+    const missing = BitcoinRoutes.isMissing(error);
+    handleError(req, res, missing ? 404 : 503, missing ? `${thing} not found` : `${thing} is temporarily unavailable`);
+  }
+
   private static isTransactionNotFoundError(e: unknown): boolean {
     if (!e) { return false; }
     let raw = '';
@@ -357,14 +389,11 @@ class BitcoinRoutes {
       return;
     }
     try {
-      const transaction = await transactionUtils.$getTransactionExtended(req.params.txId, true, false, false, true);
-      res.json(transaction);
+      res.json(await BitcoinRoutes.$liveOrProven<object>(res,
+        () => transactionUtils.$getTransactionExtended(req.params.txId, true, false, false, true),
+        async index => transactionUtils.extendMempoolTransaction(await index.transaction(req.params.txId))));
     } catch (e) {
-      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
-        handleError(req, res, 404, 'Transaction not found');
-        return;
-      }
-      handleError(req, res, 500, 'Failed to get transaction');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
   }
 
@@ -374,15 +403,13 @@ class BitcoinRoutes {
       return;
     }
     try {
-      const transaction: IEsploraApi.Transaction = await bitcoinApi.$getRawTransaction(req.params.txId, true);
+      const hex = await BitcoinRoutes.$liveOrProven(res,
+        async () => (await bitcoinApi.$getRawTransaction(req.params.txId, true)).hex,
+        index => index.hex(req.params.txId));
       res.setHeader('content-type', 'text/plain');
-      res.send(transaction.hex);
+      res.send(hex);
     } catch (e) {
-      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
-        handleError(req, res, 404, 'Transaction not found');
-        return;
-      }
-      handleError(req, res, 500, 'Failed to get raw transaction');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
   }
 
@@ -460,16 +487,11 @@ class BitcoinRoutes {
       return;
     }
     try {
-      const transaction = await transactionUtils.$getTransactionExtended(req.params.txId, true);
-      res.json(transaction.status);
+      res.json(await BitcoinRoutes.$liveOrProven(res,
+        async () => (await transactionUtils.$getTransactionExtended(req.params.txId, true)).status,
+        index => index.status(req.params.txId)));
     } catch (e) {
-      let statusCode = 500;
-      if (e instanceof Error && e.message && e.message.indexOf('No such mempool or blockchain transaction') > -1) {
-        statusCode = 404;
-        handleError(req, res, statusCode, 'No such mempool or blockchain transaction');
-        return;
-      }
-      handleError(req, res, statusCode, 'Failed to get transaction status');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
   }
 
@@ -530,15 +552,13 @@ class BitcoinRoutes {
 
       res.setHeader('Expires', new Date(Date.now() + 1000 * cacheDuration).toUTCString());
       res.json(block);
-    } catch (e: any) {
+    } catch (e) {
       // Core answers an unknown hash with "Block not found" rather than an
       // HTTP status, so without this a hash that is simply not a block is
       // reported as a server fault. Consumers cannot tell that apart from an
       // outage: the explorer's own search called the whole chain unavailable
       // whenever it looked up a transaction id here, which is every search.
-      const notFound = e?.response?.status === 404
-        || (e instanceof Error && e.message && e.message.indexOf('Block not found') > -1);
-      handleError(req, res, notFound ? 404 : 500, notFound ? 'Block not found' : 'Failed to get block');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Block');
     }
   }
 
@@ -552,7 +572,7 @@ class BitcoinRoutes {
       res.setHeader('content-type', 'text/plain');
       res.send(blockHeader);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get block header');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Block');
     }
   }
 
@@ -768,8 +788,7 @@ class BitcoinRoutes {
     const height = readUnsignedInteger(req.params.height);
     if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
     try {
-      const blockHash = await bitcoinApi.$getBlockHash(height);
-      res.send(blockHash);
+      res.send(await BitcoinRoutes.$liveOrProven(res, () => bitcoinApi.$getBlockHash(height), index => index.blockHash(height)));
     } catch (e) {
       const notFound = sourceNotFound(e);
       handleError(req, res, notFound ? 404 : 503, notFound ? 'Block not found at requested height' : 'Block at height is unavailable');
@@ -847,7 +866,7 @@ class BitcoinRoutes {
       sendAddressError(req, res, 'invalid-address');
       return;
     }
-    const reader = lastKnownAddressReader();
+    const reader = operatedIndexReaders()?.lastKnown;
     if (!reader) {
       sendAddressError(req, res, 'address-backend-unavailable', 'No last known address source is configured.');
       return;
@@ -1110,7 +1129,7 @@ class BitcoinRoutes {
       res.setHeader('content-type', 'application/octet-stream');
       res.send(result);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get raw block');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Block');
     }
   }
 
@@ -1123,7 +1142,7 @@ class BitcoinRoutes {
       const result = await bitcoinApi.$getTxIdsForBlock(req.params.hash);
       res.json(result);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get txids for block');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Block');
     }
   }
 

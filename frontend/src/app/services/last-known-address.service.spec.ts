@@ -71,7 +71,7 @@ describe('when old data may be shown', () => {
 describe('what it accepts', () => {
   it('passes on the block, the distance and the original error', () => {
     const { seen } = watch();
-    expect(seen[0]).toMatchObject({ error: DOWN, lastKnown: { address: ADDRESS, asOf: { height: 100, blockHash: hash('a'), blockTime: 1_798_000_000 }, behindKnownTip: 2 } });
+    expect(seen[0]).toMatchObject({ error: DOWN, lastKnown: { address: ADDRESS, asOf: { height: 100, blockHash: hash('a'), blockTime: 1_798_000_000 }, behindKnownTip: 2, spendable: false } });
     expect(lastKnown(seen[0]).transactions).toHaveLength(2);
   });
   it('names the lower block when the two reads were proven at different ones', () => {

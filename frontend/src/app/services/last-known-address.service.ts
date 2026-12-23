@@ -13,6 +13,8 @@ export interface LastKnownAddress {
   asOf: { height: number; blockHash: string; blockTime: number };
   /** Blocks between `asOf` and the newest one the Explorer holds. The chain itself may be further on. */
   behindKnownTip: number;
+  /** Always false. Nothing here may fund, settle or release anything. */
+  spendable: false;
   chain_stats: ChainStats;
   /** Partial: the index stops following unconfirmed payments while its node is unreachable. */
   mempool_stats: MempoolStats;
@@ -125,7 +127,7 @@ export class LastKnownAddressService {
       const { chain_stats, mempool_stats } = body as { chain_stats: unknown; mempool_stats: unknown };
       if (!isStats(chain_stats) || !isStats(mempool_stats)
         || chain_stats.funded_txo_sum < chain_stats.spent_txo_sum || chain_stats.funded_txo_count < chain_stats.spent_txo_count) { throw refused(); }
-      return { address, asOf, behindKnownTip, chain_stats, mempool_stats, transactions: page.transactions };
+      return { address, asOf, behindKnownTip, spendable: false, chain_stats, mempool_stats, transactions: page.transactions };
     }));
   }
 

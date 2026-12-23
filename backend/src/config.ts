@@ -81,8 +81,8 @@ interface IConfig {
   };
   ELECTRUM: {
     ADDRESS_HTTP_URL?: string;
-    /** Operated loopback electrs HTTP origin for labelled last-known address reads. Unset: none. */
-    ADDRESS_FALLBACK_HTTP_URL?: string;
+    /** Operated loopback electrs HTTP origin for confirmed facts and labelled last-known addresses while the node is unreachable. Unset: none. */
+    INDEX_HTTP_URL?: string;
     HOST: string;
     PORT: number;
     TLS_ENABLED: boolean;

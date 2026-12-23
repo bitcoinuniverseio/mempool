@@ -26,6 +26,7 @@ import blocks from '../api/blocks';
 import bitcoinRoutes from '../api/bitcoin/bitcoin.routes';
 import { classifyAddressError } from '../api/bitcoin/address-errors';
 import { KnownBlock, LastKnownAddressReader } from '../api/bitcoin/address-last-known';
+import { OperatedIndex } from '../api/bitcoin/operated-index';
 
 const id = (text: string): string => createHash('sha256').update(text).digest('hex');
 const GENESIS = '000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f';
@@ -70,12 +71,12 @@ let origin = '', api: http.Server, base = '';
 const previous = { backend: config.MEMPOOL.BACKEND, network: config.MEMPOOL.NETWORK };
 beforeAll(async () => {
   origin = await listen(electrs);
-  config.MEMPOOL.BACKEND = 'electrum'; config.MEMPOOL.NETWORK = 'mainnet'; config.ELECTRUM.ADDRESS_FALLBACK_HTTP_URL = origin;
+  config.MEMPOOL.BACKEND = 'electrum'; config.MEMPOOL.NETWORK = 'mainnet'; config.ELECTRUM.INDEX_HTTP_URL = origin;
   const app = express(); bitcoinRoutes.initRoutes(app); api = http.createServer(app);
   base = await listen(api) + config.MEMPOOL.API_URL_PREFIX;
 });
 afterAll(() => {
-  config.MEMPOOL.BACKEND = previous.backend; config.MEMPOOL.NETWORK = previous.network; delete config.ELECTRUM.ADDRESS_FALLBACK_HTTP_URL;
+  config.MEMPOOL.BACKEND = previous.backend; config.MEMPOOL.NETWORK = previous.network; delete config.ELECTRUM.INDEX_HTTP_URL;
   for (const server of [electrs, api]) { server.closeAllConnections(); server.close(); }
 });
 let known: KnownBlock[];
@@ -84,7 +85,7 @@ beforeEach(() => {
   known = held(90, 100);
   jest.mocked(blocks.getBlocks).mockImplementation(() => known as any);
 });
-const reader = (budget = 3000, network = 'mainnet'): LastKnownAddressReader => new LastKnownAddressReader(origin, network, () => known, budget);
+const reader = (budget = 3000, network = 'mainnet'): LastKnownAddressReader => new LastKnownAddressReader(new OperatedIndex(origin, network, () => known, budget), budget);
 const reason = (read: Promise<unknown>): Promise<string> => read.then(() => 'answered', classifyAddressError);
 
 describe('what a last known address answer says about itself', () => {
@@ -141,7 +142,7 @@ describe('when it refuses to answer', () => {
     expect(index.asked.filter(path => path === '/blocks/tip/height')).toHaveLength(1);
   });
   it.each(['https://127.0.0.1:3001', 'http://mempool.space', 'http://user:pass@127.0.0.1:3001', 'http://127.0.0.1:3001/api'])('accepts only an operated loopback index, not %s', url => {
-    expect(() => new LastKnownAddressReader(url, 'mainnet', () => known)).toThrow();
+    expect(() => new OperatedIndex(url, 'mainnet', () => known)).toThrow();
   });
 });
 
@@ -160,6 +161,32 @@ describe('the routes while the live address index is refused', () => {
     expect(await get(`${ADDRESS}/last-known`)).toMatchObject({ status: 200, cache: 'no-store', body: { spendable: false, asOf: { heightAtomic: '100' } } });
     expect((await get(`${ADDRESS}/last-known/txs`)).body.transactions).toHaveLength(2);
     expect((await get(`${ADDRESS}/last-known/utxo`)).status).toBe(404);
+  });
+  it('reports a disagreement as one, and an outage as an outage, with no balance in either', async () => {
+    index.hash = height => id(`fork${height}`);
+    for (const path of ['last-known', 'last-known/txs']) {
+      const { status, body } = await get(`${ADDRESS}/${path}`);
+      expect([status, body.code]).toEqual([409, 'address-source-disagreement']);
+      expect(Object.keys(body).sort()).toEqual(['code', 'error']);
+    }
+  });
+  it('reports an index that is down too as an outage', async () => {
+    index.hang = true;
+    const { status, body } = await get(`${ADDRESS}/last-known`);
+    electrs.closeAllConnections();
+    expect([status, body.code]).toEqual([504, 'address-query-timeout']);
+    expect(Object.keys(body).sort()).toEqual(['code', 'error']);
+  });
+  it('labels every answer unspendable, however stale, and names no output to spend', async () => {
+    for (const behind of [0, 1, 5]) {
+      index.tip = index.written = 100 - behind;
+      jest.mocked(blocks.getBlocks).mockImplementation(() => known as any);
+      const bodies = [await reader().summary(ADDRESS), await reader().history(ADDRESS, ''), await reader().history(ADDRESS, PAID)];
+      for (const body of bodies) {
+        expect(body).toMatchObject({ spendable: false, unconfirmed: 'partial', behindKnownTip: behind, asOf: { heightAtomic: String(100 - behind) } });
+        expect(JSON.stringify(body)).not.toMatch(/"(utxos?|balance|available|confirmed_balance)"/i);
+      }
+    }
   });
   it('tells a wrong address and an unknown cursor from a failing index', async () => {
     expect(await get(`1BoatSLRHtKNngkdXEeobR76b53LETtpyX/last-known`)).toMatchObject({ status: 400, body: { code: 'invalid-address' } });
