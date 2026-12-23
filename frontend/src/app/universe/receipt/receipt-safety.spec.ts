@@ -227,6 +227,17 @@ describe('the receipt page', () => {
     expect(text()).toMatch(/Confirmations\s*Not known\s*Block\s*Not known/);
   }, 30_000);
 
+  it('names every protocol without an answer once, from sources that cover several', () => {
+    const { text } = open({ ...proven, complete: false, unresolvedAuthorities: [
+      { authorityId: 'ord', protocols: ['ordinals', 'rare_sats', 'runes'], status: 'stale', reason: 'ord is currently stale.' },
+      { authorityId: 'ord', protocols: ['ordinals', 'runes', 'rare_sats'], status: 'unavailable', reason: 'Authority lookup returned unavailable.' },
+      { authorityId: 'protocol-authority', protocols: [], status: 'unavailable', reason: 'Authority lookup returned unavailable.' },
+    ] });
+    const shown = text();
+    expect(shown).toMatch(/No answer from\s*Ordinals\s*Rare Sats\s*Runes\s*Other tokens\s*Some tokens may not show here/);
+    expect(shown).not.toMatch(/rare_sats|protocol-authority/);
+  }, 30_000);
+
   it('labels a token as not final until a named source has reached its block', () => {
     const token = { ...held.attachments[0], symbol: 'TEST' };
     const source = (heightAtomic: string) => [{ sourceId: 'runes-index', protocol: 'runes', status: 'ready', heightAtomic, blockHash: heightAtomic === '900000' ? 'cd'.repeat(32) : null }];

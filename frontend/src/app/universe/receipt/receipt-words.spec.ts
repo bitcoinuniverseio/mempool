@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { changedValue, coins, doubt, exact, plain, protocol, verdictWords } from './receipt-words';
+import { PROTOCOL_LOGOS } from '@app/universe/protocol-badge/protocol-badge.component';
+import { changedValue, coins, doubt, exact, missingProtocols, plain, protocol, verdictWords } from './receipt-words';
 
 const read = (name: string): string => readFileSync(new URL(name, import.meta.url), 'utf8');
 
@@ -40,5 +41,17 @@ describe('payment page words', () => {
     expect(protocol('BRC-20')).toEqual({ name: 'BRC-20', logo: { src: '/resources/universe/protocols/brc20.png', tile: 'light' } });
     expect(protocol('ordinals').logo?.tile).toBe('dark');
     expect(protocol('new-one')).toEqual({ name: 'new-one', logo: null });
+  });
+  it('has a proper name for every protocol that has a logo', () => {
+    for (const id of Object.keys(PROTOCOL_LOGOS)) { expect(protocol(id).name, id).toMatch(/^[A-Z]/); }
+  });
+  it('names each protocol without an answer once, and never an internal source', () => {
+    // The sources of a live answer of 2026-12-23, as the page receives them.
+    const names = missingProtocols([
+      { protocol: 'ordinals, rare_sats, runes' }, { protocol: 'atomicals_nft, realms, subrealms' },
+      { protocol: 'protocol-authority' }, { protocol: 'ordinals, runes, rare_sats' },
+    ]).map((entry) => entry.name);
+    expect(names).toEqual(['Ordinals', 'Rare Sats', 'Runes', 'Atomicals NFTs', 'Realms', 'Subrealms', 'Other tokens']);
+    expect(missingProtocols([])).toEqual([]);
   });
 });

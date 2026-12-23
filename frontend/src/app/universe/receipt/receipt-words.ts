@@ -60,12 +60,33 @@ export function coins(atomic: string | null | undefined, chain: string): string 
   return amount === null ? null : `${amount} ${COINS[chain] ?? ''}`.trim();
 }
 
+/** The names the protocol registry uses, without separators in the codes. */
 const NAMES: Readonly<Record<string, string>> = {
-  runes: 'Runes', ordinals: 'Ordinals', brc20: 'BRC-20', alkanes: 'Alkanes', atomicals: 'Atomicals', stamps: 'Stamps', src20: 'SRC-20', tap: 'TAP', cat20: 'CAT-20', bitmap: 'Bitmap',
-  doginals: 'Doginals', drc20: 'DRC-20', zerdinals: 'Zerdinals', zrc20: 'ZRC-20', zrunes: 'Zrunes',
+  ordinals: 'Ordinals', raresats: 'Rare Sats', names: 'Bitcoin Names', bitmap: 'Bitmap', unat: 'UNAT', runes: 'Runes', alkanes: 'Alkanes', mezcal: 'Mezcal',
+  stamps: 'Bitcoin Stamps', src20: 'SRC-20', src101: 'SRC-101', atomicals: 'Atomicals', atomicalsnft: 'Atomicals NFTs', realms: 'Realms', subrealms: 'Subrealms', arc20: 'ARC-20',
+  opreturn: 'OP-20', opnames: 'OP Names', opinscriptions: 'OP Inscriptions', opdrop: 'OP_DROP', drops: 'DROPS', brc20: 'BRC-20', tap: 'TAP', dmt: 'DMT', dust20: 'DUST-20', block20: 'BLOCK-20',
+  chainbloom: 'ChainBloom', witnesscircles: 'Witness Circles', cat20: 'CAT-20', ordex: 'Ordex',
+  doginals: 'Doginals', drc20: 'DRC-20', tapdoge: 'TAP on Doge', dunes: 'Dunes', zerdinals: 'Zerdinals', zrunes: 'ZRunes', zrc20: 'ZRC-20',
 };
 /** A protocol's name, with its official logo and the tile that keeps the logo visible in both themes. */
 export function protocol(id: string): { readonly name: string; readonly logo: ReturnType<typeof protocolLogo> } {
   const key = id.toLowerCase().replace(/[^a-z0-9]/g, '');
   return { name: Object.prototype.hasOwnProperty.call(NAMES, key) ? NAMES[key] : id, logo: protocolLogo(id) ?? protocolLogo(key) };
+}
+
+/**
+ * Every protocol the missing sources cover, each named once. One source can
+ * cover several, and several can cover the same one. A source that does not
+ * say what it covers is counted as other tokens, never shown by its own code.
+ */
+export function missingProtocols(sources: readonly { readonly protocol: string }[]): ReturnType<typeof protocol>[] {
+  const found = new Map<string, ReturnType<typeof protocol>>();
+  for (const id of sources.flatMap((source) => source.protocol.split(','))) {
+    const known = protocol(id.trim());
+    const entry = known.name === id.trim() && !known.logo ? { name: 'Other tokens', logo: null } : known;
+    found.set(entry.name, entry);
+  }
+  const other = found.get('Other tokens');
+  if (other && found.delete('Other tokens')) { found.set(other.name, other); }
+  return [...found.values()];
 }

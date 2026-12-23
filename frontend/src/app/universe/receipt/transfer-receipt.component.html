@@ -75,8 +75,7 @@
       <section class="card missing" role="status">
         <strong>No answer from</strong>
         <span class="logos">
-          @for (source of doc.unresolvedAuthorities; track $index) {
-            @let from = words.protocol(source.protocol);
+          @for (from of words.missingProtocols(doc.unresolvedAuthorities); track from.name) {
             <span class="token">@if (from.logo) { <img [src]="from.logo.src" [class.light]="from.logo.tile === 'light'" alt="" width="24" height="24" /> }{{ from.name }}</span>
           }
         </span>
