@@ -775,10 +775,22 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     return this.focusedVerdict?.vout === out.vout ? this.focusedVerdict : out;
   }
 
-  tokenAmount(out: OutpointVerdictDocument, token: OutpointVerdictDocument['attachments'][number]): string {
-    const decimals = this.receipt?.perAssetReceipts?.find(
+  /** What we know about one token. If the answer lists it twice, the weaker proof counts. */
+  private proof(out: OutpointVerdictDocument, token: OutpointVerdictDocument['attachments'][number]) {
+    const found = this.receipt?.perAssetReceipts?.filter(
       (item) => item.side === 'output' && item.position === out.vout && item.assetId === token.assetId && item.protocolId === token.protocol,
-    )?.decimals;
+    );
+    return found?.find((item) => item.confidenceState !== 'confirmed') ?? found?.[0];
+  }
+
+  /** What to say beside a token nobody has proven yet, or null when it is proven. */
+  tokenDoubt(out: OutpointVerdictDocument, token: OutpointVerdictDocument['attachments'][number]): string | null {
+    const state = this.proof(out, token)?.confidenceState;
+    return state === 'confirmed' ? null : words.doubt(state);
+  }
+
+  tokenAmount(out: OutpointVerdictDocument, token: OutpointVerdictDocument['attachments'][number]): string {
+    const decimals = this.proof(out, token)?.decimals;
     const amount = words.exact(token.amountAtomic, decimals ?? 0);
     return amount === null ? 'amount not known' : typeof decimals === 'number' ? amount : `${amount} smallest units`;
   }

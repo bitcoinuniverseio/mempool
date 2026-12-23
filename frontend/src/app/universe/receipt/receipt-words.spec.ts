@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { changedValue, coins, exact, plain, protocol, verdictWords } from './receipt-words';
+import { changedValue, coins, doubt, exact, plain, protocol, verdictWords } from './receipt-words';
 
 const read = (name: string): string => readFileSync(new URL(name, import.meta.url), 'utf8');
 
@@ -24,6 +24,11 @@ describe('payment page words', () => {
     expect(verdictWords('UNVERIFIED_LAG_GAP', false)).toBe('Not available yet');
     expect(verdictWords('HOLD_CONFIRMED_ASSET', false)).toBe('Contains a token');
     expect(verdictWords('UNVERIFIED_LAG_GAP', true)).toBe('Not known yet');
+  });
+  it('labels every token that is not proven, even one with no proof at all', () => {
+    expect(doubt('provisional')).toBe('Not final yet');
+    expect(doubt('conflicting')).toBe('Sources disagree');
+    for (const state of ['unavailable', 'unsupported', 'verified_absent', 'something-new', null, undefined]) { expect(doubt(state)).toBe('Not proven yet'); }
   });
   it('keeps amounts exact and never turns a missing one into zero', () => {
     expect(coins('1000', 'bitcoin')).toBe('0.00001 BTC');

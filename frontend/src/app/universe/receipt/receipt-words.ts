@@ -20,6 +20,11 @@ export function plain(code: string | null | undefined): string {
   return (code && Object.prototype.hasOwnProperty.call(WORDS, code) && WORDS[code]) || 'Not known';
 }
 
+/** The label for a token that is not proven. A token with no proof at all gets one too. */
+export function doubt(state: string | null | undefined): string {
+  return state === 'provisional' || state === 'stale' || state === 'conflicting' ? plain(state) : 'Not proven yet';
+}
+
 export function verdictWords(verdict: OutpointSafetyState, checkAvailable: boolean): string {
   switch (verdict) {
     case 'HOLD_CONFIRMED_ASSET': return 'Contains a token';

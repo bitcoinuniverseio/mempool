@@ -227,6 +227,21 @@ describe('the receipt page', () => {
     expect(text()).toMatch(/Confirmations\s*Not known\s*Block\s*Not known/);
   }, 30_000);
 
+  it('labels a token as not final until a named source has reached its block', () => {
+    const token = { ...held.attachments[0], symbol: 'TEST' };
+    const source = (heightAtomic: string) => [{ sourceId: 'runes-index', protocol: 'runes', status: 'ready', heightAtomic, blockHash: heightAtomic === '900000' ? 'cd'.repeat(32) : null }];
+    const show = (attachment: object, sourceEvidence: object[]): string => {
+      const { text } = open({ ...proven, sourceEvidence, outputs: [{ ...held, attachments: [attachment] }] });
+      const shown = text();
+      TestBed.resetTestingModule();
+      expect(shown).toMatch(/TEST\s*Runes, 5 smallest units/);
+      return shown;
+    };
+    expect(show(token, [])).toContain('Not final yet');
+    expect(show({ ...token, sourceId: 'runes-index' }, source('899999'))).toContain('Not final yet');
+    expect(show({ ...token, sourceId: 'runes-index' }, source('900000'))).not.toMatch(/Not final yet|Not proven yet/);
+  }, 30_000);
+
   it('does not read a 404 as proof that nothing was sent', () => {
     const { page, text } = open(proven);
     answer = () => throwError(() => ({ status: 404 }));

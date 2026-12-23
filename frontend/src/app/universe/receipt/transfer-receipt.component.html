@@ -97,7 +97,7 @@
             @if (out.address) { <a class="mono" [routerLink]="addressPath(out.address) | relativeUrl">{{ out.address }}</a> } @else { <span class="quiet">Address not known</span> }
             @for (token of out.attachments; track $index) {
               @let kind = words.protocol(token.protocol);
-              <span class="token">@if (kind.logo) { <img [src]="kind.logo" alt="" width="32" height="32" /> }<b>{{ token.displayName || token.symbol || token.assetId }}</b><small>{{ kind.name }}, {{ tokenAmount(out, token) }}</small></span>
+              <span class="token">@if (kind.logo) { <img [src]="kind.logo" alt="" width="32" height="32" /> }<b>{{ token.displayName || token.symbol || token.assetId }}</b><small>{{ kind.name }}, {{ tokenAmount(out, token) }}</small>@if (tokenDoubt(out, token); as doubt) { <span class="verdict chip-unverified">{{ doubt }}</span> }</span>
             }
             @if (verdictChipClass(out.verdict) === 'chip-hold') { <span class="bad">Don't spend it as plain {{ doc.chain === 'bitcoin' ? 'bitcoin' : doc.chain === 'dogecoin' ? 'dogecoin' : 'zcash' }}.</span> }
           </li>
