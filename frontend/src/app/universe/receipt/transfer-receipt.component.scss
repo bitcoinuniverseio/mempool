@@ -60,7 +60,9 @@ dd { font-weight: 600; }
 }
 .logos { display: flex; flex-wrap: wrap; gap: var(--u-space-2) var(--u-space-4); }
 .token { align-items: center; display: inline-flex; flex-wrap: wrap; gap: var(--u-space-1) var(--u-space-2); overflow-wrap: anywhere;
-  img { border-radius: 50%; object-fit: cover; }
+  // White marks need the dark tile, dark marks the light one, in both themes.
+  img { background: var(--u-logo-plate-dark); border-radius: 50%; object-fit: cover; }
+  img.light { background: var(--u-logo-plate); }
 }
 
 details { border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin-top: var(--u-space-3); padding: 0 var(--u-space-4);

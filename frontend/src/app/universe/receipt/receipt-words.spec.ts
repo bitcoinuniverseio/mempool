@@ -37,7 +37,8 @@ describe('payment page words', () => {
     for (const missing of [null, undefined, '', '-1', 'x']) { expect(exact(missing, 8)).toBeNull(); }
   });
   it('shows an unknown protocol by its own name, without a logo', () => {
-    expect(protocol('BRC-20')).toEqual({ name: 'BRC-20', logo: '/resources/universe/protocols/brc20.png' });
+    expect(protocol('BRC-20')).toEqual({ name: 'BRC-20', logo: { src: '/resources/universe/protocols/brc20.png', tile: 'light' } });
+    expect(protocol('ordinals').logo?.tile).toBe('dark');
     expect(protocol('new-one')).toEqual({ name: 'new-one', logo: null });
   });
 });

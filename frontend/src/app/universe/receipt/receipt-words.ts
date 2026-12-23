@@ -1,3 +1,4 @@
+import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
 import { OutpointSafetyState } from '@app/universe/universe.types';
 
 /** Every code the payment page can receive, in plain words. A code we don't know never reaches the screen. */
@@ -59,12 +60,12 @@ export function coins(atomic: string | null | undefined, chain: string): string 
   return amount === null ? null : `${amount} ${COINS[chain] ?? ''}`.trim();
 }
 
-const PROTOCOLS: Readonly<Record<string, readonly [string, string]>> = {
-  runes: ['Runes', 'runes.png'], ordinals: ['Ordinals', 'ordinals.svg'], brc20: ['BRC-20', 'brc20.png'], alkanes: ['Alkanes', 'alkanes.png'], atomicals: ['Atomicals', 'atomicals.jpg'],
-  stamps: ['Stamps', 'stamps.jpg'], src20: ['SRC-20', 'src20.png'], tap: ['TAP', 'tap.png'], cat20: ['CAT-20', 'cat20.svg'], bitmap: ['Bitmap', 'bitmap.png'],
-  doginals: ['Doginals', 'doginals.svg'], drc20: ['DRC-20', 'drc20.svg'], zerdinals: ['Zerdinals', 'zerdinals.svg'], zrc20: ['ZRC-20', 'zrc20.svg'], zrunes: ['Zrunes', 'zrunes.svg'],
+const NAMES: Readonly<Record<string, string>> = {
+  runes: 'Runes', ordinals: 'Ordinals', brc20: 'BRC-20', alkanes: 'Alkanes', atomicals: 'Atomicals', stamps: 'Stamps', src20: 'SRC-20', tap: 'TAP', cat20: 'CAT-20', bitmap: 'Bitmap',
+  doginals: 'Doginals', drc20: 'DRC-20', zerdinals: 'Zerdinals', zrc20: 'ZRC-20', zrunes: 'Zrunes',
 };
-export function protocol(id: string): { readonly name: string; readonly logo: string | null } {
-  const known = PROTOCOLS[id.toLowerCase().replace(/[^a-z0-9]/g, '')];
-  return known ? { name: known[0], logo: '/resources/universe/protocols/' + known[1] } : { name: id, logo: null };
+/** A protocol's name, with its official logo and the tile that keeps the logo visible in both themes. */
+export function protocol(id: string): { readonly name: string; readonly logo: ReturnType<typeof protocolLogo> } {
+  const key = id.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return { name: Object.prototype.hasOwnProperty.call(NAMES, key) ? NAMES[key] : id, logo: protocolLogo(id) ?? protocolLogo(key) };
 }
