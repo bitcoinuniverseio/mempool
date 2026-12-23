@@ -186,7 +186,7 @@
          the inventory; the outputs panel below stays as per-output evidence. -->
     <app-universe-asset-inventory *ngIf="address && !address.is_pubkey && network !== 'liquid' && network !== 'liquidtestnet'"
       scope="address" chain="bitcoin" [key]="addressString" [revision]="chainStats?.tx_count ?? null"></app-universe-asset-inventory>
-    <app-universe-address-assets [utxos]="utxos" [sourceState]="utxoSourceState"></app-universe-address-assets>
+    <app-universe-address-assets [utxos]="utxos" [sourceState]="utxoSourceState" (sourceRetry)="retryAddress()"></app-universe-address-assets>
     <div *ngIf="utxoSourceState === 'complete' && !reconstructionOffered && !address?.is_pubkey" class="my-2 text-right">
       <button class="btn btn-link btn-sm p-0" (click)="offerIndependentReconstruction()" [disabled]="!canOfferIndependentReconstruction"
         title="Rebuild this address's outputs from a second, independent source">Verify outputs</button>
