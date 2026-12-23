@@ -70,6 +70,18 @@ describe('real compact cache and complete body persistence', () => {
     expect(fs.readdirSync(directory).filter(file => file.startsWith('rbf-body-'))).toHaveLength(2);
     expect(await read(first, id(1))).toEqual(replacement);
   });
+  it('runs one background save at a time and writes what arrived meanwhile on the next', async () => {
+    const state = require('../api/rbf-snapshot').rbfRestoreState;
+    state.beginRestore(); state.completeRestore('no-file');
+    const first = cache(); await first.configureBodyPersistence(directory); first.add([tx(0)], tx(1));
+    const update = jest.spyOn(first, 'updateCache');
+    first.saveInBackground(); first.add([tx(2)], tx(3)); first.saveInBackground();
+    expect(update).toHaveBeenCalledTimes(1);
+    await update.mock.results[0].value; await new Promise(resolve => setImmediate(resolve));
+    first.saveInBackground(); await update.mock.results[1].value;
+    expect(fs.readdirSync(directory).filter(file => file.startsWith('rbf-body-'))).toHaveLength(4);
+    expect(state.diagnostic()).toMatchObject({ status: 'available', reason: null });
+  });
   it('saves history while an ordinary update is still writing segments and stays available', async () => {
     const state = require('../api/rbf-snapshot').rbfRestoreState;
     state.beginRestore(); state.completeRestore('no-file');

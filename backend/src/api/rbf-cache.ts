@@ -88,6 +88,7 @@ export class RbfCache {
   private metadataBytes = 0;
   private version = 0;
   private savingHistory: Promise<void> | null = null;
+  private savingBodies = false;
   private expiring: Map<string, number> = new Map();
   private cacheQueue: CacheEvent[] = [];
 
@@ -535,6 +536,16 @@ export class RbfCache {
   }
 
   /** @asyncUnsafe Callers own failure; immutable body data is retained and historical publication fails closed. */
+  /** Writes new replacement bodies without holding the caller. A save already running keeps
+   * going, and whatever arrived meanwhile stays in memory for the next one. */
+  public saveInBackground(): void {
+    if (this.savingBodies) { return; }
+    this.savingBodies = true;
+    this.updateCache()
+      .catch(e => { logger.err(`Saving replacement history failed: ${e instanceof Error ? e.message : e}`); })
+      .finally(() => { this.savingBodies = false; });
+  }
+
   public async updateCache(): Promise<void> {
     try {
     if (rbfRestoreState.unavailable) {
