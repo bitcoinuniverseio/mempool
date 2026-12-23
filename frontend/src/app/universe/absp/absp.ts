@@ -105,6 +105,8 @@ const WORDS: Readonly<Record<string, string>> = {
   genesis_mint: 'Created', token_transfer: 'Sent', treasury_fee: 'Project fee', burn_to_dead: 'Burned', approval: 'Spending allowed',
   pair_mint: 'Added to pool', pair_burn: 'Taken from pool', pair_swap: 'Traded', pair_sync: 'Pool updated',
 };
+/** Steps that always move an amount from one address to another, so a gap in one is said out loud. */
+export const movesToken = (kind: string): boolean => ['token_transfer', 'treasury_fee', 'burn_to_dead'].includes(kind);
 export const wordFor = (kind: string): string => WORDS[kind] ?? 'Other';
 /** Pool bookkeeping, true but of no use to someone reading a receipt. */
 export const isBookkeeping = (event: AbspEvent): boolean => event.kind === 'pair_sync';
@@ -144,8 +146,12 @@ export function checkedToken(token: any, wanted?: string): AbspToken {
   if (token?.chain !== ABSP_CHAIN || typeof token.name !== 'string' || !token.supply || !(address === null || ADDRESS.test(address)) ||
       (address !== null && token.id !== `${ABSP_CHAIN}:${address.toLowerCase()}`) || (address === null && token.lifecycle !== 'upcoming') ||
       (wanted && address?.toLowerCase() !== wanted.toLowerCase()) || (isDbtc(address) && token.supply.callableMint !== false)) { throw new Error('Not the token that was asked for.'); }
-  return token;
+  const supply = { genesisAtomic: token.supply.genesisAtomic ?? null, currentAtomic: token.supply.currentAtomic ?? null, burnedAtomic: token.supply.burnedAtomic ?? null, callableMint: token.supply.callableMint };
+  // A field that is not there is unknown, and nobody holding a token that has supply is a gap, not a fact.
+  const counted = Number.isSafeInteger(token.holders) && token.holders >= 0 && !(token.holders === 0 && supply.currentAtomic !== '0');
+  return { ...token, supply, holders: counted ? token.holders : null, market: token.market?.priceQuote && token.market?.quoteSymbol ? token.market : null, creation: token.creation ?? null };
 }
+
 /** Holders, activity and receipts exist only in a running index. A recorded sample is never one. */
 export function liveEvidence(value: any): AbspEvidence {
   if (checkedEvidence(value).state !== 'live') { throw new Error('Recorded data is not live data.'); }

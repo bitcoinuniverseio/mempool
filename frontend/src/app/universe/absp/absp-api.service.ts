@@ -18,9 +18,11 @@ export class AbspApiService {
   }
 
   tokens$(view: AbspView, cursor: string | null = null): Observable<TokenPage> {
-    return this.read('tokens', { view, limit: '24' }, cursor).pipe(map((body) => ({
-      evidence: checkedEvidence(body.evidence), tokens: body.tokens.map((token: unknown) => checkedToken(token)), total: body.total, nextCursor: body.nextCursor ?? null,
-    })));
+    return this.read('tokens', { view, limit: '24' }, cursor).pipe(map((body) => {
+      // An empty list counts only when the answer also says there are none.
+      if (!Array.isArray(body.tokens) || !Number.isSafeInteger(body.total) || (!body.tokens.length && body.total !== 0 && !cursor)) { throw new Error('Not a whole list.'); }
+      return { evidence: checkedEvidence(body.evidence), tokens: body.tokens.map((token: unknown) => checkedToken(token)), total: body.total, nextCursor: body.nextCursor ?? null };
+    }));
   }
 
   token$(address: string): Observable<{ evidence: AbspEvidence; token: AbspToken }> {
@@ -48,6 +50,7 @@ export class AbspApiService {
       if (body.transactionHash !== hash || !Array.isArray(body.events) || !['indexed', 'deployment-record'].includes(body.status)) { throw new Error('Not the receipt that was asked for.'); }
       // Only the launch is a fixed record. Every other receipt has to come from the running index.
       if (body.status === 'deployment-record') { if (hash !== DBTC_LAUNCH) { throw new Error('Not the launch.'); } checkedEvidence(body.evidence); } else { liveEvidence(body.evidence); }
+      if (typeof body.blockHeightAtomic !== 'string' || (body.status === 'indexed' && !body.events.length)) { throw new Error('An empty receipt is not a receipt.'); }
       return { ...body, nextCursor: body.nextCursor ?? null };
     }));
   }

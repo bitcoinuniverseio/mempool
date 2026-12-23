@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
-import { AbspEvent, AbspReceipt, AbspToken, amount, DBTC, DBTC_LAUNCH, DBTC_LAUNCH_RECEIPT, height, isBookkeeping, isDbtc, receiptTitle, referenceOf, short, Trouble, troubleOf, wordFor } from './absp';
+import { AbspEvent, AbspReceipt, AbspToken, amount, DBTC, DBTC_LAUNCH, DBTC_LAUNCH_RECEIPT, height, isBookkeeping, isDbtc, movesToken, receiptTitle, referenceOf, short, Trouble, troubleOf, wordFor } from './absp';
 import { AbspApiService } from './absp-api.service';
 import { AbspGoComponent } from './absp-go.component';
 import { AbspLogoComponent } from './absp-logo.component';
@@ -19,7 +19,7 @@ const AGAIN_MS = 20_000, AGAIN_TIMES = 15;
   styleUrls: ['./absp.scss'],
 })
 export class AbspReceiptComponent implements OnInit, OnDestroy {
-  readonly short = short; readonly height = height; readonly word = wordFor;
+  readonly short = short; readonly height = height; readonly word = wordFor; readonly moves = movesToken;
   hash = '';
   receipt: AbspReceipt | null = null;
   token: AbspToken | null = null;

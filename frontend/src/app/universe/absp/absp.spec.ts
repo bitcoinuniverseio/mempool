@@ -61,10 +61,20 @@ describe('ABSP reads', () => {
   it('never takes recorded data for a live receipt, holder list or history', () => {
     const REF = { state: 'reference', verifiedAt: '2026-12-17T14:32:00.000Z', checkpoint: null }, id = `${ABSP_CHAIN}:${DBTC_ADDRESS}`, seen: string[] = [];
     const note = (name: string): any => ({ next: () => seen.push(name + ' shown'), error: () => seen.push(name + ' refused') });
-    const asked = (status: string, evidence: any, hash = HASH): any => api({ transactionHash: hash, status, evidence, token: id, events: [] }).api.receipt$(hash);
+    const asked = (status: string, evidence: any, hash = HASH): any => api({ transactionHash: hash, status, evidence, token: id, blockHeightAtomic: '5', events: status === 'indexed' ? [event('token_transfer')] : [] }).api.receipt$(hash);
     asked('indexed', REF).subscribe(note('sample')); asked('deployment-record', REF).subscribe(note('false launch')); asked('indexed', LIVE).subscribe(note('live')); asked('deployment-record', REF, DBTC_LAUNCH).subscribe(note('launch'));
     api({ token: id, evidence: REF, holders: [], total: 0 }).api.holders$(DBTC_ADDRESS, null).subscribe(note('holders')); api({ token: id, evidence: REF, events: [] }).api.activity$(DBTC_ADDRESS, null).subscribe(note('activity'));
     expect(seen).toEqual(['sample refused', 'false launch refused', 'live shown', 'launch shown', 'holders refused', 'activity refused']);
+  });
+  it('never turns a missing answer into zero', () => {
+    const lost = dbtc({ holders: undefined, market: {}, supply: { callableMint: false } }), read = checkedToken(lost);
+    expect(read.holders).toBeNull(); expect(read.market).toBeNull(); expect(read.supply.currentAtomic).toBeNull(); expect(read.supply.burnedAtomic).toBeNull();
+    const held = { ...DBTC.supply, currentAtomic: '5' }; expect(checkedToken(dbtc({ holders: 0, supply: held })).holders).toBeNull(); expect(checkedToken(dbtc({ holders: 0, supply: { ...held, currentAtomic: '0' } })).holders).toBe(0); expect(checkedToken(dbtc({ holders: 3, supply: held })).holders).toBe(3);
+    const tried = (read$: any): string => { let out = ''; read$.subscribe({ next: () => out = 'shown', error: () => out = 'refused' }); return out; };
+    const list = (body: any): string => tried(api({ evidence: LIVE, nextCursor: null, ...body }).api.tokens$('all'));
+    expect([list({ tokens: [], total: 0 }), list({ tokens: [], total: 4 }), list({ tokens: [] }), list({ total: 0 })]).toEqual(['shown', 'refused', 'refused', 'refused']);
+    const sent = (body: any): string => tried(api({ transactionHash: HASH, status: 'indexed', evidence: LIVE, token: DBTC.id, blockHeightAtomic: '5', events: [event('token_transfer')], ...body }).api.receipt$(HASH));
+    expect([sent({}), sent({ events: [] }), sent({ events: undefined }), sent({ blockHeightAtomic: undefined }), sent({ evidence: undefined })]).toEqual(['shown', 'refused', 'refused', 'refused', 'refused']);
   });
   it('passes the page marker on only when there is one', () => {
     const { api: reader, get } = api({ evidence: LIVE, tokens: [], total: 0, nextCursor: null });

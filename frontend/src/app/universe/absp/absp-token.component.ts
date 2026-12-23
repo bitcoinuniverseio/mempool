@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
-import { AbspEvent, AbspEvidence, AbspHolder, AbspToken, amount, DBTC, height, isBookkeeping, isDbtc, LAUNCH_RECORD, percent, referenceOf, shareOf, short, Trouble, troubleOf, wordFor } from './absp';
+import { AbspEvent, AbspEvidence, AbspHolder, AbspToken, amount, DBTC, height, isBookkeeping, isDbtc, LAUNCH_RECORD, movesToken, percent, referenceOf, shareOf, short, Trouble, troubleOf, wordFor } from './absp';
 import { AbspApiService, Page } from './absp-api.service';
 import { AbspGoComponent } from './absp-go.component';
 import { AbspLogoComponent } from './absp-logo.component';
@@ -32,7 +32,7 @@ class Pages<T> {
   styleUrls: ['./absp.scss'],
 })
 export class AbspTokenComponent implements OnInit, OnDestroy {
-  readonly short = short; readonly height = height; readonly word = wordFor; readonly percent = percent; readonly amount = amount;
+  readonly short = short; readonly height = height; readonly word = wordFor; readonly moves = movesToken; readonly percent = percent; readonly amount = amount;
   readonly ring = 2 * Math.PI * 42;
   token: AbspToken | null = null;
   evidence: AbspEvidence | null = null;
