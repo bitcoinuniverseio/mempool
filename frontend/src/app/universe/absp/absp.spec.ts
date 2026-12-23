@@ -18,7 +18,7 @@ describe('ABSP facts', () => {
   it('knows a contract, a transaction and a name, and never guesses at a broken address', () => {
     expect(referenceOf(`eip155:56:${OTHER}`)).toEqual({ kind: 'token', value: OTHER });
     expect(referenceOf(' ' + HASH.toUpperCase().replace('0X', '0x'))).toEqual({ kind: 'transaction', value: HASH });
-    expect(referenceOf('$dbtc')).toEqual({ kind: 'token', value: DBTC.address }); expect(referenceOf('ABSB')).toEqual({ kind: 'name', value: 'ABSB' });
+    expect(referenceOf(DBTC.address.replace('E3b', 'e3b')).value).toBe(DBTC.address); expect(referenceOf('$dbtc')).toEqual({ kind: 'token', value: DBTC.address }); expect(referenceOf('ABSB')).toEqual({ kind: 'name', value: 'ABSB' });
     expect(referenceOf('0x123').kind).toBe('mistyped'); expect(referenceOf('  ').kind).toBe('empty');
   });
   it('writes exact amounts, never rounds one up, and shows nothing for an unknown one', () => {
@@ -72,7 +72,7 @@ describe('ABSP pages', () => {
   };
   it('shows DBTC from its launch record when nothing can be read, without inventing a number', () => {
     const { c, api } = page('dbtc');
-    expect(c.token.symbol).toBe('DBTC'); expect(c.live).toBe(false); expect(c.trouble).toBeNull(); expect(c.units(c.token.supply.currentAtomic)).toBeNull(); expect(c.token.holders).toBeNull(); expect(c.burned).toBeNull(); expect(c.unknown).toBe('Left today, burned, holders, price'); expect(api.holders$).not.toHaveBeenCalled();
+    expect(c.token.symbol).toBe('DBTC'); expect(c.live).toBe(false); expect(c.trouble).toBeNull(); expect(c.unread).toBe(true); expect(c.units(c.token.supply.currentAtomic)).toBeNull(); expect(c.token.holders).toBeNull(); expect(c.burned).toBeNull(); expect(c.unknown).toBe('Left today, burned, holders, price'); expect(api.holders$).not.toHaveBeenCalled();
   });
   it('fills in live numbers, holders and activity when the index runs', () => {
     const live = dbtc({ holders: 105, supply: { ...DBTC.supply, currentAtomic: '20790000000000000000000', burnedAtomic: '210000000000000000000' } });

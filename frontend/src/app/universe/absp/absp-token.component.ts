@@ -42,6 +42,8 @@ export class AbspTokenComponent implements OnInit, OnDestroy {
   loading = false;
   trouble: Trouble | null = null;
   copied = false;
+  /** Today's numbers were asked for and did not come. */
+  unread = false;
   holders: Pages<AbspHolder> | null = null;
   activity: Pages<AbspEvent> | null = null;
   private asked = '';
@@ -57,7 +59,7 @@ export class AbspTokenComponent implements OnInit, OnDestroy {
 
   load(): void {
     this.stop();
-    this.token = null; this.evidence = null; this.choices = []; this.moreChoices = false; this.holders = this.activity = null; this.trouble = null; this.copied = false;
+    this.token = null; this.evidence = null; this.choices = []; this.moreChoices = false; this.holders = this.activity = null; this.trouble = null; this.copied = false; this.unread = false;
     const asked = referenceOf(this.asked);
     if (asked.kind === 'transaction') { void this.router.navigate(['/protocols/absp/tx', asked.value], { replaceUrl: true }); return; }
     if (asked.kind === 'mistyped' || asked.kind === 'empty') { this.trouble = 'mistyped'; this.loading = false; this.seo.setTitle('ABSP token'); this.cd.markForCheck(); return; }
@@ -65,7 +67,7 @@ export class AbspTokenComponent implements OnInit, OnDestroy {
     if (asked.kind === 'token' && isDbtc(asked.value)) { this.show(DBTC, LAUNCH_RECORD); }
     this.loading = true;
     this.seo.setTitle(this.token?.symbol ?? 'ABSP token');
-    const fail = (error: unknown): void => { this.loading = false; this.trouble = this.token ? null : troubleOf(error); this.cd.markForCheck(); };
+    const fail = (error: unknown): void => { this.loading = false; this.unread = !!this.token; this.trouble = this.token ? null : troubleOf(error); this.cd.markForCheck(); };
     this.read = asked.kind === 'token'
       ? this.api.token$(asked.value).subscribe({ next: (answer) => { this.loading = false; this.show(answer.token, answer.evidence); }, error: fail })
       : this.api.named$(asked.value).subscribe({
