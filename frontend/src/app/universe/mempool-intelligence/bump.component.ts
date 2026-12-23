@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { Observable, Subscription, combineLatest, distinctUntilChanged, filter, of, startWith, take } from 'rxjs';
+import { Observable, Subscription, combineLatest, distinctUntilChanged, filter, of, startWith } from 'rxjs';
 import { Recommendedfees } from '@interfaces/websocket.interface';
 import { StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
@@ -66,6 +66,9 @@ export class BumpComponent implements OnInit, OnDestroy {
   private routeSubscription: Subscription | null = null;
   private planSubscription: Subscription | null = null;
 
+  /** The rate this page chose by itself, until somebody picks one. */
+  private followed: number | null = null;
+
   constructor(
     private api: UniverseApiService,
     private seo: SeoService,
@@ -95,14 +98,23 @@ export class BumpComponent implements OnInit, OnDestroy {
       this.speeds = speeds
         .map(speed => ({ ...speed, rate: Math.min(MAX_TARGET, Math.max(1, Math.ceil(Number(speed.rate) || 1))) }))
         .filter(speed => !seen.has(speed.rate) && !!seen.add(speed.rate));
+      this.followNextBlock();
       this.cd.markForCheck();
     });
-    // Smart default: with no rate in the address, aim for the next block.
-    fees$.pipe(filter(fees => !!fees), take(1)).subscribe(() => {
-      if (this.target === null && !this.error && !this.route.snapshot?.queryParamMap?.get('targetFeerate') && this.speeds[0]) {
-        this.router.navigate([], { relativeTo: this.route, queryParams: { targetFeerate: this.speeds[0].rate }, queryParamsHandling: 'merge', replaceUrl: true });
-      }
-    });
+  }
+
+  /**
+   * With no rate in the address, aim for the next block, and keep aiming for
+   * it as fees move. Picking a speed ends that.
+   */
+  private followNextBlock(): void {
+    const next = this.speeds[0]?.rate;
+    const untouched = this.target === null && !this.error && !this.route.snapshot?.queryParamMap?.get('targetFeerate');
+    // A half-typed rate belongs to the person typing it.
+    const following = this.followed !== null && this.target === this.followed && String(this.targetInput) === String(this.target);
+    if (!next || next === this.target || !(untouched || following)) { return; }
+    this.followed = next;
+    this.router.navigate([], { relativeTo: this.route, queryParams: { targetFeerate: next }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   ngOnDestroy(): void {
@@ -137,6 +149,7 @@ export class BumpComponent implements OnInit, OnDestroy {
 
   /** Puts the rate in the address, which is what then triggers the load. */
   choose(rate: number): void {
+    this.followed = null;
     this.clearPlan();
     if(rate===this.target){this.targetInput=String(rate);this.load();return;}
     this.router.navigate([], {
