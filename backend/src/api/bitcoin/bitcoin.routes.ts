@@ -304,6 +304,20 @@ class BitcoinRoutes {
     });
   }
 
+  /**
+   * Answers a failed lookup: 404 only when the source said the thing does not
+   * exist, otherwise 503. A 500 "Failed to get ..." could mean either, and the
+   * website shows it as something that may not exist, so an outage made a real
+   * payment look missing.
+   */
+  private static sendLookupError(req: Request, res: Response, error: unknown, thing: string): void {
+    const text = error instanceof Error ? error.message : String((error as { message?: unknown } | null)?.message ?? error);
+    // Core answers "no such transaction" while it is still building its index.
+    const missing = !/process of being indexed/i.test(text)
+      && (sourceNotFound(error) || BitcoinRoutes.isTransactionNotFoundError(error));
+    handleError(req, res, missing ? 404 : 503, missing ? `${thing} not found` : `${thing} is temporarily unavailable`);
+  }
+
   private static isTransactionNotFoundError(e: unknown): boolean {
     if (!e) { return false; }
     let raw = '';
@@ -342,11 +356,7 @@ class BitcoinRoutes {
       const transaction = await transactionUtils.$getTransactionExtended(req.params.txId, true, false, false, true);
       res.json(transaction);
     } catch (e) {
-      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
-        handleError(req, res, 404, 'Transaction not found');
-        return;
-      }
-      handleError(req, res, 500, 'Failed to get transaction');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
   }
 
@@ -360,11 +370,7 @@ class BitcoinRoutes {
       res.setHeader('content-type', 'text/plain');
       res.send(transaction.hex);
     } catch (e) {
-      if (BitcoinRoutes.isTransactionNotFoundError(e)) {
-        handleError(req, res, 404, 'Transaction not found');
-        return;
-      }
-      handleError(req, res, 500, 'Failed to get raw transaction');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
   }
 
@@ -445,13 +451,7 @@ class BitcoinRoutes {
       const transaction = await transactionUtils.$getTransactionExtended(req.params.txId, true);
       res.json(transaction.status);
     } catch (e) {
-      let statusCode = 500;
-      if (e instanceof Error && e.message && e.message.indexOf('No such mempool or blockchain transaction') > -1) {
-        statusCode = 404;
-        handleError(req, res, statusCode, 'No such mempool or blockchain transaction');
-        return;
-      }
-      handleError(req, res, statusCode, 'Failed to get transaction status');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
   }
 
@@ -512,15 +512,13 @@ class BitcoinRoutes {
 
       res.setHeader('Expires', new Date(Date.now() + 1000 * cacheDuration).toUTCString());
       res.json(block);
-    } catch (e: any) {
+    } catch (e) {
       // Core answers an unknown hash with "Block not found" rather than an
       // HTTP status, so without this a hash that is simply not a block is
       // reported as a server fault. Consumers cannot tell that apart from an
       // outage: the explorer's own search called the whole chain unavailable
       // whenever it looked up a transaction id here, which is every search.
-      const notFound = e?.response?.status === 404
-        || (e instanceof Error && e.message && e.message.indexOf('Block not found') > -1);
-      handleError(req, res, notFound ? 404 : 500, notFound ? 'Block not found' : 'Failed to get block');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Block');
     }
   }
 
@@ -534,7 +532,7 @@ class BitcoinRoutes {
       res.setHeader('content-type', 'text/plain');
       res.send(blockHeader);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get block header');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Block');
     }
   }
 
@@ -1063,7 +1061,7 @@ class BitcoinRoutes {
       res.setHeader('content-type', 'application/octet-stream');
       res.send(result);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get raw block');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Block');
     }
   }
 
@@ -1076,7 +1074,7 @@ class BitcoinRoutes {
       const result = await bitcoinApi.$getTxIdsForBlock(req.params.hash);
       res.json(result);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get txids for block');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Block');
     }
   }
 

@@ -3,12 +3,12 @@ jest.mock('../api/fee-api', () => ({}));
 jest.mock('../api/mempool-blocks', () => ({}));
 jest.mock('../api/mempool', () => ({ getMempool: () => ({}), getFirstSeenForTransactions: jest.fn(() => []) }));
 jest.mock('../api/rbf-cache', () => ({}));
-jest.mock('../api/bitcoin/bitcoin-api-factory', () => ({ __esModule: true, default: { $testMempoolAccept: jest.fn(), $getAddress: jest.fn(), $getAddressTransactions: jest.fn(), $getBlockHash: jest.fn(), $getTxIdsForBlock: jest.fn(), $getScriptHash: jest.fn(), $getAddressTransactionSummary: jest.fn(), $getScriptHashTransactionSummary: jest.fn() }, bitcoinCoreApi: {} }));
+jest.mock('../api/bitcoin/bitcoin-api-factory', () => ({ __esModule: true, default: { $testMempoolAccept: jest.fn(), $getAddress: jest.fn(), $getAddressTransactions: jest.fn(), $getBlockHash: jest.fn(), $getTxIdsForBlock: jest.fn(), $getRawTransaction: jest.fn(), $getBlockHeader: jest.fn(), $getRawBlock: jest.fn(), $getScriptHash: jest.fn(), $getAddressTransactionSummary: jest.fn(), $getScriptHashTransactionSummary: jest.fn() }, bitcoinCoreApi: {} }));
 jest.mock('../api/common', () => ({ Common: { indexingEnabled: () => true, getTransactionsFromRequest: req => req.body } }));
 jest.mock('../api/backend-info', () => ({}));
 jest.mock('../api/transaction-utils', () => ({ $getTransactionExtended: jest.fn(), convertScriptSigAsm: () => '', translateScriptPubKeyType: () => 'unknown' }));
 jest.mock('../api/loading-indicators', () => ({ setProgress: jest.fn() }));
-jest.mock('../api/blocks', () => ({ $getBlocksBetweenHeight: jest.fn(async () => []) }));
+jest.mock('../api/blocks', () => ({ $getBlocksBetweenHeight: jest.fn(async () => []), $getBlock: jest.fn() }));
 jest.mock('../api/bitcoin/bitcoin-client', () => ({ submitPackage: jest.fn(), rpc: { call: jest.fn() }, getTxOut: jest.fn(), getBlockCount: jest.fn(), getBlockHash: jest.fn(), getRawTransaction: jest.fn(), getBlock: jest.fn() }));
 jest.mock('../api/difficulty-adjustment', () => ({}));
 jest.mock('../repositories/TransactionRepository', () => ({}));
@@ -22,6 +22,7 @@ import coreRoutes from '../api/bitcoin/bitcoin-core.routes';
 import config from '../config';
 import client from '../api/bitcoin/bitcoin-client';
 import api from '../api/bitcoin/bitcoin-api-factory';
+import blocks from '../api/blocks';
 import transactionUtils from '../api/transaction-utils';
 const id = 'ab'.repeat(32);
 let server: http.Server, origin: string;
@@ -155,4 +156,44 @@ test('rejected retained RBF is typed unavailable while transaction validation an
  expect((await fetch(origin+'tx/bad/cached')).status).toBe(501);
  (api.$getBlockHash as jest.Mock).mockResolvedValue(id);
  expect((await fetch(origin+'block-height/0')).status).toBe(200);
+});
+
+describe('failed transaction and block lookups', () => {
+ const lookups: [string, string, () => jest.Mock][] = [
+  ['tx/'+id, 'Transaction', () => transactionUtils.$getTransactionExtended as jest.Mock],
+  ['tx/'+id+'/status', 'Transaction', () => transactionUtils.$getTransactionExtended as jest.Mock],
+  ['tx/'+id+'/hex', 'Transaction', () => api.$getRawTransaction as jest.Mock],
+  ['block/'+'0'.repeat(64), 'Block', () => blocks.$getBlock as jest.Mock],
+  ['block/'+'0'.repeat(64)+'/header', 'Block', () => api.$getBlockHeader as jest.Mock],
+  ['block/'+'0'.repeat(64)+'/raw', 'Block', () => api.$getRawBlock as jest.Mock],
+  ['block/'+'0'.repeat(64)+'/txids', 'Block', () => api.$getTxIdsForBlock as jest.Mock],
+ ];
+ const get = async (path: string): Promise<{ status: number; body: string }> => {
+  const response = await fetch(origin + path);
+  return { status: response.status, body: await response.text() };
+ };
+ test.each(lookups)('%s calls an unreachable source unavailable, never possibly missing', async (path, thing, source) => {
+  for (const failure of [Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }), new Error('timeout of 60000ms exceeded'), 'socket hang up']) {
+   source().mockRejectedValueOnce(failure);
+   const { status, body } = await get(path);
+   expect(status).toBe(503);
+   expect(body).toContain(`${thing} is temporarily unavailable`);
+   // The website reads "Failed to get" and "not found" as signs of absence.
+   expect(body).not.toMatch(/failed to get|not found|ECONNREFUSED/i);
+  }
+ });
+ test.each(lookups)('%s answers 404 when the source says it does not exist', async (path, thing, source) => {
+  source().mockRejectedValueOnce(Object.assign(new Error(thing === 'Block' ? 'Block not found' : 'No such mempool or blockchain transaction. Use gettransaction for wallet transactions.'), { code: -5 }));
+  const { status, body } = await get(path);
+  expect(status).toBe(404);
+  expect(body).toContain(`${thing} not found`);
+ });
+ test('an Electrum server passing on Core\'s "no such transaction" is still a 404', async () => {
+  (transactionUtils.$getTransactionExtended as jest.Mock).mockRejectedValueOnce(new Error("daemon error: DaemonError({'code': -5, 'message': 'No such mempool transaction.'})"));
+  expect((await get('tx/'+id)).status).toBe(404);
+ });
+ test.each(lookups.slice(0, 3))('%s does not call a transaction missing while Core is still building its index', async (path, _thing, source) => {
+  source().mockRejectedValueOnce(Object.assign(new Error('No such mempool transaction. Blockchain transactions are still in the process of being indexed.'), { code: -5 }));
+  expect((await get(path)).status).toBe(503);
+ });
 });
