@@ -12,7 +12,10 @@
  * upstream has no concept of.
  */
 
+import { abspMatch } from '@app/universe/absp/absp-search';
+
 export type UniverseIdentifierKind =
+  | 'absp'
   | 'outpoint'
   | 'inscription-id'
   | 'inscription-number'
@@ -217,6 +220,7 @@ export function classifyUniverseQuery(
     if (identifier) {candidates.push(identifier);}
   };
 
+  push(abspMatch(query));
   push(outpointOf(lower));
   push(inscriptionIdOf(lower));
   push(inscriptionNumberOf(query));
@@ -237,6 +241,8 @@ export function classifyUniverseQuery(
 /** Short human label for a candidate, used in the result list. */
 export function identifierKindLabel(kind: UniverseIdentifierKind): string {
   switch (kind) {
+    case 'absp':
+      return $localize`:@@universe.search.kind-absp:BNB Smart Chain`;
     case 'outpoint':
       return $localize`:@@universe.search.kind-outpoint:Outpoint`;
     case 'inscription-id':

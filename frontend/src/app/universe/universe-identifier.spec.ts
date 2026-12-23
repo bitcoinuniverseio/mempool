@@ -148,6 +148,7 @@ describe('matchProtocols', () => {
 describe('identifierKindLabel', () => {
   it('names every kind it can be given', () => {
     const kinds = [
+      'absp',
       'outpoint',
       'inscription-id',
       'inscription-number',
