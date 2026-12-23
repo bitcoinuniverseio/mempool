@@ -1,4 +1,4 @@
-import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
+import { addressSummaryProblems, transactionSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
 import { HeldBlock, OperatedIndex, behind, disagrees } from './operated-index';
 
@@ -23,7 +23,14 @@ export interface LastKnownState {
   observedAt: string;
 }
 export type LastKnownAddress = LastKnownState & Pick<IEsploraApi.Address, 'address' | 'chain_stats' | 'mempool_stats'>;
-export type LastKnownHistory = LastKnownState & { address: string; transactions: IEsploraApi.Transaction[] };
+export type LastKnownHistory = LastKnownState & { address: string; transactions: LastKnownTransaction[] };
+/**
+ * What the index itself stores about a confirmed transaction of the address.
+ * Whole transactions are not among it: a light mode electrs has to ask the node
+ * for those, and that is what is down. `value` is the change to the address in
+ * satoshis, negative when it paid more than it received.
+ */
+export interface LastKnownTransaction { txid: string; value: number; height: number; time: number }
 
 export interface KnownBlock extends HeldBlock {
   timestamp: number;
@@ -36,7 +43,6 @@ const MAX_AGE_SECONDS = 12 * 60 * 60;
 const MAX_DEPTH = 3;
 const PROOF_TTL_MS = 5000;
 const PAGE = 10;
-const MAX_MONEY = 21_000_000 * 100_000_000;
 const isHash = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const failure = (message: string, code: string): Error => Object.assign(new Error(message), { code });
 const disagreement = (): Error => disagrees('Last known address source disagreement');
@@ -59,12 +65,11 @@ export class LastKnownAddressReader {
   /** @asyncUnsafe */
   history(address: string, cursor: string, caller?: AbortSignal): Promise<LastKnownHistory> {
     if (cursor && !isHash(cursor)) { return Promise.reject(failure('Unknown address transaction cursor', 'EADDRESSCURSOR')); }
-    return this.run(address, caller, `/txs?max_txs=${PAGE}${cursor ? '&after_txid=' + cursor : ''}`, body => {
-      if (addressHistoryProblems(body, PAGE).length) { throw disagreement(); }
-      const transactions = body as IEsploraApi.Transaction[];
-      const amount = (value: unknown): boolean => Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= MAX_MONEY;
-      if (new Set(transactions.map(row => row.txid)).size !== transactions.length || transactions.some(row => row.txid === cursor
-        || row.vout.some(output => !amount(output.value)) || row.vin.some(input => input.prevout && !amount(input.prevout.value)))) { throw disagreement(); }
+    return this.run(address, caller, `/txs/summary${cursor ? '/' + cursor : ''}?max_txs=${PAGE}`, body => {
+      if (transactionSummaryProblems(body).length) { throw disagreement(); }
+      const transactions = (body as LastKnownTransaction[]).map(({ txid, value, height, time }) => ({ txid, value, height, time }));
+      if (transactions.length > PAGE || new Set(transactions.map(row => row.txid)).size !== transactions.length
+        || transactions.some((row, position) => row.txid === cursor || position > 0 && row.height > transactions[position - 1].height)) { throw disagreement(); }
       return { address, transactions };
     });
   }
@@ -132,10 +137,10 @@ export class LastKnownAddressReader {
   private async written(block: KnownBlock, signal: AbortSignal): Promise<boolean> {
     const miners = new Set([...(block.extras?.coinbaseAddresses ?? []), block.extras?.coinbaseAddress].filter((value): value is string => !!value));
     for (const miner of [...miners].slice(0, 2)) {
-      const rows = await this.index.json('/address/' + encodeURIComponent(miner) + '/txs/chain?max_txs=25', signal);
-      if (!Array.isArray(rows)) { throw disagreement(); }
-      if (rows.some(row => row?.vin?.[0]?.is_coinbase === true && row.status?.confirmed === true
-        && row.status.block_height === block.height && row.status.block_hash === block.id)) { return true; }
+      const rows = await this.index.json('/address/' + encodeURIComponent(miner) + '/txs/summary?max_txs=50', signal);
+      if (transactionSummaryProblems(rows).length) { throw disagreement(); }
+      // First in its block, so it is the coinbase. The caller compared the index's block at this height with ours.
+      if (rows.some((row: { height: number; tx_position?: number }) => row.height === block.height && row.tx_position === 0)) { return true; }
     }
     return false;
   }

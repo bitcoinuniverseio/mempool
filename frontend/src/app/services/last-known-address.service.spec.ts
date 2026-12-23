@@ -12,8 +12,7 @@ const labels = (height = 100, blockHash = hash('a')) => ({
   knownTip: { heightAtomic: '102', blockHash: hash('b') }, behindKnownTip: 102 - height, unconfirmed: 'partial', spendable: false,
 });
 const stats = { funded_txo_count: 1, funded_txo_sum: 1000, spent_txo_count: 0, spent_txo_sum: 0, tx_count: 1 };
-const tx = (txid: string, height?: number) => ({ txid, vin: [], vout: [], status: height === undefined
-  ? { confirmed: false } : { confirmed: true, block_height: height, block_hash: hash('a') } });
+const tx = (txid: string, height = 95) => ({ txid, value: -800, height, time: 1_798_000_000 });
 
 let summary: any, page: any, live: () => Observable<string>, http: { get: ReturnType<typeof vi.fn> }, network: ReplaySubject<string>;
 let tab: EventTarget & { visibilityState: string };
@@ -90,7 +89,8 @@ describe('what it accepts', () => {
     ['inexact balances', () => { summary.chain_stats = { ...stats, funded_txo_sum: '1000' }; }],
     ['more spent than received', () => { summary.chain_stats = { ...stats, spent_txo_sum: 2000 }; }],
     ['a repeated transaction', () => { page.transactions = [tx(hash('2'), 99), tx(hash('2'), 99)]; }],
-    ['a confirmed row without its block', () => { page.transactions = [{ ...tx(hash('2')), status: { confirmed: true } }]; }],
+    ['a row without its block', () => { page.transactions = [{ ...tx(hash('2')), height: undefined }]; }],
+    ['an inexact amount', () => { page.transactions = [{ ...tx(hash('2')), value: '-800' }]; }],
     ['a failed read', () => { page = throwError(() => failure('address-backend-syncing')); }],
   ])('refuses %s and keeps the original error', (_name, arrange) => {
     arrange();

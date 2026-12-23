@@ -4,7 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, catchError, concat, defer, filter, forkJoin, fromEvent, map, of, switchMap, take, takeLast, timeout, timer } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { addressErrorCode } from '@app/shared/address-error';
-import { ChainStats, MempoolStats, Transaction } from '@interfaces/electrs.interface';
+import { ChainStats, MempoolStats } from '@interfaces/electrs.interface';
 
 /** An address as the index last recorded it. Never current, never spendable, never a payment proof. */
 export interface LastKnownAddress {
@@ -18,8 +18,18 @@ export interface LastKnownAddress {
   chain_stats: ChainStats;
   /** Partial: the index stops following unconfirmed payments while its node is unreachable. */
   mempool_stats: MempoolStats;
-  /** Newest first. A row shown as unconfirmed may already be confirmed or replaced. */
-  transactions: Transaction[];
+  /** Newest first, confirmed only. */
+  transactions: LastKnownTransaction[];
+}
+
+/** All the index stores itself. Inputs, outputs and fees need the node, which is what is down. */
+export interface LastKnownTransaction {
+  txid: string;
+  /** Change to this address in satoshis, negative when it paid more than it received. */
+  value: number;
+  height: number;
+  /** Block time in seconds. */
+  time: number;
 }
 
 export type AddressView<T> =
@@ -99,7 +109,7 @@ export class LastKnownAddressService {
   }
 
   /** The next page of a last-known history. It must reach at least as far as the block already named. */
-  older$(view: LastKnownAddress): Observable<Transaction[]> {
+  older$(view: LastKnownAddress): Observable<LastKnownTransaction[]> {
     return defer(() => {
       const last = view.transactions[view.transactions.length - 1];
       if (!last) { return of([]); }
@@ -131,7 +141,7 @@ export class LastKnownAddressService {
     }));
   }
 
-  private page$(base: string, address: string, after?: string): Observable<State & { transactions: Transaction[] }> {
+  private page$(base: string, address: string, after?: string): Observable<State & { transactions: LastKnownTransaction[] }> {
     return this.get$(base, address, '/txs', after).pipe(map((body) => {
       const transactions = (body as { transactions?: unknown } | null)?.transactions;
       if (!Array.isArray(transactions) || transactions.length > PAGE || !transactions.every(isTransaction)
@@ -167,8 +177,6 @@ function isStats(value: unknown): value is ChainStats {
     .every(field => isCount((value as Record<string, unknown>)[field]));
 }
 
-function isTransaction(value: any): value is Transaction {
-  return isHash(value?.txid) && Array.isArray(value.vin) && Array.isArray(value.vout)
-    && (value.status?.confirmed === false
-      || value.status?.confirmed === true && isCount(value.status.block_height) && isHash(value.status.block_hash));
+function isTransaction(value: any): value is LastKnownTransaction {
+  return isHash(value?.txid) && Number.isSafeInteger(value.value) && isCount(value.height) && isCount(value.time);
 }

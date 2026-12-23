@@ -31,7 +31,7 @@ import { OperatedIndex } from '../api/bitcoin/operated-index';
 const id = (text: string): string => createHash('sha256').update(text).digest('hex');
 const GENESIS = '000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f';
 const ADDRESS = 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq';
-const PAID = id('paid'), PENDING = id('pending');
+const PAID = id('paid'), EARLIER = id('earlier');
 const minutesAgo = (minutes: number): number => Math.floor(Date.now() / 1000) - minutes * 60;
 const held = (from: number, to: number, age = 0): KnownBlock[] => Array.from({ length: to - from + 1 }, (_, index) => ({
   height: from + index, id: id(`block${from + index}`), timestamp: minutesAgo(age + (to - from - index) * 10),
@@ -41,29 +41,24 @@ const held = (from: number, to: number, age = 0): KnownBlock[] => Array.from({ l
 /** An electrs with headers up to `tip` and address history written up to `written`. */
 const index = { tip: 0, written: 0, genesis: GENESIS, hash: (height: number): string => id(`block${height}`), hang: false, afterRead: (): void => undefined, asked: [] as string[] };
 const stats = (funded: number, spent: number) => ({ funded_txo_count: funded ? 1 : 0, funded_txo_sum: funded, spent_txo_count: spent ? 1 : 0, spent_txo_sum: spent, tx_count: 1 });
-const row = (txid: string, height: number | null, coinbase = false) => ({
-  txid, vin: [{ is_coinbase: coinbase, prevout: coinbase ? null : { value: 900 } }], vout: [{ value: 800 }], fee: 100, weight: 400,
-  status: height === null ? { confirmed: false } : { confirmed: true, block_height: height, block_hash: index.hash(height), block_time: 1 },
-});
+const row = (txid: string, height: number, tx_position = 7) => ({ txid, value: -800, height, time: 1_798_000_000, tx_position });
 function answer(url: string): [number, unknown] {
-  const { pathname, searchParams } = new URL(url, 'http://index');
+  const { pathname } = new URL(url, 'http://index');
   if (pathname === '/blocks/tip/height') { return [200, index.tip]; }
   let match = /^\/block-height\/(\d+)$/.exec(pathname);
   if (match) { return Number(match[1]) > index.tip ? [404, 'Block not found'] : [200, match[1] === '0' ? index.genesis : index.hash(Number(match[1]))]; }
-  match = /^\/address\/miner(\d+)\/txs\/chain$/.exec(pathname);
-  if (match) { const height = Number(match[1]); return [200, height <= index.written ? [row(id(`coinbase${height}`), height, true)] : []]; }
+  match = /^\/address\/miner(\d+)\/txs\/summary$/.exec(pathname);
+  if (match) { const height = Number(match[1]); return [200, height <= index.written ? [row(id(`payout${height}`), height), row(id(`coinbase${height}`), height, 0)] : [row(id('older payout'), 60)]]; }
   if (pathname === `/address/${ADDRESS}`) { index.afterRead(); return [200, { address: ADDRESS, chain_stats: stats(1000, 200), mempool_stats: stats(50, 0) }]; }
-  if (pathname === `/address/${ADDRESS}/txs`) {
-    const cursor = searchParams.get('after_txid');
-    if (cursor === PAID) { return [200, []]; }
-    return cursor ? [422, 'after_txid not found'] : [200, [row(PENDING, null), row(PAID, index.written)]];
-  }
+  match = new RegExp(`^/address/${ADDRESS}/txs/summary(?:/([0-9a-f]{64}))?$`).exec(pathname);
+  if (match) { return match[1] === PAID ? [200, []] : match[1] ? [422, 'after_txid not found'] : [200, [row(PAID, 97), row(EARLIER, 60)]]; }
   return [400, 'invalid address'];
 }
 const listen = (server: http.Server): Promise<string> => new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${(server.address() as AddressInfo).port}`)));
 const electrs = http.createServer((req, res) => {
   index.asked.push(req.url!);
-  if (index.hang) { return; }
+  // Light mode with a dead node: whole transactions never arrive, so nothing may ask for one.
+  if (index.hang || /\/txs(\/chain)?(\?|$)|^\/tx\//.test(req.url!)) { return; }
   const [status, body] = answer(req.url!);
   res.statusCode = status; res.end(typeof body === 'string' ? body : JSON.stringify(body));
 });
@@ -104,7 +99,8 @@ describe('what a last known address answer says about itself', () => {
   });
   it('pages through history with the same labels', async () => {
     const first = await reader().history(ADDRESS, '');
-    expect(first.transactions.map(tx => tx.txid)).toEqual([PENDING, PAID]);
+    expect(first.transactions.map(tx => tx.txid)).toEqual([PAID, EARLIER]);
+    expect(first.transactions[0]).toEqual({ txid: PAID, value: -800, height: 97, time: 1_798_000_000 });
     expect(first).toMatchObject({ unconfirmed: 'partial', spendable: false, asOf: { heightAtomic: '100' } });
     expect((await reader().history(ADDRESS, PAID)).transactions).toEqual([]);
   });

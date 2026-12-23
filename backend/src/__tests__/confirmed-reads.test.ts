@@ -47,7 +47,7 @@ const describeTx = (tx: Transaction, fee: number) => ({
 });
 
 /** An electrs whose node is gone: it answers from what it has written. */
-const index = { tip: 98, genesis: GENESIS, hash: (height: number): string => id(`block${height}`), minedAt: 95 as number | null, hang: false, body: (value: any) => value, hex: (value: string) => value, afterStatus: (): void => undefined };
+const index = { tip: 98, genesis: GENESIS, hash: (height: number): string => id(`block${height}`), minedAt: 95 as number | null, hang: false, body: (value: any) => value, hex: (value: string) => value, afterStatus: (): void => undefined, noBodies: false, bodiesAsked: 0 };
 function answer(path: string): [number, unknown] {
   if (path === '/blocks/tip/height') { return [200, index.tip]; }
   const height = /^\/block-height\/(\d+)$/.exec(path);
@@ -61,6 +61,8 @@ function answer(path: string): [number, unknown] {
 }
 const electrs = http.createServer((req, res) => {
   if (index.hang) { return; }
+  // Light mode with a dead node: the block is known, the transaction itself never arrives.
+  if (/^\/tx\/[0-9a-f]{64}(\/hex)?$/.test(req.url!)) { index.bodiesAsked++; if (index.noBodies) { return; } }
   const [status, body] = answer(req.url!); res.statusCode = status; res.end(typeof body === 'string' ? body : JSON.stringify(body));
 });
 const listen = (server: http.Server): Promise<string> => new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${(server.address() as AddressInfo).port}`)));
@@ -79,7 +81,7 @@ afterAll(() => {
 const down = Object.assign(new Error('RPC transport failed'), { code: 'ECONNREFUSED' });
 const live = (error: unknown): void => { for (const read of [api.$getRawTransaction, api.$getBlockHash, api.$getOutspends, transactionUtils.$getTransactionExtended]) { jest.mocked(read as any).mockReset().mockRejectedValue(error); } };
 beforeEach(() => {
-  Object.assign(index, { tip: 98, genesis: GENESIS, hash: (height: number) => id(`block${height}`), minedAt: 95, hang: false, body: (value: any) => value, hex: (value: string) => value, afterStatus: () => undefined });
+  Object.assign(index, { tip: 98, genesis: GENESIS, hash: (height: number) => id(`block${height}`), minedAt: 95, hang: false, body: (value: any) => value, hex: (value: string) => value, afterStatus: () => undefined, noBodies: false, bodiesAsked: 0 });
   held = Array.from({ length: 11 }, (_, position) => ({ height: 90 + position, id: id(`block${90 + position}`) }));
   jest.mocked(blocks.getBlocks).mockImplementation(() => held as any);
   live(down);
@@ -100,6 +102,45 @@ describe('what it proves without the node', () => {
     expect(await reads().blockHash(40)).toBe(id('block40'));
     expect(await reads().blockHash(0)).toBe(GENESIS);
     await expect(reads().blockHash(101)).rejects.toThrow();
+  });
+});
+
+describe('an index that knows the block but cannot deliver the transaction', () => {
+  // As seen on 2026-12-23 for 50aeb772...: /status answered at once, /hex not within 45 seconds.
+  beforeEach(() => { index.noBodies = true; });
+  afterEach(() => electrs.closeAllConnections());
+  it('still proves the confirmation, during and after the hanging read', async () => {
+    const selected = reads(300), hanging = selected.hex(PAID).then(() => 'answered', () => 'unavailable');
+    expect(await selected.status(PAID)).toMatchObject({ confirmed: true, block_height: 95 });
+    expect(await hanging).toBe('unavailable');
+    expect(await selected.status(PAID)).toMatchObject({ confirmed: true, block_height: 95 });
+    expect(await selected.blockHash(95)).toBe(id('block95'));
+  });
+  it('asks once and then leaves the index alone, however many readers there are', async () => {
+    let clock = Date.now();
+    const selected = new ConfirmedReads(new OperatedIndex(origin, 'mainnet', () => held, 300, () => clock));
+    await expect(selected.transaction(PAID)).rejects.toThrow();
+    expect(index.bodiesAsked).toBe(1);
+    const settled = await Promise.allSettled(Array.from({ length: 40 }, (_, position) => position % 2 ? selected.hex(PAID) : selected.transaction(PAID)));
+    expect(settled.every(result => result.status === 'rejected')).toBe(true);
+    expect(index.bodiesAsked).toBe(1);
+    clock += 10 * 60_000 + 1;
+    await Promise.allSettled(Array.from({ length: 40 }, () => selected.hex(PAID)));
+    expect(index.bodiesAsked).toBe(2);
+    index.noBodies = false; clock += 10 * 60_000 + 1;
+    expect(await selected.hex(PAID)).toBe(payment.toHex());
+    expect((await selected.transaction(PAID)).txid).toBe(PAID);
+  });
+  it('asks for nothing whole when the confirmation is not proven', async () => {
+    index.minedAt = null;
+    await expect(reads().transaction(PAID)).rejects.toThrow();
+    expect(index.bodiesAsked).toBe(0);
+  });
+  it('a transaction the index does not have is no reason to stop asking', async () => {
+    index.noBodies = false;
+    const selected = reads();
+    await expect(selected.hex(id('unseen'))).rejects.toThrow();
+    expect(await selected.hex(PAID)).toBe(payment.toHex());
   });
 });
 
@@ -164,6 +205,21 @@ describe('the routes while the node is down', () => {
     expect(await get(`tx/${PAID}/status`)).toEqual({ status: 200, source: null, text: '{"confirmed":false}' });
     live(Object.assign(new Error('No such mempool or blockchain transaction'), { code: -5 }));
     expect(await get(`tx/${PAID}/status`)).toMatchObject({ status: 404, source: null });
+  });
+});
+
+describe('the routes when only the bytes are out of reach', () => {
+  it('keeps the confirmation, and says unavailable for the transaction and its bytes', async () => {
+    index.noBodies = true;
+    const get = (path: string): Promise<globalThis.Response> => fetch(`${base}tx/${PAID}${path}`);
+    for (const path of ['/hex', '']) {
+      const response = await get(path);
+      expect([response.status, response.headers.get('x-universe-source')]).toEqual([503, null]);
+    }
+    const status = await get('/status');
+    expect([status.status, status.headers.get('x-universe-source')]).toEqual([200, 'confirmed-index']);
+    expect(await status.json()).toEqual({ confirmed: true, block_height: 95, block_hash: id('block95'), block_time: 1_798_000_000 });
+    electrs.closeAllConnections();
   });
 });
 

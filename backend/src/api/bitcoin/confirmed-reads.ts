@@ -21,17 +21,16 @@ export class ConfirmedReads {
   /** Needs no chain: only one transaction hashes to its id. @asyncUnsafe */
   async hex(txid: string): Promise<string> { return (await this.raw(txid.toLowerCase(), this.deadline())).hex; }
 
-  /** @asyncUnsafe */
-  status(txid: string): Promise<IEsploraApi.Status> {
-    const signal = this.deadline();
-    return this.confirmed(txid.toLowerCase(), signal, async () => undefined).then(({ status }) => status);
-  }
+  /** Never waits for the bytes: the index knows the block even when it cannot deliver the transaction. @asyncUnsafe */
+  status(txid: string): Promise<IEsploraApi.Status> { return this.confirmed(txid.toLowerCase(), this.deadline()); }
 
   /** @asyncUnsafe */
   async transaction(asked: string): Promise<IEsploraApi.Transaction> {
     const txid = asked.toLowerCase(), signal = this.deadline();
-    const { status, value } = await this.confirmed(txid, signal, () => Promise.all([this.raw(txid, signal), this.index.json('/tx/' + txid, signal)]));
-    const [{ transaction }, body] = value;
+    // One after the other, so that an unproven transaction costs no whole read and a hanging index only one.
+    const status = await this.confirmed(txid, signal);
+    const { transaction } = await this.raw(txid, signal);
+    const body = JSON.parse(await this.index.body('/tx/' + txid, signal));
     if (!describes(body, transaction, txid)) { throw unknown('transaction'); }
     return { ...body, status,
       // The live read names no previous output for a coinbase.
@@ -53,22 +52,22 @@ export class ConfirmedReads {
 
   /** @asyncUnsafe */
   private async raw(txid: string, signal: AbortSignal): Promise<{ hex: string; transaction: Transaction }> {
-    const hex = await this.index.text(`/tx/${txid}/hex`, signal);
+    const hex = await this.index.body(`/tx/${txid}/hex`, signal);
     const transaction = Transaction.fromHex(hex);
     if (transaction.getId() !== txid) { throw unknown('transaction'); }
     return { hex, transaction };
   }
 
   /** @asyncUnsafe */
-  private async confirmed<T>(txid: string, signal: AbortSignal, read: () => Promise<T>): Promise<{ status: IEsploraApi.Status; value: T }> {
+  private async confirmed(txid: string, signal: AbortSignal): Promise<IEsploraApi.Status> {
     const anchor = await this.index.anchor();
-    const [status, value] = await Promise.all([this.index.json(`/tx/${txid}/status`, signal), read()]);
+    const status = await this.index.json(`/tx/${txid}/status`, signal);
     if (status?.confirmed !== true || !isAmount(status.block_height) || !isHash(status.block_hash) || !isAmount(status.block_time)
       // Above the anchor is a block we never saw ourselves.
       || status.block_height > anchor.height
       || await this.index.text('/block-height/' + status.block_height, signal) !== status.block_hash
       || !await this.index.stillHolds(anchor, signal)) { throw unknown('confirmation'); }
-    return { value, status: { confirmed: true, block_height: status.block_height, block_hash: status.block_hash, block_time: status.block_time } };
+    return { confirmed: true, block_height: status.block_height, block_hash: status.block_hash, block_time: status.block_time };
   }
 }
 
