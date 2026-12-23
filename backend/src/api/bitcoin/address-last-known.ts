@@ -42,6 +42,14 @@ const MAX_AGE_SECONDS = 12 * 60 * 60;
 /** Blocks tried below the index's header tip, whose history may not be written yet. */
 const MAX_DEPTH = 3;
 const PROOF_TTL_MS = 5000;
+/** How long a block counts as written without reading its miner's history again. */
+const WRITTEN_TTL_MS = 10 * 60_000;
+/**
+ * A cold history read took 2.3 seconds on the live index, and an answer can
+ * need several of them. The page waits 15 seconds.
+ */
+const BUDGET_MS = 12_000;
+const HISTORY_READ_MS = 8000;
 const PAGE = 10;
 const isHash = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const failure = (message: string, code: string): Error => Object.assign(new Error(message), { code });
@@ -49,8 +57,9 @@ const disagreement = (): Error => disagrees('Last known address source disagreem
 
 export class LastKnownAddressReader {
   private proof: { at: number; block: Promise<KnownBlock> } | null = null;
+  private lastWritten: { id: string; at: number } | null = null;
 
-  constructor(private readonly index: OperatedIndex<KnownBlock>, private readonly budgetMs = 6000, private readonly now: () => number = Date.now) { }
+  constructor(private readonly index: OperatedIndex<KnownBlock>, private readonly budgetMs = BUDGET_MS, private readonly now: () => number = Date.now) { }
 
   /** @asyncUnsafe */
   summary(address: string, caller?: AbortSignal): Promise<LastKnownAddress> {
@@ -128,7 +137,9 @@ export class LastKnownAddressReader {
       const block = known.find(candidate => candidate.height === height);
       if (!block || this.now() / 1000 - block.timestamp > MAX_AGE_SECONDS) { throw behind('Last known address source is too old'); }
       if (await this.index.text('/block-height/' + height, signal) !== block.id) { throw disagreement(); }
-      if (await this.written(block, signal)) { return block; }
+      // History that was written stays written, and the line above has just compared the block again.
+      if (this.lastWritten?.id === block.id && this.now() - this.lastWritten.at < WRITTEN_TTL_MS) { return block; }
+      if (await this.written(block, signal)) { this.lastWritten = { id: block.id, at: this.now() }; return block; }
     }
     throw behind('Address history is not written near the tip');
   }
@@ -137,7 +148,7 @@ export class LastKnownAddressReader {
   private async written(block: KnownBlock, signal: AbortSignal): Promise<boolean> {
     const miners = new Set([...(block.extras?.coinbaseAddresses ?? []), block.extras?.coinbaseAddress].filter((value): value is string => !!value));
     for (const miner of [...miners].slice(0, 2)) {
-      const rows = await this.index.json('/address/' + encodeURIComponent(miner) + '/txs/summary?max_txs=50', signal);
+      const rows = await this.index.json('/address/' + encodeURIComponent(miner) + '/txs/summary?max_txs=50', signal, HISTORY_READ_MS);
       if (transactionSummaryProblems(rows).length) { throw disagreement(); }
       // First in its block, so it is the coinbase. The caller compared the index's block at this height with ours.
       if (rows.some((row: { height: number; tx_position?: number }) => row.height === block.height && row.tx_position === 0)) { return true; }
@@ -148,7 +159,7 @@ export class LastKnownAddressReader {
   /** @asyncUnsafe */
   private async asked(path: string, signal: AbortSignal): Promise<unknown> {
     try {
-      return await this.index.json(path, signal);
+      return await this.index.json(path, signal, HISTORY_READ_MS);
     } catch (error) {
       const status = (error as { response?: { status?: number } } | null)?.response?.status;
       if (status === 400) { throw new Error('Invalid Bitcoin address'); }

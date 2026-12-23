@@ -47,13 +47,13 @@ export class OperatedIndex<Block extends HeldBlock = HeldBlock> {
   }
 
   /** @asyncUnsafe */
-  async text(path: string, signal: AbortSignal): Promise<string> {
-    const { data } = await this.connection.get<string>(this.origin + path, { signal, timeout: this.budgetMs });
+  async text(path: string, signal: AbortSignal, limitMs = this.budgetMs): Promise<string> {
+    const { data } = await this.connection.get<string>(this.origin + path, { signal, timeout: limitMs });
     return data.trim();
   }
 
   /** @asyncUnsafe */
-  async json(path: string, signal: AbortSignal): Promise<any> { return JSON.parse(await this.text(path, signal)); }
+  async json(path: string, signal: AbortSignal, limitMs = this.budgetMs): Promise<any> { return JSON.parse(await this.text(path, signal, limitMs)); }
 
   /**
    * Whole transactions only. An electrs in light mode stores none and asks the

@@ -39,7 +39,7 @@ const held = (from: number, to: number, age = 0): KnownBlock[] => Array.from({ l
 }));
 
 /** An electrs with headers up to `tip` and address history written up to `written`. */
-const index = { tip: 0, written: 0, genesis: GENESIS, hash: (height: number): string => id(`block${height}`), hang: false, afterRead: (): void => undefined, asked: [] as string[] };
+const index = { tip: 0, written: 0, genesis: GENESIS, hash: (height: number): string => id(`block${height}`), hang: false, slow: 0, afterRead: (): void => undefined, asked: [] as string[] };
 const stats = (funded: number, spent: number) => ({ funded_txo_count: funded ? 1 : 0, funded_txo_sum: funded, spent_txo_count: spent ? 1 : 0, spent_txo_sum: spent, tx_count: 1 });
 const row = (txid: string, height: number, tx_position = 7) => ({ txid, value: -800, height, time: 1_798_000_000, tx_position });
 function answer(url: string): [number, unknown] {
@@ -60,7 +60,8 @@ const electrs = http.createServer((req, res) => {
   // Light mode with a dead node: whole transactions never arrive, so nothing may ask for one.
   if (index.hang || /\/txs(\/chain)?(\?|$)|^\/tx\//.test(req.url!)) { return; }
   const [status, body] = answer(req.url!);
-  res.statusCode = status; res.end(typeof body === 'string' ? body : JSON.stringify(body));
+  const send = (): void => { res.statusCode = status; res.end(typeof body === 'string' ? body : JSON.stringify(body)); };
+  if (index.slow && req.url!.startsWith('/address/')) { setTimeout(send, index.slow); } else { send(); }
 });
 let origin = '', api: http.Server, base = '';
 const previous = { backend: config.MEMPOOL.BACKEND, network: config.MEMPOOL.NETWORK };
@@ -76,7 +77,7 @@ afterAll(() => {
 });
 let known: KnownBlock[];
 beforeEach(() => {
-  Object.assign(index, { tip: 100, written: 100, genesis: GENESIS, hash: (height: number) => id(`block${height}`), hang: false, afterRead: () => undefined, asked: [] });
+  Object.assign(index, { tip: 100, written: 100, genesis: GENESIS, hash: (height: number) => id(`block${height}`), hang: false, slow: 0, afterRead: () => undefined, asked: [] });
   known = held(90, 100);
   jest.mocked(blocks.getBlocks).mockImplementation(() => known as any);
 });
@@ -103,6 +104,29 @@ describe('what a last known address answer says about itself', () => {
     expect(first.transactions[0]).toEqual({ txid: PAID, value: -800, height: 97, time: 1_798_000_000 });
     expect(first).toMatchObject({ unconfirmed: 'partial', spendable: false, asOf: { heightAtomic: '100' } });
     expect((await reader().history(ADDRESS, PAID)).transactions).toEqual([]);
+  });
+});
+
+describe('history reads as slow as on the live index', () => {
+  // Measured on 2026-12-23: 2.3 seconds for one miner's history, 1 ms for a block hash.
+  it('waits longer for history than for a block hash', async () => {
+    index.slow = 400;
+    const selected = new LastKnownAddressReader(new OperatedIndex(origin, 'mainnet', () => known, 200));
+    expect(await reason(selected.summary(ADDRESS))).toBe('answered');
+  });
+  it('proves a block once, but compares its hash every time', async () => {
+    let clock = Date.now();
+    const selected = new LastKnownAddressReader(new OperatedIndex(origin, 'mainnet', () => known, 3000, () => clock), 3000, () => clock);
+    const proofs = (): number => index.asked.filter(path => path.startsWith('/address/miner')).length;
+    await selected.summary(ADDRESS);
+    clock += 6000;
+    await selected.history(ADDRESS, '');
+    expect(proofs()).toBe(1);
+    clock += 10 * 60_000;
+    await selected.summary(ADDRESS);
+    expect(proofs()).toBe(2);
+    clock += 6000; index.hash = height => id(`fork${height}`);
+    expect(await reason(selected.summary(ADDRESS))).toBe('address-source-disagreement');
   });
 });
 
