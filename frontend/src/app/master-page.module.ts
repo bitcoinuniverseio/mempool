@@ -1,3 +1,4 @@
+import { ABSP_LINKS } from '@app/universe/absp/absp-links';
 import { FeatureGuideComponent } from '@app/universe/feature-guide/feature-guide.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -37,6 +38,7 @@ export const masterPageRoutes: Routes = [
         redirectTo: 'blocks',
         pathMatch: 'full'
       },
+      ...ABSP_LINKS,
       {
         path: 'tx/push',
         component: PushTransactionComponent,
@@ -149,11 +151,6 @@ export const masterPageRoutes: Routes = [
         loadComponent: () => import('@app/universe/bitcoin-staking/staking-reconciliation.component').then(m => m.StakingReconciliationComponent),
         data: { networks: ['bitcoin'] },
       },
-      // The addresses the market and Inscribe already use for these tokens.
-      { path: 'dbtc', pathMatch: 'full', redirectTo: 'protocols/absp/dbtc' },
-      { path: 'absp', pathMatch: 'full', redirectTo: 'protocols/absp' },
-      { path: 'absp/tx/:hash', redirectTo: 'protocols/absp/tx/:hash' },
-      { path: 'absp/:reference', redirectTo: 'protocols/absp/:reference' },
       {
         path: 'protocols',
         loadChildren: () => import('@app/universe/universe.module').then(m => m.UniverseModule),
