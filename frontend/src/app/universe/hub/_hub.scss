@@ -245,6 +245,9 @@
 
   > * { scroll-snap-align: start; }
 
+  // Placeholders hold nothing to reach, so they do not scroll.
+  &.pending { overflow-x: hidden; }
+
   @media (min-width: 640px) { grid-auto-columns: minmax(180px, 30%); }
   @media (min-width: 992px) { grid-auto-columns: calc((100% - 4 * var(--u-space-4)) / 5); margin: 0; padding: 6px 0 var(--u-space-3); }
 }

@@ -116,7 +116,7 @@
       </p>
     </ng-container>
     <ng-template #collectionsPending>
-      <div class="rail" data-scroll-region *ngIf="(data$ | async) === undefined; else collectionsError" aria-hidden="true">
+      <div class="rail pending" data-clip-ok *ngIf="(data$ | async) === undefined; else collectionsError" aria-hidden="true">
         <div *ngFor="let s of skeleton"><span class="skel" style="aspect-ratio:1"></span><span class="skel line"></span></div>
       </div>
     </ng-template>

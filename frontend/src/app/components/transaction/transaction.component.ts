@@ -151,7 +151,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   inputIndex: number;
   outputIndex: number;
   graphExpanded: boolean = false;
-  graphWidth: number = 1068;
+  graphWidth: number = Math.min(1068, (typeof window === 'undefined' ? 0 : window.innerWidth) || 1068);
   graphHeight: number = 360;
   inOutLimit: number = 150;
   maxInOut: number = 0;

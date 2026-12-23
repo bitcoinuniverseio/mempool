@@ -16,7 +16,8 @@ assert.ok(['chromium','firefox'].includes(engine));
 // The Portfolio button in the address header.
 const LINK='app-address a.address-hero-cta[href^="/portfolio/bitcoin/"]';
 
-test('shipped address portfolio link keeps a touch target at each failed CI viewport', { timeout: 60000 }, async () => {
+// Six viewports take 33 s in Firefox on an idle slot and passed 60 s on a busy one.
+test('shipped address portfolio link keeps a touch target at each failed CI viewport', { timeout: 240000 }, async () => {
   const browser = await ({chromium,firefox})[engine].launch({ headless: true });
   const reproducedCrowdedTargets=[];
   try {
