@@ -1,0 +1,75 @@
+<div class="container-xl bs">
+  <app-blockspace-nav heading="Block space" lede="What fills Bitcoin blocks" active="now"></app-blockspace-nav>
+
+  <div *ngIf="loading" class="map waiting" role="status"><span class="visually-hidden">Loading</span></div>
+  <p *ngIf="error" class="quiet" role="status">{{ error }}</p>
+
+  <ng-container *ngIf="!loading && overview">
+    <div class="bar">
+      <div class="switch" role="group" aria-label="Size by">
+        <button type="button" [attr.aria-pressed]="measure === 'space'" (click)="show('space')">Space used</button>
+        <button type="button" [attr.aria-pressed]="measure === 'fees'" (click)="show('fees')">Fees paid</button>
+      </div>
+      <a class="fee" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">
+        <span>Typical fee</span>
+        <strong>{{ value(overview.median_feerate_24h, 'sat/vB') }}</strong>
+        <span *ngIf="overview.current_regime as r" class="level" [ngClass]="level(r.regime_type).tone">{{ level(r.regime_type).name }}</span>
+      </a>
+    </div>
+
+    <ul class="map" *ngIf="tiles.length; else uncounted">
+      <li *ngFor="let t of tiles; trackBy: trackSlice" [style.left.%]="t.x" [style.top.%]="t.y" [style.width.%]="t.w" [style.height.%]="t.h">
+        <button type="button" class="tile" [ngClass]="t.item.group" [attr.aria-pressed]="picked?.id === t.item.id"
+          [attr.aria-label]="t.item.name + ', ' + percent(size(t.item))" [title]="t.item.name" (click)="picked = t.item">
+          <ng-container *ngTemplateOutlet="picture; context: { $implicit: t.item }"></ng-container>
+          <span class="name">{{ t.item.name }}</span>
+          <strong>{{ percent(size(t.item)) }}</strong>
+        </button>
+      </li>
+    </ul>
+    <ng-template #uncounted><p class="quiet" role="status">Block space: Unknown</p></ng-template>
+
+    <section *ngIf="picked as p" class="panel detail" aria-live="polite">
+      <div class="who" [ngClass]="p.group">
+        <ng-container *ngTemplateOutlet="picture; context: { $implicit: p }"></ng-container>
+        <div><h2>{{ p.name }}</h2><p>{{ p.about }}</p></div>
+      </div>
+      <dl [ngClass]="p.group">
+        <div><dt>Space</dt><dd><span class="track"><i [style.width]="pct(p.space, 100)"></i></span><b>{{ percent(p.space) }}</b></dd></div>
+        <div><dt>Fees</dt><dd><span class="track"><i [style.width]="pct(p.fees, 100)"></i></span><b>{{ percent(p.fees) }}</b></dd></div>
+      </dl>
+      <p class="count"><b>{{ p.count | number }}</b> transactions</p>
+    </section>
+
+    <section *ngIf="blocks.length" class="panel" aria-labelledby="bs-latest">
+      <div class="bar">
+        <h2 id="bs-latest">Latest blocks</h2>
+        <ul class="key"><li class="pay">Payments</li><li class="data">Data</li><li class="cons">Merged coins</li></ul>
+      </div>
+      <ol class="blocks">
+        <li *ngFor="let b of blocks; trackBy: trackBlock">
+          <a [routerLink]="('/block/' + b.block_height) | relativeUrl" [attr.aria-label]="blockLabel(b)" [title]="blockLabel(b)">
+            <span class="fill" [style.height]="fullness(b)">
+              <i class="cons" [style.height]="pct(b.consolidation_weight, b.total_weight)"></i>
+              <i class="data" [style.height]="pct(b.arbitrary_data_weight, b.total_weight)"></i>
+              <i class="pay" [style.height]="pct(b.monetary_weight, b.total_weight)"></i>
+            </span>
+          </a>
+        </li>
+      </ol>
+      <p class="ends"><span>{{ blocks[0].block_height }}</span><span>{{ blocks[blocks.length - 1].block_height }}</span></p>
+    </section>
+
+    <p class="quiet">
+      Blocks {{ overview.window?.from_height }} to {{ overview.window?.to_height }}.
+      <ng-container *ngIf="overview.window?.covers_24h === null">Time range unknown.</ng-container>
+      <ng-container *ngIf="overview.window?.transactions_complete !== true">Counts cover only the transactions we have seen.</ng-container>
+      <ng-container *ngFor="let s of thin; let first = first"><ng-container *ngIf="first">Too small to draw: </ng-container><ng-container *ngIf="!first">, </ng-container>{{ s.name }} {{ percent(size(s)) }}</ng-container>
+    </p>
+  </ng-container>
+
+  <ng-template #picture let-item>
+    <img *ngIf="item.logo; else drawn" class="u-logo-tile-dark" [src]="item.logo" width="40" height="40" alt="">
+    <ng-template #drawn><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="item.icon" /></svg></ng-template>
+  </ng-template>
+</div>

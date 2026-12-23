@@ -1,166 +1,41 @@
-import { blockspaceValue, blockspaceShare, blockspaceBtc } from './blockspace-format';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { BlockspaceApiService, BlockspaceOverview } from './blockspace.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { blockspaceValue, blockspaceShare } from './blockspace-format';
+import { BlockspaceKind, MapTile, blockspaceKind, feeLevel, mapTiles } from './blockspace-kinds';
+import { BlockspaceNavComponent } from './blockspace-nav.component';
+import { BlockspaceApiService, BlockspaceCompositionPoint, BlockspaceOverview, BlockspaceSemanticClass } from './blockspace.service';
+
+type Measure = 'space' | 'fees';
+interface Slice extends BlockspaceKind { readonly id: string; readonly space: number | null; readonly fees: number | null; readonly count: number }
+
+/** Below this share a tile is too thin to read or tap, so it is named under the map instead. */
+const THIN = { wide: 0.8, narrow: 1.5 };
+const FULL_BLOCK = 4_000_000;
 
 @Component({
   selector: 'app-blockspace-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, BlockspaceNavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Block space</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          What fills blocks and what it costs.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link active" [routerLink]="'/intelligence/blockspace' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Blocks</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Trends</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Compare</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Types</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && overview" class="content-body">
-        <p *ngIf="overview.window?.transactions_complete !== true" class="text-muted" role="status">Counts cover only the transactions we have seen.</p>
-        <!-- Metric Cards -->
-        <section class="row g-3 mb-4">
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Current trend</div>
-              <div class="h5 my-1 text-primary text-uppercase">{{ overview.current_regime ? overview.current_regime.regime_type.replace('_', ' ') : 'Not seen yet' }}</div>
-              <div class="small text-muted">{{ overview.current_regime ? 'Since block ' + overview.current_regime.start_height : 'Waiting for blocks' }}</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Typical fee</div>
-              <div class="h4 my-1 text-success">{{ value(overview.median_feerate_24h, 'sat/vB') }}</div>
-              <div class="small text-muted">{{ overview.window?.covers_24h === true ? 'Last 24 hours' : overview.window?.covers_24h === null ? 'Time range unknown' : 'Part of the last 24 hours' }}. Blocks {{ overview.window?.from_height }} to {{ overview.window?.to_height }}.</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Fee level</div>
-              <div class="h6 my-1 text-info">
-                {{ overview.current_regime?.primary_demand_driver || 'Not seen yet' }}
-              </div>
-              <div class="small text-muted">From recent blocks</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Transaction types</div>
-              <div class="h4 my-1 text-warning">{{ overview.taxonomy_classes.length }}</div>
-              <div class="small text-muted">Groups we track</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Semantic Classes Breakdown -->
-        <section class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Space by type</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Space by type, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Type</th>
-                  <th>Category</th>
-                  <th class="text-end">Space</th>
-                  <th class="text-end">Fees</th>
-                  <th class="text-end">Transactions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let c of overview.taxonomy_classes">
-                  <td>
-                    <div class="fw-bold">{{ c.name }}</div>
-                    <div class="small text-muted about">{{ c.description }}</div>
-                  </td>
-                  <td>
-                    <span class="badge" [ngClass]="{
-                      'bg-success': c.category === 'monetary',
-                      'bg-info': c.category === 'layer2',
-                      'bg-warning text-dark': c.category === 'arbitrary_data',
-                      'bg-secondary': c.category === 'infrastructure'
-                    }">
-                      {{ c.category }}
-                    </span>
-                  </td>
-                  <td class="text-end fw-semibold">{{ value(c.weight_share_percentage, '%') }}</td>
-                  <td class="text-end fw-semibold">{{ value(c.fee_share_percentage, '%') }}</td>
-                  <td class="text-end text-muted">{{ c.tx_count_24h | number }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Recent Composition Blocks -->
-        <section class="card p-4 bg-body-tertiary border">
-          <h2 class="h5 mb-3">Recent blocks</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Recent blocks, scroll horizontally" i18n-aria-label>
-            <table class="table table-sm table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Block</th>
-                  <th>Time</th>
-                  <th class="text-end">Size</th>
-                  <th class="text-end">Fees</th>
-                  <th class="text-end">Payments</th>
-                  <th class="text-end">Data</th>
-                  <th class="text-end">Layer 2</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let p of overview.composition_timeseries">
-                  <td class="fw-bold">{{ p.block_height }}</td>
-                  <td class="text-muted small">{{ p.timestamp_utc | date:'short' }}</td>
-                  <td class="text-end">{{ value(p.total_weight, 'WU') }}</td>
-                  <td class="text-end">{{ btc(p.total_fee_sats) }}</td>
-                  <td class="text-end">{{ share(p.monetary_weight, p.total_weight) }}</td>
-                  <td class="text-end">{{ share(p.arbitrary_data_weight, p.total_weight) }}</td>
-                  <td class="text-end">{{ share(p.layer2_weight, p.total_weight) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .intelligence-page {
-      padding: 1.5rem 1rem 3rem;
-    }
-    /* Descriptions wrap, so they never push the figures out of view. */
-    .about { white-space: normal; }
-  `]
+  templateUrl: './blockspace-overview.component.html',
+  styleUrls: ['./blockspace-overview.component.scss'],
 })
 export class BlockspaceOverviewComponent implements OnInit, OnDestroy {
   public overview: BlockspaceOverview | null = null;
   public loading = true;
   public error = '';
 
+  measure: Measure = 'space';
+  slices: Slice[] = [];
+  tiles: MapTile<Slice>[] = [];
+  thin: Slice[] = [];
+  picked: Slice | null = null;
+  blocks: BlockspaceCompositionPoint[] = [];
+
+  private narrow = typeof window !== 'undefined' && window.innerWidth < 640;
   private sub?: Subscription;
 
   constructor(
@@ -170,7 +45,7 @@ export class BlockspaceOverviewComponent implements OnInit, OnDestroy {
 
   readonly value = blockspaceValue;
   readonly share = blockspaceShare;
-  readonly btc = blockspaceBtc;
+  readonly level = feeLevel;
 
   public ngOnInit(): void {
     this.sub?.unsubscribe();
@@ -178,11 +53,66 @@ export class BlockspaceOverviewComponent implements OnInit, OnDestroy {
       this.overview = state.kind === 'ready' ? state.data : null;
       this.loading = state.kind === 'loading';
       this.error = state.kind === 'error' ? state.error : '';
+      this.slices = (this.overview?.taxonomy_classes ?? []).map((c) => this.slice(c));
+      this.draw();
       this.cd.markForCheck();
     });
   }
 
+  show(measure: Measure): void {
+    this.measure = measure;
+    this.draw();
+  }
+
+  size(slice: Slice): number | null {
+    return this.measure === 'space' ? slice.space : slice.fees;
+  }
+
+  pct(part: unknown, total: unknown): string {
+    return typeof part === 'number' && part > 0 && typeof total === 'number' && total > 0 ? Math.min(100, part / total * 100) + '%' : '0%';
+  }
+
+  percent(share: number | null): string {
+    const text = blockspaceValue(share);
+    return text === 'Unknown' ? text : text + '%';
+  }
+
+  blockLabel(b: BlockspaceCompositionPoint): string {
+    return `Block ${b.block_height}: payments ${this.share(b.monetary_weight, b.total_weight)}, data ${this.share(b.arbitrary_data_weight, b.total_weight)}, merged coins ${this.share(b.consolidation_weight, b.total_weight)}`;
+  }
+
+  fullness(b: BlockspaceCompositionPoint): string {
+    return this.pct(b.total_weight, FULL_BLOCK);
+  }
+
+  trackSlice = (_: number, tile: MapTile<Slice>): string => tile.item.id;
+  trackBlock = (_: number, b: BlockspaceCompositionPoint): number => b.block_height;
+
+  @HostListener('window:resize')
+  onResize(): void {
+    const narrow = window.innerWidth < 640;
+    if (narrow !== this.narrow) {
+      this.narrow = narrow;
+      this.draw();
+      this.cd.markForCheck();
+    }
+  }
+
   public ngOnDestroy(): void {
     this.sub?.unsubscribe();
+  }
+
+  private slice(c: BlockspaceSemanticClass): Slice {
+    return { ...blockspaceKind(c), id: c.class_id, space: c.weight_share_percentage, fees: c.fee_share_percentage, count: c.tx_count_24h };
+  }
+
+  private draw(): void {
+    const known = this.slices.filter((s) => (this.size(s) ?? -1) >= 0);
+    const thin = this.narrow ? THIN.narrow : THIN.wide;
+    this.thin = known.filter((s) => this.size(s)! < thin);
+    this.tiles = mapTiles(known.filter((s) => this.size(s)! >= thin), (s) => this.size(s)!, this.narrow ? 0.9 : 2.6);
+    this.picked = this.slices.find((s) => s.id === this.picked?.id) ?? this.tiles[0]?.item ?? null;
+    // Oldest first, so time runs left to right.
+    this.blocks = [...(this.overview?.composition_timeseries ?? [])].sort((a, b) => a.block_height - b.block_height).slice(this.narrow ? -10 : -24);
   }
 }
