@@ -11,7 +11,7 @@ import {
  */
 export { ZcashPrivacyEvidenceError } from './zcash-source-error';
 import { ZcashPrivacyEvidenceError } from './zcash-source-error';
-import { ownedZcashReader, ZcashPublicReader } from './zcash-owned-reader';
+import { ownedZcashReader, ZcashPublicReader, ZCASH_UPGRADE_HEIGHTS } from './zcash-owned-reader';
 import { observeZcashPools } from './zcash-pool-observation';
 import { ZcashPoolHistory, ZcashPoolLedger } from './zcash-pool-ledger';
 
@@ -74,12 +74,17 @@ const NETWORK_UPGRADES: ZcashNetworkUpgrade[] = [
   {
     name: 'NU6.3', activationHeight: 3428143, branchId: '0x37a5165b', activatedAt: '',
     features: ['Ironwood shielded pool', 'Orchard inbound transfer restrictions'],
-    source: 'https://zips.z.cash/zip-0258', referenceStatus: 'draft-specification-settled-upgrade',
+    source: 'https://zips.z.cash/zip-0258', referenceStatus: 'final',
   },
   {
-    name: 'NU7', activationHeight: null, branchId: '0x77190ad9', activatedAt: '',
+    name: 'NU7', activationHeight: 3543405, branchId: '0x77190ad9', activatedAt: '',
     features: ['25-second target spacing', 'Network Sustainability Mechanism', 'Version 4 transaction removal'],
-    source: 'https://zips.z.cash/zip-0259', referenceStatus: 'draft-upcoming',
+    source: 'https://zips.z.cash/zip-0259', referenceStatus: 'final',
+  },
+  {
+    name: 'NU8', activationHeight: 3685000, branchId: '0x42e13092', activatedAt: '',
+    features: ['Version 7 transactions', 'Post-quantum transparent addresses', 'No new value into Sapling', 'Future Dev and Legal Defense Fund lockbox'],
+    source: 'https://zips.z.cash/zip-0280', referenceStatus: 'draft-specification-settled-upgrade',
   },
 ];
 
@@ -141,10 +146,8 @@ export class ZcashPrivacyService {
   /** @asyncSafe */
   public async $getUpgrades(network = 'mainnet'): Promise<ZcashNetworkUpgrade[]> {
     if (!['mainnet', 'testnet'].includes(network)) throw new ZcashPrivacyEvidenceError('invalid-network', 'Choose mainnet or testnet.', 400);
-    // Zebra 6d1e414d6f55e4180d0e47baaa934bf97d5b4fec constants; NU7 mainnet remains unassigned in ZIP259.
-    const heights = [207500, 280000, 584000, 903800, 1028500, 1842420, 2976000, 3536500, 4052000, 4134000, 4465026];
     return NETWORK_UPGRADES.map((upgrade, index) => ({...upgrade, network, observation: false,
-      activationHeight: network === 'testnet' ? heights[index] : upgrade.activationHeight,
+      activationHeight: ZCASH_UPGRADE_HEIGHTS[network][index],
       activatedAt: network === 'testnet' ? '' : upgrade.activatedAt}));
   }
 }

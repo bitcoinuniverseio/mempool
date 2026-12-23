@@ -30,6 +30,20 @@ describe('Manual selected Zcash net history consumer', () => {
     expect(checkedZcashHistory(partial,'testnet').status).toBe('PARTIAL');
     expect(checkedZcashHistory(receipt(144,144),'testnet').blocks).toHaveLength(144);
   });
+  it('needs the FDLDF pool from the NU8 block and not before it', () => {
+    const hash = (height: number) => height.toString(16).padStart(64, '0');
+    const at = (first: number, fdldf: boolean) => {
+      const page = receipt(16, first + 1000);
+      page.blocks = page.blocks.map((block: any, index: number) => ({...block, height: first + index, hash: hash(first + index), parent: hash(first + index - 1),
+        pools: fdldf ? [...block.pools, {id: 'fdldf', balanceZat: '0', netChangeZat: '0', monitored: false}] : block.pools}));
+      page.coverage = {...page.coverage, fromHeight: first, throughHeight: first + 15};
+      page.verifiedThrough = {height: first + 15, hash: hash(first + 15)}; page.nextHeight = first + 16;
+      return page;
+    };
+    expect(checkedZcashHistory(at(4725984, false), 'testnet').blocks).toHaveLength(16);
+    expect(() => checkedZcashHistory(at(4725985, false), 'testnet')).toThrow();
+    expect(checkedZcashHistory(at(4725985, true), 'testnet').blocks[15].pools).toHaveLength(7);
+  });
   it('renders signed atomic values exactly and accepts independent bounded continuation', () => {
     expect(signedZec('-9007199254740993')).toBe('-90071992.54740993'); expect(signedZec('-1')).toBe('-0.00000001');
     const first = checkedZcashHistory(receipt(), 'testnet');

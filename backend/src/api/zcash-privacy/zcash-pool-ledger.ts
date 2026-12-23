@@ -2,10 +2,9 @@ import { createHash } from 'crypto';
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'fs';
 import { dirname, isAbsolute } from 'path';
 import { observeZcashPools } from './zcash-pool-observation';
-import { ZcashPublicReader, ZCASH_GENESIS } from './zcash-owned-reader';
+import { ZcashPublicReader, ZCASH_GENESIS, ZCASH_POOL_IDS, zcashPoolsComplete } from './zcash-owned-reader';
 import { ZcashPrivacyEvidenceError } from './zcash-source-error';
 
-const IDS = ['transparent', 'sprout', 'sapling', 'orchard', 'lockbox', 'ironwood'];
 const HASH = /^[0-9a-f]{64}$/;
 const WINDOW = 144;
 const PAGE = 16;
@@ -28,16 +27,16 @@ function amount(value: unknown, signed = false): bigint {
   if (typeof value === 'string' && (signed ? /^-?(0|[1-9][0-9]{0,15})$/ : /^(0|[1-9][0-9]{0,15})$/).test(value) && value !== '-0') return BigInt(value);
   throw invalid();
 }
-function decode(raw: any, height: number, implementation: string): ZcashPoolLedgerBlock {
+function decode(raw: any, network: string, height: number, implementation: string): ZcashPoolLedgerBlock {
   if (!Number.isSafeInteger(height) || height < 0 || !raw || raw.height !== height || !HASH.test(raw.hash) || height > 0 && !HASH.test(raw.previousblockhash)
-    || !Number.isSafeInteger(raw.time) || raw.time < 0 || !Array.isArray(raw.valuePools) || raw.valuePools.length < 5 || raw.valuePools.length > 6) throw invalid();
+    || !Number.isSafeInteger(raw.time) || raw.time < 0 || !Array.isArray(raw.valuePools) || raw.valuePools.length < 5 || raw.valuePools.length > ZCASH_POOL_IDS.length) throw invalid();
   const seen = new Set<string>();
   const pools = raw.valuePools.map((pool: any) => {
-    if (!pool || !IDS.includes(pool.id) || seen.has(pool.id) || typeof pool.monitored !== 'boolean') throw invalid();
+    if (!pool || !ZCASH_POOL_IDS.includes(pool.id) || seen.has(pool.id) || typeof pool.monitored !== 'boolean') throw invalid();
     seen.add(pool.id);
     return { id: pool.id, balanceZat: amount(pool.chainValueZat).toString(), netChangeZat: amount(pool.valueDeltaZat, true).toString(), monitored: pool.monitored };
   }).sort((a: Pool, b: Pool) => a.id.localeCompare(b.id));
-  if (IDS.slice(0, 5).some(id => !seen.has(id)) || implementation === 'zebra' && !seen.has('ironwood')) throw invalid();
+  if (!zcashPoolsComplete(seen, network, height, implementation)) throw invalid();
   const supply = amount(raw.chainSupply?.chainValueZat);
   if (pools.reduce((total: bigint, pool: Pool) => total + BigInt(pool.balanceZat), 0n) !== supply) throw invalid();
   return { height, hash: raw.hash, parent: height === 0 ? '0'.repeat(64) : raw.previousblockhash, timestamp: raw.time, supplyZat: supply.toString(), pools };
@@ -60,7 +59,7 @@ function load(file: string, network: string, implementation: string): State | nu
   if (state?.schema !== 'zcash-pool-ledger-storage-v1' || state.network !== network || state.genesis !== ZCASH_GENESIS[network]
     || state.implementation !== implementation || !Array.isArray(state.blocks) || !state.blocks.length || state.blocks.length > WINDOW + 1) throw invalid();
   state.blocks = state.blocks.map(block => decode({ height: block.height, hash: block.hash, previousblockhash: block.parent, time: block.timestamp,
-    chainSupply: { chainValueZat: block.supplyZat }, valuePools: block.pools?.map(pool => ({id: pool.id, chainValueZat: pool.balanceZat, valueDeltaZat: pool.netChangeZat, monitored: pool.monitored})) }, block.height, implementation));
+    chainSupply: { chainValueZat: block.supplyZat }, valuePools: block.pools?.map(pool => ({id: pool.id, chainValueZat: pool.balanceZat, valueDeltaZat: pool.netChangeZat, monitored: pool.monitored})) }, network, block.height, implementation));
   for (let i = 1; i < state.blocks.length; i++) follows(state.blocks[i - 1], state.blocks[i]);
   return state;
 }
@@ -127,13 +126,17 @@ export class ZcashPoolLedger {
         const old = load(file, network, before.source.implementation);
         let blocks = old ? old.blocks.slice() : [];
         let reorgRecovered = false, archived = false;
+        // A node upgrade can add a pool. Reread that window from the node rather than
+        // filling in a pool the earlier release never reported.
+        const poolSet = (rows: readonly {id: string}[]) => rows.map(row => row.id).sort().join();
+        if (blocks.some(block => poolSet(block.pools) !== poolSet(before.pools))) blocks = [];
         // Verify the persisted suffix against the actual selected node. A displaced
         // suffix is rolled back, without deleting its durable historical snapshot.
         while (blocks.length && (blocks[blocks.length - 1].height > before.tipHeight || await read('getblockhash', [blocks[blocks.length - 1].height]) !== blocks[blocks.length - 1].hash)) { blocks.pop(); reorgRecovered = true; }
         const base = Math.max(0, before.tipHeight - WINDOW);
         if (!blocks.length || blocks[blocks.length - 1].height < base) {
           const hash = await read('getblockhash', [base]);
-          const first = decode(await read('getblock', [hash, 1]), base, before.source.implementation);
+          const first = decode(await read('getblock', [hash, 1]), network, base, before.source.implementation);
           if (first.hash !== hash) throw invalid();
           blocks = [first];
           archived = old !== null;
@@ -141,7 +144,7 @@ export class ZcashPoolLedger {
         const end = Math.min(before.tipHeight, blocks[blocks.length - 1].height + PAGE);
         for (let height = blocks[blocks.length - 1].height + 1; height <= end; height++) {
           const hash = await read('getblockhash', [height]);
-          const block = decode(await read('getblock', [hash, 1]), height, before.source.implementation);
+          const block = decode(await read('getblock', [hash, 1]), network, height, before.source.implementation);
           if (block.hash !== hash) throw invalid();
           follows(blocks[blocks.length - 1], block); blocks.push(block);
         }

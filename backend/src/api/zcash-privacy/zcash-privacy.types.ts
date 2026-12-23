@@ -5,7 +5,7 @@
  */
 
 export interface ZcashValuePool {
-  readonly id: 'transparent' | 'sprout' | 'sapling' | 'orchard' | 'lockbox' | 'ironwood';
+  readonly id: 'transparent' | 'sprout' | 'sapling' | 'orchard' | 'lockbox' | 'ironwood' | 'fdldf';
   readonly name: string;
   readonly balanceZat: string;
   readonly balanceZec: string;
