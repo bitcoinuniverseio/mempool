@@ -251,6 +251,27 @@ describe('getDiagram', () => {
     expect(result.points[1].vsize).toBe(200);
   });
 
+  it('stays small for a large mempool without losing a group it lists or the totals', () => {
+    const count = 20000;
+    const mempool: { [txid: string]: MempoolTransactionExtended } = {};
+    let fees = 0;
+    for (let i = 0; i < count; i++) {
+      const txid = i.toString(16).padStart(64, '0');
+      const fee = 200 + ((i * 7919) % 50000);
+      fees += fee;
+      mempool[txid] = { ...entry('a', fee, 200), txid };
+    }
+    const result = intelligence.getDiagram(mempool);
+    expect(result.chunkCount).toBe(count);
+    expect(result.points.length).toBeLessThan(1200);
+    expect(result.naivePoints.length).toBeLessThan(1200);
+    expect(result.points.slice(1, 101).map((point) => [point.chunkIndex, point.vsize]))
+      .toEqual(Array.from({ length: 100 }, (_, i) => [i, (i + 1) * 200]));
+    for (const curve of [result.points, result.naivePoints]) {
+      expect(curve[curve.length - 1]).toMatchObject({ vsize: count * 200, feeSats: fees });
+    }
+  });
+
   it('returns just the origin for an empty mempool', () => {
     const result = intelligence.getDiagram({});
     expect(result.points).toHaveLength(1);
