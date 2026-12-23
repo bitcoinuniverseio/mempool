@@ -10,6 +10,6 @@ REF: backend/src/api/mempool-intelligence/package-service.ts, $simulate
 
 ## Evidence
 
-On 2026-12-23 between 08:16 and 08:20 UTC, POST /api/v1/mempool/simulate answered 503 for five requests, each holding the raw hex of one payment from the live recent list: "The node decoder is unavailable; transaction validity is unknown."
+On 2026-12-23 at about 08:16 UTC, POST /api/v1/mempool/simulate answered 503 for five requests, each holding the raw hex of one payment from the live recent list: "The node decoder is unavailable; transaction validity is unknown."
 
 That message covers every decode error except code -22, so it does not show the underlying cause.
