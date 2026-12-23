@@ -1,97 +1,79 @@
-import { blockspaceValue, blockspaceShare, blockspaceBtc } from './blockspace-format';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { BlockspaceApiService, BlockspaceRegimeEvent } from './blockspace.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { feeLevel } from './blockspace-kinds';
+import { BlockspaceNavComponent } from './blockspace-nav.component';
+import { BlockspaceApiService, BlockspaceRegimeEvent } from './blockspace.service';
+
+/** Periods drawn at once. Older ones stay off the chart. */
+const MOST = 12;
 
 @Component({
   selector: 'app-blockspace-regimes',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, BlockspaceNavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Fee trends</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Past periods of high, low and changing fees.
+    <div class="container-xl fees">
+      <app-blockspace-nav heading="Fee trends" lede="When it was cheap, and when it was busy" active="fees"></app-blockspace-nav>
+
+      <div *ngIf="loading" class="panel waiting" role="status"><span class="visually-hidden">Loading</span></div>
+      <p *ngIf="error" class="quiet" role="status">{{ error }}</p>
+      <p *ngIf="!loading && !error && !periods.length" class="quiet" role="status">No fee periods yet.</p>
+
+      <section *ngIf="periods.length" class="panel" aria-labelledby="fees-now">
+        <p id="fees-now" class="now">
+          <strong>{{ last.median_feerate | number:'1.0-1' }}</strong> sat/vB
+          <span class="level" [ngClass]="level(last.regime_type).tone">{{ level(last.regime_type).name }}</span>
         </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Blocks</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Trends</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Compare</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Types</a>
-        </nav>
-      </header>
-
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
-      </div>
-
-      <div *ngIf="!loading && regimes.length > 0" class="content-body">
-        <section class="card p-4 bg-body-tertiary border mb-4">
-          <h2 class="h5 mb-3">Past trends</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Past trends, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Trend</th>
-                  <th>Blocks</th>
-                  <th class="text-end">Typical fee</th>
-                  <th>Fee level</th>
-                  <th>Seen</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let r of regimes">
-                  <td>
-                    <span class="badge" [ngClass]="{
-                      'bg-success': r.regime_type === 'consolidation_friendly',
-                      'bg-primary': r.regime_type === 'monetary_standard',
-                      'bg-warning text-dark': r.regime_type === 'data_minting_spike',
-                      'bg-danger': r.regime_type === 'extreme_congestion'
-                    }">
-                      {{ r.regime_type.replace('_', ' ') }}
-                    </span>
-                  </td>
-                  <td>
-                    <span class="fw-semibold">{{ r.start_height }}</span>
-                    <span class="text-muted"> to </span>
-                    <span class="fw-semibold">{{ r.end_height !== undefined ? r.end_height : 'Present' }}</span>
-                  </td>
-                  <td class="text-end fw-bold">{{ r.median_feerate | number:'1.0-1' }} sat/vB</td>
-                  <td>{{ r.primary_demand_driver }}</td>
-                  <td class="text-muted small">{{ r.detected_at | date:'medium' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Fee periods">
+          <ol>
+            <li *ngFor="let r of periods; trackBy: trackPeriod" [ngClass]="level(r.regime_type).tone">
+              <a [routerLink]="('/block/' + r.start_height) | relativeUrl" [attr.aria-label]="label(r)" [title]="label(r)">
+                <span class="column"><b>{{ r.median_feerate | number:'1.0-1' }}</b><i [style.height]="height(r)"></i></span>
+                <span class="name">{{ level(r.regime_type).name }}</span>
+                <span class="range">{{ lasted(r) }}</span>
+              </a>
+            </li>
+          </ol>
+        </div>
+        <p class="quiet">Middle fee of each period, in sat/vB</p>
+      </section>
     </div>
   `,
   styles: [`
-    .intelligence-page {
-      padding: 1.5rem 1rem 3rem;
-    }
-  `]
+    .fees { padding-block: var(--u-space-4) var(--u-space-6); }
+    .panel { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: var(--u-space-5); }
+    .waiting { height: 320px; }
+    .now { align-items: baseline; color: var(--u-text-secondary); display: flex; flex-wrap: wrap; gap: var(--u-space-2); margin: 0 0 var(--u-space-4); }
+    .now strong { color: var(--u-text-primary); font-size: 2.5rem; line-height: 1; }
+    .low { --tone: var(--success); }
+    .mid { --tone: var(--u-chart-2); }
+    .high { --tone: var(--u-state-pending); }
+    .level { border: 1px solid var(--tone); border-radius: var(--u-radius-pill); color: var(--tone); font-size: var(--u-text-sm); font-weight: var(--u-weight-semibold); padding: 0 var(--u-space-3); }
+    .scroll { overflow-x: auto; }
+    ol { display: flex; gap: 6px; list-style: none; margin: 0; padding: 2px; }
+    li { flex: 1 0 76px; max-width: 16rem; }
+    a { border-radius: var(--u-radius-md); color: var(--u-text-primary); display: block; text-decoration: none; }
+    a:focus-visible, .scroll:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 0; }
+    .column { display: flex; flex-direction: column; height: 200px; justify-content: flex-end; }
+    .column b { font-size: var(--u-text-lg); }
+    .column i { background: color-mix(in srgb, var(--tone) 28%, var(--u-surface-raised)); border-radius: 8px 8px 0 0; border-top: 3px solid var(--tone); display: block; }
+    a:hover i { background-color: color-mix(in srgb, var(--tone) 42%, var(--u-surface-raised)); }
+    .name { border-top: 1px solid var(--u-border); display: block; font-weight: var(--u-weight-semibold); padding-top: var(--u-space-2); }
+    .range, .quiet { color: var(--u-text-secondary); font-size: var(--u-text-sm); }
+    .quiet { margin: var(--u-space-4) 0 0; }
+  `],
 })
 export class BlockspaceRegimesComponent implements OnInit, OnDestroy {
   public regimes: BlockspaceRegimeEvent[] = [];
   public loading = true;
   public error = '';
+
+  /** Oldest first, so time runs left to right. */
+  periods: BlockspaceRegimeEvent[] = [];
 
   private sub?: Subscription;
 
@@ -100,14 +82,35 @@ export class BlockspaceRegimesComponent implements OnInit, OnDestroy {
     private cd: ChangeDetectorRef,
   ) {}
 
-  readonly value = blockspaceValue;
-  readonly share = blockspaceShare;
-  readonly btc = blockspaceBtc;
+  readonly level = feeLevel;
+
+  get last(): BlockspaceRegimeEvent {
+    return this.periods[this.periods.length - 1];
+  }
+
+  lasted(r: BlockspaceRegimeEvent): string {
+    if (r.end_height === undefined) { return 'Now'; }
+    const blocks = r.end_height - r.start_height + 1;
+    return blocks === 1 ? '1 block' : `${blocks} blocks`;
+  }
+
+  height(r: BlockspaceRegimeEvent): string {
+    const top = Math.max(...this.periods.map((p) => p.median_feerate));
+    return top > 0 ? Math.max(3, r.median_feerate / top * 80) + '%' : '3%';
+  }
+
+  label(r: BlockspaceRegimeEvent): string {
+    const fee = Math.round(r.median_feerate * 10) / 10;
+    return `${feeLevel(r.regime_type).name}, ${fee} sat/vB, blocks ${r.start_height} to ${r.end_height ?? 'now'}`;
+  }
+
+  trackPeriod = (_: number, r: BlockspaceRegimeEvent): string => r.regime_id;
 
   public ngOnInit(): void {
     this.sub?.unsubscribe();
     this.sub = this.blockspaceApi.watch(() => this.blockspaceApi.getRegimes()).subscribe(state => {
       this.regimes = state.kind === 'ready' ? state.data : [];
+      this.periods = [...this.regimes].sort((a, b) => a.start_height - b.start_height).slice(-MOST);
       this.loading = state.kind === 'loading';
       this.error = state.kind === 'error' ? state.error : '';
       this.cd.markForCheck();

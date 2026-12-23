@@ -3,33 +3,18 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRe
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { BlockspaceNavComponent } from './blockspace-nav.component';
 import { BlockspaceApiService, BlockspaceCompositionPoint } from './blockspace.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-blockspace-composition',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, BlockspaceNavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">What fills blocks</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          How block space splits between payments, layer 2 and data.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/blockspace/composition' | relativeUrl">Blocks</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">Trends</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/compare' | relativeUrl">Compare</a>
-          <a class="nav-link" [routerLink]="'/intelligence/blockspace/taxonomy' | relativeUrl">Types</a>
-        </nav>
-      </header>
+      <app-blockspace-nav heading="Blocks" lede="What filled each block" active="blocks"></app-blockspace-nav>
 
       <div *ngIf="loading" class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
@@ -47,7 +32,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <ul class="mix-legend list-unstyled m-0 small">
               <li><span class="dot pay"></span>Payments</li>
               <li><span class="dot data"></span>Data</li>
-              <li><span class="dot cons"></span>Consolidations</li>
+              <li><span class="dot cons"></span>Merged coins</li>
               <li *ngIf="hasLayer2"><span class="dot l2"></span>Layer 2</li>
             </ul>
           </div>
@@ -90,14 +75,14 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [`
     .intelligence-page {
-      padding: 1.5rem 1rem 3rem;
+      padding-block: var(--u-space-4) var(--u-space-6);
     }
     .mix-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
     .mix-legend li { display: inline-flex; align-items: center; gap: .4rem; color: var(--u-text-secondary); }
     .dot { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
     .pay { background: var(--u-chart-1); }
     .data { background: var(--u-chart-3); }
-    .cons { background: var(--u-chart-5); }
+    .cons { background: var(--u-chart-4); }
     .l2 { background: var(--u-chart-2); }
     .mix-cell { min-width: 9rem; }
     .mix-bar { display: flex; height: .75rem; border-radius: 999px; overflow: hidden; background: var(--u-surface-inset); }
@@ -109,7 +94,6 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     @media (max-width: 575.98px) {
       .col-wide, .col-time { display: none; }
       .mix-legend { width: 100%; }
-      .intelligence-page { padding: 1rem .5rem 2rem; }
     }
     @media (prefers-reduced-motion: reduce) { .mix-bar span { transition: none; } }
   `]
@@ -154,7 +138,7 @@ export class BlockspaceCompositionComponent implements OnInit, OnDestroy {
     const parts = [
       'Payments ' + this.share(p.monetary_weight, p.total_weight),
       'Data ' + this.share(p.arbitrary_data_weight, p.total_weight),
-      'Consolidations ' + this.share(p.consolidation_weight, p.total_weight),
+      'Merged coins ' + this.share(p.consolidation_weight, p.total_weight),
     ];
     if (typeof p.layer2_weight === 'number') {
       parts.push('Layer 2 ' + this.share(p.layer2_weight, p.total_weight));
