@@ -198,8 +198,12 @@ describe('the receipt page', () => {
     page.toggleExportPreview();
     page.priorReceiptJsonInput = JSON.stringify({ ...proven, overallSafety: 'SAFE_BTC_SPEND' });
     page.compareAgainstPastedPriorReceipt();
+    page.invoiceForm = { ...page.invoiceForm, ...invoice };
+    page.runInvoiceMatch();
     const shown = text();
     expect(shown).toContain('Not available yet');
+    expect(shown).toMatch(/Does it match my invoice\?\s*Not available yet/);
+    expect(shown).not.toContain('It matches');
     expect(shown + page.exportJsonPreview + page.queueCsvPreview).not.toMatch(/CLEAR|SAFE_BTC_SPEND|Verified empty|No indexed assets found/);
     expect(page.hasAssetRiskForRbf()).toBe(true);
   }, 30_000);
@@ -220,7 +224,7 @@ describe('the receipt page', () => {
 
   it('shows missing confirmations and height as not known', () => {
     const { text } = open({ ...proven, inclusion: { confirmed: true } });
-    expect(text()).toMatch(/Confirmations\s*Not known\s*Block Height\s*Not known/);
+    expect(text()).toMatch(/Confirmations\s*Not known\s*Block\s*Not known/);
   }, 30_000);
 
   it('does not read a 404 as proof that nothing was sent', () => {

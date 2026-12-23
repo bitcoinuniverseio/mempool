@@ -41,6 +41,7 @@ import {
 } from './receipt-replay';
 import { moreCautiousVerdict, normalizeTransferReceipt } from './receipt-normalizer';
 import { OUTPUT_SAFETY_CHECK_AVAILABLE } from './receipt-safety';
+import * as words from './receipt-words';
 import {
   DependencyExceptionGroup,
   MerchantExceptionCase,
@@ -760,17 +761,47 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     }
   }
 
+  readonly words = words;
+  readonly checkAvailable = OUTPUT_SAFETY_CHECK_AVAILABLE;
+  /** The well-known 2010 payment for two pizzas. */
+  readonly example = 'a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d';
+
   verdictLabel(verdict: OutpointSafetyState): string {
-    switch (verdict) {
-      case 'HOLD_CONFIRMED_ASSET':
-        return '[HOLD] Confirmed asset detected';
-      case 'HOLD_PENDING_STRUCTURAL_ENVELOPE':
-        return '[HOLD] Structural asset signal';
-      case 'UNVERIFIED_LAG_GAP':
-        return OUTPUT_SAFETY_CHECK_AVAILABLE ? '[UNVERIFIED] Authority lag or outage' : 'Not available yet';
-      case 'SAFE_BTC_SPEND':
-        return OUTPUT_SAFETY_CHECK_AVAILABLE ? '[CLEAR] No indexed assets found' : 'Not available yet';
-    }
+    return words.verdictWords(verdict, OUTPUT_SAFETY_CHECK_AVAILABLE);
+  }
+
+  /** The answer for the one part that was asked for, when it came separately. */
+  shown(out: OutpointVerdictDocument): OutpointVerdictDocument {
+    return this.focusedVerdict?.vout === out.vout ? this.focusedVerdict : out;
+  }
+
+  tokenAmount(out: OutpointVerdictDocument, token: OutpointVerdictDocument['attachments'][number]): string {
+    const decimals = this.receipt?.perAssetReceipts?.find(
+      (item) => item.side === 'output' && item.position === out.vout && item.assetId === token.assetId && item.protocolId === token.protocol,
+    )?.decimals;
+    const amount = words.exact(token.amountAtomic, decimals ?? 0);
+    return amount === null ? 'amount not known' : typeof decimals === 'number' ? amount : `${amount} smallest units`;
+  }
+
+  addressPath(address: string): string {
+    const chain = this.receipt?.chain ?? 'bitcoin';
+    return `${chain === 'bitcoin' ? '' : `/${chain}`}/address/${address}`;
+  }
+
+  troubleWords(): string {
+    if (this.lastErrorStatus === 404) { return 'We don\'t have this payment yet. That does not mean nothing was sent.'; }
+    return this.lastErrorStatus === null && /rejected/.test(this.transportError ?? '')
+      ? 'The answer didn\'t match this payment, so we didn\'t show it.'
+      : 'We can\'t load this payment right now.';
+  }
+
+  /** A blank address or amount can never count as a match. */
+  invoiceReady(): boolean {
+    return this.invoiceForm.expectedAddress.trim() !== '' && /^[1-9]\d*$/.test(this.invoiceForm.expectedAmountAtomic.trim());
+  }
+
+  isOpen(event: Event): boolean {
+    return (event.target as HTMLDetailsElement).open;
   }
 
   verdictChipClass(verdict: OutpointSafetyState): string {

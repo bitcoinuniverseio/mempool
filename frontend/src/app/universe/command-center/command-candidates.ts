@@ -133,7 +133,7 @@ const PRODUCT_COMMANDS: ReadonlyArray<{ readonly keywords: readonly string[]; re
   { keywords: ['watchlist', 'watchlists', 'alerts', 'blinded', 'notification'], kind: 'product', label: 'Privacy-First Watchlists and Alerts', path: '/user/watchlists' },
   { keywords: ['knowledge', 'labels', 'attribution', 'evidence', 'registry'], kind: 'product', label: 'Evidence-Backed Labels and Knowledge Registry', path: '/intelligence/knowledge' },
   { keywords: ['protocols', 'runes', 'ordinals', 'brc20', 'metaprotocols'], kind: 'product', label: 'Universal Protocol Intelligence Registry', path: '/explore/protocols' },
-  { keywords: ['receipt', 'verdict', 'safety', 'invoice', 'rbf'], kind: 'product', label: 'Transfer Receipt and Output Safety Inspector', path: '/receipt' },
+  { keywords: ['receipt', 'payment', 'verdict', 'safety', 'invoice', 'rbf'], kind: 'product', label: 'Check a payment', path: '/receipt' },
 ];
 
 /**
