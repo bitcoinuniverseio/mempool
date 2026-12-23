@@ -8,7 +8,7 @@ jest.mock('../api/common', () => ({ Common: { indexingEnabled: () => true, getTr
 jest.mock('../api/backend-info', () => ({}));
 jest.mock('../api/transaction-utils', () => ({ $getTransactionExtended: jest.fn(), convertScriptSigAsm: () => '', translateScriptPubKeyType: () => 'unknown' }));
 jest.mock('../api/loading-indicators', () => ({ setProgress: jest.fn() }));
-jest.mock('../api/blocks', () => ({ $getBlocksBetweenHeight: jest.fn(async () => []) }));
+jest.mock('../api/blocks', () => ({ $getBlocksBetweenHeight: jest.fn(async () => []), $getBlock: jest.fn() }));
 jest.mock('../api/bitcoin/bitcoin-client', () => ({ submitPackage: jest.fn(), rpc: { call: jest.fn() }, getTxOut: jest.fn(), getBlockCount: jest.fn(), getBlockHash: jest.fn(), getRawTransaction: jest.fn(), getBlock: jest.fn() }));
 jest.mock('../api/difficulty-adjustment', () => ({}));
 jest.mock('../repositories/TransactionRepository', () => ({}));
@@ -22,6 +22,7 @@ import coreRoutes from '../api/bitcoin/bitcoin-core.routes';
 import config from '../config';
 import client from '../api/bitcoin/bitcoin-client';
 import api from '../api/bitcoin/bitcoin-api-factory';
+import blocks from '../api/blocks';
 import transactionUtils from '../api/transaction-utils';
 const id = 'ab'.repeat(32);
 let server: http.Server, origin: string;
@@ -162,6 +163,7 @@ describe('failed transaction and block lookups', () => {
   ['tx/'+id, 'Transaction', () => transactionUtils.$getTransactionExtended as jest.Mock],
   ['tx/'+id+'/status', 'Transaction', () => transactionUtils.$getTransactionExtended as jest.Mock],
   ['tx/'+id+'/hex', 'Transaction', () => api.$getRawTransaction as jest.Mock],
+  ['block/'+'0'.repeat(64), 'Block', () => blocks.$getBlock as jest.Mock],
   ['block/'+'0'.repeat(64)+'/header', 'Block', () => api.$getBlockHeader as jest.Mock],
   ['block/'+'0'.repeat(64)+'/raw', 'Block', () => api.$getRawBlock as jest.Mock],
   ['block/'+'0'.repeat(64)+'/txids', 'Block', () => api.$getTxIdsForBlock as jest.Mock],
