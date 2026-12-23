@@ -27,7 +27,7 @@ describe('Mining template consumer context and captured comparison', () => {
   });
   it('releases a stalled transport and restores explicit retry without changing the selected source', () => {
     vi.useFakeTimers(); const { page, overview, replacement } = setup();
-    try { vi.advanceTimersByTime(15000); expect(overview.observed).toBe(false); expect(page.loadingOverview).toBe(false); expect(page.overviewError).toMatch(/Not available/); page.refresh(); replacement.next(fixture()); expect(page.overview).not.toBeNull(); } finally { page.ngOnDestroy(); vi.useRealTimers(); }
+    try { vi.advanceTimersByTime(30000); expect(overview.observed).toBe(true); vi.advanceTimersByTime(15000); expect(overview.observed).toBe(false); expect(page.loadingOverview).toBe(false); expect(page.overviewError).toMatch(/Not available/); page.refresh(); replacement.next(fixture()); expect(page.overview).not.toBeNull(); } finally { page.ngOnDestroy(); vi.useRealTimers(); }
   });
   it('cancels pending old-context overview and clears observations on selected network change', () => {
     const { page, state, overview, api } = setup(); state.network = 'testnet4'; state.networkChanged$.next('testnet4'); overview.next(fixture());

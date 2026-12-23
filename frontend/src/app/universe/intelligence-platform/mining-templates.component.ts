@@ -8,6 +8,8 @@ import { atomicToDisplay } from '../portfolio/shared/exact';
 import { BlockFrame, BlockRun, framesOf, runsOf } from './mining-template-frames';
 import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeight, validTemplateContext } from './mining-template-observation';
 
+const OVERVIEW_WAIT_MS = 45_000;
+
 @Component({
   selector: 'app-mining-templates',
   standalone: true,
@@ -22,7 +24,7 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
         </button>
       </header>
 
-      <div class="nb-card nb-wait" *ngIf="!overview && loadingOverview" role="status">Loading…</div>
+      <div class="nb-card nb-wait" *ngIf="!overview && loadingOverview" role="status"><span>Loading the next block…<br><small>This can take half a minute.</small></span></div>
       <div *ngIf="overviewError" role="alert" class="nb-card nb-wait">{{ overviewError }}</div>
 
       <section class="nb-card" *ngIf="frame as f">
@@ -181,7 +183,7 @@ import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeig
     .nb-refresh { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: 50%; color: var(--u-text-primary); display: grid; height: 2.75rem; place-items: center; width: 2.75rem; }
     .nb-refresh svg { fill: none; height: 1.25rem; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 1.25rem; }
     .nb-card { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin-bottom: var(--u-space-4); padding: var(--u-space-5); }
-    .nb-wait { color: var(--u-text-secondary); display: grid; min-height: 12rem; place-items: center; }
+    .nb-wait { color: var(--u-text-secondary); display: grid; min-height: 12rem; place-items: center; text-align: center; }
     .nb-now { align-items: center; display: flex; flex-wrap: wrap; gap: var(--u-space-5); }
     .nb-block { background: var(--u-surface-sunken); border: 2px solid var(--u-chart-1); border-radius: var(--u-radius-lg); display: grid; flex: 0 0 auto; height: 9rem; overflow: hidden; place-items: center; position: relative; width: 9rem; }
     .nb-block i { background: var(--u-chart-1); bottom: 0; left: 0; opacity: 0.35; position: absolute; right: 0; transition: height 200ms ease; }
@@ -291,7 +293,8 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
     if (this.destroyed) { return; }
     this.overviewRead?.unsubscribe(); this.invalidateDiff(); this.overview = null; this.selectedTemplateA = ''; this.selectedTemplateB = ''; this.overviewError = null; this.loadingOverview = true;
     const revision = this.revision, network = this.network;
-    this.overviewRead = this.api.getTemplateOverview$().pipe(timeout(15000)).subscribe({ next: res => {
+    // The answer is several megabytes and was seen taking up to 24 seconds, so a shorter limit hides a working page.
+    this.overviewRead = this.api.getTemplateOverview$().pipe(timeout(OVERVIEW_WAIT_MS)).subscribe({ next: res => {
       if (this.destroyed || revision !== this.revision || network !== this.network) { return; }
       this.loadingOverview = false;
       if (!validOverview(res, network)) { this.overviewError = 'Not available right now.'; this.cdr.markForCheck(); return; }
