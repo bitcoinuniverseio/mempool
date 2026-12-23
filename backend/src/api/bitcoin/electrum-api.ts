@@ -4,6 +4,7 @@ import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-c
 import { SharedAddressSource, ValidatedAddresses } from './shared-address-source';
 import Client from '@mempool/electrum-client';
 import { withElectrumDeadline } from './electrum-deadline';
+import { ElectrumSilence } from './electrum-silence';
 import { AbstractBitcoinApi } from './bitcoin-api-abstract-factory';
 import { IEsploraApi } from './esplora-api.interface';
 import { IElectrumApi } from './electrum-api.interface';
@@ -22,6 +23,7 @@ import { addressReadAdmission } from './address-read-admission';
 
 class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
   private electrumClient: any;
+  private readonly silence: ElectrumSilence;
   private readonly sharedSource = new SharedAddressSource();
   private readonly validatedAddresses = new ValidatedAddresses<{ isvalid?: boolean; scriptPubKey: string }>();
   private readonly addressApi = new BitcoinApi(addressBitcoinClient);
@@ -30,7 +32,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
     (height, readHash, signal) => verifyAddressHttpSource(height, readHash, addressBitcoinClient, signal, config.ESPLORA.MAX_BEHIND_TIP ?? 2),
   );
 
-  public closeTransport(): void { this.electrumClient.close(); }
+  public closeTransport(): void { this.silence.stop(); this.electrumClient.close(); }
 
   constructor(bitcoinClient: any) {
     super(bitcoinClient);
@@ -54,6 +56,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
     );
 
     this.guardElectrumClientTransport(this.electrumClient);
+    this.silence = new ElectrumSilence(this.electrumClient, message => logger.warn(message));
 
     this.electrumClient.initElectrum(electrumConfig, electrumPersistencePolicy)
       .then(() => { })
@@ -96,6 +99,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       let selected: string;
       return this.addressHttp.summary(address, /** @asyncUnsafe */ async active => {
         if (active.aborted) throw new Error('Address HTTP timeout or cancellation');
+        this.silence.assertAnswering();
         return withElectrumDeadline(addressReadAdmission.track(() => this.electrumClient.request('blockchain.scripthash.get_balance', [selected])), 'blockchain.scripthash.get_balance', 15000);
       }, signal, /** @asyncUnsafe */ async active => {
         const info = await addressBitcoinClient.rpc.call('validateaddress', [address], { signal: active });
@@ -162,7 +166,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
   private $getExactScriptStatistics(selected: string | ((signal: AbortSignal) => Promise<string>), hash: () => string, caller?: AbortSignal) {
     const active = (signal: AbortSignal): void => { if (signal.aborted) throw new Error('Address statistics timeout'); };
     const request = <T = unknown>(method: string, params: unknown[], signal: AbortSignal): Promise<T> => {
-      active(signal); return withElectrumDeadline(addressReadAdmission.track<T>(() => this.electrumClient.request(method, params)), method, 15000);
+      active(signal); this.silence.assertAnswering(); return withElectrumDeadline(addressReadAdmission.track<T>(() => this.electrumClient.request(method, params)), method, 15000);
     };
     const core = (method: string, params: unknown[], signal: AbortSignal) => { active(signal); return addressBitcoinClient.rpc.call(method, params, { signal }); };
     return collectElectrumAddressStats(selected, {
