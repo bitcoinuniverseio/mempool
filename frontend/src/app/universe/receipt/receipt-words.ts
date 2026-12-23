@@ -30,8 +30,8 @@ export function verdictWords(verdict: OutpointSafetyState, checkAvailable: boole
   switch (verdict) {
     case 'HOLD_CONFIRMED_ASSET': return 'Contains a token';
     case 'HOLD_PENDING_STRUCTURAL_ENVELOPE': return 'May contain a token';
-    case 'SAFE_BTC_SPEND': return checkAvailable ? 'No tokens found' : 'Not available yet';
-    default: return checkAvailable ? 'Not known yet' : 'Not available yet';
+    case 'SAFE_BTC_SPEND': return checkAvailable ? 'No tokens found' : 'Tokens not checked';
+    default: return checkAvailable ? 'Not known yet' : 'Tokens not checked';
   }
 }
 

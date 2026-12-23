@@ -18,11 +18,11 @@ describe('payment page words', () => {
   });
   it('never prints a code it does not know', () => {
     for (const code of ['SOMETHING_NEW', 'constructor', '', null, undefined]) { expect(plain(code)).toBe('Not known'); }
-    expect(changedValue('SAFE_BTC_SPEND', false)).toBe('Not available yet');
+    expect(changedValue('SAFE_BTC_SPEND', false)).toBe('Tokens not checked');
   });
   it('says a check is not available while it is off, but still names a found token', () => {
-    expect(verdictWords('SAFE_BTC_SPEND', false)).toBe('Not available yet');
-    expect(verdictWords('UNVERIFIED_LAG_GAP', false)).toBe('Not available yet');
+    expect(verdictWords('SAFE_BTC_SPEND', false)).toBe('Tokens not checked');
+    expect(verdictWords('UNVERIFIED_LAG_GAP', false)).toBe('Tokens not checked');
     expect(verdictWords('HOLD_CONFIRMED_ASSET', false)).toBe('Contains a token');
     expect(verdictWords('UNVERIFIED_LAG_GAP', true)).toBe('Not known yet');
   });
