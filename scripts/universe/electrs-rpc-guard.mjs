@@ -13,12 +13,23 @@
  *
  * With a second relay it changes over when one stalls, then stays with the one
  * that answered.
+ *
+ * electrs (v3.3.0, src/daemon.rs) reads a reply line by line on one connection:
+ * - The body must be one line that ends in a line feed. Without the line feed
+ *   it waits for the rest of the line until the connection closes.
+ * - A closed connection makes it reconnect after three seconds and send the same
+ *   request again, whatever that request was. A complete error does not.
+ * So a read that runs out of time gets its connection closed, and a broadcast
+ * always gets a complete answer.
  */
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 
 const RETRY_STATUSES = new Set([429, 502, 503, 504]);
 const MAX_REQUEST_BYTES = 32 * 1024 * 1024;
+
+/** Core sends this before it looks at the request, so nothing was broadcast. */
+const NEVER_READ = 'Work queue depth exceeded';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -33,6 +44,18 @@ const readBody = async (stream, limit = Infinity) => {
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
+};
+
+/** The body as the single line electrs can read to its end. */
+const oneLine = (payload, status) => {
+  const end = payload.indexOf('\n');
+  if (end > 0 && end === payload.length - 1 && payload[end - 1] !== 13) {
+    return payload;
+  }
+  if (end < 0 && payload.length && payload.at(-1) !== 13) {
+    return Buffer.concat([payload, Buffer.from('\n')]);
+  }
+  return Buffer.from(`${payload.toString('utf8').trim().replace(/[\r\n]+/g, ' ') || `status ${status}`}\n`);
 };
 
 /** `getrawtransaction [txid, false, blockhash]`, the read of a confirmed transaction. */
@@ -112,11 +135,20 @@ class TransactionCache {
   }
 }
 
-/** One upstream attempt. `sent` tells whether the node may have seen it. */
-const attempt = (upstream, agent, request, body, timeoutMs) => new Promise((resolve, reject) => {
+/**
+ * One upstream attempt. `sent` tells whether the node may have seen it.
+ * `timeoutMs` limits silence, `deadlineMs` the whole attempt, including the wait
+ * for a free socket.
+ */
+const attempt = (upstream, agent, request, body, timeoutMs, deadlineMs) => new Promise((resolve, reject) => {
   let sent = false;
-  const fail = (error) => reject(Object.assign(error, { sent }));
-  const outgoing = http.request({
+  let outgoing;
+  const deadline = setTimeout(() => outgoing?.destroy(new Error('upstream took too long')), deadlineMs);
+  const fail = (error) => {
+    clearTimeout(deadline);
+    reject(Object.assign(error, { sent }));
+  };
+  outgoing = http.request({
     host: upstream.hostname,
     port: upstream.port,
     method: request.method,
@@ -135,6 +167,7 @@ const attempt = (upstream, agent, request, body, timeoutMs) => new Promise((reso
         fail(new Error('response cut short'));
         return;
       }
+      clearTimeout(deadline);
       resolve({ status: incoming.statusCode, type: incoming.headers['content-type'], payload });
     }, fail);
   });
@@ -169,6 +202,8 @@ export const createElectrsRpcGuard = ({
   const inFlight = new Map();
   const queue = [];
   let prefetching = 0;
+  /** Answers every broadcast still waiting, for when the guard has to stop. */
+  const broadcasts = new Set();
 
   const rawResult = ({ status, payload }) => {
     if (status !== 200) { return null; }
@@ -189,7 +224,7 @@ export const createElectrsRpcGuard = ({
       entry.started = true;
       const body = Buffer.from(JSON.stringify({ method: 'getrawtransaction', params: [txid, false], id: 0 }));
       prefetching++;
-      attempt(upstreams[current], agent, { method: 'POST', url: '/', headers }, body, 20_000)
+      attempt(upstreams[current], agent, { method: 'POST', url: '/', headers }, body, 20_000, 60_000)
         .then(rawResult, () => null)
         .then((hex) => {
           if (hex) { cache.set(txid, hex); }
@@ -217,12 +252,13 @@ export const createElectrsRpcGuard = ({
   // The guard listens on loopback only, so accepting that is safe.
   const server = http.createServer({ insecureHTTPParser: true, requireHostHeader: false }, async (request, response) => {
     let gone = false;
-    response.on('close', () => { gone = !response.writableFinished; });
+    response.on('close', () => { gone = true; });
     const answer = (status, type, payload) => {
-      if (!gone) {
+      if (!gone && !response.headersSent) {
         // electrs matches header names by exact case.
-        response.writeHead(status, { 'Content-Type': type || 'application/json', 'Content-Length': payload.length });
-        response.end(payload);
+        const line = oneLine(payload, status);
+        response.writeHead(status, { 'Content-Type': type || 'application/json', 'Content-Length': line.length });
+        response.end(line);
       }
     };
     let body;
@@ -247,6 +283,12 @@ export const createElectrsRpcGuard = ({
     }
     // A broadcast the node may already have taken is never sent twice.
     const broadcast = body.includes('"sendrawtransaction"') || body.includes('"submitpackage"');
+    const unknown = () => answer(502, 'text/plain', Buffer.from('broadcast result unknown'));
+    if (broadcast) {
+      const stop = () => { unknown(); gone = true; };
+      broadcasts.add(stop);
+      response.on('close', () => broadcasts.delete(stop));
+    }
     const startedAt = Date.now();
     let delay = firstDelayMs;
     for (let tries = 1; !gone; tries++) {
@@ -256,7 +298,8 @@ export const createElectrsRpcGuard = ({
       // Each relay gets one short try. After that a slow answer is worth waiting for.
       const patience = !broadcast && upstreams.length > 1 && tries <= upstreams.length ? switchAfterMs : attemptTimeoutMs;
       try {
-        last = await attempt(upstreams[used], agent, request, body, Math.min(patience, attemptTimeoutMs));
+        last = await attempt(upstreams[used], agent, request, body, Math.min(patience, attemptTimeoutMs),
+          Math.max(1_000, holdMs - (Date.now() - startedAt)));
         if (!RETRY_STATUSES.has(last.status)) {
           if (tries > 1) {
             log(`recovered after ${tries} tries in ${Date.now() - startedAt} ms`);
@@ -270,10 +313,14 @@ export const createElectrsRpcGuard = ({
           return;
         }
         reason = `status ${last.status}`;
+        if (broadcast && !last.payload.includes(NEVER_READ)) {
+          unknown();
+          return;
+        }
       } catch (error) {
         reason = error.code || error.message;
         if (broadcast && error.sent) {
-          answer(502, 'text/plain', Buffer.from('broadcast result unknown'));
+          unknown();
           return;
         }
       }
@@ -282,7 +329,11 @@ export const createElectrsRpcGuard = ({
       }
       if (Date.now() - startedAt + delay > holdMs) {
         log(`gave up after ${tries} tries: ${reason}`);
-        answer(last?.status ?? 503, last?.type ?? 'text/plain', last?.payload ?? Buffer.from('node unavailable'));
+        if (broadcast) {
+          answer(503, 'text/plain', Buffer.from('not broadcast, node unavailable'));
+        } else {
+          request.socket.destroy();
+        }
         return;
       }
       if (tries === 1) {
@@ -297,6 +348,7 @@ export const createElectrsRpcGuard = ({
   server.requestTimeout = 0;
   server.headersTimeout = 0;
   server.timeout = 0;
+  server.settleBroadcasts = () => { for (const stop of [...broadcasts]) { stop(); } };
   return server;
 };
 
@@ -305,5 +357,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.env.UNIVERSE_ELECTRS_RPC_GUARD_PORT || 28352);
   const server = createElectrsRpcGuard({ upstream, log: (line) => console.log(line) });
   server.listen(port, '127.0.0.1', () => console.log(`electrs RPC guard on 127.0.0.1:${port}`));
-  process.on('SIGTERM', () => { server.close(); server.closeIdleConnections(); setTimeout(() => process.exit(0), 5_000).unref(); });
+  process.on('SIGTERM', () => { server.settleBroadcasts(); server.close(); server.closeIdleConnections(); setTimeout(() => process.exit(0), 5_000).unref(); });
 }

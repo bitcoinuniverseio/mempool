@@ -16,7 +16,7 @@ const withGuard = async (handler, options, run) => {
       method: 'POST',
       headers: { authorization: 'Basic dGVzdDp0ZXN0', 'content-type': 'application/json' },
       body: JSON.stringify({ method, params, id: 1 }),
-    }));
+    }), port, guard);
   } finally {
     for (const server of [guard, node]) {
       server.closeAllConnections();
@@ -78,15 +78,6 @@ test('a broadcast the node may have seen is not sent twice', async () => {
   }, {}, async (call) => {
     assert.equal((await call('sendrawtransaction')).status, 502);
     assert.equal(calls, 1);
-  });
-});
-
-test('the last answer is returned once the hold time is over', async () => {
-  await withGuard((request, response) => {
-    response.writeHead(503);
-    response.end('busy');
-  }, { holdMs: 40 }, async (call) => {
-    assert.equal((await call('getblockcount')).status, 503);
   });
 });
 
@@ -207,4 +198,184 @@ test('a stalled relay is left for the second one, which is then kept', async () 
       server.close();
     }
   }
+});
+
+/**
+ * The client in electrs v3.3.0, src/daemon.rs: Connection::send, Connection::recv
+ * and Daemon::retry_request_batch. It reads line by line, needs a line feed at
+ * the end of the body, and after a connection error sends the same request again.
+ */
+class ElectrsClient {
+  connections = 0;
+  sends = 0;
+
+  constructor(port) { this.port = port; }
+
+  connect() {
+    this.connections++;
+    this.socket = net.connect(this.port, '127.0.0.1');
+    this.lines = [];
+    this.rest = '';
+    this.closed = false;
+    this.socket.on('data', (chunk) => {
+      const parts = (this.rest + chunk).split('\n');
+      this.rest = parts.pop();
+      this.lines.push(...parts.map((line) => line.replace(/\r$/, '')));
+      this.wake?.();
+    });
+    this.socket.on('error', () => undefined);
+    this.socket.on('close', () => { this.closed = true; this.wake?.(); });
+  }
+
+  async line() {
+    while (!this.lines.length && !this.closed) { await new Promise((resolve) => { this.wake = resolve; }); }
+    if (!this.lines.length) { throw Object.assign(new Error('disconnected'), { connection: true }); }
+    return this.lines.shift();
+  }
+
+  async receive() {
+    const status = await this.line();
+    const headers = {};
+    for (let inHeader = true, line = await this.line(); ; line = await this.line()) {
+      if (!line) {
+        inHeader = false;
+      } else if (inHeader) {
+        const [name, value] = line.split(': ', 2);
+        headers[name] = value;
+      } else {
+        if (Number(headers['Content-Length']) - 1 !== Buffer.byteLength(line)) {
+          throw Object.assign(new Error('wrong length'), { connection: true });
+        }
+        if (status === 'HTTP/1.1 200 OK' || status === 'HTTP/1.1 500 Internal Server Error') { return JSON.parse(line); }
+        throw new Error(`${status}: ${line}`);
+      }
+    }
+  }
+
+  async request(method, params = []) {
+    const body = JSON.stringify([{ method, params, id: 1 }]);
+    for (;;) {
+      if (!this.socket) { this.connect(); }
+      try {
+        this.sends++;
+        this.socket.write(`POST / HTTP/1.1\nAuthorization: Basic dGVzdDp0ZXN0\nContent-Length: ${body.length}\n\n${body}`);
+        return await this.receive();
+      } catch (error) {
+        if (!error.connection) { throw error; }
+        this.socket = null;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+    }
+  }
+}
+
+/** Runs electrs' own client through the guard. A hang fails the test instead of stopping it. */
+const withElectrs = (handler, options, run) => {
+  let client;
+  const work = withGuard(handler, { holdMs: 60, ...options }, async (_call, port, guard) => {
+    client = new ElectrsClient(port);
+    try {
+      const hang = new Promise((_, reject) => { setTimeout(() => reject(new Error('electrs is still waiting')), 5_000).unref(); });
+      await Promise.race([run(client, guard), hang]);
+    } finally {
+      client.socket?.destroy();
+    }
+  });
+  return work;
+};
+const answerWith = (response, status, body) => { response.writeHead(status); response.end(body); };
+
+for (const [state, fail] of [
+  ['answers 503 without a line feed', (request, response) => answerWith(response, 503, 'Work queue depth exceeded')],
+  ['drops every connection', (request) => request.socket.destroy()],
+  ['never answers', () => undefined],
+]) {
+  test(`a read outlasts a node that ${state} for longer than the hold time`, async () => {
+    let down = true;
+    let gaveUp = 0;
+    await withElectrs((request, response) => {
+      request.resume();
+      if (down) { fail(request, response); return; }
+      response.end('[{"result":981341,"error":null,"id":1}]\n');
+    }, { attemptTimeoutMs: 40, log: (line) => { if (line.startsWith('gave up') && ++gaveUp === 2) { down = false; } } }, async (client) => {
+      assert.equal((await client.request('getblockcount'))[0].result, 981341);
+      assert.equal(gaveUp, 2);
+      // One clean reconnect for each time the guard gave up, and the last one is kept.
+      assert.equal(client.connections, 3);
+      assert.equal((await client.request('getblockcount'))[0].result, 981341);
+      assert.equal(client.connections, 3);
+    });
+  });
+}
+
+test('an attempt that trickles forever ends with the hold time', async () => {
+  let calls = 0;
+  await withElectrs((request, response) => {
+    request.resume();
+    if (++calls > 1) { response.end('[{"result":1}]\n'); return; }
+    const drip = setInterval(() => response.write(' '), 10);
+    response.on('close', () => clearInterval(drip));
+  }, { attemptTimeoutMs: 500, holdMs: 200 }, async (client) => {
+    assert.equal((await client.request('getblockcount'))[0].result, 1);
+  });
+});
+
+for (const [name, status, body, seen] of [
+  ['no line feed', 403, 'forbidden', 'forbidden'],
+  ['no body at all', 401, '', 'status 401'],
+  ['several lines', 404, 'not\r\nfound\r\n', 'not found'],
+]) {
+  test(`an error with ${name} reaches electrs at once`, async () => {
+    await withElectrs((request, response) => { request.resume(); answerWith(response, status, body); }, {}, async (client) => {
+      await assert.rejects(client.request('getblockcount'), new RegExp(`${status} .*: ${seen}$`));
+      assert.equal(client.sends, 1);
+    });
+  });
+}
+
+for (const [state, reply] of [
+  ['the connection drops', (request) => request.socket.destroy()],
+  ['nothing comes back', () => undefined],
+  ['a relay answers 502', (request, response) => answerWith(response, 502, 'bad gateway')],
+  ['a relay answers 504', (request, response) => answerWith(response, 504, '')],
+  ['a relay answers 503', (request, response) => answerWith(response, 503, 'unavailable')],
+]) {
+  for (const method of ['sendrawtransaction', 'submitpackage']) {
+    test(`${method} reaches the node once when ${state}`, async () => {
+      let calls = 0;
+      await withElectrs((request, response) => { calls++; request.resume(); reply(request, response); }, { attemptTimeoutMs: 40 }, async (client) => {
+        await assert.rejects(client.request(method, ['00']), /502 .*broadcast result unknown/);
+        assert.deepEqual([calls, client.sends, client.connections], [1, 1, 1]);
+      });
+    });
+  }
+}
+
+test('a broadcast the node refused to read is retried, then ends with a final answer', async () => {
+  let calls = 0;
+  const busy = (until) => (request, response) => {
+    calls++;
+    request.resume();
+    if (calls > until) { response.end('[{"result":"txid"}]\n'); return; }
+    answerWith(response, 503, 'Work queue depth exceeded');
+  };
+  await withElectrs(busy(2), { holdMs: 1_000 }, async (client) => {
+    assert.equal((await client.request('sendrawtransaction', ['00']))[0].result, 'txid');
+    assert.deepEqual([calls, client.sends], [3, 1]);
+  });
+  await withElectrs(busy(Infinity), {}, async (client) => {
+    await assert.rejects(client.request('sendrawtransaction', ['00']), /503 .*not broadcast/);
+    assert.equal(client.sends, 1);
+  });
+});
+
+test('stopping the guard answers a waiting broadcast instead of dropping it', async () => {
+  let calls = 0;
+  await withElectrs((request, _response) => { calls++; request.resume(); }, {}, async (client, guard) => {
+    const waiting = assert.rejects(client.request('sendrawtransaction', ['00']), /502 .*broadcast result unknown/);
+    while (!calls) { await new Promise((resolve) => setTimeout(resolve, 5)); }
+    guard.settleBroadcasts();
+    await waiting;
+    assert.deepEqual([calls, client.sends], [1, 1]);
+  });
 });
