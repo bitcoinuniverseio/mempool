@@ -1,6 +1,7 @@
 import axios from 'axios';
 import http from 'http';
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
+import { HistoryProbe } from './address-history-proof';
 import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
 import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, AddressReadTrace, addressReadFailure } from './address-read-diagnostic';
@@ -120,6 +121,14 @@ export class AddressHttpReader {
       }
       return { ...value, electrum: true };
     }, signal, trace);
+  }
+
+  /** Confirmed rows only, so a transaction the index still holds as unconfirmed never counts. @asyncUnsafe */
+  async hasConfirmed(probe: HistoryProbe, signal: AbortSignal): Promise<boolean> {
+    const rows = await this.read('/address/' + encodeURIComponent(probe.address) + '/txs/chain?max_txs=25', signal);
+    if (!Array.isArray(rows)) {throw mismatch();}
+    return rows.some(row => row?.txid === probe.txid && row.status?.confirmed === true
+      && row.status.block_height === probe.height && row.status.block_hash === probe.blockHash);
   }
 
   history(address: string, cursor: string, signal?: AbortSignal, validate?: (signal: AbortSignal) => Promise<void>): Promise<IEsploraApi.Transaction[]> {
