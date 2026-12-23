@@ -97,6 +97,20 @@ export function recommend(plan: BumpPlan): Recommendation {
 }
 
 /**
+ * Where two rates sit on the drawn road, in percent of its width.
+ *
+ * Rates run from 1 to hundreds, so the scale is logarithmic. The ends keep a
+ * margin for the labels, and equal rates meet in the middle.
+ */
+export function laneSpots(rate: number, target: number): { at: number; goalAt: number } {
+  const [a, b] = [Math.log(Math.max(rate, 0.01)), Math.log(Math.max(target, 0.01))];
+  const reach = Math.min(1, Math.abs(a - b) / Math.log(10));
+  // A tenfold gap fills the road; smaller gaps stay visibly smaller.
+  const half = 35 * reach;
+  return a <= b ? { at: 50 - half, goalAt: 50 + half } : { at: 50 + half, goalAt: 50 - half };
+}
+
+/**
  * Warnings that apply whichever route is taken.
  *
  * Each is a fact about the plan, not advice. A dust warning says an output
