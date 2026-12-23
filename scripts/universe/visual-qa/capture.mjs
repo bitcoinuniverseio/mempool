@@ -902,7 +902,7 @@ async function run() {
               progress = { spinners: [], skeletons: 0, charts: [], statusPanels: [], loadingAnnouncements: [], textLength: 0, error: String(e).slice(0, 200) };
             }
 
-            await page.screenshot({ path: join(OUT, `${label}.png`), fullPage: Boolean(args.fullPage) });
+            await page.screenshot({ path: join(OUT, `${label}.png`), fullPage: Boolean(args.fullPage), timeout: 120_000 });
             shots++;
 
             const unmatchedFixtures = [...(context._unmatchedFixtureErrors || [])];
