@@ -9,6 +9,7 @@ function baseReceipt(overrides: Partial<TransferReceiptDocument> = {}): Transfer
     network: 'mainnet',
     txid: 'a'.repeat(64),
     generatedAt: '2026-12-19T16:00:00Z',
+    complete: true,
     replayKey: 'bitcoin:mainnet:' + 'a'.repeat(64) + ':980800',
     digest: {
       algorithm: 'sha256',

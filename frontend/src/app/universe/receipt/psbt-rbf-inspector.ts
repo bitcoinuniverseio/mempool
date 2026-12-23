@@ -3,6 +3,7 @@ import { OutpointVerdictDocument } from '@app/universe/universe.types';
 export type PsbtInspectionStatus =
   | 'SAFE_LOCAL_CHECK'
   | 'HOLD_ASSET_AT_RISK'
+  | 'ASSET_CHECK_INCOMPLETE'
   | 'BLOCKED_MISSING_PREVOUTS'
   | 'FEE_LEAKAGE_WARNING'
   | 'PARSE_ERROR';
@@ -322,10 +323,19 @@ export function inspectUnsignedPsbtLocally(
     }
 
     let hasAssetAtRisk = false;
+    let uncheckedInputs = 0;
     for (const input of inputs) {
       const key = `${input.txid}:${input.vout}`;
       const known = knownVerdicts.get(key);
-      if (!known) {continue;}
+      if (!known) {
+        uncheckedInputs += 1;
+        findings.push({
+          code: 'UNVERIFIED_INPUT_OUTPOINT',
+          severity: 'warning',
+          message: `Input #${input.index} (${key.slice(0, 14)}...:${input.vout}) has not been checked for assets.`,
+        });
+        continue;
+      }
       if (
         known.verdict === 'HOLD_CONFIRMED_ASSET' ||
         known.verdict === 'HOLD_PENDING_STRUCTURAL_ENVELOPE'
@@ -384,6 +394,8 @@ export function inspectUnsignedPsbtLocally(
       status = 'BLOCKED_MISSING_PREVOUTS';
     } else if (hasAssetAtRisk) {
       status = 'HOLD_ASSET_AT_RISK';
+    } else if (uncheckedInputs > 0) {
+      status = 'ASSET_CHECK_INCOMPLETE';
     } else if (findings.some((f) => f.code === 'FEE_LEAKAGE_HIGH')) {
       status = 'FEE_LEAKAGE_WARNING';
     }

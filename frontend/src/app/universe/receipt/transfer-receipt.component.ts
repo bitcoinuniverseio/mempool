@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription, TimeoutError, catchError, distinctUntilChanged, map, merge, of, timeout } from 'rxjs';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import {
   OutpointSafetyState,
@@ -38,7 +39,8 @@ import {
   buildRedactedVoluntaryExport,
   diffTransferReceipts,
 } from './receipt-replay';
-import { normalizeTransferReceipt } from './receipt-normalizer';
+import { moreCautiousVerdict, normalizeTransferReceipt } from './receipt-normalizer';
+import { OUTPUT_SAFETY_CHECK_AVAILABLE } from './receipt-safety';
 import {
   DependencyExceptionGroup,
   MerchantExceptionCase,
@@ -62,7 +64,7 @@ interface ReceiptTarget {
 @Component({
   selector: 'app-transfer-receipt',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   templateUrl: './transfer-receipt.component.html',
   styleUrls: ['./transfer-receipt.component.scss'],
 })
@@ -337,19 +339,10 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
       this.clearActionableState(false);
     }
 
-    const replayBaseline = isRecheck ? this.previousReceipt : null;
-    const replayOptions =
-      replayBaseline &&
-      replayBaseline.txid.toLowerCase() === target.txid.toLowerCase() &&
-      replayBaseline.chain.toLowerCase() === target.chain.toLowerCase()
-        ? {
-          sinceReplayKey: replayBaseline.replayKey || null,
-          onlyAuthorities: replayBaseline.unresolvedAuthorities.map((u) => u.sourceId),
-        }
-        : undefined;
-
+    // Every check asks every source. A recheck limited to the sources that failed
+    // last time says nothing about assets the others had already found.
     this.receiptSub = this.universeApi
-      .getTransferReceipt$(target.txid, target.chain, replayOptions)
+      .getTransferReceipt$(target.txid, target.chain)
       .subscribe({
         next: (doc) => {
           if (gen !== this.requestGeneration) {return;}
@@ -428,7 +421,11 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
             // Reject foreign outpoint verdict rather than mixing identities.
             return;
           }
-          this.focusedVerdict = verdict;
+          // Two answers about one output: the more cautious one stands.
+          const shown = this.focusedVerdict;
+          if (!shown || moreCautiousVerdict(shown.verdict, verdict.verdict) === verdict.verdict) {
+            this.focusedVerdict = verdict;
+          }
           this.missingFocusedVoutNotice = null;
         },
         error: () => {
@@ -538,6 +535,10 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
     }
   }
 
+  transactionPath(target: ReceiptTarget): string {
+    return `${target.chain === 'bitcoin' ? '' : `/${target.chain}`}/tx/${target.txid}`;
+  }
+
   private targetKey(target: ReceiptTarget): string {
     return `${target.chain.toLowerCase()}:${target.txid.toLowerCase()}:${target.vout === null ? '' : target.vout}`;
   }
@@ -600,7 +601,7 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
       return 'Protocol gateway could not reach receipt authorities.';
     }
     if (status === 404) {
-      return 'No receipt record was found for this transaction on the selected chain.';
+      return 'We don\'t have a receipt for this transaction yet. That does not mean nothing was sent.';
     }
     return 'Protocol receipt evidence could not be loaded.';
   }
@@ -766,9 +767,9 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
       case 'HOLD_PENDING_STRUCTURAL_ENVELOPE':
         return '[HOLD] Structural asset signal';
       case 'UNVERIFIED_LAG_GAP':
-        return '[UNVERIFIED] Authority lag or outage';
+        return OUTPUT_SAFETY_CHECK_AVAILABLE ? '[UNVERIFIED] Authority lag or outage' : 'Not available yet';
       case 'SAFE_BTC_SPEND':
-        return '[CLEAR] No indexed assets found';
+        return OUTPUT_SAFETY_CHECK_AVAILABLE ? '[CLEAR] No indexed assets found' : 'Not available yet';
     }
   }
 
@@ -780,7 +781,7 @@ export class TransferReceiptComponent implements OnInit, OnDestroy {
       case 'UNVERIFIED_LAG_GAP':
         return 'chip-unverified';
       case 'SAFE_BTC_SPEND':
-        return 'chip-clear';
+        return OUTPUT_SAFETY_CHECK_AVAILABLE ? 'chip-clear' : 'chip-unverified';
     }
   }
 

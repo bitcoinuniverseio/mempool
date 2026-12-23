@@ -76,7 +76,11 @@ describe('inspectUnsignedPsbtLocally (local BIP-174 & RBF safety inspector)', ()
       witnessUtxoSats: 50_000n,
       outputs: [{ sats: 49_200n, script: p2wpkh }],
     });
-    const res = inspectUnsignedPsbtLocally(hex);
+    // Nothing was checked for assets yet, so a sound PSBT is still not called safe.
+    const unchecked = inspectUnsignedPsbtLocally(hex);
+    expect(unchecked.status).toBe('ASSET_CHECK_INCOMPLETE');
+    const clear = new Map(unchecked.inputs.map((input) => [`${input.txid}:${input.vout}`, { verdict: 'SAFE_BTC_SPEND' } as OutpointVerdictDocument]));
+    const res = inspectUnsignedPsbtLocally(hex, clear);
     expect(res.status).toBe('SAFE_LOCAL_CHECK');
     expect(res.localOnly).toBe(true);
     expect(res.totalInputSats).toBe('50000');

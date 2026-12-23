@@ -50,6 +50,11 @@
     </div>
   </form>
 
+  <!-- Outside every result state: the transaction stays one click away whatever happens to the receipt. -->
+  <p *ngIf="activeTarget" class="meta-text">
+    <a [routerLink]="transactionPath(activeTarget) | relativeUrl">Open the transaction</a>
+  </p>
+
   <div *ngIf="validationError" class="alert-box alert-error" role="alert">
     <strong>Invalid lookup input:</strong> {{ validationError }}
   </div>
@@ -62,7 +67,7 @@
       <span>Chain confirmation stays separate; unknown protocol coverage does not mean no assets.</span>
     </div>
     <button type="button" class="btn-secondary" [disabled]="loading" (click)="retryCurrentTarget()">
-      Retry receipt
+      Try again
     </button>
   </div>
 
@@ -71,7 +76,7 @@
       Dated historical record for {{ historicalSnapshot.txid.slice(0, 12) }}... (captured {{ historicalSnapshot.generatedAt }}, not current actionable verdict)
     </summary>
     <p class="meta-text">
-      Prior status: {{ historicalSnapshot.inclusion.status }} at block {{ historicalSnapshot.inclusion.blockHeightAtomic ?? 'Mempool' }}.
+      Prior status: {{ historicalSnapshot.inclusion.status }} at block {{ historicalSnapshot.inclusion.blockHeightAtomic ?? (historicalSnapshot.inclusion.status === 'unconfirmed' ? 'Mempool' : 'Not known') }}.
       Retry the lookup above to verify current state before acting.
     </p>
   </details>
@@ -145,11 +150,11 @@
       </div>
       <div class="stat-tile">
         <span class="stat-label">Confirmations</span>
-        <span class="stat-value">{{ receipt.inclusion.confirmationsAtomic ?? '0' }}</span>
+        <span class="stat-value">{{ receipt.inclusion.confirmationsAtomic ?? (receipt.inclusion.status === 'unconfirmed' ? '0' : 'Not known') }}</span>
       </div>
       <div class="stat-tile">
         <span class="stat-label">Block Height</span>
-        <span class="stat-value">{{ receipt.inclusion.blockHeightAtomic ?? 'Mempool' }}</span>
+        <span class="stat-value">{{ receipt.inclusion.blockHeightAtomic ?? (receipt.inclusion.status === 'unconfirmed' ? 'Mempool' : 'Not known') }}</span>
       </div>
       <div class="stat-tile">
         <span class="stat-label">Fee / vSize</span>

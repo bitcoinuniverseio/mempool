@@ -63,6 +63,11 @@ function normalizeId(value: string | null | undefined): string {
   return (value ?? '').trim().toLowerCase();
 }
 
+/** An unresolved source may cover several protocols, listed with commas. */
+function coversProtocol(protocols: string, expected: string): boolean {
+  return protocols.split(',').some((item) => normalizeId(item) === expected);
+}
+
 /**
  * Pure local comparison of an expected invoice against a fetched transfer
  * receipt. Runs exclusively in browser memory with zero network uploads.
@@ -103,8 +108,7 @@ export function matchExpectedInvoice(
   }
 
   const unresolvedForExpected = receipt.unresolvedAuthorities.filter((item) => {
-    const p = normalizeId(item.protocol);
-    return !expectedProto || expectedProto === 'btc' || p === expectedProto;
+    return !expectedProto || expectedProto === 'btc' || coversProtocol(item.protocol, expectedProto);
   });
 
   if (expectedProto && expectedProto !== 'btc' && unresolvedForExpected.length > 0) {
@@ -112,6 +116,17 @@ export function matchExpectedInvoice(
       code: 'UNRESOLVED_AUTHORITY',
       severity: 'error',
       message: `Authority for ${expected.expectedProtocol} is currently unresolved (${unresolvedForExpected[0].status}: ${unresolvedForExpected[0].reason}). Cannot confirm invoice settlement.`,
+    });
+  }
+
+  // An incomplete receipt can show that something arrived, never that it is
+  // all settled or that something is absent.
+  const incomplete = !receipt.complete || receipt.outputs.length === 0;
+  if (incomplete && !findings.some((f) => f.code === 'UNRESOLVED_AUTHORITY')) {
+    findings.push({
+      code: 'UNRESOLVED_AUTHORITY',
+      severity: 'error',
+      message: 'This receipt is incomplete, so the payment can\'t be confirmed or ruled out yet.',
     });
   }
 
@@ -127,7 +142,7 @@ export function matchExpectedInvoice(
     ? receipt.outputs.filter((out) => (out.address ?? '').trim() === expectedAddr)
     : receipt.outputs;
 
-  if (expectedAddr && addressOutputs.length === 0) {
+  if (expectedAddr && addressOutputs.length === 0 && !incomplete) {
     findings.push({
       code: 'ADDRESS_NOT_FOUND',
       severity: 'error',
@@ -174,7 +189,7 @@ export function matchExpectedInvoice(
         message: `Destination received a token sharing ticker ${expected.expectedSymbol}, but its exact asset ID does not match ${expected.expectedAssetId}.`,
       });
     }
-    if (matchedOutputs.length === 0 && addressOutputs.length > 0 && unresolvedForExpected.length === 0) {
+    if (matchedOutputs.length === 0 && addressOutputs.length > 0 && !incomplete) {
       findings.push({
         code: 'ASSET_NOT_FOUND',
         severity: 'error',
@@ -226,8 +241,10 @@ export function matchExpectedInvoice(
     status = 'UNVERIFIED_AUTHORITY';
   } else if (hasHardError) {
     status = 'MISMATCH';
-  } else if (needsConfirmations) {
+  } else if (needsConfirmations || receipt.inclusion.confirmed !== true) {
     status = 'PENDING_CONFIRMATIONS';
+  } else if (matchedOutputs.length === 0) {
+    status = 'MISMATCH';
   }
 
   return {
@@ -321,8 +338,7 @@ export function diagnoseWrongDestination(
   }
 
   const relevantUnresolved = receipt.unresolvedAuthorities.filter((u) => {
-    const p = normalizeId(u.protocol);
-    return !expectedProto || expectedProto === 'btc' || p === expectedProto;
+    return !expectedProto || expectedProto === 'btc' || coversProtocol(u.protocol, expectedProto);
   });
 
   const outputsMatchingDest = expectedDest
@@ -374,7 +390,7 @@ export function diagnoseWrongDestination(
   }
 
   if (matchedOutputs.length > 0) {
-    if (expectedProto && expectedProto !== 'btc' && relevantUnresolved.length > 0) {
+    if (!receipt.complete) {
       return {
         ...base,
         status: 'MISSING_AUTHORITY',
@@ -385,7 +401,9 @@ export function diagnoseWrongDestination(
         unresolvedAuthorityNames: relevantUnresolved.map((u) => u.sourceId),
         hasSharedScriptOutputs,
         hasZeroValueMatchingOutput,
-        summary: `Verification stopped: authority ${relevantUnresolved[0].sourceId} is ${relevantUnresolved[0].status} (${relevantUnresolved[0].reason}).`,
+        summary: relevantUnresolved.length > 0
+          ? `Verification stopped: authority ${relevantUnresolved[0].sourceId} is ${relevantUnresolved[0].status} (${relevantUnresolved[0].reason}).`
+          : 'Verification stopped: this receipt is incomplete.',
         walletGuidance: 'Wait for the authority to recover and re-run changed-only replay before moving the output in Universe Wallet.',
       };
     }
@@ -424,7 +442,7 @@ export function diagnoseWrongDestination(
     };
   }
 
-  if (relevantUnresolved.length > 0 || !receipt.complete) {
+  if (relevantUnresolved.length > 0 || !receipt.complete || receipt.outputs.length === 0) {
     const names = relevantUnresolved.length
       ? relevantUnresolved.map((u) => u.sourceId)
       : receipt.unresolvedAuthorities.map((u) => u.sourceId);

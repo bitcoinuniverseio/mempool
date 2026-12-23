@@ -187,7 +187,7 @@ describe('receipt-normalizer', () => {
       coveredProtocolIds: ['ordinals', 'runes'],
       complete: true,
       waitReason: null,
-    });
+    }, undefined, true);
     expect(provenEmpty.overallSafety).toBe('SAFE_BTC_SPEND');
     expect(provenEmpty.complete).toBe(true);
     expect(provenEmpty.outputs[0].negativeCompleteness).toBe(true);
@@ -215,13 +215,15 @@ describe('receipt-normalizer', () => {
             },
           ],
         },
-        { vout: 1, valueSatsAtomic: '5000', positions: [] },
+        { vout: 1, valueSatsAtomic: '5000', positions: [], verdict: 'SAFE_BTC_SPEND' },
+        { vout: 2, valueSatsAtomic: '6000', positions: [] },
       ],
       attestation: { evidenceDigestSha256: LIVE_RECEIPT_6FB976.attestation.evidenceDigestSha256 },
-    });
+    }, undefined, true);
     expect(positive.inclusion.blockHeightAtomic).toBe('767430');
     expect(positive.outputs[0].verdict).toBe('HOLD_CONFIRMED_ASSET');
     expect(positive.outputs[1].verdict).toBe('SAFE_BTC_SPEND');
+    expect(positive.outputs[2].verdict).toBe('UNVERIFIED_LAG_GAP');
     expect(positive.overallSafety).toBe('HOLD_CONFIRMED_ASSET');
   });
 

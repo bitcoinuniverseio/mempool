@@ -8,6 +8,11 @@ import {
   PerAssetOperationKind,
   TransferReceiptDocument,
 } from '@app/universe/universe.types';
+import {
+  OUTPUT_SAFETY_CHECK_AVAILABLE,
+  SAFETY_CHECK_UNAVAILABLE_TEXT,
+  settleVerdict,
+} from './receipt-safety';
 
 const VALID_VERDICTS = new Set<OutpointSafetyState>([
   'HOLD_CONFIRMED_ASSET',
@@ -69,11 +74,29 @@ function asNumber(value: unknown): number | null {
   return null;
 }
 
-function normalizeVerdict(value: unknown): OutpointSafetyState {
-  if (typeof value === 'string' && VALID_VERDICTS.has(value as OutpointSafetyState)) {
-    return value as OutpointSafetyState;
-  }
-  return 'UNVERIFIED_LAG_GAP';
+/** The verdict as sent. Null when none was sent; an unknown one is unverified. */
+function claimedVerdict(value: unknown): OutpointSafetyState | null {
+  if (asString(value) === null) {return null;}
+  return VALID_VERDICTS.has(value as OutpointSafetyState)
+    ? value as OutpointSafetyState
+    : 'UNVERIFIED_LAG_GAP';
+}
+
+export function moreCautiousVerdict(a: OutpointSafetyState, b: OutpointSafetyState): OutpointSafetyState {
+  return VERDICT_RANK[b] > VERDICT_RANK[a] ? b : a;
+}
+
+/** The sender's own words, unless its verdict was not accepted. */
+function verdictText(
+  sent: string | null,
+  claimed: OutpointSafetyState | null,
+  verdict: OutpointSafetyState,
+  checkAvailable: boolean,
+): string {
+  if (sent !== null && claimed === verdict) {return sent;}
+  return verdict === 'UNVERIFIED_LAG_GAP' && !checkAvailable
+    ? SAFETY_CHECK_UNAVAILABLE_TEXT
+    : recommendedActionFor(verdict);
 }
 
 function recommendedActionFor(verdict: OutpointSafetyState): string {
@@ -214,6 +237,7 @@ function assertExpectedIdentity(
 export function normalizeOutpointVerdict(
   raw: unknown,
   expected?: ExpectedReceiptIdentity,
+  checkAvailable: boolean = OUTPUT_SAFETY_CHECK_AVAILABLE,
 ): OutpointVerdictDocument {
   if (!isRecord(raw)) {
     throw new Error('Malformed outpoint verdict response: expected JSON object.');
@@ -233,7 +257,6 @@ export function normalizeOutpointVerdict(
   }
   const validatedValue = assertValidAtomicValue(raw.valueAtomic ?? raw.valueSatsAtomic, `outpoint ${txid}:${vout}`);
   assertValidScriptHex(raw.scriptPubKeyHex ?? raw.scriptPubKey ?? raw.scriptpubkey, `outpoint ${txid}:${vout}`);
-  const verdict = normalizeVerdict(verdictRaw);
   const chain = asString(raw.chain) ?? 'bitcoin';
   const network = asString(raw.network) ?? 'mainnet';
   assertExpectedIdentity({ txid, vout, chain, network }, expected);
@@ -243,12 +266,20 @@ export function normalizeOutpointVerdict(
     : [];
   const unresolved = normalizeUnresolvedAuthorities(raw.unresolvedAuthorities, null);
   const attachments = normalizeAttachments(raw.attachments, raw.positions);
+  const claimed = claimedVerdict(verdictRaw);
+  const verdict = settleVerdict({
+    claimed,
+    complete: raw.negativeCompleteness === true,
+    confirmed: typeof raw.confirmed === 'boolean' ? raw.confirmed : null,
+    unresolvedCount: Array.isArray(raw.unresolvedAuthorities) ? raw.unresolvedAuthorities.length : null,
+    attachmentCount: attachments.length,
+  }, checkAvailable);
   const structuralSignals = Array.isArray(raw.structuralSignals)
     ? raw.structuralSignals.map((s) => asString(s)).filter((s): s is string => s !== null)
     : [];
-  const summary = asString(raw.summary) ?? asString(raw.displaySummary) ?? recommendedActionFor(verdict);
-  const recommendedAction = asString(raw.recommendedAction) ?? asString(raw.waitReason) ?? recommendedActionFor(verdict);
-  const negativeCompleteness = raw.negativeCompleteness === true && unresolved.length === 0;
+  const summary = verdictText(asString(raw.summary) ?? asString(raw.displaySummary), claimed, verdict, checkAvailable);
+  const recommendedAction = verdictText(asString(raw.recommendedAction) ?? asString(raw.waitReason), claimed, verdict, checkAvailable);
+  const negativeCompleteness = verdict === 'SAFE_BTC_SPEND';
   const negativeCompletenessScope =
     asString(raw.negativeCompletenessScope) ??
     (coveredProtocols.length > 0 ? coveredProtocols.join(', ') : 'configured authorities');
@@ -457,7 +488,7 @@ function buildPerAssetReceipts(params: {
       confidenceState,
       confidenceReason: auth.reason,
       missingProof: auth.reason,
-      safeNextRead: `/api/v1/universe/receipt/${params.txid}?chain=${params.chain}&network=${params.network}&onlyAuthorities=${encodeURIComponent(auth.sourceId)}`,
+      safeNextRead: `/api/v1/universe/receipt/${params.txid}?chain=${params.chain}&network=${params.network}`,
       minimumCheckpointHeightAtomic: params.blockHeightAtomic,
     });
   }
@@ -474,6 +505,7 @@ function buildPerAssetReceipts(params: {
 export function normalizeTransferReceipt(
   raw: unknown,
   expected?: ExpectedReceiptIdentity,
+  checkAvailable: boolean = OUTPUT_SAFETY_CHECK_AVAILABLE,
 ): TransferReceiptDocument {
   if (!isRecord(raw)) {
     throw new Error('Malformed transfer receipt response: expected JSON object.');
@@ -554,6 +586,12 @@ export function normalizeTransferReceipt(
     })
     : [];
 
+  // Only an answer that says so itself is complete; silence is not.
+  const complete =
+    raw.complete === true &&
+    Array.isArray(raw.unresolvedAuthorities) &&
+    raw.unresolvedAuthorities.length === 0;
+
   const seenOutputVouts = new Set<number>();
   const outputs: OutpointVerdictDocument[] = raw.outputs.map((rawOut, idx): OutpointVerdictDocument => {
     if (!isRecord(rawOut)) {
@@ -619,18 +657,15 @@ export function normalizeTransferReceipt(
       ? normalizeUnresolvedAuthorities(rawOut.unresolvedAuthorities, tipHeightAtomic)
       : unresolvedAuthorities;
     const attachments = normalizeAttachments(rawOut.attachments, rawOut.positions);
-    const verdict: OutpointSafetyState =
-      asString(rawOut.verdict) !== null
-        ? normalizeVerdict(rawOut.verdict)
-        : outUnresolved.length > 0 || raw.complete === false || confirmedBool !== true
-          ? 'UNVERIFIED_LAG_GAP'
-          : attachments.length > 0
-            ? 'HOLD_CONFIRMED_ASSET'
-            : 'SAFE_BTC_SPEND';
-    const negativeCompleteness =
-      typeof rawOut.negativeCompleteness === 'boolean'
-        ? rawOut.negativeCompleteness && outUnresolved.length === 0
-        : verdict === 'SAFE_BTC_SPEND' && outUnresolved.length === 0 && confirmedBool === true;
+    const claimed = claimedVerdict(rawOut.verdict);
+    const verdict = settleVerdict({
+      claimed,
+      complete: complete && rawOut.negativeCompleteness !== false,
+      confirmed: confirmedBool,
+      unresolvedCount: outUnresolved.length,
+      attachmentCount: attachments.length,
+    }, checkAvailable);
+    const negativeCompleteness = verdict === 'SAFE_BTC_SPEND';
     return {
       schemaVersion: 'universe-outpoint-verdict-v1',
       chain,
@@ -640,13 +675,13 @@ export function normalizeTransferReceipt(
       outpoint: `${txid}:${vout}`,
       generatedAt,
       verdict,
-      recommendedAction:
-        asString(rawOut.recommendedAction) ??
-        recommendedActionFor(verdict),
-      summary:
-        asString(rawOut.summary) ??
-        asString(rawOut.displaySummary) ??
-        recommendedActionFor(verdict),
+      recommendedAction: verdictText(asString(rawOut.recommendedAction), claimed, verdict, checkAvailable),
+      summary: verdictText(
+        asString(rawOut.summary) ?? asString(rawOut.displaySummary),
+        claimed,
+        verdict,
+        checkAvailable,
+      ),
       negativeCompleteness,
       negativeCompletenessScope:
         asString(rawOut.negativeCompletenessScope) ??
@@ -710,33 +745,25 @@ export function normalizeTransferReceipt(
     }).sort((a, b) => a.vin - b.vin)
     : [];
 
-  let overallSafety: OutpointSafetyState;
-  if (asString(raw.overallSafety) && VALID_VERDICTS.has(raw.overallSafety as OutpointSafetyState)) {
-    overallSafety = raw.overallSafety as OutpointSafetyState;
-  } else if (outputs.length === 0) {
-    overallSafety = unresolvedAuthorities.length > 0 || confirmedBool !== true
-      ? 'UNVERIFIED_LAG_GAP'
-      : 'SAFE_BTC_SPEND';
-  } else {
-    overallSafety = outputs.reduce<OutpointSafetyState>(
-      (worst, out) => (VERDICT_RANK[out.verdict] > VERDICT_RANK[worst] ? out.verdict : worst),
+  // The whole can never be better than its worst output, whatever it claims.
+  const claimedOverall = claimedVerdict(raw.overallSafety);
+  const worstOutput = outputs.length === 0
+    ? 'UNVERIFIED_LAG_GAP'
+    : outputs.reduce<OutpointSafetyState>(
+      (worst, out) => moreCautiousVerdict(worst, out.verdict),
       'SAFE_BTC_SPEND',
     );
-    if (overallSafety === 'SAFE_BTC_SPEND' && (unresolvedAuthorities.length > 0 || confirmedBool !== true)) {
-      overallSafety = 'UNVERIFIED_LAG_GAP';
-    }
-  }
+  const overallSafety = moreCautiousVerdict(claimedOverall ?? worstOutput, worstOutput);
 
-  const complete =
-    typeof raw.complete === 'boolean'
-      ? raw.complete && unresolvedAuthorities.length === 0
-      : unresolvedAuthorities.length === 0 && confirmedBool === true;
   const waitReason = asString(raw.waitReason);
+  const sentSummary = asString(raw.summary);
   const summary =
-    asString(raw.summary) ??
-    (waitReason
-      ? `${recommendedActionFor(overallSafety)} Reason to wait: ${waitReason}`
-      : outputs[0]?.summary ?? recommendedActionFor(overallSafety));
+    sentSummary !== null && claimedOverall === overallSafety
+      ? sentSummary
+      : waitReason
+        ? `${recommendedActionFor(overallSafety)} Reason to wait: ${waitReason}`
+        : outputs.find((out) => out.verdict === overallSafety)?.summary ??
+          verdictText(null, null, overallSafety, checkAvailable);
 
   const perAssetReceipts: PerAssetFreshnessReceipt[] = Array.isArray(raw.perAssetReceipts)
     ? raw.perAssetReceipts.map((item, idx) => {
@@ -762,7 +789,20 @@ export function normalizeTransferReceipt(
           throw new Error('Child perAssetReceipt outpoint does not match parent transaction identity.');
         }
       }
-      return item as unknown as PerAssetFreshnessReceipt;
+      const receipt = item as unknown as PerAssetFreshnessReceipt;
+      const provenEmpty = receipt.side === 'output'
+        ? outputs.some((out) => out.vout === receipt.position && out.negativeCompleteness)
+        : complete && checkAvailable;
+      return receipt.confidenceState === 'verified_absent' && !provenEmpty
+        ? {
+          ...receipt,
+          confidenceState: 'unavailable' as const,
+          confidenceReason: checkAvailable
+            ? 'Not every source confirmed that this output is empty.'
+            : SAFETY_CHECK_UNAVAILABLE_TEXT,
+          exactAmountAtomic: null,
+        }
+        : receipt;
     })
     : buildPerAssetReceipts({
       chain,
