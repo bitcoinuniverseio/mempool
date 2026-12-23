@@ -102,9 +102,10 @@
             </tr>
           </tbody>
         </table>
-        <p class="truncated" role="status" *ngIf="rowsTruncated > 0">
+        <!-- Counted from the total, because the points sent may be thinned. -->
+        <p class="truncated" role="status" *ngIf="data.chunkCount + 1 > rows.length">
           <ng-container i18n="mempool.diagram.truncated">
-            {{ rowsTruncated }} more groups are shown in the chart only.
+            {{ data.chunkCount + 1 - rows.length | number }} more groups are shown in the chart only.
           </ng-container>
         </p>
       </details>
