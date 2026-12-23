@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, catchError, concat, defer, forkJoin, map, of, switchMap, timeout, timer } from 'rxjs';
+import { Observable, catchError, concat, defer, filter, forkJoin, fromEvent, map, of, switchMap, take, takeLast, timeout, timer } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { addressErrorCode } from '@app/shared/address-error';
 import { ChainStats, MempoolStats, Transaction } from '@interfaces/electrs.interface';
@@ -36,22 +37,32 @@ const PAGE = 10;
  */
 const INDEX_DOWN: ReadonlySet<string> = new Set(['upstream-unavailable', 'address-query-timeout', 'address-backend-syncing']);
 export const canShowLastKnown = (error: unknown): boolean => INDEX_DOWN.has(addressErrorCode(error) ?? '');
-/** The index is working and only asks for a pause, so nothing we show has become wrong. */
-const isBusy = (error: unknown): boolean => addressErrorCode(error) === 'address-backend-busy';
+/**
+ * An error that says nothing about the address or its sources: the index asks
+ * for a pause, the reader's own connection dropped, or a proxy failed without a
+ * reason. During an outage it changes nothing that is already on screen.
+ */
+function saysNothing(error: unknown): boolean {
+  const code = addressErrorCode(error);
+  return code === 'address-backend-busy'
+    || code === null && [0, 502, 503, 504].includes((error as { status?: number } | null)?.status ?? -1);
+}
 
 @Injectable({ providedIn: 'root' })
 export class LastKnownAddressService {
   private basePath = '';
 
-  constructor(private http: HttpClient, private stateService: StateService) {
+  constructor(private http: HttpClient, private stateService: StateService, @Inject(DOCUMENT) private document: Document) {
     this.stateService.networkChanged$.subscribe((network) => {
       this.basePath = network && network !== this.stateService.env.ROOT_NETWORK ? '/' + network : '';
     });
   }
 
   /**
-   * One state for the page. `live$` is the page's own complete live read, with
-   * its own deadline, and is subscribed again for every retry.
+   * One state for the page. `live$` is the page's own live read, with its own
+   * deadline. It is subscribed again for every retry and must complete. The
+   * first read may emit in steps, balance first. A retry counts only once it is
+   * whole, or a half recovered index would flip the page to live and back.
    *
    * It completes on a live answer, and on a failure that old data must not
    * cover. While the index is down it stays open and keeps asking. Unsubscribe
@@ -61,14 +72,15 @@ export class LastKnownAddressService {
     return defer(() => {
       const base = this.basePath;
       let shown: LastKnownAddress | null = null;
-      const attempt = (round: number): Observable<AddressView<T>> => live$.pipe(
+      const attempt = (round: number): Observable<AddressView<T>> => (round > 0 ? live$.pipe(takeLast(1)) : live$).pipe(
         map((live): AddressView<T> => ({ kind: 'live', live })),
         catchError((error: unknown): Observable<AddressView<T>> => {
           const down = canShowLastKnown(error);
-          if (!this.stateService.isBrowser || !down && !(isBusy(error) && round > 0)) {
+          if (!this.stateService.isBrowser || !down && !(saysNothing(error) && round > 0)) {
             return of({ kind: 'failed', error });
           }
-          const next$ = timer(LIVE_RETRY_MS[Math.min(round, LIVE_RETRY_MS.length - 1)]).pipe(switchMap(() => attempt(round + 1)));
+          const next$ = timer(LIVE_RETRY_MS[Math.min(round, LIVE_RETRY_MS.length - 1)]).pipe(
+            switchMap(() => this.whenVisible$()), switchMap(() => attempt(round + 1)));
           // What is on screen stays as it is. Changing it would undo the reader's paging.
           if (shown || !down) { return next$; }
           return concat(this.read$(base, address).pipe(
@@ -98,6 +110,12 @@ export class LastKnownAddressService {
     });
   }
 
+  /** A tab nobody looks at asks nothing, and asks once when the reader returns. */
+  private whenVisible$(): Observable<unknown> {
+    const visible = (): boolean => this.document.visibilityState !== 'hidden';
+    return defer(() => visible() ? of(true) : fromEvent(this.document, 'visibilitychange').pipe(filter(visible), take(1)));
+  }
+
   private read$(base: string, address: string): Observable<LastKnownAddress> {
     return forkJoin([this.get$(base, address, ''), this.page$(base, address)]).pipe(map(([body, page]) => {
       const summary = state(body, address);
@@ -122,7 +140,8 @@ export class LastKnownAddressService {
 
   private get$(base: string, address: string, path: string, after?: string): Observable<unknown> {
     const params = after ? new HttpParams().set('after_txid', after) : new HttpParams();
-    return this.http.get<unknown>(`${base}/api/address/${encodeURIComponent(address)}/last-known${path}`, { params })
+    // /api/v1 always reaches the backend. /api can go to an Esplora, which does not have these routes.
+    return this.http.get<unknown>(`${base}/api/v1/address/${encodeURIComponent(address)}/last-known${path}`, { params })
       .pipe(timeout({ first: LAST_KNOWN_DEADLINE_MS }));
   }
 }

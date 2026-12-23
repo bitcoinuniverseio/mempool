@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Observable, ReplaySubject, defer, of, throwError } from 'rxjs';
+import { Observable, ReplaySubject, concat, defer, of, throwError } from 'rxjs';
 import { classifyAddressFailure } from '@app/shared/address-error';
 import { AddressView, LIVE_RETRY_MS, LastKnownAddress, LastKnownAddressService, canShowLastKnown } from './last-known-address.service';
 
@@ -16,19 +16,21 @@ const tx = (txid: string, height?: number) => ({ txid, vin: [], vout: [], status
   ? { confirmed: false } : { confirmed: true, block_height: height, block_hash: hash('a') } });
 
 let summary: any, page: any, live: () => Observable<string>, http: { get: ReturnType<typeof vi.fn> }, network: ReplaySubject<string>;
+let tab: EventTarget & { visibilityState: string };
 beforeEach(() => {
   vi.useFakeTimers();
   summary = { ...labels(), chain_stats: stats, mempool_stats: stats };
   page = { ...labels(), transactions: [tx(hash('1')), tx(hash('2'), 99)] };
   live = () => throwError(() => DOWN);
   network = new ReplaySubject<string>(1);
+  tab = Object.assign(new EventTarget(), { visibilityState: 'visible' });
   http = { get: vi.fn((url: string) => defer(() => {
     const body = url.endsWith('/txs') ? page : summary;
     return body instanceof Observable ? body : of(body);
   })) };
 });
 afterEach(() => vi.useRealTimers());
-const service = (isBrowser = true) => new LastKnownAddressService(http as any, { isBrowser, env: { ROOT_NETWORK: 'mainnet' }, networkChanged$: network } as any);
+const service = (isBrowser = true) => new LastKnownAddressService(http as any, { isBrowser, env: { ROOT_NETWORK: 'mainnet' }, networkChanged$: network } as any, tab as any);
 function watch(selected = service()) {
   const seen: AddressView<string>[] = [], asked = vi.fn(), done = vi.fn();
   const subscription = selected.view$(ADDRESS, defer(() => { asked(); return live(); })).subscribe({ next: value => seen.push(value), complete: done });
@@ -122,17 +124,53 @@ describe('going back to live', () => {
     page = good; vi.advanceTimersByTime(LIVE_RETRY_MS[0]);
     expect(view.kinds()).toEqual(['failed', 'last-known']);
   });
-  it('takes the old view away when the sources turn out to disagree', () => {
+  const silent: [string, unknown][] = [
+    ['a busy index', failure('address-backend-busy', 429)], ['a dropped connection', { status: 0 }],
+    ['a 502 without a reason', { status: 502, error: '<html>' }], ['a 503 without a reason', { status: 503 }], ['a 504 without a reason', { status: 504, error: null }],
+  ];
+  it.each(silent)('keeps the old view and keeps asking through %s', (_name, error) => {
     const view = watch();
-    live = () => throwError(() => failure('address-source-disagreement', 409));
-    vi.advanceTimersByTime(LIVE_RETRY_MS[0]);
-    expect(view.kinds()).toEqual(['last-known', 'failed']); expect(view.done).toHaveBeenCalled();
+    live = () => throwError(() => error);
+    vi.advanceTimersByTime(LIVE_RETRY_MS[0] + LIVE_RETRY_MS[1]);
+    expect(view.kinds()).toEqual(['last-known']); expect(view.asked).toHaveBeenCalledTimes(3); expect(view.done).not.toHaveBeenCalled();
+    live = () => of('live'); vi.advanceTimersByTime(LIVE_RETRY_MS[2]);
+    expect(view.kinds()).toEqual(['last-known', 'live']);
   });
-  it('waits through a busy answer once the outage is known', () => {
+  it.each(silent)('fails at once when the first load meets %s', (_name, error) => {
+    live = () => throwError(() => error);
     const view = watch();
-    live = () => throwError(() => failure('address-backend-busy', 429));
-    vi.advanceTimersByTime(LIVE_RETRY_MS[0]);
-    expect(view.kinds()).toEqual(['last-known']); expect(view.done).not.toHaveBeenCalled();
+    expect(view.seen).toEqual([{ kind: 'failed', error }]); expect(view.done).toHaveBeenCalled(); expect(http.get).not.toHaveBeenCalled();
+  });
+  it.each([failure('address-source-disagreement', 409), failure('address-source-disagreement', 502), failure('invalid-address', 400), failure('address-history-too-large', 413), { status: 404 }])(
+    'takes the old view away for a reason that is about the address or its sources (%#)', error => {
+      const view = watch();
+      live = () => throwError(() => error);
+      vi.advanceTimersByTime(LIVE_RETRY_MS[0]);
+      expect(view.seen[1]).toEqual({ kind: 'failed', error }); expect(view.done).toHaveBeenCalled();
+      vi.advanceTimersByTime(600_000); expect(view.asked).toHaveBeenCalledTimes(2);
+    });
+  it('passes the balance on before the transactions, and drops both when the second read fails', () => {
+    live = () => of('balance', 'balance and transactions');
+    expect(watch().seen.map(value => (value as { live: string }).live)).toEqual(['balance', 'balance and transactions']);
+    live = () => concat(of('balance'), throwError(() => DOWN));
+    expect(watch().kinds()).toEqual(['live', 'last-known']);
+  });
+  it('does not flip to live and back while the index has only half recovered', () => {
+    const view = watch();
+    for (const error of [DOWN, { status: 0 }]) {
+      live = () => concat(of('balance'), throwError(() => error));
+      vi.advanceTimersByTime(LIVE_RETRY_MS[2]);
+    }
+    expect(view.kinds()).toEqual(['last-known']);
+    live = () => of('balance', 'balance and transactions'); vi.advanceTimersByTime(LIVE_RETRY_MS[2]);
+    expect(view.seen.slice(1)).toEqual([{ kind: 'live', live: 'balance and transactions' }]);
+  });
+  it('asks nothing in a hidden tab, and once when the reader returns', () => {
+    const view = watch();
+    tab.visibilityState = 'hidden'; vi.advanceTimersByTime(3_600_000);
+    tab.dispatchEvent(new Event('visibilitychange')); expect(view.asked).toHaveBeenCalledTimes(1);
+    tab.visibilityState = 'visible'; tab.dispatchEvent(new Event('visibilitychange')); tab.dispatchEvent(new Event('visibilitychange'));
+    expect(view.asked).toHaveBeenCalledTimes(2);
   });
   it('stops asking when the reader leaves, and never starts on the server', () => {
     const view = watch(); view.subscription.unsubscribe();
@@ -154,7 +192,7 @@ describe('older pages', () => {
     page = { ...labels(101), transactions: [tx(hash('3'), 90)] };
     expect(read(selected, view).rows).toHaveLength(1);
     const [url, options] = http.get.mock.calls.at(-1)!;
-    expect(url).toBe(`/testnet4/api/address/${ADDRESS}/last-known/txs`);
+    expect(url).toBe(`/testnet4/api/v1/address/${ADDRESS}/last-known/txs`);
     expect(options.params.get('after_txid')).toBe(hash('2'));
   });
   it.each<[string, () => unknown]>([
