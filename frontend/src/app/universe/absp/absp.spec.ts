@@ -42,7 +42,7 @@ describe('ABSP facts', () => {
     expect(wordFor('something_new')).toBe('Other');
   });
   it('does not take a missing reader for a missing token', () => {
-    expect(troubleOf({ status: 404, error: { message: 'Cannot GET' } })).toBe('unknown'); expect(troubleOf(code('not-registered'))).toBe('missing'); expect(troubleOf(code('no-indexed-events'))).toBe('no-events'); expect(troubleOf(code('index-not-live'))).toBe('unknown'); expect(troubleOf(undefined)).toBe('unknown');
+    expect(troubleOf({ status: 404, error: { message: 'Cannot GET' } })).toBe('unknown'); expect(troubleOf(code('not-registered'))).toBe('missing'); expect(troubleOf(code('no-indexed-events'))).toBe('no-events'); expect(troubleOf(code('index-not-live'))).toBe('waiting'); expect(troubleOf(code('unavailable'))).toBe('unknown'); expect(troubleOf(undefined)).toBe('unknown');
   });
   it('refuses another contract, another chain and a DBTC that can be minted', () => {
     expect(checkedToken(dbtc(), DBTC_ADDRESS).symbol).toBe('DBTC');
@@ -57,6 +57,14 @@ describe('ABSP reads', () => {
     const wrong = { token: `${ABSP_CHAIN}:${OTHER}`, holders: [], events: [], total: 0 };
     let failed = 0; api(wrong).api.holders$(DBTC_ADDRESS, null).subscribe({ error: () => failed++ }); api({ transactionHash: '0x1', events: [], status: 'indexed' }).api.receipt$(HASH).subscribe({ error: () => failed++ });
     expect(failed).toBe(2);
+  });
+  it('never takes recorded data for a live receipt, holder list or history', () => {
+    const REF = { state: 'reference', verifiedAt: '2026-12-17T14:32:00.000Z', checkpoint: null }, id = `${ABSP_CHAIN}:${DBTC_ADDRESS}`, seen: string[] = [];
+    const note = (name: string): any => ({ next: () => seen.push(name + ' shown'), error: () => seen.push(name + ' refused') });
+    const asked = (status: string, evidence: any, hash = HASH): any => api({ transactionHash: hash, status, evidence, token: id, events: [] }).api.receipt$(hash);
+    asked('indexed', REF).subscribe(note('sample')); asked('deployment-record', REF).subscribe(note('false launch')); asked('indexed', LIVE).subscribe(note('live')); asked('deployment-record', REF, DBTC_LAUNCH).subscribe(note('launch'));
+    api({ token: id, evidence: REF, holders: [], total: 0 }).api.holders$(DBTC_ADDRESS, null).subscribe(note('holders')); api({ token: id, evidence: REF, events: [] }).api.activity$(DBTC_ADDRESS, null).subscribe(note('activity'));
+    expect(seen).toEqual(['sample refused', 'false launch refused', 'live shown', 'launch shown', 'holders refused', 'activity refused']);
   });
   it('passes the page marker on only when there is one', () => {
     const { api: reader, get } = api({ evidence: LIVE, tokens: [], total: 0, nextCursor: null });
@@ -108,5 +116,18 @@ describe('ABSP pages', () => {
   it('hides amounts of a token whose decimals are not known, and never calls a failed read a failed transaction', () => {
     const c = receipt(HASH, vi.fn(() => of({ ...DBTC_LAUNCH_RECEIPT, status: 'indexed', token: `${ABSP_CHAIN}:${OTHER}`, events: [event('token_transfer')] }))); expect(c.units('1')).toBeNull();
     expect(receipt(HASH, vi.fn(() => throwError(() => code('no-indexed-events')))).trouble).toBe('no-events'); expect(receipt(HASH, vi.fn(() => throwError(() => code('unavailable')))).trouble).toBe('unknown'); expect(receipt('0x1', vi.fn()).trouble).toBe('mistyped');
+  });
+  it('asks again by itself for a new transaction, then stops, and never for an index that is not running', () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal('document', { hidden: false });
+      const none = vi.fn(() => throwError(() => code('no-indexed-events'))), page = receipt(HASH, none);
+      expect(page.checking).toBe(true); vi.advanceTimersByTime(20_000); expect(none).toHaveBeenCalledTimes(2); expect(page.loading).toBe(false); expect(page.trouble).toBe('no-events');
+      vi.advanceTimersByTime(3_600_000); expect(none).toHaveBeenCalledTimes(16); expect(page.checking).toBe(false);
+      const found = vi.fn().mockReturnValueOnce(throwError(() => code('no-indexed-events'))).mockReturnValue(of({ ...DBTC_LAUNCH_RECEIPT, status: 'indexed', transactionHash: HASH, events: [event('token_transfer')] })), late = receipt(HASH, found);
+      vi.advanceTimersByTime(20_000); expect(late.trouble).toBeNull(); expect(late.title).toBe('Transfer');
+      const off = vi.fn(() => throwError(() => code('index-not-live'))); expect(receipt(HASH, off).checking).toBe(false); vi.advanceTimersByTime(600_000); expect(off).toHaveBeenCalledTimes(1);
+      const left = vi.fn(() => throwError(() => code('unavailable'))), gone = receipt(HASH, left); gone.ngOnDestroy(); vi.advanceTimersByTime(600_000); expect(left).toHaveBeenCalledTimes(1);
+    } finally { vi.unstubAllGlobals(); vi.useRealTimers(); }
   });
 });

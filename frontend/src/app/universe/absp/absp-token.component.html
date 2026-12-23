@@ -82,6 +82,7 @@
       @else {
         @switch (trouble) {
           @case ('mistyped') { <p role="alert">Check the address. Something in it is mistyped.</p> }
+          @case ('waiting') { <p role="alert">Only DBTC is ready so far. Other tokens are not connected yet.</p><a class="ab-button" routerLink="/protocols/absp/dbtc">See DBTC</a> }
           @case ('missing') { <p role="alert">This is not on our list of ABSP tokens.</p> }
           @default { <p role="alert">We can’t look this one up right now.</p><button type="button" class="ab-button" (click)="load()">Try again</button> }
         }

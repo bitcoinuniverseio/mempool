@@ -121,7 +121,7 @@ export function receiptTitle(receipt: AbspReceipt): string {
   return has('burn_to_dead') ? 'Burn' : has('approval') ? 'Approval' : 'Receipt';
 }
 
-export type Trouble = 'mistyped' | 'missing' | 'no-events' | 'moved' | 'unknown';
+export type Trouble = 'mistyped' | 'missing' | 'no-events' | 'waiting' | 'moved' | 'unknown';
 
 /** Why a read failed. A bare 404 means the reader is not there, not that the token is not. */
 export function troubleOf(error: any): Trouble {
@@ -129,6 +129,7 @@ export function troubleOf(error: any): Trouble {
     case 'invalid-request': return 'mistyped';
     case 'not-registered': return 'missing';
     case 'no-indexed-events': return 'no-events';
+    case 'index-not-live': case 'unconfigured': return 'waiting';
     case 'cursor-stale': return 'moved';
     default: return 'unknown';
   }
@@ -145,6 +146,12 @@ export function checkedToken(token: any, wanted?: string): AbspToken {
       (wanted && address?.toLowerCase() !== wanted.toLowerCase()) || (isDbtc(address) && token.supply.callableMint !== false)) { throw new Error('Not the token that was asked for.'); }
   return token;
 }
+/** Holders, activity and receipts exist only in a running index. A recorded sample is never one. */
+export function liveEvidence(value: any): AbspEvidence {
+  if (checkedEvidence(value).state !== 'live') { throw new Error('Recorded data is not live data.'); }
+  return value;
+}
+
 export function checkedEvidence(value: any): AbspEvidence {
   if (!isEvidence(value)) { throw new Error('The answer does not say how good it is.'); }
   return value;
