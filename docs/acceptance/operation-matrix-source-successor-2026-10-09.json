@@ -2312,9 +2312,9 @@
     },
     {
       "path": "backend/src/api/zcash-privacy/zcash-privacy.routes.ts",
-      "sha256": "28e8de294e2efdf658daae14ec475d2c1fce4cb103cb442c9c51567b4f5f3bc1",
+      "sha256": "7fbed53e8f6a1e4d76a0893547db54791ceb952af5c0b23ae29227dc570347dc",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3536
+      "bytes": 3931
     },
     {
       "path": "backend/src/config.ts",
@@ -2552,9 +2552,9 @@
     },
     {
       "path": "frontend/src/app/components/eight-blocks/eight-blocks.component.ts",
-      "sha256": "b51b2a889ca1dba839b978fcd4d60538628da0056fb3db20c9fb94b8b64b7a52",
+      "sha256": "7efe27db70f202e0002fedef810b9e7284333604625ece0f0427cd059407ac75",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8688
+      "bytes": 10377
     },
     {
       "path": "frontend/src/app/components/faucet/faucet.component.ts",
@@ -4268,9 +4268,9 @@
     },
     {
       "path": "frontend/src/app/universe/universe-api.service.ts",
-      "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+      "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 70261
+      "bytes": 70190
     },
     {
       "path": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
@@ -4304,9 +4304,9 @@
     },
     {
       "path": "frontend/src/app/universe/zcash-privacy/zcash-privacy.component.ts",
-      "sha256": "1efad7d6fe3d1c842b1710871c7d4fa92464e35b98ec1e90f9554e8ec83d41ad",
+      "sha256": "34525d375b892ada942995c2538b7833a04e4765152f1cd97517f2e13b275d22",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5898
+      "bytes": 9154
     },
     {
       "path": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
@@ -6620,7 +6620,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/zcash-privacy/zcash-privacy.component.ts",
-          "sha256": "1efad7d6fe3d1c842b1710871c7d4fa92464e35b98ec1e90f9554e8ec83d41ad",
+          "sha256": "34525d375b892ada942995c2538b7833a04e4765152f1cd97517f2e13b275d22",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -20805,7 +20805,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/eight-blocks/eight-blocks.component.ts",
-          "sha256": "b51b2a889ca1dba839b978fcd4d60538628da0056fb3db20c9fb94b8b64b7a52",
+          "sha256": "7efe27db70f202e0002fedef810b9e7284333604625ece0f0427cd059407ac75",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -72193,7 +72193,7 @@
         },
         {
           "artifact": "frontend/src/app/components/eight-blocks/eight-blocks.component.ts",
-          "sha256": "b51b2a889ca1dba839b978fcd4d60538628da0056fb3db20c9fb94b8b64b7a52",
+          "sha256": "7efe27db70f202e0002fedef810b9e7284333604625ece0f0427cd059407ac75",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -103809,7 +103809,7 @@
         },
         {
           "artifact": "backend/src/api/zcash-privacy/zcash-privacy.routes.ts",
-          "sha256": "28e8de294e2efdf658daae14ec475d2c1fce4cb103cb442c9c51567b4f5f3bc1",
+          "sha256": "7fbed53e8f6a1e4d76a0893547db54791ceb952af5c0b23ae29227dc570347dc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -103841,7 +103841,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(prefix + 'history', async (req: Request, res: Response) => {\n        res.setHeader('Cache-Control', 'no-store');\n        try {\n          if (Object.keys(req.query).some(key => key !== 'network') || req.query.network !== undefined && typeof req.query.network !== 'string') throw new ZcashPrivacyEvidenceError('invalid-query', 'Only the exact public network is accepted.', 400);\n          res.json(await zcashPrivacyService.$getHistory(req.query.network === undefined ? 'mainnet' : String(req.query.network)));\n        } catch (error) { fail(req, res, error); }\n      })\n      .get(prefix + 'summary', this.$getSummary)\n      .get(prefix + 'pools', this.$getPools)\n      .get",
+      "sourceCall": "app\n      .get(prefix + 'history', async (req: Request, res: Response) => {\n        res.setHeader('Cache-Control', 'no-store');\n        try {\n          if (Object.keys(req.query).some(key => key !== 'network') || req.query.network !== undefined && typeof req.query.network !== 'string') throw new ZcashPrivacyEvidenceError('invalid-query', 'Only the exact public network is accepted.', 400);\n          res.json(await zcashPrivacyService.$getHistory(req.query.network === undefined ? 'mainnet' : String(req.query.network)));\n        } catch (error) { fail(req, res, error); }\n      })\n      .get(prefix + 'summary', this.$getSummary)\n      .get(prefix + 'trend', this.$getTrend)\n      .get(prefix + 'pools', this.$getPools)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [],
@@ -103871,7 +103871,7 @@
         },
         {
           "artifact": "backend/src/api/zcash-privacy/zcash-privacy.routes.ts",
-          "sha256": "28e8de294e2efdf658daae14ec475d2c1fce4cb103cb442c9c51567b4f5f3bc1",
+          "sha256": "7fbed53e8f6a1e4d76a0893547db54791ceb952af5c0b23ae29227dc570347dc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -103903,7 +103903,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n      .get(prefix + 'history', async (req: Request, res: Response) => {\n        res.setHeader('Cache-Control', 'no-store');\n        try {\n          if (Object.keys(req.query).some(key => key !== 'network') || req.query.network !== undefined && typeof req.query.network !== 'string') throw new ZcashPrivacyEvidenceError('invalid-query', 'Only the exact public network is accepted.', 400);\n          res.json(await zcashPrivacyService.$getHistory(req.query.network === undefined ? 'mainnet' : String(req.query.network)));\n        } catch (error) { fail(req, res, error); }\n      })\n      .get(prefix + 'summary', this.$getSummary)\n      .get",
+      "sourceCall": "app\n      .get(prefix + 'history', async (req: Request, res: Response) => {\n        res.setHeader('Cache-Control', 'no-store');\n        try {\n          if (Object.keys(req.query).some(key => key !== 'network') || req.query.network !== undefined && typeof req.query.network !== 'string') throw new ZcashPrivacyEvidenceError('invalid-query', 'Only the exact public network is accepted.', 400);\n          res.json(await zcashPrivacyService.$getHistory(req.query.network === undefined ? 'mainnet' : String(req.query.network)));\n        } catch (error) { fail(req, res, error); }\n      })\n      .get(prefix + 'summary', this.$getSummary)\n      .get(prefix + 'trend', this.$getTrend)\n      .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [],
       "registrationConditions": [],
@@ -103933,7 +103933,7 @@
         },
         {
           "artifact": "backend/src/api/zcash-privacy/zcash-privacy.routes.ts",
-          "sha256": "28e8de294e2efdf658daae14ec475d2c1fce4cb103cb442c9c51567b4f5f3bc1",
+          "sha256": "7fbed53e8f6a1e4d76a0893547db54791ceb952af5c0b23ae29227dc570347dc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -127851,7 +127851,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -127931,7 +127931,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -127990,7 +127990,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128048,7 +128048,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128108,7 +128108,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128167,7 +128167,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128226,7 +128226,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128285,7 +128285,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128353,7 +128353,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128456,7 +128456,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128545,7 +128545,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128636,7 +128636,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128730,7 +128730,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128823,7 +128823,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128918,7 +128918,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129011,7 +129011,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129102,7 +129102,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129192,7 +129192,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129287,7 +129287,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129380,7 +129380,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129475,7 +129475,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -130202,7 +130202,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130258,7 +130258,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130314,7 +130314,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130370,7 +130370,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130426,7 +130426,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130482,7 +130482,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130538,7 +130538,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130594,7 +130594,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130650,7 +130650,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130715,7 +130715,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -130800,7 +130800,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -130876,7 +130876,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130932,7 +130932,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -130997,7 +130997,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/universe-api.service.ts",
-          "sha256": "a54eb5ab5054037a7c5535e8a1fa0a0520a7519a5a889ab4a907d4d734f4cd25",
+          "sha256": "f2d9e839736d88dfc06e972fcbc70de9d91bfb2cb6650d88ae660453c1ded4f6",
           "sha256Encoding": "utf8-lf"
         },
         {

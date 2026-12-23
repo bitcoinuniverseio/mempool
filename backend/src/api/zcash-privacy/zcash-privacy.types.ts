@@ -5,7 +5,7 @@
  */
 
 export interface ZcashValuePool {
-  readonly id: 'transparent' | 'sprout' | 'sapling' | 'orchard' | 'lockbox' | 'ironwood';
+  readonly id: string;
   readonly name: string;
   readonly balanceZat: string;
   readonly balanceZec: string;
@@ -38,6 +38,20 @@ export interface ZcashNetworkUpgrade {
   readonly branchId: string;
   readonly activatedAt: string;
   readonly features: readonly string[];
+}
+
+export interface ZcashPrivateTrendPoint {
+  readonly height: number;
+  readonly time: number;
+  readonly supplyZat: string;
+  readonly privateZat: Readonly<Record<string, string>>;
+}
+
+/** Private balances at about 50 dates since Sapling, read from our own node. */
+export interface ZcashPrivateTrend {
+  readonly schema: 'zcash-private-trend-v1';
+  readonly network: 'mainnet';
+  readonly points: readonly ZcashPrivateTrendPoint[];
 }
 
 export interface ZcashPrivacySummary {

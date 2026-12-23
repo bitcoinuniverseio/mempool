@@ -10,8 +10,8 @@
   <p class="notice empty" role="status" *ngIf="vm.viewError === 'network-not-offered'" i18n="universe.mining.network-not-offered">
     Not offered on {{ profile.name }} {{ networkLabel }}.
   </p>
-  <p class="notice failure" role="alert" *ngIf="vm.viewError && vm.viewError !== 'network-not-offered' && vm.viewError !== 'network-config-invalid'" i18n="universe.mining.view-error">
-    Some numbers are not available right now.
+  <p class="notice failure" role="alert" *ngIf="!vm.timeline && vm.viewError && vm.viewError !== 'network-not-offered' && vm.viewError !== 'network-config-invalid'" i18n="universe.mining.view-error">
+    Not available right now. Trying again.
   </p>
 
   <section class="panel timeline-panel" aria-labelledby="mining-timeline-heading">

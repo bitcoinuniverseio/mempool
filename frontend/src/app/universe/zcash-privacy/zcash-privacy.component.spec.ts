@@ -7,7 +7,7 @@ function summary(): any {
 }
 function fixture(read: any) {
   const networkChanged$ = new Subject<string>();
-  const component = new ZcashPrivacyComponent({getZcashPrivacySummary$: read} as any, {setTitle: () => {}} as any, {networkChanged$} as any);
+  const component = new ZcashPrivacyComponent({getZcashPrivacySummary$: read, getZcashPrivateTrend$: () => throwError(() => ({status: 503}))} as any, {setTitle: () => {}} as any, {networkChanged$} as any);
   component.ngOnInit(); return {component, networkChanged$};
 }
 describe('Zcash observation consumer', () => {
@@ -15,8 +15,14 @@ describe('Zcash observation consumer', () => {
     const {component} = fixture(vi.fn(() => of(summary())));
     const value = summary(); value.pools.reverse();
     expect(validZcashSummary(value)).toBe(true);
-    expect(component.pool(value, 'orchard')?.balanceZec).toBe('0.00000003');
+    expect(component.rows(value).find(row => row.id === 'orchard')?.exact).toBe('0.00000003 ZEC');
     expect(component.zec('9007199254740993')).toBe('90071992.54740993'); component.ngOnDestroy();
+  });
+  it('keeps the page when the trend is unavailable, and accepts a pool from a later upgrade', async () => {
+    const value = summary(); value.pools.push({...value.pools[4], id: 'fdldf'});
+    expect(validZcashSummary(value)).toBe(true);
+    const {component} = fixture(vi.fn(() => of(value)));
+    expect(await firstValueFrom(component.trend$)).toBeNull(); component.ngOnDestroy();
   });
   it.each(['duplicate', 'sum', 'foreignGenesis', 'inventedHistory', 'missingIronwood'])('rejects %s evidence', mutation => {
     const value = summary();

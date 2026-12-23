@@ -30,6 +30,11 @@ describe('checkpoint-bound Zcash node pool accounting', () => {
     });
     await expect(observeZcashPools(reader, 'testnet')).rejects.toThrow();
   });
+  it('keeps a pool added by a later upgrade and never counts it as private', async () => {
+    const result = await observeZcashPools(fixture(info => {info.valuePools.push({id: 'fdldf', chainValueZat: 7, monitored: true}); info.chainSupply.chainValueZat += 7;}), 'testnet');
+    expect(result.pools.at(-1)).toMatchObject({id: 'fdldf', name: 'Future Dev and Legal Defense Fund', balanceZat: '7', shielded: false});
+    expect(result.totalShieldedSupplyZat).toBe('3');
+  });
   it('rejects changed accounting at the same purported checkpoint', async () => {
     await expect(observeZcashPools(fixture((info, count) => {if (count === 2) info.valuePools[0].chainValueZat++;}), 'testnet')).rejects.toMatchObject({code: 'source-changed', status: 409});
   });

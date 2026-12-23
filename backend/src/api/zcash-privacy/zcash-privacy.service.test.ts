@@ -18,7 +18,7 @@ describe('ZcashPrivacyService', () => {
 
   it('still answers the network upgrade catalogue, which is protocol reference', /** @asyncUnsafe */ async () => {
     const upgrades = await zcashPrivacyService.$getUpgrades();
-    expect(upgrades.length).toBe(11);
+    expect(upgrades.length).toBe(12);
     const nu5 = upgrades.find((u) => u.name === 'NU5');
     expect(nu5?.branchId).toBe('0xc2d6d0b4');
     expect(nu5?.activationHeight).toBe(1687104);
@@ -55,14 +55,14 @@ describe('Zcash privacy HTTP responses', () => {
 
   it('answers the observation reads with a 503 that names the missing node and the catalogue with a 200', /** @asyncUnsafe */ async () => {
     const gets = mount();
-    expect([...gets.keys()].map(path => path.split('/').pop()).sort()).toEqual(['blocks', 'history', 'pools', 'summary', 'upgrades']);
+    expect([...gets.keys()].map(path => path.split('/').pop()).sort()).toEqual(['blocks', 'history', 'pools', 'summary', 'trend', 'upgrades']);
     for (const [path, handler] of gets) {
       const res = { status: jest.fn().mockReturnThis(), json: jest.fn(), setHeader: jest.fn() };
       const query = path.endsWith('history') ? { network: 'mainnet' } : {network:'mainnet',start:'415000',end:'415000'};
       await handler({query} as unknown as Request, res as unknown as Response);
       if (path.endsWith('upgrades')) {
         expect(res.status).not.toHaveBeenCalled();
-        expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ total: 11 }));
+        expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ total: 12 }));
         continue;
       }
       expect(res.status).toHaveBeenCalledWith(503);

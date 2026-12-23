@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ViewChildren, QueryList } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, startWith } from 'rxjs/operators';
-import { Subject, Subscription, of } from 'rxjs';
+import { catchError, retry, startWith } from 'rxjs/operators';
+import { Subject, Subscription, firstValueFrom, of } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { WebsocketService } from '@app/services/websocket.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
@@ -11,6 +11,11 @@ import { BlockOverviewGraphComponent } from '@components/block-overview-graph/bl
 import { detectWebGL } from '@app/shared/graphs.utils';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { BytesPipe } from '@app/shared/pipes/bytes-pipe/bytes.pipe';
+
+/** Whole blocks across the screen, none wider than 540 pixels. */
+function fillingWidth(screen: number): number {
+  return Math.floor(screen / Math.ceil(screen / 540));
+}
 
 function bestFitResolution(min, max, n): number {
   const target = (min + max) / 2;
@@ -52,6 +57,11 @@ export class EightBlocksComponent implements OnInit, OnDestroy {
   latestBlocks: BlockExtended[] = [];
   isLoadingTransactions = true;
   strippedTransactions: { [height: number]: TransactionStripped[] } = {};
+  /** False until every block on the first screen has its art. */
+  private drawn = false;
+  /** Which block's art each position shows. */
+  private painted: string[] = [];
+  private readonly loadingTransactions = new Map<string, Promise<void>>();
   webGlEnabled = true;
   hoverTx: string | null = null;
 
@@ -108,7 +118,7 @@ export class EightBlocksComponent implements OnInit, OnDestroy {
       this.blockIndices = [...Array(this.numBlocks).keys()];
       this.autofit = params.autofit !== 'false';
       this.padding = Number.isInteger(Number(params.padding)) ? Number(params.padding) : 10;
-      this.blockWidth = Number.isInteger(Number(params.blockWidth)) ? Number(params.blockWidth) : Math.min(540, window.innerWidth);
+      this.blockWidth = Number.isInteger(Number(params.blockWidth)) ? Number(params.blockWidth) : fillingWidth(window.innerWidth);
       this.wrapBlocks = params.wrap !== 'false';
       this.stagger = Number.isInteger(Number(params.stagger)) ? Number(params.stagger) : 0;
       this.animationDuration = Number.isInteger(Number(params.animationDuration)) ? Number(params.animationDuration) : 2000;
@@ -179,33 +189,68 @@ export class EightBlocksComponent implements OnInit, OnDestroy {
   }
 
   async handleNewBlock(blocks: BlockExtended[]): Promise<void> {
-    const readyPromises: Promise<TransactionStripped[]>[] = [];
-    const previousBlocks = this.latestBlocks;
-    const newHeights = {};
     this.latestBlocks = blocks;
-    for (const block of blocks) {
-      newHeights[block.height] = true;
-      if (!this.strippedTransactions[block.height]) {
-        readyPromises.push(new Promise((resolve) => {
-          const subscription = this.apiService.getStrippedBlockTransactions$(block.id).pipe(
-            catchError(() => {
-              return of([]);
-            }),
-          ).subscribe((transactions) => {
-            this.strippedTransactions[block.height] = transactions;
-            subscription.unsubscribe();
-            resolve(transactions);
-          });
-        }));
-      }
+    if (!blocks.length) {
+      return;
     }
-    await Promise.allSettled(readyPromises);
-    this.updateBlockGraphs(blocks);
+    // Until the wall has been drawn once: heights and miners at once, then each
+    // block's art as it arrives, so one slow answer never leaves it empty.
+    if (!this.drawn) {
+      this.showBlockInfo(blocks);
+      this.paintLoadedBlocks();
+    }
+    await Promise.all(blocks.map(block => this.loadTransactions(block)));
+    if (this.latestBlocks !== blocks) {
+      return;
+    }
+    if (this.drawn) {
+      this.updateBlockGraphs(blocks);
+    } else {
+      this.paintLoadedBlocks();
+    }
+    this.drawn = true;
 
     // free up old transactions
-    previousBlocks.forEach(block => {
-      if (!newHeights[block.height]) {
-        delete this.strippedTransactions[block.height];
+    const kept = new Set(blocks.map(block => String(block.height)));
+    for (const height of Object.keys(this.strippedTransactions)) {
+      if (!kept.has(height)) {
+        delete this.strippedTransactions[height];
+      }
+    }
+  }
+
+  /** One request per block, however many times the block list is announced. */
+  private loadTransactions(block: BlockExtended): Promise<void> {
+    if (this.strippedTransactions[block.height]) {
+      return Promise.resolve();
+    }
+    let loading = this.loadingTransactions.get(block.id);
+    if (!loading) {
+      loading = firstValueFrom(this.apiService.getStrippedBlockTransactions$(block.id).pipe(
+        retry({ count: 2, delay: 2000 }),
+        catchError(() => of(null)),
+      )).then((transactions) => {
+        this.loadingTransactions.delete(block.id);
+        if (transactions) {
+          this.strippedTransactions[block.height] = transactions;
+        }
+        if (!this.drawn) {
+          this.paintLoadedBlocks();
+        }
+      });
+      this.loadingTransactions.set(block.id, loading);
+    }
+    return loading;
+  }
+
+  /** Draws art that has arrived, wherever its block now stands. */
+  private paintLoadedBlocks(): void {
+    this.blockGraphs?.forEach((graph, index) => {
+      const block = this.latestBlocks[index];
+      const transactions = this.strippedTransactions[block?.height];
+      if (transactions && graph.scene && this.painted[index] !== block.id) {
+        this.painted[index] = block.id;
+        graph.replace(transactions, 'right', false, performance.now());
       }
     });
   }
@@ -218,15 +263,15 @@ export class EightBlocksComponent implements OnInit, OnDestroy {
       });
     }
     this.showInfo = false;
-    setTimeout(() => {
-      this.blockInfo = blocks.map(block => {
-        return {
-          ...block,
-          timeString: (new Date(block.timestamp * 1000)).toLocaleTimeString(),
-        };
-      });
-      this.showInfo = true;
-    }, 1600);  // Should match the animation time.
+    setTimeout(() => this.showBlockInfo(blocks), 1600);  // Should match the animation time.
+  }
+
+  showBlockInfo(blocks: BlockExtended[]): void {
+    this.blockInfo = blocks.map(block => ({
+      ...block,
+      timeString: (new Date(block.timestamp * 1000)).toLocaleTimeString(),
+    }));
+    this.showInfo = true;
   }
 
   setupBlockGraphs(): void {
@@ -234,6 +279,7 @@ export class EightBlocksComponent implements OnInit, OnDestroy {
       this.blockGraphs.forEach((graph, index) => {
         graph.destroy();
         graph.setup(this.strippedTransactions[this.latestBlocks?.[index]?.height] || []);
+        this.painted[index] = null;
       });
     }
   }

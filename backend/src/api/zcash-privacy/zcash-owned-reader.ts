@@ -14,11 +14,11 @@ export const ZCASH_GENESIS: Readonly<Record<string, string>> = {
   testnet: '05a60a92d99d85997cce3b87616c089f6124d7342af37106edc76126334a2c38',
 };
 
-// Pinned Zebra 6d1e414 implementation constants; NU7 mainnet is unassigned.
-const BRANCHES = ['5ba81b19', '76b809bb', '2bb40e60', 'f5b9230b', 'e9ff75a6', 'c2d6d0b4', 'c8e71055', '4dec4df0', '5437f330', '37a5165b', '77190ad9'];
+// Zebra implementation constants. NU7 and NU8 heights match our own mainnet node; NU8 testnet is ZIP 280.
+const BRANCHES = ['5ba81b19', '76b809bb', '2bb40e60', 'f5b9230b', 'e9ff75a6', 'c2d6d0b4', 'c8e71055', '4dec4df0', '5437f330', '37a5165b', '77190ad9', '42e13092'];
 const HEIGHTS: Readonly<Record<string, readonly number[]>> = {
-  mainnet: [347500,419200,653600,903000,1046400,1687104,2726400,3146400,3364600,3428143],
-  testnet: [207500,280000,584000,903800,1028500,1842420,2976000,3536500,4052000,4134000,4465026],
+  mainnet: [347500,419200,653600,903000,1046400,1687104,2726400,3146400,3364600,3428143,3543405,3685000],
+  testnet: [207500,280000,584000,903800,1028500,1842420,2976000,3536500,4052000,4134000,4465026,4726000],
 };
 export function zcashBranchAt(network: string, height: number): string {
   const heights = HEIGHTS[network];
@@ -36,6 +36,12 @@ function configuredOrigin(name: string): URL {
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw Error('Invalid source');
     return url;
   } catch { throw new ZcashPrivacyEvidenceError('unavailable-zcash-node', 'The owned Zcash source configuration is invalid.'); }
+}
+
+/** At the tip when no more than 24 blocks (about ten minutes) behind Zebra's own estimate. Mainnet only. */
+export function zebraAtTip(info: any): boolean {
+  return info?.chain === 'main' && Number.isSafeInteger(info.blocks) && Number.isSafeInteger(info.estimatedheight)
+    && info.estimatedheight - info.blocks <= 24 && info.verificationprogress >= 0.9999;
 }
 
 /** Operator-configured endpoints only. Browser inputs never choose source or RPC method. */
@@ -60,6 +66,9 @@ export const ownedZcashReader: ZcashPublicReader = {
   },
   async ready(signal) {
     if (ownedZcashReader.implementation !== 'zebra') throw new ZcashPrivacyEvidenceError('unavailable-checkpoint', 'This source requires its explicit RPC sync state.');
+    // Our mainnet Zebra runs without its health server. Its own chain estimate
+    // says whether it is at the tip.
+    if (process.env.UNIVERSE_ZCASH_HEALTH_ORIGIN === undefined) return ownedZcashReader.call('getblockchaininfo', [], signal).then(zebraAtTip);
     // A bare testnet /ready bypasses sync by default. An operator must bind the
     // strict health configuration in source qualification before enabling it.
     if (process.env.UNIVERSE_ZCASH_HEALTH_TEST_NETWORKS_ENFORCED !== 'true') throw new ZcashPrivacyEvidenceError('unavailable-checkpoint', 'Strict Zcash health readiness is not configured.');

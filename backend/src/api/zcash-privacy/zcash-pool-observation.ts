@@ -2,7 +2,11 @@ import { ZcashPublicReader, ZCASH_GENESIS, zcashSourceReady, zcashBranchAt } fro
 import { ZcashPrivacyEvidenceError } from './zcash-source-error';
 import { ZcashPrivacySummary, ZcashValuePool } from './zcash-privacy.types';
 
-const POOLS = ['transparent', 'sprout', 'sapling', 'orchard', 'lockbox', 'ironwood'] as const;
+const REQUIRED = ['transparent', 'sprout', 'sapling', 'orchard', 'lockbox'];
+export const PRIVATE_POOLS = ['sprout', 'sapling', 'orchard', 'ironwood'];
+/** Later upgrades add pools. An unknown one is kept and never counted as private; the total must still match. */
+const POOL_ID = /^[a-z][a-z0-9_-]{0,23}$/;
+const NAMES: Readonly<Record<string, string>> = {fdldf: 'Future Dev and Legal Defense Fund'};
 let active = 0;
 const invalid = () => new ZcashPrivacyEvidenceError('invalid-pool-evidence', 'The owned node returned incomplete or inconsistent exact pool accounting.');
 function atomic(value: unknown): bigint {
@@ -42,18 +46,18 @@ export async function observeZcashPools(reader: ZcashPublicReader, network: stri
       const branchId = before.consensus?.chaintip, nextBranchId = before.consensus?.nextblock;
       if (!/^[0-9a-f]{8}$/.test(branchId) || !/^[0-9a-f]{8}$/.test(nextBranchId)) throw invalid();
       if (branchId !== zcashBranchAt(network, before.blocks) || nextBranchId !== zcashBranchAt(network, before.blocks + 1)) throw new ZcashPrivacyEvidenceError('unavailable-branch', 'The observed branch differs from the pinned network upgrade schedule.');
-      if (!Array.isArray(before.valuePools) || before.valuePools.length < 5 || before.valuePools.length > 6) throw invalid();
+      if (!Array.isArray(before.valuePools) || before.valuePools.length < 5 || before.valuePools.length > 12) throw invalid();
       const ids = new Set<string>();
       const values: Array<{id: ZcashValuePool['id']; amount: bigint; monitored: boolean | null}> = before.valuePools.map((pool: any) => {
-        if (!pool || !POOLS.includes(pool.id) || ids.has(pool.id) || pool.monitored !== undefined && typeof pool.monitored !== 'boolean') throw invalid();
+        if (!pool || typeof pool.id !== 'string' || !POOL_ID.test(pool.id) || ids.has(pool.id) || pool.monitored !== undefined && typeof pool.monitored !== 'boolean') throw invalid();
         ids.add(pool.id);
         return {id: pool.id, amount: atomic(pool.chainValueZat), monitored: pool.monitored ?? null};
       });
-      if (POOLS.slice(0, 5).some(id => !ids.has(id)) || reader.implementation === 'zebra' && !ids.has('ironwood')) throw invalid();
+      if (REQUIRED.some(id => !ids.has(id)) || reader.implementation === 'zebra' && !ids.has('ironwood')) throw invalid();
       const total = atomic(before.chainSupply?.chainValueZat);
       if (values.reduce((sum, pool) => sum + pool.amount, 0n) !== total) throw invalid();
-      const shielded = values.filter(pool => ['sprout', 'sapling', 'orchard', 'ironwood'].includes(pool.id)).reduce((sum, pool) => sum + pool.amount, 0n);
-      const pools: ZcashValuePool[] = values.map(pool => ({id: pool.id, name: pool.id[0].toUpperCase() + pool.id.slice(1), balanceZat: pool.amount.toString(), balanceZec: zec(pool.amount), percentageOfSupply: percentage(pool.amount, total), txCount: null, monitored: pool.monitored, description: 'Exact node-accounted pool amount at the observed checkpoint.', shielded: ['sprout', 'sapling', 'orchard', 'ironwood'].includes(pool.id), deprecationStatus: 'unknown'}));
+      const shielded = values.filter(pool => PRIVATE_POOLS.includes(pool.id)).reduce((sum, pool) => sum + pool.amount, 0n);
+      const pools: ZcashValuePool[] = values.map(pool => ({id: pool.id, name: NAMES[pool.id] ?? pool.id[0].toUpperCase() + pool.id.slice(1), balanceZat: pool.amount.toString(), balanceZec: zec(pool.amount), percentageOfSupply: percentage(pool.amount, total), txCount: null, monitored: pool.monitored, description: 'Exact node-accounted pool amount at the observed checkpoint.', shielded: PRIVATE_POOLS.includes(pool.id), deprecationStatus: 'unknown'}));
       const tip = await read('getblockhash', [before.blocks]);
       const after = await read('getblockchaininfo', []);
       if (tip !== before.bestblockhash || after?.chain !== before.chain || after.blocks !== before.blocks || after.bestblockhash !== before.bestblockhash || after.consensus?.chaintip !== branchId || after.consensus?.nextblock !== nextBranchId

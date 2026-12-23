@@ -5,7 +5,7 @@ import { observeZcashPools } from './zcash-pool-observation';
 import { ZcashPublicReader, ZCASH_GENESIS } from './zcash-owned-reader';
 import { ZcashPrivacyEvidenceError } from './zcash-source-error';
 
-const IDS = ['transparent', 'sprout', 'sapling', 'orchard', 'lockbox', 'ironwood'];
+const IDS = ['transparent', 'sprout', 'sapling', 'orchard', 'lockbox', 'ironwood', 'fdldf'];
 const HASH = /^[0-9a-f]{64}$/;
 const WINDOW = 144;
 const PAGE = 16;
@@ -30,7 +30,7 @@ function amount(value: unknown, signed = false): bigint {
 }
 function decode(raw: any, height: number, implementation: string): ZcashPoolLedgerBlock {
   if (!Number.isSafeInteger(height) || height < 0 || !raw || raw.height !== height || !HASH.test(raw.hash) || height > 0 && !HASH.test(raw.previousblockhash)
-    || !Number.isSafeInteger(raw.time) || raw.time < 0 || !Array.isArray(raw.valuePools) || raw.valuePools.length < 5 || raw.valuePools.length > 6) throw invalid();
+    || !Number.isSafeInteger(raw.time) || raw.time < 0 || !Array.isArray(raw.valuePools) || raw.valuePools.length < 5 || raw.valuePools.length > 7) throw invalid();
   const seen = new Set<string>();
   const pools = raw.valuePools.map((pool: any) => {
     if (!pool || !IDS.includes(pool.id) || seen.has(pool.id) || typeof pool.monitored !== 'boolean') throw invalid();

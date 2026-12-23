@@ -200,6 +200,14 @@ const ALLOWLIST = [
     owner: 'Universe Explorer frontend',
   },
   {
+    paths: ['frontend/src/app/components/eight-blocks/eight-blocks.component.scss'],
+    values: ['#fff', 'rgba(0'],
+    reason:
+      'The block wall prints heights and miners over the same transaction map as ' +
+      'the Clock, so it uses the same fixed white ink and black scrim.',
+    owner: 'Universe Explorer frontend',
+  },
+  {
     paths: ['scripts/universe/'],
     reason:
       'The gates and the visual QA harness. These exist to measure colour, so they ' +

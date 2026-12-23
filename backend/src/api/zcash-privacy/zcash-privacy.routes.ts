@@ -34,6 +34,7 @@ class ZcashPrivacyRoutes {
         } catch (error) { fail(req, res, error); }
       })
       .get(prefix + 'summary', this.$getSummary)
+      .get(prefix + 'trend', this.$getTrend)
       .get(prefix + 'pools', this.$getPools)
       .get(prefix + 'upgrades', this.$getUpgrades);
   }
@@ -43,6 +44,16 @@ class ZcashPrivacyRoutes {
       const summary = await zcashPrivacyService.$getSummary(req.query.network === undefined ? 'mainnet' : String(req.query.network));
       res.setHeader('Cache-Control', 'no-store');
       res.json(summary);
+    } catch (e) {
+      fail(req, res, e);
+    }
+  }
+
+  private async $getTrend(req: Request, res: Response): Promise<void> {
+    try {
+      const trend = await zcashPrivacyService.$getTrend(req.query.network === undefined ? 'mainnet' : String(req.query.network));
+      res.setHeader('Cache-Control', 'public, max-age=600');
+      res.json(trend);
     } catch (e) {
       fail(req, res, e);
     }

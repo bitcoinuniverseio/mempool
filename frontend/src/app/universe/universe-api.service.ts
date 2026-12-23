@@ -79,6 +79,7 @@ import {
   ZcashNetworkUpgrade,
   ZcashPoolFlow,
   ZcashPrivacySummary,
+  ZcashPrivateTrend,
   ZcashValuePool,
   BlockAssetActivitySummary,
   BlockAssetEventQuery,
@@ -972,8 +973,8 @@ export class UniverseApiService {
     return this.chainRead<ZcashPrivacySummary>('zcash', network => '/privacy/summary?network=' + network);
   }
 
-  getZcashPrivacyHistory$(): Observable<import('./zcash-privacy/zcash-history-view').ZcashPoolHistory> {
-    return this.chainRead<import('./zcash-privacy/zcash-history-view').ZcashPoolHistory>('zcash', network => '/privacy/history?network=' + network);
+  getZcashPrivateTrend$(): Observable<ZcashPrivateTrend> {
+    return this.chainRead<ZcashPrivateTrend>('zcash', network => '/privacy/trend?network=' + network);
   }
 
   getZcashPools$(): Observable<{ pools: ZcashValuePool[]; total: number }> {

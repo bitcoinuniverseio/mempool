@@ -31,16 +31,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      // Over block art, which is dark in both themes.
+      color: #fff;
       font-weight: 700;
       font-size: calc(var(--block-width) * 0.03);
       text-shadow: 0 0 calc(var(--block-width) * 0.05) black;
 
       h1 {
+        color: inherit;
         font-size: 6em;
         line-height: 1;
         margin-bottom: calc(var(--block-width) * 0.03);
       }
       h2 {
+        color: inherit;
         font-size: 1.8em;
         line-height: 1;
         margin-bottom: calc(var(--block-width) * 0.03);
@@ -58,7 +62,11 @@
         position: absolute;
         bottom: 0;
         margin: auto;
+        padding: 0.4em 0.8em;
         text-align: center;
+        text-shadow: none;
+        background: rgba(0, 0, 0, 0.72);
+        border-radius: 999px;
       }
     }
   }
