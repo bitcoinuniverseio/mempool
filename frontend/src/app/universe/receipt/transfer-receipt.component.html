@@ -73,7 +73,7 @@
 
     @if (doc.unresolvedAuthorities.length) {
       <section class="card missing" role="status">
-        <strong>No answer from</strong>
+        <strong>Not checked yet</strong>
         <span class="logos">
           @for (from of words.missingProtocols(doc.unresolvedAuthorities); track from.name) {
             <span class="token">@if (from.logo) { <img [src]="from.logo.src" [class.light]="from.logo.tile === 'light'" alt="" width="24" height="24" /> }{{ from.name }}</span>

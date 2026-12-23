@@ -234,7 +234,7 @@ describe('the receipt page', () => {
       { authorityId: 'protocol-authority', protocols: [], status: 'unavailable', reason: 'Authority lookup returned unavailable.' },
     ] });
     const shown = text();
-    expect(shown).toMatch(/No answer from\s*Ordinals\s*Rare Sats\s*Runes\s*Other tokens\s*Some tokens may not show here/);
+    expect(shown).toMatch(/Not checked yet\s*Ordinals\s*Rare Sats\s*Runes\s*Other tokens\s*Some tokens may not show here/);
     expect(shown).not.toMatch(/rare_sats|protocol-authority/);
   }, 30_000);
 
