@@ -1,100 +1,93 @@
-<div class="container-xl node-console">
-  <header class="page-head">
-    <h1 i18n="node.rpc.heading">Ask this node</h1>
-    <p class="lede" i18n="node.rpc.lede">
-      Read only questions you can ask our node.
-    </p>
-    <nav class="crumbs">
-      <a [routerLink]="'/node' | relativeUrl" i18n="node.rpc.to-overview">What this node is</a>
-    </nav>
+<div class="container-xl np-page">
+  <header class="np-head">
+    <h1 i18n="node.rpc.heading2">Ask our Bitcoin node</h1>
+    <a class="np-button" [routerLink]="'/node' | relativeUrl"><img src="/resources/bitcoin-logo.png" width="20" height="20" alt=""><span i18n="node.rpc.see-node">See the node</span></a>
   </header>
 
-  <p class="error" role="alert" *ngIf="error">{{ error }}</p>
-  <p class="text-muted small" *ngIf="!hasOwnerKey">Running a method needs an <a class="text-decoration-underline" [routerLink]="'/developers' | relativeUrl">API key</a>.</p>
-  <p class="loading" role="status" *ngIf="loading" i18n="node.rpc.loading">Loading…</p>
-
-  <p class="note" *ngIf="note">{{ note }}</p>
-
-  <form class="entry" (ngSubmit)="applyFilter()" novalidate>
-    <label for="rpc-search" i18n="node.rpc.search-label">Search the list</label>
-    <input id="rpc-search" name="search" type="text" autocomplete="off"
-      [(ngModel)]="query" (ngModelChange)="applyFilter()"
-      aria-describedby="rpc-search-help"
-      i18n-placeholder="node.rpc.search-placeholder" placeholder="fee, peers, block…">
-    <p id="rpc-search-help" class="field-help" i18n="node.rpc.search-help">
-      Searches names and descriptions.
-    </p>
-  </form>
-
-  <div class="console">
-    <section class="catalog">
-      <h2 i18n="node.rpc.catalog-heading">The methods</h2>
-      <p class="unnamed" *ngIf="!groups.length && !loading" i18n="node.rpc.no-match">
-        Nothing in the list matches that.
-      </p>
-      <div class="group" *ngFor="let group of groups; trackBy: trackByCategory">
-        <h3>{{ group.category }}</h3>
-        <ul class="method-list">
-          <li *ngFor="let method of group.methods; trackBy: trackByName">
-            <button type="button" class="method"
-              [class.chosen]="selected?.name === method.name"
-              [attr.aria-pressed]="selected?.name === method.name"
-              (click)="choose(method)">
-              <code class="method-name">{{ method.name }}</code>
-              <span class="method-summary">{{ method.summary }}</span>
-              <span class="tags">
-                <span class="tag" *ngIf="method.immutable" i18n="node.rpc.tag-immutable">same answer every time</span>
-                <span class="tag" *ngIf="method.redacted" i18n="node.rpc.tag-trimmed">answer is trimmed</span>
-              </span>
-            </button>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="caller" *ngIf="selected as method">
-      <h2><code>{{ method.name }}</code></h2>
-      <p class="method-summary">{{ method.summary }}</p>
-      <p class="redaction" *ngIf="method.redactionNote">{{ method.redactionNote }}</p>
-
-      <form (ngSubmit)="run()" novalidate>
-        <p class="unnamed" *ngIf="!method.params.length" i18n="node.rpc.no-args">
-          This method takes no arguments.
-        </p>
-        <div class="argument" *ngFor="let param of method.params; let i = index; trackBy: trackByIndex">
-          <label [attr.for]="'rpc-arg-' + i">
-            {{ param.name }}
-            <span class="note" *ngIf="!param.required" i18n="node.rpc.optional">optional</span>
-          </label>
-          <input [attr.id]="'rpc-arg-' + i" type="text" autocomplete="off" spellcheck="false"
-            [(ngModel)]="values[i]" [name]="'arg' + i"
-            [attr.aria-describedby]="'rpc-arg-help-' + i"
-            [attr.aria-invalid]="problemFor(i) ? 'true' : null">
-          <p [attr.id]="'rpc-arg-help-' + i" class="field-help">
-            {{ param.description }}
-            <span class="argument-problem" *ngIf="problemFor(i) as problem" role="alert">{{ problem }}</span>
-          </p>
-        </div>
-
-        <div class="actions">
-          <button type="submit" class="btn btn-primary btn-sm" [disabled]="running">
-            <ng-container *ngIf="!running" i18n="node.rpc.run">Ask it</ng-container>
-            <ng-container *ngIf="running" i18n="node.rpc.running">Asking…</ng-container>
-          </button>
-          <button type="button" class="btn btn-sm" (click)="clear()" i18n="node.rpc.close">Close</button>
-        </div>
-      </form>
-
-      <div class="result" *ngIf="result as answer">
-        <h3 i18n="node.rpc.result-heading">What it said</h3>
-        <p class="field-help" i18n="node.rpc.result-args">
-          Asked as <code>{{ answer.method }}</code> with the arguments the
-          server settled on after checking them: <code>{{ answer.args | json }}</code>
-        </p>
-        <p class="redaction" *ngIf="answer.redacted">{{ answer.redactionNote }}</p>
-        <pre class="result-json"><code>{{ resultJson }}</code></pre>
-      </div>
-    </section>
+  <div class="np-card np-wait" role="status" *ngIf="loading">
+    <span class="np-ring" aria-hidden="true"></span>
+    <span i18n="node.rpc.loading">Loading…</span>
   </div>
 
+  <div class="np-card np-wait" *ngIf="error && !loading">
+    <img src="/resources/bitcoin-logo.png" width="64" height="64" alt="">
+    <strong role="alert">{{ error }}</strong>
+    <button type="button" class="np-button" (click)="load()" i18n="node.rpc.again">Try again</button>
+  </div>
+
+  <ng-container *ngIf="methods.length">
+    <div class="np-search">
+      <fa-icon [icon]="searchIcon" aria-hidden="true"></fa-icon>
+      <input id="rpc-search" name="search" type="search" autocomplete="off" [(ngModel)]="query" (ngModelChange)="applyFilter()"
+        i18n-aria-label="node.rpc.search-label2" aria-label="Find a question"
+        i18n-placeholder="node.rpc.search-placeholder2" placeholder="Fee, block, address…">
+    </div>
+    <p class="np-card np-wait" *ngIf="!groups.length" role="status" i18n="node.rpc.no-match2">No question like that.</p>
+
+    <section *ngFor="let group of groups; trackBy: trackByCategory">
+      <h2 class="np-group">{{ groupName(group.category) }}</h2>
+      <ul class="np-asks">
+        <ng-container *ngFor="let method of group.methods; trackBy: trackByName">
+          <li>
+            <button type="button" class="np-ask" [attr.id]="'ask-' + method.name" [attr.aria-expanded]="selected?.name === method.name" (click)="toggle(method)">
+              <fa-icon [icon]="question(method).icon" aria-hidden="true"></fa-icon>
+              <span>{{ question(method).text }}</span>
+              <strong *ngIf="open[method.name] as answer">{{ answer }}</strong>
+            </button>
+          </li>
+          <li class="np-open" *ngIf="selected?.name === method.name">
+            <div class="np-panel">
+              <div class="np-top">
+                <h3>{{ question(method).text }}</h3>
+                <button type="button" class="np-close" (click)="close()" i18n-aria-label="node.rpc.close" aria-label="Close"><fa-icon [icon]="closeIcon" aria-hidden="true"></fa-icon></button>
+              </div>
+
+              <ng-container *ngIf="!hasOwnerKey">
+                <p class="np-answer" *ngIf="open[method.name] as answer">{{ answer }}</p>
+                <p class="np-soft">{{ method.summary }}</p>
+                <div class="np-ways">
+                  <a class="np-button main" *ngIf="here(method) as page" [routerLink]="page | relativeUrl" i18n="node.rpc.here">See it here</a>
+                  <a class="np-button" [class.main]="!here(method)" [routerLink]="'/developers' | relativeUrl"><fa-icon [icon]="keyIcon" aria-hidden="true"></fa-icon>
+                    <span *ngIf="open[method.name]" i18n="node.rpc.key-more">Get an API key for the full answer</span>
+                    <span *ngIf="!open[method.name]" i18n="node.rpc.key-ask">Get an API key to ask this</span>
+                  </a>
+                </div>
+              </ng-container>
+
+              <form *ngIf="hasOwnerKey" (ngSubmit)="run()" novalidate>
+                <div class="np-box" *ngFor="let param of method.params; let i = index; trackBy: trackByIndex">
+                  <label [attr.for]="'rpc-arg-' + i">{{ boxName(param) }} <span class="np-soft" *ngIf="!param.required" i18n="node.rpc.optional2">(optional)</span></label>
+                  <select *ngIf="param.type === 'bool'" [attr.id]="'rpc-arg-' + i" [(ngModel)]="values[i]" [name]="'arg' + i">
+                    <option value="" i18n="node.rpc.usual">Usual</option>
+                    <option value="true" i18n="node.rpc.yes">Yes</option>
+                    <option value="false" i18n="node.rpc.no">No</option>
+                  </select>
+                  <input *ngIf="param.type !== 'bool'" [attr.id]="'rpc-arg-' + i" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                    [attr.inputmode]="isNumber(param) ? 'numeric' : null" [(ngModel)]="values[i]" [name]="'arg' + i"
+                    [attr.aria-describedby]="problemFor(i) ? 'rpc-arg-problem-' + i : null" [attr.aria-invalid]="problemFor(i) ? 'true' : null">
+                  <p class="np-bad" role="alert" *ngIf="problemFor(i) as problem" [attr.id]="'rpc-arg-problem-' + i">{{ problem }}</p>
+                </div>
+                <button type="submit" class="np-button main" [disabled]="running">
+                  <ng-container *ngIf="!running && !result" i18n="node.rpc.ask">Ask</ng-container>
+                  <ng-container *ngIf="!running && result" i18n="node.rpc.ask-again">Ask again</ng-container>
+                  <ng-container *ngIf="running" i18n="node.rpc.running">Asking…</ng-container>
+                </button>
+              </form>
+              <p class="np-bad" role="alert" *ngIf="callError">{{ callError }}</p>
+              <a class="np-button" *ngIf="needsKey" [routerLink]="'/developers' | relativeUrl"><fa-icon [icon]="keyIcon" aria-hidden="true"></fa-icon><span i18n="node.rpc.key-check">Check your API key</span></a>
+
+              <ng-container *ngIf="result as answer">
+                <p class="np-answer" role="status" *ngIf="resultLine">{{ resultLine }}</p>
+                <details [open]="!resultLine">
+                  <summary i18n="node.rpc.full">Full answer</summary>
+                  <pre class="np-json" tabindex="0" role="region" i18n-aria-label="node.rpc.full" aria-label="Full answer"><code>{{ resultJson }}</code></pre>
+                </details>
+                <p class="np-soft" *ngIf="answer.redacted" i18n="node.rpc.hidden">Private addresses are left out.</p>
+              </ng-container>
+            </div>
+          </li>
+        </ng-container>
+      </ul>
+    </section>
+  </ng-container>
 </div>
