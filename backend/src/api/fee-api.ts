@@ -22,22 +22,55 @@ export interface FeeEstimate {
   chain: 'bitcoin';
   network: string;
   status: 'ready' | 'syncing' | 'stale' | 'unavailable';
+  /** When the node was asked for the mempool these values come from. Freshness counts from here. */
   observedAt: string | null;
+  /** When that poll had read and projected it, and how long that took. Neither makes it fresher. */
+  completedAt: string | null;
+  pollDurationMs: number | null;
   tip: { height: number; hash: string } | null;
   values: RecommendedFees | null;
   reason: string | null;
+  /** The newest estimate that is no longer current. Present only while `values` is null. */
+  lastKnown: LastKnownFees | null;
+}
+
+export interface LastKnownFees {
+  observedAt: string;
+  completedAt: string;
+  tip: { height: number; hash: string };
+  values: RecommendedFees;
+}
+
+/** When a poll asked the node for its mempool, and when it had finished with the answer. */
+export interface PollTiming {
+  snapshotAt: number;
+  completedAt: number;
 }
 
 export const FEE_ESTIMATE_MAX_AGE_MS = 120_000;
+/** Beyond this the mempool has turned over several times and an old estimate misleads. */
+export const LAST_KNOWN_FEES_MAX_AGE_MS = 3_600_000;
 
 class FeeApi {
   private observation: FeeEstimate | null = null;
   private roundedObservation: RecommendedFees | null = null;
-  private lastCompletePollAt: number | null = null;
+  private lastPoll: PollTiming | null = null;
+  private lastKnown: (LastKnownFees & { network: string }) | null = null;
 
-  /** Called by the shared producer after a complete poll, never by a reader. */
-  public observe(complete: boolean = true, tip = blocks.getBlocks().slice(-1)[0], recordPoll: boolean = true): FeeEstimate {
-    if (!complete || !mempool.isInSync()) {
+  /**
+   * Called by the shared producer after a poll, never by a reader. `poll` is
+   * null when a block changed the projection and the mempool was not read again.
+   */
+  public observe(complete: boolean = true, tip = blocks.getBlocks().slice(-1)[0],
+    poll: PollTiming | null = { snapshotAt: Date.now(), completedAt: Date.now() }): FeeEstimate {
+    if (!mempool.isInSync()) {
+      this.invalidate('syncing', 'mempool-syncing');
+      return this.getFeeEstimate();
+    }
+    if (!complete) {
+      // A partial poll renews nothing, and does not undo a complete one that is still current.
+      const estimate = this.getFeeEstimate();
+      if (estimate.status === 'ready') return estimate;
       this.invalidate('syncing', 'mempool-syncing');
       return this.getFeeEstimate();
     }
@@ -56,27 +89,47 @@ class FeeApi {
       this.invalidate('unavailable', 'invalid-fee-calculation');
       return this.getFeeEstimate();
     }
+    // A block changes the projection, but its mempool input keeps the date of
+    // the poll that read it. Consumers must not extend that input's age.
+    const timing = poll ?? this.lastPoll!;
     this.roundedObservation = rounded;
-    if (recordPoll) this.lastCompletePollAt = Date.now();
+    this.lastPoll = timing;
+    const known = { observedAt: new Date(timing.snapshotAt).toISOString(), completedAt: new Date(timing.completedAt).toISOString(),
+      tip: { height: tip.height, hash: tip.id }, values };
+    this.lastKnown = { ...known, network: config.MEMPOOL.NETWORK };
     this.observation = { schemaVersion: 'universe-fee-estimate-v1', chain: 'bitcoin', network: config.MEMPOOL.NETWORK,
-      // A block changes the projection, but its mempool input remains dated
-      // at the last complete poll. Consumers must not extend that input's age.
-      status: 'ready', observedAt: new Date(this.lastCompletePollAt!).toISOString(), tip: { height: tip.height, hash: tip.id }, values, reason: null };
+      status: 'ready', ...known, pollDurationMs: timing.completedAt - timing.snapshotAt, reason: null, lastKnown: null };
+    // A poll slower than the freshness limit ends with values that are already
+    // too old to be current. This read turns them into the last known estimate.
     return this.getFeeEstimate();
   }
 
   private invalidate(status: FeeEstimate['status'], reason: string): void {
     const prior = this.observation?.network === config.MEMPOOL.NETWORK ? this.observation : null;
     this.roundedObservation = null;
-    this.lastCompletePollAt = null;
+    this.lastPoll = null;
     this.observation = { schemaVersion: 'universe-fee-estimate-v1', chain: 'bitcoin', network: config.MEMPOOL.NETWORK,
-      status, observedAt: prior?.observedAt ?? null, tip: prior?.tip ?? null, values: null, reason };
+      status, observedAt: prior?.observedAt ?? null, completedAt: prior?.completedAt ?? null, pollDurationMs: prior?.pollDurationMs ?? null,
+      tip: prior?.tip ?? null, values: null, reason, lastKnown: null };
+  }
+
+  /** False for a snapshot past the limit, and for one dated in the future. */
+  private isCurrent(snapshotAt: number): boolean {
+    const age = Date.now() - snapshotAt;
+    return age >= 0 && age < FEE_ESTIMATE_MAX_AGE_MS;
+  }
+
+  private getLastKnown(): LastKnownFees | null {
+    if (!this.lastKnown || this.lastKnown.network !== config.MEMPOOL.NETWORK) return null;
+    const { observedAt, completedAt, tip, values } = this.lastKnown;
+    const age = Date.now() - Date.parse(observedAt);
+    return age >= 0 && age < LAST_KNOWN_FEES_MAX_AGE_MS ? { observedAt, completedAt, tip: { ...tip }, values: { ...values } } : null;
   }
 
   public getFeeEstimate(): FeeEstimate {
     if (!mempool.isInSync()) this.invalidate('syncing', 'mempool-syncing');
     else if (!this.observation || this.observation.network !== config.MEMPOOL.NETWORK) this.invalidate('unavailable', 'observation-unavailable');
-    else if (this.observation.status === 'ready' && (this.lastCompletePollAt === null || Date.now() - this.lastCompletePollAt >= FEE_ESTIMATE_MAX_AGE_MS || this.lastCompletePollAt > Date.now() || Date.now() - Date.parse(this.observation.observedAt!) >= FEE_ESTIMATE_MAX_AGE_MS || Date.parse(this.observation.observedAt!) > Date.now())) {
+    else if (this.observation.status === 'ready' && (this.lastPoll === null || !this.isCurrent(this.lastPoll.snapshotAt))) {
       this.invalidate('stale', 'observation-expired');
     }
     else if (this.observation.status === 'ready' && !bitcoinObservationMatches(
@@ -84,7 +137,8 @@ class FeeApi {
       this.invalidate('syncing', 'node-checkpoint-unverified');
     }
     const estimate = this.observation!;
-    return { ...estimate, tip: estimate.tip ? { ...estimate.tip } : null, values: estimate.values ? { ...estimate.values } : null };
+    return { ...estimate, tip: estimate.tip ? { ...estimate.tip } : null, values: estimate.values ? { ...estimate.values } : null,
+      lastKnown: estimate.values ? null : this.getLastKnown() };
   }
 
   public getObservedRecommendedFee(precise: boolean): RecommendedFees | null {
@@ -94,12 +148,11 @@ class FeeApi {
 
   /** A block alone cannot renew fees if the shared mempool poll has stalled. */
   public observeBlock(tip: Parameters<FeeApi['observe']>[1]): FeeEstimate {
-    const lastPoll = this.lastCompletePollAt;
-    if (lastPoll == null || Date.now() - lastPoll >= FEE_ESTIMATE_MAX_AGE_MS || lastPoll > Date.now()) {
+    if (this.lastPoll === null || !this.isCurrent(this.lastPoll.snapshotAt)) {
       this.invalidate('stale', 'mempool-observation-expired');
       return this.getFeeEstimate();
     }
-    return this.observe(true, tip, false);
+    return this.observe(true, tip, null);
   }
   constructor() { }
 

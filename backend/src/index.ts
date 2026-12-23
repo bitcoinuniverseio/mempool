@@ -449,6 +449,8 @@ class Server {
         if (config.MEMPOOL.NETWORK !== reorgNetwork) throw new Error('Reentry source context changed.');
         return { height, hash };
       });
+      // Everything this poll publishes is dated from here, not from when it finishes.
+      const snapshotAt = Date.now();
       const newMempool = await bitcoinApi.$getRawMempool();
       const minFeeMempool = memPool.limitGBT ? await bitcoinSecondClient.getRawMemPool() : null;
       const minFeeTip = memPool.limitGBT ? await bitcoinSecondClient.getBlockCount() : -1;
@@ -458,7 +460,7 @@ class Server {
       if (numHandledBlocks === 0) {
         if (pendingCanonicalTip) await reorgFence.verify();
         const reentryPollGeneration = timeMachineService.getPollGeneration();
-        await memPool.$updateMempool(newMempool, latestAccelerations, minFeeMempool, minFeeTip, pollRate);
+        await memPool.$updateMempool(newMempool, latestAccelerations, minFeeMempool, minFeeTip, pollRate, snapshotAt);
         if (pendingCanonicalTip) {
           if (!await reorgFence.verify() || !timeMachineService.observeVerifiedReentries(newMempool, pendingCanonicalTip, reentryPollGeneration)) {
             timeMachineService.markObservationFailure(Date.now(), 'Canonical source or exact complete poll changed or was unavailable during verified reentry polling.');
@@ -568,8 +570,8 @@ class Server {
     });
     // Record the current poll delta exactly once, including unchanged complete
     // polls. Recently-deleted history belongs to other consumers, not replay.
-    memPool.setObservedPollCallback((newTransactions, deletedTransactions, complete) => {
-      websocketHandler.handleMempoolObservation(complete);
+    memPool.setObservedPollCallback((newTransactions, deletedTransactions, complete, poll) => {
+      websocketHandler.handleMempoolObservation(complete, poll);
       timeMachineService.observePoll(newTransactions, deletedTransactions, complete);
       relayCollectorService.observeMempoolPoll(newTransactions, deletedTransactions, complete);
     });

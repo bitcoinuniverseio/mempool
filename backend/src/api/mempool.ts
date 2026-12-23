@@ -13,13 +13,14 @@ import { Acceleration } from './services/acceleration';
 import accelerationApi from './services/acceleration';
 import redisCache from './redis-cache';
 import blocks from './blocks';
+import type { PollTiming } from './fee-api';
 
 class Mempool {
   private inSync: boolean = false;
-  private observedPollCallback?: (added: MempoolTransactionExtended[], removed: MempoolTransactionExtended[], complete: boolean) => void;
+  private observedPollCallback?: (added: MempoolTransactionExtended[], removed: MempoolTransactionExtended[], complete: boolean, poll: PollTiming) => void;
   private syncProgressCallback?: () => void;
 
-  public setObservedPollCallback(callback: (added: MempoolTransactionExtended[], removed: MempoolTransactionExtended[], complete: boolean) => void): void {
+  public setObservedPollCallback(callback: (added: MempoolTransactionExtended[], removed: MempoolTransactionExtended[], complete: boolean, poll: PollTiming) => void): void {
     this.observedPollCallback = callback;
   }
   private mempoolCacheDelta: number = -1;
@@ -259,8 +260,13 @@ class Mempool {
     return txTimes;
   }
 
-  /** @asyncUnsafe */
-  public async $updateMempool(transactions: string[], accelerations: Record<string, Acceleration> | null, minFeeMempool: string[], minFeeTip: number, pollRate: number): Promise<void> {
+  /**
+   * `snapshotAt` is when the node was asked for `transactions`. What this poll
+   * publishes is only as fresh as that, however long the poll then takes.
+   *
+   * @asyncUnsafe
+   */
+  public async $updateMempool(transactions: string[], accelerations: Record<string, Acceleration> | null, minFeeMempool: string[], minFeeTip: number, pollRate: number, snapshotAt: number = Date.now()): Promise<void> {
     logger.debug(`Updating mempool...`);
 
     // warn if this run stalls the main loop for more than 2 minutes
@@ -268,14 +274,14 @@ class Mempool {
 
     // The stall timer belongs to this run only; clear it on every exit path.
     try {
-      await this.$runUpdateMempool(timer, transactions, accelerations, minFeeMempool, minFeeTip, pollRate);
+      await this.$runUpdateMempool(timer, transactions, accelerations, minFeeMempool, minFeeTip, pollRate, snapshotAt);
     } finally {
       this.clearTimer(timer);
     }
   }
 
   /** @asyncUnsafe */
-  private async $runUpdateMempool(timer, transactions: string[], accelerations: Record<string, Acceleration> | null, minFeeMempool: string[], minFeeTip: number, pollRate: number): Promise<void> {
+  private async $runUpdateMempool(timer, transactions: string[], accelerations: Record<string, Acceleration> | null, minFeeMempool: string[], minFeeTip: number, pollRate: number, snapshotAt: number): Promise<void> {
     const start = new Date().getTime();
     let hasChange: boolean = false;
     const currentMempoolSize = Object.keys(this.mempoolCache).length;
@@ -494,13 +500,14 @@ class Mempool {
       rbfCache.saveInBackground();
     }
 
-    this.observedPollCallback?.(newTransactions, deletedTransactions, this.mempoolProtection !== 1 && complete);
-    this.lastMempoolUpdateAt = Date.now();
+    const completedAt = Date.now();
+    this.observedPollCallback?.(newTransactions, deletedTransactions, this.mempoolProtection !== 1 && complete, { snapshotAt, completedAt });
+    this.lastMempoolUpdateAt = completedAt;
 
     const end = new Date().getTime();
     const time = end - start;
     if (this.inSync && time > 10_000) {
-      logger.info(`Mempool poll took ${time} ms: ${readDone - start} ms reading ${newTransactions.length} new and removing ${deletedTransactions.length}, ${end - readDone} ms publishing; slowest batch ${reading.slowestMs} ms, ${reading.failedBatches} failed batches, ${reading.oneByOne} read one by one`);
+      logger.info(`Mempool poll took ${time} ms: ${readDone - start} ms reading ${newTransactions.length} new and removing ${deletedTransactions.length}, ${end - readDone} ms publishing, from a snapshot now ${end - snapshotAt} ms old; slowest batch ${reading.slowestMs} ms, ${reading.failedBatches} failed batches, ${reading.oneByOne} read one by one`);
     }
     logger.debug(`Mempool updated in ${time / 1000} seconds. New size: ${Object.keys(this.mempoolCache).length} (${diff > 0 ? '+' + diff : diff})`);
   }

@@ -84,6 +84,7 @@ class BitcoinRoutes {
       .get(config.MEMPOOL.API_URL_PREFIX + 'difficulty-adjustment', this.getDifficultyChange)
       .get(config.MEMPOOL.API_URL_PREFIX + 'fees/recommended', this.getRecommendedFees)
       .get(config.MEMPOOL.API_URL_PREFIX + 'fees/precise', this.getPreciseRecommendedFees)
+      .get(config.MEMPOOL.API_URL_PREFIX + 'fees/estimate', this.getFeeEstimate)
       .get(config.MEMPOOL.API_URL_PREFIX + 'fees/mempool-blocks', this.getMempoolBlocks)
       .get(config.MEMPOOL.API_URL_PREFIX + 'backend-info', this.getBackendInfo)
       .get(config.MEMPOOL.API_URL_PREFIX + 'init-data', this.getInitData)
@@ -183,6 +184,16 @@ class BitcoinRoutes {
     const result = feeApi.getObservedRecommendedFee(false);
     if (!result) { res.status(503).send('Service Unavailable'); return; }
     res.json(result);
+  }
+
+  /**
+   * The estimate with its evidence. It answers 200 whether or not the values
+   * are current, because `status` says which: `values` holds current fees only,
+   * and older ones appear as `lastKnown`, with the time their mempool was read.
+   */
+  private getFeeEstimate(req: Request, res: Response) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ...feeApi.getFeeEstimate(), servedAt: new Date(Date.now()).toISOString() });
   }
 
   private getPreciseRecommendedFees(req: Request, res: Response) {

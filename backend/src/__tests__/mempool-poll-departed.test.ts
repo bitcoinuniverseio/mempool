@@ -86,6 +86,15 @@ test('a slow first read still gets its second reads, so the poll is complete', a
   expect(polls).toEqual([true, true]);
 });
 
+test('a poll reports when its snapshot was taken apart from when it finished', async () => {
+  const { mempool } = fixture(async () => { jest.setSystemTime(Date.now() + 400_000); return { fees: {} }; }, ['a'], ['flaky']);
+  const observed = jest.fn();
+  mempool.setObservedPollCallback(observed);
+  const snapshotAt = Date.now() - 5_000;
+  await mempool.$updateMempool(['a', 'flaky'], null, [], -1, 2000, snapshotAt);
+  expect(observed).toHaveBeenCalledWith(expect.anything(), expect.anything(), true, { snapshotAt, completedAt: snapshotAt + 405_000 });
+});
+
 test('a disk that never finishes writing replacement history does not hold the poll', async () => {
   const { mempool, polls, saveInBackground } = fixture(gone, ['a']); // its updateCache never settles
   await mempool.$updateMempool(['a'], null, [], -1, 2000);
