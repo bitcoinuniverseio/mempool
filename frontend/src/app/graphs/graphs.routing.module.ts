@@ -71,6 +71,11 @@ const routes: Routes = [
         redirectTo: 'acceleration/list/1',
       },
       {
+        path: 'mempool',
+        pathMatch: 'full',
+        redirectTo: 'mempool-block/0',
+      },
+      {
         path: 'mempool-block/:id',
         data: { networks: ['bitcoin', 'liquid'] },
         component: StartComponent,
