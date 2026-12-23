@@ -10,6 +10,7 @@ import { UniverseApiService } from '@app/universe/universe-api.service';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { BumpPlan } from './mempool-intelligence.types';
 import {
+  laneSpots,
   MAX_TARGET,
   readTarget,
   Recommendation,
@@ -35,7 +36,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   standalone: true,
   imports: [RelativeUrlPipe, CommonModule, FormsModule, RouterModule],
   templateUrl: './bump.component.html',
-  styleUrls: ['./bump.component.scss'],
+  styleUrls: ['./bump-answer.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BumpComponent implements OnInit, OnDestroy {
@@ -170,7 +171,7 @@ export class BumpComponent implements OnInit, OnDestroy {
         }
         this.plan = plan;
         this.recommendation = recommend(plan);
-        this.warnings = warningsFor(plan);
+        this.warnings = plan.alreadyAtTarget ? [] : warningsFor(plan);
         this.loading = false;
         this.cd.markForCheck();
       },
@@ -209,6 +210,15 @@ export class BumpComponent implements OnInit, OnDestroy {
 
   clearPlan(): void {this.estimateSubscription?.unsubscribe();this.estimateSubscription=null;this.estimate=null;this.planSubscription?.unsubscribe();this.planSubscription=null;this.plan=null;this.recommendation=null;this.warnings=[];this.error=null;this.loading=false;this.cd.markForCheck();}
 
+  /** The answer in one place, from the full plan or from the simpler estimate. */
+  get state(): { fast: boolean; rate: number; target: number; at: number; goalAt: number } | null {
+    const target = this.plan?.targetFeerate ?? this.target;
+    const rate = this.plan?.currentFeerate ?? this.estimate?.rate;
+    if (rate === undefined || target === null) { return null; }
+    const fast = this.plan ? this.plan.alreadyAtTarget : this.estimate!.extraSats === 0;
+    return { fast, rate, target, ...laneSpots(rate, target) };
+  }
+
   sats(value: number | null): string {
     return value === null ? $localize`:@@mempool.bump.unknown:unknown` : formatSats(value);
   }
@@ -219,6 +229,11 @@ export class BumpComponent implements OnInit, OnDestroy {
 
   rate(value: number): string {
     return formatFeerate(value);
+  }
+
+  /** A rate for the picture: at most two decimals, and none that are zero. */
+  plain(value: number): string {
+    return String(Math.round(value * 100) / 100);
   }
 
   short(value: string): string {
