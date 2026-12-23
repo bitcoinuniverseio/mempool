@@ -2,11 +2,11 @@
 
 STATUS: in progress
 OWNER: explorer.bitcoinuniverse.io design-task
-UPDATED: 2026-12-23T03:25Z
+UPDATED: 2026-12-23T05:49Z
 DONE: Orphaned blocks, replaced payments, transaction fee-bump timeline, acceptance test, mempool packages, fee chart, Bitcoin, Dogecoin and reorg mining pages, Stratum V2 empty state. Checked locally against live data on phone and desktop, light and dark.
-NEXT: Review and merge the pull request, deploy the frontend, then check each page below live on phone and desktop.
-BLOCKER: Required review. Develop's Documentation gates already fail (stale operation matrix, raw colours in chain-dashboard and chain-showcase); #232 and #233 own those files.
-REF: Branch ux/graphical-chain-tools-33
+NEXT: After #233 lands, merge develop into the branch, regenerate the operation matrix once, rerun CI, get review and merge. Then deploy the frontend and check each page below live on phone and desktop.
+BLOCKER: #233 must land first. It rewrites the chain-dashboard template and test, and that test fails on develop today. The operation matrix is stale for one develop file and for six files changed here, and #233, #232 and #219 all change it. Production build and browser jobs have not run for this branch because unit tests stop the job.
+REF: mempool#237, branch ux/graphical-chain-tools-33, CI run 51237572017
 
 ## Pages
 
