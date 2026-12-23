@@ -9,7 +9,7 @@
 }
 
 .title {
-  font-size: var(--u-text-xl);
+  font-size: var(--u-text-2xl);
   margin: 0 0 var(--u-space-3);
 }
 
@@ -98,11 +98,22 @@
   padding: var(--u-space-2) var(--u-space-3);
 
   &.primary {
+    background: var(--u-brand);
     border-color: var(--u-brand);
+    border-radius: var(--u-radius-pill);
+    color: var(--u-brand-contrast);
+    font-weight: var(--u-weight-semibold);
+    min-height: 44px;
+    padding-inline: var(--u-space-5);
+
+    &:hover { background: var(--u-brand-hover); }
   }
 
-  &:disabled {
-    color: var(--u-text-faint);
+  &:disabled,
+  &.primary:disabled {
+    background: var(--u-surface-disabled);
+    border-color: var(--u-border);
+    color: var(--u-text-muted);
     cursor: not-allowed;
   }
 
@@ -154,4 +165,195 @@
 .quiet {
   color: var(--u-text-secondary);
   padding: var(--u-space-3) 0;
+}
+
+// --- Charts and tiles ---------------------------------------------------------
+
+.panel-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u-space-2);
+  justify-content: space-between;
+
+  .window { margin: 0; }
+}
+
+.chart {
+  --plot: 180px;
+
+  margin: var(--u-space-4) 0 var(--u-space-5);
+  position: relative;
+}
+
+.bars {
+  align-items: end;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: clamp(3px, 1vw, 12px);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.target {
+  border-top: 2px dashed var(--u-text-muted);
+  // Logos sit under the plot: 20px of image and 8px of gap.
+  bottom: calc(28px + var(--plot) * var(--target-share, 0.5));
+  color: var(--u-text-muted);
+  font-size: var(--u-text-xs);
+  inset-inline: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+
+  span {
+    background: var(--u-surface-raised);
+    border-radius: var(--u-radius-pill);
+    inset-inline-end: 0;
+    padding: 0 0.4rem;
+    position: absolute;
+    top: -0.65rem;
+  }
+}
+
+.bar {
+  align-items: center;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  // Wide enough to tap; a phone scrolls to the older ones.
+  min-width: 28px;
+
+  img {
+    background: var(--u-logo-plate);
+    border-radius: 5px;
+    height: 20px;
+    max-width: 100%;
+    object-fit: contain;
+    width: 20px;
+  }
+
+  .track {
+    align-items: end;
+    display: flex;
+    height: var(--plot);
+    width: 100%;
+  }
+
+  .fill {
+    background: var(--u-gradient-brand);
+    border-radius: 5px 5px 0 0;
+    transition: filter var(--u-duration-fast) var(--u-ease-out);
+    width: 100%;
+  }
+
+  &.empty .fill {
+    background: var(--u-brand-subtle);
+    border: 2px solid var(--u-brand);
+  }
+
+  &:hover .fill { filter: brightness(1.2); }
+}
+
+.tiles {
+  display: grid;
+  gap: var(--u-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  margin: 0;
+}
+
+.tile {
+  background: var(--u-surface-sunken);
+  border-radius: var(--u-radius-md);
+  padding: var(--u-space-3);
+
+  dt {
+    color: var(--u-text-muted);
+    font-size: var(--u-text-xs);
+    font-weight: var(--u-weight-medium);
+  }
+
+  dd {
+    font-size: var(--u-text-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--u-weight-bold);
+    margin: 0;
+  }
+}
+
+.pools {
+  display: grid;
+  gap: var(--u-space-4);
+  list-style: none;
+  margin: var(--u-space-4) 0 0;
+  padding: 0;
+}
+
+.pool {
+  align-items: center;
+  column-gap: var(--u-space-3);
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  row-gap: 0.35rem;
+
+  img {
+    background: var(--u-logo-plate);
+    border: 1px solid var(--u-border);
+    border-radius: 8px;
+    grid-row: span 2;
+    height: 32px;
+    object-fit: contain;
+    padding: 3px;
+    width: 32px;
+  }
+}
+
+.pool-name { font-weight: var(--u-weight-semibold); }
+
+.pool-count {
+  color: var(--u-text-secondary);
+  font-size: var(--u-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  background: var(--u-surface-inset);
+  border-radius: var(--u-radius-pill);
+  grid-column: 2 / -1;
+  height: 6px;
+  overflow: hidden;
+
+  span {
+    background: var(--u-gradient-brand);
+    border-radius: inherit;
+    display: block;
+    height: 100%;
+  }
+}
+
+.loading {
+  background: var(--u-skeleton);
+  min-height: 340px;
+}
+
+// Fifty short intervals with no logos under them.
+.dense {
+  .target { bottom: calc(var(--plot) * var(--target-share, 0.5)); }
+  .bars { gap: 2px; overflow: hidden; }
+  .bar { min-width: 0; }
+  .fill { border-radius: 2px 2px 0 0; }
+}
+
+@media (max-width: 575.98px) {
+  .chart { --plot: 140px; }
+
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+
+    // An odd count leaves a hole, so the headline figure takes a full row.
+    .tile:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  }
 }

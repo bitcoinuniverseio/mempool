@@ -1,125 +1,80 @@
-<div class="container-xl" style="min-height: 335px">
-  <h1 class="float-left"><span i18n="page.recent-stale-chain-tips">Orphaned blocks</span></h1>
-  <div *ngIf="isLoading" class="spinner-border ml-3" role="status"></div>
+<div class="container-xl stale-page">
+  <h1 i18n="page.recent-stale-chain-tips">Orphaned blocks</h1>
+  <p class="lede" i18n="chain-tips.lede">Two miners, one height. Only one block stays.</p>
 
-  <div class="clearfix"></div>
+  <ng-container *ngIf="chainTips$ | async as chainTips; else loading">
+    <div class="quiet" *ngIf="unavailable" role="alert">
+      <fa-icon [icon]="['fas', 'exclamation-triangle']" [fixedWidth]="true" aria-hidden="true"></fa-icon>
+      <span i18n="chain-tips.unavailable">Not available right now.</span>
+      <button type="button" class="btn btn-primary" (click)="retry()" i18n="shared.retry">Retry</button>
+    </div>
 
-  <div class="chain-tips" [ngStyle]="{ 'min-height': '295px', 'opacity': isLoading ? '0.75' : '1' }">
-    <ng-container *ngIf="chainTips$ | async as chainTips">
-      <div *ngFor="let chainTip of chainTips" class="chain-tip">
-        <p class="info">
-          <span class="height"><a [routerLink]="[('/block/' + (chainTip.canonical?.id || chainTip.height)) | relativeUrl]">{{ chainTip.height }}</a></span>
-          <span class="badges">
-            <span class="type" [ngSwitch]="chainTip.status">
-              <span *ngSwitchCase="'headers-only'" class="badge badge-info" i18n="chain-tips.headers-only">Headers Only</span>
-              <span *ngSwitchCase="'valid-headers'" class="badge badge-info" i18n="chain-tips.valid-headers">Valid Headers</span>
-              <span *ngSwitchCase="'valid-fork'" class="badge badge-info" i18n="chain-tips.valid-fork">Valid Fork</span>
-              <span *ngSwitchCase="'invalid'" class="badge badge-info" i18n="chain-tips.invalid">Invalid</span>
-              <span *ngSwitchDefault>{{ chainTip.status }}</span>
-            </span>
-            <span class="badge badge-secondary depth-badge" i18n="chain-tips.depth">Depth {{ chainTip.branchlen + 1 }}</span>
-          </span>
-        </p>
-        <div class="stale-tip-wrapper">
-          <div class="block-comparison">
-            <div class="block-column stale">
-              <div class="block-label" i18n="chain-tips.stale-block"><span class="badge badge-secondary">Stale</span></div>
-              <div class="block-wrapper">
-                <div class="bitcoin-block mined-block stale-block" [style.background]="getBlockGradient(chainTip.stale)" [routerLink]="[('/block/' + chainTip.stale.id) | relativeUrl]"></div>
-                <div class="block-body">
-                  <div *ngIf="chainTip.stale?.extras; else emptyStaleBlockFees" class="fees">
-                    ~<app-fee-rate [fee]="typicalFee(chainTip.stale.extras)" unitClass="" rounding="1.0-2"></app-fee-rate>
-                  </div>
-                  <ng-template #emptyStaleBlockFees>
-                    <div class="fees">
-                      <app-fee-rate unitClass=""></app-fee-rate>
-                    </div>
-                  </ng-template>
-                  <div *ngIf="chainTip.stale?.extras?.minFee != null && chainTip.stale?.extras?.maxFee != null; else emptyStaleBlockFeeSpan" class="fee-span">
-                    <app-fee-rate [fee]="chainTip.stale.extras.minFee" [showUnit]="false" unitClass=""></app-fee-rate>
-                    -
-                    <app-fee-rate [fee]="chainTip.stale.extras.maxFee" unitClass=""></app-fee-rate>
-                  </div>
-                  <ng-template #emptyStaleBlockFeeSpan>
-                    <div class="fee-span">
-                      <app-fee-rate unitClass=""></app-fee-rate>
-                    </div>
-                  </ng-template>
-                  <div class="block-size" *ngIf="chainTip.stale?.size" [innerHTML]="'&lrm;' + (chainTip.stale.size | bytes: 2)"></div>
-                  <div class="transaction-count" *ngIf="chainTip.stale?.tx_count">
-                    {{ chainTip.stale.tx_count | number }} transaction<ng-container *ngIf="chainTip.stale.tx_count !== 1">s</ng-container>
-                  </div>
-                  <div class="time-difference" *ngIf="chainTip.stale?.timestamp">
-                    <app-time kind="since" [time]="chainTip.stale.timestamp" [fastRender]="true" [precision]="1" minUnit="minute"></app-time>
-                  </div>
-                </div>
-              </div>
-              <div class="animated" *ngIf="chainTip.stale?.extras?.pool != undefined">
-                <a class="badge" [class.miner-name]="chainTip.stale.extras.pool.minerNames?.length > 1 && chainTip.stale.extras.pool.minerNames[1] != ''" [routerLink]="[('/mining/pool/' + chainTip.stale.extras.pool.slug) | relativeUrl]">
-                  <ng-container *ngIf="chainTip.stale.extras.pool.minerNames?.length > 1 && chainTip.stale.extras.pool.minerNames[1] != ''; else staleBlockCentralisedPool">
-                    <img [ngbTooltip]="chainTip.stale.extras.pool.name" class="pool-logo faded" [src]="'/resources/mining-pools/' + chainTip.stale.extras.pool.slug + '.svg'" appImageFallback [alt]="'Logo of ' + chainTip.stale.extras.pool.name + ' mining pool'">
-                    {{ chainTip.stale.extras.pool.minerNames[1] }}
-                  </ng-container>
-                  <ng-template #staleBlockCentralisedPool>
-                    <img class="pool-logo" [src]="'/resources/mining-pools/' + chainTip.stale.extras.pool.slug + '.svg'" appImageFallback [alt]="'Logo of ' + chainTip.stale.extras.pool.name + ' mining pool'"> {{ chainTip.stale.extras.pool.name }}
-                  </ng-template>
-                </a>
-              </div>
-            </div>
+    <ol class="forks" *ngIf="chainTips.length">
+      <li *ngFor="let tip of chainTips; trackBy: trackByHash" class="fork">
+        <a class="parent" *ngIf="tip.stale?.previousblockhash as parentHash; else noParent" [routerLink]="[('/block/' + parentHash) | relativeUrl]">
+          <span class="cube" aria-hidden="true"><span class="face"></span></span>
+          <span class="height">{{ tip.height - 1 }}</span>
+        </a>
+        <ng-template #noParent><span class="parent"><span class="cube" aria-hidden="true"><span class="face"></span></span><span class="height">{{ tip.height - 1 }}</span></span></ng-template>
 
-            <div class="vs-label">vs</div>
+        <svg class="split" viewBox="0 0 64 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="won" d="M0,50 C34,50 30,25 64,25" />
+          <path class="lost" d="M0,50 C34,50 30,75 64,75" />
+        </svg>
 
-            <div class="block-column canonical">
-              <div class="block-label" i18n="chain-tips.winning-block"><span class="badge badge-success">Winning</span></div>
-              <div class="bitcoin-block mined-block canonical-block" [style.background]="getBlockGradient(chainTip.canonical)" [routerLink]="[('/block/' + chainTip.canonical.id) | relativeUrl]">
-                <div class="block-body">
-                  <div *ngIf="chainTip.canonical?.extras; else emptyCanonicalBlockFees" class="fees">
-                    ~<app-fee-rate [fee]="typicalFee(chainTip.canonical.extras)" unitClass="" rounding="1.0-2"></app-fee-rate>
-                  </div>
-                  <ng-template #emptyCanonicalBlockFees>
-                    <div class="fees">
-                      <app-fee-rate unitClass=""></app-fee-rate>
-                    </div>
-                  </ng-template>
-                  <div *ngIf="chainTip.canonical?.extras?.minFee != null && chainTip.canonical?.extras?.maxFee != null; else emptyCanonicalBlockFeeSpan" class="fee-span">
-                    <app-fee-rate [fee]="chainTip.canonical.extras.minFee" [showUnit]="false" unitClass=""></app-fee-rate>
-                    -
-                    <app-fee-rate [fee]="chainTip.canonical.extras.maxFee" unitClass=""></app-fee-rate>
-                  </div>
-                  <ng-template #emptyCanonicalBlockFeeSpan>
-                    <div class="fee-span">
-                      <app-fee-rate unitClass=""></app-fee-rate>
-                    </div>
-                  </ng-template>
-                  <div class="block-size" *ngIf="chainTip.canonical?.size" [innerHTML]="'&lrm;' + (chainTip.canonical.size | bytes: 2)"></div>
-                  <div class="transaction-count" *ngIf="chainTip.canonical?.tx_count">
-                    {{ chainTip.canonical.tx_count | number }} transaction<ng-container *ngIf="chainTip.canonical.tx_count !== 1">s</ng-container>
-                  </div>
-                  <div class="time-difference" *ngIf="chainTip.canonical?.timestamp">
-                    <app-time kind="since" [time]="chainTip.canonical.timestamp" [fastRender]="true" [precision]="1" minUnit="minute"></app-time>
-                  </div>
-                </div>
-              </div>
-              <div class="animated" *ngIf="chainTip.canonical?.extras?.pool != undefined">
-                <a class="badge" [class.miner-name]="chainTip.canonical.extras.pool.minerNames?.length > 1 && chainTip.canonical.extras.pool.minerNames[1] != ''" [routerLink]="[('/mining/pool/' + chainTip.canonical.extras.pool.slug) | relativeUrl]">
-                  <ng-container *ngIf="chainTip.canonical.extras.pool.minerNames?.length > 1 && chainTip.canonical.extras.pool.minerNames[1] != ''; else canonicalBlockCentralisedPool">
-                    <img [ngbTooltip]="chainTip.canonical.extras.pool.name" class="pool-logo faded" [src]="'/resources/mining-pools/' + chainTip.canonical.extras.pool.slug + '.svg'" appImageFallback [alt]="'Logo of ' + chainTip.canonical.extras.pool.name + ' mining pool'">
-                    {{ chainTip.canonical.extras.pool.minerNames[1] }}
-                  </ng-container>
-                  <ng-template #canonicalBlockCentralisedPool>
-                    <img class="pool-logo" [src]="'/resources/mining-pools/' + chainTip.canonical.extras.pool.slug + '.svg'" appImageFallback [alt]="'Logo of ' + chainTip.canonical.extras.pool.name + ' mining pool'"> {{ chainTip.canonical.extras.pool.name }}
-                  </ng-template>
-                </a>
-              </div>
-            </div>
-          </div>
+        <div class="branches">
+          <ng-container *ngTemplateOutlet="branch; context: { block: tip.canonical, won: true, tip: tip }"></ng-container>
+          <ng-container *ngTemplateOutlet="branch; context: { block: tip.stale, won: false, tip: tip }"></ng-container>
         </div>
-      </div>
+      </li>
+    </ol>
 
-      <div class="no-chain-tips" *ngIf="!chainTips?.length">
-        <p i18n="chain-tips.no-stale-blocks-yet">This node hasn't seen any stale blocks yet!</p>
-      </div>
-    </ng-container>
-  </div>
-  
+    <div class="quiet" *ngIf="!chainTips.length && !unavailable">
+      <fa-icon [icon]="['fas', 'circle-check']" [fixedWidth]="true" aria-hidden="true"></fa-icon>
+      <span i18n="chain-tips.no-stale-blocks-yet">No orphaned blocks seen yet.</span>
+    </div>
+  </ng-container>
+
+  <ng-template #loading>
+    <div class="fork skeleton" role="status">
+      <span class="visually-hidden" i18n="shared.loading">Loading…</span>
+      <span class="parent"><span class="cube"><span class="face"></span></span></span>
+      <span class="split"></span>
+      <span class="branches"><span class="branch"></span><span class="branch"></span></span>
+    </div>
+  </ng-template>
 </div>
+
+<ng-template #branch let-block="block" let-won="won" let-tip="tip">
+  <a *ngIf="block?.id" class="branch" [class.won]="won" [class.lost]="!won" [routerLink]="[('/block/' + block.id) | relativeUrl]">
+    <span class="cube">
+      <span class="face">
+        <img *ngIf="block.extras?.pool as pool" class="logo" [src]="'/resources/mining-pools/' + pool.slug + '.svg'" appImageFallback alt="" width="30" height="30">
+      </span>
+    </span>
+    <span class="who">
+      <span class="pool">{{ minerName(block) }}</span>
+      <span class="when"><app-time kind="since" [time]="block.timestamp" [precision]="1" minUnit="minute"></app-time></span>
+    </span>
+    <span class="verdict">
+      <ng-container *ngIf="won; else lostVerdict">
+        <fa-icon [icon]="['fas', 'circle-check']" aria-hidden="true"></fa-icon>
+        <span i18n="chain-tips.winning-block">Kept</span>
+      </ng-container>
+      <ng-template #lostVerdict>
+        <fa-icon [icon]="['fas', 'circle-xmark']" aria-hidden="true"></fa-icon>
+        <ng-container [ngSwitch]="tip.status">
+          <span *ngSwitchCase="'invalid'" i18n="chain-tips.invalid">Invalid</span>
+          <span *ngSwitchCase="'headers-only'" i18n="chain-tips.headers-only">Header only</span>
+          <span *ngSwitchDefault i18n="chain-tips.stale-block">Orphaned</span>
+        </ng-container>
+      </ng-template>
+    </span>
+    <span class="facts">
+      <span class="fact" *ngIf="block.tx_count"><b>{{ block.tx_count | number }}</b> <ng-container i18n="chain-tips.payments">payments</ng-container></span>
+      <span class="fact" *ngIf="block.size"><b [innerHTML]="block.size | bytes: 2"></b></span>
+      <span class="fact" *ngIf="block.extras?.reward as reward"><b>{{ reward / 100000000 | number: '1.2-2' }}</b> BTC</span>
+      <span class="fact deep" *ngIf="!won && tip.branchlen > 0"><b>{{ tip.branchlen + 1 }}</b> <ng-container i18n="chain-tips.deep">blocks lost</ng-container></span>
+    </span>
+  </a>
+</ng-template>

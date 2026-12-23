@@ -1,3 +1,10 @@
+// Inside a list card the card is already the box.
+:host-context(.tree) .rbf-timeline {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
 .rbf-timeline {
   position: relative;
   width: 100%;
@@ -101,13 +108,13 @@
     position: relative;
     .track {
       position: absolute;
-      height: 10px;
-      left: -5px;
-      right: -5px;
+      height: 6px;
+      left: -3px;
+      right: -3px;
       top: 0;
       transform: translateY(-50%);
       background: var(--primary);
-      border-radius: 5px;
+      border-radius: 3px;
 
       &.left {
         right: 50%;
@@ -148,7 +155,10 @@
         border-radius: 10%;
         cursor: pointer;
         padding: 4px;
-        background: transparent;
+        // The ring is what makes a step visible: the marker's own face is the
+        // card's colour, so with no ring the step read as a gap in the line.
+        background: var(--primary);
+        z-index: 1;
         transition: background-color 300ms, padding 300ms;
 
         // The marker is 24 pixels square because that is what reads as one
@@ -172,8 +182,9 @@
           border: 10px solid transparent;
           height: calc(1em + 28px);
           width: calc(1em + 28px);
-          margin: -10px;
-          margin-bottom: -18px;
+          // Centred on the rail in both directions. The old negative margin on
+          // every side pulled the marker up and to the left of its own step.
+          margin: 0 auto -28px;
         }
 
         .shape {
@@ -189,14 +200,21 @@
         }
       }
 
+      // The version that stands today is filled in.
+      &:last-child .shape-border .shape {
+        background: var(--primary);
+      }
+
       &.selected {
         .shape-border {
           background: var(--mainnet-alt);
+          box-shadow: 0 0 0 4px var(--u-brand-border);
         }
       }
 
       &.mined {
-        .shape-border {
+        .shape-border,
+        .shape-border .shape {
           background: var(--success);
         }
       }
@@ -231,17 +249,18 @@
 
     .connector {
       position: relative;
-      height: 10px;
+      // Same height as the rail, so a branch meets it on its centre line.
+      height: 6px;
 
       .corner, .pipe {
         position: absolute;
         left: -10px;
         width: 20px;
-        height: 108px;
+        height: 104px;
         bottom: 50%;
-        border-right: solid 10px var(--primary);
+        border-right: solid 6px var(--primary);
         &.fullrbf {
-          border-right: solid 10px var(--info);
+          border-right: solid 6px var(--info);
         }
         &.last-pipe {
           height: 150px;
@@ -250,10 +269,10 @@
       }
 
       .corner {
-        border-bottom: solid 10px var(--primary);
+        border-bottom: solid 6px var(--primary);
         border-bottom-right-radius: 10px;
         &.fullrbf {
-          border-bottom: solid 10px var(--info);
+          border-bottom: solid 6px var(--info);
         }
       }
     }
