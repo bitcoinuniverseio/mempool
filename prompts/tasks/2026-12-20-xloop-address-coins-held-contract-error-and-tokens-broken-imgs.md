@@ -2,10 +2,10 @@
 
 STATUS: pending
 OWNER: none
-UPDATED: 2026-12-21T14:30Z
+UPDATED: 2026-12-23T01:45:18Z
 DONE: /tokens is fixed on production (populated, 0 broken images, rechecked 2026-12-21 on a5d101b91). The Coins held fold no longer shows the raw contract error: it shows a status chip, progress and a plain message, with the source message under Details (mempool#229).
-NEXT: Decide whether Coins held may complete against confirmed history only when the mempool is too large or changes too fast to pin (over 50,000 transactions, changing every second). Raise electrs --utxos-limit above 500 on universe-indexers-2 in a planned window together with the 500 constant in address.component.ts.
-BLOCKER: A product decision (confirmed-only completion) and a planned electrs restart window; see the handoff below.
+NEXT: Implement confirmed-history completion with independent pending-spend checks. Test below, at and above 500 outputs. Coordinate any electrs limit change with the frontend and verify uninterrupted service.
+BLOCKER: No product decision outstanding. A live electrs limit change requires measured capacity and a tested continuity path.
 REF: Live audit 2026-12-20T18:52Z (`https://explorer.bitcoinuniverse.io/address/bc1py0vatapyef6u26zcl9rptj2hjczk6jq4dp86e9adhasge5c6an0sgn0dey`, `https://explorer.bitcoinuniverse.io/tokens`)
 
 ## Requirements
@@ -21,3 +21,11 @@ REF: Live audit 2026-12-20T18:52Z (`https://explorer.bitcoinuniverse.io/address/
 - Options: (1) let a scan complete against confirmed history and label pending coins as unverified; (2) take a snapshot from one source only. Both weaken the proof the fold promises, so this needs a product decision before code.
 - Related: electrs `--utxos-limit` is 500 on universe-indexers-2, so addresses with more coins fall back to the scan. Raise it in a planned window with the matching frontend constant.
 - Evidence and detail: handoff 28 and 29 in `explorer-bitcoinuniverse-io-product-evolution.md`.
+
+## Owner decision 2026-12-23T01:45:18Z
+
+Complete the confirmed-history scan at a pinned canonical Bitcoin block height and hash. Show its scope and time. If the block changes in a reorg, invalidate affected results and replay from the last common block. Never describe an incomplete scan as complete.
+
+Track pending receipts and spends separately. When the mempool exceeds 50,000 IDs or changes between reads, return confirmed history with pending changes explicitly unverified. Reconcile relevant outpoints and retry pending evidence independently. Do not count an unverified output as spendable or present it as proof of current ownership. Keep trading available through independent current order, wallet and outpoint evidence. A changing global mempool must never disable unrelated actions.
+
+Prove recovery against stable and changing mempools, unconfirmed double spends, partial pages, stale checkpoints, reorgs and indexer outages. Compare the confirmed set against an independent same-block reference. Demonstrate eventual convergence without duplicates. Retest the reported address and token images on the deployed revision. Record block, revision and evidence here before closure. Preserve the prior handoff as history.
