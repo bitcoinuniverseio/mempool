@@ -1,10 +1,10 @@
 # Fix Squished Hashrate & Difficulty Chart Container, Blank /pulse Page, and Stuck /protocols Skeleton on Explorer
 
-STATUS: pending
+STATUS: completed
 OWNER: none
-UPDATED: 2026-12-19T19:50:00Z
-DONE: Verified live on 2026-12-19T19:48Z across https://explorer.bitcoinuniverse.io/graphs/mining/hashrate-difficulty, https://explorer.bitcoinuniverse.io/pulse, and https://explorer.bitcoinuniverse.io/protocols.
-NEXT: Fix the ECharts container width/height initialization on `/graphs/mining/hashrate-difficulty` so the chart renders full-width instead of collapsing to ~90x90px with overlapping axis/legend text, restore `/pulse` page rendering (currently blank white/empty body below header), and resolve `/protocols` stuck skeleton loader rows + broken image (`1/4`), then verify live with `0` HTTP errors and clean layout.
+UPDATED: 2026-12-21T14:30Z
+DONE: All three pages work on production (rechecked 2026-12-21 on release a5d101b91): the hashrate and difficulty chart fills its container width, /pulse shows live checks, protocol mix, recent list and art, /protocols lists 28 protocols with no skeleton and 0 broken images.
+NEXT: none
 BLOCKER: none
 REF: Live audit 2026-12-19T19:48Z (`https://explorer.bitcoinuniverse.io/graphs/mining/hashrate-difficulty`, `https://explorer.bitcoinuniverse.io/pulse`, `https://explorer.bitcoinuniverse.io/protocols`)
 
@@ -20,3 +20,13 @@ REF: Live audit 2026-12-19T19:48Z (`https://explorer.bitcoinuniverse.io/graphs/m
   - `https://explorer.bitcoinuniverse.io/zcash` (`Zcash Synced` badge visible, dashboard content blank).
   - `https://explorer.bitcoinuniverse.io/dogecoin` (dashboard content blank).
   - `https://explorer.bitcoinuniverse.io/tx/push` (`Broadcast a transaction` page content blank).
+
+## Completion Summary (2026-12-21)
+
+- Delivered by the explorer product passes recorded in `explorer-bitcoinuniverse-io-product-evolution.md` (handoffs 21 to 29): the chart container sizing, the Pulse feed and the Protocols grid were rebuilt there; this task had not been closed.
+- Production check on 2026-12-21 (release `a5d101b91`, in-app browser):
+  - `/graphs/mining/hashrate-difficulty`: the chart renders full width with readable axes and legend.
+  - `/pulse`: populated (live checks, protocol mix, recent list, art gallery).
+  - `/protocols`: 28 protocols listed, no skeleton left, 0 broken images.
+  - `/tx/push`: renders its form.
+- Not delivered: nothing from this task. Pulse's live feed is still a text list; that is tracked as a design item in the product evolution task.
