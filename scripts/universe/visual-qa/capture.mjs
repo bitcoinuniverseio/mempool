@@ -468,6 +468,7 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
   const router = new FixtureRouter({ routeId, scenarioId, state });
   context._fixtureRouter = router;
   context._unmatchedFixtureErrors = [];
+  const down = state === 'chain-down' || (ALL_OVERRIDES[state] ?? {})['**']?.hang;
 
   await context.route('**/api/**', async (route) => {
     const req = route.request();
@@ -485,6 +486,13 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
 
     if (handled.action === 'hang') {
       return; // never fulfil: hold loading state
+    }
+
+    // The page's own fallback: it asks for the socket's first answer over HTTP
+    // when the socket is late, which a slow runner is enough to cause. It gets
+    // the same data the socket sends, and fails where the socket is down.
+    if (method === 'GET' && url.pathname.endsWith('/api/v1/init-data')) {
+      return route.fulfill(down ? { status: 503, json: { error: 'unavailable' } } : { json: socketState(state) });
     }
 
     if (handled.action === 'fulfill') {
@@ -508,8 +516,6 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
   // a screenshot with the socket cut is a screenshot of skeletons. Answer it
   // from the same fixtures instead: the client sends {action:'want'}, and one
   // push carries the whole initial state.
-  const overrides = ALL_OVERRIDES[state] ?? {};
-  const down = state === 'chain-down' || overrides['**']?.hang;
   await context.routeWebSocket('**/api/v1/ws', (ws) => {
     if (down) return; // connected but silent: the reconnecting and loading states
     const push = () => ws.send(JSON.stringify(socketState(state)));
