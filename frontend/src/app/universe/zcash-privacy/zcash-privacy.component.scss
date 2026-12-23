@@ -53,6 +53,7 @@
   &.sprout { background: var(--success); }
   &.ironwood { background: var(--u-brand-accent); }
   &.lockbox { background: var(--u-border-strong); }
+  &.fdldf { background: var(--u-chart-3); }
 }
 
 .split {
@@ -73,12 +74,12 @@
   gap: var(--u-space-3) var(--u-space-5);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 
-  li { align-items: center; display: flex; gap: var(--u-space-3); }
+  li { align-items: center; display: flex; gap: var(--u-space-2); }
   small { color: var(--u-text-secondary); display: block; font-size: var(--u-text-sm); font-weight: var(--u-weight-normal); }
 }
 
-.key { border-radius: 4px; height: 1rem; width: 1rem; }
-.pool-name { color: var(--u-text-primary); font-weight: var(--u-weight-semibold); }
+.key { border-radius: 4px; flex: none; height: 1rem; width: 1rem; }
+.pool-name { min-width: 0; overflow-wrap: anywhere; color: var(--u-text-primary); font-weight: var(--u-weight-semibold); }
 
 .pool-size {
   color: var(--u-text-primary);

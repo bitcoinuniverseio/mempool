@@ -69,7 +69,7 @@ export function validZcashSummary(value: ZcashPrivacySummary): boolean {
       || !Array.isArray(upgrade.features) || upgrade.features.some(feature => typeof feature !== 'string') || upgrade.network !== value.network || upgrade.observation !== false) return false;
   }
   for (const pool of value.pools) {
-    if (!pool || !['transparent', 'sprout', 'sapling', 'orchard', 'lockbox', 'ironwood'].includes(pool.id) || ids.has(pool.id) || !/^(0|[1-9][0-9]{0,15})$/.test(pool.balanceZat) || pool.txCount !== null) return false;
+    if (!pool || !['transparent', 'sprout', 'sapling', 'orchard', 'lockbox', 'ironwood', 'fdldf'].includes(pool.id) || ids.has(pool.id) || !/^(0|[1-9][0-9]{0,15})$/.test(pool.balanceZat) || pool.txCount !== null) return false;
     ids.add(pool.id); const amount = BigInt(pool.balanceZat); total += amount;
     if (pool.balanceZec !== `${amount / 100000000n}.${(amount % 100000000n).toString().padStart(8, '0')}` || typeof pool.shielded !== 'boolean' || pool.shielded !== ['sprout', 'sapling', 'orchard', 'ironwood'].includes(pool.id) || pool.monitored !== null && typeof pool.monitored !== 'boolean' || !/^\d{1,3}\.\d{2}$/.test(pool.percentageOfSupply)) return false;
     if (['sprout', 'sapling', 'orchard', 'ironwood'].includes(pool.id)) shielded += amount;
