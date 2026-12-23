@@ -27,6 +27,7 @@
       </dl>
     </section>
     @if (loading) { <p class="ab-note quiet" role="status">Checking for today’s numbers…</p> }
+    @else if (unread) { <div class="ab-note"><p class="quiet" role="status">From the launch record, checked {{ evidence.verifiedAt | date: 'd MMM y' }}. We can’t get today’s numbers right now.</p><button type="button" class="ab-button ab-more" (click)="load()">Try again</button></div> }
     @else if (!live) { <p class="ab-note quiet" role="status">From the launch record, checked {{ evidence.verifiedAt | date: 'd MMM y' }}. Today’s numbers are not connected yet.</p> }
     @else { <p class="ab-note quiet" role="status">Up to block {{ height(evidence.checkpoint.heightAtomic) }}.</p> }
 

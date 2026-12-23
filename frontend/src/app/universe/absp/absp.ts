@@ -67,7 +67,8 @@ export function referenceOf(input: string): Reference {
   const value = (input || '').trim().replace(/^eip155:56:/i, '');
   if (!value) { return { kind: 'empty' }; }
   if (/^0x[0-9a-f]{64}$/i.test(value)) { return { kind: 'transaction', value: value.toLowerCase() }; }
-  if (/^0x[0-9a-f]{40}$/i.test(value)) { return { kind: 'token', value }; }
+  // Letter case is a checksum, so DBTC is always asked for in its own spelling.
+  if (/^0x[0-9a-f]{40}$/i.test(value)) { return { kind: 'token', value: isDbtc(value) ? DBTC.address : value }; }
   if (/^0x/i.test(value) || !/^[\x20-\x7e]{1,64}$/.test(value)) { return { kind: 'mistyped' }; }
   const name = value.replace(/^\$/, '');
   return name.toLowerCase() === 'dbtc' ? { kind: 'token', value: DBTC.address } : { kind: 'name', value: name };
