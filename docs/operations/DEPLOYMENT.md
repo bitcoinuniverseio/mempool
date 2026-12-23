@@ -418,6 +418,13 @@ suite can see that.
 5. `universe-explorer-release cutover <sha>` runs the gates again, swaps the
    `current` symlink atomically, restarts what has to restart, and verifies.
 
+   `ELECTRUM.ADDRESS_FALLBACK_HTTP_URL` is optional and names an operated
+   loopback electrs HTTP origin. It serves only
+   `/api/v1/address/:address/last-known` and `/last-known/txs`, for when the
+   live address read is down. Each answer names the block it is complete to.
+   The live address routes never use it and keep failing, and it has no route
+   for unspent outputs.
+
    The backend and the overlay run from a path baked into their unit at exec
    time, so they always restart; they take a few seconds to listen again, and
    the gateway waits for them rather than answering 502. The gateway resolves

@@ -24,6 +24,7 @@ import { rbfRestoreState, RbfSnapshotError } from '../rbf-snapshot';
 import { calculateMempoolTxCpfp } from '../cpfp';
 import { handleError } from '../../utils/api';
 import { classifyAddressError, sendAddressError } from './address-errors';
+import { LastKnownAddressReader } from './address-last-known';
 import { addressReadAdmission } from './address-read-admission';
 import poolsUpdater from '../../tasks/pools-updater';
 import chainTips from '../chain-tips';
@@ -37,6 +38,21 @@ const ADDRESS_REGEX = /^[a-z0-9]{2,120}$/i;
 const SCRIPT_HASH_REGEX = /^[a-f0-9]{64}$/i;
 
 /** Cancel optional native address reads on disconnect; completed responses are harmless. */
+let lastKnownReader: LastKnownAddressReader | null | undefined;
+/** Built on first use. A mistake in this optional setting must not stop the backend. */
+function lastKnownAddressReader(): LastKnownAddressReader | null {
+  if (lastKnownReader === undefined) {
+    lastKnownReader = null;
+    try {
+      const url = config.ELECTRUM.ADDRESS_FALLBACK_HTTP_URL;
+      if (url) { lastKnownReader = new LastKnownAddressReader(url, config.MEMPOOL.NETWORK, () => blocks.getBlocks()); }
+    } catch (e) {
+      logger.err('Last known address reads are off: ' + (e instanceof Error ? e.message : e));
+    }
+  }
+  return lastKnownReader;
+}
+
 function addressRequestSignal(req: Request, res: Response): { signal: AbortSignal; release: () => void } {
   const controller = new AbortController();
   const abort = (): void => controller.abort();
@@ -141,6 +157,8 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/last-known', this.getLastKnownAddress)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/last-known/txs', this.getLastKnownAddress)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/utxo', this.getScriptHashUtxo)
@@ -819,6 +837,35 @@ class BitcoinRoutes {
       res.json(addressData);
     } catch (e) {
       sendAddressError(req, res, classifyAddressError(e));
+    }
+  }
+
+  /** Labelled fallback only. The live routes never answer with it, because their readers take an answer as current. */
+  private async getLastKnownAddress(req: Request, res: Response): Promise<void> {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!ADDRESS_REGEX.test(req.params.address)) {
+      sendAddressError(req, res, 'invalid-address');
+      return;
+    }
+    const reader = lastKnownAddressReader();
+    if (!reader) {
+      sendAddressError(req, res, 'address-backend-unavailable', 'No last known address source is configured.');
+      return;
+    }
+    const request = addressRequestSignal(req, res);
+    try {
+      const cursor = typeof req.query.after_txid === 'string' ? req.query.after_txid : '';
+      res.json(await addressReadAdmission.run<object>(() => req.path.endsWith('/txs')
+        ? reader.history(req.params.address, cursor, request.signal)
+        : reader.summary(req.params.address, request.signal)));
+    } catch (e) {
+      if ((e as { code?: string } | null)?.code === 'EADDRESSCURSOR') {
+        handleError(req, res, 404, 'Transaction not found in this address history');
+      } else {
+        sendAddressError(req, res, classifyAddressError(e));
+      }
+    } finally {
+      request.release();
     }
   }
 
