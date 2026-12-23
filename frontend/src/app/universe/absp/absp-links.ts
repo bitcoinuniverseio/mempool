@@ -12,4 +12,10 @@ export const ABSP_LINKS: Route[] = [
   { path: 'absp/contract/:reference', redirectTo: 'protocols/absp/:reference' },
   { path: 'absp/:reference', redirectTo: 'protocols/absp/:reference' },
   { matcher: evm('tx', /^0x[0-9a-f]{64}$/i), redirectTo: 'protocols/absp/tx/:value' },
+  { matcher: evm('receipt', /^0x[0-9a-f]{64}$/i), redirectTo: 'protocols/absp/tx/:value' },
+  // The market's own addresses for the same pages.
+  { path: 'explorer/absp', pathMatch: 'full', redirectTo: 'protocols/absp' },
+  { path: 'explorer/absp/tx/:hash', redirectTo: 'protocols/absp/tx/:hash' },
+  { path: 'explorer/absp/contract/:reference', redirectTo: 'protocols/absp/:reference' },
+  { path: 'explorer/absp/:reference', redirectTo: 'protocols/absp/:reference' },
 ];
