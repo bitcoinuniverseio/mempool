@@ -8,7 +8,7 @@ import { atomicToDisplay } from '../portfolio/shared/exact';
 import { BlockFrame, BlockRun, framesOf, runsOf } from './mining-template-frames';
 import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeight, validTemplateContext } from './mining-template-observation';
 
-const OVERVIEW_WAIT_MS = 45_000;
+const OVERVIEW_WAIT_MS = 60_000;
 
 @Component({
   selector: 'app-mining-templates',
