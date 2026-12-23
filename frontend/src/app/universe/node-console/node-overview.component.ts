@@ -5,7 +5,10 @@ import { Subscription, timer } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
-import { NodeOverview } from './node-console.types';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { faBolt, faCircleCheck, faDatabase, faHourglassHalf, faNetworkWired, faQuestionCircle } from '@fortawesome/free-solid-svg-icons';
+import { MempoolSection, NodeOverview } from './node-console.types';
+import { grouped, software, Spoke, spokes } from './node-picture';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 import {
@@ -18,7 +21,6 @@ import {
   peerBalance,
   percent,
   policyLines,
-  round,
   sectionsAnswered,
 } from './node-view';
 
@@ -40,9 +42,9 @@ const REFRESH_MS = 15_000;
 @Component({
   selector: 'app-node-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, FontAwesomeModule],
   templateUrl: './node-overview.component.html',
-  styleUrls: ['./node-console.component.scss'],
+  styleUrls: ['./node-picture.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NodeOverviewComponent implements OnInit, OnDestroy {
@@ -50,6 +52,8 @@ export class NodeOverviewComponent implements OnInit, OnDestroy {
   health: HealthLine | null = null;
   policy: string[] = [];
   balance: PeerBalance | null = null;
+  ring: Spoke[] = [];
+  readonly icons = { ask: faQuestionCircle, good: faCircleCheck, wait: faHourglassHalf, waiting: faHourglassHalf, links: faNetworkWired, fee: faBolt, disk: faDatabase };
   fullness: number | null = null;
   answered = { ready: 0, total: 0 };
   error: string | null = null;
@@ -64,7 +68,14 @@ export class NodeOverviewComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.seo.setTitle($localize`:@@node.overview.title:This node`);
+    this.seo.setTitle($localize`:@@node.overview.title2:Our Bitcoin node`);
+    this.start();
+  }
+
+  /** Starts asking, and starts again after a failure ended the last run. */
+  start(): void {
+    this.subscription?.unsubscribe();
+    this.loading = true;
     this.subscription = timer(0, REFRESH_MS)
       .pipe(switchMap(() => this.api.getNodeOverview$()))
       .subscribe({
@@ -75,6 +86,8 @@ export class NodeOverviewComponent implements OnInit, OnDestroy {
           this.balance = peerBalance(overview.peers);
           this.fullness = mempoolFullness(overview.mempool);
           this.answered = sectionsAnswered(overview);
+          const net = overview.network.data;
+          this.ring = net ? spokes(net.connectionsOut, net.connectionsIn) : [];
           this.error = null;
           this.loading = false;
           this.cd.markForCheck();
@@ -105,8 +118,39 @@ export class NodeOverviewComponent implements OnInit, OnDestroy {
     return percent(value);
   }
 
-  rate(value: number): string {
-    return round(value);
+  /** The verdict in as few words as will say it. */
+  get verdict(): string {
+    switch (this.health?.health) {
+      case 'ready': return $localize`:@@node.verdict.ready:Up to date`;
+      case 'catching-up': return $localize`:@@node.verdict.behind:Catching up`;
+      case 'degraded': return $localize`:@@node.verdict.checking:Still checking blocks`;
+      default: return $localize`:@@node.verdict.silent:Not answering right now`;
+    }
+  }
+
+  get tone(): string {
+    const health = this.health?.health;
+    return health === 'ready' ? 'np-tone-ready' : health === 'unavailable' || !health ? 'np-tone-silent' : 'np-tone-behind';
+  }
+
+  get netLabel(): string {
+    const net = this.overview?.network.data;
+    return net
+      ? $localize`:@@node.net.label:Connected to ${grouped(net.connections)}:COUNT: other Bitcoin nodes`
+      : $localize`:@@node.net.unknown:Connections are not available right now`;
+  }
+
+  get fullLabel(): string {
+    return $localize`:@@node.pool.full:${Math.floor((this.fullness ?? 0) * 100)}:PERCENT:% of its space used`;
+  }
+
+  /** The floor in force now: it rises above the node's own setting when space runs out. */
+  floor(pool: MempoolSection): number {
+    return Math.max(pool.minRelayFeeSatPerVb, pool.mempoolMinFeeSatPerVb);
+  }
+
+  named(subversion: string): string {
+    return software(subversion);
   }
 
   trackByIndex(index: number): number {
