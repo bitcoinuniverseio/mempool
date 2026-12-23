@@ -13,7 +13,8 @@
     </div>
   </header>
 
-  <p class="error" role="alert" *ngIf="error">{{ error }}</p>
+  <!-- The page asks again every 15 seconds, so this is a wait and not an end. -->
+  <p class="error" role="alert" *ngIf="error" i18n="mempool.diagram.still-trying">This is taking a while. Still trying…</p>
 
   <div class="chart loading" role="status" *ngIf="loading && !response">
     <span class="sr-only" i18n="mempool.diagram.loading">Loading…</span>
