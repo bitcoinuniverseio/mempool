@@ -753,6 +753,7 @@ async function run() {
           page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
           const label = `${route.id}__${state}__${theme}__${viewport.id}`;
+          const startedAt = Date.now();
           try {
             await page.goto(BASE + route.path, { waitUntil: 'domcontentloaded', timeout: 45_000 });
             await page.waitForTimeout(state === 'loading' ? 1_200 : 2_600);
@@ -933,6 +934,9 @@ async function run() {
             });
           } finally {
             await page.close().catch(() => undefined);
+            // One line a page, so a run that is cut off shows whether it was
+            // slow or stuck, and where.
+            console.log(`${new Date().toISOString().slice(11, 19)} ${label} ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);
           }
         }
         await context.close().catch(() => undefined);
