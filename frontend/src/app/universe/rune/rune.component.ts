@@ -21,7 +21,7 @@ import { assetRouteContext$, assetRouteState$ } from '@app/universe/asset-route-
 import { formatAtomicAmount, shortenIdentifier } from '@app/universe/universe-evidence';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { HubArtComponent } from '@app/universe/hub/hub-art.component';
-import { HubToken, UniverseHubService, formatBtc, formatCount, formatSats, inscriptionArt } from '@app/universe/hub/universe-hub.service';
+import { HubToken, UniverseHubService, formatBtc, formatCount, formatSats, etchingArt, inscriptionArt } from '@app/universe/hub/universe-hub.service';
 
 /** A rune name without its spacers, the way the index names it. */
 const plainName = (name: string): string => (name || '').replace(/[•.\s]/g, '').toUpperCase();
@@ -57,7 +57,6 @@ export class RuneComponent implements OnInit, OnDestroy {
   readonly formatSats = formatSats;
   readonly formatBtc = formatBtc;
   readonly formatCount = formatCount;
-  readonly inscriptionArt = inscriptionArt;
 
   private visitSubscription?: Subscription;
   private readonly retrySubject = new Subject<void>();
@@ -151,11 +150,10 @@ export class RuneComponent implements OnInit, OnDestroy {
     }, () => {});
   }
 
-  /** The rune's picture: its parent inscription, else the etching's first inscription. */
+  /** The rune's picture, read from its etching unless the index names another parent. */
   art(rune: OrdRuneView): string | null {
-    if (rune.parentInscriptionId) { return inscriptionArt(rune.parentInscriptionId); }
-    const txid = rune.etchingTxid?.trim();
-    return txid && /^[0-9a-f]{64}$/.test(txid) && !this.isGenesisTxid(txid) ? inscriptionArt(txid + 'i0') : null;
+    const parent = rune.parentInscriptionId;
+    return parent && parent !== `${rune.etchingTxid}i0` ? inscriptionArt(parent) : etchingArt(rune.etchingTxid);
   }
 
   /** The name split at its spacers, so the heading can wrap between words. */

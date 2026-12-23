@@ -115,6 +115,16 @@ export function inscriptionArt(inscriptionId: string): string {
   return `${HUB}/ordinals/content/${inscriptionId}`;
 }
 
+/**
+ * A rune's picture, read from its etching by our own node: the transaction's
+ * first inscription when that is an image. The market list names only the
+ * etching, and not every etching has a picture, so the server decides.
+ */
+export function etchingArt(etchingTxid: string | null | undefined): string | null {
+  const txid = etchingTxid?.trim() || '';
+  return /^[0-9a-f]{64}$/.test(txid) && !/^0+$/.test(txid) ? `/api/v1/art/etching/${txid}` : null;
+}
+
 /** Fewer pieces than this and a collection's floor says little about it. */
 const SMALL_COLLECTION = 100;
 
@@ -302,7 +312,7 @@ export class UniverseHubService {
         id: String(row.runeId),
         name: String(row.name || row.ticker),
         symbol: row.symbol || null,
-        image: row.etchingTxid && /^[0-9a-f]{64}$/.test(row.etchingTxid) && !/^0+$/.test(row.etchingTxid) ? inscriptionArt(row.etchingTxid + 'i0') : null,
+        image: etchingArt(row.etchingTxid),
         price: num(row.floorSats),
         volume: num(row.volumeSats),
         holders: num(row.holders),

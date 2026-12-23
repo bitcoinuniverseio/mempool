@@ -5,6 +5,7 @@ import {
   parseBlock, parseTransaction, inscriptionsOf, reservedRuneName, runestoneOf, runeName, summarize, contentOf, transactionSummary, textProtocolOf,
 } from './onchain-art.mjs';
 import { artRouteFor, createArtService, loadHidden, loadSnapshot, mergeRecent, withoutHidden } from './art-service.mjs';
+import { createMediaCache } from './media-cache.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -191,6 +192,8 @@ test('art routes accept only well formed paths', () => {
   assert.deepEqual(artRouteFor(`/api/v1/art/tx/${h}`), { kind: 'tx', txid: h });
   assert.deepEqual(artRouteFor(`/api/v1/art/content/${h}i12`), { kind: 'content', txid: h, index: 12 });
   assert.equal(artRouteFor(`/api/v1/art/content/${h}`), null);
+  assert.deepEqual(artRouteFor(`/api/v1/art/etching/${h}`), { kind: 'etching', txid: h, index: 0 });
+  assert.equal(artRouteFor(`/api/v1/art/etching/${h}i0`), null);
   assert.equal(artRouteFor('/api/v1/art/block/xyz'), null);
   assert.equal(artRouteFor('/api/v1/artwork'), null);
 });
@@ -381,3 +384,97 @@ test('hidden art is dropped from lists and its bytes are refused, by id or by co
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+/** A node that knows the given transactions, and counts how often each is read. */
+function etchingNode(txs) {
+  const byId = new Map(txs.map((raw) => [parseTransaction(raw).txid, raw]));
+  const node = { reads: new Map(), up: true };
+  node.fetchImpl = async (url) => {
+    const [, txid] = /^\/api\/v1\/tx\/([0-9a-f]{64})\/hex$/.exec(url.pathname) || [];
+    node.reads.set(txid, (node.reads.get(txid) || 0) + 1);
+    if (!node.up) return new Response('busy', { status: 503 });
+    const raw = byId.get(txid);
+    return raw ? new Response(raw.toString('hex')) : new Response('nope', { status: 404 });
+  };
+  node.ask = async (service, txid) => {
+    const response = fakeResponse();
+    await service.serve({ method: 'GET', url: `/api/v1/art/etching/${txid}?w=480` }, response, { kind: 'etching', txid, index: 0 });
+    return response;
+  };
+  return node;
+}
+
+for (const cached of [false, true]) {
+  const label = cached ? ' with the artwork cache' : '';
+  const serviceFor = (node, hiddenFile = null) => createArtService({
+    backend: new URL('http://backend.invalid'), fetchImpl: node.fetchImpl, hiddenFile, media: cached ? createMediaCache({}) : null,
+  });
+
+  test(`a rune's picture is its etching's first inscription${label}`, async () => {
+    const raw = reveal({ type: 'image/png', body: PNG });
+    const node = etchingNode([raw]);
+    const found = await node.ask(serviceFor(node), parseTransaction(raw).txid);
+    assert.equal(found.status, 200);
+    assert.equal(found.headers['content-type'], 'image/png');
+    assert.match(found.headers['content-security-policy'], /sandbox/);
+    assert.deepEqual(found.body, PNG);
+  });
+
+  test(`an etching without a picture is a lasting miss, read once${label}`, async () => {
+    // PUPS•WORLD•PEACE inscribed nothing; other etchings inscribed text or a page.
+    const bare = tx({ outputs: [runestone([[2, 1]])] });
+    const text = reveal({ type: 'text/plain;charset=utf-8', body: Buffer.from('gm') });
+    const page = reveal({ type: 'text/html', body: Buffer.from('<p>gm</p>') });
+    const node = etchingNode([bare, text, page]);
+    const service = serviceFor(node);
+    for (const raw of [bare, text, page]) {
+      const { txid } = parseTransaction(raw);
+      for (let i = 0; i < 2; i += 1) {
+        const miss = await node.ask(service, txid);
+        assert.equal(miss.status, 404);
+        assert.equal(JSON.parse(miss.body).error, 'no-artwork');
+        assert.equal(miss.headers['cache-control'], 'public, max-age=86400');
+      }
+      assert.equal(node.reads.get(txid), 1);
+    }
+  });
+
+  test(`a failed or unknown read is never remembered as a rune without a picture${label}`, async () => {
+    const raw = reveal({ type: 'image/png', body: PNG });
+    const { txid } = parseTransaction(raw);
+    const node = etchingNode([raw]);
+    node.up = false;
+    const down = await node.ask(serviceFor(node), txid);
+    assert.equal(down.status, 502);
+    assert.equal(down.headers['cache-control'], 'no-store');
+    node.up = true;
+    const service = serviceFor(node);
+    assert.equal((await node.ask(service, txid)).status, 200);
+
+    const unknown = await node.ask(service, 'ab'.repeat(32));
+    assert.equal(unknown.status, 404);
+    assert.equal(JSON.parse(unknown.body).error, 'not-found');
+    assert.equal(unknown.headers['cache-control'], 'no-store');
+
+    // A delegate that cannot be read may be readable later.
+    const delegated = reveal({ type: 'image/png', body: PNG, delegate: true });
+    const pending = etchingNode([delegated]);
+    const later = await pending.ask(serviceFor(pending), parseTransaction(delegated).txid);
+    assert.equal(JSON.parse(later.body).error, 'not-found');
+    assert.equal(later.headers['cache-control'], 'no-store');
+  });
+
+  test(`hidden art stays hidden as a rune's picture${label}`, async () => {
+    const raw = reveal({ type: 'image/png', body: PNG });
+    const { txid } = parseTransaction(raw);
+    const dir = mkdtempSync(join(tmpdir(), 'etching-hidden-'));
+    try {
+      const hiddenFile = join(dir, 'hidden.txt');
+      writeFileSync(hiddenFile, `${txid}i0\n`);
+      const node = etchingNode([raw]);
+      assert.equal((await node.ask(serviceFor(node, hiddenFile), txid)).status, 451);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}

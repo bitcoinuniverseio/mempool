@@ -6,6 +6,7 @@
  *   GET /api/v1/art/block/<hash>       one block's art and activity
  *   GET /api/v1/art/tx/<txid>          one transaction's inscriptions and runestone
  *   GET /api/v1/art/content/<txid>i<n> the inscription's content bytes
+ *   GET /api/v1/art/etching/<txid>     a rune's picture: its etching's first inscription, if that is an image
  *
  * Summaries of confirmed blocks never change, so they are kept by hash. The
  * recent list is rebuilt when the tip moves and read ahead so no visitor waits.
@@ -18,12 +19,13 @@ import { readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { requestedWidth } from './media-cache.mjs';
 import { contentOf, parseBlock, parseTransaction, reservedRuneName, runestoneOf, summarize, transactionSummary } from './onchain-art.mjs';
 
-const ART_PATH = /^\/api\/v1\/art\/(recent|block\/([0-9a-f]{64})|tx\/([0-9a-f]{64})|content\/([0-9a-f]{64})i(\d{1,5}))$/;
+const ART_PATH = /^\/api\/v1\/art\/(recent|block\/([0-9a-f]{64})|tx\/([0-9a-f]{64})|content\/([0-9a-f]{64})i(\d{1,5})|etching\/([0-9a-f]{64}))$/;
 const RECENT_BLOCKS = 24;
 const BLOCK_CACHE_MAX = 256;
 const CONTENT_BYTES_MAX = 48 * 1024 * 1024;
 const TIMEOUT_MS = 20_000;
 const RUNE_NAMES_MAX = 4096;
+const NO_ART_MAX = 4096;
 const RUNE_ID = /^(\d{1,7}):(\d{1,6})$/;
 // The first rune, set by the protocol itself rather than by an etching.
 const FIXED_RUNES = { '1:0': { name: 'UNCOMMON•GOODS', symbol: '⧉' } };
@@ -34,6 +36,7 @@ export function artRouteFor(pathname) {
   if (match[1] === 'recent') return { kind: 'recent' };
   if (match[2]) return { kind: 'block', hash: match[2] };
   if (match[3]) return { kind: 'tx', txid: match[3] };
+  if (match[6]) return { kind: 'etching', txid: match[6], index: 0 };
   return { kind: 'content', txid: match[4], index: Number(match[5]) };
 }
 
@@ -110,6 +113,8 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
   if (recent) recent.at = 0;
   let recentInflight = null;
   const runeNames = new Map();
+  // Etchings read from our node that carry no picture. A transaction never changes, so neither does this.
+  const noArt = new Set();
 
   async function read(path, as = 'json') {
     const response = await fetchImpl(new URL(path, backend), { signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -288,17 +293,15 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
     if (hit) return hit;
     const hex = await read(`/api/v1/tx/${txid}/hex`, 'text');
     let found = contentOf(parseTransaction(Buffer.from(hex, 'hex')), index);
+    // The transaction itself says so; a delegate that could not be read proves nothing.
+    const uninscribed = !found;
     if (found?.delegate && depth < 1) {
       const [, delegateTx, delegateIndex] = /^([0-9a-f]{64})i(\d+)$/.exec(found.delegate) || [];
       found = delegateTx ? await inscriptionContent(delegateTx, Number(delegateIndex), depth + 1).catch(() => null) : null;
     } else if (found?.delegate) {
       found = null;
     }
-    if (!found) {
-      const error = new Error('not-found');
-      error.status = 404;
-      throw error;
-    }
+    if (!found) throw Object.assign(new Error('not-found'), { status: 404, uninscribed });
     content.set(key, found);
     contentBytes += found.body.length;
     while (contentBytes > CONTENT_BYTES_MAX && content.size > 1) {
@@ -331,14 +334,35 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
     return full || media.get(key, load, { width, background });
   }
 
+  /**
+   * A rune's picture. Only an image counts: many etchings inscribe text or a
+   * page, and some inscribe nothing. Both are a lasting answer, unlike a failed
+   * read, which is thrown as it is so it can be tried again.
+   */
+  async function etchingImage(txid, width = null, background = false) {
+    const none = () => Object.assign(new Error('no-artwork'), { status: 404, lasting: true });
+    if (noArt.has(txid)) throw none();
+    const remember = () => {
+      noArt.add(txid);
+      if (noArt.size > NO_ART_MAX) noArt.delete(noArt.values().next().value);
+      return none();
+    };
+    const found = await visibleContent(`${txid}i0`, {
+      width,
+      background,
+      load: () => inscriptionContent(txid, 0).catch((error) => { throw error.uninscribed ? remember() : error; }),
+    });
+    if (!/^image\//i.test(found.type)) throw remember();
+    return found;
+  }
+
   async function serve(request, response, route) {
     try {
-      if (route.kind === 'content') {
-        const id = `${route.txid}i${route.index}`;
-        const found = await visibleContent(id, {
-          width: requestedWidth(request.url),
-          load: () => inscriptionContent(route.txid, route.index),
-        });
+      if (route.kind === 'content' || route.kind === 'etching') {
+        const width = requestedWidth(request.url);
+        const found = route.kind === 'etching'
+          ? await etchingImage(route.txid, width)
+          : await visibleContent(`${route.txid}i${route.index}`, { width, load: () => inscriptionContent(route.txid, route.index) });
         if (response.headersSent || response.destroyed) return;
         response.writeHead(200, {
           'content-type': found.type,
@@ -370,8 +394,11 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
     } catch (error) {
       if (response.headersSent || response.destroyed) return;
       const status = error?.status === 404 || error?.status === 451 ? error.status : 502;
-      response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      response.end(JSON.stringify({ error: status === 404 ? 'not-found' : status === 451 ? 'hidden' : 'upstream-unavailable' }));
+      response.writeHead(status, {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': error?.lasting ? 'public, max-age=86400' : 'no-store',
+      });
+      response.end(JSON.stringify({ error: error?.lasting ? 'no-artwork' : status === 404 ? 'not-found' : status === 451 ? 'hidden' : 'upstream-unavailable' }));
     }
   }
 
@@ -396,7 +423,7 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
     return () => clearInterval(timer);
   }
 
-  return { serve, warm, visibleContent, blockSummary, recentSummary, txSummary, inscriptionContent, runeInfo };
+  return { serve, warm, visibleContent, etchingImage, blockSummary, recentSummary, txSummary, inscriptionContent, runeInfo };
 }
 
 /** One answer for the last blocks: newest art first, activity totals, top tokens and new runes. */
