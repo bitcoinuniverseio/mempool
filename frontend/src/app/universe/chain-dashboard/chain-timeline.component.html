@@ -83,7 +83,8 @@
   <p class="timeline-note" *ngIf="strip.partial" i18n="universe.timeline.partial">Upcoming blocks may be incomplete.</p>
 </div>
 
-<div class="timeline-shell loading" *ngIf="!reading && loading" aria-hidden="true">
+<!-- Empty cubes, cut off at the edge: there is nothing in them to scroll to. -->
+<div class="timeline-shell loading" *ngIf="!reading && loading" aria-hidden="true" data-clip-ok>
   <div class="timeline-row">
     <div class="candidate-cube" *ngFor="let s of [0, 1, 2, 3, 4, 5]">
       <div class="cube-block skeleton"></div>
