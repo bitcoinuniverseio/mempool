@@ -114,7 +114,7 @@ describe('the source check', () => {
 describe('the connections address reads use', () => {
   const probe: HistoryProbe = { ...point(100), txid: id('paid'), address: 'bc1qexample', scriptPubKey: '0014' + 'ab'.repeat(20) };
   const signal = new AbortController().signal;
-  const confirmed = { txid: probe.txid, status: { confirmed: true, block_height: 100, block_hash: probe.blockHash } };
+  const confirmed = { txid: probe.txid, value: 800, height: 100, time: 1, tx_position: 4 };
   const previous = config.ELECTRUM.ADDRESS_HTTP_URL;
   afterEach(() => { if (previous === undefined) { delete config.ELECTRUM.ADDRESS_HTTP_URL; } else { config.ELECTRUM.ADDRESS_HTTP_URL = previous; } });
 
@@ -130,7 +130,7 @@ describe('the connections address reads use', () => {
     }
     try {
       const answer = await new BitcoindElectrsApi({}).$hasIndexedHistory(probe, signal);
-      if (server) { expect(path).toBe('/address/bc1qexample/txs/chain?max_txs=25'); }
+      if (server) { expect(path).toBe('/address/bc1qexample/txs/summary?max_txs=50'); }
       return answer;
     } finally { server?.closeAllConnections(); server?.close(); }
   }
@@ -146,8 +146,8 @@ describe('the connections address reads use', () => {
     expect(await has(row, [confirmed])).toBe(true);
     expect(await has(row, [])).toBe(false);
     expect(await has([], [confirmed])).toBe(false);
-    expect(await has(row, [{ ...confirmed, status: { confirmed: false } }])).toBe(false);
-    expect(await has(row, [{ ...confirmed, status: { ...confirmed.status, block_hash: 'f'.repeat(64) } }])).toBe(false);
+    expect(await has(row, [{ ...confirmed, height: 99 }])).toBe(false);
+    await expect(has(row, [{ ...confirmed, value: '800' }])).rejects.toThrow('disagreement');
   });
   it('cannot say when the index does not answer with a list', async () => {
     await expect(has(null)).rejects.toThrow('Invalid indexed address history');

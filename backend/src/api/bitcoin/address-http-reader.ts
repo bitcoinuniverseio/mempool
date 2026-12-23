@@ -2,7 +2,7 @@ import axios from 'axios';
 import http from 'http';
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
 import { HistoryProbe } from './address-history-proof';
-import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
+import { addressHistoryProblems, addressSummaryProblems, transactionSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
 import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, AddressReadTrace, addressReadFailure } from './address-read-diagnostic';
 
@@ -123,12 +123,15 @@ export class AddressHttpReader {
     }, signal, trace);
   }
 
-  /** Confirmed rows only, so a transaction the index still holds as unconfirmed never counts. @asyncUnsafe */
+  /**
+   * Compact rows hold confirmed transactions only, and never need the node: an
+   * electrs in light mode asks it for every whole transaction. The caller has
+   * already tied the block at this height to its hash. @asyncUnsafe
+   */
   async hasConfirmed(probe: HistoryProbe, signal: AbortSignal): Promise<boolean> {
-    const rows = await this.read('/address/' + encodeURIComponent(probe.address) + '/txs/chain?max_txs=25', signal);
-    if (!Array.isArray(rows)) {throw mismatch();}
-    return rows.some(row => row?.txid === probe.txid && row.status?.confirmed === true
-      && row.status.block_height === probe.height && row.status.block_hash === probe.blockHash);
+    const rows = await this.read('/address/' + encodeURIComponent(probe.address) + '/txs/summary?max_txs=50', signal);
+    if (transactionSummaryProblems(rows).length) {throw mismatch();}
+    return (rows as { txid: string; height: number }[]).some(row => row.txid === probe.txid && row.height === probe.height);
   }
 
   history(address: string, cursor: string, signal?: AbortSignal, validate?: (signal: AbortSignal) => Promise<void>): Promise<IEsploraApi.Transaction[]> {
