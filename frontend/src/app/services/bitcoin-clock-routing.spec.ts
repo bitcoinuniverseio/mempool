@@ -51,10 +51,11 @@ describe('actual Bitcoin network Clock route configuration', () => {
     expect(mined).toBe(`/${network}/clock/mined/0`);
     expect(matchClock(mined)).toMatchObject({ mode: 'mined', index: '0' });
   });
+  // Compiles everything on first use: over 3.3 s on the shared CI runner against the 5 s default.
   it('loads the Clock only when its page opens', async () => {
     const { ClockModule } = await import('@components/clock/clock.module');
     expect(await matchClock('/signet/clock/mempool/0').route.loadChildren()).toBe(ClockModule);
-  });
+  }, 30_000);
   it('only redirects a bare Clock link, never a complete one', () => {
     const redirects = appRoutes.filter(route => route.path?.startsWith('clock') && route.redirectTo);
     expect(redirects.map(route => route.pathMatch)).toEqual(['full', 'full']);
