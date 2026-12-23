@@ -1,3 +1,4 @@
+import { readFileSync as readRouteWorkflow } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { summarise, captureGateFailed } from './capture.mjs';
@@ -38,4 +39,15 @@ test('existing unfinished, contrast and unmatched-fixture gates remain blocking'
   ]) {
     assert.equal(captureGateFailed(summarise({ browser: 'chromium', screenshots: [], findings: [row] })), true);
   }
+});
+
+test('the route pass keeps every slice, one at a time, and the required check needs them all', () => {
+  const workflow = readRouteWorkflow(new URL('../../../.github/workflows/universe-ci.yml', import.meta.url), 'utf8');
+  const job = (id) => workflow.split(new RegExp(`^  ${id}:$`, 'm'))[1].split(/^  [a-z-]+:$/m)[0];
+  const routes = job('routes'), verdict = job('frontend');
+  assert.match(routes, /slice: \[1, 2, 3\]/);
+  assert.match(routes, /--viewports=375,1440\s+--shard=\$\{\{ matrix\.slice \}\}\/3/);
+  assert.match(routes, /max-parallel: 1/);
+  assert.match(verdict, /name: Frontend build\n\s+needs: \[frontend-build, routes\]\n\s+if: always\(\)/);
+  assert.match(verdict, /test "\$BUILD" = success && test "\$ROUTES" = success/);
 });
