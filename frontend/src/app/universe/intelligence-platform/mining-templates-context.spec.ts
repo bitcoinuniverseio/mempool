@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ReplaySubject, Subject } from 'rxjs';
+import { ReplaySubject, Subject, of } from 'rxjs';
 import { MiningTemplatesComponent } from './mining-templates.component';
 
 function fixture() {
@@ -103,6 +103,33 @@ describe('Mining templates observed identity and weight boundaries', () => {
     const { page, overview, diff } = setup(); const value = fixture(); const txids = Array.from({ length: 5000 }, (_,i) => i.toString(16).padStart(64,'0'));
     for (const t of value.latest_templates) { Object.assign(t, { tx_count: 5001, txids: [...txids], txids_returned_count: 5000, txids_truncated: true }); }
     overview.next(value); selected(page); page.compareActiveTemplates(); diff.next({ ...delta(), added_to_b: ['f'.repeat(64)], removed_from_b: ['e'.repeat(64)] }); expect(page.activeDiff).not.toBeNull(); expect(page.diffMembershipPartial).toBe(true); page.ngOnDestroy();
+  });
+
+  /** Two templates whose lists the overview left out, and the whole templates behind them. */
+  function light() {
+    const value: any = fixture(); const id = (n: number): string => n.toString(16).padStart(64, '0');
+    const lists = [[id(1), id(2)], [id(2), id(3)]];
+    const whole = value.latest_templates.map((t: any, i: number) => ({ ...t, tx_count: 2, txids: lists[i], txids_returned_count: undefined, txids_truncated: undefined }));
+    for (const t of value.latest_templates) { Object.assign(t, { tx_count: 2, txids: [], txids_returned_count: 0, txids_truncated: true }); }
+    return { value, whole, difference: { ...delta(), similarity_score: 0.5, added_to_b: [id(3)], removed_from_b: [id(1)] } };
+  }
+  it('draws an overview without lists, and checks a comparison against the whole templates', () => {
+    const { page, overview, diff, api } = setup(); const { value, whole, difference } = light();
+    api.getTemplate$ = vi.fn((id: string) => of(whole.find((t: any) => t.template_id === id)));
+    overview.next(value); expect(page.overview).not.toBeNull(); expect(page.frames).toHaveLength(2); expect(api.getTemplate$).not.toHaveBeenCalled();
+    selected(page); page.compareActiveTemplates(); diff.next(difference);
+    expect(page.activeDiff).not.toBeNull(); expect(page.diffMembershipPartial).toBe(false); expect(api.getTemplate$).toHaveBeenCalledTimes(2);
+    page.compareActiveTemplates(); diff.next({ ...difference, added_to_b: [] }); expect(page.activeDiff).toBeNull(); expect(page.diffError).toMatch(/Not available/); page.ngOnDestroy();
+  });
+  it('refuses a whole template that is not the one listed', () => {
+    const { page, overview, diff, api } = setup(); const { value, whole, difference } = light();
+    api.getTemplate$ = vi.fn((id: string) => of({ ...whole.find((t: any) => t.template_id === id), fingerprint_hash: 'e'.repeat(64) }));
+    overview.next(value); selected(page); page.compareActiveTemplates(); diff.next(difference);
+    expect(page.activeDiff).toBeNull(); expect(page.loadingDiff).toBe(false); expect(page.diffError).toMatch(/Not available/); page.ngOnDestroy();
+  });
+  it('rejects an empty list that does not say it was left out', () => {
+    const { page, overview } = setup(); const { value } = light(); value.latest_templates[0].txids_truncated = undefined; value.latest_templates[0].txids_returned_count = undefined;
+    overview.next(value); expect(page.overview).toBeNull(); page.ngOnDestroy();
   });
 
 });

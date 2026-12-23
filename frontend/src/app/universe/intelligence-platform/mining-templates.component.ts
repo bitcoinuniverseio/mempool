@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subscription, timeout } from 'rxjs';
+import { Observable, Subscription, combineLatest, map, of, take, timeout } from 'rxjs';
 import { IntelligenceApiService } from './intelligence-api.service';
 import { StateService } from '@app/services/state.service';
 import { atomicToDisplay } from '../portfolio/shared/exact';
@@ -9,6 +9,7 @@ import { BlockFrame, BlockRun, framesOf, runsOf } from './mining-template-frames
 import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeight, validTemplateContext } from './mining-template-observation';
 
 const OVERVIEW_WAIT_MS = 60_000;
+const COMPARE_WAIT_MS = 30_000;
 
 @Component({
   selector: 'app-mining-templates',
@@ -120,7 +121,7 @@ const OVERVIEW_WAIT_MS = 60_000;
                       <dt>Template</dt><dd class="font-monospace text-break">{{ tmpl.template_id }}</dd>
                       <dt>Block</dt><dd>{{ tmpl.height | number }}</dd>
                       <dt>Weight</dt><dd>{{ formatWeight(tmpl.total_weight, tmpl.estimated_weight, tmpl.weight_basis) }}</dd>
-                      <dt>Listed</dt><dd>{{ tmpl.txids.length | number }} of {{ tmpl.tx_count | number }}</dd>
+                      <ng-container *ngIf="tmpl.txids.length"><dt>Listed</dt><dd>{{ tmpl.txids.length | number }} of {{ tmpl.tx_count | number }}</dd></ng-container>
                       <dt>Fingerprint</dt><dd class="font-monospace text-break">{{ tmpl.fingerprint_hash | slice:0:16 }}…</dd>
                       <dt>Parent block</dt><dd class="font-monospace text-break">{{ tmpl.prev_block_hash }}</dd>
                       <dt>Seen (UTC)</dt><dd>{{ tmpl.observed_at_utc }}</dd>
@@ -293,7 +294,7 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
     if (this.destroyed) { return; }
     this.overviewRead?.unsubscribe(); this.invalidateDiff(); this.overview = null; this.selectedTemplateA = ''; this.selectedTemplateB = ''; this.overviewError = null; this.loadingOverview = true;
     const revision = this.revision, network = this.network;
-    // The answer is several megabytes and was seen taking up to 24 seconds, so a shorter limit hides a working page.
+    // A backend that still sends the transaction lists can take most of a minute, so a shorter limit hides a working page.
     this.overviewRead = this.api.getTemplateOverview$().pipe(timeout(OVERVIEW_WAIT_MS)).subscribe({ next: res => {
       if (this.destroyed || revision !== this.revision || network !== this.network) { return; }
       this.loadingOverview = false;
@@ -309,12 +310,20 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
     if (!a || !b || a.template_id === b.template_id) { this.diffError = 'Pick two different templates.'; return; }
     if (a.height !== b.height || a.prev_block_hash !== b.prev_block_hash) { this.diffError = 'These templates build on different blocks.'; return; }
     this.loadingDiff = true;
-    this.diffRead = this.api.diffTemplates$(a.template_id, b.template_id).pipe(timeout(15000)).subscribe({ next: diff => {
+    this.diffRead = combineLatest([this.whole$(a), this.whole$(b), this.api.diffTemplates$(a.template_id, b.template_id)]).pipe(take(1), timeout(COMPARE_WAIT_MS)).subscribe({ next: ([fullA, fullB, diff]) => {
       if (this.destroyed || revision !== this.revision || network !== this.network || a.template_id !== this.selectedTemplateA || b.template_id !== this.selectedTemplateB) { return; }
       this.loadingDiff = false;
-      if (!validDiff(diff, a, b)) { this.diffError = 'Not available right now.'; this.cdr.markForCheck(); return; }
-      this.diffMembershipPartial = a.tx_count > a.txids.length || b.tx_count > b.txids.length; this.activeDiff = diff; this.cdr.markForCheck();
+      if (!validDiff(diff, fullA, fullB)) { this.diffError = 'Not available right now.'; this.cdr.markForCheck(); return; }
+      this.diffMembershipPartial = fullA.tx_count > fullA.txids.length || fullB.tx_count > fullB.txids.length; this.activeDiff = diff; this.cdr.markForCheck();
     }, error: () => { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.loadingDiff = false; this.diffError = 'Not available right now.'; this.cdr.markForCheck(); } });
+  }
+  /** The template with its transactions, fetched only when the overview left them out. */
+  private whole$(template: any): Observable<any> {
+    if (!listLeftOut(template)) { return of(template); }
+    return this.api.getTemplate$(template.template_id).pipe(map(full => {
+      if (!wholeListOf(full, template)) { throw new Error('This is not the template that was listed.'); }
+      return { ...template, txids: full.txids };
+    }));
   }
   ngOnDestroy(): void { this.destroyed = true; this.overviewRead?.unsubscribe(); this.networkRead?.unsubscribe(); this.invalidateDiff(); }
 }
@@ -324,6 +333,12 @@ function text(value: unknown, max = 256): value is string { return typeof value 
 function hash(value: unknown): boolean { return typeof value === 'string' && /^[0-9a-f]{64}$/.test(value); }
 const utc = observedUtc;
 function ids(value: unknown): value is string[] { return Array.isArray(value) && value.length <= 5000 && value.every(hash) && new Set(value).size === value.length; }
+/** The overview was asked for counts only, and says it left this list out. */
+function listLeftOut(t: any): boolean { return t.tx_count > 0 && t.txids.length === 0 && t.txids_returned_count === 0 && t.txids_truncated === true; }
+function wholeListOf(full: any, t: any): boolean {
+  return !!full && full.template_id === t.template_id && full.fingerprint_hash === t.fingerprint_hash && full.tx_count === t.tx_count &&
+    Array.isArray(full.txids) && full.txids.length === t.tx_count && full.txids.every(hash) && new Set(full.txids).size === full.txids.length;
+}
 function validOverview(value: any, network: string): boolean {
   if (value?.configured_network !== undefined && value.configured_network !== network || value?.current_observation_context != null && !validTemplateContext(value.current_observation_context,network)) { return false; }
   if (!value || !Array.isArray(value.sources) || value.sources.length > 2 || !integer(value.sources_count) || value.sources_count !== value.sources.length || !integer(value.candidate_templates_count) || value.candidate_templates_count > 200 || !Array.isArray(value.latest_templates) || value.latest_templates.length > 24 || value.latest_templates.length !== Math.min(24,value.candidate_templates_count)) { return false; }
@@ -335,7 +350,7 @@ function validOverview(value: any, network: string): boolean {
   const seen = new Set<string>();
   return value.latest_templates.every((t: any) => {
     const source = sources.get(t?.source_id);
-    if (!t || !source || !text(t.template_id,128) || seen.has(t.template_id) || t.source_type !== source.source_type || t.source_name !== source.name || !integer(t.height) || !hash(t.prev_block_hash) || !integer(t.tx_count) || !(t.total_weight === null || integer(t.total_weight)) || !integer(t.total_fees_sats) || !hash(t.fingerprint_hash) || !utc(t.observed_at_utc) || !ids(t.txids) || t.txids.length !== Math.min(5000,t.tx_count) || !(t.sigops_count === null || integer(t.sigops_count)) || !(t.coinbase_value_sats === null || integer(t.coinbase_value_sats))) { return false; }
+    if (!t || !source || !text(t.template_id,128) || seen.has(t.template_id) || t.source_type !== source.source_type || t.source_name !== source.name || !integer(t.height) || !hash(t.prev_block_hash) || !integer(t.tx_count) || !(t.total_weight === null || integer(t.total_weight)) || !integer(t.total_fees_sats) || !hash(t.fingerprint_hash) || !utc(t.observed_at_utc) || !ids(t.txids) || t.txids.length !== Math.min(5000,t.tx_count) && !listLeftOut(t) || !(t.sigops_count === null || integer(t.sigops_count)) || !(t.coinbase_value_sats === null || integer(t.coinbase_value_sats))) { return false; }
     if (t.configured_network !== undefined && t.configured_network !== network || t.observation_context != null && (!validTemplateContext(t.observation_context,network) || t.observation_context.checkpoint.height + 1 !== t.height || t.observation_context.checkpoint.block_hash !== t.prev_block_hash || t.observation_context.provenance !== (t.source_type === 'core_gbt' ? 'bitcoin-core-gbt' : 'backend-mempool-projection') || Date.parse(t.observation_context.observed_at_utc) > Date.parse(t.observed_at_utc))) { return false; }
     if (t.weight_basis !== undefined && (t.source_type === 'core_gbt' ? t.weight_basis !== 'core-transaction-weights' || !integer(t.total_weight) || t.estimated_weight !== null : t.weight_basis !== 'vsize-derived-estimate' || t.total_weight !== null || !integer(t.estimated_weight))) { return false; }
     if (t.txids_returned_count !== undefined && t.txids_returned_count !== t.txids.length || t.txids_truncated !== undefined && t.txids_truncated !== (t.tx_count > t.txids.length)) { return false; }
