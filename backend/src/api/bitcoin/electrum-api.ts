@@ -1,6 +1,7 @@
 import config from '../../config';
 import { createHash } from 'crypto';
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
+import { HistoryProbe } from './address-history-proof';
 import { SharedAddressSource, ValidatedAddresses } from './shared-address-source';
 import Client from '@mempool/electrum-client';
 import { withElectrumDeadline } from './electrum-deadline';
@@ -77,6 +78,20 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
     const header = await withElectrumDeadline(addressReadAdmission.track(() => this.electrumClient.request('blockchain.block.header', [height])), 'blockchain.block.header');
     if (typeof header !== 'string' || !/^[0-9a-f]{160}$/i.test(header)) throw new Error('Invalid indexed block header');
     return createHash('sha256').update(createHash('sha256').update(Buffer.from(header, 'hex')).digest()).digest().reverse().toString('hex');
+  }
+
+  /**
+   * Whether the index lists a confirmed transaction under one of its addresses.
+   * Balances and outputs always come from the Electrum connection, history from
+   * the HTTP one when it is set, so both have to agree. @asyncUnsafe
+   */
+  async $hasIndexedHistory(probe: HistoryProbe, signal: AbortSignal): Promise<boolean> {
+    if (this.addressHttp && !await this.addressHttp.hasConfirmed(probe, signal)) { return false; }
+    // Not the shared history cache: an answer from before the write proves nothing.
+    const rows = await withElectrumDeadline(addressReadAdmission.track<IElectrumApi.ScriptHashHistory[]>(
+      () => this.electrumClient.request('blockchain.scripthash.get_history', [this.encodeScriptHash(probe.scriptPubKey)])), 'blockchain.scripthash.get_history');
+    if (!Array.isArray(rows)) { throw new Error('Invalid indexed address history'); }
+    return rows.some(row => row?.tx_hash === probe.txid && row.height === probe.height);
   }
 
   async $getIndexedTip(): Promise<number | null> {

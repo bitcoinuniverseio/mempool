@@ -129,6 +129,7 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)
           .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)
           .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)
@@ -1180,6 +1181,27 @@ class BitcoinRoutes {
       res.json(result);
     } catch (e) {
       handleError(req, res, 500, 'Failed to get transaction outspends');
+    }
+  }
+
+  /** One output of the list above, for a caller that follows a single coin. @asyncSafe */
+  private async getTransactionOutspend(req: Request, res: Response): Promise<void> {
+    if (!TXID_REGEX.test(req.params.txId) || !/^(?:0|[1-9][0-9]{0,5})$/.test(req.params.vout)) {
+      handleError(req, res, 400, 'Invalid transaction output');
+      return;
+    }
+    try {
+      const outspends = await bitcoinApi.$getOutspends(req.params.txId);
+      const outspend = outspends[Number(req.params.vout)];
+      if (!outspend) {
+        handleError(req, res, 404, 'The transaction has no such output');
+        return;
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(outspend);
+    } catch (e) {
+      // Unknown, never "unspent": the caller may be about to pay again.
+      handleError(req, res, 503, 'The spend status is not known right now');
     }
   }
 
