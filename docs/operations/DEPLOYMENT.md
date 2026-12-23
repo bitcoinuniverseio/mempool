@@ -415,8 +415,6 @@ suite can see that.
    query for a known address. Every configured source, fallbacks included, has
    to be loopback or a Unix socket, so a third-party API cannot be introduced
    through the one path nobody watches.
-5. `universe-explorer-release cutover <sha>` runs the gates again, swaps the
-   `current` symlink atomically, restarts what has to restart, and verifies.
 
    `ELECTRUM.ADDRESS_FALLBACK_HTTP_URL` is optional and names an operated
    loopback electrs HTTP origin. It serves only
@@ -424,6 +422,8 @@ suite can see that.
    live address read is down. Each answer names the block it is complete to.
    The live address routes never use it and keep failing, and it has no route
    for unspent outputs.
+5. `universe-explorer-release cutover <sha>` runs the gates again, swaps the
+   `current` symlink atomically, restarts what has to restart, and verifies.
 
    The backend and the overlay run from a path baked into their unit at exec
    time, so they always restart; they take a few seconds to listen again, and
