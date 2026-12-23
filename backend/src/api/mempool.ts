@@ -284,6 +284,8 @@ class Mempool {
     let newTransactions: MempoolTransactionExtended[] = [];
     // Snapshot txids the node confirmed it no longer holds by the time they were fetched.
     let departed = 0;
+    // Why a slow or incomplete poll was one, for the log lines below.
+    const reading = { slowestMs: 0, failedBatches: 0, oneByOne: 0, held: 0, unanswered: 0 };
 
     this.mempoolCacheDelta = Math.abs(diff);
 
@@ -326,11 +328,13 @@ class Mempool {
       // post-block backlog in one pass instead of one time-limited slice per poll.
       const sliceLength = config.MEMPOOL.BACKEND === 'esplora' ? config.ESPLORA.BATCH_QUERY_BASE_SIZE : 5000;
       const retried = new Set<string>();
+      const firstReads = remainingTxids.length;
       // A cursor rather than a slice count: txids queued for a second read extend the list.
       for (let cursor = 0; cursor < remainingTxids.length;) {
         const slice = remainingTxids.slice(cursor, cursor + sliceLength);
         cursor += slice.length;
-        const txs = await this.$readSnapshotTransactions(slice);
+        const { txs, gone } = await this.$readSnapshotTransactions(slice, reading);
+        departed += gone.size;
         logger.debug(`fetched ${txs.length} transactions`);
         this.updateTimerProgress(timer, 'fetched new transactions');
         if (!this.inSync && txs.length) {
@@ -354,25 +358,32 @@ class Mempool {
           }
         }
 
-        if (txs.length < slice.length) {
-          const missing = slice.length - txs.length;
+        if (txs.length + gone.size < slice.length) {
+          const missing = slice.length - txs.length - gone.size;
           if (config.MEMPOOL.BACKEND === 'esplora') {
             this.missingTxCount += missing;
           }
           logger.debug(`Error finding ${missing} transactions in the mempool: `);
-          const unfetched = await this.$classifyUnfetched(slice.filter(txid => !this.mempoolCache[txid]));
+          const unfetched = await this.$classifyUnfetched(slice.filter(txid => !this.mempoolCache[txid] && !gone.has(txid)));
           departed += unfetched.departed;
+          reading.unanswered += unfetched.unanswered;
           // The node still holds these, so the read failed for a passing reason: read them once more in this poll.
           for (const txid of unfetched.held) {
             if (!retried.has(txid)) {
               retried.add(txid);
               remainingTxids.push(txid);
+            } else {
+              reading.held++;
             }
           }
         }
 
         if (Date.now() - intervalTimer > Math.max(pollRate * 2, 5_000)) {
-          if (this.inSync) {
+          if (this.inSync && cursor >= firstReads) {
+            // Only second reads are left. They are few, and without them this poll cannot be
+            // complete: a slow first read used to end here and leave fees to expire.
+            intervalTimer = Date.now();
+          } else if (this.inSync) {
             // Break and restart mempool loop if we spend too much time processing
             // new transactions that may lead to falling behind on block height
             logger.debug('Breaking mempool loop because the 5s time limit exceeded.');
@@ -464,7 +475,7 @@ class Mempool {
     // Every snapshot txid is either cached or confirmed gone from the node's mempool.
     const complete = transactions.length - departed === newMempoolSize;
     if (this.inSync && !complete) {
-      logger.info(`Mempool poll incomplete: ${transactions.length - departed - newMempoolSize} of ${transactions.length} snapshot transactions unaccounted for (${departed} departed)`);
+      logger.info(`Mempool poll incomplete: ${transactions.length - departed - newMempoolSize} of ${transactions.length} snapshot transactions unaccounted for (${departed} departed, ${reading.held} held but unreadable, ${reading.unanswered} unanswered)`);
     }
     if (!this.inSync && complete) {
       this.inSync = true;
@@ -489,7 +500,7 @@ class Mempool {
     const end = new Date().getTime();
     const time = end - start;
     if (this.inSync && time > 10_000) {
-      logger.info(`Mempool poll took ${time} ms: ${readDone - start} ms reading ${newTransactions.length} new and removing ${deletedTransactions.length}, ${end - readDone} ms publishing`);
+      logger.info(`Mempool poll took ${time} ms: ${readDone - start} ms reading ${newTransactions.length} new and removing ${deletedTransactions.length}, ${end - readDone} ms publishing; slowest batch ${reading.slowestMs} ms, ${reading.failedBatches} failed batches, ${reading.oneByOne} read one by one`);
     }
     logger.debug(`Mempool updated in ${time / 1000} seconds. New size: ${Object.keys(this.mempoolCache).length} (${diff > 0 ? '+' + diff : diff})`);
   }
@@ -582,14 +593,19 @@ class Mempool {
    *
    * @asyncUnsafe
    */
-  private async $readSnapshotTransactions(txids: string[]): Promise<MempoolTransactionExtended[]> {
+  private async $readSnapshotTransactions(txids: string[], reading: { slowestMs: number; failedBatches: number; oneByOne: number }): Promise<{ txs: MempoolTransactionExtended[]; gone: Set<string> }> {
     if (config.MEMPOOL.BACKEND === 'esplora' || !bitcoinApi.$getMempoolTransactionsBatched || txids.length < 8) {
-      return transactionUtils.$getMempoolTransactionsExtended(txids, false, false, false);
+      return { txs: await transactionUtils.$getMempoolTransactionsExtended(txids, false, false, false), gone: new Set() };
     }
-    const batched = (await bitcoinApi.$getMempoolTransactionsBatched(txids)).map(tx => transactionUtils.extendMempoolTransaction(tx));
-    const read = new Set(batched.map(tx => tx.txid));
-    const rest = txids.filter(txid => !read.has(txid));
-    return rest.length ? batched.concat(await transactionUtils.$getMempoolTransactionsExtended(rest, false, false, false)) : batched;
+    const read = await bitcoinApi.$getMempoolTransactionsBatched(txids);
+    reading.slowestMs = Math.max(reading.slowestMs, read.slowestMs);
+    reading.failedBatches += read.failedBatches;
+    const txs = read.transactions.map(tx => transactionUtils.extendMempoolTransaction(tx));
+    const gone = new Set(read.departed);
+    const answered = new Set(txs.map(tx => tx.txid));
+    const rest = txids.filter(txid => !answered.has(txid) && !gone.has(txid));
+    reading.oneByOne += rest.length;
+    return { txs: rest.length ? txs.concat(await transactionUtils.$getMempoolTransactionsExtended(rest, false, false, false)) : txs, gone };
   }
 
   /**
@@ -598,13 +614,12 @@ class Mempool {
    * held: still in its mempool, so the failed read is worth one more attempt.
    * Any other answer leaves the txid unaccounted for, so the poll stays incomplete.
    */
-  private async $classifyUnfetched(txids: string[]): Promise<{ departed: number; held: string[] }> {
+  private async $classifyUnfetched(txids: string[]): Promise<{ departed: number; held: string[]; unanswered: number }> {
     const checked = txids.slice(0, 500);
     const answers = await Promise.allSettled(checked.map(txid => bitcoinClient.getMempoolEntry(txid)));
-    return {
-      departed: answers.filter(answer => answer.status === 'rejected' && answer.reason?.code === -5).length,
-      held: checked.filter((_txid, index) => answers[index].status === 'fulfilled'),
-    };
+    const departed = answers.filter(answer => answer.status === 'rejected' && answer.reason?.code === -5).length;
+    const held = checked.filter((_txid, index) => answers[index].status === 'fulfilled');
+    return { departed, held, unanswered: txids.length - departed - held.length };
   }
 
   private startTimer() {
