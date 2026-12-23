@@ -10,12 +10,18 @@ import { provideRouter, RouterModule } from '@angular/router';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { HttpErrorComponent } from '@app/shared/components/http-error/http-error.component';
 import { HttpErrorPipe } from '@app/shared/pipes/http-error-pipe/http-error.pipe';
+import { TrackerComponent } from '@components/tracker/tracker.component';
 import { TransactionComponent } from './transaction.component';
 
 /** The part of the real page that is shown when a lookup fails. */
 const page = readFileSync('src/app/components/transaction/transaction.component.html', 'utf8');
 const start = page.indexOf('<ng-template [ngIf]="error && !loadingCachedTx">');
 const errorSection = page.slice(start, page.lastIndexOf('</div>'));
+
+/** The same part of the payment tracker page. */
+const tracker = readFileSync('src/app/components/tracker/tracker.component.html', 'utf8');
+const trackerStart = tracker.indexOf('<div class="bottom-panel" *ngIf="error && !waitingForTransaction">');
+const trackerSection = tracker.slice(trackerStart, tracker.indexOf('</app-http-error>', trackerStart)) + '</app-http-error></div>';
 
 @Component({ standalone: false, selector: 'app-failed-lookup', template: errorSection })
 class FailedLookupPage {
@@ -29,13 +35,18 @@ class FailedLookupPage {
   fail = TransactionComponent.prototype.handleLoadElectrsTransactionError;
 }
 
-function show(status: number, error: unknown): { text: string; page: FailedLookupPage } {
+@Component({ standalone: false, selector: 'app-failed-tracker', template: trackerSection })
+class FailedTrackerPage extends FailedLookupPage {
+  override fail = TrackerComponent.prototype.handleLoadElectrsTransactionError;
+}
+
+function show(status: number, error: unknown, shown = FailedLookupPage): { text: string; page: FailedLookupPage } {
   TestBed.configureTestingModule({
     imports: [CommonModule, RouterModule],
-    declarations: [FailedLookupPage, HttpErrorComponent, HttpErrorPipe],
+    declarations: [FailedLookupPage, FailedTrackerPage, HttpErrorComponent, HttpErrorPipe],
     providers: [provideRouter([])],
   });
-  const fixture = TestBed.createComponent(FailedLookupPage);
+  const fixture = TestBed.createComponent(shown);
   fixture.componentInstance.fail(new HttpErrorResponse({ status, error }));
   fixture.detectChanges();
   fixture.nativeElement.querySelectorAll('[hidden]').forEach((hidden: Element) => hidden.remove());
@@ -45,6 +56,7 @@ function show(status: number, error: unknown): { text: string; page: FailedLooku
 describe('a payment looked up while its source cannot be reached', () => {
   beforeAll(async () => {
     expect(start).toBeGreaterThan(-1);
+    expect(trackerStart).toBeGreaterThan(-1);
     TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
     await ɵresolveComponentResources(url => Promise.resolve(url.endsWith('http-error.component.html')
       ? readFileSync('src/app/shared/components/http-error/http-error.component.html', 'utf8') : ''));
@@ -63,6 +75,13 @@ describe('a payment looked up while its source cannot be reached', () => {
     expect(text).toContain('Try again');
     expect(text).not.toMatch(/not found|can't find|may not exist|waiting for it/i);
     expect(shown.waitingForTransaction).toBe(false);
+
+    TestBed.resetTestingModule();
+    const tracked = show(status, body, FailedTrackerPage);
+    expect(tracked.text).toContain('Error loading transaction data.');
+    expect(tracked.text).toContain('Try again');
+    expect(tracked.text).not.toMatch(/not found|can't find|may not exist/i);
+    expect(tracked.page.waitingForTransaction).toBe(false);
   }, 30_000);
 
   it('still says so when the source reports that the transaction does not exist', () => {
