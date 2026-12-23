@@ -1,0 +1,37 @@
+<div class="container-xl ab-page">
+  <a class="ab-back" [routerLink]="token?.address ? ['/protocols/absp', token.address] : ['/protocols/absp']">{{ token ? 'Back to ' + (token.symbol || token.name) : 'All ABSP tokens' }}</a>
+  @if (receipt) {
+    <div class="ab-head">@if (token) { <app-absp-logo [token]="token" /> }<div><h1>{{ title }}</h1><p class="quiet">Block {{ height(receipt.blockHeightAtomic) }} on BNB Smart Chain</p></div></div>
+    <app-absp-go [token]="token" />
+    @if (launch) {
+      <div class="ab-card"><p class="ab-step"><span>All of it was made here, once</span><strong>{{ units(token.supply.genesisAtomic) }} {{ token.symbol }}</strong></p></div>
+    }
+    <ol class="ab-steps">@for (step of steps; track step.logIndex) {
+      <li>
+        <div class="ab-step"><span>{{ word(step.kind) }}</span>@if (step.kind !== 'approval' && step.kind !== 'pair_swap' && units(step.amountAtomic); as sum) { <strong [title]="units(step.amountAtomic, 78)">{{ sum }} {{ token.symbol }}</strong> }</div>
+        @if (step.from && step.to) {
+          <div class="ab-path"><span><small>From</small><span class="ab-mono" [title]="step.from">{{ short(step.from) }}</span></span><svg viewBox="0 0 40 24" aria-hidden="true" focusable="false"><path d="M3 12h33M28 5l8 7-8 7" /></svg><span><small>To</small><span class="ab-mono" [title]="step.to">{{ step.kind === 'burn_to_dead' ? 'Nobody. Gone for good.' : short(step.to) }}</span></span></div>
+        }
+      </li>
+    }</ol>
+    @if (receipt.nextCursor) {
+      @if (moreFailed) { <p class="ab-note" role="alert">The rest is not available right now.</p> }
+      <button type="button" class="ab-button ab-more" [disabled]="loading" (click)="more()">{{ loading ? 'Loading…' : 'Show the rest' }}</button>
+    }
+    <p class="ab-note quiet">{{ launch ? 'From the launch record.' : 'Recorded in a block. We can’t say yet if it is final.' }}</p>
+  } @else {
+    <h1>Receipt</h1>
+    <app-absp-go />
+    <div class="ab-card ab-wait">
+      @if (loading) { <span class="ab-ring" aria-hidden="true"></span><span role="status">Looking…</span> }
+      @else {
+        @switch (trouble) {
+          @case ('mistyped') { <p role="alert">Check the transaction. Something in it is mistyped.</p> }
+          @case ('no-events') { <p role="alert">No DBTC moved in this transaction. It may still exist, or be about another token.</p> }
+          @default { <p role="alert">We can’t look this one up right now. That does not mean it failed.</p><button type="button" class="ab-button" (click)="load()">Try again</button> }
+        }
+      }
+    </div>
+  }
+  <p class="ab-more"><small>Transaction</small><br><span class="ab-mono">{{ hash }}</span></p>
+</div>
