@@ -290,8 +290,8 @@ jobs:
         env:
           MEMPOOL_CONFIG_FILE: ${{ env.MEMPOOL_TEST_RUNTIME_CONFIG_FILE }}
 
-  frontend:
-    name: Frontend build
+  frontend-build:
+    name: Build the frontend
     # universe-linux-ultra, not linux-ultra: only the six PowerVPS runners
     # carry the narrower label, and every job that measures pixels in a
     # browser has to run on hosts with one font stack. The broader label
@@ -307,19 +307,10 @@ jobs:
     concurrency:
       group: universe-ci-frontend
       cancel-in-progress: false
-    # This builds, gates the bundle, and walks every route once at a phone and
-    # a desktop width. The deep pass that used to follow it now runs beside it,
-    # sharded, because it stopped fitting: 71 minutes of a 100 minute cap on
-    # its own, and on develop it reached the cap and the required check died as
-    # a timeout. Budget here is for the work that is left, with room to grow.
-    #
-    # The route pass grew to two hundred and forty-four routes at two widths.
-    # Run 50762603836 spent 35 minutes building and gating, then was cancelled
-    # at the 90 minute cap 55 minutes into the route pass with every gate
-    # before it green. No run had finished it since 2026-12-20. The pass stays
-    # in one process for the timing reason given at that step, so the cap
-    # moves instead.
-    timeout-minutes: 150
+    # This builds the site, gates the bundle and keeps the one build. The walk
+    # over every route is the `routes` job below, and the required check named
+    # "Frontend build" is the verdict over both.
+    timeout-minutes: 90
     steps:
       - name: Provide universe host tools
         uses: bitcoinuniverseio/universe-ci-actions/universe-host-tools@49c5ceb7e97bd33b567513b3135e0eb5525d89e5
@@ -426,43 +417,6 @@ jobs:
           kill -0 "$GATEWAY_PID"
           curl -fsS "http://127.0.0.1:$GATEWAY_PORT/__gateway/health"
 
-      # The harness fails the run when a page never finishes loading, when a
-      # chart panel draws nothing, or when a failure state says nothing about
-      # why. Those three states passed every other gate here and shipped.
-      #
-      # The pass here is the broad one: every route, real data, a phone and a
-      # desktop width, which is where overflow, broken images and a page that
-      # never finishes show up. It measured 5m50s.
-      #
-      # The deep pass is the `visual` job below. It is routes multiplied by
-      # states multiplied by themes multiplied by widths, it grew to 71 minutes
-      # of this job's 100 minute cap, and on develop it reached the cap: run
-      # 33320958080 was killed at 1h41 with the deep pass still going, so the
-      # required check for the promotion had no verdict at all. The comment
-      # that used to sit here said to split it again rather than raise the cap,
-      # because a gate that cannot finish protects nothing. That is what the
-      # shards are.
-
-      # One pass, not three in parallel.
-      #
-      # This pass was budgeted when it covered thirty-two routes and measured
-      # 5m50s. The frontier products took it to two hundred and forty-four,
-      # and at that size it no longer fit the 45 minute job: run 34018259022
-      # was still inside this step at the cap with nothing written out.
-      #
-      # Three shards in parallel did fit, and the WebKit job runs that way.
-      # This one does not, because three browsers sharing a runner change the
-      # timing of the thing it measures, and this gate fails a page that did
-      # not settle inside fifteen seconds. A gate whose verdict depends on how
-      # busy the machine was is worse than a slow one. capture.mjs takes
-      # --shard=i/n either way, so this can be split again once the timing is
-      # no longer what is being measured.
-      - name: Every route renders and finishes, at a phone and a desktop width
-        working-directory: scripts/universe/visual-qa
-        run: >-
-          node capture.mjs --base=http://127.0.0.1:$GATEWAY_PORT --out=./artifacts-broad
-          --states=populated --themes=default --viewports=375,1440
-
       - name: Forced colours and 200 percent zoom
         working-directory: scripts/universe/visual-qa
         run: node modes-check.mjs --base=http://127.0.0.1:$GATEWAY_PORT
@@ -492,24 +446,126 @@ jobs:
           mv "$STORE.partial" "$STORE"
           du -sh "$STORE"
 
-      # Kept when there is something to look at, which is when a gate failed.
-      #
-      # A green deep pass is five hundred screenshots nobody opens, and
-      # uploading them on every run filled the Actions artifact quota: run
-      # 33330398257 passed every gate in this job and then failed on
-      # "Artifact storage quota has been hit. Unable to upload any new
-      # artifacts", so a build with nothing wrong with it reported a failure.
-      # Usage is recalculated every six to twelve hours, so the way out is to
-      # stop producing it rather than to delete faster. Retention is capped at
-      # three days by the repository in any case.
+  # Every route, real data, a phone and a desktop width: where overflow, broken
+  # images and a page that never finishes show up. It fails a page that never
+  # finishes loading, a chart panel that draws nothing, and a failure state that
+  # says nothing about why.
+  #
+  # This was one step inside the build job. It grew with the route list until
+  # the job reached its cap with no verdict, at 90 minutes and then at 150. A
+  # check that cannot finish protects nothing, so the list is cut in three and
+  # each slice has a cap of its own.
+  #
+  # The slices run one after another, never together. Three browsers sharing a
+  # machine change the timing being measured, and this check fails a page that
+  # did not settle inside fifteen seconds. Routes, widths and that deadline are
+  # what they were: --shard puts every route in exactly one slice.
+  routes:
+    name: Every route (${{ matrix.slice }} of 3)
+    needs: frontend-build
+    concurrency:
+      group: universe-ci-routes-${{ matrix.slice }}
+      cancel-in-progress: false
+    runs-on: [self-hosted, Linux, X64, universe]
+    timeout-minutes: 90
+    strategy:
+      # A broken page in one slice says nothing about the other two.
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        slice: [1, 2, 3]
+    steps:
+      - name: Provide universe host tools
+        uses: bitcoinuniverseio/universe-ci-actions/universe-host-tools@49c5ceb7e97bd33b567513b3135e0eb5525d89e5
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+
+      - name: Take the exact frontend artifact
+        env:
+          STORE: /opt/actions-runner/_local-artifacts/${{ github.repository }}/${{ github.run_id }}/universe-frontend-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -f "$STORE/universe-ci-artifact.json" \
+            || { echo "the frontend job left no build at $STORE"; exit 1; }
+          rm -rf frontend/dist
+          mkdir -p frontend/dist
+          cp -a "$STORE/." frontend/dist/
+
+      - name: Verify source and all downloaded bytes
+        run: node scripts/universe/frontend-ci-artifact.mjs verify
+
+      - name: Install the visual QA harness
+        working-directory: scripts/universe/visual-qa
+        run: npm ci
+
+      # The fleet caches browsers under a shared path, and a runner that has
+      # never held the build this Playwright pins fails at launch with the
+      # revision it wanted. This resolves it there, and is a no-op on a runner
+      # whose cache already has it.
+      - name: Fetch the engine
+        working-directory: scripts/universe/visual-qa
+        run: npx playwright install chromium
+
+      # A fixed port here once measured another job's build: two runners share
+      # a host, the second gateway crashed on the taken port behind "&", the
+      # probe happily reached the first job's server, and the run died halfway
+      # when that other job ended. Each run now serves on its own free port and
+      # refuses to continue unless the process answering is the one it started.
+      - name: Serve the built frontend
+        run: |
+          test -d frontend/dist/mempool/browser \
+            || { echo "no built frontend to serve"; exit 1; }
+          GATEWAY_PORT=$(node -e "const s=require('net').createServer();s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
+          echo "GATEWAY_PORT=$GATEWAY_PORT" >> "$GITHUB_ENV"
+          UNIVERSE_GATEWAY_PORT=$GATEWAY_PORT UNIVERSE_GATEWAY_ROOT=frontend/dist/mempool/browser node scripts/universe/gateway.mjs &
+          GATEWAY_PID=$!
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null "http://127.0.0.1:$GATEWAY_PORT/" && break
+            sleep 1
+          done
+          kill -0 "$GATEWAY_PID"
+          curl -fsS "http://127.0.0.1:$GATEWAY_PORT/__gateway/health"
+
+      - name: Every route renders and finishes, at a phone and a desktop width
+        working-directory: scripts/universe/visual-qa
+        run: >-
+          node capture.mjs --base=http://127.0.0.1:$GATEWAY_PORT --out=./artifacts-broad
+          --states=populated --themes=default --viewports=375,1440
+          --shard=${{ matrix.slice }}/3
+
+      # Only when a gate failed: green runs once filled the artifact quota.
       - name: Keep the contrast report and the route screenshots
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: universe-visual-qa-broad
+          name: universe-visual-qa-broad-${{ matrix.slice }}
           path: scripts/universe/visual-qa/artifacts-broad
           if-no-files-found: ignore
           retention-days: 3
+
+  # The required check. Branch protection asks for "Frontend build" by name, so
+  # that name has to mean the build and every slice of the route pass. It runs
+  # even when one of them failed, timed out, was cancelled or was skipped, and
+  # then it fails: a skipped required check would count as a pass.
+  frontend:
+    name: Frontend build
+    needs: [frontend-build, routes]
+    if: always()
+    runs-on: [self-hosted, Linux, X64, universe]
+    timeout-minutes: 5
+    steps:
+      - name: The build and every route passed
+        env:
+          BUILD: ${{ needs.frontend-build.result }}
+          ROUTES: ${{ needs.routes.result }}
+        run: |
+          echo "build: $BUILD, routes: $ROUTES"
+          test "$BUILD" = success && test "$ROUTES" = success
 
   # The deep visual pass, in three shards.
   #
