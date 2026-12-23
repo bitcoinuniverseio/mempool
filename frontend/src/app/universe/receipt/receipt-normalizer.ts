@@ -337,11 +337,27 @@ function confidenceStateFromUnresolvedStatus(status: string): PerAssetConfidence
   }
 }
 
+/** Whether a source says it has read the transaction's own block, on the same chain. */
+function sourceReachedBlock(
+  source: TransferReceiptDocument['sourceEvidence'][number] | undefined,
+  block: { blockHeightAtomic: string | null; blockHash: string | null },
+): boolean {
+  const height = source?.heightAtomic ?? '';
+  const target = block.blockHeightAtomic ?? '';
+  if (!source?.blockHash || !block.blockHash || !NON_NEGATIVE_ATOMIC_RE.test(height) || !NON_NEGATIVE_ATOMIC_RE.test(target)) {
+    return false;
+  }
+  return BigInt(height) === BigInt(target)
+    ? source.blockHash.toLowerCase() === block.blockHash.toLowerCase()
+    : BigInt(height) > BigInt(target);
+}
+
 function buildPerAssetReceipts(params: {
   chain: string;
   network: string;
   txid: string;
   confirmed: boolean;
+  complete: boolean;
   blockHeightAtomic: string | null;
   blockHash: string | null;
   observedAt: string;
@@ -358,19 +374,13 @@ function buildPerAssetReceipts(params: {
     for (const att of out.attachments) {
       const ev = att.sourceId ? evidenceBySource.get(att.sourceId) : undefined;
       const operation: PerAssetOperationKind = 'transfer';
-      const indexedHeight = ev?.heightAtomic ?? out.blockHeightAtomic;
-      const indexedHash = ev?.blockHash ?? out.blockHash;
-      const ancestryMatches =
-        params.confirmed &&
-        !!params.blockHash &&
-        !!indexedHash &&
-        (indexedHeight === params.blockHeightAtomic ? indexedHash === params.blockHash : true);
+      // Only what the source itself reported; the transaction's own block is not evidence of it.
+      const indexedHeight = ev?.heightAtomic ?? null;
+      const indexedHash = ev?.blockHash ?? null;
       const confidenceState: PerAssetConfidenceState =
-        params.confirmed && ancestryMatches && params.unresolved.length === 0
+        params.confirmed && params.complete && sourceReachedBlock(ev, params)
           ? 'confirmed'
-          : params.confirmed
-            ? 'provisional'
-            : 'provisional';
+          : 'provisional';
       receipts.push({
         schemaVersion: 'universe-per-asset-receipt-v1',
         receiptKey: `${params.chain}:${params.network}:${params.txid}:output:${out.vout}:${att.protocol}:${att.assetId}:${operation}:${rulesRevision}`,
@@ -395,13 +405,15 @@ function buildPerAssetReceipts(params: {
         },
         coverageHoles: [],
         observedAt: params.observedAt,
-        authorityId: att.sourceId ?? 'protocol-authority',
+        authorityId: att.sourceId ?? 'unknown',
         exactAmountAtomic: att.amountAtomic,
         confidenceState,
         confidenceReason:
           confidenceState === 'confirmed'
             ? 'Confirmed at matching block ancestry with complete applicable authority coverage.'
-            : 'Observed asset attachment; additional authorities remain incomplete or unconfirmed.',
+            : ev
+              ? 'Observed asset attachment; additional authorities remain incomplete or unconfirmed.'
+              : 'An asset was reported, but no source was named for it, so it is not verified.',
         missingProof:
           params.unresolved.length > 0
             ? `${params.unresolved.length} unresolved authority check(s) remaining.`
@@ -413,6 +425,8 @@ function buildPerAssetReceipts(params: {
 
     if (out.attachments.length === 0 && out.verdict === 'SAFE_BTC_SPEND' && out.negativeCompleteness) {
       for (const proto of params.coveredProtocolIds) {
+        const ev = params.sourceEvidence.find((e) => e.protocol === proto && sourceReachedBlock(e, params));
+        if (!ev) {continue;}
         receipts.push({
           schemaVersion: 'universe-per-asset-receipt-v1',
           receiptKey: `${params.chain}:${params.network}:${params.txid}:output:${out.vout}:${proto}:none:unknown:${rulesRevision}`,
@@ -429,15 +443,15 @@ function buildPerAssetReceipts(params: {
           rulesRevision,
           baseHeightAtomic: params.blockHeightAtomic,
           baseBlockHash: params.blockHash,
-          indexedHeightAtomic: params.blockHeightAtomic,
-          indexedBlockHash: params.blockHash,
+          indexedHeightAtomic: ev.heightAtomic,
+          indexedBlockHash: ev.blockHash,
           coverageBounds: {
             startHeightAtomic: null,
-            endHeightAtomic: params.blockHeightAtomic,
+            endHeightAtomic: ev.heightAtomic,
           },
           coverageHoles: [],
           observedAt: params.observedAt,
-          authorityId: proto,
+          authorityId: ev.sourceId,
           exactAmountAtomic: '0',
           confidenceState: 'verified_absent',
           confidenceReason: 'All applicable authorities proved no indexed asset on this output at matching block ancestry.',
@@ -809,6 +823,7 @@ export function normalizeTransferReceipt(
       network,
       txid,
       confirmed: confirmedBool === true,
+      complete,
       blockHeightAtomic,
       blockHash,
       observedAt: generatedAt,

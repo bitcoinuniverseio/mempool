@@ -80,6 +80,7 @@ export function buildExceptionCaseFromReceipt(
   const isMatched = match.status === 'MATCHED';
   const isPending =
     match.status === 'UNVERIFIED_AUTHORITY' ||
+    match.status === 'AMOUNT_REQUIRED' ||
     match.status === 'PENDING_CONFIRMATIONS';
   const authorityId = firstUnresolved?.sourceId ?? (isMatched ? 'verified' : 'invoice-mismatch');
   const protocol = firstUnresolved?.protocol ?? (expected.expectedProtocol || 'bitcoin');

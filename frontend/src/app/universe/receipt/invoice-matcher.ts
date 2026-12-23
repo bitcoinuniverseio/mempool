@@ -18,11 +18,13 @@ export type InvoiceMatchStatus =
   | 'MATCHED'
   | 'PENDING_CONFIRMATIONS'
   | 'UNVERIFIED_AUTHORITY'
+  | 'AMOUNT_REQUIRED'
   | 'MISMATCH';
 
 export interface InvoiceCheckFinding {
   code:
     | 'NETWORK_MISMATCH'
+    | 'AMOUNT_REQUIRED'
     | 'UNRESOLVED_AUTHORITY'
     | 'DUPLICATE_PAYMENT_TXID'
     | 'DUPLICATE_OUTPUTS'
@@ -230,6 +232,14 @@ export function matchExpectedInvoice(
     });
   }
 
+  if (expectedAmount === 0n) {
+    findings.push({
+      code: 'AMOUNT_REQUIRED',
+      severity: 'warning',
+      message: 'Enter the amount you expect to check whether this payment matches.',
+    });
+  }
+
   const hasUnresolved = findings.some((f) => f.code === 'UNRESOLVED_AUTHORITY');
   const hasHardError = findings.some(
     (f) => f.severity === 'error' && f.code !== 'UNRESOLVED_AUTHORITY',
@@ -241,6 +251,8 @@ export function matchExpectedInvoice(
     status = 'UNVERIFIED_AUTHORITY';
   } else if (hasHardError) {
     status = 'MISMATCH';
+  } else if (expectedAmount === 0n) {
+    status = 'AMOUNT_REQUIRED';
   } else if (needsConfirmations || receipt.inclusion.confirmed !== true) {
     status = 'PENDING_CONFIRMATIONS';
   } else if (matchedOutputs.length === 0) {

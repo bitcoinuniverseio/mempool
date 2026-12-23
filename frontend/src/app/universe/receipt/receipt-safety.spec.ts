@@ -81,6 +81,44 @@ describe('what a receipt may call clear', () => {
   });
 });
 
+describe('the entry for each asset', () => {
+  const block = proven.inclusion;
+  const source = (heightAtomic: string, blockHash = block.blockHash) =>
+    ({ sourceId: 'index-runes', protocol: 'runes', status: 'complete', heightAtomic, blockHash });
+  const found = { ...held, attachments: [{ ...held.attachments[0], sourceId: 'index-runes' }] };
+  const entry = (change: Record<string, unknown>) =>
+    normalizeTransferReceipt({ ...proven, outputs: [found], ...change }).perAssetReceipts?.[0];
+
+  it('is confirmed only by a named source that reached the block', () => {
+    expect(entry({ sourceEvidence: [source('900000')] })?.confidenceState).toBe('confirmed');
+    expect(entry({ sourceEvidence: [source('900003', '12'.repeat(32))] })?.confidenceState).toBe('confirmed');
+  });
+
+  it.each([
+    ['no source is named', { sourceEvidence: [] }],
+    ['the source is behind the block', { sourceEvidence: [source('899999', '12'.repeat(32))] }],
+    ['the source is on another chain at that height', { sourceEvidence: [source('900000', '12'.repeat(32))] }],
+    ['the receipt does not say it is complete', { sourceEvidence: [source('900000')], complete: undefined }],
+  ])('is not confirmed when %s', (_case, change) => {
+    expect(entry(change)?.confidenceState).toBe('provisional');
+  });
+
+  it('shows no height or source that nobody reported', () => {
+    const unnamed = entry({ sourceEvidence: [], outputs: [held] });
+    expect(unnamed).toMatchObject({ indexedHeightAtomic: null, indexedBlockHash: null, authorityId: 'unknown' });
+    expect(unnamed?.coverageBounds.endHeightAtomic).toBeNull();
+    expect(unnamed?.confidenceReason).toMatch(/not verified/);
+  });
+
+  it('claims a proven absence only from a source that reached the block', () => {
+    const absent = (sourceEvidence: unknown[]) => normalizeTransferReceipt({ ...proven, sourceEvidence }, undefined, true)
+      .perAssetReceipts?.filter((item) => item.confidenceState === 'verified_absent');
+    expect(absent([])).toHaveLength(0);
+    expect(absent([source('899999')])).toHaveLength(0);
+    expect(absent([source('900000')])).toHaveLength(1);
+  });
+});
+
 describe('the invoice check on an incomplete receipt', () => {
   it('matches a complete one', () => {
     const receipt = normalizeTransferReceipt(proven);
@@ -103,6 +141,11 @@ describe('the invoice check on an incomplete receipt', () => {
     for (const wanted of [{}, { expectedDestination: 'bc1qpaid', expectedProtocol: 'runes', expectedAssetId: '9:9' }]) {
       expect(diagnoseWrongDestination(receipt, { ...diagnosis, ...wanted }).status).toBe('MISSING_AUTHORITY');
     }
+  });
+
+  it.each(['', '0', '1.5', '-1', 'lots'])('asks for an amount instead of matching when it is "%s"', (expectedAmountAtomic) => {
+    const result = matchExpectedInvoice(normalizeTransferReceipt(proven), { ...invoice, expectedAmountAtomic });
+    expect(result.status).toBe('AMOUNT_REQUIRED');
   });
 
   it('does not match an output whose amount is unknown', () => {
