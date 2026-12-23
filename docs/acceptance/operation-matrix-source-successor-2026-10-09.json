@@ -2192,9 +2192,9 @@
     },
     {
       "path": "backend/src/api/intelligence/templates/templates.routes.ts",
-      "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+      "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7886
+      "bytes": 8432
     },
     {
       "path": "backend/src/api/intelligence/time-machine/time-machine.routes.ts",
@@ -107715,7 +107715,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -107777,7 +107777,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -107839,7 +107839,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -107901,7 +107901,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -107963,7 +107963,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -108025,7 +108025,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -108087,7 +108087,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
