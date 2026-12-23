@@ -4100,9 +4100,9 @@
     },
     {
       "path": "frontend/src/app/universe/rune/rune.component.ts",
-      "sha256": "de74d90fbdb56a9ad93551596a4bad1b7b6997079c3cd38312c3ae015c1ca4f0",
+      "sha256": "918689c88ddcfb305575dd77bfbddb74f2ae270e311eab19428cd081a5ba1709",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10464
+      "bytes": 10345
     },
     {
       "path": "frontend/src/app/universe/sat/sat.component.ts",
@@ -16272,7 +16272,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/rune/rune.component.ts",
-          "sha256": "de74d90fbdb56a9ad93551596a4bad1b7b6997079c3cd38312c3ae015c1ca4f0",
+          "sha256": "918689c88ddcfb305575dd77bfbddb74f2ae270e311eab19428cd081a5ba1709",
           "sha256Encoding": "utf8-lf"
         }
       },
