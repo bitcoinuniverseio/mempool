@@ -742,15 +742,25 @@ function shardRoutes(list, spec) {
   return list.filter((_, position) => position % count === index - 1);
 }
 
-/** Navigates, and gives one second attempt before reporting a timeout. */
+/** Navigates, and gives one second attempt before reporting a timeout.
+ *
+ * The second attempt gets its own tab. Navigating again in a tab whose first
+ * document is still on its way trips an assertion inside Playwright's WebKit
+ * driver, which ends the process and loses the shard. Returns the tab in use.
+ */
 async function gotoWithOneRetry(page, url) {
   const options = { waitUntil: 'domcontentloaded', timeout: 45_000 };
   try {
     await page.goto(url, options);
   } catch (error) {
     if (error?.name !== 'TimeoutError') throw error;
+    console.log(`second attempt: ${url}`);
+    const context = page.context();
+    await page.close().catch(() => undefined);
+    page = await context.newPage();
     await page.goto(url, options);
   }
+  return page;
 }
 
 async function run() {
@@ -894,7 +904,7 @@ async function run() {
             // budget. That is the harness, not the product, and it runs after three
             // WebKit shards have had the machine. A page that genuinely never loads
             // still fails, because it fails twice.
-            await gotoWithOneRetry(page, BASE + route.path);
+            page = await gotoWithOneRetry(page, BASE + route.path);
             await page.waitForTimeout(2_400);
 
             if (route.open) {
