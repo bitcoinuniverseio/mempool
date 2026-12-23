@@ -28,29 +28,37 @@
 }
 
 .freshness {
-  @include u.universe-surface;
+  align-items: center;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-pill);
+  display: inline-flex;
+  font-size: var(--u-text-sm);
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
 
-  padding: 0.75rem 1rem;
-  max-width: 34ch;
-  border-left: 4px solid var(--universe-state-neutral-border);
+  // The word is always present, so the state never depends on the colour.
+  --tone: var(--universe-state-neutral);
 
-  &[data-tone='proven'] { border-left-color: var(--universe-state-proven-border); }
-  &[data-tone='partial'] { border-left-color: var(--universe-state-partial-border); }
-  &[data-tone='unavailable'] { border-left-color: var(--universe-state-unavailable-border); }
+  &[data-tone='proven'] { --tone: var(--universe-state-proven); }
+  &[data-tone='partial'] { --tone: var(--universe-state-partial); }
+  &[data-tone='unavailable'] { --tone: var(--universe-state-unavailable); }
 }
 
-.freshness-label { font-weight: 600; }
+.freshness-dot {
+  background: var(--tone);
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
+}
+
+.freshness-label {
+  font-weight: 600;
+}
 
 .freshness-age {
   color: var(--u-text-muted);
-  margin-left: 0.4rem;
   font-variant-numeric: tabular-nums;
-}
-
-.freshness-detail {
-  margin: 0.35rem 0 0;
-  font-size: 0.85rem;
-  color: var(--u-text-muted);
 }
 
 .error {
@@ -60,10 +68,7 @@
   border-left: 4px solid var(--universe-state-unavailable-border);
 }
 
-.loading,
 .empty,
-.reading,
-.table-note,
 .truncated {
   color: var(--u-text-muted);
   max-width: 64ch;
@@ -72,40 +77,90 @@
 .chart {
   @include u.universe-surface;
 
+  border-radius: var(--u-radius-lg);
   margin: 0 0 1rem;
-  padding: 1rem;
+  padding: 1.25rem;
 }
 
-.chart-scroll {
-  // The chart keeps its own scrollbar so a narrow screen never scrolls the
-  // whole page sideways.
-  overflow-x: auto;
+.totals {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+
+  span {
+    align-items: baseline;
+    display: inline-flex;
+    gap: 0.35em;
+  }
+
+  b {
+    font-size: var(--u-text-2xl);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.muted,
+.x-axis {
+  color: var(--u-text-muted);
+  font-size: var(--u-text-sm);
+}
+
+.x-axis {
+  display: flex;
+  justify-content: space-between;
+}
+
+.diagram,
+.loading svg {
+  display: block;
+  height: auto;
+  width: 100%;
 }
 
 .diagram {
-  max-width: none;
-  height: auto;
-
   .axes line {
-    stroke: var(--u-border);
+    stroke: var(--u-border-strong);
     stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
 
+  .axes .grid { stroke: var(--u-chart-grid); }
+
+  .area { fill: url(#fee-area); }
+  .area-top { stop-color: var(--u-brand); stop-opacity: 0.32; }
+  .area-bottom { stop-color: var(--u-brand); stop-opacity: 0.02; }
+
   .curve {
-    stroke-width: 2.5;
     stroke-linejoin: round;
+    stroke-width: 2.5;
+    // The line keeps its weight when the chart shrinks to a phone.
+    vector-effect: non-scaling-stroke;
   }
 
   // The two curves differ in dash pattern as well as colour, so the
   // distinction survives forced colours and a monochrome print.
   .curve.real {
-    stroke: var(--universe-state-proven);
+    stroke: var(--u-brand);
   }
 
   .curve.naive {
     stroke: var(--universe-state-partial);
     stroke-dasharray: 7 5;
   }
+}
+
+.loading path {
+  animation: diagram-breathe 1.4s var(--u-ease-in-out) infinite alternate;
+  fill: var(--u-skeleton);
+}
+
+@keyframes diagram-breathe {
+  to { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading path { animation: none; }
 }
 
 figcaption {
@@ -130,12 +185,20 @@ figcaption {
   border-top-width: 3px;
   border-top-style: solid;
 
-  &.real { border-top-color: var(--universe-state-proven); }
+  &.real { border-top-color: var(--u-brand); }
 
   &.naive {
     border-top-style: dashed;
     border-top-color: var(--universe-state-partial);
   }
+}
+
+.table-section summary {
+  color: var(--u-brand);
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.6rem 0;
 }
 
 .diagram-table {
@@ -157,6 +220,9 @@ figcaption {
 
 .link-out {
   margin-top: 1.5rem;
+  text-align: center;
+
+  a { text-decoration: none; }
 }
 
 .sr-only {

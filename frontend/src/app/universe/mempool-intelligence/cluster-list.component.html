@@ -12,33 +12,24 @@
         Waiting transactions that depend on another waiting transaction.
       </p>
     </div>
-    <div class="freshness" *ngIf="freshness as f" [attr.data-tone]="f.tone">
+    <div class="freshness" *ngIf="freshness as f" [attr.data-tone]="f.tone" [title]="f.detail">
+      <span class="freshness-dot" aria-hidden="true"></span>
       <span class="freshness-label">{{ f.label }}</span>
-      <span class="freshness-age" *ngIf="f.ageSeconds > 0">
-        <ng-container i18n="mempool.freshness.age">built {{ f.ageSeconds }} seconds ago</ng-container>
-      </span>
-      <p class="freshness-detail">{{ f.detail }}</p>
+      <span class="freshness-age" *ngIf="f.ageSeconds > 0" i18n="mempool.freshness.age">{{ f.ageSeconds }}s old</span>
     </div>
   </header>
 
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
 
-  <p class="loading" role="status" *ngIf="loading && !response" i18n="mempool.clusters.loading">
-    Loading…
-  </p>
+  <div class="loading" role="status" *ngIf="loading && !response">
+    <span class="sr-only" i18n="mempool.clusters.loading">Loading…</span>
+    <i *ngFor="let row of [1, 2, 3, 4, 5, 6]" aria-hidden="true"></i>
+  </div>
 
   <ng-container *ngIf="response as data">
-    <p class="summary" role="status" *ngIf="!packagesOnly">
-      <ng-container i18n="mempool.clusters.summary">
-        Showing {{ shownFrom }} to {{ shownTo }} of {{ data.total }} clusters,
-        built from {{ data.freshness.mempoolSize }} unconfirmed transactions.
-      </ng-container>
-    </p>
-    <p class="summary" role="status" *ngIf="packagesOnly">
-      <ng-container i18n="mempool.packages.summary">
-        Showing {{ shownFrom }} to {{ shownTo }} of {{ data.total }} packages,
-        found among {{ data.freshness.mempoolSize }} unconfirmed transactions.
-      </ng-container>
+    <p class="summary" role="status">
+      <span><b>{{ data.total | number }}</b> <ng-container *ngIf="!packagesOnly" i18n="mempool.clusters.count">groups</ng-container><ng-container *ngIf="packagesOnly" i18n="mempool.packages.count">packages</ng-container></span>
+      <span><b>{{ data.freshness.mempoolSize | number }}</b> <ng-container i18n="mempool.clusters.waiting">waiting transactions</ng-container></span>
     </p>
 
     <p class="empty" *ngIf="!data.clusters.length && !data.total && !packagesOnly"
@@ -72,17 +63,21 @@
               <code>{{ cluster.id.slice(0, 8) }}…{{ cluster.id.slice(-8) }}</code>
             </a>
           </th>
-          <td class="numeric">{{ cluster.txCount }}</td>
-          <td class="numeric">{{ cluster.chunkCount }}</td>
-          <td class="numeric">
+          <td class="numeric size">
+            <span class="links" aria-hidden="true"><i *ngFor="let link of [1, 2, 3, 4, 5, 6] | slice: 0:cluster.txCount"></i></span>
+            {{ cluster.txCount | number }}
+            <span class="phone-label" i18n="mempool.clusters.txs-short">tx</span>
+          </td>
+          <td class="numeric groups">{{ cluster.chunkCount | number }}</td>
+          <td class="numeric rate">
             {{ feerate(cluster.topFeerate) }}
             <span class="unit" i18n="mempool.unit.satvb">sat/vB</span>
           </td>
-          <td class="numeric">
+          <td class="numeric fee">
             {{ sats(cluster.feeSats) }}
             <span class="unit" i18n="mempool.unit.sats">sats</span>
           </td>
-          <td class="numeric">
+          <td class="numeric vsize">
             {{ vsize(cluster.vsize) }}
             <span class="unit" i18n="mempool.unit.vb">vB</span>
           </td>
@@ -93,20 +88,13 @@
     <nav class="paging" *ngIf="data.total > pageSize" aria-label="Cluster pages" i18n-aria-label="mempool.clusters.paging-label">
       <button type="button" class="btn btn-sm" (click)="previousPage()" [disabled]="!hasPrevious"
         i18n="mempool.clusters.previous">Previous</button>
+      <span class="range">{{ shownFrom | number }}–{{ shownTo | number }}</span>
       <button type="button" class="btn btn-sm" (click)="nextPage()" [disabled]="!hasNext"
         i18n="mempool.clusters.next">Next</button>
     </nav>
   </ng-container>
 
-  <section class="explainer">
-    <h2 i18n="mempool.clusters.explainer-heading">Why clusters</h2>
-    <p i18n="mempool.clusters.explainer-body">
-      A child cannot be mined before its parent, so both count together.
-    </p>
-    <p>
-      <a [routerLink]="'/mempool/feerate-diagram' | relativeUrl" i18n="mempool.clusters.diagram-link">
-        See fee chart
-      </a>
-    </p>
-  </section>
+  <p class="link-out">
+    <a class="btn btn-outline-primary" [routerLink]="'/mempool/feerate-diagram' | relativeUrl" i18n="mempool.clusters.diagram-link">See fee chart</a>
+  </p>
 </div>
