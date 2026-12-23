@@ -52,7 +52,7 @@
         }</ul>
         @if (list.loading) { <p class="quiet" role="status">Loading…</p> }
         @else if (list.failed) { <p role="alert">Not available right now.</p><button type="button" class="ab-button ab-more" (click)="list.load(list.next)">Try again</button> }
-        @else if (!list.rows.length) { <p class="quiet">No holders.</p> }
+        @else if (!list.rows.length) { <p class="quiet">{{ t.supply.currentAtomic === '0' && list.total === 0 ? 'Nobody holds it.' : 'We don’t have its holders yet.' }}</p> }
         @else if (list.next) { <button type="button" class="ab-button ab-more" (click)="list.load(list.next)">Show more</button> }
       </section>
     }
@@ -61,11 +61,11 @@
       <section class="ab-card">
         <ul class="ab-rows">@for (event of events; track event.transactionHash + event.logIndex) {
           <li>@if (dbtc) { <a [routerLink]="['/protocols/absp/tx', event.transactionHash]">{{ word(event.kind) }}<span class="sr-only"> in transaction {{ short(event.transactionHash) }}</span></a> } @else { <span>{{ word(event.kind) }}</span> }
-            <small>Block {{ height(event.blockHeightAtomic) }}</small>@if (event.kind !== 'approval' && units(event.amountAtomic); as sum) { <b [title]="exact(event.amountAtomic)">{{ sum }}</b> }</li>
+            <small>Block {{ height(event.blockHeightAtomic) }}</small>@if (event.kind !== 'approval' && units(event.amountAtomic); as sum) { <b [title]="exact(event.amountAtomic)">{{ sum }}</b> } @else if (moves(event.kind)) { <small>Amount not known</small> }</li>
         }</ul>
         @if (list.loading) { <p class="quiet" role="status">Loading…</p> }
         @else if (list.failed) { <p role="alert">Not available right now.</p><button type="button" class="ab-button ab-more" (click)="list.load(list.next)">Try again</button> }
-        @else if (!events.length && !list.next) { <p class="quiet">Nothing yet.</p> }
+        @else if (!events.length && !list.next) { <p class="quiet">{{ list.rows.length ? 'Only automatic pool updates.' : 'We have no record of its activity yet.' }}</p> }
         @else if (list.next) { <button type="button" class="ab-button ab-more" (click)="list.load(list.next)">Show more</button> }
       </section>
     }
