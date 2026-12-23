@@ -2,10 +2,10 @@
 
 STATUS: in progress
 OWNER: explorer.bitcoinuniverse.io design-task
-UPDATED: 2026-12-23T15:26Z
-DONE: Explorer pages at /protocols/absp (list and search by name, address or transaction), /protocols/absp/dbtc and /protocols/absp/<address> (supply, contract, holders, activity) and /protocols/absp/tx/<hash> (receipt). DBTC and All ABSP tokens are the first two buttons on /protocols. Every page has Go to market and Create on Inscribe. DBTC shows its launch facts at once from the reviewed record and says which numbers are not known yet. Checked on phone and desktop, light and dark, with prepared answers, and the full path was walked with the real market and Inscribe pages.
-NEXT: After #233 lands, merge develop in, run CI, get review, merge, deploy the frontend, and check live. Then, in files #233, #207, #199 and #197 hold today: send 0x addresses, 0x transactions and "dbtc" from the main search box to these pages, add DBTC to the command list, and redirect /absp and /absp/dbtc (both open the home page today).
-BLOCKER: Live numbers need backend-apis #295 merged and deployed with UNIVERSE_ABSP_READER_ORIGIN set, and Core's index running. Develop's chain-dashboard test fails until #233 lands, so CI cannot pass. CI was skipped for this branch and must be run before merge.
+UPDATED: 2026-12-23T23:50Z
+DONE: Explorer pages at /protocols/absp (list and search by name, address or transaction), /protocols/absp/dbtc and /protocols/absp/<address> (supply, contract, holders, activity) and /protocols/absp/tx/<hash> (receipt). DBTC and All ABSP tokens are the first two buttons on /protocols. Every page has Go to market and Create on Inscribe. DBTC shows its launch facts at once from the reviewed record and says which numbers are not known yet. Checked on phone and desktop, light and dark, with prepared answers, and the full path was walked with the real market and Inscribe pages. On 2026-12-23 at 23:43 UTC the four pages were opened from this branch against the live reader at 390 and 1440 wide: list, DBTC and launch receipt load, an unknown transaction says the receipt is not ready, no sideways scroll, no page errors, no axe violations.
+NEXT: After #233 lands, merge develop in, regenerate the operation matrix, run full CI, merge, deploy the frontend, and check live. Search from the main box, the command list, and the short /absp and /dbtc addresses follow in #249.
+BLOCKER: #233 must merge first (develop's chain-dashboard test fails until then). The live reader answers since 2026-12-23 22:43 UTC, but only from the launch record ("reference"). Holders, activity and every transaction except the launch answer 503 "index-not-live", so real receipts wait for the BNB Smart Chain index, owned by Codex.
 REF: Branch ux/absp-dbtc-42, based on develop. Contract: backend-apis docs/universe-explorer/absp-reader-v1.md on feat/absp-explorer-reads. Order: core prompts/tasks/2026-12-17-universe-absp-01-dbtc-integration.md
 
 ## Files claimed
