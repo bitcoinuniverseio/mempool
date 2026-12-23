@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map, timeout } from 'rxjs';
 import { StateService } from '@app/services/state.service';
-import { ABSP_CHAIN, AbspEvent, AbspEvidence, AbspHolder, AbspReceipt, AbspToken, checkedEvidence, checkedToken } from './absp';
+import { ABSP_CHAIN, AbspEvent, AbspEvidence, AbspHolder, AbspReceipt, AbspToken, checkedEvidence, checkedToken, DBTC_LAUNCH, liveEvidence } from './absp';
 
 const WAIT_MS = 20_000;
 export interface TokenPage { readonly evidence: AbspEvidence; readonly tokens: AbspToken[]; readonly total: number; readonly nextCursor: string | null }
@@ -46,13 +46,15 @@ export class AbspApiService {
   receipt$(hash: string, cursor: string | null = null): Observable<AbspReceipt> {
     return this.read(`transactions/${hash}`, {}, cursor).pipe(map((body) => {
       if (body.transactionHash !== hash || !Array.isArray(body.events) || !['indexed', 'deployment-record'].includes(body.status)) { throw new Error('Not the receipt that was asked for.'); }
-      checkedEvidence(body.evidence);
+      // Only the launch is a fixed record. Every other receipt has to come from the running index.
+      if (body.status === 'deployment-record') { if (hash !== DBTC_LAUNCH) { throw new Error('Not the launch.'); } checkedEvidence(body.evidence); } else { liveEvidence(body.evidence); }
       return { ...body, nextCursor: body.nextCursor ?? null };
     }));
   }
 
   private rows<T>(body: any, address: string, rows: T[]): T[] {
     if (body.token !== `${ABSP_CHAIN}:${address.toLowerCase()}` || !Array.isArray(rows)) { throw new Error('Not the token that was asked for.'); }
+    liveEvidence(body.evidence);
     return rows;
   }
 

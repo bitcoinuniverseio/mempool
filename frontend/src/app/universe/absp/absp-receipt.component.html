@@ -27,9 +27,11 @@
       @else {
         @switch (trouble) {
           @case ('mistyped') { <p role="alert">Check the transaction. Something in it is mistyped.</p> }
-          @case ('no-events') { <p role="alert">No DBTC moved in this transaction. It may still exist, or be about another token.</p> }
-          @default { <p role="alert">We can’t look this one up right now. That does not mean it failed.</p><button type="button" class="ab-button" (click)="load()">Try again</button> }
+          @case ('no-events') { <p role="alert">We have no DBTC record of this transaction. {{ checking ? 'If it is new, this can take a minute. We keep checking.' : 'It may be about another token.' }}</p> }
+          @case ('waiting') { <p role="alert">Only DBTC’s launch receipt is ready so far. This says nothing about your transaction.</p><a class="ab-button" routerLink="/protocols/absp/dbtc">See DBTC</a> }
+          @default { <p role="alert">We can’t look this one up right now. That does not mean it failed.{{ checking ? ' We keep checking.' : '' }}</p> }
         }
+        @if (trouble !== 'mistyped') { <button type="button" class="ab-button" (click)="start()">Check now</button> }
       }
     </div>
   }
