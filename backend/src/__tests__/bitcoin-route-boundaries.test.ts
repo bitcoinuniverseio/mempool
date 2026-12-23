@@ -160,6 +160,7 @@ test('rejected retained RBF is typed unavailable while transaction validation an
 describe('failed transaction and block lookups', () => {
  const lookups: [string, string, () => jest.Mock][] = [
   ['tx/'+id, 'Transaction', () => transactionUtils.$getTransactionExtended as jest.Mock],
+  ['tx/'+id+'/status', 'Transaction', () => transactionUtils.$getTransactionExtended as jest.Mock],
   ['tx/'+id+'/hex', 'Transaction', () => api.$getRawTransaction as jest.Mock],
   ['block/'+'0'.repeat(64)+'/header', 'Block', () => api.$getBlockHeader as jest.Mock],
   ['block/'+'0'.repeat(64)+'/raw', 'Block', () => api.$getRawBlock as jest.Mock],
@@ -189,7 +190,7 @@ describe('failed transaction and block lookups', () => {
   (transactionUtils.$getTransactionExtended as jest.Mock).mockRejectedValueOnce(new Error("daemon error: DaemonError({'code': -5, 'message': 'No such mempool transaction.'})"));
   expect((await get('tx/'+id)).status).toBe(404);
  });
- test.each(lookups.slice(0, 2))('%s does not call a transaction missing while Core is still building its index', async (path, _thing, source) => {
+ test.each(lookups.slice(0, 3))('%s does not call a transaction missing while Core is still building its index', async (path, _thing, source) => {
   source().mockRejectedValueOnce(Object.assign(new Error('No such mempool transaction. Blockchain transactions are still in the process of being indexed.'), { code: -5 }));
   expect((await get(path)).status).toBe(503);
  });
