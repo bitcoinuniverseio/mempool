@@ -937,8 +937,17 @@ async function run() {
             // measuring those says nothing about the page. This only ever waits
             // longer: a page still loading afterwards is measured as it stands,
             // and named, so it is not mistaken for one that was read in full.
-            await page.waitForFunction(() => !document.querySelector('main [aria-busy="true"]'), undefined, { timeout: 15_000 })
-              .catch(() => console.log(`[${ENGINE_NAME}] ${scope} was still loading when it was measured`));
+            // Asked from out here, because waitForFunction polls with eval, which
+            // the site's own content policy refuses.
+            const loading = () => page.evaluate(() => Boolean(document.querySelector('main [aria-busy="true"]')));
+            const patience = Date.now() + 15_000;
+            while (await loading()) {
+              if (Date.now() > patience) {
+                console.log(`[${ENGINE_NAME}] ${scope} was still loading when it was measured`);
+                break;
+              }
+              await page.waitForTimeout(200);
+            }
 
             if (route.open) {
               const control = page.locator(route.open).first();
