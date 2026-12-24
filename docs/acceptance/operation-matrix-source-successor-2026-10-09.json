@@ -4022,9 +4022,9 @@
     },
     {
       "path": "frontend/src/app/universe/pwa/offline-page.component.ts",
-      "sha256": "bd1adbd226a6eb7fcc2ce73664b8bef60cfecb2a5dd03305fd18d277f318223c",
+      "sha256": "d25811672b846646c24d05a02a00ba3171f7d6d1a3183d3096e3dffced137fef",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2251
+      "bytes": 3368
     },
     {
       "path": "frontend/src/app/universe/pwa/share-receiver.component.ts",
@@ -16119,7 +16119,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/pwa/offline-page.component.ts",
-          "sha256": "bd1adbd226a6eb7fcc2ce73664b8bef60cfecb2a5dd03305fd18d277f318223c",
+          "sha256": "d25811672b846646c24d05a02a00ba3171f7d6d1a3183d3096e3dffced137fef",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -65263,7 +65263,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/pwa/offline-page.component.ts",
-          "sha256": "bd1adbd226a6eb7fcc2ce73664b8bef60cfecb2a5dd03305fd18d277f318223c",
+          "sha256": "d25811672b846646c24d05a02a00ba3171f7d6d1a3183d3096e3dffced137fef",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -65364,7 +65364,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/pwa/offline-page.component.ts",
-          "sha256": "bd1adbd226a6eb7fcc2ce73664b8bef60cfecb2a5dd03305fd18d277f318223c",
+          "sha256": "d25811672b846646c24d05a02a00ba3171f7d6d1a3183d3096e3dffced137fef",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -65465,7 +65465,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/pwa/offline-page.component.ts",
-          "sha256": "bd1adbd226a6eb7fcc2ce73664b8bef60cfecb2a5dd03305fd18d277f318223c",
+          "sha256": "d25811672b846646c24d05a02a00ba3171f7d6d1a3183d3096e3dffced137fef",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -65566,7 +65566,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/pwa/offline-page.component.ts",
-          "sha256": "bd1adbd226a6eb7fcc2ce73664b8bef60cfecb2a5dd03305fd18d277f318223c",
+          "sha256": "d25811672b846646c24d05a02a00ba3171f7d6d1a3183d3096e3dffced137fef",
           "sha256Encoding": "utf8-lf"
         }
       ],
