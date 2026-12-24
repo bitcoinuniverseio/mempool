@@ -79,6 +79,7 @@ import {
   friendlyFee,
   readCandidateBuckets,
 } from '@app/universe/multichain-explorer/candidate-buckets';
+import { observationCurrent, readHealth } from '@app/universe/multichain-explorer/chain-health';
 import { ThemeService } from '@app/services/theme.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
@@ -102,6 +103,7 @@ import {
   tap,
   throttleTime,
   throwError,
+  timeout,
   timer,
   merge,
 } from 'rxjs';
@@ -381,9 +383,9 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
                 tap((payload) => { lastPayload = payload; }),
                 map((payload) => ({ payload, error: null })),
                 catchError((error) =>
-                  of(lastPayload && context.page !== 'mempool'
-                    ? { payload: lastPayload, error: null }
-                    : { payload: null, error: this.errorMessage(error) })
+                  lastPayload && context.page !== 'mempool'
+                    ? of({ payload: lastPayload, error: null })
+                    : this.failure$(error, context.page).pipe(map((text) => ({ payload: null, error: text })))
                 )
               ),
               // The bucket view beside the pending list. Its failure is not
@@ -1047,7 +1049,30 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     return reference ? `${subject} ${reference}` : subject;
   }
 
-  private errorMessage(error: unknown): string {
+  /**
+   * What to tell the reader. A block or payment we do not have may simply be
+   * newer than our copy of the chain, so say how far that copy goes before
+   * claiming that something does not exist.
+   */
+  private failure$(error: unknown, page: MultichainPage): Observable<string> {
+    const plain = this.errorMessage(error, page);
+    if ((error as { status?: unknown } | null)?.status !== 404 || !['block', 'transaction', 'outpoint'].includes(page)) {
+      return of(plain);
+    }
+    return this.api.getChainStatus$(this.chain).pipe(
+      timeout(5000),
+      map((status) => {
+        const node = readHealth(status)?.node;
+        const current = node && observationCurrent(node) && node.reachability === 'reachable' && node.synced === true;
+        if (!node?.heightAtomic || current) { return plain; }
+        const height = Number(node.heightAtomic).toLocaleString();
+        return $localize`:@@universe.chain.error-behind:Our ${this.chainName}:CHAIN: data stops at block ${height}:HEIGHT:. This may be newer.`;
+      }),
+      catchError(() => of(plain))
+    );
+  }
+
+  private errorMessage(error: unknown, page?: MultichainPage): string {
     if (isChainNetworkUnavailable(error)) {
       return $localize`:@@universe.chain.error-network-config:${this.chainName}:CHAIN: is not being read because its network setting is invalid: ${error.reason}:REASON: Nothing from another network is shown. Correct the setting, then reload.`;
     }
@@ -1069,6 +1094,9 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
         return $localize`:@@universe.chain.error-network-unavailable:${this.chainName}:CHAIN: ${network}:NETWORK: is not available here.`;
       }
       return $localize`:@@universe.chain.error-unavailable:Not available right now. Try again soon.`;
+    }
+    if (status === '400' && page?.startsWith('protocol')) {
+      return $localize`:@@universe.chain.error-asset:We could not open this on ${this.chainName}:CHAIN:.`;
     }
     if (status === '400') {
       return $localize`:@@universe.chain.error-malformed:That does not look like a ${this.chainName}:CHAIN: address, block or payment. Check it and try again.`;
