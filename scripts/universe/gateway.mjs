@@ -19,8 +19,8 @@
  *
  * It exists so the public origin has a single upstream to point at, and so the
  * indexer host needs no additional system packages. Everything it does is
- * deliberately small: no rewriting of bodies, no caching layer of its own, no
- * configuration language.
+ * deliberately small: no rewriting of bodies beyond compressing them, no caching
+ * layer of its own, no configuration language.
  *
  * Configuration, all optional:
  *   UNIVERSE_GATEWAY_HOST     default 127.0.0.1
@@ -43,6 +43,7 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
+import { createGzip } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
@@ -1376,6 +1377,30 @@ function upstreamIsRestarting(error) {
   return error?.code === 'ECONNREFUSED' || error?.code === 'ECONNRESET';
 }
 
+/**
+ * The headers for sending an answer compressed, or null to send it as it is.
+ *
+ * The public server is a slow hop away: 7.3 MB took 0.14 seconds to this
+ * gateway and 32 seconds to a reader, whatever the public server compressed
+ * after that hop. Only whole answers of a known length and a text type qualify,
+ * so streams, ranges, pictures and answers that are already compressed pass
+ * through untouched.
+ */
+export function gzipHeadersFor(request, status, headers) {
+  if (request.method !== 'GET' || status !== 200 || headers['content-encoding'] || headers['content-range']) return null;
+  if (!(Number(headers['content-length']) >= 1_400)) return null;
+  if (!/^(application\/([a-z.+-]+\+)?json|text\/(plain|csv))\s*(;|$)/i.test(headers['content-type'] || '')) return null;
+  if (/no-transform/i.test(headers['cache-control'] || '')) return null;
+  const accepted = String(request.headers['accept-encoding'] || '').split(',').map((entry) => entry.trim().toLowerCase());
+  if (!accepted.some((entry) => /^gzip\s*(;\s*q=(1|0\.\d*[1-9]).*)?$/.test(entry))) return null;
+  const { 'content-length': _length, ...out } = headers;
+  out['content-encoding'] = 'gzip';
+  if (!/(^|,)\s*(\*|accept-encoding)\s*(,|$)/i.test(out.vary || '')) out.vary = out.vary ? `${out.vary}, Accept-Encoding` : 'Accept-Encoding';
+  // The same facts, no longer the same bytes.
+  if (out.etag && !out.etag.startsWith('W/')) out.etag = `W/${out.etag}`;
+  return out;
+}
+
 function proxy(request, response, route) {
   // Only a request with no body can be replayed. Everything this gateway
   // proxies that changes state carries one, so this never retries a write.
@@ -1385,12 +1410,15 @@ function proxy(request, response, route) {
   let clientGone = false;
   let activeRequest = null;
   let activeResponse = null;
+  let encoder = null;
   let terminal = false;
 
   const cancelUpstream = () => {
     if (pendingRetry) clearTimeout(pendingRetry);
     pendingRetry = null;
-    if (activeResponse) activeResponse.unpipe(response);
+    if (activeResponse) activeResponse.unpipe(encoder || response);
+    encoder?.destroy();
+    encoder = null;
     if (activeRequest) {
       request.unpipe(activeRequest);
       activeRequest.setTimeout(0);
@@ -1491,15 +1519,13 @@ function proxy(request, response, route) {
         failClosed('upstream-redirect-refused');
         return;
       }
+      const status = upstreamResponse.statusCode || 502;
+      const headers = route.hub ? hubResponseHeaders(upstreamResponse.headers, route.hub, status) : upstreamResponse.headers;
+      const gzipHeaders = gzipHeadersFor(request, status, headers);
       try {
         // API responses are data, never documents, so they get the headers
         // without a content policy.
-        response.writeHead(
-          upstreamResponse.statusCode || 502,
-          withSecurityHeaders(route.hub
-            ? hubResponseHeaders(upstreamResponse.headers, route.hub, upstreamResponse.statusCode || 502)
-            : upstreamResponse.headers, false),
-        );
+        response.writeHead(status, withSecurityHeaders(gzipHeaders || headers, false));
       } catch {
         cleanup();
         response.destroy();
@@ -1529,7 +1555,15 @@ function proxy(request, response, route) {
        * infer this defect caused the public 502 outage: its cause is unknown.
        * Implementation added; retain this marker until dependent acceptance.
        */
-      upstreamResponse.pipe(response);
+      if (gzipHeaders) {
+        encoder = createGzip({ level: 4 });
+        encoder.on('error', bodyFailure);
+        // An answer cut off half way never ends the encoder, so the reader
+        // sees a broken transfer and not a shorter answer.
+        upstreamResponse.pipe(encoder).pipe(response);
+      } else {
+        upstreamResponse.pipe(response);
+      }
     });
     activeRequest = proxied;
     proxied.on('timeout', () => proxied.destroy(new Error('upstream timeout')));
