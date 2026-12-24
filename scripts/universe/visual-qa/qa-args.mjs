@@ -6,13 +6,18 @@
  * misspelt flag, or a page name that matches nothing, reports on something
  * other than what was asked and looks just as green.
  *
- * `capture.mjs` has its own stricter version of this, in `capture-args.mjs`.
+ * Every tool reads its flags here. `capture-args.mjs` adds what only a capture
+ * has: selections checked together, and none of them allowed to end up empty.
  */
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Splits `--name=value`. Throws on a stray word, an unknown or repeated flag, or a missing value. */
-export function parseArgs(argv, known) {
+/**
+ * Splits `--name=value`. Throws on a stray word, an unknown or repeated flag, or
+ * a missing value. Names in `switches` are known too, and need no value.
+ */
+export function parseArgs(argv, valued, switches = []) {
+  const known = [...valued, ...switches];
   const args = {};
   for (const argument of argv) {
     const match = /^--([^=]+)(?:=(.*))?$/s.exec(argument);
@@ -20,8 +25,8 @@ export function parseArgs(argv, known) {
     const [, name, value] = match;
     if (!known.includes(name)) {throw new Error(`unknown flag --${name}; known flags: ${known.map((flag) => `--${flag}`).join(' ')}`);}
     if (Object.hasOwn(args, name)) {throw new Error(`--${name} was given more than once`);}
-    if (!value) {throw new Error(`--${name} needs a value`);}
-    args[name] = value;
+    if (!value && !switches.includes(name)) {throw new Error(`--${name} needs a value`);}
+    args[name] = value ?? true;
   }
   return args;
 }
