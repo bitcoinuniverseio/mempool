@@ -890,3 +890,290 @@ REF: https://github.com/bitcoinuniverseio/prompts/blob/main/findings/explorer.bi
   - *Validation experiment:* Instrument Explorer's `Speed up` page with the read-only Pool Policy Clearing panel for 30 days and measure calibration accuracy + user action shifts (comparing RBF bump initiation rate when `>=60%` of hashrate already accepts the TX's feerate).
   - *Outcome measure:* Brier score / calibration error of clearing probability (`<= 0.12`), share of `Speed up` visitors interacting with the pool-policy breakdown (`>= 20%`), and outbound shares/API calls to `/api/v1/mining/pool-fee-policies`.
   - *Reason to reject:* Reject if empirical pool `minFee` spreads converge within `<0.1 sat/vB` across >90% of hashrate for 60 consecutive days or `<5%` of `Speed up` sessions engage with the policy panel.
+
+## 2026-12-24 Core Product Opportunity & Functional QA Discovery
+
+### Scope & Execution Summary (2026-12-24)
+- **Audit Window (UTC):** `2026-12-24T02:01:11Z` to `2026-12-24T02:22:00Z`.
+- **Target Staging Surface (production `explorer.bitcoinuniverse.io` untouched; zero mainnet broadcasts, zero mutations, strictly isolated from Open Group hosts):**
+  - Primary staging host: `https://dev.explorer.bitcoinuniverse.io` (now serving the live 4,710 B `Universe Explorer` Angular SPA `a31ab6c`, backend `v3.3.1`, release SHA `404371b31` dated `2026-12-22T15:04:03Z`, Bitcoin Core `/Satoshi:31.0.0/`, mainnet tip height `981,379` -> `981,380`).
+  - Execution coverage: Phase 0 baseline + competitive research, Phase 1 staging API/sovereignty/multi-chain probes, plus 3 consecutive 5-minute built-in browser passes (`0468bb22-7912-4306-9487-60ac31f67f19`, desktop + mobile `390x844`).
+- **Platform Scope Note:** Bitcoin Universe Explorer is a web and public API product only. There are **no** native iOS, native Android, or Chrome extension apps for Explorer (`N/A`).
+- **Repository Delta Since `2026-12-19T00:00:00Z`:**
+  - `bitcoinuniverseio/mempool@develop`: **78 commits** (from `5f8884f5` on `2026-12-19T09:25Z` through `abd03a5f` on `2026-12-23T05:57Z`), including merged PRs `#210` through `#231` (Pulse/Protocols/Hashrate/Dogecoin/Zcash hydration fixes, on-chain art wall, Rune page redesign, visual trails, chain dashboard in-flight read stability).
+  - Active open PRs: **20 open PRs** (`#240` through `#259`, updated through `2026-12-24T01:49Z` targeting `ux/minimal-visual-31` and `develop`), covering Fulcrum hang recovery, confirmed-transaction and last-known address reads, trading proofs, relay page, speed-up UX, ABSP/DBTC search, and no-dash copy hygiene.
+
+---
+
+### Pre-Timer Competitive Comparison
+
+#### Concrete Job & Realistic Exception
+- **Concrete Job:** Verify whether a mixed Bitcoin UTXO holds Ordinals, Runes, BRC-20, or Stamps (and trace exact output ownership) before consolidating UTXOs, spending BTC, or bumping a stuck transaction with RBF or CPFP.
+- **Realistic Exception:** A minting rush drives fees sharply upward while one or more off-chain asset indexers lag hundreds of blocks behind the Bitcoin tip (or go offline). A user who needs an urgent RBF bump or spend cannot tell whether a UTXO is genuinely plain BTC or simply unverified by a lagging indexer, creating a high-stakes choice between freezing urgent funds or risking an irreversible asset burn.
+
+#### Competitive Set (Dated Web Sources, Checked 2026-12-24)
+1. **mempool.space** (`https://mempool.space/`, `https://mempool.space/accelerator`, `https://mempool.space/enterprise`, checked `2026-12-24`)
+   - *Published Claims:* Real-time projected mempool blocks, sub-1 sat/vB precision, Full-RBF tracking, CPFP analysis, Mempool Goggles tagging, Mempool Accelerator out-of-band mining-pool acceleration, and Enterprise 99.99% SLA unmetered REST and Electrum RPC; community `mempool-mcp-server` wrappers exist.
+   - *Blind Spot:* Tags presence of Runestones/inscriptions in Goggles, but does not certify per-UTXO cross-protocol balances across Ordinals, Runes, BRC-20, Stamps, and Alkanes or attach a lag-honest UTXO safety proof to RBF/CPFP fee bumps.
+2. **Ordiscan** (`https://ordiscan.com/`, checked `2026-12-24`)
+   - *Published Claims:* API-first Ordinals, Runes, BRC-20, and rare-sat explorer with published tiers: Free ($0/mo, 1,000 req/mo, 100 rpm), Standard ($59/mo, 1M req/mo), Pro ($199/mo, 5M req/mo, 300 rpm), plus keyless pay-per-request **x402** payments in USDC and MCP server integration.
+   - *Blind Spot:* Narrower mempool/RBF/CPFP/cluster-mempool tooling and no Dogecoin or Zcash multi-chain parity.
+3. **UniScan / UniSat** (`https://uniscan.cc/`, `https://unisat.io/`, checked `2026-12-24`)
+   - *Published Claims:* Multi-protocol explorer and Open API covering BRC-20, Runes, Ordinals, and Alkanes across Bitcoin and Fractal Bitcoin; Tester Free (1k calls/day, 5 rps), Specialist ($48/mo, 10k/day), Enterprise ($360/mo, 100k/day), PAYG ($0.50 per 1k calls). Paired with UniSat wallet UTXO lock/split controls.
+   - *Blind Spot:* Tightly coupled to the UniSat wallet stack; lacks neutral cross-wallet RBF/CPFP package modeling and Dogecoin/Zcash support.
+4. **Ord.io** (`https://ord.io/`, checked `2026-12-24`)
+   - *Published Claims:* Consumer-oriented visual Ordinals and Runes discovery, collections, and marketplace feeds; minimal standalone public developer API tiers.
+5. **Blockstream.info (Esplora)** (`https://blockstream.info/`, `https://blockstream.com/`, checked `2026-12-24`)
+   - *Published Claims:* High-reliability Esplora REST API for Bitcoin and Liquid addresses, UTXOs, and transactions; enforces unauthenticated quotas (~500k req/mo and 700 req/hr per IP), moving production workloads to API keys and paid tiers. Zero meta-protocol indexing.
+6. **OKLink** (`https://www.oklink.com/`, checked `2026-12-24`)
+   - *Published Claims:* Multi-chain explorer spanning Bitcoin, Dogecoin, EVM, and Solana, but sunset/suspended its legacy public Explorer API service, pushing developers toward alternative data stacks.
+7. **Market Inflection (Hiro L1 Shutdown)** (`https://www.hiro.so/`, checked `2026-12-24`)
+   - *Published Claims:* Hiro deprecated and shut down its Layer-1 Bitcoin Ordinals, Runes, and BRC-20 APIs (while keeping Stacks APIs active), leaving builders searching for dependable, self-hosted multi-protocol Bitcoin indexers.
+
+#### Effort, Cost, Reliability & Result Benchmark
+| Dimension | mempool.space + Ordiscan/UniScan (Manual Split) | Blockstream Esplora + Separate Wallet Lock | Universe Explorer (Current Staging `dev.explorer.bitcoinuniverse.io`) |
+|---|---|---|---|
+| **Effort to verify mixed UTXO before RBF** | High (3-4 tabs: mempool.space for RBF/CPFP + Ordiscan/UniScan/Stampchain for asset protocols) | High (Esplora has zero meta-protocol awareness; manual wallet coin-control) | Blocked today on staging (`POST /outpoints/batch` returns `403`; 18/22 indexers down/lagging; `/bump` shows static disclaimer only) |
+| **API / Tooling Cost** | $0 free tier up to $59-$360/mo paid APIs or x402 USDC per call | Free up to 700 req/hr per IP, then paid API tiers | $0 first-party self-hosted (zero external API vendor fees) |
+| **Reliability under indexer lag** | Conflicting balances across separate explorers; no unified lag vector | Accurate raw BTC UTXOs only; blind to meta-protocols | Honest partial-coverage badge (`◐ Partial`) on `/portfolio`, but `/system-status` shows 18/22 indexers degraded/down and `/universe/{status,manifest,protocols}` return `502` |
+| **Verifiable result** | No combined BTC + multi-protocol safety proof or RBF PSBT handoff | Raw TX/UTXO JSON only | Strong RBF vs CPFP math on `/bump` + Cluster Mempool Mining Groups on `/package`, but no UTXO-safety scan, PSBT builder, or signed receipt |
+
+#### Evidence Separation (Observed vs Published Claims vs Forecasts) & Predicted Threat
+- **Observed (Direct Phase 1 + Browser Passes 1-3 on `2026-12-24`):** Universe Explorer runs 100% self-hosted with zero external API fallbacks across HTML, docs, OpenAPI, and all 4 Angular bundles (`main.efdfb53dad63448c.js`, 1.52 MB). Live `/tx/.../bump?targetFeerate=15` computes accurate RBF vs CPFP tradeoffs and enumerates removed descendants; `/tx/.../package` renders Cluster Mempool Mining Groups; `/portfolio` displays honest `◐ Partial` coverage when indexers lag. However, staging nginx blocks all `POST /api/*` with `403`, `/mcp` returns `502`/`200 HTML`, and 18/22 asset indexers are down or lagging.
+- **Published Claims (Dated `2026-12-24` Vendor Docs/Reports):** Ordiscan's $59/$199/x402 USDC tiers and MCP integration, UniSat's $48/$360/PAYG tiers and Alkanes coverage, Blockstream's 500k/mo and 700/hr Esplora caps, Mempool Accelerator Pro and Enterprise 99.99% SLA, Hiro's L1 Ordinals/Runes/BRC-20 API shutdown, and OKLink's legacy Explorer API sunset.
+- **Forecasts & Plausible Future Entrant/Shift:** A keyless agent-native "UTXO Safety Oracle + Fee-Bump Gateway" combining `x402`/L402 micropayments, MCP `tools/list`, and wallet-ready PSBT safety signing (for example, Ordiscan expanding its x402+MCP stack into RBF/CPFP safety checks, or mempool.space adding an official per-UTXO asset safety check alongside Accelerator Pro).
+- **Observable Leading Signal:** Adoption of `x402`/L402 per-call billing plus official MCP servers on major Bitcoin explorers, paired with Taproot hardware-wallet signing guardrails following the industry Taproot migration wave.
+
+---
+
+### 1. Verified Capabilities
+
+| Platform | Surface / Capability | Status | Direct Proof (`2026-12-24`) |
+|---|---|---|---|
+| **homepage** | `/` Live SPA delivery, self-hosted sovereignty & core chain metrics | `partial` | Served 4,710 B `Universe Explorer` Angular SPA (`a31ab6c`, `v3.3.1`), live block advance `981,379` -> `981,380` (`SECPOOL`, 5,516 txs), mempool `82,053 -> 80,159`, Difficulty `-5.43%`. **Self-hosted sovereignty: PASS** (0 references to `mempool.space`, `hiro.so`, `unisat.io`, `ordiscan.com`, `blockstream.info`, `oklink.com`, `ord.io`, or `coingecko` across HTML, docs, OpenAPI, and all 4 JS bundles; 0 outbound competitor links). Degraded by initial `502` on chunk `6989.*.js`, `Reconnecting/Offline` header flicker, and frozen fee-retry button (`QA-EXP-HP-20261224-05`). |
+| **web** | `/mining` Difficulty, pool donut & hashrate charts | `passed` | Difficulty card, `860 EH/s`, `134.68T`, pool donut (`492x375`) and hashrate/difficulty chart (`506x355`) rendered cleanly without squishing (Pass 1); `/api/v1/mining/hashrate/1m` (`200`, 1.8s) and `/pools/1w` (`200`, 4.2s). |
+| **web** | `/block/:height` & `/tx/:txid` Confirmed inspection + mobile `390x844` | `partial` | `/block/981379` (`1.77 MB`, `0.15 - 201 sat/vB`, `3.132 BTC`, `F2Pool`, `6,660 txs`, treemap + `OP_RETURN CORE` tag, 0 mobile overflow); `/tx/d6821508...` (`0.38160992 BTC`, `Confirmed`, `1 From -> 18 To`, `100.17 sat/vB`, `Batch payment`, `SegWit`, `RBF`, `Multisig 2 of 3`, reload-persistent). Partial due to `href="/block/undefined"` and `/block/981380` pagination bugs (`QA-EXP-WEB-20261224-07`). |
+| **web** | `/tx/:txid/bump` (Speed up) & `/tx/:txid/package` (Cluster Mempool) | `partial` | `/tx/1614f21c.../bump?targetFeerate=15` accurately priced RBF (`2,700 sat` extra, `3,700 sat` total, listing 3 removed descendants) vs CPFP (`36,075 sat` child on `:0`); `/tx/.../package` rendered Cluster Mempool Mining Groups (`25 txs in 7 groups`). Partial due to `?targetFeerate=1` collapsing `Custom rate` and hiding `Price it` (`QA-EXP-WEB-20261224-06`). |
+| **web** | `/portfolio` Honest partial-coverage UX & example view | `partial` | `/portfolio` `Try an example` populated cleanly; modest SegWit address `/portfolio/bitcoin/mainnet/bc1q4l9p...` loaded `200` with explicit `"Holdings source coverage is not complete."`, `◐ Partial` badge, and `Bitcoin 0.11459411 ✓ Proven`. Heavy address `1A1zP1eP...` hangs on `"Loading..."` (`502` on `/holdings`). |
+| **web** | `/zcash` Dashboard & Zcash meta-protocols (`Zerdinals`, `ZRunes`, `ZRC-20`) | `partial` | `/zcash` dashboard loaded cleanly (`3,708,983..3,708,976`, `35.22 GSol/s`, `zerdinals`/`zrunes`/`zrc20` `ready`/`qualified`/`complete`), and `/api/v1/zcash/dashboard` returned `200` (5.6s). Clicking any Zcash block fails `404` (`QA-EXP-WEB-20261224-03`). |
+| **web** | `/dogecoin` & `/dogecoin/mining` Dashboards & APIs | `failed` | Backend `/api/v1/dogecoin/dashboard` (`200`, tip `6,511,221`), `/dogecoin/block/:hash` (`200`), and `/dogecoin/tx/:txid` (`200`) answer, but browser `/dogecoin` & `/dogecoin/mining` hang indefinitely on skeleton cubes and `/dogecoin/address/DH5yaie...` times out (`QA-EXP-WEB-20261224-04`). |
+| **web** | `/pulse`, `/protocols`, `/agents`, `/data` & Agent Discovery | `failed` | Static `/AGENTS.md` (6,057 B), `/llms.txt` (3,213 B), `/openapi.json` (10,797 B, 19 paths), `/api/v1/data/catalog` (`200`), `/data` JSON/NDJSON/CSV downloads (`16 KB` / `13 KB`), `/tools/workbench` read-only decoders, invalid search (`"NOTHING FOUND..."`), and `/api/v1/intelligence/quantum/pqsb` (`200`, `complete`) work. All interactive `POST /api/*` tools fail `403`, `/mcp` fails `502`/`200 HTML`, and Universe gateway endpoints return `502`/timeout (`QA-EXP-WEB-20261224-01`, `QA-EXP-WEB-20261224-02`). |
+| **ios** | Native iOS app | `N/A` | No native iOS app exists for Bitcoin Universe Explorer. |
+| **android** | Native Android app | `N/A` | No native Android app exists for Bitcoin Universe Explorer. |
+| **chrome-extension** | Chrome Extension | `N/A` | No Chrome extension exists for Bitcoin Universe Explorer. |
+
+#### Verified Fixes Since Prior Run (`2026-12-19` -> `2026-12-24`)
+- **`EXP-WEB-003` (FIXED):** Live RBF history is restored: `GET /api/v1/replacements` (`200 OK`, 11.9 KB), `GET /api/v1/tx/:txid/rbf` (`200 OK`, 1.9s), and `init-data.rbfHistoryAvailability.status: "available"` (previously `503 snapshot-restore-failed`).
+- **Frontend SPA & Agent Docs Live (Partial fix for `QA-EXP-HP-20261217-01`):** Staging no longer serves the 128 B Oct 21 placeholder HTML on `/`, `/AGENTS.md`, `/llms.txt`, `/openapi.json`, `/robots.txt`, and `/sitemap.xml`.
+- **Mining Charts Unsquished (Fixed per `2026-12-19` xloop task):** `/mining` pool donut (`492x375`) and hashrate/difficulty chart (`506x355`) render at full container dimensions.
+- **Capabilities Address Lookup Fixed (Partial fix for `QA-EXP-WEB-20261219-02`):** `/api/v1/capabilities` now accurately reports `addressLookup.state: "ready"`, `indexedTip: 981379`, `lagBlocks: 0`, `backendKind: "electrum"`, and `mempoolIntelligence.state: "ready"`.
+- **Asset-Flow Stale PoW Checkpoint Fixed (Partial fix for `QA-EXP-WEB-20261219-01`):** `sourceEvidence[0]` (`mempool-backend`) in `/api/v1/universe/transactions/:txid` now stamps live PoW tip `981380` instead of the 11,721-block-stale `969052` checkpoint.
+- **`QA-EXP-WEB-20261218-06` Input-Boundary Errors (FIXED on verified routes):** `/api/block-height/99999999` (`404 JSON`), `/api/block-height/abc` (`400 JSON`), `/api/address/not-a-valid-address` (`400 JSON`), and `/api/v1/dogecoin/tx/nonexistent` (`400 JSON`) now return clean JSON errors.
+- **Zcash Dashboard & Portfolio Coverage Disclosure (Partial fix for `QA-EXP-WEB-20261219-04`):** `/zcash` dashboard hydrates cleanly with live `zerdinals`/`zrunes`/`zrc20`, `/api/v1/dogecoin/tx/:txid` & `/block/:hash` answer `200`, and `/portfolio` honestly discloses incomplete coverage with `◐ Partial`.
+
+---
+
+### 2. Functional Defects
+
+#### Prior Findings Re-Verification Summary (2026-12-24)
+| Prior ID | 2026-12-24 Status | Verified Evidence |
+|---|---|---|
+| `EXP-WEB-003` | `fixed` | `/api/v1/replacements` (`200`), `/api/v1/tx/:txid/rbf` (`200`), `rbfHistoryAvailability: available`. |
+| `QA-EXP-WEB-20261218-06` | `fixed` | `/api/block-height/99999999` (`404 JSON`), `/block-height/abc` (`400 JSON`), `/address/not-a-valid-address` (`400 JSON`). |
+| `QA-EXP-HP-20261217-01` | `partially_fixed` | SPA & `/AGENTS.md`, `/llms.txt`, `/openapi.json` now live; `POST /api/*` still blocked `403`, `/manifest.webmanifest` returns SPA HTML, `/.well-known/agent-card.json` returns `404`. |
+| `QA-EXP-WEB-20261218-01` | `still_reproducing` | All 7 non-mainnet `/<chain>/api/*` prefixes (`/dogecoin`, `/zcash`, `/testnet`, `/testnet4`, `/signet`, `/litecoin`, `/liquid`) return misleading `200 text/html` (4,710 B SPA). |
+| `QA-EXP-WEB-20261218-02` | `still_reproducing` | `OPTIONS /api/v1/fees/recommended` advertises `GET, POST, PUT, DELETE, OPTIONS` while nginx `403`s all `POST /api/*`; zero `RateLimit-*` headers. |
+| `QA-EXP-WEB-20261218-04` | `still_reproducing` | Staging-to-production leakage persists in `root.html` (head SEO link -> `explorer.bitcoinuniverse.io`), `robots.txt` (`Allow: /` + prod Sitemap), `AGENTS.md`, `llms.txt`, `openapi.json`, and `/agents` MCP URL. |
+| `QA-EXP-HP-20261218-07` | `still_reproducing` | All 6 security headers missing on `/`, `/AGENTS.md`, `/openapi.json`; CSP missing on API; `/api/v1/init-data` still exposes `hostname: "universe-indexers-2"` and `osVersion: "Linux 6.8.0-151-generic"`. |
+| `QA-EXP-WEB-20261217-07` | `still_reproducing` | `/api/mempool` returns `fee_histogram: []`; `/fees/recommended` (`1/1/1/1/1`) inflates `/fees/precise` (`1/0.5/0.197/0.197/0.1`) 5x-10x. |
+| `EXP-HP-001` | `still_reproducing` | `/api/v1/prices` disabled (`USD: -1`, `ageSeconds: 10163831`, ~118 days stale). |
+| `EXP-HP-013` | `still_reproducing` | `wss://dev.explorer.bitcoinuniverse.io/api/v1/ws` returns `HTTP/1.1 404 Not Found`. |
+| `QA-EXP-WEB-20261219-01` | `partially_fixed` | `mempool-backend` checkpoint fixed to live `981380`; `inputs: []`, `outputs: []`, `actions: []`, `complete: false`, `unknownAttachmentCount: 6`, `/outpoints/:txid/:vout` `unavailable`, and `POST /transactions/batch` `403` remain open. |
+| `QA-EXP-WEB-20261219-02` | `partially_fixed` | `/capabilities` now reports `addressLookup: ready`; `/api/address/:addr/txs/mempool` still returns Express HTML `404` and heavy address `1A1zP1eP...` `/utxo` & `/holdings` fail `502`. |
+| `QA-EXP-WEB-20261219-03` | `still_reproducing` | `/reward-stats/-1` (`500`), `/reward-stats/92000` (`startBlock: 0`), `/block/:hash/audit` (Express HTML `404`), `/fee-rates/24h` truncates sub-1 sat/vB to `0`, and `/cpfp/:txid` uses ceil'd vsize (`981/110 = 8.918` vs `981/109.25 = 8.979`). |
+| `QA-EXP-WEB-20261219-04` | `partially_fixed` | `/zcash/dashboard`, `/dogecoin/dashboard`, `/dogecoin/block/:hash`, `/dogecoin/tx/:txid` return `200`; `?chain=dogecoin|zcash` on `/api/blocks/tip/height` still returns BTC `981380`; Dogecoin address times out; Zcash block clicks `404`. |
+| `QA-EXP-WEB-20261219-05` | `unverified` | Unverifiable on staging during this pass because `/api/v1/universe/manifest` and `/protocols` returned `502 upstream-unavailable` (34-36s). |
+
+---
+
+#### [QA-EXP-WEB-20261224-01] Edge nginx `POST /api/* -> HTTP 403` breaks five interactive Explorer workflows and MCP RPC, while `/mcp` returns `502`/`200 HTML`
+- **ID:** QA-EXP-WEB-20261224-01
+- **Timestamp:** 2026-12-24T02:05:31Z
+- **Priority:** P0
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/api/v1/universe/transactions/batch`, `/api/v1/universe/outpoints/batch`, `/api/v1/address/:addr/utxo-reconstruction` (and `/v2`), `/api/v1/data/mcp/rpc`, `/api/v1/data/query`, `/mcp`
+- **Scenario:** Using interactive staging features shipped in the live Angular SPA and advertised in `/openapi.json`: Pulse live batch feed, Address `Coins held` Quick/Careful scan, `Asset holdings` outpoint batch lookup, `/agents` `List tools`, and `/data` interactive table query.
+- **Expected:** Read-only `POST` query/RPC endpoints advertised by Explorer's own frontend and `/openapi.json` return `200 OK` JSON payloads, and `/mcp` serves valid MCP protocol responses.
+- **Actual:** Staging nginx intercepts every `POST /api/*` call and returns `HTTP 403` with the 4,710 B `text/html` Angular SPA shell. This breaks: (1) `/address/bc1q4l9p...` `Coins held` Quick and Careful scans (`POST /utxo-reconstruction` and `/v2` -> `403`); (2) `Asset holdings` (`POST /api/v1/universe/outpoints/batch` -> `403`); (3) `/pulse` (`POST /api/v1/universe/transactions/batch?chain=bitcoin&network=mainnet` -> `403`); (4) `/agents` `List tools` (`POST /api/v1/data/mcp/rpc` -> `403`); and (5) `/data` query runner (`POST /api/v1/data/query` -> `403`). Separately, `GET /mcp` fails with `502 Bad Gateway` (6.3s) and `POST /mcp` returns misleading `200 text/html` (4,710 B SPA).
+- **Steps to Reproduce:**
+  1. Open `https://dev.explorer.bitcoinuniverse.io/address/bc1q4l9paspmx3p6zcvrx6863cqy0wqgfqq4wwqclp` and trigger `Coins held` Quick or Careful scan -> observe `HTTP 403` on `POST /utxo-reconstruction` and `POST /universe/outpoints/batch`.
+  2. Open `/agents` and click `List tools`, or run a table query on `/data`, or `POST` JSON-RPC to `/api/v1/data/mcp/rpc` -> observe `HTTP 403` HTML response.
+  3. Send `GET /mcp` and `POST /mcp` -> observe `502 Bad Gateway` and `200 text/html`.
+- **Evidence:** Phase 1 API probes (`2026-12-24T02:05Z`), Browser Pass 1 (`u1_explorer_browser_p1.md`), Browser Pass 2 (`u1_explorer_browser_p2.md`), Browser Pass 3 (`u1_explorer_browser_p3.md`).
+- **Impact:** Five core user-facing Explorer capabilities and the entire advertised agent/MCP RPC interface are completely non-functional on staging despite being wired in both the UI and `/openapi.json`.
+- **Proposed Fix:** Allowlist the read-only `POST` query/batch/RPC routes in staging nginx (with strict JSON body-size limits and rate limiting), return JSON `405`/`403` instead of SPA HTML for disallowed methods on `/api/*`, and fix the `/mcp` upstream proxy target so `GET`/`POST /mcp` reaches the live MCP handler.
+
+#### [QA-EXP-WEB-20261224-02] Staging Universe Protocol Gateway returns `502`/timeouts across status, manifest, protocols, pulse, tokens, and chains while 18/22 indexers are degraded or down
+- **ID:** QA-EXP-WEB-20261224-02
+- **Timestamp:** 2026-12-24T02:08:39Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/api/v1/universe/{status,manifest,protocols,pulse,tokens,sources}`, `/api/v1/chains`, `/api/v1/{bitcoin,dogecoin,zcash}/status`, `/protocols/runes`, `/system-status`
+- **Scenario:** Checking multi-protocol health, browsing `/protocols/runes` or `/pulse`, or querying the public OpenAPI chain/source status routes.
+- **Expected:** Gateway status, manifest, protocol, and chain routes answer within 2-5s with current indexer health, and `/protocols/runes` hydrates cleanly.
+- **Actual:** `/api/v1/universe/status` (35.6s), `/api/v1/universe/manifest` (34.1s), and `/api/v1/universe/protocols` (35.7s) fail with `502 {"error":"upstream-unavailable"}`. `/api/v1/universe/pulse`, `/api/v1/universe/tokens`, `/api/v1/universe/sources`, `/api/v1/chains`, and `/api/v1/{bitcoin,dogecoin,zcash}/status` all time out (>20-35s). In the browser, `/protocols/runes` remains stuck on loading skeletons for >20s, `/pulse` stalls at `4/22 sources` (`"Asset source offline..."`), and `/system-status` confirms only 4/22 sources `Working` (`bitcoin`, `mezcal`, `chainbloom`, `drops/op_drop`), 10 `Partly working` (`ordinals`/`rare_sats`/`runes` lagging ~240 blocks at `981,141`; `tap` at `919,930`; `dmt` at `919,430`; 7 unheighted), and 8 `Down` (`arc20`, `brc20`, `op_return/op_names`, `op_names`, `stamps/src20/src101`, `unat`, `witness_circles`, `ordex`).
+- **Steps to Reproduce:**
+  1. Request `GET /api/v1/universe/status`, `/api/v1/universe/protocols`, and `/api/v1/chains` with a 35s timeout -> observe `502 upstream-unavailable` or socket timeout.
+  2. Navigate to `/protocols/runes` and `/system-status` -> observe >20s skeleton stall on Runes and 18/22 sources degraded or down on `/system-status`.
+- **Evidence:** Phase 1 35s sequential probe (`2026-12-24T02:08Z`), Browser Pass 1 (`u1_explorer_browser_p1.md`), Browser Pass 3 (`u1_explorer_browser_p3.md`).
+- **Impact:** Multi-protocol asset discovery (`/pulse`, `/protocols/runes`, `/tokens`) and cross-protocol UTXO attribution cannot complete reliably on staging.
+- **Proposed Fix:** Enforce fast per-source timeouts (e.g., 1.5s) and cached last-known health snapshots in the Universe gateway so slow or offline indexers never stall aggregate `/status`, `/manifest`, `/protocols`, or `/chains` responses for 35s, and restore the down/lagging staging indexers (`ordinals`/`runes`, `brc20`, `stamps`, `arc20`).
+
+#### [QA-EXP-WEB-20261224-03] Zcash block drill-down fails `HTTP 404` on every live block clicked from `/zcash` and renders empty `<main>` by height
+- **ID:** QA-EXP-WEB-20261224-03
+- **Timestamp:** 2026-12-24T02:19:16Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/zcash/block/:hash`, `/zcash/block/3708800`, `/api/v1/zcash/dashboard`
+- **Scenario:** Opening `/zcash` and clicking any live block card (e.g., `3,709,004` or `3,708,816`) or navigating directly to a Zcash block height (`/zcash/block/3708800`).
+- **Expected:** Clicking a live Zcash block opens its block details, transactions, and metadata; Zcash mempool and address history subsystems stay fresh.
+- **Actual:** Every live Zcash block clicked from `/zcash` returns `HTTP 404` with the error `"The node that serves this chain's own blocks and transactions did not answer"`, and `/zcash/block/3708800` renders a blank `<main>` container. Additionally, `/api/v1/zcash/dashboard` reports `mempool` degraded (`mempool-collector-stale`, ~80 min lag: `00:49Z` vs `02:09Z`, `txCountAtomic: 0`) and `address-history` marked `stale: true`.
+- **Steps to Reproduce:**
+  1. Navigate to `https://dev.explorer.bitcoinuniverse.io/zcash` and click the latest block (`3,709,004` or `3,708,816`).
+  2. Navigate directly to `/zcash/block/3708800`.
+- **Evidence:** Browser Pass 3 (`u1_explorer_browser_p3.md`), Phase 1 `/api/v1/zcash/dashboard` probe (`2026-12-24T02:10Z`).
+- **Impact:** Users can view the Zcash dashboard summary, but every block inspection click dead-ends in a `404` or empty page.
+- **Proposed Fix:** Verify the Zcash block-by-hash and block-by-height backend route mapping and upstream node RPC reachability, render an explicit error state instead of empty `<main>` on height lookup failure, and restart/monitor the Zcash mempool collector.
+
+#### [QA-EXP-WEB-20261224-04] `/dogecoin` and `/dogecoin/mining` web dashboards still hang indefinitely on skeleton cubes while Dogecoin address lookups time out
+- **ID:** QA-EXP-WEB-20261224-04
+- **Timestamp:** 2026-12-24T02:08:58Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/dogecoin`, `/dogecoin/mining`, `/api/v1/dogecoin/address/:addr`, `/api/v1/dogecoin/dashboard`
+- **Scenario:** Navigating to `/dogecoin` or `/dogecoin/mining` in the browser, or inspecting a Dogecoin address (`DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L`).
+- **Expected:** `/dogecoin` and `/dogecoin/mining` hydrate into live block cubes, mempool stats, and mining charts within a few seconds, and address lookups return bounded paginated responses.
+- **Actual:** Despite `/api/v1/dogecoin/dashboard` answering `200 OK` directly (in 7.2s-10.8s, tip `6,511,221`), browser routes `/dogecoin` and `/dogecoin/mining` remain stuck indefinitely on skeleton cubes with pending/aborted `dogecoin/*` client fetches. Directly calling `GET /api/v1/dogecoin/address/DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L` timed out (>21.6s), and all 4 Dogecoin protocol indexers in `dashboard.subsystems` are degraded or unavailable (`doginals:protocol-authority-stale`, `drc20:authority-capability-disabled`, `tap_doge:protocol-authority-unavailable`, `dunes:authority-capability-disabled`).
+- **Steps to Reproduce:**
+  1. Navigate to `https://dev.explorer.bitcoinuniverse.io/dogecoin` and `/dogecoin/mining` -> observe skeleton cubes never resolving.
+  2. Request `GET /api/v1/dogecoin/address/DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L` -> observe >20s timeout.
+- **Evidence:** Browser Pass 1 (`u1_explorer_browser_p1.md`), Phase 1 Dogecoin probes (`2026-12-24T02:09Z` - `02:10Z`).
+- **Impact:** Dogecoin Explorer pages appear completely broken to web users on staging even though the underlying dashboard endpoint is reachable.
+- **Proposed Fix:** Confirm commit `5bcad786` / PR `#231` ("Chain dashboards: never cancel a read in flight") is deployed to staging with client timeout headroom above the 7-11s `/api/v1/dogecoin/dashboard` response time, cache the Dogecoin dashboard snapshot for sub-second TTFB, and paginate heavy Dogecoin address lookups.
+
+#### [QA-EXP-HP-20261224-05] Homepage `/` initial chunk `502`, `Reconnecting/Offline` header flicker, frozen `"Fee estimates unavailable"` retry, and `/data/live` `"Connecting"` hang
+- **ID:** QA-EXP-HP-20261224-05
+- **Timestamp:** 2026-12-24T02:08:58Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** homepage
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/`, `/6989.54b33ee8a1103fb0.js`, `wss://dev.explorer.bitcoinuniverse.io/api/v1/ws`, `/data/live`
+- **Scenario:** Cold-loading the Explorer homepage `/` and opening `/data/live` to watch live fee estimates, block timeline updates, and real-time streams.
+- **Expected:** All lazy JS chunks load cleanly, WebSocket or polling fallback keeps header status accurate, fee estimates render (or cleanly recover on `Retry`), and `/data/live` connects.
+- **Actual:** Cold load hit `HTTP 502` on lazy JS chunk `6989.54b33ee8a1103fb0.js` (`ChunkLoadError`). The `/` header flickers between `Reconnecting` and `Offline` (corroborated by `wss://dev.explorer.bitcoinuniverse.io/api/v1/ws` returning `HTTP/1.1 404 Not Found`), projected block cubes stall on grey `"Updating..."`, and the fee card shows `"Fee estimates unavailable."` where clicking `Retry` freezes the button permanently disabled in `"Updating fee estimates."`. On `/data/live`, the live stream hangs indefinitely on `"Connecting"`.
+- **Steps to Reproduce:**
+  1. Cold-load `https://dev.explorer.bitcoinuniverse.io/` and inspect console/network -> observe `502` on `6989.*.js`, `Reconnecting`/`Offline` header flicker, and grey `"Updating..."` cubes.
+  2. Click `Retry` on `"Fee estimates unavailable."` -> observe button locks disabled in `"Updating fee estimates."`.
+  3. Open `/data/live` -> observe permanent `"Connecting"` state.
+- **Evidence:** Browser Pass 1 (`u1_explorer_browser_p1.md`), Browser Pass 3 (`u1_explorer_browser_p3.md`), Phase 1 WebSocket handshake (`HTTP/1.1 404 Not Found`).
+- **Impact:** First-time visitors immediately see an unstable, offline-looking homepage with a dead fee-retry control and a broken real-time data stream.
+- **Proposed Fix:** Serve immutable hashed JS chunks from persistent static storage/CDN rather than an unstable upstream, wire the nginx WebSocket upgrade proxy for `/api/v1/ws` (or cleanly fall back to HTTP polling without `Offline` flicker), and add a `finalize()` timeout guard on the fee `Retry` handler so it never stays permanently disabled.
+
+#### [QA-EXP-WEB-20261224-06] Unconfirmed TX displays blank `ETA` and false `"could not check whether replaced"` despite `GET /rbf -> 200`, and `/bump?targetFeerate=1` hides `Price it`
+- **ID:** QA-EXP-WEB-20261224-06
+- **Timestamp:** 2026-12-24T02:14:25Z
+- **Priority:** P1
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/tx/:txid` (unconfirmed, e.g., `e0b3ac64...`), `/tx/:txid/bump?targetFeerate=1`
+- **Scenario:** Inspecting a live unconfirmed Bitcoin transaction (`3.17 sat/vB`, `SegWit, RBF`) and opening `Speed up` (`/bump`) to test a custom target feerate (`1 sat/vB`).
+- **Expected:** Unconfirmed TX displays a clear confirmation ETA, reflects the real `200 OK` RBF replacement check result, and `/bump` displays preset fee tiers plus a functional `Custom rate` input and `Price it` button for any valid `targetFeerate` query parameter.
+- **Actual:** On `/tx/e0b3ac64...`, the `ETA` row is completely blank and a warning banner falsely claims `"We could not check whether this payment was replaced"` even though `GET /api/v1/tx/:txid/rbf` returns `HTTP 200`. On `/tx/1614f21c.../bump`, initial load omits preset fee tiers, and navigating with `?targetFeerate=1` collapses the `Custom rate` input and hides the `Price it` action.
+- **Steps to Reproduce:**
+  1. Open any live unconfirmed RBF-enabled mempool transaction on `/tx/:txid` -> observe blank `ETA` row and false replacement-check error banner while network tab shows `GET /rbf -> 200`.
+  2. Open `/tx/1614f21c.../bump?targetFeerate=1` -> observe collapsed `Custom rate` field and missing `Price it` button.
+- **Evidence:** Browser Pass 2 (`u1_explorer_browser_p2.md`), Browser Pass 3 (`u1_explorer_browser_p3.md`), Phase 1 `GET /api/v1/tx/:txid/rbf -> 200 OK` verification.
+- **Impact:** Users trying to diagnose a stuck payment get misleading replacement warnings, no ETA, and a broken fee-rate adjustment flow when selecting `1 sat/vB`.
+- **Proposed Fix:** Parse empty-replacement `200 OK` payloads from `/api/v1/tx/:txid/rbf` as `"Not replaced"` rather than a lookup error, compute ETA from projected mempool-block position (with fallback when WS is offline), keep `Custom rate` and `Price it` visible for any positive `targetFeerate`, and render default preset tiers on initial `/bump` load.
+
+#### [QA-EXP-WEB-20261224-07] Block pagination & heading link corruption (`href="/block/undefined"`, `href="/"`, hanging `?page=3`), stale SPA title, and `/agents` broken anchor / prod origin leakage
+- **ID:** QA-EXP-WEB-20261224-07
+- **Timestamp:** 2026-12-24T02:14:25Z
+- **Priority:** P2
+- **Status:** open
+- **Platform:** web
+- **Location:** `https://dev.explorer.bitcoinuniverse.io/block/981379`, `/block/981380?page=3`, `/portfolio`, `/agents`, `/AGENTS.md`, `/manifest.webmanifest`, `/.well-known/agent-card.json`
+- **Scenario:** Browsing block transaction pages, switching via SPA nav to `/portfolio`, or following developer onboarding links on `/agents`.
+- **Expected:** Block headings and pagination links carry valid target URLs and paginate reliably; `document.title` updates on every route; `/agents` links to valid in-page targets and environment-matched origins; agent/PWA metadata serves proper MIME types and status codes.
+- **Actual:** (1) On `/block/981379`, the `Block 981379` heading link has `href="/block/undefined"`. (2) On `/block/981380`, all pagination links emit `href="/"` and navigating to `?page=3` (`/txs/20`) hangs. (3) SPA navigation to `/portfolio` leaves `document.title` stuck on `"Protocols - Universe Explorer..."`, and `/portfolio/bitcoin/mainnet/1A1zP1eP...` hangs indefinitely on `"Loading..."`. (4) On `/agents`, `"Connect in one step"` links to a non-existent `/#connect` anchor and the MCP URL hardcodes production `https://explorer.bitcoinuniverse.io`; `/AGENTS.md` omits `Content-Type`, `/manifest.webmanifest` returns `200 text/html` SPA, and `/.well-known/agent-card.json` returns Apache `404`.
+- **Steps to Reproduce:**
+  1. Inspect the heading anchor on `/block/981379` and pagination anchors on `/block/981380`; click page 3 (`?page=3`).
+  2. Navigate via header from `/protocols` to `/portfolio` and check `document.title`.
+  3. Open `/agents` and inspect `"Connect in one step"` href and displayed MCP endpoint URL; `curl -I` `/AGENTS.md`, `/manifest.webmanifest`, and `/.well-known/agent-card.json`.
+- **Evidence:** Browser Pass 1 (`u1_explorer_browser_p1.md`), Browser Pass 2 (`u1_explorer_browser_p2.md`), Phase 1 header/metadata probes (`2026-12-24T02:04Z`).
+- **Impact:** Breaks shareable block/page deep links (middle-click / copy-link), strands users on page 3 of large blocks, and misroutes developer/agent clients from staging to production or dead anchors.
+- **Proposed Fix:** Bind block heading links to `block.id` / `block.height` only once loaded, render proper `routerLink` + `queryParams` on pagination anchors and diagnose the `/txs/20` stall, wire route title updates for `/portfolio`, resolve `/agents` origin dynamically from `window.location.origin` with a real anchor target, set `Content-Type: text/markdown; charset=utf-8` on `/AGENTS.md`, and serve real JSON for `/manifest.webmanifest` and `/.well-known/agent-card.json`.
+
+---
+
+### 3. Core Product Opportunities (Ranked)
+
+#### Rank #1: Lag-Honest 3-Tier UTXO Asset-Safety Gate + PSBT Fee-Bump Handoff & Signed Settlement Receipt
+- **Evidence Strength:** `high` (directly grounded in Browser Passes 2-3 live `/tx/.../bump`, `/tools/workbench`, `/portfolio`, and `/system-status` evidence, Phase 1 outpoint/asset-flow probes, and `2026-12-24` competitive benchmarking).
+- **Observations vs. Hypotheses:**
+  - *Observed:* `/tx/1614f21c.../bump?targetFeerate=15` already computes exact RBF (`2,700 sat` extra, `3,700 sat` total, enumerating 3 removed descendants) vs CPFP (`36,075 sat` child on `:0`), `/tx/.../package` already renders Cluster Mempool Mining Groups (`25 txs in 7 groups`), `/portfolio` already ships honest `◐ Partial` coverage disclosure, and `/system-status` tracks live height/lag across 22 asset sources. Today `/bump` only prints a static warning (`"Some outputs may hold inscriptions or runes. Check them before you spend."`) with zero indexer check, zero PSBT export, and zero settlement receipt; `/tools/workbench` is read-only.
+  - *Hypothesis:* Even after all staging `403`/indexer defects are fixed, users and wallets will still refuse to trust a bare fee calculator during mint spikes unless the fee-bump flow pairs exact UTXO safety verification (with explicit lag transparency) directly with a downloadable unsigned RBF/CPFP PSBT and a verifiable proof receipt.
+- **Person:** Active Bitcoin holders, OTC traders, and treasury operators managing Taproot/SegWit wallets that mix raw BTC with Ordinals, Runes, BRC-20, or Stamps.
+- **Triggering Event:** A pending payment gets stuck during a fee spike (or a user prepares a low-fee UTXO consolidation) and needs to run RBF/CPFP without accidentally burning an inscription, Rune, or Stamp attached to one of the inputs or change outputs.
+- **Successful Starting Point:** Even with every 2026-12-24 defect repaired, `/bump` calculates exact RBF vs CPFP satoshi costs and `/portfolio` shows address holdings, yet the user must still manually cross-check every input/output outpoint across protocol tabs, hand-construct the replacement transaction in an external wallet, and keep screenshots as proof.
+- **Remaining Burden:** Manual multi-tab verification under fee pressure, zero machine-readable bridge from Explorer's RBF/CPFP math to a hardware or software wallet (PSBT), and no shareable, timestamped proof showing which indexers verified the outpoints at what block heights.
+- **Frequency / Stakes:** Occurs on every stuck high-value transfer, OTC settlement, and periodic UTXO consolidation; a single mistake permanently burns five- or six-figure Ordinals/Runes/Stamps.
+- **Best Workaround + Evidence:** Opening 3-4 separate explorers (`mempool.space` for RBF/CPFP math + `Ordiscan` / `UniScan` / Stampchain for asset checks), locking UTXOs manually in Sparrow or UniSat Wallet, and pasting screenshots into OTC chats (`2026-12-24` competitive research).
+- **New Capability:** Upgrade `/tx/:txid/bump` and `/tools/workbench` into a **Lag-Honest 3-Tier Asset-Safety Gate + Unsigned PSBT Builder + Verifiable Receipt**:
+  1. Automatically inspect every input and output outpoint of the transaction against Explorer's self-hosted protocol indexers and return a 3-tier verdict: `CONTAINS_ASSET` (exact protocol, asset ID, output index), `UNVERIFIED_COVERAGE` (lists every lagging/offline indexer with exact lag blocks and requires explicit user acknowledgement to override), or `VERIFIED_PLAIN_BTC` (all required indexers caught up to tip with negative-completeness proof).
+  2. Export an **unsigned RBF or CPFP PSBT** (BIP-174) pre-populated with the chosen target feerate and asset-safe output ordering so any hardware or desktop wallet (Sparrow, Xverse, Coldcard, Ledger) can sign without re-typing.
+  3. Generate a downloadable, hash-verifiable JSON and shareable `/receipt/:txid` summary recording the exact block heights and per-protocol indexer states observed at signing/confirmation time.
+- **First Useful Result:** Within 3 seconds of opening `Speed up`, the user sees a per-output safety verdict (e.g., `"Output :0 holds Rune DOG*GO*TO*THE*MOON; Output :1 is plain BTC (all 6 core indexers at tip 981,380)"`) and one-click `Download Unsigned RBF PSBT` + `Save Safety Receipt`.
+- **Hidden Clue:** Explorer already owns all three hard prerequisites in one self-hosted stack: live Bitcoin Core + Cluster Mempool package math (`/bump`, `/package`), multi-protocol indexer health and lag metadata (`/system-status`, `◐ Partial` UX), and BIP-174 PSBT parsing (`/tools/workbench`).
+- **Counterexample / Possible False Alarm & Safe Recovery:** *Counterexample:* Hard-blocking fee bumps whenever *any* of the 22 indexers is down or lagging (as observed today with 18/22 degraded/down) would freeze urgent BTC rescues and make Explorer unusable during congestion. Conversely, showing `"100% Safe"` while `ordinals`/`runes` lags 240 blocks and `brc20`/`stamps`/`arc20` are offline would directly cause irreversible asset burns. *Safe Recovery:* Never emit a false green check under lag; surface `UNVERIFIED_COVERAGE` with the exact missing/lagging protocol list (e.g., `"Ordinals/Runes lagging 240 blocks; BRC-20/Stamps offline"`), let the user choose a protocol scope (e.g., `"I only hold Ordinals/Runes"`), and require an explicit override toggle before generating the PSBT, recording the exact coverage caveat inside the receipt.
+- **Next Natural Occasion:** Every time a user clicks `Speed up` on an unconfirmed TX, opens `/tools/workbench` to inspect a PSBT, or verifies an incoming OTC transfer.
+- **Friend-Referral Benefit:** OTC counterparties, support desks, and wallet guides share `/receipt/:txid` links and unsigned RBF PSBTs that prove both Bitcoin confirmation and multi-protocol UTXO safety in a single self-hosted link.
+- **Strongest Alternative:** `mempool.space` (RBF/CPFP + Accelerator) combined manually with `Ordiscan` or `UniScan` + Sparrow Wallet coin control.
+- **Gap:** No single neutral, self-hosted explorer combines Cluster-Mempool-aware RBF/CPFP pricing, lag-honest cross-protocol UTXO safety verdicts, unsigned PSBT generation, and a verifiable receipt.
+- **Measurable Target:** >=25% of `/bump` sessions export either an unsigned PSBT or a safety receipt within 60 days of launch, with zero false `"VERIFIED_PLAIN_BTC"` verdicts emitted when any core protocol indexer lags >0 blocks.
+- **Predicted Threat:** `Ordiscan` pairing its x402 API with a wallet PSBT builder, or `mempool.space` launching a paid UTXO asset-safety add-on inside Mempool Accelerator Pro.
+- **Validation Experiment:** Ship the 3-tier safety check + unsigned RBF PSBT download + JSON receipt behind a flag on `/tx/:txid/bump` for Bitcoin mainnet transactions and measure completion rates on real stuck-TX sessions across 14 days (tracking `CONTAINS_ASSET` catches, `UNVERIFIED_COVERAGE` override rates, and PSBT downloads).
+- **Outcome Measure:** Share of `/bump` visits that complete a safety check and download a PSBT or receipt, plus user-reported zero accidental burns during beta.
+- **Reason to Reject:** Reject or narrow to receipt-only if <5% of `/bump` visitors download PSBTs over 30 days because wallets fully internalize cross-protocol RBF building, or if keeping core indexers (`ordinals`, `runes`, `brc20`, `stamps`) within <=2 blocks of tip proves operationally unsustainable.
+
+#### Rank #2: Keyless Agent-Ready Multi-Protocol UTXO & Mempool Query Gateway (MCP + Batch Contract with Per-Protocol Freshness Guarantees)
+- **Evidence Strength:** `medium-high` (directly grounded in Phase 0 Hiro L1 API shutdown + OKLink legacy API sunset + Ordiscan x402/MCP benchmark, and Phase 1 verified `/openapi.json`, `/llms.txt`, `/AGENTS.md`, `/api/v1/data/catalog`, and 100% self-hosted sovereignty).
+- **Observations vs. Hypotheses:**
+  - *Observed:* Explorer already ships `/AGENTS.md`, `/llms.txt`, `/openapi.json` (19 routes), `/api/v1/data/catalog`, `JSON`/`NDJSON`/`CSV` dataset exports, and self-hosted multi-chain infrastructure (Bitcoin, Dogecoin, Zcash, PQSB quantum telemetry) with zero third-party vendor lock-in. Meanwhile, Hiro shut down its L1 Ordinals/Runes/BRC-20 APIs, OKLink sunset its legacy Explorer API, Blockstream enforces 700 req/hr caps, and Ordiscan launched keyless x402 USDC + MCP access.
+  - *Hypothesis:* Even after staging `POST /api/*` `403`s and `/mcp` `502`s are fixed, AI agents, trading bots, and independent wallets will struggle to adopt Explorer's API unless every batch outpoint/address/mempool response carries standardized, machine-readable freshness metadata (exact per-protocol `indexedTip` and `lagBlocks`), deterministic latency budgets, and frictionless zero-account access (free fair-use tier + optional L402/x402 high-throughput metering).
+- **Person:** Bitcoin wallet engineers, automated trading/treasury bot developers, and AI-agent builders migrating off deprecated Hiro/OKLink APIs or hitting Blockstream/UniSat rate caps.
+- **Triggering Event:** An engineering team or autonomous agent needs one reliable, read-only endpoint to batch-verify 50 UTXOs across Ordinals/Runes/BRC-20/Stamps plus mempool feerate/RBF status without stitching together four paid SaaS keys or risking silent stale-indexer reads.
+- **Successful Starting Point:** Once `POST /api/v1/data/mcp/rpc`, `POST /api/v1/data/query`, and `POST /api/v1/universe/outpoints/batch` return `200`, callers can query individual endpoints, but responses still lack guaranteed latency bounds, consistent `RateLimit-*` headers, and a unified "fail-closed vs allow-stale" contract parameter.
+- **Remaining Burden:** Developers must write custom timeout, retry, and cross-endpoint health-check glue to prevent a single lagging protocol indexer (e.g., `dmt` lagging 60k blocks) from silently poisoning or blocking an entire batch UTXO lookup.
+- **Frequency / Stakes:** Continuous automated traffic (thousands to millions of calls/day); silent stale responses cause bots to misprice OTC/marketplace bids or broadcast asset-burning transactions.
+- **Best Workaround + Evidence:** Paying $59-$360/mo across Ordiscan + UniSat + a separate mempool.space/Esplora backend and running custom quorum-diff scripts (`2026-12-24` competitive benchmark).
+- **New Capability:** Turn Explorer's existing OpenAPI + MCP surface into a **Freshness-Guaranteed Agent & Batch UTXO Gateway**:
+  1. Add a first-class `maxLagBlocks` / `requiredProtocols` query contract on `/api/v1/universe/outpoints/batch` and MCP tools (`check_utxo_safety`, `estimate_rbf_cpfp`, `query_dataset`) so callers explicitly choose fast partial answers vs strict tip-locked proofs.
+  2. Emit standard `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` headers and deterministic `<2s` partial-response deadlines (never 35s hangs when one sub-indexer is offline).
+  3. Publish an authoritative `/.well-known/agent-card.json` + working streamable HTTP `/mcp` endpoint with live interactive curl/MCP playground examples on `/agents`.
+- **First Useful Result:** A developer or AI agent points Claude/Cursor or a wallet backend at `https://explorer.bitcoinuniverse.io/mcp`, runs `check_utxo_safety(outpoints=[...], requiredProtocols=["ordinals","runes"], maxLagBlocks=2)`, and receives a deterministic <500ms JSON proof with per-protocol tip heights and zero API-key signup friction.
+- **Hidden Clue:** Universe already built the hardest part (self-hosted multi-chain nodes + `/openapi.json` + `/llms.txt` + `/AGENTS.md` + `/api/v1/data/catalog` + PQSB quantum feed) without any external API dependencies.
+- **Counterexample / Possible False Alarm & Safe Recovery:** *Counterexample:* Opening a rich batch + MCP endpoint without strict per-IP/per-outpoint budgets could let a single scraper flood Electrum or protocol indexers (as seen today with heavy `1A1zP1eP...` timeouts). *Safe Recovery:* Enforce hard batch caps (e.g., max 50 outpoints per call), pre-warmed Redis/in-memory read caches, standard `429` + `Retry-After` headers, and graceful degradation returning cached protocol states clearly tagged `stale: true` rather than hanging upstream connections.
+- **Next Natural Occasion:** Every time a builder searches for a Hiro L1 API replacement, configures an MCP server for Bitcoin analysis, or audits multi-chain (BTC/DOGE/ZEC) wallet state.
+- **Friend-Referral Benefit:** Open-source wallet repos, MCP server directories (`mcpservers.org`), and developer tutorials link directly to Universe Explorer's zero-key `/mcp` and `/AGENTS.md` as the default sovereign Bitcoin+multi-protocol MCP endpoint.
+- **Strongest Alternative:** Ordiscan (`x402` + MCP + $59-$199/mo tiers) paired with `mempool-mcp-server`.
+- **Gap:** Ordiscan's MCP does not combine Cluster-Mempool RBF/CPFP math, Dogecoin/Zcash parity, and PQSB quantum telemetry in one sovereign read-only endpoint with explicit `maxLagBlocks` freshness SLAs.
+- **Measurable Target:** 100+ weekly active distinct agent/API callers using `/mcp` or `/api/v1/universe/outpoints/batch` within 60 days of launch, with p95 response latency <1.5s and 0% unannounced stale-data responses.
+- **Predicted Threat:** Ordiscan or UniSat launching a unified mempool + multi-protocol MCP gateway bundled with x402 micropayments.
+- **Validation Experiment:** After fixing `POST /api/*` `403`s and `/mcp` `502`s, ship `maxLagBlocks` + `RateLimit-*` headers + `/.well-known/agent-card.json` + 3 core MCP tools (`check_utxo_safety`, `estimate_rbf_cpfp`, `get_chain_status`), list the server in public MCP registries, and measure 30-day active callers, p95 latency, and error rates.
+- **Outcome Measure:** Weekly active unique callers, successful `tools/call` completion rate (>99%), and p95 latency (<1.5s) without degrading web UI responsiveness.
+- **Reason to Reject:** Reject high-volume metered gateway expansion if 30-day organic MCP/batch developer adoption remains <20 weekly unique callers after public listing or if self-hosted indexer infrastructure cannot sustain predictable <1.5s p95 reads under batch load.
