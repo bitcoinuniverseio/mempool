@@ -136,6 +136,10 @@
   @media (min-width: 640px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+// The cards to come, at their own size.
+.mint-pending { height: 102px; }
+.fact-pending { border-radius: 16px; height: 72px; }
+
 .fact {
   background: var(--u-surface-raised);
   border: 1px solid var(--u-border);
