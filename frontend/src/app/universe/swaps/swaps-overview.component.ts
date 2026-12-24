@@ -5,11 +5,12 @@ import { RouterModule } from '@angular/router';
 import { Subscription, catchError, of, switchMap } from 'rxjs';
 import { SwapsApiService, SwapsOverview } from './swaps.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-swaps-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, SharedModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, SharedModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: ['.text-muted { color: var(--u-text-muted) !important; }'],
   template: `
@@ -37,14 +38,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </nav>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
-      </div>
+      <app-page-state [loading]="loading" [error]="error"></app-page-state>
 
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3" *ngIf="overview.total_swaps_observed != null">
