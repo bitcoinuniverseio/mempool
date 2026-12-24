@@ -293,3 +293,5 @@ Two faults of the backend found with it, both also in the live `404371b31`:
 - A backend that starts while the node is loading takes the first few hundred transactions for the whole mempool, so its fees can be far too low.
 
 Fixed on this branch: the node's own `loaded` statement, read before each snapshot, decides whether a snapshot can be complete or remove anything. The timer ends early once the node has loaded and at least 80% is back. Six tests, five of them fail on the old code. Not live.
+
+**Node page in the same outage:** from 06:59 `/node/overview` hung and ended in a bare 502 after 30 seconds, because five node reads run one after another and each may take 30 seconds or more. Fixed on this branch: the page answers within 8 seconds with what the node has said, names each section still missing, and all visitors share one round of reads. Three tests, all fail on the old code. Not live.
