@@ -1,4 +1,5 @@
 import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/isolated-backend-helper';
+import { BlockHashReads } from '../api/bitcoin/block-hash-reads';
 import { bitcoinObservationMatches } from '../api/bitcoin/bitcoin-source-observation';
 import { rbfRestoreState } from '../api/rbf-snapshot';
 
@@ -37,7 +38,7 @@ function fixture(rbfState?: typeof rbfRestoreState) {
   const messages: any[] = [];
   websocket.addWebsocketServer({ clients: new Set([{ readyState: 1, 'want-stats': true, send: (value: string) => messages.push(JSON.parse(value)) }]) });
   const routes = isolatedBackend('api/bitcoin/bitcoin.routes.ts', {
-    '../../config': defaultMock(config), '../mempool': defaultMock(mempool), '../fee-api': defaultMock(fees),
+    '../../config': defaultMock(config), '../mempool': defaultMock(mempool), '../fee-api': defaultMock(fees), './block-hash-reads': { BlockHashReads },
     '../rbf-snapshot': { ...rbfSnapshot, rbfRestoreState: rbfState ?? rbfSnapshot.rbfRestoreState },
   }).default;
   return { state, config, fees, websocket, messages, routes, rbfSnapshot };

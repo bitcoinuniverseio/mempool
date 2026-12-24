@@ -7,7 +7,7 @@ import { RbfTxMetadata, RbfMetadataInput } from './rbf-metadata';
 import { RbfBodyStore } from './rbf-body-store';
 import { RbfRawBackingCandidate } from './rbf-raw-backing';
 import { RbfHistoryManifest, readRbfHistoryProtectedFiles, writeRbfHistoryManifest } from './rbf-history-manifest';
-import { validateRbfSnapshot, RbfSnapshotError } from './rbf-snapshot';
+import { isTransientDiskError, validateRbfSnapshot, RbfSnapshotError } from './rbf-snapshot';
 import redisCache from './redis-cache';
 import { rbfRestoreState } from './rbf-snapshot';
 
@@ -89,6 +89,9 @@ export class RbfCache {
   private version = 0;
   private savingHistory: Promise<void> | null = null;
   private savingBodies = false;
+  /** Saves the disk refused in a row, and when the next one in the background is due. */
+  private refusedSaves = 0;
+  private nextSaveAt = 0;
   private expiring: Map<string, number> = new Map();
   private cacheQueue: CacheEvent[] = [];
 
@@ -332,12 +335,12 @@ export class RbfCache {
     this.version++;
   }
 
-  /** @asyncUnsafe Only complete immutable body references are published; ordinary growth retries next save. */
+  /** @asyncUnsafe Only complete immutable body references are published; ordinary growth and a disk that refused for now retry next save. */
   public saveHistory(root: string, network: string): Promise<void> {
     if (this.savingHistory) { return this.savingHistory; }
     const job = this.persistHistory(root, network);
-    // The previous manifest stays current on growth; only a non-retention failure marks history unavailable.
-    this.savingHistory = job.catch(e => { if (!RbfCache.isOversize(e)) { rbfRestoreState.fail(e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed'); } throw e; })
+    // The previous manifest stays current on growth and while the disk refuses; any other failure marks history unavailable.
+    this.savingHistory = job.catch(e => { if (!RbfCache.isOversize(e)) { this.saveFailed(e); } throw e; })
       .finally(() => { this.savingHistory = null; }); return this.savingHistory;
   }
 
@@ -464,7 +467,8 @@ export class RbfCache {
     for (;;) {
       try { return work(); }
       catch (e) {
-        if (!(e instanceof RbfSnapshotError) || e.code !== 'snapshot-oversize' || !this.releaseOldest()) { throw e; }
+        // While the disk refuses saves, memory fills with unsaved bodies. Releasing saved history would not make room.
+        if (!RbfCache.isOversize(e) || this.refusedSaves || !this.releaseOldest()) { throw e; }
       }
     }
   }
@@ -536,17 +540,26 @@ export class RbfCache {
     }
   }
 
-  /** @asyncUnsafe Callers own failure; immutable body data is retained and historical publication fails closed. */
   /** Writes new replacement bodies without holding the caller. A save already running keeps
-   * going, and whatever arrived meanwhile stays in memory for the next one. */
+   * going, and whatever arrived meanwhile stays in memory for the next one. After the disk
+   * refused one, the next waits 5 seconds, then twice as long each time, up to a minute. */
   public saveInBackground(): void {
-    if (this.savingBodies) { return; }
+    if (this.savingBodies || Date.now() < this.nextSaveAt) { return; }
     this.savingBodies = true;
     this.updateCache()
       .catch(e => { logger.err(`Saving replacement history failed: ${e instanceof Error ? e.message : e}`); })
       .finally(() => { this.savingBodies = false; });
   }
 
+  private saveFailed(e: unknown): void {
+    if (isTransientDiskError(e)) {
+      this.nextSaveAt = Date.now() + Math.min(60_000, 5_000 * 2 ** Math.min(this.refusedSaves++, 4));
+    } else {
+      rbfRestoreState.fail(e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed');
+    }
+  }
+
+  /** @asyncUnsafe Callers own failure; immutable body data is retained and historical publication fails closed. */
   public async updateCache(): Promise<void> {
     try {
     if (rbfRestoreState.unavailable) {
@@ -554,6 +567,7 @@ export class RbfCache {
       return;
     }
     await this.bodies.flush();
+    this.refusedSaves = 0; this.nextSaveAt = 0;
     if (!config.REDIS.ENABLED) { this.cacheQueue = []; return; }
     // Update the Redis cache by replaying queued events
     for (const e of this.cacheQueue) {
@@ -577,7 +591,7 @@ export class RbfCache {
       }
     }
     this.cacheQueue = [];
-    } catch (e) { rbfRestoreState.fail(e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed'); throw e; }
+    } catch (e) { this.saveFailed(e); throw e; }
   }
 
   public dump(): any {

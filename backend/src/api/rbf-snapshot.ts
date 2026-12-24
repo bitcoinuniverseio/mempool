@@ -7,6 +7,11 @@ export interface RbfSnapshot { txs: Array<[string, any]>; trees: any[]; expiring
 export class RbfSnapshotError extends Error {
   constructor(readonly code: RbfRestoreFailure) { super('RBF retained history is unavailable: ' + code); }
 }
+/** The disk refused for now: full, out of descriptors or a failed transfer. Says nothing about the data. */
+const TRANSIENT_DISK_CODES = new Set(['EIO', 'ENOSPC', 'EDQUOT', 'EMFILE', 'ENFILE', 'EAGAIN', 'EBUSY']);
+export function isTransientDiskError(e: unknown): boolean {
+  return TRANSIENT_DISK_CODES.has((e as NodeJS.ErrnoException | undefined)?.code ?? '');
+}
 const invalid = (): never => { throw new RbfSnapshotError('snapshot-invalid'); };
 const record = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
