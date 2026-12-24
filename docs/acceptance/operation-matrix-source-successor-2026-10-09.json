@@ -3344,9 +3344,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/watchlists.component.ts",
-      "sha256": "eee677457286e204b9535660045d6258ede40bdb03fc6a7a1cf15b1f37bcb3cf",
+      "sha256": "c60f332be4a1ae12f393d29db4a0a7455506279ee87e26b95f406b67448f0744",
       "sha256Encoding": "utf8-lf",
-      "bytes": 22982
+      "bytes": 14618
     },
     {
       "path": "frontend/src/app/universe/l2-observatory/l2-observatory.component.ts",
@@ -8745,7 +8745,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/watchlists.component.ts",
-          "sha256": "eee677457286e204b9535660045d6258ede40bdb03fc6a7a1cf15b1f37bcb3cf",
+          "sha256": "c60f332be4a1ae12f393d29db4a0a7455506279ee87e26b95f406b67448f0744",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -57123,7 +57123,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/watchlists.component.ts",
-          "sha256": "eee677457286e204b9535660045d6258ede40bdb03fc6a7a1cf15b1f37bcb3cf",
+          "sha256": "c60f332be4a1ae12f393d29db4a0a7455506279ee87e26b95f406b67448f0744",
           "sha256Encoding": "utf8-lf"
         }
       ],

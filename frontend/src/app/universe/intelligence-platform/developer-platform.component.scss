@@ -2,7 +2,7 @@
 .top, .head { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; }
 .top { margin-bottom: 1.25rem; }
 h1 { font-size: 1.75rem; margin: 0; }
-h2 { font-size: 1.125rem; margin: 0; }
+h2 { font-size: 1.125rem; font-weight: 600; margin: 0; }
 p { margin: 0.75rem 0 0; }
 .soft { color: var(--u-text-secondary); }
 
