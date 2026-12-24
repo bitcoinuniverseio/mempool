@@ -29,7 +29,8 @@
  *   node capture.mjs --out=<dir>          where to write
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, statfsSync, writeFileSync } from 'node:fs';
+import { availableParallelism, freemem, loadavg, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
@@ -931,6 +932,17 @@ async function run() {
                   `Nothing was measured after that point, so this run proves nothing.`,
               );
               process.exit(2);
+            }
+            // A screenshot that never comes back leaves no picture to look at.
+            // Say whether the page or the machine had stopped. Still a failure.
+            if (/page\.screenshot: Timeout/.test(String(error))) {
+              const answers = await Promise.race([
+                page.evaluate(() => true).catch(() => false),
+                new Promise((done) => setTimeout(() => done(false), 5_000)),
+              ]);
+              const temp = statfsSync(tmpdir());
+              console.log(`${label} froze: the page ${answers ? 'still answers' : 'does not answer'}; load ${loadavg()[0].toFixed(0)} on ${availableParallelism()} cores, `
+                + `${(freemem() / 2 ** 30).toFixed(1)} GiB memory free, ${((temp.bavail * temp.bsize) / 2 ** 30).toFixed(1)} GiB temp space free`);
             }
             const unmatchedFixtures = [...(context._unmatchedFixtureErrors || [])];
             findings.push({
