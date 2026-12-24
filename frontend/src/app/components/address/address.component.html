@@ -27,7 +27,7 @@
 
   <div class="clearfix"></div>
 
-  <ng-template [ngIf]="!isLoadingAddress && !error && address && !contextUnavailable">
+  <ng-template [ngIf]="!isLoadingAddress && address && !contextUnavailable">
     <section class="address-hero" *ngIf="chainStats.funded_txo_sum !== undefined" aria-label="Balance">
       <img class="address-hero-logo" src="/resources/universe/chains/bitcoin.svg" width="44" height="44" alt="" decoding="async">
       <div class="address-hero-balance">
@@ -202,15 +202,26 @@
     <div class="title-tx activity-head">
       <h2 class="text-left">
         <ng-container i18n="address.activity">Activity</ng-container>&ngsp;
-        <span class="activity-count" *ngIf="transactions && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }}</span>
+        <span class="activity-count" *ngIf="transactions && !activityMissing && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }}</span>
       </h2>
-      <div class="view-toggle" role="group" aria-label="Activity view">
+      <div class="view-toggle" *ngIf="!activityMissing" role="group" aria-label="Activity view">
         <button type="button" [class.active]="activityView === 'simple'" [attr.aria-pressed]="activityView === 'simple'" (click)="activityView = 'simple'" i18n="address.view-simple">Simple</button>
         <button type="button" [class.active]="activityView === 'detailed'" [attr.aria-pressed]="activityView === 'detailed'" (click)="activityView = 'detailed'" i18n="address.view-detailed">Detailed</button>
       </div>
     </div>
 
-    @if (activityView === 'simple') {
+    <!-- A list that did not arrive is never shown as an address with no activity. -->
+    @if (activityMissing) {
+      <div class="activity-missing activity-empty" role="status">
+        @if (addressFailure === 'history-too-large') {
+          <p i18n="address.activity-too-large">Too many payments to list here.</p>
+          <a class="btn btn-outline-info address-retry" href="/docs/faq#address-lookup-issues" i18n="address.error.history-too-large-link">Learn more</a>
+        } @else {
+          <p i18n="address.activity-missing">Couldn't load recent activity.</p>
+          <button type="button" class="btn btn-primary address-retry" (click)="retryAddress()" i18n="address.error.again">Try again</button>
+        }
+      </div>
+    } @else if (activityView === 'simple') {
       <app-universe-address-activity [transactions]="transactions" [address]="address.address" [txBase]="'/tx' | relativeUrl"
         [loading]="isLoadingTransactions" [canLoadMore]="!fullyLoaded && !!transactions && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length"
         (more)="loadMore()"></app-universe-address-activity>
@@ -328,7 +339,7 @@
     <p i18n="address.navigation-incomplete">Navigation did not complete. Open this address again from the correct network, then retry.</p>
     <button type="button" class="btn btn-primary address-retry" (click)="retryAddress()" i18n="shared.retry">Retry</button>
   </div>
-  <ng-template [ngIf]="error && !contextUnavailable">
+  <ng-template [ngIf]="error && !address && !contextUnavailable">
       <div class="text-center address-error" role="alert">
         <span class="address-error-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -371,7 +382,7 @@
             <i class="small" i18n="address.error.timeout-detail">The problem is on our side, not with this address.</i>
           }
           @case ('invalid-address') {
-            <span i18n="address.error.invalid">This isn't a Bitcoin address.</span>
+            <span i18n="address.error.invalid">This is not a valid Bitcoin address.</span>
             <br>
             <i class="small" i18n="address.error.invalid-detail">Check for a missing or wrong character.</i>
           }

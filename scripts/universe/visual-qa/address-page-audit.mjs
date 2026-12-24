@@ -38,6 +38,7 @@ export const FORBIDDEN_PHRASES = [
   "We can't load this address right now.",
   'This is taking too long.',
   "Couldn't load this address.",
+  "Couldn't load recent activity.",
 ];
 
 /**

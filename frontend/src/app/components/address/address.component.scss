@@ -592,3 +592,16 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .address-insights li { animation: none; }
 }
+
+.activity-missing {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--u-text-secondary);
+
+  p { margin: 0 0 1rem; }
+
+  a.btn {
+    display: inline-flex;
+    align-items: center;
+  }
+}

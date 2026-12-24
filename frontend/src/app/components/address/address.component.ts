@@ -194,6 +194,12 @@ export class AddressComponent implements OnInit, OnDestroy {
   /** Compact activity feed by default; the full inputs and outputs list on request. */
   activityView: 'simple' | 'detailed' = 'simple';
   chainStats: AddressStats;
+  /** The list of payments failed, or came back empty for an address that has some. */
+  get activityMissing(): boolean {
+    return !this.isLoadingTransactions && !this.transactions?.length
+      && (!!this.error || (this.chainStats?.tx_count ?? 0) + (this.mempoolStats?.tx_count ?? 0) > 0);
+  }
+
   /** Plain facts shown under the balance; see address-insights.ts. */
   get insights(): AddressInsight[] {
     const confirmed = this.transactions?.find((t) => t.status?.block_time);
@@ -503,7 +509,7 @@ export class AddressComponent implements OnInit, OnDestroy {
             catchError(error => {
               this.isLoadingAddress = false;
               this.isLoadingTransactions = false;
-              this.utxoSourceState = 'unavailable';
+              // The coins held are their own read, and say for themselves how it went.
               this.setError(error);
               return EMPTY;
             }),

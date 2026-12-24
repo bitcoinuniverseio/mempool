@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixtures, addressFixtures, REPRESENTATIVE_LEGACY_ADDRESS } from './fixtures.mjs';
-import { auditAddressPage, FORBIDDEN_PHRASES } from './address-page-audit.mjs';
+import { auditAddressPage, auditMalformedAddressPage, FORBIDDEN_PHRASES } from './address-page-audit.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,6 +108,10 @@ test('every sentence the page uses for a failed lookup is one the check refuses'
   for (const [name, sentence] of cases) {
     assert.equal(FORBIDDEN_PHRASES.includes(sentence), !answers.includes(name), `${name}: ${sentence}`);
   }
+  assert.ok(template.includes(">Couldn't load recent activity.<"));
+  assert.ok(FORBIDDEN_PHRASES.includes("Couldn't load recent activity."));
+  const mistyped = cases.find(([name]) => name === 'invalid-address')[1];
+  assert.deepEqual(auditMalformedAddressPage({ text: mistyped }).failures, []);
   const { failures } = auditAddressPage({
     address: 'x', text: "x Couldn't load this address.", consoleErrors: [], indexState: 'ready',
     summary: { chain_stats: {}, mempool_stats: {} },
