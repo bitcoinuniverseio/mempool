@@ -64,6 +64,12 @@ restricted to port forwarding and to that single destination port.
 | `universe-explorer-gateway.service` | `scripts/universe/gateway.mjs`, static files plus routing | 127.0.0.1:8099 |
 | `universe-explorer-electrs.service` | `mempool/electrs` v3.3.0, the Bitcoin address index | 127.0.0.1:3001 HTTP, 127.0.0.1:50002 Electrum |
 
+The backend saves its state when it stops and allows itself 120 seconds, plus a
+30 second backstop. Set `TimeoutStopSec=180` on `universe-explorer-backend.service`
+before a rollout: with a shorter limit systemd kills it mid-save on a slow disk,
+and it starts again from the previous complete snapshot. Keep `Restart=always`:
+a backend whose file work is stuck ends itself by signal.
+
 The backend, the overlay and the gateway run as the `universe-explorer` system
 user. The backend additionally holds the `bitcoin` supplementary group so it
 can read the Core cookie, and nothing else. The index runs as its own

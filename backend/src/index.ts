@@ -753,7 +753,7 @@ class Server {
   }
 
   private shuttingDown = false;
-  /** Bound on the whole signal shutdown. The unit sets SendSIGKILL=no, so this is the only exit guarantee. */
+  /** Bound on the whole signal shutdown. The unit's TimeoutStopSec must be longer than this and the grace below, or systemd kills the process mid-save. */
   static readonly SHUTDOWN_DEADLINE_MS = 120_000;
   /** The off-thread backstop fires this long after the deadline, for a main thread blocked in a syscall. */
   static readonly SHUTDOWN_BACKSTOP_GRACE_MS = 30_000;
