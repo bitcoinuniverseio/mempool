@@ -2,7 +2,7 @@
 
 STATUS: in progress
 OWNER: Explorer feature session (mempool-feature). It is the only deployer for this window, confirmed by the indexers owner at 02:25 UTC.
-UPDATED: 2026-12-24T03:15Z
+UPDATED: 2026-12-24T03:16Z
 DONE: backend-apis #301 merged, main CI 51490237636 green, package built and verified, cutover and rollback rehearsed offline.
 NEXT: Load reduction on both hosts with the indexers owner. When every gate passes: check all limits again, one cutover, 15 minutes of comparison.
 BLOCKER: Full I/O pressure avg300 must be below 10% on both hosts. The coordinator decided on 2026-12-24: no exception and no hardware orders. At 03:03 UTC it was 53.58% and 45.49%.
@@ -21,7 +21,7 @@ Contains #299, #300 (DBTC stays readable while Core is down) and #301. It replac
 ## Cause of the overlay outages
 
 - **Connections:** a lookup past its deadline was answered, but its reads and retries went on, and nothing limited the total. #301 fixes this.
-- **Blocked thread:** the indexers owner sampled the main thread in disk reads of `chain-history.sqlite` from 02:06:37 to 02:07:07. A blocked thread cannot close connections, which explains the CLOSE_WAIT counts. #302 fixes this and goes out separately.
+- **Blocked thread:** the indexers owner sampled the main thread in disk reads of `chain-history.sqlite` from 02:06:37 to 02:07:07. A blocked thread cannot close connections, which explains the CLOSE_WAIT counts. #302 fixes this. Merged as `08cdebc82c71e6507ad387bf0a7e73d6350a8531`, main CI run 51498907505. It is not in this package and gets its own release after this canary.
 
 ## Offline tests with both real packages
 
