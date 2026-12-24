@@ -259,11 +259,16 @@ The limit stays: full I/O pressure (avg300) below 10% on both hosts before any r
 
 **Lookups above what an index has reached:**
 
-- backend-apis #306, block scans, head `28b90499e3127810a11e9e10dffbe8602449acb9`. An independent review found two gaps, both fixed: the height in a failed answer was ignored, and a block scanned while an index was silent stayed unavailable until it left the cache.
-- backend-apis #307, transaction, address and portfolio reads, head `ddab164f1e5702555b47c017ce81aa0cc553f5f8`. The review found no defect. CI 51518476677 failed in one test whose answer has no checkpoint; repaired. An Atomicals index that was ready but one block behind could make an address page call a new coin proven empty; it now reads as unknown.
-- Branch `fix/portfolio-unknown-assets`, pull request to follow after #307. Older faults the review found: portfolio holdings called a list proven although an index had not reached a coin; portfolio v2 kept only the first index's answer, so Realms and other Atomicals on a coin were not listed and the coin could read as proven; an empty Atomicals answer for an unconfirmed output read as empty.
+- backend-apis #307, transaction, address and portfolio reads, merged 06:49 UTC as `d1aa6797cd4ed81fe1622f7803b590706fde0af0`, CI green, reviewed. It also fixes the cache fault the coordinator reproduced: a failed answer was kept for 10 minutes. The open index is asked again after 30 seconds, then at most every 2 minutes; finished answers of the others are carried over. In the ten-minute test the open index is asked 7 times and the finished one once, 20 times each before.
+- backend-apis #306, block scans, open, head `26a6179d0392f21c964596d2a14bdac036ce4aec`. Five review rounds each found a real fault. The important ones were false absences that are also in the live release `e5c1e6926`, found in the code and in tests, not checked on a live page: an Atomicals index that is not ready, an index that goes back below the block during a scan, and a Dogecoin index far behind. Such blocks now read as partial or pending.
+- Follow-up after #306: three cases that show partial or unavailable for too long after a recovery (an index that recovers before the scan ends, Ord going back during a scan, a Dogecoin index silent for a whole scan). None shows an absence that is not proven.
+- Branch `fix/portfolio-proven-assets`, on the merged #307. Portfolio holdings called a list proven although an index had not reached a coin; portfolio v2 kept only the first index's answer, so Realms and other Atomicals on a coin were not listed and the coin could read as proven; an empty Atomicals answer for an unconfirmed output read as empty.
 
-**Electrs jobs, 05:33:26:** 44 waiting threads, 26 of them older than 70 minutes, 6 clients.
+**Electrs jobs, 05:33 to 06:33 UTC, counted every 10 minutes:** 27 to 44 waiting threads, of which 25 to 27 were older than 70 minutes at every count. Newer jobs finish, the old ones hardly do. This is the baseline for the Electrs fix.
+
+**Live sources, 06:46 UTC:** 16 configured, 5 ready: OP Inscriptions and the backend at the tip, Mezcal 1 block behind, Chainbloom 5, Drops 6. Ord is 263 behind, BLOCK-20 10235, TAP 61474. OP20 is unreachable.
+
+**Fees after a new block:** 60 checks in a row from 05:39 to 06:43 UTC answered. The fix is not live, so this is luck of timing or lower load, not proof.
 
 ## Fees after a new block
 
