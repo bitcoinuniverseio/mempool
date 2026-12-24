@@ -94,6 +94,7 @@ import { timeMachineService } from './api/intelligence/time-machine/time-machine
 import { relayCollectorService } from './api/intelligence/relay/relay-collector.service';
 import { gracefulShutdown, ShutdownProgress } from './api/graceful-shutdown';
 import { startShutdownBackstop } from './api/shutdown-backstop';
+import { endStuckProcess } from './api/end-stuck-process';
 import { TaskDrain } from './api/task-drain';
 import { templateCollectorService } from './api/intelligence/templates/template-collector.service';
 import { eventBus } from './api/intelligence/events/intelligence-event-bus';
@@ -414,7 +415,7 @@ class Server {
     },
     onExit: (elapsedMs) => {
       logger.err(`runMainUpdateLoop() has not finished for ${Math.round(elapsedMs / 1000)} s; exiting so the service manager restarts the backend`);
-      if (!this.shuttingDown) process.exit(70);
+      if (!this.shuttingDown) endStuckProcess();
     },
   });
 
@@ -779,7 +780,9 @@ class Server {
     setTimeout(() => {
       const complete = progress.phase === 'complete';
       logger.err(`Graceful shutdown did not exit within ${Server.SHUTDOWN_DEADLINE_MS / 1000} s; ${complete ? 'writers drained but open handles remain' : 'stuck in ' + progress.describe()}. Exiting.`);
-      process.exit(complete ? (process.exitCode ?? 0) : (code || 1));
+      // Its writers are done, or one of them is stuck: only the first can exit normally.
+      if (complete) process.exit(process.exitCode ?? 0);
+      else endStuckProcess();
     }, Server.SHUTDOWN_DEADLINE_MS).unref();
     const track = <T>(owner: string, work: Promise<T>): Promise<T> => progress.track(owner, work);
     // A database refusal (a connection lost or a commit unconfirmed at any
