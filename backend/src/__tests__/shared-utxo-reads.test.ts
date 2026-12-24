@@ -22,14 +22,18 @@ const turn = async (): Promise<void> => { for (let i = 0; i < 60; i++) { await P
 const outcome = (read: Promise<unknown>): Promise<unknown> => read.then(value => value, error => classifyAddressError(error));
 
 describe('unspent outputs asked for by many readers at once', () => {
-  let api: any, unspent: jest.Mock, tip: jest.Mock, core: jest.Mock;
+  let api: any, unspent: jest.Mock, balance: jest.Mock, tip: jest.Mock, core: jest.Mock;
+  const held = new Map<string, number>();
   const read = (script = SCRIPT, signal?: AbortSignal): Promise<any> => addressReadAdmission.run(() => api.$getScriptHashUtxos(script, signal));
   const readers = (count: number, script = SCRIPT): Promise<any>[] => Array.from({ length: count }, () => read(script));
 
   beforeEach(() => {
     jest.clearAllMocks();
     unspent = jest.fn(async () => [row(0), row(1)]); tip = jest.fn(async () => 100);
-    (Client as unknown as jest.Mock).mockImplementation(() => ({ initElectrum: () => Promise.resolve(), blockchainScripthash_listunspent: unspent }));
+    // What the index says it holds follows from its own list, unless a test says otherwise.
+    held.clear(); balance = jest.fn(async (script: string) => ({ confirmed: held.get(script) ?? 0, unconfirmed: 0 }));
+    (Client as unknown as jest.Mock).mockImplementation(() => ({ initElectrum: () => Promise.resolve(), request: (method: string, [script]: string[]) => method === 'blockchain.scripthash.get_balance' ? balance(script) : Promise.reject(new Error(method)),
+      blockchainScripthash_listunspent: async (script: string) => { const rows = await unspent(script); held.set(script, rows.reduce((sum: number, item: any) => sum + item.value, 0)); return rows; } }));
     core = addressBitcoinClient.rpc.call as jest.Mock;
     core.mockImplementation(async (method: string) => method === 'getblockhash' ? HASH : { hash: HASH, height: 100, time: 1700000000 });
     (verifyAddressSource as jest.Mock).mockReset().mockResolvedValue(proof);
@@ -61,6 +65,40 @@ describe('unspent outputs asked for by many readers at once', () => {
     expect(await first).toEqual([]);
     expect((await Promise.all(late)).map(rows => rows.length)).toEqual(Array(10).fill(1));
     expect(unspent).toHaveBeenCalledTimes(2);
+  });
+
+  it('an index that hides its limit behind an empty list is never believed', async () => {
+    unspent.mockImplementation(async () => []); balance.mockImplementation(async () => ({ confirmed: 432614451, unconfirmed: 0 }));
+    const answer = await outcome(read());
+    expect(answer).toBe('address-history-too-large'); expect(addressErrorStatus(answer as never)).toBe(413);
+    expect(unspent).toHaveBeenCalledTimes(3);
+  });
+
+  it('the same when only the unconfirmed outputs are listed', async () => {
+    unspent.mockImplementation(async () => [{ ...row(0), height: 0 }]); balance.mockImplementation(async () => ({ confirmed: 432614451, unconfirmed: 10000 }));
+    expect(await outcome(read())).toBe('address-history-too-large');
+  });
+
+  it('a list that lacks one output is a failure, not an answer', async () => {
+    balance.mockImplementation(async () => ({ confirmed: 30000, unconfirmed: 0 }));
+    expect(await outcome(read())).toBe('upstream-unavailable');
+  });
+
+  it.each([['a failed balance', async () => { throw Object.assign(new Error('gone'), { code: 'ECONNRESET' }); }], ['a balance that is no number', async () => ({ confirmed: null, unconfirmed: 0 })]])('%s does not prove that a script is empty', async (_, answer) => {
+    unspent.mockImplementation(async () => []); balance.mockImplementation(answer as never);
+    expect(await outcome(read())).toBe('upstream-unavailable');
+  });
+
+  it('a payment that arrives between the two questions is read again, not refused', async () => {
+    balance.mockImplementationOnce(async () => ({ confirmed: 20000, unconfirmed: 10000 }));
+    unspent.mockImplementationOnce(async () => [row(0), row(1)]).mockImplementation(async () => [row(0), row(1), { ...row(2), height: 0 }]);
+    balance.mockImplementation(async () => ({ confirmed: 20000, unconfirmed: 10000 }));
+    expect(await read()).toHaveLength(3); expect(unspent).toHaveBeenCalledTimes(2);
+  });
+
+  it('a script whose confirmed outputs are all being spent is really empty', async () => {
+    unspent.mockImplementation(async () => []); balance.mockImplementation(async () => ({ confirmed: 10000, unconfirmed: -10000 }));
+    expect(await read()).toEqual([]); expect(unspent).toHaveBeenCalledTimes(1);
   });
 
   it('a genuinely empty script is empty, and nothing is kept for the next reader', async () => {

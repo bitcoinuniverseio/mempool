@@ -20,6 +20,7 @@ import { readElectrumUtxoMetadata } from './electrum-utxo-metadata';
 import { addressBitcoinClient } from './bitcoin-client';
 import { AddressHttpReader, verifyAddressHttpSource } from './address-http-reader';
 import { addressReadAdmission } from './address-read-admission';
+import { readCompleteUnspent } from './complete-unspent';
 import { SharedReads, SharedStep } from './shared-reads';
 
 class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
@@ -246,7 +247,10 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
     const tip = await this.$getIndexedTip();
     step.active();
     const checkpoint = await this.$verifySource(tip);
-    const utxos = await step.ask(() => this.$getScriptHashUnspent(scripthash));
+    const utxos = await readCompleteUnspent(() => step.ask(() => this.$getScriptHashUnspent(scripthash)), () => {
+      step.active();
+      return withElectrumDeadline(addressReadAdmission.track<IElectrumApi.ScriptHashBalance>(() => this.electrumClient.request('blockchain.scripthash.get_balance', [scripthash])), 'blockchain.scripthash.get_balance', 15000);
+    });
     step.active();
     if (utxos.some(row => row.height > checkpoint.blockHeight)) throw new Error('UTXO block exceeds the verified address checkpoint');
     const result = await readElectrumUtxoMetadata(utxos, (method, params, signal) => addressBitcoinClient.rpc.call(method, params, { signal }), undefined, step.signal);

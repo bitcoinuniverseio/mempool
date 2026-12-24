@@ -480,3 +480,15 @@ Finding from the design session at about 12:05: `/api/block/<hash>/txs/N` of blo
 - **Suggested to the indexers session:** keep 3001 as the fixed address and change only which Electrs answers there. To be rehearsed on a spare port, both directions timed. The old Electrs keeps running until the new one is accepted.
 - **Pressure on universe-indexers-1 (reported):** Core, Counterparty, Ord, ElectrumX, TAP and others share the reads. The indexers session does not expect it below 10% while Ord, TAP and Counterparty catch up. So #301 stays on hold there even after an Electrs switch.
 - **Bitcoin height:** 981430 since 11:34:05. Our node's log, Electrs and the site agree. The node has nine peers and looked for a longer chain at 12:12:17 without a result so far.
+
+## A false "empty" for very busy addresses, 12:40 UTC
+
+Found while testing both paths of `address/<a>/utxo` as the coordinator asked.
+
+- **Live, wrong:** at 12:39:58 the gateway answered `200 []` for 1Po1oWkD2LmodfkBYiAktwh76vkF93LKnh, which has 236,019 unspent outputs (trial Electrs on 3103).
+- **Cause:** Fulcrum 2.1.1 hides its limit of 125,000 outputs. `listunspent` then succeeds with an empty list, `get_balance` succeeds with a partial sum, and the error is only in its own log (`Storage.cpp`). Only `get_history` reports it.
+- **Fix on this branch:** the list counts only when it adds up to the balance (`complete-unspent.ts`). Up to three attempts, because a payment can arrive between the two questions. Otherwise 413 `address-history-too-large`, or 502 when single outputs are missing. Zero balance alone never proves an empty address.
+- **Tests:** seven new ones fail on the previous code, one of them at the real route.
+- **Second wrong answer, live Electrs 3.3.0 on 3001:** 1HFgq6vnpwJxvaDsz8HGA2TgjYYU8HtyBQ has 96,822 history entries and no outputs. It answered 400 "Too many unspent transaction outputs" after 35.2 s. Gateway and trial say 0 at once. Core falls back only on 502 and 504, so this 400 stays.
+- **Equal on 3001, gateway, gateway v1 and trial:** 13XZ…R49T (0 outputs, 2,125 history), bc1qx3…7zk9 (11), bc1qes…dktf (19), bc1qyk…fyug (never used, 0).
+- **Coordinator decision:** Electrs may switch independently of #301, but only with all its own gates: #7 and #256 CI, equal hashes, history and outputs for all 30 busy addresses, load and rollback proof, one writer, restart under five minutes. No waiver for disk pressure. #301 stays on hold.

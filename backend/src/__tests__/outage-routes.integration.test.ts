@@ -39,6 +39,8 @@ const electrum = (method: string, params: any[]): unknown => ({ 'blockchain.bloc
 describe('routes a payment is decided on, while a source fails', () => {
   const mode: Record<'core' | 'electrs' | 'fulcrum', Mode> = { core: 'ok', electrs: 'ok', fulcrum: 'ok' };
   const asked: string[] = [];
+  // Fulcrum above its limit: an empty list, and no error.
+  let overLimit = false;
   const held: { answer: () => void; close: () => void }[] = [];
   const servers: net.Server[] = [], sockets = new Set<net.Socket>(); let origin: string, api: any, clients: any[];
   const listen = async (server: net.Server): Promise<number> => {
@@ -70,7 +72,7 @@ describe('routes a payment is decided on, while a source fails', () => {
       buffer += chunk; const lines = buffer.split('\n'); buffer = lines.pop() ?? '';
       for (const line of lines) {
         const { id, method, params } = JSON.parse(line); asked.push(method); if (mode.fulcrum === 'dropped') { socket.destroy(); return; }
-        const answer = (): void => { if (!socket.destroyed) { socket.write(JSON.stringify({ jsonrpc: '2.0', id, ...(mode.fulcrum === 'ok' ? { result: electrum(method, params ?? []) } : { error: { code: -101, message: 'excessive resource usage' } }) }) + '\n'); } };
+        const answer = (): void => { if (!socket.destroyed) { socket.write(JSON.stringify({ jsonrpc: '2.0', id, ...(mode.fulcrum === 'ok' ? { result: overLimit && method === 'blockchain.scripthash.listunspent' ? [] : electrum(method, params ?? []) } : { error: { code: -101, message: 'excessive resource usage' } }) }) + '\n'); } };
         if (mode.fulcrum === 'frozen' || mode.fulcrum === 'silent until restarted') { held.push({ answer, close: () => socket.destroy() }); } else { answer(); }
       } }); }));
     Object.assign(config.MEMPOOL, { BACKEND: 'electrum', NETWORK: 'mainnet' }); Object.assign(config.CORE_RPC, { HOST: '127.0.0.1', PORT: corePort, USERNAME: 'fixture', PASSWORD: 'fixture', COOKIE: false, TIMEOUT: 1_500 });
@@ -126,5 +128,12 @@ describe('routes a payment is decided on, while a source fails', () => {
     expect({ status: answer.status, unknown: /unavailable/.test(answer.body), requests: requests.core }).toEqual({ status: 503, unknown: true, requests: 1 });
     await healthy(); const again = await ask(page);
     expect(again.status).toBe(200); expect(JSON.parse(again.body)).toMatchObject([{ txid, status: { confirmed: true, block_height: 20 } }]);
+  }, 60_000);
+
+  it('an address with more outputs than the index lists is too large, never empty', async () => {
+    await healthy(); overLimit = true;
+    const { status, body } = await ask('address/' + address + '/utxo'); overLimit = false;
+    expect({ status, code: JSON.parse(body).code }).toEqual({ status: 413, code: 'address-history-too-large' });
+    await healthy();
   }, 60_000);
 });
