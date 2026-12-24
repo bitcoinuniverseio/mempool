@@ -2,6 +2,7 @@ const http = require('http');
 const https = require('https');
 import { readFileSync } from 'fs';
 import { createGunzip } from 'zlib';
+import { performance } from 'perf_hooks';
 
 const JsonRPC = function (this: any, opts) {
   // @ts-ignore
@@ -67,6 +68,8 @@ JsonRPC.prototype.call = function (method, params, options?) {
     } else if (this.opts.user && this.opts.pass) {
       requestOptions['auth'] = `${this.opts.user}:${this.opts.pass}`;
     }
+    // When each stage of this call ended, for the optional observer.
+    const asked = performance.now(); let connected = 0, answered = 0, ended = 0, bytes = 0;
     let settled = false;
     let response;
     let decoder;
@@ -77,6 +80,10 @@ JsonRPC.prototype.call = function (method, params, options?) {
       clearTimeout(deadline);
       signal?.removeEventListener('abort', onAbort);
       request.setTimeout(0);
+      if (this.opts.observe) {
+        const now = performance.now(), sent = connected || now, first = answered || now, last = ended || now;
+        this.opts.observe((batch ? 'batch ' : '') + calls[0]?.method, { queue: sent - asked, answer: first - sent, body: last - first, decode: now - last }, bytes, !!error);
+      }
       if (error) {
         decoder?.destroy();
         response?.destroy();
@@ -89,10 +96,12 @@ JsonRPC.prototype.call = function (method, params, options?) {
     const onAbort = () => finish(failure('EABORTED', 'RPC request cancelled'));
     signal?.addEventListener('abort', onAbort, {once: true});
     request.on('error', () => finish(failure('ERPC_TRANSPORT', 'RPC transport failed')));
+    // The agent hands over a socket once its pool has a free one.
+    request.on('socket', () => { connected = performance.now(); });
     request.on('response', incoming => {
+      answered = performance.now();
       response = incoming;
       const chunks: Buffer[] = [];
-      let bytes = 0;
       let wireBytes = 0;
       const maxWireBytes = Math.min(this.opts.maxWireResponseBytes || maxBytes, maxBytes);
       const encoding = String(incoming.headers['content-encoding'] || 'identity').trim().toLowerCase();
@@ -124,6 +133,7 @@ JsonRPC.prototype.call = function (method, params, options?) {
       });
       body.on('end', () => {
         if (settled) return;
+        ended = performance.now();
         if (!incoming.complete) return finish(failure('ERPC_BODY', 'RPC response is incomplete'));
         // Only a matching valid200/500 JSON-RPC envelope may supply a Core domain code.
         if (incoming.statusCode !== 200 && incoming.statusCode !== 500) {
