@@ -653,3 +653,9 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - Page checks 2 and 3 of run 51610577438 passed. Check 1 failed only on the home page.
 - Taken from design: #263 (`c0e49e2d0`) and #262 (`41cb06c7d`), both read in full. The 120-second freeze could not be reproduced and counts as open.
 - **At the merge:** those commits carry a marker that skips CI. The merge text for develop is written by hand without it.
+
+## Overlay changes for the package after #301, 18:43 UTC
+
+- **#317 merged** as `f18ab08673b5b032f70928a26c3a03ef2657c380`, all pull request checks green. CI on `main`: run 51646086550. Not live.
+- **#318** (switch tool ends a leftover candidate) and **#319** (no proven absence before a block is read to the end) are in CI.
+- **Next:** merge both, wait for green CI on `main`, build one package, rehearse it privately from live and from #301.
