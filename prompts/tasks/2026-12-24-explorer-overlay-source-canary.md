@@ -556,3 +556,88 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - **Also live:** pages of a block leave out inputs after the 13th (`lazy`, fee -1). #261 already reads such a page from the whole block, with every input. A payment with exactly 13 inputs got fee -1 although complete.
 - **Now in #261:** a confirmed payment with more than four parents is read in one piece, two questions instead of 132. Otherwise each parent once, four at a time, shared between visitors and kept for the next attempt. A missing parent no longer makes the payment itself look missing.
 - **Tests:** 12, of which 11 fail on the code before. Not measured live.
+
+## Package with the fixed release tool, 15:38 UTC
+
+- **Commit:** backend-apis `b6a639043c9a1edfc3c4b069282bc7f7277c7342` (#314), main CI 51612859203 green.
+- **Run:** 51615451143, attempt 1. **SHA-256:** `d8dff031a5f97b6b9b0c2d7b3b0dadfcc267882511abdf597b0913f7b8aba682`, taken from the job log and equal to the stored file.
+- **Release tool in it:** `c0748d94a0ef2251631d25927255367a5252aec35348a87e6add1f33c4926631`, the same file that was rehearsed.
+- **Adds over `fadcdcd31`:** only #314. Takes its place at the end of the order; the order and all gates stay. Not live.
+- **Rehearsed with that tool, 15:40 to 15:47 UTC, same private setup:** from live `e5c1e6926` to `b6a639043`, and from live to #301 (`aec38fa38`). Both passed all ten steps; 1,440 and 1,359 requests, none failed. Test databases were empty.
+- **Recommended for #301, not decided:** take the release tool from this package and the application from the #301 package, unchanged.
+
+## #261 page check 1 of 3 failed, 16:47 UTC
+
+- **Run 51610577438, head `f4f08b4fa`:** one page of the set failed, the first one. The screenshot of the home page at 375 pixels took longer than 120 seconds. Every other page finished in 48 seconds or less.
+- **Not from this change:** #261 changes one type and one test in the frontend. On develop (run 51586941930) the whole page took 63.8 seconds and passed. The CI server had a load of about 85 to 100 on 32 cores at the time of reading.
+- **Next:** rerun only the failed part once the run has ended. If it fails the same way again, the capture needs a fix, not a third try.
+- **Known faults of the phone check** (found by design, fixed in draft #262): a link in a closed section counts as too small, and late content counts as a lost reading position. If #261 fails with exactly these, it takes that commit.
+
+## Recovery of NFTs and Realms, stage 3, 17:09 UTC
+
+- **Published by Indexers at 17:04:47:** height 981448, Bitcoin block hash `0000000000000000000038c7b5f6685b86954c5008247a91ec225614bf616576`. The same hash in the service, in its `/ready` and in our own block lookup.
+- **Nothing false shown:** block 981450 says `partial` up to 981448, block 981448 says `pending`.
+- **Not recovered for visitors yet:**
+  - The service last observed its source 32 minutes earlier. The Explorer accepts 60 seconds, so it says `checkpoint-observation-stale`. That limit stays.
+  - The activity feed of the service is switched off (`TOKEN_EXPLORER_SOURCE_DISABLED`), so both activity pages say `unavailable`.
+- **Open:** Indexers compares the content with ElectrumX. Inscribe checks its own pages.
+- **Block 981440:** the assets of this block gave no answer twice (502 after 15.7 seconds, then nothing within 29 seconds). Cause: next section.
+
+## Block 981440 without an answer, traced 17:07 to 17:21 UTC
+
+| Request | Time | Result |
+|---|---|---|
+| Block assets, 17:07 | 15.7 s | 502 |
+| Block assets, 17:08:32 | 29 s | nothing |
+| Overlay directly, 17:14:27 | 1.05 s, then 0.018 s | 200 |
+| Gateway, 17:14 | 0.10 s | 200 |
+| Public address, 17:14 | 3.53 s | 200 |
+
+- **Cause 1, the whole overlay stands still.** Its main thread reads `multichain.sqlite`, the store of pending Dogecoin transactions, itself. Stalls of 11.8, 20 and 26.4 seconds between 17:17 and 17:21; a status request took 20.95 seconds during one. Every route waits, for every chain.
+- **Cause 2, a block already read is thrown away.** Every request asks the backend for the block hash first. Nine samples: 0.03 to 7.4 seconds. Electrs on 3001 answered the same question in 0.6 ms.
+- **#302 does not fix cause 1.** It covers another file, `chain-history.sqlite`; none of the 527 stalled samples was on that one.
+- **Fix for both in the overlay:** backend-apis #317, head `4cce3d7d1`. Not merged, not live. The direct hash lookup in Electrs is in #261 and needs `ELECTRUM.INDEX_HTTP_URL` at the backend release.
+- **Unchanged:** the 60-second limit for source observations, the release order and the disk gate.
+
+## Agreed with Indexers, 17:25 UTC
+
+- **Freshness:** index-atomicals-nfts-and-realms #119 looks at height and hash every 20 seconds and renews the time only while ElectrumX still has that block. In CI, not live.
+- **ElectrumX:** nine of nine samples at 17:17 were in `transaction_by_atomical_id`. The caller is unknown; backend-apis main does not contain that call.
+- **Order:** ElectrumX restart, refresh and comparison, #119, then the activity feed.
+- **Open for the coordinator or owner:** the feed needs a new access token on both sides. Nobody creates one without that decision.
+- **ARC-20:** no checkpoint. 420 of 708 names resolved at 17:33, 226 earlier; target height 981452. Its last error was a timeout at 16:27:30. The slow ElectrumX fits as the cause; not proven.
+
+## Coordinator decisions, 17:35 UTC
+
+- **Activity feed:** no new token and no credential changes. Existing approved access only after a comparison at the same block hash. Otherwise both activity pages stay `unavailable`. Passed on to Indexers.
+- **#317 goes live directly after #301.** It builds on #302 to #314, so a package from `main` contains those too. New package and rehearsal after the merge. All disk, rollback and freshness gates stay.
+- **Switch tool for #301:** the fixed one from `b6a639043`, after tests of compatibility and of an interrupted switch.
+- **#280 closed as redundant.** Merging it into `main` `b6a639043` changes nothing. Its test passes on `main` (7 of 7) and fails there without the index hint.
+- **#261:** no rerun until design has delivered its fix for the home page and the contrast check.
+
+## Interrupted switch rehearsed for #301, 17:38 to 17:53 UTC
+
+- **Setup:** real packages, live `e5c1e6926` to `aec38fa38`, the tool killed with SIGKILL at six points, systemd replaced by a stand-in, empty databases.
+- **Tool from `b6a639043`:** no visitor request failed at any point. Five points recover, with `settle` where the candidate was serving. At the sixth, after the route is live and before the clean-up, the candidate stays and **no rollback is possible**.
+- **By hand with that tool:** `systemctl stop universe-explorer-overlay-candidate-<first 12 characters of the SHA>.service`, then the rollback works (274 requests, none failed).
+- **Fixed tool:** branch `fix/overlay-switch-ends-leftover-candidate`. It passed the last five points (1,661 requests, none failed). The first point ran only with the older tool.
+- **For #301:** use the fixed tool once it is merged and in a verified package. Until then the tool from `b6a639043` with the step by hand.
+
+## NFTs and Realms after #119, 18:14 UTC, tip 981459
+
+- **Source ready:** height 981459, lag 0, and the block hash `00000000000000000000011a50612e0d1499ef97f2b8f1f5e9cba0db955e3e2e` is the one of our chain. #119 is live.
+- **Comparison by Indexers:** 114 Atomicals against ElectrumX, no difference. The large run is going.
+- **Activity feed off,** so new blocks stay `partial` for these protocols.
+- **ARC-20 does not answer:** no status within 12 seconds, last answer 17:35:07. At 17:33 it had 420 of 708 names. Asked Indexers.
+- **Fault on our side, live:** block 969052 said "read, proven none" for NFTs, Realms and Subrealms after 250 of 3,673 transactions. The block as a whole said `pending`. Fix: branch `fix/block-proves-nothing-until-read`, on top of #317. Its test fails on the code before.
+
+## Fees missing for two minutes, 17:54:54 UTC
+
+- One mempool update took 120 seconds: 1.9 reading, 118.3 publishing. Fees answered 503 and were back at 17:57:03. Fix in #261, not live.
+
+## ARC-20 answers again, 18:20 UTC
+
+- **Cause, by Indexers:** one database read held the lock every request needs, with about 950 requests waiting. The database had to come from the slow disk.
+- **Done there:** memory limit from 4 to 8 GB and the database read into memory once. The fix in the code (index-atomicals `e8aa895`) is not running yet.
+- **State:** status in 3.7 ms. Not ready, no checkpoint: 0 of 708 proven, 139 stale, 569 pending. The Explorer says `authority-not-ready`.
+- **Open:** the scan failed again at 18:19:52 with a timeout on `transaction_by_atomical_id`.
