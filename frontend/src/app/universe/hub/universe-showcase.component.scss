@@ -150,7 +150,6 @@
   --r-out: calc(var(--size) * 0.43);
   --sat-in: calc(var(--size) * 0.105);
   --sat-out: calc(var(--size) * 0.14);
-  --period: 120s;
   aspect-ratio: 1;
   justify-self: center;
   position: relative;
@@ -185,12 +184,15 @@
 }
 
 .spin {
-  animation: orbit-spin var(--period) linear infinite;
+  // One glide into place, then rest. Turning for ever kept the browser
+  // redrawing for as long as the page was open, with no way to stop it.
+  --turn: -70deg;
+  animation: orbit-in 4.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   inset: 0;
   pointer-events: none;
   position: absolute;
 
-  &.spin-inner { animation-direction: reverse; animation-duration: calc(var(--period) * 0.75); }
+  &.spin-inner { --turn: 70deg; }
 }
 
 .sat {
@@ -212,12 +214,14 @@
 .sat-art { --r: var(--r-out); }
 
 .sat-body {
-  animation: orbit-spin var(--period) linear infinite reverse;
+  // Turns against its ring, so every picture stays upright.
+  --turn: 70deg;
+  animation: orbit-in 4.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   display: block;
   position: relative;
 }
 
-.spin-inner .sat-body { animation-direction: normal; animation-duration: calc(var(--period) * 0.75); }
+.spin-inner .sat-body { --turn: -70deg; }
 
 .sat-logo .sat-body {
   background: #0d0912;
@@ -285,8 +289,9 @@
   animation-play-state: paused;
 }
 
-@keyframes orbit-spin {
-  to { transform: rotate(360deg); }
+@keyframes orbit-in {
+  from { transform: rotate(var(--turn)); }
+  to { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
