@@ -14,7 +14,7 @@
     Some numbers are not available right now.
   </p>
 
-  <section class="panel timeline-panel" aria-labelledby="mining-timeline-heading">
+  <section class="panel timeline-panel" aria-labelledby="mining-timeline-heading" *ngIf="vm.timeline || !vm.viewError">
     <h2 id="mining-timeline-heading" class="visually-hidden" i18n="universe.mining.timeline-title">Block timeline</h2>
     <app-chain-timeline
       [chain]="chain"
@@ -70,7 +70,7 @@
       </li>
     </ul>
     <ng-template #blocksUnavailable>
-      <p class="secondary none" i18n="universe.mining.blocks-unavailable">No blocks to show yet.</p>
+      <p class="secondary none" i18n="universe.mining.blocks-unavailable">Not available right now.</p>
     </ng-template>
   </section>
 </div>
