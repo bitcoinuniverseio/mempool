@@ -15,7 +15,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <h1 class="m-0">Wallet labels</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Portable wallet transaction and UTXO label export/import format preventing metadata lock-in across Bitcoin software.
+          Name your payments and coins, and take the names to another wallet.
         </p>
 
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
