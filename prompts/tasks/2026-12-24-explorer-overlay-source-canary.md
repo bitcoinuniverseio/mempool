@@ -368,3 +368,21 @@ So #301 alone does not lower the number of requests, it limits the open ones; th
 **backend-apis #311 merged** as `397f96765562c2e074bd875c63848c639ed60299`, #310 closed as included. Main CI 51550895615 is green, all seven checks. Package run 51554209240-1, SHA-256 `a48a9ecfbced6c311182126cba712e80d044b6dc5cdc0125e81a3b8c85a0b0f0`, taken from the job log and compared with the copy. Not deployed; it follows #301, #302 and #303 with #304.
 
 **#233, 09:12 UTC:** "Backend build and test" failed in run 51537242933 because one signature test hung for 434 s, while 3356 tests passed. The log points to a stalled runner. A rerun of the failed job is up to the owner of #233 once the run has ended.
+
+**Repeated address reads (coordinator analysis `io-Wupa`), 09:35 to 09:51 UTC:** measured on universe-indexers-2, totals only.
+
+- **At the index, 575 s:** 2198 history reads for 295 addresses. 513 of 586 visits had four reads, which fits two overlapping lookups of two reads each. The same addresses came back after about 40 s and after about five minutes.
+- **At the gateway, 335 s:** 830 history requests for 291 addresses from one Node client over an SSH tunnel from the app host, 478 of them within a minute of the one before for the same address. No visitor. Inscribe's payment watcher is the likely sender; asked, not confirmed.
+- **Unspent outputs, 335 s:** 561 requests for 287 addresses went straight to Electrs from Node, past the Explorer.
+- **Replay, index reads per address:** two overlapping callers cost 4 with the live code and 2 to 3 on this branch, 88 at most for 40 addresses. Six callers with the same first answer cost 12 live, 3 at `7961c1f02` and 2 at `cd70e2477`.
+- **Kept:** every caller compares two answers, the second asked for after the first had arrived. If they differ, every caller fails. The chain check before and after, and leaving without ending the read for others, are unchanged and tested. Nothing is kept between visits.
+
+**Slow block hash (coordinator analysis `h419-OyCA`):** 5.9 s through the backend at 09:41, under 1 ms at Electrs. Cause not established. `b4435d4b8` adds a `[runtime]` line every 15 s when something was slow and once a minute otherwise: per pool and method the wait for a connection, the answer, the transfer and the parsing, beside the longest event loop delay and processor time. The comparison before and after the fee fix needs the release, so the latency gate stays open.
+
+**Design findings on #199:** passed to its owner in the existing thread, comment 8028722959. Mezcal is not stale: index at 981421, complete rows, newest recorded activity around block 898751. Only the heading "Recent activity" is wrong. Both Atomicals sources are degraded and still catching up. #197 untouched.
+
+**Fee gaps, same cause as at 08:23:** at most 68 s around 09:40 UTC (block 981419) and about a minute until 09:45:47 (blocks 981420 and 981421).
+
+**Review of both commits:** nothing blocks. 3000 random readers with queues, late joins, departures and failures: in all 1676 completed pairs the repeat followed the first answer. A failed index request fails everyone who shares it. One follow-up is closed: a measurement that throws can no longer leave a call open.
+
+**Tests on `b4435d4b8`:** 1369 affected backend tests in 120 files pass. After the follow-up the RPC tests ran again and pass. The database and NATS integration tests did not run here.
