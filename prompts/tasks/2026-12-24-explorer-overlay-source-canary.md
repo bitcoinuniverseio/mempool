@@ -2,7 +2,7 @@
 
 STATUS: in progress
 OWNER: Explorer feature session (mempool-feature). It is the only deployer for this window, confirmed by the indexers owner at 02:25 UTC.
-UPDATED: 2026-12-24T03:28Z
+UPDATED: 2026-12-24T03:33Z
 DONE: backend-apis #301 merged, main CI 51490237636 green, package built and verified, cutover and rollback rehearsed offline.
 NEXT: Load reduction on both hosts with the indexers owner. When every gate passes: check all limits again, one cutover, 15 minutes of comparison.
 BLOCKER: Full I/O pressure avg300 must be below 10% on both hosts. The coordinator decided on 2026-12-24: no exception and no hardware orders. At 03:03 UTC it was 53.58% and 45.49%.
@@ -177,10 +177,14 @@ Pause tests by the indexers owner, 2026-12-24, share of time under full I/O pres
 - The Counterparty candidate belongs to the StampDEX coordinator. It was paused by mistake, runs again without loss, and will not be paused again.
 - Ord proxy, live since 03:19:22: status reads take 1 to 5 ms (before: 6 to 8 s or failure). Output lookups wait up to 3 s in a queue of 160. In 30 s, 2,623 lookups were still refused.
 
-Where the lookups come from: 15 s on universe-indexers-2 from 03:22:03 showed about 25 requests to the overlay and about 2,300 lookups for 894 transactions, all unique. They come from scans of whole blocks, one at each new tip and one for each opened block. Ord does not hold the new blocks, and Atomicals names no block, so all of these answers are discarded.
+Where the lookups come from: scans of whole blocks. One starts for each opened block page and one at each new tip.
 
-- **Fix:** backend-apis #303 (`fd32a6bec`), CI open. A new block then costs one Atomicals lookup. It needs its own release after #301 and #302.
-- **Open with the indexers owner:** the proxy answers `POST /outputs` with 501, so block and address inventories get no Ord data. Ord itself answers 200.
+- 20 s on universe-indexers-2 from 03:29:13: 13,386 lookups for 4,518 transactions, while four different blocks were asked for. Of 60 sampled transactions most were in old blocks (around 944,900, 885,290 and 877,237), which Ord holds. A few were in blocks Ord has not reached.
+- **Correction:** the first sample, 15 s from 03:22:03, was read as scans of new blocks only. The larger part is many old blocks scanned side by side, each to its end after the reader has left.
+- **Fix:** backend-apis #303, CI open. One scan at a time, stopped when nobody has asked for the block for two minutes, at most 8 lookups open per source, and no lookups at sources that cannot answer for the block. It needs its own release after #301 and #302.
+- The live release has no setting that turns the scans off.
+- `POST /outputs` and `POST /inscriptions` pass through the Ord proxy since 03:26:48. Before, it answered 501, so block and address inventories got no Ord data. Not yet confirmed with a real batch.
+- Tunnel sshd: 1,295 open files at 03:30:04, limit 4,000.
 - **Known, not fixed yet:** a block summary built while a source was behind stays as it is until it leaves the cache, even when the source has caught up.
 
 ## Failures
