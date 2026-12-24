@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { MultipartyApiService, MultipartyOverview } from './multiparty.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-multiparty-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -33,14 +34,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </nav>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
-      </div>
+      <app-page-state [loading]="loading" [error]="error"></app-page-state>
 
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3">

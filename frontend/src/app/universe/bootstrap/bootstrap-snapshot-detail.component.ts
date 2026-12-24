@@ -4,11 +4,12 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { BootstrapApiService, AssumeUtxoSnapshot } from './bootstrap.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-bootstrap-snapshot-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -29,14 +30,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </div>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        {{ error }}
-      </div>
+      <app-page-state [loading]="loading" [error]="error"></app-page-state>
 
       <div *ngIf="!loading && snapshot" class="row g-4">
         <div class="col-12 col-lg-7">

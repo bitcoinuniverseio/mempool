@@ -2774,9 +2774,9 @@
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-delegations.component.ts",
-      "sha256": "f4712211e7d8ac7d5d1480d8e6c3a9c5bdf172ac06ba5fc3e36282f39503a23e",
+      "sha256": "7577479eaefe36ab087ff36e78f75cdeef3c944c5a393634e120a0b19f052c4f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5598
+      "bytes": 5498
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-evidence.component.ts",
@@ -2786,21 +2786,21 @@
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-finality-provider-detail.component.ts",
-      "sha256": "d1bd734a200de615c3bad9005de2fcc544aa31363762e0d761da5038d919b608",
+      "sha256": "f4a14d9b18e505cca301b7a07fd8de638db84b803fefba931ee3212c7ad224bf",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5567
+      "bytes": 5467
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-finality-providers.component.ts",
-      "sha256": "dd79551049807c7386ad59da419293f30452de573395cb052a8dcfb851321b86",
+      "sha256": "0ba5f7349342cd7b96364619e0f370fe334dab7ae98a3144f47a18288a33e305",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5481
+      "bytes": 5381
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-overview.component.ts",
-      "sha256": "3a1c0cafecdb0552d59e2a44e5f68352ba0d0eff39e0b3ba1bbbb3fc3a51cec7",
+      "sha256": "6bcf76eefb1f6a57c7e7bcf1800ed02feb4e2aba258dc3d608b51efceb3de342",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6954
+      "bytes": 6854
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-parameters.component.ts",
@@ -2894,15 +2894,15 @@
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-chainstates.component.ts",
-      "sha256": "7521412f2a636cf0eed0f836f9a374ce3fdedb869cd93a1b1e97fc573271358f",
+      "sha256": "9d535e8a5c3e113ef2722b04f19991ce15e9e2c4a8bcf6defbb94ac1a3ae3323",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6671
+      "bytes": 6585
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-overview.component.ts",
-      "sha256": "d70fe43f340ff72c23a51d2915cacc2a3d2f695d27876fd17587a322363c705c",
+      "sha256": "51bec931911e5e155aba1c799ed5cb353f45cd48ee62592f89f6982be9009919",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10569
+      "bytes": 10483
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-planner.component.ts",
@@ -2912,15 +2912,15 @@
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-snapshot-detail.component.ts",
-      "sha256": "3fb029bf2057b96a997297c409c0688abf878daeab160e9bb4bcdfca55b2da38",
+      "sha256": "d8ef7b95af77e021796533af76439b4133511d184ab97589425c22556582b411",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8381
+      "bytes": 8295
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-snapshots.component.ts",
-      "sha256": "0378817af552a69ac7b0eac6922e9cb5f039666db792d8acd75016723d79319d",
+      "sha256": "343d804b2a8e1c814e4f9e0e7dce512444df31b678bcc031e36d571aa8344992",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5554
+      "bytes": 5468
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-verify.component.ts",
@@ -3008,9 +3008,9 @@
     },
     {
       "path": "frontend/src/app/universe/compact-filters/light-client-overview.component.ts",
-      "sha256": "289437cebba568570d296b60876d15bee05946c50666f498982d801818cea841",
+      "sha256": "b1c1e177d9ab79a67e740b042f0d834f04e5adee4445bb883ebeac57ced6064d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7348
+      "bytes": 7262
     },
     {
       "path": "frontend/src/app/universe/compact-filters/light-client-privacy.component.ts",
@@ -3020,15 +3020,15 @@
     },
     {
       "path": "frontend/src/app/universe/compact-filters/light-client-provider-detail.component.ts",
-      "sha256": "c7bcfb5e550b4f6e2804af43f58aec57b05214978917d861342160e0abbfd1ae",
+      "sha256": "6df2cdc777484f20a55fb547c37cbaa07528cff4b34e62f6bd489e832505e1be",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5538
+      "bytes": 5452
     },
     {
       "path": "frontend/src/app/universe/compact-filters/light-client-providers.component.ts",
-      "sha256": "88e53b071ebca7179109ce497531c07772106a2f2fc201531ee3c982bfc28694",
+      "sha256": "d2bffe1ac2f92a701c12133dc45f2b5758b3e8e87bdec2acec3acdf2dd28f4de",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4811
+      "bytes": 4725
     },
     {
       "path": "frontend/src/app/universe/compact-filters/light-client-scan.component.ts",
@@ -3140,9 +3140,9 @@
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-events.component.ts",
-      "sha256": "1f3463621eb97aa401b86079b45651028926babc2cc5216c7966d8ec928d0727",
+      "sha256": "b310930f10e9d3d9a59f198cd88ee520c65325316acf6e1d44f61483f4dc6dc4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4768
+      "bytes": 4682
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-inspect.component.ts",
@@ -3152,21 +3152,21 @@
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-oracle-detail.component.ts",
-      "sha256": "28b264dba2efcbc5c0f25b927b0e3e559c5b06aa3dce502bbd2bd6c742dbca59",
+      "sha256": "0ec57bbc48574a9ec9face43c4ddf9a844f8bb2a756a4d00d05111288db50a0f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5998
+      "bytes": 5912
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-oracles.component.ts",
-      "sha256": "e1b1b141b0e4afcc7a94f7d75b6c51ccf7f24fa24ee46a452f9d8a19a20dbc75",
+      "sha256": "259b04cf649e068160971a4f67a3150aeec7d53957693c171a1a2ad19e037a8e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5373
+      "bytes": 5287
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-overview.component.ts",
-      "sha256": "5096052e3d2e20ce48e66fd77d727a766aa88acb43080425a0e692926793ca1f",
+      "sha256": "d8ccad489129dd0c48a91c5ce69c0ce37934a0693302cb3c820c677069b3e6e3",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7249
+      "bytes": 7163
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
@@ -3176,27 +3176,27 @@
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-cashu-detail.component.ts",
-      "sha256": "196c0f335ae5a0dfcf5e6da160e245cfe83d2ff505525d61d5da9d907cdc9563",
+      "sha256": "dd47c567f48e0b32bd97bfa98a556eb405740e2a163981109fd79f5600fcb19f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5094
+      "bytes": 5025
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-cashu.component.ts",
-      "sha256": "7c15c62d1593af45711d36795dde8e86f8ac4a4a78304b74601ccb15f820beb5",
+      "sha256": "dcc3469a2627aa97fb47a235bacf45b6144fac5f8314a977dafc62107042a3b9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4773
+      "bytes": 4810
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-fedimint-detail.component.ts",
-      "sha256": "49a3d3bb9295749ff1b0c12ebf4c5f66f83517a07e90a45d2ec0e97681cdb7a3",
+      "sha256": "291f174637a667a969d3f3b3cfd3de745ba12c3f32eb4123e9138e2561ddea7b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6048
+      "bytes": 5979
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-fedimint.component.ts",
-      "sha256": "b194d0ecec5aac363f3fe189bfa417b3d58da3a392360d58481d4ac44d495dff",
+      "sha256": "077b2d6027a51ac7d451e3637186ff97c6cad9d104f7bff3f865a8219c725e3f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4542
+      "bytes": 4585
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-inspect.component.ts",
@@ -3206,9 +3206,9 @@
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-overview.component.ts",
-      "sha256": "d23791b8624dae39d37f7e885a0569f4538f6896ee0b369768744da15768b07f",
+      "sha256": "26aba7c0c6e06b61fac3f45e6488c0e9dc6cab198b1a04906cb59019e31599aa",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8028
+      "bytes": 7959
     },
     {
       "path": "frontend/src/app/universe/fractal/cat20-center.component.ts",
@@ -3362,15 +3362,15 @@
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-channel-lifecycle.component.ts",
-      "sha256": "d1b92bee06b3d5d9877678c50a0b05e15bcc7cf384aa30358ff8737f9e7c7c93",
+      "sha256": "3f4b982b04c6b440c7a5fa0e67c8df4609ee7f1e92e79dd154d16503517e0a6a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6181
+      "bytes": 6095
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-closure-forensics.component.ts",
-      "sha256": "8d129a685815f6e974ac2f0fc9eaffa35ddccd5bbbb61fed9d61080b38a44dfa",
+      "sha256": "396b052dd0f7c1a60d2b534092a5e60d09d7669730bdba99bd16e9ad48cfea47",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5127
+      "bytes": 5041
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-liquidity.component.ts",
@@ -3380,21 +3380,21 @@
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-lsp.component.ts",
-      "sha256": "7cc091fb2c3489838a19b06c78ca6945bab2d49bff5e3f2e054c45bd949b7988",
+      "sha256": "4c43354cdf9a2a64681778158004baa63a9f4152c3fd5d3df4e74d3aef4111d8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4970
+      "bytes": 4901
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-node-reliability.component.ts",
-      "sha256": "6c140c0040a591f2b234d3665a2d814b749698c312b0eab2147e90cfc71c50ab",
+      "sha256": "f97dcc30ba8257cdc27605e40494e93a788133d255fc66cfe10f995cf5eb5363",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6046
+      "bytes": 5960
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-reliability-overview.component.ts",
-      "sha256": "02ac28c9b533e28ac5f2375aac4dcbe01f793d8337fe6344910fabc06853b5ce",
+      "sha256": "8dd922090153d4feb46d132a55eb176994ad6364a75995fb48ca8e38d2fe3aa3",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6642
+      "bytes": 6573
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-channel-detail.component.ts",
@@ -3488,39 +3488,39 @@
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-braidpool.component.ts",
-      "sha256": "0acebe1a1ccf7354a737ebb13d0feab65a153e83991fcb28643be9c92262c369",
+      "sha256": "9915cc00b502c977cc5cae5f8f507b79b5fad5ad84ab2595c7a07c073b9ef00d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4390
+      "bytes": 4304
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-compare.component.ts",
-      "sha256": "61db2fbffebb782022e4ccee30bdf5903aca74358bfc06fda2695fb756eb8cc9",
+      "sha256": "54011030d0618657b84b6e0d545eaf8a28a4619e497c3e7693fc34bfd99b510f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4708
+      "bytes": 4609
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-datum.component.ts",
-      "sha256": "f2fadb0532cdb40015d45e27fba116408e2d4602dea4fb69229b004f42681f4c",
+      "sha256": "cf0c59e3274b6da5b9df0546ef25e081dccac7449dbc2038fbafdf6856d1ec14",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4352
+      "bytes": 4266
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-overview.component.ts",
-      "sha256": "503e4466ecd00ddb20423c0a7ee72f29d712f2ca5649f57156780c090a36f097",
+      "sha256": "123727c0e144c28491161bbaeaa4dbd66e6bac471088057736dd301a65a4c656",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7327
+      "bytes": 7258
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-p2pool.component.ts",
-      "sha256": "0cc6b0214a2df0eb3ff7adcdb8faea05ae7c4d8df453b871bd5fa9aa428278d3",
+      "sha256": "c9d92b374e83280b66f79afbad4d1c8b47a33a13cddc55fb414110b8c21b0318",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4249
+      "bytes": 4163
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-share-detail.component.ts",
-      "sha256": "aa71c12aece9717031090492394112d5ee96a604662876963462a0dbe663199e",
+      "sha256": "7a11c64ed02039db5e523d0ecf43ac20a6ac9458159688e374027437880b28f9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5061
+      "bytes": 4975
     },
     {
       "path": "frontend/src/app/universe/mining-lab/bitcoin-mining.component.ts",
@@ -3566,9 +3566,9 @@
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-compatibility.component.ts",
-      "sha256": "29beeaca31b875717220e48e26a775a8252e7717dcb0d4fea8c0c67ed7e56df2",
+      "sha256": "e24d1bde9788afa2b6366d6ec04a98d0affdd0660c90c7e680618e6d29d878b4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3672
+      "bytes": 3572
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-labels.component.ts",
@@ -3584,9 +3584,9 @@
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-overview.component.ts",
-      "sha256": "6eff96084d11b3e783e041dff70c5da29ae7b2a89f81b9f37154cc7286fc521f",
+      "sha256": "8998831ce4793cb0a3e697e8abf272ae30cb5fa2e65e60555fdf6476d29b5c30",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6540
+      "bytes": 6440
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-policies.component.ts",
@@ -3692,15 +3692,15 @@
     },
     {
       "path": "frontend/src/app/universe/offchain/offchain-utxo.component.ts",
-      "sha256": "63c90dc9fd05f022412b7c7faded23be2935e23780d680d1d3284744dc716d34",
+      "sha256": "16efedaa8a8a07a6132634f6ffc611bc4526f271d2dc8f4d75a0e8cc20d77e85",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7188
+      "bytes": 7105
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-operator-detail.component.ts",
-      "sha256": "c410f4ea1db8894226e8ec6ef390785c19ff97d79448c90afa99d14e1a364c6f",
+      "sha256": "f241424ce33d7b429defc51104678ec3e03330879d32b3ea748580192ba1a3d0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5734
+      "bytes": 5651
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-operators.component.ts",
@@ -3770,21 +3770,21 @@
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-compatibility.component.ts",
-      "sha256": "57d49081f6bef76b9a5e4fa9877b7c3decfb7caf85e9b7652dc7106a50981fe4",
+      "sha256": "c579928f6e369084c6ecf780586069991174b6481755434c8dfc882d490171c0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4392
+      "bytes": 4309
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-directory.component.ts",
-      "sha256": "4e517fded30160b0c4fc6e8939b8dfd5c76d6e92126d8b7d29586442fb323a24",
+      "sha256": "ae2d3201e903dd11626cea4d4a20d718849c8614e71aa31b9b0ceedd198c01e5",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5420
+      "bytes": 5337
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-overview.component.ts",
-      "sha256": "b8545080300b7283373ec3d5aed222af9e5d259bd197473c32d5f0661bda85eb",
+      "sha256": "0ac4458e6c91e4a521e75b4bdeee37291b9523b56f98f440d8190892a71d1719",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5482
+      "bytes": 5399
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-playground.component.ts",
@@ -3806,9 +3806,9 @@
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-lnurl.component.ts",
-      "sha256": "91b6fa2815620feadca738a363312073e3d52de64a8b8ec0356ee2a2fe6fc80a",
+      "sha256": "1ae52269e659e2fc7cce5f70e3673e2c538ad1f305474b7964ac5b944fae61f9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4958
+      "bytes": 4858
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-nwc-compatibility.component.ts",
@@ -3824,9 +3824,9 @@
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-nwc.component.ts",
-      "sha256": "29de2f69c3d38ffd6be73010ba895a0ad4a447413345cb9008f1065925b4fc29",
+      "sha256": "6622475e1243d54013d37bc8bd35103a0a468ba11edf3abe7310301efa8a6889",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4439
+      "bytes": 4339
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-zaps.component.ts",
@@ -4064,27 +4064,27 @@
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-overview.component.ts",
-      "sha256": "b86ad5dacfd05eddebbb499ce35b2cb50a47a60f0104c3e6ffe40dfac1b313d9",
+      "sha256": "855a4f049d30757edee562d10e35115b64567c91474c8655d4844e1a5f1c8cbf",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9145
+      "bytes": 9059
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-provider-detail.component.ts",
-      "sha256": "dd6841c81cb599c0cbff4bf03fe2531caf7ea5377fcf78b272d4e27ddc27fe6e",
+      "sha256": "76c5415b5d321f6478496f3d098851f4e6634e6d104e21751981109d39b3358e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7338
+      "bytes": 7238
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-providers.component.ts",
-      "sha256": "6ba7ab9751b95ef41b9bed63671cb01c803b0f5ce544f6b375b4c58ea506a12e",
+      "sha256": "4f0d79fa0ea61f6f1d693bcac7227817bd0e10771fd9831a14e9be43aae63c5f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5139
+      "bytes": 5053
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-snapshot-detail.component.ts",
-      "sha256": "b1b3452fb089d5350c3d4cebad480eefb6e36ac4d1072967809425b701a36704",
+      "sha256": "a2aa7a64b84633d2a16380586cedcf380b2c72cdc75fa4ce0e1506e6c97cb589",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6049
+      "bytes": 5949
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
@@ -4130,15 +4130,15 @@
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-coverage.component.ts",
-      "sha256": "4eef23727533385341d9d74eca1188365563389b9d9b5f32eac34ed09c349b9b",
+      "sha256": "05f06add465dadbd29a49aeb87baaf952b4d10f34a266e3b5fd2c8c26e8f6a5e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4709
+      "bytes": 4609
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-overview.component.ts",
-      "sha256": "7767b40e906d498fb38807cb9e5e56ffa4566c7efc563d2ba83b085f4789a5b3",
+      "sha256": "0562500eb049b5b9faa968d375057c57dbf8330aa4aaa32eab1888f8b018b753",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7193
+      "bytes": 7093
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-psbt.component.ts",
@@ -4214,9 +4214,9 @@
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-overview.component.ts",
-      "sha256": "f787c43f1a8dc17ba955a6e52d19d95c8733573e7021245009b4ecb020903140",
+      "sha256": "7bf31689b0c6e9cc6923bc5018959fb3b98b07607a2d3a4a46f844e2b2c8a8ea",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7495
+      "bytes": 7395
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-provider-detail.component.ts",
@@ -5780,7 +5780,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-overview.component.ts",
-          "sha256": "3a1c0cafecdb0552d59e2a44e5f68352ba0d0eff39e0b3ba1bbbb3fc3a51cec7",
+          "sha256": "6bcf76eefb1f6a57c7e7bcf1800ed02feb4e2aba258dc3d608b51efceb3de342",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -5839,7 +5839,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-delegations.component.ts",
-          "sha256": "f4712211e7d8ac7d5d1480d8e6c3a9c5bdf172ac06ba5fc3e36282f39503a23e",
+          "sha256": "7577479eaefe36ab087ff36e78f75cdeef3c944c5a393634e120a0b19f052c4f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -5937,7 +5937,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-finality-providers.component.ts",
-          "sha256": "dd79551049807c7386ad59da419293f30452de573395cb052a8dcfb851321b86",
+          "sha256": "0ba5f7349342cd7b96364619e0f370fe334dab7ae98a3144f47a18288a33e305",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -5980,7 +5980,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-finality-provider-detail.component.ts",
-          "sha256": "d1bd734a200de615c3bad9005de2fcc544aa31363762e0d761da5038d919b608",
+          "sha256": "f4a14d9b18e505cca301b7a07fd8de638db84b803fefba931ee3212c7ad224bf",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9312,7 +9312,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-reliability-overview.component.ts",
-          "sha256": "02ac28c9b533e28ac5f2375aac4dcbe01f793d8337fe6344910fabc06853b5ce",
+          "sha256": "8dd922090153d4feb46d132a55eb176994ad6364a75995fb48ca8e38d2fe3aa3",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9435,7 +9435,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-lsp.component.ts",
-          "sha256": "7cc091fb2c3489838a19b06c78ca6945bab2d49bff5e3f2e054c45bd949b7988",
+          "sha256": "4c43354cdf9a2a64681778158004baa63a9f4152c3fd5d3df4e74d3aef4111d8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9486,7 +9486,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-node-reliability.component.ts",
-          "sha256": "6c140c0040a591f2b234d3665a2d814b749698c312b0eab2147e90cfc71c50ab",
+          "sha256": "f97dcc30ba8257cdc27605e40494e93a788133d255fc66cfe10f995cf5eb5363",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9541,7 +9541,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-channel-lifecycle.component.ts",
-          "sha256": "d1b92bee06b3d5d9877678c50a0b05e15bcc7cf384aa30358ff8737f9e7c7c93",
+          "sha256": "3f4b982b04c6b440c7a5fa0e67c8df4609ee7f1e92e79dd154d16503517e0a6a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9592,7 +9592,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-closure-forensics.component.ts",
-          "sha256": "8d129a685815f6e974ac2f0fc9eaffa35ddccd5bbbb61fed9d61080b38a44dfa",
+          "sha256": "396b052dd0f7c1a60d2b534092a5e60d09d7669730bdba99bd16e9ad48cfea47",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9667,7 +9667,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-overview.component.ts",
-          "sha256": "7767b40e906d498fb38807cb9e5e56ffa4566c7efc563d2ba83b085f4789a5b3",
+          "sha256": "0562500eb049b5b9faa968d375057c57dbf8330aa4aaa32eab1888f8b018b753",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10062,7 +10062,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-coverage.component.ts",
-          "sha256": "4eef23727533385341d9d74eca1188365563389b9d9b5f32eac34ed09c349b9b",
+          "sha256": "05f06add465dadbd29a49aeb87baaf952b4d10f34a266e3b5fd2c8c26e8f6a5e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10121,7 +10121,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-overview.component.ts",
-          "sha256": "b8545080300b7283373ec3d5aed222af9e5d259bd197473c32d5f0661bda85eb",
+          "sha256": "0ac4458e6c91e4a521e75b4bdeee37291b9523b56f98f440d8190892a71d1719",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10268,7 +10268,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-directory.component.ts",
-          "sha256": "4e517fded30160b0c4fc6e8939b8dfd5c76d6e92126d8b7d29586442fb323a24",
+          "sha256": "ae2d3201e903dd11626cea4d4a20d718849c8614e71aa31b9b0ceedd198c01e5",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10327,7 +10327,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-compatibility.component.ts",
-          "sha256": "57d49081f6bef76b9a5e4fa9877b7c3decfb7caf85e9b7652dc7106a50981fe4",
+          "sha256": "c579928f6e369084c6ecf780586069991174b6481755434c8dfc882d490171c0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10498,7 +10498,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-overview.component.ts",
-          "sha256": "d23791b8624dae39d37f7e885a0569f4538f6896ee0b369768744da15768b07f",
+          "sha256": "26aba7c0c6e06b61fac3f45e6488c0e9dc6cab198b1a04906cb59019e31599aa",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10557,7 +10557,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-cashu.component.ts",
-          "sha256": "7c15c62d1593af45711d36795dde8e86f8ac4a4a78304b74601ccb15f820beb5",
+          "sha256": "dcc3469a2627aa97fb47a235bacf45b6144fac5f8314a977dafc62107042a3b9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10608,7 +10608,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-cashu-detail.component.ts",
-          "sha256": "196c0f335ae5a0dfcf5e6da160e245cfe83d2ff505525d61d5da9d907cdc9563",
+          "sha256": "dd47c567f48e0b32bd97bfa98a556eb405740e2a163981109fd79f5600fcb19f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10667,7 +10667,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-fedimint.component.ts",
-          "sha256": "b194d0ecec5aac363f3fe189bfa417b3d58da3a392360d58481d4ac44d495dff",
+          "sha256": "077b2d6027a51ac7d451e3637186ff97c6cad9d104f7bff3f865a8219c725e3f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10722,7 +10722,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-fedimint-detail.component.ts",
-          "sha256": "49a3d3bb9295749ff1b0c12ebf4c5f66f83517a07e90a45d2ec0e97681cdb7a3",
+          "sha256": "291f174637a667a969d3f3b3cfd3de745ba12c3f32eb4123e9138e2561ddea7b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11810,7 +11810,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-overview.component.ts",
-          "sha256": "b86ad5dacfd05eddebbb499ce35b2cb50a47a60f0104c3e6ffe40dfac1b313d9",
+          "sha256": "855a4f049d30757edee562d10e35115b64567c91474c8655d4844e1a5f1c8cbf",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11857,7 +11857,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-providers.component.ts",
-          "sha256": "6ba7ab9751b95ef41b9bed63671cb01c803b0f5ce544f6b375b4c58ea506a12e",
+          "sha256": "4f0d79fa0ea61f6f1d693bcac7227817bd0e10771fd9831a14e9be43aae63c5f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11924,7 +11924,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-provider-detail.component.ts",
-          "sha256": "dd6841c81cb599c0cbff4bf03fe2531caf7ea5377fcf78b272d4e27ddc27fe6e",
+          "sha256": "76c5415b5d321f6478496f3d098851f4e6634e6d104e21751981109d39b3358e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11983,7 +11983,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-snapshot-detail.component.ts",
-          "sha256": "b1b3452fb089d5350c3d4cebad480eefb6e36ac4d1072967809425b701a36704",
+          "sha256": "a2aa7a64b84633d2a16380586cedcf380b2c72cdc75fa4ce0e1506e6c97cb589",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12174,7 +12174,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-overview.component.ts",
-          "sha256": "5096052e3d2e20ce48e66fd77d727a766aa88acb43080425a0e692926793ca1f",
+          "sha256": "d8ccad489129dd0c48a91c5ce69c0ce37934a0693302cb3c820c677069b3e6e3",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12229,7 +12229,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-oracles.component.ts",
-          "sha256": "e1b1b141b0e4afcc7a94f7d75b6c51ccf7f24fa24ee46a452f9d8a19a20dbc75",
+          "sha256": "259b04cf649e068160971a4f67a3150aeec7d53957693c171a1a2ad19e037a8e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12268,7 +12268,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-oracle-detail.component.ts",
-          "sha256": "28b264dba2efcbc5c0f25b927b0e3e559c5b06aa3dce502bbd2bd6c742dbca59",
+          "sha256": "0ec57bbc48574a9ec9face43c4ddf9a844f8bb2a756a4d00d05111288db50a0f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12327,7 +12327,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-events.component.ts",
-          "sha256": "1f3463621eb97aa401b86079b45651028926babc2cc5216c7966d8ec928d0727",
+          "sha256": "b310930f10e9d3d9a59f198cd88ee520c65325316acf6e1d44f61483f4dc6dc4",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12901,7 +12901,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/offchain-utxo.component.ts",
-          "sha256": "63c90dc9fd05f022412b7c7faded23be2935e23780d680d1d3284744dc716d34",
+          "sha256": "16efedaa8a8a07a6132634f6ffc611bc4526f271d2dc8f4d75a0e8cc20d77e85",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13003,7 +13003,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/statechain-operator-detail.component.ts",
-          "sha256": "c410f4ea1db8894226e8ec6ef390785c19ff97d79448c90afa99d14e1a364c6f",
+          "sha256": "f241424ce33d7b429defc51104678ec3e03330879d32b3ea748580192ba1a3d0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13345,7 +13345,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/compact-filters/light-client-overview.component.ts",
-          "sha256": "289437cebba568570d296b60876d15bee05946c50666f498982d801818cea841",
+          "sha256": "b1c1e177d9ab79a67e740b042f0d834f04e5adee4445bb883ebeac57ced6064d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13404,7 +13404,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/compact-filters/light-client-providers.component.ts",
-          "sha256": "88e53b071ebca7179109ce497531c07772106a2f2fc201531ee3c982bfc28694",
+          "sha256": "d2bffe1ac2f92a701c12133dc45f2b5758b3e8e87bdec2acec3acdf2dd28f4de",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13447,7 +13447,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/compact-filters/light-client-provider-detail.component.ts",
-          "sha256": "c7bcfb5e550b4f6e2804af43f58aec57b05214978917d861342160e0abbfd1ae",
+          "sha256": "6df2cdc777484f20a55fb547c37cbaa07528cff4b34e62f6bd489e832505e1be",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13772,7 +13772,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-overview.component.ts",
-          "sha256": "d70fe43f340ff72c23a51d2915cacc2a3d2f695d27876fd17587a322363c705c",
+          "sha256": "51bec931911e5e155aba1c799ed5cb353f45cd48ee62592f89f6982be9009919",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13827,7 +13827,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-snapshots.component.ts",
-          "sha256": "0378817af552a69ac7b0eac6922e9cb5f039666db792d8acd75016723d79319d",
+          "sha256": "343d804b2a8e1c814e4f9e0e7dce512444df31b678bcc031e36d571aa8344992",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13874,7 +13874,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-snapshot-detail.component.ts",
-          "sha256": "3fb029bf2057b96a997297c409c0688abf878daeab160e9bb4bcdfca55b2da38",
+          "sha256": "d8ef7b95af77e021796533af76439b4133511d184ab97589425c22556582b411",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14057,7 +14057,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-chainstates.component.ts",
-          "sha256": "7521412f2a636cf0eed0f836f9a374ce3fdedb869cd93a1b1e97fc573271358f",
+          "sha256": "9d535e8a5c3e113ef2722b04f19991ce15e9e2c4a8bcf6defbb94ac1a3ae3323",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14116,7 +14116,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-overview.component.ts",
-          "sha256": "6eff96084d11b3e783e041dff70c5da29ae7b2a89f81b9f37154cc7286fc521f",
+          "sha256": "8998831ce4793cb0a3e697e8abf272ae30cb5fa2e65e60555fdf6476d29b5c30",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14388,7 +14388,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-compatibility.component.ts",
-          "sha256": "29beeaca31b875717220e48e26a775a8252e7717dcb0d4fea8c0c67ed7e56df2",
+          "sha256": "e24d1bde9788afa2b6366d6ec04a98d0affdd0660c90c7e680618e6d29d878b4",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14443,7 +14443,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-overview.component.ts",
-          "sha256": "503e4466ecd00ddb20423c0a7ee72f29d712f2ca5649f57156780c090a36f097",
+          "sha256": "123727c0e144c28491161bbaeaa4dbd66e6bac471088057736dd301a65a4c656",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14498,7 +14498,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-datum.component.ts",
-          "sha256": "f2fadb0532cdb40015d45e27fba116408e2d4602dea4fb69229b004f42681f4c",
+          "sha256": "cf0c59e3274b6da5b9df0546ef25e081dccac7449dbc2038fbafdf6856d1ec14",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14553,7 +14553,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-p2pool.component.ts",
-          "sha256": "0cc6b0214a2df0eb3ff7adcdb8faea05ae7c4d8df453b871bd5fa9aa428278d3",
+          "sha256": "c9d92b374e83280b66f79afbad4d1c8b47a33a13cddc55fb414110b8c21b0318",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14608,7 +14608,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-braidpool.component.ts",
-          "sha256": "0acebe1a1ccf7354a737ebb13d0feab65a153e83991fcb28643be9c92262c369",
+          "sha256": "9915cc00b502c977cc5cae5f8f507b79b5fad5ad84ab2595c7a07c073b9ef00d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14647,7 +14647,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-share-detail.component.ts",
-          "sha256": "aa71c12aece9717031090492394112d5ee96a604662876963462a0dbe663199e",
+          "sha256": "7a11c64ed02039db5e523d0ecf43ac20a6ac9458159688e374027437880b28f9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14698,7 +14698,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-compare.component.ts",
-          "sha256": "61db2fbffebb782022e4ccee30bdf5903aca74358bfc06fda2695fb756eb8cc9",
+          "sha256": "54011030d0618657b84b6e0d545eaf8a28a4619e497c3e7693fc34bfd99b510f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14820,7 +14820,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-nwc.component.ts",
-          "sha256": "29de2f69c3d38ffd6be73010ba895a0ad4a447413345cb9008f1065925b4fc29",
+          "sha256": "6622475e1243d54013d37bc8bd35103a0a468ba11edf3abe7310301efa8a6889",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15001,7 +15001,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-lnurl.component.ts",
-          "sha256": "91b6fa2815620feadca738a363312073e3d52de64a8b8ec0356ee2a2fe6fc80a",
+          "sha256": "1ae52269e659e2fc7cce5f70e3673e2c538ad1f305474b7964ac5b944fae61f9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -16933,7 +16933,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/swaps/swaps-overview.component.ts",
-          "sha256": "f787c43f1a8dc17ba955a6e52d19d95c8733573e7021245009b4ecb020903140",
+          "sha256": "7bf31689b0c6e9cc6923bc5018959fb3b98b07607a2d3a4a46f844e2b2c8a8ea",
           "sha256Encoding": "utf8-lf"
         }
       },

@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { EcashApiService, FedimintFederation } from './ecash.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-ecash-fedimint',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -32,14 +33,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </nav>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <div *ngIf="error" class="text-muted my-3">
-        No Fedimint groups to show yet.
-      </div>
+      <app-page-state [loading]="loading" [error]="error && 'Not available right now.'"></app-page-state>
+      <p *ngIf="!loading && !error && !federations.length" class="text-muted my-3">No Fedimint groups to show yet.</p>
 
       <div *ngIf="!loading && federations.length > 0" class="row g-4">
         <div *ngFor="let fed of federations" class="col-12 col-lg-6">
