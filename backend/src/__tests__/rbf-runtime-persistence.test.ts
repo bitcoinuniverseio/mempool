@@ -61,6 +61,23 @@ describe('real compact cache and complete body persistence', () => {
     expect(files.filter(file => /^rbf-history-[0-9a-f]{64}-/.test(file))).toHaveLength(2);
     expect(files.filter(file => file.startsWith('rbf-body-'))).toHaveLength(3); // old body + current/rollback replacement
   });
+  it('publishes an index only after every segment it names is on the disk', async () => {
+    const first = cache(); await first.configureBodyPersistence(directory); first.add([tx(0)], tx(1)); first.mined(id(1));
+    const index = join(directory, 'rbf-history-current.json'), indexThere: boolean[] = [];
+    const originalOpen = fs.promises.open.bind(fs.promises);
+    const spy = jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
+      const handle = await originalOpen(...args), sync = handle.sync.bind(handle);
+      if (String(args[0]).includes('rbf-body-')) {
+        jest.spyOn(handle, 'sync').mockImplementation(async () => { await sync(); indexThere.push(fs.existsSync(index)); });
+      }
+      return handle;
+    });
+    try {
+      await first.updateCache(); expect(indexThere).toEqual([]);
+      await first.saveHistory(directory, 'signet');
+      expect(indexThere).toEqual([false, false]); expect(fs.existsSync(index)).toBe(true);
+    } finally { spy.mockRestore(); }
+  });
   it('flushes full segments on ordinary updates even with Redis disabled', async () => {
     const config = require('../config').default; expect(config.REDIS.ENABLED).toBe(false);
     const state = require('../api/rbf-snapshot').rbfRestoreState;

@@ -360,6 +360,7 @@ export class RbfCache {
     if (this.version !== version) { this.bodies.maintainSegments(readRbfHistoryProtectedFiles(root, network)); return; }
     const bodies = this.bodies.references(metadata.map(([id]) => id));
     if (bodies.some(body => !body.file && !body.sourceFile)) { throw new Error('RBF complete body persistence unavailable'); }
+    await this.bodies.syncSegments(bodies);
     const protectedFiles = await writeRbfHistoryManifest(root, { schemaVersion: 'mempool-rbf-history-v2', network, metadata, bodies, trees, expiring });
     this.bodies.maintainSegments(protectedFiles);
   }
