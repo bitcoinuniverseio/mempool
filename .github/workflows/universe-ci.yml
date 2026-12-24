@@ -622,7 +622,10 @@ jobs:
     # repositories. Use this repository's authorized browser-capable pool,
     # which already runs the frontend, mobile and cross-browser checks.
     runs-on: [self-hosted, Linux, X64, universe]
-    timeout-minutes: 60
+    # Run 51465158556 was cancelled at 60 minutes with 196 of 216 captures done
+    # and none failed: 14.5 s a page on busy runners. The charts shard passed
+    # after 56 minutes. The routes, widths, themes and states are unchanged.
+    timeout-minutes: 100
     strategy:
       # One shard failing says nothing about the others, and finding out that
       # two route groups are broken in one run beats finding out twice.
