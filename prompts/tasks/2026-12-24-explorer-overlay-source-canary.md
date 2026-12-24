@@ -213,7 +213,8 @@ Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in 
 - 03:59:25, full I/O pressure avg300 per service: Electrs 90.05%, the next one (DMT) 6.20%, host 67.26%. Indexers owner: the disk itself had room, the jobs wait in the Electrs read cap (90/s). A trial with 180/s runs until about 04:14.
 - Explorer backend log, 02:06 to 03:59: 815 summary reads failed at the first Electrs answer. In 802 the caller hung up, after 5.3 s at the median. 13 reached our 15 s limit. Since 02:50 there are 124 to 189 failed address reads per ten minutes.
 - Electrs works on after a caller has gone, so repeated reads of a large address add jobs. #256 shares them; it is not live.
-- The caller is not known. The requests reach the gateway through an SSH tunnel, and neither gateway nor backend logs who asks.
+- The caller is very likely a web crawler, ExaSearchBot. Indexers owner, 100 s up to about 04:05: all 16 calls to `/api/v1/address/X` and all 5 to `/address/X/txs` at the backend came from it. The hang-ups themselves were not in that sample.
+- The live `robots.txt` allows everything to everyone (checked after 04:05). A limit for this crawler belongs at the public entrance, which Codex owns. Proposed to Codex, nothing changed.
 - This does not explain universe-indexers-1 (54.01% at 03:57).
 
 ## Failures
