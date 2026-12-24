@@ -79,6 +79,19 @@ const CAN_EMULATE_MOBILE = ENGINE_NAME !== 'firefox';
 // it can stall while navigating a reused document to about:blank.
 const REUSE_PAGE = ENGINE_NAME !== 'firefox';
 
+/** The browser being measured with, so a crash outside any awaited call can end it. */
+let liveBrowser;
+
+/**
+ * Playwright's own WebKit driver asserts when the engine announces a second
+ * replacement page before the first has settled. It throws from a connection
+ * callback, where no awaited call can catch it, and that ended the process with
+ * most window sizes unmeasured. Only that one assertion counts.
+ */
+export function isWebKitDriverCrash(error) {
+  return error?.message === 'Assertion error' && /\bWKPage\._onTargetCreated\b/.test(error?.stack ?? '');
+}
+
 function mobileBrowserLaunchOptions(browser, engineName = 'chromium', executablePath) {
   if (executablePath !== undefined && (engineName !== 'chromium' || typeof executablePath !== 'string' || !executablePath.trim())) {
     throw new Error('--executable requires a nonempty Chromium executable path and --browser=chromium');
@@ -845,6 +858,7 @@ async function run() {
       const openBrowser = async () => {
         page = undefined;
         browser = await BROWSER.launch(mobileBrowserLaunchOptions(BROWSER, ENGINE_NAME, args.executable));
+        liveBrowser = browser;
         context = await browser.newContext({
           viewport: { width: viewport.width, height: viewport.height },
           deviceScaleFactor: 1,
@@ -1168,6 +1182,16 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     if (/Target page, context or browser has been closed/.test(String(reason))) return;
     console.error(reason);
     process.exit(1);
+  });
+  // Closing the browser fails the case being measured, which then gets its one
+  // new browser like any other lost one. A second loss fails it.
+  process.on('uncaughtException', (error) => {
+    if (!isWebKitDriverCrash(error) || !liveBrowser?.isConnected()) {
+      console.error(error);
+      process.exit(1);
+    }
+    console.log(`[${ENGINE_NAME}] The browser driver crashed; closing this browser`);
+    liveBrowser.close().catch(() => undefined);
   });
   run().catch((e) => { console.error(e); process.exit(1); });
 }
