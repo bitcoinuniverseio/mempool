@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Text gate: no em dash anywhere, and no "canonical" in our own vocabulary.
+ * Text gate: no em dash anywhere, no en dash in what a reader sees, in any
+ * language, and no "canonical" in our own vocabulary.
  *
  * U+2014 is banned in this repository's source, copy, documentation, tests,
  * fixtures, and metadata. The rule is easy to break by accident, so it is
@@ -43,9 +44,7 @@ const SKIPPED_DIRECTORIES = new Set([
 
 /**
  * Files we do not author. The three instruction files are copies of the shared
- * prompts repository and are fixed there, not here. Upstream translation catalogues carry the upstream
- * copy verbatim, including its punctuation; they are not shipped by this
- * deployment's build and are regenerated when locales are re-enabled.
+ * prompts repository and are fixed there, not here.
  *
  * The third-party licence notice in the build output is the licence text of
  * every dependency, reproduced exactly as its authors wrote it. Editing
@@ -53,7 +52,6 @@ const SKIPPED_DIRECTORIES = new Set([
  * is the only file in the output that carries the character.
  */
 const ALLOWED_PATHS = [
-  'frontend/src/locale/',
   // Synced verbatim from the shared prompts repository, which owns their text.
   'AGENTS.md',
   'prompts/AGENTS.md',
@@ -68,6 +66,17 @@ const TEXT_EXTENSIONS = new Set([
 
 // Built from its code point so this file does not contain the character it bans.
 const EM_DASH = String.fromCharCode(0x2014);
+
+// Everything a reader can see comes from here, translations included. There the
+// en dash is banned too, and so is either dash written as an entity or an escape.
+const READER_PREFIX = 'frontend/src/';
+// Two single lines in files that open branches #192, #197 and #199 hold. Remove each
+// entry with its dash when those branches land; a second dash there still fails.
+const HELD_ELSEWHERE = new Map([
+  ['frontend/src/app/components/transactions-list/transactions-list.component.html', '&nbsp;&ndash; {{ tx.fee | number }}'],
+  ['frontend/src/app/universe/data-studio/data-studio.component.html', "(queryOffset + 1 | number) + '\u2013' + (queryOffset"],
+]);
+const HIDDEN_DASH = new RegExp(`${String.fromCharCode(0x2013)}|&[mn]dash;|&#(?:821[12]|x201[34]);|\\\\u201[34]`, 'i');
 
 // The word is only policed where we author the vocabulary. Built from a pattern
 // so this gate file, which must name the word to ban it, is not itself a hit.
@@ -125,13 +134,18 @@ function findings(file) {
   }
   const posix = relativePath.split(sep).join('/');
   const policeCanonical = posix.startsWith(UNIVERSE_SOURCE_PREFIX);
-  if (!contents.includes(EM_DASH) && !(policeCanonical && CANONICAL_WORD.test(contents))) {
+  const policeDashes = posix.startsWith(READER_PREFIX);
+  if (!contents.includes(EM_DASH) && !(policeDashes && HIDDEN_DASH.test(contents)) && !(policeCanonical && CANONICAL_WORD.test(contents))) {
     return [];
   }
   const hits = [];
   contents.split(/\r?\n/).forEach((line, index) => {
     if (line.includes(EM_DASH)) {
       hits.push({ kind: 'em dash', file: relativePath, line: index + 1, text: line.trim().slice(0, 120) });
+    }
+    const held = HELD_ELSEWHERE.get(posix);
+    if (policeDashes && HIDDEN_DASH.test(held ? line.replace(held, '') : line)) {
+      hits.push({ kind: 'dash', file: relativePath, line: index + 1, text: line.trim().slice(0, 120) });
     }
     if (policeCanonical && CANONICAL_WORD.test(authoredVocabulary(line, posix))) {
       hits.push({ kind: 'canonical', file: relativePath, line: index + 1, text: line.trim().slice(0, 120) });
@@ -180,7 +194,7 @@ if (problems.length > 0) {
   if (problems.length > 50) {
     console.error(`  ... and ${problems.length - 50} more`);
   }
-  console.error('Replace an em dash with a colon, a comma, or two sentences. Rename anything using "canonical".');
+  console.error('Replace a dash with a colon, a comma, two sentences, "1 to 10" for a range, or words for an empty value. Rename anything using "canonical".');
   process.exit(1);
 }
 

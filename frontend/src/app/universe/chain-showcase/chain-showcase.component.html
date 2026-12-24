@@ -160,7 +160,7 @@
           </span>
           <ng-template #progressNum>
             <span class="t-num">
-              {{ (t.progress ?? 0) * 100 | number:'1.0-0' }}%
+              {{ (t.progress ?? 0) * 100 | number:'1.0-0' }}% <small class="minted">minted</small>
               <span class="bar" aria-hidden="true"><i [style.width.%]="(t.progress ?? 0) * 100"></i></span>
             </span>
           </ng-template>

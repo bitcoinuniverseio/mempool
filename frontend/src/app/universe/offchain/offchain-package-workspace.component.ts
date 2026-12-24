@@ -13,7 +13,7 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
   const data = JSON.parse(text), field = kind === 'statechain' ? 'backup_transactions' : 'contracts';
   const profile = kind === 'statechain' ? 'bitcoin-backup-sequence-v1' : 'teleport-p2wsh-contracts-v1';
   if (!data || Array.isArray(data) || data.verification_profile !== profile || !['mainnet','testnet','testnet4','signet','regtest'].includes(data.network) || Object.keys(data).some(key => !['verification_profile','network',field].includes(key))) throw Error('Unsupported package fields/profile. Supply only the public transaction profile shown by the sample.');
-  if (!Array.isArray(data[field]) || !data[field].length || data[field].length > 32) throw Error('Provide 1–32 public transaction entries.');
+  if (!Array.isArray(data[field]) || !data[field].length || data[field].length > 32) throw Error('Provide 1 to 32 public transaction entries.');
   const allowed = kind === 'statechain' ? ['transaction_hex','locktime'] : ['role','transaction_hex','refund_transaction_hex','redeem_script_hex'];
   for (const entry of data[field]) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry) || Object.keys(entry).some(key => !allowed.includes(key))) throw Error('Unknown fields are rejected before transmission. Never paste wallet secrets.');

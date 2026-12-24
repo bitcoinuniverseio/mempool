@@ -57,7 +57,7 @@
             <td class="numeric">{{ item.sizeBytes }}</td>
             <td class="numeric" [class.secondary]="!feeDisplay(item)">
               <ng-container *ngIf="feeDisplay(item) as fee; else noFee">{{ fee.display }} {{ ticker }}</ng-container>
-              <ng-template #noFee><ng-container i18n="universe.lens.fee-not-reported">–</ng-container></ng-template>
+              <ng-template #noFee><ng-container i18n="universe.lens.fee-not-reported">Not known</ng-container></ng-template>
             </td>
             <td *ngIf="hasRates" [class.secondary]="!item.rateLabel">{{ item.rateLabel ?? '' }}</td>
           </tr>

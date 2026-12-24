@@ -217,7 +217,7 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
   }
 
   count(value: number | null | undefined): string {
-    if (value === null || value === undefined || !Number.isFinite(value)) {return '–';}
+    if (value === null || value === undefined || !Number.isFinite(value)) {return '?';}
     const abs = Math.abs(value);
     if (abs >= 1e9) {return (value / 1e9).toFixed(abs >= 1e10 ? 0 : 1).replace(/\.0$/, '') + 'B';}
     if (abs >= 1e6) {return (value / 1e6).toFixed(abs >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';}
@@ -226,7 +226,7 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
   }
 
   coin(value: number | null | undefined): string {
-    if (value === null || value === undefined || !Number.isFinite(value)) {return '–';}
+    if (value === null || value === undefined || !Number.isFinite(value)) {return '?';}
     if (value >= 1000) {return this.count(value);}
     if (value >= 1) {return value.toLocaleString('en-US', { maximumFractionDigits: 2 });}
     if (value >= 0.01) {return value.toLocaleString('en-US', { maximumFractionDigits: 4 });}

@@ -16,7 +16,7 @@ import { checkedZcashHistory, signedZec, ZcashPoolHistory } from './zcash-histor
     <p *ngIf="vm.pending" role="status">Loading…</p>
     <p *ngIf="vm.error" role="alert">Not available right now.</p>
     <ng-container *ngIf="vm.history as history">
-      <p>{{ history.status }} · {{ history.network }} · Blocks {{ history.coverage.fromHeight }}–{{ history.coverage.throughHeight }} .</p>
+      <p>{{ history.status }} · {{ history.network }} · Blocks {{ history.coverage.fromHeight }} to {{ history.coverage.throughHeight }}.</p>
       <p class="text-muted">Updated {{ history.source.observedAt }}</p>
       <p *ngIf="history.reorgRecovered || history.priorSnapshotArchivedThisRequest || history.interruptedWriteRecovered">The chain changed since the last load. This is a fresh view.</p>
       <div class="table-responsive" tabindex="0" role="region" aria-label="Pool history, scroll horizontally">

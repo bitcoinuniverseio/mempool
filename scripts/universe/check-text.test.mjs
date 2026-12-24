@@ -56,3 +56,15 @@ test('em dash remains rejected in an approved contract file', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /em dash/);
 });
+
+test('either dash is rejected in anything a reader sees, however it is written, in every language', () => {
+  const [en, em] = [0x2013, 0x2014].map((code) => String.fromCharCode(code));
+  const page = 'frontend/src/app/universe/hub/page.component.html';
+  for (const dash of [en, em, '&ndash;', '&mdash;', '&#8211;', '&#8212;', '&#x2013;', '&#X2014;', '\\u2013', '\\u2014']) {
+    assert.equal(check(page, `<p>1 ${dash} 10</p>`).status, 1, dash);
+  }
+  assert.equal(check('frontend/src/locale/messages.de.xlf', `<target>eins ${en} zwei</target>`).status, 1);
+  assert.equal(check('frontend/src/locale/messages.de.xlf', `<target>eins ${em} zwei</target>`).status, 1);
+  assert.equal(check(page, '<p>1 to 10, well-known, 5 \u2212 3</p>').status, 0);
+  assert.equal(check('docs/note.md', `pages 1${en}10`).status, 0);
+});

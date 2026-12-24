@@ -70,7 +70,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <div class="p-2 border rounded bg-body">
                   <div class="text-muted small">Limits</div>
                   <div class="fw-bold font-monospace small">
-                    {{ op.published_terms.min_amount_sat ?? 'Unknown' }} &ndash; {{ op.published_terms.max_amount_sat ?? 'Unknown' }} sat
+                    {{ op.published_terms.min_amount_sat ?? 'Unknown' }} to {{ op.published_terms.max_amount_sat ?? 'Unknown' }} sat
                   </div>
                 </div>
               </div>

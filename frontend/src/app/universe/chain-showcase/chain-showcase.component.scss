@@ -143,6 +143,8 @@
 // the same stacked name / holders column that token-row.component.scss gives.
 .t-row .t-main { display: flex; flex-direction: column; min-width: 0; }
 .t-row .t-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.t-row .t-num .minted { color: var(--u-text-secondary); display: inline; font-size: 0.6875rem; }
+.t-row .t-num .bar { margin-left: auto; }
 
 // Phones: the live stats already sit in the stage, so a smaller orbit keeps the
 // block cubes close to the top of the page.

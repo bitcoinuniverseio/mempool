@@ -78,7 +78,7 @@ export class DlcSimulateComponent implements OnInit, OnDestroy {
     if (!['settlement','oracle_outage','conflicting_attestations','refund_timeout','reorg'].includes(this.scenarioType) ||
       !id.test(this.contractId) || !oracles.length || oracles.length > 16 || new Set(oracles).size !== oracles.length ||
       oracles.some(value => !id.test(value)) || this.outcome.length > 128) {
-      this.error = 'Enter an existing contract ID, 1–16 distinct oracle IDs and a supported scenario.';return;
+      this.error = 'Enter an existing contract ID, 1 to 16 distinct oracle IDs and a supported scenario.';return;
     }
     const params = {scenario: this.scenarioType, contract_id: this.contractId, oracle_ids: oracles, ...(this.outcome ? {outcome: this.outcome} : {})};
     this.simulating = true;

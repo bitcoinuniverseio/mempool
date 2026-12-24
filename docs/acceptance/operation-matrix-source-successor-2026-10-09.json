@@ -2768,9 +2768,9 @@
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-delegation-detail.component.ts",
-      "sha256": "ee71820314e92c422b473ffc5c251d94b445c1ad068e018a0cc88cef0da09751",
+      "sha256": "7aed8cb7093709ff2046915057378b8bf8c0c29624b76bd9c69c3a37c95f5b12",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5414
+      "bytes": 5409
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-delegations.component.ts",
@@ -2804,9 +2804,9 @@
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-parameters.component.ts",
-      "sha256": "0028c9695af97faf82499f49807d6c581ed4b2892bd208320de4331114e8a785",
+      "sha256": "3c3624bd17faf711471d6899d98b1cfc4f36aceb79ef429f5fd4afffab8a89af",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5531
+      "bytes": 5708
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-reconciliation.component.ts",
@@ -3134,9 +3134,9 @@
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-event-detail.component.ts",
-      "sha256": "a7fc1c61056c07a2a1de6b441f05e58dfb54b3e0265b39d8d4642e80b6217994",
+      "sha256": "6d1d63b2280908aa276bd7e3978ea789675008ec1ea294d6889c212f31947613",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7319
+      "bytes": 7314
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-events.component.ts",
@@ -3170,9 +3170,9 @@
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
-      "sha256": "decea22d0989b51289b0a021a0b3df4aa9a99d2c374b474d35abd8caa911f8e5",
+      "sha256": "543fce9f40ec861c5a80b1ead8e95dd6083d04137ee8b7efc423eba95402eaf8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6595
+      "bytes": 6596
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-cashu-detail.component.ts",
@@ -3548,9 +3548,9 @@
     },
     {
       "path": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
-      "sha256": "5fcb425ce92d137d49e96bf6cfc7c7799900e02d94fd619bc52d2f51dcfbcc0a",
+      "sha256": "7c207de0dad1dc26938ee1be8f0828609148db33b95b542481ff9bf79bbcf951",
       "sha256Encoding": "utf8-lf",
-      "bytes": 42221
+      "bytes": 42223
     },
     {
       "path": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
@@ -3680,9 +3680,9 @@
     },
     {
       "path": "frontend/src/app/universe/offchain/coinswap-overview.component.ts",
-      "sha256": "eaf5cb3d380e5158c0c10a7c73928dba1df4a089e7cf638e23068bb9414d36aa",
+      "sha256": "727735ae63194e878b7b2ff269b81c163c56079745da1ab8957db1013ca111e6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5101
+      "bytes": 5096
     },
     {
       "path": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
@@ -3704,9 +3704,9 @@
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-operators.component.ts",
-      "sha256": "a166a4ab7ce6218e9c01d0b8442ed332f4493894c447b3442010ba1d5ae50ac9",
+      "sha256": "978fcc5bec6546c7363f9f546a7ccc2ca598255e1e8d7441038f8991232d4509",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5291
+      "bytes": 5286
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-verify.component.ts",
@@ -4154,21 +4154,21 @@
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-contracts.component.ts",
-      "sha256": "692496db0e45ea47c47aa129eb8eaa4e6d8ec26067fe2940d2b41e52e1e96c85",
+      "sha256": "0833cdd9270d21ee6d1c4d897595353ea74ed35fcb1661eaff910df3da0cf717",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4810
+      "bytes": 4864
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-overview.component.ts",
-      "sha256": "3ad2527809b25a67950ee764c3fd2985e66a29fdef4ec753a18292ef370102b7",
+      "sha256": "5e32ded60fe765e5e437c18696ad20da494786dde167db0fe2d82300376fa63f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7375
+      "bytes": 7429
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-program-detail.component.ts",
-      "sha256": "8fb1f1831ba63fcf91ef238d34072bb2699bde789f8e036ae6cea0c182fabf0d",
+      "sha256": "03cc470472b7bc09773399d0aaf8273c04473319ff7a190e7cbc99b5e6f5c486",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7092
+      "bytes": 7152
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-tools.component.ts",
@@ -4310,9 +4310,9 @@
     },
     {
       "path": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
-      "sha256": "1dd459093a89ced010c6a7528db19e4a40bce0f8cdde288ecb1147cd3415162a",
+      "sha256": "e574c2c9b890850e8d72a014fbca532f8d40578a9a3bf1b1e99e46c48373a2b9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5180
+      "bytes": 5181
     },
     {
       "path": "scripts/universe/acceptance-matrix.mjs",
@@ -5878,7 +5878,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-delegation-detail.component.ts",
-          "sha256": "ee71820314e92c422b473ffc5c251d94b445c1ad068e018a0cc88cef0da09751",
+          "sha256": "7aed8cb7093709ff2046915057378b8bf8c0c29624b76bd9c69c3a37c95f5b12",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -6035,7 +6035,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-parameters.component.ts",
-          "sha256": "0028c9695af97faf82499f49807d6c581ed4b2892bd208320de4331114e8a785",
+          "sha256": "3c3624bd17faf711471d6899d98b1cfc4f36aceb79ef429f5fd4afffab8a89af",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -6688,7 +6688,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
-          "sha256": "1dd459093a89ced010c6a7528db19e4a40bce0f8cdde288ecb1147cd3415162a",
+          "sha256": "e574c2c9b890850e8d72a014fbca532f8d40578a9a3bf1b1e99e46c48373a2b9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12366,7 +12366,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-event-detail.component.ts",
-          "sha256": "a7fc1c61056c07a2a1de6b441f05e58dfb54b3e0265b39d8d4642e80b6217994",
+          "sha256": "6d1d63b2280908aa276bd7e3978ea789675008ec1ea294d6889c212f31947613",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12510,7 +12510,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
-          "sha256": "decea22d0989b51289b0a021a0b3df4aa9a99d2c374b474d35abd8caa911f8e5",
+          "sha256": "543fce9f40ec861c5a80b1ead8e95dd6083d04137ee8b7efc423eba95402eaf8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12565,7 +12565,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-overview.component.ts",
-          "sha256": "3ad2527809b25a67950ee764c3fd2985e66a29fdef4ec753a18292ef370102b7",
+          "sha256": "5e32ded60fe765e5e437c18696ad20da494786dde167db0fe2d82300376fa63f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12616,7 +12616,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-contracts.component.ts",
-          "sha256": "692496db0e45ea47c47aa129eb8eaa4e6d8ec26067fe2940d2b41e52e1e96c85",
+          "sha256": "0833cdd9270d21ee6d1c4d897595353ea74ed35fcb1661eaff910df3da0cf717",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12706,7 +12706,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-program-detail.component.ts",
-          "sha256": "8fb1f1831ba63fcf91ef238d34072bb2699bde789f8e036ae6cea0c182fabf0d",
+          "sha256": "03cc470472b7bc09773399d0aaf8273c04473319ff7a190e7cbc99b5e6f5c486",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12960,7 +12960,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/statechain-operators.component.ts",
-          "sha256": "a166a4ab7ce6218e9c01d0b8442ed332f4493894c447b3442010ba1d5ae50ac9",
+          "sha256": "978fcc5bec6546c7363f9f546a7ccc2ca598255e1e8d7441038f8991232d4509",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13142,7 +13142,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/coinswap-overview.component.ts",
-          "sha256": "eaf5cb3d380e5158c0c10a7c73928dba1df4a089e7cf638e23068bb9414d36aa",
+          "sha256": "727735ae63194e878b7b2ff269b81c163c56079745da1ab8957db1013ca111e6",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -23230,7 +23230,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
-          "sha256": "5fcb425ce92d137d49e96bf6cfc7c7799900e02d94fd619bc52d2f51dcfbcc0a",
+          "sha256": "7c207de0dad1dc26938ee1be8f0828609148db33b95b542481ff9bf79bbcf951",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -52091,7 +52091,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
-          "sha256": "1dd459093a89ced010c6a7528db19e4a40bce0f8cdde288ecb1147cd3415162a",
+          "sha256": "e574c2c9b890850e8d72a014fbca532f8d40578a9a3bf1b1e99e46c48373a2b9",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60643,7 +60643,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
-          "sha256": "decea22d0989b51289b0a021a0b3df4aa9a99d2c374b474d35abd8caa911f8e5",
+          "sha256": "543fce9f40ec861c5a80b1ead8e95dd6083d04137ee8b7efc423eba95402eaf8",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -80412,7 +80412,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
-          "sha256": "5fcb425ce92d137d49e96bf6cfc7c7799900e02d94fd619bc52d2f51dcfbcc0a",
+          "sha256": "7c207de0dad1dc26938ee1be8f0828609148db33b95b542481ff9bf79bbcf951",
           "sha256Encoding": "utf8-lf"
         }
       ],
