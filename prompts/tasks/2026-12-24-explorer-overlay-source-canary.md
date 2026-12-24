@@ -185,7 +185,7 @@ Where the lookups come from: scans of whole blocks. One starts for each opened b
 - The live release has no setting that turns the scans off.
 - `POST /outputs` and `POST /inscriptions` pass through the Ord proxy since 03:26:48. Before, it answered 501, so block and address inventories got no Ord data. Not yet confirmed with a real batch.
 - Tunnel sshd: 1,295 open files at 03:30:04, limit 4,000.
-- **Known, not fixed yet:** a block summary built while a source was behind stays as it is until it leaves the cache, even when the source has caught up.
+- **Block summaries built while a source was behind:** they stay as they are until they leave the cache. #303 makes this more frequent, because it leaves a source out for the whole block when it is one block behind at a new tip. Fix: backend-apis #304 (`4161dacee`), CI run 51511386829 open. A source that could not answer is asked again at most once a minute, and the block is read again once it can. #303 and #304 should go live as one release, so the #303 package is not to be used alone.
 
 ### Address reads at Electrs
 
