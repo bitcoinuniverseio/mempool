@@ -181,7 +181,7 @@ Where the lookups come from: scans of whole blocks. One starts for each opened b
 
 - 20 s on universe-indexers-2 from 03:29:13: 13,386 lookups for 4,518 transactions, while four different blocks were asked for. Of 60 sampled transactions most were in old blocks (around 944,900, 885,290 and 877,237), which Ord holds. A few were in blocks Ord has not reached.
 - **Correction:** the first sample, 15 s from 03:22:03, was read as scans of new blocks only. The larger part is many old blocks scanned side by side, each to its end after the reader has left.
-- **Fix:** backend-apis #303, merged as `434ec551212cae73ec4620fee70aaf8090cb9bf2`, main CI 51503346256 green, not packaged or live. One scan at a time, stopped when nobody has asked for the block for two minutes, at most 8 lookups open per source, and no lookups at sources that cannot answer for the block. It needs its own release after #301 and #302.
+- **Fix:** backend-apis #303, merged as `434ec551212cae73ec4620fee70aaf8090cb9bf2`, main CI 51503346256 green, not live. Package 51504860565-1, SHA-256 `2735fcb14bdcebb6bb19a71864adb207d407df973b0d2b2b3f7116bbaa6235d0`, started by Codex; the archive, the CI log, the provenance and RELEASE-SHA agree (checked again 04:10). One scan at a time, stopped when nobody has asked for the block for two minutes, at most 8 lookups open per source, and no lookups at sources that cannot answer for the block. It needs its own release after #301 and #302.
 - The live release has no setting that turns the scans off.
 - `POST /outputs` and `POST /inscriptions` pass through the Ord proxy since 03:26:48. Before, it answered 501, so block and address inventories got no Ord data. Not yet confirmed with a real batch.
 - Tunnel sshd: 1,295 open files at 03:30:04, limit 4,000.
@@ -213,8 +213,9 @@ Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in 
 - 03:59:25, full I/O pressure avg300 per service: Electrs 90.05%, the next one (DMT) 6.20%, host 67.26%. Indexers owner: the disk itself had room, the jobs wait in the Electrs read cap (90/s). A trial with 180/s runs until about 04:14.
 - Explorer backend log, 02:06 to 03:59: 815 summary reads failed at the first Electrs answer. In 802 the caller hung up, after 5.3 s at the median. 13 reached our 15 s limit. Since 02:50 there are 124 to 189 failed address reads per ten minutes.
 - Electrs works on after a caller has gone, so repeated reads of a large address add jobs. #256 shares them; it is not live.
-- The caller is very likely a web crawler, ExaSearchBot. Indexers owner, 100 s up to about 04:05: all 16 calls to `/api/v1/address/X` and all 5 to `/address/X/txs` at the backend came from it. The hang-ups themselves were not in that sample.
-- The live `robots.txt` allows everything to everyone (checked after 04:05). A limit for this crawler belongs at the public entrance, which Codex owns. Proposed to Codex, nothing changed.
+- The caller is a web crawler, ExaSearchBot. Codex, public log 03:36 to 04:06: 335 of 340 hang-ups (HTTP 499) on the address API, 345 different addresses and 25 different subpaths. So sharing reads alone would not have fixed it. Indexers owner, 100 s up to about 04:05: all 16 calls to `/api/v1/address/X` and all 5 to `/address/X/txs` at the backend came from it.
+- **Crawler limit, live since 04:07:10 (Codex):** only this crawler, GET `/api/address/` and `/api/v1/address/`, 2 per minute together, burst 1, otherwise 429. Other clients keep their answers. No second rule from here.
+- The limit started during the 180/s trial. Failed address reads had already fallen to 4 to 9 a minute from 04:01, before it. Effects of the two are only separable at the same cap, before and after.
 - This does not explain universe-indexers-1 (54.01% at 03:57).
 
 ## Failures
