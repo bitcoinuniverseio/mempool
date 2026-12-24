@@ -3,13 +3,13 @@ jest.mock('../api/fee-api', () => ({}));
 jest.mock('../api/mempool-blocks', () => ({}));
 jest.mock('../api/mempool', () => ({ getMempool: () => ({}), getFirstSeenForTransactions: jest.fn(() => []) }));
 jest.mock('../api/rbf-cache', () => ({}));
-jest.mock('../api/bitcoin/bitcoin-api-factory', () => ({ __esModule: true, default: { $testMempoolAccept: jest.fn(), $getAddress: jest.fn(), $getAddressTransactions: jest.fn(), $getBlockHash: jest.fn(), $getTxIdsForBlock: jest.fn(), $getRawTransaction: jest.fn(), $getBlockHeader: jest.fn(), $getRawBlock: jest.fn(), $getScriptHash: jest.fn(), $getAddressTransactionSummary: jest.fn(), $getScriptHashTransactionSummary: jest.fn() }, bitcoinCoreApi: {} }));
+jest.mock('../api/bitcoin/bitcoin-api-factory', () => ({ __esModule: true, default: { $testMempoolAccept: jest.fn(), $getAddress: jest.fn(), $getAddressTransactions: jest.fn(), $getBlockHash: jest.fn(), $getTxIdsForBlock: jest.fn(), $getRawTransaction: jest.fn(), $getOutspends: jest.fn(), $getBlockHeader: jest.fn(), $getRawBlock: jest.fn(), $getScriptHash: jest.fn(), $getAddressTransactionSummary: jest.fn(), $getScriptHashTransactionSummary: jest.fn() }, bitcoinCoreApi: {} }));
 jest.mock('../api/common', () => ({ Common: { indexingEnabled: () => true, getTransactionsFromRequest: req => req.body } }));
 jest.mock('../api/backend-info', () => ({}));
 jest.mock('../api/transaction-utils', () => ({ $getTransactionExtended: jest.fn(), convertScriptSigAsm: () => '', translateScriptPubKeyType: () => 'unknown' }));
 jest.mock('../api/loading-indicators', () => ({ setProgress: jest.fn() }));
 jest.mock('../api/blocks', () => ({ $getBlocksBetweenHeight: jest.fn(async () => []), $getBlock: jest.fn() }));
-jest.mock('../api/bitcoin/bitcoin-client', () => ({ submitPackage: jest.fn(), rpc: { call: jest.fn() }, getTxOut: jest.fn(), getBlockCount: jest.fn(), getBlockHash: jest.fn(), getRawTransaction: jest.fn(), getBlock: jest.fn() }));
+jest.mock('../api/bitcoin/bitcoin-client', () => ({ submitPackage: jest.fn(), rpc: { call: jest.fn() }, getTxOut: jest.fn(), getBlockCount: jest.fn(), getBlockHash: jest.fn(), getBlockHeader: jest.fn(), getRawTransaction: jest.fn(), getBlock: jest.fn() }));
 jest.mock('../api/difficulty-adjustment', () => ({}));
 jest.mock('../repositories/TransactionRepository', () => ({}));
 jest.mock('../api/cpfp', () => ({}));
@@ -195,5 +195,45 @@ describe('failed transaction and block lookups', () => {
  test.each(lookups.slice(0, 3))('%s does not call a transaction missing while Core is still building its index', async (path, _thing, source) => {
   source().mockRejectedValueOnce(Object.assign(new Error('No such mempool transaction. Blockchain transactions are still in the process of being indexed.'), { code: -5 }));
   expect((await get(path)).status).toBe(503);
+ });
+});
+
+describe('documented single-item block and transaction routes', () => {
+ const block='0'.repeat(8)+'ab'.repeat(28), ids=['11','22','33'].map(x=>x.repeat(32));
+ const get=(path:string)=>fetch(origin+path);
+ const fail=(message:string,code?:number)=>Object.assign(new Error(message),code===undefined?{}:{code});
+ test('gives the transaction ID at a position, and 404 past the last one',/** @asyncUnsafe */ async()=>{
+  (api.$getTxIdsForBlock as jest.Mock).mockResolvedValue(ids);
+  const second=await get(`block/${block}/txid/1`);
+  expect([second.status,second.headers.get('content-type'),await second.text()]).toEqual([200,'text/plain; charset=utf-8',ids[1]]);
+  expect((await get(`block/${block}/txid/3`)).status).toBe(404);
+ });
+ test.each(['-1','1.5','x','1e3'])('refuses position %s before reading the block',/** @asyncUnsafe */ async index=>{
+  expect((await get(`block/${block}/txid/${index}`)).status).toBe(400); expect(api.$getTxIdsForBlock).not.toHaveBeenCalled();
+ });
+ test('tells an unknown block from a source that did not answer',/** @asyncUnsafe */ async()=>{
+  (api.$getTxIdsForBlock as jest.Mock).mockRejectedValueOnce(fail('Block not found',-5)).mockRejectedValueOnce(fail('timeout'));
+  expect((await get(`block/${block}/txid/0`)).status).toBe(404); expect((await get(`block/${block}/txid/0`)).status).toBe(503);
+  (client.getBlockHeader as jest.Mock).mockRejectedValueOnce(fail('Block not found',-5)).mockRejectedValueOnce(fail('timeout'));
+  expect((await get(`block/${block}/status`)).status).toBe(404); expect((await get(`block/${block}/status`)).status).toBe(503);
+ });
+ test('places a block on or off the best chain',/** @asyncUnsafe */ async()=>{
+  const read=/** @asyncUnsafe */ async(header:object)=>{(client.getBlockHeader as jest.Mock).mockResolvedValueOnce(header);const r=await get(`block/${block}/status`);return[r.status,r.status===200?await r.json():null];};
+  expect(await read({hash:block,height:7,confirmations:2,nextblockhash:ids[0]})).toEqual([200,{in_best_chain:true,height:7,next_best:ids[0]}]);
+  expect(await read({hash:block,height:7,confirmations:1})).toEqual([200,{in_best_chain:true,height:7,next_best:null}]);
+  expect(await read({hash:block,height:7,confirmations:-1})).toEqual([200,{in_best_chain:false,height:null,next_best:null}]);
+  expect(await read({hash:ids[0],height:7,confirmations:2})).toEqual([503,null]);
+ });
+ test('gives the transaction as bytes and never an empty body for a missing one',/** @asyncUnsafe */ async()=>{
+  (api.$getRawTransaction as jest.Mock).mockResolvedValueOnce({hex:'0200ff'}).mockResolvedValueOnce({}).mockRejectedValueOnce(fail('No such mempool or blockchain transaction',-5));
+  const raw=await get(`tx/${id}/raw`);
+  expect([raw.status,raw.headers.get('content-type'),Buffer.from(await raw.arrayBuffer()).toString('hex')]).toEqual([200,'application/octet-stream','0200ff']);
+  expect((await get(`tx/${id}/raw`)).status).toBe(503); expect((await get(`tx/${id}/raw`)).status).toBe(404);
+ });
+ test('answers for one output and never calls a missing output spent',/** @asyncUnsafe */ async()=>{
+  const spent={spent:true,txid:ids[0],vin:0};(api.$getOutspends as jest.Mock).mockResolvedValue([{spent:false},spent]);
+  expect(await (await get(`tx/${id}/outspend/1`)).json()).toEqual(spent); expect(await (await get(`tx/${id}/outspend/0`)).json()).toEqual({spent:false});
+  expect((await get(`tx/${id}/outspend/2`)).status).toBe(404); expect((await get(`tx/${id}/outspend/x`)).status).toBe(400);
+  (api.$getOutspends as jest.Mock).mockRejectedValueOnce(fail('timeout')); expect((await get(`tx/${id}/outspend/0`)).status).toBe(503);
  });
 });

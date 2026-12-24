@@ -1,15 +1,18 @@
-jest.mock('../../bitcoin/bitcoin-client', () => ({ __esModule: true, default: {} }));
+jest.mock('../../bitcoin/bitcoin-client', () => ({ __esModule: true, default: { getPeerInfo: jest.fn(), getNetworkInfo: jest.fn(), getBlockHash: jest.fn() } }));
 
 import express from 'express';
 import { request, Server } from 'http';
 import { AddressInfo } from 'net';
 import config from '../../../config';
+import client from '../../bitcoin/bitcoin-client';
 import routes from './global-network.routes';
 import { globalNetworkService, NodeReader } from './global-network.service';
 
 const signetGenesis = '00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6';
 const regtestGenesis = '0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206';
 const info = { version: 300300, subversion: '/Satoshi:30.3.0/', localservices: '0', connections: 0, networks: [] };
+
+const liveReader = globalNetworkService.nodeReader;
 
 describe('mounted Global Network response context', () => {
   let server: Server;
@@ -34,6 +37,20 @@ describe('mounted Global Network response context', () => {
       let body = ''; response.setEncoding('utf8'); response.on('data', part => body += part);
       response.on('end', () => resolve({ status: response.statusCode!, body: JSON.parse(body) }));
     }); req.on('error', reject); req.end();
+  });
+
+  it.each([
+    ['the node relay refuses the call', { code: 'ERPC_HTTP', message: 'RPC response status 403' }, 'not-shared'],
+    ['the node does not know the call', { code: -32601, message: 'Method not found' }, 'not-shared'],
+    ['the call fails', { code: 'ERPC_HTTP', message: 'RPC response status 502' }, 'unavailable'],
+  ])('says the peer list is missing when %s, and gives no global answer from it', async (_name, error, missingPeers) => {
+    globalNetworkService.nodeReader = liveReader;
+    (client.getPeerInfo as jest.Mock).mockRejectedValue(Object.assign(new Error(error.message), error));
+    (client.getNetworkInfo as jest.Mock).mockResolvedValue({ ...info, connections: 9 });
+    (client.getBlockHash as jest.Mock).mockResolvedValue(signetGenesis);
+    await expect(globalNetworkService.getOwnedNodeObservation()).resolves.toMatchObject({ peers: null, missingPeers, info: { connections: 9 } });
+    await expect(globalNetworkService.getOwnedNodeSnapshot()).rejects.toMatchObject({ code: 'node-unreachable' });
+    expect((await get('overview')).status).toBe(503);
   });
 
   it('keeps empty lists bound to their actual observation or explicitly configured selection', async () => {
