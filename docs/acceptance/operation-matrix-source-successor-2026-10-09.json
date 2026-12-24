@@ -4298,9 +4298,9 @@
     },
     {
       "path": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-      "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+      "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9917
+      "bytes": 11724
     },
     {
       "path": "frontend/src/app/universe/zcash-privacy/zcash-privacy.component.ts",
@@ -16870,7 +16870,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-          "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+          "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -67348,7 +67348,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-          "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+          "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -67429,7 +67429,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-          "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+          "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -67510,7 +67510,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-          "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+          "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -67591,7 +67591,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-          "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+          "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -67672,7 +67672,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-          "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+          "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -67753,7 +67753,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-          "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+          "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -67834,7 +67834,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-          "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+          "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -67915,7 +67915,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
-          "sha256": "ed5b893c39a7e5c54d52a0086dc9b9ac1fe45239dd0661d8439930b7150a8b9b",
+          "sha256": "4231714cab83a40e85e0527b488c7cfe068dba19c12a8393d023813ca50a4c35",
           "sha256Encoding": "utf8-lf"
         }
       ],
