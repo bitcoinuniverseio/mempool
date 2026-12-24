@@ -890,4 +890,4 @@ details.ruleset-ledger > summary {
   &::after { content: '+'; font-size: 1.4rem; margin-left: auto; }
 }
 
-details.ruleset-ledger[open] > summary::after { content: '–'; }
+details.ruleset-ledger[open] > summary::after { content: '−'; }

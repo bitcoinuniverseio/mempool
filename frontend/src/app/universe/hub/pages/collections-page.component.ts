@@ -14,7 +14,7 @@ const SORTS: ReadonlyArray<{ readonly key: SortKey; readonly label: string }> = 
   { key: 'top', label: 'Top' },
   { key: 'floor', label: 'Floor' },
   { key: 'size', label: 'Size' },
-  { key: 'name', label: 'A–Z' },
+  { key: 'name', label: 'A to Z' },
 ];
 
 /** Every Ordinals collection as a gallery of its own artwork. */

@@ -86,7 +86,7 @@
                   {{ feerate(row.point.feerate) }}
                   <span class="unit" i18n="mempool.diagram.unit-satvb">sat/vB</span>
                 </ng-container>
-                <ng-container *ngIf="row.point.feerate === null">&mdash;</ng-container>
+                <ng-container *ngIf="row.point.feerate === null" i18n="mempool.diagram.feerate-not-known">Not known</ng-container>
               </td>
               <td class="numeric">
                 {{ vsize(row.point.vsize) }}

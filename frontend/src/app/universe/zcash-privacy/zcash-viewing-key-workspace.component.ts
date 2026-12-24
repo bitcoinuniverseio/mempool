@@ -35,7 +35,7 @@ export class ZcashViewingKeyWorkspaceComponent implements OnDestroy {
     const outputs=JSON.parse(this.artifactInput);if(!Array.isArray(outputs))throw new Error('Compact outputs must be a JSON array.');
     request={...key,mode:'compact-artifact',outputs};
    }else{
-    if(!Number.isInteger(this.blockCount)||this.blockCount<1||this.blockCount>10)throw new Error('Choose 1–10 blocks.');
+    if(!Number.isInteger(this.blockCount)||this.blockCount<1||this.blockCount>10)throw new Error('Choose 1 to 10 blocks.');
     this.active=this.scanner.run({...key,mode:'compact-artifact',outputs:[]});await this.active.promise;if(generation!==this.generation)return;
     const start=prior?.height??this.startHeight;this.abort=new AbortController();
     const timer=setTimeout(()=>this.abort?.abort(),30000);

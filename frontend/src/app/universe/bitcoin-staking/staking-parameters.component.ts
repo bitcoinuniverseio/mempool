@@ -59,13 +59,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
             <dl class="row mb-0 my-3 small">
               <dt class="col-sm-6 text-muted">Lock time</dt>
-              <dd class="col-sm-6 font-monospace">{{ p.min_staking_time_blocks }} &ndash; {{ p.max_staking_time_blocks }} blocks</dd>
+              <dd class="col-sm-6 font-monospace">{{ p.min_staking_time_blocks }} to {{ p.max_staking_time_blocks }} blocks</dd>
 
               <dt class="col-sm-6 text-muted">Unstake wait</dt>
               <dd class="col-sm-6 font-monospace">{{ p.unbonding_time_blocks }} blocks</dd>
 
               <dt class="col-sm-6 text-muted">Stake size</dt>
-              <dd class="col-sm-6 font-monospace">{{ (p.min_staking_amount_sat / 100000000).toFixed(4) }} &ndash; {{ p.max_staking_amount_sat ?? 'Unknown' }} sats</dd>
+              <dd class="col-sm-6 font-monospace">{{ btc(p.min_staking_amount_sat) }} to {{ btc(p.max_staking_amount_sat) }} BTC</dd>
 
               <dt class="col-sm-6 text-muted">Confirmations</dt>
               <dd class="col-sm-6 font-monospace">{{ p.confirmation_depth }} blocks</dd>
@@ -100,6 +100,11 @@ export class StakingParametersComponent implements OnInit, OnDestroy {
     private stakingApi: BitcoinStakingApiService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  /** Exact, with no trailing zeros. */
+  btc(sats: number | null | undefined): string {
+    return Number.isSafeInteger(sats) ? (sats / 1e8).toLocaleString('en-US', { maximumFractionDigits: 8 }) : 'Not known';
+  }
 
   readonly slashingLabel = slashingLabel;
   readonly reconciliationLabel = reconciliationLabel;

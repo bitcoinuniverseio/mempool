@@ -59,7 +59,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
               <dt class="col-sm-4 text-muted" *ngIf="event.event_descriptor.min_value !== undefined">Numeric Bounds</dt>
               <dd class="col-sm-8 font-monospace small" *ngIf="event.event_descriptor.min_value !== undefined">
-                {{ event.event_descriptor.min_value }} &ndash; {{ event.event_descriptor.max_value }} ({{ event.event_descriptor.num_digits }} digits)
+                {{ event.event_descriptor.min_value }} to {{ event.event_descriptor.max_value }} ({{ event.event_descriptor.num_digits }} digits)
               </dd>
 
               <dt class="col-sm-4 text-muted">Maturity (UTC)</dt>
