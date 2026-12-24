@@ -110,6 +110,14 @@ describe('actual native signal shutdown source', () => {
     jest.useRealTimers();
   });
 
+  it.each(['uncaughtException', 'unhandledRejection'])('ends by signal on %s, because a normal exit waits for a stuck disk sync, and saves nothing', event => {
+    const { server, events, processState } = sourceServer(Promise.resolve(), Promise.resolve());
+    server.forceExit(event, 1);
+    server.forceExit('SIGTERM');
+    expect(events).toEqual(['killed']);
+    expect(processState.exit).not.toHaveBeenCalled();
+  });
+
   it('does not exit or close resources before controlled late mining and real driver completion', /** @asyncUnsafe Jest owns the test. */ async () => {
     jest.useFakeTimers();
     let completeMining!: () => void;

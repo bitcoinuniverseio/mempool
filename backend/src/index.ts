@@ -766,8 +766,10 @@ class Server {
     logger.debug(`triggering exit for signal: ${exitEvent}`);
     // An uncaught failure leaves application state uncertain: never serialize
     // fresh state from that process. The last atomic snapshot remains valid.
+    // Nothing is left to save, and process.exit() would wait for a stuck disk sync.
     if (exitEvent === 'uncaughtException' || exitEvent === 'unhandledRejection') {
-      process.exit(code ?? 1);
+      endStuckProcess();
+      return;
     }
     // Keep an incomplete or rejected drain alive for diagnosis, but only until
     // the deadline. Every snapshot is replaced by atomic rename (disk cache
