@@ -76,7 +76,7 @@
         <ng-container *ngIf="node.network.data as net">
           <div><dt i18n="node.overview.software">Software</dt><dd>{{ named(net.subversion) }}</dd></div>
           <div><dt i18n="node.overview.fact-protocol">Protocol</dt><dd>{{ net.protocolVersion }}</dd></div>
-          <div><dt i18n="node.overview.reaches">Reaches</dt><dd>{{ net.reachable.join(', ') || '–' }}</dd></div>
+          <div><dt i18n="node.overview.reaches">Reaches</dt><dd *ngIf="net.reachable.length">{{ net.reachable.join(', ') }}</dd><dd *ngIf="!net.reachable.length" i18n="node.overview.reaches-unknown">Not reported</dd></div>
           <div><dt i18n="node.overview.out-in">Connections out / in</dt><dd>{{ net.connectionsOut }} / {{ net.connectionsIn }}</dd></div>
         </ng-container>
         <div *ngIf="node.chain.data as chain"><dt i18n="node.overview.fact-verified2">Checked</dt><dd>{{ ratio(chain.verificationProgress) }}</dd></div>
