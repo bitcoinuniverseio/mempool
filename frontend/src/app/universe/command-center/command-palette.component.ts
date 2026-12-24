@@ -97,6 +97,8 @@ export class CommandPaletteComponent {
   readonly remoteState = signal<'idle' | 'searching' | 'answered' | 'failed'>('idle');
   /** Bitcoin was asked, but does not look things up by name. */
   readonly bitcoinNotSearched = signal(false);
+  /** The last block the rune list was read to, when no rune had this name. */
+  readonly runesThrough = signal<string | null>(null);
 
   private readonly remoteCandidates = signal<readonly CommandCandidate[]>([]);
   private readonly queryText$ = new Subject<string>();
@@ -158,6 +160,7 @@ export class CommandPaletteComponent {
       switchMap(text=>{
         const parsed=parseCommandQuery(text), revision=this.revision;
         this.bitcoinNotSearched.set(false);
+        this.runesThrough.set(null);
         if(!parsed.text || looksSecretLike(text) || looksSecretLike(parsed.text)){this.remoteState.set('idle');return of(null);}
         this.remoteState.set('searching');
         const chain=this.activeChain,all=this.allChains();
@@ -165,6 +168,7 @@ export class CommandPaletteComponent {
           if(revision!==this.revision) return null;
           this.remoteState.set(response?'answered':'failed');
           this.bitcoinNotSearched.set(!!response && skippedBitcoin(response));
+          this.runesThrough.set(response ? runesReadTo(response) : null);
           return response;
         }));
       }),
@@ -319,6 +323,9 @@ export class CommandPaletteComponent {
     this.mode.set(mode);
     this.selected.set(null);
   }
+
+  /** A Bitcoin result is on screen, so names were searched after all. */
+  foundOnBitcoin(): boolean { return this.remoteCandidates().some((candidate) => candidate.chain === 'bitcoin'); }
 
   /** Asks again for the text already in the field. */
   retry(): void { this.queryText$.next(this.value()); }
@@ -481,6 +488,17 @@ function skippedBitcoin(response: UniverseSearchResponse): boolean {
   if (Array.isArray(said)) { return said.some((entry) => entry.chain === 'bitcoin'); }
   if ((response.failures ?? []).some((failure) => failure.chain === 'bitcoin')) { return false; }
   return (response.groups ?? []).some((group) => group.chain === 'bitcoin' && !group.results.length);
+}
+
+/** Newer answers say up to which block runes were looked up without a match. */
+function runesReadTo(response: UniverseSearchResponse): string | null {
+  const read = (response as {
+    searchedThrough?: readonly { chain: string; protocol: string; found: boolean; heightAtomic: string }[];
+  }).searchedThrough;
+  if (!Array.isArray(read)) { return null; }
+  const runes = read.find((entry) => entry.chain === 'bitcoin' && entry.protocol === 'runes');
+  return runes && runes.found === false && /^\d{1,9}$/.test(String(runes.heightAtomic))
+    ? Number(runes.heightAtomic).toLocaleString('en-US') : null;
 }
 
 function applyEnforcedFilters(

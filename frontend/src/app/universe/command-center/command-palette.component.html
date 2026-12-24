@@ -82,7 +82,9 @@
     </div>
 
     <!-- Bitcoin finds things by address, payment and block, not by name. -->
-    <p class="notice" *ngIf="mode() === 'results' && bitcoinNotSearched() && flatList().length && !localResults().length" role="status" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</p>
+    <p class="notice" *ngIf="mode() === 'results' && bitcoinNotSearched() && !runesThrough() && !foundOnBitcoin() && flatList().length && !localResults().length" role="status" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</p>
+
+    <p class="notice" *ngIf="mode() === 'results' && flatList().length && !foundOnBitcoin() && runesThrough() as height" role="status"><ng-container i18n="universe.command.no-rune">No rune with this name up to block</ng-container> {{ height }}.</p>
 
     <div class="empty" *ngIf="mode() === 'results' && value().trim() && !flatList().length && !secretLike()" role="status" [ngSwitch]="remoteState()">
       <ng-container *ngSwitchCase="'failed'">
@@ -91,7 +93,11 @@
       </ng-container>
       <ng-container *ngSwitchCase="'answered'">
         <strong *ngIf="!bitcoinNotSearched()" i18n="universe.command.no-results">Nothing found</strong>
-        <strong *ngIf="bitcoinNotSearched()" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</strong>
+        <strong *ngIf="bitcoinNotSearched() && !runesThrough()" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</strong>
+        <ng-container *ngIf="bitcoinNotSearched() && runesThrough() as height">
+          <strong><ng-container i18n="universe.command.no-rune">No rune with this name up to block</ng-container> {{ height }}.</strong>
+          <span i18n="universe.command.other-names">Other Bitcoin tokens can't be searched by name yet.</span>
+        </ng-container>
         <span i18n="universe.command.no-results-hint">Try an address, a payment or a block.</span>
       </ng-container>
       <span *ngSwitchDefault i18n="universe.command.searching">Searching…</span>

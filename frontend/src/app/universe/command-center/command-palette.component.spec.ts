@@ -23,4 +23,11 @@ describe('command request and secret boundaries',()=>{
   ['a Bitcoin failure',{groups:[{chain:'bitcoin',network:'mainnet',results:[]}],failures:[{chain:'bitcoin',code:'unavailable'}]},false],
   ['another chain only',{groups:[{chain:'zcash',network:'mainnet',results:[]}],failures:[]},false],
  ])('knows whether Bitcoin was searched: %s',(_name,answer,skipped)=>{vi.useFakeTimers();const {c,search$,end}=setup();search$.mockReturnValue(of(answer as any));c.onValueChange('DOG');vi.advanceTimersByTime(250);expect(c.bitcoinNotSearched()).toBe(skipped);c.onValueChange('');expect(c.bitcoinNotSearched()).toBe(false);end();});
+ it.each([
+  ['no such rune',[{chain:'bitcoin',protocol:'runes',found:false,heightAtomic:'981341'}],'981,341'],
+  ['a rune was found',[{chain:'bitcoin',protocol:'runes',found:true,heightAtomic:'981341'}],null],
+  ['only inscriptions were read',[{chain:'bitcoin',protocol:'ordinals',found:false,heightAtomic:'981341'}],null],
+  ['a height that is not a number',[{chain:'bitcoin',protocol:'runes',found:false,heightAtomic:'soon'}],null],
+  ['an older answer without the field',undefined,null],
+ ])('says up to which block runes were read: %s',(_name,searchedThrough,height)=>{vi.useFakeTimers();const {c,search$,end}=setup();search$.mockReturnValue(of({groups:[],failures:[],searchedThrough} as any));c.onValueChange('NOSUCH');vi.advanceTimersByTime(250);expect(c.runesThrough()).toBe(height);c.onValueChange('');expect(c.runesThrough()).toBeNull();end();});
 });
