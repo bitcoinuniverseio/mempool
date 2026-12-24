@@ -2,7 +2,7 @@
 
 STATUS: in progress
 OWNER: Explorer feature session (mempool-feature). It is the only deployer for this window, confirmed by the indexers owner at 02:25 UTC.
-UPDATED: 2026-12-24T03:16Z
+UPDATED: 2026-12-24T03:28Z
 DONE: backend-apis #301 merged, main CI 51490237636 green, package built and verified, cutover and rollback rehearsed offline.
 NEXT: Load reduction on both hosts with the indexers owner. When every gate passes: check all limits again, one cutover, 15 minutes of comparison.
 BLOCKER: Full I/O pressure avg300 must be below 10% on both hosts. The coordinator decided on 2026-12-24: no exception and no hardware orders. At 03:03 UTC it was 53.58% and 45.49%.
@@ -159,6 +159,29 @@ Read-only, one watch for both hosts. All limits must hold for 15 minutes:
 Until 03:09 UTC the check had two faults: the watch did not write the row that the 15-minute comparison needs, and `nan` would have passed every limit. Neither led to a start. 26 offline tests cover the new check.
 
 Both packages were hashed again at 03:10 UTC. Both match their own job logs. The digest is checked once more on the host before the install.
+
+### Load reduction
+
+Pause tests by the indexers owner, 2026-12-24, share of time under full I/O pressure from the exact counter:
+
+| Host | Time (UTC) | State | Pressure | Reads/s |
+|---|---|---|---|---|
+| universe-indexers-1 | 03:00:17 | Baseline | 54.6% | 237 |
+| | 03:03:49 | Counterparty candidate paused | 49.9% | 235 |
+| | 03:07:19 | ElectrumX paused as well | 41.9% | 251 |
+| universe-indexers-2 | 03:00:15 | Baseline | 43.0% | 171 |
+| | 03:03:45 | Alkanes paused | 46.5% | 170 |
+| | 03:06:15 | Running again | 49.0% | 163 |
+
+- Pausing single jobs does not reach 10%: other jobs use the freed disk time. The owner expects 10% only when the catch-ups are finished, and has no date.
+- The Counterparty candidate belongs to the StampDEX coordinator. It was paused by mistake, runs again without loss, and will not be paused again.
+- Ord proxy, live since 03:19:22: status reads take 1 to 5 ms (before: 6 to 8 s or failure). Output lookups wait up to 3 s in a queue of 160. In 30 s, 2,623 lookups were still refused.
+
+Where the lookups come from: 15 s on universe-indexers-2 from 03:22:03 showed about 25 requests to the overlay and about 2,300 lookups for 894 transactions, all unique. They come from scans of whole blocks, one at each new tip and one for each opened block. Ord does not hold the new blocks, and Atomicals names no block, so all of these answers are discarded.
+
+- **Fix:** backend-apis #303 (`fd32a6bec`), CI open. A new block then costs one Atomicals lookup. It needs its own release after #301 and #302.
+- **Open with the indexers owner:** the proxy answers `POST /outputs` with 501, so block and address inventories get no Ord data. Ord itself answers 200.
+- **Known, not fixed yet:** a block summary built while a source was behind stays as it is until it leaves the cache, even when the source has caught up.
 
 ## Failures
 
