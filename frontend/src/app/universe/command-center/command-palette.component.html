@@ -15,53 +15,38 @@
       <!-- A combobox with a listbox, per the ARIA pattern: the field owns
            focus, the list owns selection, and aria-activedescendant carries
            the selection to a screen reader without moving focus. -->
-      <input
-        #queryInput
-        type="text"
-        class="query"
-        role="combobox"
-        autocomplete="off"
-        spellcheck="false"
-        aria-expanded="true"
-        aria-controls="universe-command-listbox"
-        aria-autocomplete="list"
-        [attr.aria-activedescendant]="selected() !== null ? optionId(selected()) : null"
-        i18n-aria-label="universe.command.input-label"
-        aria-label="Search transactions, blocks, addresses, and protocol objects"
-        i18n-placeholder="universe.command.input-hint"
-        placeholder="Search, or type a query. Try / for this box anywhere."
-        [value]="value()"
-        (input)="onValueChange($any($event.target).value)"
-        (keydown)="onInputKey($event)" />
+      <div class="field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 0 0 0 -13M15.500 15.500 21 21" /></svg>
+        <input
+          #queryInput
+          type="text"
+          class="query"
+          role="combobox"
+          autocomplete="off"
+          spellcheck="false"
+          [attr.aria-expanded]="mode() === 'results'"
+          [attr.aria-controls]="mode() === 'results' ? 'universe-command-listbox' : null"
+          aria-autocomplete="list"
+          [attr.aria-activedescendant]="selected() !== null ? optionId(selected()) : null"
+          i18n-aria-label="universe.command.input-label"
+          aria-label="Search"
+          i18n-placeholder="universe.command.input-hint"
+          placeholder="Address, block or token"
+          [value]="value()"
+          (input)="onValueChange($any($event.target).value)"
+          (keydown)="onInputKey($event)" />
+      </div>
+      <button type="button" class="tool shut" (click)="hide()" i18n-aria-label="universe.command.close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
 
-      <button
-        type="button"
-        class="tool"
-        (click)="saveCurrent()"
-        [disabled]="!value().trim() || secretLike()"
-        i18n="universe.command.save">Save</button>
-      <button
-        type="button"
-        class="tool"
-        (click)="pasteFromClipboard()"
-        i18n="universe.command.paste">Paste</button>
-      <label
-        class="tool file"
-        *ngIf="qrSupported()"
-        i18n="universe.command.qr">QR image
-        <input type="file" accept="image/*" (change)="onQrImage($event)" />
-      </label>
-      <button
-        type="button"
-        class="tool"
-        (click)="setMode(mode() === 'batch' ? 'results' : 'batch')"
-        [class.active]="mode() === 'batch'"
-        i18n="universe.command.batch">Batch</button>
-      <button
-        type="button"
-        class="tool"
-        (click)="hide()"
-        i18n="universe.command.close">Close</button>
+      <div class="tools">
+        <button type="button" class="tool" (click)="pasteFromClipboard()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6v15h12V5h-3M9 3.500h6v3.500H9z" /></svg><span i18n="universe.command.paste">Paste</span></button>
+        <label class="tool file" *ngIf="qrSupported()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM20 14v6h-6" /></svg><span i18n="universe.command.qr">QR code</span>
+          <input type="file" accept="image/*" (change)="onQrImage($event)" />
+        </label>
+        <button type="button" class="tool" (click)="setMode(mode() === 'batch' ? 'results' : 'batch')"
+          [class.active]="mode() === 'batch'" [attr.aria-pressed]="mode() === 'batch'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1" /></svg><span i18n="universe.command.batch">Many</span></button>
+        <button type="button" class="tool" *ngIf="value().trim() && mode() === 'results'" (click)="toggleSaved()" [attr.aria-pressed]="isSaved()" [class.saved]="isSaved()" [disabled]="secretLike()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z" /></svg><span *ngIf="!isSaved()" i18n="universe.command.save">Save</span><span *ngIf="isSaved()" i18n="universe.command.saved">Saved</span></button>
+      </div>
     </div>
 
     <div class="chips" *ngIf="parsed().applied.length" role="list" i18n-aria-label="universe.command.filters-label" aria-label="Active filters">
@@ -76,18 +61,29 @@
 
     <p class="notice" *ngIf="secretLike()" role="status">
       <ng-container i18n="universe.command.secret">
-        This looks like private key material. Nothing was sent anywhere, and
-        no page was opened. If it is not key material, use the index fields
-        that name it instead.
+        This looks like a private key or seed phrase. It was not sent.
       </ng-container>
     </p>
 
-    <p class="notice recorded" *ngIf="recordedNote() as note" role="note">{{ note }}</p>
+    <p class="notice recorded" *ngIf="parsed().deferred.length" role="note" i18n="universe.command.filter-unused">Some filters do not work yet.</p>
     <p class="notice unknown" *ngIf="unknownNote() as note" role="status">{{ note }}</p>
     <p class="notice unknown" *ngIf="qrMessage() as note" role="status">{{ note }}</p>
-    <p class="notice unknown" *ngIf="remoteFailures().length" role="status">
-      <ng-container i18n="universe.command.failures">Some chains did not answer:</ng-container>
-      {{ remoteFailures().join(', ') }}
+    <p class="notice" *ngIf="remoteFailures().length" role="status" i18n="universe.command.failures">Some results may be missing.</p>
+
+    <!-- Real things to look at, so nobody has to know what to type. -->
+    <div class="try" *ngIf="mode() === 'results' && !value().trim()">
+      <p i18n="universe.command.try">Try one</p>
+      <div class="try-grid">
+        <button type="button" (click)="onValueChange('840000'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3.500 7.500v9L12 21l8.500-4.500v-9zM3.500 7.500 12 12l8.500-4.500M12 12v9" /></svg><span i18n="universe.command.try-block">Block 840,000</span></button>
+        <button type="button" (click)="onValueChange('a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M13 4l5 4-5 4M20 16H6M11 12l-5 4 5 4" /></svg><span i18n="universe.command.try-payment">The 10,000 BTC pizza</span></button>
+        <button type="button" (click)="onValueChange('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14v12H4zM4 7l10-3v3M15 13v.1" /></svg><span i18n="universe.command.try-address">The first Bitcoin address</span></button>
+        <button type="button" (click)="onValueChange('DOG'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0 -16M9 9h4.500a1.800 1.800 0 0 1 0 3.500H9zM9 12.500h5a1.800 1.800 0 0 1 0 3.500H9z" /></svg><span i18n="universe.command.try-token">DOG token</span></button>
+      </div>
+    </div>
+
+    <p class="empty" *ngIf="mode() === 'results' && value().trim() && !flatList().length && !secretLike()" role="status">
+      <strong i18n="universe.command.no-results">Nothing found</strong>
+      <span i18n="universe.command.no-results-hint">Try an address, a payment, a block or a token.</span>
     </p>
 
     <!-- Results panel -->
@@ -95,54 +91,37 @@
       id="universe-command-listbox"
       class="results"
       role="listbox"
+      i18n-aria-label="universe.command.results-label"
+      aria-label="Results"
+      [hidden]="!flatList().length"
       *ngIf="mode() === 'results'">
 
-      <li class="empty" *ngIf="!flatList().length" role="status">
-        <ng-container *ngIf="value().trim(); else idle" i18n="universe.command.no-results">
-          Nothing matched. A transaction id, a block hash or height, an
-          address, an outpoint, an inscription, a rune, a sat, or a filter
-          query are all understood here.
-        </ng-container>
-        <ng-template #idle>
-          <ng-container i18n="universe.command.idle">
-            Type to search, paste a batch, or open a recent query below.
-          </ng-container>
-        </ng-template>
-      </li>
-
       <ng-container *ngFor="let group of groups(); let groupIndex = index">
-        <li class="group-title" role="presentation">{{ group.title }}</li>
+        <li class="group-title" role="presentation">{{ group.title === 'From the index' ? 'Found' : group.title }}</li>
         <li
           *ngFor="let candidate of group.candidates; let index = index"
           role="option"
-          class="row"
+          class="hit"
           [class.selected]="flatIndex(groupIndex, index) === selected()"
           [id]="optionId(flatIndex(groupIndex, index))"
           [attr.aria-selected]="flatIndex(groupIndex, index) === selected()"
           (mousemove)="selected.set(flatIndex(groupIndex, index))"
           (click)="choose(candidate)">
-          <span class="kind">{{ isStored(candidate) ? '' : candidate.kind }}</span>
+          <ng-container [ngSwitch]="candidate.chain">
+            <img *ngSwitchCase="'bitcoin'" src="/resources/universe/chains/bitcoin.svg" width="28" height="28" alt="Bitcoin">
+            <img *ngSwitchCase="'dogecoin'" src="/resources/universe/chains/dogecoin.png" width="28" height="28" alt="Dogecoin">
+            <img *ngSwitchCase="'zcash'" src="/resources/universe/chains/zcash.png" width="28" height="28" alt="Zcash">
+            <span *ngSwitchDefault class="kind">{{ candidate.chain }}</span>
+          </ng-container>
           <span class="label">{{ candidate.label }}</span>
-          <span class="meta">
-            <ng-container *ngIf="candidate.chain">{{ candidate.chain }} · </ng-container>
-            <ng-container *ngIf="!isStored(candidate)">{{ sourceLabel(candidate) }}<ng-container *ngIf="candidate.exact"> · exact</ng-container></ng-container>
-          </span>
-          <button
-            type="button"
-            class="remove"
-            *ngIf="candidate.kind === 'saved'"
-            (click)="removeSavedFromList(candidate.label); $event.stopPropagation()"
-            i18n="universe.command.unsave">Remove</button>
+          <span class="kind" *ngIf="!isStored(candidate)">{{ candidate.kind }}</span>
         </li>
       </ng-container>
     </ul>
 
     <!-- Batch panel -->
     <div class="batch" *ngIf="mode() === 'batch'">
-      <p class="batch-hint" i18n="universe.command.batch-hint">
-        One identifier per line. Up to 25 are resolved per batch, from the
-        patterns this device knows. Nothing from this box reaches a server.
-      </p>
+      <p class="batch-hint" i18n="universe.command.batch-hint">One per line, up to 25. Stays on this device.</p>
       <textarea
         class="batch-input"
         rows="6"
@@ -151,12 +130,12 @@
         [value]="batchText()"
         (input)="onBatchText($any($event.target).value)"></textarea>
       <div class="batch-actions">
-        <button type="button" class="tool primary" (click)="runBatch()" i18n="universe.command.run-batch">Resolve batch</button>
-        <button type="button" class="tool" (click)="exportBatch('json')" [disabled]="!batchRows().length" i18n="universe.command.export-json">Export JSON</button>
-        <button type="button" class="tool" (click)="exportBatch('csv')" [disabled]="!batchRows().length" i18n="universe.command.export-csv">Export CSV</button>
+        <button type="button" class="tool primary" (click)="runBatch()" i18n="universe.command.run-batch">Look up</button>
+        <button type="button" class="tool" (click)="exportBatch('json')" *ngIf="batchRows().length" i18n="universe.command.export-json">Save as JSON</button>
+        <button type="button" class="tool" (click)="exportBatch('csv')" *ngIf="batchRows().length" i18n="universe.command.export-csv">Save as CSV</button>
       </div>
       <p class="notice recorded" *ngIf="batchDropped() as dropped" role="status">
-        <ng-container i18n="universe.command.batch-dropped">Lines past the limit were not resolved:</ng-container>
+        <ng-container i18n="universe.command.batch-dropped">Lines left out:</ng-container>
         {{ dropped }}
       </p>
       <table class="batch-table" *ngIf="batchRows().length">
@@ -187,9 +166,6 @@
       </table>
     </div>
 
-    <p class="footnote" i18n="universe.command.footnote">
-      Open anywhere with / or Ctrl K. Recent and saved queries stay on this
-      device and are never sent anywhere.
-    </p>
+    <p class="footnote" i18n="universe.command.footnote"><span class="keys">Press <kbd>/</kbd> to open.</span> Recent and saved searches stay on this device.</p>
   </div>
 </div>

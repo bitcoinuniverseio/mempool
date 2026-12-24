@@ -185,7 +185,8 @@ export class CommandPaletteComponent {
     this.open.set(true);
     this.recent.set(loadRecent(safeStorage()));
     this.saved.set(loadSaved(safeStorage()));
-    queueMicrotask(() => this.queryInput?.nativeElement.focus());
+    // After the panel is drawn: in a microtask the field does not exist yet.
+    setTimeout(() => this.queryInput?.nativeElement.focus());
   }
 
   hide(): void {
@@ -281,13 +282,8 @@ export class CommandPaletteComponent {
 
   /** Re-runs a recent or saved query instead of navigating somewhere. */
   chooseStored(candidate: CommandCandidate): void {
-    const query = candidate.label;
-    if (candidate.kind === 'saved') {
-      removeSaved(safeStorage(), query);
-      this.saved.set(loadSaved(safeStorage()));
-    }
     this.setMode('results');
-    this.onValueChange(query);
+    this.onValueChange(candidate.label);
   }
 
   saveCurrent(): void {
@@ -295,6 +291,16 @@ export class CommandPaletteComponent {
     if (!query || looksSecretLike(query) || this.secretLike()) { return; }
     saveQuery(safeStorage(), query);
     this.saved.set(loadSaved(safeStorage()));
+  }
+
+  isSaved(): boolean {
+    const query = this.value().trim();
+    return this.saved().some((entry) => entry.query === query);
+  }
+
+  /** One star: press to save, press again to forget. */
+  toggleSaved(): void {
+    if (this.isSaved()) { this.removeSavedFromList(this.value().trim()); } else { this.saveCurrent(); }
   }
 
   setMode(mode: Panel): void {
