@@ -330,3 +330,23 @@ A likely contributor on our side: out of sync, the live backend asks for the who
 **Core (07:52 UTC, reported by its owner):** `f1e32940` repeats each address read after a timeout. Its fix goes out with Core #943. Until then `MEMPOOL_READ_ATTEMPTS=1` with a restart of Core is an option for Codex to decide. `packages/worker` probably comes from `bitcoinuniverseio/forked-felines`; not verified on the host.
 
 **#310, final head `08cc9665a4354e568977a0ee988dc5e322bafc59`:** the first review found two ways to repeated scans, both fixed; the second found no blocker. Left for a follow-up: a Dogecoin index that fails for whole scans but answers the single question still causes repeated scans, slowing to one in 15 minutes. #309 and #310 together on main: tree `a4a5605b456d99828a6bfda2aa344d212ee8b20d`, 1250 tests and types passed.
+
+**Coordinator decisions, received about 08:00 UTC:** the shared proxy stays unchanged. Core's `MEMPOOL_READ_ATTEMPTS=1` is staged for its next rollout only, no restart now. `packages/worker` is confirmed as Forked Felines. No further relay-v2 restart. The Explorer owns the caller side of the Atomicals load, the indexers owner measures queue full and expired deadline separately. #301 keeps its gates.
+
+**Atomicals load, caller side (08:01 UTC):** the live overlay `e5c1e692` sent 1132 single-output requests in 15 s to an index that stands at 969052. A simulated block with 1200 outputs, five minutes with the page open:
+
+| Version | Index answers | Index busy |
+|---|---|---|
+| Live `e5c1e692` and #301 `aec38fa3` | 1200 | 1200 |
+| #303 with #304 `678ee07f` | 6 | 1201 |
+| #311 | 0 | 0 |
+
+So #301 alone does not lower the number of requests, it limits the open ones; the simulation leaves that limit out. #303 and #304 do not help while the index is busy.
+
+**#311:** backend-apis #311, head `72dc61f5aed25da20078e617ae1e0415f4d277c4`, contains #310. The first review found that a new block's runes could stay hidden, because Ord's stated height may be ten seconds old. Fixed with a test: Ord gets no height. CI and the second review are open. With #309 the tree is `e2fada8e42de101ac3ab6291a8c64bfc787fd7f6`.
+
+**Main CI for #306 and #308:** run 51536265565 on `0da6f467` is green, all jobs.
+
+**Live check after the relay restart, about 08:10 UTC:** tip, hash of 969052, fees and node page answered 200 twice. Six confirmed transactions from blocks 969052, 981375 and 981409 had every previous output, their fee added up exactly, and block height and hash were right. This was a light check, not a load test.
+
+**Electrs PR 5:** the indexers owner plans to run the new program beside the old one on linked index files, once its CI is green, and to compare 30 addresses. The old program stays as the fallback. The switch comes with #256 and only under the coordinator's conditions. Electrs' read limit is now 150 for good, adjusted between 120 and 330 for eight hours.
