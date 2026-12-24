@@ -196,9 +196,9 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
     return this.chain === 'zcash' ? this.protocolLink('zerdinals') : null;
   }
 
-  tokenLink(t: ShowcaseToken): string | null {
-    if (this.chain !== 'zcash') {return null;}
-    return t.protocol === 'zrunes' ? `/zcash/protocols/zrunes/${encodeURIComponent(t.id)}` : `/zcash/protocols/zrc20/${encodeURIComponent(t.tick)}`;
+  /** The name as it is: the router encodes it, whatever characters it holds. */
+  tokenReference(t: ShowcaseToken): string {
+    return t.protocol === 'zrunes' ? t.id : t.tick;
   }
 
   tokenHref(t: ShowcaseToken): string | null {

@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import 'zone.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -26,6 +28,24 @@ describe('token links', () => {
     const address = router.serializeUrl(router.createUrlTree([await link()]));
     expect(address).toBe('/rune/840000:41');
     expect(router.parseUrl(address).root.children['primary'].segments.map(s => s.path)).toEqual(['rune', '840000:41']);
+  });
+
+  it('keeps a Zcash name of any characters whole', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const router = TestBed.inject(Router);
+    for (const tick of ['ZERO', '\u{1D6D1}', 'A/B?', '50%']) {
+      const address = router.serializeUrl(router.createUrlTree(['/zcash/protocols', 'zrc20', tick]));
+      expect(router.parseUrl(address).root.children['primary'].segments.map(s => s.path)).toEqual(['zcash', 'protocols', 'zrc20', tick]);
+    }
+  });
+
+  it('never encodes a link inside the app before the router does', () => {
+    const root = join(__dirname, '../..');
+    const twice = /['"`]\/(?:rune|zcash|dogecoin|fractal|protocols|collection|inscription|sat|name)\/.*encodeURIComponent/;
+    const found = readdirSync(root, { recursive: true, encoding: 'utf8' })
+      .filter(file => /\.(?:ts|html)$/.test(file) && !file.endsWith('.spec.ts') && !file.endsWith('universe-api.service.ts'))
+      .flatMap(file => readFileSync(join(root, file), 'utf8').split('\n').filter(line => twice.test(line)).map(line => file + ': ' + line.trim()));
+    expect(found).toEqual([]);
   });
 
   it('still opens links shared while they were encoded twice', () => {
