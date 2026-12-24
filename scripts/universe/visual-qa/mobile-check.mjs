@@ -1225,13 +1225,17 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   });
   // Closing the browser fails the case being measured, which then gets its one
   // new browser like any other lost one. A second loss fails it.
+  // The driver can also trip while its browser is already on the way out. The
+  // case waiting on that browser fails by itself then, so there is nothing left
+  // to close, and ending the process here would drop every page after it.
   process.on('uncaughtException', (error) => {
-    if (!isWebKitDriverCrash(error) || !liveBrowser?.isConnected()) {
+    if (!isWebKitDriverCrash(error) || !liveBrowser) {
       console.error(error);
       process.exit(1);
     }
-    console.log(`[${ENGINE_NAME}] The browser driver crashed; closing this browser`);
-    liveBrowser.close().catch(() => undefined);
+    const open = liveBrowser.isConnected();
+    console.log(`[${ENGINE_NAME}] The browser driver crashed; ${open ? 'closing this browser' : 'this browser was already gone'}`);
+    if (open) liveBrowser.close().catch(() => undefined);
   });
   run().catch((e) => { console.error(e); process.exit(1); });
 }
