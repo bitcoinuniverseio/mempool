@@ -105,3 +105,21 @@ test('the transport hands over a batch in part only when asked to', async () => 
     await new Promise<void>(resolve => server.close(() => resolve()));
   }
 });
+
+test('out of sync, a fee costs one small read, never the whole mempool with details', async () => {
+  const Api = isolatedBackend('api/bitcoin/bitcoin-api.ts', {
+    '../mempool': defaultMock({ isInSync: () => false, getMempool: () => ({}) }), '../../logger': quietLogger,
+    '../../rpc-api/pool-limits': { rpcPoolLimits }, '../../utils/p-limit': defaultMock(pLimit),
+    '../../config': defaultMock({ CORE_RPC: {}, ESPLORA: {} }),
+  }).default;
+  const client = {
+    getRawTransaction: jest.fn(async (txid: string) => raw(txid)),
+    getMempoolEntry: jest.fn(async () => ({ fees: { base: 0.00000321 } })),
+    getRawMemPool: jest.fn(async () => ({ a: { fees: { base: 0.00000321 } }, b: { fees: { base: 0.00000321 } } })),
+  };
+  const api = new Api(client);
+  const read = await Promise.all(['a', 'b'].map(txid => api.$getRawTransaction(txid)));
+  expect(read.map((tx: { fee: number }) => tx.fee)).toEqual([321, 321]);
+  expect(client.getRawMemPool).not.toHaveBeenCalled();
+  expect(client.getMempoolEntry.mock.calls).toEqual([['a'], ['b']]);
+});

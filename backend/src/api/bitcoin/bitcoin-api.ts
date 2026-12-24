@@ -31,9 +31,6 @@ function esploraOutspendHttp(): OutspendHttpGet | null {
 }
 
 class BitcoinApi implements AbstractBitcoinApi {
-  private rawMempoolCache: IBitcoinApi.RawMempool | null = null;
-  private rawMempoolCacheFetch: Promise<IBitcoinApi.RawMempool> | null = null;
-  private rawMempoolCacheRetryAt = 0;
   // Fee entries that arrived in the same batch as the transaction being converted.
   private batchedMempoolEntries = new Map<string, IBitcoinApi.MempoolEntry>();
   protected bitcoindClient: any;
@@ -665,25 +662,8 @@ class BitcoinApi implements AbstractBitcoinApi {
       transaction.fee = Math.round(batchedEntry.fees.base * 100000000);
       return transaction;
     }
-    let mempoolEntry: IBitcoinApi.MempoolEntry;
-    if (!mempool.isInSync() && !this.rawMempoolCache && Date.now() >= this.rawMempoolCacheRetryAt) {
-      if (!this.rawMempoolCacheFetch) {
-        this.rawMempoolCacheFetch = this.$getRawMempoolVerbose().then(value => {
-          this.rawMempoolCache = value;
-          return value;
-        }).catch(error => {
-          this.rawMempoolCacheRetryAt = Date.now() + 30_000;
-          throw error;
-        }).finally(() => { this.rawMempoolCacheFetch = null; });
-      }
-      try { await this.rawMempoolCacheFetch; }
-      catch { /* The exact per-transaction read below must still succeed. */ }
-    }
-    if (this.rawMempoolCache && this.rawMempoolCache[transaction.txid]) {
-      mempoolEntry = this.rawMempoolCache[transaction.txid];
-    } else {
-      mempoolEntry = await this.$getMempoolEntry(transaction.txid);
-    }
+    // One small read each. With details, the whole mempool is tens of megabytes for a node that is already busy.
+    const mempoolEntry = await this.$getMempoolEntry(transaction.txid);
     transaction.fee = Math.round(mempoolEntry.fees.base * 100000000);
     return transaction;
   }
@@ -763,10 +743,6 @@ class BitcoinApi implements AbstractBitcoinApi {
 
   private $getMempoolEntry(txid: string): Promise<IBitcoinApi.MempoolEntry> {
     return this.bitcoindClient.getMempoolEntry(txid);
-  }
-
-  private $getRawMempoolVerbose(): Promise<IBitcoinApi.RawMempool> {
-    return this.bitcoindClient.getRawMemPool(true);
   }
 
 
