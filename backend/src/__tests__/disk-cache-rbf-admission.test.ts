@@ -85,6 +85,11 @@ describe('nonfatal RBF snapshot rejection preserves existing historical bytes', 
     loaded.state.fail('snapshot-read-failed'); release(true); await restoring;
     expect(loaded.state.unavailable).toBe(true); expect(loaded.state.diagnostic().reason).toBe('snapshot-read-failed');
   });
+  it.each([['EIO', false], [undefined, true]])('restores history whose new index was refused with code %s only when the disk may recover', async (code, unavailable) => {
+    main(); fs.writeFileSync(join(directory, 'rbfcache.json'), JSON.stringify(rbf)); const loaded = modules();
+    loaded.rbf.saveHistory.mockRejectedValueOnce(Object.assign(new Error('controlled refusal'), { code }));
+    await loaded.disk.$loadMempoolCache(); expect(loaded.state.unavailable).toBe(unavailable);
+  });
   it('completes an actual absent optional file explicitly instead of publishing pending forever', async () => {
     main(); const loaded = modules(); await loaded.disk.$loadMempoolCache();
     expect(loaded.rbf.load).not.toHaveBeenCalled(); expect(loaded.state.unavailable).toBe(false);

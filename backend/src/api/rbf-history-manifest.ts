@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'crypto';
 import { join } from 'path';
 import { TextDecoder } from 'util';
 import { captureHistoryJson } from './intelligence/time-machine/history-json';
-import { RBF_SNAPSHOT_MAX_BYTES, RbfSnapshotError } from './rbf-snapshot';
+import { isTransientDiskError, RBF_SNAPSHOT_MAX_BYTES, RbfSnapshotError } from './rbf-snapshot';
 import { RbfBodyReference } from './rbf-body-store';
 import { RbfTxMetadata } from './rbf-metadata';
 
@@ -36,7 +36,7 @@ function readJson(path: string, maximum: number): { value: any; sha256: string }
     return { value, sha256: digest(bytes) };
   } catch (e: any) {
     if (!seen && e?.code === 'ENOENT') { return null; }
-    if (e instanceof RbfSnapshotError) { throw e; }
+    if (e instanceof RbfSnapshotError || isTransientDiskError(e)) { throw e; }
     throw new RbfSnapshotError(seen ? 'snapshot-invalid' : 'snapshot-read-failed');
   } finally { if (fd !== undefined) { fs.closeSync(fd); } }
 }
@@ -110,16 +110,6 @@ async function publishRbfHistoryManifest(root: string, manifest: RbfHistoryManif
     for (const body of entry?.manifest.bodies || []) { if (body.file) { protectedFiles.add(body.file); } }
   }
   if (previous?.pointer.sha256 === captured.sha256) { return protectedFiles; }
-  // Persist the former complete pointer as rollback before replacing current. A crash leaves
-  // current intact; no source/segment is reclaimed until current publication succeeds.
-  if (previous) {
-    const rollbackName = 'rbf-rollback-incomplete-' + id + '.json', temporaryRollback = join(root, rollbackName);
-    attempt.files.push(rollbackName);
-    const rollbackHandle = await fs.promises.open(temporaryRollback, 'wx', 0o600);
-    try { await rollbackHandle.writeFile(JSON.stringify(previous.pointer)); await rollbackHandle.sync(); }
-    finally { await rollbackHandle.close(); }
-    await fs.promises.rename(temporaryRollback, join(root, 'rbf-history-rollback.json'));
-  }
   const name = 'rbf-history-' + captured.sha256 + '-' + id + '.json';
   attempt.files.push(name);
   let handle = await fs.promises.open(join(root, name), 'wx', 0o600);
@@ -142,6 +132,16 @@ async function publishRbfHistoryManifest(root: string, manifest: RbfHistoryManif
   try {
     await handle.writeFile(JSON.stringify({ schemaVersion: 'mempool-rbf-pointer-v2', file: name, sha256: captured.sha256 })); await handle.sync();
   } finally { await handle.close(); }
+  // Persist the former complete pointer as rollback before replacing current. A crash leaves
+  // current intact; no source/segment is reclaimed until current publication succeeds.
+  if (previous) {
+    const rollbackName = 'rbf-rollback-incomplete-' + id + '.json', temporaryRollback = join(root, rollbackName);
+    attempt.files.push(rollbackName);
+    const rollbackHandle = await fs.promises.open(temporaryRollback, 'wx', 0o600);
+    try { await rollbackHandle.writeFile(JSON.stringify(previous.pointer)); await rollbackHandle.sync(); }
+    finally { await rollbackHandle.close(); }
+    await fs.promises.rename(temporaryRollback, join(root, 'rbf-history-rollback.json'));
+  }
   attempt.replacing = true;
   await fs.promises.rename(join(root, temporary), join(root, 'rbf-history-current.json'));
   protectedFiles.clear();

@@ -16,11 +16,12 @@ async function read(cache: any, key: string): Promise<any> {
 
 describe('replacement history while the disk refuses for now', () => {
   let directory: string, state: any, RbfCache: any, now: number;
-  let refuse: { on: 'write' | 'sync'; name: string; code: string } | null;
+  let refuse: { on: 'write' | 'sync'; name: string; code: string; once?: Set<string> } | null;
   const owned: any[] = [];
   const cache = (): any => { const result = new RbfCache(); owned.push(result); return result; };
   const files = (prefix: string): string[] => fs.readdirSync(directory).filter(file => file.startsWith(prefix));
-  const settle = async (first: any): Promise<void> => { for (let n = 0; first.savingBodies && n < 2_000; n++) { await new Promise(resolve => setImmediate(resolve)); } expect(first.savingBodies).toBe(false); };
+  // Bounded by real time: on a loaded disk a number of turns says nothing.
+  const settle = async (first: any): Promise<void> => { const end = performance.now() + 60_000; while (first.savingBodies && performance.now() < end) { await new Promise(resolve => setTimeout(resolve, 2)); } expect(first.savingBodies).toBe(false); };
   const restored = async (): Promise<any> => {
     const second = cache(); expect(await second.loadManifest(directory, readRbfHistoryManifest(directory, 'signet')!, {}, new Map())).toBe(true); return second;
   };
@@ -34,7 +35,9 @@ describe('replacement history while the disk refuses for now', () => {
       const handle = await open(...args), native = { write: handle.write.bind(handle), sync: handle.sync.bind(handle) } as any;
       for (const on of ['write', 'sync'] as const) {
         jest.spyOn(handle, on).mockImplementation(async (...given: any[]) => {
-          if (refuse?.on === on && String(args[0]).includes(refuse.name)) { throw refusal(refuse.code); }
+          if (refuse?.on === on && String(args[0]).includes(refuse.name) && !refuse.once?.has(String(args[0]))) {
+            refuse.once?.add(String(args[0])); throw refusal(refuse.code);
+          }
           return native[on](...given);
         });
       }
@@ -87,7 +90,7 @@ describe('replacement history while the disk refuses for now', () => {
     await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'EIO' });
     expect(readRbfHistoryManifest(directory, 'signet')).toBeNull();
     expect(state.diagnostic()).toMatchObject({ status: 'available', reason: null });
-    const [failed] = [...first.bodies.suspect]; expect(files('rbf-body-')).toContain(failed);
+    const [failed] = [...first.bodies.suspect.keys()]; expect(files('rbf-body-')).toContain(failed);
     refuse = null; await first.saveHistory(directory, 'signet');
     const named = readRbfHistoryManifest(directory, 'signet')!.bodies.map(body => body.file);
     expect(named).toHaveLength(2); expect(named).not.toContain(failed);
@@ -109,6 +112,56 @@ describe('replacement history while the disk refuses for now', () => {
       refuse = null; await first.saveHistory(directory, 'signet');
       const second = await restored(); expect((await read(second, id(3))).witness).toBe(tx(3).witness);
     });
+
+  it('finds every segment whose sync failed in one save, and publishes with the next background save', async () => {
+    const first = cache(); for (let n = 0; n < 12; n += 2) { first.add([tx(n)], tx(n + 1)); first.mined(id(n + 1)); }
+    await first.configureBodyPersistence(directory); await first.updateCache();
+    const early = new Set(files('rbf-body-')), once = new Set<string>(); refuse = { on: 'sync', name: 'rbf-body-', code: 'EIO', once };
+    await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'EIO' });
+    expect(first.bodies.suspect.size).toBe(12); refuse = null;
+    now += 5_000; first.saveInBackground(); await settle(first);
+    const named = readRbfHistoryManifest(directory, 'signet')!.bodies.map(body => body.file!);
+    expect(named).toHaveLength(12); expect(named.filter(file => early.has(file))).toEqual([]);
+  });
+
+  it('says that history is unavailable once a segment stays unreadable, instead of trying forever', async () => {
+    const first = cache(); first.add([tx(0)], tx(1)); first.mined(id(1));
+    refuse = { on: 'sync', name: 'rbf-body-', code: 'EIO', once: new Set() };
+    await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'EIO' }); refuse = null;
+    first.bodies.readSegment = async function* () { throw refusal('EIO'); };
+    let tries = 0;
+    for (; !state.unavailable && tries < 50; tries++) { now += 60_000; first.saveInBackground(); await settle(first); }
+    expect(tries).toBe(10); expect(state.diagnostic()).toMatchObject({ status: 'unavailable', reason: 'snapshot-read-failed' });
+  });
+
+  it('publishes an index soon after the cache changed during a save, not only with the next whole save', async () => {
+    const first = cache(); first.add([tx(0)], tx(1)); first.mined(id(1));
+    const saving = first.saveHistory(directory, 'signet'); first.add([tx(2)], tx(3)); first.mined(id(3)); await saving;
+    expect(readRbfHistoryManifest(directory, 'signet')).toBeNull();
+    now += 5_000; first.saveInBackground(); await settle(first);
+    expect(readRbfHistoryManifest(directory, 'signet')!.bodies).toHaveLength(4);
+  });
+
+  it('tries again when a pointer cannot be read for now, and never calls it invalid', async () => {
+    const first = cache(); first.add([tx(0)], tx(1)); first.mined(id(1)); await first.saveHistory(directory, 'signet');
+    first.add([tx(2)], tx(3)); first.mined(id(3));
+    const native = jest.requireActual('fs'), open = native.openSync, spy = jest.spyOn(native, 'openSync').mockImplementation((...args: any[]) => {
+      if (String(args[0]).endsWith('rbf-history-current.json')) { throw refusal('EMFILE'); } return open(...args);
+    });
+    await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'EMFILE' }); spy.mockRestore();
+    expect(state.diagnostic()).toMatchObject({ status: 'available' });
+    now += 5_000; first.saveInBackground(); await settle(first);
+    expect(readRbfHistoryManifest(directory, 'signet')!.bodies).toHaveLength(4);
+  });
+
+  it('still releases the oldest history at the metadata bound while the disk refuses', async () => {
+    const first = cache(); await first.configureBodyPersistence(directory);
+    first.add([tx(0)], tx(1)); first.mined(id(1)); refuse = { on: 'write', name: 'rbf-body-', code: 'ENOSPC' };
+    first.saveInBackground(); await settle(first);
+    const wide = (n: number): any => ({ ...tx(n), vin: Array.from({ length: 40_000 }, (_, vout) => ({ sequence: 1, txid: id(100_000), vout })) });
+    first.add([tx(2)], wide(3)); first.mined(id(3)); first.add([tx(4)], wide(5));
+    expect(first.has(id(5))).toBe(true); expect(first.has(id(1))).toBe(false);
+  });
 
   it('skips new replacements instead of releasing saved history when a refusing disk fills memory', async () => {
     const first = cache(); await first.configureBodyPersistence(directory);
@@ -137,7 +190,7 @@ describe('replacement history while the disk refuses for now', () => {
     first.add([tx(0)], tx(1)); first.mined(id(1));
     refuse = { on: 'sync', name: 'rbf-body-', code: 'EIO' };
     await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'EIO' });
-    const [failed] = [...first.bodies.suspect], path = join(directory, failed);
+    const [failed] = [...first.bodies.suspect.keys()], path = join(directory, failed);
     fs.chmodSync(path, 0o600); fs.writeFileSync(path, 'damaged'); refuse = null;
     await expect(first.saveHistory(directory, 'signet')).rejects.toThrow('snapshot-changed');
     expect(state.diagnostic()).toMatchObject({ status: 'unavailable', reason: 'snapshot-changed' });

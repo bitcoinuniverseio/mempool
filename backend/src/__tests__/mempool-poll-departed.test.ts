@@ -1,8 +1,8 @@
 import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/isolated-backend-helper';
 
-function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], secondRead: string[] = [], batched?: (txids: string[]) => Promise<unknown>) {
+function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], secondRead: string[] = [], batched?: (txids: string[]) => Promise<unknown>, redis = false) {
   const reads = new Map<string, number>();
-  const config = { MEMPOOL: { BACKEND: 'electrum', CLEAR_PROTECTION_MINUTES: 20 }, ESPLORA: { BATCH_QUERY_BASE_SIZE: 1000 }, REDIS: { ENABLED: false } };
+  const config = { MEMPOOL: { BACKEND: 'electrum', CLEAR_PROTECTION_MINUTES: 20 }, ESPLORA: { BATCH_QUERY_BASE_SIZE: 1000 }, REDIS: { ENABLED: redis } };
   const saveInBackground = jest.fn();
   const mempool = isolatedBackend('api/mempool.ts', {
     '../config': defaultMock(config), '../logger': quietLogger,
@@ -15,7 +15,8 @@ function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], s
     './loading-indicators': defaultMock({ setProgress: () => {} }),
     './bitcoin/bitcoin-api-factory': defaultMock(batched ? { $getMempoolTransactionsBatched: batched } : {}),
     './bitcoin/bitcoin-client': defaultMock({ getMempoolEntry: entry }),
-    './rbf-cache': defaultMock({ freezeLiveBody: () => {}, updateCache: () => new Promise(() => {}), saveInBackground }),
+    './rbf-cache': defaultMock({ freezeLiveBody: () => {}, updateCache: () => redis ? Promise.reject(new Error('controlled refusal')) : new Promise(() => {}), saveInBackground }),
+    './redis-cache': defaultMock({ $addTransaction: async () => {}, $flushTransactions: async () => {}, $removeTransactions: async () => {} }),
   }).default;
   const polls: boolean[] = [];
   mempool.setObservedPollCallback((_added: unknown, _deleted: unknown, complete: boolean) => polls.push(complete));
@@ -101,4 +102,11 @@ test('a disk that never finishes writing replacement history does not hold the p
   expect(polls).toEqual([true]);
   expect(saveInBackground).toHaveBeenCalledTimes(1);
   expect(mempool.getLastMempoolUpdateAt()).not.toBeNull();
+});
+
+test('history that cannot be saved does not cost a poll its observation with Redis either', async () => {
+  const { mempool, polls } = fixture(gone, ['a'], [], undefined, true);
+  await mempool.$updateMempool(['a'], null, [], -1, 2000);
+  await mempool.$updateMempool(['a'], null, [], -1, 2000);
+  expect(polls).toEqual([true, true]);
 });

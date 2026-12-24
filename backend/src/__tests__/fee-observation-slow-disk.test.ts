@@ -37,7 +37,7 @@ describe('fees while a stage after the mempool read stalls', () => {
   afterEach(async () => { release(); await turns(); await rbf.closeBodies().catch(() => undefined); rbf.destroy(); jest.restoreAllMocks(); fs.rmSync(directory, { recursive: true, force: true }); });
   afterAll(() => { jest.clearAllTimers(); jest.useRealTimers(); });
 
-  const saved = async (): Promise<void> => { for (let n = 0; rbf.savingBodies && n < 100_000; n++) { await new Promise(resolve => setImmediate(resolve)); } expect(rbf.savingBodies).toBe(false); };
+  const saved = async (): Promise<void> => { const end = performance.now() + 60_000; while (rbf.savingBodies && performance.now() < end) { await new Promise(resolve => setTimeout(resolve, 2)); } expect(rbf.savingBodies).toBe(false); };
   function backend(templates: () => Promise<void> = async () => undefined) {
     const config = { MEMPOOL: { NETWORK: 'mainnet', BACKEND: 'electrum', INITIAL_BLOCKS_AMOUNT: 8, CLEAR_PROTECTION_MINUTES: 20 }, ESPLORA: { BATCH_QUERY_BASE_SIZE: 1000 },
       REDIS: { ENABLED: false }, FIAT_PRICE: {}, STATISTICS: {}, DATABASE: {}, WALLETS: {} };

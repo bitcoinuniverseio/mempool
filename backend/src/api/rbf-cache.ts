@@ -7,7 +7,7 @@ import { RbfTxMetadata, RbfMetadataInput } from './rbf-metadata';
 import { RbfBodyStore } from './rbf-body-store';
 import { RbfRawBackingCandidate } from './rbf-raw-backing';
 import { RbfHistoryManifest, readRbfHistoryProtectedFiles, writeRbfHistoryManifest } from './rbf-history-manifest';
-import { isTransientDiskError, validateRbfSnapshot, RbfSnapshotError } from './rbf-snapshot';
+import { isTransientDiskError, validateRbfSnapshot, RbfMetadataFullError, RbfSnapshotError } from './rbf-snapshot';
 import redisCache from './redis-cache';
 import { rbfRestoreState } from './rbf-snapshot';
 
@@ -92,6 +92,9 @@ export class RbfCache {
   /** Saves the disk refused in a row, and when the next one in the background is due. */
   private refusedSaves = 0;
   private nextSaveAt = 0;
+  /** Where an index is still due, because the disk refused it or the cache changed while it was written. */
+  private unpublished: { root: string; network: string } | null = null;
+  private changedIndexes = 0;
   private expiring: Map<string, number> = new Map();
   private cacheQueue: CacheEvent[] = [];
 
@@ -179,7 +182,7 @@ export class RbfCache {
       this.admit(() => {
         const incoming = [newTxExtended, ...replaced.filter(tx => !this.txs.has(tx.txid))];
         const metadata = incoming.map(tx => tx instanceof RbfTxMetadata ? tx : new RbfTxMetadata(tx));
-        if (this.metadataBytes + metadata.reduce((bytes, tx) => bytes + tx.budgetBytes, 0) > 16 * 1024 * 1024) { throw new RbfSnapshotError('snapshot-oversize'); }
+        if (this.metadataBytes + metadata.reduce((bytes, tx) => bytes + tx.budgetBytes, 0) > 16 * 1024 * 1024) { throw new RbfMetadataFullError(); }
         this.bodies.captureBatch(incoming.filter((tx): tx is MempoolTransactionExtended => !(tx instanceof RbfTxMetadata)));
       });
     } catch (e) {
@@ -325,7 +328,7 @@ export class RbfCache {
         const previous = this.txs.get(tx.txid); if (!previous) { return; }
         const current = new RbfTxMetadata(tx);
         const proposed = this.metadataBytes + current.budgetBytes - previous.budgetBytes;
-        if (proposed > 16 * 1024 * 1024) { throw new RbfSnapshotError('snapshot-oversize'); }
+        if (proposed > 16 * 1024 * 1024) { throw new RbfMetadataFullError(); }
         if (this.bodies.freezeLive(tx)) {
           this.metadataBytes = proposed; this.txs.set(tx.txid, current);
         }
@@ -340,16 +343,25 @@ export class RbfCache {
     if (this.savingHistory) { return this.savingHistory; }
     const job = this.persistHistory(root, network);
     // The previous manifest stays current on growth and while the disk refuses; any other failure marks history unavailable.
-    this.savingHistory = job.catch(e => { if (!RbfCache.isOversize(e)) { this.saveFailed(e); } throw e; })
+    this.savingHistory = job.then(published => {
+      this.unpublished = published ? null : { root, network };
+      if (published) { this.saveSucceeded(); }
+      else { this.nextSaveAt = Math.max(this.nextSaveAt, RbfCache.nextTry(this.changedIndexes++)); }
+    }, e => {
+      if (isTransientDiskError(e)) { this.unpublished = { root, network }; }
+      if (!RbfCache.isOversize(e)) { this.saveFailed(e); }
+      throw e;
+    })
       .finally(() => { this.savingHistory = null; }); return this.savingHistory;
   }
 
-  /** @asyncUnsafe The old pointer survives failure; original legacy file is never overwritten. */
-  private async persistHistory(root: string, network: string): Promise<void> {
+  /** False when the cache changed meanwhile, so that no index was published.
+   * @asyncUnsafe The old pointer survives failure; original legacy file is never overwritten. */
+  private async persistHistory(root: string, network: string): Promise<boolean> {
     this.admit(() => {
       const updates = this.bodies.liveInputs().map(input => [input.txid, new RbfTxMetadata(input)] as const);
       const proposed = updates.reduce((bytes, [id, current]) => bytes + current.budgetBytes - (this.txs.get(id)?.budgetBytes || 0), this.metadataBytes);
-      if (proposed > 16 * 1024 * 1024) { throw new RbfSnapshotError('snapshot-oversize'); }
+      if (proposed > 16 * 1024 * 1024) { throw new RbfMetadataFullError(); }
       this.bodies.refreshLive();
       for (const [id, current] of updates) { this.txs.set(id, current); }
       this.metadataBytes = proposed;
@@ -360,12 +372,13 @@ export class RbfCache {
     await this.bodies.configure(root); await this.bodies.flush();
     // A busy mempool changes the cache during almost every save. Reclaim unreferenced segments
     // anyway, or they accumulate to the owned-segment bound and history becomes unavailable.
-    if (this.version !== version) { this.bodies.maintainSegments(readRbfHistoryProtectedFiles(root, network)); return; }
+    if (this.version !== version) { this.bodies.maintainSegments(readRbfHistoryProtectedFiles(root, network)); return false; }
     const bodies = this.bodies.references(metadata.map(([id]) => id));
     if (bodies.some(body => !body.file && !body.sourceFile)) { throw new Error('RBF complete body persistence unavailable'); }
     await this.bodies.syncSegments(bodies);
     const protectedFiles = await writeRbfHistoryManifest(root, { schemaVersion: 'mempool-rbf-history-v2', network, metadata, bodies, trees, expiring });
     this.bodies.maintainSegments(protectedFiles);
+    return true;
   }
 
   /** @asyncSafe Manifest/body correspondence and original graph guards run before native qualification. */
@@ -467,8 +480,10 @@ export class RbfCache {
     for (;;) {
       try { return work(); }
       catch (e) {
+        if (!RbfCache.isOversize(e)) { throw e; }
         // While the disk refuses saves, memory fills with unsaved bodies. Releasing saved history would not make room.
-        if (!RbfCache.isOversize(e) || this.refusedSaves || !this.releaseOldest()) { throw e; }
+        if (this.refusedSaves && !(e instanceof RbfMetadataFullError)) { throw e; }
+        if (!this.releaseOldest()) { throw e; }
       }
     }
   }
@@ -542,18 +557,24 @@ export class RbfCache {
 
   /** Writes new replacement bodies without holding the caller. A save already running keeps
    * going, and whatever arrived meanwhile stays in memory for the next one. After the disk
-   * refused one, the next waits 5 seconds, then twice as long each time, up to a minute. */
+   * refused one, the next waits 5 seconds, then twice as long each time, up to a minute.
+   * An index that is still due follows, instead of waiting for the next save of the whole cache. */
   public saveInBackground(): void {
     if (this.savingBodies || Date.now() < this.nextSaveAt) { return; }
     this.savingBodies = true;
     this.updateCache()
+      .then(() => this.unpublished && !rbfRestoreState.unavailable ? this.saveHistory(this.unpublished.root, this.unpublished.network) : undefined)
       .catch(e => { logger.err(`Saving replacement history failed: ${e instanceof Error ? e.message : e}`); })
       .finally(() => { this.savingBodies = false; });
   }
 
+  private static nextTry(before: number): number { return Date.now() + Math.min(60_000, 5_000 * 2 ** Math.min(before, 4)); }
+
+  private saveSucceeded(): void { this.refusedSaves = 0; this.changedIndexes = 0; this.nextSaveAt = 0; }
+
   private saveFailed(e: unknown): void {
     if (isTransientDiskError(e)) {
-      this.nextSaveAt = Date.now() + Math.min(60_000, 5_000 * 2 ** Math.min(this.refusedSaves++, 4));
+      this.nextSaveAt = RbfCache.nextTry(this.refusedSaves++);
     } else {
       rbfRestoreState.fail(e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed');
     }
@@ -567,7 +588,7 @@ export class RbfCache {
       return;
     }
     await this.bodies.flush();
-    this.refusedSaves = 0; this.nextSaveAt = 0;
+    if (!this.unpublished) { this.saveSucceeded(); }
     if (!config.REDIS.ENABLED) { this.cacheQueue = []; return; }
     // Update the Redis cache by replaying queued events
     for (const e of this.cacheQueue) {
