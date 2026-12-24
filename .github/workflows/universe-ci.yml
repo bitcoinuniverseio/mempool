@@ -374,6 +374,11 @@ jobs:
         working-directory: scripts/universe/visual-qa
         run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs capture-args.test.mjs
 
+      # A misspelt flag once measured every page for days instead of nine.
+      - name: The checking tools refuse flags they do not know
+        working-directory: scripts/universe/visual-qa
+        run: node --test qa-args.test.mjs
+
       # The public chain page gate, checked against the states it exists for.
       # It runs against the live origin rather than this build, so nothing in
       # this job exercises it, and a gate that has only ever passed has not

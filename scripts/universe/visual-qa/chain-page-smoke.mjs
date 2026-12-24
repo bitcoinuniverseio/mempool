@@ -35,14 +35,10 @@ import {
   auditRelease,
   auditSectionPage,
 } from './chain-page-audit.mjs';
+import { readArgs } from './qa-args.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => {
-    const [k, v] = a.replace(/^--/, '').split('=');
-    return [k, v ?? true];
-  }),
-);
+const args = readArgs(import.meta.url, ['origin', 'out', 'release']);
 
 const ORIGIN = String(args.origin || 'https://explorer.bitcoinuniverse.io').replace(/\/$/, '');
 const EXPECTED_RELEASE = typeof args.release === 'string' ? args.release : null;

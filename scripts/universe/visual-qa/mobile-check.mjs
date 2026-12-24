@@ -41,15 +41,11 @@ import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 import { ROUTES, installFixtures } from './capture.mjs';
+import { readArgs, selectIds } from './qa-args.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
-const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => {
-    const [k, v] = a.replace(/^--/, '').split('=');
-    return [k, v ?? true];
-  }),
-);
+const args = readArgs(import.meta.url, ['base', 'browser', 'executable', 'out', 'routes', 'shard', 'viewports']);
 
 const BASE = args.base || 'http://localhost:4200';
 const OUT = resolve(args.out || join(HERE, 'artifacts-mobile'));
@@ -848,9 +844,8 @@ async function run() {
   // that runs it. Slicing by position keeps a route in one shard only.
   const routes = shardRoutes(selected, args.shard);
   const viewports = args.viewports
-    ? VIEWPORTS.filter((v) => String(args.viewports).split(',').includes(v.id))
+    ? VIEWPORTS.filter((v) => selectIds('viewports', args.viewports, VIEWPORTS.map((view) => view.id)).includes(v.id))
     : VIEWPORTS;
-  if (!viewports.length) throw new Error('no viewport matched --viewports');
 
   // The same guard the matrix uses. A run against a blank page or against
   // something else that happens to be on the port reports no failures at all,
