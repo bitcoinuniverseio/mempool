@@ -5,13 +5,14 @@ import logger from '../logger';
 export interface RpcStages {
   /** Until a connection of its pool was free. */
   queue: number;
-  /** Until the node began to answer. */
+  /** Until the node began to answer, with the time to open a new connection. */
   answer: number;
   /** Until the answer was complete. */
   body: number;
   /** Parsing it, during which nothing else runs. */
   decode: number;
 }
+/** `failed` also counts cancelled calls and refusals such as "not found". */
 interface Totals { calls: number; failed: number; bytes: number; sum: RpcStages; max: RpcStages }
 const STAGES = ['queue', 'answer', 'body', 'decode'] as const;
 const none = (): RpcStages => ({ queue: 0, answer: 0, body: 0, decode: 0 });

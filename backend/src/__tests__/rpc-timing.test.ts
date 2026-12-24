@@ -37,6 +37,10 @@ describe('the stages of a request to the node', () => {
     expect(seen).toHaveLength(2); expect(seen[0]).toMatchObject({ method: 'getblock', failed: true }); expect(seen[0].stages.answer).toBeGreaterThanOrEqual(250);
     expect(seen[1]).toMatchObject({ method: 'batch gettxout', failed: false }); expect(JSON.stringify(seen)).not.toContain('secret');
   });
+  it('settles the call although the observer throws', async () => {
+    let calls = 0; await serve(reply(async (res, text) => { if (calls++ === 0) { res.end(text); } }), { timeout: 200, observe: () => { throw new Error('fixture observer failure'); } });
+    expect(await client.call('getblockcount', [])).toBe(7); await expect(client.call('getblockcount', [])).rejects.toMatchObject({ code: 'ETIMEDOUT' });
+  });
   it('works without an observer', async () => {
     await serve(reply(async (res, text) => { res.end(text); }), { observe: undefined }); expect(await client.call('getblockcount', [])).toBe(7);
   });

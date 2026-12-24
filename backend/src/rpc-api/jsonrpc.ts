@@ -82,7 +82,9 @@ JsonRPC.prototype.call = function (method, params, options?) {
       request.setTimeout(0);
       if (this.opts.observe) {
         const now = performance.now(), sent = connected || now, first = answered || now, last = ended || now;
-        this.opts.observe((batch ? 'batch ' : '') + calls[0]?.method, { queue: sent - asked, answer: first - sent, body: last - first, decode: now - last }, bytes, !!error);
+        // The call must settle whatever a measurement does.
+        try { this.opts.observe((batch ? 'batch ' : '') + calls[0]?.method, { queue: sent - asked, answer: first - sent, body: last - first, decode: now - last }, bytes, !!error); }
+        catch { /* Not measured. */ }
       }
       if (error) {
         decoder?.destroy();
