@@ -1,5 +1,6 @@
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
-import { AddressSummaryReads, HISTORY_READS_AT_ONCE, NativeIndex, SUMMARY_READ_MAX_MS, nativeIndex, nativeIndexSockets } from './address-summary-reads';
+import { AddressSummaryReads, HISTORY_READS_AT_ONCE, HISTORY_READ_MAX_MS, NativeIndex, nativeIndex, nativeIndexSockets } from './address-summary-reads';
+import { SharedAddressSource } from './shared-address-source';
 import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
 import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, AddressReadTrace, addressReadFailure } from './address-read-diagnostic';
@@ -7,6 +8,7 @@ import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, Add
 type CheckpointReader = (height: number, hash: (height: number, signal?: AbortSignal) => Promise<unknown>, signal: AbortSignal) => Promise<AddressSourceCheckpoint>;
 type BalanceReader = (signal: AbortSignal) => Promise<{ confirmed: number; unconfirmed: number }>;
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
+const cancelled = (): Error => Object.assign(new Error('Address HTTP timeout or cancellation'), { code: 'ETIMEDOUT' });
 const mismatch = (): Error => Object.assign(new Error('Address source disagreement'), { code: 'EADDRESSSOURCE' });
 
 /** Bound lag using the Core observations already made by the existing proof. */
@@ -22,6 +24,9 @@ export function verifyAddressHttpSource(height: number, readHash: (height: numbe
   } } }, 15000, signal);
 }
 
+/** Nobody waited for this source check any more, so it was ended. */
+class SourceCheckGivenUp extends Error {}
+
 /** Explicit operated native HTTP reader. No fallback, timer, full-history read or UTXO path. */
 export class AddressHttpReader {
   private readonly origin: string;
@@ -34,8 +39,14 @@ export class AddressHttpReader {
   // The index finishes a history page after its reader has gone, as it does a
   // summary, so pages are shared too, with places of their own.
   private readonly histories = new AddressSummaryReads(/** @asyncUnsafe */ async (path, signal) =>
-    (await this.connection.get<string>(this.origin + path, { signal, httpAgent: this.historyAgent, timeout: SUMMARY_READ_MAX_MS })).data,
-  HISTORY_READS_AT_ONCE);
+    (await this.connection.get<string>(this.origin + path, { signal, httpAgent: this.historyAgent, timeout: HISTORY_READ_MAX_MS })).data,
+  HISTORY_READS_AT_ONCE, HISTORY_READ_MAX_MS);
+
+  // Every read checks the chain before and after itself, two heights each time.
+  // Reads at the same time share those checks; see SharedAddressSource.
+  private readonly source = new SharedAddressSource();
+  private sourceCheck: AbortController | null = null;
+  private sourceWaiters = 0;
 
   constructor(url: string, private readonly verify: CheckpointReader, private readonly budgetMs = 15000,
     private readonly diagnostic: AddressReadDiagnosticOptions = {}) {
@@ -69,6 +80,48 @@ export class AddressHttpReader {
     return this.verify(raw as number, (height, selectedSignal) => this.read('/block-height/' + height, selectedSignal || signal), signal);
   }
 
+  /** One check for everyone. It ends at its own deadline, or when nobody waits for it any more. @asyncUnsafe */
+  private async checkSource(): Promise<AddressSourceCheckpoint> {
+    const check = this.sourceCheck = new AbortController();
+    const timer = setTimeout(() => check.abort(), 15000);
+    timer.unref?.();
+    try {
+      return await this.checkpoint(check.signal);
+    } catch (error) {
+      throw check.signal.reason instanceof SourceCheckGivenUp ? check.signal.reason : error;
+    } finally {
+      clearTimeout(timer);
+      if (this.sourceCheck === check) {this.sourceCheck = null;}
+    }
+  }
+
+  /**
+   * The shared check for one reader, who may leave at any time without ending
+   * it for the others. With `notBefore` it is one that started after that time,
+   * so a block that arrives or is replaced during a read is always noticed.
+   * @asyncUnsafe
+   */
+  private async sharedCheckpoint(signal: AbortSignal, notBefore?: number): Promise<AddressSourceCheckpoint> {
+    for (;;) {
+      if (signal.aborted) {throw cancelled();}
+      let leave = (): void => undefined;
+      const gone = new Promise<never>((_, reject) => {
+        leave = (): void => reject(cancelled());
+        signal.addEventListener('abort', leave, { once: true });
+      });
+      this.sourceWaiters++;
+      try {
+        return await Promise.race([this.source.verify(null, () => this.checkSource(), notBefore), gone]);
+      } catch (error) {
+        // Joined a check that its last reader had just given up: ask again.
+        if (!(error instanceof SourceCheckGivenUp)) {throw error;}
+      } finally {
+        signal.removeEventListener('abort', leave);
+        if (--this.sourceWaiters === 0) {this.sourceCheck?.abort(new SourceCheckGivenUp());}
+      }
+    }
+  }
+
   private async run<T>(read: (signal: AbortSignal, checkpoint: AddressSourceCheckpoint, phase: (value: AddressReadPhase) => void) => Promise<T>, caller?: AbortSignal,
     trace?: AddressReadTrace): Promise<T> {
     const controller = new AbortController();
@@ -84,10 +137,10 @@ export class AddressHttpReader {
       return await Promise.race([aborted, Promise.resolve().then(async () => {
         if (controller.signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
         trace?.mark('checkpoint-before');
-        const before = await this.checkpoint(controller.signal);
+        const before = await this.sharedCheckpoint(controller.signal);
         const value = await read(controller.signal, before, phase => trace?.mark(phase));
         trace?.mark('checkpoint-after');
-        const after = await this.checkpoint(controller.signal);
+        const after = await this.sharedCheckpoint(controller.signal, Date.now());
         if (controller.signal.aborted || ['network', 'genesisHash', 'blockHeight', 'blockHash', 'signetChallenge'].some(key => before[key] !== after[key])) {throw mismatch();}
         return value;
       })]);

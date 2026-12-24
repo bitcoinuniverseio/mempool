@@ -3,8 +3,14 @@ import http from 'http';
 
 /** Summaries of different addresses the index works on at the same time. */
 export const SUMMARY_READS_AT_ONCE = 4;
-/** History pages the index works on at the same time. */
-export const HISTORY_READS_AT_ONCE = 2;
+/**
+ * History pages the index works on at the same time. The Explorer was asked for
+ * 152 views a minute on 2026-12-24, each read twice: five at a time when a page
+ * takes one second. With two, most of them would wait past their deadline.
+ */
+export const HISTORY_READS_AT_ONCE = 8;
+/** An abandoned page gives up its place after this long, so slow addresses cannot hold them all. */
+export const HISTORY_READ_MAX_MS = 30_000;
 /** An abandoned summary may still run this long, so that the next reader gets it. */
 export const SUMMARY_READ_MAX_MS = 120_000;
 

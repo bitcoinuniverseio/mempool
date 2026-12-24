@@ -165,6 +165,67 @@ describe('history pages', () => {
     expect(asked()).toBe(6);
   });
 });
+describe('checks of the chain around a read', () => {
+  const heights = (): number => paths.filter(p => p.startsWith('/block-height/')).length;
+  const other = (n: number): string => 'tb1preader' + n;
+  /** Holds answers to `path` until released. */
+  const hold = (path: (url: string) => boolean): { release: () => void; held: () => number } => {
+    const [answer] = server.listeners('request') as http.RequestListener[]; let waiting: (() => void)[] = [], open = false, held = 0;
+    server.removeAllListeners('request');
+    server.on('request', (req: http.IncomingMessage, res: http.ServerResponse) => {
+      if (open || !path(req.url!)) { answer(req, res); return; }
+      held++; waiting.push(() => answer(req, res));
+    });
+    return { held: () => held, release: () => { open = true; waiting.forEach(go => go()); waiting = []; } };
+  };
+  const until = async (ready: () => boolean): Promise<void> => { while (!ready()) { await new Promise(resolve => setTimeout(resolve, 2)); } };
+
+  it('are shared by readers of different addresses', async () => {
+    const r = reader(), all = Array.from({ length: 20 }, (_, n) => other(n));
+    const pages = await Promise.all(all.map(value => r.history(value, '')));
+    expect(pages.every(page => page.length === 10)).toBe(true);
+    // Alone each reader needs four. Every page is still read twice.
+    expect(paths.filter(p => p.includes('/txs'))).toHaveLength(40); expect(heights()).toBeLessThanOrEqual(44);
+  });
+  it('notice a block that was replaced during the read, for every reader', async () => {
+    const pages = hold(url => url.includes('/txs')), r = reader();
+    const results = Promise.allSettled([r.history(other(1), ''), r.history(other(2), '')]);
+    await until(() => pages.held() === 2);
+    // Same height, another block: core and index agree on the new one.
+    core.rpc.call.mockImplementation(async (method, params) => method === 'getblockchaininfo'
+      ? { chain: 'signet', blocks: 20, bestblockhash: hash(77), signet_challenge: '51' } : hash(params[0] === 20 ? 77 : params[0]));
+    const [answer] = server.listeners('request') as http.RequestListener[]; server.removeAllListeners('request');
+    server.on('request', (req: http.IncomingMessage, res: http.ServerResponse) => { if (req.url === '/block-height/20') { res.end(hash(77)); } else { answer(req, res); } });
+    pages.release();
+    for (const result of await results) { expect(result).toMatchObject({ status: 'rejected', reason: { code: 'EADDRESSSOURCE' } }); }
+  });
+  it('go on for the others when one reader leaves', async () => {
+    const check = hold(url => url === '/blocks/tip/height'), r = reader(), gone = new AbortController();
+    const first = r.history(other(1), '', gone.signal).catch(error => error), second = r.history(other(2), '');
+    await until(() => check.held() === 1); gone.abort();
+    expect((await first).code).toBe('ETIMEDOUT'); check.release();
+    expect(await second).toHaveLength(10);
+  });
+  it('end when the last reader leaves, and do not fail the next one', async () => {
+    const check = hold(url => url === '/blocks/tip/height'), r = reader(1000), gone = new AbortController();
+    const first = r.history(other(1), '', gone.signal).catch(error => error);
+    await until(() => check.held() === 1); gone.abort();
+    // In the same turn, before the ended check has settled.
+    const next = r.history(other(2), ''); expect((await first).code).toBe('ETIMEDOUT');
+    check.release(); expect(await next).toHaveLength(10);
+  });
+  it('and slow histories nobody waits for leave room for another address', async () => {
+    const slow = hold(url => /slow\d\/txs/.test(url)), r = reader(1000), gone = new AbortController();
+    const left = Promise.allSettled([1, 2, 3].map(n => r.history('tb1pslow' + n, '', gone.signal)));
+    await until(() => slow.held() === 3); gone.abort(); await left;
+    expect(await r.history(other(1), '')).toHaveLength(10); slow.release();
+  });
+  it('do not pass one failure on to later readers', async () => {
+    const r = reader(); mode = 'wrongHash';
+    await expect(r.history(other(1), '')).rejects.toThrow('differs from the owned active chain');
+    mode = ''; expect(await r.history(other(1), '')).toHaveLength(10);
+  });
+});
 it.each(['https://127.0.0.1:3022', 'http://example.com', 'http://user:pass@127.0.0.1:3022', 'http://127.0.0.1:3022/path', 'http://127.0.0.1:3022?fallback=1', ''])('rejects unqualified origin %s', url => {
   expect(() => new AddressHttpReader(url, jest.fn())).toThrow();
 });

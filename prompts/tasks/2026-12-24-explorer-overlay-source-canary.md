@@ -181,11 +181,32 @@ Where the lookups come from: scans of whole blocks. One starts for each opened b
 
 - 20 s on universe-indexers-2 from 03:29:13: 13,386 lookups for 4,518 transactions, while four different blocks were asked for. Of 60 sampled transactions most were in old blocks (around 944,900, 885,290 and 877,237), which Ord holds. A few were in blocks Ord has not reached.
 - **Correction:** the first sample, 15 s from 03:22:03, was read as scans of new blocks only. The larger part is many old blocks scanned side by side, each to its end after the reader has left.
-- **Fix:** backend-apis #303, CI open. One scan at a time, stopped when nobody has asked for the block for two minutes, at most 8 lookups open per source, and no lookups at sources that cannot answer for the block. It needs its own release after #301 and #302.
+- **Fix:** backend-apis #303, merged as `434ec551212cae73ec4620fee70aaf8090cb9bf2`. One scan at a time, stopped when nobody has asked for the block for two minutes, at most 8 lookups open per source, and no lookups at sources that cannot answer for the block. It needs its own release after #301 and #302.
 - The live release has no setting that turns the scans off.
 - `POST /outputs` and `POST /inscriptions` pass through the Ord proxy since 03:26:48. Before, it answered 501, so block and address inventories got no Ord data. Not yet confirmed with a real batch.
 - Tunnel sshd: 1,295 open files at 03:30:04, limit 4,000.
 - **Known, not fixed yet:** a block summary built while a source was behind stays as it is until it leaves the cache, even when the source has caught up.
+
+### Address reads at Electrs
+
+Traced by the indexers owner in 60 s: 304 history reads for 105 addresses, and 610 height reads for two heights. That is 152 views: each reads its page twice and checks two heights before and after itself (152 x 4 = 608).
+
+What #256 did with them: neither. It shared address summaries only. History pages and the height checks are added on `integrate/outage-recovery`, not live.
+
+Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in index, all versions at once:
+
+| Page takes | Version | Views answered | p95 | Height reads | History reads |
+|---|---|---|---|---|---|
+| 5 ms | Live `404371b31` | 152 | 171 ms | 608 | 304 |
+| 5 ms | New | 152 | 106 ms | 328 | 304 |
+| 1 s | Live `404371b31` | 2 | 8.6 s | 308 | 152 |
+| 1 s | New | 152 | 2.4 s | 316 | 300 |
+
+- History reads stay at 304 on a fast index: pages are shared only while a read is open, and each view needs its second read. Answers are not stored.
+- Reorg: the check before a read may be at most 1 s old. The check after it always starts after the read has ended. A block replaced at the same height during the read fails every reader (tested).
+- Isolation (tested): a reader who leaves does not end the check of the others, one failure is not passed to later readers, and abandoned slow histories leave room for other addresses.
+- **Own fault, found by the replay:** `f24e34ed5` allowed two history reads at a time and let an abandoned one hold its place for 120 s. With 1 s per page, 15 of 152 views were answered. Now eight at a time, 30 s. It was never released.
+- The disk load comes from the summaries of a few very large addresses (indexers owner, 75 s from about 03:40). Sharing those is the original part of #256.
 
 ## Failures
 
