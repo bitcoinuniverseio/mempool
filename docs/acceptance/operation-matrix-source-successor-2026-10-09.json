@@ -3440,9 +3440,9 @@
     },
     {
       "path": "frontend/src/app/universe/liquid-observatory/liquid-observatory.component.ts",
-      "sha256": "b40fbd515ef71b08d67e0dc73462e0c92c915baba14cd611ad00b4f67b455332",
+      "sha256": "a6eff8dfcbb07f82c775ab35d7b948361aa23895b6adf30f1874aede090aa2a2",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7744
+      "bytes": 7847
     },
     {
       "path": "frontend/src/app/universe/liquid-observatory/liquid-unblind-workspace.component.ts",
@@ -6767,7 +6767,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/liquid-observatory/liquid-observatory.component.ts",
-          "sha256": "b40fbd515ef71b08d67e0dc73462e0c92c915baba14cd611ad00b4f67b455332",
+          "sha256": "a6eff8dfcbb07f82c775ab35d7b948361aa23895b6adf30f1874aede090aa2a2",
           "sha256Encoding": "utf8-lf"
         }
       },

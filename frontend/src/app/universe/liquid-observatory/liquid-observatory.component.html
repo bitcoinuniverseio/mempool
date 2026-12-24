@@ -1,38 +1,151 @@
 <div class="container-xl product-page">
- <header class="page-head"><nav class="crumbs"><a [routerLink]="['/' | relativeUrl]">Home</a><span>/</span><span>Liquid</span></nav>
- <h1>Liquid</h1>
- <p class="text-muted">Public Liquid blocks, assets and transfers to and from Bitcoin.</p></header>
+ <header class="page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a [routerLink]="['/' | relativeUrl]">Home</a><span class="divider">/</span><span>Liquid</span></nav>
+  <h1>Liquid</h1>
+  <p class="summary">Fast Bitcoin transfers with hidden amounts.</p>
+ </header>
  <nav class="nav nav-tabs" aria-label="Liquid pages"><a [routerLink]="['/liquid/observatory' | relativeUrl]" class="nav-link active" aria-current="page">Overview</a><a [routerLink]="['/liquid/unblind' | relativeUrl]" class="nav-link">Reveal</a></nav>
- <section class="panel"><h2>Source</h2><label for="elementsNetwork">Network</label>
- <select class="form-control" id="elementsNetwork" [(ngModel)]="network" (ngModelChange)="refreshNode()"><option value="liquidv1">Liquid mainnet</option><option value="liquidtestnet">Liquid testnet</option><option value="elementsregtest">Local test network</option></select>
- <button type="button" (click)="refreshNode()">Refresh</button><button type="button" (click)="cancel()">Cancel</button>
- <ng-container *ngIf="node$ | async as state"><p *ngIf="state.loading" aria-busy="true">Loading…</p><p *ngIf="state.error" class="text-muted" role="status">Not available right now.</p>
- <ng-container *ngIf="state.node as node"><p>{{ node.network }}, height {{ node.blockHeight }}, {{ node.initialBlockDownload ? 'syncing' : 'in sync' }}</p><p class="mono">{{ node.blockHash }}</p><p>Signing script: <span class="mono">{{ node.signblockScript }}</span></p></ng-container></ng-container></section>
+
  <ng-container *ngIf="vm$ | async as vm">
- <p *ngIf="vm.kind === 'loading'" aria-busy="true">Loading…</p><p *ngIf="vm.kind === 'error'" class="text-muted" role="status">Not available right now.</p>
- <ng-container *ngIf="vm.kind !== 'error'">
- <p *ngIf="vm.notice" role="status">{{ vm.notice }}</p>
- <section class="panel"><h2>Shared data</h2><p *ngIf="vm.errors.projection" class="text-muted" role="status">Not available right now.</p>
- <ng-container *ngIf="vm.projection as c"><p>{{ c.source.profile.network }} / parent {{ c.source.profile.parentNetwork }} / {{ c.status }}</p><p>{{ c.progress.processedBlocks }} / {{ c.progress.expectedBlocks }} blocks read. Next height {{ c.progress.nextHeight }}.</p>
- <p>Elements checkpoint {{ c.source.elements.height }} <span class="mono">{{ c.source.elements.hash }}</span></p><p>Parent checkpoint {{ c.source.parent.height }} <span class="mono">{{ c.source.parent.hash }}</span></p>
- <p>Observed {{ c.source.observedAt }}. Profile <span class="mono">{{ c.source.profileSha256 }}</span></p><p>Elements genesis <span class="mono">{{ c.source.profile.elementsGenesis }}</span>; parent genesis <span class="mono">{{ c.source.profile.parentGenesis }}</span></p>
- <p>Source revisions <span class="mono">{{ c.source.profile.elementsSourceRevision }}</span> / <span class="mono">{{ c.source.profile.parentSourceRevision }}</span>. Native versions {{ c.source.profile.elementsVersion }} / {{ c.source.profile.parentVersion }}.</p>
- <button type="button" (click)="advance()" [disabled]="c.status !== 'PARTIAL' || vm.pending.advance || vm.pending.projection">Read 16 more blocks</button></ng-container>
- <button type="button" (click)="refreshProjection()" [disabled]="vm.pending.projection || vm.pending.advance">Refresh</button><p *ngIf="vm.pending.advance" aria-busy="true">Loading…</p><p *ngIf="vm.errors.advance" class="text-muted" role="status">Could not load more right now.</p></section>
- <section class="panel"><h2>Summary</h2><p *ngIf="vm.errors.summary" class="text-muted" role="status">Not available right now.</p>
- <ng-container *ngIf="vm.summary as s"><p>Height {{ s.blockHeight }} / epoch {{ s.dynamicFederation.currentEpoch }} / coverage {{ s.coverage.status }}</p><p class="mono">{{ s.blockHash }}</p>
- <div class="metrics-grid"><div class="metric-card"><span class="metric-label">Bitcoin held</span><span class="metric-value">Unknown</span></div><div class="metric-card"><span class="metric-label">Signers online / needed</span><span class="metric-value">Unknown / Unknown</span></div><div class="metric-card"><span class="metric-label">Assets / hidden share</span><span class="metric-value">Unknown / Unknown</span></div></div>
- <p>{{ s.observedIssuanceCount }} observed issuance records; public outputs: {{ s.observedOutputCounts.explicit }} explicit, {{ s.observedOutputCounts.confidential }} opaque. Hidden amounts are unknown.</p><p>Summary pair observed {{ s.coverage.source.observedAt }}; projected through {{ s.coverage.cursor.height }}. Parent {{ s.coverage.source.parent.height }} / {{ s.coverage.source.parent.hash }}.</p></ng-container></section>
- <section class="panel"><h2>Assets</h2><p *ngIf="vm.errors.assets" class="text-muted" role="status">Not available right now.</p>
- <ng-container *ngIf="vm.assetPage as p"><p>Loaded {{ vm.assets?.length }} / {{ p.total }} publication entries; {{ p.coverage.status }} / projected through {{ p.coverage.cursor.height }} at {{ p.coverage.source.observedAt }}.</p><p>Publication {{ p.publication.revision }} / {{ p.publication.scope }} / <span class="mono">{{ p.publication.sha256 }}</span>. Names come from the publisher and are not verified.</p>
- <p class="mono">Elements {{ p.coverage.source.elements.height }} / {{ p.coverage.source.elements.hash }}; parent {{ p.coverage.source.parent.height }} / {{ p.coverage.source.parent.hash }}.</p><div tabindex="0" role="region" aria-label="Liquid published asset table" style="overflow-x:auto"><table class="data-table"><thead><tr><th>Name / ticker</th><th>Asset ID</th><th>Initial issuance</th><th>Circulating / issuer</th><th>Evidence</th></tr></thead><tbody><tr *ngFor="let a of vm.assets"><td>{{ a.name }} / {{ a.ticker }}</td><td class="mono">{{ a.assetId }}</td><td>{{ a.initialIssuanceAmountAtomic === null ? 'Opaque amount: Unknown' : amount(a.initialIssuanceAmountAtomic, a.precision) }}<span *ngIf="a.initialIssuanceAmountAtomic !== null"> ({{ a.initialIssuanceAmountAtomic }} atomic)</span><span class="mono" *ngIf="a.initialIssuanceAmountCommitment"> Commitment {{ a.initialIssuanceAmountCommitment }}</span></td><td>Unknown / Unknown</td><td><button type="button" (click)="detail(a.assetId)" [disabled]="vm.pending.detail">Details</button></td></tr></tbody></table></div>
- <button type="button" (click)="loadAssets(true)" [disabled]="p.nextOffset === null || vm.pending.assets">Load more assets</button></ng-container>
- <button type="button" (click)="loadAssets()" [disabled]="vm.pending.assets">Start over</button><p *ngIf="vm.errors.detail" class="text-muted" role="status">Not available right now.</p><ng-container *ngIf="vm.assetDetail as a"><p class="mono">Initial issuance {{ a.issuanceTxid }}:{{ a.issuanceVin }} / entropy {{ a.assetEntropy }}</p><p>{{ a.provenance }} / {{ a.publication.scope }}</p></ng-container></section>
- <section class="panel"><h2>Into Liquid</h2><p *ngIf="vm.errors.pegs" class="text-muted" role="status">Not available right now.</p>
- <ng-container *ngIf="vm.pegPage as p"><p>Loaded {{ vm.pegs?.length }} / {{ p.total }} claims / {{ p.coverage.status }} at projected height {{ p.coverage.cursor.height }} / pair observed {{ p.coverage.source.observedAt }}.</p><p class="mono">Elements {{ p.coverage.source.elements.height }} / {{ p.coverage.source.elements.hash }}; parent {{ p.coverage.source.parent.height }} / {{ p.coverage.source.parent.hash }}.</p><div tabindex="0" role="region" aria-label="Liquid peg-in claim table" style="overflow-x:auto"><table class="data-table"><thead><tr><th>Amount</th><th>Parent outpoint / proof</th><th>Elements claim</th><th>Confirmations</th></tr></thead><tbody><tr *ngFor="let a of vm.pegs"><td>{{ amount(a.amountAtomic) }} BTC ({{ a.amountAtomic }} atomic)</td><td class="mono">{{ a.parentTxid }}:{{ a.parentVout }} / {{ a.parentProofSha256 }}</td><td class="mono">{{ a.liquidTxid }}:{{ a.liquidVin }}</td><td>Elements {{ a.confirmations }} / parent {{ a.parentConfirmations }}</td></tr></tbody></table></div><button type="button" (click)="loadPegs('pegs',true)" [disabled]="p.nextOffset === null || vm.pending.pegs">Load more</button></ng-container><button type="button" (click)="loadPegs('pegs')" [disabled]="vm.pending.pegs">Start over</button></section>
- <section class="panel"><h2>Out to Bitcoin</h2><p *ngIf="vm.errors.pegOuts" class="text-muted" role="status">Not available right now.</p>
- <ng-container *ngIf="vm.pegOutPage as p"><p>{{ p.pegOuts.status }} / parent payout {{ p.pegOuts.parentPayoutStatus }}. {{ p.pegOuts.reason }}</p><p>Loaded {{ vm.pegOuts?.length }} / {{ p.pegOuts.total }} requests / {{ p.coverage.status }} through {{ p.coverage.cursor.height }} / pair observed {{ p.coverage.source.observedAt }}.</p><p class="mono">Elements {{ p.coverage.source.elements.height }} / {{ p.coverage.source.elements.hash }}; parent {{ p.coverage.source.parent.height }} / {{ p.coverage.source.parent.hash }}.</p><div tabindex="0" role="region" aria-label="Liquid peg-out request table" style="overflow-x:auto"><table class="data-table"><thead><tr><th>Requested amount</th><th>Elements request</th><th>Parent destination script</th><th>Payout</th></tr></thead><tbody><tr *ngFor="let a of vm.pegOuts"><td>{{ amount(a.amountAtomic) }} BTC ({{ a.amountAtomic }} atomic)</td><td class="mono">{{ a.txid }}:{{ a.vout }}</td><td class="mono">{{ a.parentScript }} {{ a.parentAddress ?? '' }}</td><td>Unknown; no proven parent transaction</td></tr></tbody></table></div><button type="button" (click)="loadPegs('pegOuts',true)" [disabled]="p.pegOuts.nextOffset === null || vm.pending.pegOuts">Load more</button></ng-container><button type="button" (click)="loadPegs('pegOuts')" [disabled]="vm.pending.pegOuts">Start over</button></section>
- <section class="panel"><h2>Federation</h2><p *ngIf="vm.errors.federation" class="text-muted" role="status">Not available right now.</p><ng-container *ngIf="vm.federation as f"><p>{{ f.coverage.status }} / epoch {{ f.epochNumber }} / heights {{ f.startHeight }} to {{ f.endHeight }} / projected through {{ f.coverage.cursor.height }} at {{ f.coverage.source.observedAt }}.</p><p class="mono">Elements {{ f.coverage.source.elements.height }} / {{ f.coverage.source.elements.hash }}; parent {{ f.coverage.source.parent.height }} / {{ f.coverage.source.parent.hash }}.</p><p>Signer identities, online count, threshold and per-block signer counts: Unknown.</p><p class="mono">Parameters root {{ f.parametersRoot }}</p><p class="mono">Signing script {{ f.signblockscript }}</p><p class="mono">Peg script {{ f.fedpegScript }} / program {{ f.fedpegProgram }}</p><p>Showing {{ f.observedFullParameterRecords.length }} / {{ f.observedFullParameterRecordsTotal }} observed full-parameter records (limit {{ f.parameterHistoryLimit }}).</p><div *ngFor="let r of f.observedFullParameterRecords"><p class="mono">Height {{ r.height }} / {{ r.blockHash }} / root {{ r.parametersRoot }} / script {{ r.signblockScript }}</p></div></ng-container></section>
- </ng-container>
+  <!-- Bitcoin on one side, Liquid on the other, and what moves between them. -->
+  <section class="panel bridge" aria-label="Between Bitcoin and Liquid">
+   <div class="side"><img src="/resources/universe/chains/bitcoin.svg" width="72" height="72" alt=""><strong>Bitcoin</strong></div>
+   <div class="ways">
+    <p class="way"><span>In<b *ngIf="vm.pegPage as p"> {{ p.total | number }}</b></span><svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8h116" /></svg><svg class="tip" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l7 6-7 6" /></svg></p>
+    <p class="way back"><svg class="tip" viewBox="0 0 16 16" aria-hidden="true"><path d="M12 2 5 8l7 6" /></svg><svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8h116" /></svg><span>Out<b *ngIf="vm.pegOutPage as p"> {{ p.pegOuts.total | number }}</b></span></p>
+   </div>
+   <div class="side"><img src="/resources/liquid-bitcoin.png" width="72" height="72" alt=""><strong>Liquid</strong></div>
+  </section>
+
+  <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && 'Not available right now.'" (retry)="refreshNode()"></app-page-state>
+
+  <ng-container *ngIf="vm.kind === 'ready'">
+   <section class="panel progress-panel" *ngIf="vm.projection as c">
+    <ng-container *ngIf="c.status === 'PARTIAL'">
+     <p><strong>{{ c.progress.processedBlocks | number }} of {{ c.progress.expectedBlocks | number }} blocks read.</strong> Counts below are not complete.</p>
+     <progress [value]="c.progress.processedBlocks" [max]="c.progress.expectedBlocks" aria-label="Blocks read"></progress>
+     <button type="button" (click)="advance()" [disabled]="vm.pending.advance || vm.pending.projection">{{ vm.pending.advance ? 'Loading…' : 'Read more' }}</button>
+     <button type="button" *ngIf="vm.pending.advance" (click)="cancel()">Stop</button>
+    </ng-container>
+    <p *ngIf="vm.errors.advance" role="alert">Could not load more right now.</p>
+   </section>
+   <div class="notice" *ngIf="vm.notice"><p role="status">{{ vm.notice }}</p><button type="button" (click)="refreshNode()">Refresh</button></div>
+
+   <div class="facts" *ngIf="vm.summary as s">
+    <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3.500 7.500v9L12 21l8.500-4.500v-9zM3.500 7.500 12 12l8.500-4.500M12 12v9" /></svg><span>Latest block</span><strong>{{ s.blockHeight | number }}</strong></div>
+    <div class="fact wide" *ngIf="s.observedOutputCounts.confidential + s.observedOutputCounts.explicit > 0">
+     <span>Amounts</span>
+     <div class="split" aria-hidden="true"><i class="hidden-part" [style.flex-grow]="s.observedOutputCounts.confidential"></i><i class="public-part" [style.flex-grow]="s.observedOutputCounts.explicit"></i></div>
+     <div class="keys"><span><i class="hidden-part"></i>Hidden <b>{{ s.observedOutputCounts.confidential | number }}</b></span><span><i class="public-part"></i>Public <b>{{ s.observedOutputCounts.explicit | number }}</b></span></div>
+    </div>
+   </div>
+
+   <section class="panel">
+    <h2>Assets</h2>
+    <div class="missing" *ngIf="vm.errors.assets"><p role="status">Not available right now.</p><button type="button" (click)="loadAssets()" [disabled]="vm.pending.assets">Retry</button></div>
+    <p *ngIf="vm.pending.assets && !vm.assetPage" role="status">Loading…</p>
+    <ng-container *ngIf="vm.assetPage as p">
+     <p *ngIf="!vm.assets?.length">None found.</p>
+     <ul class="rows">
+      <li *ngFor="let a of vm.assets">
+       <span class="token" aria-hidden="true">{{ a.ticker.slice(0, 4) }}</span>
+       <span class="who"><strong>{{ a.name }}</strong><span>{{ a.ticker }}</span></span>
+       <span class="much"><strong>{{ a.initialIssuanceAmountAtomic === null ? 'Hidden' : amount(a.initialIssuanceAmountAtomic, a.precision) }}</strong><span>First issued</span></span>
+       <button type="button" (click)="detail(a.assetId)" [disabled]="vm.pending.detail" [attr.aria-label]="'Details of ' + a.name">Details</button>
+       <dl class="raw" *ngIf="vm.assetDetail?.assetId === a.assetId">
+        <div><dt>Asset ID</dt><dd>{{ a.assetId }}</dd></div>
+        <div><dt>Issued in</dt><dd>{{ vm.assetDetail.issuanceTxid }}:{{ vm.assetDetail.issuanceVin }}</dd></div>
+        <div *ngIf="a.initialIssuanceAmountCommitment"><dt>Amount commitment</dt><dd>{{ a.initialIssuanceAmountCommitment }}</dd></div>
+        <div><dt>Entropy</dt><dd>{{ vm.assetDetail.assetEntropy }}</dd></div>
+        <div><dt>In circulation, issuer</dt><dd>Unknown</dd></div>
+        <div><dt>Name from</dt><dd>{{ vm.assetDetail.provenance }}</dd></div>
+       </dl>
+      </li>
+     </ul>
+     <p class="aside" *ngIf="vm.assets?.length">Names are set by the publisher and not checked.</p>
+     <p *ngIf="vm.errors.detail" role="alert">Not available right now.</p>
+     <button type="button" *ngIf="p.nextOffset !== null" (click)="loadAssets(true)" [disabled]="vm.pending.assets">Load more</button>
+    </ng-container>
+   </section>
+
+   <div class="two">
+    <section class="panel">
+     <h2><img src="/resources/liquid-bitcoin.png" width="28" height="28" alt="">Into Liquid</h2>
+     <div class="missing" *ngIf="vm.errors.pegs"><p role="status">Not available right now.</p><button type="button" (click)="loadPegs('pegs')" [disabled]="vm.pending.pegs">Retry</button></div>
+     <p *ngIf="vm.pending.pegs && !vm.pegPage" role="status">Loading…</p>
+     <ng-container *ngIf="vm.pegPage as p">
+      <p *ngIf="!vm.pegs?.length">{{ p.coverage.status === 'PARTIAL' ? 'None so far.' : 'None found.' }}</p>
+      <details class="move" *ngFor="let a of vm.pegs">
+       <summary><strong>{{ amount(a.amountAtomic) }} BTC</strong><span class="ok">Arrived</span></summary>
+       <dl class="raw">
+        <div><dt>Amount</dt><dd>{{ amount(a.amountAtomic) }} BTC ({{ a.amountAtomic }} atomic)</dd></div>
+        <div><dt>From Bitcoin</dt><dd>{{ a.parentTxid }}:{{ a.parentVout }}</dd></div>
+        <div><dt>To Liquid</dt><dd>{{ a.liquidTxid }}:{{ a.liquidVin }}</dd></div>
+        <div><dt>Confirmations</dt><dd>Liquid {{ a.confirmations | number }}, Bitcoin {{ a.parentConfirmations | number }}</dd></div>
+        <div><dt>Proof</dt><dd>{{ a.parentProofSha256 }}</dd></div>
+       </dl>
+      </details>
+      <button type="button" *ngIf="p.nextOffset !== null" (click)="loadPegs('pegs',true)" [disabled]="vm.pending.pegs">Load more</button>
+     </ng-container>
+    </section>
+    <section class="panel">
+     <h2><img src="/resources/universe/chains/bitcoin.svg" width="28" height="28" alt="">Out to Bitcoin</h2>
+     <div class="missing" *ngIf="vm.errors.pegOuts"><p role="status">Not available right now.</p><button type="button" (click)="loadPegs('pegOuts')" [disabled]="vm.pending.pegOuts">Retry</button></div>
+     <p *ngIf="vm.pending.pegOuts && !vm.pegOutPage" role="status">Loading…</p>
+     <ng-container *ngIf="vm.pegOutPage as p">
+      <p *ngIf="!vm.pegOuts?.length">{{ p.coverage.status === 'PARTIAL' ? 'None so far.' : 'None found.' }}</p>
+      <details class="move" *ngFor="let a of vm.pegOuts">
+       <summary><strong>{{ amount(a.amountAtomic) }} BTC</strong><span class="unsure">Requested</span></summary>
+       <dl class="raw">
+        <div><dt>Amount</dt><dd>{{ amount(a.amountAtomic) }} BTC ({{ a.amountAtomic }} atomic)</dd></div>
+        <div><dt>Bitcoin payout</dt><dd>Unknown; no proven parent transaction</dd></div>
+        <div><dt>Request</dt><dd>{{ a.txid }}:{{ a.vout }}</dd></div>
+        <div><dt>Goes to</dt><dd>{{ a.parentAddress ?? a.parentScript }}</dd></div>
+       </dl>
+      </details>
+      <button type="button" *ngIf="p.pegOuts.nextOffset !== null" (click)="loadPegs('pegOuts',true)" [disabled]="vm.pending.pegOuts">Load more</button>
+     </ng-container>
+    </section>
+   </div>
+  </ng-container>
+
+  <details class="panel more">
+   <summary>Details</summary>
+   <label for="elementsNetwork">Network</label>
+   <select id="elementsNetwork" [(ngModel)]="network" (ngModelChange)="refreshNode()"><option value="liquidv1">Liquid mainnet</option><option value="liquidtestnet">Liquid testnet</option><option value="elementsregtest">Local test network</option></select>
+   <ng-container *ngIf="node$ | async as state">
+    <dl class="raw" *ngIf="state.node as node">
+     <div><dt>Node</dt><dd>{{ node.initialBlockDownload ? 'Syncing' : 'In sync' }} at block {{ node.blockHeight | number }}</dd></div>
+     <div><dt>Node block</dt><dd>{{ node.blockHash }}</dd></div>
+     <div><dt>Signing script</dt><dd>{{ node.signblockScript }}</dd></div>
+    </dl>
+   </ng-container>
+   <dl class="raw" *ngIf="vm.summary as s">
+    <div><dt>Bitcoin held</dt><dd>Unknown</dd></div>
+    <div><dt>Signers online, needed</dt><dd>Unknown</dd></div>
+    <div><dt>Block</dt><dd>{{ s.blockHash }}</dd></div>
+    <div><dt>New assets seen</dt><dd>{{ s.observedIssuanceCount | number }}</dd></div>
+   </dl>
+   <dl class="raw" *ngIf="vm.projection as c">
+    <div><dt>Checked</dt><dd>{{ c.source.observedAt | date:'medium' }}</dd></div>
+    <div><dt>Blocks read</dt><dd>{{ c.progress.processedBlocks | number }} of {{ c.progress.expectedBlocks | number }}</dd></div>
+    <div><dt>Liquid block</dt><dd>{{ c.source.elements.height | number }}, {{ c.source.elements.hash }}</dd></div>
+    <div><dt>Bitcoin block</dt><dd>{{ c.source.parent.height | number }}, {{ c.source.parent.hash }}</dd></div>
+    <div><dt>First blocks</dt><dd>{{ c.source.profile.elementsGenesis }}, {{ c.source.profile.parentGenesis }}</dd></div>
+    <div><dt>Versions</dt><dd>{{ c.source.profile.elementsVersion }} ({{ c.source.profile.elementsSourceRevision }}), {{ c.source.profile.parentVersion }} ({{ c.source.profile.parentSourceRevision }})</dd></div>
+    <div><dt>Source profile</dt><dd>{{ c.source.profileSha256 }}</dd></div>
+   </dl>
+   <p *ngIf="vm.errors.federation && vm.kind === 'ready'" role="status">Signing group: not available right now.</p>
+   <dl class="raw" *ngIf="vm.federation as f">
+    <div><dt>Signing period</dt><dd>{{ f.epochNumber | number }}, blocks {{ f.startHeight | number }} to {{ f.endHeight | number }}</dd></div>
+    <div><dt>Rules</dt><dd>{{ f.parametersRoot }}</dd></div>
+    <div><dt>Block script</dt><dd>{{ f.signblockscript }}</dd></div>
+    <div><dt>Bitcoin script</dt><dd>{{ f.fedpegScript }}, {{ f.fedpegProgram }}</dd></div>
+    <div *ngFor="let r of f.observedFullParameterRecords"><dt>Rules at block {{ r.height | number }}</dt><dd>{{ r.parametersRoot }}, {{ r.signblockScript }}, block {{ r.blockHash }}</dd></div>
+    <div *ngIf="f.observedFullParameterRecordsTotal > f.observedFullParameterRecords.length"><dt>Rule changes shown</dt><dd>{{ f.observedFullParameterRecords.length }} of {{ f.observedFullParameterRecordsTotal | number }}</dd></div>
+   </dl>
+   <dl class="raw" *ngIf="vm.assetPage as p"><div><dt>Asset list</dt><dd>{{ p.publication.revision }}, {{ p.publication.scope }}, {{ p.publication.sha256 }}</dd></div></dl>
+   <button type="button" (click)="refreshNode()">Refresh</button>
+  </details>
  </ng-container>
 </div>
