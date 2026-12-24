@@ -1,5 +1,6 @@
 import axios, { AxiosInstance } from 'axios';
 import http from 'http';
+import logger from '../../logger';
 
 /** Summaries of different addresses the index works on at the same time. */
 export const SUMMARY_READS_AT_ONCE = 4;
@@ -9,15 +10,21 @@ export const SUMMARY_READS_AT_ONCE = 4;
  * takes one second. With two, most of them would wait past their deadline.
  */
 export const HISTORY_READS_AT_ONCE = 8;
-/** An abandoned page gives up its place after this long, so slow addresses cannot hold them all. */
-export const HISTORY_READ_MAX_MS = 30_000;
-/** An abandoned summary may still run this long, so that the next reader gets it. */
-export const SUMMARY_READ_MAX_MS = 120_000;
+/** A history page gives up its place after this long, so slow addresses cannot hold them all. */
+export const HISTORY_READ_TURN_MS = 30_000;
+/** The same for a summary. */
+export const SUMMARY_READ_TURN_MS = 120_000;
+/** Reads past their turn that may stay open beside the others. More than these keep their places. */
+export const OVERDUE_READS = 4;
+/** The index can work for hours on a very large address. Only after this is a read given up for good. */
+export const INDEX_READ_MAX_MS = 6 * 3_600_000;
 
 interface Flight {
   /** Order of its start, null while it waits for its turn. */
   started: number | null;
   readers: number;
+  /** Past its turn: still open, but no longer counted among the running. */
+  overdue: boolean;
   readonly promise: Promise<string>;
   readonly start: () => void;
 }
@@ -33,15 +40,24 @@ interface Flight {
  * Here a reader may give up, but the request goes on, and the next reader joins
  * it. Requests that nobody waits for any more are dropped if they have not
  * started.
+ *
+ * A request that takes too long gives its place to the next address, but it is
+ * not closed: the index would go on with it unseen, and the next reader would
+ * start the same work a second time. So the open requests are the work this
+ * process has caused, and there are never more than `atOnce + overdueAtOnce`.
  */
 export class AddressSummaryReads {
   private readonly flights = new Map<string, Flight>();
   private readonly queue: Flight[] = [];
   private running = 0;
+  private overdue = 0;
   private order = 0;
+  /** Requests past their turn that found no room beside the others yet. */
+  private readonly late: (() => void)[] = [];
 
   constructor(private readonly fetch: (path: string, signal: AbortSignal) => Promise<string>,
-    private readonly atOnce = SUMMARY_READS_AT_ONCE, private readonly maxMs = SUMMARY_READ_MAX_MS) {}
+    private readonly atOnce = SUMMARY_READS_AT_ONCE, private readonly turnMs = SUMMARY_READ_TURN_MS,
+    private readonly kind = 'summary', private readonly overdueAtOnce = OVERDUE_READS, private readonly maxMs = INDEX_READ_MAX_MS) {}
 
   /** A point in time: a later read given this mark never gets an answer asked for before it. */
   mark(): number { return ++this.order; }
@@ -83,17 +99,33 @@ export class AddressSummaryReads {
     let settle!: (answer: Promise<string>) => void;
     const promise = new Promise<string>(resolve => { settle = resolve; });
     promise.catch(() => undefined);
-    const flight: Flight = { started: null, readers: 0, promise, start: () => {
+    const flight: Flight = { started: null, readers: 0, overdue: false, promise, start: () => {
       flight.started = ++this.order;
       this.running++;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), this.maxMs);
-      timer.unref?.();
-      const done = (): void => {
-        clearTimeout(timer);
+      const startedAt = Date.now(), controller = new AbortController();
+      const makeRoom = (): void => {
+        if (this.overdue >= this.overdueAtOnce) { this.late.push(makeRoom); return; }
+        flight.overdue = true;
+        this.overdue++;
         this.running--;
-        this.flights.delete(path);
+        this.report('overdue', startedAt, flight);
         this.queue.shift()?.start();
+      };
+      const turn = setTimeout(makeRoom, this.turnMs), end = setTimeout(() => controller.abort(), this.maxMs);
+      turn.unref?.(); end.unref?.();
+      const done = (): void => {
+        clearTimeout(turn); clearTimeout(end);
+        this.flights.delete(path);
+        const waiting = this.late.indexOf(makeRoom);
+        if (waiting >= 0) { this.late.splice(waiting, 1); }
+        if (flight.overdue) {
+          this.overdue--;
+          this.report('ended', startedAt, flight);
+          this.late.shift()?.();
+        } else {
+          this.running--;
+          this.queue.shift()?.start();
+        }
       };
       const answer = Promise.resolve().then(() => this.fetch(path, controller.signal));
       answer.then(done, done);
@@ -102,6 +134,12 @@ export class AddressSummaryReads {
     this.flights.set(path, flight);
     if (this.running < this.atOnce) { flight.start(); } else { this.queue.push(flight); }
     return flight;
+  }
+
+  /** Long work at the index and how much of it is open. Never names the address. */
+  private report(event: 'overdue' | 'ended', startedAt: number, flight: Flight): void {
+    logger.warn('[index-read] ' + JSON.stringify({ kind: this.kind, event, elapsedMs: Date.now() - startedAt,
+      readers: flight.readers, running: this.running, overdue: this.overdue, waiting: this.queue.length }));
   }
 }
 
@@ -126,9 +164,9 @@ const byOrigin = new Map<string, NativeIndex>();
 export function nativeIndex(origin: string): NativeIndex {
   let index = byOrigin.get(origin);
   if (!index) {
-    const connection = nativeIndexConnection(), httpAgent = nativeIndexSockets(SUMMARY_READS_AT_ONCE);
+    const connection = nativeIndexConnection(), httpAgent = nativeIndexSockets(SUMMARY_READS_AT_ONCE + OVERDUE_READS);
     const summaries = new AddressSummaryReads(/** @asyncUnsafe */ async (path, signal) =>
-      (await connection.get<string>(origin + path, { signal, httpAgent, timeout: SUMMARY_READ_MAX_MS })).data);
+      (await connection.get<string>(origin + path, { signal, httpAgent, timeout: INDEX_READ_MAX_MS })).data);
     index = { connection, summaries };
     byOrigin.set(origin, index);
   }

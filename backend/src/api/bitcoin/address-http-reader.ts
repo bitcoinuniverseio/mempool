@@ -1,5 +1,5 @@
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
-import { AddressSummaryReads, HISTORY_READS_AT_ONCE, HISTORY_READ_MAX_MS, NativeIndex, nativeIndex, nativeIndexSockets } from './address-summary-reads';
+import { AddressSummaryReads, HISTORY_READS_AT_ONCE, HISTORY_READ_TURN_MS, INDEX_READ_MAX_MS, NativeIndex, OVERDUE_READS, nativeIndex, nativeIndexSockets } from './address-summary-reads';
 import { SharedAddressSource } from './shared-address-source';
 import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
@@ -34,13 +34,13 @@ export class AddressHttpReader {
   // Separate connections, so that a slow address holds up neither the source
   // check nor the history of another one.
   private readonly checkpointAgent = nativeIndexSockets(1);
-  private readonly historyAgent = nativeIndexSockets(HISTORY_READS_AT_ONCE);
+  private readonly historyAgent = nativeIndexSockets(HISTORY_READS_AT_ONCE + OVERDUE_READS);
   private readonly summaries: NativeIndex['summaries'];
   // The index finishes a history page after its reader has gone, as it does a
   // summary, so pages are shared too, with places of their own.
   private readonly histories = new AddressSummaryReads(/** @asyncUnsafe */ async (path, signal) =>
-    (await this.connection.get<string>(this.origin + path, { signal, httpAgent: this.historyAgent, timeout: HISTORY_READ_MAX_MS })).data,
-  HISTORY_READS_AT_ONCE, HISTORY_READ_MAX_MS);
+    (await this.connection.get<string>(this.origin + path, { signal, httpAgent: this.historyAgent, timeout: INDEX_READ_MAX_MS })).data,
+  HISTORY_READS_AT_ONCE, HISTORY_READ_TURN_MS, 'history');
 
   // Every read checks the chain before and after itself, two heights each time.
   // Reads at the same time share those checks; see SharedAddressSource.

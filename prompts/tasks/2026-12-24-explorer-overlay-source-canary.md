@@ -206,6 +206,15 @@ Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in 
 - Reorg: the check before a read may be at most 1 s old. The check after it always starts after the read has ended. A block replaced at the same height during the read fails every reader (tested).
 - Isolation (tested): a reader who leaves does not end the check of the others, one failure is not passed to later readers, and abandoned slow histories leave room for other addresses.
 - **Own fault, found by the replay:** `f24e34ed5` allowed two history reads at a time and let an abandoned one hold its place for 120 s. With 1 s per page, 15 of 152 views were answered. Now eight at a time, 30 s. It was never released.
+- **Retries beyond 120 s (found by Codex):** #256 closed its request after 120 s while Electrs went on, and the next reader started the same work again. `2651e5bae` made that 30 s for history pages. Replay, time scaled 1:100, one address that needs ten minutes of index work and is tried every 20 s:
+
+| Version | Jobs started at the index | Open at once |
+|---|---|---|
+| Live, every attempt its own request | 30 | 30 |
+| #256, closes after 120 s | 5 | 5 |
+| Now | 1 | 1 |
+
+  A long read now gives its place to other addresses but stays open, and later readers join it. At most 8 summaries and 12 history pages can be open per backend. The log line `[index-read]` states kind, duration and number of open reads, never the address, so this client's share of the index work can be attributed. Not tested against a real Electrs. Every history row still costs a slow lookup there; that is in Electrs, not in this client.
 - The disk load comes from the summaries of a few very large addresses (indexers owner, 75 s from about 03:40). Sharing those is the original part of #256.
 
 ### Why the 10% limit depends on #256 on universe-indexers-2
@@ -222,6 +231,7 @@ Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in 
 - **The old reads do not finish by themselves.** Indexers owner: 180/s from 04:36 to 04:41 left 30 reading threads and 56.3% on the host. At 04:46, 28 of 31 were still from before 04:07. Proposed: one planned Electrs restart, about 5 minutes without answers. The owner agreed to wait and do it with the backend release that contains #256, at a time settled with Codex, or earlier only if answers get slow.
 - What an Electrs outage does to the live backend: address summary and history answer 502 `upstream-unavailable`, never an empty address. Fees, tip, blocks, mempool and the backend's own UTXO route do not read Electrs. Isolated test of the live address reader: cut off during 20 reads, all failed cleanly, no fatal error, the first 10 reads after the return succeeded. The whole backend was not tested.
 - Suggested time: with the backend release that contains #256. A restart alone does not open the gate, because universe-indexers-1 is above the limit too (58.45% at 04:45). Correction: a leftover read-only TAP query of the indexers owner ran there from 04:22:55 to 04:48:38, about 3 MB/s, so readings in that time are higher than normal.
+- **Second crawler limit (Codex), live since 04:20:19:** the same crawler, 2 per minute per group for transaction, block transaction and outspend reads and for overlay inventory, transactions, inscriptions and blocks. The address limit of 04:07 is unchanged. So the 15 minutes from 04:10 to 04:25 above contain two states. From 04:10 to 04:20, with the address limit alone, there were 22 failed address reads in ten minutes, against 152 in the 15 minutes before any limit. Codex, public log, matched six-minute windows around 04:20:19: hang-ups of the crawler 123 to 2.
 - This does not explain universe-indexers-1 (54.01% at 03:57).
 
 ## Failures
