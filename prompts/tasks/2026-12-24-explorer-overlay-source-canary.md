@@ -641,3 +641,15 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - **Done there:** memory limit from 4 to 8 GB and the database read into memory once. The fix in the code (index-atomicals `e8aa895`) is not running yet.
 - **State:** status in 3.7 ms. Not ready, no checkpoint: 0 of 708 proven, 139 stale, 569 pending. The Explorer says `authority-not-ready`.
 - **Open:** the scan failed again at 18:19:52 with a timeout on `transaction_by_atomical_id`.
+
+## NFTs and Realms: content compared, 18:39 UTC
+
+- **By Indexers:** 740 Atomicals of 229,531 compared with ElectrumX, no difference, none unreadable. Same height and hash on both sides at the start (981459) and the end (981460, `0000000000000000000197a02f10c8dc6d91f29584a91c5269fd8e49200c710c`). All candidates of blocks 969045 to 969056 included.
+- **Checked here:** our chain has the same hash at 981460. Block 969052, read to the end (3,673 of 3,673), says `partial` for these protocols and no longer claims proven absence.
+- **Still open:** the activity feed (no approved access), and the content of ARC-20. Its scan is stuck at the token "btc" on slow disk reads; next try 19:19:52.
+
+## #261 with the fixes of design, 18:42 UTC
+
+- Page checks 2 and 3 of run 51610577438 passed. Check 1 failed only on the home page.
+- Taken from design: #263 (`c0e49e2d0`) and #262 (`41cb06c7d`), both read in full. The 120-second freeze could not be reproduced and counts as open.
+- **At the merge:** those commits carry a marker that skips CI. The merge text for develop is written by hand without it.
