@@ -1062,10 +1062,15 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
     return this.api.getChainStatus$(this.chain).pipe(
       timeout(5000),
       map((status) => {
-        const node = readHealth(status)?.node;
-        const current = node && observationCurrent(node) && node.reachability === 'reachable' && node.synced === true;
-        if (!node?.heightAtomic || current) { return plain; }
-        const height = Number(node.heightAtomic).toLocaleString();
+        const health = readHealth(status);
+        const node = health?.node;
+        // The index answers these pages, and it can stop while the node keeps up.
+        const index = health?.confirmed;
+        const stops = index?.heightAtomic ?? node?.heightAtomic;
+        const current = !!node && observationCurrent(node) && node.reachability === 'reachable' && node.synced === true
+          && !!index && observationCurrent(index) && !Number(index.lagBlocksAtomic ?? 0);
+        if (!stops || current) { return plain; }
+        const height = Number(stops).toLocaleString();
         return $localize`:@@universe.chain.error-behind:Our ${this.chainName}:CHAIN: data stops at block ${height}:HEIGHT:. This may be newer.`;
       }),
       catchError(() => of(plain))
