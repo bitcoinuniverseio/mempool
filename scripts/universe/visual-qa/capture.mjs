@@ -27,6 +27,9 @@
  *   node capture.mjs --routes=home,tx     a subset while iterating
  *   node capture.mjs --states=populated   skip the failure states
  *   node capture.mjs --out=<dir>          where to write
+ *
+ * An unknown flag, or a selection that matches nothing, stops the run before a
+ * browser opens. See capture-args.mjs.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -40,6 +43,7 @@ import { assetFixtures, assetSampleIds, savedStorageSeed } from './asset-fixture
 import { contrastProbe } from './contrast-probe.mjs';
 import { progressProbe } from './progress-probe.mjs';
 import { FixtureRouter } from './fixture-router.mjs';
+import { assertCaptureArgs, assertNotEmpty } from './capture-args.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -648,10 +652,19 @@ function bundleIdentity(html) {
 
 async function run() {
   let bundleAtStart = '';
+  // Only when this file is the program: importers have flags of their own.
+  assertCaptureArgs(process.argv.slice(2), {
+    routes: ROUTES.map((route) => route.id),
+    viewports: VIEWPORTS.map((viewport) => viewport.id),
+    themes: THEMES,
+    states: STATES,
+  });
   const routes = shard(pick(ROUTES, 'routes'));
   const viewports = pick(VIEWPORTS, 'viewports');
   const themes = pick(THEMES.map((id) => ({ id })), 'themes').map((t) => t.id);
   const states = pick(STATES.map((id) => ({ id })), 'states').map((s) => s.id);
+  assertNotEmpty({ routes, viewports, themes, states });
+  console.log(`capturing ${routes.length} of ${ROUTES.length} routes: ${routes.map((route) => route.id).join(',')}`);
 
   // Confirm the base URL is actually serving this application before measuring
   // anything. A run against a blank page, a stale build, or something else that

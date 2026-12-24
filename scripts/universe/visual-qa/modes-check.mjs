@@ -44,14 +44,10 @@ import playwright from 'playwright';
 
 import { addressFixtures, detailFixtures, fixtures, sampleIds } from './fixtures.mjs';
 import { chainFixtures } from './chain-fixtures.mjs';
+import { readArgs } from './qa-args.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => {
-    const [k, v] = a.replace(/^--/, '').split('=');
-    return [k, v ?? true];
-  }),
-);
+const args = readArgs(import.meta.url, ['base', 'out']);
 
 const BASE = args.base || 'http://127.0.0.1:8171';
 const OUT = resolve(args.out || join(HERE, 'artifacts-modes'));
