@@ -1,73 +1,78 @@
-<div class="container-xl product-page">
+<div class="container-xl product-page pay">
   <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <span>Tools</span>
-    </nav>
     <h1>Payment links</h1>
-    <p class="summary">
-      Read a payment link or payment name.
-    </p>
+    <p class="summary">See who a link pays, and how much, before you pay.</p>
   </header>
 
-  <!-- BIP21 Section -->
-  <section class="panel">
-    <h2>Read a payment link</h2>
-    <div class="form-group">
-      <label for="bip21Input">Payment link (bitcoin:)</label>
-      <input id="bip21Input" type="text" [(ngModel)]="bip21Uri" (ngModelChange)="clearBip21()" />
-    </div>
-    <button type="button" class="btn-primary" (click)="parseBip21()">Read</button>
-    <p *ngIf="bip21Error" class="alert alert-danger" role="alert">{{ bip21Error }}</p>
+  <form class="reader" (ngSubmit)="read()" novalidate>
+    <span class="field">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+        <path *ngIf="!isName" d="M10 13.500a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10.500a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 19.200l1.300-1.300" />
+        <path *ngIf="isName" d="M12 12.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.500 20a7.500 7.500 0 0 1 15 0" />
+      </svg>
+      <input id="paymentInput" aria-label="Payment link or name" name="payment" type="text" placeholder="bitcoin:… or name@site" autocomplete="off" autocapitalize="off"
+        spellcheck="false" [ngModel]="entry" (ngModelChange)="edit($event)"
+        [attr.aria-invalid]="!!(bip21Error || bip353Error)" [attr.aria-describedby]="bip21Error || bip353Error ? 'paymentError' : null">
+      <button type="submit" class="go" [disabled]="resolving || !entry.trim()">{{ resolving ? 'Checking…' : 'Check' }}</button>
+    </span>
+    <button *ngIf="canTryExample && !entry" type="button" class="example" (click)="tryExample()">Try an example</button>
+  </form>
 
-    <div *ngIf="parsedBip21$ | async as p" style="margin-top: 1rem;">
-      <table class="data-table">
-        <tbody>
-          <tr>
-            <td><strong>Address</strong></td>
-            <td class="mono">{{ p.address }}</td>
-          </tr>
-          <tr *ngIf="p.amountSats !== undefined">
-            <td><strong>Amount</strong></td>
-            <td>{{ p.amountBtc }} BTC ({{ p.amountSats }} sats)</td>
-          </tr>
-          <tr *ngIf="p.label">
-            <td><strong>Label</strong></td>
-            <td>{{ p.label }}</td>
-          </tr>
-          <tr *ngIf="p.lightning">
-            <td><strong>Lightning</strong></td>
-            <td class="mono">{{ p.lightning.slice(0, 32) }}...</td>
-          </tr>
-          <tr *ngIf="p.pj">
-            <td><strong>Payjoin</strong></td>
-            <td class="mono">{{ p.pj }}</td>
-          </tr>
-          <tr *ngIf="p.silentPayment">
-            <td><strong>Silent payment</strong></td>
-            <td class="mono">{{ p.silentPayment }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <p *ngIf="bip21Error || bip353Error as message" id="paymentError" class="problem" role="alert">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 8v5m0 3.200v.1M12 3 2.500 20h19L12 3Z" /></svg>
+    {{ message }}
+  </p>
 
-  <!-- BIP353 Section -->
-  <section class="panel">
-    <h2>Look up a payment name</h2>
-    <div class="form-group">
-      <label for="bip353Input">Name (user@domain)</label>
-      <input id="bip353Input" type="text" [(ngModel)]="bip353Name" (ngModelChange)="clearBip353()" />
-    </div>
-    <button type="button" class="btn-primary" (click)="resolveBip353()" [disabled]="resolving">{{ resolving ? 'Loading…' : 'Look up' }}</button>
-    <p *ngIf="bip353Error" class="alert alert-danger" role="alert">{{ bip353Error }}</p>
+  <div aria-live="polite">
+    <article *ngIf="parsedBip21$ | async as p" class="ticket">
+      <header class="ticket-head">
+        <img src="/resources/universe/chains/bitcoin.svg" width="52" height="52" alt="Bitcoin">
+        <p class="amount" *ngIf="p.amountBtc !== undefined; else anyAmount">
+          <strong>{{ p.amountBtc }}</strong> BTC
+          <span class="sats">{{ p.amountSats | number }} sats</span>
+        </p>
+        <ng-template #anyAmount><p class="amount"><strong>Any amount</strong></p></ng-template>
+        <span class="sample" *ngIf="isExample">Example</span>
+      </header>
+      <p class="note" *ngIf="p.label || p.message">{{ p.label }}<ng-container *ngIf="p.label && p.message">: </ng-container>{{ p.message }}</p>
+      <div class="to">
+        <span class="to-label">To</span>
+        <a class="address" [routerLink]="['/address' | relativeUrl, p.address]">{{ p.address }}</a>
+      </div>
+      <ul class="ways" aria-label="Ways to pay">
+        <li>Bitcoin</li>
+        <li *ngIf="p.lightning">Lightning</li>
+        <li *ngIf="p.pj">Payjoin</li>
+        <li *ngIf="p.silentPayment">Silent payment</li>
+      </ul>
+      <details *ngIf="p.lightning || p.pj || p.silentPayment">
+        <summary>Codes</summary>
+        <dl>
+          <ng-container *ngIf="p.lightning"><dt>Lightning</dt><dd>{{ p.lightning }}</dd></ng-container>
+          <ng-container *ngIf="p.pj"><dt>Payjoin</dt><dd>{{ p.pj }}</dd></ng-container>
+          <ng-container *ngIf="p.silentPayment"><dt>Silent payment</dt><dd>{{ p.silentPayment }}</dd></ng-container>
+        </dl>
+      </details>
+    </article>
 
-    <div *ngIf="bip353$ | async as b" style="margin-top: 1rem;">
-      <p *ngIf="b.resolvedAddress"><strong>Address:</strong>&nbsp;<span class="mono text-break">{{ b.resolvedAddress }}</span></p>
-      <p><strong>Pay with:</strong> {{ b.paymentMethods.join(', ') }}</p>
-      <p><strong>DNS record:</strong>&nbsp;<span class="mono text-break">{{ b.txtRecord }}</span></p>
-      <p *ngIf="b.dnssecValid"><span class="badge badge-success">Verified</span> Signed record checked in your browser.</p>
-    </div>
-  </section>
+    <article *ngIf="bip353$ | async as b" class="ticket">
+      <header class="ticket-head">
+        <img src="/resources/universe/chains/bitcoin.svg" width="52" height="52" alt="Bitcoin">
+        <p class="amount"><strong class="name">{{ b.humanName }}</strong></p>
+        <span class="verified" *ngIf="b.dnssecValid">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>
+          Verified
+        </span>
+      </header>
+      <div class="to" *ngIf="b.resolvedAddress">
+        <span class="to-label">To</span>
+        <span class="address">{{ b.resolvedAddress }}</span>
+      </div>
+      <ul class="ways" aria-label="Ways to pay"><li *ngFor="let method of b.paymentMethods">{{ method }}</li></ul>
+      <details>
+        <summary>Signed record</summary>
+        <p class="record">{{ b.txtRecord }}</p>
+      </details>
+    </article>
+  </div>
 </div>

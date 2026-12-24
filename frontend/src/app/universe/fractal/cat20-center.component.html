@@ -1,6 +1,6 @@
 <div class="container-xl product-page">
   <header class="page-head">
-    <nav class="crumbs">
+    <nav class="crumbs" aria-label="Breadcrumb">
       <a [routerLink]="['/' | relativeUrl]">Home</a>
       <span class="divider">/</span>
       <a [routerLink]="['/fractal' | relativeUrl]">Fractal Bitcoin</a>
@@ -13,7 +13,7 @@
     </p>
   </header>
 
-  <nav class="nav-tabs">
+  <nav class="nav-tabs" aria-label="Section">
     <a [routerLink]="['/fractal' | relativeUrl]">Overview</a>
     <a [routerLink]="['/fractal/cat20' | relativeUrl]" class="active">CAT-20</a>
   </nav>
@@ -25,6 +25,7 @@
 
     <div *ngIf="vm.kind === 'error'" class="panel">
       <p role="status">Not available right now.</p>
+      <button type="button" class="btn btn-primary read-action" (click)="restart()">Try again</button>
     </div>
 
     <!-- Detail View -->
@@ -123,6 +124,6 @@
     </section>
     <p role="alert" *ngIf="vm.pageFailure">Not available right now.</p>
     <button type="button" class="btn btn-secondary read-action" *ngIf="vm.page?.nextCursor || vm.holderFailure || vm.pageFailure" (click)="more()" [disabled]="vm.pending || vm.restartRequired">{{ vm.pending ? 'Loading…' : vm.pageFailure || vm.holderFailure ? 'Try again' : 'Load more' }}</button>
-    <button type="button" class="btn btn-secondary read-action" (click)="restart()" [disabled]="vm.kind === 'loading' || vm.pending">Refresh</button>
+    <button type="button" class="btn btn-secondary read-action" *ngIf="vm.kind !== 'error'" (click)="restart()" [disabled]="vm.kind === 'loading' || vm.pending">Refresh</button>
   </ng-container>
 </div>
