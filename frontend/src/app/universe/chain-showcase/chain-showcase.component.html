@@ -27,7 +27,7 @@
       <ng-content></ng-content>
     </div>
 
-    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="list" [attr.aria-label]="look.name + ' protocols and collections'">
+    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="group" [attr.aria-label]="look.name + ' protocols and collections'">
       <div class="ring ring-outer" aria-hidden="true"></div>
       <div class="ring ring-inner" aria-hidden="true"></div>
       <div class="core chain-core" aria-hidden="true">
@@ -35,7 +35,7 @@
       </div>
 
       <div class="spin spin-inner" [style.--n]="orbit.inner.length">
-        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo" role="listitem"
+        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo"
           [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
           <span class="sat-body">
             <img *ngIf="item.image" [src]="item.image" alt="" width="44" height="44" decoding="async">
@@ -46,13 +46,13 @@
 
       <div class="spin spin-outer" [style.--n]="orbit.outer.length || 1">
         <ng-container *ngFor="let item of orbit.outer; let i = index; trackBy: trackKey">
-          <a *ngIf="item.link" class="sat sat-art" role="listitem" [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
+          <a *ngIf="item.link" class="sat sat-art" [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
             <span class="sat-body">
               <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>
               <span class="sat-label">{{ item.label }}</span>
             </span>
           </a>
-          <a *ngIf="!item.link" class="sat sat-art" role="listitem" [style.--i]="i" [href]="item.href" target="_blank" rel="noopener noreferrer"
+          <a *ngIf="!item.link" class="sat sat-art" [style.--i]="i" [href]="item.href" target="_blank" rel="noopener noreferrer"
             [attr.aria-label]="item.label + ' (opens in a new tab)'">
             <span class="sat-body">
               <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>

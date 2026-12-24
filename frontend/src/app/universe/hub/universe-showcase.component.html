@@ -24,7 +24,7 @@
       </ul>
     </div>
 
-    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="list" aria-label="Protocols and collections">
+    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="group" aria-label="Protocols and collections">
       <div class="ring ring-outer" aria-hidden="true"></div>
       <div class="ring ring-inner" aria-hidden="true"></div>
       <div class="core" aria-hidden="true">
@@ -32,7 +32,7 @@
       </div>
 
       <div class="spin spin-inner" [style.--n]="orbit.inner.length">
-        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo" role="listitem"
+        <a *ngFor="let item of orbit.inner; let i = index; trackBy: trackKey" class="sat sat-logo"
           [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label" [class.tile-light]="item.tile === 'light'">
           <span class="sat-body">
             <img *ngIf="item.image" [src]="item.image" alt="" width="44" height="44" decoding="async">
@@ -42,7 +42,7 @@
       </div>
 
       <div class="spin spin-outer" [style.--n]="orbit.outer.length || 1">
-        <a *ngFor="let item of orbit.outer; let i = index; trackBy: trackKey" class="sat sat-art" role="listitem"
+        <a *ngFor="let item of orbit.outer; let i = index; trackBy: trackKey" class="sat sat-art"
           [style.--i]="i" [routerLink]="item.link" [attr.aria-label]="item.label">
           <span class="sat-body">
             <app-hub-art [src]="item.image" [name]="item.label" [eager]="true" size="small"></app-hub-art>
