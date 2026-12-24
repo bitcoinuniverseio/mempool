@@ -8,6 +8,7 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { ArkVpackOverviewComponent } from './ark-vpack-overview.component';
 import { ArkVpackApiService } from './ark-vpack.service';
+import { loadFailureMessage } from '@app/shared/load-state';
 
 describe('Ark V-PACK implementation response contract', () => {
   beforeAll(() => {
@@ -45,7 +46,7 @@ describe('Ark V-PACK implementation response contract', () => {
     'rejects malformed implementation data instead of presenting a healthy overview: $supported', ({ supported }) => {
       const view = render(supported);
       expect(view.componentInstance.overview).toBeNull();
-      expect(view.nativeElement.querySelector('[role="alert"]').textContent).toContain('malformed');
+      expect(view.nativeElement.querySelector('[role="alert"]').textContent).toContain(loadFailureMessage('malformed'));
       expect(view.nativeElement.textContent).not.toContain('0 Active ASPs');
     });
 });

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, Input, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, Output } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 
 /** After this long, a page that only says "Loading" looks broken. */
@@ -6,8 +6,9 @@ export const SLOW_AFTER_MS = 8000;
 
 /**
  * What a page shows until its data is there: loading, a word when it takes
- * long, and a way to try again when it fails. Trying again reloads the page,
- * which is safe here because nothing on it has been filled in yet.
+ * long, and a way to try again when it fails. A page with its own way to ask
+ * again listens to `retry`; otherwise the page is reloaded, which is safe
+ * because nothing on it has been filled in yet.
  */
 @Component({
   selector: 'app-page-state',
@@ -21,7 +22,7 @@ export const SLOW_AFTER_MS = 8000;
     </div>
     <div *ngIf="error && !loading" class="state">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34a9 9 0 0 1 1 -18a12 12 0 0 1 22 4a7.500 7.500 0 0 1 -2 14M24 26v8M24 40v.1" /></svg>
-      <p role="status">{{ error }}</p>
+      <p role="alert">{{ error }}</p>
       <button type="button" class="btn btn-primary" (click)="again()">Retry</button>
     </div>
   `,
@@ -35,6 +36,7 @@ export const SLOW_AFTER_MS = 8000;
 })
 export class PageStateComponent implements OnDestroy {
   @Input() error: string | null | undefined | false = null;
+  @Output() readonly retry = new EventEmitter<void>();
   slow = false;
   private busy = false;
   private timer?: ReturnType<typeof setTimeout>;
@@ -56,6 +58,8 @@ export class PageStateComponent implements OnDestroy {
   }
   get loading(): boolean { return this.busy; }
 
-  again(): void { this.document.location.reload(); }
+  again(): void {
+    if (this.retry.observed) { this.retry.emit(); } else { this.document.location.reload(); }
+  }
   ngOnDestroy(): void { clearTimeout(this.timer); }
 }
