@@ -181,7 +181,7 @@ Where the lookups come from: scans of whole blocks. One starts for each opened b
 
 - 20 s on universe-indexers-2 from 03:29:13: 13,386 lookups for 4,518 transactions, while four different blocks were asked for. Of 60 sampled transactions most were in old blocks (around 944,900, 885,290 and 877,237), which Ord holds. A few were in blocks Ord has not reached.
 - **Correction:** the first sample, 15 s from 03:22:03, was read as scans of new blocks only. The larger part is many old blocks scanned side by side, each to its end after the reader has left.
-- **Fix:** backend-apis #303, merged as `434ec551212cae73ec4620fee70aaf8090cb9bf2`. One scan at a time, stopped when nobody has asked for the block for two minutes, at most 8 lookups open per source, and no lookups at sources that cannot answer for the block. It needs its own release after #301 and #302.
+- **Fix:** backend-apis #303, merged as `434ec551212cae73ec4620fee70aaf8090cb9bf2`, main CI 51503346256 green, not packaged or live. One scan at a time, stopped when nobody has asked for the block for two minutes, at most 8 lookups open per source, and no lookups at sources that cannot answer for the block. It needs its own release after #301 and #302.
 - The live release has no setting that turns the scans off.
 - `POST /outputs` and `POST /inscriptions` pass through the Ord proxy since 03:26:48. Before, it answered 501, so block and address inventories got no Ord data. Not yet confirmed with a real batch.
 - Tunnel sshd: 1,295 open files at 03:30:04, limit 4,000.
