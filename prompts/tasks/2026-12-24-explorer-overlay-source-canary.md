@@ -208,6 +208,14 @@ Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in 
 - **Own fault, found by the replay:** `f24e34ed5` allowed two history reads at a time and let an abandoned one hold its place for 120 s. With 1 s per page, 15 of 152 views were answered. Now eight at a time, 30 s. It was never released.
 - The disk load comes from the summaries of a few very large addresses (indexers owner, 75 s from about 03:40). Sharing those is the original part of #256.
 
+### Why the 10% limit depends on #256 on universe-indexers-2
+
+- 03:59:25, full I/O pressure avg300 per service: Electrs 90.05%, the next one (DMT) 6.20%, host 67.26%. Indexers owner: the disk itself had room, the jobs wait in the Electrs read cap (90/s). A trial with 180/s runs until about 04:14.
+- Explorer backend log, 02:06 to 03:59: 815 summary reads failed at the first Electrs answer. In 802 the caller hung up, after 5.3 s at the median. 13 reached our 15 s limit. Since 02:50 there are 124 to 189 failed address reads per ten minutes.
+- Electrs works on after a caller has gone, so repeated reads of a large address add jobs. #256 shares them; it is not live.
+- The caller is not known. The requests reach the gateway through an SSH tunnel, and neither gateway nor backend logs who asks.
+- This does not explain universe-indexers-1 (54.01% at 03:57).
+
 ## Failures
 
 - 02:06 to 02:10: public overlay routes timed out again, about 8 minutes after a restart. They recovered without another one.
