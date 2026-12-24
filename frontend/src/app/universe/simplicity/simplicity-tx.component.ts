@@ -10,7 +10,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   selector: 'app-simplicity-tx', standalone: true,
   imports: [CommonModule, RouterModule, RelativeUrlPipe], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<section class="container-xl py-4">
-    <a [routerLink]="'/liquid/simplicity' | relativeUrl">&larr; Simplicity</a>
+    <a class="text-decoration-underline" [routerLink]="'/liquid/simplicity' | relativeUrl">&larr; Simplicity</a>
     <h1 class="mt-3">Simplicity runs</h1>
     <p class="text-muted">Programs this transaction ran.</p>
     <p *ngIf="loading" role="status">Loading…</p>
@@ -21,7 +21,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <article *ngFor="let execution of transaction.executions" class="card p-3 mb-3">
         <h2 class="h5">Input {{ execution.input_index ?? 'unknown' }} · {{ execution.execution_id }}</h2>
         <p>{{ execution.success ? 'Succeeded' : 'Failed' }}</p>
-        <a [routerLink]="['/liquid/simplicity/program' | relativeUrl, execution.program_id]">{{ execution.program_id }}</a>
+        <a class="text-decoration-underline text-break" [routerLink]="['/liquid/simplicity/program' | relativeUrl, execution.program_id]">{{ execution.program_id }}</a>
         <dl><dt>CMR</dt><dd class="font-monospace text-break">{{ execution.cmr }}</dd>
           <dt>Cost</dt><dd>{{ execution.total_cost }}</dd>
           <dt>Memory cells</dt><dd>{{ execution.total_cells }}</dd>

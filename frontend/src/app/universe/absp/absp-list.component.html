@@ -29,6 +29,7 @@
   </ul>
   @if (loading) { <p class="ab-note quiet" role="status">Looking for more…</p> }
   @else if (failed) { <div class="ab-note"><p role="alert">{{ view === 'all' ? 'Other tokens can’t be listed right now.' : 'Not available right now.' }}</p><button type="button" class="ab-button ab-more" (click)="load(next)">Try again</button></div> }
+  @else if (keptAt) { <div class="ab-note"><p class="quiet" role="status">Last read {{ keptAt | date: 'd MMM, HH:mm' : 'UTC' }} UTC. We can’t get an update right now, so some may be missing.</p><button type="button" class="ab-button ab-more" (click)="load()">Try again</button></div> }
   @else if (!tokens.length) { <p class="ab-note quiet" role="status">{{ partial ? 'None that we know of.' : 'None.' }}</p> }
   @else if (partial && view === 'all') { <p class="ab-note quiet" role="status">There may be more. New tokens are not being picked up yet.</p> }
   @if (next && !loading && !failed) { <button type="button" class="ab-button ab-more" (click)="load(next)">Show more</button> }

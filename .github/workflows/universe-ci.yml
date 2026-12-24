@@ -540,13 +540,27 @@ jobs:
 
       # Only when a gate failed: green runs once filled the artifact quota.
       - name: Keep the contrast report and the route screenshots
+        id: evidence
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        # Diagnostic only. The gate above has already failed this job.
+        continue-on-error: true
         with:
           name: universe-visual-qa-broad-${{ matrix.slice }}
           path: scripts/universe/visual-qa/artifacts-broad
           if-no-files-found: ignore
           retention-days: 3
+
+      # The upload store is full at times, and then a failed page leaves nothing
+      # to look at. The build host keeps it instead, beside the build itself.
+      - name: Keep the evidence on the build host when the upload fails
+        if: failure() && steps.evidence.outcome == 'failure'
+        continue-on-error: true
+        env:
+          STORE: /opt/actions-runner/_local-artifacts/${{ github.repository }}/${{ github.run_id }}/universe-visual-qa-broad-${{ matrix.slice }}-attempt-${{ github.run_attempt }}
+        run: >-
+          bash scripts/universe/keep-evidence.sh "$STORE"
+          scripts/universe/visual-qa/artifacts-broad
 
   # The required check. Branch protection asks for "Frontend build" by name, so
   # that name has to mean the build and every slice of the route pass. It runs
@@ -608,7 +622,7 @@ jobs:
     # repositories. Use this repository's authorized browser-capable pool,
     # which already runs the frontend, mobile and cross-browser checks.
     runs-on: [self-hosted, Linux, X64, universe]
-    timeout-minutes: 60
+    timeout-minutes: 100
     strategy:
       # One shard failing says nothing about the others, and finding out that
       # two route groups are broken in one run beats finding out twice.
@@ -711,6 +725,7 @@ jobs:
       # Same reasoning as the broad pass above: this is the artifact that
       # filled the quota, at about fifty megabytes a run.
       - name: Keep the contrast report and the route screenshots
+        id: evidence
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         # Diagnostic only, and never fatal. The account hit its Actions storage
@@ -730,6 +745,18 @@ jobs:
             scripts/universe/visual-qa/artifacts-chain-states
           if-no-files-found: ignore
           retention-days: 3
+
+      # The upload store is full at times, and then a failed page leaves nothing
+      # to look at. The build host keeps it instead, beside the build itself.
+      - name: Keep the evidence on the build host when the upload fails
+        if: failure() && steps.evidence.outcome == 'failure'
+        continue-on-error: true
+        env:
+          STORE: /opt/actions-runner/_local-artifacts/${{ github.repository }}/${{ github.run_id }}/universe-visual-qa-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+        run: >-
+          bash scripts/universe/keep-evidence.sh "$STORE"
+          scripts/universe/visual-qa/artifacts
+          scripts/universe/visual-qa/artifacts-chain-states
 
   # The mobile gate runs beside the visual matrix rather than inside it.
   #
@@ -766,7 +793,9 @@ jobs:
       group: universe-ci-mobile
       cancel-in-progress: false
     runs-on: [self-hosted, Linux, X64, universe]
-    timeout-minutes: 45
+    # 783 page loads. Three at a time took about seven seconds each with the
+    # host at five times its load, so 45 minutes left almost nothing spare.
+    timeout-minutes: 90
     steps:
       - name: Provide universe host tools
         uses: bitcoinuniverseio/universe-ci-actions/universe-host-tools@49c5ceb7e97bd33b567513b3135e0eb5525d89e5
@@ -879,6 +908,7 @@ jobs:
       # Run 33333310466 passed every measurement in this job and then failed
       # on this upload, which is a green gate reporting red.
       - name: Keep the mobile report
+        id: evidence
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         # Diagnostic only: an artifact store that will not take a screenshot
@@ -893,6 +923,20 @@ jobs:
             scripts/universe/visual-qa/artifacts-mobile-3
             scripts/universe/visual-qa/artifacts-perf
           retention-days: 3
+
+      # The upload store is full at times, and then a failed page leaves nothing
+      # to look at. The build host keeps it instead, beside the build itself.
+      - name: Keep the evidence on the build host when the upload fails
+        if: failure() && steps.evidence.outcome == 'failure'
+        continue-on-error: true
+        env:
+          STORE: /opt/actions-runner/_local-artifacts/${{ github.repository }}/${{ github.run_id }}/universe-mobile-qa-attempt-${{ github.run_attempt }}
+        run: >-
+          bash scripts/universe/keep-evidence.sh "$STORE"
+          scripts/universe/visual-qa/artifacts-mobile-1
+          scripts/universe/visual-qa/artifacts-mobile-2
+          scripts/universe/visual-qa/artifacts-mobile-3
+          scripts/universe/visual-qa/artifacts-perf
 
   # The two engines the host image cannot run directly.
   #
@@ -932,7 +976,8 @@ jobs:
       # The frontend build arrives through the host's local artifact store.
       volumes:
         - /opt/actions-runner/_local-artifacts:/opt/actions-runner/_local-artifacts
-    timeout-minutes: 90
+    # The same 783 page loads, one at a time.
+    timeout-minutes: 180
     defaults:
       run:
         shell: bash
@@ -1022,6 +1067,7 @@ jobs:
             --out=./artifacts-mobile-firefox
 
       - name: Keep the engine reports
+        id: evidence
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         # Diagnostic only: an artifact store that will not take a screenshot
@@ -1036,3 +1082,18 @@ jobs:
             scripts/universe/visual-qa/artifacts-mobile-webkit-3
             scripts/universe/visual-qa/artifacts-mobile-firefox
           retention-days: 3
+
+
+      # The upload store is full at times, and then a failed page leaves nothing
+      # to look at. The build host keeps it instead, beside the build itself.
+      - name: Keep the evidence on the build host when the upload fails
+        if: failure() && steps.evidence.outcome == 'failure'
+        continue-on-error: true
+        env:
+          STORE: /opt/actions-runner/_local-artifacts/${{ github.repository }}/${{ github.run_id }}/universe-mobile-engines-attempt-${{ github.run_attempt }}
+        run: >-
+          bash scripts/universe/keep-evidence.sh "$STORE"
+          scripts/universe/visual-qa/artifacts-mobile-webkit-1
+          scripts/universe/visual-qa/artifacts-mobile-webkit-2
+          scripts/universe/visual-qa/artifacts-mobile-webkit-3
+          scripts/universe/visual-qa/artifacts-mobile-firefox

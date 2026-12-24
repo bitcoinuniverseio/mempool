@@ -27,7 +27,7 @@
       </dl>
     </section>
     @if (loading) { <p class="ab-note quiet" role="status">Checking for today’s numbers…</p> }
-    @else if (unread) { <div class="ab-note"><p class="quiet" role="status">From the launch record, checked {{ evidence.verifiedAt | date: 'd MMM y' }}. We can’t get today’s numbers right now.</p><button type="button" class="ab-button ab-more" (click)="load()">Try again</button></div> }
+    @else if (unread || evidence.retained) { <div class="ab-note"><p class="quiet" role="status">From the launch record, @if (evidence.retained; as kept) { last read {{ kept.readAt | date: 'd MMM, HH:mm' : 'UTC' }} UTC} @else {checked {{ evidence.verifiedAt | date: 'd MMM y' }}}. We can’t get today’s numbers right now.</p><button type="button" class="ab-button ab-more" (click)="load()">Try again</button></div> }
     @else if (!live) { <p class="ab-note quiet" role="status">From the launch record, checked {{ evidence.verifiedAt | date: 'd MMM y' }}. Today’s numbers are not connected yet.</p> }
     @else { <p class="ab-note quiet" role="status">Up to block {{ height(evidence.checkpoint.heightAtomic) }}.</p> }
 
@@ -73,6 +73,7 @@
     <h1>Which one?</h1><p class="quiet">Several tokens use this name. Match the address before you trade.</p>
     <app-absp-go />
     <ul class="ab-grid">@for (choice of choices; track choice.id) { @if (choice.address; as address) { <li><a class="ab-tile" [routerLink]="['/protocols/absp', address]"><app-absp-logo [token]="choice" /><b>{{ choice.symbol || choice.name }}</b><small>{{ choice.name }}</small><small class="ab-mono">{{ short(address) }}</small></a></li> } }</ul>
+    @if (keptAt) { <div class="ab-note"><p class="quiet" role="status">Last read {{ keptAt | date: 'd MMM, HH:mm' : 'UTC' }} UTC. We can’t get an update right now.</p><button type="button" class="ab-button ab-more" (click)="load()">Try again</button></div> }
     @if (moreChoices) { <p class="ab-note quiet">There are more with this name. Search by address to be sure.</p> }
   } @else {
     <h1>ABSP token</h1>

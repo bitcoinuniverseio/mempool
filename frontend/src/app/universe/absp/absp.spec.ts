@@ -117,6 +117,14 @@ describe('ABSP pages', () => {
     api.tokens$.mockReturnValue(of({ evidence: LIVE, tokens: [dbtc(), token()], total: 2, nextCursor: null })); c.load(); expect(c.tokens).toHaveLength(2); expect(c.shared(c.tokens[0])).toBe(true); expect(c.partial).toBe(false);
     c.query = HASH; c.open(); expect(router.navigate).toHaveBeenLastCalledWith(['/protocols/absp/tx', HASH]); c.query = '0x1'; c.open(); expect(c.mistyped).toBe(true);
   });
+  it('says when a kept record was read, and never takes one for live', () => {
+    const readAt = '2026-12-23T22:41:00.000Z', KEPT: any = { state: 'reference', verifiedAt: '2026-12-17T14:32:00.000Z', checkpoint: null, retained: { readAt } };
+    expect(checkedEvidence(KEPT)).toBe(KEPT); expect(() => checkedEvidence({ ...KEPT, retained: {} })).toThrow(); expect(() => checkedEvidence({ ...LIVE, retained: { readAt } })).toThrow();
+    const { c, api } = page('dbtc', { token$: vi.fn(() => of({ evidence: KEPT, token: dbtc() })) }); expect(c.live).toBe(false); expect(c.evidence.retained.readAt).toBe(readAt); expect(api.holders$).not.toHaveBeenCalled();
+    expect(page('abc', { named$: vi.fn(() => of({ evidence: KEPT, tokens: [token(), dbtc()], complete: true })) }).c.keptAt).toBe(readAt);
+    const reader: any = { tokens$: vi.fn(() => of({ evidence: KEPT, tokens: [dbtc()], total: 2, nextCursor: 'n' })) }, list = new AbspListComponent(reader, cd, {} as any, seo); list.ngOnInit(); expect(list.keptAt).toBe(readAt);
+    reader.tokens$.mockReturnValue(of({ evidence: LIVE, tokens: [token()], total: 2, nextCursor: null })); list.load('n'); expect(list.keptAt).toBe(readAt); list.load(); expect(list.keptAt).toBeNull();
+  });
   const receipt = (hash: string, receipt$: any): AbspReceiptComponent => { const c = new AbspReceiptComponent(params({ hash }), { receipt$, token$: vi.fn(() => new Subject()) } as any, cd, seo); c.ngOnInit(); return c; };
   it('shows the launch without a read, and steps in the order they happened', () => {
     const read = vi.fn(); const launch = receipt(DBTC_LAUNCH, read); expect(launch.title).toBe('Launch'); expect(read).not.toHaveBeenCalled();

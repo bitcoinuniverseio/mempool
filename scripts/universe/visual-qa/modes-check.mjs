@@ -92,6 +92,9 @@ const browser = await playwright.chromium.launch({
 
 const findings = [];
 
+/** Less text than this is an empty page, not a small one. */
+const ENOUGH_TEXT = 200;
+
 /**
  * Read the page, tolerating one navigation.
  *
@@ -118,8 +121,16 @@ async function sweep(label, contextOptions) {
   for (const [id, path] of ROUTES) {
     const page = await context.newPage();
     await page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
-    // Let the router finish before anything is measured.
+    // Let the router finish and the page fill in before anything is measured. On
+    // a loaded machine two pages were read a second too early and looked empty.
+    // A page that is still empty after this wait fails below, as before.
     await page.waitForSelector('app-root', { timeout: 20000 }).catch(() => {});
+    // Asked from out here: waitForFunction polls with eval, which the site's own
+    // content policy refuses, so it never waited at all.
+    const patience = Date.now() + 30000;
+    while (Date.now() < patience && await page.evaluate(() => (document.body.innerText || '').trim().length).catch(() => 0) < ENOUGH_TEXT) {
+      await page.waitForTimeout(250);
+    }
     await page.waitForTimeout(1500);
 
     const report = await readStable(page, () => {
@@ -140,7 +151,8 @@ async function sweep(label, contextOptions) {
 
 
     findings.push({ label, id, ...report });
-    await page.screenshot({ path: join(OUT, `${id}__${label}.png`) });
+    // The home page took 24 of the default 30 seconds to draw at load 130.
+    await page.screenshot({ path: join(OUT, `${id}__${label}.png`), timeout: 120_000 });
     await page.close();
   }
   await context.close();
@@ -167,7 +179,7 @@ for (const f of findings) {
   const problems = [];
   if (f.overflow > 1) problems.push('OVERFLOW');
   if (f.painted > 0) problems.push('TEXT ON ITSELF');
-  if (f.chars < 200) problems.push('NO CONTENT');
+  if (f.chars < ENOUGH_TEXT) problems.push('NO CONTENT');
   if (problems.length) failures.push({ ...f, problems });
   console.log(
     `${f.label.padEnd(14)} ${f.id.padEnd(11)} ${String(f.overflow).padStart(8)} ` +

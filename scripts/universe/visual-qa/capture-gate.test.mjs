@@ -1,7 +1,7 @@
 import { readFileSync as readRouteWorkflow } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summarise, captureGateFailed } from './capture.mjs';
+import { summarise, captureGateFailed, installFixtures } from './capture.mjs';
 
 const finding = (extra = {}) => ({
   route: 'graphs', state: 'populated', theme: 'default', viewport: '1440',
@@ -50,4 +50,41 @@ test('the route pass keeps every slice, one at a time, and the required check ne
   assert.match(routes, /max-parallel: 1/);
   assert.match(verdict, /name: Frontend build\n\s+needs: \[frontend-build, routes\]\n\s+if: always\(\)/);
   assert.match(verdict, /test "\$BUILD" = success && test "\$ROUTES" = success/);
+});
+
+/** Installs the fixtures on a stand-in context and asks for one path. */
+async function ask(state, path) {
+  let handler;
+  const sockets = {};
+  const context = {
+    route: async (_pattern, given) => { handler = given; },
+    routeWebSocket: async (pattern, given) => { sockets[pattern] = given; },
+  };
+  await installFixtures(context, state, 'dogecoin');
+  let answer = null;
+  await handler({
+    request: () => ({ url: () => `http://127.0.0.1${path}`, method: () => 'GET', postData: () => null }),
+    fulfill: async (given) => { answer = given; },
+  });
+  const sent = [];
+  sockets['**/api/v1/ws']({ send: (text) => sent.push(JSON.parse(text)), onMessage: () => {} });
+  return { answer, sent, unmatched: context._unmatchedFixtureErrors };
+}
+
+test('a page whose socket is late gets the same first answer over HTTP', async () => {
+  const { answer, sent, unmatched } = await ask('populated', '/api/v1/init-data');
+  assert.deepEqual(unmatched, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(answer.json)), sent[0]);
+});
+
+test('the fallback fails too in the state where the socket is down', async () => {
+  const { answer, sent } = await ask('chain-down', '/api/v1/init-data');
+  assert.equal(answer.status, 503);
+  assert.deepEqual(sent, []);
+});
+
+test('a path no fixture answers is still an unmatched request', async () => {
+  const { answer, unmatched } = await ask('populated', '/api/v1/no-such-thing');
+  assert.equal(answer.status, 500);
+  assert.equal(unmatched.length, 1);
 });

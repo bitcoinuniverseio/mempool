@@ -5,6 +5,8 @@
 
 .timeline-shell {
   width: 100%;
+
+  &.loading { overflow: hidden; }
 }
 
 .timeline-scroll {
