@@ -97,7 +97,9 @@
     gap: 6px;
   }
 
-  small img { border-radius: 4px; }
+  // White marks need the dark tile, dark marks the light one, in both themes.
+  small img { background: var(--u-logo-plate-dark); border-radius: 50%; }
+  small img.light { background: var(--u-logo-plate); }
 }
 
 .holding-amount {
@@ -166,6 +168,18 @@
 
 .more-note { margin: 12px 0 0; }
 
+.unchecked {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 10px 2px;
+
+  .link-button { min-height: 44px; padding: 0; }
+}
+
 .looking {
   align-items: center;
   color: var(--u-text-secondary);
@@ -179,7 +193,7 @@
   display: flex;
   gap: 4px;
 
-  img { animation: looking 1.4s ease-in-out infinite; border-radius: 50%; }
+  img { animation: looking 1.4s ease-in-out infinite; background: var(--u-logo-plate-dark); border-radius: 50%; }
   img + img { animation-delay: 0.25s; }
 }
 

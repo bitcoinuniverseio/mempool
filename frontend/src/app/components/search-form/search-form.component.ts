@@ -1,5 +1,6 @@
 import { searchTypingHint } from './search-hint';
 import { LiveSnapshot, liveAnswerFor } from './live-answer';
+import { abspMatch } from '@app/universe/absp/absp-search';
 import { Component, OnInit, ChangeDetectionStrategy, EventEmitter, Output, ViewChild, HostListener, ElementRef, Input } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { EventType, NavigationStart, Router } from '@angular/router';
@@ -431,6 +432,11 @@ export class SearchFormComponent implements OnInit {
     }
     if (this.activeChain === 'bitcoin' || this.searchAllChains) {
       out.push(...this.universeMatches(searchText));
+    } else {
+      const absp = abspMatch(searchText);
+      if (absp) {
+        out.push({ universeRoute: absp.route, kind: absp.kind, kindLabel: identifierKindLabel(absp.kind), label: absp.value, verified: false });
+      }
     }
     for (const intent of matchExplorerIntent(searchText)) {
       out.push({
@@ -605,6 +611,13 @@ export class SearchFormComponent implements OnInit {
       const answer = this.activeChain === 'bitcoin' ? liveAnswerFor(searchText, this.live) : null;
       if (answer) {
         this.navigateUniverse([...answer.route]);
+        return;
+      }
+
+      // DBTC and 0x references mean the same on every chain's page.
+      const absp = abspMatch(searchText);
+      if (absp?.rank === 0) {
+        this.navigateUniverse([...absp.route]);
         return;
       }
 

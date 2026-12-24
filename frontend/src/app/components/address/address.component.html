@@ -33,10 +33,12 @@
       <div class="address-hero-balance">
         <span class="address-hero-label" i18n="address.balance">Balance</span>
         <span class="address-hero-amount"><app-amount [satoshis]="chainStats.balance" [noFiat]="true"></app-amount></span>
+        <span class="address-hero-fiat" *ngIf="chainStats.balance"><app-fiat [value]="chainStats.balance"></app-fiat></span>
         <span class="address-hero-pending" *ngIf="mempoolStats.balance"><app-amount [satoshis]="mempoolStats.balance" [noFiat]="true" [addPlus]="true"></app-amount> <ng-container i18n="address.pending-short">pending</ng-container></span>
       </div>
       <dl class="address-hero-facts">
         <div><dt i18n="address.transactions">Transactions</dt><dd>{{ (chainStats.tx_count + mempoolStats.tx_count) | number }}</dd></div>
+        <div *ngIf="!address.electrum && chainStats.utxos"><dt i18n="address.coins">Coins</dt><dd>{{ chainStats.utxos | number }}</dd></div>
         <div><dt i18n="address.type">Type</dt><dd><span class="badge badge-primary"><app-address-type [address]="addressTypeInfo"></app-address-type></span>
           <button *ngIf="showTaprootPsbtButton() && address.electrum && network !== 'liquid' && network !== 'liquidtestnet'" type="button" class="btn btn-sm taproot-psbt-btn" (click)="taprootPsbtExpanded = !taprootPsbtExpanded" [attr.aria-expanded]="taprootPsbtExpanded" i18n-ngbTooltip="address.taproot-psbt-add-unpublished-spend-paths" ngbTooltip="Add unpublished spending paths" aria-label="Add unpublished spending paths">
             <fa-icon [icon]="['fas', 'code-fork']" [fixedWidth]="true"></fa-icon>
@@ -64,7 +66,7 @@
       </a>
       </div>
     </section>
-    <div class="box" *ngIf="chainStats.funded_txo_sum === undefined || !address.electrum || network === 'liquid' || network === 'liquidtestnet'">
+    <div class="box" *ngIf="chainStats.funded_txo_sum === undefined || network === 'liquid' || network === 'liquidtestnet'">
 
       <div class="row">
         @if (isMobile) {
@@ -186,7 +188,7 @@
          the inventory; the outputs panel below stays as per-output evidence. -->
     <app-universe-asset-inventory *ngIf="address && !address.is_pubkey && network !== 'liquid' && network !== 'liquidtestnet'"
       scope="address" chain="bitcoin" [key]="addressString" [revision]="chainStats?.tx_count ?? null"></app-universe-asset-inventory>
-    <app-universe-address-assets [utxos]="utxos" [sourceState]="utxoSourceState"></app-universe-address-assets>
+    <app-universe-address-assets [utxos]="utxos" [sourceState]="utxoSourceState" (sourceRetry)="retryAddress()"></app-universe-address-assets>
     <div *ngIf="utxoSourceState === 'complete' && !reconstructionOffered && !address?.is_pubkey" class="my-2 text-right">
       <button class="btn btn-link btn-sm p-0" (click)="offerIndependentReconstruction()" [disabled]="!canOfferIndependentReconstruction"
         title="Rebuild this address's outputs from a second, independent source">Verify outputs</button>

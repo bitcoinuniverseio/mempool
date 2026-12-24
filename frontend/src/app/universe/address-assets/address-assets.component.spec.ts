@@ -599,11 +599,34 @@ describe('address holdings rendered panel', () => {
     expect(view.nativeElement.querySelector('.holding-amount')).toBeNull();
   });
 
-  it('shows nothing for an address without assets, checked or not', () => {
+  it('shows nothing only when every coin was checked and none holds a token', () => {
     expect((render([scoped()], ONE_UTXO).nativeElement.textContent as string).trim()).toBe('');
     TestBed.resetTestingModule();
     const partial = render([scoped({ status: 'unavailable' as never })], ONE_UTXO);
-    expect((partial.nativeElement.textContent as string).trim()).toBe('');
+    expect(partial.nativeElement.textContent).toContain("Couldn't check for tokens and art.");
+    expect(partial.nativeElement.querySelector('.unchecked button')).not.toBeNull();
+  });
+
+  it('asks the page to read the coins again when that read failed', () => {
+    const view = render([], ONE_UTXO);
+    const asked = vi.fn();
+    view.componentInstance.sourceRetry.subscribe(asked);
+    view.componentInstance.sourceState = 'unavailable';
+    view.componentInstance.ngOnChanges({ sourceState: {} as never });
+    view.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+    view.detectChanges();
+    (view.nativeElement.querySelector('.unchecked button') as HTMLButtonElement).click();
+    expect(asked).toHaveBeenCalledOnce();
+  });
+
+  it('says an address with too many coins was not checked', () => {
+    const view = render([], ONE_UTXO);
+    view.componentInstance.sourceState = 'limit';
+    view.componentInstance.ngOnChanges({ sourceState: {} as never });
+    view.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+    view.detectChanges();
+    expect(view.nativeElement.textContent).toContain('Too many coins here');
+    expect(view.nativeElement.querySelector('.unchecked button')).toBeNull();
   });
 
   it('says there may be more, with a way to check, when some coins were not read', () => {
