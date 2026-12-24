@@ -8,15 +8,17 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { VaultPathComponent } from './vault-path.component';
 import { compileVaultScripts } from './vault-script-template';
 
 const DEMO_HOT_KEY = '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
-const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b95c709ee5';
+const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5';
+const DEMO_HASH = 'ab'.repeat(32);
 
 @Component({
   selector: 'app-vaults-designer',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule, VaultPathComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -27,7 +29,7 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
           <h1 class="m-0">Vault designer</h1>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
-          Set the keys and wait time for a vault.
+          Pick a wait and two keys.
         </p>
 
         <!-- Navigation Tabs -->
@@ -58,176 +60,75 @@ const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85a778e4b8cef3ca7abac09b
         </nav>
       </header>
 
-      <!-- Designer Form -->
-      <div class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Settings <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-        <form (ngSubmit)="compileVault()" #designForm="ngForm">
-          <div class="row g-3">
-            <div class="col-12 col-md-6">
-              <label for="hotKey" class="form-label small text-muted"
-                >Everyday key</label
-              >
-              <input
-                id="hotKey"
-                type="text"
-                class="form-control font-monospace"
-                placeholder="02... public key"
-                [(ngModel)]="hotKey"
-                (ngModelChange)="edited()"
-                name="hotKey"
-                required
-              />
-            </div>
-            <div class="col-12 col-md-6">
-              <label for="coldKey" class="form-label small text-muted"
-                >Backup key</label
-              >
-              <input
-                id="coldKey"
-                type="text"
-                class="form-control font-monospace"
-                placeholder="03... public key"
-                [(ngModel)]="coldKey"
-                (ngModelChange)="edited()"
-                name="coldKey"
-                required
-              />
-            </div>
-            <div class="col-12 col-md-6">
-              <label for="delayBlocks" class="form-label small text-muted"
-                >Wait time (blocks)</label
-              >
-              <input
-                id="delayBlocks"
-                type="number"
-                class="form-control font-monospace"
-                [(ngModel)]="delayBlocks"
-                (ngModelChange)="edited()"
-                name="delayBlocks"
-                min="10"
-                max="1008"
-                required
-              />
-              <div class="small text-muted mt-1">
-                About {{ ((delayBlocks * 10) / 60).toFixed(1) }} hours
-              </div>
-            </div>
-            <div class="col-12 col-md-6">
-              <label for="targetBip" class="form-label small text-muted"
-                >Proposal</label
-              >
-              <select
-                id="targetBip"
-                class="form-select"
-                [(ngModel)]="targetBip"
-                (ngModelChange)="edited()"
-                name="targetBip"
-              >
-                <option value="bip-119">
-                  BIP-119 (OP_CHECKTEMPLATEVERIFY)
-                </option>
-                <option value="bip-347">BIP-347 (OP_CAT in Tapscript)</option>
-                <option value="bip-443">
-                  BIP-443 (OP_CHECKCONTRACTVERIFY)
-                </option>
-              </select>
-            </div>
-          </div>
+      <p class="plan">Plans only. Bitcoin cannot enforce these yet, so never lock real coins.</p>
 
-          <label for="vault-template-hash"
-            >Withdrawal template hash</label
-          ><input
-            id="vault-template-hash"
-            name="templateHash"
-            class="form-control font-monospace"
-            [(ngModel)]="templateHash"
-            (ngModelChange)="edited()"
-          />
-          <p *ngIf="error" role="alert" class="text-danger">{{ error }}</p>
-          <div
-            class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4"
-          >
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              (click)="loadDemoKeys()"
-            >
-              Use demo keys
-            </button>
-            <button
-              type="submit"
-              class="btn btn-primary px-4"
-              [disabled]="!hotKey || !coldKey"
-            >
-              Build vault
-            </button>
-          </div>
-        </form>
-      </div>
+      <p *ngIf="targetBip !== 'bip-119'" class="other">
+        This tool builds BIP 119 vaults.
+        <a [routerLink]="'/labs/vaults/designer' | relativeUrl">Start one</a>
+      </p>
 
-      <!-- State Machine Diagram & Details -->
-      <div *ngIf="compiled" class="card p-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Vault scripts <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-        <p>{{ scripts?.scope }}</p>
-        <h3 class="h6">Vault script</h3>
-        <p class="font-monospace text-break">{{ scripts?.vaultScript }}</p>
-        <h3 class="h6">Withdrawal script</h3>
-        <p class="font-monospace text-break">{{ scripts?.unvaultScript }}</p>
-        <p>
-          How funds move. This is a plan, not a funded vault.
-        </p>
+      <form *ngIf="targetBip === 'bip-119'" (ngSubmit)="compileVault()" class="design">
+        <app-vault-path [blocks]="delayBlocks || 0"></app-vault-path>
 
-        <div class="row g-3 mb-4 text-center">
-          <div class="col-12 col-md-4">
-            <div class="p-3 border rounded bg-body h-100">
-              <div class="badge bg-primary mb-2">1. Locked</div>
-              <div class="small fw-semibold">
-                Funds locked
-              </div>
-              <div class="small text-muted mt-1">
-                Can only start a withdrawal.
-              </div>
-            </div>
+        <fieldset>
+          <legend>Wait</legend>
+          <div class="waits">
+            <button *ngFor="let w of waits" type="button" [class.on]="delayBlocks === w.blocks" [attr.aria-pressed]="delayBlocks === w.blocks" (click)="delayBlocks = w.blocks; edited()">{{ w.label }}</button>
           </div>
-          <div class="col-12 col-md-4">
-            <div class="p-3 border rounded bg-body h-100">
-              <div class="badge bg-warning text-dark mb-2">
-                2. Waiting
-              </div>
-              <div class="small fw-semibold">
-                {{ delayBlocks }} block wait
-              </div>
-              <div class="small text-muted mt-1">
-                Withdrawal started. The backup key can cancel it.
-              </div>
-            </div>
-          </div>
-          <div class="col-12 col-md-4">
-            <div class="p-3 border rounded bg-body h-100">
-              <div class="badge bg-success mb-2">
-                3. Done
-              </div>
-              <div class="small fw-semibold">Paid out or recovered</div>
-              <div class="small text-muted mt-1">
-                Funds go out after the wait, or the backup key takes them back.
-              </div>
-            </div>
-          </div>
+          <label for="delayBlocks">Blocks</label>
+          <input id="delayBlocks" type="number" inputmode="numeric" class="form-control" [(ngModel)]="delayBlocks" (ngModelChange)="edited()" name="delayBlocks" min="1" max="65535" required />
+        </fieldset>
+
+        <fieldset>
+          <legend>Keys <span *ngIf="isSample" class="u-sample-badge">Sample data</span></legend>
+          <label for="hotKey">Everyday key</label>
+          <input id="hotKey" type="text" class="form-control font-monospace" placeholder="02…" autocomplete="off" spellcheck="false" [(ngModel)]="hotKey" (ngModelChange)="edited()" name="hotKey" required />
+          <label for="coldKey">Backup key</label>
+          <input id="coldKey" type="text" class="form-control font-monospace" placeholder="03…" autocomplete="off" spellcheck="false" [(ngModel)]="coldKey" (ngModelChange)="edited()" name="coldKey" required />
+          <label for="vault-template-hash">Withdrawal hash</label>
+          <input id="vault-template-hash" name="templateHash" class="form-control font-monospace" placeholder="64 characters" autocomplete="off" spellcheck="false" [(ngModel)]="templateHash" (ngModelChange)="edited()" />
+        </fieldset>
+
+        <p *ngIf="error" role="alert" class="text-danger m-0">{{ error }}</p>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" [disabled]="!hotKey || !coldKey || !templateHash">Build vault</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="loadDemoKeys()">Try an example</button>
         </div>
+      </form>
 
-        <div class="d-flex justify-content-end">
-          <a
-            [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal:targetBip,ctv:templateHash}"
-            class="btn btn-primary"
-          >
-            Test it &rarr;
-          </a>
-        </div>
-      </div>
+      <section *ngIf="compiled" class="design" aria-live="polite">
+        <h2>Your vault plan <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
+        <a [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal:targetBip,ctv:templateHash}" class="btn btn-primary">Test it</a>
+        <details>
+          <summary>Scripts</summary>
+          <h3>Vault</h3>
+          <p class="font-monospace text-break">{{ scripts?.vaultScript }}</p>
+          <h3>Withdrawal</h3>
+          <p class="font-monospace text-break">{{ scripts?.unvaultScript }}</p>
+          <p>{{ scripts?.scope }}</p>
+        </details>
+      </section>
     </div>
   `,
   styles: [
     `
+      .plan { background: var(--u-brand-subtle); border: 1px solid var(--u-brand-border); border-radius: 12px; font-weight: 600; margin: 0 0 16px; padding: 12px 16px; }
+      .design { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: grid; gap: 20px; margin: 0 0 16px; max-width: 720px; padding: 16px; }
+      .design h2 { font-size: 20px; font-weight: 700; margin: 0; }
+      .design h3 { font-size: 16px; }
+      fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
+      legend { align-items: center; display: flex; float: none; font-size: 18px; font-weight: 700; gap: 10px; line-height: 1.4; margin: 0 0 8px; }
+      legend .u-sample-badge { margin: 0; }
+      label { color: var(--u-text-secondary); display: block; margin: 12px 0 4px; }
+      .form-control { min-height: 48px; }
+      .waits { display: flex; flex-wrap: wrap; gap: 8px; }
+      .waits button { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-pill); color: var(--u-text-primary); font-weight: 600; min-height: 44px; padding: 0 16px; }
+      .waits button.on { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+      .waits button:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+      .actions .btn, .design > .btn { min-height: 48px; }
+      summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-top: 10px; }
+      .other a { align-items: center; display: inline-flex; min-height: 44px; text-decoration: underline; }
       .nav-link {
         color: inherit;
         padding: 0.4rem 0.8rem;
@@ -246,13 +147,14 @@ export class VaultsDesignerComponent implements OnDestroy {
   hotKey = '';
   coldKey = '';
   delayBlocks = 144;
+  readonly waits = [{ blocks: 144, label: '1 day' }, { blocks: 288, label: '2 days' }, { blocks: 1008, label: '1 week' }];
   targetBip = 'bip-119';
   compiled = false;
   templateHash = '';
   error: string | null = null;
   scripts: ReturnType<typeof compileVaultScripts> | null = null;
-  /** True while either key is still a demo key, so the scripts read as sample output. */
-  get isSample(): boolean { return this.hotKey === DEMO_HOT_KEY || this.coldKey === DEMO_COLD_KEY; }
+  /** True while any part of the example is still in place, so the scripts read as sample output. */
+  get isSample(): boolean { return this.hotKey === DEMO_HOT_KEY || this.coldKey === DEMO_COLD_KEY || this.templateHash === DEMO_HASH; }
   edited(): void {
     this.compiled = false;
     this.scripts = null;
@@ -264,6 +166,7 @@ export class VaultsDesignerComponent implements OnDestroy {
   loadDemoKeys(): void {
     this.hotKey = DEMO_HOT_KEY;
     this.coldKey = DEMO_COLD_KEY;
+    this.templateHash = DEMO_HASH;
     this.edited();
   }
 

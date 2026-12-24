@@ -3104,15 +3104,15 @@
     },
     {
       "path": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
-      "sha256": "f1fe4caf9f2d72af31409c08c3559206e0a8edc887c468ccef55d307c1c2dd26",
+      "sha256": "243422892510bfef836e24bcf61b7fb6096be9a420a15a8baeaf51d77f782078",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10474
+      "bytes": 9377
     },
     {
       "path": "frontend/src/app/universe/consensus/vaults-overview.component.ts",
-      "sha256": "aab3dcd2c00d0f1d738d17c3cc55ef2802e27e647969762667b9d991fa3ddbff",
+      "sha256": "edf1dfb0144b1e8f6b36d90e85b089f25d6b5998a435571ea4091885db628b4a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5064
+      "bytes": 5423
     },
     {
       "path": "frontend/src/app/universe/consensus/vaults-simulate.component.ts",
@@ -10991,7 +10991,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/vaults-overview.component.ts",
-          "sha256": "aab3dcd2c00d0f1d738d17c3cc55ef2802e27e647969762667b9d991fa3ddbff",
+          "sha256": "edf1dfb0144b1e8f6b36d90e85b089f25d6b5998a435571ea4091885db628b4a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11071,7 +11071,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
-          "sha256": "f1fe4caf9f2d72af31409c08c3559206e0a8edc887c468ccef55d307c1c2dd26",
+          "sha256": "243422892510bfef836e24bcf61b7fb6096be9a420a15a8baeaf51d77f782078",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -59422,7 +59422,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
-          "sha256": "f1fe4caf9f2d72af31409c08c3559206e0a8edc887c468ccef55d307c1c2dd26",
+          "sha256": "243422892510bfef836e24bcf61b7fb6096be9a420a15a8baeaf51d77f782078",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -59491,7 +59491,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
-          "sha256": "f1fe4caf9f2d72af31409c08c3559206e0a8edc887c468ccef55d307c1c2dd26",
+          "sha256": "243422892510bfef836e24bcf61b7fb6096be9a420a15a8baeaf51d77f782078",
           "sha256Encoding": "utf8-lf"
         }
       ],
