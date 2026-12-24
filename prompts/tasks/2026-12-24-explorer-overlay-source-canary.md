@@ -442,3 +442,11 @@ Coordinator evidence `atom-qrOB`: the accept queue of ElectrumX on host 1 was fu
 - **Live state at 11:02:38:** `index-atomicals` unreachable, last answer 10:31:43, 71 failures in a row. `index-atomicals-nfts-and-realms` answers but is not ready. Both without a height, neither shown as empty.
 - **Releases:** #301 stays first and unchanged. #312 comes after the package `397f96765`.
 - **Node page, 11:11:55 UTC:** again no answer within 20 s, the seventh time on 24 December. Block hash and tip answered 200 in the same sample. 34 of 35 samples between 10:49 and 11:20 were fully green.
+
+## After the ElectrumX restart, 11:37 UTC
+
+- **Reported by the indexers session:** ElectrumX answers again since 11:30:28 with the `get_ft_info` fix (index-atomicals #106). NFTs and Realms continue their block scan from 973404 towards 981429.
+- **Read here:** the live overlay has 1 open connection to 13015, down from 52 at 10:56:51. Both Atomicals sources answer their readiness check again and say "not ready", without a height.
+- **ARC-20 index (3043):** still in backoff. Its last failure was at 11:29:05, during the restart, and its next attempt is due at 12:23:46. 0 of 708 assets proven after 433 attempts. Passed on to the indexers session.
+- **Changed answers:** `dft_info` and `location_summary` are gone from `get`. The overlay does not read them; the main application reads them from `get_ft_info`, which keeps them.
+- **Open:** comparison at one equal block hash, once NFTs and Realms are ready.
