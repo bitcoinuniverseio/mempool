@@ -14,6 +14,9 @@ async function read(cache: any, key: string): Promise<any> {
   const bytes: Buffer[] = []; for await (const chunk of cache.body(key)) { bytes.push(chunk); } return JSON.parse(Buffer.concat(bytes).toString());
 }
 
+// Real files and real syncs, up to 36 MB a test. A busy disk took 32 seconds for one.
+jest.setTimeout(120_000);
+
 describe('replacement history while the disk refuses for now', () => {
   let directory: string, state: any, RbfCache: any, now: number;
   let refuse: { on: 'write' | 'sync'; name: string; code: string; once?: Set<string> } | null;

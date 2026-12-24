@@ -48,12 +48,16 @@ describe('routes a payment is decided on, while a source fails', () => {
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve)); return (server.address() as net.AddressInfo).port;
   };
   const requests = { core: 0, electrs: 0 };
-  const failing = (name: 'core' | 'electrs', answer: http.RequestListener): http.Server => http.createServer((req, res) => {
+  // What the node was asked, also when it does not answer.
+  let nodeAsked: string[] = [];
+  const failing = (name: 'core' | 'electrs', answer: (req: http.IncomingMessage, res: http.ServerResponse, body: string) => void): http.Server => http.createServer(async (req, res) => {
+    let body = ''; try { for await (const chunk of req) { body += chunk; } } catch { return; }
+    if (name === 'core') { nodeAsked.push(...[JSON.parse(body)].flat().map((call: any) => call.method + ' ' + JSON.stringify(call.params))); }
     requests[name]++;
-    if (mode[name] === 'frozen' || mode[name] === 'silent until restarted') { held.push({ answer: () => answer(req, res), close: () => req.socket.destroy() }); return; }
+    if (mode[name] === 'frozen' || mode[name] === 'silent until restarted') { held.push({ answer: () => answer(req, res, body), close: () => req.socket.destroy() }); return; }
     if (mode[name] === 'dropped') { req.socket.destroy(); return; }
     if (mode[name] === 'status 503') { res.writeHead(503, { 'content-type': 'application/json' }); res.end('{"error":"busy"}'); return; }
-    answer(req, res);
+    answer(req, res, body);
   });
   const PAYMENT_ROUTES = ['address/' + address, 'address/' + address + '/txs', 'address/' + address + '/utxo', 'tx/' + txid, 'tx/' + txid + '/status', 'tx/' + txid + '/hex', 'tx/' + txid + '/outspend/0', 'tx/' + txid + '/outspends', 'txs/outspends?txids=' + txid, 'block-height/20'];
   const NEEDS = { core: PAYMENT_ROUTES, electrs: ['address/' + address, 'address/' + address + '/txs'], fulcrum: ['address/' + address, 'address/' + address + '/utxo'] };
@@ -63,9 +67,9 @@ describe('routes a payment is decided on, while a source fails', () => {
   const askAll = (): Promise<{ path: string; status: number; body: string }[]> => Promise.all(PAYMENT_ROUTES.map(ask));
 
   beforeAll(async () => {
-    const corePort = await listen(failing('core', (req, res) => { let body = ''; req.on('data', chunk => body += chunk); req.on('end', () => {
+    const corePort = await listen(failing('core', (_, res, body) => {
       const asked = JSON.parse(body), one = (call: any): object => ({ id: call.id, result: core(call.method, call.params ?? []), error: null });
-      res.end(JSON.stringify(Array.isArray(asked) ? asked.map(one) : one(asked))); }); }));
+      res.end(JSON.stringify(Array.isArray(asked) ? asked.map(one) : one(asked))); }));
     const electrsPort = await listen(failing('electrs', (req, res) => { const url = req.url!;
       res.end(url === '/blocks/tip/height' ? '20' : url.startsWith('/block-height/') ? hash(Number(url.split('/').pop())) : url.includes('/txs') ? JSON.stringify([row]) : JSON.stringify({ address, chain_stats: stats(100), mempool_stats: stats(0) })); }));
     const fulcrumPort = await listen(net.createServer(socket => { let buffer = ''; socket.on('data', chunk => {
@@ -123,9 +127,11 @@ describe('routes a payment is decided on, while a source fails', () => {
   it.each(FAILURES)('a page of a block asks a node once, says 503 and works again afterwards, when the node is %s', async failure => {
     await healthy(); const { bitcoinCoreApi } = require('../api/bitcoin/bitcoin-api-factory'), page = 'block/' + hash(20) + '/txs/0';
     const forget = (): void => bitcoinCoreApi.verboseBlocks.clear();
-    forget(); mode.core = failure; requests.core = 0;
+    forget(); mode.core = failure; nodeAsked = [];
     const answer = await ask(page);
-    expect({ status: answer.status, unknown: /unavailable/.test(answer.body), requests: requests.core }).toEqual({ status: 503, unknown: true, requests: 1 });
+    // Only the page asks for a block. Questions of the step before may still arrive on a busy machine.
+    const forBlock = nodeAsked.filter(question => question.startsWith('getblock '));
+    expect({ status: answer.status, unknown: /unavailable/.test(answer.body), forBlock }).toEqual({ status: 503, unknown: true, forBlock: [`getblock ["${hash(20)}",3]`] });
     await healthy(); const again = await ask(page);
     expect(again.status).toBe(200); expect(JSON.parse(again.body)).toMatchObject([{ txid, status: { confirmed: true, block_height: 20 } }]);
   }, 60_000);
