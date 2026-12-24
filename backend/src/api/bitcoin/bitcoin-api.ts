@@ -12,6 +12,7 @@ import logger from '../../logger';
 import axios from 'axios';
 import http from 'http';
 import pLimit from '../../utils/p-limit';
+import { PrevoutReads } from './prevout-reads';
 import { rpcPoolLimits } from '../../rpc-api/pool-limits';
 import { OutspendHttpGet, OutspendSource, SourceOutput } from './outspend-source';
 
@@ -30,7 +31,18 @@ function esploraOutspendHttp(): OutspendHttpGet | null {
   return (path: string) => client.get(origin + path, { socketPath, validateStatus: () => true });
 }
 
+/** Inputs with what they spend, where a list reads its transactions one by one. */
+const LAZY_INPUTS = 13;
+
 class BitcoinApi implements AbstractBitcoinApi {
+  private readonly prevouts = new PrevoutReads<IEsploraApi.Vout>({
+    whole: /** @asyncUnsafe */ async txid => {
+      const transaction: IBitcoinApi.Transaction = await this.bitcoindClient.getRawTransaction(txid, 2);
+      return transaction.vin.map(vin => ({ txid: vin.txid, vout: vin.vout, prevout: vin.prevout?.scriptPubKey ? this.convertVout(vin.prevout) : null }));
+    },
+    outputs: /** @asyncUnsafe */ async txid => mempool.getMempool()[txid]?.vout
+      ?? ((await this.bitcoindClient.getRawTransaction(txid, true)) as IBitcoinApi.Transaction).vout.map(vout => this.convertVout(vout)),
+  });
   // Fee entries that arrived in the same batch as the transaction being converted.
   private batchedMempoolEntries = new Map<string, IBitcoinApi.MempoolEntry>();
   protected bitcoindClient: any;
@@ -617,13 +629,11 @@ class BitcoinApi implements AbstractBitcoinApi {
     }
 
     if (addPrevout) {
-      try {
-        esploraTransaction = await this.$calculateFeeFromInputs(esploraTransaction, false, lazyPrevouts);
-      } catch (e) {
-        if (!allowMissingPrevouts) {
-          throw e;
-        }
-      }
+      esploraTransaction = await this.$calculateFeeFromInputs(esploraTransaction, lazyPrevouts, {
+        // Only for one transaction on its own: for every one of a block, this would read the block each time.
+        confirmed: !blockStatus && !lazyPrevouts && !!transaction.confirmations && transaction.confirmations > 0,
+        allowMissing: allowMissingPrevouts,
+      });
     } else if (!transaction.confirmations && !esploraTransaction.status.confirmed) {
       esploraTransaction = await this.$appendMempoolFeeData(esploraTransaction);
     }
@@ -670,17 +680,13 @@ class BitcoinApi implements AbstractBitcoinApi {
 
   /** @asyncUnsafe */
   protected async $addPrevouts(transaction: TransactionExtended): Promise<TransactionExtended> {
-    let addedPrevouts = false;
-    for (const vin of transaction.vin) {
-      if (vin.prevout) {
-        continue;
-      }
-      const innerTx = await this.$getRawTransaction(vin.txid, false, false);
-      vin.prevout = innerTx.vout[vin.vout];
+    const missing = transaction.vin.filter(vin => !vin.prevout);
+    const outputs = missing.length ? await this.prevouts.read(transaction.txid, missing) : [];
+    missing.forEach((vin, index) => {
+      vin.prevout = outputs[index];
       transactionUtils.addInnerScriptsToVin(vin);
-      addedPrevouts = true;
-    }
-    if (addedPrevouts) {
+    });
+    if (missing.length) {
       // re-calculate transaction flags now that we have full prevout data
       transaction.flags = undefined; // clear existing flags to force full classification
       transaction.flags = Common.getTransactionFlags(transaction, transaction.status?.block_height ?? blocks.getCurrentBlockHeight());
@@ -747,27 +753,25 @@ class BitcoinApi implements AbstractBitcoinApi {
 
 
   /** @asyncUnsafe */
-  private async $calculateFeeFromInputs(transaction: IEsploraApi.Transaction, addPrevout: boolean, lazyPrevouts: boolean): Promise<IEsploraApi.Transaction> {
+  private async $calculateFeeFromInputs(transaction: IEsploraApi.Transaction, lazyPrevouts: boolean, options: { confirmed: boolean; allowMissing: boolean }): Promise<IEsploraApi.Transaction> {
     if (transaction.vin[0].is_coinbase) {
       transaction.fee = 0;
       return transaction;
     }
-    let totalIn = 0;
-
-    for (let i = 0; i < transaction.vin.length; i++) {
-      if (lazyPrevouts && i > 12) {
-        transaction.vin[i].lazy = true;
-        continue;
+    const shown = lazyPrevouts ? transaction.vin.slice(0, LAZY_INPUTS) : transaction.vin;
+    const outputs = await this.prevouts.read(transaction.txid, shown, options);
+    shown.forEach((vin, index) => {
+      if (outputs[index]) {
+        vin.prevout = outputs[index];
+        transactionUtils.addInnerScriptsToVin(vin);
       }
-      const innerTx = await this.$getRawTransaction(transaction.vin[i].txid, false, false);
-      transaction.vin[i].prevout = innerTx.vout[transaction.vin[i].vout];
-      transactionUtils.addInnerScriptsToVin(transaction.vin[i]);
-      totalIn += innerTx.vout[transaction.vin[i].vout].value;
-    }
-    if (lazyPrevouts && transaction.vin.length > 12) {
+    });
+    transaction.vin.slice(shown.length).forEach(vin => { vin.lazy = true; });
+    if (shown.length < transaction.vin.length) {
       transaction.fee = -1;
-    } else {
-      const totalOut = transaction.vout.reduce((p, output) => p + output.value, 0);
+    } else if (outputs.every(output => output)) {
+      const totalIn = outputs.reduce((sum, output) => sum + output!.value, 0);
+      const totalOut = transaction.vout.reduce((sum, output) => sum + output.value, 0);
       transaction.fee = parseFloat((totalIn - totalOut).toFixed(8));
     }
     return transaction;

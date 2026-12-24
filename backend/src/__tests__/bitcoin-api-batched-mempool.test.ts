@@ -1,5 +1,6 @@
 import http from 'http';
 import { isolatedBackend, defaultMock, quietLogger } from '../../test-support/isolated-backend-helper';
+import * as prevoutReads from '../api/bitcoin/prevout-reads';
 import pLimit from '../utils/p-limit';
 import { rpcPoolLimits } from '../rpc-api/pool-limits';
 const { JsonRPC } = require('../rpc-api/jsonrpc');
@@ -14,6 +15,7 @@ const good = ({ method, params }: Call): Answer =>
 
 function fixture(call: (calls: Call[]) => Promise<Answer[]>) {
   const Api = isolatedBackend('api/bitcoin/bitcoin-api.ts', {
+    './prevout-reads': prevoutReads,
     '../mempool': defaultMock({ isInSync: () => true }), '../../logger': quietLogger,
     '../../rpc-api/pool-limits': { rpcPoolLimits }, '../../utils/p-limit': defaultMock(pLimit),
     '../../config': defaultMock({ CORE_RPC: {}, ESPLORA: {} }),
@@ -108,6 +110,7 @@ test('the transport hands over a batch in part only when asked to', async () => 
 
 test('out of sync, a fee costs one small read, never the whole mempool with details', async () => {
   const Api = isolatedBackend('api/bitcoin/bitcoin-api.ts', {
+    './prevout-reads': prevoutReads,
     '../mempool': defaultMock({ isInSync: () => false, getMempool: () => ({}) }), '../../logger': quietLogger,
     '../../rpc-api/pool-limits': { rpcPoolLimits }, '../../utils/p-limit': defaultMock(pLimit),
     '../../config': defaultMock({ CORE_RPC: {}, ESPLORA: {} }),

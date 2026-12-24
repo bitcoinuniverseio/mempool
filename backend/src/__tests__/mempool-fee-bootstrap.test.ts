@@ -1,7 +1,9 @@
 import { isolatedBackend, defaultMock } from '../../test-support/isolated-backend-helper';
+import * as prevoutReads from '../api/bitcoin/prevout-reads';
 
 function fixture(client: unknown) {
   const Api = isolatedBackend('api/bitcoin/bitcoin-api.ts', {
+    './prevout-reads': prevoutReads,
     '../mempool': defaultMock({ isInSync: () => false }),
   }).default;
   const api = new Api(client);
