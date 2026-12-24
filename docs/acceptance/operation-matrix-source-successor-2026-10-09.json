@@ -3122,9 +3122,9 @@
     },
     {
       "path": "frontend/src/app/universe/data-studio/data-live-stream.component.ts",
-      "sha256": "5ac549bd55865f371de55e5e0645b963fb87099222f7ec938be2961219028786",
+      "sha256": "91a8bb321f4684a6515af5aeafcfa1a9086482b80ad1fd0a01ab11319a42a3b2",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3128
+      "bytes": 3190
     },
     {
       "path": "frontend/src/app/universe/data-studio/data-studio.component.ts",
@@ -7002,7 +7002,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/data-studio/data-live-stream.component.ts",
-          "sha256": "5ac549bd55865f371de55e5e0645b963fb87099222f7ec938be2961219028786",
+          "sha256": "91a8bb321f4684a6515af5aeafcfa1a9086482b80ad1fd0a01ab11319a42a3b2",
           "sha256Encoding": "utf8-lf"
         }
       },
