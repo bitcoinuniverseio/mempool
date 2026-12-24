@@ -2,7 +2,7 @@
 
 STATUS: in progress
 OWNER: Explorer feature session (mempool-feature). It is the only deployer for this window, confirmed by the indexers owner at 02:25 UTC.
-UPDATED: 2026-12-24T03:05Z
+UPDATED: 2026-12-24T03:15Z
 DONE: backend-apis #301 merged, main CI 51490237636 green, package built and verified, cutover and rollback rehearsed offline.
 NEXT: Load reduction on both hosts with the indexers owner. When every gate passes: check all limits again, one cutover, 15 minutes of comparison.
 BLOCKER: Full I/O pressure avg300 must be below 10% on both hosts. The coordinator decided on 2026-12-24: no exception and no hardware orders. At 03:03 UTC it was 53.58% and 45.49%.
@@ -146,6 +146,19 @@ At 02:46 UTC: 56.05% and 52.81%, both higher than at 02:37. The indexers owner's
 The coordinator refused this exception. The 10% target applies. The indexers owner started reversible pause tests at 02:58 UTC: Counterparty candidate and Atomicals ElectrumX on universe-indexers-1, Alkanes on universe-indexers-2.
 
 Overlay before the start: 3,634 open files, 20 close-wait on 8380, 0 on 13015. Baseline to be taken again just before the start.
+
+### How the start is checked
+
+Read-only, one watch for both hosts. All limits must hold for 15 minutes:
+
+1. The pressure watch reads both hosts about every 5 to 6 minutes.
+2. At the first reading below 10% on both hosts, all limits are measured in full. This is the baseline.
+3. After 15 minutes (780 to 1,200 s) all limits are measured again. Disk pressure may be at most 5 points above the baseline.
+4. Every reading in between must be there, in order and below 10%. A gap of more than 420 s, `nan`, `inf`, an empty or unreadable value, or one reading at 10% or more ends the window. The next eligible reading starts a new one.
+
+Until 03:09 UTC the check had two faults: the watch did not write the row that the 15-minute comparison needs, and `nan` would have passed every limit. Neither led to a start. 26 offline tests cover the new check.
+
+Both packages were hashed again at 03:10 UTC. Both match their own job logs. The digest is checked once more on the host before the install.
 
 ## Failures
 
