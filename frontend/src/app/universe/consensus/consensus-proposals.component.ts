@@ -56,7 +56,7 @@ import { plainSummary } from './proposal-view';
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/simulate' | relativeUrl"
-            >Simulator</a
+            >Check</a
           >
         </nav>
       </header>

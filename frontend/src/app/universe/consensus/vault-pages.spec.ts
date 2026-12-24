@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { of, throwError } from 'rxjs';
+import { createHash } from 'node:crypto';
+import { Transaction } from 'bitcoinjs-lib';
+import { Subject } from 'rxjs';
+import { EXAMPLE_HASH, EXAMPLE_PAYMENT } from './vault-example';
+import { VaultsSimulateComponent } from './vaults-simulate.component';
 import { waitLabel } from './vault-path.component';
 import { VaultsDesignerComponent } from './vaults-designer.component';
 import { VaultsOverviewComponent } from './vaults-overview.component';
@@ -28,5 +33,26 @@ describe('vault pages', () => {
     c.load();
     expect(c.error).toBeNull();
     expect(c.templates.map(c.buildable)).toEqual([true, false]);
+  });
+  it('ships an example payment whose hash is really its own', () => {
+    const tx = Transaction.fromHex(EXAMPLE_PAYMENT);
+    const sha = (b: Uint8Array) => createHash('sha256').update(b).digest();
+    const u32 = (n: number) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+    const out = tx.outs[0]; const value = Buffer.alloc(8); value.writeBigUInt64LE(BigInt(out.value));
+    const outputs = Buffer.concat([value, Buffer.from([out.script.length]), out.script]);
+    expect(sha(Buffer.concat([u32(tx.version), u32(tx.locktime), u32(1), sha(u32(tx.ins[0].sequence)), u32(1), sha(outputs), u32(0)])).toString('hex')).toBe(EXAMPLE_HASH);
+  });
+  it('takes a plain hash or the whole script, and tells bad input from a failed service', () => {
+    const answer = vi.fn();
+    const c = new VaultsSimulateComponent({ simulateCovenant$: answer } as any, cd, { networkChanged$: new Subject() } as any);
+    c.plannedHash = ' ' + 'AB'.repeat(32);
+    expect([c.covenantScript, c.plannedHash]).toEqual(['20' + 'ab'.repeat(32) + 'b3', 'ab'.repeat(32)]);
+    c.plannedHash = '20' + 'cd'.repeat(32) + 'b3';
+    expect(c.plannedHash).toBe('cd'.repeat(32));
+    answer.mockReturnValueOnce(throwError(() => ({ status: 400 }))).mockReturnValueOnce(throwError(() => ({ status: 503 })));
+    c.runSimulation();
+    expect(c.errorMessage).toContain('could not read');
+    c.runSimulation();
+    expect(c.errorMessage).toContain('try again');
   });
 });

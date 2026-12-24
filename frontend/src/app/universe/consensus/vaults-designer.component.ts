@@ -8,12 +8,12 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { EXAMPLE_HASH } from './vault-example';
 import { VaultPathComponent } from './vault-path.component';
 import { compileVaultScripts } from './vault-script-template';
 
 const DEMO_HOT_KEY = '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
 const DEMO_COLD_KEY = '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5';
-const DEMO_HASH = 'ab'.repeat(32);
 
 @Component({
   selector: 'app-vaults-designer',
@@ -55,7 +55,7 @@ const DEMO_HASH = 'ab'.repeat(32);
           <a
             class="nav-link"
             [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal:targetBip,ctv:templateHash}"
-            >Simulator</a
+            >Check</a
           >
         </nav>
       </header>
@@ -154,7 +154,7 @@ export class VaultsDesignerComponent implements OnDestroy {
   error: string | null = null;
   scripts: ReturnType<typeof compileVaultScripts> | null = null;
   /** True while any part of the example is still in place, so the scripts read as sample output. */
-  get isSample(): boolean { return this.hotKey === DEMO_HOT_KEY || this.coldKey === DEMO_COLD_KEY || this.templateHash === DEMO_HASH; }
+  get isSample(): boolean { return this.hotKey === DEMO_HOT_KEY || this.coldKey === DEMO_COLD_KEY || this.templateHash === EXAMPLE_HASH; }
   edited(): void {
     this.compiled = false;
     this.scripts = null;
@@ -166,7 +166,7 @@ export class VaultsDesignerComponent implements OnDestroy {
   loadDemoKeys(): void {
     this.hotKey = DEMO_HOT_KEY;
     this.coldKey = DEMO_COLD_KEY;
-    this.templateHash = DEMO_HASH;
+    this.templateHash = EXAMPLE_HASH;
     this.edited();
   }
 

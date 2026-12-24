@@ -27,7 +27,7 @@ import { VaultPathComponent } from './vault-path.component';
           <a class="nav-link" [routerLink]="'/labs/consensus/compare' | relativeUrl">Compare</a>
           <a class="nav-link active" [routerLink]="'/labs/vaults' | relativeUrl">Vaults</a>
           <a class="nav-link" [routerLink]="'/labs/vaults/designer' | relativeUrl">Designer</a>
-          <a class="nav-link" [routerLink]="'/labs/vaults/simulate' | relativeUrl">Simulator</a>
+          <a class="nav-link" [routerLink]="'/labs/vaults/simulate' | relativeUrl">Check</a>
         </nav>
       </header>
 

@@ -3086,39 +3086,39 @@
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-      "sha256": "11e879885e48428bc6b0a4200000a6004d26c4aafe0719a4907ea07e8248a3a0",
+      "sha256": "c68c2543036978cf395fe9ef318af637db3332c321b34d6de4f90899a004274f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7018
+      "bytes": 7014
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-proposal-detail.component.ts",
-      "sha256": "965a1a07dda0938099233fd7c8aa52268566857664270ff4bb1fbb63876bc6bc",
+      "sha256": "b0129ae34390cec559a058681e4af0b20233006bb1f5fcb81231c1fe7575e3c8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5488
+      "bytes": 5438
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-proposals.component.ts",
-      "sha256": "e907ecca1919a6f3458528310c1b1150f6b2328a1ffdf23a0ee2499c5dec638b",
+      "sha256": "91e45ffe39990d117d7ce4253452fed7e2be28d66dd47ffc822fc679531e13a6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5080
+      "bytes": 5076
     },
     {
       "path": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
-      "sha256": "243422892510bfef836e24bcf61b7fb6096be9a420a15a8baeaf51d77f782078",
+      "sha256": "a7d79aced7ff96b8629a04ad7c9b249483a2ee24a1eed051f3ea5a1b154cd2ec",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9377
+      "bytes": 9392
     },
     {
       "path": "frontend/src/app/universe/consensus/vaults-overview.component.ts",
-      "sha256": "edf1dfb0144b1e8f6b36d90e85b089f25d6b5998a435571ea4091885db628b4a",
+      "sha256": "00ad055eaf147987c1a661a2e3a468efb4719206b6d7eec5cd995a54d61572fe",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5423
+      "bytes": 5419
     },
     {
       "path": "frontend/src/app/universe/consensus/vaults-simulate.component.ts",
-      "sha256": "261c99acc5a1c3b629d6d98111f8ff191524e4bbad5db722710bb7e5acbc9b13",
+      "sha256": "1627f8a79d5af3fd96b53c4e898c89fd53ac0237d1a339b09ad892d79fdcf236",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9559
+      "bytes": 10096
     },
     {
       "path": "frontend/src/app/universe/data-studio/data-live-stream.component.ts",
@@ -10861,7 +10861,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-proposals.component.ts",
-          "sha256": "e907ecca1919a6f3458528310c1b1150f6b2328a1ffdf23a0ee2499c5dec638b",
+          "sha256": "91e45ffe39990d117d7ce4253452fed7e2be28d66dd47ffc822fc679531e13a6",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10924,7 +10924,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-          "sha256": "11e879885e48428bc6b0a4200000a6004d26c4aafe0719a4907ea07e8248a3a0",
+          "sha256": "c68c2543036978cf395fe9ef318af637db3332c321b34d6de4f90899a004274f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10991,7 +10991,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/vaults-overview.component.ts",
-          "sha256": "edf1dfb0144b1e8f6b36d90e85b089f25d6b5998a435571ea4091885db628b4a",
+          "sha256": "00ad055eaf147987c1a661a2e3a468efb4719206b6d7eec5cd995a54d61572fe",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11071,7 +11071,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
-          "sha256": "243422892510bfef836e24bcf61b7fb6096be9a420a15a8baeaf51d77f782078",
+          "sha256": "a7d79aced7ff96b8629a04ad7c9b249483a2ee24a1eed051f3ea5a1b154cd2ec",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11151,7 +11151,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/vaults-simulate.component.ts",
-          "sha256": "261c99acc5a1c3b629d6d98111f8ff191524e4bbad5db722710bb7e5acbc9b13",
+          "sha256": "1627f8a79d5af3fd96b53c4e898c89fd53ac0237d1a339b09ad892d79fdcf236",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19343,7 +19343,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-proposal-detail.component.ts",
-          "sha256": "965a1a07dda0938099233fd7c8aa52268566857664270ff4bb1fbb63876bc6bc",
+          "sha256": "b0129ae34390cec559a058681e4af0b20233006bb1f5fcb81231c1fe7575e3c8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -59422,7 +59422,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
-          "sha256": "243422892510bfef836e24bcf61b7fb6096be9a420a15a8baeaf51d77f782078",
+          "sha256": "a7d79aced7ff96b8629a04ad7c9b249483a2ee24a1eed051f3ea5a1b154cd2ec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -59491,7 +59491,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
-          "sha256": "243422892510bfef836e24bcf61b7fb6096be9a420a15a8baeaf51d77f782078",
+          "sha256": "a7d79aced7ff96b8629a04ad7c9b249483a2ee24a1eed051f3ea5a1b154cd2ec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -59560,7 +59560,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/consensus/vaults-simulate.component.ts",
-          "sha256": "261c99acc5a1c3b629d6d98111f8ff191524e4bbad5db722710bb7e5acbc9b13",
+          "sha256": "1627f8a79d5af3fd96b53c4e898c89fd53ac0237d1a339b09ad892d79fdcf236",
           "sha256Encoding": "utf8-lf"
         }
       ],

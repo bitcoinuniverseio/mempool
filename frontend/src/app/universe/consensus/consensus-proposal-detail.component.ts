@@ -54,13 +54,12 @@ import { plainSummary, rulesLabel } from './proposal-view';
           <p><code *ngFor="let op of proposal.opcodes" class="me-2">{{ op }}</code></p>
         </details>
 
-        <div class="card p-3 bg-body-tertiary border d-flex flex-row justify-content-between align-items-center">
+        <div *ngIf="proposal.covenant_type === 'non_recursive'" class="card p-3 bg-body-tertiary border d-flex flex-row justify-content-between align-items-center">
           <div>
             <div class="fw-semibold">Try it in a vault</div>
-            <div class="small text-muted">See how funds move and how to recover them.</div>
           </div>
-          <a [routerLink]="'/labs/vaults/simulate' | relativeUrl" [queryParams]="{proposal: proposal.proposal_id}" class="btn btn-primary">
-            Open simulator
+          <a [routerLink]="'/labs/vaults/designer' | relativeUrl" [queryParams]="{proposal: proposal.proposal_id}" class="btn btn-primary">
+            Start
           </a>
         </div>
       </div>
