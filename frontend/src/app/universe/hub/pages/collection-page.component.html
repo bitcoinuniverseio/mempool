@@ -57,8 +57,8 @@
       <span class="items-sort" *ngIf="hasPrices(view.items)">Lowest price first</span>
     </div>
 
-    <div class="item-grid" *ngIf="view.items?.length">
-      <a *ngFor="let item of view.items; let i = index; trackBy: trackItem" class="item"
+    <div class="item-grid" *ngIf="view.items?.length" role="list">
+      <a *ngFor="let item of view.items; let i = index; trackBy: trackItem" class="item" role="listitem"
         [routerLink]="['/inscription', item.inscriptionId]" [attr.aria-label]="item.name || ('Inscription ' + (item.number ?? item.inscriptionId))">
         <span class="item-art"><app-hub-art [src]="item.image" [name]="view.detail?.name || ''" [eager]="i < 8"></app-hub-art></span>
         <span class="item-meta">
