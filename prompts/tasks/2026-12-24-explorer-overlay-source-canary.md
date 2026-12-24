@@ -240,20 +240,22 @@ Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in 
 
 ## Disk recovery plans, 24 December, 05:30 UTC
 
-The limit stays: full I/O pressure (avg300) below 10% on both hosts before any release. The indexers owner is the only operator of universe-indexers-1. Proposed to the owner, not yet confirmed.
+The limit stays: full I/O pressure (avg300) below 10% on both hosts before any release. The indexers owner is the only operator of universe-indexers-1. The owner agreed to both plans, with the change for Electrs below.
 
 **universe-indexers-1**
 
 - Measured by the owner, 05:25: 257 and 252 reads per second in total, disk 100% busy. Atomicals service 15.6 and 15.1 with 84 and 115 output lookups per second, so at most 6%. Ord 42 and 39. TAP 12, with 6 and 4 requests in 30 s.
 - #303 and #306 end about 100 useless lookups per second there. They will not bring the host below 10%.
-- Order: Core, transaction checks and live reads first; Ord and the TAP writer finish their saves; ElectrumX gets the spare time at batch boundaries; the Atomicals catch-up stays paused until ElectrumX has a verified checkpoint, then fills the missing range with hash checks. TAP reads and the Counterparty candidate stay. Reads and pressure are measured after each finished save.
+- Order: Core, transaction checks and live reads first; Ord and the TAP writer finish their saves; ElectrumX gets the spare time at batch boundaries; the Atomicals catch-up stays paused until ElectrumX has a verified checkpoint, then fills the missing range with hash checks. TAP reads and the Counterparty candidate stay. Reads and pressure are measured after each finished save. Starting point 05:29:13: 269 reads per second, pressure 59.3%, ElectrumX 110, Ord 37, Core 35.
 
 **universe-indexers-2**
 
 - md3: 100 reads per second, 90 of them at the cap of Electrs. The two disks are 35 and 36% busy, about 20 ms per read. Pressure 51 to 52% for the host and 88% inside the Electrs service.
 - Electrs had 29 threads waiting for the disk with 7 client connections open, so at least 22 jobs were probably for clients that had left. The backend logged 6 address lines in 10 minutes.
 - Conclusion, not proven: the pressure is old Electrs jobs waiting at the cap, not a full disk.
-- Order: count the waiting threads for an hour; if they do not fall, a rehearsed stop and start of Electrs before the backend release. That needs a new decision by the coordinator, who has ruled out a standalone restart. Raising the cap is not the first step.
+- Cause of the long jobs, found by the owner in the v3.3.0 source: for every history row, Electrs looks up the block of the transaction on disk, although the row already holds the height. The fix trusts that height except where a second block was ever seen. It is written, not built or tested, and its effect is not measured. It needs no reindex.
+- Order: one Electrs restart that brings the tested fix, not a restart only to clear old jobs. The stop is not rehearsed. v3.3.0 waits for running requests and is killed after 5 minutes; the last start took 4 min 45 s. So stop and start under five minutes is not shown. The cap stays at 90. Waiting threads are counted every 10 minutes for an hour from 05:33.
+- Tests asked for: a block replaced while running, the moment before its replacement arrives, a replacement during a stop or a kill, and equal answers of both programs at the same tip.
 
 **Lookups above what an index has reached:** backend-apis #306 (block scans, CI green) and #307 (transaction, address and portfolio reads, CI open). An Atomicals index that was ready but one block behind could make an address page call a new coin proven empty; #307 reports it as unknown.
 
