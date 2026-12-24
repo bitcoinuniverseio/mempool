@@ -31,7 +31,7 @@
           i18n-aria-label="universe.command.input-label"
           aria-label="Search"
           i18n-placeholder="universe.command.input-hint"
-          placeholder="Address, block or token"
+          placeholder="Address, payment or block"
           [value]="value()"
           (input)="onValueChange($any($event.target).value)"
           (keydown)="onInputKey($event)" />
@@ -75,15 +75,15 @@
       <p i18n="universe.command.try">Try one</p>
       <div class="try-grid">
         <button type="button" (click)="onValueChange('840000'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3.500 7.500v9L12 21l8.500-4.500v-9zM3.500 7.500 12 12l8.500-4.500M12 12v9" /></svg><span i18n="universe.command.try-block">Block 840,000</span></button>
-        <button type="button" (click)="onValueChange('a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M13 4l5 4-5 4M20 16H6M11 12l-5 4 5 4" /></svg><span i18n="universe.command.try-payment">The 10,000 BTC pizza</span></button>
+        <button type="button" (click)="onValueChange('f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M13 4l5 4-5 4M20 16H6M11 12l-5 4 5 4" /></svg><span i18n="universe.command.try-payment">The first Bitcoin payment</span></button>
         <button type="button" (click)="onValueChange('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14v12H4zM4 7l10-3v3M15 13v.1" /></svg><span i18n="universe.command.try-address">The first Bitcoin address</span></button>
-        <button type="button" (click)="onValueChange('DOG'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0 -16M9 9h4.500a1.800 1.800 0 0 1 0 3.500H9zM9 12.500h5a1.800 1.800 0 0 1 0 3.500H9z" /></svg><span i18n="universe.command.try-token">DOG token</span></button>
+        <button type="button" (click)="onValueChange('6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799i0'); queryInput.focus()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9v.1" /></svg><span i18n="universe.command.try-art">The first inscription</span></button>
       </div>
     </div>
 
     <p class="empty" *ngIf="mode() === 'results' && value().trim() && !flatList().length && !secretLike()" role="status">
       <strong i18n="universe.command.no-results">Nothing found</strong>
-      <span i18n="universe.command.no-results-hint">Try an address, a payment, a block or a token.</span>
+      <span i18n="universe.command.no-results-hint">Try an address, a payment or a block.</span>
     </p>
 
     <!-- Results panel -->
