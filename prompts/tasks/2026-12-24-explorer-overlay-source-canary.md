@@ -427,3 +427,16 @@ Coordinator evidence `repeat-Rijh` (synthetic, sources equal to the live release
 - **Two limits found on the way:** the gateway ends a request after 30 s while a read could take 60 s, so the 504 could not have arrived. A reader now gets it after 25 s. And the refusal after 15 s of Fulcrum silence covered balances only, now unspent outputs too.
 - **Cost:** a caller that asks the backend directly and used to wait more than 25 s for a very slow address now gets 504 instead of a late answer.
 - **Tests:** 20 new in `shared-utxo-reads.test.ts`, one at the real HTTP route, 882 in 77 affected files. Counter-check: letting late readers join a running read fails exactly the freshness test. No load test against the live service, so no claim about live latency.
+
+## Page reads against an Atomicals source that does not answer, 11:05 UTC
+
+Coordinator evidence `atom-qrOB`: the accept queue of ElectrumX on host 1 was full (129/128).
+
+- **Whose client:** the process on Hostinger called "production Explorer" (revision f1e32940) runs a commit of the Core repository, not the Explorer overlay. The overlay runs on indexers-2 and reads port 13015 there. Its code has no `get_ft_info` call; that is in the main backend-apis application and in Core.
+- **Live overlay `e5c1e6926`, port 13015:** 52 open connections at 10:56:51, 28 and 29 around 10:57. This release has no limit per source.
+- **Gap on main `397f96765`:** the limit of 16 connections per source, which starts with #301, covers output checks only. Activity, asset and portfolio pages were outside it. In isolation, against a source that accepts and never answers, 120 readers opened 120 connections, and all 120 were still open 3 s after every reader had given up. When the answer stopped halfway, portfolio readers waited without limit, because their deadline ended with the headers.
+- **Fix, backend-apis #312 (`6dc3db410`), not merged and not live:** pages share 4 connections per source, apart from the 16 for output checks. The same test opens at most 4, and none is left after 4 s. The portfolio deadline covers the whole answer. A late or refused read is reported as unavailable, never as empty.
+- **Tests:** 4 new over real connections (silent, cut halfway, output checks beside stuck pages, recovery). 716 tests in the 24 affected files passed on the first commit; after the second, 591 in the portfolio, gate and new files.
+- **Not covered:** block event reads, and one shared limit across Explorer, Core, Inscribe and dev. The latter needs the other owners.
+- **Live state at 11:02:38:** `index-atomicals` unreachable, last answer 10:31:43, 71 failures in a row. `index-atomicals-nfts-and-realms` answers but is not ready. Both without a height, neither shown as empty.
+- **Releases:** #301 stays first and unchanged. #312 comes after the package `397f96765`.
