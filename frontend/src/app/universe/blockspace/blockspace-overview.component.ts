@@ -94,7 +94,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 <tr *ngFor="let c of overview.taxonomy_classes">
                   <td>
                     <div class="fw-bold">{{ c.name }}</div>
-                    <div class="small text-muted">{{ c.description }}</div>
+                    <div class="small text-muted about">{{ c.description }}</div>
                   </td>
                   <td>
                     <span class="badge" [ngClass]="{
@@ -152,6 +152,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .intelligence-page {
       padding: 1.5rem 1rem 3rem;
     }
+    /* Descriptions wrap, so they never push the figures out of view. */
+    .about { white-space: normal; }
   `]
 })
 export class BlockspaceOverviewComponent implements OnInit, OnDestroy {
