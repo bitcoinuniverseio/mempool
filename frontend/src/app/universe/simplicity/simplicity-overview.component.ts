@@ -104,7 +104,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                         {{ jet }}
                       </span>
                     </td>
-                    <td class="font-monospace small">{{ p.resource_bounds?.max_cost_weight ?? '–' }} WU</td>
+                    <td class="font-monospace small">{{ p.resource_bounds?.max_cost_weight == null ? 'Not known' : p.resource_bounds.max_cost_weight + ' WU' }}</td>
                     <td>
                       <span class="badge" [ngClass]="(p.formal_verification_state === 'proof_checked') ? 'bg-success' : 'bg-secondary'">
                         {{ (p.formal_verification_state === 'proof_checked') ? 'Checked' : 'Not checked' }}

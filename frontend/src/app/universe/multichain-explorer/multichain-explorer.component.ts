@@ -236,7 +236,7 @@ interface RuneCard {
 
 function compactCount(value: unknown): string {
   const number = Number(value);
-  if (value === null || value === undefined || !Number.isFinite(number)) { return '–'; }
+  if (value === null || value === undefined || !Number.isFinite(number)) { return '?'; }
   return number >= 1e6
     ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(number)
     : number.toLocaleString('en-US');
@@ -662,7 +662,7 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
   /** Short enough for a phone column: 21M rather than 21,000,000. The title holds the exact amount. */
   cellText(figure: RulesetFigure): string {
     const { amount, word } = figure.readings[0];
-    if (!amount) { return word ?? '–'; }
+    if (!amount) { return word ?? '?'; }
     const value = Number(amount.display.replace(/,/g, ''));
     return Number.isFinite(value) && value >= 1e6
       ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
@@ -673,7 +673,7 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
   cellTitle(figure: RulesetFigure | null): string | null {
     if (!figure) { return null; }
     return figure.diverges
-      ? figure.readings.map((r) => `${r.ruleset}: ${r.amount?.exact ?? r.word ?? '–'}`).join(' · ')
+      ? figure.readings.map((r) => `${r.ruleset}: ${r.amount?.exact ?? r.word ?? 'not known'}`).join(' · ')
       : figure.readings[0].amount?.exact ?? null;
   }
 

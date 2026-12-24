@@ -52,7 +52,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <dd class="col-sm-8 font-monospace fw-bold">{{ delegation.staking_amount_sat ?? 'Unknown' }} sats ({{ delegation.staking_amount_sat | number }} sat)</dd>
 
               <dt class="col-sm-4 text-muted">Lock period</dt>
-              <dd class="col-sm-8 font-monospace small">Blocks #{{ delegation.start_height }} &ndash; #{{ delegation.end_height }} ({{ delegation.staking_timelock_blocks }} blocks)</dd>
+              <dd class="col-sm-8 font-monospace small">Blocks #{{ delegation.start_height }} to #{{ delegation.end_height }} ({{ delegation.staking_timelock_blocks }} blocks)</dd>
 
               <dt class="col-sm-4 text-muted">Committee signatures</dt>
               <dd class="col-sm-8">
