@@ -3266,9 +3266,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/developer-platform.component.ts",
-      "sha256": "a9d3de17cc71bba07f7a8db0b8c2fe9393372e6a0e9034c51625c933c2a80d46",
+      "sha256": "b8f4d7d0301ffa45d012251ad1c4d3aa672be5243755fe681cfd73d035218cf2",
       "sha256Encoding": "utf8-lf",
-      "bytes": 21144
+      "bytes": 11035
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/incident-center.component.ts",
@@ -8621,7 +8621,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/developer-platform.component.ts",
-          "sha256": "a9d3de17cc71bba07f7a8db0b8c2fe9393372e6a0e9034c51625c933c2a80d46",
+          "sha256": "b8f4d7d0301ffa45d012251ad1c4d3aa672be5243755fe681cfd73d035218cf2",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -56679,7 +56679,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/developer-platform.component.ts",
-          "sha256": "a9d3de17cc71bba07f7a8db0b8c2fe9393372e6a0e9034c51625c933c2a80d46",
+          "sha256": "b8f4d7d0301ffa45d012251ad1c4d3aa672be5243755fe681cfd73d035218cf2",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -56796,7 +56796,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/developer-platform.component.ts",
-          "sha256": "a9d3de17cc71bba07f7a8db0b8c2fe9393372e6a0e9034c51625c933c2a80d46",
+          "sha256": "b8f4d7d0301ffa45d012251ad1c4d3aa672be5243755fe681cfd73d035218cf2",
           "sha256Encoding": "utf8-lf"
         }
       ],
