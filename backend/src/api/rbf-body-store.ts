@@ -96,13 +96,12 @@ export class RbfBodyStore {
     });
   }
 
-  refreshLive(): RbfMetadataInput[] {
-    const refreshed: RbfMetadataInput[] = [];
+  /** Tells about each body right after it was taken, because the memory limit can end this halfway. */
+  refreshLive(refreshed: (body: RbfMetadataInput) => void): void {
     for (const record of [...this.records.values()]) {
       const live = record.live?.deref(); if (!live) { continue; }
-      this.freezeLive(live, false); refreshed.push(live as RbfMetadataInput);
+      this.freezeLive(live, false); refreshed(live as RbfMetadataInput);
     }
-    return refreshed;
   }
 
   /** Only this owner-created segments are eligible. No directory scan or legacy-source deletion.

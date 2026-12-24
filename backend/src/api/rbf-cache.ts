@@ -361,12 +361,14 @@ export class RbfCache {
     // also when the cache goes on changing during a slow write, as a busy mempool always does.
     if (refresh) {
       this.admit(() => {
-        const updates = this.bodies.liveInputs().map(input => [input.txid, new RbfTxMetadata(input)] as const);
-        const proposed = updates.reduce((bytes, [id, current]) => bytes + current.budgetBytes - (this.txs.get(id)?.budgetBytes || 0), this.metadataBytes);
+        const growth = (current: RbfTxMetadata): number => current.budgetBytes - (this.txs.get(current.txid)?.budgetBytes || 0);
+        const proposed = this.bodies.liveInputs().reduce((bytes, input) => bytes + growth(new RbfTxMetadata(input)), this.metadataBytes);
         if (proposed > 16 * 1024 * 1024) { throw new RbfMetadataFullError(); }
-        this.bodies.refreshLive();
-        for (const [id, current] of updates) { this.txs.set(id, current); }
-        this.metadataBytes = proposed;
+        // Each body together with its metadata: a restart rejects an index in which they differ.
+        this.bodies.refreshLive(input => {
+          const current = new RbfTxMetadata(input);
+          this.metadataBytes += growth(current); this.txs.set(input.txid, current);
+        });
       });
     }
     const metadata = Array.from(this.txs.entries());
@@ -376,6 +378,8 @@ export class RbfCache {
     if (bodies.some(body => !body.file && !body.sourceFile)) { throw new Error('RBF complete body persistence unavailable'); }
     await this.bodies.syncSegments(bodies);
     const protectedFiles = await writeRbfHistoryManifest(root, { schemaVersion: 'mempool-rbf-history-v2', network, metadata, bodies, trees, expiring });
+    // Nothing is reclaimed during a write, and on a slow disk one is nearly always running.
+    while (this.bodies.busy) { await this.bodies.settled(); }
     this.bodies.maintainSegments(protectedFiles);
   }
 

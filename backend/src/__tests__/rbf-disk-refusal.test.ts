@@ -133,7 +133,8 @@ describe('replacement history while the disk refuses for now', () => {
     const look = async (minutes: number): Promise<void> => { for (let n = 0; !state.unavailable && n < minutes; n++) { now += 60_000; first.saveInBackground(); await settle(first); } };
     await look(20); expect(state.unavailable).toBe(false); // too many open files say nothing about the segment
     code = 'EIO'; reads = 0; await look(20);
-    expect(reads).toBe(19); // two segments, and the tenth try of the first one decides expect(state.diagnostic()).toMatchObject({ status: 'unavailable', reason: 'snapshot-read-failed' });
+    expect(reads).toBe(19); // two segments, and the tenth try of the first one decides
+    expect(state.diagnostic()).toMatchObject({ status: 'unavailable', reason: 'snapshot-read-failed' });
   });
 
   it('publishes what was there when a save began, however much the cache changes meanwhile, and writes nothing twice', async () => {
@@ -192,6 +193,39 @@ describe('replacement history while the disk refuses for now', () => {
     now += 10_000; first.saveInBackground(); await settle(first); // the second refusal in a row
     expect(readRbfHistoryManifest(directory, 'signet')!.bodies).toEqual([]);
     expect(files('rbf-body-').filter(file => failed.includes(file))).toEqual([]);
+  });
+
+  it('never publishes new bodies with old metadata after the memory limit ended a save halfway', async () => {
+    const first = cache(), live = Array.from({ length: 24 }, (_, n) => tx(2 * n + 1, 1_500_000)); await first.configureBodyPersistence(directory);
+    for (const [n, replacement] of live.entries()) { first.add([tx(2 * n)], replacement); if (n % 8 === 7) { first.saveInBackground(); await settle(first); } }
+    refuse = { on: 'sync', name: 'rbf-history-', code: 'ENOSPC' };
+    await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'ENOSPC' }); refuse = null;
+    live.forEach(replacement => { replacement.fee += 1_000; });
+    await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'snapshot-oversize' });
+    now += 60_000; first.saveInBackground(); await settle(first);
+    const second = await restored(), fees: number[] = []; for (const replacement of live) { fees.push((await read(second, replacement.txid)).fee); }
+    expect(fees.filter(fee => fee >= 1_000).length).toBeGreaterThan(0); expect(fees.filter(fee => fee < 1_000).length).toBeGreaterThan(0);
+    await first.saveHistory(directory, 'signet').catch(() => undefined); await first.updateCache(); await first.saveHistory(directory, 'signet');
+    const third = await restored(); for (const replacement of live) { expect((await read(third, replacement.txid)).fee).toBe(replacement.fee); }
+  });
+
+  it('reclaims old segments although a background write is running at the end of every save', async () => {
+    const first = cache(), write = first.bodies.writeSegment.bind(first.bodies), sync = first.bodies.syncSegments.bind(first.bodies);
+    let gate: Promise<void> | null = null, open = (): void => undefined, round = 0;
+    first.bodies.writeSegment = async (record: any) => { await gate; return write(record); };
+    first.bodies.syncSegments = async (references: any) => {
+      await sync(references); gate = new Promise(resolve => { open = resolve; });
+      first.add([tx(1_000 + 2 * round)], tx(1_001 + 2 * round)); void first.updateCache();
+    };
+    for (; round < 6; round++) {
+      first.add([tx(2 * round)], tx(2 * round + 1));
+      const saving = first.saveHistory(directory, 'signet'), end = performance.now() + 60_000;
+      while (!readRbfHistoryManifest(directory, 'signet')?.bodies.some(body => body.txid === id(2 * round + 1)) && performance.now() < end) { await new Promise(resolve => setTimeout(resolve, 20)); }
+      open(); await saving; gate = null; await first.updateCache();
+      for (const n of [2 * round + 1, 1_001 + 2 * round]) { first.mined(id(n)); first.remove(id(n)); }
+    }
+    // The last round, and at most what the current and the previous index name.
+    expect(files('rbf-body-').length).toBeLessThanOrEqual(8); await restored();
   });
 
   it('tries again when a pointer cannot be read for now, and never calls it invalid', async () => {
