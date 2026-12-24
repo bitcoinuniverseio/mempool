@@ -5,7 +5,7 @@ OWNER: Explorer feature session (mempool-feature). It is the only deployer for t
 UPDATED: 2026-12-24T02:48Z
 DONE: backend-apis #301 merged, package built and verified, cutover and rollback rehearsed offline.
 NEXT: Main CI green for the release commit, host limits checked again, then one cutover and 15 minutes of comparison.
-BLOCKER: Main CI run 51490237636 is not finished. Full I/O pressure is above the 10% target on both hosts; being settled with the indexers owner.
+BLOCKER: Main CI run 51490237636 is not finished. Full I/O pressure is above the 10% target on both hosts; no date for reaching it. An exception needs the coordinator's decision.
 REF: Part of `explorer-bitcoinuniverse-io-product-evolution.md`. Follows `2026-12-24-explorer-outage-relay-and-routes.md`.
 
 ## Release
@@ -89,7 +89,16 @@ Values at 02:25:39 UTC.
 | Free disk at least 20% | 63% |
 | Tunnel sshd below 4,000 of 16,384 open files | 2,679 |
 
-INDEXERS.md requires full I/O pressure avg300 below 10% on each host under representative load. At 02:37 UTC it was 51.07% on universe-indexers-1 and 45.04% on universe-indexers-2, so 55% is not accepted as enough. The indexers owner has been asked for the causes, a realistic date and a limit they can defend. No switch before that is settled.
+INDEXERS.md requires full I/O pressure avg300 below 10% on each host under representative load. At 02:37 UTC it was 51.07% on universe-indexers-1 and 45.04% on universe-indexers-2, so 55% is not accepted as enough. No switch before this is settled.
+
+At 02:46 UTC: 56.05% and 52.81%, both higher than at 02:37. The indexers owner's answer:
+
+- Neither host gets below 10% soon, and there is no date. Both have two spinning disks. Pressure stayed between 44% and 69% whether they did 150 or 295 reads per second.
+- Reaching 10% probably needs the busiest databases on faster disks. That is an open capacity gap for the owner to decide.
+- The overlay's direct share on universe-indexers-2 is 3 of 172 reads per second. Its indirect share on universe-indexers-1 is not measured.
+- Limit they would defend for one overlay switch: avg300 at most 60% on both hosts and not more than 5 points above 15 minutes earlier; journal commits on universe-indexers-2 under 2 s on average; memory, disk and tunnel limits as below.
+
+This is an exception to the 10% target. It needs the coordinator's decision and has not been given.
 
 Overlay before the start: 3,634 open files, 20 close-wait on 8380, 0 on 13015. Baseline to be taken again just before the start.
 
