@@ -2,7 +2,7 @@ import backendInfo, { BackendInfo } from '../api/backend-info';
 
 const network = jest.fn(async () => ({ subversion: 'controlled-test' }));
 const chain = jest.fn(async () => ({ blocks: 1, headers: 1, initialblockdownload: false, verificationprogress: 1, chain: 'signet' }));
-jest.mock('../api/bitcoin/bitcoin-client', () => ({ __esModule: true, default: { getNetworkInfo: () => network(), getBlockchainInfo: () => chain() } }));
+jest.mock('../api/bitcoin/bitcoin-client', () => ({ __esModule: true, default: { getNetworkInfo: () => network() }, addressBitcoinClient: { getBlockchainInfo: () => chain() } }));
 jest.mock('../logger', () => ({ __esModule: true, default: { err: jest.fn(), debug: jest.fn() } }));
 
 afterAll(() => backendInfo.stopPolling());
@@ -34,4 +34,29 @@ it('continues scheduled observations while alive and stops future polling explic
     await new Promise(resolve => setTimeout(resolve, 20));
     expect(network.mock.calls.length).toBe(stoppedNetwork); expect(chain.mock.calls.length).toBe(stoppedChain);
   } finally { info.stopPolling(); interval.mockRestore(); }
+});
+
+it('lets a caller that needs the new tip wait for a reading already under way', async () => {
+  const info = new BackendInfo();
+  try {
+    await info.$updateChainSync();
+    let answer!: () => void;
+    const calls = chain.mock.calls.length;
+    chain.mockImplementationOnce(() => new Promise(resolve => { answer = () => resolve({ blocks: 2, headers: 2, initialblockdownload: false, verificationprogress: 1, chain: 'signet' }); }));
+    const timed = info.$updateChainSync();
+    let seen: number | undefined;
+    const block = info.$updateChainSync().then(() => { seen = info.getBackendInfo().chainSync?.blocks; });
+    await new Promise(resolve => setImmediate(resolve));
+    expect(seen).toBeUndefined();
+    answer();
+    await Promise.all([timed, block]);
+    expect(seen).toBe(2);
+    expect(chain.mock.calls.length).toBe(calls + 1);
+    // A failed reading does not block the next one.
+    chain.mockImplementationOnce(async () => { throw new Error('node busy'); });
+    await info.$updateChainSync();
+    expect(info.getBackendInfo().chainSync?.blocks).toBe(2);
+    await info.$updateChainSync();
+    expect(info.getBackendInfo().chainSync?.blocks).toBe(1);
+  } finally { info.stopPolling(); }
 });

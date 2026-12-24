@@ -276,3 +276,33 @@ test('REST estimate states current and last known fees apart, while the plain ro
   expect(stale.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
   expect(get('getRecommendedFees').status).toHaveBeenCalledWith(503);
 });
+
+test('a block brings fees back at once, also when the node tip was seen before the block was processed', () => {
+  const { fees, state, websocket } = fixture();
+  websocket.handleMempoolObservation(true);
+  at(NOW + 20_000);
+  state.nodeHeight = 124;
+  state.nodeHash = 'b'.repeat(64);
+  // A reader in this gap gets no current fees: they belong to the previous block.
+  expect(fees.getFeeEstimate()).toMatchObject({ status: 'syncing', values: null, reason: 'node-checkpoint-unverified', lastKnown: { observedAt: iso(NOW) } });
+  expect(fees.getObservedRecommendedFee(false)).toBeNull();
+  // The block does, without waiting for the next poll and without a newer date.
+  expect(fees.observeBlock({ height: 124, id: 'b'.repeat(64) })).toMatchObject({ status: 'ready', observedAt: iso(NOW), tip: { height: 124 } });
+  at(NOW + 120_000);
+  expect(fees.getFeeEstimate()).toMatchObject({ status: 'stale', values: null });
+});
+
+test('a block after a tip mismatch cannot renew an expired poll or one from before a lost sync', () => {
+  const { fees, state, websocket } = fixture();
+  websocket.handleMempoolObservation(true);
+  state.nodeHeight = 124;
+  expect(fees.getFeeEstimate().status).toBe('syncing');
+  at(NOW + 120_000);
+  state.nodeObserved = NOW + 120_000;
+  expect(fees.observeBlock({ height: 124, id: HASH }).status).toBe('stale');
+  websocket.handleMempoolObservation(true);
+  state.synced = false;
+  expect(fees.getFeeEstimate().status).toBe('syncing');
+  state.synced = true;
+  expect(fees.observeBlock({ height: 124, id: HASH }).status).toBe('stale');
+});

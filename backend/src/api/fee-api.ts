@@ -80,7 +80,7 @@ class FeeApi {
     }
     if (!bitcoinObservationMatches(backendInfo.getBackendInfo().chainSync, config.MEMPOOL.NETWORK,
       { height: tip.height, hash: tip.id }, FEE_ESTIMATE_MAX_AGE_MS)) {
-      this.invalidate('syncing', 'node-checkpoint-unverified');
+      this.awaitTip();
       return this.getFeeEstimate();
     }
     const values = this.getPreciseRecommendedFee();
@@ -113,6 +113,17 @@ class FeeApi {
       tip: prior?.tip ?? null, values: null, reason, lastKnown: null };
   }
 
+  /**
+   * The node is at another tip than these values, usually because it has a block
+   * this backend is still processing. The last poll stays as valid as it was, so
+   * that block can bring the fees back without waiting for the next poll.
+   */
+  private awaitTip(): void {
+    const poll = this.lastPoll;
+    this.invalidate('syncing', 'node-checkpoint-unverified');
+    this.lastPoll = poll;
+  }
+
   /** False for a snapshot past the limit, and for one dated in the future. */
   private isCurrent(snapshotAt: number): boolean {
     const age = Date.now() - snapshotAt;
@@ -134,7 +145,7 @@ class FeeApi {
     }
     else if (this.observation.status === 'ready' && !bitcoinObservationMatches(
       backendInfo.getBackendInfo().chainSync, config.MEMPOOL.NETWORK, this.observation.tip, FEE_ESTIMATE_MAX_AGE_MS)) {
-      this.invalidate('syncing', 'node-checkpoint-unverified');
+      this.awaitTip();
     }
     const estimate = this.observation!;
     return { ...estimate, tip: estimate.tip ? { ...estimate.tip } : null, values: estimate.values ? { ...estimate.values } : null,
