@@ -31,6 +31,13 @@ export const FORBIDDEN_PHRASES = [
   'Address lookups cannot be used with bitcoind as backend',
   'There are too many transactions on this address',
   'Error loading address data',
+  // What the page says now when it could not load the address. A test holds
+  // this list to the template, so new wording cannot slip past the check.
+  "We're very busy right now.",
+  "We're still catching up with Bitcoin.",
+  "We can't load this address right now.",
+  'This is taking too long.',
+  "Couldn't load this address.",
 ];
 
 /**

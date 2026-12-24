@@ -39,6 +39,7 @@ import {
 import { HubArtComponent } from '@app/universe/hub/hub-art.component';
 import { UniverseHubService, inscriptionArt } from '@app/universe/hub/universe-hub.service';
 import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
+import { InventoryFinding } from '@app/universe/asset-inventory/asset-inventory.component';
 import { protocolName } from '@app/universe/asset-inventory/asset-inventory.view';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
@@ -185,6 +186,9 @@ export class AddressAssetsComponent implements OnChanges {
     'idle' | 'loading' | 'complete' | 'limit' | 'unavailable' = 'idle';
   /** Asks the page to read the address's coins again, when that is what failed. */
   @Output() readonly sourceRetry = new EventEmitter<void>();
+  /** What the address inventory beside this came to, so the page says it once. */
+  @Input() inventory: InventoryFinding | null = null;
+  @Output() readonly recheck = new EventEmitter<void>();
 
   state$: Observable<AddressAssetsState>;
   readonly shorten = shortenAssetId;
@@ -328,6 +332,20 @@ export class AddressAssetsComponent implements OnChanges {
   checkAgain(): void {
     if (this.sourceState === 'unavailable') {this.sourceRetry.emit();}
     else {this.retry();}
+    this.recheck.emit();
+  }
+
+  /** The one line for an address with no holding to show, or null when there is nothing left to say. */
+  line(state: AddressAssetsState): 'looking' | 'too-many' | 'partly' | 'unchecked' | null {
+    if (state.kind === 'loading') {return 'looking';}
+    if (state.kind === 'ready' && state.holdings?.length) {return null;}
+    if (this.inventory === 'reading') {return 'looking';}
+    if (this.inventory === 'shown' || this.inventory === 'none') {return null;}
+    if (this.inventory === 'partly') {return 'partly';}
+    if (state.kind === 'source-unavailable' && this.sourceState === 'limit') {return 'too-many';}
+    const coinsAnswered = state.kind === 'skipped' || (state.kind === 'ready' && !!state.provenEmpty);
+    if (!coinsAnswered) {return 'unchecked';}
+    return this.inventory === 'unchecked' && state.kind === 'ready' ? 'partly' : null;
   }
 
   trackByHolding(index: number, holding: ProtocolHolding): string {

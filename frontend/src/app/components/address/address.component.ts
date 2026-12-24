@@ -19,6 +19,7 @@ import { AddressCapabilityService, AddressLookupCapability } from '@app/services
 import { AddressFailure, classifyAddressFailure, shouldConsultCapability } from '@app/shared/address-error';
 import { addressReadDeadline, retryOnceIfBusy } from '@app/shared/address-read-deadline';
 import { AddressInsight, addressInsights } from './address-insights';
+import { InventoryFinding } from '@app/universe/asset-inventory/asset-inventory.component';
 import { extractTapLeaves, convertTextToBuffer, PsbtKeyValue } from '@app/shared/transaction-codec.utils';
 
 class AddressStats implements ChainStats {
@@ -129,6 +130,9 @@ export class AddressComponent implements OnInit, OnDestroy {
   address: Address;
   addressString: string = '';
   contextUnavailable = false;
+  /** What the asset inventory came to, and how often the visitor asked again. */
+  assetFinding: InventoryFinding | null = null;
+  assetChecks = 0;
   private addressContextReady = false;
   private trackingAddress = false;
   private lastAcceptedContext: { reference: string; network: string; navigationId?: number; url?: string } | undefined;

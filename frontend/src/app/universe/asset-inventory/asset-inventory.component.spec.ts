@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { AssetInventory, InventoryScopeKind, decodeAssetInventory } from './asset-inventory.types';
-import { AssetInventoryComponent, INVENTORY_AUTO_PAGES, INVENTORY_MAX_RESTARTS } from './asset-inventory.component';
+import { AssetInventoryComponent, INVENTORY_AUTO_PAGES, INVENTORY_MAX_RESTARTS, inventoryFinding } from './asset-inventory.component';
 import {
   ADDRESS,
   BLOCK_HASH,
@@ -175,6 +175,29 @@ describe('AssetInventoryComponent block walk', () => {
 });
 
 describe('AssetInventoryComponent address holdings', () => {
+  const finding = (answer: Answer) => {
+    const { component } = harness(() => answer);
+    open(component, 'address', ADDRESS);
+    return inventoryFinding(component.state);
+  };
+  const covered = (states: string[]) => {
+    const body = inventory('address', { complete: false });
+    body.coverage.forEach((row, index) => { row.state = states[index] ?? states[states.length - 1]; });
+    return body;
+  };
+
+  it('tells the address page what it came to, and claims "none" only from a complete read', () => {
+    expect(finding(inventory('address'))).toBe('none');
+    expect(finding(covered(['complete', 'unconfigured']))).toBe('partly');
+    expect(finding(covered(['unconfigured']))).toBe('unchecked');
+    expect(finding(http(503, 'unconfigured'))).toBe('unchecked');
+    expect(finding(new Subject<AssetInventory>())).toBe('reading');
+    const asset = inscriptionAsset('9'.repeat(64) + 'i0');
+    expect(finding(inventory('address', {
+      assets: [asset], groups: [{ protocolId: 'ordinals', subprotocolId: null, assetKeys: [asset.key], eventCount: 0 }],
+    }))).toBe('shown');
+  });
+
   it('shows ledger balances for an address with no unspent outputs', () => {
     const ordi = fungibleAsset('brc20', 'ordi', 18, 'ordi');
     const { component, calls } = harness(() => inventory('address', {
