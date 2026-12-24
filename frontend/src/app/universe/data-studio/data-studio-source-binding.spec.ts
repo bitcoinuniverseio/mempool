@@ -1,7 +1,8 @@
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DataStudioApiService } from './data-studio-api.service';
-import { Subject } from 'rxjs';
+import { DATA_WAIT_MS, DataStudioApiService } from './data-studio-api.service';
+import { DataLiveStreamComponent } from './data-live-stream.component';
+import { NEVER, Subject } from 'rxjs';
 
 const state = () => ({ isBrowser: true, network: '', env: { ROOT_NETWORK: 'signet' }, networkChanged$: new Subject<string>() });
 const snapshotId = 'a'.repeat(64);
@@ -41,6 +42,27 @@ describe('Data Studio source bindings', () => {
     let rejected = false, received = false;
     api.query$(body).subscribe({ next: () => received = true, error: () => rejected = true });
     expect(received).toBe(false); expect(rejected).toBe(true);
+  });
+  it('stops waiting for a silent source, and Retry on the live page asks again', () => {
+    vi.useFakeTimers();
+    try {
+      const http = { get: vi.fn().mockReturnValueOnce(NEVER).mockReturnValue(of(catalog())), post: () => NEVER };
+      const api = new DataStudioApiService(http as any, state() as any);
+      const page = new DataLiveStreamComponent(api, { setTitle: () => undefined } as any);
+      let kind = '', failed = false;
+      page.vm$.subscribe(vm => kind = vm.kind);
+      page.ngOnInit();
+      api.query$({ datasetId: 'bitcoin.blocks', snapshotId }).subscribe({ error: () => failed = true });
+      vi.advanceTimersByTime(DATA_WAIT_MS - 1);
+      expect([kind, failed]).toEqual(['loading', false]);
+      vi.advanceTimersByTime(1);
+      expect([kind, failed]).toEqual(['error', true]);
+      page.load();
+      expect(kind).toBe('ready');
+      page.ngOnDestroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('accepts a matching immutable query and keeps explicit request identity captured', () => {
     const response = new Subject<any>(), body = { datasetId: 'bitcoin.blocks', snapshotId };

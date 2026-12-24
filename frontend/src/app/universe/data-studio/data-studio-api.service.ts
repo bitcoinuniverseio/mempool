@@ -2,7 +2,11 @@ import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { StateService } from '@app/services/state.service';
 import { Observable, of } from 'rxjs';
-import { startWith, switchMap, map, catchError } from 'rxjs/operators';
+import { startWith, switchMap, map, catchError, timeout } from 'rxjs/operators';
+
+/** After this long the page stops waiting and offers Retry. A normal answer takes about a second. */
+export const DATA_WAIT_MS = 15_000;
+
 @Injectable({ providedIn: 'root' })
 export class DataStudioApiService {
   constructor(
@@ -27,6 +31,7 @@ export class DataStudioApiService {
       switchMap(() => {
         const network = this.selectedNetwork();
         return this.http.get<any>(this.prefix + '/api/v1/data/catalog').pipe(
+          timeout(DATA_WAIT_MS),
           map((value) => {
             if (value?.source?.network !== network || !/^[a-f0-9]{64}$/.test(value?.snapshotId ?? '') ||
                 !Array.isArray(value.datasets) || value.datasets.some((dataset: any) =>
@@ -45,7 +50,7 @@ export class DataStudioApiService {
   }
   query$(body: any) {
     const network = this.selectedNetwork(), snapshotId = body.snapshotId, datasetId = body.datasetId;
-    return this.http.post<any>(this.prefix + '/api/v1/data/query', body).pipe(map(value => {
+    return this.http.post<any>(this.prefix + '/api/v1/data/query', body).pipe(timeout(DATA_WAIT_MS), map(value => {
       if (value?.network !== network || value?.datasetId !== datasetId ||
           !/^[a-f0-9]{64}$/.test(value?.snapshotId ?? '') || (snapshotId !== undefined && value.snapshotId !== snapshotId)) {
         throw Error('Owned query response does not match the requested network, dataset and snapshot.');
