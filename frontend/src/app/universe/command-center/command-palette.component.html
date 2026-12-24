@@ -68,7 +68,7 @@
     <p class="notice recorded" *ngIf="parsed().deferred.length" role="note" i18n="universe.command.filter-unused">Some filters do not work yet.</p>
     <p class="notice unknown" *ngIf="unknownNote() as note" role="status">{{ note }}</p>
     <p class="notice unknown" *ngIf="qrMessage() as note" role="status">{{ note }}</p>
-    <p class="notice" *ngIf="remoteFailures().length" role="status" i18n="universe.command.failures">Some results may be missing.</p>
+    <p class="notice" *ngIf="remoteFailures().length || (remoteState() === 'failed' && flatList().length)" role="status" i18n="universe.command.failures">Some results may be missing.</p>
 
     <!-- Real things to look at, so nobody has to know what to type. -->
     <div class="try" *ngIf="mode() === 'results' && !value().trim()">
@@ -81,10 +81,21 @@
       </div>
     </div>
 
-    <p class="empty" *ngIf="mode() === 'results' && value().trim() && !flatList().length && !secretLike()" role="status">
-      <strong i18n="universe.command.no-results">Nothing found</strong>
-      <span i18n="universe.command.no-results-hint">Try an address, a payment or a block.</span>
-    </p>
+    <!-- Bitcoin finds things by address, payment and block, not by name. -->
+    <p class="notice" *ngIf="mode() === 'results' && bitcoinNotSearched() && flatList().length && !localResults().length" role="status" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</p>
+
+    <div class="empty" *ngIf="mode() === 'results' && value().trim() && !flatList().length && !secretLike()" role="status" [ngSwitch]="remoteState()">
+      <ng-container *ngSwitchCase="'failed'">
+        <strong i18n="universe.command.failed">Not available right now</strong>
+        <button type="button" class="tool" (click)="retry()" i18n="universe.command.retry">Retry</button>
+      </ng-container>
+      <ng-container *ngSwitchCase="'answered'">
+        <strong *ngIf="!bitcoinNotSearched()" i18n="universe.command.no-results">Nothing found</strong>
+        <strong *ngIf="bitcoinNotSearched()" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</strong>
+        <span i18n="universe.command.no-results-hint">Try an address, a payment or a block.</span>
+      </ng-container>
+      <span *ngSwitchDefault i18n="universe.command.searching">Searching…</span>
+    </div>
 
     <!-- Results panel -->
     <ul

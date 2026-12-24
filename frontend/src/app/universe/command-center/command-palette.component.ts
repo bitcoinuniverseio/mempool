@@ -93,6 +93,10 @@ export class CommandPaletteComponent {
   readonly qrSupported = signal(false);
   readonly qrMessage = signal<string | null>(null);
   readonly remoteFailures = signal<readonly string[]>([]);
+  /** Only an answer may say that nothing was found. */
+  readonly remoteState = signal<'idle' | 'searching' | 'answered' | 'failed'>('idle');
+  /** Bitcoin was asked, but does not look things up by name. */
+  readonly bitcoinNotSearched = signal(false);
 
   private readonly remoteCandidates = signal<readonly CommandCandidate[]>([]);
   private readonly queryText$ = new Subject<string>();
@@ -153,9 +157,16 @@ export class CommandPaletteComponent {
     this.queryText$.pipe(
       switchMap(text=>{
         const parsed=parseCommandQuery(text), revision=this.revision;
-        if(!parsed.text || looksSecretLike(text) || looksSecretLike(parsed.text)) return of(null);
+        this.bitcoinNotSearched.set(false);
+        if(!parsed.text || looksSecretLike(text) || looksSecretLike(parsed.text)){this.remoteState.set('idle');return of(null);}
+        this.remoteState.set('searching');
         const chain=this.activeChain,all=this.allChains();
-        return timer(250).pipe(switchMap(()=>this.universeApi.search$(parsed.text,chain,all)),catchError(()=>of(null)),map(response=>revision===this.revision?response:null));
+        return timer(250).pipe(switchMap(()=>this.universeApi.search$(parsed.text,chain,all)),catchError(()=>of(null)),map(response=>{
+          if(revision!==this.revision) return null;
+          this.remoteState.set(response?'answered':'failed');
+          this.bitcoinNotSearched.set(!!response && skippedBitcoin(response));
+          return response;
+        }));
       }),
       map(response=>this.absorbRemote(response)),takeUntilDestroyed(this.destroyRef),
     ).subscribe();
@@ -185,6 +196,7 @@ export class CommandPaletteComponent {
     this.open.set(true);
     this.recent.set(loadRecent(safeStorage()));
     this.saved.set(loadSaved(safeStorage()));
+    if (this.value().trim()) { this.retry(); }
     // After the panel is drawn: in a microtask the field does not exist yet.
     setTimeout(() => this.queryInput?.nativeElement.focus());
   }
@@ -307,6 +319,9 @@ export class CommandPaletteComponent {
     this.mode.set(mode);
     this.selected.set(null);
   }
+
+  /** Asks again for the text already in the field. */
+  retry(): void { this.queryText$.next(this.value()); }
 
   toggleAllChains(): void {
     this.invalidate();
@@ -454,6 +469,18 @@ export class CommandPaletteComponent {
       source: 'pattern', exact: false,
     };
   }
+}
+
+/**
+ * True when Bitcoin was asked for something it does not look up, such as a
+ * token name. Newer answers say so in `notSearched`; an older answer without
+ * that field only has an empty Bitcoin list.
+ */
+function skippedBitcoin(response: UniverseSearchResponse): boolean {
+  const said = (response as { notSearched?: readonly { chain: string }[] }).notSearched;
+  if (Array.isArray(said)) { return said.some((entry) => entry.chain === 'bitcoin'); }
+  if ((response.failures ?? []).some((failure) => failure.chain === 'bitcoin')) { return false; }
+  return (response.groups ?? []).some((group) => group.chain === 'bitcoin' && !group.results.length);
 }
 
 function applyEnforcedFilters(

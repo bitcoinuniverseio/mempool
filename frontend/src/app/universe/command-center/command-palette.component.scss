@@ -319,7 +319,7 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
   &:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
 }
 
-.empty { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: var(--u-space-5, 1.5rem) var(--u-space-4); text-align: center; }
+.empty { align-items: center; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: var(--u-space-5, 1.5rem) var(--u-space-4); text-align: center; }
 .empty strong { color: var(--u-text-primary); font-size: 1.15rem; }
 .hit { align-items: center; min-height: 48px; }
 .hit img { flex: none; object-fit: contain; }
