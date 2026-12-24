@@ -10,11 +10,14 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ConsensusApiService, ConsensusProposal } from './consensus.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { ProposalPictureComponent } from './proposal-picture.component';
+import { ProposalStageComponent } from './proposal-stage.component';
+import { plainSummary } from './proposal-view';
 
 @Component({
   selector: 'app-consensus-proposals',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, ProposalPictureComponent, ProposalStageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -23,9 +26,6 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
           <h1 class="m-0">Bitcoin upgrades</h1>
-          <span class="badge bg-secondary" *ngIf="proposals.length > 0">
-            {{ proposals.length }} proposals
-          </span>
         </div>
         <p class="subtitle text-muted mt-2 mb-3">
           Proposed changes to Bitcoin.
@@ -66,96 +66,35 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="text-muted my-3">
-        Not available right now.
+      <div *ngIf="error" class="my-3">
+        <p class="text-muted" role="status">Not available right now.</p>
+        <button type="button" class="btn btn-primary" (click)="load()">Retry</button>
       </div>
 
-      <div *ngIf="!loading && proposals.length > 0" class="row g-4">
-        <div *ngFor="let p of proposals" class="col-12 col-lg-6">
-          <div class="card p-4 h-100 bg-body-tertiary border">
-            <div
-              class="d-flex justify-content-between align-items-start gap-2 mb-2"
-            >
-              <div>
-                <span class="badge bg-primary me-1" *ngIf="p.bip_number"
-                  >BIP {{ p.bip_number }}</span
-                >
-                <span class="badge bg-secondary">{{
-                  p.covenant_type.replace('_', '-') | titlecase
-                }}</span>
-                <h2 class="h5 mt-2 mb-1">{{ p.title }}</h2>
-                <div class="small text-muted">Author: {{ p.author }}</div>
-              </div>
-              <span class="badge bg-warning text-dark">{{
-                p.status | uppercase
-              }}</span>
-            </div>
-
-            <p class="small text-muted my-3">{{ p.summary }}</p>
-
-            <div class="mb-3">
-              <div class="text-muted small mb-1">New opcodes</div>
-              <div class="d-flex flex-wrap gap-1">
-                <code
-                  *ngFor="let op of p.opcodes"
-                  class="small bg-body p-1 rounded border"
-                  >{{ op }}</code
-                >
-              </div>
-            </div>
-
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Expressiveness</div>
-                  <div class="fw-bold">
-                    {{
-                      p.expressiveness_score === null
-                        ? 'Not measured'
-                        : p.expressiveness_score + ' / 100'
-                    }}
-                  </div>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Risk</div>
-                  <div class="fw-bold">
-                    {{
-                      p.security_surface_rating
-                        ? (p.security_surface_rating | titlecase)
-                        : 'Not assessed'
-                    }}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div
-              class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center"
-            >
-              <a
-                [href]="p.spec_url"
-                target="_blank"
-                rel="noopener"
-                class="small text-decoration-none"
-              >
-                Read spec &nearr;
-              </a>
-              <a
-                [routerLink]="['/labs/consensus' | relativeUrl, p.proposal_id]"
-                class="btn btn-sm btn-outline-primary"
-              >
-                View details
-              </a>
-            </div>
+      <ul *ngIf="!loading && proposals.length > 0" class="proposals">
+        <li *ngFor="let p of proposals">
+          <app-proposal-picture [proposal]="p"></app-proposal-picture>
+          <h2>{{ p.title }}</h2>
+          <p>{{ plain(p) }}</p>
+          <app-proposal-stage [proposal]="p"></app-proposal-stage>
+          <div class="links">
+            <a [routerLink]="['/labs/consensus' | relativeUrl, p.proposal_id]" class="btn btn-outline-primary" [attr.aria-label]="'Open ' + p.title">Open</a>
+            <a *ngIf="p.bip_number" [href]="p.spec_url" target="_blank" rel="noopener">BIP {{ p.bip_number }} ↗</a>
           </div>
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
   `,
   styles: [
     `
+      .proposals { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
+      .proposals li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: flex; flex-direction: column; padding: 16px; }
+      .proposals h2 { font-size: 18px; font-weight: 700; margin: 16px 0 6px; overflow-wrap: anywhere; }
+      .proposals p { color: var(--u-text-secondary); margin: 0 0 16px; }
+      .proposals app-proposal-stage { margin-top: auto; }
+      .links { align-items: center; display: flex; justify-content: space-between; margin-top: 16px; }
+      .links .btn { text-decoration: none; }
+      .links a { align-items: center; display: inline-flex; min-height: 44px; }
       .nav-link {
         color: inherit;
         padding: 0.4rem 0.8rem;
@@ -171,6 +110,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 export class ConsensusProposalsComponent implements OnInit, OnDestroy {
   proposals: ConsensusProposal[] = [];
   loading = true;
+  readonly plain = plainSummary;
   error: string | null = null;
   private sub = new Subscription();
 
@@ -180,6 +120,12 @@ export class ConsensusProposalsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.error = null;
+    this.loading = true;
     this.sub.add(
       this.api.getProposals$().subscribe({
         next: (data) => {

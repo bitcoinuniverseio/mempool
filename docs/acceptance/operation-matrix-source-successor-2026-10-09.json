@@ -3086,21 +3086,21 @@
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-      "sha256": "b3a9d14d16365fc1fcd0db18ed83e77336c84225ce5eca592e2b3a81f2e8c9f1",
+      "sha256": "11e879885e48428bc6b0a4200000a6004d26c4aafe0719a4907ea07e8248a3a0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6536
+      "bytes": 7018
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-proposal-detail.component.ts",
-      "sha256": "5f5841005cbf2ffc815fb9d724ea79dc35e86f01859eff32db605bf8d8013a9a",
+      "sha256": "965a1a07dda0938099233fd7c8aa52268566857664270ff4bb1fbb63876bc6bc",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5581
+      "bytes": 5488
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-proposals.component.ts",
-      "sha256": "c9017b9d5be4781cfb3b18aaeaa2e2d3bf2d31f60d2c5a3f26a6de107fd2edc4",
+      "sha256": "e907ecca1919a6f3458528310c1b1150f6b2328a1ffdf23a0ee2499c5dec638b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6258
+      "bytes": 5080
     },
     {
       "path": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
@@ -10861,7 +10861,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-proposals.component.ts",
-          "sha256": "c9017b9d5be4781cfb3b18aaeaa2e2d3bf2d31f60d2c5a3f26a6de107fd2edc4",
+          "sha256": "e907ecca1919a6f3458528310c1b1150f6b2328a1ffdf23a0ee2499c5dec638b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10924,7 +10924,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-          "sha256": "b3a9d14d16365fc1fcd0db18ed83e77336c84225ce5eca592e2b3a81f2e8c9f1",
+          "sha256": "11e879885e48428bc6b0a4200000a6004d26c4aafe0719a4907ea07e8248a3a0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19343,7 +19343,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-proposal-detail.component.ts",
-          "sha256": "5f5841005cbf2ffc815fb9d724ea79dc35e86f01859eff32db605bf8d8013a9a",
+          "sha256": "965a1a07dda0938099233fd7c8aa52268566857664270ff4bb1fbb63876bc6bc",
           "sha256Encoding": "utf8-lf"
         }
       },

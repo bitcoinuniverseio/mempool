@@ -10,11 +10,14 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ConsensusApiService, ConsensusProposal } from './consensus.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { ProposalPictureComponent } from './proposal-picture.component';
+import { ProposalStageComponent } from './proposal-stage.component';
+import { plainSummary, rulesLabel } from './proposal-view';
 
 @Component({
   selector: 'app-consensus-compare',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, ProposalPictureComponent, ProposalStageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -22,11 +25,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div
           class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
         >
-          <h1 class="m-0">Compare covenant ideas</h1>
+          <h1 class="mb-3">Compare upgrades</h1>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          How the proposals compare.
-        </p>
 
         <!-- Navigation Tabs -->
         <nav
@@ -61,102 +61,39 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <div>Loading…</div>
       </div>
 
-      <div *ngIf="error" class="text-muted my-3" role="status">
-        {{ error }}
+      <div *ngIf="error" class="my-3">
+        <p class="text-muted" role="status">Not available right now.</p>
+        <button type="button" class="btn btn-primary" (click)="load()">Retry</button>
       </div>
 
-      <div
-        *ngIf="!loading && proposals.length > 0"
-        class="card bg-body-tertiary border"
-      >
-        <div
-          class="table-responsive"
-          tabindex="0"
-          role="region"
-          aria-label="Proposal comparison, scroll sideways"
-          i18n-aria-label
-        >
-          <table class="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th>Proposal</th>
-                <th>Type</th>
-                <th>Expressiveness</th>
-                <th>Risk</th>
-                <th>Opcodes</th>
-                <th>Activation</th>
-                <th class="text-end"><span class="visually-hidden">Details</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let p of proposals">
-                <td>
-                  <div class="fw-bold">{{ p.title }}</div>
-                  <span class="badge bg-secondary" *ngIf="p.bip_number"
-                    >BIP {{ p.bip_number }}</span
-                  >
-                </td>
-                <td>
-                  <span class="badge bg-info">{{
-                    p.covenant_type.replace('_', '-') | titlecase
-                  }}</span>
-                </td>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <div
-                      class="progress flex-grow-1"
-                      style="height: 6px; min-width: 60px;"
-                    >
-                      <div
-                        class="progress-bar bg-primary"
-                        [style.width.%]="p.expressiveness_score"
-                      ></div>
-                    </div>
-                    <span class="small">{{
-                      p.expressiveness_score === null
-                        ? 'Not measured'
-                        : p.expressiveness_score + '/100'
-                    }}</span>
-                  </div>
-                </td>
-                <td>
-                  <span
-                    class="badge"
-                    [ngClass]="{
-                      'bg-success': p.security_surface_rating === 'minimal',
-                      'bg-warning': p.security_surface_rating === 'moderate',
-                      'bg-danger': p.security_surface_rating === 'complex',
-                    }"
-                  >
-                    {{
-                      p.security_surface_rating
-                        ? (p.security_surface_rating | titlecase)
-                        : 'Not assessed'
-                    }}
-                  </span>
-                </td>
-                <td>
-                  <code *ngFor="let op of p.opcodes" class="small me-1">{{
-                    op
-                  }}</code>
-                </td>
-                <td class="small text-muted">{{ p.activation_mechanism }}</td>
-                <td class="text-end">
-                  <a
-                    [routerLink]="[
-                      '/labs/consensus' | relativeUrl,
-                      p.proposal_id,
-                    ]"
-                    class="btn btn-sm btn-outline-primary"
-                  >
-                    View
-                  </a>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <table *ngIf="!loading && proposals.length > 0" class="compare">
+        <thead>
+          <tr>
+            <th scope="col">Proposal</th>
+            <th scope="col">Rules</th>
+            <th scope="col" *ngIf="scored">Power</th>
+            <th scope="col" *ngIf="rated">Risk</th>
+            <th scope="col">Progress</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of proposals">
+            <th scope="row">
+              <div class="what">
+                <app-proposal-picture [proposal]="p"></app-proposal-picture>
+                <div>
+                  <a [routerLink]="['/labs/consensus' | relativeUrl, p.proposal_id]">{{ p.title }}</a>
+                  <span>{{ plain(p) }}</span>
+                </div>
+              </div>
+            </th>
+            <td><i aria-hidden="true">Rules</i>{{ rules(p) }}</td>
+            <td *ngIf="scored"><i aria-hidden="true">Power</i>{{ p.expressiveness_score === null ? 'Unknown' : p.expressiveness_score + ' of 100' }}</td>
+            <td *ngIf="rated"><i aria-hidden="true">Risk</i>{{ p.security_surface_rating ? (p.security_surface_rating | titlecase) : 'Unknown' }}</td>
+            <td><app-proposal-stage [proposal]="p"></app-proposal-stage></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   `,
   styles: [
@@ -166,6 +103,28 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       }
       .text-muted {
         color: var(--u-text-muted) !important;
+      }
+      .compare { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-collapse: separate; border-radius: 16px; border-spacing: 0; width: 100%; }
+      .compare th, .compare td { padding: 16px; text-align: start; vertical-align: middle; white-space: normal; }
+      .compare tbody th, .compare tbody td { border-top: 1px solid var(--u-border); }
+      .compare thead th { color: var(--u-text-secondary); font-size: 14px; }
+      .what { align-items: center; display: flex; gap: 20px; }
+      .what app-proposal-picture { flex: 0 0 264px; }
+      .compare a { align-items: center; display: inline-flex; font-weight: 700; min-height: 44px; overflow-wrap: anywhere; text-decoration: underline; }
+      .compare th span { color: var(--u-text-secondary); display: block; font-weight: 400; }
+      .compare app-proposal-stage { display: block; min-width: 220px; }
+      .compare i { display: none; }
+      @media (max-width: 767px) {
+        .compare, .compare tbody { background: none; border: 0; display: block; }
+        .compare thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
+        .compare tr { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: 16px; display: block; margin-bottom: 16px; padding: 16px; }
+        .compare tbody th, .compare tbody td { border: 0; display: block; padding: 0 0 12px; }
+        .compare tbody td:last-child { padding: 0; }
+        .compare td { display: flex !important; justify-content: space-between; }
+        .what { align-items: stretch; flex-direction: column; gap: 8px; }
+        .what app-proposal-picture { flex: none; }
+        .compare app-proposal-stage { flex: 1; }
+        .compare i { color: var(--u-text-secondary); display: inline; font-style: normal; }
       }
       .nav-link {
         color: inherit;
@@ -182,6 +141,11 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 export class ConsensusCompareComponent implements OnInit, OnDestroy {
   proposals: ConsensusProposal[] = [];
   loading = true;
+  readonly plain = plainSummary;
+  readonly rules = rulesLabel;
+  /** Columns nobody has values for stay away. */
+  get scored(): boolean { return this.proposals.some(p => p.expressiveness_score !== null); }
+  get rated(): boolean { return this.proposals.some(p => p.security_surface_rating !== null); }
   error: string | null = null;
   private sub = new Subscription();
 
@@ -191,6 +155,12 @@ export class ConsensusCompareComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.error = null;
+    this.loading = true;
     this.sub.add(
       this.api.getProposals$().subscribe({
         next: (data) => {
