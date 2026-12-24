@@ -159,6 +159,30 @@ describe('history pages', () => {
     await Promise.all([r.history(address, ''), r.history(address, '')]);
     expect(finished()).toBeGreaterThanOrEqual(4); expect(peak()).toBe(1);
   });
+  it('halves the reads of a list that two callers ask for at the same time, as measured live', async () => {
+    // 2026-12-24, 09:35 to 09:45: 513 of 586 visits were two whole operations of two reads each, milliseconds apart.
+    slow(60); const r = reader(), list = Array.from({ length: 40 }, (_, n) => 'tb1pwatched' + n);
+    const caller = (): Promise<unknown[]> => Promise.all(list.map(value => r.history(value, '')));
+    const first = caller(); await new Promise(resolve => setTimeout(resolve, 13));
+    const pages = (await Promise.all([first, caller()])).flat() as unknown[][];
+    expect(pages.every(page => page.length === 10)).toBe(true);
+    const reads = list.map(value => paths.filter(p => p.includes(value + '/txs')).length);
+    expect(Math.min(...reads)).toBe(2); expect(Math.max(...reads)).toBeLessThanOrEqual(3);
+    expect(reads.reduce((sum, n) => sum + n, 0)).toBeLessThanOrEqual(list.length * 2 + 8);
+    // Nothing is kept: the next visit reads both again.
+    await r.history(list[0], ''); expect(paths.filter(p => p.includes(list[0] + '/txs')).length).toBe(reads[0] + 2);
+  });
+  it('asks once for the first answer and once for the repeat, however many readers have the same first answer', async () => {
+    const { peak } = slow(30), r = reader();
+    const pages = await Promise.all(Array.from({ length: 6 }, () => r.history(address, '')));
+    expect(pages.every(page => page.length === 10)).toBe(true); expect(asked()).toBe(2); expect(peak()).toBe(1);
+  });
+  it('fails every reader of a shared page whose second read differs', async () => {
+    slow(30); mode = 'changedHistory'; const r = reader();
+    const results = await Promise.allSettled([r.history(address, ''), r.history(address, ''), r.history(address, '')]);
+    for (const result of results) { expect(result).toMatchObject({ status: 'rejected', reason: { code: 'EADDRESSSOURCE' } }); }
+    expect(await r.history(address, '')).toHaveLength(10);
+  });
   it('does not share pages of different cursors or addresses', async () => {
     slow(10); const r = reader();
     await Promise.all([r.history(address, ''), r.history(address, hash(10)), r.history('tb1pother', '')]);

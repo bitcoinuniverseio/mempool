@@ -80,7 +80,7 @@ export class EsploraReconstructionSource implements ReconstructionSource {
     const limit = new AbortController(), stop = (): void => limit.abort(), timer = setTimeout(stop, 10000);
     signal.addEventListener('abort', stop, { once: true });
     try {
-      const body: unknown = await this.summaries.read(path, limit.signal, after);
+      const body: unknown = (await this.summaries.read(path, limit.signal, after)).text;
       active(signal); return (typeof body === 'string' ? JSON.parse(body) : body) as IEsploraApi.Address;
     } catch (error) {
       active(signal);

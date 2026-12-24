@@ -19,13 +19,16 @@ export const OVERDUE_READS = 4;
 /** The index can work for hours on a very large address. Only after this is a read given up for good. */
 export const INDEX_READ_MAX_MS = 6 * 3_600_000;
 
+/** What the index said, and when it had said it. A repeat given that point never gets an answer asked for before it. */
+export interface IndexAnswer { text: string; answered: number }
+
 interface Flight {
   /** Order of its start, null while it waits for its turn. */
   started: number | null;
   readers: number;
   /** Past its turn: still open, but no longer counted among the running. */
   overdue: boolean;
-  readonly promise: Promise<string>;
+  readonly promise: Promise<IndexAnswer>;
   readonly start: () => void;
 }
 
@@ -59,11 +62,15 @@ export class AddressSummaryReads {
     private readonly atOnce = SUMMARY_READS_AT_ONCE, private readonly turnMs = SUMMARY_READ_TURN_MS,
     private readonly kind = 'summary', private readonly overdueAtOnce = OVERDUE_READS, private readonly maxMs = INDEX_READ_MAX_MS) {}
 
-  /** A point in time: a later read given this mark never gets an answer asked for before it. */
+  /** Now, for a reader who takes no answer that was asked for before. */
   mark(): number { return ++this.order; }
 
-  /** @asyncUnsafe The caller owns its deadline and handles rejection. */
-  async read(path: string, signal: AbortSignal, after?: number): Promise<string> {
+  /**
+   * With `after`, a mark or the point of an earlier answer, this is a request that started later. Readers
+   * who had the same first answer share one repeat, because it follows that answer for all of them.
+   * @asyncUnsafe The caller owns its deadline and handles rejection.
+   */
+  async read(path: string, signal: AbortSignal, after?: number): Promise<IndexAnswer> {
     for (;;) {
       if (signal.aborted) { throw cancelled(); }
       const flight = this.flights.get(path);
@@ -76,7 +83,7 @@ export class AddressSummaryReads {
   }
 
   /** @asyncUnsafe */
-  private async wait(flight: Flight, path: string, signal: AbortSignal): Promise<string> {
+  private async wait(flight: Flight, path: string, signal: AbortSignal): Promise<IndexAnswer> {
     flight.readers++;
     let stop = (): void => undefined;
     const gaveUp = new Promise<never>((_, reject) => {
@@ -96,8 +103,8 @@ export class AddressSummaryReads {
   }
 
   private open(path: string): Flight {
-    let settle!: (answer: Promise<string>) => void;
-    const promise = new Promise<string>(resolve => { settle = resolve; });
+    let settle!: (answer: Promise<IndexAnswer>) => void;
+    const promise = new Promise<IndexAnswer>(resolve => { settle = resolve; });
     promise.catch(() => undefined);
     const flight: Flight = { started: null, readers: 0, overdue: false, promise, start: () => {
       flight.started = ++this.order;
@@ -127,7 +134,7 @@ export class AddressSummaryReads {
           this.queue.shift()?.start();
         }
       };
-      const answer = Promise.resolve().then(() => this.fetch(path, controller.signal));
+      const answer = Promise.resolve().then(() => this.fetch(path, controller.signal)).then(text => ({ text, answered: ++this.order }));
       answer.then(done, done);
       settle(answer);
     } };

@@ -69,8 +69,9 @@ export class AddressHttpReader {
   }
 
   /** @asyncUnsafe */
-  private async readSummary(path: string, signal: AbortSignal, after?: number): Promise<unknown> {
-    return JSON.parse(await this.summaries.read(path, signal, after));
+  private async readSummary(path: string, signal: AbortSignal, after?: number): Promise<{ value: unknown; answered: number }> {
+    const { text, answered } = await this.summaries.read(path, signal, after);
+    return { value: JSON.parse(text), answered };
   }
 
   /** @asyncUnsafe */
@@ -166,9 +167,8 @@ export class AddressHttpReader {
       phase('balance-first');
       let observed = await balance(active);
       phase('http-summary-first');
-      const first = await this.readSummary(path, active);
       // The repeat must be asked for after this answer, never shared with it.
-      const answered = this.summaries.mark();
+      const { value: first, answered } = await this.readSummary(path, active);
       if (addressSummaryProblems(first, address).length) {throw mismatch();}
       const value = first as IEsploraApi.Address;
       if (value.chain_stats.funded_txo_count < value.chain_stats.spent_txo_count
@@ -179,7 +179,7 @@ export class AddressHttpReader {
           || BigInt(value.mempool_stats.funded_txo_sum) - BigInt(value.mempool_stats.spent_txo_sum) !== BigInt(observed.unconfirmed)) {throw mismatch();}
         if (round === 0) {
           phase('http-summary-repeat');
-          if (JSON.stringify(await this.readSummary(path, active, answered)) !== JSON.stringify(first)) {throw mismatch();}
+          if (JSON.stringify((await this.readSummary(path, active, answered)).value) !== JSON.stringify(first)) {throw mismatch();}
           phase('balance-repeat');
           observed = await balance(active);
         }
@@ -193,9 +193,8 @@ export class AddressHttpReader {
     const path = '/address/' + encodeURIComponent(address) + '/txs?max_txs=10' + (cursor ? '&after_txid=' + cursor : '');
     return this.run(/** @asyncUnsafe */ async (active, checkpoint) => {
       if (validate) {await validate(active);}
-      const first = JSON.parse(await this.histories.read(path, active)) as unknown;
       // The repeat must be asked for after this answer, never shared with it.
-      const answered = this.histories.mark();
+      const { text, answered } = await this.histories.read(path, active), first = JSON.parse(text) as unknown;
       if (addressHistoryProblems(first, 10).length) {throw mismatch();}
       const rows = first as IEsploraApi.Transaction[];
       if (new Set(rows.map(row => row.txid)).size !== rows.length || rows.some(row => row.txid === cursor
@@ -207,7 +206,7 @@ export class AddressHttpReader {
         const previous = rows[index - 1].status, current = rows[index].status;
         if (previous.confirmed && (!current.confirmed || (current.block_height ?? Infinity) > (previous.block_height ?? -Infinity))) {throw mismatch();}
       }
-      if (JSON.stringify(JSON.parse(await this.histories.read(path, active, answered))) !== JSON.stringify(first)) {throw mismatch();}
+      if (JSON.stringify(JSON.parse((await this.histories.read(path, active, answered)).text)) !== JSON.stringify(first)) {throw mismatch();}
       return rows;
     }, signal);
   }

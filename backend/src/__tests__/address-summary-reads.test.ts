@@ -21,7 +21,7 @@ function index() {
 /** A reader with the 15 second deadline every address request has. */
 function attempt(reads: AddressSummaryReads, path: string): Promise<string> {
   const deadline = new AbortController(), timer = setTimeout(() => deadline.abort(), 15_000);
-  return reads.read(path, deadline.signal).catch(error => error.code as string).finally(() => clearTimeout(timer));
+  return reads.read(path, deadline.signal).then(answer => answer.text).catch(error => error.code as string).finally(() => clearTimeout(timer));
 }
 const events = (): Record<string, unknown>[] => (logger.warn as jest.Mock).mock.calls.map(([line]) => JSON.parse(line.replace('[index-read] ', '')));
 
