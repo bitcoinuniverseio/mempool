@@ -1,7 +1,5 @@
-import axios from 'axios';
-import http from 'http';
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
-import { AddressSummaryReads, SUMMARY_READS_AT_ONCE, SUMMARY_READ_MAX_MS } from './address-summary-reads';
+import { NativeIndex, nativeIndex, nativeIndexSockets } from './address-summary-reads';
 import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
 import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, AddressReadTrace, addressReadFailure } from './address-read-diagnostic';
@@ -24,23 +22,15 @@ export function verifyAddressHttpSource(height: number, readHash: (height: numbe
   } } }, 15000, signal);
 }
 
-const sockets = (count: number): http.Agent => new http.Agent({ keepAlive: true, maxSockets: count, maxTotalSockets: count });
-
 /** Explicit operated native HTTP reader. No fallback, timer, full-history read or UTXO path. */
 export class AddressHttpReader {
   private readonly origin: string;
-  private readonly connection = axios.create({
-    proxy: false, maxRedirects: 0, maxContentLength: 4 * 1024 * 1024,
-    responseType: 'text', transformResponse: [], timeout: 15000,
-    headers: { 'Cache-Control': 'no-store' },
-  });
+  private readonly connection: NativeIndex['connection'];
   // Separate connections, so that a slow address holds up neither the source
   // check nor the history of another one.
-  private readonly checkpointAgent = sockets(1);
-  private readonly historyAgent = sockets(2);
-  private readonly summaryAgent = sockets(SUMMARY_READS_AT_ONCE);
-  private readonly summaries = new AddressSummaryReads(/** @asyncUnsafe */ async (path, signal) =>
-    (await this.connection.get<string>(this.origin + path, { signal, httpAgent: this.summaryAgent, timeout: SUMMARY_READ_MAX_MS })).data);
+  private readonly checkpointAgent = nativeIndexSockets(1);
+  private readonly historyAgent = nativeIndexSockets(2);
+  private readonly summaries: NativeIndex['summaries'];
 
   constructor(url: string, private readonly verify: CheckpointReader, private readonly budgetMs = 15000,
     private readonly diagnostic: AddressReadDiagnosticOptions = {}) {
@@ -50,6 +40,7 @@ export class AddressHttpReader {
       throw new Error('ADDRESS_HTTP_URL requires an explicit operated loopback HTTP origin');
     }
     this.origin = parsed.origin;
+    ({ connection: this.connection, summaries: this.summaries } = nativeIndex(this.origin));
   }
 
   /** @asyncUnsafe Caller owns the bounded operation and handles rejection. */

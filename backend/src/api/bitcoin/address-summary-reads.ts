@@ -1,3 +1,6 @@
+import axios, { AxiosInstance } from 'axios';
+import http from 'http';
+
 /** Summaries of different addresses the index works on at the same time. */
 export const SUMMARY_READS_AT_ONCE = 4;
 /** An abandoned summary may still run this long, so that the next reader gets it. */
@@ -96,4 +99,30 @@ export class AddressSummaryReads {
 
 function cancelled(): Error {
   return Object.assign(new Error('Address HTTP timeout or cancellation'), { code: 'ETIMEDOUT' });
+}
+
+export const nativeIndexSockets = (count: number): http.Agent => new http.Agent({ keepAlive: true, maxSockets: count, maxTotalSockets: count });
+
+function nativeIndexConnection(): AxiosInstance {
+  return axios.create({
+    proxy: false, maxRedirects: 0, maxContentLength: 4 * 1024 * 1024,
+    responseType: 'text', transformResponse: [], timeout: 15000,
+    headers: { 'Cache-Control': 'no-store' },
+  });
+}
+
+export interface NativeIndex { readonly connection: AxiosInstance; readonly summaries: AddressSummaryReads }
+const byOrigin = new Map<string, NativeIndex>();
+
+/** The one owner of summary requests to an index, whichever feature asks. The caller has already qualified the origin. */
+export function nativeIndex(origin: string): NativeIndex {
+  let index = byOrigin.get(origin);
+  if (!index) {
+    const connection = nativeIndexConnection(), httpAgent = nativeIndexSockets(SUMMARY_READS_AT_ONCE);
+    const summaries = new AddressSummaryReads(/** @asyncUnsafe */ async (path, signal) =>
+      (await connection.get<string>(origin + path, { signal, httpAgent, timeout: SUMMARY_READ_MAX_MS })).data);
+    index = { connection, summaries };
+    byOrigin.set(origin, index);
+  }
+  return index;
 }

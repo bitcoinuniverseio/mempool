@@ -4,6 +4,7 @@ import { createHash } from 'crypto';
 import config from '../../config';
 import bitcoinClient from './bitcoin-client';
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
+import { AddressSummaryReads, nativeIndex } from './address-summary-reads';
 import { IEsploraApi } from './esplora-api.interface';
 import { ReconstructionError, ReconstructionOutput, ReconstructionSnapshot, ReconstructionSource } from './utxo-reconstruction.service';
 
@@ -31,6 +32,7 @@ export class EsploraReconstructionSource implements ReconstructionSource {
   private origin: string;
   private sourceId: string;
   private socketPath: string | undefined;
+  private summaries: AddressSummaryReads | undefined;
   private http = axios.create({ timeout: 10000, maxContentLength: 16 * 1024 * 1024, maxBodyLength: 1024 * 1024 });
   constructor() {
     const nativeHttp = config.MEMPOOL.BACKEND === 'electrum' ? config.ELECTRUM.ADDRESS_HTTP_URL : undefined;
@@ -46,6 +48,7 @@ export class EsploraReconstructionSource implements ReconstructionSource {
         throw new ReconstructionError(503, 'Native reconstruction requires the explicitly qualified loopback HTTP reader');
       }
       this.origin = url.origin;
+      this.summaries = nativeIndex(this.origin).summaries;
       this.http = axios.create({ timeout: 10000, maxContentLength: 16 * 1024 * 1024, maxBodyLength: 1024 * 1024,
         httpAgent: new http.Agent({ keepAlive: true, maxSockets: 1, maxTotalSockets: 1 }), proxy: false, maxRedirects: 0 });
     }
@@ -64,6 +67,26 @@ export class EsploraReconstructionSource implements ReconstructionSource {
       throw new ReconstructionAcquisitionError(phase, axios.isAxiosError(error) ? error.response?.status : undefined,
         axios.isAxiosError(error) && ['ECONNABORTED', 'ETIMEDOUT'].includes(error.code || '') ? 'DEADLINE' : 'UPSTREAM_UNAVAILABLE');
     }
+  }
+  /**
+   * The native index works on a summary to its end even after its client has gone, so
+   * this shares the address page's request. `after` keeps an older answer out.
+   * @asyncUnsafe
+   */
+  private async summary(address: string, signal: AbortSignal, after?: number): Promise<IEsploraApi.Address> {
+    const path = '/address/' + encodeURIComponent(address);
+    if (!this.summaries) { return this.get(path, signal); }
+    active(signal);
+    const limit = new AbortController(), stop = (): void => limit.abort(), timer = setTimeout(stop, 10000);
+    signal.addEventListener('abort', stop, { once: true });
+    try {
+      const body: unknown = await this.summaries.read(path, limit.signal, after);
+      active(signal); return (typeof body === 'string' ? JSON.parse(body) : body) as IEsploraApi.Address;
+    } catch (error) {
+      active(signal);
+      throw new ReconstructionAcquisitionError('address-statistics', axios.isAxiosError(error) ? error.response?.status : undefined,
+        ['ECONNABORTED', 'ETIMEDOUT'].includes((error as { code?: string })?.code || '') ? 'DEADLINE' : 'UPSTREAM_UNAVAILABLE');
+    } finally { clearTimeout(timer); signal.removeEventListener('abort', stop); }
   }
   /** @asyncUnsafe */
   private async rpc(method: string, params: unknown[], signal: AbortSignal): Promise<any> {
@@ -114,6 +137,7 @@ export class EsploraReconstructionSource implements ReconstructionSource {
   /** @asyncUnsafe */
   private async acquire(address: string, signal: AbortSignal, exactMempool: boolean, anchor?: AddressSourceCheckpoint, includeGlobal = false): Promise<AnchoredReconstructionSnapshot | ConfirmedReconstructionSnapshot> {
     active(signal);
+    const started = this.summaries?.mark();
     const before = await this.rpc('getblockchaininfo', [], signal);
     if (before.initialblockdownload !== false) throw new ReconstructionError(503, 'Owned Core is not ready for exact reconstruction');
     const rawTip = await this.get<unknown>('/blocks/tip/height', signal);
@@ -148,7 +172,7 @@ export class EsploraReconstructionSource implements ReconstructionSource {
       canonicalAnchor = { heightAtomic: String(anchor.blockHeight), blockHash: anchor.blockHash };
     }
     const [summary, indexMempool, coreMempool, addressInfo] = await Promise.all([
-      this.get<IEsploraApi.Address>('/address/' + encodeURIComponent(address), signal),
+      this.summary(address, signal, started),
       exactMempool ? this.get<unknown>('/mempool/txids', signal) : Promise.resolve(null),
       exactMempool ? this.rpc('getrawmempool', [false, true], signal) : Promise.resolve(null),
       this.rpc('validateaddress', [address], signal),

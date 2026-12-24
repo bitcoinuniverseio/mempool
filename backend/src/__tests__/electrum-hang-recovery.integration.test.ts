@@ -96,8 +96,9 @@ describe('address reads while the Electrum server hangs', () => {
     expect(first['address-query-timeout']).toBeGreaterThan(0);
     // Silent by now: nothing more is queued on the stuck server.
     const asked = fulcrum.asked, started = Date.now();
-    expect((await load(5))['balance 100']).toBeUndefined();
-    expect(Date.now() - started).toBeLessThan(900);
+    // Callers with 10 s of patience are refused long before that.
+    expect((await load(5, 10000))['balance 100']).toBeUndefined();
+    expect(Date.now() - started).toBeLessThan(5000);
     expect(fulcrum.asked).toBe(asked);
     // The dropped connection settles the stranded requests, so the honest reason returns.
     await pause(3500);

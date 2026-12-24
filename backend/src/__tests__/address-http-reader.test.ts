@@ -228,15 +228,16 @@ describe('slow summaries', () => {
   });
 
   it('answers other addresses while one is slow', async () => {
-    slow.set('large', 900); const r = reader(500);
+    slow.set('large', 4000); const r = reader(3000);
     const large = wide('large', r); await pause(50);
     expect(await Promise.all(Array.from({ length: 10 }, (_, n) => wide('small' + n, r)))).toEqual(Array(10).fill(13500));
     expect(await large).toBe('ETIMEDOUT');
   });
   it('lets a retry join the read that is still running, so a large address finishes', async () => {
-    slow.set('large', 900); const r = reader(500);
-    expect(await Promise.all([wide('large', r), wide('large', r)])).toEqual(['ETIMEDOUT', 'ETIMEDOUT']);
-    expect(await wide('large', r)).toBe(13500);
+    slow.set('large', 1500);
+    const hurried = reader(500), patient = reader(10000);
+    expect(await Promise.all([wide('large', hurried), wide('large', hurried)])).toEqual(['ETIMEDOUT', 'ETIMEDOUT']);
+    expect(await wide('large', patient)).toBe(13500);
     // One shared slow read, then the fresh repeat that every answer needs.
     expect(asked.get('large')).toBe(2);
   });
