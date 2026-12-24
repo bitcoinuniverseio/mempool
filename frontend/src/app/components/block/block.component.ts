@@ -227,10 +227,11 @@ export class BlockComponent implements OnInit, OnDestroy {
               .pipe(
                 switchMap((hash) => {
                   this.blockHash = hash;
-                  this.location.replaceState(
-                    this.router.createUrlTree([(this.network ? '/' + this.network : '') + '/block/', hash]).toString()
-                  );
-                  this.seoService.updateCanonical(this.location.path());
+                  const blockLink = [(this.network ? '/' + this.network : '') + '/block/', hash];
+                  const blockPath = this.router.createUrlTree(blockLink).toString();
+                  // Keep ?page and the rest, so a reload or a shared link opens the same page.
+                  this.location.replaceState(this.router.createUrlTree(blockLink, { queryParams: this.route.snapshot.queryParams }).toString());
+                  this.seoService.updateCanonical(blockPath);
                   return this.apiService.getBlock$(hash).pipe(
                     catchError((err) => {
                       this.error = err;
