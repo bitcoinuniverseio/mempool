@@ -525,7 +525,7 @@ class Mempool {
       await redisCache.$flushTransactions();
       await redisCache.$removeTransactions(deletedTransactions.map(tx => tx.txid));
       // Like below, unsaved history must not cost the poll its observation.
-      await rbfCache.updateCache().catch(e => { logger.err(`Saving replacement history failed: ${e instanceof Error ? e.message : e}`); });
+      await rbfCache.saveDue();
     } else {
       // Replacement history goes to disk. A busy disk held this poll for minutes, which left
       // fees without a fresh mempool and took them offline, so nothing here waits for it.

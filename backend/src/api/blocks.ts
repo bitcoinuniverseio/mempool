@@ -1309,7 +1309,7 @@ class Blocks {
         await redisCache.$updateBlocks(this.blocks);
         await redisCache.$updateBlockSummaries(this.blockSummaries);
         await redisCache.$removeTransactions(txIds);
-        await rbfCache.updateCache().catch(e => { logger.err(`Saving replacement history failed: ${e instanceof Error ? e.message : e}`); });
+        await rbfCache.saveDue();
       }
 
       handledBlocks++;

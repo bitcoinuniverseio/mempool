@@ -21,7 +21,7 @@ describe('replacement history while the disk refuses for now', () => {
   const cache = (): any => { const result = new RbfCache(); owned.push(result); return result; };
   const files = (prefix: string): string[] => fs.readdirSync(directory).filter(file => file.startsWith(prefix));
   // Bounded by real time: on a loaded disk a number of turns says nothing.
-  const settle = async (first: any): Promise<void> => { const end = performance.now() + 60_000; while (first.savingBodies && performance.now() < end) { await new Promise(resolve => setTimeout(resolve, 2)); } expect(first.savingBodies).toBe(false); };
+  const settle = async (first: any): Promise<void> => { const end = performance.now() + 60_000; while ((first.savingBodies || first.savingHistory) && performance.now() < end) { await new Promise(resolve => setTimeout(resolve, 2)); } expect(first.savingBodies || first.savingHistory).toBeFalsy(); };
   const restored = async (): Promise<any> => {
     const second = cache(); expect(await second.loadManifest(directory, readRbfHistoryManifest(directory, 'signet')!, {}, new Map())).toBe(true); return second;
   };
@@ -128,18 +128,70 @@ describe('replacement history while the disk refuses for now', () => {
     const first = cache(); first.add([tx(0)], tx(1)); first.mined(id(1));
     refuse = { on: 'sync', name: 'rbf-body-', code: 'EIO', once: new Set() };
     await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'EIO' }); refuse = null;
-    first.bodies.readSegment = async function* () { throw refusal('EIO'); };
-    let tries = 0;
-    for (; !state.unavailable && tries < 50; tries++) { now += 60_000; first.saveInBackground(); await settle(first); }
-    expect(tries).toBe(10); expect(state.diagnostic()).toMatchObject({ status: 'unavailable', reason: 'snapshot-read-failed' });
+    let code = 'EMFILE', reads = 0;
+    first.bodies.readSegment = async function* () { reads++; throw refusal(code); };
+    const look = async (minutes: number): Promise<void> => { for (let n = 0; !state.unavailable && n < minutes; n++) { now += 60_000; first.saveInBackground(); await settle(first); } };
+    await look(20); expect(state.unavailable).toBe(false); // too many open files say nothing about the segment
+    code = 'EIO'; reads = 0; await look(20);
+    expect(reads).toBe(19); // two segments, and the tenth try of the first one decides expect(state.diagnostic()).toMatchObject({ status: 'unavailable', reason: 'snapshot-read-failed' });
   });
 
-  it('publishes an index soon after the cache changed during a save, not only with the next whole save', async () => {
-    const first = cache(); first.add([tx(0)], tx(1)); first.mined(id(1));
-    const saving = first.saveHistory(directory, 'signet'); first.add([tx(2)], tx(3)); first.mined(id(3)); await saving;
-    expect(readRbfHistoryManifest(directory, 'signet')).toBeNull();
-    now += 5_000; first.saveInBackground(); await settle(first);
+  it('publishes what was there when a save began, however much the cache changes meanwhile, and writes nothing twice', async () => {
+    const first = cache(), live = Array.from({ length: 20 }, (_, n) => tx(2 * n + 1));
+    live.forEach((replacement, n) => first.add([tx(2 * n)], replacement));
+    await first.saveHistory(directory, 'signet');
+    for (let round = 0; round < 10; round++) {
+      const before = files('rbf-body-').length, extra = 1_000 + 2 * round;
+      live.forEach(replacement => { replacement.note = round; });
+      const saving = first.saveHistory(directory, 'signet');
+      while (!first.bodies.busy) { await new Promise(resolve => setImmediate(resolve)); }
+      // One arrives, one that is being written leaves, and every live one changes again.
+      first.add([tx(extra)], tx(extra + 1)); if (round === 5) { first.mined(id(1)); first.remove(id(1)); }
+      live.forEach(replacement => { replacement.note = -1; });
+      await saving;
+      const manifest = readRbfHistoryManifest(directory, 'signet')!, named = manifest.bodies.map(body => body.txid);
+      expect(named).not.toContain(id(extra)); expect(named.includes(id(1))).toBe(round <= 5);
+      expect(files('rbf-body-').length - before).toBeLessThanOrEqual(22);
+      const second = await restored(); expect((await read(second, id(39))).note).toBe(round);
+    }
+    for (let minute = 0; minute < 60; minute++) { now += 60_000; first.saveInBackground(); await settle(first); }
+    const calm = files('rbf-body-').sort(); now += 60_000; first.saveInBackground(); await settle(first);
+    expect(files('rbf-body-').sort()).toEqual(calm);
+  });
+
+  it('does not write live bodies again for every retry of a refused index, and goes on writing new ones', async () => {
+    const first = cache(), live = tx(1); first.add([tx(0)], live); await first.configureBodyPersistence(directory);
+    refuse = { on: 'sync', name: 'rbf-history-', code: 'ENOSPC' };
+    await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'ENOSPC' });
+    for (let n = 0; n < 30; n++) { live.note = n; now += 60_000; first.saveInBackground(); await settle(first); }
+    expect(files('rbf-body-')).toHaveLength(2);
+    first.add([tx(2)], tx(3)); first.saveInBackground(); await settle(first);
+    expect(files('rbf-body-')).toHaveLength(4); expect(readRbfHistoryManifest(directory, 'signet')).toBeNull();
+    refuse = null; now += 60_000; first.saveInBackground(); await settle(first);
     expect(readRbfHistoryManifest(directory, 'signet')!.bodies).toHaveLength(4);
+  });
+
+  it('gives a shutdown save what arrived after the background retry it has to wait for', async () => {
+    const first = cache(); first.add([tx(0)], tx(1)); first.mined(id(1));
+    refuse = { on: 'sync', name: 'rbf-pointer-', code: 'EIO' };
+    await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'EIO' }); refuse = null;
+    now += 5_000; first.saveInBackground(); while (!first.savingHistory) { await new Promise(resolve => setImmediate(resolve)); }
+    first.add([tx(2)], tx(3)); first.mined(id(3)); first.add([tx(4)], tx(5)); first.mined(id(5));
+    await Promise.all([first.saveHistory(directory, 'signet'), first.saveHistory(directory, 'signet')]);
+    expect(readRbfHistoryManifest(directory, 'signet')!.bodies).toHaveLength(6);
+  });
+
+  it('never names a failed segment whose body left while its replacement was read back', async () => {
+    const first = cache(); first.add([tx(0)], tx(1)); first.mined(id(1));
+    refuse = { on: 'sync', name: 'rbf-body-', code: 'EIO', once: new Set() };
+    await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'EIO' }); refuse = null;
+    const failed = [...first.bodies.suspect.keys()], segment = first.bodies.readSegment.bind(first.bodies);
+    first.bodies.readSegment = async function* (record: any, signal: any) { yield* segment(record, signal); if (failed.includes(record.file)) { first.remove(id(1)); } };
+    await expect(first.saveHistory(directory, 'signet')).rejects.toMatchObject({ code: 'EAGAIN' });
+    expect(readRbfHistoryManifest(directory, 'signet')).toBeNull();
+    now += 10_000; first.saveInBackground(); await settle(first); // the second refusal in a row
+    expect(readRbfHistoryManifest(directory, 'signet')!.bodies).toEqual([]);
+    expect(files('rbf-body-').filter(file => failed.includes(file))).toEqual([]);
   });
 
   it('tries again when a pointer cannot be read for now, and never calls it invalid', async () => {

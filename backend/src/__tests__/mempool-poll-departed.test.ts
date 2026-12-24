@@ -15,7 +15,7 @@ function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], s
     './loading-indicators': defaultMock({ setProgress: () => {} }),
     './bitcoin/bitcoin-api-factory': defaultMock(batched ? { $getMempoolTransactionsBatched: batched } : {}),
     './bitcoin/bitcoin-client': defaultMock({ getMempoolEntry: entry }),
-    './rbf-cache': defaultMock({ freezeLiveBody: () => {}, updateCache: () => redis ? Promise.reject(new Error('controlled refusal')) : new Promise(() => {}), saveInBackground }),
+    './rbf-cache': defaultMock({ freezeLiveBody: () => {}, updateCache: () => redis ? Promise.reject(new Error('controlled refusal')) : new Promise(() => {}), saveDue: async () => {}, saveInBackground }),
     './redis-cache': defaultMock({ $addTransaction: async () => {}, $flushTransactions: async () => {}, $removeTransactions: async () => {} }),
   }).default;
   const polls: boolean[] = [];

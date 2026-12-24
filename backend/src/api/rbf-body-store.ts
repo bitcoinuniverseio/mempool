@@ -13,7 +13,7 @@ export interface RbfBodyReference { txid: string; bytes: number; sha256: string;
 type RecordBody = RbfBodyReference & { chunks?: string[]; backing?: RbfRawBackingCandidate; writing?: boolean; memoryReaders?: number; live?: WeakRef<{ txid: string }>; verifiedIdentity?: fs.BigIntStats };
 /** Segments persisted together by one flush. */
 const RBF_BODY_WRITE_GROUP = 16;
-/** Tries to read back a segment whose sync failed. With the cache's pauses that is about eight minutes. */
+/** Tries to read back a segment whose sync failed. With the cache's pauses that is several minutes. */
 const RBF_RECALL_TRIES = 10;
 /** Not a verdict on the data: the next flush tries again. */
 const later = (message: string): Error => Object.assign(new Error(message), { code: 'EAGAIN' });
@@ -47,6 +47,8 @@ export class RbfBodyStore {
   private unsynced = new Set<string>();
   /** Segments whose sync failed, with the tries to read them back. A later sync can report success for data the system already gave up on. */
   private suspect = new Map<string, number>();
+  /** Such segments once their body is written elsewhere or gone. No index may name one until it is reclaimed. */
+  private abandoned = new Set<string>();
   get count(): number { return this.records.size; }
   get activeReads(): number { return this.owners.size; }
   get retainedEncodedBytes(): number { return this.pendingBytes; }
@@ -117,7 +119,7 @@ export class RbfBodyStore {
       if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1n || !same(stat, this.ownedSegments.get(file)!)) {
         throw new RbfSnapshotError('snapshot-changed');
       }
-      fs.unlinkSync(path); this.ownedSegments.delete(file); this.unsynced.delete(file); this.suspect.delete(file);
+      fs.unlinkSync(path); this.ownedSegments.delete(file); this.unsynced.delete(file); this.suspect.delete(file); this.abandoned.delete(file);
     }
   }
 
@@ -149,9 +151,13 @@ export class RbfBodyStore {
   references(ids: Iterable<string>): RbfBodyReference[] {
     return Array.from(ids, txid => {
       const record = this.records.get(txid); if (!record) { return invalid(); }
-      return { txid, bytes: record.bytes, sha256: record.sha256, ...(record.file ? { file: record.file } : {}),
-        ...(record.source ? { source: record.source, sourceFile: record.sourceFile, sourceBytes: record.sourceBytes } : {}) };
+      return this.reference(record);
     });
+  }
+
+  private reference(record: RecordBody): RbfBodyReference {
+    return { txid: record.txid, bytes: record.bytes, sha256: record.sha256, ...(record.file ? { file: record.file } : {}),
+      ...(record.source ? { source: record.source, sourceFile: record.sourceFile, sourceBytes: record.sourceBytes } : {}) };
   }
 
   /** Full immutable inputs are revalidated before installing any reference or returning metadata.
@@ -216,6 +222,23 @@ export class RbfBodyStore {
     this.root = path;
   }
 
+  /**
+   * Writes these bodies as they are now and gives their references, whatever happens to them meanwhile.
+   * The caller must not have awaited since it read what belongs to them.
+   * @asyncUnsafe Fails like flush(), and while the store is busy.
+   */
+  async persist(ids: Iterable<string>): Promise<RbfBodyReference[]> {
+    if (this.writing) { throw later('Another RBF write job is running'); }
+    const records = Array.from(ids, txid => this.records.get(txid) ?? invalid());
+    // Takes its batch before the first await. From then on a body keeps its bytes until they are written.
+    await this.flush();
+    return records.map(record => this.reference(record));
+  }
+
+  get busy(): boolean { return !!this.writing; }
+  /** Until the running write job ends. Another may have started by then, see busy. @asyncSafe */
+  async settled(): Promise<void> { await this.writing?.catch(() => undefined); }
+
   /** One write job; new batches remain within the same 32MiB pending budget, never an unbounded queue.
    * @asyncUnsafe When the disk refuses for now, the bodies stay in memory and the next flush writes them again.
    * Every other failed write remains sticky and prevents new body admission/publication.
@@ -247,8 +270,8 @@ export class RbfBodyStore {
         record.chunks = [Buffer.concat(bytes).toString('utf8')]; record.file = undefined; this.pendingBytes += record.bytes;
       }
     }
-    // The file itself stays an owned, unreferenced segment for maintainSegments().
-    this.suspect.delete(file); this.unsynced.delete(file);
+    // The file itself stays an owned segment for maintainSegments().
+    this.suspect.delete(file); this.abandoned.add(file);
   }
 
   /** @asyncUnsafe Writes only exclusive complete segments; no existing file is replaced. */
@@ -261,8 +284,10 @@ export class RbfBodyStore {
       catch (e) {
         if (!isTransientDiskError(e)) { throw e; }
         // Its content is lost by now. History must say so instead of trying forever.
-        if (tries + 1 >= RBF_RECALL_TRIES) { throw new RbfSnapshotError('snapshot-read-failed'); }
-        this.suspect.set(file, tries + 1); unreadable ??= e;
+        // Too many open files or too little memory say nothing about it, so only a failed transfer counts.
+        const failed = tries + ((e as NodeJS.ErrnoException).code === 'EIO' ? 1 : 0);
+        if (failed >= RBF_RECALL_TRIES) { throw new RbfSnapshotError('snapshot-read-failed'); }
+        this.suspect.set(file, failed); unreadable ??= e;
         continue;
       }
       await this.writeBatch();
@@ -306,7 +331,7 @@ export class RbfBodyStore {
     try {
       for (const { file } of references) {
         if (!file || !this.unsynced.has(file)) { continue; }
-        if (this.suspect.has(file)) { throw later('RBF segment must be written again before an index names it'); }
+        if (this.suspect.has(file) || this.abandoned.has(file)) { throw later('RBF segment must be written again before an index names it'); }
         const handle = await fs.promises.open(join(this.root!, file), fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
         try { await handle.sync(); }
         catch (primary) {
