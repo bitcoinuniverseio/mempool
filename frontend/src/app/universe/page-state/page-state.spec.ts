@@ -33,6 +33,14 @@ describe('a page that is waiting or failed', () => {
     c.again();
     expect(reload).toHaveBeenCalledOnce();
   });
+  it('asks the page itself when the page can', () => {
+    const { c, reload } = make();
+    const asked = vi.fn();
+    c.retry.subscribe(asked);
+    c.again();
+    expect(asked).toHaveBeenCalledOnce();
+    expect(reload).not.toHaveBeenCalled();
+  });
   it('never calls a failed ecash list empty', () => {
     for (const name of ['cashu', 'fedimint']) {
       const source = readFileSync(`src/app/universe/ecash/ecash-${name}.component.ts`, 'utf8');

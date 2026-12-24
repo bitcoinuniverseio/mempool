@@ -5,17 +5,15 @@ import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { ArkVpackApiService } from './ark-vpack.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-ark-providers',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <div class="text-muted mb-3" role="alert" *ngIf="loadError">
-        {{ loadError }}
-      </div>
       <header class="page-header mb-4">
         <h1>Ark providers</h1>
         <p class="text-muted">Ark services we know about.</p>
@@ -30,10 +28,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </nav>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
+      <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
 
       <p *ngIf="!loading && !loadError && !providers.length" class="text-muted">No providers yet.</p>
       <div *ngIf="!loading && providers" class="row g-4">

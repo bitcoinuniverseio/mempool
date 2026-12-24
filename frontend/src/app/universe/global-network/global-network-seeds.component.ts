@@ -6,11 +6,12 @@ import { GlobalNetworkApiService, GlobalNetworkDnsSeed, GlobalNetworkDnsReport }
 import { StateService } from '@app/services/state.service';
 import { globalRead$ } from './global-network-observations';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-global-network-seeds',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -42,15 +43,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           This configured selection does not attest an independently observed node identity.</p>
       </details>
       <p *ngIf="!loading && report && !seeds.length">No sources for this network yet.</p>
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
-      <div *ngIf="error" role="alert" class="text-muted my-3">
-        {{ error }}
-      </div>
+      <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
+      <button *ngIf="!loading && !error" type="button" class="btn btn-outline-primary mb-3" (click)="retry()">Refresh</button>
 
       <div *ngIf="!loading && seeds.length > 0" class="card bg-body-tertiary border">
         <div class="table-responsive" tabindex="0" role="region" aria-label="Discovery sources, scroll sideways" i18n-aria-label>

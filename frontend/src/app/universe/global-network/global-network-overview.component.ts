@@ -6,11 +6,12 @@ import { GlobalNetworkApiService, GlobalNetworkOverview } from './global-network
 import { StateService } from '@app/services/state.service';
 import { globalRead$ } from './global-network-observations';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-global-network-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -40,15 +41,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </nav>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
-
-      <button type="button" class="btn btn-outline-primary mb-3" (click)="retry()" [disabled]="loading">{{ error ? 'Retry' : 'Refresh' }}</button>
-      <div *ngIf="error" role="alert" class="text-muted my-3">
-        {{ error }}
-      </div>
+      <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
+      <button *ngIf="!loading && !error" type="button" class="btn btn-outline-primary mb-3" (click)="retry()">Refresh</button>
 
       <div *ngIf="!loading && overview" class="content-body">
         <p role="status" class="text-muted">{{ overview.active_epoch.network | titlecase }} &bull; {{ overview.total_reachable_nodes | number }} connected peers</p>

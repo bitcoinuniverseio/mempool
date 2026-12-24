@@ -5,17 +5,15 @@ import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { ArkVpackApiService, isVpackOverview, VpackOverview } from './ark-vpack.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 
 @Component({
   selector: 'app-ark-vpack-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
-      <div class="text-muted mb-3" role="alert" *ngIf="loadError">
-        {{ loadError }}
-      </div>
       <header class="page-header mb-4">
         <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 class="m-0">Ark backups</h1>
@@ -38,10 +36,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </nav>
       </header>
 
-      <div *ngIf="loading" class="text-center py-5 text-muted">
-        <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div>Loading…</div>
-      </div>
+      <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
 
       <div *ngIf="!loading && overview" class="row g-4">
         <div class="col-12 col-md-3">
@@ -121,7 +116,7 @@ export class ArkVpackOverviewComponent implements OnInit, OnDestroy {
         const valid = isVpackOverview(data);
         this.overview = valid ? data : null;
         this.loading = false;
-        this.loadError = valid ? null : 'The Ark V-PACK overview response is malformed. Implementation and version data could not be displayed.';
+        this.loadError = valid ? null : loadFailureMessage('malformed');
         this.cdr.markForCheck();
       },
       error: (err) => {
