@@ -1,3 +1,4 @@
+import { FactListComponent } from '@app/universe/fact-list/fact-list.component';
 import { Component, Input, OnInit, OnDestroy, Inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
 @Component({
   selector: 'app-conformance-evidence',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
+  imports: [FactListComponent, CommonModule, FormsModule, RouterModule, RelativeUrlPipe],
   template: ` <section class="container-xl py-4">
     <h1>{{ title }}</h1>
     <nav class="nav nav-pills gap-2 mb-4" aria-label="Consensus test pages">
@@ -19,28 +20,27 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
     <p class="text-muted" role="status" *ngIf="error">{{ error }}</p>
     <ng-container *ngIf="value">
       <ng-container *ngIf="mode === 'overview' || mode === 'differential' || mode === 'corpora'">
-        <p>{{ value.scope }}</p>
+        <p *ngIf="!configured" class="text-muted" role="status">Not available right now.</p>
+        <ng-container *ngIf="configured">
+          <dl class="facts">
+            <div><dt>Inputs tested</dt><dd>{{ value.total_differential_cases | number }}</dd></div>
+            <div><dt>Nodes tested</dt><dd>{{ value.total_implementations_evaluated | number }}</dd></div>
+            <div><dt>Differences found</dt><dd>{{ value.divergences_classified_count | number }}</dd></div>
+            <div><dt>Proofs</dt><dd>{{ value.machine_proved_formal_theorems_count | number }}</dd></div>
+          </dl>
+          <h2 class="h4">Nodes</h2>
+          <ul>
+            <li *ngFor="let engine of value.implementations">
+              {{ engine.name }} {{ engine.version }}<span *ngIf="engine.health_status">: {{ engine.health_status }}</span>
+              <small class="d-block text-break" *ngIf="engine.build_hash">Build: {{ engine.build_hash }}</small>
+            </li>
+          </ul>
+        </ng-container>
+        <details class="operators">
+        <summary>For operators</summary>
         <p>
           Status: <strong>{{ value.availability }}</strong>
         </p>
-        <dl class="row">
-          <dt class="col-sm-6">Inputs tested</dt>
-          <dd class="col-sm-6">{{ value.total_differential_cases }}</dd>
-          <dt class="col-sm-6">Nodes tested</dt>
-          <dd class="col-sm-6">{{ value.total_implementations_evaluated }}</dd>
-          <dt class="col-sm-6">Differences found</dt>
-          <dd class="col-sm-6">{{ value.divergences_classified_count }}</dd>
-          <dt class="col-sm-6">Proofs</dt>
-          <dd class="col-sm-6">{{ value.machine_proved_formal_theorems_count }}</dd>
-        </dl>
-        <h2 class="h4">Nodes</h2>
-        <p *ngIf="!value.implementations?.length">No nodes yet.</p>
-        <ul>
-          <li *ngFor="let engine of value.implementations">
-            {{ engine.name }} {{ engine.version }}: {{ engine.health_status
-            }}<small class="d-block text-break">Build: {{ engine.build_hash }}</small>
-          </li>
-        </ul>
         <h2 class="h4">What gets tested</h2>
         <ul>
           <li *ngFor="let t of value.targets">
@@ -79,9 +79,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
             [(ngModel)]="token"
             (ngModelChange)="invalidateResult()"
           />
-          <p class="small">
-            For operators only. The token is never saved.
-          </p>
+          <p class="small">The token is never saved.</p>
           <button id="conformance-run" class="btn btn-primary" [disabled]="busy || !token">
             {{ busy ? 'Running…' : 'Run test' }}
           </button>
@@ -90,6 +88,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
         <ul>
           <li *ngFor="let item of value.unsupported_acceptance">{{ item }}</li>
         </ul>
+        </details>
       </ng-container>
       <ng-container *ngIf="mode === 'cases'"
         ><p *ngIf="!value.cases?.length">No cases yet.</p>
@@ -102,24 +101,19 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
       >
       <ng-container *ngIf="mode === 'case'"
         ><h2 class="h4">{{ value.title }}</h2>
-        <p class="text-break">Case: {{ value.case_id }}</p>
-        <p>{{ value.scope }}</p>
-        <p>
-          Type: {{ value.mismatch_class }}. Severity: {{ value.severity }}.
-        </p>
+        <p class="text-break text-muted">{{ value.case_id }}</p>
+        <p *ngIf="value.severity">Severity: {{ value.severity }}</p>
         <label for="conformance-case-hex">Input (hex)</label
         ><textarea
           id="conformance-case-hex"
           class="form-control font-monospace"
           rows="4"
           readonly
-          [value]="value.input_hex_sample"
+          [value]="value.input_hex_sample ?? ''"
         ></textarea>
         <h3 class="h5 mt-3">Results by node</h3>
         <div *ngFor="let o of value.implementation_outcomes" class="card card-body mb-2">
-          <strong>{{ o.implementation_id }}: {{ o.status }}</strong
-          ><span>{{ o.execution_time_ms | number: '1.2-3' }} ms ({{ o.timing_scope }})</span
-          ><code class="text-break">{{ o | json }}</code>
+          <app-fact-list [record]="o"></app-fact-list>
         </div>
         <h3 class="h5">Expected results</h3>
         <p *ngFor="let e of value.expectations">
@@ -146,7 +140,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
         <article *ngFor="let artifact of value.formal_artifacts">
           <h2 class="h4">{{ artifact.title }}</h2>
           <p>{{ artifact.scope }}</p>
-          <pre>{{ artifact | json }}</pre>
+          <app-fact-list [record]="artifact"></app-fact-list>
         </article></ng-container
       >
       <ng-container *ngIf="mode === 'specifications'"
@@ -176,11 +170,16 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
       <a *ngIf="mode !== 'case'" [routerLink]="'/labs/consensus/cases' | relativeUrl"
         >View cases</a
       >
-      <pre class="text-wrap text-break">{{ result | json }}</pre>
+      <app-fact-list [record]="result"></app-fact-list>
     </article>
   </section>`,
   styles: [`
     /* Stacked list links sit close together; keep a full touch target each. */
+    .facts { display: grid; gap: var(--u-space-3); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .facts div { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: var(--u-space-4); }
+    .facts dt { color: var(--u-text-muted); font-size: 0.8rem; font-weight: 400; }
+    .facts dd { font-size: 1.4rem; font-weight: 700; margin: 0; }
+    .operators summary { align-items: center; cursor: pointer; display: inline-flex; min-height: var(--u-touch-target); }
     .spec-links a { align-items: center; display: inline-flex; min-height: var(--u-touch-target); }
   `],
 })
@@ -205,6 +204,10 @@ export class ConformanceEvidenceComponent implements OnInit, OnDestroy {
     { label: 'Specs', path: '/labs/consensus/specifications' },
     { label: 'Inputs', path: '/labs/consensus/corpora' },
   ];
+  /** Nothing to count until a node is set up. */
+  get configured(): boolean {
+    return (this.value?.implementations?.length ?? 0) > 0;
+  }
   get title() {
     return (
       {

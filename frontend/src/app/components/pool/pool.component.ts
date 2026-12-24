@@ -52,6 +52,7 @@ export class PoolComponent implements OnInit {
 
   blocks: BlockExtended[] = [];
   slug: string = undefined;
+  private lastHashrate = 0;
 
   auditAvailable = false;
 
@@ -73,6 +74,7 @@ export class PoolComponent implements OnInit {
   ngOnInit(): void {
     this.slugSubscription = this.route.params.pipe(map((params) => params.slug)).subscribe((slug) => {
       this.isLoading = true;
+      this.error = null;
       this.blocks = [];
       this.chartOptions = {};
       this.slug = slug;
@@ -86,6 +88,7 @@ export class PoolComponent implements OnInit {
         switchMap((data) => {
           this.isLoading = false;
           const hashrate = data.map(val => [val.timestamp * 1000, val.avgHashrate]);
+          this.lastHashrate = hashrate[hashrate.length - 1]?.[1] ?? 0;
           const share = data.map(val => [val.timestamp * 1000, val.share * 100]);
           this.prepareChartOptions(hashrate, share);
           return this.apiService.getPoolStats$(this.slug);
@@ -99,11 +102,19 @@ export class PoolComponent implements OnInit {
           }
           poolStats.pool.regexes = regexes.slice(0, -3);
 
+          // The live estimate reads 0 while the node is busy, even for a pool
+          // that found blocks today. The chart's latest point stands in.
+          if (!poolStats.estimatedHashrate && poolStats.blockCount['24h'] > 0) {
+            poolStats.estimatedHashrate = this.lastHashrate;
+          }
+
           return Object.assign({
             logo: `/resources/mining-pools/` + poolStats.pool.slug + '.svg'
           }, poolStats);
         }),
-        catchError(() => {
+        catchError((err) => {
+          // Shown in place of the page. Without it the skeleton never ended.
+          this.error = err;
           this.isLoading = false;
           this.seoService.logSoft404();
           return of(null);
@@ -173,7 +184,7 @@ export class PoolComponent implements OnInit {
     if (hashrate.length <= 1) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`Not enough data yet`,
@@ -190,7 +201,8 @@ export class PoolComponent implements OnInit {
       grid: {
         right: this.right,
         left: this.left,
-        bottom: 60,
+        top: 44,
+        bottom: 56,
       },
       tooltip: {
         show: !this.isMobile(),
@@ -219,7 +231,7 @@ export class PoolComponent implements OnInit {
           }
 
           return `
-            <b style="color: white; margin-left: 18px">${ticks[0].axisValueLabel}</b><br>
+            <b style="color: var(--u-text-primary); margin-left: 18px">${ticks[0].axisValueLabel}</b><br>
             <span>${hashrateString}</span>
             <span>${dominanceString}</span>
           `;
@@ -235,7 +247,7 @@ export class PoolComponent implements OnInit {
       legend: {
         data: [
           {
-            name: $localize`:@@79a9dc5b1caca3cbeb1733a19515edacc5fc7920:Hashrate`,
+            name: $localize`:@@mining.pool.power:Mining power`,
             inactiveColor: chartChrome().label,
             textStyle: {
               color: chartChrome().label,
@@ -243,7 +255,7 @@ export class PoolComponent implements OnInit {
             icon: 'roundRect',
           },
           {
-            name: $localize`:mining.pool-dominance:Pool Dominance`,
+            name: $localize`:@@mining.pool.chart-share:Share of blocks`,
             inactiveColor: chartChrome().label,
             textStyle: {
               color: chartChrome().label,
@@ -284,7 +296,7 @@ export class PoolComponent implements OnInit {
       series: hashrate.length <= 1 ? undefined : [
         {
           zlevel: 1,
-          name: $localize`:@@79a9dc5b1caca3cbeb1733a19515edacc5fc7920:Hashrate`,
+          name: $localize`:@@mining.pool.power:Mining power`,
           showSymbol: false,
           symbol: 'none',
           data: hashrate,
@@ -301,7 +313,7 @@ export class PoolComponent implements OnInit {
         },
         {
           zlevel: 0,
-          name: $localize`:mining.pool-dominance:Pool Dominance`,
+          name: $localize`:@@mining.pool.chart-share:Share of blocks`,
           showSymbol: false,
           symbol: 'none',
           data: share,

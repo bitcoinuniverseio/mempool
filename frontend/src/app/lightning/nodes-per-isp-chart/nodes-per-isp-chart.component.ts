@@ -169,7 +169,7 @@ export class NodesPerISPChartComponent implements OnDestroy, OnInit {
           borderColor: chartChrome().markBorder,
           formatter: () => {
             const nodeCount = isp[4].toString();
-            return `<b style="color: white">${isp[1]} (${this.sortBy === 'capacity' ? isp[7] : isp[6]}%)</b><br>` +
+            return `<b style="color: var(--u-text-primary)">${isp[1]} (${this.sortBy === 'capacity' ? isp[7] : isp[6]}%)</b><br>` +
               $localize`${nodeCount} nodes` + `<br>` +
               $localize`${this.amountShortenerPipe.transform(isp[2] / 100000000, 2)} BTC`
             ;
@@ -182,7 +182,7 @@ export class NodesPerISPChartComponent implements OnDestroy, OnInit {
     // 'Other'
     data.push({
       itemStyle: {
-        color: 'grey',
+        color: chartChrome().label,
       },
       value: totalShareOther,
       name: $localize`Other (${totalShareOther.toFixed(2) + '%'})`,
@@ -202,7 +202,7 @@ export class NodesPerISPChartComponent implements OnDestroy, OnInit {
         borderColor: chartChrome().markBorder,
         formatter: () => {
           const nodeCount = nodeCountOther.toString();
-          return `<b style="color: white">` + $localize`Other (${totalShareOther.toFixed(2) + '%'})` + `</b><br>` +
+          return `<b style="color: var(--u-text-primary)">` + $localize`Other (${totalShareOther.toFixed(2) + '%'})` + `</b><br>` +
             $localize`${nodeCount} nodes` + `<br>` +
             $localize`${this.amountShortenerPipe.transform(capacityOther / 100000000, 2)} BTC`;
         }

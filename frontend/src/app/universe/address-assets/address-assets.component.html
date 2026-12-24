@@ -1,255 +1,82 @@
 <!--
-  The protocol assets an address currently holds.
-
-  The same hierarchy as the transaction summary, with Held and Positions in
-  place of Inputs and Outputs, because a reader moves between the two panels on
-  the same site and they must not look like different products.
-
-  What it states is deliberately narrow: this is what the unspent outputs it
-  checked carried, at the checkpoint it read them at. It is not a wallet
-  valuation, there is no fiat figure, and the scope is always on the page rather
-  than implied.
+  The tokens and art an address holds: a picture, a name and an amount. The
+  exact figure, the id and the coins behind each one are one tap away. An
+  address that holds none shows nothing here.
 -->
-<section class="universe-address-assets" *ngIf="state$ | async as state">
-  <ng-container [ngSwitch]="state.kind">
+<ng-container *ngIf="state$ | async as state">
+  <!-- One quiet line: the balance above is already the answer. -->
+  <p *ngIf="state.kind === 'loading'" class="looking" role="status">
+    <span class="looking-marks" aria-hidden="true">
+      <img src="/resources/universe/protocols/ordinals.svg" alt="" width="22" height="22">
+      <img src="/resources/universe/protocols/runes.png" alt="" width="22" height="22">
+    </span>
+    <ng-container i18n="universe.address.loading">Looking for tokens and art…</ng-container>
+  </p>
 
-    <ng-container *ngSwitchCase="'skipped'"></ng-container>
+  <section *ngIf="state.kind === 'ready' && state.holdings.length" class="holdings" aria-labelledby="held-title">
+    <h2 id="held-title">
+      <ng-container i18n="universe.address.title">Tokens and art</ng-container>
+      <span class="count">{{ state.holdings.length }}</span>
+    </h2>
 
-    <!-- Index limits and lookup failures are logged, not shown: the balance above stays the answer. -->
-    <ng-container *ngSwitchCase="'source-unavailable'"></ng-container>
+    <ul class="holding-list">
+      <li *ngFor="let holding of state.holdings; trackBy: trackByHolding" class="holding" [class.open]="isExpanded(holding)">
+        <div class="holding-row">
+          <a class="holding-main" [routerLink]="[holdingRoute(holding)[0] | relativeUrl, holdingRoute(holding)[1]]">
+            <span class="holding-art" [class.square]="holding.isArt">
+              <app-hub-art [src]="holding.art || (holding.protocolId === 'runes' ? (runeArt$ | async)?.get(plainRune(holding.displayName)) : null) || null" [name]="holding.displayName" [symbol]="holding.initials" alt=""></app-hub-art>
+            </span>
+            <span class="holding-text">
+              <b>{{ holding.displayName }}</b>
+              <small>
+                <img *ngIf="holding.logo as logo" [src]="logo" alt="" width="16" height="16">
+                {{ holding.protocolLabel }}
+              </small>
+            </span>
+            <span class="holding-amount" *ngIf="!holding.isArt && holding.held.kind !== 'unknown'">
+              <span *ngIf="holding.held.approximate" aria-label="approximately">≈</span>{{ holding.held.headline }}
+              <small *ngIf="holding.held.kind === 'raw'" i18n="universe.address.raw-units">smallest units</small>
+            </span>
+          </a>
+          <button type="button" class="holding-toggle" (click)="toggle(holding)"
+            [attr.aria-expanded]="isExpanded(holding)" [attr.aria-controls]="holding.detailsId"
+            [attr.aria-label]="'Details for ' + holding.displayName">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
 
-    <div *ngSwitchCase="'loading'" class="panel" aria-busy="true">
-      <header class="summary-header">
-        <h2 i18n="universe.address.title">Asset holdings</h2>
-        <span class="summary-count" role="status" aria-live="polite"
-          i18n="universe.address.loading">Checking</span>
-      </header>
-      <!-- Reserved geometry, so the answer arriving does not move the page. -->
-      <div class="summary-skeleton" aria-hidden="true">
-        <span class="skeleton-bar"></span>
-        <span class="skeleton-bar"></span>
-      </div>
-    </div>
-
-    <ng-container *ngSwitchCase="'unavailable'"></ng-container>
-
-    <div *ngSwitchCase="'ready'" class="panel">
-      <header class="summary-header">
-        <h2 i18n="universe.address.title">Asset holdings</h2>
-        <span class="summary-count" role="status" aria-live="polite">
-          <ng-container *ngIf="state.holdings.length"
-            i18n="universe.address.count">{{ state.holdings.length }} held</ng-container>
-          <ng-container *ngIf="!state.holdings.length && !state.partial"
-            i18n="universe.address.none-count">None held</ng-container>
-          <ng-container *ngIf="!state.holdings.length && state.partial"
-            i18n="universe.address.unverified-count">Not verified</ng-container>
-        </span>
-        <span class="universe-chip summary-badge" [ngClass]="state.partial ? 'state-partial' : 'state-proven'">
-          <ng-container *ngIf="state.partial" i18n="universe.address.scope.partial">Partial</ng-container>
-          <ng-container *ngIf="!state.partial" i18n="universe.address.scope.complete">Complete</ng-container>
-        </span>
-      </header>
-
-      <table class="summary-table" *ngIf="state.holdings.length">
-        <colgroup>
-          <col class="col-asset">
-          <col class="col-quantity">
-          <col class="col-quantity">
-          <col class="col-disclose">
-        </colgroup>
-        <thead>
-          <tr>
-            <th scope="col" i18n="universe.address.column.asset">Asset</th>
-            <th scope="col" class="numeric" i18n="universe.address.column.held">Held</th>
-            <th scope="col" class="numeric" i18n="universe.address.column.positions">Positions</th>
-            <th scope="col"><span class="visually-hidden"
-                i18n="universe.address.column.details">Details</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <ng-container *ngFor="let holding of state.holdings; trackBy: trackByHolding">
-            <tr class="asset-row">
-              <th scope="row" class="asset-cell">
-                <span class="asset-identity-box">
-                  <span class="asset-logo">
-                    <span class="asset-logo-fallback" aria-hidden="true">{{ holding.initials }}</span>
-                  </span>
-                  <span class="asset-identity">
-                    <span class="asset-name">{{ holding.displayName }}</span>
-                    <span class="asset-meta">
-                      <a class="protocol-link"
-                        [routerLink]="['/protocols' | relativeUrl, holding.protocolId]">{{ holding.protocolId }}</a>
-                      <span class="asset-id" *ngIf="holding.assetId !== holding.displayName">{{
-                        holding.shortAssetId }}</span>
-                    </span>
-                  </span>
-                </span>
-              </th>
-
-              <td class="quantity-cell">
-                <span class="cell-label" aria-hidden="true" i18n="universe.address.column.held">Held</span>
-                <span class="quantity-value" [ngSwitch]="holding.held.kind"
-                  [attr.title]="holding.held.kind !== 'unknown' ? holding.held.exact : null">
-                  <ng-container *ngSwitchCase="'exact'">
-                    <span class="quantity-number"><span class="quantity-approx" *ngIf="holding.held.approximate"
-                      aria-label="approximately">≈</span>{{ holding.held.headline }}</span>
-                    <span class="quantity-ticker" *ngIf="holding.ticker">{{ holding.ticker }}</span>
-                  </ng-container>
-                  <ng-container *ngSwitchCase="'raw'">
-                    <span class="quantity-number"><span class="quantity-approx" *ngIf="holding.held.approximate"
-                      aria-label="approximately">≈</span>{{ holding.held.headline }}</span>
-                    <span class="visually-hidden" i18n="universe.address.raw-units">smallest units</span>
-                  </ng-container>
-                  <span *ngSwitchCase="'unknown'" class="quantity-none"
-                    i18n="universe.address.quantity-none">Not published</span>
-                </span>
-              </td>
-
-              <td class="quantity-cell positions-cell">
-                <span class="cell-label" aria-hidden="true"
-                  i18n="universe.address.column.positions">Positions</span>
-                <span class="quantity-value">
-                  <span class="quantity-number">{{ holding.outpoints.length }}</span>
-                </span>
-              </td>
-
-              <td class="disclose-cell">
-                <button type="button" class="asset-disclose" (click)="toggle(holding)"
-                  [attr.aria-expanded]="isExpanded(holding)" [attr.aria-controls]="holding.detailsId"
-                  [attr.aria-label]="'Details for ' + holding.displayName">
-                  <svg class="disclose-mark" [class.open]="isExpanded(holding)" viewBox="0 0 24 24" width="16" height="16"
-                    aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-              </td>
-            </tr>
-
-            <!--
-              Every output this holding sits on, in the row's own disclosure.
-              None are dropped or clamped to keep the panel short: an outpoint
-              link is how a reader checks the claim.
-            -->
-            <tr class="asset-details-row" *ngIf="isExpanded(holding)">
-              <td [id]="holding.detailsId" colspan="4">
-                <dl class="asset-details">
-                  <dt i18n="universe.address.details.identity">Identity</dt>
-                  <dd>
-                    <span class="detail-value">{{ holding.chain || 'unknown chain' }} /
-                      {{ holding.network || 'unknown network' }} / {{ holding.protocolId }}</span>
-                  </dd>
-
-                  <dt i18n="universe.address.details.asset-id">Asset id</dt>
-                  <dd>
-                    <span class="detail-value identifier">{{ holding.assetId }}</span>
-                    <button type="button" class="copy-button"
-                      (click)="copy(holding.assetKey + ':id', holding.assetId)"
-                      [attr.aria-label]="'Copy the full asset id for ' + holding.displayName"
-                      i18n="universe.address.copy">Copy</button>
-                    <span class="copy-result" role="status"
-                      *ngIf="copyResult(holding.assetKey + ':id') as result">
-                      <ng-container *ngIf="result === 'copied'"
-                        i18n="universe.address.copied">Copied</ng-container>
-                      <ng-container *ngIf="result === 'failed'" i18n="universe.address.copy-failed">Could not copy.
-                        Select the value to copy it yourself.</ng-container>
-                    </span>
-                  </dd>
-
-                  <dt *ngIf="holding.ruleset" i18n="universe.address.details.ruleset">Ruleset</dt>
-                  <dd *ngIf="holding.ruleset">{{ holding.ruleset }}</dd>
-
-                  <dt i18n="universe.address.details.divisibility">Divisibility</dt>
-                  <dd>
-                    <ng-container *ngIf="holding.decimals !== null">{{ holding.decimals }}</ng-container>
-                    <ng-container *ngIf="holding.decimals === null"
-                      i18n="universe.address.details.divisibility-unknown">Not published, so amounts are shown in the
-                      smallest units</ng-container>
-                  </dd>
-
-                  <dt i18n="universe.address.details.exact">Exact amount held</dt>
-                  <dd>
-                    <ng-container *ngIf="holding.held.kind === 'unknown'"
-                      i18n="universe.address.quantity-none">Not published</ng-container>
-                    <ng-container *ngIf="holding.held.kind !== 'unknown'">
-                      <span class="detail-value quantity-exact">{{ holding.held.exact }}</span>
-                      <span class="quantity-note" *ngIf="holding.held.kind === 'raw'"
-                        i18n="universe.address.raw-units">smallest units</span>
-                      <button type="button" class="copy-button"
-                        (click)="copy(holding.assetKey + ':held', holding.held.exact)"
-                        [attr.aria-label]="'Copy the exact amount held for ' + holding.displayName"
-                        i18n="universe.address.copy">Copy</button>
-                      <span class="copy-result" role="status"
-                        *ngIf="copyResult(holding.assetKey + ':held') as result">
-                        <ng-container *ngIf="result === 'copied'"
-                          i18n="universe.address.copied">Copied</ng-container>
-                        <ng-container *ngIf="result === 'failed'" i18n="universe.address.copy-failed">Could not copy.
-                          Select the value to copy it yourself.</ng-container>
-                      </span>
-                    </ng-container>
-                  </dd>
-
-                  <dt i18n="universe.address.details.outputs">Outputs</dt>
-                  <dd>
-                    <ul class="outpoint-list">
-                      <li *ngFor="let outpoint of holding.outpoints">
-                        <a class="identifier" *ngIf="outpointParts(outpoint) as parts"
-                          [routerLink]="['/outpoint' | relativeUrl, parts.txid, parts.vout]">{{
-                          shorten(outpoint, 10) }}</a>
-                        <span class="identifier" *ngIf="!outpointParts(outpoint)">{{ outpoint }}</span>
-                      </li>
-                    </ul>
-                  </dd>
-                </dl>
-              </td>
-            </tr>
+        <dl class="holding-details" *ngIf="isExpanded(holding)" [id]="holding.detailsId">
+          <ng-container *ngIf="holding.held.kind !== 'unknown' && !holding.isArt">
+            <dt i18n="universe.address.details.exact">Exact amount</dt>
+            <dd><ng-container *ngTemplateOutlet="copyable; context: { value: holding.held.exact, key: holding.assetKey + ':held', label: 'Copy the exact amount of ' + holding.displayName }"></ng-container></dd>
           </ng-container>
-        </tbody>
-      </table>
+          <dt i18n="universe.address.details.asset-id">ID</dt>
+          <dd><ng-container *ngTemplateOutlet="copyable; context: { value: holding.assetId, key: holding.assetKey + ':id', label: 'Copy the id of ' + holding.displayName }"></ng-container></dd>
+          <ng-container *ngIf="holding.ruleset">
+            <dt i18n="universe.address.details.ruleset">Rules</dt>
+            <dd>{{ holding.ruleset }}</dd>
+          </ng-container>
+          <dt i18n="universe.address.details.outputs">Held in</dt>
+          <dd class="outpoint-list">
+            <ng-container *ngFor="let outpoint of holding.outpoints">
+              <a class="identifier" *ngIf="outpointParts(outpoint) as parts"
+                [routerLink]="['/outpoint' | relativeUrl, parts.txid, parts.vout]">{{ shorten(outpoint, 10) }}</a>
+              <span class="identifier" *ngIf="!outpointParts(outpoint)">{{ outpoint }}</span>
+            </ng-container>
+          </dd>
+        </dl>
+      </li>
+    </ul>
 
-      <p class="summary-notice" *ngIf="!state.holdings.length && state.provenEmpty" role="status"
-        i18n="universe.address.proven-empty">Every unspent output this address holds was checked, and none carries a
-        supported protocol asset.</p>
+    <p class="more-note" *ngIf="state.partial">
+      <ng-container i18n="universe.address.partial">There may be more we could not check.</ng-container>
+      <button type="button" class="link-button" (click)="retry()" i18n="universe.address.retry-scope">Check again</button>
+    </p>
+  </section>
+</ng-container>
 
-      <p class="summary-notice" *ngIf="!state.holdings.length && !state.provenEmpty" role="status"
-        i18n="universe.address.partial-empty">No supported protocol asset was found on the outputs checked, but not
-        every output could be checked, so this is not proof that the address holds none.</p>
-
-      <!--
-        The scope, as one statement with a denominator, and the detail behind a
-        disclosure. Partial and proven empty are never worded the same way.
-      -->
-      <details class="summary-coverage">
-        <summary>
-          <span class="universe-chip" [ngClass]="state.partial ? 'state-partial' : 'state-proven'">
-            <ng-container *ngIf="state.partial" i18n="universe.address.scope.partial">Partial</ng-container>
-            <ng-container *ngIf="!state.partial" i18n="universe.address.scope.complete">Complete</ng-container>
-          </span>
-          <span i18n="universe.address.coverage">Checked {{ state.resolved }} of {{ state.total }} unspent
-            outputs</span>
-        </summary>
-        <ul class="coverage-list">
-          <li *ngIf="state.notResolved">
-            <span class="coverage-name" i18n="universe.address.not-checked">Not checked on this page</span>
-            <span class="coverage-state">{{ state.notResolved }}</span>
-          </li>
-          <li *ngIf="state.partial">
-            <span class="coverage-name" i18n="universe.address.scope.limits">Scope</span>
-            <span class="coverage-reason" i18n="universe.address.partial">At least one output could not be fully
-              accounted for, so this list may be incomplete.</span>
-          </li>
-          <li *ngIf="state.checkpointHeight">
-            <span class="coverage-name" i18n="universe.address.asof">Read at block</span>
-            <span class="coverage-state">{{ state.checkpointHeight }}</span>
-          </li>
-          <li *ngIf="!state.checkpointHeight">
-            <span class="coverage-name" i18n="universe.address.asof">Read at block</span>
-            <span class="coverage-reason" i18n="universe.address.asof-unknown">Not published, or the outputs were read
-              at different blocks.</span>
-          </li>
-        </ul>
-        <button type="button" class="summary-retry" *ngIf="state.partial" (click)="retry()"
-          i18n="universe.address.retry-scope">Check these outputs again</button>
-      </details>
-    </div>
-
-  </ng-container>
-</section>
+<ng-template #copyable let-value="value" let-key="key" let-label="label">
+  <span class="identifier">{{ value }}</span>
+  <button type="button" class="link-button" (click)="copy(key, value)" [attr.aria-label]="label">{{ copyResult(key) === 'copied' ? 'Copied' : 'Copy' }}</button>
+  <span role="status" class="copy-failed" *ngIf="copyResult(key) === 'failed'" i18n="universe.address.copy-failed">Select it to copy.</span>
+</ng-template>

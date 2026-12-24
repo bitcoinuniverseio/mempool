@@ -1,11 +1,11 @@
-<div class="container-xl chain-page" *ngIf="vm$ | async as vm">
+<div class="container-xl chain-page" *ngIf="vm$ | async as vm; else pageLoading">
 
   <!-- One asset rendering for every outpoint on this page: transaction
        inputs and outputs, and address unspent outputs. An empty chip list
        only renders quietly when emptiness was proven; any other coverage
        state is named. -->
   <ng-template #outpointAssets let-assets="assets">
-    <div class="party-assets" *ngIf="assets && (assets.chips.length || assets.coverageLabel)">
+    <div class="party-assets" *ngIf="assets?.chips.length">
       <span class="asset-chip" *ngFor="let chipRow of assets.chips; trackBy: trackByIndex">
         <span class="universe-chip protocol-chip">{{ chipRow.protocolLabel }}</span>
         <a *ngIf="chipRow.link; else chipPlain" class="asset-name" [routerLink]="chipRow.link"
@@ -17,19 +17,18 @@
           {{ chipRow.quantity.display }}<ng-container *ngIf="chipRow.ticker"> {{ chipRow.ticker }}</ng-container>
         </span>
       </span>
-      <span class="universe-chip asset-coverage" *ngIf="assets.coverageLabel"
-            [ngClass]="'state-' + assets.coverageTone">{{ assets.coverageLabel }}</span>
     </div>
   </ng-template>
 
-  <!-- The house detail heading: the category is the label, the identifier
-       carries the weight, and the page action sits at the end of the rule. -->
   <header class="title-block">
-    <span class="chain-mark" [ngClass]="'chain-mark-' + chain" aria-hidden="true"></span>
-    <h1>{{ chainName }} {{ pageLabel() }}</h1>
-    <span class="txid" *ngIf="reference">{{ reference }}</span>
+    <img class="chain-logo" [class.on-tile]="titleLogo().includes('/protocols/')" [src]="titleLogo()" alt="" width="40" height="40">
+    <h1>{{ vm.runeCard?.name ?? (vm.block?.height ? 'Block ' + vm.block.height.display : pageTitleText()) }}</h1>
+    <span class="txid" *ngIf="reference && !activeProtocolId()">
+      <span class="identifier" [attr.title]="vm.block?.hash || reference">{{ short(vm.block?.hash || reference, 10) }}</span>
+      <app-clipboard [button]="true" class="copy" [text]="vm.block?.hash || reference" ariaLabel="Copy"></app-clipboard>
+    </span>
 
-    <div class="container-buttons" *ngIf="savable()">
+    <div class="container-buttons" *ngIf="savable() && !vm.payloadError">
       <button
         type="button"
         class="save"
@@ -37,230 +36,111 @@
         (click)="toggleSaved()"
         [attr.aria-pressed]="saved"
       >
-        <ng-container *ngIf="saved; else notSaved" i18n="universe.chain.saved">Saved in this browser</ng-container>
-        <ng-template #notSaved><ng-container i18n="universe.chain.save">Save in this browser</ng-container></ng-template>
+        <ng-container *ngIf="saved; else notSaved" i18n="universe.chain.saved">Saved</ng-container>
+        <ng-template #notSaved><ng-container i18n="universe.chain.save">Save</ng-container></ng-template>
       </button>
     </div>
   </header>
 
-  <ng-container *ngIf="page === 'mempool' && vm.buckets as buckets">
-    <ng-container *ngTemplateOutlet="candidateBuckets; context: { $implicit: buckets }"></ng-container>
-  </ng-container>
-
-  <p class="lede" *ngIf="pageLede()">{{ pageLede() }}</p>
-
   <p class="notice switched" role="status" *ngIf="switchedFrom" i18n="universe.chain.switched">
-    You came from {{ switchedFrom }}. Object identifiers do not carry between chains, so this is the {{ chainName }} overview rather than the same object on {{ chainName }}.
+    That page only exists on {{ switchedFrom }}. This is {{ chainName }}.
   </p>
 
-  <!-- The trust anchor. Always five readings, always in this order. -->
-  <section class="status-rail" aria-label="Chain status" i18n-aria-label="universe.chain.rail-label">
-    <div class="reading" *ngFor="let reading of vm.rail; trackBy: trackById">
-      <span class="reading-label">{{ reading.label }}</span>
-      <span class="universe-chip" [ngClass]="'state-' + reading.tone" [attr.title]="reading.exact">{{ reading.value }}</span>
-    </div>
-  </section>
-
-  <!-- The rail states the verdict. These state the evidence for it: on the
-       left what is not answering, on the right what that costs a reader. A
-       fault with no consequence beside it is half the sentence, and until the
-       coverage block existed the page said address history was offered while
-       the same document said it could not be read. -->
-  <div class="readiness-band" [class.fault]="!!vm.notReady" *ngIf="vm.notReady">
-    <section class="not-ready" *ngIf="vm.notReady as notReady"
-             aria-labelledby="chain-not-ready-heading">
-      <h2 id="chain-not-ready-heading" i18n="universe.chain.not-ready-title">Services needing attention</h2>
-      <ul>
-        <li *ngFor="let reason of notReady">
-          {{ reason.text }}
-          <span class="reason-raw" *ngIf="reason.kind === 'unstated' && reason.code"
-                i18n="universe.chain.reason-raw">Unknown code.</span>
-        </li>
-      </ul>
-    </section>
-  </div>
-
-  <app-chain-health-details [capability]="vm.capability"></app-chain-health-details>
-
-  <p class="notice failure" role="alert" *ngIf="vm.capabilityError">
-    {{ vm.capabilityError }}
-  </p>
-  <p class="notice failure" role="alert" *ngIf="vm.payloadError">
+  <p class="notice failure" role="alert" *ngIf="vm.payloadError && !gallery()">
     {{ vm.payloadError }}
   </p>
 
-  <nav class="protocol-nav" *ngIf="isProtocolPage()"
+  <nav class="protocol-nav" *ngIf="isProtocolPage() && page !== 'protocols'"
        aria-label="Protocol families" i18n-aria-label="universe.chain.protocol-nav-label">
     <a [routerLink]="['/' | relativeUrl, chain, 'protocols']"
-       [class.current]="page === 'protocols'"
-       i18n="universe.chain.protocol-nav-all">All protocols</a>
+       i18n="universe.chain.protocol-nav-all">All</a>
     <a *ngFor="let protocol of profile.protocols; trackBy: trackById"
        [routerLink]="['/' | relativeUrl, chain, 'protocols', protocol.id]"
-       [class.current]="activeProtocolId() === protocol.id">{{ protocol.label }}</a>
+       [class.current]="activeProtocolId() === protocol.id"><img *ngIf="protocolLogo(protocol.id) as logo" [src]="logo" alt="" width="20" height="20">{{ protocol.label }}</a>
   </nav>
 
-  <!-- ------------------------------------------------------------------ -->
-  <!-- The pending set, grouped under this chain's own fee rules           -->
-  <!-- ------------------------------------------------------------------ -->
-  <ng-template #candidateBuckets let-buckets>
-  <section class="panel candidate-buckets"
-           aria-labelledby="buckets-heading">
-    <h2 id="buckets-heading" i18n="universe.buckets.title">Waiting for a block</h2>
-    <p class="panel-lede">{{ buckets.semanticsNotice }}</p>
-    <p class="panel-lede" *ngIf="buckets.cadenceNotice">{{ buckets.cadenceNotice }}</p>
-    <p class="notice failure" role="status" *ngIf="buckets.partial" i18n="universe.buckets.partial">
-      This grouping is built from a partial view of the pending set, so a bucket may be missing members. The list below carries the same limitation.
-    </p>
+  <app-chain-protocol-gallery *ngIf="gallery()" [chain]="$any(chain)" [protocol]="activeProtocolId()"></app-chain-protocol-gallery>
 
-    <div class="cube-row" tabindex="0" role="region" aria-labelledby="buckets-heading">
-      <div class="candidate-cube" *ngFor="let cube of buckets.cubes; trackBy: trackByIndex">
-        <div class="cube-block" [style.background]="cubeBackground(cube)">
-          <div class="cube-body">
-            <span class="cube-median" *ngIf="cube.medianFee" [attr.title]="cube.medianFee">
-              ~{{ formatCompactFee(cube.medianFee) }}
-            </span>
+  <!-- ------------------------------------------------------------------ -->
+  <!-- The waiting payments: drawn by size and fee, then grouped by fee     -->
+  <!-- ------------------------------------------------------------------ -->
+  <ng-container *ngIf="page === 'mempool' && !vm.payloadError">
+    <section class="panel" *ngIf="vm.transactionList?.rows?.length" aria-labelledby="lens-heading">
+      <h2 id="lens-heading" i18n="universe.chain.lens-title">Every waiting payment</h2>
+      <app-chain-lens [chain]="chain" [payload]="vm.payload" [precision]="profile.precision" [ticker]="ticker"></app-chain-lens>
+    </section>
+
+    <section class="panel candidate-buckets" *ngIf="vm.buckets as buckets" aria-labelledby="buckets-heading"
+             [hidden]="buckets.cubes.length < 2">
+      <h2 id="buckets-heading" i18n="universe.buckets.title">By fee</h2>
+      <div class="cube-row" tabindex="0" role="region" aria-labelledby="buckets-heading">
+        <div class="candidate-cube" *ngFor="let cube of buckets.cubes; trackBy: trackByIndex">
+          <div class="cube-block" [style.background]="cubeBackground(cube)"></div>
+          <div class="cube-metrics">
+            <strong class="cube-tier" *ngIf="cube.tierLabel">{{ cube.tierLabel }}</strong>
+            <strong class="cube-tier" *ngIf="!cube.tierLabel && cube.medianFee"
+                    [attr.title]="cube.medianFee + ' ' + buckets.unit">{{ friendlyFee(cube.medianFee, buckets.unit, ticker) }}</strong>
+            <span class="cube-count" *ngIf="cube.txCount" [attr.title]="cube.txCount.exact"
+                  i18n="universe.buckets.tx-count">{{ cube.txCount.display }} {{ cube.txCount.exact === '1' ? 'payment' : 'payments' }}</span>
           </div>
         </div>
-        <div class="cube-metrics">
-          <span class="cube-unit" *ngIf="cube.medianFee || cube.feeSpan">{{ buckets.unit }}</span>
-          <span class="cube-span" *ngIf="cube.feeSpan" [attr.title]="cube.feeSpan.low + ' to ' + cube.feeSpan.high" i18n="universe.buckets.fee-span">{{ formatCompactFee(cube.feeSpan.low) }} to {{ formatCompactFee(cube.feeSpan.high) }}</span>
-          <span class="cube-count" *ngIf="cube.txCount" [attr.title]="cube.txCount.exact"
-                i18n="universe.buckets.tx-count">{{ cube.txCount.display }} {{ cube.txCount.exact === '1' ? 'transaction' : 'transactions' }}</span>
-          <span class="cube-size" *ngIf="cube.totalSize" [attr.title]="cube.totalSize.exact"
-                i18n="universe.buckets.size">{{ cube.totalSize.display }} bytes</span>
-        </div>
-        <div class="cube-caption">
-          <span class="universe-chip" *ngIf="cube.tierLabel" [ngClass]="'state-' + cube.tierTone">{{ cube.tierLabel }}</span>
-          <span class="universe-chip state-neutral" *ngIf="cube.overflow" i18n="universe.buckets.overflow">Everything after these</span>
-          <span class="secondary" *ngIf="cube.unknownFeeCount" [attr.title]="cube.unknownFeeCount.exact"
-                i18n="universe.buckets.unknown-fees">{{ cube.unknownFeeCount.display }} without a readable fee</span>
-        </div>
       </div>
-    </div>
-    <p class="notice empty" *ngIf="!buckets.cubes.length" i18n="universe.buckets.none">
-      Nothing is waiting right now, as far as our own node can see.
-    </p>
-
-    <dl class="facts bucket-facts" *ngIf="buckets.facts.length">
-      <div *ngFor="let fact of buckets.facts; trackBy: trackByIndex">
-        <dt>{{ fact.label }}</dt>
-        <dd>{{ fact.value }}</dd>
-      </div>
-    </dl>
-    <ul class="bucket-disclosures">
-      <li *ngFor="let line of buckets.disclosures; trackBy: trackByIndex" class="secondary">{{ line }}</li>
-    </ul>
-  </section>
-  </ng-template>
+    </section>
+  </ng-container>
 
   <!-- ------------------------------------------------------------------ -->
   <!-- Transaction                                                         -->
   <!-- ------------------------------------------------------------------ -->
   <ng-container *ngIf="vm.transaction as tx">
 
-    <app-universe-transaction-assets *ngIf="reference" [txid]="reference" [chain]="chain"
-      [statusRevision]="tx.statusLabel"></app-universe-transaction-assets>
+    <section class="panel record" aria-label="Payment" i18n-aria-label="universe.chain.tx-summary">
+      <div class="record-hero">
+        <a class="record-visual" *ngIf="(madeArt(tx.txid) | async)?.[0] as art; else paymentMark" [href]="art.image" target="_blank" rel="noopener"
+           [attr.aria-label]="art.label || 'Artwork'">
+          <app-hub-art [src]="art.image" [name]="art.label || ticker" [alt]="art.label || ''" [eager]="true"></app-hub-art>
+        </a>
+        <ng-template #paymentMark>
+          <span class="record-visual mark" [class.private]="fullyPrivate(tx)" aria-hidden="true">
+            <svg *ngIf="fullyPrivate(tx); else arrows" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <ng-template #arrows><svg viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></ng-template>
+          </span>
+        </ng-template>
+        <div class="record-main">
+          <span class="universe-chip" [ngClass]="'state-' + tx.statusTone" role="status">{{ tx.statusLabel }}</span>
+          <strong class="record-amount" *ngIf="tx.outputTotal && !fullyPrivate(tx); else noAmount" [attr.title]="tx.outputTotal.exact">{{ tx.outputTotal.display }} <small>{{ ticker }}</small></strong>
+          <ng-template #noAmount><strong class="record-amount" *ngIf="fullyPrivate(tx)" i18n="universe.chain.tx-private">Private payment</strong></ng-template>
+          <span class="secondary" *ngIf="tx.block?.time ?? tx.firstSeenAt as when" [attr.title]="when.display">{{ since(when) }}</span>
+        </div>
+      </div>
 
-    <section class="panel tx-status" aria-labelledby="tx-status-heading">
-      <h2 id="tx-status-heading" i18n="universe.chain.tx-status-title">Status</h2>
-      <p class="verdict">
-        <span class="universe-chip" [ngClass]="'state-' + tx.statusTone">{{ tx.statusLabel }}</span>
-      </p>
-      <dl class="facts">
-        <div *ngIf="tx.block">
-          <dt i18n="universe.chain.tx-block">In block</dt>
-          <dd>
-            <a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'block', tx.block.hash]">{{ short(tx.block.hash) }}</a>
-            <span class="secondary" *ngIf="tx.block.height" [attr.title]="tx.block.height.exact"> {{ tx.block.height.display }}</span>
-          </dd>
+      <dl class="token-tiles record-tiles">
+        <div *ngIf="tx.feeAmount">
+          <dt i18n="universe.chain.tx-fee">Fee</dt>
+          <dd [attr.title]="tx.feeAmount.exact">{{ tx.feeAmount.display }} <small>{{ ticker }}</small></dd>
+        </div>
+        <!-- No fee is always a read that failed, never a claim about privacy. -->
+        <div *ngIf="!tx.feeAmount && tx.feeEvidence?.unavailableLabel && !tx.inputs[0]?.coinbase">
+          <dt i18n="universe.chain.tx-fee">Fee</dt>
+          <dd class="secondary" i18n="universe.chain.tx-fee-unread">Not available</dd>
+        </div>
+        <div *ngIf="tx.block as b">
+          <dt i18n="universe.chain.tx-block">Block</dt>
+          <dd><a [routerLink]="['/' | relativeUrl, chain, 'block', b.hash]">{{ b.height?.display ?? short(b.hash, 6) }}</a></dd>
         </div>
         <div *ngIf="tx.confirmations">
           <dt i18n="universe.chain.tx-confirmations">Confirmations</dt>
-          <dd [attr.title]="tx.confirmations.exact">{{ tx.confirmations.display }}</dd>
+          <dd>{{ tx.confirmations.display }}</dd>
         </div>
-        <div *ngIf="tx.firstSeenAt">
-          <dt i18n="universe.chain.tx-first-seen">First seen by our node</dt>
-          <dd [attr.title]="tx.firstSeenAt.exact">{{ tx.firstSeenAt.display }}</dd>
-        </div>
-        <div *ngIf="tx.size">
+        <div *ngIf="tx.virtualSize ?? tx.size as size">
           <dt i18n="universe.chain.tx-size">Size</dt>
-          <dd [attr.title]="tx.size.exact"><ng-container i18n="universe.chain.tx-size-bytes">{{ tx.size.display }} bytes</ng-container></dd>
-        </div>
-        <div *ngIf="tx.virtualSize">
-          <dt i18n="universe.chain.tx-vsize">Virtual size</dt>
-          <dd [attr.title]="tx.virtualSize.exact"><ng-container i18n="universe.chain.tx-vsize-bytes">{{ tx.virtualSize.display }} vbytes</ng-container></dd>
-        </div>
-        <div *ngIf="tx.feeAmount">
-          <dt i18n="universe.chain.tx-fee">Fee paid</dt>
-          <dd [attr.title]="tx.feeAmount.exact">
-            {{ tx.feeAmount.display }} {{ ticker }}
-            <div class="secondary" *ngIf="tx.feeEvidence?.sourceLabel as source">
-              <ng-container i18n="universe.chain.tx-fee-source">read from {{ source }}</ng-container>
-            </div>
-          </dd>
-        </div>
-        <!-- No fee is always a read that failed, never a claim about privacy. -->
-        <div *ngIf="!tx.feeAmount && tx.feeEvidence?.unavailableLabel as unreadable">
-          <dt i18n="universe.chain.tx-fee">Fee paid</dt>
-          <dd>
-            <span class="universe-chip state-partial" i18n="universe.chain.tx-fee-unread">not reported</span>
-            <span class="secondary"> {{ unreadable }}</span>
-          </dd>
-        </div>
-        <div *ngIf="tx.feeEvidence?.unavailableLabel && tx.feeEvidence.nodeAmount && tx.feeEvidence.valuePoolAmount">
-          <dt i18n="universe.chain.tx-fee-readings">The two readings</dt>
-          <dd>
-            <span [attr.title]="tx.feeEvidence.nodeAmount.exact"
-                  i18n="universe.chain.tx-fee-node">our node {{ tx.feeEvidence.nodeAmount.display }} {{ ticker }}</span>
-            <span class="secondary"> / </span>
-            <span [attr.title]="tx.feeEvidence.valuePoolAmount.exact"
-                  i18n="universe.chain.tx-fee-pool">value pool {{ tx.feeEvidence.valuePoolAmount.display }} {{ ticker }}</span>
-          </dd>
-        </div>
-        <div *ngIf="tx.feeRate">
-          <dt i18n="universe.chain.tx-fee-rate">Fee rate</dt>
-          <dd>{{ tx.feeRate }} <span class="secondary">{{ tx.feeRateUnit }}</span></dd>
-        </div>
-        <div *ngIf="tx.logicalActions">
-          <dt i18n="universe.chain.tx-logical-actions">ZIP-317 logical actions</dt>
-          <dd [attr.title]="tx.logicalActions.exact">{{ tx.logicalActions.display }}</dd>
-        </div>
-        <ng-container *ngIf="tx.feeRule as rule">
-          <div *ngIf="rule.supported && rule.conventionalFee">
-            <dt i18n="universe.chain.tx-conventional-fee">Conventional fee</dt>
-            <dd [attr.title]="rule.conventionalFee.exact">
-              {{ rule.conventionalFee.display }} {{ ticker }}
-              <div class="secondary" *ngIf="rule.marginalFee && rule.graceActions"
-                    i18n="universe.chain.tx-fee-rule-terms">{{ rule.marginalFee.display }} {{ ticker }} per action past {{ rule.graceActions.display }} grace actions</div>
-            </dd>
-          </div>
-          <div>
-            <dt i18n="universe.chain.tx-fee-rule">Fee rule</dt>
-            <dd>
-              <span class="universe-chip"
-                    [ngClass]="rule.supported ? 'state-proven' : 'state-partial'">{{ rule.name }}</span>
-              <div class="secondary" *ngIf="rule.upgradeName">
-                <ng-container i18n="universe.chain.tx-fee-rule-upgrade">{{ rule.upgradeName }}</ng-container><ng-container
-                  *ngIf="rule.activationHeight"
-                  i18n="universe.chain.tx-fee-rule-activation">, active from block {{ rule.activationHeight.display }}</ng-container>
-              </div>
-              <div class="secondary" *ngIf="rule.unsupportedLabel">{{ rule.unsupportedLabel }}</div>
-              <div class="secondary" *ngIf="rule.branchId">
-                <ng-container i18n="universe.chain.tx-fee-rule-branch">branch {{ rule.branchId }}</ng-container>
-              </div>
-            </dd>
-          </div>
-        </ng-container>
-        <div>
-          <dt i18n="universe.chain.tx-completeness">Evidence</dt>
-          <dd><span class="universe-chip" [ngClass]="'state-' + tx.completenessTone">{{ tx.completenessLabel }}</span></dd>
+          <dd [attr.title]="size.display + ' bytes'">{{ bytes(size) }}</dd>
         </div>
       </dl>
     </section>
 
-    <section class="panel warning" *ngIf="!tx.block && (tx.replacedByTxid || tx.conflicts.length || tx.expiry)"
+    <section class="panel warning" *ngIf="!tx.block && (tx.replacedByTxid || tx.conflicts.length || tx.expiry?.state === 'expired')"
              aria-labelledby="tx-warning-heading">
-      <h2 id="tx-warning-heading" i18n="universe.chain.tx-warning-title">Why this transaction may never confirm</h2>
+      <h2 id="tx-warning-heading" i18n="universe.chain.tx-warning-title">May never confirm</h2>
       <p *ngIf="tx.replacedByTxid">
         <ng-container i18n="universe.chain.tx-replaced-by">Replaced by</ng-container>
         <a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'tx', tx.replacedByTxid]"> {{ short(tx.replacedByTxid) }}</a>
@@ -271,134 +151,87 @@
           <span class="secondary"> {{ conflict.reason }}</span>
         </li>
       </ul>
-      <p *ngIf="tx.expiry">
-        <ng-container i18n="universe.chain.tx-expiry">Expires at block</ng-container>
-        <span *ngIf="tx.expiry.height" [attr.title]="tx.expiry.height.exact"> {{ tx.expiry.height.display }}</span>
-        <span class="universe-chip" [ngClass]="tx.expiry.state === 'expired' ? 'state-unavailable' : 'state-pending'">{{ tx.expiry.state }}</span>
-      </p>
+      <p *ngIf="tx.expiry?.state === 'expired'" i18n="universe.chain.tx-expired-note">This payment ran out of time.</p>
     </section>
 
-    <section class="panel flow" *ngIf="tx.inputs.length || tx.outputs.length" aria-labelledby="tx-flow-heading">
-      <h2 id="tx-flow-heading" i18n="universe.chain.tx-flow-title">Transparent value</h2>
-
-      <div class="flow-grid">
-        <div class="flow-side">
-          <h3>
-            <ng-container i18n="universe.chain.tx-inputs">Inputs</ng-container>
-            <span class="flow-total" *ngIf="tx.inputTotal" [attr.title]="tx.inputTotal.exact">{{ tx.inputTotal.display }} {{ ticker }}</span>
-          </h3>
-          <ol class="party-list">
-            <li *ngFor="let party of tx.inputs; trackBy: trackByIndex">
-              <div class="party-main">
-                <span class="party-address">
-                  <a class="identifier" *ngIf="party.address; else partyNoAddress"
-                     [routerLink]="['/' | relativeUrl, chain, 'address', party.address]">{{ short(party.address, 12) }}</a>
-                  <ng-template #partyNoAddress>
-                    <span class="secondary" *ngIf="party.coinbase; else partyUnknown" i18n="universe.chain.tx-coinbase">Newly issued by the block</span>
-                    <ng-template #partyUnknown><span class="secondary" i18n="universe.chain.tx-no-address">No standard address</span></ng-template>
-                  </ng-template>
-                </span>
-                <span class="party-amount" *ngIf="party.amount; else partyNoAmount" [attr.title]="party.amount.exact">{{ party.amount.display }}</span>
-                <ng-template #partyNoAmount><span class="party-amount secondary" i18n="universe.chain.tx-amount-unreported">not reported</span></ng-template>
-              </div>
-              <ng-container *ngTemplateOutlet="outpointAssets; context: { assets: party.assets }"></ng-container>
-            </li>
-          </ol>
-          <p class="flow-note" *ngIf="!tx.inputTotal && tx.inputs.length" i18n="universe.chain.tx-no-input-total">
-            No input total is shown because at least one input arrived without an amount. A partial sum would read as a whole one.
-          </p>
-        </div>
-
-        <div class="flow-arrow" aria-hidden="true"></div>
-
-        <div class="flow-side">
-          <h3>
-            <ng-container i18n="universe.chain.tx-outputs">Outputs</ng-container>
-            <span class="flow-total" *ngIf="tx.outputTotal" [attr.title]="tx.outputTotal.exact">{{ tx.outputTotal.display }} {{ ticker }}</span>
-          </h3>
-          <ol class="party-list">
-            <li *ngFor="let party of tx.outputs; trackBy: trackByIndex">
-              <div class="party-main">
-                <span class="party-address">
-                  <a class="identifier" *ngIf="party.address; else outputNoAddress"
-                     [routerLink]="['/' | relativeUrl, chain, 'address', party.address]">{{ short(party.address, 12) }}</a>
-                  <ng-template #outputNoAddress><span class="secondary" i18n="universe.chain.tx-no-address-out">No standard address</span></ng-template>
-                  <a class="universe-chip state-neutral outpoint-link" *ngIf="party.outpoint"
-                     [routerLink]="['/' | relativeUrl, chain, 'outpoint', party.outpoint.split(':')[0], party.outpoint.split(':')[1]]"
-                     i18n-title="universe.chain.tx-outpoint-title" title="Open this output"
-                     i18n="universe.chain.tx-outpoint">#{{ party.index }}</a>
-                  <span class="universe-chip state-neutral" *ngIf="party.spent === true" i18n="universe.chain.tx-output-spent">Spent</span>
-                </span>
-                <span class="party-amount" *ngIf="party.amount; else outputNoAmount" [attr.title]="party.amount.exact">{{ party.amount.display }}</span>
-                <ng-template #outputNoAmount><span class="party-amount secondary" i18n="universe.chain.tx-amount-unreported-out">not reported</span></ng-template>
-              </div>
-              <ng-container *ngTemplateOutlet="outpointAssets; context: { assets: party.assets }"></ng-container>
-            </li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel shielded" *ngIf="tx.shielded as shielded" aria-labelledby="tx-shielded-heading">
-      <h2 id="tx-shielded-heading" i18n="universe.chain.tx-shielded-title">Shielded structure</h2>
-      <p class="panel-lede">{{ shielded.notice }}</p>
-      <dl class="facts">
-        <div *ngFor="let component of shielded.components; trackBy: trackByIndex">
-          <dt>{{ component.label }}</dt>
-          <dd [class.secondary]="!component.count" [attr.title]="component.count?.exact">
-            <ng-container *ngIf="component.count; else shieldedUnknown">{{ component.count.display }}</ng-container>
-            <ng-template #shieldedUnknown><ng-container i18n="universe.chain.shielded-unknown">Not reported</ng-container></ng-template>
-          </dd>
-        </div>
-      </dl>
-      <p class="flow-note" *ngIf="shielded.valueBalance" [attr.title]="shielded.valueBalance.exact" i18n="universe.chain.shielded-balance">
-        Net movement between the transparent and shielded pools: {{ shielded.valueBalance.display }} {{ ticker }}. This is the only shielded amount the chain itself makes public.
-      </p>
-    </section>
+    <app-universe-transaction-assets *ngIf="reference" [txid]="reference" [chain]="chain"
+      [statusRevision]="tx.statusLabel"></app-universe-transaction-assets>
 
     <section class="panel actions" *ngIf="tx.candidateActions.length || tx.confirmedActions.length"
              aria-labelledby="tx-actions-heading">
-      <h2 id="tx-actions-heading" i18n="universe.chain.tx-actions-title">Protocol actions</h2>
+      <h2 id="tx-actions-heading" i18n="universe.chain.tx-actions-title">Tokens and art</h2>
+      <ul class="action-list">
+        <li *ngFor="let action of tx.confirmedActions.concat(tx.candidateActions); trackBy: trackByIndex">
+          <img *ngIf="actionLogo(action.protocolLabel) as logo" [src]="logo" alt="" width="28" height="28">
+          <span class="action-protocol">{{ action.protocolLabel }}</span>
+          <span class="action-type">{{ action.actionType }}</span>
+          <ng-container *ngIf="action.assetName">
+            <a *ngIf="action.assetLink; else actionAssetPlain" class="action-asset" [routerLink]="action.assetLink"
+               [attr.title]="action.assetName">{{ action.assetName.length > 24 ? short(action.assetName, 8) : action.assetName }}</a>
+            <ng-template #actionAssetPlain>
+              <span class="action-asset" [attr.title]="action.assetName">{{ action.assetName.length > 24 ? short(action.assetName, 8) : action.assetName }}</span>
+            </ng-template>
+          </ng-container>
+          <span class="action-quantity" *ngIf="action.quantity" [attr.title]="action.quantity.exact">
+            {{ action.quantity.display }}<ng-container *ngIf="action.assetTicker"> {{ action.assetTicker }}</ng-container>
+          </span>
+          <span class="universe-chip" *ngIf="action.tone !== 'proven'" [ngClass]="'state-' + action.tone">{{ action.stateLabel }}</span>
+        </li>
+      </ul>
+    </section>
 
-      <ng-template #actionRow let-action="action">
-        <span class="action-protocol">{{ action.protocolLabel }}</span>
-        <span class="action-type">{{ action.actionType }}</span>
-        <ng-container *ngIf="action.assetName">
-          <a *ngIf="action.assetLink; else actionAssetPlain" class="action-asset identifier"
-             [routerLink]="action.assetLink">{{ action.assetName.length > 24 ? short(action.assetName, 8) : action.assetName }}</a>
-          <ng-template #actionAssetPlain>
-            <span class="action-asset">{{ action.assetName.length > 24 ? short(action.assetName, 8) : action.assetName }}</span>
+    <section class="panel flow" *ngIf="tx.inputs.length || tx.outputs.length" aria-labelledby="tx-flow-heading">
+      <h2 id="tx-flow-heading" class="visually-hidden" i18n="universe.chain.tx-flow-title">Money moved</h2>
+
+      <ng-template #partyRow let-party="party" let-total="total">
+        <div class="party-main">
+          <a class="party-name identifier" *ngIf="party.address; else noAddress" [attr.title]="party.address"
+             [routerLink]="['/' | relativeUrl, chain, 'address', party.address]">{{ short(party.address, 8) }}</a>
+          <ng-template #noAddress>
+            <span class="party-name" *ngIf="party.coinbase; else noAddressKnown" i18n="universe.chain.tx-coinbase">New coins</span>
+            <ng-template #noAddressKnown>
+              <span class="party-name secondary" *ngIf="party.amount?.exact === '0'; else unknownAddress" i18n="universe.chain.tx-data">Data</span>
+              <ng-template #unknownAddress><span class="party-name secondary" i18n="universe.chain.tx-no-address">No address</span></ng-template>
+            </ng-template>
           </ng-template>
-        </ng-container>
-        <span class="action-quantity" *ngIf="action.quantity" [attr.title]="action.quantity.exact">
-          {{ action.quantity.display }}<ng-container *ngIf="action.assetTicker"> {{ action.assetTicker }}</ng-container>
-        </span>
-        <a class="action-outpoint identifier" *ngFor="let op of action.outputOutpoints; trackBy: trackByIndex"
-           [routerLink]="['/' | relativeUrl, chain, 'outpoint', op.split(':')[0], op.split(':')[1]]">{{ short(op, 6) }}</a>
-        <span class="universe-chip" [ngClass]="'state-' + action.tone">{{ action.stateLabel }}</span>
+          <a class="party-amount" *ngIf="party.outpoint && party.amount; else plainAmount" [attr.title]="party.amount.exact"
+             [routerLink]="['/' | relativeUrl, chain, 'outpoint', party.outpoint.split(':')[0], party.outpoint.split(':')[1]]">{{ party.amount.display }}</a>
+          <ng-template #plainAmount><span class="party-amount secondary" *ngIf="!party.coinbase">{{ party.amount?.display ?? '–' }}</span></ng-template>
+        </div>
+        <span class="party-bar" *ngIf="shareOf(party.amount, total) as share" aria-hidden="true"><i [style.width.%]="share"></i></span>
+        <ng-container *ngTemplateOutlet="outpointAssets; context: { assets: party.assets }"></ng-container>
       </ng-template>
 
-      <ng-container *ngIf="tx.confirmedActions.length">
-        <h3 i18n="universe.chain.tx-actions-confirmed">Evaluated</h3>
-        <ul class="action-list">
-          <li *ngFor="let action of tx.confirmedActions; trackBy: trackByIndex">
-            <ng-container *ngTemplateOutlet="actionRow; context: { action: action }"></ng-container>
-          </li>
-        </ul>
-      </ng-container>
-
-      <ng-container *ngIf="tx.candidateActions.length">
-        <h3 i18n="universe.chain.tx-actions-candidate">Candidates</h3>
-        <p class="panel-lede" i18n="universe.chain.tx-actions-candidate-lede">
-          These look like protocol actions in the raw transaction. Whether the protocol accepts them is decided when the transaction confirms, so nothing here is a result yet.
-        </p>
-        <ul class="action-list">
-          <li *ngFor="let action of tx.candidateActions; trackBy: trackByIndex">
-            <ng-container *ngTemplateOutlet="actionRow; context: { action: action }"></ng-container>
-          </li>
-        </ul>
-      </ng-container>
+      <div class="flow-grid">
+        <div class="flow-side">
+          <h3 i18n="universe.chain.tx-inputs">From</h3>
+          <ol class="party-list">
+            <li *ngFor="let party of tx.inputs.slice(0, partyRows); trackBy: trackByIndex">
+              <ng-container *ngTemplateOutlet="partyRow; context: { party: party, total: tx.inputTotal }"></ng-container>
+            </li>
+          </ol>
+          <p class="secondary" *ngIf="!tx.inputs.length" i18n="universe.chain.tx-from-private">Private funds</p>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="flow-side">
+          <h3 i18n="universe.chain.tx-outputs">To</h3>
+          <ol class="party-list">
+            <li *ngFor="let party of tx.outputs.slice(0, partyRows); trackBy: trackByIndex">
+              <ng-container *ngTemplateOutlet="partyRow; context: { party: party, total: tx.outputTotal }"></ng-container>
+            </li>
+          </ol>
+          <p class="secondary" *ngIf="!tx.outputs.length" i18n="universe.chain.tx-to-private">Private funds</p>
+        </div>
+      </div>
+      <button type="button" class="show-more" *ngIf="tx.inputs.length > partyRows || tx.outputs.length > partyRows"
+              (click)="partyRows = partyRows + 50" i18n="universe.chain.show-more">Show more</button>
     </section>
+
+    <p class="panel private-note" *ngIf="hasPrivatePart(tx)">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/></svg>
+      <span *ngIf="fullyPrivate(tx); else partlyPrivate" i18n="universe.chain.tx-private-all">Who paid, who received and how much stay private.</span>
+      <ng-template #partlyPrivate><span i18n="universe.chain.tx-private-part">Part of this payment is private.</span></ng-template>
+    </p>
 
   </ng-container>
 
@@ -407,68 +240,59 @@
   <!-- ------------------------------------------------------------------ -->
   <ng-container *ngIf="vm.block as blk">
 
-    <section class="panel" aria-labelledby="block-facts-heading">
-      <h2 id="block-facts-heading" i18n="universe.chain.block-title">Block</h2>
-      <dl class="facts">
-        <div *ngIf="blk.height">
-          <dt i18n="universe.chain.block-height">Height</dt>
-          <dd [attr.title]="blk.height.exact">{{ blk.height.display }}</dd>
+    <section class="panel record" aria-label="Block" i18n-aria-label="universe.chain.block-title">
+      <div class="record-hero">
+        <span class="record-visual block-cube" aria-hidden="true"><img [src]="'/resources/universe/chains/' + chain + '.png'" alt="" width="52" height="52"></span>
+        <div class="record-main">
+          <strong class="record-amount" *ngIf="blk.transactionCount">{{ blk.transactionCount.display }} <small>{{ blk.transactionCount.exact === '1' ? 'payment' : 'payments' }}</small></strong>
+          <span class="secondary" *ngIf="blk.time" [attr.title]="blk.time.display"><ng-container i18n="universe.chain.block-time">Mined</ng-container> {{ since(blk.time) }}</span>
         </div>
-        <div>
-          <dt i18n="universe.chain.block-hash">Hash</dt>
-          <dd class="identifier">{{ blk.hash }}</dd>
-        </div>
-        <div *ngIf="blk.time">
-          <dt i18n="universe.chain.block-time">Mined</dt>
-          <dd [attr.title]="blk.time.exact">{{ blk.time.display }}</dd>
-        </div>
-        <div *ngIf="blk.transactionCount">
-          <dt i18n="universe.chain.block-txcount">Transactions</dt>
-          <dd [attr.title]="blk.transactionCount.exact">{{ blk.transactionCount.display }}</dd>
+        <nav class="block-nav" aria-label="Other blocks" i18n-aria-label="universe.chain.block-nav-label">
+          <a *ngIf="neighbour(blk, -1) as before" [routerLink]="['/' | relativeUrl, chain, 'block', before]"
+             aria-label="Previous block" i18n-aria-label="universe.chain.block-previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+          <a *ngIf="neighbour(blk, 1) as after" [routerLink]="['/' | relativeUrl, chain, 'block', after]"
+             aria-label="Next block" i18n-aria-label="universe.chain.block-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+        </nav>
+      </div>
+      <dl class="token-tiles record-tiles" *ngIf="blk.confirmations || blk.sizeBytes">
+        <div *ngIf="blk.confirmations">
+          <dt i18n="universe.chain.block-confirmations">Confirmations</dt>
+          <dd>{{ blk.confirmations.display }}</dd>
         </div>
         <div *ngIf="blk.sizeBytes">
           <dt i18n="universe.chain.block-size">Size</dt>
-          <dd [attr.title]="blk.sizeBytes.exact"><ng-container i18n="universe.chain.block-size-bytes">{{ blk.sizeBytes.display }} bytes</ng-container></dd>
-        </div>
-        <div *ngIf="blk.confirmations">
-          <dt i18n="universe.chain.block-confirmations">Confirmations</dt>
-          <dd [attr.title]="blk.confirmations.exact">{{ blk.confirmations.display }}</dd>
-        </div>
-        <div *ngIf="blk.difficulty">
-          <dt i18n="universe.chain.block-difficulty">Difficulty</dt>
-          <dd>{{ blk.difficulty }}</dd>
-        </div>
-        <div *ngIf="blk.merkleRoot">
-          <dt i18n="universe.chain.block-merkle">Merkle root</dt>
-          <dd class="identifier">{{ blk.merkleRoot }}</dd>
+          <dd [attr.title]="blk.sizeBytes.display + ' bytes'">{{ bytes(blk.sizeBytes) }}</dd>
         </div>
       </dl>
+    </section>
 
-      <nav class="block-nav" aria-label="Adjacent blocks" i18n-aria-label="universe.chain.block-nav-label">
-        <a *ngIf="blk.previousBlockHash" [routerLink]="['/' | relativeUrl, chain, 'block', blk.previousBlockHash]"
-           i18n="universe.chain.block-previous">Previous block</a>
-        <a *ngIf="blk.nextBlockHash" [routerLink]="['/' | relativeUrl, chain, 'block', blk.nextBlockHash]"
-           i18n="universe.chain.block-next">Next block</a>
-      </nav>
+    <section class="panel" *ngIf="blockArt(blk.height) | async as pieces" aria-labelledby="block-art-heading">
+      <h2 id="block-art-heading" i18n="universe.chain.block-art">Art in this block</h2>
+      <ul class="art-strip">
+        <li *ngFor="let piece of pieces; trackBy: trackById">
+          <a [routerLink]="['/' | relativeUrl, chain, 'tx', piece.id.split('i')[0]]" [attr.aria-label]="piece.label || 'Artwork'">
+            <app-hub-art [src]="piece.image" [name]="piece.label || ticker" [alt]="piece.label || ''"></app-hub-art>
+          </a>
+        </li>
+      </ul>
     </section>
 
     <app-universe-block-assets [chain]="chain" [reference]="blk.hash"></app-universe-block-assets>
 
     <section class="panel" *ngIf="blk.txids.length" aria-labelledby="block-txs-heading">
-      <h2 id="block-txs-heading" i18n="universe.chain.block-txs-title">Transactions in this block</h2>
-      <ul class="identifier-list">
-        <li *ngFor="let txid of blk.txids; trackBy: trackByText">
-          <a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'tx', txid]">{{ txid }}</a>
+      <h2 id="block-txs-heading" i18n="universe.chain.block-txs-title">Payments</h2>
+      <ul class="payment-list">
+        <li *ngFor="let txid of blk.txids.slice(0, txRows); let i = index; trackBy: trackByText">
+          <a [routerLink]="['/' | relativeUrl, chain, 'tx', txid]" [attr.title]="txid">
+            <span class="identifier">{{ short(txid, 8) }}</span>
+            <span class="universe-chip state-neutral" *ngIf="i === 0 && (blk.paging?.page ?? 1) === 1" i18n="universe.chain.block-reward">Miner reward</span>
+          </a>
         </li>
       </ul>
-      <ng-container *ngTemplateOutlet="pager; context: { $implicit: blk.paging }"></ng-container>
+      <button type="button" class="show-more" *ngIf="blk.txids.length > txRows; else blkPager" (click)="txRows = txRows + 100"
+              i18n="universe.chain.show-more">Show more</button>
+      <ng-template #blkPager><ng-container *ngTemplateOutlet="pager; context: { $implicit: blk.paging }"></ng-container></ng-template>
     </section>
-
-    <!-- What the response carries and this page cannot show yet. Named and
-         counted, because an unread list and an empty one look the same. -->
-    <p class="notice empty" *ngIf="blk.unlisted.length" i18n="universe.chain.block-unlisted">
-      This block's response also carries {{ unlistedSummary(blk.unlisted) }}. This page has no reading for those yet, so they are counted here rather than left out silently.
-    </p>
 
   </ng-container>
 
@@ -477,157 +301,86 @@
   <!-- ------------------------------------------------------------------ -->
   <ng-container *ngIf="vm.address as addr">
 
-    <section class="panel balances" aria-labelledby="address-balance-heading">
-      <h2 id="address-balance-heading" i18n="universe.chain.address-title">Balance</h2>
-      <div class="figure-row">
-        <div class="figure" *ngIf="addr.balance">
-          <span class="figure-label" i18n="universe.chain.address-balance">Confirmed</span>
-          <span class="figure-value" [attr.title]="addr.balance.exact">{{ addr.balance.display }} <span class="figure-unit">{{ ticker }}</span></span>
-        </div>
-        <div class="figure" *ngIf="addr.unconfirmedBalance">
-          <span class="figure-label" i18n="universe.chain.address-unconfirmed">Pending</span>
-          <span class="figure-value" [attr.title]="addr.unconfirmedBalance.exact">{{ addr.unconfirmedBalance.display }} <span class="figure-unit">{{ ticker }}</span></span>
-        </div>
-        <div class="figure" *ngIf="addr.totalReceived">
-          <span class="figure-label" i18n="universe.chain.address-received">Received in total</span>
-          <span class="figure-value" [attr.title]="addr.totalReceived.exact">{{ addr.totalReceived.display }} <span class="figure-unit">{{ ticker }}</span></span>
-        </div>
-        <div class="figure" *ngIf="addr.totalSent">
-          <span class="figure-label" i18n="universe.chain.address-sent">Sent in total</span>
-          <span class="figure-value" [attr.title]="addr.totalSent.exact">{{ addr.totalSent.display }} <span class="figure-unit">{{ ticker }}</span></span>
-        </div>
-        <div class="figure" *ngIf="addr.transactionCount">
-          <span class="figure-label" i18n="universe.chain.address-txcount">Transactions</span>
-          <span class="figure-value" [attr.title]="addr.transactionCount.exact">{{ addr.transactionCount.display }}</span>
+    <section class="panel record" aria-label="Balance" i18n-aria-label="universe.chain.address-title">
+      <div class="record-hero">
+        <span class="record-visual qr"><app-qrcode [data]="addr.address || reference" [size]="112"></app-qrcode></span>
+        <div class="record-main">
+          <span class="secondary" i18n="universe.chain.address-balance">Balance</span>
+          <strong class="record-amount" *ngIf="addr.balance; else noBalance" [attr.title]="addr.balance.exact">{{ addr.balance.display }} <small>{{ ticker }}</small></strong>
+          <ng-template #noBalance><strong class="record-amount secondary" i18n="universe.chain.address-no-balance">Not available</strong></ng-template>
+          <span class="universe-chip state-pending" *ngIf="addr.unconfirmedBalance && addr.unconfirmedBalance.exact !== '0'"
+                [attr.title]="addr.unconfirmedBalance.exact">{{ addr.unconfirmedBalance.display }} {{ ticker }} on the way</span>
         </div>
       </div>
+      <dl class="token-tiles record-tiles">
+        <div *ngIf="addr.totalReceived">
+          <dt i18n="universe.chain.address-received">Received</dt>
+          <dd [attr.title]="addr.totalReceived.exact">{{ addr.totalReceived.display }} <small>{{ ticker }}</small></dd>
+        </div>
+        <div *ngIf="addr.totalSent">
+          <dt i18n="universe.chain.address-sent">Sent</dt>
+          <dd [attr.title]="addr.totalSent.exact">{{ addr.totalSent.display }} <small>{{ ticker }}</small></dd>
+        </div>
+        <div *ngIf="addr.transactionCount">
+          <dt i18n="universe.chain.address-txcount">Payments</dt>
+          <dd>{{ addr.transactionCount.display }}</dd>
+        </div>
+      </dl>
     </section>
 
-    <section class="panel holdings" *ngIf="vm.holdings as hold" aria-labelledby="address-holdings-heading">
-      <h2 id="address-holdings-heading" i18n="universe.chain.address-holdings-title">Asset holdings</h2>
-
-      <p class="notice" role="status" *ngIf="hold.privacyNotice">{{ hold.privacyNotice }}</p>
-      <p class="flow-note" *ngIf="hold.completenessNote">{{ hold.completenessNote }}</p>
-
-      <ng-container *ngIf="hold.aggregates.length">
-        <h3 i18n="universe.chain.holdings-aggregate-title">Held on unspent outputs</h3>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="address-holdings-heading">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col" i18n="universe.chain.holdings-protocol">Protocol</th>
-                <th scope="col" i18n="universe.chain.holdings-asset">Asset</th>
-                <th scope="col" class="numeric" i18n="universe.chain.holdings-quantity">Quantity</th>
-                <th scope="col" class="numeric" i18n="universe.chain.holdings-utxos">Outputs</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let row of hold.aggregates; trackBy: trackByIndex">
-                <td><span class="universe-chip protocol-chip">{{ row.protocolLabel }}</span></td>
-                <td>
-                  <a *ngIf="row.link; else aggPlain" class="identifier" [routerLink]="row.link"
-                     [attr.title]="row.assetId">{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</a>
-                  <ng-template #aggPlain><span [attr.title]="row.assetId">{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</span></ng-template>
-                  <span class="secondary" *ngIf="row.ticker"> {{ row.ticker }}</span>
-                </td>
-                <td class="numeric" [class.secondary]="!row.quantity" [attr.title]="row.quantity?.exact">
-                  <ng-container *ngIf="row.quantity; else aggNoQuantity">{{ row.quantity.display }}</ng-container>
-                  <ng-template #aggNoQuantity><ng-container i18n="universe.chain.holdings-no-quantity">not summable</ng-container></ng-template>
-                </td>
-                <td class="numeric" [attr.title]="row.utxoCount?.exact">{{ row.utxoCount?.display }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </ng-container>
-
-      <ng-container *ngIf="hold.addressLevel.length">
-        <h3 i18n="universe.chain.holdings-address-level-title">Address-level balances</h3>
-        <p class="panel-lede" i18n="universe.chain.holdings-address-level-lede">
-          These protocols keep their ledger per address rather than per output, so these balances belong to the address as a whole and are never assigned to any single unspent output above.
-        </p>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="address-holdings-heading">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col" i18n="universe.chain.holdings-protocol-2">Protocol</th>
-                <th scope="col" i18n="universe.chain.holdings-asset-2">Asset</th>
-                <th scope="col" class="numeric" i18n="universe.chain.holdings-balance">Balance</th>
-                <th scope="col" class="numeric" i18n="universe.chain.holdings-available">Available</th>
-                <th scope="col" class="numeric" i18n="universe.chain.holdings-transferable">Transferable</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let row of hold.addressLevel; trackBy: trackByIndex">
-                <td><span class="universe-chip protocol-chip">{{ row.protocolLabel }}</span></td>
-                <td>
-                  <a *ngIf="row.link; else levelPlain" class="identifier" [routerLink]="row.link"
-                     [attr.title]="row.assetId">{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</a>
-                  <ng-template #levelPlain><span [attr.title]="row.assetId">{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</span></ng-template>
-                </td>
-                <td class="numeric" [attr.title]="row.quantity?.exact">{{ row.quantity?.display }}</td>
-                <td class="numeric secondary" [attr.title]="row.available?.exact">{{ row.available?.display }}</td>
-                <td class="numeric secondary" [attr.title]="row.transferable?.exact">{{ row.transferable?.display }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </ng-container>
-
-      <p class="empty" *ngIf="!hold.aggregates.length && !hold.addressLevel.length && hold.complete && !hold.privacyNotice"
-         i18n="universe.chain.holdings-proven-empty">
-        Every unspent output was checked against the protocol authorities and none carries a protocol asset.
+    <section class="panel holdings" *ngIf="vm.holdings as hold" aria-labelledby="address-holdings-heading"
+             [hidden]="!hold.aggregates.length && !hold.addressLevel.length && hold.complete && !hold.privacyNotice">
+      <h2 id="address-holdings-heading" i18n="universe.chain.address-holdings-title">Tokens and art</h2>
+      <ul class="holding-list">
+        <li *ngFor="let row of holdingRows(hold); trackBy: trackByIndex">
+          <span class="token-art"><app-hub-art [src]="null" [name]="row.name"></app-hub-art></span>
+          <a class="holding-name" *ngIf="row.link; else holdingPlain" [routerLink]="row.link" [attr.title]="row.assetId">
+            <span>{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</span>
+            <span class="secondary">{{ row.protocolLabel }}</span>
+          </a>
+          <ng-template #holdingPlain>
+            <span class="holding-name" [attr.title]="row.assetId">
+              <span>{{ row.name.length > 24 ? short(row.name, 8) : row.name }}</span>
+              <span class="secondary">{{ row.protocolLabel }}</span>
+            </span>
+          </ng-template>
+          <strong class="holding-quantity" *ngIf="row.quantity" [attr.title]="row.quantity.exact">{{ row.quantity.display }}</strong>
+        </li>
+      </ul>
+      <p class="secondary" *ngIf="hold.privacyNotice" i18n="universe.chain.holdings-private">What this address holds is private.</p>
+      <p class="secondary" *ngIf="!hold.complete && !hold.privacyNotice">
+        <ng-container *ngIf="hold.aggregates.length || hold.addressLevel.length; else holdingsUnread" i18n="universe.chain.holdings-partial">There may be more we could not check.</ng-container>
+        <ng-template #holdingsUnread i18n="universe.chain.holdings-unread">We could not check for tokens right now.</ng-template>
       </p>
     </section>
 
-    <section class="panel" *ngIf="addr.utxos.length" aria-labelledby="address-utxo-heading">
-      <h2 id="address-utxo-heading" i18n="universe.chain.address-utxo-title">Unspent outputs</h2>
-      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="address-utxo-heading">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col" i18n="universe.chain.utxo-outpoint">Outpoint</th>
-              <th scope="col" class="numeric" i18n="universe.chain.utxo-amount">Amount</th>
-              <th scope="col" class="numeric" i18n="universe.chain.utxo-height">Block</th>
-              <th scope="col" *ngIf="vm.holdings" i18n="universe.chain.utxo-assets">Assets</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let utxo of addr.utxos; trackBy: trackByIndex">
-              <td>
-                <a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'outpoint', utxo.txid, utxo.vout]">{{ short(utxo.txid) }}:{{ utxo.vout }}</a>
-              </td>
-              <td class="numeric" [class.secondary]="!utxo.amount" [attr.title]="utxo.amount?.exact">
-                <ng-container *ngIf="utxo.amount; else utxoNoAmount">{{ utxo.amount.display }}</ng-container>
-                <ng-template #utxoNoAmount><ng-container i18n="universe.chain.utxo-no-amount">not reported</ng-container></ng-template>
-              </td>
-              <td class="numeric" [class.secondary]="!utxo.height" [attr.title]="utxo.height?.exact">
-                <ng-container *ngIf="utxo.height; else utxoNoHeight">{{ utxo.height.display }}</ng-container>
-                <ng-template #utxoNoHeight>
-                  <ng-container *ngIf="utxo.pending; else utxoHeightUnstated"
-                                i18n="universe.chain.utxo-pending">not in a block yet</ng-container>
-                  <ng-template #utxoHeightUnstated
-                               i18n="universe.chain.utxo-height-unstated">not reported</ng-template>
-                </ng-template>
-              </td>
-              <td *ngIf="vm.holdings" class="assets-cell">
-                <ng-container *ngTemplateOutlet="outpointAssets; context: { assets: holdingsAssetsFor(vm.holdings, utxo.txid, utxo.vout) }"></ng-container>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
     <section class="panel" *ngIf="addr.txids.length" aria-labelledby="address-txs-heading">
-      <h2 id="address-txs-heading" i18n="universe.chain.address-txs-title">Transaction history</h2>
-      <ul class="identifier-list">
-        <li *ngFor="let txid of addr.txids; trackBy: trackByText">
-          <a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'tx', txid]">{{ txid }}</a>
+      <h2 id="address-txs-heading" i18n="universe.chain.address-txs-title">Payments</h2>
+      <ul class="payment-list">
+        <li *ngFor="let txid of addr.txids.slice(0, txRows); trackBy: trackByText">
+          <a [routerLink]="['/' | relativeUrl, chain, 'tx', txid]" [attr.title]="txid"><span class="identifier">{{ short(txid, 8) }}</span></a>
         </li>
       </ul>
-      <ng-container *ngTemplateOutlet="pager; context: { $implicit: addr.paging }"></ng-container>
+      <button type="button" class="show-more" *ngIf="addr.txids.length > txRows; else addrPager" (click)="txRows = txRows + 100"
+              i18n="universe.chain.show-more">Show more</button>
+      <ng-template #addrPager><ng-container *ngTemplateOutlet="pager; context: { $implicit: addr.paging }"></ng-container></ng-template>
     </section>
+
+    <details class="panel ruleset-ledger" *ngIf="addr.utxos.length">
+      <summary id="address-utxo-heading"><ng-container i18n="universe.chain.address-utxo-title">Coins</ng-container>&nbsp;<span class="secondary">{{ addr.utxos.length }}</span></summary>
+      <ol class="party-list">
+        <li *ngFor="let utxo of addr.utxos.slice(0, coinRows); trackBy: trackByIndex">
+          <div class="party-main">
+            <a class="party-name identifier" [routerLink]="['/' | relativeUrl, chain, 'outpoint', utxo.txid, utxo.vout]">{{ short(utxo.txid) }}</a>
+            <span class="universe-chip state-pending" *ngIf="utxo.pending" i18n="universe.chain.utxo-pending">Waiting</span>
+            <span class="party-amount" [attr.title]="utxo.amount?.exact">{{ utxo.amount?.display ?? '–' }}</span>
+          </div>
+          <ng-container *ngTemplateOutlet="outpointAssets; context: { assets: holdingsAssetsFor(vm.holdings, utxo.txid, utxo.vout) }"></ng-container>
+        </li>
+      </ol>
+      <button type="button" class="show-more" *ngIf="addr.utxos.length > coinRows" (click)="coinRows = coinRows + 50"
+              i18n="universe.chain.show-more">Show more</button>
+    </details>
 
   </ng-container>
 
@@ -668,32 +421,41 @@
   <!-- ------------------------------------------------------------------ -->
   <!-- An asset whose ledger is reported under more than one ruleset       -->
   <!-- ------------------------------------------------------------------ -->
+  <section class="panel token-card" aria-label="Token" *ngIf="vm.runeCard as rune">
+    <span class="token-hero"><app-hub-art [src]="null" [name]="rune.name" [symbol]="rune.symbol"></app-hub-art></span>
+    <div class="token-mint">
+      <strong>{{ rune.percent }}% minted</strong>
+      <span class="token-bar" aria-hidden="true"><i [style.width.%]="rune.percent"></i></span>
+      <span class="secondary">{{ rune.open ? 'Minting is open' : 'Minting is closed' }}</span>
+    </div>
+    <dl class="token-tiles">
+      <div *ngFor="let tile of rune.tiles; trackBy: trackByKey">
+        <dt>{{ tile.label }}</dt>
+        <dd [attr.title]="tile.exact"><a *ngIf="tile.link; else plainTile" [routerLink]="tile.link">{{ tile.value }}</a><ng-template #plainTile>{{ tile.value }}</ng-template></dd>
+      </div>
+    </dl>
+  </section>
+
   <ng-container *ngIf="vm.rulesetAsset as asset">
 
-    <section class="panel ruleset-ledger" aria-labelledby="ruleset-ledger-heading">
-      <h2 id="ruleset-ledger-heading" i18n="universe.chain.ruleset-title">Balances by ruleset</h2>
-      <p class="panel-lede" i18n="universe.chain.ruleset-lede">
-        This token is indexed once under each of these rules: {{ rulesetNames(asset.rulesets) }}. Where the readings disagree, both figures are shown. The explorer does not choose between them.
-      </p>
-
-      <dl class="facts ruleset-context">
-        <div *ngIf="asset.decimalsExact">
-          <dt i18n="universe.chain.ruleset-decimals">Decimals</dt>
-          <dd [attr.title]="asset.decimalsExact">
-            {{ asset.decimalsExact }}
-            <span class="secondary" i18n="universe.chain.ruleset-decimals-note">Every quantity below is shifted by this.</span>
-          </dd>
-        </div>
-        <div *ngIf="asset.lens">
-          <dt i18n="universe.chain.ruleset-lens">Default reading</dt>
-          <dd>{{ asset.lens }}</dd>
+    <section class="panel token-card" aria-label="Token">
+      <span class="token-hero"><app-hub-art [src]="null" [name]="asset.tick"></app-hub-art></span>
+      <div class="token-mint" *ngIf="mintedShare(asset) as share">
+        <strong>{{ share.percent }}% minted</strong>
+        <span class="token-bar" aria-hidden="true"><i [style.width.%]="share.percent"></i></span>
+        <span class="secondary">{{ share.minted }} of {{ share.max }}</span>
+      </div>
+      <dl class="token-tiles">
+        <div *ngFor="let tile of assetTiles(asset); trackBy: trackByKey">
+          <dt>{{ tile.label }}</dt>
+          <dd [attr.title]="cellTitle(tile)">{{ cellText(tile) }}</dd>
         </div>
       </dl>
+      <p class="notice failure" *ngIf="asset.decimals === null" i18n="universe.chain.ruleset-no-decimals">Amounts are not available for this token.</p>
+    </section>
 
-      <p class="notice failure" *ngIf="asset.decimals === null" i18n="universe.chain.ruleset-no-decimals">
-        This token's decimals could not be read, so no shifted quantity is shown. An unshifted figure presented as one would be wrong by a factor the reader cannot see. The exact digits are in the full response below.
-      </p>
-
+    <details class="panel ruleset-ledger" *ngIf="asset.rulesets.length > 1">
+      <summary id="ruleset-ledger-heading" i18n="universe.chain.ruleset-title">Compare indexers</summary>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="ruleset-ledger-heading">
         <table>
           <thead>
@@ -706,44 +468,22 @@
             <tr *ngFor="let figure of asset.figures; trackBy: trackByKey" [class.diverges]="figure.diverges">
               <th scope="row">
                 {{ figure.label }}
-                <span class="universe-chip state-partial" *ngIf="figure.diverges" i18n="universe.chain.ruleset-differs">Readings differ</span>
+                <span class="universe-chip state-partial" *ngIf="figure.diverges" i18n="universe.chain.ruleset-differs">Differs</span>
               </th>
               <td class="numeric" *ngFor="let value of figure.readings; trackBy: trackByIndex"
                   [class.secondary]="!value.amount && !value.word"
                   [attr.title]="value.amount?.exact">
                 <ng-container *ngIf="value.amount">{{ value.amount.display }}</ng-container>
                 <ng-container *ngIf="value.word">{{ value.word }}</ng-container>
-                <ng-container *ngIf="!value.amount && !value.word" i18n="universe.chain.ruleset-not-shown">not shown</ng-container>
+                <ng-container *ngIf="!value.amount && !value.word" i18n="universe.chain.ruleset-not-shown">–</ng-container>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <p class="panel-lede" *ngIf="asset.absentFrom.length" i18n="universe.chain.ruleset-absent">
-        The authority reports this token as absent from: {{ rulesetNames(asset.absentFrom) }}.
-      </p>
-      <p class="panel-lede" *ngIf="rulesetClaimDiffers(asset)" i18n="universe.chain.ruleset-claim-differs">
-        The authority's own summary names {{ asset.statedDivergingFields.join(', ') || 'no fields' }} as where the readings disagree, while the figures above show {{ asset.divergingFields.join(', ') || 'none' }}. Both statements are kept; the difference is a fact about the source.
-      </p>
-      <p class="panel-lede" *ngIf="asset.unreadFields.length" i18n="universe.chain.ruleset-unread">
-        The ledger also carries {{ asset.unreadFields.join(', ') }}, which this build has no reading for. They are named here rather than shifted by a rule that may not apply, and appear in the full response below.
-      </p>
-    </section>
-
-    <section class="panel ruleset-unevaluated" *ngIf="asset.unevaluated.length"
-             aria-labelledby="ruleset-unevaluated-heading">
-      <h2 id="ruleset-unevaluated-heading" i18n="universe.chain.ruleset-unevaluated-title">Rules not checked</h2>
-      <p class="panel-lede" i18n="universe.chain.ruleset-unevaluated-lede">
-        The authority states these rules exist and explains why no reading applies them. They are part of this token's story, so they are here in the authority's own words.
-      </p>
-      <ul class="rule-list">
-        <li *ngFor="let rule of asset.unevaluated; trackBy: trackById">
-          <p class="rule-summary">{{ rule.summary }}</p>
-          <p class="rule-reason secondary">{{ rule.reason }}</p>
-        </li>
-      </ul>
-    </section>
+      <p class="panel-lede" *ngIf="asset.absentFrom.length" i18n="universe.chain.ruleset-absent">Not found by {{ rulesetNames(asset.absentFrom) }}.</p>
+    </details>
 
   </ng-container>
 
@@ -752,65 +492,36 @@
   <!-- ------------------------------------------------------------------ -->
   <section class="panel ruleset-list" *ngIf="vm.rulesetList as list" aria-labelledby="ruleset-list-heading">
     <h2 id="ruleset-list-heading" i18n="universe.chain.ruleset-list-title">Tokens</h2>
-    <p class="panel-lede" i18n="universe.chain.ruleset-list-lede">
-      Every token here is indexed once under each of these rules: {{ rulesetNames(list.rulesets) }}. Figures are the {{ list.lens }} reading; a cell whose readings disagree shows every reading, and each token's page shows its full ledger under both.
-    </p>
     <p class="panel-lede" *ngIf="rulesetListTruncated(list)"
-       i18n="universe.chain.ruleset-list-truncated">
-      Showing {{ rulesetListRange(list) }} of {{ list.totalExact }} tokens the authority reports.
-    </p>
-    <p class="panel-lede" *ngIf="list.hiddenFigureFields.length"
-       i18n="universe.chain.ruleset-list-hidden">
-      Each ledger also carries {{ list.hiddenFigureFields.join(', ') }}, which are not columns here. Every one of them is on the token's own page.
-    </p>
+       i18n="universe.chain.ruleset-list-truncated">{{ rulesetListRange(list) }} of {{ list.totalExact }}</p>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="ruleset-list-heading">
       <table>
         <thead>
           <tr>
             <th scope="col" i18n="universe.chain.ruleset-list-tick">Token</th>
             <th scope="col" *ngFor="let column of list.columns; trackBy: trackByKey"
+                [class.wide-only]="column.key === 'status' || column.key === 'max_supply'"
                 [class.numeric]="column.kind !== 'word'">{{ column.label }}</th>
-            <th scope="col" i18n="universe.chain.ruleset-list-agreement">Readings</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of list.rows; trackBy: trackByIndex" [class.diverges]="row.diverges">
+          <tr *ngFor="let row of list.rows; trackBy: trackByIndex" >
             <td>
-              <a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'protocols', activeProtocolId(), row.tick]">{{ row.tick }}</a>
+              <a class="token-cell" [routerLink]="['/' | relativeUrl, chain, 'protocols', activeProtocolId(), row.tick]">
+                <span class="token-art"><app-hub-art [src]="null" [name]="row.tick"></app-hub-art></span>{{ row.tick }}</a>
             </td>
             <td *ngFor="let cell of row.cells; trackBy: trackByKey"
+                [class.wide-only]="cell.key === 'status' || cell.key === 'max_supply'"
                 [class.numeric]="cell.figure?.kind !== 'word'"
                 [class.secondary]="!cell.figure"
-                [attr.title]="cell.figure && !cell.figure.diverges ? cell.figure.readings[0].amount?.exact : null">
-              <ng-container *ngIf="cell.figure as figure; else noFigure">
-                <ng-container *ngIf="!figure.diverges; else divergingCell">
-                  {{ figure.readings[0].amount?.display ?? figure.readings[0].word ?? '' }}
-                </ng-container>
-                <ng-template #divergingCell>
-                  <span class="reading-stack" *ngFor="let value of figure.readings; trackBy: trackByIndex"
-                        [attr.title]="value.amount?.exact">
-                    {{ value.amount?.display ?? value.word ?? '' }}
-                    <span class="secondary">{{ value.ruleset }}</span>
-                  </span>
-                </ng-template>
-              </ng-container>
-              <ng-template #noFigure><ng-container i18n="universe.chain.ruleset-list-no-figure">not reported</ng-container></ng-template>
-            </td>
-            <td>
-              <span class="universe-chip"
-                    [ngClass]="row.diverges ? 'state-partial' : 'state-proven'"
-                    [attr.title]="row.diverges ? row.reading.divergingFields.join(', ') : null">
-                <ng-container *ngIf="row.diverges; else rowAgrees" i18n="universe.chain.ruleset-list-differ">Differ</ng-container>
-                <ng-template #rowAgrees><ng-container i18n="universe.chain.ruleset-list-agree">Agree</ng-container></ng-template>
-              </span>
+                [attr.title]="cellTitle(cell.figure)">
+              <ng-container *ngIf="cell.figure as figure; else noFigure">{{ cellText(figure) }}</ng-container>
+              <ng-template #noFigure>–</ng-template>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="panel-lede" *ngIf="list.unreadRowCount" i18n="universe.chain.ruleset-list-unread">
-      {{ list.unreadRowCount }} entries in the response carry no ruleset ledger and are only in the full response below.
-    </p>
     <ng-container *ngTemplateOutlet="pager; context: { $implicit: list.paging }"></ng-container>
   </section>
 
@@ -819,57 +530,23 @@
   <!-- ------------------------------------------------------------------ -->
   <ng-container *ngIf="vm.protocolIndex as index">
 
-    <section class="panel" aria-labelledby="protocol-index-heading">
-      <h2 id="protocol-index-heading" i18n="universe.protoindex.title">Protocols on this chain</h2>
-      <p class="panel-lede" i18n="universe.protoindex.lede">
-        Every protocol on this chain and how ready it is.
-      </p>
-      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="protocol-index-heading">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col" i18n="universe.protoindex.col-protocol">Protocol</th>
-              <th scope="col" i18n="universe.protoindex.col-release">Status</th>
-              <th scope="col" i18n="universe.protoindex.col-authority">Source</th>
-              <th scope="col" i18n="universe.protoindex.col-coverage">Coverage</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let row of index.rows; trackBy: trackById">
-              <td>
-                <a *ngIf="row.routeId; else indexNoPage"
-                   [routerLink]="['/' | relativeUrl, chain, 'protocols', row.routeId]">{{ row.displayName }}</a>
-                <ng-template #indexNoPage>{{ row.displayName }}</ng-template>
-              </td>
-              <td><span class="universe-chip" [ngClass]="'state-' + row.releaseTone">{{ row.releaseLabel }}</span></td>
-              <td class="identifier">{{ row.authorityId }}</td>
-              <td [class.secondary]="!row.coverageLabel">{{ row.coverageLabel }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="panel" *ngIf="index.authorities.length" aria-labelledby="protocol-authorities-heading">
-      <h2 id="protocol-authorities-heading" i18n="universe.protoindex.authorities-title">Who runs them</h2>
-      <p class="panel-lede" i18n="universe.protoindex.authorities-lede">
-        What each first-party source reports about itself right now. A failure is shown under the code the source reported, so it can be checked against the service rather than a paraphrase of it.
-      </p>
-      <ul class="authority-list">
-        <li *ngFor="let authority of index.authorities; trackBy: trackByKey">
-          <span class="authority-label">{{ authority.label }}</span>
-          <span class="universe-chip" [ngClass]="'state-' + authority.tone">{{ authority.stateLabel }}</span>
-          <span class="authority-detail">
-            <span class="identifier" *ngIf="authority.authorityId">{{ authority.authorityId }}</span>
-            <span *ngIf="authority.checkpointHeight" [attr.title]="authority.checkpointHeight.exact"
-                  i18n="universe.protoindex.authority-height">at block {{ authority.checkpointHeight.display }}</span>
-            <span *ngIf="authority.lastSuccess" i18n="universe.protoindex.authority-success">last answered {{ authority.lastSuccess }}</span>
+    <ul class="proto-tiles">
+      <li *ngFor="let row of index.rows; trackBy: trackById">
+        <ng-template #tile>
+          <span class="proto-tile-logo">
+            <img *ngIf="protocolLogo(row.routeId || row.id) as logo; else letter" [src]="logo" alt="" width="56" height="56" decoding="async">
+            <ng-template #letter><span aria-hidden="true">{{ row.displayName.charAt(0) }}</span></ng-template>
           </span>
-          <span class="authority-failure secondary" *ngIf="authority.failureCode"
-                i18n="universe.protoindex.authority-failure">Reported as {{ authority.failureCode }}, in the source's own words.</span>
-        </li>
-      </ul>
-    </section>
+          <span class="proto-tile-name">{{ row.displayName }}</span>
+        </ng-template>
+        <a *ngIf="row.routeId; else noPage" class="proto-tile" [routerLink]="['/' | relativeUrl, chain, 'protocols', row.routeId]">
+          <ng-container *ngTemplateOutlet="tile"></ng-container>
+        </a>
+        <ng-template #noPage>
+          <span class="proto-tile off"><ng-container *ngTemplateOutlet="tile"></ng-container></span>
+        </ng-template>
+      </li>
+    </ul>
 
   </ng-container>
 
@@ -890,7 +567,6 @@
         <dt i18n="universe.chain.dune-divisibility">Divisibility</dt>
         <dd [attr.title]="dune.divisibilityExact">
           {{ dune.divisibilityExact }}
-          <span class="secondary" i18n="universe.chain.dune-divisibility-note">Every quantity below is shifted by this, never by the chain's own decimals.</span>
         </dd>
       </div>
       <div *ngIf="dune.etchingTxid">
@@ -912,9 +588,7 @@
       </div>
     </dl>
 
-    <p class="notice failure" *ngIf="dune.divisibility === null" i18n="universe.chain.dune-no-divisibility">
-      This dune's divisibility could not be read, so no shifted quantity is shown. An unshifted figure presented as one would be wrong by a factor the reader cannot see. The exact digits are in the full response below.
-    </p>
+    <p class="notice failure" *ngIf="dune.divisibility === null" i18n="universe.chain.dune-no-divisibility">This dune's divisibility could not be read, so amounts are hidden.</p>
 
     <dl class="facts">
       <div *ngFor="let figure of dune.figures; trackBy: trackByKey">
@@ -926,9 +600,6 @@
       </div>
     </dl>
 
-    <p class="panel-lede" *ngIf="dune.unreadFields.length" i18n="universe.chain.dune-unread">
-      The record also carries {{ dune.unreadFields.join(', ') }}, which this build has no reading for. They are named here rather than shifted by a rule that may not apply, and appear in the full response below.
-    </p>
   </section>
 
   <!-- ------------------------------------------------------------------ -->
@@ -936,15 +607,7 @@
   <!-- ------------------------------------------------------------------ -->
   <section class="panel ruleset-list dune-list" *ngIf="vm.duneList as list" aria-labelledby="dune-list-heading">
     <h2 id="dune-list-heading" i18n="universe.chain.dune-list-title">Dunes</h2>
-    <p class="panel-lede" i18n="universe.chain.dune-list-lede">
-      Each dune's quantities are shifted by its own divisibility, stated on its page. Nothing here shares a unit with DOGE.
-    </p>
-    <p class="panel-lede" *ngIf="duneListTruncated(list)" i18n="universe.chain.dune-list-truncated">
-      Showing the first {{ list.shownCount }} of {{ list.totalExact }} dunes the authority reports.
-    </p>
-    <p class="panel-lede" *ngIf="list.hiddenFigureFields.length" i18n="universe.chain.dune-list-hidden">
-      Each record also carries {{ list.hiddenFigureFields.join(', ') }}, which are not columns here. Every one of them is on the dune's own page.
-    </p>
+    <p class="panel-lede" *ngIf="duneListTruncated(list)" i18n="universe.chain.dune-list-truncated">First {{ list.shownCount }} of {{ list.totalExact }}</p>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dune-list-heading">
       <table>
         <thead>
@@ -976,15 +639,12 @@
         </tbody>
       </table>
     </div>
-    <p class="panel-lede" *ngIf="list.unreadRowCount" i18n="universe.chain.dune-list-unread">
-      {{ list.unreadRowCount }} entries in the response could not be read as dunes and are only in the full response below.
-    </p>
   </section>
 
   <!-- ------------------------------------------------------------------ -->
   <!-- Anything else the authority returned                                -->
   <!-- ------------------------------------------------------------------ -->
-  <section class="panel" *ngIf="vm.facts.length" aria-labelledby="record-heading">
+  <section class="panel" *ngIf="page !== 'mempool' && page !== 'protocol-list' && !vm.transaction && !vm.block && !vm.address && !vm.runeCard && vm.facts.length" aria-labelledby="record-heading">
     <h2 id="record-heading" *ngIf="vm.generic; else recordExtraHeading"
         i18n="universe.chain.record-title">Details</h2>
     <ng-template #recordExtraHeading>
@@ -1008,76 +668,54 @@
   <!-- A list of transactions, read as transactions                        -->
   <!-- ------------------------------------------------------------------ -->
   <section class="panel" *ngIf="vm.transactionList as list" aria-labelledby="tx-list-heading">
-    <h2 id="tx-list-heading" i18n="universe.chain.tx-list-title">Transactions</h2>
-    <p class="panel-lede" *ngIf="list.shownCount < list.totalCount"
-       i18n="universe.chain.tx-list-truncated">
-      Showing the first {{ list.shownCount }} of {{ list.totalCount }} the authority returned.
-    </p>
-    <p class="panel-lede" *ngIf="list.costColumn === 'logical-actions'"
-       i18n="universe.chain.tx-list-actions-note">
-      These transactions report no fee amount, so the column shows what each costs in ZIP-317 logical actions instead. A missing amount is always something the authority could not read, never a property of shielding: a Zcash fee is public.
-    </p>
+    <h2 id="tx-list-heading" i18n="universe.chain.tx-list-title">Payments</h2>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="tx-list-heading">
       <table>
         <thead>
           <tr>
-            <th scope="col" i18n="universe.chain.tx-list-id">Transaction</th>
-            <th scope="col" i18n="universe.chain.tx-list-state">State</th>
+            <th scope="col" i18n="universe.chain.tx-list-id">Payment</th>
+            <th scope="col" *ngIf="page !== 'mempool'" i18n="universe.chain.tx-list-state">State</th>
             <th scope="col" i18n="universe.chain.tx-list-seen">First seen</th>
-            <th scope="col" class="numeric" i18n="universe.chain.tx-list-size">Size</th>
+            <th scope="col" class="numeric wide-only" i18n="universe.chain.tx-list-size">Bytes</th>
             <th scope="col" class="numeric" *ngIf="list.costColumn === 'amount'">
               <ng-container i18n="universe.chain.tx-list-fee">Fee</ng-container><span class="column-unit"> {{ ticker }}</span>
             </th>
             <th scope="col" class="numeric" *ngIf="list.costColumn === 'logical-actions'"
-                i18n="universe.chain.tx-list-actions">ZIP-317 actions</th>
+                i18n="universe.chain.tx-list-actions">Actions</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of list.rows; trackBy: trackByTxid">
+          <tr *ngFor="let row of list.rows | slice:0:paymentRows; trackBy: trackByTxid">
             <td><a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'tx', row.txid]">{{ short(row.txid) }}</a></td>
-            <td><span class="universe-chip" [ngClass]="'state-' + row.statusTone">{{ row.statusLabel }}</span></td>
+            <td *ngIf="page !== 'mempool'"><span class="universe-chip" [ngClass]="'state-' + row.statusTone">{{ row.statusLabel }}</span></td>
             <td [class.secondary]="!row.firstSeenAt" [attr.title]="row.firstSeenAt?.exact">
-              <ng-container *ngIf="row.firstSeenAt; else noSeen">{{ row.firstSeenAt.display }}</ng-container>
-              <ng-template #noSeen><ng-container i18n="universe.chain.tx-list-no-seen">not reported</ng-container></ng-template>
+              <ng-container *ngIf="row.firstSeenAt; else noSeen">{{ page === 'mempool' ? ago(row.firstSeenAt.exact) : row.firstSeenAt.display }}</ng-container>
+              <ng-template #noSeen>&ndash;</ng-template>
             </td>
-            <td class="numeric" [class.secondary]="!row.size" [attr.title]="row.size?.exact">
+            <td class="numeric wide-only" [class.secondary]="!row.size" [attr.title]="row.size?.exact">
               <ng-container *ngIf="row.size; else noSize">{{ row.size.display }}</ng-container>
-              <ng-template #noSize><ng-container i18n="universe.chain.tx-list-no-size">not reported</ng-container></ng-template>
+              <ng-template #noSize>&ndash;</ng-template>
             </td>
             <td class="numeric" *ngIf="list.costColumn === 'amount'"
                 [class.secondary]="!row.fee" [attr.title]="row.fee?.exact">
               <ng-container *ngIf="row.fee; else noFee">{{ row.fee.display }}</ng-container>
-              <ng-template #noFee><ng-container i18n="universe.chain.tx-list-no-fee">not reported</ng-container></ng-template>
+              <ng-template #noFee>&ndash;</ng-template>
             </td>
             <td class="numeric" *ngIf="list.costColumn === 'logical-actions'"
                 [class.secondary]="!row.logicalActions" [attr.title]="row.logicalActions?.exact">
               <ng-container *ngIf="row.logicalActions; else noActions">{{ row.logicalActions.display }}</ng-container>
-              <ng-template #noActions><ng-container i18n="universe.chain.tx-list-no-actions">not reported</ng-container></ng-template>
+              <ng-template #noActions>&ndash;</ng-template>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
+    <button type="button" class="show-more" *ngIf="list.rows.length > paymentRows" (click)="paymentRows = paymentRows + 50"
+            i18n="universe.chain.show-more">Show more</button>
   </section>
 
   <section class="panel" *ngIf="vm.collection as collection" aria-labelledby="collection-heading">
     <h2 id="collection-heading">{{ collection.title }}</h2>
-    <p class="panel-lede" *ngIf="collection.shownCount < collection.totalCount"
-       i18n="universe.chain.collection-truncated">
-      Showing the first {{ collection.shownCount }} of {{ collection.totalCount }} rows the authority returned.
-    </p>
-    <p class="panel-lede" *ngIf="collection.hiddenColumnCount"
-       i18n="universe.chain.collection-columns-hidden">
-      {{ collection.hiddenColumnCount }} further fields per row are not in this table. Every one of them is in the full response below.
-    </p>
-    <p class="panel-lede" *ngIf="collection.constantColumnCount"
-       i18n="universe.chain.collection-columns-constant">
-      {{ collection.constantColumnCount }} fields held the same value on every row, so they are not columns here.
-    </p>
-    <p class="panel-lede" *ngIf="collection.structuredFields.length"
-       i18n="universe.chain.collection-structured">
-      Each row also carries {{ collection.structuredFields.join(', ') }}, which a table cannot hold. This explorer has no reading for them yet, so they are in the full response below and nowhere else on this page.
-    </p>
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="collection-heading">
       <table>
         <thead>
@@ -1106,31 +744,19 @@
        a reader unable to tell "there are none" from "the list did not load". -->
   <section class="panel" *ngIf="vm.emptyList as empty" aria-labelledby="empty-list-heading">
     <h2 id="empty-list-heading">{{ empty.label }}</h2>
-    <p class="verdict">
-      <span class="universe-chip" [ngClass]="empty.proven ? 'state-proven' : 'state-partial'">
-        <ng-container *ngIf="empty.proven; else emptyUnproven" i18n="universe.chain.empty-none">None</ng-container>
-        <ng-template #emptyUnproven><ng-container i18n="universe.chain.empty-unknown">Not established</ng-container></ng-template>
-      </span>
+    <p class="page-empty" role="status">
+      <ng-container *ngIf="empty.proven; else emptyUnproven" i18n="universe.chain.empty-none">None right now.</ng-container>
+      <ng-template #emptyUnproven><ng-container i18n="universe.chain.empty-unknown">Nothing found, but the full list could not be checked.</ng-container></ng-template>
     </p>
-    <p class="panel-lede" *ngIf="empty.proven; else emptyUnprovenBody" i18n="universe.chain.empty-proven-body">
-      Our own {{ chainName }} node has none right now, and it reported its view as complete. This is none, not an answer that failed to arrive.
-    </p>
-    <ng-template #emptyUnprovenBody>
-      <p class="panel-lede" i18n="universe.chain.empty-unproven-body">
-        The {{ chainName }} authority returned an empty list and did not say its view is complete, so this is not the same as none.
-      </p>
-    </ng-template>
   </section>
 
-  <p class="notice empty" *ngIf="!vm.payloadError && vm.shape === 'empty'"
-     i18n="universe.chain.empty">
-    The {{ chainName }} authority answered, and had nothing to report for this request.
-  </p>
+  <p class="notice empty" *ngIf="!vm.payloadError && vm.shape === 'empty' && !gallery()"
+     i18n="universe.chain.empty">Nothing here yet.</p>
 
   <!-- Where this list sits, and how to reach the rest of it. Both links are
        real addresses, so a page of a long history can be shared. -->
   <ng-template #pager let-paging>
-    <nav class="pager" *ngIf="paging"
+    <nav class="pager" *ngIf="paging?.totalPages > 1"
          aria-label="List pages" i18n-aria-label="universe.chain.pager-label">
       <a *ngIf="paging.previousPage"
          [routerLink]="[]" [queryParams]="pageLink(paging.previousPage)"
@@ -1143,12 +769,22 @@
   </ng-template>
 
   <!-- The exact response, for anyone who needs to check the page against it. -->
-  <details class="panel evidence" *ngIf="vm.payload">
+  <details class="evidence" *ngIf="vm.payload && page !== 'mempool' && page !== 'protocols' && page !== 'protocol-list'">
     <summary i18n="universe.chain.evidence-summary">Raw data</summary>
-    <p class="panel-lede" i18n="universe.chain.evidence-lede">
-      Exactly what our own {{ chainName }} authority returned, unedited. Every figure above is a rendering of a value in here.
-    </p>
     <pre>{{ vm.payload | json }}</pre>
   </details>
 
 </div>
+
+<ng-template #pageLoading>
+  <div class="container-xl chain-page" aria-busy="true">
+    <header class="title-block">
+      <img class="chain-logo" [class.on-tile]="titleLogo().includes('/protocols/')" [src]="titleLogo()" alt="" width="40" height="40">
+      <h1>{{ pageTitleText() }}</h1>
+    </header>
+    <span class="visually-hidden" role="status" i18n="universe.chain.loading">Loading</span>
+    <div class="page-skel tall" aria-hidden="true"></div>
+    <div class="page-skel" aria-hidden="true"></div>
+    <div class="page-skel" aria-hidden="true"></div>
+  </div>
+</ng-template>

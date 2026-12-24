@@ -1,4 +1,7 @@
 .bowtie {
+  // The first frame is drawn before the container has been measured.
+  max-width: 100%;
+
   &.rtl {
     transform: scale(-1, 1);
   }

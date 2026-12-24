@@ -113,7 +113,7 @@ export class NodeChannels implements OnChanges {
               }
 
               return `
-                <b style="color: white; margin-left: 2px">${value.data.shortId}</b><br>
+                <b style="color: var(--u-text-primary); margin-left: 2px">${value.data.shortId}</b><br>
                 <span>Node: ${value.name}</span><br>
                 <span>Capacity: ${capacity}</span>
               `;

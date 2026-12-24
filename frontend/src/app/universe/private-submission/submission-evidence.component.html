@@ -20,7 +20,7 @@
             <td class="font-monospace">{{ e.id }}</td>
             <td>{{ e.transport }}</td>
             <td class="font-monospace">{{ e.submit_host }}</td>
-            <td>{{ e.proxy_reachable === null ? 'not probed yet' : e.proxy_reachable ? 'yes' : 'no' }}</td>
+            <td>{{ e.proxy_reachable === null ? 'not probed yet' : e.proxy_reachable ? 'Yes' : 'No' }}</td>
           </tr>
         </tbody>
       </table>
@@ -29,21 +29,16 @@
         <span *ngFor="let r of data.relay.rejected_endpoints">{{ r.id }}; </span>
       </p>
       <h2>Queue</h2>
-      <dl class="row">
-        <ng-container *ngFor="let f of data.queue | keyvalue">
-          <dt class="col-sm-3">{{ f.key }}</dt>
-          <dd class="col-sm-9 font-monospace">{{ display(f.value) }}</dd>
-        </ng-container>
-      </dl>
+      <app-fact-list [record]="data.queue"></app-fact-list>
       <h2>Relay status</h2>
       <dl class="row">
-        <dt class="col-sm-3">running</dt><dd class="col-sm-9">{{ data.worker.running ? 'yes' : 'no' }}</dd>
-        <dt class="col-sm-3">last tick</dt><dd class="col-sm-9 font-monospace">{{ data.worker.last_tick_at ?? 'never' }}</dd>
-        <dt class="col-sm-3">last error</dt><dd class="col-sm-9">{{ data.worker.last_error ? 'Yes' : 'none' }}</dd>
-        <dt class="col-sm-3">last relay</dt>
+        <dt class="col-sm-3">Running</dt><dd class="col-sm-9">{{ data.worker.running ? 'Yes' : 'No' }}</dd>
+        <dt class="col-sm-3">Last check</dt><dd class="col-sm-9 font-monospace">{{ data.worker.last_tick_at ?? 'Never' }}</dd>
+        <dt class="col-sm-3">Last error</dt><dd class="col-sm-9">{{ data.worker.last_error ? 'Yes' : 'None' }}</dd>
+        <dt class="col-sm-3">Last relay</dt>
         <dd class="col-sm-9 font-monospace">
           <span *ngIf="data.worker.last_relay">{{ data.worker.last_relay.at }} {{ data.worker.last_relay.endpoint_id }} ({{ data.worker.last_relay.transport }}): {{ data.worker.last_relay.outcome }}</span>
-          <span *ngIf="!data.worker.last_relay">none</span>
+          <span *ngIf="!data.worker.last_relay">None</span>
         </dd>
       </dl>
     </ng-container>
@@ -54,12 +49,7 @@
         <span *ngIf="data.template_coverage === 'no-template-observed'"> No template for this block.</span>
         <span *ngIf="data.sensor_observer_id"> Observer: {{ data.sensor_observer_id }}.</span>
       </p>
-      <dl *ngFor="let f of data | keyvalue">
-        <dt>{{ f.key }}</dt>
-        <dd>
-          <pre>{{ display(f.value) }}</pre>
-        </dd>
-      </dl>
+      <app-fact-list [record]="data"></app-fact-list>
     </ng-container>
     <ng-container *ngIf="view === 'block'">
       <h2>Block {{ data.height }}</h2>
@@ -110,7 +100,7 @@
             {{ display(row.fee_sats_vb) }} sat/vB
             <span *ngIf="row.template_coverage"> · Template coverage: {{ row.template_coverage }}</span>
           </p>
-          <pre>{{ row | json }}</pre>
+          <details><summary>Details</summary><app-fact-list [record]="row"></app-fact-list></details>
         </article>
         <p *ngIf="data.findings.length === 0">
           Nothing unusual found.
@@ -143,9 +133,6 @@
       <strong *ngIf="diagnosisStage === 'transaction-not-in-mempool'">Not in this node's mempool.</strong>
       <span *ngIf="diagnosisStage !== 'transaction-not-in-mempool'">Could not check this transaction.</span>
     </div>
-    <dl *ngFor="let f of diagnosis | keyvalue">
-      <dt>{{ f.key }}</dt>
-      <dd><pre>{{ display(f.value) }}</pre></dd>
-    </dl>
+    <app-fact-list *ngIf="diagnosis" [record]="diagnosis"></app-fact-list>
   </section>
 </div>

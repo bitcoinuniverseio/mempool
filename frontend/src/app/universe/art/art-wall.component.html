@@ -3,12 +3,12 @@
     <h2 id="art-wall-title">
       <span class="live-dot" *ngIf="!blockHash" aria-hidden="true"></span>{{ heading }}
     </h2>
-    <span class="aw-span" *ngIf="blockSpan() as span">{{ span }}</span>
+    <ng-container *ngIf="!gallery"><span class="aw-span" *ngIf="blockSpan() as span">{{ span }}</span></ng-container>
   </div>
 
   <!-- Loading -->
   <ng-container *ngIf="state === 'loading'">
-    <div class="aw-stats" aria-hidden="true">
+    <div class="aw-stats" aria-hidden="true" *ngIf="!gallery">
       <span class="skel stat-skel" *ngFor="let s of [1,2,3,4]"></span>
     </div>
     <div class="mosaic" aria-hidden="true">
@@ -30,7 +30,7 @@
   </div>
 
   <ng-container *ngIf="state === 'ready' && summary">
-    <ul class="aw-stats" aria-label="Activity" tabindex="0">
+    <ul class="aw-stats" aria-label="Activity" tabindex="0" *ngIf="!gallery">
       <li class="stat" *ngFor="let s of stats; trackBy: trackKey">
         <img *ngIf="s.logo" [src]="s.logo.src" [ngClass]="'u-logo-tile-' + s.logo.tile" alt="" width="22" height="22" loading="lazy">
         <span *ngIf="!s.logo" class="glyph" aria-hidden="true">{{ s.glyph }}</span>
@@ -42,19 +42,20 @@
     <div class="mosaic" role="list" *ngIf="visibleImages.length">
       <a class="tile" role="listitem" *ngFor="let img of visibleImages; let i = index; trackBy: trackId"
          [routerLink]="['/inscription', img.id]"
-         [class.hero]="i === 0 && !compact"
+         [class.hero]="i === 0 && !compact && !gallery"
          [class.ready]="loaded.has(img.id)"
+         [class.pale]="light.has(img.id)"
          [attr.aria-label]="'Inscription ' + img.id.slice(0, 8) + (img.height ? ', block ' + img.height : '')">
         <img [src]="crops.get(img.id) || src(img.id)" alt="" [class.pixel]="pixel(img) || crops.has(img.id)"
              [attr.loading]="i < 8 ? 'eager' : 'lazy'" decoding="async"
              (load)="onLoad(img.id, $event)" (error)="onError(img.id)">
       </a>
     </div>
-    <div class="aw-more" *ngIf="moreCount > 0">
+    <div class="aw-more" *ngIf="moreCount > 0 && !gallery">
       <button type="button" class="btn-hub ghost" (click)="showMore()">Show {{ moreCount > pageSize() ? pageSize() : moreCount }} more</button>
     </div>
 
-    <div class="aw-rows" *ngIf="!compact || summary.etchings.length">
+    <div class="aw-rows" *ngIf="!gallery && (!compact || summary.etchings.length)">
       <div class="aw-row" *ngIf="summary.etchings.length">
         <h3><img [src]="logos.runes.src" [ngClass]="'u-logo-tile-' + logos.runes.tile" alt="" width="18" height="18">New runes</h3>
         <div class="coin-rail" role="list">

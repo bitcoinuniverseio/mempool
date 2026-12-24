@@ -140,8 +140,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             (ngModelChange)="edited()"
             class="form-control"
           />
-          <label
+          <label style="align-items: center; display: flex; gap: 8px; min-height: 44px"
             ><input
+              style="height: 24px; width: 24px"
               name="disableSubstitution"
               type="checkbox"
               [(ngModel)]="disableSubstitution"

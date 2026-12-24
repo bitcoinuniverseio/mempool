@@ -78,7 +78,8 @@ export class StartComponent implements OnInit, AfterViewChecked, OnDestroy {
   }
 
   ngOnInit() {
-    this.showHero = !!this.route.snapshot?.data?.['homeHero'];
+    // The showcase is Bitcoin's own; a test network has none of it to show.
+    this.showHero = !!this.route.snapshot?.data?.['homeHero'] && !this.stateService.network;
     this.stripHiddenOnPhone = !!this.route.snapshot?.data?.['stripHiddenOnPhone'];
     handleDemoRedirect(this.route, this.router);
 

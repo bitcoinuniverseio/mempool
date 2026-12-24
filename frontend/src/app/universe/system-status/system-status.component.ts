@@ -142,7 +142,6 @@ import { nodeHealthLabel } from '../multichain-explorer/chain-health';
         <h2>More tools</h2>
         <div class="tools">
           <a [routerLink]="'/network/propagation' | relativeUrl">Network</a>
-          <a [routerLink]="'/l2' | relativeUrl">Layer 2</a>
           <a [routerLink]="'/rbf' | relativeUrl">Replacements</a>
           <a [routerLink]="'/source' | relativeUrl">Source code</a>
           <a [routerLink]="'/agents' | relativeUrl">Agents</a>

@@ -228,7 +228,7 @@ export class BlockFeeRatesGraphComponent implements OnInit {
         right: this.right,
         left: this.left,
         bottom: this.widget ? 30 : 80,
-        top: this.widget ? 20 : (this.isMobile() ? 10 : 50),
+        top: this.widget ? 20 : (this.isMobile() ? 44 : 50),
       },
       tooltip: {
         show: !this.isMobile(),
@@ -248,7 +248,7 @@ export class BlockFeeRatesGraphComponent implements OnInit {
           if (data.length <= 0) {
             return '';
           }
-          let tooltip = `<b style="color: white; margin-left: 2px">${formatterXAxis(this.locale, this.timespan, parseInt(data[0].axisValue, 10))}</b><br>`;
+          let tooltip = `<b style="color: var(--u-text-primary); margin-left: 2px">${formatterXAxis(this.locale, this.timespan, parseInt(data[0].axisValue, 10))}</b><br>`;
 
           for (const rate of data.reverse()) {
             if (weightMode) {
@@ -287,7 +287,9 @@ export class BlockFeeRatesGraphComponent implements OnInit {
         },
       },
       legend: (this.widget || data.series.length === 0) ? undefined : {
-        padding: [10, 75],
+        // One swipeable row on a phone. Wrapped, it covered the plot.
+        type: this.isMobile() ? 'scroll' : 'plain',
+        padding: this.isMobile() ? 10 : [10, 75],
         data: data.legends,
         selected:  JSON.parse(this.storageService.getValue('fee_rates_legend') || 'null') ?? {
           'Min': true,

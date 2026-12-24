@@ -22,12 +22,6 @@
   min-width: var(--u-touch-target, 44px);
 }
 
-.universe-portfolio-link > a {
-  display: inline-flex;
-  align-items: center;
-  min-height: max(44px, var(--u-touch-target, 44px));
-}
-
 .qrSpan {
   align-items: center;
   background: transparent;
@@ -204,9 +198,6 @@ h1 {
   padding-top: 0;
   padding-bottom: 0;
   font-size: 0.8rem;
-}
-.universe-portfolio-link {
-  margin: 0.75rem 0 1rem;
 }
 
 .address-tools {

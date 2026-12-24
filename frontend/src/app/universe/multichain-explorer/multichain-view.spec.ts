@@ -712,7 +712,7 @@ describe('readTransaction', () => {
   it('reads the lifecycle state as a sentence with an evidence tone', () => {
     const tx = readTransaction(envelope, ZEC);
     expect(tx?.statusTone).toBe('proven');
-    expect(tx?.statusLabel).toContain('block');
+    expect(tx?.statusLabel).toBe('Confirmed');
   });
 
   it('totals the transparent sides exactly', () => {

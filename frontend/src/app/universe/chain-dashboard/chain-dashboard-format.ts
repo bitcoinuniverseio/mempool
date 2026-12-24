@@ -102,3 +102,23 @@ export function formatFeePerKb(
       : numeric.toPrecision(3).replace(/\.?0+$/, '');
   return { display, exact: value };
 }
+
+/**
+ * A coin amount rounded for a glance: two decimals from one coin up, four
+ * significant digits below. The exact source string stays beside it, so
+ * "10.8873998" reads "10.89" and the title still says the full figure.
+ */
+export function roundCoinAmount(amount: ExactNumber | null): ExactNumber | null {
+  if (!amount) {
+    return null;
+  }
+  const numeric = Number(amount.display.replace(/,/g, ''));
+  if (!Number.isFinite(numeric)) {
+    return amount;
+  }
+  const options: Intl.NumberFormatOptions =
+    Math.abs(numeric) >= 1 || numeric === 0
+      ? { maximumFractionDigits: 2 }
+      : { maximumSignificantDigits: 4 };
+  return { display: numeric.toLocaleString('en-US', options), exact: amount.exact };
+}

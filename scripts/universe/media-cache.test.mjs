@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { createMediaCache, createQueue, firstOf, mediaWidthFor, requestedWidth } from './media-cache.mjs';
+
+const png = (size, fill = 1) => ({ type: 'image/png', body: Buffer.alloc(size, fill) });
+const fakeShrinker = { calls: 0, async shrink(body, width) { this.calls++; return Buffer.alloc(width, 2); } };
+
+test('a requested width maps to the copy that covers it', () => {
+  assert.equal(mediaWidthFor(48), 240);
+  assert.equal(mediaWidthFor(241), 480);
+  assert.equal(mediaWidthFor(5000), null);
+  assert.equal(requestedWidth('/hub/x?rev=aa&w=480'), 480);
+  assert.equal(requestedWidth('/hub/x?w=abc'), null);
+});
+
+test('forty people asking for one picture cause one read, and it survives a restart', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'media-'));
+  try {
+    let reads = 0;
+    const load = async () => { reads++; await new Promise((r) => setTimeout(r, 5)); return png(100); };
+    const first = createMediaCache({ dir });
+    const all = await Promise.all(Array.from({ length: 40 }, () => first.get('ord:a', load)));
+    assert.equal(reads, 1);
+    assert.ok(all.every((entry) => entry.body.length === 100));
+    const again = createMediaCache({ dir });
+    const found = await again.get('ord:a', () => { throw new Error('must not read'); });
+    assert.equal(found.type, 'image/png');
+    assert.deepEqual(found.body, png(100).body);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('small copies are made once, tiny art and drawings stay as they are', async () => {
+  const cache = createMediaCache({ shrinker: fakeShrinker });
+  const small = await cache.get('big', async () => png(50_000), { width: 240 });
+  assert.equal(small.type, 'image/webp');
+  assert.equal(small.body.length, 240);
+  await cache.get('big', async () => png(50_000), { width: 240 });
+  assert.equal(fakeShrinker.calls, 1);
+  assert.equal((await cache.get('big', async () => null)).body.length, 50_000);
+  assert.equal((await cache.get('tiny', async () => png(900), { width: 240 })).type, 'image/png');
+  const svg = await cache.get('svg', async () => ({ type: 'image/svg+xml', body: Buffer.alloc(40_000, 3) }), { width: 240 });
+  assert.equal(svg.type, 'image/svg+xml');
+});
+
+test('a shrinker that fails leaves the original in place', async () => {
+  const cache = createMediaCache({ shrinker: { shrink: async () => { throw new Error('bad file'); } } });
+  assert.equal((await cache.get('x', async () => png(50_000), { width: 240 })).type, 'image/png');
+});
+
+test('absent art is remembered, a busy source is asked again', async () => {
+  let clock = 0;
+  const cache = createMediaCache({ now: () => clock });
+  let reads = 0;
+  const absent = async () => { reads++; throw Object.assign(new Error('gone'), { status: 404 }); };
+  await assert.rejects(cache.get('a', absent), { status: 404 });
+  clock = 60_000;
+  await assert.rejects(cache.get('a', absent), { status: 404 });
+  assert.equal(reads, 1);
+  await assert.rejects(cache.get('b', async () => { throw Object.assign(new Error('busy'), { status: 503 }); }));
+  clock += 1_500;
+  assert.equal((await cache.get('b', async () => png(10))).body.length, 10);
+});
+
+test('people go before warm-up reads', async () => {
+  const queue = createQueue(1);
+  const order = [];
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  const jobs = [queue.add(() => gate), queue.add(async () => order.push('warm'), true), queue.add(async () => order.push('person'))];
+  open();
+  await Promise.all(jobs);
+  assert.deepEqual(order, ['person', 'warm']);
+});
+
+test('the first source to answer wins; missing everywhere is missing', async () => {
+  assert.equal(await firstOf([async () => { throw new Error('x'); }, async () => 2]), 2);
+  assert.equal(await firstOf([() => new Promise((r) => setTimeout(() => r('slow'), 80).unref?.()), async () => 'backup'], 10), 'backup');
+  const missing = async () => { throw Object.assign(new Error('no'), { status: 404 }); };
+  await assert.rejects(firstOf([missing, missing]), { status: 404 });
+  await assert.rejects(firstOf([missing, async () => { throw Object.assign(new Error('busy'), { status: 503 }); }]), { status: 503 });
+});
+
+test('the folder is kept under its limit, oldest first', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'media-'));
+  try {
+    const cache = createMediaCache({ dir, diskBytes: 2500 });
+    for (const key of ['a', 'b', 'c', 'd']) { await cache.get(key, async () => png(1000)); await new Promise((r) => setTimeout(r, 5)); }
+    assert.ok(await cache.trim() <= 2500);
+    const files = readdirSync(dir).flatMap((shard) => readdirSync(join(dir, shard)));
+    assert.equal(files.length, 2);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

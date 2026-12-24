@@ -1,0 +1,35 @@
+# Keeps the Bitcoin address index running through short node hiccups (loopback :28352).
+# Install: copy scripts/universe/electrs-rpc-guard.mjs to
+# /opt/universe-explorer/electrs-rpc-guard/, enable this unit, then point
+# electrs --daemon-rpc-addr at 127.0.0.1:28352.
+[Unit]
+Description=Universe Explorer electrs RPC guard, holds and retries busy node replies
+After=network.target
+Before=universe-explorer-electrs-ovh.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+Environment=UNIVERSE_ELECTRS_RPC_UPSTREAM=http://127.0.0.1:28342,http://127.0.0.1:28332
+Environment=UNIVERSE_ELECTRS_RPC_GUARD_PORT=28352
+ExecStart=/opt/node-v24.19.0-linux-x64/bin/node /opt/universe-explorer/electrs-rpc-guard/electrs-rpc-guard.mjs
+Restart=always
+RestartSec=1
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictSUIDSGID=yes
+LockPersonality=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=1G
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

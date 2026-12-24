@@ -1922,9 +1922,9 @@
     },
     {
       "path": "backend/src/api/bitcoin/bitcoin.routes.ts",
-      "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+      "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 54033
+      "bytes": 54810
     },
     {
       "path": "backend/src/api/bitcoin/electrum-api.ts",
@@ -2516,9 +2516,9 @@
     },
     {
       "path": "frontend/src/app/components/address-group/address-group.component.ts",
-      "sha256": "478b8141c9d758fa13e6874df97e4469b3f8537c35c141496583eae1133c91ea",
+      "sha256": "f4321c56dcfcfd76bb2a8e380b88c60960cfbdb6e21e49da6f180b286dee26db",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7511
+      "bytes": 7967
     },
     {
       "path": "frontend/src/app/components/block-view/block-view.component.ts",
@@ -2552,9 +2552,9 @@
     },
     {
       "path": "frontend/src/app/components/eight-blocks/eight-blocks.component.ts",
-      "sha256": "1d0ebcbd1a7384113fd0636c7d2946298b300c2c3f94783155aef09d6548575e",
+      "sha256": "b51b2a889ca1dba839b978fcd4d60538628da0056fb3db20c9fb94b8b64b7a52",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8659
+      "bytes": 8688
     },
     {
       "path": "frontend/src/app/components/faucet/faucet.component.ts",
@@ -2618,9 +2618,9 @@
     },
     {
       "path": "frontend/src/app/components/start/start.component.ts",
-      "sha256": "9f1c8c458a812c4f9929162e4f3f5bd461b5c316737e0e470bbbc92976105585",
+      "sha256": "a01bfe4bb9fcc9799fd5f079299ab2503bf12a793f3fb5c8b5371d695e339483",
       "sha256Encoding": "utf8-lf",
-      "bytes": 19424
+      "bytes": 19531
     },
     {
       "path": "frontend/src/app/components/status-view/status-view.component.ts",
@@ -2648,9 +2648,9 @@
     },
     {
       "path": "frontend/src/app/components/transaction/transaction.component.ts",
-      "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
+      "sha256": "b8f7dab4f17a051a77a90fd3325f4e59f08ee45ec3cc4e34e62a6fd6e0b98cc7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 52829
+      "bytes": 52904
     },
     {
       "path": "frontend/src/app/docs/docs/docs.component.ts",
@@ -2816,51 +2816,51 @@
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-block-detail.component.ts",
-      "sha256": "fb78d3864ac700478e6894ae88990548b0a6a54d1c8825dc415992c3065aa590",
+      "sha256": "c47a381c2e16a85617b85ec4e11dcd9989228090229efab1c2547e72643f5fd3",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3408
+      "bytes": 3828
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-compact-blocks.component.ts",
-      "sha256": "81a349e222cf4905ebe668ebc071f2dd0624b0ceefa9020e33a37cec6eee378f",
+      "sha256": "4312d7d010f21065958c1251826764ef8799e94a511ab06d870d8dce2576a4a8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3189
+      "bytes": 3609
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-fibre.component.ts",
-      "sha256": "6fc3cbe855fb71187bee63174aa3c2897812b6609e15dadb200746fddb5e0381",
+      "sha256": "6bbdd9ada7280d669ea573316693266865f7f0674f36d460047a253597a53a59",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2842
+      "bytes": 3262
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-fork-races.component.ts",
-      "sha256": "ac64e69a42f82021521c8c97a33b4567acd7593e6ae362af26b3e4ee9be7f650",
+      "sha256": "0cf27c67ea92bca54402b28c5a3091ef6ebde61deb4fd0ee071a5a2bf1cb0b9b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2878
+      "bytes": 3298
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-live.component.ts",
-      "sha256": "e20c2f631232b71a7b9dd0592e54a5bef187dc04a775c5e3ca8cbf4fae4990ca",
+      "sha256": "c424de03faaaa80ac4ad8d865d65bdf760c55dc7c1fdfae4ff523bb5b0fea155",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2122
+      "bytes": 2542
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-overview.component.ts",
-      "sha256": "4cb8ec929020193ee1685a64bf6e1f9e4c4a9e038e119a1b96e230c5dcfd0249",
+      "sha256": "a7e009d14eb7107cfffc2a3ac88de06d11bf0ca21f12c65038deb8f0e2f4ffff",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3380
+      "bytes": 3800
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-race-detail.component.ts",
-      "sha256": "1762a8d2fdc915e42608d19f557a2c21e9cf535af807dd6649a717229000ae81",
+      "sha256": "4e52647a6986273b1ca61c61a54719986a6f6b1afcad289c8a3eb173f4b010cb",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2954
+      "bytes": 3374
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-stale-tips.component.ts",
-      "sha256": "5ca24954f46cac337614420b07667dc135e98c6f1032ba2bd1549797238f54f2",
+      "sha256": "d41dbe7b435892e30a3bed510ca5cc629f5199bb29a5620bddd1e10b799387b8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2139
+      "bytes": 2559
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-compare.component.ts",
@@ -2930,27 +2930,27 @@
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-      "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+      "sha256": "fb1efc7e0fbd9b114739626e897da314cb891986f41d58a035d938c7a217e345",
       "sha256Encoding": "utf8-lf",
-      "bytes": 16509
+      "bytes": 13796
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-mining.component.ts",
-      "sha256": "25646cfdd2c5258b680ccac8edc3cc057aceb3dbc1b6bccdd3de07b5ef36aceb",
+      "sha256": "d30ab6cc05fdafe14fa5d25961ab8cecdeb6539e7483ed43035d5600e86f5a59",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8392
+      "bytes": 5897
     },
     {
       "path": "frontend/src/app/universe/chain-docs/chain-docs.component.ts",
-      "sha256": "c54cada20fd8b017697067e37b7f04d20b3ec75add21c171863d9a65fe8d2aca",
+      "sha256": "537aa996daf49a1d63ea4a2b8dccd54ca8fb564eba70be8d21ca9151ced08a48",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3623
+      "bytes": 5296
     },
     {
       "path": "frontend/src/app/universe/chain-graphs/chain-graphs.component.ts",
-      "sha256": "a32b1e3c9ef417ec5e3a48eb4948610028ebe0e5cb4db0ef2627156fd323ec71",
+      "sha256": "c89d466edc4c638bdcd3f3e6e972d98c49be656579448fa0f94d9f82640bc9ff",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3273
+      "bytes": 3832
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-coordinators.component.ts",
@@ -3014,9 +3014,9 @@
     },
     {
       "path": "frontend/src/app/universe/compact-filters/light-client-privacy.component.ts",
-      "sha256": "7d1d037afe88be9bd7f52886cc15944fd03f4dd927c38f998846319c41c12232",
+      "sha256": "0add9c8b214b1a73b00b9e78c49d9f920360eaf7c3a651dd04a12749f2cd172a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5266
+      "bytes": 4091
     },
     {
       "path": "frontend/src/app/universe/compact-filters/light-client-provider-detail.component.ts",
@@ -3170,9 +3170,9 @@
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
-      "sha256": "9624254d0da3af22587f0099fc763bf956d67b873926bc54ce2de88cb504e8fe",
+      "sha256": "decea22d0989b51289b0a021a0b3df4aa9a99d2c374b474d35abd8caa911f8e5",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6385
+      "bytes": 6595
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-cashu-detail.component.ts",
@@ -3260,9 +3260,9 @@
     },
     {
       "path": "frontend/src/app/universe/inscription/inscription.component.ts",
-      "sha256": "d62c08835762ffc2c87c236343e2a2c072e8f5027b03684904e2a9db858b58e9",
+      "sha256": "d2bf81858173bdf132d12bb93170557cbe63c8797a111f8e3fdc553d5d94ec9d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 17616
+      "bytes": 18004
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/developer-platform.component.ts",
@@ -3296,9 +3296,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-      "sha256": "a5549175c7be07d5bd0afdf8304fe5090af1ce4756be043aea26ebe1acaef317",
+      "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9352
+      "bytes": 10543
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/query-studio.component.ts",
@@ -3398,9 +3398,9 @@
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-channel-detail.component.ts",
-      "sha256": "de4905bbba48af71985afabd69bac19e13bb9f193cfa2eec2a03e517f4dc7285",
+      "sha256": "39548d870a61ad3b167d6e8bcd3a30d7752454c2883dce76be58990f3a9e8a11",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2964
+      "bytes": 3314
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-htlcs.component.ts",
@@ -3416,9 +3416,9 @@
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-node-detail.component.ts",
-      "sha256": "216dad2d761332b7b478dd142826e666320fb2e19bec8126ca23732e377dcd1f",
+      "sha256": "2817636375738d9206a464ec70ac4cfb548fd039fcf23700ffa9bfda276f5b86",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2711
+      "bytes": 3061
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-onion.component.ts",
@@ -3548,15 +3548,15 @@
     },
     {
       "path": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
-      "sha256": "15373fdbbbfb0e326d5b4c2caa4dc7f6508b14a0175ab43354642c76ae460fa4",
+      "sha256": "5fcb425ce92d137d49e96bf6cfc7c7799900e02d94fd619bc52d2f51dcfbcc0a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 35228
+      "bytes": 42221
     },
     {
       "path": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-      "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+      "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2362
+      "bytes": 2525
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-bsms.component.ts",
@@ -3680,21 +3680,21 @@
     },
     {
       "path": "frontend/src/app/universe/offchain/coinswap-overview.component.ts",
-      "sha256": "9b4432027077f87ae55957b4cec880f2fc64ca67a0b0311db177912feedfa80a",
+      "sha256": "eaf5cb3d380e5158c0c10a7c73928dba1df4a089e7cf638e23068bb9414d36aa",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5087
+      "bytes": 5101
     },
     {
       "path": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
-      "sha256": "a0fcc9bb422f873bd738aac043dba5f4ea5ca348a32bb069b133c14735c5e462",
+      "sha256": "70178204482752df92ea77f727c90c36cdb60a47a0709c4aa7307c67f6bb53de",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8200
+      "bytes": 8214
     },
     {
       "path": "frontend/src/app/universe/offchain/offchain-utxo.component.ts",
-      "sha256": "a0e18e78834024017b1c3e309c0aac2f041219e36d69514cec1be003d3c9a612",
+      "sha256": "63c90dc9fd05f022412b7c7faded23be2935e23780d680d1d3284744dc716d34",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7174
+      "bytes": 7188
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-operator-detail.component.ts",
@@ -3704,9 +3704,9 @@
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-operators.component.ts",
-      "sha256": "0b58dd691d5626ff7d43e1c17c5450e6418e562b723b6e58cf77fc73d7dd3510",
+      "sha256": "a166a4ab7ce6218e9c01d0b8442ed332f4493894c447b3442010ba1d5ae50ac9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5277
+      "bytes": 5291
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-verify.component.ts",
@@ -3764,9 +3764,9 @@
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-      "sha256": "4eb250d3f5b5157262ae1f9b299efd9512d02ffaca9a361d4e107aaa6cdbe2d3",
+      "sha256": "80de7369cd0329ff8a2db946e8ba5966ef6d4af7982594b79a47172a7949b96f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 14787
+      "bytes": 14906
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-compatibility.component.ts",
@@ -3896,9 +3896,9 @@
     },
     {
       "path": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-      "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+      "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
       "sha256Encoding": "utf8-lf",
-      "bytes": 38745
+      "bytes": 38795
     },
     {
       "path": "frontend/src/app/universe/portfolio/performance/performance.component.ts",
@@ -4094,15 +4094,15 @@
     },
     {
       "path": "frontend/src/app/universe/rgb/rgb-studio.component.ts",
-      "sha256": "a48e41300b95c002cbadf687c47fc4636a31dd0c852c17e9be26fca1ff447658",
+      "sha256": "e438147e7c93b42074e06a39bc3d84b98d7b91ba57bed0f2d1fa3070979f0291",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2794
+      "bytes": 2895
     },
     {
       "path": "frontend/src/app/universe/rune/rune.component.ts",
-      "sha256": "fb51fb734a58beaa8a67883fc131f1d98c06fb548d1ba1099cf8405dd57ea00a",
+      "sha256": "de74d90fbdb56a9ad93551596a4bad1b7b6997079c3cd38312c3ae015c1ca4f0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9692
+      "bytes": 10464
     },
     {
       "path": "frontend/src/app/universe/sat/sat.component.ts",
@@ -4154,21 +4154,21 @@
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-contracts.component.ts",
-      "sha256": "d6d3769a64f9981731a905d4be28ee4aeaffd1873b5753b394b703c61b88d29d",
+      "sha256": "692496db0e45ea47c47aa129eb8eaa4e6d8ec26067fe2940d2b41e52e1e96c85",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4800
+      "bytes": 4810
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-overview.component.ts",
-      "sha256": "8b8d5732b32b6a2acb41ad5f243b2112732b5f953dd79b3d62f33fa59320a9d3",
+      "sha256": "3ad2527809b25a67950ee764c3fd2985e66a29fdef4ec753a18292ef370102b7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7365
+      "bytes": 7375
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-program-detail.component.ts",
-      "sha256": "e6cce71b6624769e8b2a04ecf4dc132b4030baa6ef4e47daf9324ba2dcaf342d",
+      "sha256": "8fb1f1831ba63fcf91ef238d34072bb2699bde789f8e036ae6cea0c182fabf0d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7082
+      "bytes": 7092
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-tools.component.ts",
@@ -4178,9 +4178,9 @@
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-tx.component.ts",
-      "sha256": "a6959ce29cc49526ab729772b865b255a8722959dceb87d4849a8cfc1627e65e",
+      "sha256": "d307d05abadbd097f642394b795331d8b532606674d0520d3461528ded0d6d11",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3986
+      "bytes": 4065
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-verify.component.ts",
@@ -4262,9 +4262,9 @@
     },
     {
       "path": "frontend/src/app/universe/taproot-assets/taproot-assets.component.ts",
-      "sha256": "bb999e067ee33930ae2316093e7d5cc4b7346a8e4d33b2df74ab4b4368a09151",
+      "sha256": "7d4183cf86bec0d63450ee741b909a747118873f716a49357c801c9369bd3007",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6863
+      "bytes": 6963
     },
     {
       "path": "frontend/src/app/universe/universe-api.service.ts",
@@ -4310,9 +4310,9 @@
     },
     {
       "path": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
-      "sha256": "69862c15e039fb9177ab7da528586aa372ee71382c8422d39cf1c693f45fd6c1",
+      "sha256": "1dd459093a89ced010c6a7528db19e4a40bce0f8cdde288ecb1147cd3415162a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5079
+      "bytes": 5180
     },
     {
       "path": "scripts/universe/acceptance-matrix.mjs",
@@ -5662,7 +5662,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/start/start.component.ts",
-          "sha256": "9f1c8c458a812c4f9929162e4f3f5bd461b5c316737e0e470bbbc92976105585",
+          "sha256": "a01bfe4bb9fcc9799fd5f079299ab2503bf12a793f3fb5c8b5371d695e339483",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -6688,7 +6688,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
-          "sha256": "69862c15e039fb9177ab7da528586aa372ee71382c8422d39cf1c693f45fd6c1",
+          "sha256": "1dd459093a89ced010c6a7528db19e4a40bce0f8cdde288ecb1147cd3415162a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -7144,7 +7144,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/taproot-assets/taproot-assets.component.ts",
-          "sha256": "bb999e067ee33930ae2316093e7d5cc4b7346a8e4d33b2df74ab4b4368a09151",
+          "sha256": "7d4183cf86bec0d63450ee741b909a747118873f716a49357c801c9369bd3007",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -7327,7 +7327,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/rgb/rgb-studio.component.ts",
-          "sha256": "a48e41300b95c002cbadf687c47fc4636a31dd0c852c17e9be26fca1ff447658",
+          "sha256": "e438147e7c93b42074e06a39bc3d84b98d7b91ba57bed0f2d1fa3070979f0291",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -8849,7 +8849,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "a5549175c7be07d5bd0afdf8304fe5090af1ce4756be043aea26ebe1acaef317",
+          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10209,7 +10209,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-          "sha256": "4eb250d3f5b5157262ae1f9b299efd9512d02ffaca9a361d4e107aaa6cdbe2d3",
+          "sha256": "80de7369cd0329ff8a2db946e8ba5966ef6d4af7982594b79a47172a7949b96f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12510,7 +12510,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
-          "sha256": "9624254d0da3af22587f0099fc763bf956d67b873926bc54ce2de88cb504e8fe",
+          "sha256": "decea22d0989b51289b0a021a0b3df4aa9a99d2c374b474d35abd8caa911f8e5",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12565,7 +12565,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-overview.component.ts",
-          "sha256": "8b8d5732b32b6a2acb41ad5f243b2112732b5f953dd79b3d62f33fa59320a9d3",
+          "sha256": "3ad2527809b25a67950ee764c3fd2985e66a29fdef4ec753a18292ef370102b7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12616,7 +12616,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-contracts.component.ts",
-          "sha256": "d6d3769a64f9981731a905d4be28ee4aeaffd1873b5753b394b703c61b88d29d",
+          "sha256": "692496db0e45ea47c47aa129eb8eaa4e6d8ec26067fe2940d2b41e52e1e96c85",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12659,7 +12659,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-tx.component.ts",
-          "sha256": "a6959ce29cc49526ab729772b865b255a8722959dceb87d4849a8cfc1627e65e",
+          "sha256": "d307d05abadbd097f642394b795331d8b532606674d0520d3461528ded0d6d11",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12706,7 +12706,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-program-detail.component.ts",
-          "sha256": "e6cce71b6624769e8b2a04ecf4dc132b4030baa6ef4e47daf9324ba2dcaf342d",
+          "sha256": "8fb1f1831ba63fcf91ef238d34072bb2699bde789f8e036ae6cea0c182fabf0d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12901,7 +12901,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/offchain-utxo.component.ts",
-          "sha256": "a0e18e78834024017b1c3e309c0aac2f041219e36d69514cec1be003d3c9a612",
+          "sha256": "63c90dc9fd05f022412b7c7faded23be2935e23780d680d1d3284744dc716d34",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12960,7 +12960,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/statechain-operators.component.ts",
-          "sha256": "0b58dd691d5626ff7d43e1c17c5450e6418e562b723b6e58cf77fc73d7dd3510",
+          "sha256": "a166a4ab7ce6218e9c01d0b8442ed332f4493894c447b3442010ba1d5ae50ac9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13142,7 +13142,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/coinswap-overview.component.ts",
-          "sha256": "9b4432027077f87ae55957b4cec880f2fc64ca67a0b0311db177912feedfa80a",
+          "sha256": "eaf5cb3d380e5158c0c10a7c73928dba1df4a089e7cf638e23068bb9414d36aa",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13282,7 +13282,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
-          "sha256": "a0fcc9bb422f873bd738aac043dba5f4ea5ca348a32bb069b133c14735c5e462",
+          "sha256": "70178204482752df92ea77f727c90c36cdb60a47a0709c4aa7307c67f6bb53de",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13709,7 +13709,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/compact-filters/light-client-privacy.component.ts",
-          "sha256": "7d1d037afe88be9bd7f52886cc15944fd03f4dd927c38f998846319c41c12232",
+          "sha256": "0add9c8b214b1a73b00b9e78c49d9f920360eaf7c3a651dd04a12749f2cd172a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -16229,7 +16229,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/inscription/inscription.component.ts",
-          "sha256": "d62c08835762ffc2c87c236343e2a2c072e8f5027b03684904e2a9db858b58e9",
+          "sha256": "d2bf81858173bdf132d12bb93170557cbe63c8797a111f8e3fdc553d5d94ec9d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -16272,7 +16272,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/rune/rune.component.ts",
-          "sha256": "fb51fb734a58beaa8a67883fc131f1d98c06fb548d1ba1099cf8405dd57ea00a",
+          "sha256": "de74d90fbdb56a9ad93551596a4bad1b7b6997079c3cd38312c3ae015c1ca4f0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18099,7 +18099,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-channel-detail.component.ts",
-          "sha256": "de4905bbba48af71985afabd69bac19e13bb9f193cfa2eec2a03e517f4dc7285",
+          "sha256": "39548d870a61ad3b167d6e8bcd3a30d7752454c2883dce76be58990f3a9e8a11",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18130,7 +18130,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-node-detail.component.ts",
-          "sha256": "216dad2d761332b7b478dd142826e666320fb2e19bec8126ca23732e377dcd1f",
+          "sha256": "2817636375738d9206a464ec70ac4cfb548fd039fcf23700ffa9bfda276f5b86",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18272,7 +18272,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-overview.component.ts",
-          "sha256": "4cb8ec929020193ee1685a64bf6e1f9e4c4a9e038e119a1b96e230c5dcfd0249",
+          "sha256": "a7e009d14eb7107cfffc2a3ac88de06d11bf0ca21f12c65038deb8f0e2f4ffff",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18303,7 +18303,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-live.component.ts",
-          "sha256": "e20c2f631232b71a7b9dd0592e54a5bef187dc04a775c5e3ca8cbf4fae4990ca",
+          "sha256": "c424de03faaaa80ac4ad8d865d65bdf760c55dc7c1fdfae4ff523bb5b0fea155",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18334,7 +18334,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-block-detail.component.ts",
-          "sha256": "fb78d3864ac700478e6894ae88990548b0a6a54d1c8825dc415992c3065aa590",
+          "sha256": "c47a381c2e16a85617b85ec4e11dcd9989228090229efab1c2547e72643f5fd3",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18365,7 +18365,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-compact-blocks.component.ts",
-          "sha256": "81a349e222cf4905ebe668ebc071f2dd0624b0ceefa9020e33a37cec6eee378f",
+          "sha256": "4312d7d010f21065958c1251826764ef8799e94a511ab06d870d8dce2576a4a8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18396,7 +18396,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-fork-races.component.ts",
-          "sha256": "ac64e69a42f82021521c8c97a33b4567acd7593e6ae362af26b3e4ee9be7f650",
+          "sha256": "0cf27c67ea92bca54402b28c5a3091ef6ebde61deb4fd0ee071a5a2bf1cb0b9b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18427,7 +18427,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-race-detail.component.ts",
-          "sha256": "1762a8d2fdc915e42608d19f557a2c21e9cf535af807dd6649a717229000ae81",
+          "sha256": "4e52647a6986273b1ca61c61a54719986a6f6b1afcad289c8a3eb173f4b010cb",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18454,7 +18454,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-stale-tips.component.ts",
-          "sha256": "5ca24954f46cac337614420b07667dc135e98c6f1032ba2bd1549797238f54f2",
+          "sha256": "d41dbe7b435892e30a3bed510ca5cc629f5199bb29a5620bddd1e10b799387b8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18481,7 +18481,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-fibre.component.ts",
-          "sha256": "6fc3cbe855fb71187bee63174aa3c2897812b6609e15dadb200746fddb5e0381",
+          "sha256": "6bbdd9ada7280d669ea573316693266865f7f0674f36d460047a253597a53a59",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -20501,7 +20501,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/address-group/address-group.component.ts",
-          "sha256": "478b8141c9d758fa13e6874df97e4469b3f8537c35c141496583eae1133c91ea",
+          "sha256": "f4321c56dcfcfd76bb2a8e380b88c60960cfbdb6e21e49da6f180b286dee26db",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -20805,7 +20805,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/eight-blocks/eight-blocks.component.ts",
-          "sha256": "1d0ebcbd1a7384113fd0636c7d2946298b300c2c3f94783155aef09d6548575e",
+          "sha256": "b51b2a889ca1dba839b978fcd4d60538628da0056fb3db20c9fb94b8b64b7a52",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -21365,7 +21365,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22926,7 +22926,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-          "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+          "sha256": "fb1efc7e0fbd9b114739626e897da314cb891986f41d58a035d938c7a217e345",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22978,7 +22978,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/chain-dashboard/chain-mining.component.ts",
-          "sha256": "25646cfdd2c5258b680ccac8edc3cc057aceb3dbc1b6bccdd3de07b5ef36aceb",
+          "sha256": "d30ab6cc05fdafe14fa5d25961ab8cecdeb6539e7483ed43035d5600e86f5a59",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -23230,7 +23230,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
-          "sha256": "15373fdbbbfb0e326d5b4c2caa4dc7f6508b14a0175ab43354642c76ae460fa4",
+          "sha256": "5fcb425ce92d137d49e96bf6cfc7c7799900e02d94fd619bc52d2f51dcfbcc0a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -24038,7 +24038,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
+          "sha256": "b8f7dab4f17a051a77a90fd3325f4e59f08ee45ec3cc4e34e62a6fd6e0b98cc7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -25130,7 +25130,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/chain-graphs/chain-graphs.component.ts",
-          "sha256": "a32b1e3c9ef417ec5e3a48eb4948610028ebe0e5cb4db0ef2627156fd323ec71",
+          "sha256": "c89d466edc4c638bdcd3f3e6e972d98c49be656579448fa0f94d9f82640bc9ff",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -25178,7 +25178,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/chain-docs/chain-docs.component.ts",
-          "sha256": "c54cada20fd8b017697067e37b7f04d20b3ec75add21c171863d9a65fe8d2aca",
+          "sha256": "537aa996daf49a1d63ea4a2b8dccd54ca8fb564eba70be8d21ca9151ced08a48",
           "sha256Encoding": "utf8-lf"
         }
       }
@@ -50621,7 +50621,7 @@
         },
         {
           "artifact": "frontend/src/app/components/start/start.component.ts",
-          "sha256": "9f1c8c458a812c4f9929162e4f3f5bd461b5c316737e0e470bbbc92976105585",
+          "sha256": "a01bfe4bb9fcc9799fd5f079299ab2503bf12a793f3fb5c8b5371d695e339483",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -50809,7 +50809,7 @@
         },
         {
           "artifact": "frontend/src/app/components/start/start.component.ts",
-          "sha256": "9f1c8c458a812c4f9929162e4f3f5bd461b5c316737e0e470bbbc92976105585",
+          "sha256": "a01bfe4bb9fcc9799fd5f079299ab2503bf12a793f3fb5c8b5371d695e339483",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -50997,7 +50997,7 @@
         },
         {
           "artifact": "frontend/src/app/components/start/start.component.ts",
-          "sha256": "9f1c8c458a812c4f9929162e4f3f5bd461b5c316737e0e470bbbc92976105585",
+          "sha256": "a01bfe4bb9fcc9799fd5f079299ab2503bf12a793f3fb5c8b5371d695e339483",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -51185,7 +51185,7 @@
         },
         {
           "artifact": "frontend/src/app/components/start/start.component.ts",
-          "sha256": "9f1c8c458a812c4f9929162e4f3f5bd461b5c316737e0e470bbbc92976105585",
+          "sha256": "a01bfe4bb9fcc9799fd5f079299ab2503bf12a793f3fb5c8b5371d695e339483",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -51373,7 +51373,7 @@
         },
         {
           "artifact": "frontend/src/app/components/start/start.component.ts",
-          "sha256": "9f1c8c458a812c4f9929162e4f3f5bd461b5c316737e0e470bbbc92976105585",
+          "sha256": "a01bfe4bb9fcc9799fd5f079299ab2503bf12a793f3fb5c8b5371d695e339483",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -51561,7 +51561,7 @@
         },
         {
           "artifact": "frontend/src/app/components/start/start.component.ts",
-          "sha256": "9f1c8c458a812c4f9929162e4f3f5bd461b5c316737e0e470bbbc92976105585",
+          "sha256": "a01bfe4bb9fcc9799fd5f079299ab2503bf12a793f3fb5c8b5371d695e339483",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -51749,7 +51749,7 @@
         },
         {
           "artifact": "frontend/src/app/components/start/start.component.ts",
-          "sha256": "9f1c8c458a812c4f9929162e4f3f5bd461b5c316737e0e470bbbc92976105585",
+          "sha256": "a01bfe4bb9fcc9799fd5f079299ab2503bf12a793f3fb5c8b5371d695e339483",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -52091,7 +52091,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
-          "sha256": "69862c15e039fb9177ab7da528586aa372ee71382c8422d39cf1c693f45fd6c1",
+          "sha256": "1dd459093a89ced010c6a7528db19e4a40bce0f8cdde288ecb1147cd3415162a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -52634,7 +52634,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/rgb/rgb-studio.component.ts",
-          "sha256": "a48e41300b95c002cbadf687c47fc4636a31dd0c852c17e9be26fca1ff447658",
+          "sha256": "e438147e7c93b42074e06a39bc3d84b98d7b91ba57bed0f2d1fa3070979f0291",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -57212,7 +57212,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "a5549175c7be07d5bd0afdf8304fe5090af1ce4756be043aea26ebe1acaef317",
+          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -57333,7 +57333,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "a5549175c7be07d5bd0afdf8304fe5090af1ce4756be043aea26ebe1acaef317",
+          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -57454,7 +57454,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "a5549175c7be07d5bd0afdf8304fe5090af1ce4756be043aea26ebe1acaef317",
+          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -58722,7 +58722,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-          "sha256": "4eb250d3f5b5157262ae1f9b299efd9512d02ffaca9a361d4e107aaa6cdbe2d3",
+          "sha256": "80de7369cd0329ff8a2db946e8ba5966ef6d4af7982594b79a47172a7949b96f",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -58811,7 +58811,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-          "sha256": "4eb250d3f5b5157262ae1f9b299efd9512d02ffaca9a361d4e107aaa6cdbe2d3",
+          "sha256": "80de7369cd0329ff8a2db946e8ba5966ef6d4af7982594b79a47172a7949b96f",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60643,7 +60643,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
-          "sha256": "9624254d0da3af22587f0099fc763bf956d67b873926bc54ce2de88cb504e8fe",
+          "sha256": "decea22d0989b51289b0a021a0b3df4aa9a99d2c374b474d35abd8caa911f8e5",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -61348,7 +61348,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
-          "sha256": "a0fcc9bb422f873bd738aac043dba5f4ea5ca348a32bb069b133c14735c5e462",
+          "sha256": "70178204482752df92ea77f727c90c36cdb60a47a0709c4aa7307c67f6bb53de",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -71903,7 +71903,7 @@
         },
         {
           "artifact": "frontend/src/app/components/address-group/address-group.component.ts",
-          "sha256": "478b8141c9d758fa13e6874df97e4469b3f8537c35c141496583eae1133c91ea",
+          "sha256": "f4321c56dcfcfd76bb2a8e380b88c60960cfbdb6e21e49da6f180b286dee26db",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -72193,7 +72193,7 @@
         },
         {
           "artifact": "frontend/src/app/components/eight-blocks/eight-blocks.component.ts",
-          "sha256": "1d0ebcbd1a7384113fd0636c7d2946298b300c2c3f94783155aef09d6548575e",
+          "sha256": "b51b2a889ca1dba839b978fcd4d60538628da0056fb3db20c9fb94b8b64b7a52",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73059,7 +73059,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73256,7 +73256,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73453,7 +73453,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73650,7 +73650,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -73847,7 +73847,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -74044,7 +74044,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -74241,7 +74241,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -74438,7 +74438,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -74635,7 +74635,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
-          "sha256": "505eaf7610d18f53c1074b06b415b68aa576eec7bacaad46ed0ecceffaa7fe2a",
+          "sha256": "8fb6f978a04366fbb27255126f7aa12916e0be7014578c8c0d8bfff2fa01b753",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -80174,7 +80174,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/chain-dashboard/chain-mining.component.ts",
-          "sha256": "25646cfdd2c5258b680ccac8edc3cc057aceb3dbc1b6bccdd3de07b5ef36aceb",
+          "sha256": "d30ab6cc05fdafe14fa5d25961ab8cecdeb6539e7483ed43035d5600e86f5a59",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -80412,7 +80412,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
-          "sha256": "15373fdbbbfb0e326d5b4c2caa4dc7f6508b14a0175ab43354642c76ae460fa4",
+          "sha256": "5fcb425ce92d137d49e96bf6cfc7c7799900e02d94fd619bc52d2f51dcfbcc0a",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -82071,7 +82071,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
+          "sha256": "b8f7dab4f17a051a77a90fd3325f4e59f08ee45ec3cc4e34e62a6fd6e0b98cc7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -82611,7 +82611,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
+          "sha256": "b8f7dab4f17a051a77a90fd3325f4e59f08ee45ec3cc4e34e62a6fd6e0b98cc7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -83151,7 +83151,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
+          "sha256": "b8f7dab4f17a051a77a90fd3325f4e59f08ee45ec3cc4e34e62a6fd6e0b98cc7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -83691,7 +83691,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
+          "sha256": "b8f7dab4f17a051a77a90fd3325f4e59f08ee45ec3cc4e34e62a6fd6e0b98cc7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -84231,7 +84231,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction.component.ts",
-          "sha256": "a823cd89253ae4dfef8250f24ad8702c03bfa180c1ce2eb9ca25327ea6c2c0de",
+          "sha256": "b8f7dab4f17a051a77a90fd3325f4e59f08ee45ec3cc4e34e62a6fd6e0b98cc7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -89844,7 +89844,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/chain-docs/chain-docs.component.ts",
-          "sha256": "c54cada20fd8b017697067e37b7f04d20b3ec75add21c171863d9a65fe8d2aca",
+          "sha256": "537aa996daf49a1d63ea4a2b8dccd54ca8fb564eba70be8d21ca9151ced08a48",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -89936,7 +89936,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/chain-docs/chain-docs.component.ts",
-          "sha256": "c54cada20fd8b017697067e37b7f04d20b3ec75add21c171863d9a65fe8d2aca",
+          "sha256": "537aa996daf49a1d63ea4a2b8dccd54ca8fb564eba70be8d21ca9151ced08a48",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -95949,7 +95949,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96011,7 +96011,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96073,7 +96073,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96135,7 +96135,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96197,7 +96197,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96259,7 +96259,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96321,7 +96321,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96383,7 +96383,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96445,7 +96445,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96507,7 +96507,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96569,7 +96569,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96631,7 +96631,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96693,7 +96693,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96755,7 +96755,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96817,7 +96817,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96879,7 +96879,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96941,7 +96941,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97003,7 +97003,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97065,7 +97065,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97127,7 +97127,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97189,7 +97189,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97251,7 +97251,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97313,7 +97313,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97375,7 +97375,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97437,7 +97437,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97499,7 +97499,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97561,7 +97561,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97623,7 +97623,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97685,7 +97685,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97747,7 +97747,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97809,7 +97809,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97871,7 +97871,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97933,7 +97933,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97995,7 +97995,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98062,7 +98062,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98129,7 +98129,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98191,7 +98191,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98258,7 +98258,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98325,7 +98325,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98392,7 +98392,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98454,7 +98454,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98521,7 +98521,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98588,7 +98588,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98655,7 +98655,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98722,7 +98722,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98789,7 +98789,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98856,7 +98856,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98923,7 +98923,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98990,7 +98990,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99057,7 +99057,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99124,7 +99124,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99191,7 +99191,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99258,7 +99258,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99325,7 +99325,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99392,7 +99392,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99459,7 +99459,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99535,7 +99535,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -99622,7 +99622,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99689,7 +99689,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99756,7 +99756,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "26c3021e28bebdff3a0af65b9d395115b9dd965d2cf5557dd0b5a9ccea52d5d0",
+          "sha256": "ffe9ededc18a8b9d5c44e71e27ec07ec4dc1629482e73e3acfe8256cc52ad3b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -128641,7 +128641,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-          "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+          "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128735,7 +128735,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-          "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+          "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128828,7 +128828,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-          "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+          "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -128923,7 +128923,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-          "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+          "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129016,7 +129016,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-          "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+          "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129197,7 +129197,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-          "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+          "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129292,7 +129292,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-          "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+          "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129385,7 +129385,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-          "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+          "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -129480,7 +129480,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
-          "sha256": "755029afac455b4fc70b9538d8538d3b4f85dd14f802d88f8b681178bac9ab71",
+          "sha256": "d5cd64820480771145c0242bb7327a57077abe8073877fac51b91699b7379ded",
           "sha256Encoding": "utf8-lf"
         },
         {

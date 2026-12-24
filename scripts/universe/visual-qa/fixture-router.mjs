@@ -2,6 +2,7 @@ import { fixtures, addressFixtures, detailFixtures, stateOverrides } from './fix
 import { chainFixtures, chainStateOverrides } from './chain-fixtures.mjs';
 import { assetFixtures } from './asset-fixtures.mjs';
 import { intelligenceFixtures } from './intelligence-fixtures.mjs';
+import { showcaseFixtures } from './showcase-fixtures.mjs';
 
 /** The transaction and block the address and detail fixtures share. */
 const SAMPLE_TXID = '9f4a1c7e5b2d8036a1f4c9e7b3d5081a2c6e4f9b7d3a1c58e26f0b4d9a7c3e15';
@@ -110,6 +111,11 @@ export class FixtureRouter {
 
     // 4. Asset fixtures
     for (const [path, data] of Object.entries(assetFixtures)) {
+      this.register({ method: 'GET', path, response: data });
+    }
+
+    // The gateway's own Zcash and Dogecoin showcases
+    for (const [path, data] of Object.entries(showcaseFixtures)) {
       this.register({ method: 'GET', path, response: data });
     }
 

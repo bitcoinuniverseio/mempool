@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Inject, Input, LOCALE_ID, OnInit } from '@angular/core';
 import { echarts, EChartsOption } from '@app/graphs/echarts';
-import { Observable } from 'rxjs';
-import { map, share, startWith, switchMap, tap } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, map, share, startWith, switchMap, tap } from 'rxjs/operators';
 import { ApiService } from '@app/services/api.service';
 import { SeoService } from '@app/services/seo.service';
 import { formatNumber } from '@angular/common';
@@ -120,6 +120,11 @@ export class PriceChartComponent implements OnInit {
                   percentChange: percentChange,
                 };
               }),
+              catchError(() => {
+                this.prepareChartOptions({ priceData: [] });
+                this.isLoading = false;
+                return of({ blockCount: 0, latestPrice: null, percentChange: 0 });
+              }),
             );
         }),
         share()
@@ -131,10 +136,10 @@ export class PriceChartComponent implements OnInit {
     if (data.priceData.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
-        text: $localize`:@@23555386d8af1ff73f297e89dd4af3f4689fb9dd:Indexing blocks`,
+        text: $localize`:@@price-chart.empty:No price history yet`,
         left: 'center',
         top: 'center'
       };
@@ -171,7 +176,7 @@ export class PriceChartComponent implements OnInit {
           if (data.length <= 0) {
             return '';
           }
-          let tooltip = `<b style="color: white; margin-left: 2px">
+          let tooltip = `<b style="color: var(--u-text-primary); margin-left: 2px">
             ${formatterXAxis(this.locale, this.currentTimespan, parseInt(data[0].axisValue, 10))}</b><br>`;
 
           for (const tick of data) {

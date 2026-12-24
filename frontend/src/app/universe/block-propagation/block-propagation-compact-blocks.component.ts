@@ -12,12 +12,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule],
   template: `
   <div class="container-xl py-4"><h1 class="h2 mb-3">Compact blocks</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Block relay pages">
-<a class="nav-link" [routerLink]="'/network/blocks' | relativeUrl">Overview</a>
-<a class="nav-link" [routerLink]="'/network/blocks/live' | relativeUrl">Live</a>
-<a class="nav-link" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact</a>
-<a class="nav-link" [routerLink]="'/network/fork-races' | relativeUrl">Races</a>
-<a class="nav-link" [routerLink]="'/network/stale-tips' | relativeUrl">Orphans</a>
-<a class="nav-link" [routerLink]="'/network/fibre' | relativeUrl">Fast relay</a></nav>
+<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/blocks' | relativeUrl">Overview</a>
+<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/blocks/live' | relativeUrl">Live</a>
+<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/compact-blocks' | relativeUrl">Compact</a>
+<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/fork-races' | relativeUrl">Races</a>
+<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/stale-tips' | relativeUrl">Orphans</a>
+<a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/network/fibre' | relativeUrl">Fast relay</a></nav>
   
   <div *ngIf="loading" role="status" aria-busy="true">Loading…</div>
   <div *ngIf="loadError" class="text-muted" role="status">{{ loadError }}</div>

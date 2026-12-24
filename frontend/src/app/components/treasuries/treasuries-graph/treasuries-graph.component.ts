@@ -272,7 +272,7 @@ export class TreasuriesGraphComponent implements OnInit, OnChanges, OnDestroy {
             year: 'numeric', month: 'short', day: 'numeric'
           });
 
-          tooltip += `<div><b style="color: white; margin-left: 2px">${date}</b><br>`;
+          tooltip += `<div><b style="color: var(--u-text-primary); margin-left: 2px">${date}</b><br>`;
 
           // Get all active wallet IDs from the selected wallets
           const activeTreasuries: { treasury: Treasury, index: number }[] = this.treasuries

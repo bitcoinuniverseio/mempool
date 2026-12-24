@@ -23,11 +23,12 @@
 
     <div *ngIf="vm.kind === 'error'" class="panel">
       <p role="status">Not available right now.</p>
+      <button type="button" class="btn btn-outline-secondary" (click)="retry()">Try again</button>
     </div>
 
     <ng-container *ngIf="vm.kind === 'ready' && vm.tip">
       <section class="panel">
-        <p>{{ vm.tip.observation.network }} &middot; updated {{ vm.tip.observation.observedAt }}</p>
+        <p>Updated {{ vm.tip.observation.observedAt | date:'medium' }}</p>
         <details><summary>Source details</summary><p class="mono">Source revision {{ vm.tip.observation.source.sourceRevision }}<br>Binary SHA256 {{ vm.tip.observation.source.binarySha256 }}<br>Configuration SHA256 {{ vm.tip.observation.source.configurationSha256 }}<br>Genesis {{ vm.tip.observation.genesisHash }}<br>Block one {{ vm.tip.observation.blockOneHash }}</p></details>
         <p>Checkpoint #{{ vm.tip.observation.checkpoint.height }} <span class="mono">{{ vm.tip.observation.checkpoint.hash }}</span></p>
         <p>{{ vm.tip.observation.ready ? 'Up to date.' : 'Still catching up.' }}</p>
@@ -85,6 +86,5 @@
 </div>
       </section>
     </ng-container>
-    <button type="button" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry</button>
   </ng-container>
 </div>

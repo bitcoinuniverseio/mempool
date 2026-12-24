@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { BehaviorSubject, Observable, catchError, combineLatest, forkJoin, map, of, shareReplay, startWith, switchMap } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, combineLatest, map, of, shareReplay, startWith, switchMap } from 'rxjs';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { HubArtComponent } from './hub-art.component';
 import { CollectionCardComponent } from './collection-card.component';
@@ -9,8 +9,7 @@ import { TokenRowComponent } from './token-row.component';
 import { ArtWallComponent } from '../art/art-wall.component';
 import { HUB_PROTOCOLS, HubProtocol } from './hub-protocols';
 import {
-  HubCollectionDetail, HubToken, RankedCollection, TokenKind, UniverseHubService,
-  formatBtc, formatCount, formatSats,
+  HubToken, RankedCollection, TokenKind, UniverseHubService,
 } from './universe-hub.service';
 
 interface OrbitItem {
@@ -22,11 +21,6 @@ interface OrbitItem {
   readonly tile?: 'light' | 'dark';
 }
 
-interface Community {
-  readonly detail: HubCollectionDetail;
-  readonly ranked: RankedCollection;
-}
-
 const TOKEN_TABS: ReadonlyArray<{ readonly kind: TokenKind; readonly label: string; readonly logo: string }> = [
   { kind: 'runes', label: 'Runes', logo: '/resources/universe/protocols/runes.png' },
   { kind: 'alkanes', label: 'Alkanes', logo: '/resources/universe/protocols/alkanes.png' },
@@ -34,8 +28,8 @@ const TOKEN_TABS: ReadonlyArray<{ readonly kind: TokenKind; readonly label: stri
 ];
 
 /**
- * The home page's first screen: Bitcoin's collections, tokens, protocols and
- * communities, shown with their own artwork and live market numbers.
+ * The home page's first screen: Bitcoin's collections, tokens and
+ * protocols, shown with their own artwork and live market numbers.
  */
 @Component({
   selector: 'app-universe-showcase',
@@ -61,9 +55,6 @@ export class UniverseShowcaseComponent {
   readonly skeleton = Array.from({ length: 5 });
   readonly rowSkeleton = Array.from({ length: 6 });
 
-  readonly formatBtc = formatBtc;
-  readonly formatCount = formatCount;
-  readonly formatSats = formatSats;
 
   private readonly retry$ = new BehaviorSubject<number>(0);
   readonly tab$ = new BehaviorSubject<TokenKind>('runes');
@@ -92,23 +83,6 @@ export class UniverseShowcaseComponent {
       map(rows => ({ kind, rows: rows ? rows.slice(0, 8) : rows })),
       startWith({ kind, rows: undefined }),
     )),
-  );
-
-  readonly communities$: Observable<Community[] | null | undefined> = this.collections$.pipe(
-    switchMap(list => {
-      if (list === undefined) {return of(undefined);}
-      if (!list) {return of(null);}
-      const picks = list.filter(c => c.image).slice(0, 9);
-      if (!picks.length) {return of([]);}
-      return forkJoin(picks.map(c => this.hub.collection$(c.slug).pipe(map(detail => detail ? { detail, ranked: c } : null)))).pipe(
-        map(rows => {
-          const ready = rows.filter((r): r is Community => !!r && !!r.detail.website);
-          // Whole rows only: three or six cards, never an orphan.
-          return ready.slice(0, ready.length >= 6 ? 6 : ready.length >= 3 ? 3 : ready.length);
-        }),
-        startWith(undefined),
-      );
-    }),
   );
 
   readonly protocolCount$: Observable<number | null> = this.api.getProtocols$().pipe(
@@ -140,18 +114,8 @@ export class UniverseShowcaseComponent {
     return kind === 'runes' ? null : { tab: kind };
   }
 
-  hostOf(url: string | null): string {
-    if (!url) {return '';}
-    try {
-      return new URL(url).host.replace(/^www\./, '');
-    } catch {
-      return '';
-    }
-  }
-
   trackKey(_: number, item: { key: string }): string { return item.key; }
   trackSlug(_: number, item: { slug: string }): string { return item.slug; }
   trackToken(_: number, item: HubToken): string { return item.kind + item.id; }
   trackProtocol(_: number, item: HubProtocol): string { return item.id; }
-  trackCommunity(_: number, item: Community): string { return item.detail.slug; }
 }

@@ -8,3 +8,26 @@
 .u-logo-tile-light {
   background-color: #ffffff;
 }
+
+// Pool marks drawn in a single tone carry their own ground wherever they
+// appear. White ones, whole or in part, disappeared on the light theme and on white plates, and
+// the one black mark disappeared on the dark theme. Important, because the
+// lists that show a mark give it a plate of their own.
+img[src$='/mining-pools/2miners.svg'],
+img[src$='/mining-pools/bitfury.svg'],
+img[src$='/mining-pools/foundryusa.svg'],
+img[src$='/mining-pools/luxor.svg'],
+img[src$='/mining-pools/nicehash.svg'],
+img[src$='/mining-pools/noderunners.svg'],
+img[src$='/mining-pools/slushpool.svg'],
+img[src$='/mining-pools/whitepool.svg'] {
+  background-color: #1d1d27 !important;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px #1d1d27;
+}
+
+img[src$='/mining-pools/minerium.svg'] {
+  background-color: #ffffff !important;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px #ffffff;
+}

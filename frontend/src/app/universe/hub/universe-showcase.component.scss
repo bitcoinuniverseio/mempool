@@ -81,6 +81,9 @@
     color: rgba(255, 255, 255, 0.78);
     font-size: clamp(1rem, 0.95rem + 0.3vw, 1.2rem);
     margin: 0 0 var(--u-space-5);
+    text-wrap: balance;
+
+    @media (max-width: 575px) { margin-bottom: var(--u-space-4); }
   }
 }
 
@@ -91,6 +94,15 @@
   justify-content: center;
 
   @media (min-width: 992px) { justify-content: flex-start; }
+
+  // Three equal buttons on one line, never two and a straggler.
+  @media (max-width: 575px) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    .btn-hub { font-size: 13px; gap: 5px; padding-inline: 4px; width: 100%; }
+    .btn-hub svg { height: 15px; width: 15px; }
+  }
 
   .btn-hub {
     background: var(--stage-accent);
@@ -112,6 +124,9 @@
 }
 
 .stage-stats {
+  // On a phone the space goes to the art.
+  @media (max-width: 575px) { display: none !important; }
+
   color: rgba(255, 255, 255, 0.66);
   display: flex;
   font-size: var(--u-text-sm);
@@ -260,10 +275,11 @@
   top: calc(100% + 8px);
   transform: translate(-50%, -4px);
   transition: opacity var(--u-duration-fast) ease, transform var(--u-duration-fast) ease;
+  visibility: hidden;
   white-space: nowrap;
 }
 
-.sat:hover .sat-label, .sat:focus-visible .sat-label { opacity: 1; transform: translate(-50%, 0); }
+.sat:hover .sat-label, .sat:focus-visible .sat-label { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 
 // Hovering or focusing anything in the orbit stops it, so a target never runs away.
 .orbit:hover .spin, .orbit:hover .sat-body,

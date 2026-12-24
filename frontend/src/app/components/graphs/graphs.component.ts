@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { StateService } from '@app/services/state.service';
 import { WebsocketService } from '@app/services/websocket.service';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -11,6 +11,8 @@ import { handleDemoRedirect } from '@app/shared/common.utils';
   standalone: false,
 })
 export class GraphsComponent implements OnInit {
+  @ViewChild('chips') chips?: ElementRef<HTMLElement>;
+
   flexWrap = false;
   isMainnet = this.stateService.isMainnet();
 
@@ -29,6 +31,20 @@ export class GraphsComponent implements OnInit {
     }
 
     handleDemoRedirect(this.route, this.router);
+  }
+
+  /** On a phone the row scrolls, so bring the open chart's own chip into view. */
+  showActiveChip(active: boolean): void {
+    if (!active || !this.stateService.isBrowser) {
+      return;
+    }
+    setTimeout(() => {
+      const row = this.chips?.nativeElement;
+      const chip = row?.querySelector<HTMLElement>('a.active');
+      if (row && chip) {
+        row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+      }
+    });
   }
 
   isLightningRouteDisabled(): boolean {

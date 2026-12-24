@@ -353,6 +353,13 @@ h1 {
 // button wrapping onto its own row only adds clutter.
 @media (max-width: 575.98px) {
   .title-block .btn-close-page { display: none; }
+
+  // Height and bookmark share one row.
+  .title-block {
+    h1 { flex: 1 1 0; margin-right: 0; white-space: nowrap; }
+    .grow { display: none; }
+    app-universe-bookmark-button { margin-right: 0 !important; }
+  }
 }
 
 // A block with a handful of payments draws a few specks in a large grid.

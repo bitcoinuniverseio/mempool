@@ -49,6 +49,7 @@ describe('reserved Universe routes through the Angular router', () => {
   }, 60000);
   afterEach(() => TestBed.resetTestingModule());
 
+  // Compiles everything on first use: over 3.3 s on the shared CI runner against the 5 s default.
   it.each(reservedPaths)('recognizes /%s as its declared component', async path => {
     const declared = masterPageRoutes[0].children!.find(route => route.path === path)!;
     const params = Object.fromEntries([...path.matchAll(/:([A-Za-z]+)/g)].map(match => [match[1], 'test-identity']));
@@ -62,7 +63,7 @@ describe('reserved Universe routes through the Angular router', () => {
     expect(leaf(router).routeConfig?.path).toBe(path);
     expect(leaf(router).params).toEqual(params);
     expect(router.url).toBe(url);
-  });
+  }, 30_000);
 
   it.each(['bip-119', 'not-a-known-proposal'])('preserves proposal identity %s for the actual detail handler', async proposalId => {
     TestBed.configureTestingModule({ providers: [provideRouter(masterPageRoutes)] });

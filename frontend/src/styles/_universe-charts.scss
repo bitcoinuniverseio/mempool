@@ -27,6 +27,12 @@ app-graphs {
     margin-top: 0;
   }
 
+  // On a phone the plot took under half of its own box.
+  @media (max-width: 767.98px) {
+    .full-container { min-height: 540px; }
+    .full-container .chart.chart { padding: 0 0 12px; }
+  }
+
   .btn-group-toggle {
     display: flex;
     flex-wrap: nowrap;

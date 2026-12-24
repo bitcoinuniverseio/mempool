@@ -77,3 +77,27 @@ export function cropToSubject(img: HTMLImageElement | null | undefined): Subject
     return null;
   }
 }
+
+/**
+ * A coarse fingerprint of a picture. Two copies of one drawing, or two colours
+ * of the same trait, land on the same few cells, so a gallery can show one.
+ */
+export function pictureKey(img: HTMLImageElement | null | undefined): string | null {
+  if (!img?.naturalWidth || typeof document === 'undefined') { return null; }
+  try {
+    const n = 6;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = n;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) { return null; }
+    ctx.drawImage(img, 0, 0, n, n);
+    const d = ctx.getImageData(0, 0, n, n).data;
+    let key = '';
+    for (let i = 0; i < d.length; i += 4) {
+      key += d[i + 3] < 40 ? '.' : (d[i] >> 6).toString(4) + (d[i + 1] >> 6).toString(4) + (d[i + 2] >> 6).toString(4);
+    }
+    return key;
+  } catch {
+    return null;
+  }
+}

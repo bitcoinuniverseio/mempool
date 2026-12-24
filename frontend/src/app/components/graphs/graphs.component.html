@@ -1,18 +1,18 @@
 <h1 class="graphs-title" i18n="graphs.title">Charts</h1>
 <div *ngIf="stateService.env.MINING_DASHBOARD || stateService.env.LIGHTNING || stateService.env.ACCELERATOR" class="mb-3 d-flex menu" [style]="{'flex-wrap': flexWrap ? 'wrap' : ''}">
 
-  <nav class="chart-chips" aria-label="Charts" data-scroll-region>
-    <a routerLinkActive="active" [routerLink]="['/graphs/mempool' | relativeUrl]" i18n="graphs.chip.backlog">Backlog</a>
+  <nav #chips class="chart-chips" aria-label="Charts" data-scroll-region>
+    <a routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mempool' | relativeUrl]" i18n="graphs.chip.backlog">Backlog</a>
     <ng-container *ngIf="stateService.env.MINING_DASHBOARD">
-      <a routerLinkActive="active" [routerLink]="['/graphs/mining/hashrate-difficulty' | relativeUrl]" i18n="graphs.chip.hashrate">Hashrate</a>
-      <a routerLinkActive="active" [routerLink]="['/graphs/mining/pools' | relativeUrl]" i18n="graphs.chip.pools">Pools</a>
-      <a routerLinkActive="active" [routerLink]="['/graphs/mining/pools-dominance' | relativeUrl]" i18n="graphs.chip.pool-share">Pool share</a>
-      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-fee-rates' | relativeUrl]" i18n="graphs.chip.fee-rates">Fee rates</a>
-      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-fees' | relativeUrl]" i18n="graphs.chip.fees">Fees</a>
-      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-fees-subsidy' | relativeUrl]" i18n="graphs.chip.fees-vs-new-coins">Fees vs new coins</a>
-      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-rewards' | relativeUrl]" i18n="graphs.chip.rewards">Rewards</a>
-      <a routerLinkActive="active" [routerLink]="['/graphs/mining/block-sizes-weights' | relativeUrl]" i18n="graphs.chip.block-size">Block size</a>
-      <a *ngIf="stateService.env.AUDIT" routerLinkActive="active" [routerLink]="['/graphs/mining/block-health' | relativeUrl]" i18n="graphs.chip.block-health">Block health</a>
+      <a routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mining/hashrate-difficulty' | relativeUrl]" i18n="graphs.chip.hashrate">Hashrate</a>
+      <a routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mining/pools' | relativeUrl]" i18n="graphs.chip.pools">Pools</a>
+      <a routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mining/pools-dominance' | relativeUrl]" i18n="graphs.chip.pool-share">Pool share</a>
+      <a routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mining/block-fee-rates' | relativeUrl]" i18n="graphs.chip.fee-rates">Fee rates</a>
+      <a routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mining/block-fees' | relativeUrl]" i18n="graphs.chip.fees">Fees</a>
+      <a routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mining/block-fees-subsidy' | relativeUrl]" i18n="graphs.chip.fees-vs-new-coins">Fees vs new coins</a>
+      <a routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mining/block-rewards' | relativeUrl]" i18n="graphs.chip.rewards">Rewards</a>
+      <a routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mining/block-sizes-weights' | relativeUrl]" i18n="graphs.chip.block-size">Block size</a>
+      <a *ngIf="stateService.env.AUDIT" routerLinkActive="active" (isActiveChange)="showActiveChip($event)" [routerLink]="['/graphs/mining/block-health' | relativeUrl]" i18n="graphs.chip.block-health">Block health</a>
     </ng-container>
   </nav>
 

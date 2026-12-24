@@ -187,7 +187,7 @@ section {
     width: 100%;
     max-width: 28rem;
     background: var(--u-surface-sunken);
-    color: var(--u-text);
+    color: var(--u-text-primary);
     border: 1px solid var(--u-border);
     border-radius: 0.35rem;
     padding: 0.35rem 0.6rem;
@@ -297,7 +297,7 @@ section {
     font-family: monospace;
     font-size: 0.85rem;
     background: var(--u-surface-sunken);
-    color: var(--u-text);
+    color: var(--u-text-primary);
     border: 1px solid var(--u-border);
     border-radius: 0.35rem;
     padding: 0.35rem 0.6rem;
@@ -311,7 +311,7 @@ section {
 .argument-problem {
   display: block;
   margin-top: 0.2rem;
-  color: var(--u-text);
+  color: var(--u-text-primary);
 }
 
 .actions {

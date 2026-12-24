@@ -48,8 +48,11 @@ export class RelayCollectorService {
     this.maxTransactions=Math.max(1,Math.min(RELAY_LIMITS.transactions,options.maxTransactions??RELAY_LIMITS.transactions));
   }
   static getInstance():RelayCollectorService{return this.instance??(this.instance=new RelayCollectorService());}
+  private expired(record:TransactionRelayLifecycle,now:number):boolean{return Date.parse(record.last_observed_utc)<now-RELAY_LIMITS.retentionMs;}
   private prune(now:number):void{
-    for(const [id,record] of this.records) if(Date.parse(record.last_observed_utc)<now-RELAY_LIMITS.retentionMs)this.records.delete(id);
+    // Every observation re-inserts its record, so the map runs oldest to newest and
+    // the first live record ends the scan. Lookups prune too, so this must stay cheap.
+    for(const [id,record] of this.records){ if(!this.expired(record,now))break; this.records.delete(id); }
     while(this.records.size>this.maxTransactions)this.records.delete(this.records.keys().next().value!);
   }
   /** Feed only the current poll's deltas, never the recentlyDeleted rolling history. */
@@ -87,9 +90,14 @@ export class RelayCollectorService {
   }
   public getPropagationForTx(txid:string):TransactionRelayLifecycle{
     if(typeof txid!=='string'||!/^[0-9a-fA-F]{64}$/.test(txid))throw new RelayEvidenceError('invalid-txid','txid must contain 64 hex characters.',400);
-    this.prune(this.now());const record=this.records.get(txid.toLowerCase());
-    if(!record)throw new RelayEvidenceError('transaction-not-observed','This observer has no retained mempool detection for that transaction. Unknown transactions are not sampled.',404);
+    const now=this.now();this.prune(now);const record=this.records.get(txid.toLowerCase());
+    if(!record||this.expired(record,now))throw new RelayEvidenceError('transaction-not-observed','This observer has no retained mempool detection for that transaction. Unknown transactions are not sampled.',404);
     return JSON.parse(JSON.stringify(record));
+  }
+  /** First detection only, without copying the event history: safe to call once per transaction of a block. */
+  public getFirstSeen(txid:string):{first_observed_utc:string;source_id:string}|null{
+    const record=this.records.get(txid.toLowerCase());
+    return record&&!this.expired(record,this.now())?{first_observed_utc:record.first_observed_utc,source_id:record.source_id}:null;
   }
   private async snapshot(now=this.now()):Promise<OwnedSnapshot>{
     try{const result=await this.snapshotReader(now);if(result.network!==this.network||!Number.isFinite(result.age_ms)||result.age_ms<0||result.age_ms>RELAY_LIMITS.sourceFreshMs)throw new Error('Network or freshness mismatch');this.sourceError=null;return result;}

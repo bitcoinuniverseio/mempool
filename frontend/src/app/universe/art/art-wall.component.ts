@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Observable, Subscription, of, switchMap } from 'rxjs';
 import { ArtImage, ArtSummary, NamedMint, OnchainArtService, artContentUrl, compactCount, mixImages, uniqueLabels } from './onchain-art.service';
-import { cropToSubject } from './art-crop';
+import { cropToSubject, pictureKey } from './art-crop';
+import { sizedArt } from '@app/universe/hub/art-size';
 import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
 
 type Logo = { readonly src: string; readonly tile: 'light' | 'dark' };
@@ -35,6 +36,8 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
   @Input() limit = 24;
   /** Compact mode drops the token rows (used inside block pages). */
   @Input() compact = false;
+  /** Pictures only, in an even grid: no counts, no token rows. */
+  @Input() gallery = false;
 
   state: 'loading' | 'ready' | 'empty' | 'error' = 'loading';
   summary: ArtSummary | null = null;
@@ -51,6 +54,9 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
   loaded = new Set<string>();
   /** Zoomed copies of trait layers, keyed by inscription id. */
   crops = new Map<string, string>();
+  /** Pale art, which needs a dark tile behind it. */
+  light = new Set<string>();
+  private pictures = new Map<string, string>();
 
   private sub?: Subscription;
 
@@ -83,6 +89,8 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     this.failed.clear();
     this.loaded.clear();
     this.crops.clear();
+    this.light.clear();
+    this.pictures.clear();
     if (!this.art.available) {
       this.state = 'empty';
       return;
@@ -91,7 +99,7 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     this.sub = read$.pipe(
       switchMap(summary => {
         this.apply(summary);
-        return summary && !this.compact ? this.art.namedMints$(summary.mints.slice(0, 8)) : of([] as NamedMint[]);
+        return summary && !this.compact && !this.gallery ? this.art.namedMints$(summary.mints.slice(0, 8)) : of([] as NamedMint[]);
       }),
     ).subscribe(mints => {
       this.mints = mints.filter(m => m.count > 0);
@@ -130,7 +138,10 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   get visibleImages(): ArtImage[] {
-    return this.images.filter(i => !this.failed.has(i.id)).slice(0, this.shown);
+    const live = this.images.filter(i => !this.failed.has(i.id)).slice(0, this.shown);
+    // The gallery ends on a full row.
+    const cols = this.columns();
+    return this.gallery && live.length > cols ? live.slice(0, live.length - live.length % cols) : live;
   }
 
   get moreCount(): number {
@@ -147,19 +158,29 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
    * count is columns x rows minus three, with rows chosen to land near limit.
    */
   pageSize(): number {
+    const cols = this.columns();
+    const target = this.wide() ? this.limit : Math.min(this.limit, 12);
+    // The first tile takes four cells, except in the even gallery grid.
+    const extra = this.gallery ? 0 : 3;
+    const rows = Math.max(2, Math.round((target + extra) / cols));
+    return cols * rows - extra;
+  }
+
+  private wide(): boolean {
+    return (typeof window !== 'undefined' ? window.innerWidth : 1280) >= 768;
+  }
+
+  private columns(): number {
     const viewport = typeof window !== 'undefined' ? window.innerWidth : 1280;
-    const wide = viewport >= 768;
+    const wide = this.wide();
     const width = this.host.nativeElement.clientWidth || Math.min(viewport - 32, 1296);
     const min = wide ? 112 : 88;
     const gap = wide ? 10 : 8;
-    const cols = Math.max(3, Math.floor((width + gap) / (min + gap)));
-    const target = wide ? this.limit : Math.min(this.limit, 12);
-    const rows = Math.max(2, Math.round((target + 3) / cols));
-    return cols * rows - 3;
+    return Math.max(3, Math.floor((width + gap) / (min + gap)));
   }
 
   src(id: string): string {
-    return artContentUrl(id);
+    return sizedArt(artContentUrl(id), 'medium') as string;
   }
 
   pixel(image: ArtImage): boolean {
@@ -169,12 +190,18 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
   /** Trait layers are zoomed to their subject; a blank canvas is dropped. */
   onLoad(id: string, event?: Event): void {
     if (!this.crops.has(id)) {
+      if (this.gallery && this.repeats(id, event?.target as HTMLImageElement | null)) {
+        this.failed.add(id);
+        this.cd.markForCheck();
+        return;
+      }
       const crop = cropToSubject(event?.target as HTMLImageElement | null);
       if (crop?.kind === 'empty') {
         this.failed.add(id);
         this.cd.markForCheck();
         return;
       }
+      if (crop?.light) { this.light.add(id); }
       if (crop?.kind === 'crop') {
         this.crops.set(id, crop.url);
         this.cd.markForCheck();
@@ -183,6 +210,15 @@ export class ArtWallComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.loaded.add(id);
     this.cd.markForCheck();
+  }
+
+  /** Whether the gallery already shows this drawing under another id. */
+  private repeats(id: string, img: HTMLImageElement | null): boolean {
+    const key = pictureKey(img);
+    if (!key) { return false; }
+    const first = this.pictures.get(key);
+    if (first === undefined) { this.pictures.set(key, id); }
+    return first !== undefined && first !== id;
   }
 
   onError(id: string): void {

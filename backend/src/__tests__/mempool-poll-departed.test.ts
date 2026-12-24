@@ -3,6 +3,7 @@ import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/is
 function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], secondRead: string[] = [], batched?: (txids: string[]) => Promise<unknown[]>) {
   const reads = new Map<string, number>();
   const config = { MEMPOOL: { BACKEND: 'electrum', CLEAR_PROTECTION_MINUTES: 20 }, ESPLORA: { BATCH_QUERY_BASE_SIZE: 1000 }, REDIS: { ENABLED: false } };
+  const saveInBackground = jest.fn();
   const mempool = isolatedBackend('api/mempool.ts', {
     '../config': defaultMock(config), '../logger': quietLogger,
     './common': { Common: { stripTransaction: (tx: unknown) => tx } },
@@ -14,11 +15,11 @@ function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], s
     './loading-indicators': defaultMock({ setProgress: () => {} }),
     './bitcoin/bitcoin-api-factory': defaultMock(batched ? { $getMempoolTransactionsBatched: batched } : {}),
     './bitcoin/bitcoin-client': defaultMock({ getMempoolEntry: entry }),
-    './rbf-cache': defaultMock({ freezeLiveBody: () => {}, updateCache: async () => {} }),
+    './rbf-cache': defaultMock({ freezeLiveBody: () => {}, updateCache: () => new Promise(() => {}), saveInBackground }),
   }).default;
   const polls: boolean[] = [];
   mempool.setObservedPollCallback((_added: unknown, _deleted: unknown, complete: boolean) => polls.push(complete));
-  return { mempool, polls, reads };
+  return { mempool, polls, reads, saveInBackground };
 }
 
 beforeEach(() => jest.useFakeTimers());
@@ -60,4 +61,12 @@ test('new snapshot transactions are read in batches and only the remainder one b
   expect([...reads.keys()]).toEqual(['t9']);
   expect(Object.keys(mempool.getMempool()).sort()).toEqual(ids);
   expect(polls).toEqual([true]);
+});
+
+test('a disk that never finishes writing replacement history does not hold the poll', async () => {
+  const { mempool, polls, saveInBackground } = fixture(gone, ['a']); // its updateCache never settles
+  await mempool.$updateMempool(['a'], null, [], -1, 2000);
+  expect(polls).toEqual([true]);
+  expect(saveInBackground).toHaveBeenCalledTimes(1);
+  expect(mempool.getLastMempoolUpdateAt()).not.toBeNull();
 });

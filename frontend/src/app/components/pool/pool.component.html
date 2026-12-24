@@ -12,163 +12,62 @@
         <b>{{ formatNumber(100 * poolStats.blockShare['1w'], this.locale, '1.0-0') }}%</b>
         <span i18n="mining.pool.share-week">of blocks this week</span>
       </span>
+      <span class="pool-share plain" *ngIf="poolStats.totalReward">
+        <b><app-amount [satoshis]="poolStats.totalReward" digitsInfo="1.0-0" [noFiat]="true" [ignoreViewMode]="true"></app-amount></b>
+        <span i18n="mining.pool.earned">earned</span>
+      </span>
     </div>
 
-    <div class="box pool-details">
-      <div class="row">
-
-        <div class="col-lg-6">
-          <table class="table table-borderless table-striped taller" style="table-layout: fixed;">
-            <tbody>
-
-              <!-- Addresses desktop -->
-              <tr *ngIf="!isMobile()" class="taller-row">
-                <td class="label addresses" i18n="mining.addresses">Addresses</td>
-                <td *ngIf="poolStats.pool.addresses.length else nodata" style="padding-top: 25px">
-                  <app-truncate
-                  class="addresses-data"
-                  [text]="poolStats.pool.addresses[0]"
-                  [lastChars]="8"
-                  [link]="['/address' | relativeUrl, poolStats.pool.addresses[0]]"
-                  [external]="true">
-                </app-truncate>
-                  <div>
-                    <div #collapse="ngbCollapse" [(ngbCollapse)]="gfg">
-                      <app-truncate class="addresses-data" *ngFor="let address of poolStats.pool.addresses | slice: 1"
-                      [link]="['/address' | relativeUrl, address]"
-                      [text]="address" [lastChars]="8">
-                    </app-truncate>
-                    </div>
-                    <button *ngIf="poolStats.pool.addresses.length >= 2" type="button"
-                      class="btn btn-sm btn-primary small-button" (click)="collapse.toggle()"
-                      [attr.aria-expanded]="!gfg" aria-controls="collapseExample">
-                      <div *ngIf="gfg"><span i18n="show-all">Show all</span> ({{ poolStats.pool.addresses.length }})
-                      </div>
-                      <span *ngIf="!gfg" i18n="hide">Hide</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <!-- Addresses mobile -->
-              <tr *ngIf="isMobile()">
-                <td colspan=2>
-                  <span class="label" i18n="mining.addresses">Addresses</span>
-                  <div *ngIf="poolStats.pool.addresses.length else nodatamobile">
-                    <button *ngIf="poolStats.pool.addresses.length >= 2" type="button"
-                      class="btn btn-sm btn-primary float-right small-button mobile" (click)="collapse.toggle()"
-                      [attr.aria-expanded]="!gfg" aria-controls="collapseExample">
-                      <span *ngIf="gfg"><span i18n="show-all">Show all</span> ({{ poolStats.pool.addresses.length }})</span>
-                      <span *ngIf="!gfg" i18n="hide">Hide</span>
-                    </button>
-                    <app-truncate
-                      class="addresses-data"
-                      [text]="poolStats.pool.addresses[0]"
-                      [lastChars]="8"
-                      [link]="['/address' | relativeUrl, poolStats.pool.addresses[0]]"
-                      [external]="true">
-                    </app-truncate>
-                    <div #collapse="ngbCollapse" [(ngbCollapse)]="gfg" style="width: 100%">
-                      <app-truncate class="addresses-data" *ngFor="let address of poolStats.pool.addresses | slice: 1"
-                        [link]="['/address' | relativeUrl, address]"
-                        [text]="address" [lastChars]="8">
-                      </app-truncate>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="col-lg-6">
-          <table class="table table-borderless table-striped">
-            <tbody>
-              <!-- Hashrate -->
-              <tr [class.taller-row]="!isMobile()">
-                <td [class.data]="!isMobile()" [attr.colspan]="isMobile() ? 2 : 1">
-                  <table class="table table-xs table-data">
-                    <thead>
-                      <tr>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="mining.reward">Reward</th>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="mining.hashrate">Hashrate (24h)</th>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="latest-blocks.avg_health" *ngIf="auditAvailable">Avg Health</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td class="text-center"><app-amount [satoshis]="poolStats.totalReward" digitsInfo="1.0-0" [noFiat]="true" [ignoreViewMode]="true"></app-amount></td>
-                      <td class="text-center">{{ poolStats.estimatedHashrate | amountShortener : 3 : 'H/s' : false : true }}</td>
-                      <td class="text-center" *ngIf="auditAvailable; else emptyTd"><span class="health-badge badge" [class.badge-success]="poolStats.avgBlockHealth >= 99"
-                          [class.badge-warning]="poolStats.avgBlockHealth >= 75 && poolStats.avgBlockHealth < 99" [class.badge-danger]="poolStats.avgBlockHealth < 75"
-                          *ngIf="poolStats.avgBlockHealth != null; else nullHealth">{{ poolStats.avgBlockHealth }}%</span>
-                          <ng-template #nullHealth>
-                            <span class="health-badge badge badge-secondary" i18n="unknown">Unknown</span>
-                          </ng-template>
-                      </td>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-
-              <!-- Mined blocks -->
-              <tr [class.taller-row]="!isMobile()">
-                <td [class.data]="!isMobile()" [attr.colspan]="isMobile() ? 2 : 1">
-                  <table class="table table-xs table-data">
-                    <thead>
-                      <tr>
-                        <th scope="col" class="data-title text-center" style="width: 33%" i18n="24h">Blocks (24h)</th>
-                        <th scope="col" class="data-title text-center" style="width: 33%" i18n="1w">1w</th>
-                        <th scope="col" class="data-title text-center" style="width: 33%" i18n="all">All</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td class="text-center">{{ formatNumber(poolStats.blockCount['24h'], this.locale, '1.0-0') }} ({{ formatNumber(100 *
-                        poolStats.blockShare['24h'], this.locale, '1.0-0') }}%)</td>
-                      <td class="text-center">{{ formatNumber(poolStats.blockCount['1w'], this.locale, '1.0-0') }} ({{ formatNumber(100 *
-                        poolStats.blockShare['1w'], this.locale, '1.0-0') }}%)</td>
-                      <td class="text-center">{{ formatNumber(poolStats.blockCount['all'], this.locale, '1.0-0') }} ({{ formatNumber(100 *
-                        poolStats.blockShare['all'], this.locale, '1.0-0') }}%)</td>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-
-              <!-- Bid Boost -->
-              <tr [class.taller-row]="!isMobile()" *ngIf="(oobFees$ | async) as oob;">
-                <td [class.data]="!isMobile()" [attr.colspan]="isMobile() ? 2 : 1">
-                  <table class="table table-xs table-data">
-                    <thead>
-                      <tr>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="1w">Out-of-band Fees (1w)</th>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="1m">1m</th>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="all">All</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td *ngFor="let total of oob" class="text-center clip"><app-amount [satoshis]="total.cost" [digitsInfo]="isMobile() ? '1.2-4' : '1.8-8'" [ignoreViewMode]="true"></app-amount></td>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-
-            </tbody>
-          </table>
-        </div>
-
+    <dl class="pool-tiles">
+      <div class="pool-tile">
+        <dt i18n="@@mining.pool.power">Mining power</dt>
+        <dd>{{ poolStats.estimatedHashrate | amountShortener : 3 : 'H/s' : false : true }}</dd>
       </div>
-    </div>
+      <div class="pool-tile">
+        <dt i18n="mining.pool.blocks-today">Blocks today</dt>
+        <dd>{{ formatNumber(poolStats.blockCount['24h'], locale, '1.0-0') }} <small>{{ formatNumber(100 * poolStats.blockShare['24h'], locale, '1.0-0') }}%</small></dd>
+      </div>
+      <div class="pool-tile">
+        <dt i18n="mining.pool.blocks-week">Blocks this week</dt>
+        <dd>{{ formatNumber(poolStats.blockCount['1w'], locale, '1.0-0') }} <small>{{ formatNumber(100 * poolStats.blockShare['1w'], locale, '1.0-0') }}%</small></dd>
+      </div>
+      <div class="pool-tile">
+        <dt i18n="mining.pool.blocks-all">All blocks</dt>
+        <dd>{{ formatNumber(poolStats.blockCount['all'], locale, '1.0-0') }} <small>{{ formatNumber(100 * poolStats.blockShare['all'], locale, '1.0-0') }}%</small></dd>
+      </div>
+      <div class="pool-tile" *ngIf="auditAvailable && poolStats.avgBlockHealth != null">
+        <dt i18n="latest-blocks.avg_health">Avg Health</dt>
+        <dd>{{ poolStats.avgBlockHealth }}%</dd>
+      </div>
+      <ng-container *ngIf="(oobFees$ | async) as oob">
+        <div class="pool-tile">
+          <dt i18n="mining.pool.direct-fees">Direct fees, all time</dt>
+          <dd><app-amount [satoshis]="oob[2].cost" digitsInfo="1.2-4" [noFiat]="true" [ignoreViewMode]="true"></app-amount></dd>
+        </div>
+      </ng-container>
+    </dl>
+
+    <section class="pool-addresses" *ngIf="poolStats.pool.addresses.length">
+      <h2 i18n="mining.pool.paid-to">Paid to</h2>
+      <ul id="pool-address-list">
+        <li *ngFor="let address of gfg ? (poolStats.pool.addresses | slice: 0:1) : poolStats.pool.addresses">
+          <app-truncate class="addresses-data" [text]="address" [lastChars]="8" [link]="['/address' | relativeUrl, address]"></app-truncate>
+        </li>
+      </ul>
+      <button *ngIf="poolStats.pool.addresses.length >= 2" type="button" class="pool-more" (click)="gfg = !gfg"
+        [attr.aria-expanded]="!gfg" aria-controls="pool-address-list">
+        <ng-container *ngIf="gfg; else hideAddresses"><span i18n="show-all">Show all</span> {{ poolStats.pool.addresses.length }}</ng-container>
+        <ng-template #hideAddresses><span i18n="hide">Hide</span></ng-template>
+      </button>
+    </section>
   </div>
 
-  <ng-template #nodata>
-    <td class="taller-row" style="vertical-align: middle">~</td>
-  </ng-template>
-  <ng-template #nodatamobile>
-    <div>~</div>
-  </ng-template>
-
   <!-- Hashrate chart -->
-  <div class="chart" *browserOnly echarts [initOpts]="chartInitOptions" [options]="chartOptions"></div>
-  <div class="text-center loadingGraphs" *ngIf="!stateService.isBrowser || isLoading">
-    <div class="spinner-border text-light"></div>
+  <div class="chart-wrap">
+    <div class="chart" *browserOnly echarts [initOpts]="chartInitOptions" [options]="chartOptions"></div>
+    <div class="loadingGraphs" *ngIf="!stateService.isBrowser || isLoading">
+      <div class="spinner-border text-light"></div>
+    </div>
   </div>
 
   <!-- Stratum Job -->
@@ -294,7 +193,7 @@
 
   <!-- Blocks list -->
   <h2 i18n="master-page.blocks">Blocks</h2>
-  <table class="table table-borderless" [alwaysCallback]="true" infiniteScroll [infiniteScrollDistance]="1.5"
+  <table class="table table-borderless pool-blocks" [alwaysCallback]="true" infiniteScroll [infiniteScrollDistance]="1.5"
     [infiniteScrollUpDistance]="1.5" [infiniteScrollThrottle]="50" (scrolled)="loadMore()">
     <ng-container *ngIf="blocks$ | async as blocks; else skeleton">
       <thead *ngIf="blocks.length > 0">
@@ -306,7 +205,7 @@
         <th class="reward text-right" i18n="latest-blocks.reward">Reward</th>
         <th *ngIf="!auditAvailable" class="fees text-right" i18n="latest-blocks.fees">Fees</th>
         <th class="txs text-right" i18n="dashboard.txs">TXs</th>
-        <th class="size" i18n="latest-blocks.size">Size</th>
+        <th class="size text-right" i18n="latest-blocks.size">Size</th>
       </thead>
       <tbody [style]="isLoading ? 'opacity: 0.75' : ''">
         <tr *ngFor="let block of blocks; let i= index; trackBy: trackByBlock">
@@ -347,13 +246,7 @@
           <td class="txs text-right">
             {{ block.tx_count | number }}
           </td>
-          <td class="size">
-            <div class="progress">
-              <div class="progress-bar progress-mempool" role="progressbar"
-                [ngStyle]="{'width': (block.weight / stateService.env.BLOCK_WEIGHT_UNITS)*100 + '%' }"></div>
-              <div class="progress-text" [innerHTML]="block.size | bytes: 2"></div>
-            </div>
-          </td>
+          <td class="size text-right" [innerHTML]="block.size | bytes: 2"></td>
         </tr>
       </tbody>
     </ng-container>
@@ -367,7 +260,7 @@
         <th class="reward text-right" i18n="latest-blocks.reward">Reward</th>
         <th class="fees text-right" i18n="latest-blocks.fees">Fees</th>
         <th class="txs text-right" i18n="dashboard.txs">TXs</th>
-        <th class="size" i18n="latest-blocks.size">Size</th>
+        <th class="size text-right" i18n="latest-blocks.size">Size</th>
       </thead>
       <tbody>
         <tr *ngFor="let item of [1,2,3,4,5]">
@@ -404,169 +297,24 @@
 
 <!-- Main table skeleton -->
 <ng-template #loadingMain>
-  <div>
-    <div class="mb-3" style="display:flex; position: relative">
-      <div class="skeleton-loader mr-3" style="width: 50px; height: 50px"></div>
-      <h1 class="m-0 pt-1 pt-md-0">
-        <div class="skeleton-loader" style="position: absolute; top: 32%; width: 150px; height: 20px"></div>
-      </h1>
+  <div aria-hidden="true">
+    <div class="pool-head mb-3">
+      <span class="skeleton-loader pool-ghost-logo"></span>
+      <span class="skeleton-loader pool-ghost-name"></span>
     </div>
-
-    <div class="box">
-      <div class="row">
-
-        <div class="col-lg-6">
-          <table class="table table-borderless table-striped taller" style="table-layout: fixed;">
-            <tbody>
-
-              <!-- Addresses desktop -->
-              <tr *ngIf="!isMobile()" class="taller-row">
-                <td class="label" i18n="mining.addresses">Addresses</td>
-                <td style="vertical-align: middle;">
-                  <div class="skeleton-loader"></div>
-                  <div #collapse="ngbCollapse" [(ngbCollapse)]="gfg">
-                    <div class="skeleton-loader"></div>
-                  </div>
-                </td>
-              </tr>
-              <!-- Addresses mobile -->
-              <tr *ngIf="isMobile()">
-                <td colspan=2>
-                  <span class="label" i18n="mining.addresses">Addresses</span>
-                  <div>
-                    <div class="skeleton-loader"></div>
-                    <div #collapse="ngbCollapse" [(ngbCollapse)]="gfg" style="width: 100%">
-                      <div class="skeleton-loader"></div>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="col-lg-6">
-          <table class="table table-borderless table-striped">
-            <tbody>
-
-              <!-- Hashrate desktop -->
-              <tr *ngIf="!isMobile()" class="taller-row">
-                <td class="data">
-                  <table class="table table-xs table-data text-center">
-                    <thead>
-                      <tr>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="mining.total-reward">Reward</th>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="mining.estimated">Hashrate (24h)</th>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="mining.luck" *ngIf="auditAvailable">Avg Health</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                      <td class="text-center" *ngIf="auditAvailable">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-              <!-- Hashrate mobile -->
-              <tr *ngIf="isMobile()">
-                <td colspan="2">
-                  <table class="table table-xs table-data text-center">
-                    <thead>
-                      <tr>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="mining.total-reward">Reward</th>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="mining.estimated">Hashrate (24h)</th>
-                        <th scope="col" class="data-title clip text-center" style="width: 33%" i18n="mining.luck" *ngIf="auditAvailable">Avg Health</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                      <td class="text-center" *ngIf="auditAvailable">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-
-              <!-- Mined blocks desktop -->
-              <tr *ngIf="!isMobile()" class="taller-row">
-                <td class="data">
-                  <table class="table table-xs table-data text-center">
-                    <thead>
-                      <tr>
-                        <th scope="col" class="data-title text-center" style="width: 33%" i18n="24h">Blocks (24h)</th>
-                        <th scope="col" class="data-title text-center" style="width: 33%" i18n="1w">1w</th>
-                        <th scope="col" class="data-title text-center" style="width: 33%" i18n="all">All</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-              <!-- Mined blocks mobile -->
-              <tr *ngIf="isMobile()">
-                <td colspan=2>
-                  <table class="table table-xs table-data text-center">
-                    <thead>
-                      <tr>
-                        <th scope="col" class="data-title text-center" style="width: 33%" i18n="24h">Blocks (24h)</th>
-                        <th scope="col" class="data-title text-center" style="width: 33%" i18n="1w">1w</th>
-                        <th scope="col" class="data-title text-center" style="width: 33%" i18n="all">All</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                      <td class="text-center">
-                        <div class="skeleton-loader data"></div>
-                      </td>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-
-            </tbody>
-          </table>
-        </div>
-
+    <div class="pool-tiles">
+      <div class="pool-tile" *ngFor="let item of [1,2,3,4]">
+        <span class="skeleton-loader pool-ghost-label"></span>
+        <span class="skeleton-loader pool-ghost-value"></span>
       </div>
     </div>
   </div>
 </ng-template>
 
-<ng-template #emptyTd>
-  <td class="text-center"></td>
-</ng-template>
-
 <ng-template #errorTemplate>
-  <br>
-  <app-http-error [error]="error">
-    <span i18n="pool.error.loading-pool-data">Error loading pool data.</span>
-  </app-http-error>
+  <div class="container-xl pt-4">
+    <app-http-error [error]="error">
+      <span i18n="pool.error.not-loaded">We couldn't load this pool.</span>
+    </app-http-error>
+  </div>
 </ng-template>

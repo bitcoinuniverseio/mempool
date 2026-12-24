@@ -1103,6 +1103,8 @@ export const masterPageRoutes: Routes = [
         loadComponent: () => import('@app/universe/pwa/share-receiver.component').then(m => m.ShareReceiverComponent),
         data: { networks: ['bitcoin'] },
       },
+      { path: 'names', redirectTo: '/protocols/names' },
+      { path: 'holdings', redirectTo: '/portfolio' },
       {
         path: 'portfolio',
 loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m => m.PORTFOLIO_ROUTES),

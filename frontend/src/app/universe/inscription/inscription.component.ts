@@ -31,6 +31,7 @@ import {
   take,
   map,
   distinctUntilChanged,
+  timer,
 } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
@@ -97,6 +98,8 @@ export class InscriptionComponent implements OnInit, OnDestroy {
   readonly utc = utcFromSeconds;
   readonly amount = formatAtomicAmount;
 
+  /** True once the index has kept the page waiting; the page then stops showing placeholders. */
+  slow$: Observable<boolean> = of(false);
   previewFailed = false;
   copiedId = false;
   pixelArt = false;
@@ -222,6 +225,13 @@ export class InscriptionComponent implements OnInit, OnDestroy {
         )
       ),
       shareReplay({ bufferSize: 1, refCount: true })
+    );
+    this.slow$ = this.state$.pipe(
+      map((state) => state.kind === 'loading'),
+      distinctUntilChanged(),
+      switchMap((loading) =>
+        loading ? timer(2500).pipe(map(() => true), startWith(false)) : of(false)
+      )
     );
     const protocols$ = this.route.queryParamMap.pipe(
       map((query) => query.getAll('protocol')),

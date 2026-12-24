@@ -1,3 +1,4 @@
+import { TransactionsListModule } from '@components/transactions-list/transactions-list.module';
 import { TrailComponent } from '@app/universe/trail/trail.component';
 import { NgModule, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -53,6 +54,7 @@ export class TransactionRoutingModule { }
     CommonModule,
     TransactionRoutingModule,
     SharedModule,
+    TransactionsListModule,
     GraphsModule,
     UniverseSharedModule,
     AssetInventoryComponent,

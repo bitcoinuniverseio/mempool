@@ -18,6 +18,7 @@
     // either side of it. Naming the block axis leaves the container's own side
     // padding alone.
     padding-block: 1.25rem 3rem;
+    max-width: var(--u-width-page);
     color: var(--u-text-primary);
   }
 
@@ -38,6 +39,32 @@
     &.chain-mark-zcash {
       background: var(--universe-protocol-alkanes);
     }
+  }
+
+  .chain-logo.on-tile { background: var(--u-logo-plate-dark); border-radius: 10px; padding: 5px; }
+
+  .chain-logo {
+    border-radius: 50%;
+    flex: none;
+    height: 40px;
+    width: 40px;
+  }
+
+  // What a page shows while its first read is on the way.
+  .page-skel {
+    animation: page-skel 1.4s ease-in-out infinite;
+    background: var(--u-skeleton);
+    border-radius: 20px;
+    height: 160px;
+    margin-bottom: var(--u-space-3);
+
+    &.tall { height: 300px; }
+  }
+
+  @keyframes page-skel { 50% { opacity: 0.5; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-skel { animation: none; }
   }
 
   .lede {
@@ -416,15 +443,23 @@
   .title-block {
     display: flex;
     align-items: center;
-    gap: var(--u-space-2);
+    border-top: 0;
+    // The logo stays beside the first line of its title on a phone.
+    flex-wrap: nowrap;
+    gap: var(--u-space-3);
     margin-bottom: var(--u-space-3);
+    padding: var(--u-space-3) 0;
+
+    > .chain-logo { flex: 0 0 auto; }
 
     h1 {
       color: var(--u-text-primary);
-      font-size: var(--u-text-2xl);
-      font-weight: var(--u-weight-semibold);
-      letter-spacing: var(--u-display-tracking);
+      font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
       margin: 0;
+      min-width: 0;
       text-transform: none;
     }
   }

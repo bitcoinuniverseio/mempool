@@ -115,6 +115,9 @@ export function inscriptionArt(inscriptionId: string): string {
   return `${HUB}/ordinals/content/${inscriptionId}`;
 }
 
+/** Fewer pieces than this and a collection's floor says little about it. */
+const SMALL_COLLECTION = 100;
+
 @Injectable({ providedIn: 'root' })
 export class UniverseHubService {
   private readonly cache = new Map<string, Observable<unknown>>();
@@ -223,9 +226,11 @@ export class UniverseHubService {
                 const floors = new Map<string, HubFloor>();
                 for (const m of got) {m?.forEach((v, k) => floors.set(k, v));}
                 const size = (c: RankedCollection) => (c.floor?.floor || 0) * Math.max(c.items, 1);
+                // In a tiny set one hopeful listing is the floor, so tiny sets never lead.
+                const small = (c: RankedCollection) => Number(c.items < SMALL_COLLECTION);
                 return list
                   .map(c => ({ ...c, floor: floors.get(c.slug) || null }))
-                  .sort((a, b) => (Number(!!b.image) - Number(!!a.image)) || (size(b) - size(a)) || a.name.localeCompare(b.name));
+                  .sort((a, b) => (Number(!!b.image) - Number(!!a.image)) || (small(a) - small(b)) || (size(b) - size(a)) || a.name.localeCompare(b.name));
               }),
               takeWhile(() => !settled(), true),
             );

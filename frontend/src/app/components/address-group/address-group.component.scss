@@ -22,6 +22,20 @@
   }
 }
 
+.message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+
+  .btn {
+    min-height: 44px;
+    padding-inline: 1rem;
+  }
+}
+
 .pagination {
   position: absolute;
   bottom: 0.5rem;
@@ -33,16 +47,19 @@
 
   td, th {
     padding: 0.15rem 0.5rem;
+    vertical-align: middle;
 
     &.address {
       width: auto;
     }
     &.btc {
-      width: 140px;
+      width: 6rem;
+      padding-inline: 0;
       text-align: right;
+      white-space: nowrap;
     }
     &.fiat {
-      width: 142px;
+      width: 8.5rem;
       text-align: right;
     }
   }

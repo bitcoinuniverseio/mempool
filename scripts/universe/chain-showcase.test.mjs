@@ -128,3 +128,22 @@ test('summaries and media only serve what a summary produced', async () => {
   assert.equal(cover.type, 'image/png');
   assert.equal(await service.mediaFor('0'.repeat(24)), null, 'unknown media ids are not fetched');
 });
+
+test('Dogecoin token logos the source refuses are dropped, not served as broken images', async () => {
+  const png = Buffer.from('89504e470d0a1a0a0000', 'hex');
+  const fetchImpl = async (url) => {
+    const href = String(url);
+    const json = (body) => ({ status: 200, headers: new Headers({ 'content-type': 'application/json' }), json: async () => body });
+    if (href.endsWith('/nfts/trending')) return json([]);
+    if (href.endsWith('/token/trending')) return json({ total: 2, data: [
+      { tick: 'dogx', pic: 'https://doggy.market/drc-20/dogx.png', holders: 10, max: 100, mintedAmt: 100, lastPrice: 4000 },
+      { tick: 'bank', pic: 'https://doggy.market/nfts/bank.png', holders: 5, max: 100, mintedAmt: 50 },
+    ] });
+    if (href.includes('/drc-20/')) return { status: 403, headers: new Headers(), arrayBuffer: async () => new ArrayBuffer(0) };
+    if (href.includes('/nfts/bank.png')) return { status: 200, headers: new Headers({ 'content-type': 'image/png', 'content-length': String(png.length) }), arrayBuffer: async () => png };
+    return { status: 404, headers: new Headers(), json: async () => ({}) };
+  };
+  const service = createShowcaseService({ fetchImpl, now: () => 1_000, electrum: null });
+  const body = await service.summary('dogecoin');
+  assert.deepEqual(body.tokens.map(t => [t.tick, Boolean(t.image)]), [['DOGX', false], ['BANK', true]]);
+});

@@ -172,10 +172,15 @@ export class BlockAssetsComponent implements OnChanges, OnDestroy {
     return this.state.kind === 'ready' ? this.state.summary : null;
   }
 
-  /** A partial read that found nothing has nothing to say, and would contradict the art wall. */
+  /** A read that is still running, or partial, and found nothing yet has nothing to say. */
   get silent(): boolean {
     const s = this.summary;
-    return !!s && s.completeness === 'partial' && s.counts.assetBearingTransactionsAtomic === '0' && !this.filtersActive;
+    return !!s && (s.completeness === 'partial' || s.completeness === 'pending') && s.counts.assetBearingTransactionsAtomic === '0' && !this.filtersActive;
+  }
+
+  /** The protocols this block was not checked for, by name. */
+  unchecked(summary: BlockAssetActivitySummary): string | null {
+    return this.limits(summary).map((row) => row.displayName).join(', ') || null;
   }
 
   notices(summary: BlockAssetActivitySummary): BlockCoverageNotice[] {

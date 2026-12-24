@@ -28,7 +28,9 @@ export async function resolveTemplates(
     if (url.endsWith('.scss') || url.endsWith('.css')) {
       return Promise.resolve({ text: () => Promise.resolve('') } as Response);
     }
-    const text = readFileSync(resolve(base, url), 'utf8');
+    // The logo table comes with the badge component, whose template lives beside it.
+    const folder = url.startsWith('./protocol-badge.') ? resolve(base, '../protocol-badge') : base;
+    const text = readFileSync(resolve(folder, url), 'utf8');
     return Promise.resolve({ text: () => Promise.resolve(text) } as Response);
   });
 }

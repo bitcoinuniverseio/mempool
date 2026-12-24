@@ -20,6 +20,6 @@
   <div class="metrics-grid"><div class="metric-card"><span class="metric-label">Key type</span><span class="metric-value">{{ res.key_family }}</span></div><div class="metric-card"><span class="metric-label">Blocks</span><span class="metric-value">{{ res.scanned_blocks }}</span></div><div class="metric-card"><span class="metric-label">Payments found</span><span class="metric-value">{{ res.notes_found }}</span></div><div class="metric-card"><span class="metric-label">Received</span><span class="metric-value">{{ res.received_zatoshis }} zat</span></div></div>
   <p>Pools: {{ res.sapling_supported ? 'Sapling ' : '' }}{{ res.orchard_supported ? 'Orchard' : '' }}</p>
   <p *ngIf="res.last_hash" class="text-break">Last block {{ res.last_hash }}. Next starts at {{ res.next_height }}.</p>
-  <pre style="white-space: pre-wrap; overflow-wrap: anywhere">{{ res.notes | json }}</pre>
+  <app-fact-list *ngFor="let note of res.notes" [record]="note"></app-fact-list>
  </section>
 </div>

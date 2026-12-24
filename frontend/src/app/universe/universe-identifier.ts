@@ -328,31 +328,17 @@ const EXPLORER_INTENT_RULES: readonly IntentRule[] = [
   { keywords: ['pqsb', 'pqsb-segwit', 'espresso', 'quantum safe', 'quantum readiness', 'quantum'], label: 'Quantum readiness', route: ['/intelligence/quantum/pqsb'] },
   // Features by the name people use for them, so typing "lightning" or "swap"
   // goes straight to the page instead of to a menu.
-  { keywords: ['lightning', 'lightning network', 'ln'], label: 'Lightning reliability', route: ['/lightning/reliability'] },
-  { keywords: ['lightning address', 'lnurl', 'zap', 'zaps', 'nostr wallet connect', 'nwc'], label: 'Lightning payments', route: ['/payments'] },
+  { keywords: ['lightning address', 'lnurl', 'zap', 'zaps', 'nostr wallet connect', 'nwc'], label: 'Lightning Address', route: ['/payments/lightning-address'] },
   { keywords: ['swap', 'swaps', 'submarine swap', 'atomic swap', 'boltz'], label: 'Swaps', route: ['/swaps'] },
-  { keywords: ['ark', 'arkade', 'vtxo'], label: 'Ark', route: ['/ark'] },
   { keywords: ['rgb'], label: 'RGB', route: ['/rgb'] },
   { keywords: ['taproot assets', 'taro'], label: 'Taproot Assets', route: ['/taproot-assets'] },
-  { keywords: ['ecash', 'cashu', 'fedimint'], label: 'Ecash', route: ['/ecash'] },
-  { keywords: ['payjoin'], label: 'Payjoin', route: ['/payments/payjoin'] },
   { keywords: ['silent payment', 'silent payments', 'sp1'], label: 'Silent payments', route: ['/payments/silent'] },
-  { keywords: ['coinjoin', 'joinmarket', 'wasabi', 'whirlpool', 'wabisabi'], label: 'CoinJoin', route: ['/privacy/collaborative'] },
   { keywords: ['timestamp', 'opentimestamps', 'ots', 'proof of existence'], label: 'Timestamp a file', route: ['/tools/timestamp'] },
-  { keywords: ['multisig', 'musig', 'musig2', 'shared wallet'], label: 'Shared wallets', route: ['/tools/multiparty'] },
-  { keywords: ['liquid', 'l-btc'], label: 'Liquid', route: ['/liquid/observatory'] },
-  { keywords: ['bridge', 'bridges', 'bitvm', 'layer 2', 'l2'], label: 'Bitcoin bridges', route: ['/l2'] },
-  { keywords: ['staking', 'babylon'], label: 'Bitcoin staking', route: ['/protocols/bitcoin-staking'] },
-  { keywords: ['proof of reserves', 'reserves', 'exchange reserves'], label: 'Proof of reserves', route: ['/intelligence/reserves'] },
   { keywords: ['rbf', 'replacement', 'replacements', 'replace by fee'], label: 'Fee bumps (RBF)', route: ['/rbf'] },
   { keywords: ['accelerate', 'stuck transaction', 'speed up', 'cpfp'], label: 'Speed up a payment', route: ['/mempool/submission'] },
   { keywords: ['fee estimator', 'estimate fee', 'how much fee'], label: 'Fee estimator', route: ['/tools/fee-estimator'] },
   { keywords: ['node', 'bitcoin core', 'full node'], label: 'This node', route: ['/node'] },
-  { keywords: ['peers', 'network map', 'nodes map'], label: 'Bitcoin peers', route: ['/network/global'] },
-  { keywords: ['stratum', 'stratum v2', 'decentralised mining', 'decentralized mining', 'p2pool', 'braidpool', 'ocean', 'datum'], label: 'Decentralised mining', route: ['/mining/decentralized'] },
-  { keywords: ['dlc', 'discreet log', 'oracle'], label: 'Bitcoin contracts (DLC)', route: ['/contracts/dlc'] },
   { keywords: ['vault', 'vaults', 'covenant', 'covenants', 'op_ctv', 'ctv'], label: 'Bitcoin vaults', route: ['/labs/vaults'] },
-  { keywords: ['fractal'], label: 'Fractal Bitcoin', route: ['/fractal'] },
 ];
 
 /**

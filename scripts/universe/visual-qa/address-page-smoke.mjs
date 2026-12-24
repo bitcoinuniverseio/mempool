@@ -58,6 +58,9 @@ const ADDRESSES = [
 /** The exact string from the production screenshot. Its checksum does not verify. */
 const MALFORMED = 'bc1qcx70rmarfudyct7lx0ptrat2c5kgstghx2j69';
 
+/** One transaction: a row of the plain activity list, or of the detailed one. */
+const TRANSACTION_ROW = 'app-universe-address-activity .activity-row, app-transactions-list [data-cy^="tx-"]';
+
 const failures = [];
 const notes = [];
 
@@ -109,19 +112,20 @@ async function openAddress(context, address) {
       })
       .catch(() => undefined);
     await page
-      .waitForSelector('app-transactions-list [data-cy^="tx-"], .alert-danger, .error-wrapper, .empty-transactions', {
+      .waitForSelector(`${TRANSACTION_ROW}, .activity-empty, .alert-danger, .error-wrapper, .empty-transactions`, {
         timeout: REQUEST_TIMEOUT_MS,
       })
       .catch(() => undefined);
 
     const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim());
-    // The transaction list marks each row with data-cy="tx-<index>". That
+    // The detailed list marks each row with data-cy="tx-<index>". That
     // attribute is the row itself, present on every page the list appears on,
     // which the per-row transaction link is not: it is hidden when the list is
     // rendered inside a transaction page. Counting the rows measures the table
     // having content; counting the links would measure which page it is on.
     const transactionsRendered = await page.evaluate(
-      () => document.querySelectorAll('app-transactions-list [data-cy^="tx-"]').length > 0,
+      (row) => document.querySelectorAll(row).length > 0,
+      TRANSACTION_ROW,
     );
     return { text, consoleErrors, transactionsRendered, page };
   } catch (error) {

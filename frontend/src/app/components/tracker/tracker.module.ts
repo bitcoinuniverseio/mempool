@@ -1,3 +1,4 @@
+import { ClockchainModule } from '@components/clockchain/clockchain.module';
 import { NgModule } from '@angular/core';
 import { UniverseSharedModule } from '@app/universe/universe-shared.module';
 import { CommonModule } from '@angular/common';
@@ -35,6 +36,7 @@ export class TrackerRoutingModule { }
     TrackerRoutingModule,
     TransactionModule,
     SharedModule,
+    ClockchainModule,
     GraphsModule,
     TxBowtieModule,
     UniverseSharedModule,

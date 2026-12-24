@@ -37,7 +37,7 @@ describe('fixed raw RBF backing ownership candidate', () => {
     const full: Buffer[] = []; for await (const chunk of reader.body(ids[0])) full.push(chunk);
     expect(JSON.parse(Buffer.concat(full).toString())).toEqual(dense.rbf.txs[0][1]);
     expect(reader.qualified).toBe(false);
-  }, 30000);
+  }, 120_000); // 8 s on a quiet runner; crossed 30 s with the shared one at seven times its cores
   afterEach(async () => { for (const reader of owned.splice(0)) { await reader.close(); } jest.restoreAllMocks(); fs.rmSync(directory, { recursive: true, force: true }); });
   async function open(): Promise<RbfRawBackingCandidate> { const reader = await RbfRawBackingCandidate.open(file, 'signet', 1_000_000); owned.push(reader); return reader; }
   it('returns every original body field in exact raw JSON chunks, never the compact projection', async () => {

@@ -79,51 +79,33 @@ async function frontendCommit() {
 }
 
 /**
- * Everything a reader sees before opening anything, and everything filed behind
- * the technical disclosure, kept apart.
- *
- * A closed disclosure renders only its summary, so its contents are read from
- * the markup and the primary text is read with the disclosures hidden. Reading
- * either one the other way makes the snapshot check meaningless, since the
- * whole assertion is that a value is in the second and not the first.
+ * What a reader sees on the chain home: its title, the live figures, any
+ * notice, and where the page leads next.
  *
  * Runs inside the page, so it may use no import from this file.
  */
 function readPageText() {
-  const root = document.querySelector('.chain-page');
-  if (!root) {
+  const stage = document.querySelector('.stage');
+  if (!stage) {
     return null;
   }
-  const disclosures = [...root.querySelectorAll('details')];
-  const disclosure = disclosures.map((node) => node.textContent).join('\n');
-  const restore = disclosures.map((node) => node.style.display);
-  disclosures.forEach((node) => {
-    node.style.display = 'none';
-  });
-  const primary = root.innerText;
-  disclosures.forEach((node, index) => {
-    node.style.display = restore[index];
-  });
-  const notReady = root.querySelector('.not-ready');
+  const root = stage.closest('main') ?? document.body;
+  const text = (node) => node?.innerText?.replace(/\s+/g, ' ').trim() ?? '';
+  const chain = window.location.pathname.split('/')[1];
   return {
-    primary,
-    disclosure,
-    rail: [...root.querySelectorAll('.status-rail .reading')].map((node) => ({
-      label: node.querySelector('.reading-label')?.innerText?.trim() ?? '',
-      value: node.querySelector('.universe-chip')?.innerText?.trim() ?? '',
+    primary: ['.stage', '.chain-page']
+      .flatMap((selector) => [...document.querySelectorAll(selector)])
+      .map((node) => node.innerText)
+      .join('\n'),
+    figures: [...stage.querySelectorAll('.cd-stat')].map((node) => ({
+      label: text(node.querySelector('dt')),
+      value: text(node.querySelector('dd strong')),
     })),
     headings: [...root.querySelectorAll('h1, h2')].map((node) => node.innerText.trim()),
-    notReadyReasons: notReady
-      ? [...notReady.querySelectorAll('li')].map((node) => node.innerText.trim())
-      : [],
-    coverage: [...root.querySelectorAll('.coverage-drawer li')].map((node) => ({
-      label: node.querySelector('.coverage-label')?.textContent?.trim() ?? '',
-      state: node.querySelector('.universe-chip')?.textContent?.trim() ?? '',
-    })),
-    entries: [...root.querySelectorAll('.panel-link a')].map((node) => ({
-      href: node.getAttribute('href'),
-      title: node.innerText?.trim() ?? '',
-    })),
+    notices: [...document.querySelectorAll('.chain-page .notice, .chain-page .timeline-empty')].map(text),
+    entries: [...stage.querySelectorAll('.stage-actions a, .cd-tip')]
+      .map((node) => ({ href: node.getAttribute('href')?.split('?')[0] ?? null, title: text(node) }))
+      .filter((entry) => entry.href !== `/${chain}` && !entry.href?.includes('#')),
     horizontalOverflow:
       document.documentElement.scrollWidth - document.documentElement.clientWidth,
   };
@@ -302,14 +284,18 @@ async function checkChain(browser, chain) {
   try {
     // Load event only; see visitAndCollect for why idle is never reached.
     notes.push(...(await navigateTolerantly(page, `${ORIGIN}/${chain}`, { waitUntil: 'load', timeout: 45_000 }, consoleErrors)).notes);
-    // The labelled status rail is this dashboard's own structure. An origin
-    // still serving the dashboard it replaced loads perfectly and has no such
-    // element, which is exactly the state that had to be caught by hand, so a
-    // missing rail becomes a named finding rather than a thrown timeout.
+    // The live figures are this dashboard's own structure. An origin still
+    // serving an older one loads perfectly without them, so their absence is a
+    // named finding rather than a thrown timeout. They start as skeletons.
     const rendered = await page
-      .waitForSelector('.chain-page .status-rail', { timeout: 30_000 })
+      .waitForSelector('.stage .cd-stat', { timeout: 30_000 })
       .then(() => true)
       .catch(() => false);
+    if (rendered) {
+      await page
+        .waitForSelector('.stage .cd-stat .cd-skel', { state: 'detached', timeout: 30_000 })
+        .catch(() => {});
+    }
     mkdirSync(OUT, { recursive: true });
     const seen = rendered ? await page.evaluate(readPageText) : null;
     await page.screenshot({

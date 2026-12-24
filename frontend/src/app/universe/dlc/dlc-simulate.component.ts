@@ -18,9 +18,9 @@ import { rawTransactionId } from '../private-submission/submission-validation';
         <h1>Try a contract</h1>
         <p>Run a test contract from start to finish.</p>
         <nav class="nav nav-pills flex-wrap gap-2">
-          <a class="nav-link" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
+          <a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
+          <a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
         </nav>
       </header>
       <section class="card p-4 mb-4">

@@ -213,7 +213,7 @@ function formatScriptTypeLabel(raw?: string): string {
     .txh-coin { flex: none; width: 44px; height: 44px; }
     .txh-art {
       flex: none; width: 52px; height: 52px; border-radius: var(--u-radius-md); overflow: hidden;
-      background: var(--u-surface-sunken, var(--u-surface)); box-shadow: 0 0 0 1px var(--u-border);
+      background: var(--u-surface-sunken); box-shadow: 0 0 0 1px var(--u-border);
       transition: transform 0.15s ease;
     }
     .txh-art:hover { transform: scale(1.04); }

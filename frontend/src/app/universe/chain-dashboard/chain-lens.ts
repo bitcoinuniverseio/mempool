@@ -98,7 +98,11 @@ export function readLensItems(payload: ChainExplorerPayload | null): LensItem[] 
       sizeBytes,
       feeExact,
       rateLabel: rateDecimal && rateUnit ? `${rateDecimal} ${rateUnit}` : null,
-      rate: rateDecimal !== null ? Number(rateDecimal) : null,
+      // Without a node-reported rate, fee over size still orders the set for
+      // colour: bands are relative to what is waiting, never shown as a unit.
+      rate: rateDecimal !== null
+        ? Number(rateDecimal)
+        : feeExact !== null ? Number(feeExact) / sizeBytes : null,
       shielded: isRecord(entry.shielded),
       protocol: candidates > 0,
       consolidation: inputs >= 3 && outputs <= 2 && inputs > outputs,

@@ -1,17 +1,17 @@
 
-<div class="dashboard" *ngIf="(network$ | async) !== 'liquid'; else liquidDashboard">
+<div class="dashboard" [class.on-home]="home" *ngIf="(network$ | async) !== 'liquid'; else liquidDashboard">
   <!-- Rendered only when live data never arrived: the panel explains the
        skeletons below it instead of leaving them unexplained. -->
   @if (liveFeed$ | async; as liveFeed) {
     @if (liveFeed.status === 'loading') {
       <p class="sr-only" role="status" i18n="dashboard.loading-announcement">Loading live chain data</p>
     }
-    @if (liveFeed.status === 'error' || liveFeed.status === 'stale') {
+    @if (!home && (liveFeed.status === 'error' || liveFeed.status === 'stale')) {
       <app-load-status [state]="liveFeed" label="live chain data" i18n-label="load.label.live-chain-data"
         (retry)="retryLiveFeed()"></app-load-status>
     }
   }
-  <div class="dashboard-grid" *ngIf="{ value: (mempoolInfoData$ | async) } as mempoolInfoData">
+  <div class="dashboard-grid" *ngIf="!home">
 
     <!-- What it costs to move right now. The first question almost every
          visitor arrives with, so it leads. -->
@@ -22,8 +22,6 @@
       <app-fees-box class="d-block"></app-fees-box>
     </section>
 
-    <!-- What to do next, shown as pictures: a wallet, tokens and art, an AI. -->
-    <app-home-features class="panel-features"></app-home-features>
     <!-- Replacements: the clearest sign that someone is competing for space. -->
     <!-- A backend that cannot serve replacement history is logged there, never reported here: the panel falls back to recent blocks. -->
     <section class="panel panel-replacements" *ngIf="(network$ | async) !== 'liquidtestnet' && (stateService.rbfSummaryState$ | async)?.status !== 'unavailable'; else latestBlocks" aria-labelledby="panel-rbf-title">
@@ -152,12 +150,6 @@
       </li>
     </ol>
     <app-track-address class="closing-track"></app-track-address>
-    <div class="closing-links">
-      <a class="closing-agents" href="https://github.com/bitcoinuniverseio/mempool" target="_blank" rel="noopener">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
-        <span i18n="dashboard.closing.source">Open source</span>
-      </a>
-    </div>
   </section>
 </div>
 
