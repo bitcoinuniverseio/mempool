@@ -2930,9 +2930,9 @@
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-      "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+      "sha256": "1432b357953e1de746f0f182c3c64eb8a923dec147e9754a8632668c0a244900",
       "sha256Encoding": "utf8-lf",
-      "bytes": 16509
+      "bytes": 16633
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-mining.component.ts",
@@ -3608,15 +3608,15 @@
     },
     {
       "path": "frontend/src/app/universe/node-console/node-overview.component.ts",
-      "sha256": "c3eea74ab64ab7890b804d3bf8b14c8865583ff99ea3917ec042a3a2de5b0c2d",
+      "sha256": "6abef8b0bf5fa5d0f044ad8fad8a63de2430de5e582bc06bbd59a14579ff8225",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3832
+      "bytes": 5916
     },
     {
       "path": "frontend/src/app/universe/node-console/node-rpc.component.ts",
-      "sha256": "2fb500a49f39a53412745542efe5447bcbf58e4a2585941d5f2c61aab1da1f34",
+      "sha256": "0af866ea3d3f9c1a15de796c044c5d7ca252880d5b019e032b2a307ce482fd8b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5383
+      "bytes": 7823
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-advisories.component.ts",
@@ -16514,7 +16514,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-console/node-overview.component.ts",
-          "sha256": "c3eea74ab64ab7890b804d3bf8b14c8865583ff99ea3917ec042a3a2de5b0c2d",
+          "sha256": "6abef8b0bf5fa5d0f044ad8fad8a63de2430de5e582bc06bbd59a14579ff8225",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -16618,7 +16618,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-console/node-rpc.component.ts",
-          "sha256": "2fb500a49f39a53412745542efe5447bcbf58e4a2585941d5f2c61aab1da1f34",
+          "sha256": "0af866ea3d3f9c1a15de796c044c5d7ca252880d5b019e032b2a307ce482fd8b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22926,7 +22926,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-          "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+          "sha256": "1432b357953e1de746f0f182c3c64eb8a923dec147e9754a8632668c0a244900",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -66343,7 +66343,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/node-console/node-rpc.component.ts",
-          "sha256": "2fb500a49f39a53412745542efe5447bcbf58e4a2585941d5f2c61aab1da1f34",
+          "sha256": "0af866ea3d3f9c1a15de796c044c5d7ca252880d5b019e032b2a307ce482fd8b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -66444,7 +66444,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/node-console/node-rpc.component.ts",
-          "sha256": "2fb500a49f39a53412745542efe5447bcbf58e4a2585941d5f2c61aab1da1f34",
+          "sha256": "0af866ea3d3f9c1a15de796c044c5d7ca252880d5b019e032b2a307ce482fd8b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -66545,7 +66545,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/node-console/node-rpc.component.ts",
-          "sha256": "2fb500a49f39a53412745542efe5447bcbf58e4a2585941d5f2c61aab1da1f34",
+          "sha256": "0af866ea3d3f9c1a15de796c044c5d7ca252880d5b019e032b2a307ce482fd8b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -66646,7 +66646,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/node-console/node-rpc.component.ts",
-          "sha256": "2fb500a49f39a53412745542efe5447bcbf58e4a2585941d5f2c61aab1da1f34",
+          "sha256": "0af866ea3d3f9c1a15de796c044c5d7ca252880d5b019e032b2a307ce482fd8b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -66747,7 +66747,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/node-console/node-rpc.component.ts",
-          "sha256": "2fb500a49f39a53412745542efe5447bcbf58e4a2585941d5f2c61aab1da1f34",
+          "sha256": "0af866ea3d3f9c1a15de796c044c5d7ca252880d5b019e032b2a307ce482fd8b",
           "sha256Encoding": "utf8-lf"
         }
       ],
