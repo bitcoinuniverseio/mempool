@@ -20,12 +20,14 @@ import { readElectrumUtxoMetadata } from './electrum-utxo-metadata';
 import { addressBitcoinClient } from './bitcoin-client';
 import { AddressHttpReader, verifyAddressHttpSource } from './address-http-reader';
 import { addressReadAdmission } from './address-read-admission';
+import { SharedReads, SharedStep } from './shared-reads';
 
 class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
   private electrumClient: any;
   private readonly silence: ElectrumSilence;
   private readonly sharedSource = new SharedAddressSource();
   private readonly validatedAddresses = new ValidatedAddresses<{ isvalid?: boolean; scriptPubKey: string }>();
+  private readonly sharedUtxos = new SharedReads<IEsploraApi.UTXO[]>();
   private readonly addressApi = new BitcoinApi(addressBitcoinClient);
   private readonly addressHttp = config.ELECTRUM.ADDRESS_HTTP_URL === undefined ? null : new AddressHttpReader(
     config.ELECTRUM.ADDRESS_HTTP_URL,
@@ -152,7 +154,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       );
     } catch (e: any) {
       loadingIndicators.setProgress('address-' + address, 100);
-      throw new Error(typeof e === 'string' ? e : e && e.message || e);
+      throw e instanceof Error ? e : new Error(typeof e === 'string' ? e : e && e.message || e);
     }
   }
 
@@ -185,7 +187,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
   }
 
   /** @asyncUnsafe */
-  async $getAddressUtxos(address: string): Promise<IEsploraApi.UTXO[]> {
+  async $getAddressUtxos(address: string, signal?: AbortSignal): Promise<IEsploraApi.UTXO[]> {
     // Script UTXO acquisition verifies the source before and after the read.
     // A preliminary third checkpoint adds latency without covering new data.
     const addressInfo = await this.$validateAddress(address);
@@ -193,7 +195,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       throw new Error('Invalid Bitcoin address');
     }
     const scripthash = this.encodeScriptHash(addressInfo.scriptPubKey);
-    return this.$getScriptHashUtxos(scripthash);
+    return this.$getScriptHashUtxos(scripthash, signal);
   }
 
   /** @asyncUnsafe */
@@ -229,17 +231,26 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       );
     } catch (e: any) {
       loadingIndicators.setProgress('address-' + scripthash, 100);
-      throw new Error(typeof e === 'string' ? e : e && e.message || e);
+      throw e instanceof Error ? e : new Error(typeof e === 'string' ? e : e && e.message || e);
     }
   }
 
+  /** Readers of the same script share one read; see SharedReads. @asyncUnsafe */
+  async $getScriptHashUtxos(scripthash: string, signal?: AbortSignal): Promise<IEsploraApi.UTXO[]> {
+    return this.sharedUtxos.read(scripthash, step => this.$readScriptHashUtxos(scripthash, step), signal);
+  }
+
   /** @asyncUnsafe */
-  /** @asyncUnsafe */
-  async $getScriptHashUtxos(scripthash: string): Promise<IEsploraApi.UTXO[]> {
-    const checkpoint = await this.$verifySource(await this.$getIndexedTip());
-    const utxos = await this.$getScriptHashUnspent(scripthash);
+  private async $readScriptHashUtxos(scripthash: string, step: SharedStep): Promise<IEsploraApi.UTXO[]> {
+    this.silence.assertAnswering();
+    const tip = await this.$getIndexedTip();
+    step.active();
+    const checkpoint = await this.$verifySource(tip);
+    const utxos = await step.ask(() => this.$getScriptHashUnspent(scripthash));
+    step.active();
     if (utxos.some(row => row.height > checkpoint.blockHeight)) throw new Error('UTXO block exceeds the verified address checkpoint');
-    const result = await readElectrumUtxoMetadata(utxos, (method, params, signal) => addressBitcoinClient.rpc.call(method, params, { signal }));
+    const result = await readElectrumUtxoMetadata(utxos, (method, params, signal) => addressBitcoinClient.rpc.call(method, params, { signal }), undefined, step.signal);
+    step.active();
     const after = await this.$verifySource(checkpoint.blockHeight, Date.now());
     if (after.blockHash !== checkpoint.blockHash || after.genesisHash !== checkpoint.genesisHash || after.network !== checkpoint.network) throw new Error('Address source changed during UTXO acquisition');
     return result;

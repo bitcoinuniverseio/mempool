@@ -864,11 +864,14 @@ class BitcoinRoutes {
       return;
     }
 
+    const request = addressRequestSignal(req, res);
     try {
-      const addressData = await addressReadAdmission.run(() => bitcoinApi.$getAddressUtxos(req.params.address));
+      const addressData = await addressReadAdmission.run(() => bitcoinApi.$getAddressUtxos(req.params.address, request.signal));
       res.json(addressData);
     } catch (e) {
       sendAddressError(req, res, classifyAddressError(e));
+    } finally {
+      request.release();
     }
   }
 
@@ -953,13 +956,16 @@ class BitcoinRoutes {
       return;
     }
 
+    const request = addressRequestSignal(req, res);
     try {
       // electrum expects scripthashes in little-endian
       const electrumScripthash = req.params.scripthash.match(/../g)?.reverse().join('') ?? '';
-      const addressData = await addressReadAdmission.run(() => bitcoinApi.$getScriptHashUtxos(electrumScripthash));
+      const addressData = await addressReadAdmission.run(() => bitcoinApi.$getScriptHashUtxos(electrumScripthash, request.signal));
       res.json(addressData);
     } catch (e) {
       sendAddressError(req, res, classifyAddressError(e));
+    } finally {
+      request.release();
     }
   }
 

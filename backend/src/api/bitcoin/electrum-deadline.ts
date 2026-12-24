@@ -15,6 +15,7 @@
 export const ELECTRUM_REQUEST_TIMEOUT_MS = 60_000;
 
 export class ElectrumDeadlineError extends Error {
+  readonly code = 'ETIMEDOUT';
   constructor(readonly method: string, readonly timeoutMs: number) {
     super(`Electrum request ${method} did not answer within ${timeoutMs} ms`);
     this.name = 'ElectrumDeadlineError';

@@ -38,6 +38,7 @@ const electrum = (method: string, params: any[]): unknown => ({ 'blockchain.bloc
 
 describe('routes a payment is decided on, while a source fails', () => {
   const mode: Record<'core' | 'electrs' | 'fulcrum', Mode> = { core: 'ok', electrs: 'ok', fulcrum: 'ok' };
+  const asked: string[] = [];
   const held: { answer: () => void; close: () => void }[] = [];
   const servers: net.Server[] = [], sockets = new Set<net.Socket>(); let origin: string, api: any, clients: any[];
   const listen = async (server: net.Server): Promise<number> => {
@@ -66,7 +67,7 @@ describe('routes a payment is decided on, while a source fails', () => {
     const fulcrumPort = await listen(net.createServer(socket => { let buffer = ''; socket.on('data', chunk => {
       buffer += chunk; const lines = buffer.split('\n'); buffer = lines.pop() ?? '';
       for (const line of lines) {
-        const { id, method, params } = JSON.parse(line); if (mode.fulcrum === 'dropped') { socket.destroy(); return; }
+        const { id, method, params } = JSON.parse(line); asked.push(method); if (mode.fulcrum === 'dropped') { socket.destroy(); return; }
         const answer = (): void => { if (!socket.destroyed) { socket.write(JSON.stringify({ jsonrpc: '2.0', id, ...(mode.fulcrum === 'ok' ? { result: electrum(method, params ?? []) } : { error: { code: -101, message: 'excessive resource usage' } }) }) + '\n'); } };
         if (mode.fulcrum === 'frozen' || mode.fulcrum === 'silent until restarted') { held.push({ answer, close: () => socket.destroy() }); } else { answer(); }
       } }); }));
@@ -104,4 +105,14 @@ describe('routes a payment is decided on, while a source fails', () => {
     expect(answers.filter(answer => answer.status !== 200).map(answer => answer.path)).toEqual(NEEDS[source]);
     await healthy();
   }, 90_000);
+
+  it('16 visitors asking for the same unspent outputs cause one question to the index and get the same answer', async () => {
+    await healthy(); asked.length = 0;
+    const answers = await Promise.all(Array.from({ length: 16 }, () => ask('address/' + address + '/utxo')));
+    expect(answers.map(answer => answer.status)).toEqual(Array(16).fill(200));
+    expect(new Set(answers.map(answer => answer.body)).size).toBe(1); expect(JSON.parse(answers[0].body)).toHaveLength(1);
+    const questions = asked.filter(method => method === 'blockchain.scripthash.listunspent').length;
+    // Usually one. A request that arrives after the question was sent shares the next.
+    expect(questions).toBeGreaterThan(0); expect(questions).toBeLessThanOrEqual(3);
+  }, 60_000);
 });

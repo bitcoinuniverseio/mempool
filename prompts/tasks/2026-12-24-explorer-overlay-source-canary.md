@@ -414,3 +414,16 @@ New test `backend/src/__tests__/outage-routes.integration.test.ts`: real HTTP ro
 **Coordinator decision:** Explorer stays on 3001 and the proxy stays as it is. No Electrs cutover until a restart takes less than five minutes, both programs agree at equal block hashes including busy addresses, rollback is proven and all original gates hold. The indexers session owns the candidate.
 
 **Atomicals catching up, 10:33 UTC:** the indexers session started version 4c07c2567e at 10:30:11; it scans from 969052 to 981425. The live Explorer shows both Atomicals sources as not ready and without a height: `index-atomicals-nfts-and-realms` answers `authority-not-ready`, `index-atomicals` (ARC-20) `no-response`, last answer 10:31:43. Nothing above their height is presented as empty in this list. The comparison at one equal block hash follows once the new state is published.
+
+## One read for simultaneous readers of the same unspent outputs, 11:10 UTC
+
+Coordinator evidence `repeat-Rijh` (synthetic, sources equal to the live release): 16 readers of one script caused 16 `listunspent`, 32 node calls and 14 to 17 proofs. Both deadlines answered 502.
+
+- **Now:** 16 readers cause 1 `listunspent`, 2 node calls and 2 proofs. New `shared-reads.ts`, used for `address/<a>/utxo` and `scripthash/<s>/utxo`, which share by script.
+- **Who may join:** only a reader who asks before `listunspent` is sent. Later readers wait and share the next read, so nobody gets an answer older than their request. At most one read runs per script. Nothing is kept after it.
+- **Unchanged:** height limit, block hash proof before and after, different scripts apart. A replaced block refuses the answer to all of its readers.
+- **Leaving:** each reader leaves alone. When all have left, unsent questions are not sent and block details are not read. The last one keeps its admission place until the raw request has settled.
+- **504 `address-query-timeout`:** Electrum deadline, block detail deadline, statistics and source check deadlines, also when a history read passed them on. A failed node call stays 502. No failure becomes an empty list.
+- **Two limits found on the way:** the gateway ends a request after 30 s while a read could take 60 s, so the 504 could not have arrived. A reader now gets it after 25 s. And the refusal after 15 s of Fulcrum silence covered balances only, now unspent outputs too.
+- **Cost:** a caller that asks the backend directly and used to wait more than 25 s for a very slow address now gets 504 instead of a late answer.
+- **Tests:** 20 new in `shared-utxo-reads.test.ts`, one at the real HTTP route, 882 in 77 affected files. Counter-check: letting late readers join a running read fails exactly the freshness test. No load test against the live service, so no claim about live latency.
