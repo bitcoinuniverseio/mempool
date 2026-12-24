@@ -4178,9 +4178,9 @@
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-tx.component.ts",
-      "sha256": "a6959ce29cc49526ab729772b865b255a8722959dceb87d4849a8cfc1627e65e",
+      "sha256": "d307d05abadbd097f642394b795331d8b532606674d0520d3461528ded0d6d11",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3986
+      "bytes": 4065
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-verify.component.ts",
@@ -12659,7 +12659,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-tx.component.ts",
-          "sha256": "a6959ce29cc49526ab729772b865b255a8722959dceb87d4849a8cfc1627e65e",
+          "sha256": "d307d05abadbd097f642394b795331d8b532606674d0520d3461528ded0d6d11",
           "sha256Encoding": "utf8-lf"
         }
       },
