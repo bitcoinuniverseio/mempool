@@ -2,10 +2,10 @@
 
 STATUS: in progress
 OWNER: Explorer feature session (mempool-feature). It is the only deployer for this window, confirmed by the indexers owner at 02:25 UTC.
-UPDATED: 2026-12-24T02:48Z
-DONE: backend-apis #301 merged, package built and verified, cutover and rollback rehearsed offline.
-NEXT: Main CI green for the release commit, host limits checked again, then one cutover and 15 minutes of comparison.
-BLOCKER: Main CI run 51490237636 is not finished. Full I/O pressure is above the 10% target on both hosts; no date for reaching it. An exception needs the coordinator's decision.
+UPDATED: 2026-12-24T03:05Z
+DONE: backend-apis #301 merged, main CI 51490237636 green, package built and verified, cutover and rollback rehearsed offline.
+NEXT: Load reduction on both hosts with the indexers owner. When every gate passes: check all limits again, one cutover, 15 minutes of comparison.
+BLOCKER: Full I/O pressure avg300 must be below 10% on both hosts. The coordinator decided on 2026-12-24: no exception and no hardware orders. At 03:03 UTC it was 53.58% and 45.49%.
 REF: Part of `explorer-bitcoinuniverse-io-product-evolution.md`. Follows `2026-12-24-explorer-outage-relay-and-routes.md`.
 
 ## Release
@@ -36,7 +36,52 @@ Load, 24 callers for 12 seconds per state:
 | Silent | 48, 8.3 s, 169 | 2,522, 0.2 s, 4 |
 
 - Every answer was 200. While the sources failed, all 42 lookups of the test transaction stayed unknown. Unknown is not "none": nothing was reported as absent.
-- Even with healthy sources the answer says `complete: false` with 21 unknown, because the stand-in Atomicals index does not prove its answers. Recovery below means back to this baseline, not full protocol coverage.
+- In these runs the healthy baseline was `complete: false` with 21 unknown. That was a fault in the stand-in, see the next section. Recovery below means back to that baseline.
+
+### The 42 unknowns by cause
+
+The test transaction has 21 inputs and outputs, and each is looked up in Ord and in Atomicals. New package, one cause at a time:
+
+| Sources | Unknown | Protocols answered |
+|---|---|---|
+| Both healthy, Atomicals names a separate Bitcoin block hash | 0, `complete: true` | all six |
+| Atomicals gives its own state hash as the block hash | 21 | Ordinals, rare sats, Runes |
+| Atomicals names no block hash | 21 | Ordinals, rare sats, Runes |
+| Only Ord answers 503 | 21 | Atomicals, realms, subrealms |
+| Only Atomicals answers 503 | 21 | Ordinals, rare sats, Runes |
+| Both answer 503 | 42 | none |
+
+So in the 503 runs 21 were binding errors, already there before the outage, and 21 came from the 503s. The stand-in used one value for both hashes, which the reader rejects on purpose.
+
+Live, 02:50 to 03:04 UTC. Two transactions had 38 and 6 unknowns, two for each input and output, and none out of coverage:
+
+- **Atomicals half: binding.** The index answers in 8 ms, but its projection stands at 969052, 12,204 blocks behind its provider, and `bitcoinBlockHash` is null. These stay unknown at any load until the projection is rebuilt.
+- **Ord half: saturation.** The proxy on 8385 answered 200, 503 or nothing, with 126 of its 127 clients coming through the tunnel. Ord itself answered the same outputs in 0.6 and 1.7 s. This split is inferred: the public answer does not name the cause per source.
+- Without saturation, those two outputs would count as out of coverage, not as covered: Ord says `indexed: false` for them. Both are spent, and one is above Ord's height of 981141.
+
+### Block hashes against electrs, each at its own height
+
+| Source | Height | Result |
+|---|---|---|
+| Ord | 981141 | Equal, 241 blocks behind |
+| Chainbloom | 981377 | Equal |
+| Drops and OP_DROP | 981364 | Equal |
+| Mezcal, Bitcoin backend | 981382 | Equal |
+| TAP | 919930 | Equal, far behind |
+| DMT | 919430 | Equal, far behind |
+| Atomicals provider | 981256 | Equal |
+| Atomicals projection | 969052 | Not comparable: it gives a state hash and no block hash |
+
+### A busy Ord: quick 503 or short queue
+
+8 lookup places at the proxy, 40 ms per lookup, 6 callers, 25 s:
+
+| Proxy | Live release: answers without unknowns | New release |
+|---|---|---|
+| Quick 503 | 0 of 455 | 2 of 419 |
+| Queue of up to 64 | 209 of 209, p95 0.9 s | 195 of 195, p95 1.3 s |
+
+Neither release reads `Retry-After`. The indexers owner, who is changing the proxy, was advised to use a short bounded queue.
 
 ### Recovery after 503s, and the limit on retries
 
@@ -83,7 +128,7 @@ Values at 02:25:39 UTC.
 
 | Limit | Value |
 |---|---|
-| Full I/O pressure avg300 below 55% and not rising (under review, see below) | 45.2% |
+| Full I/O pressure avg300 below 10% on both hosts (first agreed as 55%, not accepted) | 45.2% |
 | Full memory pressure avg300 below 2% | 0.14% |
 | Available memory at least 20 GB | 60 GB |
 | Free disk at least 20% | 63% |
@@ -98,7 +143,7 @@ At 02:46 UTC: 56.05% and 52.81%, both higher than at 02:37. The indexers owner's
 - The overlay's direct share on universe-indexers-2 is 3 of 172 reads per second. Its indirect share on universe-indexers-1 is not measured.
 - Limit they would defend for one overlay switch: avg300 at most 60% on both hosts and not more than 5 points above 15 minutes earlier; journal commits on universe-indexers-2 under 2 s on average; memory, disk and tunnel limits as below.
 
-This is an exception to the 10% target. It needs the coordinator's decision and has not been given.
+The coordinator refused this exception. The 10% target applies. The indexers owner started reversible pause tests at 02:58 UTC: Counterparty candidate and Atomicals ElectrumX on universe-indexers-1, Alkanes on universe-indexers-2.
 
 Overlay before the start: 3,634 open files, 20 close-wait on 8380, 0 on 13015. Baseline to be taken again just before the start.
 
