@@ -24,11 +24,15 @@ export function sightingOf(event: any): Sighting | null {
     ? { txid, present: presence === 'present', at: event.observed_at_utc } : null;
 }
 
+/** Without its list of connections, the node says how many there are but not which are encrypted. */
+const countsOnly = (transport: any): boolean => transport?.bip324_peers == null && transport?.legacy_peers == null;
+
 /** One dot for each connection, in rings around the node. */
 export function peerDots(transport: any): PeerDot[] {
   const count = (value: unknown): number => Number.isSafeInteger(value) && (value as number) > 0 ? value as number : 0;
-  const kinds = (['private', 'open', 'unknown'] as const).flatMap((kind, i) =>
-    Array<PeerDot['kind']>(Math.min(count([transport?.bip324_peers, transport?.legacy_peers, transport?.unknown_transport_peers][i]), 250)).fill(kind));
+  // Our node may share only how many connections it has, and then no dot claims more.
+  const counts = countsOnly(transport) ? [0, 0, transport?.total_peers] : [transport?.bip324_peers, transport?.legacy_peers, transport?.unknown_transport_peers];
+  const kinds = (['private', 'open', 'unknown'] as const).flatMap((kind, i) => Array<PeerDot['kind']>(Math.min(count(counts[i]), 250)).fill(kind));
   const dots: PeerDot[] = [];
   for (let radius = 62, from = 0; from < kinds.length; radius += 17) {
     const ring = kinds.slice(from, from + Math.floor(radius / 2.6));
@@ -118,7 +122,8 @@ export function peerDots(transport: any): PeerDot[] {
               <circle *ngFor="let dot of dots" [attr.class]="dot.kind" [attr.cx]="dot.x" [attr.cy]="dot.y" r="5" />
               <image href="/resources/universe/chains/bitcoin.svg" x="-28" y="-28" width="56" height="56" />
             </svg>
-            <ul class="rl-key">
+            <p class="rl-count" *ngIf="countOnly && peers.total_peers != null"><b>{{ peers.total_peers }}</b> {{ peers.total_peers === 1 ? 'connection' : 'connections' }}</p>
+            <ul class="rl-key" *ngIf="!countOnly">
               <li><i class="private" aria-hidden="true"></i><b>{{ peers.bip324_peers ?? '?' }}</b> encrypted</li>
               <li><i class="open" aria-hidden="true"></i><b>{{ peers.legacy_peers ?? '?' }}</b> not encrypted</li>
               <li *ngIf="peers.unknown_transport_peers"><i class="unknown" aria-hidden="true"></i><b>{{ peers.unknown_transport_peers }}</b> not known</li>
@@ -184,6 +189,8 @@ export function peerDots(transport: any): PeerDot[] {
     .rl-peers .private { fill: var(--u-state-proven); }
     .rl-peers .open { fill: var(--u-state-pending); }
     .rl-peers .unknown { fill: var(--u-surface-raised); stroke: var(--u-text-secondary); stroke-width: 1.5; }
+    .rl-count { text-align: center; }
+    .rl-count b { font-size: 1.5rem; }
     .rl-key { display: flex; flex-wrap: wrap; gap: var(--u-space-1) var(--u-space-4); justify-content: center; list-style: none; margin: 0; padding: 0; }
     .rl-key li { align-items: center; display: flex; gap: 0.35rem; }
     .rl-key i { border-radius: 50%; height: 0.75rem; width: 0.75rem; }
@@ -351,6 +358,7 @@ export class RelayObservatoryComponent implements OnInit, OnDestroy {
 
   pause(): void { this.paused = this.paused ? null : this.sightings; this.cdr.markForCheck(); }
 
+  get countOnly(): boolean { return countsOnly(this.overview?.transport); }
   get shown(): Sighting[] { return (this.paused ?? this.sightings).slice(0, SHOWN); }
   get steps(): Sighting[] { return (this.activeLifecycle?.events ?? []).map((event: any) => sightingOf(event)).filter(Boolean); }
   get latest(): Sighting | null { return this.steps[this.steps.length - 1] ?? null; }

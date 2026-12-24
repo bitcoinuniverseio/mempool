@@ -26,6 +26,8 @@ describe('relay UI evidence ownership',()=>{
   c.sightings=[seen(1)];c.pause();c.sightings=[seen(2),seen(1)];expect(c.shown).toHaveLength(1);c.pause();expect(c.shown).toHaveLength(2);
   c.overview={collection:{status:'observing',dropped_events:0}};expect(c.gaps).toBe(false);c.overview={collection:{status:'interrupted',dropped_events:0}};expect(c.gaps).toBe(true);
   const dots=peerDots({bip324_peers:26,legacy_peers:12,unknown_transport_peers:4});expect(dots).toHaveLength(42);expect(new Set(dots.map(d=>d.x+','+d.y)).size).toBe(42);expect(peerDots(null)).toEqual([]);
+  const hidden={peer_list:{state:'not-shared'},total_peers:12,bip324_peers:null,legacy_peers:null,unknown_transport_peers:null};expect(peerDots(hidden).map(d=>d.kind)).toEqual(Array(12).fill('unknown'));expect(peerDots({...hidden,total_peers:null})).toEqual([]);
+  c.overview={transport:hidden};expect(c.countOnly).toBe(true);c.overview={transport:{bip324_peers:0,legacy_peers:3,unknown_transport_peers:0}};expect(c.countOnly).toBe(false);
   expect(sightingOf({payload:{txid:'ab'.repeat(32),presence:'accepted'},observed_at_utc:'2026-09-15T00:00:01Z'})).toBeNull();expect(sightingOf(null)).toBeNull();
  });
  it('says it is delayed when an open connection stays silent, until something comes in',()=>{
