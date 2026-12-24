@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { Observable, Subscription, combineLatest, distinctUntilChanged, filter, of, startWith, take } from 'rxjs';
+import { Observable, Subscription, combineLatest, distinctUntilChanged, filter, of, startWith } from 'rxjs';
 import { Recommendedfees } from '@interfaces/websocket.interface';
 import { StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
@@ -10,6 +10,7 @@ import { UniverseApiService } from '@app/universe/universe-api.service';
 import { ElectrsApiService } from '@app/services/electrs-api.service';
 import { BumpPlan } from './mempool-intelligence.types';
 import {
+  laneSpots,
   MAX_TARGET,
   readTarget,
   Recommendation,
@@ -35,7 +36,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   standalone: true,
   imports: [RelativeUrlPipe, CommonModule, FormsModule, RouterModule],
   templateUrl: './bump.component.html',
-  styleUrls: ['./bump.component.scss'],
+  styleUrls: ['./bump-answer.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BumpComponent implements OnInit, OnDestroy {
@@ -64,6 +65,9 @@ export class BumpComponent implements OnInit, OnDestroy {
 
   private routeSubscription: Subscription | null = null;
   private planSubscription: Subscription | null = null;
+
+  /** The rate this page chose by itself, until somebody picks one. */
+  private followed: number | null = null;
 
   constructor(
     private api: UniverseApiService,
@@ -94,14 +98,23 @@ export class BumpComponent implements OnInit, OnDestroy {
       this.speeds = speeds
         .map(speed => ({ ...speed, rate: Math.min(MAX_TARGET, Math.max(1, Math.ceil(Number(speed.rate) || 1))) }))
         .filter(speed => !seen.has(speed.rate) && !!seen.add(speed.rate));
+      this.followNextBlock();
       this.cd.markForCheck();
     });
-    // Smart default: with no rate in the address, aim for the next block.
-    fees$.pipe(filter(fees => !!fees), take(1)).subscribe(() => {
-      if (this.target === null && !this.error && !this.route.snapshot?.queryParamMap?.get('targetFeerate') && this.speeds[0]) {
-        this.router.navigate([], { relativeTo: this.route, queryParams: { targetFeerate: this.speeds[0].rate }, queryParamsHandling: 'merge', replaceUrl: true });
-      }
-    });
+  }
+
+  /**
+   * With no rate in the address, aim for the next block, and keep aiming for
+   * it as fees move. Picking a speed ends that.
+   */
+  private followNextBlock(): void {
+    const next = this.speeds[0]?.rate;
+    const untouched = this.target === null && !this.error && !this.route.snapshot?.queryParamMap?.get('targetFeerate');
+    // A half-typed rate belongs to the person typing it.
+    const following = this.followed !== null && this.target === this.followed && String(this.targetInput) === String(this.target);
+    if (!next || next === this.target || !(untouched || following)) { return; }
+    this.followed = next;
+    this.router.navigate([], { relativeTo: this.route, queryParams: { targetFeerate: next }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   ngOnDestroy(): void {
@@ -136,6 +149,7 @@ export class BumpComponent implements OnInit, OnDestroy {
 
   /** Puts the rate in the address, which is what then triggers the load. */
   choose(rate: number): void {
+    this.followed = null;
     this.clearPlan();
     if(rate===this.target){this.targetInput=String(rate);this.load();return;}
     this.router.navigate([], {
@@ -170,7 +184,7 @@ export class BumpComponent implements OnInit, OnDestroy {
         }
         this.plan = plan;
         this.recommendation = recommend(plan);
-        this.warnings = warningsFor(plan);
+        this.warnings = plan.alreadyAtTarget ? [] : warningsFor(plan);
         this.loading = false;
         this.cd.markForCheck();
       },
@@ -209,6 +223,15 @@ export class BumpComponent implements OnInit, OnDestroy {
 
   clearPlan(): void {this.estimateSubscription?.unsubscribe();this.estimateSubscription=null;this.estimate=null;this.planSubscription?.unsubscribe();this.planSubscription=null;this.plan=null;this.recommendation=null;this.warnings=[];this.error=null;this.loading=false;this.cd.markForCheck();}
 
+  /** The answer in one place, from the full plan or from the simpler estimate. */
+  get state(): { fast: boolean; rate: number; target: number; at: number; goalAt: number } | null {
+    const target = this.plan?.targetFeerate ?? this.target;
+    const rate = this.plan?.currentFeerate ?? this.estimate?.rate;
+    if (rate === undefined || target === null) { return null; }
+    const fast = this.plan ? this.plan.alreadyAtTarget : this.estimate!.extraSats === 0;
+    return { fast, rate, target, ...laneSpots(rate, target) };
+  }
+
   sats(value: number | null): string {
     return value === null ? $localize`:@@mempool.bump.unknown:unknown` : formatSats(value);
   }
@@ -219,6 +242,11 @@ export class BumpComponent implements OnInit, OnDestroy {
 
   rate(value: number): string {
     return formatFeerate(value);
+  }
+
+  /** A rate for the picture: at most two decimals, and none that are zero. */
+  plain(value: number): string {
+    return String(Math.round(value * 100) / 100);
   }
 
   short(value: string): string {
