@@ -20,7 +20,7 @@ import { readElectrumUtxoMetadata } from './electrum-utxo-metadata';
 import { addressBitcoinClient } from './bitcoin-client';
 import { AddressHttpReader, verifyAddressHttpSource } from './address-http-reader';
 import { addressReadAdmission } from './address-read-admission';
-import { readCompleteUnspent } from './complete-unspent';
+import { readCompleteHistory, readCompleteUnspent } from './electrum-hidden-limits';
 import { SharedReads, SharedStep } from './shared-reads';
 
 class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
@@ -173,7 +173,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
     };
     const core = (method: string, params: unknown[], signal: AbortSignal) => { active(signal); return addressBitcoinClient.rpc.call(method, params, { signal }); };
     return collectElectrumAddressStats(selected, {
-      history: signal => request<IElectrumApi.ScriptHashHistory[]>('blockchain.scripthash.get_history', [hash()], signal),
+      history: signal => readCompleteHistory(() => request('blockchain.scripthash.get_history', [hash()], signal), () => request('blockchain.scripthash.get_first_use', [hash()], signal)),
       balance: signal => request<IElectrumApi.ScriptHashBalance>('blockchain.scripthash.get_balance', [hash()], signal),
       core,
       checkpoint: /** @asyncUnsafe */ async signal => {
@@ -207,7 +207,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
 
       let history = memoryCache.get<IElectrumApi.ScriptHashHistory[]>('Scripthash_getHistory', scripthash);
       if (!history) {
-        history = await withElectrumDeadline(addressReadAdmission.track(() => this.electrumClient.blockchainScripthash_getHistory(scripthash)), 'blockchain.scripthash.get_history');
+        history = await this.$readHistory(scripthash);
         memoryCache.set('Scripthash_getHistory', scripthash, history, 2);
       }
       if (!history) {
@@ -291,11 +291,18 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
     if (fromCache) {
       return Promise.resolve(fromCache);
     }
-    return withElectrumDeadline(addressReadAdmission.track<IElectrumApi.ScriptHashHistory[]>(() => this.electrumClient.blockchainScripthash_getHistory(this.encodeScriptHash(scriptHash))), 'blockchain.scripthash.get_history')
+    return this.$readHistory(this.encodeScriptHash(scriptHash))
       .then((history) => {
         memoryCache.set('Scripthash_getHistory', scriptHash, history, 2);
         return history;
       });
+  }
+
+  private $readHistory(scripthash: string): Promise<IElectrumApi.ScriptHashHistory[]> {
+    return readCompleteHistory(
+      () => withElectrumDeadline(addressReadAdmission.track<IElectrumApi.ScriptHashHistory[]>(() => this.electrumClient.blockchainScripthash_getHistory(scripthash)), 'blockchain.scripthash.get_history'),
+      () => withElectrumDeadline(addressReadAdmission.track(() => this.electrumClient.request('blockchain.scripthash.get_first_use', [scripthash])), 'blockchain.scripthash.get_first_use', 15000),
+    );
   }
 
   private encodeScriptHash(scriptPubKey: string): string {

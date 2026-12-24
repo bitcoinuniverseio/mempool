@@ -1922,15 +1922,15 @@
     },
     {
       "path": "backend/src/api/bitcoin/bitcoin.routes.ts",
-      "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+      "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
       "sha256Encoding": "utf8-lf",
-      "bytes": 60690
+      "bytes": 60746
     },
     {
       "path": "backend/src/api/bitcoin/electrum-api.ts",
-      "sha256": "a0af0959b938df94e8d9855f595f72ff6c48cf85502dad118cc2f5cc6ec6b18e",
+      "sha256": "2d537ef4b99bf4311ba7c171f8555c54ec1d11c226190ad98faebef3bd8d83b4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 18057
+      "bytes": 19403
     },
     {
       "path": "backend/src/api/capabilities.routes.ts",
@@ -95949,7 +95949,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96011,7 +96011,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96073,7 +96073,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96135,7 +96135,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96197,7 +96197,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96259,7 +96259,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96321,7 +96321,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96383,7 +96383,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96445,7 +96445,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96507,7 +96507,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96569,7 +96569,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96631,7 +96631,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96693,7 +96693,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96755,7 +96755,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96817,7 +96817,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96879,7 +96879,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96941,7 +96941,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97003,7 +97003,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97065,7 +97065,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97127,7 +97127,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97189,7 +97189,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97251,7 +97251,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97313,7 +97313,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97375,7 +97375,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97437,7 +97437,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97499,7 +97499,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97561,7 +97561,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97623,7 +97623,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97685,7 +97685,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97747,7 +97747,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97809,7 +97809,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97871,7 +97871,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97933,7 +97933,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97995,7 +97995,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98062,7 +98062,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98129,7 +98129,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98191,7 +98191,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98258,7 +98258,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98325,7 +98325,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98392,7 +98392,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98454,7 +98454,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98521,7 +98521,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98588,7 +98588,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98655,7 +98655,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98722,7 +98722,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98789,7 +98789,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98856,7 +98856,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98923,7 +98923,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98990,7 +98990,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99057,7 +99057,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99124,7 +99124,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99191,7 +99191,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99258,7 +99258,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99325,7 +99325,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99392,7 +99392,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99459,7 +99459,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99535,7 +99535,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -99622,7 +99622,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99689,7 +99689,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99756,7 +99756,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "aa7f5a76f0cbe486c64caca17feff1c0ed328ebb2d2398e8be835ac96257bf63",
+          "sha256": "c10f53af8dfaa998895260be1d83eff1e51169762474ad2d5f79ab5143e3bcec",
           "sha256Encoding": "utf8-lf"
         }
       ],
