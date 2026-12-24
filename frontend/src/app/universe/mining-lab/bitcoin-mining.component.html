@@ -4,65 +4,51 @@
   <ng-container *ngIf="stats$ | async as stats; else loadingState">
     <p class="empty-note" *ngIf="!stats.window" role="status" i18n="universe.mining.no-data">No blocks to measure yet.</p>
     <ng-container *ngIf="stats.window">
-    <p class="window" role="note">
-      <ng-container i18n="universe.mining.window">Last</ng-container>
-      {{ stats.window | number }}
-      <ng-container i18n="universe.mining.blocks-word">blocks.</ng-container>
-    </p>
 
-    <section class="panel">
-      <h2 class="heading" i18n="universe.mining.intervals">Block intervals</h2>
-      <table class="table" *ngIf="stats.intervals.samples">
-        <tbody>
-          <tr><th scope="row" i18n="universe.mining.mean">Average (target 10 min)</th><td>{{ stats.intervals.meanSeconds | number }} s ({{ stats.intervals.drift > 0 ? '+' : '' }}{{ stats.intervals.drift * 100 }}%)</td></tr>
-          <tr><th scope="row" i18n="universe.mining.median">Median</th><td>{{ stats.intervals.medianSeconds | number }} s</td></tr>
-          <tr><th scope="row" i18n="universe.mining.fastest">Fastest</th><td>{{ stats.intervals.fastestSeconds | number }} s</td></tr>
-          <tr><th scope="row" i18n="universe.mining.slowest">Slowest</th><td>{{ stats.intervals.slowestSeconds | number }} s</td></tr>
-          <tr><th scope="row" i18n="universe.mining.slow-list">Over twice the target</th><td>{{ stats.intervals.slowBlocks.length ? stats.intervals.slowBlocks.join(', ') : '-' }}</td></tr>
-        </tbody>
-      </table>
-      <p class="empty-note" *ngIf="!stats.intervals.samples" i18n="universe.mining.no-data">No blocks to measure yet.</p>
+    <section class="panel" *ngIf="stats.intervals.samples">
+      <header class="panel-head">
+        <h2 class="heading" i18n="universe.mining.intervals">Time between blocks</h2>
+        <span class="window"><ng-container i18n="universe.mining.window">Last</ng-container> {{ stats.window | number }} <ng-container i18n="universe.mining.blocks-word">blocks</ng-container></span>
+      </header>
+
+      <div class="chart" [style.--target-share]="stats.targetPercent / 100">
+        <span class="target" aria-hidden="true"><span i18n="universe.mining.target">10 min</span></span>
+        <div class="bars">
+        <a *ngFor="let bar of stats.bars; trackBy: trackByHeight" class="bar" [class.empty]="bar.empty"
+          [routerLink]="['/block/' + bar.id | relativeUrl]" [attr.aria-label]="bar.label" [title]="bar.label">
+          <span class="track"><span class="fill" [style.height.%]="bar.percent"></span></span>
+          <img [src]="'/resources/mining-pools/' + bar.slug + '.svg'" (error)="useDefaultLogo($event)" alt="" width="20" height="20">
+        </a>
+        </div>
+      </div>
+
+      <dl class="tiles">
+        <div class="tile">
+          <dt i18n="universe.mining.mean">Average</dt>
+          <dd>{{ duration(stats.intervals.meanSeconds) }}</dd>
+        </div>
+        <div class="tile"><dt i18n="universe.mining.median">Typical</dt><dd>{{ duration(stats.intervals.medianSeconds) }}</dd></div>
+        <div class="tile"><dt i18n="universe.mining.fastest">Fastest</dt><dd>{{ duration(stats.intervals.fastestSeconds) }}</dd></div>
+        <div class="tile"><dt i18n="universe.mining.slowest">Slowest</dt><dd>{{ duration(stats.intervals.slowestSeconds) }}</dd></div>
+        <div class="tile"><dt i18n="universe.mining.empty">Empty blocks</dt><dd>{{ stats.empty.emptyCount | number }}</dd></div>
+      </dl>
     </section>
 
     <section class="panel">
-      <h2 class="heading" i18n="universe.mining.empty">Empty blocks</h2>
-      <p class="stat-line">
-        {{ stats.empty.emptyCount | number }}
-        <ng-container i18n="universe.mining.of">of</ng-container>
-        {{ stats.empty.samples | number }}
-        <ng-container i18n="universe.mining.carried-nothing">were empty</ng-container>
-        <ng-container *ngIf="stats.empty.emptyShare !== null"> ({{ stats.empty.emptyShare * 100 }}%)</ng-container>.
-      </p>
-      <p class="hint" *ngIf="stats.empty.emptyHeights.length" i18n="universe.mining.empty-list">
-        Empty at heights: {{ stats.empty.emptyHeights.join(', ') }}.
-      </p>
-    </section>
-
-    <section class="panel">
-      <h2 class="heading" i18n="universe.mining.pools">Pool shares</h2>
-      <table class="table">
-        <thead>
-          <tr>
-            <th scope="col" i18n="universe.mining.col-pool">Pool</th>
-            <th scope="col" i18n="universe.mining.col-blocks">Blocks</th>
-            <th scope="col" i18n="universe.mining.col-share">Share</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let share of stats.pools">
-            <td>{{ share.name }}</td>
-            <td>{{ share.blocks | number }}</td>
-            <td>{{ share.share === null ? '' : (share.share * 100) + '%' }}</td>
-          </tr>
-          <tr *ngIf="!stats.pools.length">
-            <td colspan="3" i18n="universe.mining.no-pools">No pool names found.</td>
-          </tr>
-        </tbody>
-      </table>
+      <h2 class="heading" i18n="universe.mining.pools">Who found them</h2>
+      <ul class="pools" *ngIf="stats.pools.length; else noPools">
+        <li *ngFor="let share of stats.pools" class="pool">
+          <img [src]="'/resources/mining-pools/' + share.slug + '.svg'" (error)="useDefaultLogo($event)" alt="" width="32" height="32">
+          <span class="pool-name">{{ share.name }}</span>
+          <span class="pool-count">{{ share.blocks | number }} <ng-container *ngIf="share.share !== null">· {{ share.share | percent: '1.0-0' }}</ng-container></span>
+          <span class="meter" aria-hidden="true"><span [style.width.%]="(share.share ?? 0) * 100"></span></span>
+        </li>
+      </ul>
+      <ng-template #noPools><p class="empty-note" i18n="universe.mining.no-pools">No pool names found.</p></ng-template>
     </section>
     </ng-container>
   </ng-container>
   <ng-template #loadingState>
-    <p class="empty-note" role="status" i18n="universe.mining.loading">Loading…</p>
+    <div class="panel loading" role="status"><span class="visually-hidden" i18n="universe.mining.loading">Loading…</span></div>
   </ng-template>
 </div>

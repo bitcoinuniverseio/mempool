@@ -22,40 +22,49 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </p>
 
       <a class="module" [routerLink]="'/labs/mining/bitcoin' | relativeUrl">
+        <img src="/resources/universe/chains/bitcoin.svg" alt="" width="56" height="56">
         <h2 i18n="universe.mining.bitcoin-title">Bitcoin</h2>
-        <p i18n="universe.mining.bitcoin-desc">
-          Block times, empty blocks, pool shares and fees in recent blocks.
-        </p>
+        <p i18n="universe.mining.bitcoin-desc">Block times and who found them</p>
       </a>
 
       <a class="module" [routerLink]="'/labs/mining/dogecoin' | relativeUrl">
+        <img src="/resources/universe/chains/dogecoin.png" alt="" width="56" height="56">
         <h2 i18n="universe.mining.dogecoin-title">Dogecoin</h2>
-        <p i18n="universe.mining.dogecoin-desc">
-          Check a Dogecoin block and see block times.
-        </p>
+        <p i18n="universe.mining.dogecoin-desc">Block times and mining proofs</p>
       </a>
 
       <a class="module" [routerLink]="'/labs/mining/reorgs' | relativeUrl">
-        <h2 i18n="universe.mining.reorgs-title">Reorgs</h2>
-        <p i18n="universe.mining.reorgs-desc">
-          Blocks that lost a race, and the blocks that replaced them.
-        </p>
+        <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false">
+          <path class="won" d="M8,28 C28,28 26,14 44,14" /><path class="lost" d="M8,28 C28,28 26,42 44,42" />
+          <rect class="root" x="3" y="22" width="12" height="12" rx="3" /><rect class="kept" x="41" y="8" width="12" height="12" rx="3" />
+          <rect class="gone" x="41" y="36" width="12" height="12" rx="3" />
+        </svg>
+        <h2 i18n="universe.mining.reorgs-title">Orphaned blocks</h2>
+        <p i18n="universe.mining.reorgs-desc">Blocks that lost the race</p>
       </a>
     </div>
   `,
   styles: [`
-    .hub { margin: var(--u-space-5) auto; max-width: 52rem; padding: 0 var(--u-space-4); }
-    .title { font-size: var(--u-text-xl); margin: 0 0 var(--u-space-2); }
-    .lede { color: var(--u-text-secondary); margin: 0 0 var(--u-space-5); }
+    .hub { display: grid; gap: var(--u-space-4); grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin: var(--u-space-5) auto; max-width: 64rem; padding: 0 var(--u-space-4); }
+    .title, .lede { grid-column: 1 / -1; margin: 0; }
+    .title { font-size: var(--u-text-2xl); }
+    .lede { color: var(--u-text-muted); margin-top: calc(var(--u-space-3) * -1); }
     .module {
       background: var(--u-surface-raised); border: 1px solid var(--u-border);
-      border-radius: var(--u-radius-md); display: block; margin-bottom: var(--u-space-3);
-      color: inherit; padding: var(--u-space-4); text-decoration: none;
+      border-radius: var(--u-radius-lg); box-shadow: var(--u-shadow-sm); color: inherit; padding: var(--u-space-5); text-decoration: none;
+      transition: border-color var(--u-duration-fast) var(--u-ease-out), transform var(--u-duration-fast) var(--u-ease-out);
     }
-    .module:hover { border-color: var(--u-brand); }
+    .module:hover { border-color: var(--u-brand); transform: translateY(-3px); }
     .module:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
-    .module h2 { font-size: var(--u-text-lg); margin: 0 0 var(--u-space-1); }
-    .module p { color: var(--u-text-secondary); margin: 0; }
+    .module h2 { font-size: var(--u-text-lg); margin: var(--u-space-4) 0 var(--u-space-1); }
+    .module p { color: var(--u-text-muted); margin: 0; }
+    path { fill: none; stroke-width: 3; }
+    .won { stroke: var(--u-state-proven); }
+    .lost { stroke: var(--u-state-unavailable); stroke-dasharray: 4 4; }
+    .root { fill: var(--u-block-confirmed-from); }
+    .kept { fill: var(--u-state-proven); }
+    .gone { fill: var(--u-surface-raised); stroke: var(--u-state-unavailable); stroke-width: 2; }
+    @media (prefers-reduced-motion: reduce) { .module { transition: none; } .module:hover { transform: none; } }
   `],
 })
 export class MiningLabComponent {}

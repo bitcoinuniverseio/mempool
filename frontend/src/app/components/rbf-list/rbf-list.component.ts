@@ -65,6 +65,23 @@ export class RbfList implements OnInit, OnDestroy {
     this.seoService.setDescription($localize`:@@meta.description.rbf-list:See the most recent RBF replacements on the Bitcoin${seoDescriptionNetwork(this.stateService.network)} network, updated in real-time.`);
   }
 
+  /**
+   * How far the fee rate moved from the first version of a payment to the
+   * latest one, or null when it was never replaced or carries no size.
+   */
+  feeChange(tree: RbfTree): string | null {
+    const firstVersion = (node: RbfTree): RbfTree => node.replaces?.length
+      ? node.replaces.map(firstVersion).reduce((oldest, next) => next.time < oldest.time ? next : oldest)
+      : node;
+    const first = firstVersion(tree);
+    if (first === tree || !(first.tx.fee > 0) || !(first.tx.vsize > 0) || !(tree.tx.vsize > 0)) { return null; }
+    const ratio = (tree.tx.fee / tree.tx.vsize) / (first.tx.fee / first.tx.vsize);
+    if (!Number.isFinite(ratio)) { return null; }
+    if (ratio >= 10) { return `${Math.round(ratio)}×`; }
+    const percent = Math.round((ratio - 1) * 100);
+    return `${percent > 0 ? '+' : ''}${percent}%`;
+  }
+
   retryLoad(): void {
     if (!this.destroyed) { this.nextRbfSubject.next(null); }
   }

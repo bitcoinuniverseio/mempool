@@ -119,3 +119,47 @@ export function poolShares(blocks: readonly BlockSample[]): readonly PoolShare[]
   }
   return shares;
 }
+
+export interface IntervalBar {
+  readonly height: string;
+  readonly seconds: number;
+  /** Height of the bar, as a share of the tallest one drawn. */
+  readonly percent: number;
+  readonly empty: boolean;
+}
+
+/**
+ * One bar per block, oldest first, for how long that block took.
+ *
+ * The scale always reaches twice the target, so a quick run of blocks looks
+ * quick instead of being stretched to fill the chart.
+ */
+export function intervalBars(
+  blocks: readonly BlockSample[],
+  targetSeconds: number,
+): { readonly bars: readonly IntervalBar[]; readonly targetPercent: number } {
+  const ordered = [...blocks].reverse();
+  const gaps = ordered.slice(1)
+    .map((block, index) => ({ block, seconds: block.time - ordered[index].time }))
+    .filter(({ seconds }) => Number.isFinite(seconds) && seconds >= 0);
+  const top = Math.max(targetSeconds * 2, ...gaps.map(({ seconds }) => seconds));
+  return {
+    bars: gaps.map(({ block, seconds }) => ({
+      height: block.height,
+      seconds,
+      percent: Math.max(2, Math.round((seconds / top) * 1000) / 10),
+      empty: isEmptyBlock(block.txCount),
+    })),
+    targetPercent: Math.round((targetSeconds / top) * 1000) / 10,
+  };
+}
+
+/** Seconds the way a person says them: 45s, 9m 30s, 1h 4m. */
+export function formatDuration(seconds: number | null): string {
+  if (seconds === null || !Number.isFinite(seconds)) { return '-'; }
+  const whole = Math.round(seconds);
+  if (whole < 60) { return `${whole}s`; }
+  const minutes = Math.floor(whole / 60);
+  if (minutes < 60) { return whole % 60 ? `${minutes}m ${whole % 60}s` : `${minutes}m`; }
+  return minutes % 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${Math.floor(minutes / 60)}h`;
+}
