@@ -235,8 +235,27 @@ Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in 
 - **universe-indexers-1** has no single cause. Indexers owner, without the leftover TAP query: 57.7% at 04:49, 59.5% at 04:55, 61.9% at 04:58. The disk was 100% busy. Reads per second from 04:57:31, 30 s: Bitcoin Core 63, Ord 44, Atomicals 35, TAP service 30, ElectrumX 26, Counterparty candidate 18, TAP writer 15, all together 248. The owner expects less than 10% only when the catch-ups finish.
 - **Source labels, backend-apis #305, merged as `8c251b4a455a05cdfcc0d1b7f1602ee4a77d6d49`, PR CI 51514674283 and main CI 51516275732 green, not live:** Drops had stopped at 01:09 and was shown as ready at 28 blocks behind. A source is now shown as behind after about two hours of blocks (12 for Bitcoin). The evidence limit of 144 is unchanged, so old transfers stay verifiable. A 503 on `/v1/checkpoint` is reported as unavailable, not as an invalid answer. The owner restarted the Drops scanner at 04:53:25.
 
-- **Block scans also load the Atomicals service.** Indexers owner, 05:21 UTC: about 960 `/v1/atomicals/utxos/` requests in 14 s through the tunnel, single requests not traced. The live version asks it about every output of a block, although its index stands at 969052. #303 asks once per block and then skips it. If that one question failed, the scan still ran; backend-apis #306 (CI open) uses the last stated height instead. How much disk work these requests cause is not measured.
+- **Block scans also load the Atomicals service.** Indexers owner, 05:21 UTC: about 960 `/v1/atomicals/utxos/` requests in 14 s through the tunnel, single requests not traced. The live version asks it about every output of a block, although its index stands at 969052. #303 asks once per block and then skips it. If that one question failed, the scan still ran; backend-apis #306 uses the last stated height instead.
 - **Catch-ups, indexers owner:** no time estimate for any of them. ElectrumX is closest by block count, 85 behind at 05:13, about 7.4 minutes per block. Ord is the most important, because Dust20, Bitmap and Names wait for it; it has been saving since 01:47:58. The TAP writer has been in one save since 23 December 06:38. The Atomicals service catch-up is paused since 05:10; pressure was 62.1% at 05:20, because ElectrumX used the freed disk time.
+
+## Disk recovery plans, 24 December, 05:30 UTC
+
+The limit stays: full I/O pressure (avg300) below 10% on both hosts before any release. The indexers owner is the only operator of universe-indexers-1. Proposed to the owner, not yet confirmed.
+
+**universe-indexers-1**
+
+- Measured by the owner, 05:25: 257 and 252 reads per second in total, disk 100% busy. Atomicals service 15.6 and 15.1 with 84 and 115 output lookups per second, so at most 6%. Ord 42 and 39. TAP 12, with 6 and 4 requests in 30 s.
+- #303 and #306 end about 100 useless lookups per second there. They will not bring the host below 10%.
+- Order: Core, transaction checks and live reads first; Ord and the TAP writer finish their saves; ElectrumX gets the spare time at batch boundaries; the Atomicals catch-up stays paused until ElectrumX has a verified checkpoint, then fills the missing range with hash checks. TAP reads and the Counterparty candidate stay. Reads and pressure are measured after each finished save.
+
+**universe-indexers-2**
+
+- md3: 100 reads per second, 90 of them at the cap of Electrs. The two disks are 35 and 36% busy, about 20 ms per read. Pressure 51 to 52% for the host and 88% inside the Electrs service.
+- Electrs had 29 threads waiting for the disk with 7 client connections open, so at least 22 jobs were probably for clients that had left. The backend logged 6 address lines in 10 minutes.
+- Conclusion, not proven: the pressure is old Electrs jobs waiting at the cap, not a full disk.
+- Order: count the waiting threads for an hour; if they do not fall, a rehearsed stop and start of Electrs before the backend release. That needs a new decision by the coordinator, who has ruled out a standalone restart. Raising the cap is not the first step.
+
+**Lookups above what an index has reached:** backend-apis #306 (block scans, CI green) and #307 (transaction, address and portfolio reads, CI open). An Atomicals index that was ready but one block behind could make an address page call a new coin proven empty; #307 reports it as unknown.
 
 ## Fees after a new block
 
