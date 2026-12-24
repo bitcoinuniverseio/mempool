@@ -39,6 +39,8 @@ export class AbspTokenComponent implements OnInit, OnDestroy {
   /** Several contracts with the same name, for the reader to choose from. */
   choices: AbspToken[] = [];
   moreChoices = false;
+  /** When the choices were last read, if they could not be read now. */
+  keptAt: string | null = null;
   loading = false;
   trouble: Trouble | null = null;
   copied = false;
@@ -59,7 +61,7 @@ export class AbspTokenComponent implements OnInit, OnDestroy {
 
   load(): void {
     this.stop();
-    this.token = null; this.evidence = null; this.choices = []; this.moreChoices = false; this.holders = this.activity = null; this.trouble = null; this.copied = false; this.unread = false;
+    this.token = null; this.evidence = null; this.choices = []; this.moreChoices = false; this.keptAt = null; this.holders = this.activity = null; this.trouble = null; this.copied = false; this.unread = false;
     const asked = referenceOf(this.asked);
     if (asked.kind === 'transaction') { void this.router.navigate(['/protocols/absp/tx', asked.value], { replaceUrl: true }); return; }
     if (asked.kind === 'mistyped' || asked.kind === 'empty') { this.trouble = 'mistyped'; this.loading = false; this.seo.setTitle('ABSP token'); this.cd.markForCheck(); return; }
@@ -74,7 +76,7 @@ export class AbspTokenComponent implements OnInit, OnDestroy {
         next: (answer) => {
           this.loading = false;
           if (answer.tokens.length === 1 && answer.complete) { this.show(answer.tokens[0], answer.evidence); return; }
-          this.choices = answer.tokens; this.moreChoices = !answer.complete; this.cd.markForCheck();
+          this.choices = answer.tokens; this.moreChoices = !answer.complete; this.keptAt = answer.evidence.retained?.readAt ?? null; this.cd.markForCheck();
         }, error: fail,
       });
     this.cd.markForCheck();

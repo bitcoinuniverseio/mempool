@@ -12,7 +12,11 @@ const CORE = 'https://bitcoinuniverse.io';
 export const MARKET_HOME = `${CORE}/index/absp`;
 export const INSCRIBE_HOME = 'https://inscribe.bitcoinuniverse.io/absp';
 
-export interface AbspEvidence { readonly state: 'live' | 'reference'; readonly verifiedAt: string; readonly checkpoint: { readonly heightAtomic: string } | null }
+export interface AbspEvidence {
+  readonly state: 'live' | 'reference'; readonly verifiedAt: string; readonly checkpoint: { readonly heightAtomic: string } | null;
+  /** Set when Core did not answer and this is the last record it gave. */
+  readonly retained?: { readonly readAt: string };
+}
 export interface AbspToken {
   readonly id: string;
   readonly address: string | null;
@@ -138,7 +142,9 @@ export function troubleOf(error: any): Trouble {
 }
 
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
-const isEvidence = (value: any): boolean => (value?.state === 'live' && !!value.checkpoint) || value?.state === 'reference';
+/** A kept record has to say when it was read, and is never live. */
+const isEvidence = (value: any): boolean => (value?.state === 'live' && !!value.checkpoint && !value.retained) ||
+  (value?.state === 'reference' && (!value.retained || !Number.isNaN(Date.parse(value.retained.readAt))));
 
 /** Refuses an answer for another chain or contract, and one that lets DBTC be minted. */
 export function checkedToken(token: any, wanted?: string): AbspToken {
