@@ -216,6 +216,7 @@ Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in 
 - The caller is a web crawler, ExaSearchBot. Codex, public log 03:36 to 04:06: 335 of 340 hang-ups (HTTP 499) on the address API, 345 different addresses and 25 different subpaths. So sharing reads alone would not have fixed it. Indexers owner, 100 s up to about 04:05: all 16 calls to `/api/v1/address/X` and all 5 to `/address/X/txs` at the backend came from it.
 - **Crawler limit, live since 04:07:10 (Codex):** only this crawler, GET `/api/address/` and `/api/v1/address/`, 2 per minute together, burst 1, otherwise 429. Other clients keep their answers. No second rule from here.
 - The limit started during the 180/s trial. Failed address reads had already fallen to 4 to 9 a minute from 04:01, before it. Effects of the two are only separable at the same cap, before and after.
+- **Result of the crawler limit, both at 90/s, 15 minutes each:** failed address reads fell from 152 (03:40 to 03:55) to 40 (04:10 to 04:25). The pressure did not fall: Electrs still read at its full 90/s at 04:27, its own avg300 was 89.96%, the host's 57.44%. Not known yet whether old jobs are still running or another caller starts new ones. Asked the indexers owner.
 - This does not explain universe-indexers-1 (54.01% at 03:57).
 
 ## Failures
