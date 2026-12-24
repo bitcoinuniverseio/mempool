@@ -455,7 +455,7 @@ Coordinator evidence `atom-qrOB`: the accept queue of ElectrumX on host 1 was fu
 
 ## Second ElectrumX restart and the disk gate, 12:12 UTC
 
-- **Live overlay `e5c1e6926` during the restart:** counted every 20 s from 11:59:09. Connections to port 13015 rose from 12 to 57 at 12:00:50 and were back to 0 at 12:02:11. None was half-closed. It has no limit per source; #301 sets 16 for output checks, #312 sets 4 for pages.
+- **Live overlay `e5c1e6926` during the restart:** counted every 20 s from 11:59:09. Connections to port 13015 rose from 12 to 57 at 12:00:50 and were back to 0 at 12:02:11. None was half-closed. It has no limit per source; #301 sets 16 for output checks, #312 sets 4 for pages. Afterwards, with ElectrumX answering, it held 0 to 45, mostly about 14 (until 12:12:19). So high counts also occur without an outage.
 - **Atomicals sources:** both answered the overlay again at 12:06:20 and say "not ready". NFTs and Realms at 976988 of 981430 (reported by the indexers session).
 - **Disk reads on universe-indexers-2, 25 s sample at about 12:07:** the live Electrs read 2.1 of 3.3 MB/s, the trial on 3103 almost nothing. Full IO pressure avg300 was 57.9% there and 62.5% on universe-indexers-1, where Electrs is not the cause.
 - **Decision requested from the coordinator:** may Electrs switch before #301, once its own conditions are met, while pressure is above 10%? Nothing is switched until then. The limit for #301 stays.
