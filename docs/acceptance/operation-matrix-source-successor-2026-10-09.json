@@ -2582,9 +2582,9 @@
     },
     {
       "path": "frontend/src/app/components/rbf-list/rbf-list.component.ts",
-      "sha256": "d2bf514e5fb7ad5e8e4396d3353ed51cd6a4506c556b1bd9db253d1aacd144fb",
+      "sha256": "907f8dfa3b8e73e0ff2f6131122ec26622e9707a56eccf1e8314d76a825b6895",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3810
+      "bytes": 4657
     },
     {
       "path": "frontend/src/app/components/server-health/server-health.component.ts",
@@ -2612,9 +2612,9 @@
     },
     {
       "path": "frontend/src/app/components/stale-list/stale-list.component.ts",
-      "sha256": "092f8436e5575954746b5a613a12a9dae4e26883cbefd1703bed7437258863c6",
+      "sha256": "ac286b3d92bbef427474c7165551c70c240f44f1ec430bf0000a566c628cc1d3",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3596
+      "bytes": 2383
     },
     {
       "path": "frontend/src/app/components/start/start.component.ts",
@@ -2930,9 +2930,9 @@
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-      "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+      "sha256": "1432b357953e1de746f0f182c3c64eb8a923dec147e9754a8632668c0a244900",
       "sha256Encoding": "utf8-lf",
-      "bytes": 16509
+      "bytes": 16633
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-mining.component.ts",
@@ -3524,27 +3524,27 @@
     },
     {
       "path": "frontend/src/app/universe/mining-lab/bitcoin-mining.component.ts",
-      "sha256": "ff487bbacfa9db4a49ba3cca9243f4dd4fa14509ddbe57b8f608d7692ec16a9f",
+      "sha256": "83d7d51ed2a7c4c5f0b22387400d4735ecc8e5b8d0b7b7f75951551c48932733",
       "sha256Encoding": "utf8-lf",
-      "bytes": 1924
+      "bytes": 3356
     },
     {
       "path": "frontend/src/app/universe/mining-lab/dogecoin-mining.component.ts",
-      "sha256": "5406c9dea0938a3d8c5e4b3594c54bab474f64e4b491566853cdbadc6c7de02c",
+      "sha256": "fcace80b73ee9481e9afec5b4a5747a59f076e6e7a0428da89c717bb32ea5a47",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2578
+      "bytes": 3085
     },
     {
       "path": "frontend/src/app/universe/mining-lab/mining-lab.component.ts",
-      "sha256": "b31092af25f3f0f59c0d8711b942632db97146821a57acb5164e1ec470d535d2",
+      "sha256": "8c685e28cdce8a44b471ec9875d4692ad68d9418dffc322d271069dd8302256e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2572
+      "bytes": 3799
     },
     {
       "path": "frontend/src/app/universe/mining-lab/reorgs.component.ts",
-      "sha256": "e8506a1de833407891d6a8cbaac3a668d50fedbf853f728f29fbb9aa3485d62e",
+      "sha256": "6fea589088a994d68f7547d8bc19f2ac45cc50a8722bac9a3931863304a5af50",
       "sha256Encoding": "utf8-lf",
-      "bytes": 1377
+      "bytes": 650
     },
     {
       "path": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
@@ -5340,7 +5340,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/stale-list/stale-list.component.ts",
-          "sha256": "092f8436e5575954746b5a613a12a9dae4e26883cbefd1703bed7437258863c6",
+          "sha256": "ac286b3d92bbef427474c7165551c70c240f44f1ec430bf0000a566c628cc1d3",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -5523,7 +5523,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/rbf-list/rbf-list.component.ts",
-          "sha256": "d2bf514e5fb7ad5e8e4396d3353ed51cd6a4506c556b1bd9db253d1aacd144fb",
+          "sha256": "907f8dfa3b8e73e0ff2f6131122ec26622e9707a56eccf1e8314d76a825b6895",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15593,7 +15593,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-lab/mining-lab.component.ts",
-          "sha256": "b31092af25f3f0f59c0d8711b942632db97146821a57acb5164e1ec470d535d2",
+          "sha256": "8c685e28cdce8a44b471ec9875d4692ad68d9418dffc322d271069dd8302256e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15615,7 +15615,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-lab/bitcoin-mining.component.ts",
-          "sha256": "ff487bbacfa9db4a49ba3cca9243f4dd4fa14509ddbe57b8f608d7692ec16a9f",
+          "sha256": "83d7d51ed2a7c4c5f0b22387400d4735ecc8e5b8d0b7b7f75951551c48932733",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15663,7 +15663,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-lab/dogecoin-mining.component.ts",
-          "sha256": "5406c9dea0938a3d8c5e4b3594c54bab474f64e4b491566853cdbadc6c7de02c",
+          "sha256": "fcace80b73ee9481e9afec5b4a5747a59f076e6e7a0428da89c717bb32ea5a47",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15685,7 +15685,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-lab/reorgs.component.ts",
-          "sha256": "e8506a1de833407891d6a8cbaac3a668d50fedbf853f728f29fbb9aa3485d62e",
+          "sha256": "6fea589088a994d68f7547d8bc19f2ac45cc50a8722bac9a3931863304a5af50",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22926,7 +22926,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-          "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+          "sha256": "1432b357953e1de746f0f182c3c64eb8a923dec147e9754a8632668c0a244900",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -63983,7 +63983,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/mining-lab/dogecoin-mining.component.ts",
-          "sha256": "5406c9dea0938a3d8c5e4b3594c54bab474f64e4b491566853cdbadc6c7de02c",
+          "sha256": "fcace80b73ee9481e9afec5b4a5747a59f076e6e7a0428da89c717bb32ea5a47",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -64064,7 +64064,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/mining-lab/dogecoin-mining.component.ts",
-          "sha256": "5406c9dea0938a3d8c5e4b3594c54bab474f64e4b491566853cdbadc6c7de02c",
+          "sha256": "fcace80b73ee9481e9afec5b4a5747a59f076e6e7a0428da89c717bb32ea5a47",
           "sha256Encoding": "utf8-lf"
         }
       ],

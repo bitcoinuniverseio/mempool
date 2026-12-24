@@ -88,7 +88,7 @@
     <nav class="paging" *ngIf="data.total > pageSize" aria-label="Cluster pages" i18n-aria-label="mempool.clusters.paging-label">
       <button type="button" class="btn btn-sm" (click)="previousPage()" [disabled]="!hasPrevious"
         i18n="mempool.clusters.previous">Previous</button>
-      <span class="range">{{ shownFrom | number }}–{{ shownTo | number }}</span>
+      <span class="range">{{ shownFrom | number }} to {{ shownTo | number }}</span>
       <button type="button" class="btn btn-sm" (click)="nextPage()" [disabled]="!hasNext"
         i18n="mempool.clusters.next">Next</button>
     </nav>
