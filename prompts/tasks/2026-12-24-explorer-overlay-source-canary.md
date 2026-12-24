@@ -472,3 +472,11 @@ Finding from the design session at about 12:05: `/api/block/<hash>/txs/N` of blo
 - **Time limit:** the visitor gets 503 "unavailable" after 25 s at most, before the gateway's 502. A running block read continues and serves the next attempt. No further transaction is read once the visitor has left.
 - **Tests:** 14 in `block-page-read.test.ts` and 4 at the real route (503, dropped, frozen, silent until restarted). The four route tests fail on the previous version with 2 requests instead of 1. 191 tests in the affected files pass. One existing file got a missing stand-in for `Common.isLiquid`; its checks are unchanged.
 - **Not measured:** how long one block read takes on the live node under today's disk load. To check after the release with block 981424, N=0, 10 and 20.
+
+## Way back from a new Electrs, 12:30 UTC
+
+- **Users of port 3001:** our backend and one SSH tunnel from another machine (4 samples within 12 s). Nobody was seen on 50002. Who is behind the tunnel is not known.
+- **A way back through the backend's setting is too slow:** it reads the address at startup only. Its last restart took 13 min 11 s until it answered (01:03:58 to 01:17:09) and 14 min 27 s until it was in sync, under very heavy disk load. There is no figure for a quieter host. Switch and way back would each need one.
+- **Suggested to the indexers session:** keep 3001 as the fixed address and change only which Electrs answers there. To be rehearsed on a spare port, both directions timed. The old Electrs keeps running until the new one is accepted.
+- **Pressure on universe-indexers-1 (reported):** Core, Counterparty, Ord, ElectrumX, TAP and others share the reads. The indexers session does not expect it below 10% while Ord, TAP and Counterparty catch up. So #301 stays on hold there even after an Electrs switch.
+- **Bitcoin height:** 981430 since 11:34:05. Our node's log, Electrs and the site agree. The node has nine peers and looked for a longer chain at 12:12:17 without a result so far.
