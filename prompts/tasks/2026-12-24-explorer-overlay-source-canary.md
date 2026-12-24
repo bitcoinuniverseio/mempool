@@ -415,7 +415,7 @@ New test `backend/src/__tests__/outage-routes.integration.test.ts`: real HTTP ro
 
 **Atomicals catching up, 10:33 UTC:** the indexers session started version 4c07c2567e at 10:30:11; it scans from 969052 to 981425. The live Explorer shows both Atomicals sources as not ready and without a height: `index-atomicals-nfts-and-realms` answers `authority-not-ready`, `index-atomicals` (ARC-20) `no-response`, last answer 10:31:43. Nothing above their height is presented as empty in this list. The comparison at one equal block hash follows once the new state is published.
 
-## One read for simultaneous readers of the same unspent outputs, 11:10 UTC
+## One read for simultaneous readers of the same unspent outputs, 10:50 UTC
 
 Coordinator evidence `repeat-Rijh` (synthetic, sources equal to the live release): 16 readers of one script caused 16 `listunspent`, 32 node calls and 14 to 17 proofs. Both deadlines answered 502.
 
