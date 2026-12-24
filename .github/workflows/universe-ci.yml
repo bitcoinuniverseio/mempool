@@ -531,6 +531,11 @@ jobs:
           kill -0 "$GATEWAY_PID"
           curl -fsS "http://127.0.0.1:$GATEWAY_PORT/__gateway/health"
 
+      - name: The contrast check tells ink from background
+        if: matrix.slice == 1
+        working-directory: scripts/universe/visual-qa
+        run: node --test contrast-probe.ci.test.mjs
+
       - name: Every route renders and finishes, at a phone and a desktop width
         working-directory: scripts/universe/visual-qa
         run: >-
