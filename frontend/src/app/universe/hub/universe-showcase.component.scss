@@ -95,13 +95,16 @@
 
   @media (min-width: 992px) { justify-content: flex-start; }
 
-  // Three equal buttons on one line, never two and a straggler.
+  // One line on a phone, each button as wide as its word needs plus an equal
+  // share of what is left. Only enlarged text moves one to a second line.
   @media (max-width: 575px) {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-
-    .btn-hub { font-size: 13px; gap: 5px; padding-inline: 4px; width: 100%; }
+    .btn-hub { flex: 1 1 auto; font-size: 0.8125rem; gap: 5px; padding-inline: 6px; }
     .btn-hub svg { height: 15px; width: 15px; }
+  }
+
+  @media (max-width: 359.98px) {
+    .btn-hub { font-size: 0.75rem; gap: 4px; }
+    .btn-hub svg { height: 14px; width: 14px; }
   }
 
   .btn-hub {
