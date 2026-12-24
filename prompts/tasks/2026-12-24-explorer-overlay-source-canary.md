@@ -285,3 +285,11 @@ The limit stays: full I/O pressure (avg300) below 10% on both hosts before any r
 ## #279
 
 Already in `main` and in the live release (`7485f3e4f`, limit of 4, same code apart from one line break). Its owner has been told on the pull request; it stays open for them to close.
+
+**Fee outage from 06:50 UTC, node restart on universe-indexers-1:** the automatic Ubuntu update replaced libc6 and restarted every service that used it, Bitcoin Core included (cause named by the indexers owner). Core stopped 06:49:03, started again 06:52:55 and reads 62733 mempool transactions back from disk, about 10% every 2.5 minutes. Tip, node page and overlay kept answering, fees answered 503 and no wrong fee was shown up to 06:58.
+
+Two faults of the backend found with it, both also in the live `404371b31`:
+- After a restart of the node, fees stay off until a fixed 20 minute timer ends, also when the node is whole again much sooner. If the node needs longer than the timer, the backend removes everything the node has not read back yet and calculates fees from the rest.
+- A backend that starts while the node is loading takes the first few hundred transactions for the whole mempool, so its fees can be far too low.
+
+Fixed on this branch: the node's own `loaded` statement, read before each snapshot, decides whether a snapshot can be complete or remove anything. The timer ends early once the node has loaded and at least 80% is back. Six tests, five of them fail on the old code. Not live.

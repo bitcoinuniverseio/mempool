@@ -43,6 +43,13 @@ class Mempool {
   private vBytesPerSecondArray: VbytesPerSecond[] = [];
   private vBytesPerSecond: number = 0;
   private mempoolProtection = 0;
+  private mempoolProtectionTimer: NodeJS.Timeout | null = null;
+  /**
+   * After a restart the node answers while it still reads its mempool back from
+   * disk. A snapshot taken then lacks most transactions, so it proves neither that
+   * the others are gone nor what the fees are. Also true while the node has not said.
+   */
+  private nodeMempoolLoading = false;
   private latestTransactions: any[] = [];
   /**
    * When the mempool last finished an update cycle. Without this, a mempool
@@ -85,6 +92,7 @@ class Mempool {
       clearInterval(this.txPerSecondInterval);
       this.txPerSecondInterval = null;
     }
+    this.clearProtectionTimer();
   }
 
   /**
@@ -284,6 +292,8 @@ class Mempool {
   private async $runUpdateMempool(timer, transactions: string[], accelerations: Record<string, Acceleration> | null, minFeeMempool: string[], minFeeTip: number, pollRate: number, snapshotAt: number): Promise<void> {
     const start = new Date().getTime();
     let hasChange: boolean = false;
+    // As the node stated it before this snapshot was taken.
+    const nodeLoading = this.nodeMempoolLoading;
     const currentMempoolSize = Object.keys(this.mempoolCache).length;
     this.updateTimerProgress(timer, 'got raw mempool');
     const diff = transactions.length - currentMempoolSize;
@@ -414,6 +424,13 @@ class Mempool {
       this.missingTxCount = 0;
     }
 
+    // The node is whole again: its snapshot can be trusted without waiting out the timer.
+    if (this.mempoolProtection === 1 && !nodeLoading && transactions.length / currentMempoolSize > 0.80) {
+      this.clearProtectionTimer();
+      this.mempoolProtection = 2;
+      logger.notice(`Mempool clear protection ended early, the node has loaded its mempool: ${transactions.length} transactions.`);
+    }
+
     // Prevent mempool from clear on bitcoind restart by delaying the deletion
     if (this.mempoolProtection === 0
       && currentMempoolSize > 20000
@@ -422,7 +439,9 @@ class Mempool {
       this.mempoolProtection = 1;
       this.inSync = false;
       logger.warn(`Mempool clear protection triggered because transactions.length: ${transactions.length} and currentMempoolSize: ${currentMempoolSize}.`);
-      setTimeout(() => {
+      this.clearProtectionTimer();
+      this.mempoolProtectionTimer = setTimeout(() => {
+        this.mempoolProtectionTimer = null;
         this.mempoolProtection = 2;
         logger.warn('Mempool clear protection ended, normal operation resumed.');
       }, 1000 * 60 * config.MEMPOOL.CLEAR_PROTECTION_MINUTES);
@@ -430,7 +449,7 @@ class Mempool {
 
     const deletedTransactions: MempoolTransactionExtended[] = [];
 
-    if (this.mempoolProtection !== 1) {
+    if (this.mempoolProtection !== 1 && !nodeLoading) {
       this.mempoolProtection = 0;
       // Index object for faster search
       const transactionsObject = {};
@@ -479,8 +498,11 @@ class Mempool {
     }
 
     // Every snapshot txid is either cached or confirmed gone from the node's mempool.
-    const complete = transactions.length - departed === newMempoolSize;
-    if (this.inSync && !complete) {
+    const accounted = transactions.length - departed === newMempoolSize;
+    const complete = accounted && !nodeLoading;
+    if (this.inSync && nodeLoading) {
+      logger.info(`Mempool poll not used as complete: the node is still loading its mempool, or did not say (${transactions.length} transactions so far)`);
+    } else if (this.inSync && !complete) {
       logger.info(`Mempool poll incomplete: ${transactions.length - departed - newMempoolSize} of ${transactions.length} snapshot transactions unaccounted for (${departed} departed, ${reading.held} held but unreadable, ${reading.unanswered} unanswered)`);
     }
     if (!this.inSync && complete) {
@@ -694,10 +716,23 @@ class Mempool {
     }
   }
 
+  private clearProtectionTimer(): void {
+    if (this.mempoolProtectionTimer) {
+      clearTimeout(this.mempoolProtectionTimer);
+      this.mempoolProtectionTimer = null;
+    }
+  }
+
   private $getMempoolInfo() {
+    // Snapshots come from the first node, so only its answer counts here.
+    this.nodeMempoolLoading = true;
+    const firstNode = bitcoinClient.getMempoolInfo().then((info) => {
+      this.nodeMempoolLoading = info.loaded === false;
+      return info;
+    });
     if (config.MEMPOOL.USE_SECOND_NODE_FOR_MINFEE) {
       return Promise.all([
-        bitcoinClient.getMempoolInfo(),
+        firstNode,
         bitcoinSecondClient.getMempoolInfo()
       ]).then(([mempoolInfo, secondMempoolInfo]) => {
         mempoolInfo.maxmempool = secondMempoolInfo.maxmempool;
@@ -706,7 +741,7 @@ class Mempool {
         return mempoolInfo;
       });
     }
-    return bitcoinClient.getMempoolInfo();
+    return firstNode;
   }
 }
 
