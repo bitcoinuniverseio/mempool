@@ -44,8 +44,22 @@ export class ConfirmedReads {
     const own = this.index.blocks().find(block => block.height === height);
     if (!own && height > anchor.height) { throw unknown('block'); }
     const hash = own?.id ?? await this.index.text('/block-height/' + height, signal);
-    if (!isHash(hash) || !await this.index.stillHolds(anchor, signal)) { throw unknown('block'); }
+    if (!isHash(hash) || (own && height > anchor.height && !await this.agrees(height, hash, signal))
+      || !await this.index.stillHolds(anchor, signal)) { throw unknown('block'); }
     return hash;
+  }
+
+  /**
+   * The shared comparison is a few seconds old. Above it the index may be behind, and
+   * then has no block, but it must not hold a different one by now.
+   * @asyncUnsafe
+   */
+  private async agrees(height: number, hash: string, signal: AbortSignal): Promise<boolean> {
+    try { return await this.index.text('/block-height/' + height, signal) === hash; }
+    catch (error) {
+      if ((error as { response?: { status?: number } } | null)?.response?.status === 404) { return true; }
+      throw error;
+    }
   }
 
   private deadline(): AbortSignal { return AbortSignal.timeout(this.index.budgetMs); }

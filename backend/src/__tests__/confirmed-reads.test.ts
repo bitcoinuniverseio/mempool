@@ -103,6 +103,15 @@ describe('what it proves without the node', () => {
     expect(await reads().blockHash(0)).toBe(GENESIS);
     await expect(reads().blockHash(101)).rejects.toThrow();
   });
+  it('names no block the index has replaced since the shared comparison', async () => {
+    const selected = reads();
+    expect(await selected.blockHash(100)).toBe(id('block100')); // compared at 98, which lasts five seconds
+    index.tip = 99; index.hash = height => id(height >= 99 ? `fork${height}` : `block${height}`);
+    await expect(selected.blockHash(99)).rejects.toThrow();
+    index.tip = 100;
+    await expect(selected.blockHash(100)).rejects.toThrow();
+    expect(await selected.blockHash(98)).toBe(id('block98'));
+  });
 });
 
 describe('an index that knows the block but cannot deliver the transaction', () => {

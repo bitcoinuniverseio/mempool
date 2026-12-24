@@ -1,4 +1,4 @@
-import { monitorEventLoopDelay } from 'perf_hooks';
+import { IntervalHistogram, monitorEventLoopDelay } from 'perf_hooks';
 import config from '../config';
 import bitcoinApi from './bitcoin/bitcoin-api-factory';
 import { MempoolTransactionExtended, TransactionExtended, VbytesPerSecond, GbtCandidates } from '../mempool.interfaces';
@@ -58,7 +58,7 @@ class Mempool {
    */
   private lastMempoolUpdateAt: number | null = null;
   /** How long this process could not answer anyone, whatever a slow poll was waiting for. */
-  private eventLoopDelay = monitorEventLoopDelay({ resolution: 20 });
+  private eventLoopDelay: IntervalHistogram | null = null;
 
   private ESPLORA_MISSING_TX_WARNING_THRESHOLD = 100;
   private SAMPLE_TIME = 10000; // In ms
@@ -95,6 +95,7 @@ class Mempool {
       clearInterval(this.txPerSecondInterval);
       this.txPerSecondInterval = null;
     }
+    this.eventLoopDelay?.disable();
     this.clearProtectionTimer();
   }
 
@@ -294,6 +295,7 @@ class Mempool {
   /** @asyncUnsafe */
   private async $runUpdateMempool(timer, transactions: string[], accelerations: Record<string, Acceleration> | null, minFeeMempool: string[], minFeeTip: number, pollRate: number, snapshotAt: number): Promise<void> {
     const start = new Date().getTime();
+    this.eventLoopDelay ??= monitorEventLoopDelay({ resolution: 20 });
     this.eventLoopDelay.enable();
     this.eventLoopDelay.reset();
     let hasChange: boolean = false;
@@ -536,7 +538,7 @@ class Mempool {
     const end = new Date().getTime();
     const time = end - start;
     if (this.inSync && time > 10_000) {
-      logger.info(`Mempool poll took ${time} ms: ${readDone - start} ms reading ${newTransactions.length} new and removing ${deletedTransactions.length}, ${end - readDone} ms publishing (${callbacksDone - readDone} ms templates and clients), longest event loop delay ${Math.round(this.eventLoopDelay.max / 1e6)} ms, from a snapshot now ${end - snapshotAt} ms old; slowest batch ${reading.slowestMs} ms, ${reading.failedBatches} failed batches, ${reading.oneByOne} read one by one`);
+      logger.info(`Mempool poll took ${time} ms: ${readDone - start} ms reading ${newTransactions.length} new and removing ${deletedTransactions.length}, ${end - readDone} ms publishing (${callbacksDone - readDone} ms templates and clients), longest event loop delay ${Math.round((this.eventLoopDelay?.max ?? 0) / 1e6)} ms, from a snapshot now ${end - snapshotAt} ms old; slowest batch ${reading.slowestMs} ms, ${reading.failedBatches} failed batches, ${reading.oneByOne} read one by one`);
     }
     logger.debug(`Mempool updated in ${time / 1000} seconds. New size: ${Object.keys(this.mempoolCache).length} (${diff > 0 ? '+' + diff : diff})`);
   }
