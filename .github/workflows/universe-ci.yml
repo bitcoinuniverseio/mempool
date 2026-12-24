@@ -372,7 +372,7 @@ jobs:
 
       - name: The unfinished-page gate fires on the states that shipped
         working-directory: scripts/universe/visual-qa
-        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs
+        run: node --test progress-gate.test.mjs mobile-session.test.mjs capture-gate.test.mjs capture-args.test.mjs
 
       # A misspelt flag once measured every page for days instead of nine.
       - name: The checking tools refuse flags they do not know
