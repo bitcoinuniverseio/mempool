@@ -15,6 +15,6 @@ describe('the orbit on the home and chain pages', () => {
   });
 
   it('does not move at all for a reader who asked for less motion', () => {
-    expect(styles).toMatch(/prefers-reduced-motion: reduce\) \{\s*[^{]*\.spin, \.sat-body \{ animation: none; \}/);
+    expect(styles).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.spin, \.sat-body[^{]*\{ animation: none; \}/);
   });
 });
