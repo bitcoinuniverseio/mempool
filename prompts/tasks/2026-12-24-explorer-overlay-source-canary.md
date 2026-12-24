@@ -461,3 +461,14 @@ Coordinator evidence `atom-qrOB`: the accept queue of ElectrumX on host 1 was fu
 - **Decision requested from the coordinator:** may Electrs switch before #301, once its own conditions are met, while pressure is above 10%? Nothing is switched until then. The limit for #301 stays.
 - **Electrs conditions (reported by the indexers session):** restart 2 min 14 s on the trial. 25 addresses match Fulcrum entry by entry at height 981430. Open: three very busy addresses, the histories of two more, and the rehearsed way back.
 - **Unasked index:** the address and portfolio views called an output empty or proven on the word of Ord alone when Atomicals was not set up. Fixed on backend-apis branch `fix/unasked-index-is-not-empty` (`7a5938a1b`), no PR yet. Mainnet has both set up, so it is not affected now.
+
+## Inner pages of a block, 12:20 UTC
+
+Finding from the design session at about 12:05: `/api/block/<hash>/txs/N` of block 981424 took 1.4 s for N=0, 22.5 s for N=10, and answered 502 after 31 s for N=20.
+
+- **Cause in the live code (`404371b31`):** the route reads the ten transactions one after the other, and the transaction behind every input on its own. On a slow node that takes longer than the 30 s the gateway waits. How many reads the N=20 page needed was not measured.
+- **Already on this branch:** the page comes from one read of the block with its spent outputs, kept five minutes for the next pages.
+- **Remaining gap, now closed:** when that read got no answer, the route asked the same node again, for each transaction. Now it does so only when the node answered but cannot give the block in one piece. A silent, busy or lost node is asked once.
+- **Time limit:** the visitor gets 503 "unavailable" after 25 s at most, before the gateway's 502. A running block read continues and serves the next attempt. No further transaction is read once the visitor has left.
+- **Tests:** 14 in `block-page-read.test.ts` and 4 at the real route (503, dropped, frozen, silent until restarted). The four route tests fail on the previous version with 2 requests instead of 1. 191 tests in the affected files pass. One existing file got a missing stand-in for `Common.isLiquid`; its checks are unchanged.
+- **Not measured:** how long one block read takes on the live node under today's disk load. To check after the release with block 981424, N=0, 10 and 20.

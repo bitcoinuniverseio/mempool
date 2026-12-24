@@ -4,7 +4,7 @@ jest.mock('../api/mempool-blocks', () => ({}));
 jest.mock('../api/mempool', () => ({ getMempool: () => ({}), getFirstSeenForTransactions: jest.fn(() => []) }));
 jest.mock('../api/rbf-cache', () => ({}));
 jest.mock('../api/bitcoin/bitcoin-api-factory', () => ({ __esModule: true, default: { $testMempoolAccept: jest.fn(), $getAddress: jest.fn(), $getAddressTransactions: jest.fn(), $getBlockHash: jest.fn(), $getTxIdsForBlock: jest.fn(), $getRawTransaction: jest.fn(), $getOutspends: jest.fn(), $getBlockHeader: jest.fn(), $getRawBlock: jest.fn(), $getScriptHash: jest.fn(), $getAddressTransactionSummary: jest.fn(), $getScriptHashTransactionSummary: jest.fn() }, bitcoinCoreApi: {} }));
-jest.mock('../api/common', () => ({ Common: { indexingEnabled: () => true, getTransactionsFromRequest: req => req.body } }));
+jest.mock('../api/common', () => ({ Common: { indexingEnabled: () => true, isLiquid: () => false, getTransactionsFromRequest: req => req.body } }));
 jest.mock('../api/backend-info', () => ({}));
 jest.mock('../api/transaction-utils', () => ({ $getTransactionExtended: jest.fn(), convertScriptSigAsm: () => '', translateScriptPubKeyType: () => 'unknown' }));
 jest.mock('../api/loading-indicators', () => ({ setProgress: jest.fn() }));

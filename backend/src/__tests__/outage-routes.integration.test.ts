@@ -32,7 +32,7 @@ const verbose = { txid, hash: txid, version: 2, size: 100, vsize: 100, weight: 4
 
 const core = (method: string, params: any[]): unknown => ({ getblockchaininfo: { chain: 'main', blocks: 20, headers: 20, bestblockhash: hash(20), initialblockdownload: false }, getblockcount: 20,
   getblockhash: hash(params[0] ?? 0), validateaddress: { isvalid: true, scriptPubKey: '51' }, getrawtransaction: params[1] ? verbose : '00',
-  getblock: { hash: hash(20), height: 20, time: 1000, tx: [txid] }, getblockheader: { hash: hash(20), height: 20, time: 1000, confirmations: 1 }, gettxout: { bestblock: hash(20), confirmations: 1, value: 0.000001, scriptPubKey: { hex: '51' } } } as Record<string, unknown>)[method] ?? null;
+  getblock: params[1] === 3 ? { hash: hash(20), height: 20, time: 1000, confirmations: 1, tx: [verbose] } : { hash: hash(20), height: 20, time: 1000, tx: [txid] }, getblockheader: { hash: hash(20), height: 20, time: 1000, confirmations: 1 }, gettxout: { bestblock: hash(20), confirmations: 1, value: 0.000001, scriptPubKey: { hex: '51' } } } as Record<string, unknown>)[method] ?? null;
 const electrum = (method: string, params: any[]): unknown => ({ 'blockchain.block.header': header(Number(params[0]) || 0), 'server.version': ['Fake', '1.4'], 'blockchain.scripthash.get_balance': { confirmed: 100, unconfirmed: 0 }, 'blockchain.headers.subscribe': { height: 20, hex: header(20) },
   'blockchain.scripthash.listunspent': [{ tx_hash: txid, tx_pos: 0, height: 20, value: 100 }], 'blockchain.scripthash.get_history': [{ tx_hash: txid, height: 20 }] } as Record<string, unknown>)[method] ?? null;
 
@@ -45,7 +45,9 @@ describe('routes a payment is decided on, while a source fails', () => {
     servers.push(server); server.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); socket.on('error', () => undefined); });
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve)); return (server.address() as net.AddressInfo).port;
   };
+  const requests = { core: 0, electrs: 0 };
   const failing = (name: 'core' | 'electrs', answer: http.RequestListener): http.Server => http.createServer((req, res) => {
+    requests[name]++;
     if (mode[name] === 'frozen' || mode[name] === 'silent until restarted') { held.push({ answer: () => answer(req, res), close: () => req.socket.destroy() }); return; }
     if (mode[name] === 'dropped') { req.socket.destroy(); return; }
     if (mode[name] === 'status 503') { res.writeHead(503, { 'content-type': 'application/json' }); res.end('{"error":"busy"}'); return; }
@@ -114,5 +116,15 @@ describe('routes a payment is decided on, while a source fails', () => {
     const questions = asked.filter(method => method === 'blockchain.scripthash.listunspent').length;
     // Usually one. A request that arrives after the question was sent shares the next.
     expect(questions).toBeGreaterThan(0); expect(questions).toBeLessThanOrEqual(3);
+  }, 60_000);
+
+  it.each(FAILURES)('a page of a block asks a node once, says 503 and works again afterwards, when the node is %s', async failure => {
+    await healthy(); const { bitcoinCoreApi } = require('../api/bitcoin/bitcoin-api-factory'), page = 'block/' + hash(20) + '/txs/0';
+    const forget = (): void => bitcoinCoreApi.verboseBlocks.clear();
+    forget(); mode.core = failure; requests.core = 0;
+    const answer = await ask(page);
+    expect({ status: answer.status, unknown: /unavailable/.test(answer.body), requests: requests.core }).toEqual({ status: 503, unknown: true, requests: 1 });
+    await healthy(); const again = await ask(page);
+    expect(again.status).toBe(200); expect(JSON.parse(again.body)).toMatchObject([{ txid, status: { confirmed: true, block_height: 20 } }]);
   }, 60_000);
 });

@@ -29,6 +29,7 @@ import poolsUpdater from '../../tasks/pools-updater';
 import chainTips from '../chain-tips';
 import { readUnsignedInteger, sourceNotFound } from './route-input';
 import { BlockHashReads } from './block-hash-reads';
+import { readBlockPage } from './block-page-read';
 import { ConfirmedReads, liveOrProven } from './confirmed-reads';
 import { OperatedIndex } from './operated-index';
 import { initUtxoReconstructionRoutes } from './utxo-reconstruction.routes';
@@ -76,20 +77,6 @@ function optionalRpcAmount(value: unknown, maximum: number): number | undefined 
   const atomic = scale < 0 ? coefficient / divisor : coefficient * 10n ** BigInt(scale);
   if (atomic > BigInt(maximum * 100000000)) throw new Error('Optional RPC amount exceeds its bound');
   return Number(atomic) / 100000000;
-}
-
-/** The page from one read of the block, or null where Core cannot give it and each transaction is read on its own. */
-async function readBlockTransactionPage(hash: string, start: number): Promise<TransactionExtended[] | null> {
-  try {
-    if (Common.isLiquid()) {
-      return null;
-    }
-    const page = await bitcoinCoreApi.$getBlockTransactionPage(hash, start, 10);
-    return page.map((transaction) => transactionUtils.extendTransaction(transaction));
-  } catch (e) {
-    logger.debug(`Block ${hash} could not be read in one request: ` + (e instanceof Error ? e.message : e));
-    return null;
-  }
 }
 
 class BitcoinRoutes {
@@ -770,28 +757,28 @@ class BitcoinRoutes {
     }
     const startingIndex = req.params.index === undefined ? 0 : readUnsignedInteger(req.params.index);
     if (startingIndex === null) { handleError(req, res, 400, 'Invalid transaction index'); return; }
+    const { hash } = req.params;
+    const request = addressRequestSignal(req, res);
     try {
-      const page = await readBlockTransactionPage(req.params.hash, startingIndex);
-      if (page) {
-        res.json(page);
-        return;
-      }
-      loadingIndicators.setProgress('blocktxs-' + req.params.hash, 0);
-
-      const txIds = await bitcoinApi.$getTxIdsForBlock(req.params.hash);
-      const transactions: TransactionExtended[] = [];
-
-      const endIndex = Math.min(startingIndex + 10, txIds.length);
-      for (let i = startingIndex; i < endIndex; i++) {
-          const transaction = await transactionUtils.$getTransactionExtended(txIds[i], true, true);
-          if (!transaction || transaction.txid !== txIds[i]) throw new Error('Incomplete block transaction source');
-          transactions.push(transaction);
-          loadingIndicators.setProgress('blocktxs-' + req.params.hash, (i - startingIndex + 1) / (endIndex - startingIndex) * 100);
-      }
-      res.json(transactions);
+      res.json(await readBlockPage<TransactionExtended>({
+        whole: Common.isLiquid() ? undefined : async () => (await bitcoinCoreApi.$getBlockTransactionPage(hash, startingIndex, 10))
+          .map(transaction => transactionUtils.extendTransaction(transaction)),
+        txids: async () => {
+          loadingIndicators.setProgress('blocktxs-' + hash, 0);
+          return (await bitcoinApi.$getTxIdsForBlock(hash)).slice(startingIndex, startingIndex + 10);
+        },
+        transaction: async txid => {
+          const transaction = await transactionUtils.$getTransactionExtended(txid, true, true);
+          if (!transaction || transaction.txid !== txid) { throw new Error('Incomplete block transaction source'); }
+          return transaction;
+        },
+        progress: (done, total) => loadingIndicators.setProgress('blocktxs-' + hash, done / total * 100),
+      }, request.signal));
     } catch (e) {
       loadingIndicators.setProgress('blocktxs-' + req.params.hash, 100);
       handleError(req, res, sourceNotFound(e) ? 404 : 503, sourceNotFound(e) ? 'Block transaction not found' : 'Complete block transactions are unavailable');
+    } finally {
+      request.release();
     }
   }
 
