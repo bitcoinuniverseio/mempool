@@ -22,6 +22,10 @@ describe('dashboard labels', () => {
     expect(template('universe/art/art-wall.component.scss')).toMatch(/\.new \{[^}]*color: var\(--u-brand-contrast\)/);
   });
 
+  it('gives the half white OP-20 mark its dark plate wherever it is shown', () => {
+    expect(readFileSync('src/styles/_universe-logo-tiles.scss', 'utf8')).toMatch(/protocols\/op20\.svg'\] \{[^}]*background-color: #1d1d27/);
+  });
+
   it('leaves the speed bar to the number written on it', () => {
     expect(template('components/footer/footer.component.html')).not.toContain('role="progressbar"');
   });

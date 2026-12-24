@@ -26,6 +26,11 @@ img[src$='/mining-pools/whitepool.svg'] {
   box-shadow: 0 0 0 2px #1d1d27;
 }
 
+// OP-20 is half white: without its plate the token tabs showed an orange ring.
+img[src$='/protocols/op20.svg'] {
+  background-color: #1d1d27;
+}
+
 img[src$='/mining-pools/minerium.svg'] {
   background-color: #ffffff !important;
   border-radius: 4px;
