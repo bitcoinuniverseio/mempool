@@ -622,7 +622,7 @@ jobs:
     # repositories. Use this repository's authorized browser-capable pool,
     # which already runs the frontend, mobile and cross-browser checks.
     runs-on: [self-hosted, Linux, X64, universe]
-    timeout-minutes: 60
+    timeout-minutes: 100
     strategy:
       # One shard failing says nothing about the others, and finding out that
       # two route groups are broken in one run beats finding out twice.

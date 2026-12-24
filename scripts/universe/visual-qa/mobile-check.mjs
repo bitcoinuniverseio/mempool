@@ -522,10 +522,22 @@ async function mobileProbe(floors) {
     await new Promise((done) => setTimeout(done, 220));
     if (document.body.scrollHeight === before) break;
   }
-  window.scrollTo(0, document.body.scrollHeight);
-  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-  const atBottom = { hidden: [], barTop: barIsFixed && barRect ? round(barRect.top) : null };
-  if (barIsFixed && barRect) {
+  // Then prove it is the bottom, in the same breath as measuring it. Content
+  // that arrives after the scroll leaves the window partway up a longer page,
+  // where any row can happen to cross the bar. Run 51465158556 failed on that:
+  // the placeholders were 1822px tall, the rows arrived two frames later, and a
+  // row 869px clear of the bar was reported 5.86px under it.
+  const scroller = document.scrollingElement || document.documentElement;
+  const fromEnd = () => scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+  let reachedEnd = false;
+  for (let attempt = 0; attempt < 25 && !reachedEnd; attempt++) {
+    if (attempt > 0) await new Promise((done) => setTimeout(done, 200));
+    window.scrollTo(0, document.body.scrollHeight);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    reachedEnd = fromEnd() <= 1;
+  }
+  const atBottom = { hidden: [], reachedEnd, barTop: barIsFixed && barRect ? round(barRect.top) : null };
+  if (reachedEnd && barIsFixed && barRect) {
     const candidates = document.querySelectorAll('main a[href], main button, main td, main p, main h2, main h3');
     for (const el of candidates) {
       const rect = el.getBoundingClientRect();
@@ -906,6 +918,12 @@ async function run() {
             // still fails, because it fails twice.
             page = await gotoWithOneRetry(page, BASE + route.path);
             await page.waitForTimeout(2_400);
+            // On a busy machine that can still be the loading placeholders, and
+            // measuring those says nothing about the page. This only ever waits
+            // longer: a page still loading afterwards is measured as it stands,
+            // and named, so it is not mistaken for one that was read in full.
+            await page.waitForFunction(() => !document.querySelector('main [aria-busy="true"]'), undefined, { timeout: 15_000 })
+              .catch(() => console.log(`[${ENGINE_NAME}] ${scope} was still loading when it was measured`));
 
             if (route.open) {
               const control = page.locator(route.open).first();
@@ -956,6 +974,9 @@ async function run() {
             }
 
             // --- fixed layers ---
+            if (!m.atBottom.reachedEnd) {
+              fail(scope, 'the page never held still long enough to reach its end, so its last content cannot be checked against the bar');
+            }
             for (const h of m.atBottom.hidden) {
               fail(scope, `at the bottom of the page, ${h}`);
             }
