@@ -13,19 +13,18 @@
   <button type="button" class="tx-view-option" [class.active]="view === 'full'" [attr.aria-pressed]="view === 'full'" (click)="setView('full')" i18n="universe.block.tx-view-full">Inputs and outputs</button>
 </div>
 
-<ng-container *ngIf="transactions$ | async as transactions; else loading">
-  <app-block-tx-summary *ngIf="view === 'summary'" [transactions]="transactions"></app-block-tx-summary>
-  <app-transactions-list *ngIf="view === 'full'" [transactions]="transactions" [rowLimit]="3" [paginated]="true" [blockTime]="timestamp"></app-transactions-list>
+<ng-container *ngIf="state$ | async as state">
+  <ng-container [ngSwitch]="state.status">
+    <ng-container *ngSwitchCase="'loading'" [ngTemplateOutlet]="loading"></ng-container>
+    <ng-container *ngSwitchCase="'data'">
+      <ng-container *ngIf="state.status === 'data'">
+        <app-block-tx-summary *ngIf="view === 'summary'" [transactions]="state.value"></app-block-tx-summary>
+        <app-transactions-list *ngIf="view === 'full'" [transactions]="state.value" [rowLimit]="3" [paginated]="true" [blockTime]="timestamp"></app-transactions-list>
+      </ng-container>
+    </ng-container>
+    <app-load-status *ngSwitchDefault [state]="state" minHeight="16rem" (retry)="retry()"></app-load-status>
+  </ng-container>
 </ng-container>
-
-<ng-template [ngIf]="transactionsError">
-  <br>
-  <app-http-error [error]="transactionsError">
-    <span i18n="error.general-loading-data">Error loading data.</span>
-  </app-http-error>
-  <br>
-  <br>
-</ng-template>
 
 <ng-template #loading>
   <div class="tx-summary-skeleton" *ngIf="view === 'summary'; else fullSkeleton" aria-busy="true">
