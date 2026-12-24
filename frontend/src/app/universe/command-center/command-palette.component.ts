@@ -97,8 +97,7 @@ export class CommandPaletteComponent {
   readonly remoteState = signal<'idle' | 'searching' | 'answered' | 'failed'>('idle');
   /** Bitcoin was asked, but does not look things up by name. */
   readonly bitcoinNotSearched = signal(false);
-  /** The last block the rune list was read to, when no rune had this name. */
-  readonly runesThrough = signal<string | null>(null);
+  readonly bitcoinMiss = signal<Miss | null>(null);
 
   private readonly remoteCandidates = signal<readonly CommandCandidate[]>([]);
   private readonly queryText$ = new Subject<string>();
@@ -160,15 +159,16 @@ export class CommandPaletteComponent {
       switchMap(text=>{
         const parsed=parseCommandQuery(text), revision=this.revision;
         this.bitcoinNotSearched.set(false);
-        this.runesThrough.set(null);
+        this.bitcoinMiss.set(null);
         if(!parsed.text || looksSecretLike(text) || looksSecretLike(parsed.text)){this.remoteState.set('idle');return of(null);}
         this.remoteState.set('searching');
         const chain=this.activeChain,all=this.allChains();
         return timer(250).pipe(switchMap(()=>this.universeApi.search$(parsed.text,chain,all)),catchError(()=>of(null)),map(response=>{
           if(revision!==this.revision) return null;
-          this.remoteState.set(response?'answered':'failed');
+          // A chain that did not answer is a failed search, never an empty one.
+          this.remoteState.set(response && !response.failures?.length ? 'answered' : 'failed');
           this.bitcoinNotSearched.set(!!response && skippedBitcoin(response));
-          this.runesThrough.set(response ? runesReadTo(response) : null);
+          this.bitcoinMiss.set(response ? bitcoinMiss(response) : null);
           return response;
         }));
       }),
@@ -484,21 +484,29 @@ export class CommandPaletteComponent {
  * that field only has an empty Bitcoin list.
  */
 function skippedBitcoin(response: UniverseSearchResponse): boolean {
+  if ((response.failures ?? []).some((failure) => failure.chain === 'bitcoin')) { return false; }
   const said = (response as { notSearched?: readonly { chain: string }[] }).notSearched;
   if (Array.isArray(said)) { return said.some((entry) => entry.chain === 'bitcoin'); }
-  if ((response.failures ?? []).some((failure) => failure.chain === 'bitcoin')) { return false; }
   return (response.groups ?? []).some((group) => group.chain === 'bitcoin' && !group.results.length);
 }
 
-/** Newer answers say up to which block runes were looked up without a match. */
-function runesReadTo(response: UniverseSearchResponse): string | null {
+/** What was looked up on Bitcoin without a match, and up to which block. */
+interface Miss { readonly what: 'rune' | 'inscription'; readonly height: string; }
+
+function bitcoinMiss(response: UniverseSearchResponse): Miss | null {
   const read = (response as {
     searchedThrough?: readonly { chain: string; protocol: string; found: boolean; heightAtomic: string }[];
   }).searchedThrough;
   if (!Array.isArray(read)) { return null; }
-  const runes = read.find((entry) => entry.chain === 'bitcoin' && entry.protocol === 'runes');
-  return runes && runes.found === false && /^\d{1,9}$/.test(String(runes.heightAtomic))
-    ? Number(runes.heightAtomic).toLocaleString('en-US') : null;
+  const bitcoin = read.filter((entry) => entry.chain === 'bitcoin');
+  if (bitcoin.some((entry) => entry.found)) { return null; }
+  // An inscription ID can only be an inscription, so it is named first.
+  const entry = bitcoin.find(({ protocol }) => protocol === 'ordinals') ?? bitcoin.find(({ protocol }) => protocol === 'runes');
+  if (!entry || entry.found !== false || !/^\d{1,9}$/.test(String(entry.heightAtomic))) { return null; }
+  return {
+    what: entry.protocol === 'ordinals' ? 'inscription' : 'rune',
+    height: Number(entry.heightAtomic).toLocaleString('en-US'),
+  };
 }
 
 function applyEnforcedFilters(

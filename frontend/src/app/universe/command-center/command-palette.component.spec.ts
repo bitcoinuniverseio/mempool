@@ -24,10 +24,13 @@ describe('command request and secret boundaries',()=>{
   ['another chain only',{groups:[{chain:'zcash',network:'mainnet',results:[]}],failures:[]},false],
  ])('knows whether Bitcoin was searched: %s',(_name,answer,skipped)=>{vi.useFakeTimers();const {c,search$,end}=setup();search$.mockReturnValue(of(answer as any));c.onValueChange('DOG');vi.advanceTimersByTime(250);expect(c.bitcoinNotSearched()).toBe(skipped);c.onValueChange('');expect(c.bitcoinNotSearched()).toBe(false);end();});
  it.each([
-  ['no such rune',[{chain:'bitcoin',protocol:'runes',found:false,heightAtomic:'981341'}],'981,341'],
+  ['no such rune',[{chain:'bitcoin',protocol:'runes',found:false,heightAtomic:'981341'}],{what:'rune',height:'981,341'}],
+  ['no such inscription',[{chain:'bitcoin',protocol:'ordinals',found:false,heightAtomic:'981341'}],{what:'inscription',height:'981,341'}],
   ['a rune was found',[{chain:'bitcoin',protocol:'runes',found:true,heightAtomic:'981341'}],null],
-  ['only inscriptions were read',[{chain:'bitcoin',protocol:'ordinals',found:false,heightAtomic:'981341'}],null],
+  ['another chain',[{chain:'zcash',protocol:'runes',found:false,heightAtomic:'981341'}],null],
   ['a height that is not a number',[{chain:'bitcoin',protocol:'runes',found:false,heightAtomic:'soon'}],null],
   ['an older answer without the field',undefined,null],
- ])('says up to which block runes were read: %s',(_name,searchedThrough,height)=>{vi.useFakeTimers();const {c,search$,end}=setup();search$.mockReturnValue(of({groups:[],failures:[],searchedThrough} as any));c.onValueChange('NOSUCH');vi.advanceTimersByTime(250);expect(c.runesThrough()).toBe(height);c.onValueChange('');expect(c.runesThrough()).toBeNull();end();});
+ ])('says up to which block Bitcoin was read: %s',(_name,searchedThrough,miss)=>{vi.useFakeTimers();const {c,search$,end}=setup();search$.mockReturnValue(of({groups:[],failures:[],searchedThrough} as any));c.onValueChange('NOSUCH');vi.advanceTimersByTime(250);expect(c.bitcoinMiss()).toEqual(miss);c.onValueChange('');expect(c.bitcoinMiss()).toBeNull();end();});
+ it.each(['unavailable','deadline'])('a Bitcoin index that did not answer (%s) is a failed search, not an unsearched one',(code)=>{vi.useFakeTimers();const {c,search$,end}=setup();search$.mockReturnValue(of({groups:[{chain:'bitcoin',network:'mainnet',results:[]}],failures:[{chain:'bitcoin',code}],notSearched:[{chain:'bitcoin',network:'mainnet',what:'asset-references',protocols:['runes','brc20']}],searchedThrough:[]} as any));c.onValueChange('some rune');vi.advanceTimersByTime(250);expect(c.remoteState()).toBe('failed');expect(c.bitcoinNotSearched()).toBe(false);end();});
+ it.each(['f'.repeat(64),'99999999','1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'])('never talks about token names for %s',(text)=>{vi.useFakeTimers();const {c,end}=setup();c.onValueChange(text);vi.advanceTimersByTime(250);expect(c.localResults().length).toBeGreaterThan(0);end();});
 });

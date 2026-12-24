@@ -68,7 +68,7 @@
     <p class="notice recorded" *ngIf="parsed().deferred.length" role="note" i18n="universe.command.filter-unused">Some filters do not work yet.</p>
     <p class="notice unknown" *ngIf="unknownNote() as note" role="status">{{ note }}</p>
     <p class="notice unknown" *ngIf="qrMessage() as note" role="status">{{ note }}</p>
-    <p class="notice" *ngIf="remoteFailures().length || (remoteState() === 'failed' && flatList().length)" role="status" i18n="universe.command.failures">Some results may be missing.</p>
+    <p class="notice" *ngIf="remoteState() === 'failed' && flatList().length" role="status" i18n="universe.command.failures">Some results may be missing.</p>
 
     <!-- Real things to look at, so nobody has to know what to type. -->
     <div class="try" *ngIf="mode() === 'results' && !value().trim()">
@@ -82,9 +82,9 @@
     </div>
 
     <!-- Bitcoin finds things by address, payment and block, not by name. -->
-    <p class="notice" *ngIf="mode() === 'results' && bitcoinNotSearched() && !runesThrough() && !foundOnBitcoin() && flatList().length && !localResults().length" role="status" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</p>
+    <p class="notice" *ngIf="mode() === 'results' && bitcoinNotSearched() && !bitcoinMiss() && !foundOnBitcoin() && flatList().length && !localResults().length" role="status" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</p>
 
-    <p class="notice" *ngIf="mode() === 'results' && flatList().length && !foundOnBitcoin() && runesThrough() as height" role="status"><ng-container i18n="universe.command.no-rune">No rune with this name up to block</ng-container> {{ height }}.</p>
+    <p class="notice" *ngIf="mode() === 'results' && flatList().length && !foundOnBitcoin() && bitcoinMiss() as miss" role="status"><ng-container *ngIf="miss.what === 'rune'" i18n="universe.command.no-rune">No rune with this name up to block</ng-container><ng-container *ngIf="miss.what === 'inscription'" i18n="universe.command.no-inscription">No inscription with this ID up to block</ng-container> {{ miss.height }}.</p>
 
     <div class="empty" *ngIf="mode() === 'results' && value().trim() && !flatList().length && !secretLike()" role="status" [ngSwitch]="remoteState()">
       <ng-container *ngSwitchCase="'failed'">
@@ -92,11 +92,11 @@
         <button type="button" class="tool" (click)="retry()" i18n="universe.command.retry">Retry</button>
       </ng-container>
       <ng-container *ngSwitchCase="'answered'">
-        <strong *ngIf="!bitcoinNotSearched()" i18n="universe.command.no-results">Nothing found</strong>
-        <strong *ngIf="bitcoinNotSearched() && !runesThrough()" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</strong>
-        <ng-container *ngIf="bitcoinNotSearched() && runesThrough() as height">
-          <strong><ng-container i18n="universe.command.no-rune">No rune with this name up to block</ng-container> {{ height }}.</strong>
-          <span i18n="universe.command.other-names">Other Bitcoin tokens can't be searched by name yet.</span>
+        <strong *ngIf="!bitcoinNotSearched() && !bitcoinMiss()" i18n="universe.command.no-results">Nothing found</strong>
+        <strong *ngIf="bitcoinNotSearched() && !bitcoinMiss()" i18n="universe.command.bitcoin-names">Bitcoin tokens can't be searched by name yet.</strong>
+        <ng-container *ngIf="bitcoinMiss() as miss">
+          <strong><ng-container *ngIf="miss.what === 'rune'" i18n="universe.command.no-rune">No rune with this name up to block</ng-container><ng-container *ngIf="miss.what === 'inscription'" i18n="universe.command.no-inscription">No inscription with this ID up to block</ng-container> {{ miss.height }}.</strong>
+          <span *ngIf="miss.what === 'rune' && bitcoinNotSearched()" i18n="universe.command.other-names">Other Bitcoin tokens can't be searched by name yet.</span>
         </ng-container>
         <span i18n="universe.command.no-results-hint">Try an address, a payment or a block.</span>
       </ng-container>
