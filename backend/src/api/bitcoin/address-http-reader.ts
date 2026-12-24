@@ -1,6 +1,5 @@
-import axios from 'axios';
-import http from 'http';
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
+import { NativeIndex, nativeIndex, nativeIndexSockets } from './address-summary-reads';
 import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
 import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, AddressReadTrace, addressReadFailure } from './address-read-diagnostic';
@@ -26,12 +25,13 @@ export function verifyAddressHttpSource(height: number, readHash: (height: numbe
 /** Explicit operated native HTTP reader. No fallback, timer, full-history read or UTXO path. */
 export class AddressHttpReader {
   private readonly origin: string;
-  private readonly connection = axios.create({
-    httpAgent: new http.Agent({ keepAlive: true, maxSockets: 1, maxTotalSockets: 1 }),
-    proxy: false, maxRedirects: 0, maxContentLength: 4 * 1024 * 1024,
-    responseType: 'text', transformResponse: [], timeout: 15000,
-    headers: { 'Cache-Control': 'no-store' },
-  });
+  private readonly connection: NativeIndex['connection'];
+  // Separate connections, so that a slow address holds up neither the source
+  // check nor the history of another one.
+  private readonly checkpointAgent = nativeIndexSockets(1);
+  private readonly historyAgent = nativeIndexSockets(2);
+  private readonly summaries: NativeIndex['summaries'];
+
   constructor(url: string, private readonly verify: CheckpointReader, private readonly budgetMs = 15000,
     private readonly diagnostic: AddressReadDiagnosticOptions = {}) {
     const parsed = new URL(url);
@@ -40,15 +40,21 @@ export class AddressHttpReader {
       throw new Error('ADDRESS_HTTP_URL requires an explicit operated loopback HTTP origin');
     }
     this.origin = parsed.origin;
+    ({ connection: this.connection, summaries: this.summaries } = nativeIndex(this.origin));
   }
 
   /** @asyncUnsafe Caller owns the bounded operation and handles rejection. */
   private async read(path: string, signal: AbortSignal): Promise<unknown> {
     if (signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
-    const response = await this.connection.get<string>(this.origin + path, { signal });
+    const response = await this.connection.get<string>(this.origin + path, { signal, httpAgent: path.startsWith('/address/') ? this.historyAgent : this.checkpointAgent });
     if (signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
     if (path.startsWith('/block-height/') && hash(response.data.trim())) {return response.data.trim();}
     return JSON.parse(response.data);
+  }
+
+  /** @asyncUnsafe */
+  private async readSummary(path: string, signal: AbortSignal, after?: number): Promise<unknown> {
+    return JSON.parse(await this.summaries.read(path, signal, after));
   }
 
   /** @asyncUnsafe */
@@ -102,7 +108,9 @@ export class AddressHttpReader {
       phase('balance-first');
       let observed = await balance(active);
       phase('http-summary-first');
-      const first = await this.read(path, active);
+      const first = await this.readSummary(path, active);
+      // The repeat must be asked for after this answer, never shared with it.
+      const answered = this.summaries.mark();
       if (addressSummaryProblems(first, address).length) {throw mismatch();}
       const value = first as IEsploraApi.Address;
       if (value.chain_stats.funded_txo_count < value.chain_stats.spent_txo_count
@@ -113,7 +121,7 @@ export class AddressHttpReader {
           || BigInt(value.mempool_stats.funded_txo_sum) - BigInt(value.mempool_stats.spent_txo_sum) !== BigInt(observed.unconfirmed)) {throw mismatch();}
         if (round === 0) {
           phase('http-summary-repeat');
-          if (JSON.stringify(await this.read(path, active)) !== JSON.stringify(first)) {throw mismatch();}
+          if (JSON.stringify(await this.readSummary(path, active, answered)) !== JSON.stringify(first)) {throw mismatch();}
           phase('balance-repeat');
           observed = await balance(active);
         }
