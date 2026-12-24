@@ -56,14 +56,21 @@ test('no other node answer counts as departed', async () => {
   expect(read.departed).toEqual([]);
 });
 
-test('a batch that fails is counted and the other batches are kept', async () => {
-  const { api } = fixture(async calls => {
+test('a batch that fails is read again in small groups, not one by one', async () => {
+  const { api, client } = fixture(async calls => {
     if (calls[0].params[0] === 't0') throw Object.assign(new Error('deadline'), { code: 'ETIMEDOUT' });
     return calls.map(good);
   });
   const read = await api.$getMempoolTransactionsBatched(ids(30));
-  expect(txids(read)).toEqual(['t25', 't26', 't27', 't28', 't29']);
+  expect(txids(read).sort()).toEqual(ids(30).slice(5).sort());
   expect(read).toMatchObject({ departed: [], failedBatches: 1 });
+  expect(client.rpc.call).toHaveBeenCalledTimes(2 + 5);
+});
+
+test('a node that answers no batch is not asked again for each transaction', async () => {
+  const { api, client } = fixture(async () => { throw Object.assign(new Error('deadline'), { code: 'ETIMEDOUT' }); });
+  await expect(api.$getMempoolTransactionsBatched(ids(500))).rejects.toMatchObject({ code: 'ETIMEDOUT' });
+  expect(client.rpc.call).toHaveBeenCalledTimes(20);
 });
 
 test('a slow batch does not hold back the batches after it', async () => {

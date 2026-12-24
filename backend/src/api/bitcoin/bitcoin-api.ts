@@ -193,14 +193,36 @@ class BitcoinApi implements AbstractBitcoinApi {
     // Each batch starts as soon as a socket frees up, so a slow one holds back only itself.
     // More than the pool has would spend their deadline waiting for a socket.
     const limiter = pLimit(Math.min(12, rpcPoolLimits(config.CORE_RPC).bulk));
-    for (const result of await Promise.allSettled(batches.map(batch => limiter(() => readBatch(batch))))) {
-      if (result.status === 'fulfilled') {
-        read.transactions.push(...result.value.transactions);
-        read.departed.push(...result.value.departed);
-      } else {
-        read.failedBatches++;
+    /** @asyncUnsafe */
+    const readAll = async (groups: string[][]): Promise<{ failed: string[][]; reason?: unknown }> => {
+      const failed: string[][] = [];
+      let reason: unknown;
+      for (const [index, result] of (await Promise.allSettled(groups.map(group => limiter(() => readBatch(group))))).entries()) {
+        if (result.status === 'fulfilled') {
+          read.transactions.push(...result.value.transactions);
+          read.departed.push(...result.value.departed);
+        } else {
+          failed.push(groups[index]);
+          reason = result.reason;
+        }
+      }
+      return { failed, reason };
+    };
+    const { failed, reason } = await readAll(batches);
+    read.failedBatches = failed.length;
+    // A node that answered none of them is overloaded or away. Asking again for each
+    // transaction would only add to that, so the poll fails and starts over later.
+    if (failed.length > 1 && failed.length === batches.length) {
+      throw reason;
+    }
+    // One stalled batch used to cost up to fifty more requests, one or two per transaction.
+    const smaller: string[][] = [];
+    for (const batch of failed) {
+      for (let i = 0; i < batch.length; i += 5) {
+        smaller.push(batch.slice(i, i + 5));
       }
     }
+    await readAll(smaller);
     return read;
   }
 
@@ -273,8 +295,8 @@ class BitcoinApi implements AbstractBitcoinApi {
    *
    * @asyncUnsafe
    */
-  async $getTxsForBlockWithoutPrevouts(hash: string): Promise<IEsploraApi.Transaction[]> {
-    const verboseBlock: IBitcoinApi.VerboseBlock = await this.bitcoindClient.getBlock(hash, 2);
+  async $getTxsForBlockWithoutPrevouts(hash: string, received?: IBitcoinApi.VerboseBlock): Promise<IEsploraApi.Transaction[]> {
+    const verboseBlock: IBitcoinApi.VerboseBlock = received ?? await this.bitcoindClient.getBlock(hash, 2);
     if (!verboseBlock || verboseBlock.hash !== hash || !Array.isArray(verboseBlock.tx) || verboseBlock.confirmations === -1) {
       throw new Error('Block ' + hash + ' is not an active-chain block with transactions');
     }
