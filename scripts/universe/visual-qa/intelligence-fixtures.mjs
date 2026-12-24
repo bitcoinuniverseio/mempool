@@ -137,10 +137,12 @@ export const intelligenceFixtures = {
     bip324_adoption_percent: 68.42,
     active_policy_divergences_count: null,
     source: { observed_at_utc: '2026-09-04T00:00:00.000Z', age_ms: 1200 },
-    collection: { status: 'collecting', retained_transactions: 4810, dropped_events: 0, clock_regressions: 0 },
+    collection: { status: 'observing', retained_transactions: 4810, dropped_events: 0, clock_regressions: 0 },
     transport: { network: 'mainnet', total_peers: 42, bip324_peers: 26, legacy_peers: 12, known_transport_peers: 38, unknown_transport_peers: 4, bip324_percent: 68.42 },
     sensors: [{ id: 'owned-node', network: 'mainnet', name: 'Owned Bitcoin Core node', region: null, client_version: '/Satoshi:28.0.0/', full_rbf: true, min_relay_feerate: 1 }],
-    recent_propagation_sample: [],
+    recent_propagation_sample: [[TXID_A, 'present', '2026-09-04T00:00:00.000Z'], [TXID_B, 'left_mempool', '2026-09-03T23:59:58.000Z']].map(([txid, presence, observed_at_utc]) => ({
+      txid, network: 'mainnet', first_observed_utc: observed_at_utc, events: [{ network: 'mainnet', source_sequence: 1, observed_at_utc, payload: { txid, presence, complete_poll: true, previous_complete_poll_utc: null } }],
+    })),
   },
   // The relay page opens a server-sent event stream; the fixture answers
   // with the connected frame the backend writes first.

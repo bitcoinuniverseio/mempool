@@ -3308,9 +3308,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/relay-observatory.component.ts",
-      "sha256": "00a2e5389535c5e11884314c80003887127b9a0600c010a66a1dd3823a14f43b",
+      "sha256": "807b9da4501ae47366c1f31c142c604e5f402039bab0be8cae80218fc3a2df8b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7978
+      "bytes": 23627
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
@@ -8085,7 +8085,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/relay-observatory.component.ts",
-          "sha256": "00a2e5389535c5e11884314c80003887127b9a0600c010a66a1dd3823a14f43b",
+          "sha256": "807b9da4501ae47366c1f31c142c604e5f402039bab0be8cae80218fc3a2df8b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -55416,7 +55416,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/relay-observatory.component.ts",
-          "sha256": "00a2e5389535c5e11884314c80003887127b9a0600c010a66a1dd3823a14f43b",
+          "sha256": "807b9da4501ae47366c1f31c142c604e5f402039bab0be8cae80218fc3a2df8b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55553,7 +55553,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/relay-observatory.component.ts",
-          "sha256": "00a2e5389535c5e11884314c80003887127b9a0600c010a66a1dd3823a14f43b",
+          "sha256": "807b9da4501ae47366c1f31c142c604e5f402039bab0be8cae80218fc3a2df8b",
           "sha256Encoding": "utf8-lf"
         }
       ],
