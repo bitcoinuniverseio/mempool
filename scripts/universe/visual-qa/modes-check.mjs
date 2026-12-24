@@ -125,7 +125,12 @@ async function sweep(label, contextOptions) {
     // a loaded machine two pages were read a second too early and looked empty.
     // A page that is still empty after this wait fails below, as before.
     await page.waitForSelector('app-root', { timeout: 20000 }).catch(() => {});
-    await page.waitForFunction((least) => (document.body.innerText || '').trim().length >= least, ENOUGH_TEXT, { timeout: 30000 }).catch(() => {});
+    // Asked from out here: waitForFunction polls with eval, which the site's own
+    // content policy refuses, so it never waited at all.
+    const patience = Date.now() + 30000;
+    while (Date.now() < patience && await page.evaluate(() => (document.body.innerText || '').trim().length).catch(() => 0) < ENOUGH_TEXT) {
+      await page.waitForTimeout(250);
+    }
     await page.waitForTimeout(1500);
 
     const report = await readStable(page, () => {
