@@ -452,3 +452,12 @@ Coordinator evidence `atom-qrOB`: the accept queue of ElectrumX on host 1 was fu
 - **Open:** comparison at one equal block hash, once NFTs and Realms are ready.
 - **Update from the indexers session, 11:46 UTC (reported, not checked here):** the ARC-20 index is by its code the most likely sender of the `get_ft_info` calls, not backend-apis. Its next attempt stays at 12:23:46. 139 tokens are read and wait for confirmation at the newest block, 569 are still to be read; all 708 must be confirmed within one block interval. `get_holders` gave no answer within 20 s; index-atomicals #107 is in CI and needs one more ElectrumX restart of 6 to 7 minutes. NFTs and Realms at 974812.
 - **Electrs candidate (reported):** 2 min 14 s from start to first answer with electrs #7, before 6 min 7 s. Busy addresses are not compared yet, so the cutover conditions are not met.
+
+## Second ElectrumX restart and the disk gate, 12:12 UTC
+
+- **Live overlay `e5c1e6926` during the restart:** counted every 20 s from 11:59:09. Connections to port 13015 rose from 12 to 57 at 12:00:50 and were back to 0 at 12:02:11. None was half-closed. It has no limit per source; #301 sets 16 for output checks, #312 sets 4 for pages.
+- **Atomicals sources:** both answered the overlay again at 12:06:20 and say "not ready". NFTs and Realms at 976988 of 981430 (reported by the indexers session).
+- **Disk reads on universe-indexers-2, 25 s sample at about 12:07:** the live Electrs read 2.1 of 3.3 MB/s, the trial on 3103 almost nothing. Full IO pressure avg300 was 57.9% there and 62.5% on universe-indexers-1, where Electrs is not the cause.
+- **Decision requested from the coordinator:** may Electrs switch before #301, once its own conditions are met, while pressure is above 10%? Nothing is switched until then. The limit for #301 stays.
+- **Electrs conditions (reported by the indexers session):** restart 2 min 14 s on the trial. 25 addresses match Fulcrum entry by entry at height 981430. Open: three very busy addresses, the histories of two more, and the rehearsed way back.
+- **Unasked index:** the address and portfolio views called an output empty or proven on the word of Ord alone when Atomicals was not set up. Fixed on backend-apis branch `fix/unasked-index-is-not-empty` (`7a5938a1b`), no PR yet. Mainnet has both set up, so it is not affected now.
