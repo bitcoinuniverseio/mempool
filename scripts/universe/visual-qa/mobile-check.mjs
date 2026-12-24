@@ -522,10 +522,22 @@ async function mobileProbe(floors) {
     await new Promise((done) => setTimeout(done, 220));
     if (document.body.scrollHeight === before) break;
   }
-  window.scrollTo(0, document.body.scrollHeight);
-  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-  const atBottom = { hidden: [], barTop: barIsFixed && barRect ? round(barRect.top) : null };
-  if (barIsFixed && barRect) {
+  // Then prove it is the bottom, in the same breath as measuring it. Content
+  // that arrives after the scroll leaves the window partway up a longer page,
+  // where any row can happen to cross the bar. Run 51465158556 failed on that:
+  // the placeholders were 1822px tall, the rows arrived two frames later, and a
+  // row 869px clear of the bar was reported 5.86px under it.
+  const scroller = document.scrollingElement || document.documentElement;
+  const fromEnd = () => scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+  let reachedEnd = false;
+  for (let attempt = 0; attempt < 25 && !reachedEnd; attempt++) {
+    if (attempt > 0) await new Promise((done) => setTimeout(done, 200));
+    window.scrollTo(0, document.body.scrollHeight);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    reachedEnd = fromEnd() <= 1;
+  }
+  const atBottom = { hidden: [], reachedEnd, barTop: barIsFixed && barRect ? round(barRect.top) : null };
+  if (reachedEnd && barIsFixed && barRect) {
     const candidates = document.querySelectorAll('main a[href], main button, main td, main p, main h2, main h3');
     for (const el of candidates) {
       const rect = el.getBoundingClientRect();
@@ -830,7 +842,8 @@ async function run() {
       let context;
       let page;
       console.log(`[${ENGINE_NAME}] Starting viewport ${viewport.id}`);
-      try {
+      const openBrowser = async () => {
+        page = undefined;
         browser = await BROWSER.launch(mobileBrowserLaunchOptions(BROWSER, ENGINE_NAME, args.executable));
         context = await browser.newContext({
           viewport: { width: viewport.width, height: viewport.height },
@@ -868,8 +881,14 @@ async function run() {
             else document.addEventListener('DOMContentLoaded', attach, { once: true });
           }, [top, bottom, left, right]);
         }
+      };
+      try {
+        await openBrowser();
 
-        for (const route of routes) {
+        // A case the browser itself lost goes back in once, right after itself.
+        const queue = routes.map((route) => ({ route, attempt: 1 }));
+        for (const entry of queue) {
+          const { route, attempt } = entry;
           // The second tier. A route outside the full sweep is measured at the
           // three narrow windows only; asking for a viewport explicitly overrides
           // the tiering, because a run with --viewports is someone chasing one
@@ -882,6 +901,13 @@ async function run() {
           measurement.status = 'incomplete';
           measurement.phase = page ? 'session-reset' : 'page-creation';
           console.log(`[${ENGINE_NAME}] Measuring ${scope}`);
+          const before = [findings.length, passes.length, grazes.length, report.length];
+          // A document asked for after this page's own navigation finished means
+          // the page threw itself away under whoever was reading it.
+          const reloads = [];
+          const watchReloads = (request) => {
+            if (request.isNavigationRequest() && request.frame() === page.mainFrame()) reloads.push(request.url());
+          };
           try {
             if (page && !page.isClosed()) {
               // A fresh tab had empty session storage, while local storage and
@@ -905,7 +931,14 @@ async function run() {
             // WebKit shards have had the machine. A page that genuinely never loads
             // still fails, because it fails twice.
             page = await gotoWithOneRetry(page, BASE + route.path);
+            page.on('request', watchReloads);
             await page.waitForTimeout(2_400);
+            // On a busy machine that can still be the loading placeholders, and
+            // measuring those says nothing about the page. This only ever waits
+            // longer: a page still loading afterwards is measured as it stands,
+            // and named, so it is not mistaken for one that was read in full.
+            await page.waitForFunction(() => !document.querySelector('main [aria-busy="true"]'), undefined, { timeout: 15_000 })
+              .catch(() => console.log(`[${ENGINE_NAME}] ${scope} was still loading when it was measured`));
 
             if (route.open) {
               const control = page.locator(route.open).first();
@@ -956,6 +989,9 @@ async function run() {
             }
 
             // --- fixed layers ---
+            if (!m.atBottom.reachedEnd) {
+              fail(scope, 'the page never held still long enough to reach its end, so its last content cannot be checked against the bar');
+            }
             for (const h of m.atBottom.hidden) {
               fail(scope, `at the bottom of the page, ${h}`);
             }
@@ -1031,16 +1067,38 @@ async function run() {
                 pass(scope, 'a rotation and a rotation back keep the route and the reading position');
               }
             }
+            if (reloads.length) {
+              fail(scope, `the page loaded itself again while it was being read (${reloads[0]})`);
+            }
             measurement.status = 'measured';
             measurement.phase = 'complete';
+            delete measurement.error;
           } catch (error) {
             measurement.error = String(error).slice(0, 500);
+            // Losing the browser says nothing about the page, and one lost
+            // browser used to take every later window size with it. Measure the
+            // case again, once, in a new browser. A page that breaks the browser
+            // still fails, because it does it twice, and a page that reloaded
+            // itself is never given the second reading.
+            if (attempt === 1 && !reloads.length
+              && /Target page, context or browser has been closed|Execution context was destroyed/.test(String(error))) {
+              console.log(`[${ENGINE_NAME}] The browser was lost during ${measurement.phase} of ${scope}; measuring it again in a new one`);
+              [findings, passes, grazes, report].forEach((list, index) => { list.length = before[index]; });
+              queue.splice(queue.indexOf(entry) + 1, 0, { route, attempt: 2 });
+              await browser.close().catch(() => undefined);
+              await openBrowser();
+              continue;
+            }
+            if (reloads.length) {
+              fail(scope, `the page loaded itself again while it was being read (${reloads[0]})`);
+            }
             fail(scope, `could not be measured: ${String(error).slice(0, 200)}`);
             if (!browser.isConnected() || /ERR_CONNECTION_REFUSED|ECONNREFUSED|Target page, context or browser has been closed/.test(String(error))) {
               console.error(`\nMeasurement stopped at ${scope}. The report preserves prior results and identifies all unfinished cases.`);
               throw error;
             }
           } finally {
+            page?.off('request', watchReloads);
             writeReport();
             if (!REUSE_PAGE && page) {
               await page.close();
@@ -1093,6 +1151,15 @@ async function run() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
+  // A sample answer still on its way when the browser dies has nobody to
+  // receive it, and left alone that ends the process with no report. The case
+  // being measured fails on the same loss and is dealt with there. Anything
+  // else nobody caught still stops the run.
+  process.on('unhandledRejection', (reason) => {
+    if (/Target page, context or browser has been closed/.test(String(reason))) return;
+    console.error(reason);
+    process.exit(1);
+  });
   run().catch((e) => { console.error(e); process.exit(1); });
 }
 
