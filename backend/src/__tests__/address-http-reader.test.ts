@@ -124,6 +124,47 @@ it('uses one connection for each kind of read, however many run', async () => {
   const r = reader(); await Promise.all([r.summary(address, balance), r.summary(address, balance), r.history(address, '')]);
   expect(maximum).toBeLessThanOrEqual(3);
 });
+describe('history pages', () => {
+  const asked = (): number => paths.filter(p => p.includes('/txs')).length;
+  const slow = (ms: number): { finished: () => number; peak: () => number } => {
+    let finished = 0, open = 0, peak = 0; const [answer] = server.listeners('request') as http.RequestListener[];
+    server.removeAllListeners('request');
+    // Like the index: the page is finished even when its client has gone.
+    server.on('request', (req: http.IncomingMessage, res: http.ServerResponse) => {
+      if (!req.url!.includes('/txs')) { answer(req, res); return; }
+      peak = Math.max(peak, ++open);
+      setTimeout(() => { finished++; open--; answer(req, res); }, ms);
+    });
+    return { finished: () => finished, peak: () => peak };
+  };
+  it('asks the index two or three times for five readers of one page, not ten times', async () => {
+    slow(30); const r = reader();
+    const pages = await Promise.all(Array.from({ length: 5 }, () => r.history(address, '')));
+    expect(pages.every(page => page.length === 10)).toBe(true);
+    // A reader who arrives during the repeat starts with that one and needs one more.
+    expect(asked()).toBeGreaterThanOrEqual(2); expect(asked()).toBeLessThanOrEqual(3);
+  });
+  it('keeps the read of a reader who gave up for the next one', async () => {
+    slow(200); const r = reader(), gone = new AbortController();
+    const first = r.history(address, '', gone.signal).catch(error => error);
+    await new Promise(resolve => setTimeout(resolve, 100)); gone.abort();
+    expect((await first).code).toBe('ETIMEDOUT');
+    expect(await r.history(address, '')).toHaveLength(10);
+    // The abandoned read, and the repeat asked for after its answer.
+    expect(asked()).toBe(2);
+  });
+  it('never has two reads of one page open, so a repeat always follows its first answer', async () => {
+    const { finished, peak } = slow(30), r = reader();
+    await r.history(address, ''); expect(finished()).toBe(2);
+    await Promise.all([r.history(address, ''), r.history(address, '')]);
+    expect(finished()).toBeGreaterThanOrEqual(4); expect(peak()).toBe(1);
+  });
+  it('does not share pages of different cursors or addresses', async () => {
+    slow(10); const r = reader();
+    await Promise.all([r.history(address, ''), r.history(address, hash(10)), r.history('tb1pother', '')]);
+    expect(asked()).toBe(6);
+  });
+});
 it.each(['https://127.0.0.1:3022', 'http://example.com', 'http://user:pass@127.0.0.1:3022', 'http://127.0.0.1:3022/path', 'http://127.0.0.1:3022?fallback=1', ''])('rejects unqualified origin %s', url => {
   expect(() => new AddressHttpReader(url, jest.fn())).toThrow();
 });

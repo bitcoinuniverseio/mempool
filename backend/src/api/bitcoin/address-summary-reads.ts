@@ -3,6 +3,8 @@ import http from 'http';
 
 /** Summaries of different addresses the index works on at the same time. */
 export const SUMMARY_READS_AT_ONCE = 4;
+/** History pages the index works on at the same time. */
+export const HISTORY_READS_AT_ONCE = 2;
 /** An abandoned summary may still run this long, so that the next reader gets it. */
 export const SUMMARY_READ_MAX_MS = 120_000;
 

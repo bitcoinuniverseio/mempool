@@ -1,5 +1,5 @@
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
-import { NativeIndex, nativeIndex, nativeIndexSockets } from './address-summary-reads';
+import { AddressSummaryReads, HISTORY_READS_AT_ONCE, NativeIndex, SUMMARY_READ_MAX_MS, nativeIndex, nativeIndexSockets } from './address-summary-reads';
 import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
 import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, AddressReadTrace, addressReadFailure } from './address-read-diagnostic';
@@ -29,8 +29,13 @@ export class AddressHttpReader {
   // Separate connections, so that a slow address holds up neither the source
   // check nor the history of another one.
   private readonly checkpointAgent = nativeIndexSockets(1);
-  private readonly historyAgent = nativeIndexSockets(2);
+  private readonly historyAgent = nativeIndexSockets(HISTORY_READS_AT_ONCE);
   private readonly summaries: NativeIndex['summaries'];
+  // The index finishes a history page after its reader has gone, as it does a
+  // summary, so pages are shared too, with places of their own.
+  private readonly histories = new AddressSummaryReads(/** @asyncUnsafe */ async (path, signal) =>
+    (await this.connection.get<string>(this.origin + path, { signal, httpAgent: this.historyAgent, timeout: SUMMARY_READ_MAX_MS })).data,
+  HISTORY_READS_AT_ONCE);
 
   constructor(url: string, private readonly verify: CheckpointReader, private readonly budgetMs = 15000,
     private readonly diagnostic: AddressReadDiagnosticOptions = {}) {
@@ -46,7 +51,7 @@ export class AddressHttpReader {
   /** @asyncUnsafe Caller owns the bounded operation and handles rejection. */
   private async read(path: string, signal: AbortSignal): Promise<unknown> {
     if (signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
-    const response = await this.connection.get<string>(this.origin + path, { signal, httpAgent: path.startsWith('/address/') ? this.historyAgent : this.checkpointAgent });
+    const response = await this.connection.get<string>(this.origin + path, { signal, httpAgent: this.checkpointAgent });
     if (signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
     if (path.startsWith('/block-height/') && hash(response.data.trim())) {return response.data.trim();}
     return JSON.parse(response.data);
@@ -135,7 +140,9 @@ export class AddressHttpReader {
     const path = '/address/' + encodeURIComponent(address) + '/txs?max_txs=10' + (cursor ? '&after_txid=' + cursor : '');
     return this.run(/** @asyncUnsafe */ async (active, checkpoint) => {
       if (validate) {await validate(active);}
-      const first = await this.read(path, active);
+      const first = JSON.parse(await this.histories.read(path, active)) as unknown;
+      // The repeat must be asked for after this answer, never shared with it.
+      const answered = this.histories.mark();
       if (addressHistoryProblems(first, 10).length) {throw mismatch();}
       const rows = first as IEsploraApi.Transaction[];
       if (new Set(rows.map(row => row.txid)).size !== rows.length || rows.some(row => row.txid === cursor
@@ -147,7 +154,7 @@ export class AddressHttpReader {
         const previous = rows[index - 1].status, current = rows[index].status;
         if (previous.confirmed && (!current.confirmed || (current.block_height ?? Infinity) > (previous.block_height ?? -Infinity))) {throw mismatch();}
       }
-      if (JSON.stringify(await this.read(path, active)) !== JSON.stringify(first)) {throw mismatch();}
+      if (JSON.stringify(JSON.parse(await this.histories.read(path, active, answered))) !== JSON.stringify(first)) {throw mismatch();}
       return rows;
     }, signal);
   }
