@@ -34,7 +34,7 @@ test('a node that stops answering still gives a page with what it said, before t
   expect(OVERVIEW_DEADLINE_MS).toBeLessThan(15_000);
   expect(overview.chain).toMatchObject({ state: 'ready', data: { blocks: 981404 } });
   for (const missing of [overview.indexes, overview.mempool, overview.network, overview.peers]) {
-    expect(missing).toEqual({ state: 'unavailable', data: null, reason: 'The node is busy and has not answered this yet.' });
+    expect(missing).toEqual({ state: 'unavailable', data: null, reason: 'No answer from the node yet.' });
   }
 });
 

@@ -278,7 +278,8 @@ export async function $peersSection(): Promise<Section<PeersSection>> {
 
 /** The public gateway gives up on a request after about 30 seconds, so the page answers well before. */
 export const OVERVIEW_DEADLINE_MS = 8_000;
-const NO_ANSWER_YET = 'The node is busy and has not answered this yet.';
+/** Does not say that the node is busy: the call may still wait for a free connection here. */
+const NO_ANSWER_YET = 'No answer from the node yet.';
 
 /** What the node has answered so far. */
 type OverviewSections = { -readonly [K in keyof Omit<NodeOverview, 'observedAt'>]?: NodeOverview[K] };

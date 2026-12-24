@@ -400,3 +400,15 @@ New test `backend/src/__tests__/outage-routes.integration.test.ts`: real HTTP ro
 - **Changed:** the two routes for all spends of a transaction now answer 503 when the source fails and 404 only when the source says that a transaction does not exist. Before, both were 500.
 - **Not covered:** a source that answers with wrong or old data (other tests), and Electrs losing a request while it keeps the connection open. The reader then waits for that address for up to six hours, on purpose, so that long work is not started twice. A restart or a closed connection ends it.
 - **Live revisions read at 10:01 UTC:** backend `404371b31151821e28b7fa173f040a8eec37366c`, overlay `e5c1e6926c3e64a21df729359723e254ebe36d86`, gateway `8c98666d4`.
+
+## Node page without an answer, traced from existing samples, 10:30 UTC
+
+- **Samples:** 6 failures on 24 December, at 07:30:19, 08:21:56, 09:03:14, 09:20:54, 09:47:42 and 09:58:57. Each time the watch got no answer within 20 s. In the same samples the block hash and the tip answered 200.
+- **Ruled out:** a relay that refuses, hangs up or is gone. On the live code the page then answers 200 within milliseconds and marks its sections as unavailable (run in isolation).
+- **So the request waited.** Either in the backend, where the page makes five calls one after the other over the 8 connections it shares with all bulk work, or for a slow relay or Core. At 09:58:57 a mempool poll ran alongside that needed 26 s to read 3 transactions. At 09:47:42 the next such poll began about when the request ended. At 09:20:54 new blocks were being processed and fees answered 503.
+- **Not separable afterwards:** neither the backend nor the relay on host 1 has a log entry for these requests. No single cause is established.
+- **On this branch:** the page answers after 8 s with what is known, visitors share one read, and `[runtime]` logs queue and answer times apart per method. Not live yet.
+- **New test `node-overview-causes.test.ts`** over real connections: with all connections taken the node is never asked and the time counts as queue; with a silent node it is asked once and the time counts as answer; refusal, hang-up and a dead relay are reported at once, without an internal address. Every case recovers. The text no longer claims that the node is busy, because the call may still wait here.
+- **After the release:** compare the two times in `[runtime]` whenever the page is incomplete. Until then the latency gate stays open.
+
+**Coordinator decision:** Explorer stays on 3001 and the proxy stays as it is. No Electrs cutover until a restart takes less than five minutes, both programs agree at equal block hashes including busy addresses, rollback is proven and all original gates hold. The indexers session owns the candidate.
