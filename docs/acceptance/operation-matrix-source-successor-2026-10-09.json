@@ -3086,21 +3086,21 @@
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-      "sha256": "185b5b61a45977f8774ce35d37b9e80289b69359356da0b031769a1ad8457170",
+      "sha256": "b3a9d14d16365fc1fcd0db18ed83e77336c84225ce5eca592e2b3a81f2e8c9f1",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6518
+      "bytes": 6536
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-proposal-detail.component.ts",
-      "sha256": "f594ef0e38c71b4ea3fddbda31a98a5303d82d002c9dd169bd0f037e10f8d39e",
+      "sha256": "5f5841005cbf2ffc815fb9d724ea79dc35e86f01859eff32db605bf8d8013a9a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5563
+      "bytes": 5581
     },
     {
       "path": "frontend/src/app/universe/consensus/consensus-proposals.component.ts",
-      "sha256": "62c306c2bcc4b166d396fb13af667cfb182f9ba3815c38abbe1bd9dbe3b520aa",
+      "sha256": "c9017b9d5be4781cfb3b18aaeaa2e2d3bf2d31f60d2c5a3f26a6de107fd2edc4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6240
+      "bytes": 6258
     },
     {
       "path": "frontend/src/app/universe/consensus/vaults-designer.component.ts",
@@ -3572,9 +3572,9 @@
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-labels.component.ts",
-      "sha256": "73703b7869aeba35ece203d448d2b26cc8305c1c722fc840a48f62624577001b",
+      "sha256": "a0a1930c3156c8ef8acc81d8ccbe03de7f0fd45bbec5bf30d84485379c6915d7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3743
+      "bytes": 3694
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-musig2.component.ts",
@@ -4118,9 +4118,9 @@
     },
     {
       "path": "frontend/src/app/universe/script-studio/script-studio.component.ts",
-      "sha256": "32722a335c414c5dd29eadd40760be8d24a0b212d89db339215dd31ca3471153",
+      "sha256": "e90249cf00a0940ce3ed39d916d5d22823db61aac0750668201e7e1cd9ab9bed",
       "sha256Encoding": "utf8-lf",
-      "bytes": 623
+      "bytes": 1612
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-address.component.ts",
@@ -7438,7 +7438,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/script-studio/script-studio.component.ts",
-          "sha256": "32722a335c414c5dd29eadd40760be8d24a0b212d89db339215dd31ca3471153",
+          "sha256": "e90249cf00a0940ce3ed39d916d5d22823db61aac0750668201e7e1cd9ab9bed",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10861,7 +10861,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-proposals.component.ts",
-          "sha256": "62c306c2bcc4b166d396fb13af667cfb182f9ba3815c38abbe1bd9dbe3b520aa",
+          "sha256": "c9017b9d5be4781cfb3b18aaeaa2e2d3bf2d31f60d2c5a3f26a6de107fd2edc4",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10924,7 +10924,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-compare.component.ts",
-          "sha256": "185b5b61a45977f8774ce35d37b9e80289b69359356da0b031769a1ad8457170",
+          "sha256": "b3a9d14d16365fc1fcd0db18ed83e77336c84225ce5eca592e2b3a81f2e8c9f1",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14333,7 +14333,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-labels.component.ts",
-          "sha256": "73703b7869aeba35ece203d448d2b26cc8305c1c722fc840a48f62624577001b",
+          "sha256": "a0a1930c3156c8ef8acc81d8ccbe03de7f0fd45bbec5bf30d84485379c6915d7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19343,7 +19343,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/consensus/consensus-proposal-detail.component.ts",
-          "sha256": "f594ef0e38c71b4ea3fddbda31a98a5303d82d002c9dd169bd0f037e10f8d39e",
+          "sha256": "5f5841005cbf2ffc815fb9d724ea79dc35e86f01859eff32db605bf8d8013a9a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -52757,7 +52757,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/script-studio/script-studio.component.ts",
-          "sha256": "32722a335c414c5dd29eadd40760be8d24a0b212d89db339215dd31ca3471153",
+          "sha256": "e90249cf00a0940ce3ed39d916d5d22823db61aac0750668201e7e1cd9ab9bed",
           "sha256Encoding": "utf8-lf"
         }
       ],

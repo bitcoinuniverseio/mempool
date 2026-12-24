@@ -51,7 +51,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <ul class="list-group list-group-flush bg-transparent">
                 <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
                   <span class="text-muted">Type</span>
-                  <span class="badge bg-secondary">{{ proposal.covenant_type | titlecase }}</span>
+                  <span class="badge bg-secondary">{{ proposal.covenant_type.replace('_', '-') | titlecase }}</span>
                 </li>
                 <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
                   <span class="text-muted">Status</span>

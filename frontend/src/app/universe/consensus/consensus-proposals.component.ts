@@ -81,7 +81,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   >BIP {{ p.bip_number }}</span
                 >
                 <span class="badge bg-secondary">{{
-                  p.covenant_type | titlecase
+                  p.covenant_type.replace('_', '-') | titlecase
                 }}</span>
                 <h2 class="h5 mt-2 mb-1">{{ p.title }}</h2>
                 <div class="small text-muted">Author: {{ p.author }}</div>

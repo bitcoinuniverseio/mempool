@@ -98,7 +98,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                 </td>
                 <td>
                   <span class="badge bg-info">{{
-                    p.covenant_type | titlecase
+                    p.covenant_type.replace('_', '-') | titlecase
                   }}</span>
                 </td>
                 <td>
