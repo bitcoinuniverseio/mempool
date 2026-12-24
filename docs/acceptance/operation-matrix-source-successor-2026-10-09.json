@@ -2930,9 +2930,9 @@
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-      "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+      "sha256": "1432b357953e1de746f0f182c3c64eb8a923dec147e9754a8632668c0a244900",
       "sha256Encoding": "utf8-lf",
-      "bytes": 16509
+      "bytes": 16633
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-mining.component.ts",
@@ -3278,9 +3278,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/knowledge-registry.component.ts",
-      "sha256": "40dfcb48ed40541fef2f01073bb1a224982f06ce8e8d0203924d616e970b6230",
+      "sha256": "7bb86265a765b88a8f9b5e52a45e83627661b61db5e7d1d2478484b623ea02a5",
       "sha256Encoding": "utf8-lf",
-      "bytes": 14132
+      "bytes": 17051
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/mining-templates.component.ts",
@@ -8533,7 +8533,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/knowledge-registry.component.ts",
-          "sha256": "40dfcb48ed40541fef2f01073bb1a224982f06ce8e8d0203924d616e970b6230",
+          "sha256": "7bb86265a765b88a8f9b5e52a45e83627661b61db5e7d1d2478484b623ea02a5",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22926,7 +22926,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
-          "sha256": "49c380ec472fea391e4f802a5602a5a5fa183d11c8186082eabd4d6bc552da97",
+          "sha256": "1432b357953e1de746f0f182c3c64eb8a923dec147e9754a8632668c0a244900",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -56437,7 +56437,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/knowledge-registry.component.ts",
-          "sha256": "40dfcb48ed40541fef2f01073bb1a224982f06ce8e8d0203924d616e970b6230",
+          "sha256": "7bb86265a765b88a8f9b5e52a45e83627661b61db5e7d1d2478484b623ea02a5",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -56558,7 +56558,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/knowledge-registry.component.ts",
-          "sha256": "40dfcb48ed40541fef2f01073bb1a224982f06ce8e8d0203924d616e970b6230",
+          "sha256": "7bb86265a765b88a8f9b5e52a45e83627661b61db5e7d1d2478484b623ea02a5",
           "sha256Encoding": "utf8-lf"
         }
       ],
