@@ -244,3 +244,69 @@ describe('live first', () => {
     await expect(liveOrProven(async () => { throw 'down'; }, null, missing, 10)).rejects.toBe('down');
   });
 });
+
+describe('the block at a height while the node hangs', () => {
+  // As seen on 2026-12-24: Core read its mempool back after a restart and answered no height within 8 seconds.
+  let release: ((outcome: (height: number) => Promise<string>) => void)[] = [];
+  const asked = (): number[] => jest.mocked(api.$getBlockHash).mock.calls.map(([height]) => height as number);
+  const hang = (): void => {
+    jest.mocked(api.$getBlockHash).mockReset().mockImplementation(height => new Promise((resolve, reject) => {
+      release.push(outcome => { outcome(height).then(resolve, reject); });
+    }));
+  };
+  const get = async (height: number): Promise<{ status: number; source: string | null; text: string }> => {
+    const response = await fetch(`${base}block-height/${height}`);
+    return { status: response.status, source: response.headers.get('x-universe-source'), text: await response.text() };
+  };
+  const proven = (text: string): object => ({ status: 200, source: 'confirmed-index', text });
+  const recover = async (): Promise<void> => {
+    release.splice(0).forEach(go => go(async height => id(`block${height}`)));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    jest.mocked(api.$getBlockHash).mockReset().mockImplementation(async height => id(`live${height}`));
+  };
+  beforeEach(hang);
+  afterEach(recover);
+
+  it('gives the proven hash within the page budget, and asks the node once per height', async () => {
+    const start = Date.now();
+    const answers = await Promise.all(Array.from({ length: 100 }, (_, n) => get(n % 2 ? 40 : 100)));
+    expect(Date.now() - start).toBeLessThan(5_000);
+    expect(answers).toEqual(Array.from({ length: 100 }, (_, n) => proven(id(n % 2 ? 'block40' : 'block100'))));
+    expect(asked().sort()).toEqual([100, 40]);
+    // The node is known to be silent by now, so the next reader does not wait for it again.
+    const next = Date.now();
+    expect(await get(40)).toEqual(proven(id('block40')));
+    expect(Date.now() - next).toBeLessThan(1_000);
+  });
+  it('does not send a hanging node one read for every height a crawler visits', async () => {
+    const heights = Array.from({ length: 60 }, (_, n) => n + 1);
+    expect(await Promise.all(heights.map(get))).toEqual(heights.map(height => proven(id(`block${height}`))));
+    expect(asked()).toHaveLength(8);
+    // What the index cannot prove still goes to the node, which alone can say "not found".
+    const beyond = get(101);
+    while (!asked().includes(101)) { await new Promise(resolve => setTimeout(resolve, 5)); }
+    release.splice(0).forEach(go => go(async () => { throw Object.assign(new Error('Block height out of range'), { code: -8 }); }));
+    expect(await beyond).toMatchObject({ status: 404, source: null });
+  });
+  it.each<[string, () => void]>([
+    ['the index has replaced it', () => { index.tip = 100; index.hash = height => id(height >= 99 ? `fork${height}` : `block${height}`); }],
+    ['our own chain has moved and the index has not', () => { index.tip = 100; held = held.map(block => block.height >= 99 ? { ...block, id: id(`fork${block.height}`) } : block); }],
+    ['the index is down as well', () => { index.hang = true; electrs.closeAllConnections(); }],
+  ])('names no block when %s, until the node answers', async (_name, arrange) => {
+    arrange();
+    const waiting = [get(100), get(99)];
+    const early = await Promise.race([...waiting, new Promise(resolve => setTimeout(() => resolve('nothing'), 3_500))]);
+    expect(early).toBe('nothing');
+    release.splice(0).forEach(go => go(async height => id(`canonical${height}`)));
+    expect(await Promise.all(waiting)).toEqual([100, 99].map(height => ({ status: 200, source: null, text: id(`canonical${height}`) })));
+  }, 10_000);
+  it('gives the new block once both chains have moved to it, and the live answer after recovery', async () => {
+    expect(await get(100)).toEqual(proven(id('block100')));
+    const moved = (height: number): string => id(height >= 99 ? `fork${height}` : `block${height}`);
+    index.tip = 100; index.hash = moved; held = held.map(block => ({ ...block, id: moved(block.height) }));
+    await new Promise(resolve => setTimeout(resolve, 5_100)); // the shared comparison of both chains lasts five seconds
+    expect(await get(100)).toEqual(proven(id('fork100')));
+    await recover();
+    expect(await get(100)).toEqual({ status: 200, source: null, text: id('live100') });
+  }, 15_000);
+});

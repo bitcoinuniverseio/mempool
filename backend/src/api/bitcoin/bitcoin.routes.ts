@@ -28,6 +28,7 @@ import { addressReadAdmission } from './address-read-admission';
 import poolsUpdater from '../../tasks/pools-updater';
 import chainTips from '../chain-tips';
 import { readUnsignedInteger, sourceNotFound } from './route-input';
+import { BlockHashReads } from './block-hash-reads';
 import { ConfirmedReads, liveOrProven } from './confirmed-reads';
 import { OperatedIndex } from './operated-index';
 import { initUtxoReconstructionRoutes } from './utxo-reconstruction.routes';
@@ -342,6 +343,8 @@ class BitcoinRoutes {
     return !/process of being indexed/i.test(text)
       && (sourceNotFound(error) || BitcoinRoutes.isTransactionNotFoundError(error));
   }
+
+  private static readonly blockHashes = new BlockHashReads(height => bitcoinApi.$getBlockHash(height), error => BitcoinRoutes.isMissing(error));
 
   /** Marks an answer that came from the index, so that a check can tell the two apart. @asyncUnsafe */
   private static async $liveOrProven<T>(res: Response, live: () => Promise<T>, proven: (index: ConfirmedReads) => Promise<T>): Promise<T> {
@@ -796,7 +799,9 @@ class BitcoinRoutes {
     const height = readUnsignedInteger(req.params.height);
     if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
     try {
-      res.send(await BitcoinRoutes.$liveOrProven(res, () => bitcoinApi.$getBlockHash(height), index => index.blockHash(height)));
+      const answer = await BitcoinRoutes.blockHashes.read(height, confirmedReads());
+      if (answer.proven) { res.setHeader('X-Universe-Source', 'confirmed-index'); }
+      res.send(answer.value);
     } catch (e) {
       const notFound = sourceNotFound(e);
       handleError(req, res, notFound ? 404 : 503, notFound ? 'Block not found at requested height' : 'Block at height is unavailable');

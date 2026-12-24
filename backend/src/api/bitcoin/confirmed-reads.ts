@@ -39,11 +39,11 @@ export class ConfirmedReads {
 
   /** @asyncUnsafe */
   async blockHash(height: number): Promise<string> {
-    const held = this.index.blocks(), own = held.find(block => block.height === height);
-    if (own) { return own.id; }
+    // Our own blocks may have been replaced since the node fell silent, so they too need an index on the same chain.
     const signal = this.deadline(), anchor = await this.index.anchor();
-    if (height > anchor.height) { throw unknown('block'); }
-    const hash = await this.index.text('/block-height/' + height, signal);
+    const own = this.index.blocks().find(block => block.height === height);
+    if (!own && height > anchor.height) { throw unknown('block'); }
+    const hash = own?.id ?? await this.index.text('/block-height/' + height, signal);
     if (!isHash(hash) || !await this.index.stillHolds(anchor, signal)) { throw unknown('block'); }
     return hash;
   }
