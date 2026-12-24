@@ -492,3 +492,67 @@ Found while testing both paths of `address/<a>/utxo` as the coordinator asked.
 - **Second wrong answer, live Electrs 3.3.0 on 3001:** 1HFgq6vnpwJxvaDsz8HGA2TgjYYU8HtyBQ has 96,822 history entries and no outputs. It answered 400 "Too many unspent transaction outputs" after 35.2 s. Gateway and trial say 0 at once. Core falls back only on 502 and 504, so this 400 stays.
 - **Equal on 3001, gateway, gateway v1 and trial:** 13XZ…R49T (0 outputs, 2,125 history), bc1qx3…7zk9 (11), bc1qes…dktf (19), bc1qyk…fyug (never used, 0).
 - **Coordinator decision:** Electrs may switch independently of #301, but only with all its own gates: #7 and #256 CI, equal hashes, history and outputs for all 30 busy addresses, load and rollback proof, one writer, restart under five minutes. No waiver for disk pressure. #301 stays on hold.
+
+## Redirecting port 3001 instead of restarting, 13:10 UTC
+
+- **Indexers, on spare ports with test servers:** the rule is set in 310 ms and removed in 32 ms. New connections change over at once, kept ones only after they are closed. Not proven yet with the real programs.
+- **Our side, offline, same HTTP library and connection settings:** 20 idle kept connections closed cost 0 errors. 20 closed while answering cost exactly those 20 requests (ECONNRESET). The next 20 reached the new program each time.
+- **ElectrumX restart 13:05:50 to 13:08:55:** all five live checks stayed 200.
+- **Open for the coordinator:** what "isolate projection persistence from provider health" must cover, and which evidence counts for histories above 125,000 entries.
+
+## NFT and Realm service stopped for repair, 13:21:25 UTC
+
+- **Cause (Indexers):** the search index reached SQLite's maximum of 2,000 segments, so every write fails with "database or disk is full". It is rebuilt; the asset data is not touched. The projection stays at 969052 until then.
+- **Explorer, live at 13:22:33:** `/sources` says `unreachable`, both activity pages answer `unavailable` in 1.2 s and 0.7 s, block 981433 shows all three as `unavailable`, no connection was left open. No false "none".
+- **For the coordinator's decision:** entries read during a refresh are already saved one by one with the target of the run. Only skipping them in the next run is missing.
+
+## Package with #312 and #313, 13:43 UTC
+
+- **Commit:** backend-apis `fadcdcd31da7cfd09ec1af553907522044bb594c`, main CI 51592255506 green.
+- **Run:** 51595123489, attempt 1. **SHA-256:** `3580b404e51e118ff519636952cb2313bed4861052c5e34ef5c1254d10878506`, taken from the job log and equal to the stored file. The release tool in it is unchanged (`78401631...`).
+- **Adds over `397f96765`:** only #312 and #313. No migration, no dependency change. Not live.
+- **Order unchanged:** #301 alone, then #302, then #303 and #304, then this package in place of `397f96765`.
+
+## Recovery of the NFT and Realm service
+
+- **Stopped, 13:22:33:** Explorer `unreachable` and `unavailable`. Inscribe the same (13:27 to 13:31, checked by its session).
+- **Answering but not ready, 13:43:27:** Explorer `degraded`, `authority-not-ready`, 20 seconds after the requested start and without a restart on our side. Blocks 981433 and 969052 say `unavailable` and `pending`, never "none".
+- **Published:** open. Waits for height and Bitcoin block hash from Indexers.
+- **Approved by the coordinator:** resume bound to the block hash. Indexers owns it (index-atomicals-nfts-and-realms #116), not live.
+- **Search:** `+atom` and `ordi` returned no results and no failures although nobody was asked for asset names. Branch `fix/search-names-unasked-sources` names the gap. No PR yet.
+
+## Fees missing after a block, 13:53 UTC
+
+- **Live 404371b31:** `/v1/fees/recommended` answered 503 at 13:53:58 and 13:54:05, and 200 again about 12 seconds later. The last good sample before it was 13:53:02, so the gap was at most about 75 seconds.
+- **Moment:** right after block 981438, which followed 981437 by two to three minutes. Full disk pressure at that time: 69.5% (10 s), 58.4% (300 s).
+- **Fits the known cause** (the update waits for the disk while it saves, fixed in #261), but the journal has no line that times this update. Not proven for this case.
+- **Value afterwards is right:** 1 sat/vB everywhere, with a median of 0.5 in the next block.
+- **Inscribe, stage 2 failed:** its pages show Atomicals lists from block 969052 without their age. Its session is fixing it. `indexedHash` in those lists is a fingerprint, not a block hash.
+
+## Switch and rollback rehearsed for `fadcdcd31`, 14:58 UTC
+
+Private network namespace on the CI server, stand-in sources, empty test databases. So this does not prove the switch with real data volumes.
+
+| Run | Switch and rollback | New release does not start | Slower than the wait |
+|---|---|---|---|
+| From live `e5c1e6926`, tool in the package | no failed request | old one restored, no failed request | **fault, see below** |
+| From `678ee07fd`, tool in the package | no failed request | old one restored, no failed request | **same fault** |
+| From live `e5c1e6926`, fixed tool | no failed request, also a second time | old one restored, no failed request | old one restored; if that is slow too, the candidate keeps serving |
+
+- **Fault in the tool of every package so far, #301 included:** after a start slower than the wait the old release does not return and the candidate serves. A further `cutover` or `preflight` stops that candidate, and every overlay route answers 502.
+- **Fixed tool** (branch `fix/search-names-unasked-sources`, `2f0bb99`, not merged): refuses both in that state, and `settle` returned to the old release with 39 of 39 requests answered.
+- **For the coordinator's decision:** which tool the #301 switch uses. With the old one: wait 600 seconds, and never repeat `cutover` or `preflight` after an unfinished handoff.
+
+## Sources against the chain, 14:42 UTC, tip 981443
+
+- **Every block hash a source reports matches the chain.** At or near the tip: Mezcal, OP Inscriptions 981443; Chainbloom, Drops 981438. Behind: Ord 981241, Block-20 971291, TAP 920030, DMT 919430.
+- **No verifiable block:** ARC-20, NFTs and Realms, Alkanes, Bitmap, Dust20, Names. OP20 unreachable.
+- **Block-20** gave no answer at 14:44 and answered again at 14:53 (Indexers). It says `ready` about 10,100 blocks behind.
+- **NFTs and Realms:** the update failed again at 14:28:49 on text that only looks like an asset ID. Fix: index-atomicals-nfts-and-realms #117, to go live with #116.
+
+## Payments with many inputs, reported by Wallet on 24 December
+
+- **Live 404371b31:** `a1075db5...` with 131 inputs answered 502 after 30 to 32 seconds in 4 of 4 calls. The backend read the parent of each input one after the other; the gateway stops at 30 seconds.
+- **Also live:** pages of a block leave out inputs after the 13th (`lazy`, fee -1). #261 already reads such a page from the whole block, with every input. A payment with exactly 13 inputs got fee -1 although complete.
+- **Now in #261:** a confirmed payment with more than four parents is read in one piece, two questions instead of 132. Otherwise each parent once, four at a time, shared between visitors and kept for the next attempt. A missing parent no longer makes the payment itself look missing.
+- **Tests:** 12, of which 11 fail on the code before. Not measured live.
