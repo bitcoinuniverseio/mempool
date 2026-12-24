@@ -21,7 +21,7 @@ Contains #299, #300 (DBTC stays readable while Core is down) and #301. It replac
 ## Cause of the overlay outages
 
 - **Connections:** a lookup past its deadline was answered, but its reads and retries went on, and nothing limited the total. #301 fixes this.
-- **Blocked thread:** the indexers owner sampled the main thread in disk reads of `chain-history.sqlite` from 02:06:37 to 02:07:07. A blocked thread cannot close connections, which explains the CLOSE_WAIT counts. #302 fixes this. Merged as `08cdebc82c71e6507ad387bf0a7e73d6350a8531`, main CI run 51498907505 green. It is not in this package and gets its own release after this canary.
+- **Blocked thread:** the indexers owner sampled the main thread in disk reads of `chain-history.sqlite` from 02:06:37 to 02:07:07. A blocked thread cannot close connections, which explains the CLOSE_WAIT counts. #302 fixes this. Merged as `08cdebc82c71e6507ad387bf0a7e73d6350a8531`, main CI run 51498907505 green. It is not in this package and gets its own release after this canary. Package 51506764482-1, SHA-256 `a62c52db521883abb361fe75ba08070d7184ca7c56f016a049f8943395a452a0`, built from exactly that commit through the branch `release/overlay-08cdebc82`; archive, CI log, provenance and RELEASE-SHA agree. Not live. Order: #301 alone, then this, then #303.
 
 ## Offline tests with both real packages
 
