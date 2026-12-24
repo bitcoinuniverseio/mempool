@@ -60,6 +60,7 @@ function render(scope: InventoryScopeKind, key: string, body: Wire): HTMLElement
 }
 
 describe('asset inventory template', () => {
+  // Compiles everything on first use: over 3.3 s on the shared CI runner against the 5 s default.
   it('renders protocol sections, classifications, applied events and observations', () => {
     const ordi = fungibleAsset('brc20', 'ordi', 18, 'ordi');
     const inscription = inscriptionAsset(undefined, [{
@@ -94,7 +95,7 @@ describe('asset inventory template', () => {
     expect(text).toContain('Unknown, not proven empty');
     expect(element.querySelector(`a[href="/inscription/${inscription.nativeId}"]`)).not.toBeNull();
     expect(element.querySelector('button.refresh')).toBeNull();
-  });
+  }, 30_000);
 
   it('renders overall, available and reserved separately for an address ledger', () => {
     const ordi = fungibleAsset('brc20', 'ordi', 18, 'ordi');

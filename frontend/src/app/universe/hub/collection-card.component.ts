@@ -12,7 +12,7 @@ import { RankedCollection, formatBtc, formatCount } from './universe-hub.service
   template: `
     <a class="c-card" [routerLink]="['/collection', collection.slug]" [attr.aria-label]="collection.name">
       <span class="c-art">
-        <app-hub-art [src]="collection.image" [name]="collection.name" [eager]="eager"></app-hub-art>
+        <app-hub-art [src]="collection.image" [name]="collection.name" [eager]="eager" size="medium"></app-hub-art>
         <span class="c-floor" *ngIf="collection.floor?.floor as floor">{{ formatBtc(floor) }} BTC</span>
       </span>
       <span class="c-name">

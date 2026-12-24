@@ -1,6 +1,6 @@
 import config from '../../../config';
 import { BlockExtended, TransactionExtended } from '../../../mempool.interfaces';
-import { RelayCollectorService, relayCollectorService, RelayEvidenceError } from '../relay/relay-collector.service';
+import { RelayCollectorService, relayCollectorService } from '../relay/relay-collector.service';
 import { CandidateTemplate, TemplateCollectorService, templateCollectorService } from '../templates/template-collector.service';
 import { OrderingEvidenceState, TransactionOrderingEvidence } from './private-submission.models';
 
@@ -78,24 +78,17 @@ export class OrderingEvidenceError extends Error {
 
 const SCOPE = 'One owned observer: this backend\'s mempool poll (first-seen) and the templates its owned Core node and projection produced for the height. Other nodes\' views, miner intent and private submission channels are not observed; findings describe recorded differences, not causes.';
 
-function ownedReaders(relay: Pick<RelayCollectorService, 'getPropagationForTx'>, templates: Pick<TemplateCollectorService, 'getTemplatesForHeight'>): OrderingReaders {
+function ownedReaders(relay: Pick<RelayCollectorService, 'getFirstSeen'>, templates: Pick<TemplateCollectorService, 'getTemplatesForHeight'>): OrderingReaders {
   return {
     templatesForHeight: height => templates.getTemplatesForHeight(height),
-    firstSeen: txid => {
-      try {
-        const record = relay.getPropagationForTx(txid);
-        return { first_observed_utc: record.first_observed_utc, source_id: record.source_id };
-      } catch (e) {
-        if (e instanceof RelayEvidenceError) { return null; }
-        throw e;
-      }
-    },
+    firstSeen: txid => relay.getFirstSeen(txid),
   };
 }
 
 export class OrderingEvidenceService {
   private blocks = new Map<string, RecordedBlock>();
   private byTxid = new Map<string, string>();
+  private laterPositions = new WeakMap<RecordedBlock['templates'][number], Float64Array>();
 
   constructor(private readonly readers: OrderingReaders = ownedReaders(relayCollectorService, templateCollectorService), private readonly network: string = config.MEMPOOL.NETWORK) {}
 
@@ -136,6 +129,21 @@ export class OrderingEvidenceService {
     return record;
   }
 
+  /**
+   * For each block index, the lowest template position among the transactions from
+   * that index on. Computed once per template, so a whole block compares in linear time.
+   */
+  private lowestLaterPositions(block: RecordedBlock, template: RecordedBlock['templates'][number]): Float64Array {
+    const known = this.laterPositions.get(template);
+    if (known) { return known; }
+    const lowest = new Float64Array(block.transactions.length + 1).fill(Infinity);
+    for (let i = block.transactions.length - 1; i >= 0; i--) {
+      lowest[i] = Math.min(lowest[i + 1], template.positions.get(block.transactions[i].txid) ?? Infinity);
+    }
+    this.laterPositions.set(template, lowest);
+    return lowest;
+  }
+
   private evidenceFor(block: RecordedBlock, tx: RecordedBlockTransaction): TransactionOrderingEvidence {
     const seen = this.readers.firstSeen(tx.txid);
     const minedAt = Date.parse(block.mined_timestamp_utc);
@@ -148,7 +156,7 @@ export class OrderingEvidenceService {
       // Relative order against the template: the block placed this transaction ahead of
       // one the template placed before it (both in both), so the block moved it earlier.
       const templatePosition = earliestTemplate.positions.get(tx.txid) as number;
-      reordered = block.transactions.some(other => other.position > tx.position && (earliestTemplate.positions.get(other.txid) ?? Infinity) < templatePosition);
+      reordered = this.lowestLaterPositions(block, earliestTemplate)[tx.position] < templatePosition;
     }
     let state: OrderingEvidenceState;
     if (!hasTemplates) {
@@ -226,7 +234,12 @@ export class OrderingEvidenceService {
     const findings: TransactionOrderingEvidence[] = [];
     const coverage: OrderingFindings['coverage'] = [];
     for (const block of [...this.blocks.values()].reverse()) {
-      const evidence = block.transactions.map(tx => this.evidenceFor(block, tx)).filter(entry => notable.includes(entry.evidence_state)).slice(0, ORDERING_LIMITS.findingsPerBlock);
+      const evidence: TransactionOrderingEvidence[] = [];
+      for (const tx of block.transactions) {
+        if (evidence.length >= ORDERING_LIMITS.findingsPerBlock) { break; }
+        const entry = this.evidenceFor(block, tx);
+        if (notable.includes(entry.evidence_state)) { evidence.push(entry); }
+      }
       findings.push(...evidence);
       coverage.push({ block_hash: block.block_hash, height: block.height, template_coverage: block.templates.length ? 'template-observed' : 'no-template-observed', transactions: block.transactions.length, findings: evidence.length });
     }

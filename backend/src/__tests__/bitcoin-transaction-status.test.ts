@@ -8,7 +8,7 @@ jest.mock('../api/mempool', () => ({
 }));
 jest.mock('../api/transaction-utils', () => ({
   __esModule: true,
-  default: { convertScriptSigAsm: () => '' },
+  default: { convertScriptSigAsm: () => '', addInnerScriptsToVin: () => undefined },
 }));
 jest.mock('../api/common', () => ({ Common: {} }));
 
@@ -123,5 +123,39 @@ describe('Bitcoin Core transaction confirmation identity', () => {
     const { api, client } = fixture();
     client.getBlock.mockResolvedValue(block);
     await expect(api.$getTxsForBlockWithoutPrevouts(HASH)).rejects.toThrow('not an active-chain block');
+  });
+});
+
+describe('a page of block transactions from one read of the block', () => {
+  const spend = {
+    ...RAW, txid: 'b'.repeat(64),
+    vin: [{ txid: 'c'.repeat(64), vout: 1, sequence: 1, prevout: { value: 0.0007, scriptPubKey: { hex: '51', type: 'witness_v1_taproot', address: 'bc1pexample' } } }],
+  };
+
+  it('carries every spent output and fee, and reads the block once for every page', async () => {
+    const { api, client } = fixture();
+    client.getBlock.mockResolvedValue({ ...BLOCK, tx: [RAW, spend] });
+    const first = await api.$getBlockTransactionPage(HASH, 0, 1);
+    const second = await api.$getBlockTransactionPage(HASH, 1, 10);
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatchObject({ fee: 0, vin: [{ is_coinbase: true, prevout: null }] });
+    expect(second[0]).toMatchObject({
+      fee: 70000 - 62817,
+      status: { confirmed: true, block_height: 965545, block_hash: HASH, block_time: BLOCK.time },
+      vin: [{ prevout: { value: 70000, scriptpubkey_address: 'bc1pexample', scriptpubkey_type: 'v1_p2tr' } }],
+    });
+    expect(client.getBlock).toHaveBeenCalledTimes(1);
+    expect(client.getBlock).toHaveBeenCalledWith(HASH, 3);
+    expect(client.getRawTransaction).not.toHaveBeenCalled();
+  });
+
+  it('refuses a block without its spent outputs, and a stale one, and does not keep either', async () => {
+    const { api, client } = fixture();
+    client.getBlock.mockResolvedValueOnce({ ...BLOCK, tx: [{ ...spend, vin: [{ ...spend.vin[0], prevout: undefined }] }] });
+    await expect(api.$getBlockTransactionPage(HASH, 0, 10)).rejects.toThrow('missing the outputs');
+    const stale = fixture();
+    stale.client.getBlock.mockResolvedValueOnce({ ...BLOCK, confirmations: -1, tx: [RAW] });
+    await expect(stale.api.$getBlockTransactionPage(HASH, 0, 10)).rejects.toThrow('not an active-chain block');
+    await expect(stale.api.$getBlockTransactionPage(HASH, 0, 10)).resolves.toHaveLength(1);
   });
 });

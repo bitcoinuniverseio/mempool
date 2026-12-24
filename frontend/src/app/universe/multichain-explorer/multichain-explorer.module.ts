@@ -10,6 +10,9 @@ const routes: Routes = [
     component: ChainDashboardComponent,
     data: { page: 'dashboard' },
   },
+  // The chain home holds these lists, so a guessed or shared address opens them.
+  { path: 'collections', redirectTo: '' },
+  { path: 'tokens', redirectTo: '' },
   {
     path: 'mining',
     component: ChainMiningComponent,

@@ -60,7 +60,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
               <div class="col-6">
                 <div class="p-2 border rounded bg-body">
                   <div class="text-muted small">Max cost</div>
-                  <div class="fw-bold">{{ program.resource_bounds.max_cost_weight }} WU</div>
+                  <div class="fw-bold">{{ program.resource_bounds?.max_cost_weight ?? '–' }} WU</div>
                 </div>
               </div>
               <div class="col-6">

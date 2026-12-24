@@ -105,7 +105,7 @@ export class BlockHealthGraphComponent implements OnInit {
     if (data.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`No data to display yet. Try again later.`,
@@ -138,7 +138,7 @@ export class BlockHealthGraphComponent implements OnInit {
         },
         borderColor: chartChrome().markBorder,
         formatter: (ticks) => {
-          let tooltip = `<b style="color: white; margin-left: 2px">${formatterXAxis(this.locale, this.timespan, parseInt(ticks[0].axisValue, 10) * 1000)}</b><br>`;
+          let tooltip = `<b style="color: var(--u-text-primary); margin-left: 2px">${formatterXAxis(this.locale, this.timespan, parseInt(ticks[0].axisValue, 10) * 1000)}</b><br>`;
           tooltip += `${ticks[0].marker} ${ticks[0].seriesName}: ${formatNumber(ticks[0].data.value, this.locale, '1.2-2')}%<br>`;
 
           if (['24h', '3d'].includes(this.timespan)) {

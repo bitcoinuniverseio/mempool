@@ -10,6 +10,7 @@ import { Common } from '../common';
 import config from '../../config';
 import axios from 'axios';
 import http from 'http';
+import pLimit from '../../utils/p-limit';
 import { OutspendHttpGet, OutspendSource, SourceOutput } from './outspend-source';
 
 /** The owned Esplora HTTP API, with the same timeout the Esplora client uses. */
@@ -267,6 +268,80 @@ class BitcoinApi implements AbstractBitcoinApi {
     return transactions;
   }
 
+  private verboseBlocks = new Map<string, { at: number; block: Promise<IBitcoinApi.VerboseBlock> }>();
+  private verboseBlockReads?: ReturnType<typeof pLimit>;
+
+  /**
+   * One page of a block's transactions, with every spent output, from a single
+   * read of the block. Core keeps the outputs a block spent beside the block,
+   * so verbosity 3 costs one sequential read. The per-transaction path looks
+   * up each input's transaction on its own, which on a busy disk took longer
+   * than the gateway waits. The last few blocks stay in memory because the
+   * reader who opens one page usually opens the next.
+   *
+   * @asyncUnsafe
+   */
+  async $getBlockTransactionPage(hash: string, start: number, count: number): Promise<IEsploraApi.Transaction[]> {
+    const block = await this.$getVerboseBlock(hash);
+    const status = { confirmed: true, block_height: block.height, block_hash: hash, block_time: block.time };
+    const page: IEsploraApi.Transaction[] = [];
+    for (const tx of block.tx.slice(start, start + count)) {
+      const converted = await this.$convertTransaction(tx, false, false, false, status);
+      converted.vin.forEach((vin, index) => {
+        if (vin.is_coinbase) {
+          return;
+        }
+        const spent = tx.vin[index].prevout;
+        if (!spent?.scriptPubKey || typeof spent.value !== 'number') {
+          throw new Error('Block ' + hash + ' is missing the outputs it spent');
+        }
+        vin.prevout = this.convertVout(spent);
+        transactionUtils.addInnerScriptsToVin(vin);
+      });
+      if (!converted.vin[0].is_coinbase) {
+        converted.fee = converted.vin.reduce((sum, vin) => sum + (vin.prevout?.value ?? 0), 0)
+          - converted.vout.reduce((sum, vout) => sum + vout.value, 0);
+      }
+      page.push(converted);
+    }
+    return page;
+  }
+
+  private $getVerboseBlock(hash: string): Promise<IBitcoinApi.VerboseBlock> {
+    const held = this.verboseBlocks.get(hash);
+    if (held && Date.now() - held.at < 300_000) {
+      return held.block;
+    }
+    this.verboseBlockReads ??= pLimit(2);
+    const block = this.verboseBlockReads(() => this.bitcoindClient.getBlock(hash, 3)).then((read: IBitcoinApi.VerboseBlock) => {
+      if (!read || read.hash !== hash || !Array.isArray(read.tx) || !(read.confirmations > 0)) {
+        throw new Error('Block ' + hash + ' is not an active-chain block with transactions');
+      }
+      return read;
+    });
+    this.verboseBlocks.delete(hash);
+    this.verboseBlocks.set(hash, { at: Date.now(), block });
+    block.catch(() => {
+      if (this.verboseBlocks.get(hash)?.block === block) {
+        this.verboseBlocks.delete(hash);
+      }
+    });
+    while (this.verboseBlocks.size > 3) {
+      this.verboseBlocks.delete(this.verboseBlocks.keys().next().value as string);
+    }
+    return block;
+  }
+
+  private convertVout(vout: Pick<IBitcoinApi.Vout, 'value' | 'scriptPubKey'>): IEsploraApi.Vout {
+    return {
+      value: Math.round(vout.value * 100000000),
+      scriptpubkey: vout.scriptPubKey.hex,
+      scriptpubkey_address: vout.scriptPubKey.address || vout.scriptPubKey.addresses?.[0] || '',
+      scriptpubkey_asm: vout.scriptPubKey.asm ? transactionUtils.convertScriptSigAsm(vout.scriptPubKey.hex) : '',
+      scriptpubkey_type: this.translateScriptPubKeyType(vout.scriptPubKey.type),
+    };
+  }
+
   $getRawBlock(hash: string): Promise<Buffer> {
     return this.bitcoindClient.getBlock(hash, 0)
       .then((raw: string) => Buffer.from(raw, 'hex'));
@@ -461,16 +536,7 @@ class BitcoinApi implements AbstractBitcoinApi {
       status: blockStatus ?? { confirmed: false },
     };
 
-    esploraTransaction.vout = transaction.vout.map((vout) => {
-      return {
-        value: Math.round(vout.value * 100000000),
-        scriptpubkey: vout.scriptPubKey.hex,
-        scriptpubkey_address: vout.scriptPubKey && vout.scriptPubKey.address ? vout.scriptPubKey.address
-          : vout.scriptPubKey.addresses ? vout.scriptPubKey.addresses[0] : '',
-        scriptpubkey_asm: vout.scriptPubKey.asm ? transactionUtils.convertScriptSigAsm(vout.scriptPubKey.hex) : '',
-        scriptpubkey_type: this.translateScriptPubKeyType(vout.scriptPubKey.type),
-      };
-    });
+    esploraTransaction.vout = transaction.vout.map((vout) => this.convertVout(vout));
 
     esploraTransaction.vin = transaction.vin.map((vin) => {
       return {

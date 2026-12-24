@@ -292,7 +292,7 @@ function addressContext(address: string): { chain: string; network: string } | n
       .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
       button.primary, button { border-radius: 9px; border: 1px solid var(--u-border-strong); background: var(--u-surface-raised); color: var(--u-text-primary); padding: 10px 16px; min-height: 44px; cursor: pointer; }
       button.primary { background: var(--u-brand); color: var(--u-brand-contrast); border: none; font-weight: 600; }
-      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      button:disabled { background: var(--u-surface-hover); color: var(--u-text-muted); cursor: not-allowed; }
       .error { color: var(--u-danger, #d93025); font-size: 13px; }
       .ok { color: var(--u-success, #1c7c31); font-size: 13px; }
       .soft { font-size: 12.5px; color: var(--u-text-muted); }

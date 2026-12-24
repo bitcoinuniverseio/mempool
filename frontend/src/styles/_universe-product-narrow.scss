@@ -61,26 +61,10 @@
     }
 
     // A badge holding a long state word wraps rather than pushing the row out.
+    // It wraps between words, never inside one.
     .badge {
+      overflow-wrap: normal;
       white-space: normal;
     }
-  }
-
-  // A checkbox a thumb can actually hit. Bootstrap renders these at 24px,
-  // which is under both platform floors, and the two pages that use them put
-  // three in a row. The token is the smaller of the Apple and Android numbers,
-  // so this is the size both would call the minimum.
-  .container-xl .form-check-input {
-    width: var(--u-touch-target);
-    height: var(--u-touch-target);
-  }
-}
-
-// The same touch floor in landscape, which is a compact width with almost no
-// height and is measured separately by the gate.
-@media (max-height: 500px) and (max-width: 900px) {
-  .container-xl .form-check-input {
-    width: var(--u-touch-target);
-    height: var(--u-touch-target);
   }
 }

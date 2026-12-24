@@ -7,7 +7,7 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { mobileProbe, TOUCH_FLOOR, FIELD_FLOOR, mobileBrowserLaunchOptions } from './mobile-check.mjs';
+import { mobileProbe, TOUCH_FLOOR, FIELD_FLOOR, mobileBrowserLaunchOptions, isWebKitDriverCrash } from './mobile-check.mjs';
 
 export async function runMobileProbeRegressions(page, { probe = mobileProbe } = {}) {
   await page.setContent(`<!doctype html><html><head><style>
@@ -74,6 +74,32 @@ export async function runMobileProbeRegressions(page, { probe = mobileProbe } = 
     check(`${id}: ArrowRight pans the focused region`, panned,
       await page.locator(`#${id}`).evaluate(element => ({ focused: document.activeElement === element, scrollLeft: element.scrollLeft })));
   }
+  // Rows that replace shorter placeholders just after the scroll to the end.
+  // The page is sound, and a row that is really covered must still be caught.
+  for (const [name, reserved, covered] of [['clear of the bar', 160, false], ['under the bar', 0, true]]) {
+    await page.goto('about:blank');
+    await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>
+      body { margin: 0; font: 16px sans-serif; } main { padding-bottom: ${reserved}px; } a { display: block; height: 68px; }
+      .primary-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 53px; }
+    </style></head><body><main><div id="late" style="height:1500px"></div></main><nav class="primary-nav"></nav><script>
+      let scrolls = 0;
+      const scrollTo = window.scrollTo.bind(window);
+      window.scrollTo = (x, y) => {
+        scrollTo(x, y);
+        if (y > 0 && ++scrolls === 2) requestAnimationFrame(() => {
+          late.style.height = 'auto';
+          late.innerHTML = Array.from({ length: 40 }, (_, i) => '<a href="#' + i + '">Row ' + i + '</a>').join('');
+        });
+      };
+    </script></body></html>`, { waitUntil: 'domcontentloaded' });
+    const late = await page.evaluate(probe, { touchFloor: TOUCH_FLOOR, fieldFloor: FIELD_FLOOR });
+    check(`late rows ${name}: judged at the real end of the page`,
+      late.atBottom.reachedEnd === true && (late.atBottom.hidden.length > 0) === covered, late.atBottom);
+  }
+  const thrown = (message, at) => Object.assign(new Error(message), { stack: `Error: ${message}\n    at ${at} (wkPage.js:376:25)` });
+  check('the WebKit driver assertion is a lost browser', isWebKitDriverCrash(thrown('Assertion error', 'WKPage._onTargetCreated')), null);
+  check('no other error is taken for a lost browser',
+    ![thrown('Assertion error', 'WKPage._onTargetDestroyed'), thrown('boom', 'WKPage._onTargetCreated'), new Error('Assertion error'), undefined].some(isWebKitDriverCrash), null);
   return { passed: checks.every(item => item.passed), checks, scrollers: result.scrollers, targetsBelowPlatform: result.targetsBelowPlatform, targetsBelowWcag: result.targetsBelowWcag };
 }
 

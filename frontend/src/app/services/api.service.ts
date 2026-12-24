@@ -458,6 +458,18 @@ export class ApiService {
     );
   }
 
+  /** Bitcoin's dollar price from our own market service, or null when it has none. */
+  getLiveBitcoinPrice$(): Observable<{ USD: number, time: number } | null> {
+    return this.httpClient.get<{ btcUsd?: unknown, updatedAt?: string }>('/hub/market/prices').pipe(
+      map(body => {
+        const USD = Number(body?.btcUsd);
+        const time = Math.floor(Date.parse(body?.updatedAt ?? '') / 1000);
+        return USD > 0 && Number.isFinite(USD) && time > 0 ? { USD, time } : null;
+      }),
+      catchError(() => of(null)),
+    );
+  }
+
   getHistoricalPrice$(timestamp: number | undefined, currency?: string): Observable<Conversion> {
     if (this.stateService.isAnyTestnet()) {
       return of({

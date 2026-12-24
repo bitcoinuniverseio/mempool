@@ -5,7 +5,7 @@ import {
   OnInit,
 } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { Observable, combineLatest, map } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import {
   ChainDashboardService,
@@ -13,9 +13,6 @@ import {
 import {
   ChainTimelineComponent,
 } from '@app/universe/chain-dashboard/chain-timeline.component';
-import {
-  ChainLensComponent,
-} from '@app/universe/chain-dashboard/chain-lens.component';
 import {
   ChainTimelineReading,
   readChainTimeline,
@@ -29,6 +26,7 @@ import {
   formatFeePerKb,
   formatNetworkRate,
   formatSeconds,
+  roundCoinAmount,
 } from '@app/universe/chain-dashboard/chain-dashboard-format';
 import {
   CandidateBucketsReading,
@@ -38,7 +36,6 @@ import {
   ChainProfile,
   CoverageReading,
   ExactNumber,
-  ProtocolReading,
   ReadCapability,
   SourceDetail,
   StatusReading,
@@ -50,7 +47,6 @@ import {
   readCapabilities,
   readHistoryCoverage,
   readNotReadyReasons,
-  readProtocolCoverage,
   readSourceDetails,
   readStatusRail,
 } from '@app/universe/multichain-explorer/multichain-view';
@@ -83,7 +79,6 @@ interface DashboardViewModel {
   readonly notReady: readonly ChainReasonReading[] | null;
   readonly reads: readonly ReadCapability[];
   readonly coverage: readonly CoverageReading[];
-  readonly protocols: readonly ProtocolReading[];
   readonly sourceDetails: readonly SourceDetail[];
   readonly view: ChainDashboardView | null;
   readonly viewError: string | null;
@@ -150,14 +145,6 @@ const FEE_LEVEL_LABELS: Record<string, string> = {
   high: $localize`:@@universe.dash.fee-high:Fast`,
 };
 
-const PROTOCOL_LOGOS: Record<string, string> = {
-  doginals: '/resources/universe/protocols/doginals.svg',
-  drc20: '/resources/universe/protocols/drc20.svg',
-  'doge-tap': '/resources/universe/protocols/tap-doge.svg',
-  zerdinals: '/resources/universe/protocols/zerdinals.svg',
-  zrc20: '/resources/universe/protocols/zrc20.svg',
-};
-
 const FEE_BASIS_LABELS: Record<string, string> = {
   'node-estimate': $localize`:@@universe.dash.basis-node:from our node's fee estimator`,
   'mempool-quantile': $localize`:@@universe.dash.basis-mempool:from the current pending set`,
@@ -173,7 +160,6 @@ const FEE_BASIS_LABELS: Record<string, string> = {
     CommonModule,
     RouterModule,
     ChainTimelineComponent,
-    ChainLensComponent,
     TrackAddressComponent,
     ChainShowcaseComponent,
   ],
@@ -208,18 +194,16 @@ export class ChainDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.seo.setTitle(
-      $localize`:@@universe.dash.title:${this.profile.name}:CHAIN: dashboard`
+      $localize`:@@universe.dash.title:${this.profile.name}:CHAIN: blocks, tokens and collections`
     );
     this.seo.setDescription(
       $localize`:@@universe.dash.meta:${this.profile.name}:CHAIN: blocks, pending transactions, fees, difficulty, and mining, from Bitcoin Universe's own node and indexers.`
     );
-    this.vm$ = combineLatest([
-      this.data.dashboard$(this.chain),
-      this.data.pending$(this.chain),
-      this.data.capability$(this.chain),
-    ]).pipe(
-      map(([dashboard, pending, capability]) =>
-        this.viewModel(capability, dashboard.view, dashboard.error, pending.payload, pending.error, dashboard.stale === true)
+    // Only the dashboard read: the pending list and the health report have
+    // their own pages, and waiting for them held this one back.
+    this.vm$ = this.data.dashboard$(this.chain).pipe(
+      map((dashboard) =>
+        this.viewModel(null, dashboard.view, dashboard.error, null, null, dashboard.stale === true)
       )
     );
   }
@@ -283,7 +267,7 @@ export class ChainDashboardComponent implements OnInit {
           algorithm: view.mining.algorithm,
           target: formatSeconds(view.mining.targetBlockSecondsAtomic),
           observed: formatSeconds(view.mining.observedIntervalSecondsDecimal),
-          subsidy: formatAtomicAmount(view.mining.subsidyAtomic, this.profile.precision),
+          subsidy: roundCoinAmount(formatAtomicAmount(view.mining.subsidyAtomic, this.profile.precision)),
           meanFees: formatAtomicAmount(view.mining.meanFeesAtomic, this.profile.precision),
           mergedMining: view.mining.mergedMining.supported,
         }
@@ -292,9 +276,8 @@ export class ChainDashboardComponent implements OnInit {
       ? {
           txCount: formatExactInteger(view.mempool.txCountAtomic),
           totalSize: formatExactInteger(view.mempool.totalSizeBytesAtomic),
-          totalFees: formatAtomicAmount(
-            view.mempool.totalFeesAtomic,
-            this.profile.precision
+          totalFees: roundCoinAmount(
+            formatAtomicAmount(view.mempool.totalFeesAtomic, this.profile.precision)
           ),
           arrivalRate: view.mempool.arrivalRatePerSecondDecimal,
         }
@@ -309,7 +292,6 @@ export class ChainDashboardComponent implements OnInit {
       notReady: readNotReadyReasons(capability),
       reads: readCapabilities(capability),
       coverage: readHistoryCoverage(capability),
-      protocols: readProtocolCoverage(capability, this.profile),
       sourceDetails: readSourceDetails(capability),
       view,
       viewError,
@@ -356,39 +338,6 @@ export class ChainDashboardComponent implements OnInit {
     return formatElapsed(block.time, Date.now());
   }
 
-  /** The pool's logo when we carry one; a missing file falls back in poolLogoMissing. */
-  poolLogo(block: ChainBlockSummary): string {
-    const id = block.miner.poolId;
-    return id && /^[a-z0-9-]+$/.test(id) ? `/resources/mining-pools/${id}.svg` : '/resources/mining-pools/unknown.svg';
-  }
-
-  poolLogoMissing(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (!img.src.endsWith('/default.svg')) {
-      img.src = '/resources/mining-pools/default.svg';
-    }
-  }
-
-  /** Plain status words for a protocol tile: no indexer vocabulary. */
-  protocolStatus(tone: string): string {
-    switch (tone) {
-      case 'proven': return $localize`:@@universe.dash.protocol-live:Live`;
-      case 'partial': return $localize`:@@universe.dash.protocol-limited:Limited`;
-      case 'pending': return $localize`:@@universe.dash.protocol-starting:Starting`;
-      case 'unavailable': return $localize`:@@universe.dash.protocol-paused:Paused`;
-      default: return $localize`:@@universe.dash.protocol-listed:Listed`;
-    }
-  }
-
-  protocolLogo(protocolId: string): string | null {
-    return PROTOCOL_LOGOS[protocolId] ?? null;
-  }
-
-  /** ab12cd34…ef56: enough to recognise, short enough for a phone. */
-  shortId(txid: string): string {
-    return txid.length > 14 ? `${txid.slice(0, 8)}…${txid.slice(-4)}` : txid;
-  }
-
   /** The one fee a visitor needs: Zcash's typical transaction, or Dogecoin's normal rate. */
   headlineFee(vm: DashboardViewModel): { display: string; unit: string } | null {
     if (vm.zcashFee?.typical) {
@@ -398,20 +347,8 @@ export class ChainDashboardComponent implements OnInit {
     return level ? { display: level.amount.display, unit: `${this.profile.ticker}/kB` } : null;
   }
 
-  feesFormatted(block: ChainBlockSummary): ExactNumber | null {
-    return formatAtomicAmount(block.feesAtomic, this.profile.precision);
-  }
-
   heightFormatted(block: ChainBlockSummary): ExactNumber | null {
     return formatExactInteger(block.heightAtomic);
-  }
-
-  txCountFormatted(block: ChainBlockSummary): ExactNumber | null {
-    return formatExactInteger(block.txCountAtomic);
-  }
-
-  feeFormatted(item: LensItem): ExactNumber | null {
-    return formatAtomicAmount(item.feeExact, this.profile.precision);
   }
 
   subsystemLabel(id: string): string {
@@ -425,29 +362,5 @@ export class ChainDashboardComponent implements OnInit {
       'protocol-indexers': $localize`:@@universe.dash.sub-protocols:Protocol indexers`,
     };
     return labels[id] ?? id;
-  }
-
-  trackById(_index: number, item: { id: string }): string {
-    return item.id;
-  }
-
-  trackByCode(_index: number, item: { code: string }): string {
-    return item.code;
-  }
-
-  trackByProtocol(_index: number, item: { protocolId: string }): string {
-    return item.protocolId;
-  }
-
-  trackByHash(_index: number, block: ChainBlockSummary): string {
-    return block.hash;
-  }
-
-  trackByTxid(_index: number, item: LensItem): string {
-    return item.txid;
-  }
-
-  trackByIndex(index: number): number {
-    return index;
   }
 }

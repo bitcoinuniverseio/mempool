@@ -118,7 +118,7 @@ export class BlockRewardsGraphComponent implements OnInit {
     if (data.blockRewards.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`:@@23555386d8af1ff73f297e89dd4af3f4689fb9dd:Indexing blocks`,
@@ -137,7 +137,7 @@ export class BlockRewardsGraphComponent implements OnInit {
         new echarts.graphic.LinearGradient(0, 0, 0, 1, rampStops('b')),
       ],
       grid: {
-        top: 20,
+        top: 40,
         bottom: 80,
         right: this.right,
         left: this.left,
@@ -160,7 +160,7 @@ export class BlockRewardsGraphComponent implements OnInit {
           if (data.length <= 0) {
             return '';
           }
-          let tooltip = `<b style="color: white; margin-left: 2px">
+          let tooltip = `<b style="color: var(--u-text-primary); margin-left: 2px">
             ${formatterXAxis(this.locale, this.timespan, parseInt(data[0].axisValue, 10))}</b><br>`;
 
           for (const tick of data) {
@@ -183,7 +183,8 @@ export class BlockRewardsGraphComponent implements OnInit {
           hideOverlap: true,
         }
       },
-      legend: data.blockRewards.length === 0 ? undefined : {
+      // One line needs no legend: the title already names it.
+      legend: data.blockRewards.length === 0 || !data.blockRewardsFiat?.length ? undefined : {
         data: [
           {
             name: 'Rewards BTC',

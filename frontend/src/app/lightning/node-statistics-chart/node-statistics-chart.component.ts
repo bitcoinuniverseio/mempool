@@ -82,7 +82,7 @@ export class NodeStatisticsChartComponent implements OnInit {
     if (data.channels.length < 2) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`No data to display yet. Try again later.`,
@@ -130,7 +130,7 @@ export class NodeStatisticsChartComponent implements OnInit {
 
           const date = new Date(ticks[0].data[0]).toLocaleDateString(this.locale, { year: 'numeric', month: 'short', day: 'numeric' });
 
-          const tooltip = `<b style="color: white; margin-left: 18px">${date}</b><br>
+          const tooltip = `<b style="color: var(--u-text-primary); margin-left: 18px">${date}</b><br>
             <span>${sizeString}</span><br>
             <span>${weightString}</span>`;
 

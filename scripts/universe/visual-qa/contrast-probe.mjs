@@ -216,16 +216,27 @@ export function contrastProbe() {
 
       if (cs.backgroundImage && cs.backgroundImage !== 'none') {
         if (/url\(/.test(cs.backgroundImage)) unknown = true;
-        const stops = gradientStops(cs.backgroundImage);
-        for (const c of stops) layer.push({ r: c.r, g: c.g, b: c.b, a: c.a * alpha });
-        // A gradient with no transparent stop covers whatever is beneath it.
-        if (stops.length && stops.every((c) => c.a >= 1) && alpha >= 1 && !/url\(/.test(cs.backgroundImage)) {
-          opaque = true;
+        // One element can stack several gradients, the first one on top. A glow
+        // or a scroll shadow that fades out reveals the solid gradient under it,
+        // not the page behind the element, so the solid one is its own layer.
+        // The faded ones share a layer: two edge shadows never overlap.
+        for (const image of cs.backgroundImage.split(/,\s*(?=(?:repeating-)?(?:linear|radial|conic)-gradient\(|url\()/)) {
+          const stops = gradientStops(image).map((c) => ({ r: c.r, g: c.g, b: c.b, a: c.a * alpha }));
+          if (!stops.length) continue;
+          // A gradient with no transparent stop covers whatever is beneath it.
+          if (stops.every((c) => c.a >= 1)) {
+            if (layer.length) layers.push(layer.splice(0));
+            layer.push(...stops);
+            opaque = true;
+            break;
+          }
+          layer.push(...stops);
         }
       }
 
       const bg = parse(cs.backgroundColor);
-      if (bg && bg.a > 0) {
+      if (!opaque && bg && bg.a > 0) {
+        if (layer.length) layers.push(layer.splice(0));
         layer.push({ r: bg.r, g: bg.g, b: bg.b, a: bg.a * alpha });
         if (bg.a >= 1 && alpha >= 1) opaque = true;
       }
@@ -350,7 +361,8 @@ export function contrastProbe() {
       entry.distinctColours = histogram.size;
       if (opaque > 0) {
         entry.range = floor2((max + 0.05) / (min + 0.05));
-        entry.blank = histogram.size <= 2;
+        // A QR code is two colours by design; a flat one is still blank.
+        entry.blank = histogram.size <= (canvas.closest('app-qrcode') ? 1 : 2);
       } else {
         entry.blank = true;
         entry.range = 1;

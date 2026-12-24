@@ -158,8 +158,11 @@
 
   &.ready {
     animation: none;
-    background: repeating-conic-gradient(var(--u-art-check-a) 0% 25%, var(--u-art-check-b) 0% 50%) 50% / 16px 16px;
+    background: var(--u-surface-sunken);
   }
+
+  // Pale drawings on a clear canvas would vanish on a light tile.
+  &.ready.pale { background: #1a1424; }
 
   &.ready img { opacity: 1; }
 

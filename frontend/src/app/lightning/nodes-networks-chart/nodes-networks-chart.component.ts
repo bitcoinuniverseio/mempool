@@ -138,7 +138,7 @@ export class NodesNetworksChartComponent implements OnDestroy, OnInit, OnChanges
     if (!this.widget && data.tor_nodes.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`:@@af1176facd00a0580509fb2900ab0cf7f9b39ae7:Indexing in progress`,
@@ -148,7 +148,7 @@ export class NodesNetworksChartComponent implements OnDestroy, OnInit, OnChanges
     } else if (this.widget && data.tor_nodes.length > 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 11
         },
         text: $localize`:@@b420668a91f8ebaf6e6409c4ba87f1d45961d2bd:Lightning Nodes Per Network`,
@@ -261,7 +261,7 @@ export class NodesNetworksChartComponent implements OnDestroy, OnInit, OnChanges
         formatter: (ticks): string => {
           let total = 0;
           const date = new Date(ticks[0].data[0]).toLocaleDateString(this.locale, { year: 'numeric', month: 'short', day: 'numeric' });
-          let tooltip = `<b style="color: white; margin-left: 2px">${date}</b><br>`;
+          let tooltip = `<b style="color: var(--u-text-primary); margin-left: 2px">${date}</b><br>`;
 
           for (const tick of ticks.reverse()) {
             if (tick.seriesName.indexOf('ignored') !== -1) {

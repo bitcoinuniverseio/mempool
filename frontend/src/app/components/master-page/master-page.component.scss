@@ -626,6 +626,9 @@
 
 .nav-item.active > .nav-link .nav-label {
   font-weight: var(--u-weight-semibold);
+
+  // The bolder active label is wider: tighten it so "Collections" still fits its column.
+  @media (max-width: 991.98px) { letter-spacing: -0.02em; }
 }
 
 // --- Page shell ------------------------------------------------------------

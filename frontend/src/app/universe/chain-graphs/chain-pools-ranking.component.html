@@ -1,76 +1,45 @@
-<ng-container *ngIf="vm$ | async as vm">
-
-  <section class="panel" aria-labelledby="pools-ranking-heading">
+<section class="panel pools" *ngIf="vm$ | async as vm" aria-labelledby="pools-ranking-heading">
+  <header class="pools-head">
     <h2 id="pools-ranking-heading" i18n="universe.graphs.pools-heading">Mining pools</h2>
-
     <div class="window-controls" role="radiogroup"
-         aria-label="Attribution window" i18n-aria-label="universe.graphs.pools-window-label">
+         aria-label="Time range" i18n-aria-label="universe.graphs.pools-window-label">
       <button type="button" *ngFor="let window of windows"
               class="window-option" [class.active]="vm.window === window"
               role="radio" [attr.aria-checked]="vm.window === window"
               (click)="setWindow(window)">{{ window }}</button>
     </div>
+  </header>
 
-    <p class="panel-lede" i18n="universe.graphs.pools-lede">
-      Blocks are named only when they show clear signs of a pool.
-    </p>
+  <div class="pools-body" *ngIf="vm.status === 'loading'" aria-hidden="true">
+    <span class="donut skel"></span>
+    <span class="skel skel-list"></span>
+  </div>
 
-    <div class="chart-skeleton" *ngIf="vm.status === 'loading'" aria-hidden="true"></div>
+  <p class="pools-note" role="alert" *ngIf="vm.status === 'error'">
+    <span i18n="universe.graphs.pools-failed">Not available right now.</span>
+    <button type="button" class="window-option" (click)="retry()" i18n="universe.graphs.pools-retry">Try again</button>
+  </p>
 
-    <p class="notice failure" role="alert" *ngIf="vm.status === 'error'">
-      <span i18n="universe.graphs.pools-failed">Not available right now.</span>
-      <button type="button" class="retry-button" (click)="retry()" i18n="universe.graphs.pools-retry">Try again</button>
-    </p>
+  <p class="pools-note" *ngIf="vm.status === 'empty'" i18n="universe.graphs.pools-empty">No blocks in this range yet.</p>
 
-    <p class="notice empty" *ngIf="vm.status === 'empty'" i18n="universe.graphs.pools-empty">
-      No blocks in this range yet.
-    </p>
-
-    <ng-container *ngIf="vm.status === 'ready'">
-
-      <figure class="donut-figure">
-        <figcaption class="visually-hidden" i18n="universe.graphs.pools-donut-caption">
-          Share of blocks by pool over the selected window
-        </figcaption>
-        <div class="donut" *ngIf="isBrowser"
-             echarts [initOpts]="chartInitOptions" [options]="vm.donut!"></div>
-      </figure>
-
-      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="pools-ranking-heading">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col" class="numeric" i18n="universe.graphs.col-rank">Rank</th>
-              <th scope="col" i18n="universe.graphs.col-pool">Pool</th>
-              <th scope="col" class="numeric" i18n="universe.graphs.col-blocks">Blocks</th>
-              <th scope="col" class="share-col" i18n="universe.graphs.col-share">Share</th>
-              <th scope="col" i18n="universe.graphs.col-evidence">Evidence</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let row of vm.rows; trackBy: trackByPool" [class.unknown-row]="row.unknown">
-              <td class="numeric">{{ row.rank }}</td>
-              <td>{{ row.name }}</td>
-              <td class="numeric" [attr.title]="row.blocks?.exact">{{ row.blocks?.display }}</td>
-              <td class="share-col">
-                <span class="share-bar" aria-hidden="true"><span class="share-fill" [style.width.%]="row.sharePercent"></span></span>
-                <span class="share-value">{{ row.sharePercent | number: '1.0-1' }}%</span>
-              </td>
-              <td class="secondary">{{ row.evidence.join(', ') }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p class="panel-lede" *ngIf="vm.view && !vm.view.coverageComplete" i18n="universe.graphs.pools-partial">
-        Covers only part of this range.
-      </p>
-      <p class="secondary dataset-version" *ngIf="vm.view" i18n="universe.graphs.pools-dataset">
-        Pool list {{ vm.view.attributionDatasetVersion }}
-      </p>
-
-    </ng-container>
-
-  </section>
-
-</ng-container>
+  <div class="pools-body" *ngIf="vm.status === 'ready'">
+    <div class="donut" [style.background]="vm.donut" aria-hidden="true">
+      <span class="donut-hole" *ngIf="vm.leader as leader">
+        <strong>{{ leader.sharePercent | number: '1.0-0' }}%</strong>
+        <small>{{ leader.name }}</small>
+      </span>
+    </div>
+    <ol class="pool-list">
+      <li *ngFor="let row of vm.rows; trackBy: trackByPool" [class.unknown]="row.unknown">
+        <span class="pool-logo" [style.border-color]="row.color">
+          <img *ngIf="row.logo; else letter" [src]="row.logo" alt="" width="24" height="24" loading="lazy" decoding="async">
+          <ng-template #letter>{{ row.unknown ? '?' : row.name.charAt(0).toUpperCase() }}</ng-template>
+        </span>
+        <span class="pool-name">{{ row.name }}</span>
+        <span class="pool-blocks">{{ row.blocks?.display }} <span i18n="universe.graphs.pool-blocks">blocks</span></span>
+        <strong class="pool-share">{{ row.sharePercent | number: '1.0-1' }}%</strong>
+        <span class="pool-bar" aria-hidden="true"><span [style.width.%]="row.sharePercent" [style.background]="row.color"></span></span>
+      </li>
+    </ol>
+  </div>
+</section>

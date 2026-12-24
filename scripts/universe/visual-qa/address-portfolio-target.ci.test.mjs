@@ -13,7 +13,12 @@ const route = ROUTES.find(r => r.id === 'address');
 const engine=process.env.UNIVERSE_BROWSER_ENGINE || 'chromium';
 assert.ok(['chromium','firefox'].includes(engine));
 
-test('shipped address portfolio link keeps a touch target at each failed CI viewport', { timeout: 60000 }, async () => {
+// The Portfolio button in the address header.
+const LINK='app-address a.address-hero-cta[href^="/portfolio/bitcoin/"]';
+
+// Six viewports take 33 s in Firefox on an idle slot. On a full build host one
+// page load alone passed 30 s, so the budget is for the machine, not the page.
+test('shipped address portfolio link keeps a touch target at each failed CI viewport', { timeout: 600000 }, async () => {
   const browser = await ({chromium,firefox})[engine].launch({ headless: true });
   const reproducedCrowdedTargets=[];
   try {
@@ -22,17 +27,18 @@ test('shipped address portfolio link keeps a touch target at each failed CI view
       try {
         await installFixtures(context, 'populated');
         const page = await context.newPage();
-        await page.goto(new URL(route.path, base).href, {waitUntil:'load'});
-        const help=page.locator('app-address .universe-portfolio-link a');
+        await page.goto(new URL(route.path, base).href, {waitUntil:'load',timeout:90000});
+        const help=page.locator(LINK);
         await help.waitFor({state:'visible',timeout:10000});
         assert.ok((await help.getAttribute('href')).startsWith('/portfolio/bitcoin/mainnet/'));
         const rect=await help.boundingBox();
-        assert.ok(rect.height>=44, `${width}x${height} hit target height ${rect.height}`);
+        // Firefox reports 44px as 43.99997 once the page is scaled.
+        assert.ok(Math.round(rect.height*100)/100>=44, `${width}x${height} hit target height ${rect.height}`);
         let measured=await page.evaluate(mobileProbe,{touchFloor:TOUCH_FLOOR,fieldFloor:FIELD_FLOOR});
         assert.ok(!measured.targetsBelowWcag.some(x=>x.startsWith('app-address a')), `${width}: ${measured.targetsBelowWcag}`);
         // Restore the exact old inline geometry in this disposable page. The
         // unchanged production gate must detect the original crowded target.
-        await page.addStyleTag({content:'app-address .universe-portfolio-link a{display:inline!important;min-height:0!important}'});
+        await page.addStyleTag({content:`.address-hero-actions{display:block!important} ${LINK}{display:inline!important;min-height:0!important;padding-block:0!important;border:0!important;font-size:14px!important}`});
         const failedPortraitWidths=engine==='firefox'?[320,360,390,430]:[360,390,430];
         // Chromium's Linux font wraps this text at320, so the old bounding
         // box is taller there. Assert the exact sizes that actually failed
@@ -42,7 +48,7 @@ test('shipped address portfolio link keeps a touch target at each failed CI view
         // neighbour sits inside its 24px circle any more. Place one small
         // target just under the link's centre so the negative control proves
         // the gate still flags an undersized, crowded link in any layout.
-        await page.evaluate(()=>{const r=document.querySelector('app-address .universe-portfolio-link a').getBoundingClientRect();const n=document.createElement('a');n.href='#crowding-control';n.textContent='x';n.style.cssText=`position:fixed;left:${r.left+r.width/2-8}px;top:${r.top+r.height/2+6}px;width:16px;height:10px;font-size:8px;line-height:10px;z-index:2147483647`;document.body.appendChild(n);});
+        await page.evaluate((link)=>{const r=document.querySelector(link).getBoundingClientRect();const n=document.createElement('a');n.href='#crowding-control';n.textContent='x';n.style.cssText=`position:fixed;left:${r.left+r.width/2-8}px;top:${r.top+r.height/2+6}px;width:16px;height:10px;font-size:8px;line-height:10px;z-index:2147483647`;document.body.appendChild(n);},LINK);
         measured=await page.evaluate(mobileProbe,{touchFloor:TOUCH_FLOOR,fieldFloor:FIELD_FLOOR});
         if(measured.targetsBelowWcag.some(x=>x.startsWith('app-address a'))) reproducedCrowdedTargets.push(width);
       } finally { await context.close(); }

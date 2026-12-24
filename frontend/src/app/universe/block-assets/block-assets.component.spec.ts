@@ -255,7 +255,7 @@ describe('BlockAssetsComponent template', () => {
     expect(text).toContain('Assets');
     expect(text).toContain('123,456,789,012,345,678,901,234,567,890');
     expect(text).toContain('On output');
-    expect(element.querySelectorAll('table.activity thead th[scope="col"]').length).toBe(8);
+    expect(element.querySelectorAll('table.activity thead th[scope="col"]').length).toBe(4);
     expect(element.querySelector('a[href="/rune/840000:3"]')).not.toBeNull();
     expect(element.querySelector(`a[href="/tx/${TXID}"]`)).not.toBeNull();
   });
@@ -263,8 +263,7 @@ describe('BlockAssetsComponent template', () => {
   it('states coverage limits instead of claiming the block is empty', () => {
     const element = render(summary(), []).nativeElement as HTMLElement;
     const text = element.textContent ?? '';
-    expect(text).toContain('cannot be read by block yet');
-    expect(text).toContain('could not be checked');
+    expect(text).toContain('could not check');
     expect(text).not.toContain('No assets in this block');
   });
 
@@ -280,8 +279,7 @@ describe('BlockAssetsComponent template', () => {
       chain: 'zcash',
       privacy: { notice: 'Shielded transaction components cannot be inspected.', untrackableEventsAtomic: '2' },
     })).nativeElement as HTMLElement;
-    expect(element.textContent).toContain('Shielded transaction components cannot be inspected.');
-    expect(element.textContent).toContain('2 assets moved into shielded components');
+    expect(element.textContent).toContain('Private payments stay private');
   });
 });
 

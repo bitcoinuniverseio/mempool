@@ -319,7 +319,7 @@ export class NodesChannelsMap implements OnDestroy, OnInit {
               `${this.amountShortenerPipe.transform(data[5], 2)} sats`;
 
               return `
-              <b style="color: white">${alias}</b><br>
+              <b style="color: var(--u-text-primary)">${alias}</b><br>
               ${liquidity}<br>` +
               $localize`:@@205c1b86ac1cc419c4d0cca51fdde418c4ffdc20:${data[6]}:INTERPOLATION: channels` + `<br>
               ${getFlagEmoji(data[8])} ${data[7]}

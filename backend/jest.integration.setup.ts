@@ -4,6 +4,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
 import { execSync } from 'child_process';
+import { startOnFreePort } from './jest.integration.port';
 
 const defaultConfigFile = path.join(__dirname, 'mempool-config.test.json');
 
@@ -25,9 +26,6 @@ function getDockerComposeCmd(): string {
 function setUniqueComposeProject(): string {
   if (!process.env.COMPOSE_PROJECT_NAME) {
     process.env.COMPOSE_PROJECT_NAME = `mempool-integration-${process.pid}-${Date.now()}`;
-  }
-  if (!process.env.MEMPOOL_TEST_DB_PORT) {
-    process.env.MEMPOOL_TEST_DB_PORT = '0';
   }
   return process.env.COMPOSE_PROJECT_NAME;
 }
@@ -88,10 +86,23 @@ module.exports = async () => {
       // Nothing to remove on a clean machine, which is the normal case.
     }
 
-    execSync(`${dockerComposeCmd} -f "${composeFile}" up -d --force-recreate`, {
-      stdio: 'inherit',
-      cwd: __dirname
-    });
+    const startDatabase = (port: number | string): void => {
+      try {
+        execSync(`${dockerComposeCmd} -f "${composeFile}" up -d --force-recreate`, {
+          stdio: ['ignore', 'inherit', 'pipe'],
+          cwd: __dirname,
+          env: { ...process.env, MEMPOOL_TEST_DB_PORT: String(port) },
+        });
+      } catch (error) {
+        process.stderr.write(String((error as { stderr?: unknown }).stderr ?? ''));
+        throw error;
+      }
+    };
+    if (process.env.MEMPOOL_TEST_DB_PORT) {
+      startDatabase(process.env.MEMPOOL_TEST_DB_PORT);
+    } else {
+      await startOnFreePort(startDatabase);
+    }
     writeRuntimeConfig(getPublishedDatabasePort(dockerComposeCmd, composeFile), composeProject);
 
     // Wait for database to be ready

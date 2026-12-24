@@ -125,7 +125,7 @@ export class BlockSizesWeightsGraphComponent implements OnInit {
     if (data.sizes.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`:@@23555386d8af1ff73f297e89dd4af3f4689fb9dd:Indexing blocks`,
@@ -140,7 +140,7 @@ export class BlockSizesWeightsGraphComponent implements OnInit {
       color: [
         chartChrome().series[0], chartChrome().series[1], chartChrome().series[2]],
       grid: {
-        top: 30,
+        top: 44,
         bottom: 70,
         right: this.right,
         left: this.left,
@@ -160,7 +160,7 @@ export class BlockSizesWeightsGraphComponent implements OnInit {
         },
         borderColor: chartChrome().markBorder,
         formatter: (ticks) => {
-          let tooltip = `<b style="color: white; margin-left: 2px">${formatterXAxis(this.locale, this.timespan, parseInt(ticks[0].axisValue, 10))}</b><br>`;
+          let tooltip = `<b style="color: var(--u-text-primary); margin-left: 2px">${formatterXAxis(this.locale, this.timespan, parseInt(ticks[0].axisValue, 10))}</b><br>`;
 
           for (const tick of ticks) {
             if (tick.seriesIndex === 0) { // Size

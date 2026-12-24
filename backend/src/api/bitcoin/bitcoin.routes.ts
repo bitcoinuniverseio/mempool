@@ -6,7 +6,7 @@ import websocketHandler from '../websocket-handler';
 import mempool from '../mempool';
 import feeApi from '../fee-api';
 import mempoolBlocks from '../mempool-blocks';
-import bitcoinApi from './bitcoin-api-factory';
+import bitcoinApi, { bitcoinCoreApi } from './bitcoin-api-factory';
 import { Common } from '../common';
 import backendInfo from '../backend-info';
 import { indexedCheckpoint } from '../backend-info-checkpoint';
@@ -58,6 +58,20 @@ function optionalRpcAmount(value: unknown, maximum: number): number | undefined 
   const atomic = scale < 0 ? coefficient / divisor : coefficient * 10n ** BigInt(scale);
   if (atomic > BigInt(maximum * 100000000)) throw new Error('Optional RPC amount exceeds its bound');
   return Number(atomic) / 100000000;
+}
+
+/** The page from one read of the block, or null where Core cannot give it and each transaction is read on its own. */
+async function readBlockTransactionPage(hash: string, start: number): Promise<TransactionExtended[] | null> {
+  try {
+    if (Common.isLiquid()) {
+      return null;
+    }
+    const page = await bitcoinCoreApi.$getBlockTransactionPage(hash, start, 10);
+    return page.map((transaction) => transactionUtils.extendTransaction(transaction));
+  } catch (e) {
+    logger.debug(`Block ${hash} could not be read in one request: ` + (e instanceof Error ? e.message : e));
+    return null;
+  }
 }
 
 class BitcoinRoutes {
@@ -708,6 +722,11 @@ class BitcoinRoutes {
     const startingIndex = req.params.index === undefined ? 0 : readUnsignedInteger(req.params.index);
     if (startingIndex === null) { handleError(req, res, 400, 'Invalid transaction index'); return; }
     try {
+      const page = await readBlockTransactionPage(req.params.hash, startingIndex);
+      if (page) {
+        res.json(page);
+        return;
+      }
       loadingIndicators.setProgress('blocktxs-' + req.params.hash, 0);
 
       const txIds = await bitcoinApi.$getTxIdsForBlock(req.params.hash);

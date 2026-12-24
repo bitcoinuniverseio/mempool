@@ -74,6 +74,11 @@ export class AssetInventoryPresenterComponent {
       && m.distinctAssets === 0 && !m.coverage.some((row) => row.state === 'complete');
   }
 
+  /** An address with nothing found gets one line, not a card with a heading and a badge. */
+  get quiet(): boolean {
+    return this.scope === 'address' && this.state?.phase === 'ready' && this.model?.distinctAssets === 0 && !this.state.pageError;
+  }
+
   rowsFor(group: SubgroupSection): readonly AssetRow[] {
     return group.assets.slice(0, this.limit(group.id));
   }

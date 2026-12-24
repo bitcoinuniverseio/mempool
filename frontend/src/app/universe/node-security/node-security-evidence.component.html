@@ -152,32 +152,22 @@
     </section>
     <section *ngIf="view === 'node' || view === 'advisory'">
       <h2>Details</h2>
-      <dl *ngFor="let field of data | keyvalue">
-        <dt>{{ field.key }}</dt>
-        <dd>
-          <pre>{{ display(field.value) }}</pre>
-        </dd>
-      </dl>
+      <app-fact-list [record]="data"></app-fact-list>
       <p *ngIf="view === 'node'">
         A node record alone does not prove the node is exposed.
       </p>
     </section>
     <section *ngIf="view === 'artifacts'">
-      <h2>Raw response</h2>
-      <p>
-        Shown as received. Not checked.
-      </p>
-      <pre>{{ data | json }}</pre>
+      <h2>Files</h2>
+      <p class="text-muted">As published. Check a file below before you trust it.</p>
+      <app-fact-list *ngFor="let file of $any(data).length ? $any(data) : [data]" [record]="file"></app-fact-list>
     </section>
   </ng-container>
   <section *ngIf="view === 'node' && exposures">
     <h2>Exposure</h2>
     <p *ngIf="exposures.error" role="alert">{{ exposures.error }}</p>
     <ng-container *ngIf="exposures.data"
-      ><p>
-        Shown as received. Not checked.
-      </p>
-      <pre>{{ exposures.data | json }}</pre>
+      ><app-fact-list [record]="exposures.data"></app-fact-list>
     </ng-container>
   </section>
 </div>
