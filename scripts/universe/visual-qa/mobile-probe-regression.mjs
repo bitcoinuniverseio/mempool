@@ -7,7 +7,7 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { mobileProbe, TOUCH_FLOOR, FIELD_FLOOR, mobileBrowserLaunchOptions, isWebKitDriverCrash } from './mobile-check.mjs';
+import { mobileProbe, TOUCH_FLOOR, FIELD_FLOOR, mobileBrowserLaunchOptions, isWebKitDriverCrash, rotateAndBack } from './mobile-check.mjs';
 
 export async function runMobileProbeRegressions(page, { probe = mobileProbe } = {}) {
   await page.setContent(`<!doctype html><html><head><style>
@@ -95,6 +95,37 @@ export async function runMobileProbeRegressions(page, { probe = mobileProbe } = 
     const late = await page.evaluate(probe, { touchFloor: TOUCH_FLOOR, fieldFloor: FIELD_FLOOR });
     check(`late rows ${name}: judged at the real end of the page`,
       late.atBottom.reachedEnd === true && (late.atBottom.hidden.length > 0) === covered, late.atBottom);
+  }
+  // Controls inside a closed section have boxes but cannot be seen or tapped.
+  // Open the same section and the crowding is real again.
+  for (const open of [false, true]) {
+    await page.goto('about:blank');
+    await page.setContent(`<!doctype html><html><head><style>body { margin: 0; font: 12px/14px sans-serif; } a { display: block; width: 50px; height: 14px; }</style></head>
+      <body><main><details ${open ? 'open' : ''} style="height:60px"><summary style="height:44px">More</summary><a id="folded" href="#a">Folded</a></details>
+      <a id="plain" href="#b">Plain</a></main></body></html>`, { waitUntil: 'domcontentloaded' });
+    const folded = await page.evaluate(probe, { touchFloor: TOUCH_FLOOR, fieldFloor: FIELD_FLOOR });
+    check(`a small link beside ${open ? 'an open' : 'a closed'} section is ${open ? '' : 'not '}crowded by what is inside`,
+      folded.targetsBelowWcag.some((target) => target.includes('#plain')) === open, folded.targetsBelowWcag);
+  }
+  // Rotation: the browser may scroll to keep the line in place, and a page that
+  // throws the reader elsewhere must still be caught.
+  for (const [name, turn, lost] of [
+    ['content arriving above the reader', "early.style.height = '700px'; scrollTo(0, 1300);", false],
+    ['a page that returns to its top', 'scrollTo(0, 0);', true],
+    ['a line pushed away at the same offset', "early.style.height = '700px'; scrollTo(0, 600);", true],
+  ]) {
+    await page.goto('about:blank');
+    await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>
+      html { overflow-anchor: none; } body { margin: 0; } p { height: 40px; margin: 0; }
+    </style></head><body><main><div id="early"></div>${Array.from({ length: 80 }, (_, i) => `<p>Line ${i}</p>`).join('')}</main><script>
+      let turns = 0;
+      addEventListener('resize', () => { if (++turns === 2) { ${turn} } });
+    </script></body></html>`, { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => window.scrollTo(0, 600));
+    const size = page.viewportSize();
+    const turned = await rotateAndBack(page, size);
+    check(`rotation, ${name}: ${lost ? 'reading place lost' : 'reading place kept'}`,
+      (turned.moved > Math.max(200, size.height * 0.5)) === lost, turned);
   }
   const thrown = (message, at) => Object.assign(new Error(message), { stack: `Error: ${message}\n    at ${at} (wkPage.js:376:25)` });
   check('the WebKit driver assertion is a lost browser', isWebKitDriverCrash(thrown('Assertion error', 'WKPage._onTargetCreated')), null);
