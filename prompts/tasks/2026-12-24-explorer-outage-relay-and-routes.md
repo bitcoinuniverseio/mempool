@@ -2,11 +2,11 @@
 
 STATUS: in review
 OWNER: Explorer feature session (mempool-feature)
-UPDATED: 2026-12-24T01:35Z
+UPDATED: 2026-12-24T01:30Z
 DONE: Causes found and fixes tested for the fee and address outage. Relay data now works without the node's private peer list. Four documented routes that answered 404 now exist.
 NEXT: After #233 merges: fee fix, #255, #256 and this branch into develop with full CI. Codex deploys. Then prove fees stay up, check relay data live, and run the address load test once #256 is live.
 BLOCKER: Waits for #233.
-REF: Part of `explorer-bitcoinuniverse-io-product-evolution.md`. Branches `fix/slow-mempool-reads`, `fix/fulcrum-hang-recovery` (#256), `fix/tx-reads-survive-node-loss` (#255), `fix/relay-partial-and-block-routes`.
+REF: Part of `explorer-bitcoinuniverse-io-product-evolution.md`. Branches `fix/slow-mempool-reads`, `fix/fulcrum-hang-recovery` (#256), `fix/confirmed-transaction-reads` (#255), `fix/relay-partial-and-block-routes`.
 
 ## Outage, 2026-12-24 UTC
 
