@@ -274,7 +274,7 @@ class BitcoinRoutes {
       const batchedOutspends = await bitcoinApi.$getBatchedOutspends(txids);
       res.json(batchedOutspends);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get batched outspends');
+      BitcoinRoutes.sendLookupError(req, res, e, 'At least one transaction');
     }
   }
 
@@ -1304,7 +1304,7 @@ class BitcoinRoutes {
       const result = await bitcoinApi.$getOutspends(req.params.txId);
       res.json(result);
     } catch (e) {
-      handleError(req, res, 500, 'Failed to get transaction outspends');
+      BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
   }
 

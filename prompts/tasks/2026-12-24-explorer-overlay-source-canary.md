@@ -372,7 +372,7 @@ So #301 alone does not lower the number of requests, it limits the open ones; th
 **Repeated address reads (coordinator analysis `io-Wupa`), 09:35 to 09:51 UTC:** measured on universe-indexers-2, totals only.
 
 - **At the index, 575 s:** 2198 history reads for 295 addresses. 513 of 586 visits had four reads, which fits two overlapping lookups of two reads each. The same addresses came back after about 40 s and after about five minutes.
-- **At the gateway, 335 s:** 830 history requests for 291 addresses from one Node client over an SSH tunnel from the app host, 478 of them within a minute of the one before for the same address. No visitor. First taken for Inscribe, which was wrong, see below.
+- **At the gateway, 335 s:** 830 history requests for 291 addresses from one Node client over an SSH tunnel from the app host, 478 of them within a minute of the one before for the same address. No visitor. Which app is not established.
 - **Unspent outputs, 335 s:** 561 requests for 287 addresses went straight to Electrs from Node, past the Explorer.
 - **Replay, index reads per address:** two overlapping callers cost 4 with the live code and 2 to 3 on this branch, 88 at most for 40 addresses. Six callers with the same first answer cost 12 live, 3 at `7961c1f02` and 2 at `cd70e2477`.
 - **Kept:** every caller compares two answers, the second asked for after the first had arrived. If they differ, every caller fails. The chain check before and after, and leaving without ending the read for others, are unchanged and tested. Nothing is kept between visits.
@@ -387,11 +387,16 @@ So #301 alone does not lower the number of requests, it limits the open ones; th
 
 **Tests on `b4435d4b8`:** 1369 affected backend tests in 120 files pass. After the follow-up the RPC tests ran again and pass. The database and NATS integration tests did not run here.
 
-**Sender of the address list, 10:05 UTC:** most likely the payment worker of Forked Felines. The Inscribe session saw that worker as the only Node process on the tunnel to port 8099, by connections, not by address. Its code on `main` (`e54e609`) fits the pattern; which commit runs live was not checked.
+**Sender of the address list:** not established. Known is only that a Node client on the app host reaches the gateway over an SSH tunnel. An earlier version of this record named an app from the pattern; that is withdrawn. The coordinator decided: the shared proxy stays unchanged, 503 means unknown, no caller is inferred from a pattern, and the checks in other apps are the coordinator's. A shared limit needs real route results from each app first.
 
-- **Two sources at once:** `firstProvider` in `packages/worker/src/providers.ts` asks every healthy source at the same time and takes the first answer. Its operations guide calls the Explorer the fallback of the shared proxy, but the worker does not wait for the proxy to fail. So the Explorer gets the whole list on every round.
-- **Rhythm:** expired and cancelled orders every 300 s by default, a failed round again after up to 30 s. Each round reads history and unspent outputs together.
-- **A failed answer is not "not paid":** by code reading, a status other than 200 or a timeout from every source ends in the error path of `reconcilePayments`. That sets a new try and leaves the order's state alone. The reader of unspent outputs has a test for this (`output-evidence.test.ts:22`). No test was found that runs `reconcilePayments` itself against a 503.
-- **Open:** who sends the 561 requests for unspent outputs to Electrs. The Drops API was seen once, most connections were too short to name.
+## Explorer during a source outage, at the real routes, 10:30 UTC
 
-**Inscribe's own proof, stated by its session:** `commit-utxo.spec.ts:135` and `payment-reconciliation.spec.ts:29` show that an outage is `unavailable` and is tried again. They cover Inscribe only.
+New test `backend/src/__tests__/outage-routes.integration.test.ts`: real HTTP routes, readers and connections, with stand-ins only for Core, Electrs and Fulcrum. Each of them answers 503, drops the connection, freezes, or stays silent until it is restarted: 12 cases. Ten routes are asked in each: address, history, unspent outputs, transaction, status, bytes, spends (one, all, batch) and block by height.
+
+- **Rule tested:** a route that fails never says empty, missing or unspent. A route that still answers gives the same facts as before. Afterwards every route recovers.
+- **This branch:** 12 of 12. Only routes that need the failed source fail.
+- **Live code `404371b31`, run in isolation:** 12 of 12 for the nine routes it has. So no false zero in these cases. Two differences: transaction routes answer 500 instead of 503, and unspent outputs wait 60 s when Fulcrum freezes.
+- **Missing live:** `tx/<id>/outspend/<n>` answers 404 for every transaction, because the route does not exist there yet. That 404 says nothing about an output. The route comes with this branch.
+- **Changed:** the two routes for all spends of a transaction now answer 503 when the source fails and 404 only when the source says that a transaction does not exist. Before, both were 500.
+- **Not covered:** a source that answers with wrong or old data (other tests), and Electrs losing a request while it keeps the connection open. The reader then waits for that address for up to six hours, on purpose, so that long work is not started twice. A restart or a closed connection ends it.
+- **Live revisions read at 10:01 UTC:** backend `404371b31151821e28b7fa173f040a8eec37366c`, overlay `e5c1e6926c3e64a21df729359723e254ebe36d86`, gateway `8c98666d4`.
