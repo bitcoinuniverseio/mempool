@@ -17,4 +17,12 @@ describe('dashboard labels', () => {
       expect(html).toMatch(/\* 100 \| number:'1\.0-0' \}\}%\s*(<small class="minted">)?minted/);
     }
   });
+
+  it('writes on the brand colour in the ink made for it, in both themes', () => {
+    expect(template('universe/art/art-wall.component.scss')).toMatch(/\.new \{[^}]*color: var\(--u-brand-contrast\)/);
+  });
+
+  it('leaves the speed bar to the number written on it', () => {
+    expect(template('components/footer/footer.component.html')).not.toContain('role="progressbar"');
+  });
 });
