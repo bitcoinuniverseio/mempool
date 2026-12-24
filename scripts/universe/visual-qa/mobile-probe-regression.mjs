@@ -7,7 +7,7 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { mobileProbe, TOUCH_FLOOR, FIELD_FLOOR, mobileBrowserLaunchOptions } from './mobile-check.mjs';
+import { mobileProbe, TOUCH_FLOOR, FIELD_FLOOR, mobileBrowserLaunchOptions, isWebKitDriverCrash } from './mobile-check.mjs';
 
 export async function runMobileProbeRegressions(page, { probe = mobileProbe } = {}) {
   await page.setContent(`<!doctype html><html><head><style>
@@ -96,6 +96,10 @@ export async function runMobileProbeRegressions(page, { probe = mobileProbe } = 
     check(`late rows ${name}: judged at the real end of the page`,
       late.atBottom.reachedEnd === true && (late.atBottom.hidden.length > 0) === covered, late.atBottom);
   }
+  const thrown = (message, at) => Object.assign(new Error(message), { stack: `Error: ${message}\n    at ${at} (wkPage.js:376:25)` });
+  check('the WebKit driver assertion is a lost browser', isWebKitDriverCrash(thrown('Assertion error', 'WKPage._onTargetCreated')), null);
+  check('no other error is taken for a lost browser',
+    ![thrown('Assertion error', 'WKPage._onTargetDestroyed'), thrown('boom', 'WKPage._onTargetCreated'), new Error('Assertion error'), undefined].some(isWebKitDriverCrash), null);
   return { passed: checks.every(item => item.passed), checks, scrollers: result.scrollers, targetsBelowPlatform: result.targetsBelowPlatform, targetsBelowWcag: result.targetsBelowWcag };
 }
 
