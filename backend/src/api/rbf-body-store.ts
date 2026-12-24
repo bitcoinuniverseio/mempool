@@ -39,6 +39,8 @@ export class RbfBodyStore {
   private owners = new Set<Promise<void>>();
   private backings = new Set<RbfRawBackingCandidate>();
   private ownedSegments = new Map<string, fs.BigIntStats>();
+  /** Segments written since the last history index was published, not yet known to be on the disk. */
+  private unsynced = new Set<string>();
   get count(): number { return this.records.size; }
   get activeReads(): number { return this.owners.size; }
   get retainedEncodedBytes(): number { return this.pendingBytes; }
@@ -109,7 +111,7 @@ export class RbfBodyStore {
       if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1n || !same(stat, this.ownedSegments.get(file)!)) {
         throw new RbfSnapshotError('snapshot-changed');
       }
-      fs.unlinkSync(path); this.ownedSegments.delete(file);
+      fs.unlinkSync(path); this.ownedSegments.delete(file); this.unsynced.delete(file);
     }
   }
 
@@ -226,9 +228,7 @@ export class RbfBodyStore {
   private async writePending(): Promise<void> {
     const batch = [...this.records.values()].filter(record => !!record.chunks);
     for (const record of batch) { record.writing = true; }
-    // Each segment keeps its own write, sync and read-back. Running a group together
-    // lets the disk commit their syncs at once; one at a time, a busy spinning disk
-    // held the mempool poll for 0.2 s per replacement.
+    // Each segment keeps its own write and read-back. It is synced later, by syncSegments().
     try { for (let start = 0; start < batch.length; start += RBF_BODY_WRITE_GROUP) {
       const results = await Promise.allSettled(batch.slice(start, start + RBF_BODY_WRITE_GROUP).map(record => this.writeSegment(record)));
       const failed = results.find(result => result.status === 'rejected') as PromiseRejectedResult | undefined;
@@ -239,6 +239,35 @@ export class RbfBodyStore {
         this.releaseEncoded(record);
       }
     }
+  }
+
+  /**
+   * Puts the segments an index is about to point to on the disk, before it points to them.
+   *
+   * A restart reads only segments named by a published index, so a sync protects nothing
+   * before that moment. Syncing every segment as it was written cost one disk commit per
+   * replacement and, on a busy disk, held the mempool poll for half an hour. By now the
+   * system has written most of them on its own. They go one at a time, because a slow sync
+   * occupies one of the few file workers the whole process shares.
+   *
+   * @asyncUnsafe A failure is as final as a failed write: nothing is published over it.
+   */
+  async syncSegments(references: Iterable<RbfBodyReference>): Promise<void> {
+    if (this.failure) { throw this.failure; }
+    try {
+      for (const { file } of references) {
+        if (!file || !this.unsynced.has(file)) { continue; }
+        const handle = await fs.promises.open(join(this.root!, file), fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
+        try { await handle.sync(); }
+        catch (primary) {
+          try { await handle.close(); }
+          catch (cleanup) { throw new RbfBodyCleanupError(primary, cleanup); }
+          throw primary;
+        }
+        await handle.close();
+        this.unsynced.delete(file);
+      }
+    } catch (e) { this.failure = e; this.accepting = false; throw e; }
   }
 
   /** @asyncUnsafe The caller owns failure and releases the encoded bytes. */
@@ -258,11 +287,12 @@ export class RbfBodyStore {
             offset += result.bytesWritten;
           }
         }
-        await handle.sync(); await handle.close(); handle = undefined;
+        await handle.close(); handle = undefined;
         await fs.promises.chmod(join(this.root!, file), 0o444);
         for await (const _ of this.readSegment({ ...record, file })) { /* Verify independently before publishing reference. */ }
         // No await between publishing the reference and releasing retained encoded bytes.
         record.file = file;
+        this.unsynced.add(file);
         this.ownedSegments.set(file, await fs.promises.lstat(join(this.root!, file), { bigint: true }));
       } catch (primary) {
         if (handle) {

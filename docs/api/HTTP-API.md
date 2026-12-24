@@ -273,7 +273,7 @@ they are registered:
 
 | Family | Representative paths |
 | --- | --- |
-| Fees | `fees/recommended`, `fees/precise`, `fees/mempool-blocks` |
+| Fees | `fees/recommended`, `fees/precise` (both 503 unless the estimate is current), `fees/estimate` (always 200: `status`, current `values` or null, `lastKnown` with the time its mempool was read), `fees/mempool-blocks` |
 | Mempool | `mempool`, `mempool/txids`, `mempool/recent` |
 | Transactions | `tx/:txId`, `tx/:txId/hex`, `tx/:txId/status`, `tx/:txId/outspends`, `tx/:txId/merkle-proof`, `tx/:txId/rbf`, `cpfp/:txId` |
 | Blocks | `blocks`, `blocks/:height`, `block/:hash`, `block/:hash/txids`, `block/:hash/txs`, `block/:hash/summary`, `blocks/tip/height`, `blocks/tip/hash`, `block-height/:height` |

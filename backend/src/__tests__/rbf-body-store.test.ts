@@ -116,8 +116,8 @@ describe('complete body store with bounded immutable segment ownership', () => {
     const captured = JSON.parse(Buffer.concat(bytes).toString()); expect(captured.extra.version).toBe(1); expect(captured.newField).toBeUndefined();
     expect(JSON.parse(await read(store, id(0))).extra.version).toBe(2);
   });
-  it('retains actual fsync and descriptor cleanup failures without publishing or releasing failed ownership', async () => {
-    const primary = new Error('fixture native segment fsync failure');
+  it('retains actual write and descriptor cleanup failures without publishing or releasing failed ownership', async () => {
+    const primary = new Error('fixture native segment write failure');
     const cleanup = new Error('fixture cleanup failure after actual descriptor close');
     const originalOpen = fs.promises.open.bind(fs.promises);
     const unrelated = join(directory, 'unowned'); fs.writeFileSync(unrelated, 'preserve');
@@ -125,7 +125,7 @@ describe('complete body store with bounded immutable segment ownership', () => {
     jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
       const handle = await originalOpen(...args);
       if (String(args[0]).includes('rbf-body-') && args[1] === 'wx') {
-        jest.spyOn(handle, 'sync').mockRejectedValue(primary);
+        jest.spyOn(handle, 'write').mockRejectedValue(primary);
         const close = handle.close.bind(handle);
         jest.spyOn(handle, 'close').mockImplementation(async () => { await close(); throw cleanup; });
       }
@@ -139,5 +139,33 @@ describe('complete body store with bounded immutable segment ownership', () => {
     expect(store.retainedEncodedBytes).toBeGreaterThan(200_000);
     expect(fs.readFileSync(unrelated, 'utf8')).toBe('preserve');
   });
-
+  describe('puts segments on the disk only before an index names them', () => {
+    let synced: string[], failure: Error | undefined;
+    beforeEach(async () => {
+      synced = []; failure = undefined;
+      const originalOpen = fs.promises.open.bind(fs.promises);
+      jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
+        const handle = await originalOpen(...args), sync = handle.sync.bind(handle);
+        jest.spyOn(handle, 'sync').mockImplementation(async () => { if (failure) { throw failure; } await sync(); synced.push(String(args[0])); });
+        return handle;
+      });
+      store.captureBatch(Array.from({ length: 30 }, (_, n) => body(n)), false);
+      await store.configure(directory); await store.flush();
+    });
+    it('writes without a sync, then syncs each named segment once', async () => {
+      expect(synced).toEqual([]); expect(store.retainedEncodedBytes).toBe(0);
+      const refs = store.references([id(3), id(4)]);
+      await store.syncSegments(refs); await store.syncSegments(refs);
+      expect(synced).toEqual(refs.map(ref => join(directory, ref.file!)));
+    });
+    it('keeps a failed sync final, so no index can name the segment', async () => {
+      failure = new Error('fixture native segment fsync failure');
+      const refs = store.references([id(3)]);
+      await expect(store.syncSegments(refs)).rejects.toBe(failure);
+      failure = undefined;
+      await expect(store.syncSegments(refs)).rejects.toThrow('fsync failure');
+      expect(() => store.captureBatch([body(40)], false)).toThrow('snapshot-restore-failed');
+      await expect(store.close()).rejects.toThrow('fsync failure');
+    });
+  });
 });

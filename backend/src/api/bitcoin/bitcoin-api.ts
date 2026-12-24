@@ -1,5 +1,5 @@
 import * as bitcoinjs from 'bitcoinjs-lib';
-import { AbstractBitcoinApi, HealthCheckHost } from './bitcoin-api-abstract-factory';
+import { AbstractBitcoinApi, BatchedMempoolRead, HealthCheckHost } from './bitcoin-api-abstract-factory';
 import { IBitcoinApi, SubmitPackageResult, TestMempoolAcceptResult } from './bitcoin-api.interface';
 import { IEsploraApi } from './esplora-api.interface';
 import blocks from '../blocks';
@@ -8,9 +8,11 @@ import { TransactionExtended } from '../../mempool.interfaces';
 import transactionUtils from '../transaction-utils';
 import { Common } from '../common';
 import config from '../../config';
+import logger from '../../logger';
 import axios from 'axios';
 import http from 'http';
 import pLimit from '../../utils/p-limit';
+import { rpcPoolLimits } from '../../rpc-api/pool-limits';
 import { OutspendHttpGet, OutspendSource, SourceOutput } from './outspend-source';
 
 /** The owned Esplora HTTP API, with the same timeout the Esplora client uses. */
@@ -141,44 +143,87 @@ class BitcoinApi implements AbstractBitcoinApi {
 
   /**
    * Unconfirmed transactions with their fee, one request per 25 transactions
-   * instead of two requests per transaction. The transport fails a whole batch
-   * on any error, so a batch holding a transaction that has just left the
-   * mempool yields nothing here; the caller reads what is missing one by one.
+   * instead of two requests per transaction. A transaction that has just left
+   * the mempool is reported as departed and costs its batch nothing. Whatever
+   * is neither returned nor departed was not answered for.
    *
    * @asyncUnsafe
    */
-  async $getMempoolTransactionsBatched(txids: string[]): Promise<IEsploraApi.Transaction[]> {
+  async $getMempoolTransactionsBatched(txids: string[]): Promise<BatchedMempoolRead> {
+    const read: BatchedMempoolRead = { transactions: [], departed: [], failedBatches: 0, slowestMs: 0 };
     const batches: string[][] = [];
     for (let i = 0; i < txids.length; i += 25) {
       batches.push(txids.slice(i, i + 25));
     }
     /** @asyncUnsafe */
-    const read = async (batch: string[]): Promise<IEsploraApi.Transaction[]> => {
-      const answers = await this.bitcoindClient.rpc.call(batch.flatMap(txid => [
-        { method: 'getrawtransaction', params: [txid, true] },
-        { method: 'getmempoolentry', params: [txid] },
-      ]), []);
+    const readBatch = async (batch: string[]): Promise<{ transactions: IEsploraApi.Transaction[]; departed: string[] }> => {
+      const started = Date.now();
+      let answers: { result?: any; code?: number }[];
+      try {
+        answers = await this.bitcoindClient.rpc.call(batch.flatMap(txid => [
+          { method: 'getrawtransaction', params: [txid, true] },
+          { method: 'getmempoolentry', params: [txid] },
+        ]), [], { settled: true });
+      } finally {
+        read.slowestMs = Math.max(read.slowestMs, Date.now() - started);
+      }
       const transactions: IEsploraApi.Transaction[] = [];
+      const departed: string[] = [];
       for (const [index, txid] of batch.entries()) {
-        this.batchedMempoolEntries.set(txid, answers[index * 2 + 1]);
+        const raw = answers[index * 2];
+        const entry = answers[index * 2 + 1];
+        if (entry.code === -5) {
+          departed.push(txid);
+          continue;
+        }
+        if (!raw.result || !entry.result) {
+          continue;
+        }
+        this.batchedMempoolEntries.set(txid, entry.result);
         try {
-          transactions.push(await this.$convertTransaction(answers[index * 2], false));
+          transactions.push(await this.$convertTransaction(raw.result, false));
+        } catch (e) {
+          logger.debug(`Mempool transaction ${txid} could not be converted: ` + (e instanceof Error ? e.message : e));
         } finally {
           this.batchedMempoolEntries.delete(txid);
         }
       }
-      return transactions;
+      return { transactions, departed };
     };
-    const transactions: IEsploraApi.Transaction[] = [];
-    // Twelve batches at a time stays inside the bulk RPC socket pool.
-    for (let i = 0; i < batches.length; i += 12) {
-      for (const result of await Promise.allSettled(batches.slice(i, i + 12).map(read))) {
+    // Each batch starts as soon as a socket frees up, so a slow one holds back only itself.
+    // More than the pool has would spend their deadline waiting for a socket.
+    const limiter = pLimit(Math.min(12, rpcPoolLimits(config.CORE_RPC).bulk));
+    /** @asyncUnsafe */
+    const readAll = async (groups: string[][]): Promise<{ failed: string[][]; reason?: unknown }> => {
+      const failed: string[][] = [];
+      let reason: unknown;
+      for (const [index, result] of (await Promise.allSettled(groups.map(group => limiter(() => readBatch(group))))).entries()) {
         if (result.status === 'fulfilled') {
-          transactions.push(...result.value);
+          read.transactions.push(...result.value.transactions);
+          read.departed.push(...result.value.departed);
+        } else {
+          failed.push(groups[index]);
+          reason = result.reason;
         }
       }
+      return { failed, reason };
+    };
+    const { failed, reason } = await readAll(batches);
+    read.failedBatches = failed.length;
+    // A node that answered none of them is overloaded or away. Asking again for each
+    // transaction would only add to that, so the poll fails and starts over later.
+    if (failed.length > 1 && failed.length === batches.length) {
+      throw reason;
     }
-    return transactions;
+    // One stalled batch used to cost up to fifty more requests, one or two per transaction.
+    const smaller: string[][] = [];
+    for (const batch of failed) {
+      for (let i = 0; i < batch.length; i += 5) {
+        smaller.push(batch.slice(i, i + 5));
+      }
+    }
+    await readAll(smaller);
+    return read;
   }
 
   $getAllMempoolTransactions(lastTxid?: string, max_txs?: number): Promise<IEsploraApi.Transaction[]> {
@@ -250,8 +295,8 @@ class BitcoinApi implements AbstractBitcoinApi {
    *
    * @asyncUnsafe
    */
-  async $getTxsForBlockWithoutPrevouts(hash: string): Promise<IEsploraApi.Transaction[]> {
-    const verboseBlock: IBitcoinApi.VerboseBlock = await this.bitcoindClient.getBlock(hash, 2);
+  async $getTxsForBlockWithoutPrevouts(hash: string, received?: IBitcoinApi.VerboseBlock): Promise<IEsploraApi.Transaction[]> {
+    const verboseBlock: IBitcoinApi.VerboseBlock = received ?? await this.bitcoindClient.getBlock(hash, 2);
     if (!verboseBlock || verboseBlock.hash !== hash || !Array.isArray(verboseBlock.tx) || verboseBlock.confirmations === -1) {
       throw new Error('Block ' + hash + ' is not an active-chain block with transactions');
     }

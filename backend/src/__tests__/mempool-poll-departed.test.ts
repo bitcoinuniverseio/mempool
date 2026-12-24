@@ -1,6 +1,6 @@
 import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/isolated-backend-helper';
 
-function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], secondRead: string[] = [], batched?: (txids: string[]) => Promise<unknown[]>) {
+function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], secondRead: string[] = [], batched?: (txids: string[]) => Promise<unknown>) {
   const reads = new Map<string, number>();
   const config = { MEMPOOL: { BACKEND: 'electrum', CLEAR_PROTECTION_MINUTES: 20 }, ESPLORA: { BATCH_QUERY_BASE_SIZE: 1000 }, REDIS: { ENABLED: false } };
   const saveInBackground = jest.fn();
@@ -24,6 +24,9 @@ function fixture(entry: (txid: string) => Promise<unknown>, fetched: string[], s
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
+
+const batch = (read: string[], departed: string[] = []) =>
+  ({ transactions: read.map(txid => ({ txid, vsize: 100 })), departed, failedBatches: 0, slowestMs: 0 });
 
 const gone = () => Promise.reject(Object.assign(new Error('Transaction not in mempool'), { code: -5 }));
 
@@ -54,13 +57,42 @@ test('a txid that stays unreadable, or that the node cannot answer for, keeps th
 
 test('new snapshot transactions are read in batches and only the remainder one by one', async () => {
   const ids = Array.from({ length: 10 }, (_, n) => `t${n}`);
-  const batched = jest.fn(async (txids: string[]) => txids.filter(txid => txid !== 't9').map(txid => ({ txid, vsize: 100 })));
+  const batched = jest.fn(async (txids: string[]) => batch(txids.filter(txid => txid !== 't9')));
   const { mempool, polls, reads } = fixture(gone, ['t9'], [], batched);
   await mempool.$updateMempool(ids, null, [], -1, 2000);
   expect(batched).toHaveBeenCalledWith(ids);
   expect([...reads.keys()]).toEqual(['t9']);
   expect(Object.keys(mempool.getMempool()).sort()).toEqual(ids);
   expect(polls).toEqual([true]);
+});
+
+test('a departed transaction in a batch is not asked for again and the poll is complete', async () => {
+  const ids = Array.from({ length: 10 }, (_, n) => `t${n}`);
+  const entry = jest.fn(gone);
+  const { mempool, polls, reads } = fixture(entry, [], [], async txids => batch(txids.filter(txid => txid !== 't9'), ['t9']));
+  await mempool.$updateMempool(ids, null, [], -1, 2000);
+  expect(polls).toEqual([true]);
+  expect(reads.size).toBe(0);
+  expect(entry).not.toHaveBeenCalled();
+  expect(Object.keys(mempool.getMempool())).not.toContain('t9');
+});
+
+test('a slow first read still gets its second reads, so the poll is complete', async () => {
+  const { mempool, polls, reads } = fixture(async () => { jest.setSystemTime(Date.now() + 400_000); return { fees: {} }; }, ['a', 'b'], ['flaky']);
+  await mempool.$updateMempool(['a'], null, [], -1, 2000);
+  expect(mempool.isInSync()).toBe(true);
+  await mempool.$updateMempool(['a', 'b', 'flaky'], null, [], -1, 2000);
+  expect(reads.get('flaky')).toBe(2);
+  expect(polls).toEqual([true, true]);
+});
+
+test('a poll reports when its snapshot was taken apart from when it finished', async () => {
+  const { mempool } = fixture(async () => { jest.setSystemTime(Date.now() + 400_000); return { fees: {} }; }, ['a'], ['flaky']);
+  const observed = jest.fn();
+  mempool.setObservedPollCallback(observed);
+  const snapshotAt = Date.now() - 5_000;
+  await mempool.$updateMempool(['a', 'flaky'], null, [], -1, 2000, snapshotAt);
+  expect(observed).toHaveBeenCalledWith(expect.anything(), expect.anything(), true, { snapshotAt, completedAt: snapshotAt + 405_000 });
 });
 
 test('a disk that never finishes writing replacement history does not hold the poll', async () => {

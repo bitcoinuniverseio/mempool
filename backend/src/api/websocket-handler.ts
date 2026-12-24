@@ -16,7 +16,7 @@ import transactionUtils from './transaction-utils';
 import rbfCache, { ReplacementInfo } from './rbf-cache';
 import { rbfRestoreState } from './rbf-snapshot';
 import difficultyAdjustment from './difficulty-adjustment';
-import feeApi, { FEE_ESTIMATE_MAX_AGE_MS, FeeEstimate } from './fee-api';
+import feeApi, { FEE_ESTIMATE_MAX_AGE_MS, FeeEstimate, PollTiming } from './fee-api';
 import { bitcoinObservationMatches } from './bitcoin/bitcoin-source-observation';
 import BlocksAuditsRepository from '../repositories/BlocksAuditsRepository';
 import BlocksSummariesRepository from '../repositories/BlocksSummariesRepository';
@@ -82,7 +82,7 @@ class WebsocketHandler {
   private serializedInitData: string = '{}';
   private feeFreshnessTimer?: NodeJS.Timeout;
   private publishedFeeState?: string;
-  private liveObservation: Omit<FeeEstimate, 'schemaVersion' | 'values'> & { schemaVersion: 'universe-live-observation-v1' } = {
+  private liveObservation: Pick<FeeEstimate, 'chain' | 'network' | 'status' | 'observedAt' | 'tip' | 'reason'> & { schemaVersion: 'universe-live-observation-v1' } = {
     schemaVersion: 'universe-live-observation-v1', chain: 'bitcoin', network: config.MEMPOOL.NETWORK,
     status: 'unavailable', observedAt: null, tip: null, reason: 'observation-unavailable',
   };
@@ -116,15 +116,15 @@ class WebsocketHandler {
     return feeEstimate;
   }
 
-  /** Uses the existing shared poll, including successful unchanged polls. */
-  public handleMempoolObservation(complete: boolean): void {
+  /** Uses the existing shared poll, including successful unchanged polls, dated when the node was asked for its mempool. */
+  public handleMempoolObservation(complete: boolean, poll: PollTiming = { snapshotAt: Date.now(), completedAt: Date.now() }): void {
     const tip = blocks.getBlocks().slice(-1)[0];
     if (complete && memPool.isInSync() && tip && bitcoinObservationMatches(
       backendInfo.getBackendInfo().chainSync, config.MEMPOOL.NETWORK, { height: tip.height, hash: tip.id }, FEE_ESTIMATE_MAX_AGE_MS)) {
       this.liveObservation = { schemaVersion: 'universe-live-observation-v1', chain: 'bitcoin', network: config.MEMPOOL.NETWORK,
-        status: 'ready', observedAt: new Date(Date.now()).toISOString(), tip: { height: tip.height, hash: tip.id }, reason: null };
+        status: 'ready', observedAt: new Date(poll.snapshotAt).toISOString(), tip: { height: tip.height, hash: tip.id }, reason: null };
     } else this.liveObservation = { ...this.liveObservation, status: complete ? 'unavailable' : 'syncing', reason: complete ? 'checkpoint-unavailable' : 'mempool-syncing' };
-    feeApi.observe(complete);
+    feeApi.observe(complete, tip, poll);
     this.publishFeeState();
   }
 
