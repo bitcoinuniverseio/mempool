@@ -26,7 +26,7 @@ const say = async (code: number, page: string, answer: unknown = of(status({})))
 
 describe('what a chain page says when something is missing', () => {
   it('names the block our copy stops at when the node is away or behind', async () => {
-    const expected = `Our Zcash data stops at block ${(3708816).toLocaleString()}. This may be newer.`;
+    const expected = `Not found. Our latest Zcash block is ${(3708816).toLocaleString()}.`;
     expect((await say(404, 'block', of(status({ reachability: 'unreachable', state: 'unknown', synced: null })))).text).toBe(expected);
     expect((await say(404, 'transaction', of(status({ synced: false, state: 'behind' })))).text).toBe(expected);
     expect((await say(404, 'block', of(status({ observedAt: '2026-01-01T00:00:00Z' })))).text).toBe(expected);
@@ -34,7 +34,7 @@ describe('what a chain page says when something is missing', () => {
 
   it('follows the index when it lags behind a healthy node', async () => {
     const lagging = status({ heightAtomic: '3711752' }, { heightAtomic: '3711741', lagBlocksAtomic: '11', availability: 'degraded' });
-    expect((await say(404, 'block', of(lagging))).text).toBe(`Our Zcash data stops at block ${(3711741).toLocaleString()}. This may be newer.`);
+    expect((await say(404, 'block', of(lagging))).text).toBe(`Not found. Our latest Zcash block is ${(3711741).toLocaleString()}.`);
     const caughtUp = status({ heightAtomic: '3711752' }, { heightAtomic: '3711752', lagBlocksAtomic: '0' });
     expect((await say(404, 'block', of(caughtUp))).text).toBe('We could not find this on Zcash.');
   });

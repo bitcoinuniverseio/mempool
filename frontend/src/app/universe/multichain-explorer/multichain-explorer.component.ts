@@ -1071,7 +1071,7 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
           && !!index && observationCurrent(index) && !Number(index.lagBlocksAtomic ?? 0);
         if (!stops || current) { return plain; }
         const height = Number(stops).toLocaleString();
-        return $localize`:@@universe.chain.error-behind:Our ${this.chainName}:CHAIN: data stops at block ${height}:HEIGHT:. This may be newer.`;
+        return $localize`:@@universe.chain.error-behind:Not found. Our latest ${this.chainName}:CHAIN: block is ${height}:HEIGHT:.`;
       }),
       catchError(() => of(plain))
     );
