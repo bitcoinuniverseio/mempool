@@ -257,7 +257,13 @@ The limit stays: full I/O pressure (avg300) below 10% on both hosts before any r
 - Order: one Electrs restart that brings the tested fix, not a restart only to clear old jobs. The stop is not rehearsed. v3.3.0 waits for running requests and is killed after 5 minutes; the last start took 4 min 45 s. So stop and start under five minutes is not shown. The cap stays at 90. Waiting threads are counted every 10 minutes for an hour from 05:33.
 - Tests asked for: a block replaced while running, the moment before its replacement arrives, a replacement during a stop or a kill, and equal answers of both programs at the same tip.
 
-**Lookups above what an index has reached:** backend-apis #306 (block scans, CI green) and #307 (transaction, address and portfolio reads, CI open). An Atomicals index that was ready but one block behind could make an address page call a new coin proven empty; #307 reports it as unknown.
+**Lookups above what an index has reached:**
+
+- backend-apis #306, block scans, head `28b90499e3127810a11e9e10dffbe8602449acb9`. An independent review found two gaps, both fixed: the height in a failed answer was ignored, and a block scanned while an index was silent stayed unavailable until it left the cache.
+- backend-apis #307, transaction, address and portfolio reads, head `ddab164f1e5702555b47c017ce81aa0cc553f5f8`. The review found no defect. CI 51518476677 failed in one test whose answer has no checkpoint; repaired. An Atomicals index that was ready but one block behind could make an address page call a new coin proven empty; it now reads as unknown.
+- Branch `fix/portfolio-unknown-assets`, pull request to follow after #307. Older faults the review found: portfolio holdings called a list proven although an index had not reached a coin; portfolio v2 kept only the first index's answer, so Realms and other Atomicals on a coin were not listed and the coin could read as proven; an empty Atomicals answer for an unconfirmed output read as empty.
+
+**Electrs jobs, 05:33:26:** 44 waiting threads, 26 of them older than 70 minutes, 6 clients.
 
 ## Fees after a new block
 
