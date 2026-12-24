@@ -32,6 +32,8 @@ const BLOCKS: GuideLink = { label: 'Latest blocks', path: '/blocks' };
 const WALLET: GuideLink = { label: 'Track a wallet', path: '/portfolio' };
 const FEES: GuideLink = { label: 'Fees now', path: '/mempool-block/0' };
 const MINING: GuideLink = { label: 'Mining pools', path: '/mining' };
+const SIGN_CHECK: GuideLink = { label: 'Check before you sign', path: '/tools/psbt' };
+const SEND_TEST: GuideLink = { label: 'Test before you send', path: '/tools/package' };
 
 /** Longest whole-segment prefix wins. */
 const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
@@ -87,7 +89,9 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
   ['mempool', { summary: 'Payments waiting for a block.', steps: [s('send', 'Payment sent'), s('clock', 'Waits in line'), s('cube', 'Mined in a block')], links: [FEES, BLOCKS] }],
   ['tools/simplicity', { summary: 'Contracts you can prove before you run them.', steps: [s('file', 'Write a program'), s('check', 'Prove what it does'), s('lock', 'Lock coins with it')], links: [{ label: 'Overview', path: '/liquid/simplicity' }, BLOCKS] }],
   ['simplicity', { summary: 'Contracts you can prove before you run them.', steps: [s('file', 'Write a program'), s('check', 'Prove what it does'), s('lock', 'Lock coins with it')], links: [{ label: 'Try it', path: '/tools/simplicity' }, BLOCKS] }],
-  ['tools', { summary: 'Build and check Bitcoin scripts and payments.', steps: [s('file', 'Paste or build'), s('search', 'We check it'), s('check', 'Ready to use')], links: [BLOCKS, FEES] }],
+  ['tools/psbt', { summary: 'See who a payment file pays before you sign it.', steps: [s('file', 'Open the file'), s('search', 'See who is paid'), s('key', 'Sign in your wallet')], links: [SEND_TEST, FEES] }],
+  ['tools/package', { summary: 'Find out if a payment would go through.', steps: [s('file', 'Paste it signed'), s('node', 'Our node tests it'), s('send', 'Send when ready')], links: [{ label: 'Send it', path: '/tx/push' }, SIGN_CHECK] }],
+  ['tools', { summary: 'Build and check Bitcoin scripts and payments.', steps: [s('file', 'Paste or build'), s('search', 'We check it'), s('check', 'Ready to use')], links: [SIGN_CHECK, SEND_TEST] }],
   ['wildkin', { summary: 'Digital creatures recorded on Bitcoin.', steps: [s('sparkle', 'A creature'), s('users', 'Its family'), s('cube', 'Kept on-chain')], links: [{ label: 'Tokens and art', path: '/protocols' }, BLOCKS] }],
 ];
 

@@ -3482,9 +3482,9 @@
     },
     {
       "path": "frontend/src/app/universe/mempool-intelligence/package-simulator.component.ts",
-      "sha256": "f3dd8a560cd7c21eea0bf1332c779095182a8d873c9bd054c6480a9d3f059b15",
+      "sha256": "a0bf9a2457da7dcb32cb7a77d8d2a9619300402b631e48106400cdf9cd467745",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6169
+      "bytes": 6744
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-braidpool.component.ts",
@@ -16774,7 +16774,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mempool-intelligence/package-simulator.component.ts",
-          "sha256": "f3dd8a560cd7c21eea0bf1332c779095182a8d873c9bd054c6480a9d3f059b15",
+          "sha256": "a0bf9a2457da7dcb32cb7a77d8d2a9619300402b631e48106400cdf9cd467745",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -67178,7 +67178,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/mempool-intelligence/package-simulator.component.ts",
-          "sha256": "f3dd8a560cd7c21eea0bf1332c779095182a8d873c9bd054c6480a9d3f059b15",
+          "sha256": "a0bf9a2457da7dcb32cb7a77d8d2a9619300402b631e48106400cdf9cd467745",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -67263,7 +67263,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/mempool-intelligence/package-simulator.component.ts",
-          "sha256": "f3dd8a560cd7c21eea0bf1332c779095182a8d873c9bd054c6480a9d3f059b15",
+          "sha256": "a0bf9a2457da7dcb32cb7a77d8d2a9619300402b631e48106400cdf9cd467745",
           "sha256Encoding": "utf8-lf"
         }
       ],

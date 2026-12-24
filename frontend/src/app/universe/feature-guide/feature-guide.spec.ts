@@ -23,4 +23,10 @@ describe('featureGuideFor', () => {
       for (const step of guide.steps) expect(step.label.split(' ').length).toBeLessThanOrEqual(4);
     }
   });
+
+  it('leads from every tool to the two checks people need before paying', () => {
+    expect(featureGuideFor('/tools/script')?.links.map(l => l.path)).toEqual(['/tools/psbt', '/tools/package']);
+    expect(featureGuideFor('/tools/psbt')?.links[0].path).toBe('/tools/package');
+    expect(featureGuideFor('/signet/tools/package')?.links.map(l => l.path)).toEqual(['/tx/push', '/tools/psbt']);
+  });
 });
