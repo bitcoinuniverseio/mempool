@@ -15,6 +15,13 @@ minimum relay fee. `getmempoolinfo.fullrbf` is reported only when present.
 Erlay capability remains unobserved. No peer addresses or identifiers are exposed
 by the relay API.
 
+The peer list is optional. The node's RPC relay may keep `getpeerinfo` private,
+and production does. Relay data then stays available without it: `peer_list.state`
+is `not-shared` (the call is refused) or `unavailable` (it failed), every count that
+needs the list is null rather than zero, and `total_peers` is the connection count
+from `getnetworkinfo`. The global-network API is made of peers, so it still answers
+503 without the list.
+
 Core reads share an in-flight request with the global-network service and cache
 for at most 30 seconds. Relay use checks the owned node's genesis against the
 configured network. Callers wait at most ten seconds; a hung underlying request

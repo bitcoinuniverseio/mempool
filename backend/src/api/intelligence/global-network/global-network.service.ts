@@ -69,8 +69,10 @@ export interface NetworkInfo {
   networks: { name: string; reachable: boolean }[];
 }
 
-export type NodeReader = () => Promise<{ peers: PeerInfo[]; info: NetworkInfo; genesisHash?: string }>;
-interface OwnedNodeCapture { at: number; peers: PeerInfo[]; info: NetworkInfo; genesisHash?: string }
+/** Why there is no peer list: the node keeps it private, or it did not answer. */
+export type MissingPeers = 'not-shared' | 'unavailable';
+export type NodeReader = () => Promise<{ peers: PeerInfo[] | null; missingPeers?: MissingPeers; info: NetworkInfo; genesisHash?: string }>;
+interface OwnedNodeCapture { at: number; peers: PeerInfo[] | null; missingPeers?: MissingPeers; info: NetworkInfo; genesisHash?: string }
 export type SeedResolver = (hostname: string) => Promise<string[]>;
 export type TcpProber = (address: string, port: number, timeoutMs: number) => Promise<{ reachable: boolean; latency_ms: number | null; error: string | null }>;
 
@@ -98,8 +100,16 @@ const SELF_CHECK_TIMEOUT_MS = 5_000;
 
 /** @asyncUnsafe The service turns a rejection into an unavailable state. */
 const defaultNodeReader: NodeReader = async () => {
-  const [peers, info, genesisHash] = await Promise.all([bitcoinClient.getPeerInfo() as Promise<PeerInfo[]>, bitcoinClient.getNetworkInfo() as Promise<NetworkInfo>, bitcoinClient.getBlockHash(0) as Promise<string>]);
-  return { peers, info, genesisHash };
+  let missingPeers: MissingPeers | undefined;
+  const [peers, info, genesisHash] = await Promise.all([
+    (bitcoinClient.getPeerInfo() as Promise<PeerInfo[]>).catch((error: { code?: unknown; message?: unknown }) => {
+      // The node's RPC relay refuses the calls it does not allow with a 403; Core says -32601 for one it does not know.
+      missingPeers = error?.code === -32601 || (error?.code === 'ERPC_HTTP' && error?.message === 'RPC response status 403') ? 'not-shared' : 'unavailable';
+      return null;
+    }),
+    bitcoinClient.getNetworkInfo() as Promise<NetworkInfo>, bitcoinClient.getBlockHash(0) as Promise<string>,
+  ]);
+  return { peers, ...(missingPeers ? { missingPeers } : {}), info, genesisHash };
 };
 
 /** @asyncUnsafe The service records a rejection on the seed entry. */
@@ -163,7 +173,7 @@ export class GlobalNetworkService {
     const pending = (async () => {
       try {
         const fresh = await this.nodeReader();
-        if (!Array.isArray(fresh.peers) || fresh.peers.length > 10000 || !fresh.info || !Array.isArray(fresh.info.networks)) throw new Error('Invalid owned node snapshot.');
+        if ((fresh.peers !== null && (!Array.isArray(fresh.peers) || fresh.peers.length > 10000)) || !fresh.info || !Array.isArray(fresh.info.networks)) throw new Error('Invalid owned node snapshot.');
         const captured = { ...fresh, at: now };
         if (generation === this.nodeGeneration) this.cache = captured;
         return captured;
@@ -185,6 +195,13 @@ export class GlobalNetworkService {
 
   /** Shared owned Core observation; never relabel a different chain as this network.  @asyncUnsafe rejections propagate to the caller, which handles them. */
   public async getOwnedNodeSnapshot(now = Date.now()) {
+    const { peers, ...snapshot } = await this.getOwnedNodeObservation(now);
+    if (!peers) throw new GlobalNetworkUnavailableError('node-unreachable', 'The owned node did not provide a complete network observation.');
+    return { ...snapshot, peers };
+  }
+
+  /** The same observation for readers that can say what is missing: `peers` is null when the node keeps its list private or did not answer for it.  @asyncUnsafe rejections propagate to the caller, which handles them. */
+  public async getOwnedNodeObservation(now = Date.now()) {
     const configured = config.MEMPOOL.NETWORK;
     const snapshot = await this.node(now);
     if (config.MEMPOOL.NETWORK !== configured) throw new GlobalNetworkUnavailableError('configured-network-changed', 'Configured owned-node selection changed during acquisition.');

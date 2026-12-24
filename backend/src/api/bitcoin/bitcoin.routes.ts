@@ -127,7 +127,9 @@ class BitcoinRoutes {
           .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)
           .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)
           .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)
@@ -135,6 +137,8 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)
           .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)
           .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)
           .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)
@@ -1067,6 +1071,45 @@ class BitcoinRoutes {
     }
   }
 
+  /** One transaction ID by its position in the block, as plain text. */
+  private async getTxIdAtIndex(req: Request, res: Response): Promise<void> {
+    const index = readUnsignedInteger(req.params.index);
+    if (!BLOCK_HASH_REGEX.test(req.params.hash) || index === null) {
+      handleError(req, res, 400, index === null ? 'Invalid transaction position' : 'Invalid block hash');
+      return;
+    }
+    try {
+      const txIds = await bitcoinApi.$getTxIdsForBlock(req.params.hash);
+      if (index >= txIds.length) {
+        handleError(req, res, 404, 'The block has no transaction at that position');
+        return;
+      }
+      res.setHeader('content-type', 'text/plain');
+      res.send(txIds[index]);
+    } catch (e) {
+      handleError(req, res, sourceNotFound(e) ? 404 : 503, sourceNotFound(e) ? 'Block not found' : 'Block transactions are unavailable');
+    }
+  }
+
+  /** Whether the node has the block on its best chain, and what follows it there. */
+  private async getBlockStatus(req: Request, res: Response): Promise<void> {
+    if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
+      handleError(req, res, 400, 'Invalid block hash');
+      return;
+    }
+    try {
+      const header = await bitcoinClient.getBlockHeader(req.params.hash, true);
+      if (header?.hash !== req.params.hash.toLowerCase() || !Number.isSafeInteger(header.confirmations) || !Number.isSafeInteger(header.height)) {
+        throw new Error('Incomplete block header source');
+      }
+      // Core reports -1 confirmations for a block that was reorganized away.
+      const best = header.confirmations > 0;
+      res.json({ in_best_chain: best, height: best ? header.height : null, next_best: best ? header.nextblockhash ?? null : null });
+    } catch (e) {
+      handleError(req, res, sourceNotFound(e) ? 404 : 503, sourceNotFound(e) ? 'Block not found' : 'Block status is unavailable');
+    }
+  }
+
   private async getTxIdsForBlock(req: Request, res: Response) {
     if (!BLOCK_HASH_REGEX.test(req.params.hash)) {
       handleError(req, res, 501, `Invalid block hash`);
@@ -1168,6 +1211,42 @@ class BitcoinRoutes {
       else if (rbfRestoreState.unavailable) { res.status(503).json({ error: 'rbf_history_unavailable', ...rbfRestoreState.diagnostic() }); }
       else { handleError(req, res, 500, 'Failed to get cached tx'); }
     } finally { req.off('aborted', abort); res.off('close', abort); }
+  }
+
+  private async getRawTransactionBytes(req: Request, res: Response): Promise<void> {
+    if (!TXID_REGEX.test(req.params.txId)) {
+      handleError(req, res, 400, `Invalid transaction ID`);
+      return;
+    }
+    try {
+      const { hex } = await bitcoinApi.$getRawTransaction(req.params.txId, true);
+      if (typeof hex !== 'string' || !/^(?:[0-9a-f]{2})+$/i.test(hex)) { throw new Error('Incomplete raw transaction source'); }
+      res.setHeader('content-type', 'application/octet-stream');
+      res.send(Buffer.from(hex, 'hex'));
+    } catch (e) {
+      const notFound = BitcoinRoutes.isTransactionNotFoundError(e);
+      handleError(req, res, notFound ? 404 : 503, notFound ? 'Transaction not found' : 'Raw transaction is unavailable');
+    }
+  }
+
+  /** One output of `outspends`. An output the transaction does not have is not found, never spent or unspent. */
+  private async getTransactionOutspend(req: Request, res: Response): Promise<void> {
+    const vout = readUnsignedInteger(req.params.vout, 0xffffffff);
+    if (!TXID_REGEX.test(req.params.txId) || vout === null) {
+      handleError(req, res, 400, vout === null ? 'Invalid output index' : 'Invalid transaction ID');
+      return;
+    }
+    try {
+      const outspends = await bitcoinApi.$getOutspends(req.params.txId);
+      if (vout >= outspends.length) {
+        handleError(req, res, 404, 'The transaction has no output at that index');
+        return;
+      }
+      res.json(outspends[vout]);
+    } catch (e) {
+      const notFound = BitcoinRoutes.isTransactionNotFoundError(e);
+      handleError(req, res, notFound ? 404 : 503, notFound ? 'Transaction not found' : 'Spending status is unavailable');
+    }
   }
 
   private async getTransactionOutspends(req: Request, res: Response) {
