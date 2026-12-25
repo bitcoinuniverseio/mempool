@@ -119,7 +119,7 @@ describe('Private submission exact identity and cancellation', () => {
     c.verifyReceipt();
     pending.next({ verified: true, signature_valid: true });
     expect(c.verificationResult).toBeNull();
-    expect(c.loadError).toContain('readable JSON');
+    expect(c.loadError).toContain('not a receipt');
     network$.next('signet');
     expect(c.loadError).toBeNull();
     c.ngOnDestroy();

@@ -3956,9 +3956,9 @@
     },
     {
       "path": "frontend/src/app/universe/private-submission/private-submission-accelerators.component.ts",
-      "sha256": "dc63f57808ffc7ee03c824db49d424be2c8ef1e8327ef34ee90faad4561a2511",
+      "sha256": "2f8fa2a1cfe3c73acdc74a7a922b0da4638666a901113e299575e5f8ae17f882",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8651
+      "bytes": 5649
     },
     {
       "path": "frontend/src/app/universe/private-submission/private-submission-broadcast.component.ts",
@@ -3986,15 +3986,15 @@
     },
     {
       "path": "frontend/src/app/universe/private-submission/private-submission-overview.component.ts",
-      "sha256": "737736dd4ceb3cda0c124e72afe4716c5f4d9f888cb087b2cc4997b26b05c006",
+      "sha256": "2713276dc7045858670f5ad7dba8b248610703ce6772d5da1645ee2d01d12415",
       "sha256Encoding": "utf8-lf",
-      "bytes": 412
+      "bytes": 414
     },
     {
       "path": "frontend/src/app/universe/private-submission/private-submission-receipts.component.ts",
-      "sha256": "f4e1143e9d82f3de29c99c4740513cb07bb85e4132b7fe13cf53ac3c3f46fbfe",
+      "sha256": "cbf69018720c15fe45a4e00a5e6b2e4d7474cdecfefb9c2a70118fecf0f24fb8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 11145
+      "bytes": 8663
     },
     {
       "path": "frontend/src/app/universe/protocol-detail/protocol-detail.component.ts",
@@ -18553,7 +18553,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/private-submission/private-submission-overview.component.ts",
-          "sha256": "737736dd4ceb3cda0c124e72afe4716c5f4d9f888cb087b2cc4997b26b05c006",
+          "sha256": "2713276dc7045858670f5ad7dba8b248610703ce6772d5da1645ee2d01d12415",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18640,7 +18640,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/private-submission/private-submission-accelerators.component.ts",
-          "sha256": "dc63f57808ffc7ee03c824db49d424be2c8ef1e8327ef34ee90faad4561a2511",
+          "sha256": "2f8fa2a1cfe3c73acdc74a7a922b0da4638666a901113e299575e5f8ae17f882",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18719,7 +18719,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/private-submission/private-submission-receipts.component.ts",
-          "sha256": "f4e1143e9d82f3de29c99c4740513cb07bb85e4132b7fe13cf53ac3c3f46fbfe",
+          "sha256": "cbf69018720c15fe45a4e00a5e6b2e4d7474cdecfefb9c2a70118fecf0f24fb8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -69112,7 +69112,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/private-submission/private-submission-overview.component.ts",
-          "sha256": "737736dd4ceb3cda0c124e72afe4716c5f4d9f888cb087b2cc4997b26b05c006",
+          "sha256": "2713276dc7045858670f5ad7dba8b248610703ce6772d5da1645ee2d01d12415",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -69275,7 +69275,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/private-submission/private-submission-receipts.component.ts",
-          "sha256": "f4e1143e9d82f3de29c99c4740513cb07bb85e4132b7fe13cf53ac3c3f46fbfe",
+          "sha256": "cbf69018720c15fe45a4e00a5e6b2e4d7474cdecfefb9c2a70118fecf0f24fb8",
           "sha256Encoding": "utf8-lf"
         },
         {

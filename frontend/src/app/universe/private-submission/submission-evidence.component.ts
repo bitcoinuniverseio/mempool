@@ -18,6 +18,7 @@ import {
 } from './private-submission.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { OrderingFindingsComponent } from './ordering-findings.component';
+import { SUBMISSION_STYLES, SubmissionHeadComponent } from './submission-look';
 import { rawTransactionId, validProvider } from './submission-validation';
 const failure = (e: any) =>
   e?.error?.error || e?.message || 'Owned submission evidence unavailable.';
@@ -44,15 +45,20 @@ export const ORDERING_STATE_LABELS: Record<OrderingEvidenceState, string> = {
 @Component({
   selector: 'app-submission-evidence',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe, FactListComponent, OrderingFindingsComponent],
+  imports: [SubmissionHeadComponent, CommonModule, FormsModule, RouterModule, RelativeUrlPipe, FactListComponent, OrderingFindingsComponent],
   templateUrl: './submission-evidence.component.html',
-  styles: [
-    'nav{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}',
-  ],
+  styles: [SUBMISSION_STYLES, `
+    .line { color: var(--u-text-muted); max-width: 440px; width: 100%; }
+    .line rect { fill: var(--u-surface-inset); }
+    .here rect { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
+    .pin { fill: var(--u-brand); stroke: var(--u-brand); }
+    .next { fill: var(--u-text-primary); font-size: 15px; font-weight: 700; stroke: none; text-anchor: middle; }
+    .mid { text-align: center; }
+  `],
 })
 export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
   @Input() view = 'overview';
-  @Input() title = 'Private submission';
+  @Input() title = 'Is my payment stuck?';
   /**
    * loading; data; or error with the backend's typed stage and HTTP status,
    * so a 404 (transaction-not-observed, block-not-observed,
@@ -70,13 +76,8 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
   private waiting?: ReturnType<typeof setTimeout>;
   private sub?: Subscription;
   private request?: Subscription;
-  links = [
-    ['/mempool/submission', 'Overview'],
-    ['/mempool/private-broadcast', 'Broadcast'],
-    ['/mempool/accelerators', 'Accelerators'],
-    ['/mempool/receipts', 'Receipts'],
-    ['/intelligence/ordering', 'Ordering'],
-  ];
+  /** The payment ID last asked about, so it can still be looked up. */
+  asked: string | null = null;
   readonly orderingLabels = ORDERING_STATE_LABELS;
   constructor(
     @Inject(PrivateSubmissionApiService)
@@ -163,7 +164,23 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
       this.waiting = setTimeout(() => { this.slow = true; this.cdr.markForCheck(); }, 8000);
     }
   }
+  /** Where it stands in line: 0 is the next block, 3 is anything further back. */
+  get spot(): number {
+    const at = this.diagnosis?.package?.projected_block_index;
+    return Number.isInteger(at) && at >= 0 ? Math.min(3, at) : 3;
+  }
+  get place(): string {
+    const at = this.diagnosis?.package?.projected_block_index;
+    if (!Number.isInteger(at) || at < 0) return 'It is waiting';
+    return at === 0 ? 'In line for the next block' : `About ${at + 1} blocks away`;
+  }
+  /** What miners see, with the fee of related payments, when we know it. */
+  get paying(): string {
+    const rate = this.diagnosis?.package?.effective_feerate_sats_vb ?? this.diagnosis?.feerate_sats_vb;
+    return typeof rate === 'number' && Number.isFinite(rate) ? rate.toLocaleString('en-US', { maximumFractionDigits: 2 }) : 'an unknown number of';
+  }
   clear(): void {
+    this.asked = null;
     this.request?.unsubscribe();
     this.diagnosis = null;
     this.diagnosisError = '';
@@ -185,6 +202,7 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
         'Provide a transaction ID or complete raw transaction.';
       return;
     }
+    this.asked = txid;
     this.diagnosing = true;
     this.request = this.api.diagnose$(raw).subscribe({
       next: (r) => {
