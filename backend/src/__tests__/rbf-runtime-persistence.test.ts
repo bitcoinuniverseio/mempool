@@ -8,7 +8,8 @@ jest.mock('../api/bitcoin/bitcoin-api-factory', () => ({ __esModule: true, defau
   $getRawTransaction: jest.fn(async (txid: string) => ({ txid, status: { confirmed: false } })),
 } }));
 jest.useFakeTimers({ doNotFake: ['setTimeout', 'clearTimeout', 'setImmediate', 'nextTick', 'queueMicrotask', 'Date'] });
-const { RbfCache } = jest.requireActual('../api/rbf-cache');
+const { RbfCache, RBF_NODE_WAITS_MS, RBF_HELD_CHANGES_MAX } = jest.requireActual('../api/rbf-cache');
+const logged = require('../logger');
 const id = (n: number): string => n.toString(16).padStart(64, '0');
 const tx = (n: number): any => ({ txid: id(n), weight: 400, fee: n, effectiveFeePerVsize: 1, firstSeen: 1,
   vin: [{ sequence: 1, txid: id(100), vout: n }], vout: [{ value: n }], status: { confirmed: false },
@@ -85,6 +86,40 @@ describe('real compact cache and complete body persistence', () => {
       fs.chmodSync(file, 0o600); fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('"fee":4', '"fee":9')); const before = files(); expect(JSON.stringify(before)).toContain('fee\\":9');
       const second = cache(); second.holdChanges(); const loading = second.loadManifest(directory, manifest, {}, new Map()); happen(second);
       expect(await loading).toBe(false); expect(files()).toEqual(before);
+    });
+    describe('and the node does not answer', () => {
+      const waits = [...RBF_NODE_WAITS_MS], answer = async (txid: string): Promise<any> => ({ txid, status: { confirmed: false } });
+      const away = (): never => { throw Object.assign(new Error('unavailable'), { code: 'ERPC_HTTP' }); };
+      afterEach(() => { RBF_NODE_WAITS_MS.splice(0, RBF_NODE_WAITS_MS.length, ...waits); node.mockImplementation(answer); node.mockClear(); });
+      it('waits for it, and asks again only for what has no answer yet', async () => {
+        RBF_NODE_WAITS_MS.splice(0, waits.length, 20, 20); const manifest = await saved(), before = files(); node.mockClear();
+        node.mockImplementation(async txid => txid === id(1) && node.mock.calls.filter(([one]) => one === id(1)).length <= 3 ? away() : answer(txid));
+        const second = cache(); second.holdChanges(); expect(await second.loadManifest(directory, manifest, {}, new Map())).toBe(true); expect(files()).toEqual(before);
+        expect([0, 1, 4, 5].map(n => node.mock.calls.filter(([one]) => one === id(n)).length)).toEqual([1, 4, 1, 1]); expect(second.expiring.has(id(1))).toBe(false);
+      });
+      it('gives up in the end, and never treats silence as an answer', async () => {
+        RBF_NODE_WAITS_MS.splice(0, waits.length, 20); const manifest = await saved(), before = files(); node.mockImplementation(async () => away());
+        const second = cache(); second.holdChanges(); expect(await second.loadManifest(directory, manifest, {}, new Map())).toBe(false);
+        expect([...second.expiring]).toEqual([]); expect(files()).toEqual(before);
+      }, 15_000);
+      it('stops a wait at once', async () => {
+        const manifest = await saved(); node.mockImplementation(async () => away());
+        const second = cache(), warned = jest.spyOn(logged, 'warn'); second.holdChanges(); const loading = second.loadManifest(directory, manifest, {}, new Map());
+        try { while (!warned.mock.calls.some(([line]) => String(line).includes('asking again in 60000 ms'))) { await new Promise(resolve => setTimeout(resolve, 10)); } } finally { warned.mockRestore(); }
+        const asked = Date.now(); second.stopRestore(); expect(await loading).toBe(false); expect(Date.now() - asked).toBeLessThan(5_000);
+      }, 15_000);
+      it('gives up when too many changes wait in memory', async () => {
+        const manifest = await saved(); node.mockImplementation(async () => away());
+        const second = cache(); second.holdChanges(); const loading = second.loadManifest(directory, manifest, {}, new Map());
+        for (let n = 0; n < RBF_HELD_CHANGES_MAX; n++) { second.evict(id(1)); }
+        expect(await loading).toBe(false); second.applyHeldChanges(); expect(second.held).toBeNull();
+        second.evict(id(1)); expect(second.held).toBeNull();
+      }, 15_000);
+    });
+    it('names the number of damaged files in the log', async () => {
+      const manifest = await saved(); for (const n of [0, 4]) { const file = join(directory, manifest.bodies.find(ref => ref.txid === id(n))!.file!); fs.chmodSync(file, 0o600); fs.writeFileSync(file, '{}'); }
+      const failed = jest.spyOn(logged, 'err');
+      try { expect(await cache().loadManifest(directory, manifest, {}, new Map())).toBe(false); expect(failed.mock.calls.map(([line]) => line)).toContainEqual(expect.stringContaining('2 of 4 saved replaced transactions are damaged or unreadable')); } finally { failed.mockRestore(); }
     });
     it.each(['reading files', 'asking the node'])('a stop while %s gives up at once, changes no file, and the next start has everything', async stage => {
       const manifest = await saved(), before = files(), second = cache(); second.holdChanges();

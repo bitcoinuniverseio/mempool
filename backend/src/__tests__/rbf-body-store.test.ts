@@ -92,7 +92,8 @@ describe('complete body store with bounded immutable segment ownership', () => {
       const refs = await saved(Array.from({ length: 40 }, (_, n) => full(n))), path = join(directory, refs[20].file!);
       const text = fs.readFileSync(path, 'utf8'); fs.chmodSync(path, 0o600); fs.writeFileSync(path, text.replace('"value":3', '"value":4')); slowDisk();
       await expect(store.loadReferences(refs, 'signet')).rejects.toThrow('snapshot-'); expect(open).toBe(0); expect(store.count).toBe(0);
-      expect(closed).toBeLessThan(40);
+      // The other files are still read: the log says how many are damaged, not only that one is.
+      expect(closed).toBe(40);
     });
   });
   it('refuses deletion when an owner-created obsolete pathname has been replaced', async () => {

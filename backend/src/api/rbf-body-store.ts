@@ -8,6 +8,7 @@ import { RbfRawBackingCandidate } from './rbf-raw-backing';
 import { isTransientDiskError, RbfSnapshotError, RBF_SNAPSHOT_MAX_BYTES } from './rbf-snapshot';
 import { scanRbfCompactClosure } from './rbf-compact-closure';
 import { RbfMetadataInput } from './rbf-metadata';
+import logger from '../logger';
 
 export interface RbfBodyReference { txid: string; bytes: number; sha256: string; file?: string; source?: string; sourceFile?: string; sourceBytes?: number }
 type RecordBody = RbfBodyReference & { chunks?: string[]; backing?: RbfRawBackingCandidate; writing?: boolean; memoryReaders?: number; live?: WeakRef<{ txid: string }>; verifiedIdentity?: fs.BigIntStats };
@@ -218,20 +219,26 @@ export class RbfBodyStore {
    */
   private async readSegments(segments: { record: RecordBody; index: number }[], network: string, inputs: RbfMetadataInput[], stopped: () => boolean): Promise<void> {
     const small = segments.filter(({ record }) => record.bytes <= RBF_SMALL_SEGMENT_BYTES), large = segments.filter(({ record }) => record.bytes > RBF_SMALL_SEGMENT_BYTES);
+    // One unusable file refuses the history. The others are still read, so that the log can say how many there are.
+    const unusable: string[] = []; let refused: unknown;
     for (const [queue, readers] of [[small, RBF_SEGMENT_READERS], [large, 1]] as const) {
-      let next = 0, failed = false;
+      let next = 0;
       /** @asyncUnsafe settled together below. */
       const reader = async (): Promise<void> => {
-        while (!failed && next < queue.length) {
-          if (stopped()) { failed = true; throw new RbfSnapshotError('snapshot-read-failed'); }
+        while (next < queue.length) {
+          if (stopped()) { throw new RbfSnapshotError('snapshot-read-failed'); }
           const { record, index } = queue[next++];
           try { inputs[index] = await this.readSegmentInput(record, network); }
-          catch (e) { failed = true; throw e; }
+          catch (e) { refused ??= e; unusable.push(record.file ?? record.txid); }
         }
       };
       // Every reader has closed its file before a failure is passed on.
       const ended = await Promise.allSettled(Array.from({ length: Math.min(readers, queue.length) }, () => reader()));
       for (const end of ended) { if (end.status === 'rejected') { throw end.reason; } }
+    }
+    if (unusable.length) {
+      logger.err(`${unusable.length} of ${segments.length} saved replaced transactions are damaged or unreadable: ${unusable.slice(0, 5).join(', ')}`);
+      throw refused;
     }
   }
 
