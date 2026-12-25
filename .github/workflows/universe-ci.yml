@@ -967,7 +967,13 @@ jobs:
   # nothing about the platform half this work was written for.
   mobile-engines:
     name: WebKit and Firefox
-    needs: frontend
+    # Last, and alone. This job runs in a container, and when another job of the
+    # same run ends, the build host's clean-up takes the container's processes
+    # for that job's leftovers. It stopped runs 51706062839 and 51741324648 that
+    # way, half way through and with no fault found. A failure in
+    # another job does not skip this one, so one run still reports everything.
+    needs: [docs, backend, frontend, visual, mobile]
+    if: ${{ !cancelled() && needs.frontend.result == 'success' }}
     concurrency:
       group: universe-ci-mobile-engines
       cancel-in-progress: false
