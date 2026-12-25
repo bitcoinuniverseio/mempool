@@ -119,7 +119,7 @@ jobs:
         run: node scripts/universe/check-origins.mjs
 
       - name: Gateway routing
-        run: node --test scripts/universe/gateway.test.mjs scripts/universe/read-bridge.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs scripts/universe/chain-showcase.test.mjs scripts/universe/share-meta.test.mjs
+        run: node --test scripts/universe/gateway.test.mjs scripts/universe/read-bridge.test.mjs scripts/universe/prewarm.test.mjs scripts/universe/gateway-https.test.mjs scripts/universe/onchain-art.test.mjs scripts/universe/chain-showcase.test.mjs scripts/universe/share-meta.test.mjs
 
       - name: The Explorer admin address redirects to the Control Center
         run: node --test scripts/universe/admin-redirect.test.mjs
