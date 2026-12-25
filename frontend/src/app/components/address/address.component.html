@@ -27,7 +27,7 @@
 
   <div class="clearfix"></div>
 
-  <ng-template [ngIf]="!isLoadingAddress && !error && address && !contextUnavailable">
+  <ng-template [ngIf]="!isLoadingAddress && address && !contextUnavailable">
     <section class="address-hero" *ngIf="chainStats.funded_txo_sum !== undefined" aria-label="Balance">
       <img class="address-hero-logo" src="/resources/universe/chains/bitcoin.svg" width="44" height="44" alt="" decoding="async">
       <div class="address-hero-balance">
@@ -187,8 +187,8 @@
     <!-- Complete holdings (ledger balances and every output, paged by cursor) come from
          the inventory; the outputs panel below stays as per-output evidence. -->
     <app-universe-asset-inventory *ngIf="address && !address.is_pubkey && network !== 'liquid' && network !== 'liquidtestnet'"
-      scope="address" chain="bitcoin" [key]="addressString" [revision]="chainStats?.tx_count ?? null"></app-universe-asset-inventory>
-    <app-universe-address-assets [utxos]="utxos" [sourceState]="utxoSourceState" (sourceRetry)="retryAddress()"></app-universe-address-assets>
+      scope="address" chain="bitcoin" [key]="addressString" [revision]="(chainStats?.tx_count ?? '') + ':' + assetChecks" (finding)="assetFinding = $event"></app-universe-asset-inventory>
+    <app-universe-address-assets [utxos]="utxos" [sourceState]="utxoSourceState" [inventory]="address?.is_pubkey ? null : assetFinding" (recheck)="assetChecks = assetChecks + 1" (sourceRetry)="retryAddress()"></app-universe-address-assets>
     <div *ngIf="utxoSourceState === 'complete' && !reconstructionOffered && !address?.is_pubkey" class="my-2 text-right">
       <button class="btn btn-link btn-sm p-0" (click)="offerIndependentReconstruction()" [disabled]="!canOfferIndependentReconstruction"
         title="Rebuild this address's outputs from a second, independent source">Verify outputs</button>
@@ -202,15 +202,26 @@
     <div class="title-tx activity-head">
       <h2 class="text-left">
         <ng-container i18n="address.activity">Activity</ng-container>&ngsp;
-        <span class="activity-count" *ngIf="transactions && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }}</span>
+        <span class="activity-count" *ngIf="transactions && !activityMissing && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length">{{ transactions.length | number }} of {{ mempoolStats.tx_count + chainStats.tx_count | number }}</span>
       </h2>
-      <div class="view-toggle" role="group" aria-label="Activity view">
+      <div class="view-toggle" *ngIf="!activityMissing" role="group" aria-label="Activity view">
         <button type="button" [class.active]="activityView === 'simple'" [attr.aria-pressed]="activityView === 'simple'" (click)="activityView = 'simple'" i18n="address.view-simple">Simple</button>
         <button type="button" [class.active]="activityView === 'detailed'" [attr.aria-pressed]="activityView === 'detailed'" (click)="activityView = 'detailed'" i18n="address.view-detailed">Detailed</button>
       </div>
     </div>
 
-    @if (activityView === 'simple') {
+    <!-- A list that did not arrive is never shown as an address with no activity. -->
+    @if (activityMissing) {
+      <div class="activity-missing activity-empty" role="status">
+        @if (addressFailure === 'history-too-large') {
+          <p i18n="address.activity-too-large">Too many payments to list here.</p>
+          <a class="btn btn-outline-info address-retry" href="/docs/faq#address-lookup-issues" i18n="address.error.history-too-large-link">Learn more</a>
+        } @else {
+          <p i18n="address.activity-missing">Couldn't load recent activity.</p>
+          <button type="button" class="btn btn-primary address-retry" (click)="retryAddress()" i18n="address.error.again">Try again</button>
+        }
+      </div>
+    } @else if (activityView === 'simple') {
       <app-universe-address-activity [transactions]="transactions" [address]="address.address" [txBase]="'/tx' | relativeUrl"
         [loading]="isLoadingTransactions" [canLoadMore]="!fullyLoaded && !!transactions && (mempoolStats.tx_count + chainStats.tx_count) > transactions.length"
         (more)="loadMore()"></app-universe-address-activity>
@@ -328,7 +339,7 @@
     <p i18n="address.navigation-incomplete">Navigation did not complete. Open this address again from the correct network, then retry.</p>
     <button type="button" class="btn btn-primary address-retry" (click)="retryAddress()" i18n="shared.retry">Retry</button>
   </div>
-  <ng-template [ngIf]="error && !contextUnavailable">
+  <ng-template [ngIf]="error && !address && !contextUnavailable">
       <div class="text-center address-error" role="alert">
         <span class="address-error-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -337,12 +348,12 @@
         </span>
         @switch (addressFailure) {
           @case ('busy') {
-            <span i18n="address.error.busy">Address lookup is busy.</span>
+            <span i18n="address.error.busy">We're very busy right now.</span>
             <br>
-            <i class="small" i18n="address.error.busy-detail">Try again shortly.</i>
+            <i class="small" i18n="address.error.busy-detail">Try again in a moment.</i>
           }
           @case ('backend-syncing') {
-            <span i18n="address.error.index-syncing">Address history is still being indexed.</span>
+            <span i18n="address.error.index-syncing">We're still catching up with Bitcoin.</span>
             <br>
             <!--
               Both heights, or neither. A null height stays absent rather than
@@ -350,41 +361,43 @@
               claim, and it is a false one.
             -->
             @if (addressIndex && addressIndex.indexedTip !== null && addressIndex.bitcoinCoreTip !== null) {
-              <i class="small" i18n="address.error.index-progress">Indexed through block {{ addressIndex.indexedTip }} of {{ addressIndex.bitcoinCoreTip }}.</i>
+              <i class="small" i18n="address.error.index-progress">Block {{ addressIndex.indexedTip }} of {{ addressIndex.bitcoinCoreTip }} so far.</i>
             } @else {
-              <i class="small" i18n="address.error.index-syncing-detail">This page will work as soon as the index catches up with the chain.</i>
+              <i class="small" i18n="address.error.index-syncing-detail">This address will load once we have.</i>
             }
           }
           @case ('backend-unavailable') {
-            <span i18n="address.error.index-unavailable">Address history is temporarily unavailable.</span>
+            <span i18n="address.error.index-unavailable">We can't load this address right now.</span>
             <br>
-            <i class="small" i18n="address.error.index-unavailable-detail">The address index is not ready. Nothing is wrong with this address.</i>
+            <i class="small" i18n="address.error.index-unavailable-detail">The problem is on our side, not with this address.</i>
           }
           @case ('history-too-large') {
-            <span i18n="address.error.history-too-large">This address has more history than a single lookup can return.</span>
+            <span i18n="address.error.history-too-large">This address has too many payments to show here.</span>
             <br>
-            <i class="small"><ng-container i18n="address.error.history-too-large-detail">Its balance and history are larger than the configured lookup limit.</ng-container> <a href="/docs/faq#address-lookup-issues" i18n="address.error.history-too-large-link">Read more about address history limits</a>.</i>
+            <i class="small"><a href="/docs/faq#address-lookup-issues" i18n="address.error.history-too-large-link">Learn more</a></i>
           }
           @case ('timeout') {
-            <span i18n="address.error.timeout">The address index did not answer in time.</span>
+            <span i18n="address.error.timeout">This is taking too long.</span>
             <br>
-            <i class="small" i18n="address.error.timeout-detail">Try again in a moment.</i>
+            <i class="small" i18n="address.error.timeout-detail">The problem is on our side, not with this address.</i>
           }
           @case ('invalid-address') {
             <span i18n="address.error.invalid">This is not a valid Bitcoin address.</span>
             <br>
-            <i class="small" i18n="address.error.invalid-detail">Check the address and try again.</i>
+            <i class="small" i18n="address.error.invalid-detail">Check for a missing or wrong character.</i>
           }
           @case ('not-found') {
-            <span i18n="address.error.not-found">Nothing was found at this address.</span>
+            <span i18n="address.error.not-found">We found nothing for this address.</span>
           }
           @default {
-            <span i18n="address.error.loading-address-data">Error loading address data.</span>
+            <span i18n="address.error.loading-address-data">Couldn't load this address.</span>
+            <br>
+            <i class="small" i18n="address.error.loading-address-detail">Check your connection, then try again.</i>
           }
         }
         @if (addressFailure === 'busy' || addressFailure === 'timeout' || addressFailure === 'backend-unavailable' || addressFailure === 'backend-syncing' || addressFailure === 'unknown') {
           <div class="mt-3">
-            <button type="button" class="btn btn-outline-info address-retry" (click)="retryAddress()" [disabled]="isLoadingAddress" i18n="shared.retry">Retry</button>
+            <button type="button" class="btn btn-primary address-retry" (click)="retryAddress()" [disabled]="isLoadingAddress" i18n="address.error.again">Try again</button>
           </div>
         }
         <br>

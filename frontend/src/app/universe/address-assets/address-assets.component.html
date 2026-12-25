@@ -5,20 +5,25 @@
   says so, because silence would read as holding none.
 -->
 <ng-container *ngIf="state$ | async as state">
-  <!-- One quiet line: the balance above is already the answer. -->
-  <p *ngIf="state.kind === 'loading'" class="looking" role="status">
-    <span class="looking-marks" aria-hidden="true">
-      <img src="/resources/universe/protocols/ordinals.svg" alt="" width="22" height="22">
-      <img src="/resources/universe/protocols/runes.png" alt="" width="22" height="22">
-    </span>
-    <ng-container i18n="universe.address.loading">Looking for tokens and art…</ng-container>
-  </p>
-
-  <p *ngIf="state.kind === 'source-unavailable' && sourceState === 'limit'" class="unchecked" role="status" i18n="universe.address.too-many">Too many coins here to check for tokens and art.</p>
-  <p *ngIf="(state.kind === 'source-unavailable' && sourceState !== 'limit') || state.kind === 'unavailable' || (state.kind === 'ready' && !state.holdings.length && !state.provenEmpty)" class="unchecked" role="status">
-    <ng-container i18n="universe.address.unchecked">Couldn't check for tokens and art.</ng-container>
-    <button type="button" class="link-button" (click)="checkAgain()" i18n="universe.address.retry-scope">Check again</button>
-  </p>
+  <!-- One quiet line for every source: the balance above is already the answer. -->
+  <ng-container [ngSwitch]="line(state)">
+    <p *ngSwitchCase="'looking'" class="looking" role="status">
+      <span class="looking-marks" aria-hidden="true">
+        <img src="/resources/universe/protocols/ordinals.svg" alt="" width="22" height="22">
+        <img src="/resources/universe/protocols/runes.png" alt="" width="22" height="22">
+      </span>
+      <ng-container i18n="universe.address.loading">Looking for tokens and art…</ng-container>
+    </p>
+    <p *ngSwitchCase="'too-many'" class="unchecked" role="status" i18n="universe.address.too-many">Too many coins here to check for tokens and art.</p>
+    <p *ngSwitchCase="'partly'" class="unchecked" role="status">
+      <ng-container i18n="universe.address.partly">No tokens or art found so far. Some couldn't be checked.</ng-container>
+      <ng-container *ngTemplateOutlet="again"></ng-container>
+    </p>
+    <p *ngSwitchCase="'unchecked'" class="unchecked" role="status">
+      <ng-container i18n="universe.address.unchecked">Couldn't check for tokens and art.</ng-container>
+      <ng-container *ngTemplateOutlet="again"></ng-container>
+    </p>
+  </ng-container>
 
   <section *ngIf="state.kind === 'ready' && state.holdings.length" class="holdings" aria-labelledby="held-title">
     <h2 id="held-title">
@@ -75,9 +80,9 @@
       </li>
     </ul>
 
-    <p class="more-note" *ngIf="state.partial">
+    <p class="more-note" *ngIf="state.partial || inventory === 'partly' || inventory === 'unchecked'">
       <ng-container i18n="universe.address.partial">There may be more we could not check.</ng-container>
-      <button type="button" class="link-button" (click)="retry()" i18n="universe.address.retry-scope">Check again</button>
+      <ng-container *ngTemplateOutlet="again"></ng-container>
     </p>
   </section>
 </ng-container>
@@ -86,4 +91,8 @@
   <span class="identifier">{{ value }}</span>
   <button type="button" class="link-button" (click)="copy(key, value)" [attr.aria-label]="label">{{ copyResult(key) === 'copied' ? 'Copied' : 'Copy' }}</button>
   <span role="status" class="copy-failed" *ngIf="copyResult(key) === 'failed'" i18n="universe.address.copy-failed">Select it to copy.</span>
+</ng-template>
+
+<ng-template #again>
+  <button type="button" class="link-button" (click)="checkAgain()" i18n="universe.address.retry-scope">Check again</button>
 </ng-template>

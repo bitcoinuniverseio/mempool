@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixtures, addressFixtures, REPRESENTATIVE_LEGACY_ADDRESS } from './fixtures.mjs';
+import { auditAddressPage, auditMalformedAddressPage, FORBIDDEN_PHRASES } from './address-page-audit.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -94,4 +95,26 @@ test('the smoke navigates on the load event, never on network idle', () => {
   const source = fs.readFileSync(path.join(__dirname, 'address-page-smoke.mjs'), 'utf8');
   assert.equal(source.includes("'networkidle'"), false);
   assert.ok(source.includes("waitUntil: 'load'"));
+});
+
+test('every sentence the page uses for a failed lookup is one the check refuses', () => {
+  const template = fs.readFileSync(new URL('../../../frontend/src/app/components/address/address.component.html', import.meta.url), 'utf8');
+  const block = template.slice(template.indexOf('@switch (addressFailure)'), template.indexOf("@if (addressFailure === 'busy'"));
+  // These three are true answers about the address itself, not failed lookups.
+  const answers = ['history-too-large', 'invalid-address', 'not-found'];
+  const cases = [...block.matchAll(/@(?:case \('([^']+)'\)|(default)) \{\s*<span[^>]*>([^<]+)<\/span>/g)]
+    .map(([, name, fallback, sentence]) => [name ?? fallback, sentence]);
+  assert.equal(cases.length, 8);
+  for (const [name, sentence] of cases) {
+    assert.equal(FORBIDDEN_PHRASES.includes(sentence), !answers.includes(name), `${name}: ${sentence}`);
+  }
+  assert.ok(template.includes(">Couldn't load recent activity.<"));
+  assert.ok(FORBIDDEN_PHRASES.includes("Couldn't load recent activity."));
+  const mistyped = cases.find(([name]) => name === 'invalid-address')[1];
+  assert.deepEqual(auditMalformedAddressPage({ text: mistyped }).failures, []);
+  const { failures } = auditAddressPage({
+    address: 'x', text: "x Couldn't load this address.", consoleErrors: [], indexState: 'ready',
+    summary: { chain_stats: {}, mempool_stats: {} },
+  });
+  assert.ok(failures.some(({ detail }) => detail.includes("Couldn't load this address.")));
 });
