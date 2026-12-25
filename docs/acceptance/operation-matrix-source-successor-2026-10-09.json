@@ -3680,33 +3680,33 @@
     },
     {
       "path": "frontend/src/app/universe/offchain/coinswap-overview.component.ts",
-      "sha256": "727735ae63194e878b7b2ff269b81c163c56079745da1ab8957db1013ca111e6",
+      "sha256": "08728f1034c560e4d43665347c46904b4fae9e5663412db3e81c7540cf400c6b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5096
+      "bytes": 2533
     },
     {
       "path": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
-      "sha256": "70178204482752df92ea77f727c90c36cdb60a47a0709c4aa7307c67f6bb53de",
+      "sha256": "6381ace278a5aaf1fad4de6167602f0003df4f9390a88e2591c282794e8d3f00",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8214
+      "bytes": 4914
     },
     {
       "path": "frontend/src/app/universe/offchain/offchain-utxo.component.ts",
-      "sha256": "16efedaa8a8a07a6132634f6ffc611bc4526f271d2dc8f4d75a0e8cc20d77e85",
+      "sha256": "ab0c3682a778dd185b6c8e6fd0e6ad751547227120d095331438a3b29de1d2de",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7105
+      "bytes": 3040
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-operator-detail.component.ts",
-      "sha256": "f241424ce33d7b429defc51104678ec3e03330879d32b3ea748580192ba1a3d0",
+      "sha256": "9fff76cd520ad8798f8fb961be4506a7c4b8aad13906c6027c3049be9e7e3325",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5651
+      "bytes": 4077
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-operators.component.ts",
-      "sha256": "978fcc5bec6546c7363f9f546a7ccc2ca598255e1e8d7441038f8991232d4509",
+      "sha256": "1fb66457ea9ba4839ba6943da9695858a16f1cc750c03d62f2ce0e4738e48aef",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5286
+      "bytes": 3001
     },
     {
       "path": "frontend/src/app/universe/offchain/statechain-verify.component.ts",
@@ -12901,7 +12901,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/offchain-utxo.component.ts",
-          "sha256": "16efedaa8a8a07a6132634f6ffc611bc4526f271d2dc8f4d75a0e8cc20d77e85",
+          "sha256": "ab0c3682a778dd185b6c8e6fd0e6ad751547227120d095331438a3b29de1d2de",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12960,7 +12960,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/statechain-operators.component.ts",
-          "sha256": "978fcc5bec6546c7363f9f546a7ccc2ca598255e1e8d7441038f8991232d4509",
+          "sha256": "1fb66457ea9ba4839ba6943da9695858a16f1cc750c03d62f2ce0e4738e48aef",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13003,7 +13003,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/statechain-operator-detail.component.ts",
-          "sha256": "f241424ce33d7b429defc51104678ec3e03330879d32b3ea748580192ba1a3d0",
+          "sha256": "9fff76cd520ad8798f8fb961be4506a7c4b8aad13906c6027c3049be9e7e3325",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13142,7 +13142,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/coinswap-overview.component.ts",
-          "sha256": "727735ae63194e878b7b2ff269b81c163c56079745da1ab8957db1013ca111e6",
+          "sha256": "08728f1034c560e4d43665347c46904b4fae9e5663412db3e81c7540cf400c6b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13282,7 +13282,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
-          "sha256": "70178204482752df92ea77f727c90c36cdb60a47a0709c4aa7307c67f6bb53de",
+          "sha256": "6381ace278a5aaf1fad4de6167602f0003df4f9390a88e2591c282794e8d3f00",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -61348,7 +61348,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/offchain/offchain-recovery.component.ts",
-          "sha256": "70178204482752df92ea77f727c90c36cdb60a47a0709c4aa7307c67f6bb53de",
+          "sha256": "6381ace278a5aaf1fad4de6167602f0003df4f9390a88e2591c282794e8d3f00",
           "sha256Encoding": "utf8-lf"
         }
       ],
