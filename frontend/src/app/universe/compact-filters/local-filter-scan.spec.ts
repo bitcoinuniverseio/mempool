@@ -21,4 +21,12 @@ it('scans official offline filter through the product without an HTTP request an
 it('transmits only public heights/network in owned mode and cancels stale scan completion',()=>{
  const pending=new Subject<any>();const api={getRanges$:vi.fn(()=>pending)};const page=new LightClientScanComponent({markForCheck:vi.fn()} as any,api as any);page.descriptor='raw(51)';page.network='test';page.startHeight=page.endHeight=0;page.startScan();expect(api.getRanges$).toHaveBeenCalledWith(0,0,'test');page.cancelScan();pending.next([{network:'test',filters:[record(rows[0])]}]);expect(page.scanResults).toBeNull();expect(page.scanning).toBe(false);page.ngOnDestroy();
 });
-it('rejects unsupported descriptors before any owned public request',()=>{const api={getRanges$:vi.fn()};const page=new LightClientScanComponent({markForCheck:vi.fn()} as any,api as any);page.descriptor='wpkh(xpub/0/*)';page.startScan();expect(page.error).toContain('not implemented');expect(api.getRanges$).not.toHaveBeenCalled();page.ngOnDestroy();});
+it('rejects unsupported descriptors before any owned public request',()=>{const api={getRanges$:vi.fn()};const page=new LightClientScanComponent({markForCheck:vi.fn()} as any,api as any);page.descriptor='wpkh(xpub/0/*)';page.startHeight=page.endHeight=0;page.startScan();expect(page.error).toContain('Paste one address');expect(api.getRanges$).not.toHaveBeenCalled();page.ngOnDestroy();});
+it('starts at the newest blocks, goes further back and keeps what it saw',()=>{
+ const f=record(rows[0]);const api={getRanges$:vi.fn()};const tip=new Subject<number>();const page=new LightClientScanComponent({markForCheck:vi.fn()} as any,api as any,{chainTip$:tip,network:''} as any,{want:vi.fn()} as any);page.ngOnInit();
+ tip.next(-1);expect(page.known).toBe(false);tip.next(981507);expect([page.startHeight,page.endHeight]).toEqual([981476,981507]);
+ page.blocks=[{height:981476,hash:'ab'.repeat(32)}];tip.next(981508);expect(page.endHeight).toBe(981507);
+ const pending=new Subject<any>();api.getRanges$.mockReturnValue(pending);page.descriptor='raw(51)';page.earlier();expect(api.getRanges$).toHaveBeenCalledWith(981444,981475,'main');expect(page.hits.length).toBe(1);
+ pending.next([{network:'main',filters:[f]}]);expect(page.error).toContain('no answer');expect(page.hits.length).toBe(1);page.ngOnDestroy();
+});
+it('never turns an outage into no activity',()=>{const pending=new Subject<any>();const page=new LightClientScanComponent({markForCheck:vi.fn()} as any,{getRanges$:()=>pending} as any);page.descriptor='raw(51)';page.startHeight=page.endHeight=0;page.startScan();pending.error({status:503});expect(page.blocks).toEqual([]);expect(page.error).toContain('does not mean');page.ngOnDestroy();});

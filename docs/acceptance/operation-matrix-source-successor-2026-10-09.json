@@ -3032,9 +3032,9 @@
     },
     {
       "path": "frontend/src/app/universe/compact-filters/light-client-scan.component.ts",
-      "sha256": "e548e2f0e575828f736530b3a144cc57659ec42cc97e314aa5bc8cf450f52675",
+      "sha256": "d1bd8c5313a296ba8ee4a1c041f460e231bb083594e010e82fcd17a8afa792f0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9903
+      "bytes": 12010
     },
     {
       "path": "frontend/src/app/universe/compact-filters/light-client-verify.component.ts",
@@ -13659,7 +13659,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/compact-filters/light-client-scan.component.ts",
-          "sha256": "e548e2f0e575828f736530b3a144cc57659ec42cc97e314aa5bc8cf450f52675",
+          "sha256": "d1bd8c5313a296ba8ee4a1c041f460e231bb083594e010e82fcd17a8afa792f0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -61575,7 +61575,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/compact-filters/light-client-scan.component.ts",
-          "sha256": "e548e2f0e575828f736530b3a144cc57659ec42cc97e314aa5bc8cf450f52675",
+          "sha256": "d1bd8c5313a296ba8ee4a1c041f460e231bb083594e010e82fcd17a8afa792f0",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -61648,7 +61648,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/compact-filters/light-client-scan.component.ts",
-          "sha256": "e548e2f0e575828f736530b3a144cc57659ec42cc97e314aa5bc8cf450f52675",
+          "sha256": "d1bd8c5313a296ba8ee4a1c041f460e231bb083594e010e82fcd17a8afa792f0",
           "sha256Encoding": "utf8-lf"
         }
       ],
