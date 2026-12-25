@@ -252,4 +252,11 @@
       </dl>
     </div>
   </section>
+  <ng-container *ngIf="busy">
+    <p class="sr-only" role="status" i18n="universe.rune.loading">Loading rune</p>
+    <div class="hub-page rune-body" aria-hidden="true">
+      <span class="skel mint-pending"></span>
+      <div class="facts-grid"><span *ngFor="let fact of [1, 2, 3, 4]" class="skel fact-pending"></span></div>
+    </div>
+  </ng-container>
 </ng-template>

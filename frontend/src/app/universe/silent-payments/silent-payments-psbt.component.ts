@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SilentPaymentsApiService } from './silent-payments.service';
+import { failureText } from '@app/universe/page-state/failure-text';
 
 @Component({
   selector: 'app-silent-payments-psbt',
@@ -177,7 +178,7 @@ export class SilentPaymentsPsbtComponent implements OnDestroy {
         this.cd.markForCheck();
       },
       error: err => {
-        this.errorMessage = 'Not available right now.';
+        this.errorMessage = failureText(err, 'Not a valid PSBT.');
         this.inspecting = false;
         this.cd.markForCheck();
       },
