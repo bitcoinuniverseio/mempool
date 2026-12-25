@@ -3320,9 +3320,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-      "sha256": "3b9730d4df5f490b6002b3e593d6f3e4e74238fca72ace5fba828aadc5d079d1",
+      "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
       "sha256Encoding": "utf8-lf",
-      "bytes": 20429
+      "bytes": 25636
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/transaction-graph.component.ts",
@@ -8189,7 +8189,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "3b9730d4df5f490b6002b3e593d6f3e4e74238fca72ace5fba828aadc5d079d1",
+          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -55690,7 +55690,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "3b9730d4df5f490b6002b3e593d6f3e4e74238fca72ace5fba828aadc5d079d1",
+          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55803,7 +55803,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "3b9730d4df5f490b6002b3e593d6f3e4e74238fca72ace5fba828aadc5d079d1",
+          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55916,7 +55916,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "3b9730d4df5f490b6002b3e593d6f3e4e74238fca72ace5fba828aadc5d079d1",
+          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -56029,7 +56029,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "3b9730d4df5f490b6002b3e593d6f3e4e74238fca72ace5fba828aadc5d079d1",
+          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
           "sha256Encoding": "utf8-lf"
         }
       ],
