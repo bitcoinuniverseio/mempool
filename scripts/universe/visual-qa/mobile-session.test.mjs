@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { spawnSync } from 'node:child_process';
 
 // Exercise the runner's actual page-preparation block without starting a browser
 // or replacing the product's fixture responses. A reset failure must reach the
@@ -81,4 +82,41 @@ test('the tab measured before is closed only once the next one is open', async (
   const finished = { async close() { order.push('close finished'); } };
   assert.equal(await prepare({ clear() {} })(context, undefined, finished), fresh);
   assert.deepEqual(order, ['open next', 'close finished']);
+});
+
+// A separate process, because only a real one shows which event Node raises.
+// The driver throws the same way: from a `.then` on a connection message.
+function strayRun(body) {
+  const module = JSON.stringify(new URL('./stray-errors.mjs', import.meta.url).href);
+  return spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { handleStrayErrors } from ${module};
+    let open = true, lose;
+    const measuring = new Promise((_, reject) => { lose = reject; });
+    const browser = { isConnected: () => open, close: async () => { open = false; lose(new Error('page.goto: Target page, context or browser has been closed')); } };
+    handleStrayErrors({ browser: () => browser, engine: 'webkit' });
+    class WKPage { _onTargetCreated(text) { throw new Error(text); } }
+    ${body}
+    await measuring.catch((error) => console.log('case lost:', error.message));
+    console.log('run goes on');
+  `], { encoding: 'utf8', timeout: 20_000 });
+}
+
+test('the WebKit driver assertion, raised inside a promise, costs one browser and not the run', () => {
+  const run = strayRun("Promise.resolve().then(() => new WKPage()._onTargetCreated('Assertion error'));");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /The browser driver crashed; closing this browser\ncase lost: .*closed\nrun goes on/);
+});
+
+test('the same assertion as a plain exception is handled alike', () => {
+  const run = strayRun("setImmediate(() => new WKPage()._onTargetCreated('Assertion error'));");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /run goes on/);
+});
+
+test('any other error nobody caught still stops the run', () => {
+  for (const body of ["Promise.resolve().then(() => new WKPage()._onTargetCreated('boom'));", "setImmediate(() => { throw new Error('Assertion error'); });"]) {
+    const run = strayRun(body);
+    assert.equal(run.status, 1);
+    assert.doesNotMatch(run.stdout, /run goes on/);
+  }
 });
