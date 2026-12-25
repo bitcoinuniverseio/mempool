@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { SharedModule } from '@app/shared/shared.module';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { failureText } from '@app/universe/page-state/failure-text';
 
 @Component({
   selector: 'app-swaps-inspect',
@@ -51,7 +52,7 @@ export class SwapsInspectComponent implements OnDestroy {
     this.clear(); const network = this.api.network; let pkg: object;
     try { pkg = publicSwapPackage(this.raw, network); } catch (e) { this.error = e instanceof Error ? e.message : 'Invalid package.'; return; }
     this.loading = true;
-    this.request = this.api.verify$(pkg, network).subscribe({ next: result => { if (this.api.network === network) { this.result = result; this.loading = false; this.cdr.markForCheck(); } }, error: e => { this.loading = false; this.error = 'Not available right now.'; this.cdr.markForCheck(); } });
+    this.request = this.api.verify$(pkg, network).subscribe({ next: result => { if (this.api.network === network) { this.result = result; this.loading = false; this.cdr.markForCheck(); } }, error: e => { this.loading = false; this.error = failureText(e, 'These swap details were refused. Copy them again from your swap app.'); this.cdr.markForCheck(); } });
   }
   ngOnDestroy(): void { this.request?.unsubscribe(); this.networkSub.unsubscribe(); }
 }

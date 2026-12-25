@@ -7,6 +7,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 import { StateService } from '@app/services/state.service';
 import { OffchainApiService } from './offchain.service';
 import { OFFCHAIN_SIGNED_SAMPLE } from './offchain-signed-sample';
+import { failureText } from '@app/universe/page-state/failure-text';
 
 export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinswap') {
   if (text.length > 1000000) throw Error('Package exceeds the 1 MB bound.');
@@ -81,7 +82,7 @@ export class OffchainPackageWorkspaceComponent implements OnDestroy {
     catch (error) { this.error = error instanceof SyntaxError ? 'Invalid JSON syntax.' : (error as Error).message; return; }
     this.verifying = true; const generation = this.generation;
     const operation = this.kind === 'statechain' ? this.api.verifyStatechainTransfer$(data) : this.api.verifyCoinswapPackage$(data);
-    this.request = operation.subscribe({ next: result => { if(generation !== this.generation) return; this.report = result; this.verifying = false; this.cdr.markForCheck(); }, error: error => { if(generation !== this.generation) return; this.error = 'Not available right now.'; this.verifying = false; this.cdr.markForCheck(); } });
+    this.request = operation.subscribe({ next: result => { if(generation !== this.generation) return; this.report = result; this.verifying = false; this.cdr.markForCheck(); }, error: error => { if(generation !== this.generation) return; this.error = failureText(error, 'This file was refused. Check it is the right kind.'); this.verifying = false; this.cdr.markForCheck(); } });
   }
   ngOnDestroy() { this.clear(); this.network.unsubscribe(); }
 }
