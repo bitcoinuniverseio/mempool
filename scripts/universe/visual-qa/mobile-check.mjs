@@ -41,7 +41,7 @@ import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 import { ROUTES, installFixtures } from './capture.mjs';
-import { handleStrayErrors } from './stray-errors.mjs';
+import { handleStrayErrors, namedAfterCrash } from './stray-errors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -1133,7 +1133,8 @@ async function run() {
             measurement.status = 'measured';
             measurement.phase = 'complete';
             delete measurement.error;
-          } catch (error) {
+          } catch (thrown) {
+            const error = namedAfterCrash(thrown, browser);
             measurement.error = String(error).slice(0, 500);
             // Losing the browser says nothing about the page, and one lost
             // browser used to take every later window size with it. Measure the
