@@ -1149,7 +1149,9 @@ async function run() {
             if (reloads.length) {
               fail(scope, `the page loaded itself again while it was being read (${reloads[0]})`);
             }
-            fail(scope, `could not be measured: ${String(error).slice(0, 200)}`);
+            // Long enough for the reason: a click that waited 30 s was cut off just
+            // before the line that says what it waited for.
+            fail(scope, `could not be measured: ${String(error).slice(0, 1500)}`);
             if (!browser.isConnected() || /ERR_CONNECTION_REFUSED|ECONNREFUSED|Target page, context or browser has been closed/.test(String(error))) {
               console.error(`\nMeasurement stopped at ${scope}. The report preserves prior results and identifies all unfinished cases.`);
               throw error;
