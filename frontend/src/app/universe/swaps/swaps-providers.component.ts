@@ -27,7 +27,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
           <a class="nav-link active" [routerLink]="'/swaps/providers' | relativeUrl">Providers</a>
           <a class="nav-link" [routerLink]="'/swaps/inspect' | relativeUrl">Check</a>
           <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recover</a>
-          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Try it</a>
+          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Refund time</a>
         </nav>
       </header>
 

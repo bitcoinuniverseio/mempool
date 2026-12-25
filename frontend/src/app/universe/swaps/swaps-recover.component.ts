@@ -23,7 +23,7 @@ import { publicSwapPackage, checkRecoveryArtifact } from './swaps-package';
           <a class="nav-link" [routerLink]="api.path('/swaps/providers')">Providers</a>
           <a class="nav-link" [routerLink]="api.path('/swaps/inspect')">Check</a>
           <a class="nav-link active" [routerLink]="api.path('/swaps/recover')">Recover</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/simulate')">Try it</a>
+          <a class="nav-link" [routerLink]="api.path('/swaps/simulate')">Refund time</a>
         </nav>
       </header>
       <form class="card p-4 bg-body-tertiary border" (ngSubmit)="generate()">

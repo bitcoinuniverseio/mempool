@@ -23,7 +23,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           <a class="nav-link" [routerLink]="'/swaps/providers' | relativeUrl">Providers</a>
           <a class="nav-link" [routerLink]="'/swaps/inspect' | relativeUrl">Check</a>
           <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recover</a>
-          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Try it</a>
+          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Refund time</a>
         </nav>
       </header>
 

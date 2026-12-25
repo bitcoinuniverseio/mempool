@@ -4202,21 +4202,21 @@
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-chain.component.ts",
-      "sha256": "9204525a3d452527c42b7f75d5d9aa8ecde05989d8852ad466077f6609442d3b",
+      "sha256": "5b3571ce755221deb857f0d8201bd02cdb84568b1face3d561cef20de7875bf2",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2844
+      "bytes": 2849
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-inspect.component.ts",
-      "sha256": "3e2f0c77ca65f328854396e5c2fb4fde8f248abc7c571b1e5931da439645b0fa",
+      "sha256": "b2c5966449e9b090749c67735c13d79d00eefa47d76d2afe91f02c831e8cd7c2",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4460
+      "bytes": 4465
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-overview.component.ts",
-      "sha256": "7bf31689b0c6e9cc6923bc5018959fb3b98b07607a2d3a4a46f844e2b2c8a8ea",
+      "sha256": "4fa145959b40f41c474360c62afa4ffee8623c58fa6f6f9f0c23ecf696f5ba74",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7395
+      "bytes": 7400
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-provider-detail.component.ts",
@@ -4226,33 +4226,33 @@
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-providers.component.ts",
-      "sha256": "a63b8a4811ce7d3a598f5a4fa68fe1ce6ee134e910ffa5951fe3fbe358ffd4b1",
+      "sha256": "66a300b9dedb3b14fd0fb96c43e624a8f343a841c75a78e67c107fea2849a0d5",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4375
+      "bytes": 4380
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-recover.component.ts",
-      "sha256": "0a99a78e2e51bc9e84a8279fb2acd09229e349713fbbe90a9e2159e5e382f714",
+      "sha256": "2cfeb807a3474047cdf8efb826d821d2b789a33a417d4c2179663a592714d031",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8500
+      "bytes": 8505
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-reverse.component.ts",
-      "sha256": "fd5e892f203971871641a2c7d0ed3a66b8d9d2bd3c4e20d90a619063e4669fd9",
+      "sha256": "d47f75e28f74caafaf3e9e46608973317ae76aa8a49482abaca485faceca6538",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2033
+      "bytes": 2038
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-simulate.component.ts",
-      "sha256": "a4bbd3bfe8b7206710bc867e4ea7c74899a33ed961f93781540cdf5a780f918e",
+      "sha256": "f01f62c909cbf350d77ce9656036ba2a790c01ac910cc5127312be08775781a6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4870
+      "bytes": 11631
     },
     {
       "path": "frontend/src/app/universe/swaps/swaps-submarine.component.ts",
-      "sha256": "7037d4d4e2ceddb64b6242c7a8754941b2b8954d07ad9efa79172ac2bebaa80e",
+      "sha256": "6faa991b08d25964844dce0dbcbe940bb571e25ebf9c95a4a204cf856ef53937",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2801
+      "bytes": 2806
     },
     {
       "path": "frontend/src/app/universe/taproot-assets/lightning-standards.component.ts",
@@ -16933,7 +16933,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/swaps/swaps-overview.component.ts",
-          "sha256": "7bf31689b0c6e9cc6923bc5018959fb3b98b07607a2d3a4a46f844e2b2c8a8ea",
+          "sha256": "4fa145959b40f41c474360c62afa4ffee8623c58fa6f6f9f0c23ecf696f5ba74",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -16979,7 +16979,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/swaps/swaps-submarine.component.ts",
-          "sha256": "7037d4d4e2ceddb64b6242c7a8754941b2b8954d07ad9efa79172ac2bebaa80e",
+          "sha256": "6faa991b08d25964844dce0dbcbe940bb571e25ebf9c95a4a204cf856ef53937",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17025,7 +17025,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/swaps/swaps-reverse.component.ts",
-          "sha256": "fd5e892f203971871641a2c7d0ed3a66b8d9d2bd3c4e20d90a619063e4669fd9",
+          "sha256": "d47f75e28f74caafaf3e9e46608973317ae76aa8a49482abaca485faceca6538",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17071,7 +17071,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/swaps/swaps-chain.component.ts",
-          "sha256": "9204525a3d452527c42b7f75d5d9aa8ecde05989d8852ad466077f6609442d3b",
+          "sha256": "5b3571ce755221deb857f0d8201bd02cdb84568b1face3d561cef20de7875bf2",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17138,7 +17138,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/swaps/swaps-providers.component.ts",
-          "sha256": "a63b8a4811ce7d3a598f5a4fa68fe1ce6ee134e910ffa5951fe3fbe358ffd4b1",
+          "sha256": "66a300b9dedb3b14fd0fb96c43e624a8f343a841c75a78e67c107fea2849a0d5",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17273,7 +17273,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/swaps/swaps-inspect.component.ts",
-          "sha256": "3e2f0c77ca65f328854396e5c2fb4fde8f248abc7c571b1e5931da439645b0fa",
+          "sha256": "b2c5966449e9b090749c67735c13d79d00eefa47d76d2afe91f02c831e8cd7c2",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17437,7 +17437,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/swaps/swaps-recover.component.ts",
-          "sha256": "0a99a78e2e51bc9e84a8279fb2acd09229e349713fbbe90a9e2159e5e382f714",
+          "sha256": "2cfeb807a3474047cdf8efb826d821d2b789a33a417d4c2179663a592714d031",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17544,7 +17544,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/swaps/swaps-simulate.component.ts",
-          "sha256": "a4bbd3bfe8b7206710bc867e4ea7c74899a33ed961f93781540cdf5a780f918e",
+          "sha256": "f01f62c909cbf350d77ce9656036ba2a790c01ac910cc5127312be08775781a6",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -67996,7 +67996,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-inspect.component.ts",
-          "sha256": "3e2f0c77ca65f328854396e5c2fb4fde8f248abc7c571b1e5931da439645b0fa",
+          "sha256": "b2c5966449e9b090749c67735c13d79d00eefa47d76d2afe91f02c831e8cd7c2",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68085,7 +68085,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-inspect.component.ts",
-          "sha256": "3e2f0c77ca65f328854396e5c2fb4fde8f248abc7c571b1e5931da439645b0fa",
+          "sha256": "b2c5966449e9b090749c67735c13d79d00eefa47d76d2afe91f02c831e8cd7c2",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68174,7 +68174,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-inspect.component.ts",
-          "sha256": "3e2f0c77ca65f328854396e5c2fb4fde8f248abc7c571b1e5931da439645b0fa",
+          "sha256": "b2c5966449e9b090749c67735c13d79d00eefa47d76d2afe91f02c831e8cd7c2",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68263,7 +68263,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-recover.component.ts",
-          "sha256": "0a99a78e2e51bc9e84a8279fb2acd09229e349713fbbe90a9e2159e5e382f714",
+          "sha256": "2cfeb807a3474047cdf8efb826d821d2b789a33a417d4c2179663a592714d031",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68368,7 +68368,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-recover.component.ts",
-          "sha256": "0a99a78e2e51bc9e84a8279fb2acd09229e349713fbbe90a9e2159e5e382f714",
+          "sha256": "2cfeb807a3474047cdf8efb826d821d2b789a33a417d4c2179663a592714d031",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68473,7 +68473,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-recover.component.ts",
-          "sha256": "0a99a78e2e51bc9e84a8279fb2acd09229e349713fbbe90a9e2159e5e382f714",
+          "sha256": "2cfeb807a3474047cdf8efb826d821d2b789a33a417d4c2179663a592714d031",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68578,7 +68578,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-recover.component.ts",
-          "sha256": "0a99a78e2e51bc9e84a8279fb2acd09229e349713fbbe90a9e2159e5e382f714",
+          "sha256": "2cfeb807a3474047cdf8efb826d821d2b789a33a417d4c2179663a592714d031",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68683,7 +68683,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-recover.component.ts",
-          "sha256": "0a99a78e2e51bc9e84a8279fb2acd09229e349713fbbe90a9e2159e5e382f714",
+          "sha256": "2cfeb807a3474047cdf8efb826d821d2b789a33a417d4c2179663a592714d031",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68788,7 +68788,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-recover.component.ts",
-          "sha256": "0a99a78e2e51bc9e84a8279fb2acd09229e349713fbbe90a9e2159e5e382f714",
+          "sha256": "2cfeb807a3474047cdf8efb826d821d2b789a33a417d4c2179663a592714d031",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68893,7 +68893,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-simulate.component.ts",
-          "sha256": "a4bbd3bfe8b7206710bc867e4ea7c74899a33ed961f93781540cdf5a780f918e",
+          "sha256": "f01f62c909cbf350d77ce9656036ba2a790c01ac910cc5127312be08775781a6",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -68975,7 +68975,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/swaps/swaps-simulate.component.ts",
-          "sha256": "a4bbd3bfe8b7206710bc867e4ea7c74899a33ed961f93781540cdf5a780f918e",
+          "sha256": "f01f62c909cbf350d77ce9656036ba2a790c01ac910cc5127312be08775781a6",
           "sha256Encoding": "utf8-lf"
         }
       ],
