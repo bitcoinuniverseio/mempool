@@ -83,7 +83,7 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
   ['offchain/coinswap', { summary: 'Swap coins with a stranger to break the trail.', steps: [s('coins', 'Your coins'), s('swap', 'Swap with a maker'), s('eye-off', 'Trail broken')], links: [FOLLOW, WALLET] }],
   ['offchain/statechains', { summary: 'Hand over a coin without a transaction.', steps: [s('key', 'Share a key'), s('swap', 'Pass ownership'), s('coins', 'Withdraw any time')], links: [WALLET, FEES] }],
   ['offchain', { summary: 'Move bitcoin without waiting for blocks.', steps: [s('lock', 'Lock coins'), s('bolt', 'Move off-chain'), s('cube', 'Settle on Bitcoin')], links: [WALLET, FEES] }],
-  ['privacy', { summary: 'Mix coins with others so they cannot be traced.', steps: [s('users', 'Join others'), s('swap', 'Coins mixed'), s('eye-off', 'History hidden')], links: [FOLLOW, WALLET] }],
+  ['privacy', { summary: 'Mix coins with others so they are harder to trace.', steps: [s('users', 'Join others'), s('swap', 'Coins mixed'), s('eye-off', 'Hard to follow')], links: [FOLLOW, WALLET] }],
   ['swaps', { summary: 'Swap between Bitcoin, Lightning and Liquid.', steps: [s('coins', 'Send one kind'), s('swap', 'Atomic swap'), s('check', 'Receive the other')], links: [WALLET, FEES] }],
   ['contracts/dlc', { summary: 'Bets and contracts settled by a trusted price feed.', steps: [s('file', 'Agree terms'), s('globe', 'Oracle signs result'), s('coins', 'Winner paid')], links: [BLOCKS, FEES] }],
   ['dlc', { summary: 'Bets and contracts settled by a trusted price feed.', steps: [s('file', 'Agree terms'), s('globe', 'Oracle signs result'), s('coins', 'Winner paid')], links: [BLOCKS, FEES] }],

@@ -5,12 +5,13 @@ import { RouterModule } from '@angular/router';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { JoinmarketWarningComponent } from './joinmarket-warning.component';
 import { CollaborativePrivacyApiService } from './collaborative-privacy.service';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-collaborative-privacy-fidelity-bonds',
   standalone: true,
-  imports: [JoinmarketWarningComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, JoinmarketWarningComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
     <div class="container-xl py-4">
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
@@ -21,9 +22,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
       <app-joinmarket-warning class="d-block mb-4"></app-joinmarket-warning>
-      <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>
+      <app-page-state [loading]="loading" [error]="loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
+      <p class="text-center py-4" role="status" *ngIf="!loading && !loadError && !bonds.length">No bonds right now.</p>
 
-      <div class="card bg-dark border-secondary mb-4">
+      <div class="card bg-dark border-secondary mb-4" *ngIf="bonds.length">
         <div class="table-responsive" tabindex="0" role="region" aria-label="Bonds, scroll horizontally" i18n-aria-label>
           <table class="table table-dark table-hover mb-0">
             <thead>
@@ -58,18 +60,21 @@ export class CollaborativePrivacyFidelityBondsComponent implements OnInit, OnDes
   public bonds: any[] = [];
 
   public loadError: string | null = null;
+  public loading = false;
 
   constructor(private api: CollaborativePrivacyApiService) {}
 
   public ngOnInit(): void { this.networkSub=this.api.networkChanged$.subscribe(()=>this.load()); }
-  private load(): void {
-    this.request?.unsubscribe(); this.bonds=[]; this.loadError=null;
+  load(): void {
+    this.request?.unsubscribe(); this.bonds=[]; this.loadError=null; this.loading=true;
     this.request=this.api.getFidelityBonds$().subscribe({
       next: res => {
+        this.loading = false;
         this.bonds = res;
         this.loadError = null;
       },
       error: err => {
+        this.loading = false;
         this.bonds = [];
         this.loadError = loadFailureMessage(classifyLoadFailure(err));
       },

@@ -4,14 +4,20 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { CollaborativePrivacyApiService } from './collaborative-privacy.service';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-collaborative-privacy-round-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-    <div class="container-xl py-4" *ngIf="round">
+    <div class="container-xl py-4">
+      <ng-container *ngIf="!round">
+        <h1 class="h2 text-center">Mix</h1>
+        <app-page-state [loading]="loading" [error]="loadError && (loadError === noRound ? noRound : 'Not available right now.')"></app-page-state>
+        <p class="text-center"><a class="btn btn-outline-secondary" [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a></p>
+      </ng-container>
       <ng-container *ngIf="round"><div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
           <h1 class="h2 mb-1">Round <span class="text-info font-monospace">{{ round.round_id }}</span></h1>
@@ -19,7 +25,6 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         </div>
         <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
       </div>
-      <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>
 
       <div class="row g-3 mb-4">
         <div class="col-md-3">
@@ -77,6 +82,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `
 })
 export class CollaborativePrivacyRoundDetailComponent implements OnInit, OnDestroy {
+  readonly noRound = 'No round in this link.';
   loading=false; private context?:Subscription; private request?:Subscription;
   ngOnDestroy():void {this.context?.unsubscribe();this.request?.unsubscribe();this.round=null;}
   public round: any = null;
@@ -92,7 +98,7 @@ export class CollaborativePrivacyRoundDetailComponent implements OnInit, OnDestr
     this.context=combineLatest([this.route.paramMap,this.api.networkChanged$]).subscribe(([params])=>{
       this.request?.unsubscribe();this.round=null;this.loadError=null;this.loading=false;
       const roundId=params.get('roundId');
-      if(!roundId){this.loadError='No round in this link.';return;}
+      if(!roundId){this.loadError=this.noRound;return;}
       const network=this.api.network;this.loading=true;
       this.request=this.api.getRound$(roundId).subscribe({next:res=>{
         this.loading=false;
