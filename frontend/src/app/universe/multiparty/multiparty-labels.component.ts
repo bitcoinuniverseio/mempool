@@ -1,67 +1,48 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { SHARED_WALLET_STYLES, SharedWalletHeadComponent } from './shared-wallet-look';
 
 @Component({
   selector: 'app-multiparty-labels',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, SharedWalletHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Wallet labels</h1>
+    <div class="container-xl py-4">
+      <app-shared-wallet-head heading="Name your payments"></app-shared-wallet-head>
+      <section class="panel">
+        <span class="u-sample-badge">Sample data</span>
+        <div class="move">
+          <ul><li *ngFor="let label of labels"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="label.icon" /></svg><b>{{ label.name }}</b><span>{{ label.amount }}</span></li></ul>
+          <div class="file"><svg viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h24M92 32h24M108 24l8 8-8 8" /><path class="page" d="M42 6h24l12 12v40H42zM66 6v12h12M50 32h20M50 42h20" /></svg><b>One small file</b></div>
+          <ul><li *ngFor="let label of labels"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="label.icon" /></svg><b>{{ label.name }}</b><span>{{ label.amount }}</span></li></ul>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Name your payments and coins, and take the names to another wallet.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/tools/multiparty' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">Setup</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Policies</a>
-          <a class="nav-link active" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Devices</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">What is saved</h2>
-            <ul class="list-group list-group-flush small text-muted mb-3">
-              <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; One label per line, easy to store and compare.
-              </li>
-              <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; Works for: <code class="bg-body p-1 rounded">tx</code>, <code class="bg-body p-1 rounded">addr</code>, <code class="bg-body p-1 rounded">pubkey</code>, <code class="bg-body p-1 rounded">input</code>, <code class="bg-body p-1 rounded">output</code>, <code class="bg-body p-1 rounded">xpub</code>.
-              </li>
-              <li class="list-group-item bg-transparent px-0 py-2">
-                &bull; Optional password protection for backups.
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <div class="d-flex align-items-center gap-2 mb-3"><h2 class="h5 m-0">Example</h2><span class="u-sample-badge">Sample data</span></div>
-            <pre class="p-3 bg-body border rounded font-monospace small text-break mb-0" tabindex="0" role="region" aria-label="Example labels, scroll horizontally" i18n-aria-label>
-&#123;&quot;type&quot;:&quot;tx&quot;,&quot;ref&quot;:&quot;d9e0f1a2...&quot;,&quot;label&quot;:&quot;Vault funding deposit&quot;&#125;
-&#123;&quot;type&quot;:&quot;addr&quot;,&quot;ref&quot;:&quot;bc1q...&quot;,&quot;label&quot;:&quot;Coldcard Primary Receive&quot;&#125;
-&#123;&quot;type&quot;:&quot;output&quot;,&quot;ref&quot;:&quot;d9e0f1a2...:0&quot;,&quot;spendable&quot;:true&#125;
-            </pre>
-          </div>
-        </div>
-      </div>
+        <p>Change wallet, keep the names.</p>
+      </section>
+      <a class="maker" href="https://sparrowwallet.com/" target="_blank" rel="noopener noreferrer"><img src="/resources/universe/brands/sparrow.png" alt="" width="56" height="56"><span><b>Works in Sparrow</b>File, then Export Wallet</span></a>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [SHARED_WALLET_STYLES, `
+    .u-sample-badge { align-self: center; }
+    .move { align-items: center; display: grid; gap: 16px; }
+    ul { border: 2px solid var(--u-border-strong); border-radius: 22px; display: grid; gap: 4px; list-style: none; margin: 0 auto; max-width: 320px; padding: 16px 12px; width: 100%; }
+    li { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 10px; grid-template-columns: 28px 1fr auto; min-height: 48px; padding: 6px 12px; text-align: left; }
+    li svg { color: var(--u-brand); height: 26px; width: 26px; }
+    svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+    .file { align-items: center; display: flex; flex-direction: column; gap: 4px; }
+    .file svg { color: var(--u-text-muted); height: 72px; stroke-width: 3; width: 136px; }
+    .page { stroke: var(--u-brand); }
+    .maker { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 16px; margin: 16px auto 0; max-width: 480px; padding: 16px; text-decoration: none; }
+    .maker:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    .maker b { display: block; font-size: 1.15rem; }
+    @media (max-width: 767px) { .file svg { transform: rotate(90deg); margin: 24px 0; } .file svg .page { transform: rotate(-90deg); transform-box: fill-box; transform-origin: center; } }
+    @media (min-width: 768px) { .move { grid-template-columns: 1fr auto 1fr; } }
   `],
 })
-export class MultipartyLabelsComponent {}
+export class MultipartyLabelsComponent {
+  readonly labels = [
+    { name: 'Salary', amount: '+0.021', icon: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16' },
+    { name: 'Rent', amount: '-0.012', icon: 'M4 11 12 4l8 7v9H4zM10 20v-6h4v6' },
+    { name: 'Coffee', amount: '-0.00004', icon: 'M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h2a2 2 0 0 1 0 5h-2M9 3v3M13 3v3' },
+  ];
+}

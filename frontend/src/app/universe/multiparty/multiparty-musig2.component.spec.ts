@@ -22,6 +22,7 @@ describe('public MuSig2 transcript presentation', () => {
     const verify = vi.fn(() => error ? throwError(() => result) : of(result));
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: MultipartyApiService, useValue: { verifyMusig2Session$: verify } }] });
     const view = TestBed.createComponent(MultipartyMusig2Component);
+    view.componentInstance.loadSample();
     view.detectChanges();
     return { view, verify };
   }
@@ -35,10 +36,10 @@ describe('public MuSig2 transcript presentation', () => {
   it('shows key-only scope without certifying a complete signing session', () => {
     const { view } = setup(partial);
     view.componentInstance.verifySession(); view.detectChanges();
-    expect(view.nativeElement.textContent).toContain('Keys combined. Session incomplete.');
+    expect(view.nativeElement.textContent).toContain('Signatures still missing');
     expect(view.nativeElement.textContent).toContain(partial.aggregate_public_key);
-    expect(view.nativeElement.textContent).toContain('2 participants');
-    expect(view.nativeElement.textContent).not.toContain('Session verified');
+    expect(view.nativeElement.textContent).toMatch(/Signers\s*2/);
+    expect(view.nativeElement.textContent).not.toContain('The signature is good');
     expect(view.nativeElement.textContent).not.toContain('Taproot output key');
   });
 
@@ -57,7 +58,7 @@ describe('public MuSig2 transcript presentation', () => {
       public_nonces: component.publicNoncesText.split('\n'), partial_signatures: component.partialSignaturesText.split('\n'),
       final_signature: complete.final_signature,
     }));
-    expect(view.nativeElement.textContent).toContain('Session verified');
+    expect(view.nativeElement.textContent).toContain('The signature is good');
   });
 
   it('passes repeated participant keys to the BIP327 engine instead of inventing a uniqueness rule', () => {
@@ -72,7 +73,7 @@ describe('public MuSig2 transcript presentation', () => {
     const { view } = setup({ status: 400, error: { errors: ['Participant 1 partial signature is invalid.'] } }, true);
     view.componentInstance.verifySession(); view.detectChanges();
     expect(view.nativeElement.querySelector('[role="alert"]').textContent).toContain('Check your inputs.');
-    expect(view.nativeElement.textContent).not.toContain('Session verified');
+    expect(view.nativeElement.textContent).not.toContain('The signature is good');
     expect(view.componentInstance.report).toBeNull();
   });
 

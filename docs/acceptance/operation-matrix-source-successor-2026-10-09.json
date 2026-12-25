@@ -3560,45 +3560,45 @@
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-bsms.component.ts",
-      "sha256": "09a08f3f9f723622d52727a77c3c02a64df5f9b9bc8d369f11f4cffa03903c46",
+      "sha256": "2bf1edba6f1d586af34b168973762da3a495c326d4a0c5cf1cd665087bc00450",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3651
+      "bytes": 3060
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-compatibility.component.ts",
-      "sha256": "e24d1bde9788afa2b6366d6ec04a98d0affdd0660c90c7e680618e6d29d878b4",
+      "sha256": "d22c3eebf988bfe23cf260855f8e5156155e6cf088da52d2731255f4aa60f9fe",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3572
+      "bytes": 2866
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-labels.component.ts",
-      "sha256": "a0a1930c3156c8ef8acc81d8ccbe03de7f0fd45bbec5bf30d84485379c6915d7",
+      "sha256": "6e84433098365012bc9eb0491599606328280cf881bd69f83790dd2acce24a74",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3694
+      "bytes": 3577
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-musig2.component.ts",
-      "sha256": "161f8257d3cc146d248b6c063089ed4343ae55d0cf9df57c32c2749bac79752e",
+      "sha256": "a4ae0b5bf8f24dde1c98df6bb45d7dd0fe41d1b7ef815115d6194e9809967a21",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10679
+      "bytes": 10190
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-overview.component.ts",
-      "sha256": "8998831ce4793cb0a3e697e8abf272ae30cb5fa2e65e60555fdf6476d29b5c30",
+      "sha256": "10c671d832ff8ad1a8a301d9b0d3e93473df4022fea3f763a9d7dcd0c31fdb82",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6440
+      "bytes": 3071
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-policies.component.ts",
-      "sha256": "2735a201caf195f5a1926ea3a8af2ec31fa047c305c6bd3692cfd8f04f19a0f6",
+      "sha256": "b6087bd4e9e471216a5a89e14eb0658117eff758a8a06af1233f8d140f1139ed",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3613
+      "bytes": 3009
     },
     {
       "path": "frontend/src/app/universe/multiparty/multiparty-session.component.ts",
-      "sha256": "0320fa47de9c0d75e7b0352ebdc065306854b7011955a46b99c331a92e2f216e",
+      "sha256": "5110265043f4578b8a0d94446492147553d30b2cf13012344759ec636c690cee",
       "sha256Encoding": "utf8-lf",
-      "bytes": 1905
+      "bytes": 1739
     },
     {
       "path": "frontend/src/app/universe/network-observatory/network-observatory.component.ts",
@@ -14116,7 +14116,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-overview.component.ts",
-          "sha256": "8998831ce4793cb0a3e697e8abf272ae30cb5fa2e65e60555fdf6476d29b5c30",
+          "sha256": "10c671d832ff8ad1a8a301d9b0d3e93473df4022fea3f763a9d7dcd0c31fdb82",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14196,7 +14196,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-musig2.component.ts",
-          "sha256": "161f8257d3cc146d248b6c063089ed4343ae55d0cf9df57c32c2749bac79752e",
+          "sha256": "a4ae0b5bf8f24dde1c98df6bb45d7dd0fe41d1b7ef815115d6194e9809967a21",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14219,7 +14219,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-session.component.ts",
-          "sha256": "0320fa47de9c0d75e7b0352ebdc065306854b7011955a46b99c331a92e2f216e",
+          "sha256": "5110265043f4578b8a0d94446492147553d30b2cf13012344759ec636c690cee",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14257,7 +14257,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-bsms.component.ts",
-          "sha256": "09a08f3f9f723622d52727a77c3c02a64df5f9b9bc8d369f11f4cffa03903c46",
+          "sha256": "2bf1edba6f1d586af34b168973762da3a495c326d4a0c5cf1cd665087bc00450",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14295,7 +14295,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-policies.component.ts",
-          "sha256": "2735a201caf195f5a1926ea3a8af2ec31fa047c305c6bd3692cfd8f04f19a0f6",
+          "sha256": "b6087bd4e9e471216a5a89e14eb0658117eff758a8a06af1233f8d140f1139ed",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14333,7 +14333,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-labels.component.ts",
-          "sha256": "a0a1930c3156c8ef8acc81d8ccbe03de7f0fd45bbec5bf30d84485379c6915d7",
+          "sha256": "6e84433098365012bc9eb0491599606328280cf881bd69f83790dd2acce24a74",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14388,7 +14388,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-compatibility.component.ts",
-          "sha256": "e24d1bde9788afa2b6366d6ec04a98d0affdd0660c90c7e680618e6d29d878b4",
+          "sha256": "d22c3eebf988bfe23cf260855f8e5156155e6cf088da52d2731255f4aa60f9fe",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -61938,7 +61938,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-musig2.component.ts",
-          "sha256": "161f8257d3cc146d248b6c063089ed4343ae55d0cf9df57c32c2749bac79752e",
+          "sha256": "a4ae0b5bf8f24dde1c98df6bb45d7dd0fe41d1b7ef815115d6194e9809967a21",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -62130,7 +62130,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multiparty/multiparty-musig2.component.ts",
-          "sha256": "161f8257d3cc146d248b6c063089ed4343ae55d0cf9df57c32c2749bac79752e",
+          "sha256": "a4ae0b5bf8f24dde1c98df6bb45d7dd0fe41d1b7ef815115d6194e9809967a21",
           "sha256Encoding": "utf8-lf"
         }
       ],

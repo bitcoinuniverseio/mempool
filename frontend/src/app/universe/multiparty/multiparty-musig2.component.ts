@@ -1,140 +1,92 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { MultipartyApiService, Musig2VerificationResult } from './multiparty.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { SHARED_WALLET_STYLES, SharedWalletHeadComponent } from './shared-wallet-look';
 
-const SAMPLE_COSIGNERS = `0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798
-02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5`;
-const SAMPLE_MESSAGE_DIGEST = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+/** A complete signing from the official BIP327 test cases. */
+const SAMPLE = {
+  keys: [
+    '03935f972da013f80ae011890fa89b67a27b7be6ccb24d3274d18b2d4067f261a9',
+    '02d2dc6f5df7c56acf38c7fa0ae7a759ae30e19b37359dfde015872324c7ef6e05',
+  ].join('\n'),
+  message: '599c67ea410d005b9da90817cf03ed3b1c868e4da4edf00a5880b0082c237869',
+  nonces: [
+    '036e5ee6e28824029fea3e8a9ddd2c8483f5af98f7177c3af3cb6f47caf8d94ae902dba67e4a1f3680826172da15afb1a8ca85c7c5cc88900905c8dc8c328511b53e',
+    '03e4f798da48a76eec1c9cc5ab7a880ffba201a5f064e627ec9cb0031d1d58fc5103e06180315c5a522b7ec7c08b69dcd721c313c940819296d0a7ab8e8795ac1f00',
+  ].join('\n'),
+  partials: [
+    'b15d2cd3c3d22b04dae438ce653f6b4ecf042f42cfded7c41b64aaf9b4af53fb',
+    '6193d6ac61b354e9105bbdc8937a3454a6d705b6d57322a5a472a02ce99fcb64',
+  ].join('\n'),
+  final: '041da22223ce65c92c9a0d6c2cac828aaf1eee56304fec371ddf91ebb2b9ef0912f1038025857fedeb3ff696f8b99fa4bb2c5812f6095a2e0004ec99ce18de1e',
+};
 
 @Component({
   selector: 'app-multiparty-musig2',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, SharedWalletHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">MuSig2 signing</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Check a MuSig2 signing session.
-        </p>
+    <div class="container-xl py-4">
+      <app-shared-wallet-head heading="Check a shared signature"></app-shared-wallet-head>
+      <section class="panel" aria-live="polite">
+        <svg class="picture" viewBox="0 0 340 150" role="img" [attr.aria-label]="signers + ' signers make one signature'">
+          <g *ngFor="let y of heights; let i = index" [class.ok]="report?.partial_signature_validity?.[i] === true"><path class="wire" [attr.d]="'M76 ' + y + 'C150 ' + y + ' 150 75 206 75'" /><circle cx="40" [attr.cy]="y" r="13" /><path [attr.d]="'M53 ' + y + 'h23m-8 0v8'" /></g>
+          <g [class.ok]="report?.verified"><circle class="seal" cx="250" cy="75" r="42" /><path [attr.d]="report?.verified ? 'M230 76l14 14 27-30' : 'M228 86q10-34 16-10t10 0 6 2 12-2'" /></g>
+        </svg>
+        <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+        <h2 *ngIf="verifying">Checking…</h2>
+        <div *ngIf="failure" role="alert"><h2 class="bad">{{ failure }}</h2></div>
+        <ng-container *ngIf="report">
+          <div role="status"><h2 [class.good]="report.verified">{{ report.verified ? 'The signature is good' : 'Keys match. Signatures still missing.' }}</h2></div>
+          <details class="found"><summary>Details</summary><dl>
+            <dt>Shared key</dt><dd>{{ report.aggregate_public_key }}</dd>
+            <dt>Signers</dt><dd>{{ report.participant_count }}</dd>
+            <ng-container *ngIf="report.verified && report.final_signature"><dt>Signature</dt><dd>{{ report.final_signature }}</dd></ng-container>
+          </dl></details>
+        </ng-container>
 
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/tools/multiparty' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/tools/multiparty/musig2' | relativeUrl">MuSig2</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/bsms' | relativeUrl">Setup</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/policies' | relativeUrl">Policies</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/labels' | relativeUrl">Labels</a>
-          <a class="nav-link" [routerLink]="'/tools/multiparty/compatibility' | relativeUrl">Devices</a>
-        </nav>
-      </header>
-
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-
-            <div class="mb-3">
-              <label for="musig2-keys" class="form-label small text-muted">Signer keys (one per line)</label>
-              <textarea
-                id="musig2-keys"
-                class="form-control font-monospace small"
-                rows="4"
-                [(ngModel)]="cosignersText"
-                (ngModelChange)="clearVerification()"
-              ></textarea>
-            </div>
-
-            <div class="mb-3">
-              <label for="musig2-message" class="form-label small text-muted">Message hash</label>
-              <input id="musig2-message" type="text" class="form-control font-monospace small" [(ngModel)]="messageDigest" (ngModelChange)="clearVerification()" />
-            </div>
-
-            <details class="mb-3">
-              <summary class="py-2">Add public nonces and partial signatures</summary>
-              <div class="mt-3">
-                <label for="musig2-nonces" class="form-label small text-muted">Public nonces (one per line)</label>
-                <textarea id="musig2-nonces" class="form-control font-monospace small" rows="4" [(ngModel)]="publicNoncesText" (ngModelChange)="clearVerification()"></textarea>
-              </div>
-              <div class="mt-3">
-                <label for="musig2-partials" class="form-label small text-muted">Partial signatures (in order)</label>
-                <textarea id="musig2-partials" class="form-control font-monospace small" rows="4" [(ngModel)]="partialSignaturesText" (ngModelChange)="clearVerification()"></textarea>
-              </div>
-              <div class="mt-3">
-                <label for="musig2-final" class="form-label small text-muted">Final signature (optional)</label>
-                <textarea id="musig2-final" class="form-control font-monospace small" rows="2" [(ngModel)]="finalSignature" (ngModelChange)="clearVerification()"></textarea>
-              </div>
-            </details>
-
-            <div class="d-flex flex-wrap gap-2">
-              <button class="btn btn-primary" (click)="verifySession()" [disabled]="verifying">
-                <span *ngIf="verifying" class="spinner-border spinner-border-sm me-1"></span>
-                Check
-              </button>
-              <button class="btn btn-outline-secondary" (click)="loadSample()">
-                Load sample
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-
-            <div *ngIf="failure" class="alert alert-warning" role="alert">
-              {{ failure }}
-            </div>
-
-            <div *ngIf="!report && !verifying && !failure" class="text-center py-5 text-muted">
-              Add keys, then tap Check.
-            </div>
-
-            <div *ngIf="verifying" class="text-center py-5 text-muted">
-              <div class="spinner-border text-primary mb-2"></div>
-              <div>Checking…</div>
-            </div>
-
-            <div *ngIf="report">
-              <div class="alert" role="status" [ngClass]="report.verified ? 'alert-success' : 'alert-info'">
-                <div class="fw-bold">{{ report.verified ? 'Session verified' : 'Keys combined. Session incomplete.' }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3" *ngIf="report.aggregate_public_key">
-                <div class="text-muted small">Combined public key</div>
-                <div class="font-monospace small text-break mt-1">{{ report.aggregate_public_key }}</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3">
-                <div class="text-muted small">Cosigners</div>
-                <div class="fs-5 fw-bold">{{ report.participant_count }} participants</div>
-              </div>
-
-              <div class="p-3 border rounded bg-body mb-3" *ngIf="report.verified && report.final_signature">
-                <div class="text-muted small">Final signature</div>
-                <div class="font-monospace small text-break mt-1">{{ report.final_signature }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+        <form (ngSubmit)="verifySession()">
+          <button *ngIf="!cosignersText.trim()" class="btn btn-primary" type="button" (click)="loadSample(); verifySession()">Try an example</button>
+          <label for="musig2-keys">Signer keys</label>
+          <textarea id="musig2-keys" name="keys" class="form-control" rows="3" spellcheck="false" autocomplete="off" placeholder="One per line" [(ngModel)]="cosignersText" (ngModelChange)="clearVerification()"></textarea>
+          <label for="musig2-message">What they sign</label>
+          <input id="musig2-message" name="message" class="form-control" spellcheck="false" autocomplete="off" placeholder="Message hash" [(ngModel)]="messageDigest" (ngModelChange)="clearVerification()">
+          <details><summary>Add the signatures</summary><div class="more">
+            <label for="musig2-nonces">Public nonces</label>
+            <textarea id="musig2-nonces" name="nonces" class="form-control" rows="3" spellcheck="false" placeholder="One per line, same order" [(ngModel)]="publicNoncesText" (ngModelChange)="clearVerification()"></textarea>
+            <label for="musig2-partials">Each signer's part</label>
+            <textarea id="musig2-partials" name="partials" class="form-control" rows="3" spellcheck="false" placeholder="One per line, same order" [(ngModel)]="partialSignaturesText" (ngModelChange)="clearVerification()"></textarea>
+            <label for="musig2-final">Final signature</label>
+            <textarea id="musig2-final" name="final" class="form-control" rows="2" spellcheck="false" placeholder="If you have it" [(ngModel)]="finalSignature" (ngModelChange)="clearVerification()"></textarea>
+          </div></details>
+          <button class="btn" [ngClass]="cosignersText.trim() ? 'btn-primary' : 'btn-outline-secondary'" type="submit" [disabled]="verifying || !cosignersText.trim() || !messageDigest.trim()">Check</button>
+        </form>
+      </section>
     </div>
   `,
-  styles: [`
-    .text-muted { color: var(--u-text-muted) !important; }
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--u-brand); color: var(--u-brand-contrast); }
+  styles: [SHARED_WALLET_STYLES, `
+    .panel { margin: 0 auto; max-width: 720px; }
+    .picture { color: var(--u-text-muted); fill: none; margin: 0 auto; max-width: 400px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    .wire { opacity: .5; }
+    .seal { fill: var(--u-surface-inset); }
+    .ok { color: var(--u-state-proven); }
+    .u-sample-badge { align-self: center; }
+    form, .more { display: grid; gap: 12px; text-align: left; }
+    form { border-top: 1px solid var(--u-border); padding-top: 20px; }
+    label { font-weight: 700; margin: 4px 0 -6px; }
+    .form-control { font-family: monospace; min-height: 48px; }
+    dl { margin: 0; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { overflow-wrap: anywhere; }
   `],
 })
 export class MultipartyMusig2Component implements OnDestroy {
-  cosignersText = SAMPLE_COSIGNERS;
-  messageDigest = SAMPLE_MESSAGE_DIGEST;
+  cosignersText = '';
+  messageDigest = '';
   publicNoncesText = '';
   partialSignaturesText = '';
   finalSignature = '';
@@ -150,17 +102,22 @@ export class MultipartyMusig2Component implements OnDestroy {
 
   get isSample(): boolean {
     const t = (v: string) => (v || '').trim();
-    return t(this.cosignersText) === SAMPLE_COSIGNERS && t(this.messageDigest) === SAMPLE_MESSAGE_DIGEST
-      && !t(this.publicNoncesText) && !t(this.partialSignaturesText) && !t(this.finalSignature);
+    return t(this.cosignersText) === SAMPLE.keys && t(this.messageDigest) === SAMPLE.message;
+  }
+  /** Signers to draw: two until keys are typed, five at most. */
+  get signers(): number { return this.cosignersText.split('\n').filter(line => line.trim()).length || 2; }
+  get heights(): number[] {
+    const drawn = Math.min(this.signers, 5);
+    return Array.from({ length: drawn }, (_, i) => drawn === 1 ? 75 : Math.round(18 + i * 114 / (drawn - 1)));
   }
 
   loadSample(): void {
     this.clearVerification();
-    this.cosignersText = SAMPLE_COSIGNERS;
-    this.messageDigest = SAMPLE_MESSAGE_DIGEST;
-    this.publicNoncesText = '';
-    this.partialSignaturesText = '';
-    this.finalSignature = '';
+    this.cosignersText = SAMPLE.keys;
+    this.messageDigest = SAMPLE.message;
+    this.publicNoncesText = SAMPLE.nonces;
+    this.partialSignaturesText = SAMPLE.partials;
+    this.finalSignature = SAMPLE.final;
     this.report = null;
     this.failure = null;
     this.cdr.markForCheck();
