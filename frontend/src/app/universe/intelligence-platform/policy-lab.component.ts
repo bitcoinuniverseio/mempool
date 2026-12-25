@@ -4,6 +4,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRe
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IntelligenceApiService } from './intelligence-api.service';
+import { failureText } from '@app/universe/page-state/failure-text';
 
 const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010101010101010101010101010000000000ffffffff012823000000000000015100000000';
 
@@ -247,7 +248,7 @@ export class PolicyLabComponent implements OnInit, OnDestroy {
         if(!report||report.input_hash!==expected||report.network!==network||!Array.isArray(report.members)||report.members.length!==rawTxs.length){this.errorMessage='The response does not match. Try again.';this.evaluationResult=null;}
         else this.evaluationResult=res;
         this.loading=false;this.cdr.markForCheck();
-      },error:()=>{if(this.destroyed||attempt!==this.attempt)return;this.evaluationResult=null;this.errorMessage='Not available right now.';this.loading=false;this.cdr.markForCheck();}});
+      },error:error=>{if(this.destroyed||attempt!==this.attempt)return;this.evaluationResult=null;this.errorMessage=failureText(error,'This is not a valid transaction. Copy it again.');this.loading=false;this.cdr.markForCheck();}});
     } catch { if(attempt===this.attempt){this.loading=false;this.errorMessage='Could not check these transactions.';this.cdr.markForCheck();} }
   }
 }
