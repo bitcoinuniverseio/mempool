@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { LightningReliabilityApiService, LightningReliabilityOverview } from './lightning-reliability.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { sourceOff } from '@app/universe/page-state/source-off';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareRingComponent } from './lightning-look';
 
@@ -16,8 +17,8 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareR
   template: `
     <div class="container-xl py-4">
       <app-lightning-head heading="Is this node reliable?"></app-lightning-head>
-      <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
-      <app-lightning-off *ngIf="!loading && !overview" says="We do not watch Lightning nodes yet"></app-lightning-off>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-lightning-off *ngIf="off" says="We do not watch Lightning nodes yet"></app-lightning-off>
       <ng-container *ngIf="!loading && overview">
         <section class="panel">
           <app-share-ring [value]="overview.fleet_average_uptime_percentage" label="online"></app-share-ring>
@@ -53,6 +54,7 @@ export class LightningReliabilityOverviewComponent implements OnInit, OnDestroy 
   overview: LightningReliabilityOverview | null = null;
   loading = true;
   error: string | null = null;
+  off = false;
   /** How channels ended, only the ways that happened. */
   get closed(): { total: number; parts: { name: string; count: number; look: string }[] } {
     const c = this.overview?.recent_closures_24h;
@@ -75,6 +77,7 @@ export class LightningReliabilityOverviewComponent implements OnInit, OnDestroy 
           this.cd.markForCheck();
         },
         error: err => {
+          this.off = sourceOff(err);
           this.error = loadFailureMessage(classifyLoadFailure(err));
           this.loading = false;
           this.cd.markForCheck();

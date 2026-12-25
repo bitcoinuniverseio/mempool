@@ -1,4 +1,4 @@
-import { observeStaking, slashingLabel, reconciliationLabel } from './staking-view';
+import { observeStaking } from './staking-view';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -7,97 +7,39 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { BitcoinStakingApiService, FinalityProvider } from './bitcoin-staking.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, btc } from './staking-look';
 
 @Component({
   selector: 'app-staking-finality-provider-detail',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, StakingHeadComponent, StakingOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="mb-2">
-          <a [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back
-          </a>
-        </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2" *ngIf="provider">
-          <div>
-            <h1 class="m-0">{{ provider.moniker }}</h1>
-            <div class="text-muted small font-monospace mt-1 text-break">Bitcoin key: {{ provider.btc_pk }}</div>
-          </div>
-          <span class="badge" [ngClass]="provider.is_slashed === true ? 'bg-danger' : 'bg-secondary'">
-            {{ slashingLabel(provider.is_slashed) }}
-          </span>
-        </div>
-      </header>
-
-      <app-page-state [loading]="loading" [error]="error"></app-page-state>
-
-      <div *ngIf="!loading && provider" class="row g-4">
-        <div class="col-12 col-lg-7">
-          <div class="card p-4 bg-body-tertiary border mb-4">
-            <h2 class="h5 mb-3">Keys</h2>
-            <dl class="row mb-0">
-              <dt class="col-sm-4 text-muted">Bitcoin key</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ provider.btc_pk }}</dd>
-
-              <dt class="col-sm-4 text-muted">Signing key</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ provider.eots_public_key }}</dd>
-
-              <dt class="col-sm-4 text-muted">Registered</dt>
-              <dd class="col-sm-8 small">{{ provider.first_registered_at }}</dd>
-
-              <dt class="col-sm-4 text-muted">Last active</dt>
-              <dd class="col-sm-8 small">{{ provider.last_activity_at }}</dd>
-            </dl>
-          </div>
-
-          <div class="card p-4 bg-body-tertiary border">
-            <h2 class="h5 mb-3">Penalties</h2>
-            <div class="alert" [ngClass]="provider.is_slashed === true ? 'alert-warning' : 'alert-secondary'">
-              <div class="fw-bold" *ngIf="provider.is_slashed">Reported penalized</div>
-              <div class="fw-bold" *ngIf="!provider.is_slashed">No penalty reported</div>
-              <p class="small m-0 mt-1">
-                Signing two conflicting blocks can expose the provider's key.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-5">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Stake</h2>
-            <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Staked</div>
-              <div class="fs-4 fw-bold font-monospace">{{ provider.active_tvl_sat ?? 'Unknown' }} sats</div>
-            </div>
-
-            <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Fee</div>
-              <div class="fs-5 fw-bold">{{ provider.commission_rate_percent }}%</div>
-            </div>
-
-            <div class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Uptime</div>
-              <div class="fs-5 fw-bold font-monospace">{{ provider.uptime_percent }}%</div>
-            </div>
-
-            <div class="mt-auto pt-3 border-top">
-              <a [routerLink]="['/protocols/bitcoin-staking/delegations' | relativeUrl]" class="btn btn-outline-primary w-100">
-                View stakes
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-staking-head [heading]="provider?.moniker || 'Provider'"></app-staking-head>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-staking-off *ngIf="off" says="We cannot read this provider yet"></app-staking-off>
+      <section *ngIf="!loading && provider" class="panel">
+        <p class="big">{{ btc(provider.active_tvl_sat) }}</p>
+        <p class="quiet">trusted with this provider</p>
+        <h2 [class.bad]="provider.is_slashed === true">{{ provider.is_slashed === false ? 'No penalty reported' : provider.is_slashed === true ? 'Reported penalised' : 'Penalties not known' }}</h2>
+        <dl class="lines"><dt>Fee</dt><dd>{{ provider.commission_rate_percent == null ? 'Not known' : provider.commission_rate_percent + '%' }}</dd><dt>Online</dt><dd>{{ provider.uptime_percent == null ? 'Not known' : provider.uptime_percent + '%' }}</dd><dt>Stakes</dt><dd>{{ provider.delegations_count == null ? 'Not known' : (provider.delegations_count | number) }}</dd></dl>
+        <p>If it votes twice for different blocks, you can lose part of your bitcoin.</p>
+        <a class="btn btn-primary" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Compare providers</a>
+        <details><summary>Details</summary><dl class="keys"><dt>Bitcoin key</dt><dd>{{ provider.btc_pk }}</dd><dt>Voting key</dt><dd>{{ provider.eots_public_key }}</dd><dt>Since</dt><dd>{{ provider.first_registered_at | date:'mediumDate' }}</dd></dl></details>
+      </section>
     </div>
   `,
+  styles: [STAKING_STYLES],
 })
 export class StakingFinalityProviderDetailComponent implements OnInit, OnDestroy {
   loading = true;
   error: string | null = null;
+  /** The server has no staking source, which is not a failed read. */
+  off = false;
   provider: FinalityProvider | null = null;
+  readonly btc = btc;
   private sub?: Subscription;
 
   constructor(
@@ -106,12 +48,10 @@ export class StakingFinalityProviderDetailComponent implements OnInit, OnDestroy
     private cdr: ChangeDetectorRef
   ) {}
 
-  readonly slashingLabel = slashingLabel;
-  readonly reconciliationLabel = reconciliationLabel;
   ngOnInit(): void {
-    this.sub = observeStaking(combineLatest([this.stakingApi.networkChanges$, this.route.paramMap]), () => {this.provider = null;this.loading=true;this.error=null;this.cdr.markForCheck();},
+    this.sub = observeStaking(combineLatest([this.stakingApi.networkChanges$, this.route.paramMap]), () => {this.provider = null;this.loading=true;this.off=false;this.error=null;this.cdr.markForCheck();},
       () => this.stakingApi.getFinalityProviderById$(this.route.snapshot.paramMap.get('providerId') || ''), data => {this.provider=data;this.loading=false;this.cdr.markForCheck();},
-      err => {this.provider=null;this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
+      err => {this.provider=null;this.off=sourceOff(err);this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
   }
 
   ngOnDestroy(): void {

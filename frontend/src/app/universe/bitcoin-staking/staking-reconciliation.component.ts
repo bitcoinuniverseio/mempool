@@ -1,116 +1,55 @@
-import { observeStaking, slashingLabel, reconciliationLabel } from './staking-view';
+import { observeStaking, reconciliationLabel } from './staking-view';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { BitcoinStakingApiService } from './bitcoin-staking.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, btc } from './staking-look';
 
 @Component({
   selector: 'app-staking-reconciliation',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, CommonModule, StakingHeadComponent, StakingOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Staking cross-check</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Match locked bitcoin with Babylon voting power.
-        </p>
-
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/delegations' | relativeUrl">Delegations</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/parameters' | relativeUrl">Settings</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl">Penalties</a>
-          <a class="nav-link active" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">Cross-check</a>
-        </nav>
-      </header>
-
-      <app-page-state [loading]="loading" [error]="error"></app-page-state>
-
-      <div *ngIf="!loading && result" class="row g-4">
-        <div class="col-12 col-md-4">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Chain</div>
-            <div class="fs-4 fw-bold mt-1 font-monospace">{{ result.chain_name }}</div>
-            <div class="small text-muted mt-1">Height #{{ result.consumer_app_height }}</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Bitcoin height</div>
-            <div class="fs-4 fw-bold mt-1 font-monospace">#{{ result.btc_tip_height }}</div>
-            <div class="small text-success mt-1">As reported</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Totals</div>
-            <div class="fs-4 fw-bold text-success mt-1">{{ reconciliationLabel(result) }}</div>
-            <div class="small text-muted mt-1">Equal totals do not prove a full match.</div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-8">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Balances</h2>
-            <div class="row g-3 mb-3">
-              <div class="col-6">
-                <div class="p-3 border rounded bg-body">
-                  <div class="text-muted small">Bitcoin locked</div>
-                  <div class="fs-4 fw-bold font-monospace">{{ result.total_btc_stake_sat ?? 'Unknown' }} sats</div>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="p-3 border rounded bg-body">
-                  <div class="text-muted small">Voting power</div>
-                  <div class="fs-4 fw-bold font-monospace">{{ result.total_consumer_voting_power_sat ?? 'Unknown' }} sats</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="p-3 border rounded bg-body">
-              <div class="d-flex justify-content-between">
-                <span class="fw-bold">Unstaking in sync</span>
-                <span class="badge bg-success font-monospace">{{ result.unbonding_sync_status | uppercase }}</span>
-              </div>
-              <p class="small text-muted mb-0 mt-1">
-                As reported. Not checked here.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-4">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Notes</h2>
-            <div class="alert alert-success py-2 px-3 small mb-2">
-              No mismatch check was run.
-            </div>
-            <p class="small text-muted mb-0">
-              One snapshot from the source.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-staking-head heading="Do both chains agree?"></app-staking-head>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-staking-off *ngIf="off" says="We cannot compare the chains yet"></app-staking-off>
+      <section *ngIf="!loading && result" class="panel">
+        <h2>{{ says }}</h2>
+        <dl class="bars">
+          <div><dt>Locked on Bitcoin</dt><dd>{{ btc(result.total_btc_stake_sat) }}</dd><span class="track" aria-hidden="true"><i [style.width.%]="part(result.total_btc_stake_sat)"></i></span></div>
+          <div><dt>Counted by the other chain</dt><dd>{{ btc(result.total_consumer_voting_power_sat) }}</dd><span class="track" aria-hidden="true"><i class="other" [style.width.%]="part(result.total_consumer_voting_power_sat)"></i></span></div>
+        </dl>
+        <p class="quiet">As reported. The same total does not prove every stake matches.</p>
+      </section>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [STAKING_STYLES, `
+    .bars { display: grid; gap: 18px; margin: 0; width: 100%; }
+    .bars div { display: grid; gap: 6px; grid-template-columns: 1fr auto; text-align: left; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { font-weight: 700; margin: 0; }
+    .track { background: var(--u-surface-inset); border-radius: 8px; grid-column: 1 / -1; height: 24px; overflow: hidden; }
+    .track i { background: var(--u-brand); display: block; height: 100%; }
+    .track .other { background: var(--u-border-strong); }
   `],
 })
 export class StakingReconciliationComponent implements OnInit, OnDestroy {
   loading = true;
   error: string | null = null;
+  /** The server has no staking source, which is not a failed read. */
+  off = false;
   result: any = null;
+  readonly btc = btc;
+  get says(): string { return ({ 'Reported totals equal': 'Both report the same total', 'Reported totals differ': 'The totals differ' } as Record<string, string>)[reconciliationLabel(this.result)] ?? 'Not known'; }
+  part(sats: number): number {
+    const both = [this.result?.total_btc_stake_sat, this.result?.total_consumer_voting_power_sat].filter(n => Number.isSafeInteger(n) && n >= 0);
+    return Number.isSafeInteger(sats) && sats >= 0 ? sats / Math.max(1, ...both) * 100 : 0;
+  }
   private sub?: Subscription;
 
   constructor(
@@ -118,12 +57,10 @@ export class StakingReconciliationComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
-  readonly slashingLabel = slashingLabel;
-  readonly reconciliationLabel = reconciliationLabel;
   ngOnInit(): void {
-    this.sub = observeStaking(this.stakingApi.networkChanges$, () => {this.result = null;this.loading=true;this.error=null;this.cdr.markForCheck();},
+    this.sub = observeStaking(this.stakingApi.networkChanges$, () => {this.result = null;this.loading=true;this.off=false;this.error=null;this.cdr.markForCheck();},
       () => this.stakingApi.reconcile$('babylon-pos-hub-1'), data => {this.result=data;this.loading=false;this.cdr.markForCheck();},
-      err => {this.result=null;this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
+      err => {this.result=null;this.off=sourceOff(err);this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
   }
 
   ngOnDestroy(): void {

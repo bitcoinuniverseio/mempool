@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LightningReliabilityApiService, LightningNodeReliability } from './lightning-reliability.service';
+import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
+import { sourceOff } from '@app/universe/page-state/source-off';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareRingComponent } from './lightning-look';
 
@@ -14,8 +16,8 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareR
   template: `
     <div class="container-xl py-4">
       <app-lightning-head [heading]="node?.alias || 'Lightning node'"></app-lightning-head>
-      <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
-      <app-lightning-off *ngIf="!loading && !node" says="We do not watch this node yet"></app-lightning-off>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-lightning-off *ngIf="off" says="We do not watch this node yet"></app-lightning-off>
       <ng-container *ngIf="!loading && node">
         <section class="panel">
           <app-share-ring [value]="node.uptime_30d_percentage" label="online, 30 days"></app-share-ring>
@@ -36,6 +38,7 @@ export class LightningNodeReliabilityComponent implements OnInit, OnDestroy {
   node: LightningNodeReliability | null = null;
   loading = true;
   error: string | null = null;
+  off = false;
   /** 'us-east' reads as 'US East'. */
   place(region: string): string { return region.split(/[-_ ]+/).map(w => w.length <= 2 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' '); }
   private sub = new Subscription();
@@ -58,7 +61,7 @@ export class LightningNodeReliabilityComponent implements OnInit, OnDestroy {
   }
 
   private fetchNode(pubkey: string): void {
-    this.loading = true; this.node = null; this.error = null;
+    this.loading = true; this.node = null; this.error = null; this.off = false;
     this.sub.add(
       this.api.getNodeReliability$(pubkey).subscribe({
         next: data => {
@@ -67,7 +70,8 @@ export class LightningNodeReliabilityComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = 'Not available right now.';
+          this.off = sourceOff(err);
+          this.error = loadFailureMessage(classifyLoadFailure(err));
           this.loading = false;
           this.cd.markForCheck();
         },

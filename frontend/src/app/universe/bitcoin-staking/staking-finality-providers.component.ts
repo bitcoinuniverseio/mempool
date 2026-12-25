@@ -1,4 +1,4 @@
-import { observeStaking, slashingLabel, reconciliationLabel } from './staking-view';
+import { observeStaking } from './staking-view';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -7,91 +7,45 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { BitcoinStakingApiService, FinalityProvider } from './bitcoin-staking.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { STAKING_STYLES, StakingHeadComponent, StakingOffComponent, btc } from './staking-look';
+import { penalty } from './staking-view';
 
 @Component({
   selector: 'app-staking-finality-providers',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, StakingHeadComponent, StakingOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Finality providers</h1>
-          <span class="badge bg-secondary" *ngIf="providers.length > 0">
-            {{ providers.length }} providers
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Babylon providers, their staked bitcoin, fees and uptime.
-        </p>
-
-        <nav class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/delegations' | relativeUrl">Delegations</a>
-          <a class="nav-link active" [routerLink]="'/protocols/bitcoin-staking/finality-providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/parameters' | relativeUrl">Settings</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/evidence' | relativeUrl">Penalties</a>
-          <a class="nav-link" [routerLink]="'/protocols/bitcoin-staking/reconciliation' | relativeUrl">Cross-check</a>
-        </nav>
-      </header>
-
-      <app-page-state [loading]="loading" [error]="error"></app-page-state>
-
-      <div *ngIf="!loading && providers.length > 0" class="row g-4">
-        <div *ngFor="let p of providers" class="col-12 col-lg-6">
-          <div class="card p-4 h-100 bg-body-tertiary border">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <div>
-                <h2 class="h5 mt-1 mb-1">{{ p.moniker }}</h2>
-                <div class="small font-monospace text-muted text-break">{{ p.btc_pk }}</div>
-              </div>
-              <span class="badge" [ngClass]="p.is_slashed === true ? 'bg-danger' : 'bg-secondary'">
-                {{ slashingLabel(p.is_slashed) }}
-              </span>
-            </div>
-
-            <div class="row g-2 my-3">
-              <div class="col-4">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Staked</div>
-                  <div class="fw-bold font-monospace">{{ p.active_tvl_sat ?? 'Unknown' }} sats</div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Fee</div>
-                  <div class="fw-bold">{{ p.commission_rate_percent }}%</div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Uptime</div>
-                  <div class="fw-bold">{{ p.uptime_percent }}%</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-              <span class="small text-muted">{{ p.delegations_count }} stakes</span>
-              <a [routerLink]="['/protocols/bitcoin-staking/finality-provider' | relativeUrl, p.provider_id]" class="btn btn-sm btn-outline-primary">
-                View
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-staking-head heading="Who votes for me?"></app-staking-head>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-staking-off *ngIf="off" says="We cannot list providers yet"></app-staking-off>
+      <p *ngIf="!loading && !error && !providers.length" class="mid quiet">No providers yet.</p>
+      <ul class="cards">
+        <li *ngFor="let p of providers"><a [routerLink]="['/protocols/bitcoin-staking/finality-provider' | relativeUrl, p.provider_id]">
+          <span class="who"><span class="face" aria-hidden="true">{{ (p.moniker || '?').slice(0, 1) }}</span><b>{{ p.moniker || 'No name' }}</b></span>
+          <dl class="lines"><dt>Trusted with</dt><dd>{{ btc(p.active_tvl_sat) }}</dd><dt>Fee</dt><dd>{{ p.commission_rate_percent == null ? 'Not known' : p.commission_rate_percent + '%' }}</dd><dt>Online</dt><dd>{{ p.uptime_percent == null ? 'Not known' : p.uptime_percent + '%' }}</dd><dt>Penalty</dt><dd [class.bad]="p.is_slashed === true">{{ penalty(p.is_slashed) }}</dd></dl>
+        </a></li>
+      </ul>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
+  styles: [STAKING_STYLES, `
+    .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); list-style: none; margin: 0 auto; max-width: 960px; padding: 0; }
+    .cards a { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 16px; height: 100%; padding: 20px 16px; text-decoration: none; }
+    .cards a:hover { border-color: var(--u-brand); }
+    .who { align-items: center; display: flex; font-size: 1.15rem; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+    .face { background: var(--u-brand-subtle); border-radius: 14px; color: var(--u-brand); display: grid; flex: none; font-size: 1.4rem; font-weight: 700; height: 48px; place-items: center; width: 48px; }
   `],
 })
 export class StakingFinalityProvidersComponent implements OnInit, OnDestroy {
   loading = true;
   error: string | null = null;
+  /** The server has no staking source, which is not a failed read. */
+  off = false;
   providers: FinalityProvider[] = [];
+  readonly btc = btc;
+  readonly penalty = penalty;
   private sub?: Subscription;
 
   constructor(
@@ -99,12 +53,10 @@ export class StakingFinalityProvidersComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
-  readonly slashingLabel = slashingLabel;
-  readonly reconciliationLabel = reconciliationLabel;
   ngOnInit(): void {
-    this.sub = observeStaking(this.stakingApi.networkChanges$, () => {this.providers = [];this.loading=true;this.error=null;this.cdr.markForCheck();},
+    this.sub = observeStaking(this.stakingApi.networkChanges$, () => {this.providers = [];this.loading=true;this.off=false;this.error=null;this.cdr.markForCheck();},
       () => this.stakingApi.getFinalityProviders$(), data => {this.providers=data;this.loading=false;this.cdr.markForCheck();},
-      err => {this.providers=[];this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
+      err => {this.providers=[];this.off=sourceOff(err);this.error=loadFailureMessage(classifyLoadFailure(err));this.loading=false;this.cdr.markForCheck();});
   }
 
   ngOnDestroy(): void {

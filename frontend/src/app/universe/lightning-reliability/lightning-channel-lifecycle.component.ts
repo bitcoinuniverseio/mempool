@@ -4,6 +4,8 @@ import { RouterModule, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LightningReliabilityApiService, LightningChannelLifecycle } from './lightning-reliability.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
+import { sourceOff } from '@app/universe/page-state/source-off';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } from './lightning-look';
 
@@ -15,8 +17,8 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
   template: `
     <div class="container-xl py-4">
       <app-lightning-head heading="Lightning channel"></app-lightning-head>
-      <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
-      <app-lightning-off *ngIf="!loading && !channel" says="We cannot read this channel yet"></app-lightning-off>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-lightning-off *ngIf="off" says="We cannot read this channel yet"></app-lightning-off>
       <ng-container *ngIf="!loading && channel">
         <section class="panel">
           <div class="pair">
@@ -48,6 +50,7 @@ export class LightningChannelLifecycleComponent implements OnInit, OnDestroy {
   channel: LightningChannelLifecycle | null = null;
   loading = true;
   error: string | null = null;
+  off = false;
   readonly amount = btc;
   get ended(): string {
     const how: Record<string, string> = { cooperative: 'Closed, both sides agreed', unilateral: 'Closed by one side alone', penalty_breach: 'Closed, one side was caught cheating' };
@@ -73,7 +76,7 @@ export class LightningChannelLifecycleComponent implements OnInit, OnDestroy {
   }
 
   private fetchChannel(shortId: string): void {
-    this.loading = true; this.channel = null; this.error = null;
+    this.loading = true; this.channel = null; this.error = null; this.off = false;
     this.sub.add(
       this.api.getChannelLifecycle$(shortId).subscribe({
         next: data => {
@@ -82,7 +85,8 @@ export class LightningChannelLifecycleComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = 'Not available right now.';
+          this.off = sourceOff(err);
+          this.error = loadFailureMessage(classifyLoadFailure(err));
           this.loading = false;
           this.cd.markForCheck();
         },

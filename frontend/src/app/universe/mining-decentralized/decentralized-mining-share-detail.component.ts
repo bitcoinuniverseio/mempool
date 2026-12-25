@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { sourceOff } from '@app/universe/page-state/source-off';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { DecentralizedMiningApiService, MiningShare } from './decentralized-mining.service';
 import { MINING_STYLES, MiningHeadComponent, MiningPictureComponent, Way, shareSays, wayOf } from './mining-look';
@@ -60,7 +61,7 @@ export class DecentralizedMiningShareDetailComponent implements OnInit, OnDestro
         this.cdr.markForCheck();
       },
       error: (err) => {
-        this.error = err?.status === 404 ? 'We do not know this work' : 'We cannot read this yet';
+        this.error = err?.status === 404 ? 'We do not know this work' : sourceOff(err) ? 'We cannot read this yet' : 'We could not load this. Try again.';
         this.loading = false;
         this.cdr.markForCheck();
       },

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Subject, of, throwError } from 'rxjs';
 import { LightningLiquidityComponent } from './lightning-liquidity.component';
 import { LightningReliabilityOverviewComponent } from './lightning-reliability-overview.component';
@@ -36,6 +37,16 @@ describe('Lightning reliability pages', () => {
     };
     expect(said({ error: { stage: 'unavailable-pathfinder' } })).toBe('We cannot estimate this yet');
     expect(said({ status: 0 })).toContain('Try again');
+  });
+
+  it('says we do not watch nodes only when the server has no source', () => {
+    const page = (error: unknown): LightningReliabilityOverviewComponent => {
+      const p = new LightningReliabilityOverviewComponent({ getOverview$: () => throwError(() => error) } as never, cd); p.ngOnInit(); return p;
+    };
+    expect(page(new HttpErrorResponse({ status: 503, error: { stage: 'unavailable-probe-fleet' } })).off).toBe(true);
+    const lost = page(new HttpErrorResponse({ status: 0 }));
+    expect(lost.off).toBe(false);
+    expect(lost.error).toBeTruthy();
   });
 
   it('never rounds a share up to always', () => {

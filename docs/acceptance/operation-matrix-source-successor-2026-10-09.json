@@ -2768,51 +2768,51 @@
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-delegation-detail.component.ts",
-      "sha256": "7aed8cb7093709ff2046915057378b8bf8c0c29624b76bd9c69c3a37c95f5b12",
+      "sha256": "2ff7b1c1b45ce0e95ccc948a294098a72c320e337999c2141f6c1f2a08e8bd37",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5409
+      "bytes": 4122
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-delegations.component.ts",
-      "sha256": "7577479eaefe36ab087ff36e78f75cdeef3c944c5a393634e120a0b19f052c4f",
+      "sha256": "ff47018e3c7e9fd5c27a48bc4d1fa945923789918b77b715e607fb0531856aec",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5498
+      "bytes": 2902
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-evidence.component.ts",
-      "sha256": "7b59d992f6ea15a604c939cca1cc708a8f8ff5e809402297ccae5b60fbaa8264",
+      "sha256": "f63fdcee51fe3bece9161f52e72d821ce9dd87a2baf4aceea35c02dbe7d6f3bf",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10434
+      "bytes": 8552
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-finality-provider-detail.component.ts",
-      "sha256": "f4a14d9b18e505cca301b7a07fd8de638db84b803fefba931ee3212c7ad224bf",
+      "sha256": "e00586a4763968221533d909c3c4e7bf41e3b8bae3e7e66cf21430555246a0fd",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5467
+      "bytes": 3786
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-finality-providers.component.ts",
-      "sha256": "0ba5f7349342cd7b96364619e0f370fe334dab7ae98a3144f47a18288a33e305",
+      "sha256": "772aa5ef004b932d334131ab7620f4db3cd402919ba11dc0661e981d44beda39",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5381
+      "bytes": 4024
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-overview.component.ts",
-      "sha256": "6bcf76eefb1f6a57c7e7bcf1800ed02feb4e2aba258dc3d608b51efceb3de342",
+      "sha256": "86169f5796ad9bf3fdaa4b9d9f1ffe41bf84b1dcc2c4a52502ca24ac7f2bee7a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6854
+      "bytes": 3896
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-parameters.component.ts",
-      "sha256": "3c3624bd17faf711471d6899d98b1cfc4f36aceb79ef429f5fd4afffab8a89af",
+      "sha256": "4a6419e988fd03f5a0da12f4620c4316c38b4d1477afe9ad89e65b67393fe3a3",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5708
+      "bytes": 3453
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-reconciliation.component.ts",
-      "sha256": "d45070531fb869d6244b92372c9ca94cc4238460f31f14c3df537eb49585ddf8",
+      "sha256": "34923b0bf7e93749fe8d7421ba3e8e21d8a9ddf574a1fbcc5d06ef536c78ee91",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6115
+      "bytes": 3850
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-block-detail.component.ts",
@@ -3362,15 +3362,15 @@
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-channel-lifecycle.component.ts",
-      "sha256": "9f1db3f3223d6bb0f66d0b978b4c8f6b807063814f6ca645a26280ce95f3d570",
+      "sha256": "eb3ddc68008a87c320a8e3597d1fee6eda5969129b89a801e60a80265d231f2d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4948
+      "bytes": 5177
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-closure-forensics.component.ts",
-      "sha256": "1f1029f1b22b72f1c7a8034e265df002e17b1b42c5f5c51655fba5b74efc016a",
+      "sha256": "0e83f8e7fb6fe6d16a488c45f18cd03d5fcc9fa889d62b359cb06f0de1ae52f0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4176
+      "bytes": 4403
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-liquidity.component.ts",
@@ -3380,21 +3380,21 @@
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-lsp.component.ts",
-      "sha256": "58c0b43f56c9931ae972d74a3fc1164cd586b08aa1b9880eac01adbd94c94a68",
+      "sha256": "ae7e5b8dd98d2df9282ddcfefe10d51e462fafa77c45ea5964626ec89f608b73",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3741
+      "bytes": 3888
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-node-reliability.component.ts",
-      "sha256": "39f49368982d495117062625acbe8aa041964a7fc28a7db4366537dad3ea2750",
+      "sha256": "0b8f5f2a3d2289b7c65309084014e4e1f8ed028899f9f00776369828709a0db7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3204
+      "bytes": 3436
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-reliability-overview.component.ts",
-      "sha256": "f03a7856fd0d4a7043f61eaa95bbe7676b24d70f7b63bb57d415c580b6e3b4b6",
+      "sha256": "ac5c7b495874f8cabd4f4a91cea59f613ed1b318a82572adbc276dc993421cf8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4579
+      "bytes": 4689
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-channel-detail.component.ts",
@@ -3518,9 +3518,9 @@
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-share-detail.component.ts",
-      "sha256": "687b3f4e5c0bffc335128be21680d57844895d396698c0cd3c7c912142d929cf",
+      "sha256": "0c43d14dd41c62a9e78916afdb367fcc8c740449d61d9d41d1d7ada792d3a213",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3552
+      "bytes": 3673
     },
     {
       "path": "frontend/src/app/universe/mining-lab/bitcoin-mining.component.ts",
@@ -5780,7 +5780,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-overview.component.ts",
-          "sha256": "6bcf76eefb1f6a57c7e7bcf1800ed02feb4e2aba258dc3d608b51efceb3de342",
+          "sha256": "86169f5796ad9bf3fdaa4b9d9f1ffe41bf84b1dcc2c4a52502ca24ac7f2bee7a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -5839,7 +5839,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-delegations.component.ts",
-          "sha256": "7577479eaefe36ab087ff36e78f75cdeef3c944c5a393634e120a0b19f052c4f",
+          "sha256": "ff47018e3c7e9fd5c27a48bc4d1fa945923789918b77b715e607fb0531856aec",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -5878,7 +5878,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-delegation-detail.component.ts",
-          "sha256": "7aed8cb7093709ff2046915057378b8bf8c0c29624b76bd9c69c3a37c95f5b12",
+          "sha256": "2ff7b1c1b45ce0e95ccc948a294098a72c320e337999c2141f6c1f2a08e8bd37",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -5937,7 +5937,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-finality-providers.component.ts",
-          "sha256": "0ba5f7349342cd7b96364619e0f370fe334dab7ae98a3144f47a18288a33e305",
+          "sha256": "772aa5ef004b932d334131ab7620f4db3cd402919ba11dc0661e981d44beda39",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -5980,7 +5980,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-finality-provider-detail.component.ts",
-          "sha256": "f4a14d9b18e505cca301b7a07fd8de638db84b803fefba931ee3212c7ad224bf",
+          "sha256": "e00586a4763968221533d909c3c4e7bf41e3b8bae3e7e66cf21430555246a0fd",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -6035,7 +6035,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-parameters.component.ts",
-          "sha256": "3c3624bd17faf711471d6899d98b1cfc4f36aceb79ef429f5fd4afffab8a89af",
+          "sha256": "4a6419e988fd03f5a0da12f4620c4316c38b4d1477afe9ad89e65b67393fe3a3",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -6139,7 +6139,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-evidence.component.ts",
-          "sha256": "7b59d992f6ea15a604c939cca1cc708a8f8ff5e809402297ccae5b60fbaa8264",
+          "sha256": "f63fdcee51fe3bece9161f52e72d821ce9dd87a2baf4aceea35c02dbe7d6f3bf",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -6194,7 +6194,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-reconciliation.component.ts",
-          "sha256": "d45070531fb869d6244b92372c9ca94cc4238460f31f14c3df537eb49585ddf8",
+          "sha256": "34923b0bf7e93749fe8d7421ba3e8e21d8a9ddf574a1fbcc5d06ef536c78ee91",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9312,7 +9312,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-reliability-overview.component.ts",
-          "sha256": "f03a7856fd0d4a7043f61eaa95bbe7676b24d70f7b63bb57d415c580b6e3b4b6",
+          "sha256": "ac5c7b495874f8cabd4f4a91cea59f613ed1b318a82572adbc276dc993421cf8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9435,7 +9435,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-lsp.component.ts",
-          "sha256": "58c0b43f56c9931ae972d74a3fc1164cd586b08aa1b9880eac01adbd94c94a68",
+          "sha256": "ae7e5b8dd98d2df9282ddcfefe10d51e462fafa77c45ea5964626ec89f608b73",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9486,7 +9486,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-node-reliability.component.ts",
-          "sha256": "39f49368982d495117062625acbe8aa041964a7fc28a7db4366537dad3ea2750",
+          "sha256": "0b8f5f2a3d2289b7c65309084014e4e1f8ed028899f9f00776369828709a0db7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9541,7 +9541,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-channel-lifecycle.component.ts",
-          "sha256": "9f1db3f3223d6bb0f66d0b978b4c8f6b807063814f6ca645a26280ce95f3d570",
+          "sha256": "eb3ddc68008a87c320a8e3597d1fee6eda5969129b89a801e60a80265d231f2d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9592,7 +9592,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-closure-forensics.component.ts",
-          "sha256": "1f1029f1b22b72f1c7a8034e265df002e17b1b42c5f5c51655fba5b74efc016a",
+          "sha256": "0e83f8e7fb6fe6d16a488c45f18cd03d5fcc9fa889d62b359cb06f0de1ae52f0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14647,7 +14647,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-share-detail.component.ts",
-          "sha256": "687b3f4e5c0bffc335128be21680d57844895d396698c0cd3c7c912142d929cf",
+          "sha256": "0c43d14dd41c62a9e78916afdb367fcc8c740449d61d9d41d1d7ada792d3a213",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -51913,7 +51913,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-evidence.component.ts",
-          "sha256": "7b59d992f6ea15a604c939cca1cc708a8f8ff5e809402297ccae5b60fbaa8264",
+          "sha256": "f63fdcee51fe3bece9161f52e72d821ce9dd87a2baf4aceea35c02dbe7d6f3bf",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -52002,7 +52002,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/bitcoin-staking/staking-evidence.component.ts",
-          "sha256": "7b59d992f6ea15a604c939cca1cc708a8f8ff5e809402297ccae5b60fbaa8264",
+          "sha256": "f63fdcee51fe3bece9161f52e72d821ce9dd87a2baf4aceea35c02dbe7d6f3bf",
           "sha256Encoding": "utf8-lf"
         }
       ],

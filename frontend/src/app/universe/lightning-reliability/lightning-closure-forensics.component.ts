@@ -4,6 +4,8 @@ import { RouterModule, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LightningReliabilityApiService, LightningClosureForensics } from './lightning-reliability.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
+import { sourceOff } from '@app/universe/page-state/source-off';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, sats } from './lightning-look';
 
@@ -15,8 +17,8 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, sats }
   template: `
     <div class="container-xl py-4">
       <app-lightning-head heading="A channel closed"></app-lightning-head>
-      <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
-      <app-lightning-off *ngIf="!loading && !forensics" says="We cannot read this closing yet"></app-lightning-off>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-lightning-off *ngIf="off" says="We cannot read this closing yet"></app-lightning-off>
       <section *ngIf="!loading && forensics" class="panel">
         <h2>{{ how }}</h2>
         <div class="split" aria-hidden="true" *ngIf="forensics.reclaimed_balance_sats + forensics.contested_balance_sats > 0"><i class="paid" [style.flex-grow]="forensics.reclaimed_balance_sats"></i><i class="held" [style.flex-grow]="forensics.contested_balance_sats"></i></div>
@@ -42,6 +44,7 @@ export class LightningClosureForensicsComponent implements OnInit, OnDestroy {
   forensics: LightningClosureForensics | null = null;
   loading = true;
   error: string | null = null;
+  off = false;
   readonly amount = sats;
   get how(): string { return { cooperative: 'Both sides agreed', unilateral: 'One side left alone', penalty_breach: 'One side was caught cheating' }[this.forensics!.closure_type] ?? 'Closed'; }
   get wait(): string { const hours = this.forensics!.timelock_delay_blocks / 6; return hours < 48 ? Math.max(1, Math.round(hours)) + (Math.round(hours) > 1 ? ' hours' : ' hour') : Math.round(hours / 24) + ' days'; }
@@ -65,7 +68,7 @@ export class LightningClosureForensicsComponent implements OnInit, OnDestroy {
   }
 
   private fetchForensics(txid: string): void {
-    this.loading = true; this.forensics = null; this.error = null;
+    this.loading = true; this.forensics = null; this.error = null; this.off = false;
     this.sub.add(
       this.api.getClosureForensics$(txid).subscribe({
         next: data => {
@@ -74,7 +77,8 @@ export class LightningClosureForensicsComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = 'Not available right now.';
+          this.off = sourceOff(err);
+          this.error = loadFailureMessage(classifyLoadFailure(err));
           this.loading = false;
           this.cd.markForCheck();
         },

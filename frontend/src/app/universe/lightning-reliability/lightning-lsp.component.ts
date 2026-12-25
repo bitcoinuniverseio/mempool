@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { LightningReliabilityApiService, LightningLspProvider } from './lightning-reliability.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { sourceOff } from '@app/universe/page-state/source-off';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } from './lightning-look';
 
@@ -16,8 +17,8 @@ import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, btc } 
   template: `
     <div class="container-xl py-4">
       <app-lightning-head heading="Who sells Lightning channels?"></app-lightning-head>
-      <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
-      <app-lightning-off *ngIf="!loading && !lsps.length" says="We do not list any seller yet"></app-lightning-off>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-lightning-off *ngIf="off || (!loading && !error && !lsps.length)" says="We do not list any seller yet"></app-lightning-off>
       <ul class="cards">
         <li *ngFor="let lsp of lsps">
           <h2>{{ lsp.name }}</h2>
@@ -41,6 +42,7 @@ export class LightningLspComponent implements OnInit, OnDestroy {
   lsps: LightningLspProvider[] = [];
   loading = true;
   error: string | null = null;
+  off = false;
   readonly amount = btc;
   can(l: LightningLspProvider): { name: string; yes: boolean }[] {
     return [{ name: 'Buy a channel', yes: l.lsps1_order_supported }, { name: 'Get paid right away', yes: l.lsps2_jit_supported }, { name: 'Wake up your phone', yes: l.lsps5_metrics_supported }];
@@ -61,6 +63,7 @@ export class LightningLspComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
+          this.off = sourceOff(err);
           this.error = loadFailureMessage(classifyLoadFailure(err));
           this.loading = false;
           this.cd.markForCheck();
