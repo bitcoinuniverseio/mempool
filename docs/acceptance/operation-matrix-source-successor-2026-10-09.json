@@ -2960,9 +2960,9 @@
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-fidelity-bonds.component.ts",
-      "sha256": "60095d462f8b0e06b23ed1b2f89c106395b9c6080dd4772166a29a3a71f9d336",
+      "sha256": "9f96f798c030cbb8f8e97539737069995026501624cb27ef3263a5d50d49cf21",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3156
+      "bytes": 3338
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-inspect.component.ts",
@@ -2972,15 +2972,15 @@
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-joinmarket.component.ts",
-      "sha256": "bb528330eab06f45dc726d5ab9aadb0f8392a436cd4af4d24cb8899968829668",
+      "sha256": "652b013d3fa5f0c2425a1c7363c8c6624f933e2d82b1c08e68ee8ef77a4704a7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 1578
+      "bytes": 1704
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-overview.component.ts",
-      "sha256": "2ced0bf97b39639718e963a3fa0c4239bc26e4520418fa6c7282a8fc714650ef",
+      "sha256": "74fd0ef301a7fcc0943411397f5d339997aecd481080e594f089c3c2b6c652e6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5961
+      "bytes": 5964
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-round-detail.component.ts",
@@ -3764,15 +3764,15 @@
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-      "sha256": "cee0560b6c5c54bf7ad070a1e86fe695d85830f788fe84b0f7ede6f6e68b9c52",
+      "sha256": "2a8340481c88aa2b134e24642d04f1633979e42b710ccf6c6696219c846ad12e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 20856
+      "bytes": 22342
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-compatibility.component.ts",
-      "sha256": "c579928f6e369084c6ecf780586069991174b6481755434c8dfc882d490171c0",
+      "sha256": "9f035b1d84a931b4bb038e7575546f163ef1688fb4df883b860892507a7b672c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4309
+      "bytes": 5612
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-directory.component.ts",
@@ -10209,7 +10209,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-          "sha256": "cee0560b6c5c54bf7ad070a1e86fe695d85830f788fe84b0f7ede6f6e68b9c52",
+          "sha256": "2a8340481c88aa2b134e24642d04f1633979e42b710ccf6c6696219c846ad12e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10327,7 +10327,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-compatibility.component.ts",
-          "sha256": "c579928f6e369084c6ecf780586069991174b6481755434c8dfc882d490171c0",
+          "sha256": "9f035b1d84a931b4bb038e7575546f163ef1688fb4df883b860892507a7b672c",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19713,7 +19713,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-overview.component.ts",
-          "sha256": "2ced0bf97b39639718e963a3fa0c4239bc26e4520418fa6c7282a8fc714650ef",
+          "sha256": "74fd0ef301a7fcc0943411397f5d339997aecd481080e594f089c3c2b6c652e6",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19789,7 +19789,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-joinmarket.component.ts",
-          "sha256": "bb528330eab06f45dc726d5ab9aadb0f8392a436cd4af4d24cb8899968829668",
+          "sha256": "652b013d3fa5f0c2425a1c7363c8c6624f933e2d82b1c08e68ee8ef77a4704a7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19892,7 +19892,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-fidelity-bonds.component.ts",
-          "sha256": "60095d462f8b0e06b23ed1b2f89c106395b9c6080dd4772166a29a3a71f9d336",
+          "sha256": "9f96f798c030cbb8f8e97539737069995026501624cb27ef3263a5d50d49cf21",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -58722,7 +58722,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-          "sha256": "cee0560b6c5c54bf7ad070a1e86fe695d85830f788fe84b0f7ede6f6e68b9c52",
+          "sha256": "2a8340481c88aa2b134e24642d04f1633979e42b710ccf6c6696219c846ad12e",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -58811,7 +58811,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-analyze.component.ts",
-          "sha256": "cee0560b6c5c54bf7ad070a1e86fe695d85830f788fe84b0f7ede6f6e68b9c52",
+          "sha256": "2a8340481c88aa2b134e24642d04f1633979e42b710ccf6c6696219c846ad12e",
           "sha256Encoding": "utf8-lf"
         }
       ],
