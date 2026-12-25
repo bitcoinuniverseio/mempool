@@ -16,6 +16,10 @@ export interface CollaborativeProtocol {
   anonymous_credentials: boolean;
   fidelity_bonds_supported: boolean;
   specification_url: string;
+  /** Set where its makers have ended the software. */
+  maintenance?: 'archived';
+  /** What a reader has to know before using it. */
+  warning?: string;
 }
 
 export interface CollaborativeCoordinator {

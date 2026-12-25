@@ -54,6 +54,15 @@ describe('address error classification', () => {
     expect(classifyAddressError(Object.assign(new Error('x'), { code: 'ETIMEDOUT' }))).toBe('address-query-timeout');
   });
 
+  it('names a history the index is still reading as a timeout, and other refusals of the index as before', () => {
+    const data = 'The address history is still being read (done up to block 700000). Try again.';
+    for (const status of [503, 504]) {
+      const reason = classifyAddressError({ message: `Request failed with status code ${status}`, code: 'ERR_BAD_RESPONSE', response: { status, data } });
+      expect(reason).toBe('address-query-timeout'); expect(addressErrorStatus(reason)).toBe(504);
+    }
+    expect(classifyAddressError({ response: { status: 503, data: 'busy' } })).toBe('upstream-unavailable');
+    expect(classifyAddressError({ response: { status: 500, data } })).toBe('upstream-unavailable');
+  });
   it('names an index that is not listening as unreachable, not as an oversized history', () => {
     for (const code of ['ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'EHOSTUNREACH']) {
       expect(classifyAddressError(Object.assign(new Error('connect'), { code }))).toBe('upstream-unavailable');

@@ -315,7 +315,7 @@ class Server {
     }
     if (config.MEMPOOL.ENABLED) {
       if (config.MEMPOOL.CACHE_ENABLED) {
-        await diskCache.$loadMempoolCache();
+        await diskCache.$loadMempoolCache(true);
       } else if (config.REDIS.ENABLED) {
         /** @asyncUnsafe */
         await redisCache.$loadCache();
@@ -810,6 +810,7 @@ class Server {
         for (const timer of this.timers) clearTimeout(timer);
         this.timers.clear();
         this.mainLoopWatchdog.end();
+        rbfCache.stopRestore();
         indexer.stop();
         statistics.stop();
         poolsUpdater.stop();

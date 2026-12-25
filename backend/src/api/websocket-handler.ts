@@ -1252,7 +1252,8 @@ class WebsocketHandler {
         projectedBlocks = await mempoolBlocks.$makeBlockTemplates(transactionIds, auditMempool, candidates, false, isAccelerated, block.extras.pool.id);
       }
 
-      if (Common.indexingEnabled()) {
+      // Without the saved replacements a replaced transaction would count as left out by the miner, for good.
+      if (Common.indexingEnabled() && !rbfRestoreState.pending) {
         const { unseen, censored, added, prioritized, fresh, sigop, fullrbf, accelerated, score, similarity } = Audit.auditBlock(block.height, blockTransactions, projectedBlocks, auditMempool);
         const matchRate = Math.round(score * 100 * 100) / 100;
 

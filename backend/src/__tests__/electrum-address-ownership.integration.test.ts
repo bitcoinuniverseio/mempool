@@ -20,7 +20,8 @@ it('real adapter direct capability and route inheritance share two raw-owner lea
     : Promise.resolve({ confirmed: 100, unconfirmed: 0 }));
   (Client as unknown as jest.Mock).mockImplementation(() => ({ initElectrum: (): Promise<void> => Promise.resolve(), request }));
   (addressBitcoinClient.rpc.call as jest.Mock).mockImplementation(async (method, params) => method === 'validateaddress'
-    ? { isvalid: true, scriptPubKey: '51' } : method === 'getblockchaininfo'
+    // Each address has a script of its own. Reads of one script would share their balance question.
+    ? { isvalid: true, scriptPubKey: Buffer.from(String(params[0])).toString('hex') } : method === 'getblockchaininfo'
       ? { chain: 'signet', blocks: 20, bestblockhash: hash(20), signet_challenge: '51' } : hash(params[0]));
   // Field initialization creates the HTTP client when the actual adapter is constructed.
   const api = new BitcoindElectrsApi({});
