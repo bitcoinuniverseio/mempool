@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, distinctUntilChanged, map, startWith } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { BlockPropagationOverview, BlockPropagationObservation, CompactBlockDetail, ForkRaceRecord, FibreObservation, ForkRaceBranch } from './block-propagation.models';
 export { BlockPropagationOverview } from './block-propagation.models';
@@ -44,7 +44,8 @@ export function branchVerdict(record: ForkRaceRecord, branch: ForkRaceBranch): s
 export class BlockPropagationApiService {
   private readonly baseUrl = '/api/v1/intelligence/block-propagation';
   constructor(private http: HttpClient, private state: StateService) {}
-  get networkChanged$(): Observable<string> { return this.state.networkChanged$; }
+  /** On the main network the app never announces a network at start, so the pages begin with the one selected now. */
+  get networkChanged$(): Observable<string> { return this.state.networkChanged$.pipe(startWith(this.state.network ?? ''), distinctUntilChanged()); }
   getOverview$(): Observable<BlockPropagationOverview> {
     return this.http.get<unknown>(`${this.baseUrl}/overview`).pipe(map(v => checked<BlockPropagationOverview>(v, x => !!x
       && number(x.active_sensors_count) && number(x.average_propagation_time_50_pct_ms)

@@ -13,7 +13,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule, RelayPageComponent],
   styleUrls: ['./relay-page.scss'],
   template: `
-    <app-relay-page heading="Block races" [loading]="loading" [error]="loadError" (retry)="load()">
+    <app-relay-page heading="Block races" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
       <ng-container *ngIf="forkRaces">
         <p *ngIf="!forkRaces.length" class="none">No races seen.</p>
         <ul><li *ngFor="let r of forkRaces"><a class="card" [routerLink]="['/network/fork-races' | relativeUrl, r.race_id]">
@@ -31,6 +31,7 @@ export class BlockPropagationForkRacesComponent implements OnInit, OnDestroy {
   forkRaces: ForkRaceRecord[] | null = null;
   loading = false;
   loadError: string | null = null;
+  off = false;
   readonly word = branchWord;
   private request?: Subscription;
   constructor(private api: BlockPropagationApiService) {}
@@ -38,7 +39,7 @@ export class BlockPropagationForkRacesComponent implements OnInit, OnDestroy {
   load(): void {
     this.request?.unsubscribe();
     this.request = watchPropagation(this.api.networkChanged$ ?? of(''), () => this.api.getForkRaces$(), state => {
-      this.forkRaces = state.value; this.loading = state.loading; this.loadError = state.error;
+      this.forkRaces = state.value; this.loading = state.loading; this.loadError = state.error; this.off = state.off;
     });
   }
   ngOnDestroy(): void { this.request?.unsubscribe(); }

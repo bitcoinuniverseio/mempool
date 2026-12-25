@@ -13,7 +13,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule, RelayPageComponent],
   styleUrls: ['./relay-page.scss'],
   template: `
-    <app-relay-page heading="How this block travelled" [loading]="loading" [error]="loadError" (retry)="load()">
+    <app-relay-page heading="How this block travelled" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
       <ng-container *ngIf="block">
         <div class="big">
           <div><strong>{{ time(block.time_to_50_pct_sensors_ms) }}</strong>to reach half our nodes</div>
@@ -38,6 +38,7 @@ export class BlockPropagationBlockDetailComponent implements OnInit, OnDestroy {
   block: BlockPropagationObservation | null = null;
   loading = false;
   loadError: string | null = null;
+  off = false;
   readonly time = howLong; readonly region = regionWord; readonly via = viaWord;
   share(ms: number): number { return ms / Math.max(1, ...(this.block?.sensor_observations ?? []).map(s => s.stages.validation_complete_ms)) * 100; }
   private request?: Subscription;
@@ -46,7 +47,7 @@ export class BlockPropagationBlockDetailComponent implements OnInit, OnDestroy {
   load(): void {
     this.request?.unsubscribe();
     this.request = watchPropagation(combineLatest([this.api.networkChanged$ ?? of(''), this.route.paramMap]), ([, params]) => this.api.getBlock$(params.get('blockHash') || ''), state => {
-      this.block = state.value; this.loading = state.loading; this.loadError = state.error;
+      this.block = state.value; this.loading = state.loading; this.loadError = state.error; this.off = state.off;
     });
   }
   ngOnDestroy(): void { this.request?.unsubscribe(); }

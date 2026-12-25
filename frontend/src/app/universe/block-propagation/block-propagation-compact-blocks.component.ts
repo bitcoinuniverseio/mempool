@@ -13,7 +13,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule, RelayPageComponent],
   styleUrls: ['./relay-page.scss'],
   template: `
-    <app-relay-page heading="Compact blocks" [loading]="loading" [error]="loadError" (retry)="load()">
+    <app-relay-page heading="Compact blocks" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
       <ng-container *ngIf="compactBlocks">
         <p *ngIf="!compactBlocks.length" class="none">No blocks yet.</p>
         <ul><li *ngFor="let cb of compactBlocks"><a class="card" [routerLink]="['/network/blocks' | relativeUrl, cb.block_hash]">
@@ -30,6 +30,7 @@ export class BlockPropagationCompactBlocksComponent implements OnInit, OnDestroy
   compactBlocks: CompactBlockDetail[] | null = null;
   loading = false;
   loadError: string | null = null;
+  off = false;
   /** Share of the block's transactions this node had before the block came. */
   known(cb: CompactBlockDetail): number {
     const total = cb.prefilled_tx_count + cb.short_id_count;
@@ -41,7 +42,7 @@ export class BlockPropagationCompactBlocksComponent implements OnInit, OnDestroy
   load(): void {
     this.request?.unsubscribe();
     this.request = watchPropagation(this.api.networkChanged$ ?? of(''), () => this.api.getCompactBlocks$(), state => {
-      this.compactBlocks = state.value; this.loading = state.loading; this.loadError = state.error;
+      this.compactBlocks = state.value; this.loading = state.loading; this.loadError = state.error; this.off = state.off;
     });
   }
   ngOnDestroy(): void { this.request?.unsubscribe(); }

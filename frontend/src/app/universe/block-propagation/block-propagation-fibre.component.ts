@@ -12,7 +12,7 @@ import { watchPropagation } from './propagation-load';
   imports: [CommonModule, RouterModule, RelayPageComponent],
   styleUrls: ['./relay-page.scss'],
   template: `
-    <app-relay-page heading="Fast relay" [loading]="loading" [error]="loadError" (retry)="load()">
+    <app-relay-page heading="Fast relay" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
       <ng-container *ngIf="fibre">
         <p *ngIf="!fibre.length" class="none">No blocks yet.</p>
         <ul><li *ngFor="let f of fibre"><div class="card">
@@ -30,6 +30,7 @@ export class BlockPropagationFibreComponent implements OnInit, OnDestroy {
   fibre: FibreObservation[] | null = null;
   loading = false;
   loadError: string | null = null;
+  off = false;
   readonly time = howLong;
   share(f: FibreObservation, ms: number): number { return ms / Math.max(1, f.fibre_delivery_time_ms, f.bip152_delivery_time_ms) * 100; }
   private request?: Subscription;
@@ -38,7 +39,7 @@ export class BlockPropagationFibreComponent implements OnInit, OnDestroy {
   load(): void {
     this.request?.unsubscribe();
     this.request = watchPropagation(this.api.networkChanged$ ?? of(''), () => this.api.getFibre$(), state => {
-      this.fibre = state.value; this.loading = state.loading; this.loadError = state.error;
+      this.fibre = state.value; this.loading = state.loading; this.loadError = state.error; this.off = state.off;
     });
   }
   ngOnDestroy(): void { this.request?.unsubscribe(); }

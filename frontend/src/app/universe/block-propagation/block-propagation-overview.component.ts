@@ -13,7 +13,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   imports: [RelativeUrlPipe, CommonModule, RouterModule, RelayPageComponent],
   styleUrls: ['./relay-page.scss'],
   template: `
-    <app-relay-page heading="How fast blocks travel" [loading]="loading" [error]="loadError" (retry)="load()">
+    <app-relay-page heading="How fast blocks travel" [loading]="loading" [error]="loadError" [off]="off" (retry)="load()">
       <ng-container *ngIf="overview">
         <div class="big">
           <div><strong>{{ time(overview.average_propagation_time_50_pct_ms) }}</strong>to reach half our nodes</div>
@@ -35,6 +35,7 @@ export class BlockPropagationOverviewComponent implements OnInit, OnDestroy {
   overview: BlockPropagationOverview | null = null;
   loading = false;
   loadError: string | null = null;
+  off = false;
   readonly time = howLong;
   /** Every bar uses the slowest block shown as its full width. */
   share(ms: number): number { return ms / Math.max(1, ...(this.overview?.recent_blocks ?? []).map(b => b.time_to_90_pct_sensors_ms)) * 100; }
@@ -44,7 +45,7 @@ export class BlockPropagationOverviewComponent implements OnInit, OnDestroy {
   load(): void {
     this.request?.unsubscribe();
     this.request = watchPropagation(this.api.networkChanged$ ?? of(''), () => this.api.getOverview$(), state => {
-      this.overview = state.value; this.loading = state.loading; this.loadError = state.error;
+      this.overview = state.value; this.loading = state.loading; this.loadError = state.error; this.off = state.off;
     });
   }
   ngOnDestroy(): void { this.request?.unsubscribe(); }
