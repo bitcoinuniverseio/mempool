@@ -27,6 +27,7 @@ export const SILENT_PAYMENTS_SCHEMA_QUERIES = [
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;`
 ];
 
+const STEP_MS = 10;
 const NUMS = '50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0';
 const hex = (value: string) => {
   if (typeof value !== 'string' || !/^(?:[a-fA-F0-9]{2})*$/.test(value)) {throw new Error('Malformed source script or witness.');}
@@ -71,31 +72,62 @@ export function eligibleInputKey(input: IEsploraApi.Vin): string | null {
   return null;
 }
 
-export function buildSilentPaymentBundle(network: string, block: IEsploraApi.Block, txs: IEsploraApi.Transaction[]): { bundle: SilentPaymentBlockBundle; manifest: SilentPaymentBlockManifest; bytes: string } {
+function assertBlockSource(network: string, block: IEsploraApi.Block, txs: IEsploraApi.Transaction[]): void {
   if (!SP_NETWORKS.includes(network) || !Number.isSafeInteger(block.height) || block.height < 0 || !/^[0-9a-f]{64}$/.test(block.id) || !/^[0-9a-f]{64}$/.test(block.previousblockhash) || txs.length !== block.tx_count) {throw new Error('Incomplete block source or invalid network identity.');}
+}
+
+/** What a scanner needs of one transaction, or null when it cannot hold a silent payment. */
+function scanTransaction(tx: IEsploraApi.Transaction): SilentPaymentScanTransaction | null {
+  if (tx.vin.some(input => input.is_coinbase)) {return null;}
+  if (!/^[0-9a-f]{64}$/.test(tx.txid)) {throw new Error('Invalid source transaction identity.');}
+  const candidates = tx.vout.flatMap((out, vout) => {
+    if (!/^5120[0-9a-f]{64}$/.test(out.scriptpubkey)) {return [];}
+    if (!Number.isSafeInteger(out.value) || out.value < 0) {throw new Error('Source output has invalid satoshi amount.');}
+    return [{ vout, pubkey: out.scriptpubkey.slice(4), amount_sats: String(out.value) }];
+  });
+  if (!candidates.length) {return null;}
+  if (tx.vin.some(input => !input.prevout)) {throw new Error('Source omitted prevouts; eligible coverage is unavailable.');}
+  if (tx.vin.some(input => {
+    const prev = hex(input.prevout!.scriptpubkey);
+    return prev.length >= 4 && prev.length <= 42 && prev[0] >= 0x52 && prev[0] <= 0x60 && prev[1] === prev.length - 2;
+  })) {return null;}
+  const keys = tx.vin.map(eligibleInputKey).filter((key): key is string => !!key);
+  if (!keys.length) {return null;}
+  const spent = tx.vin.map(input => {
+    if (!/^[0-9a-f]{64}$/.test(input.txid) || !Number.isSafeInteger(input.vout) || input.vout < 0 || input.vout > 0xffffffff) {throw new Error('Invalid source outpoint.');}
+    return { txid: input.txid, vout: input.vout };
+  });
+  return { txid: tx.txid, spent_outpoints: spent, input_pubkeys: keys, candidate_outputs: candidates };
+}
+
+const known = (scan: SilentPaymentScanTransaction | null): scan is SilentPaymentScanTransaction => scan !== null;
+
+export function buildSilentPaymentBundle(network: string, block: IEsploraApi.Block, txs: IEsploraApi.Transaction[]): { bundle: SilentPaymentBlockBundle; manifest: SilentPaymentBlockManifest; bytes: string } {
+  assertBlockSource(network, block, txs);
+  return packBundle(network, block, txs.map(scanTransaction).filter(known));
+}
+
+/**
+ * The same bundle. Checking the keys of a full block takes about 0.8 seconds, during which one
+ * piece of work would let nobody else be answered, so it is done in small steps.
+ * @asyncUnsafe Malformed source data is refused like above.
+ */
+export async function buildSilentPaymentBundleInSteps(network: string, block: IEsploraApi.Block, txs: IEsploraApi.Transaction[]): Promise<ReturnType<typeof buildSilentPaymentBundle>> {
+  assertBlockSource(network, block, txs);
   const transactions: SilentPaymentScanTransaction[] = [];
+  let since = Date.now();
   for (const tx of txs) {
-    if (tx.vin.some(input => input.is_coinbase)) {continue;}
-    if (!/^[0-9a-f]{64}$/.test(tx.txid)) {throw new Error('Invalid source transaction identity.');}
-    const candidates = tx.vout.flatMap((out, vout) => {
-      if (!/^5120[0-9a-f]{64}$/.test(out.scriptpubkey)) {return [];}
-      if (!Number.isSafeInteger(out.value) || out.value < 0) {throw new Error('Source output has invalid satoshi amount.');}
-      return [{ vout, pubkey: out.scriptpubkey.slice(4), amount_sats: String(out.value) }];
-    });
-    if (!candidates.length) {continue;}
-    if (tx.vin.some(input => !input.prevout)) {throw new Error('Source omitted prevouts; eligible coverage is unavailable.');}
-    if (tx.vin.some(input => {
-      const prev = hex(input.prevout!.scriptpubkey);
-      return prev.length >= 4 && prev.length <= 42 && prev[0] >= 0x52 && prev[0] <= 0x60 && prev[1] === prev.length - 2;
-    })) {continue;}
-    const keys = tx.vin.map(eligibleInputKey).filter((key): key is string => !!key);
-    if (!keys.length) {continue;}
-    const spent = tx.vin.map(input => {
-      if (!/^[0-9a-f]{64}$/.test(input.txid) || !Number.isSafeInteger(input.vout) || input.vout < 0 || input.vout > 0xffffffff) {throw new Error('Invalid source outpoint.');}
-      return { txid: input.txid, vout: input.vout };
-    });
-    transactions.push({ txid: tx.txid, spent_outpoints: spent, input_pubkeys: keys, candidate_outputs: candidates });
+    const scan = scanTransaction(tx);
+    if (scan) {transactions.push(scan);}
+    if (Date.now() - since >= STEP_MS) {
+      await new Promise<void>(resolve => { setImmediate(resolve); });
+      since = Date.now();
+    }
   }
+  return packBundle(network, block, transactions);
+}
+
+function packBundle(network: string, block: IEsploraApi.Block, transactions: SilentPaymentScanTransaction[]): { bundle: SilentPaymentBlockBundle; manifest: SilentPaymentBlockManifest; bytes: string } {
   const bundle: SilentPaymentBlockBundle = { schema_version: 1, chain: 'bitcoin', network, height: block.height, block_hash: block.id, previous_block_hash: block.previousblockhash, transactions };
   // Fixed property order and integer/string representation define the served bytes.
   const bytes = JSON.stringify(bundle);

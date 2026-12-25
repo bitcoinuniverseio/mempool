@@ -7,16 +7,21 @@ import bitcoinApi from '../../bitcoin/bitcoin-api-factory';
 import bitcoinClient from '../../bitcoin/bitcoin-client';
 import { verifyAddressSource } from '../../bitcoin/address-source-checkpoint';
 import { IEsploraApi } from '../../bitcoin/esplora-api.interface';
-import { buildSilentPaymentBundle, SILENT_PAYMENTS_SCHEMA_QUERIES } from './silent-payments-ingestion';
+import { buildSilentPaymentBundleInSteps, SILENT_PAYMENTS_SCHEMA_QUERIES } from './silent-payments-ingestion';
 import { decodeSilentAddress, inspectPsbt, SP_NETWORKS } from './silent-payments-parsers';
 import { SilentPaymentBlockBundle, SilentPaymentBlockManifest, SilentPaymentCoverageOverview, SilentPaymentSupportClaim } from './silent-payments.models';
 
 export class SilentPaymentUnavailable extends Error {}
 
+/** After an old block the catch-up rests four times as long as the block took, within these bounds (ms). */
+export const CATCH_UP_PAUSE = { min: 5_000, max: 60_000, factor: 4 };
+
 export class SilentPaymentsService {
   private static instance: SilentPaymentsService;
   private started = false;
   private queue: Promise<void> = Promise.resolve();
+  private newest: { block: IEsploraApi.Block; transactions: IEsploraApi.Transaction[] } | null = null;
+  private working = false;
   private initialized = false;
   private failure: string | undefined;
   private readonly network = config.MEMPOOL.NETWORK === 'testnet' ? 'testnet' : config.MEMPOOL.NETWORK || 'mainnet';
@@ -30,16 +35,30 @@ export class SilentPaymentsService {
     if (this.started) {return;}
     this.started = true;
     blocks.setNewBlockCallback((block, txids, transactions) => {
-      this.queue = this.queue.then(/** @asyncUnsafe The following catch records ingestion failures. */ async () => {
+      // Catching up takes hours. Only the newest block waits for it, not every one with its transactions:
+      // the walk from the checkpoint reads those in between.
+      this.newest = { block, transactions };
+      if (!this.working) {this.queue = this.work();}
+    });
+  }
+
+  /** @asyncSafe Every failure is recorded and leaves the checkpoint where it is. */
+  private async work(): Promise<void> {
+    this.working = true;
+    while (this.newest) {
+      const { block, transactions } = this.newest;
+      this.newest = null;
+      try {
         await this.assertSource(this.network);
         await this.ensureStorage();
         await this.reconcileAndIngest(block, transactions);
         this.failure = undefined;
-      }).catch(error => {
+      } catch (error) {
         this.failure = error instanceof SilentPaymentUnavailable ? error.message : 'First-party block ingestion failed; checkpoint was not advanced.';
         logger.warn(`Silent Payments: ${this.failure}`);
-      });
-    });
+      }
+    }
+    this.working = false;
   }
 
   /** @asyncUnsafe Source/storage failures propagate to the route or shared-event error boundary. */
@@ -78,7 +97,7 @@ export class SilentPaymentsService {
   /** @asyncUnsafe Source/storage failures propagate to the route or shared-event error boundary. */
   public async ingestBlock(network: string, block: IEsploraApi.Block, transactions: IEsploraApi.Transaction[]): Promise<void> {
     if (network !== this.network) {throw new SilentPaymentUnavailable('Cannot ingest a different source network.');}
-    const { manifest, bytes } = buildSilentPaymentBundle(network, block, transactions);
+    const { manifest, bytes } = await buildSilentPaymentBundleInSteps(network, block, transactions);
     await DB.$atomicQuery([
       { query: 'DELETE FROM intelligence_silent_payment_blocks WHERE chain = ? AND network = ? AND height >= ? AND (height > ? OR block_hash <> ?)', params: ['bitcoin', network, block.height, block.height, block.id] },
       { query: `INSERT INTO intelligence_silent_payment_blocks (chain, network, height, block_hash, previous_block_hash, bundle_hash, manifest_json, bundle_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE bundle_hash = VALUES(bundle_hash), manifest_json = VALUES(manifest_json), bundle_json = VALUES(bundle_json)`, params: ['bitcoin', network, block.height, block.id, block.previousblockhash, manifest.bundle_hash, JSON.stringify(manifest), bytes] }
@@ -100,14 +119,36 @@ export class SilentPaymentsService {
     const start = checkpoint ? checkpoint.height + 1 : block.height;
     const end = Math.min(block.height, start + 143);
     for (let height = start; height <= end; height++) {
-      const hash = height === block.height ? block.id : await bitcoinApi.$getBlockHash(height);
-      const nextBlock = height === block.height ? block : await bitcoinApi.$getBlock(hash);
-      const txs = height === block.height ? transactions : await bitcoinApi.$getTxsForBlock(hash);
+      const started = Date.now();
+      const { block: nextBlock, transactions: txs } = height === block.height ? { block, transactions } : await this.readOldBlock(await bitcoinApi.$getBlockHash(height));
       if (checkpoint && nextBlock.previousblockhash !== checkpoint.block_hash) {throw new SilentPaymentUnavailable('Block continuity changed during ingestion; retry on the next shared block.');}
       if (await bitcoinApi.$getBlockHash(height) !== nextBlock.id) {throw new SilentPaymentUnavailable('Block changed during ingestion; checkpoint was not advanced.');}
       await this.ingestBlock(this.network, nextBlock, txs);
       checkpoint = { height, block_hash: nextBlock.id } as SilentPaymentBlockManifest;
+      this.failure = undefined;
+      if (height < end) {
+        // Old blocks can wait. The slower the node and the database answer, the longer they are left alone.
+        const pause = Math.min(CATCH_UP_PAUSE.max, Math.max(CATCH_UP_PAUSE.min, CATCH_UP_PAUSE.factor * (Date.now() - started)));
+        await new Promise<void>(resolve => { setTimeout(resolve, pause).unref(); });
+      }
     }
+  }
+
+  /**
+   * One read of the block, with the outputs it spent, which Core keeps beside it. Asking for each spent
+   * output's transaction instead cost thousands of reads per block, and one failure among them lost them all.
+   * @asyncUnsafe Source failures propagate; an incomplete block is refused here or by the bundle.
+   */
+  private async readOldBlock(hash: string): Promise<{ block: IEsploraApi.Block; transactions: IEsploraApi.Transaction[] }> {
+    const read = await bitcoinClient.getBlock(hash, 3);
+    if (!read || read.hash !== hash || !Array.isArray(read.tx) || !(read.confirmations > 0)) {throw new SilentPaymentUnavailable('Bitcoin Core did not return the complete active block; checkpoint was not advanced.');}
+    const transactions = read.tx.map(tx => ({
+      txid: tx.txid,
+      vin: tx.vin.map(vin => ({ is_coinbase: vin.coinbase !== undefined, txid: vin.txid, vout: vin.vout, scriptsig: vin.scriptSig?.hex ?? '', witness: vin.txinwitness,
+        prevout: vin.prevout?.scriptPubKey ? { scriptpubkey: vin.prevout.scriptPubKey.hex } : null })),
+      vout: tx.vout.map(vout => ({ scriptpubkey: vout.scriptPubKey.hex, value: Math.round(vout.value * 100_000_000) })),
+    })) as IEsploraApi.Transaction[];
+    return { block: { id: read.hash, height: read.height, previousblockhash: read.previousblockhash, timestamp: read.time, tx_count: read.nTx } as IEsploraApi.Block, transactions };
   }
 
   public async getCoverageOverview(network = 'mainnet'): Promise<SilentPaymentCoverageOverview> {

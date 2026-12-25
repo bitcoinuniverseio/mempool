@@ -3,7 +3,7 @@ jest.mock('../../../database', () => ({ __esModule: true, default: { query: jest
 jest.mock('../../blocks', () => ({ __esModule: true, default: { setNewBlockCallback: jest.fn() } }));
 jest.mock('../../bitcoin/bitcoin-api-factory', () => ({ __esModule: true, default: { $getBlockHash: jest.fn(), $getBlockHeightTip: jest.fn(), $getBlock: jest.fn(), $getTxsForBlock: jest.fn() } }));
 jest.mock('../../bitcoin/bitcoin-client', () => {
-  const core = { getBlockchainInfo: jest.fn(), getBlockHash: jest.fn() };
+  const core = { getBlockchainInfo: jest.fn(), getBlockHash: jest.fn(), getBlock: jest.fn() };
   // Both owned pools observe the same controlled chain. Keep the address
   // verifier on its real named-export boundary rather than bypassing it.
   return { __esModule: true, default: core, addressBitcoinClient: core };
@@ -13,7 +13,8 @@ import DB from '../../../database';
 import blocks from '../../blocks';
 import bitcoinApi from '../../bitcoin/bitcoin-api-factory';
 import bitcoinClient from '../../bitcoin/bitcoin-client';
-import { SilentPaymentsService } from './silent-payments.service';
+import { CATCH_UP_PAUSE, SilentPaymentsService } from './silent-payments.service';
+import { buildSilentPaymentBundle, buildSilentPaymentBundleInSteps } from './silent-payments-ingestion';
 import routes from './silent-payments.routes';
 
 const hash = (n: number) => n.toString(16).padStart(64, '0');
@@ -29,6 +30,8 @@ beforeEach(() => {
   (bitcoinClient.getBlockHash as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async n=>n===0?hash(0):sourceBlocks.get(n)?.id);
   (bitcoinApi.$getBlockHash as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async n=>n===0?hash(0):sourceBlocks.get(n)?.id);
   (bitcoinApi.$getBlockHeightTip as jest.Mock).mockResolvedValue(13);
+  Object.assign(CATCH_UP_PAUSE, { min: 0, max: 0 });
+  (bitcoinClient.getBlock as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async (id, verbosity)=>{const b=[...sourceBlocks.values()].find(one=>one.id===id);return b&&{hash:b.id,height:b.height,previousblockhash:b.previousblockhash,time:b.timestamp,nTx:0,confirmations:1,tx:verbosity===3?[]:undefined};});
   (bitcoinApi.$getBlock as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async id=>[...sourceBlocks.values()].find(b=>b.id===id));
   (bitcoinApi.$getTxsForBlock as jest.Mock).mockResolvedValue([]);
   (DB.query as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async (sql:string,params:any[]=[])=> {
@@ -106,6 +109,55 @@ describe('durable shared-block consumer (controlled transactional storage)',()=>
     await (service as any).reconcileAndIngest(replacement,[]);
     expect(records.size).toBe(2);
     expect((await service.getBlockManifest(12,'signet'))?.block_hash).toBe(hash(120));
+  });
+  describe('catching up',()=>{
+    const key='02'+'79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798', keyHash='751e76e8199196d454941c45d1b3a323f1433bd6', taproot='5120'+'ab'.repeat(32);
+    const coreBlock=(height:number,change:any={})=>({hash:hash(height),height,previousblockhash:hash(height-1),time:1700000000+height,nTx:2,confirmations:9,tx:[
+      {txid:hash(500),vin:[{coinbase:'00',sequence:1}],vout:[{value:6.25,n:0,scriptPubKey:{hex:taproot}}]},
+      {txid:hash(501),vin:[{txid:hash(400),vout:3,scriptSig:{hex:''},txinwitness:['30'+'44'.repeat(70),key],prevout:{value:0.5,scriptPubKey:{hex:'0014'+keyHash}}}],vout:[{value:0.29,n:0,scriptPubKey:{hex:taproot}}]},
+    ],...change});
+    const settle=/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async(service:any)=>{await service.queue;};
+    beforeEach(()=>{for(let n=10;n<=30;n++){sourceBlocks.set(n,makeBlock(n));} (bitcoinApi.$getBlockHeightTip as jest.Mock).mockResolvedValue(30);
+      (bitcoinClient.getBlockchainInfo as jest.Mock).mockResolvedValue({chain:'signet',initialblockdownload:false,blocks:30,bestblockhash:hash(30),signet_challenge:'51'});
+      (bitcoinClient.getBlock as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async id=>coreBlock(parseInt(id,16)));});
+    const service=()=>{const one=new SilentPaymentsService();one.start();return {one,arrive:(blocks.setNewBlockCallback as jest.Mock).mock.calls.at(-1)[0]};};
+    it('reads each missed block once, with what it spent, and nothing else about its transactions',/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async()=>{
+      const {one,arrive}=service(); await one.ingestBlock('signet',sourceBlocks.get(10),[]);
+      arrive(sourceBlocks.get(14),[],[]); await settle(one);
+      expect((bitcoinClient.getBlock as jest.Mock).mock.calls).toEqual([11,12,13].map(n=>[hash(n),3])); expect(bitcoinApi.$getTxsForBlock).not.toHaveBeenCalled(); expect(bitcoinApi.$getBlock).not.toHaveBeenCalled();
+      expect([...records.keys()].sort()).toEqual([10,11,12,13,14]);
+      expect((await one.getBlockBundle(12,'signet'))?.transactions).toEqual([{txid:hash(501),spent_outpoints:[{txid:hash(400),vout:3}],input_pubkeys:[key],candidate_outputs:[{vout:0,pubkey:'ab'.repeat(32),amount_sats:'29000000'}]}]);
+    });
+    it.each([['no spent outputs',{tx:[coreBlock(12).tx[0],{...coreBlock(12).tx[1],vin:[{...coreBlock(12).tx[1].vin[0],prevout:undefined}]}]}],['an inactive block',{confirmations:-1}],['another block',{hash:hash(99)}],['too few transactions',{nTx:3}],['another predecessor',{previousblockhash:hash(77)}]])('keeps the checkpoint when Core returns %s',/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async(_name,change)=>{
+      (bitcoinClient.getBlock as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async id=>coreBlock(parseInt(id,16),parseInt(id,16)===12?change:{}));
+      const {one,arrive}=service(); await one.ingestBlock('signet',sourceBlocks.get(10),[]); arrive(sourceBlocks.get(14),[],[]); await settle(one);
+      expect([...records.keys()].sort()).toEqual([10,11]); expect((await one.getCoverageOverview('signet'))).toMatchObject({status:'stale',latest_indexed_height:11,reason:expect.any(String)});
+    });
+    it('loses no finished block to a failure, and says nothing of it once it goes on',/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async()=>{
+      const {one,arrive}=service(); await one.ingestBlock('signet',sourceBlocks.get(10),[]); let failed=false;
+      (bitcoinClient.getBlock as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async id=>{const n=parseInt(id,16);if(n===13&&!failed){failed=true;throw new Error('node away');}return coreBlock(n);});
+      arrive(sourceBlocks.get(15),[],[]); await settle(one); expect([...records.keys()].sort()).toEqual([10,11,12]); expect((one as any).failure).toBeDefined();
+      arrive(sourceBlocks.get(16),[],[]); await settle(one); expect([...records.keys()].sort()).toEqual([10,11,12,13,14,15,16]); expect((one as any).failure).toBeUndefined();
+      expect((bitcoinClient.getBlock as jest.Mock).mock.calls.filter(([id])=>id===hash(11))).toHaveLength(1);
+    });
+    it('holds only the newest block while it catches up, and still misses none',/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async()=>{
+      const {one,arrive}=service(); await one.ingestBlock('signet',sourceBlocks.get(10),[]); let release!:()=>void; const slow=new Promise<void>(resolve=>{release=resolve;});
+      (bitcoinClient.getBlock as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async id=>{await slow;return coreBlock(parseInt(id,16));});
+      for(let n=12;n<=30;n++){arrive(sourceBlocks.get(n),[],[]);} expect((one as any).newest.block.height).toBe(30);
+      release(); await settle(one); expect([...records.keys()].sort()).toEqual(Array.from({length:21},(_,i)=>10+i)); expect((one as any).newest).toBeNull();
+      expect((await one.getCoverageOverview('signet')).status).toBe('current');
+    });
+    it('rests longer the slower a block was, and not before the newest block',/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async()=>{
+      Object.assign(CATCH_UP_PAUSE,{min:5,max:200}); const {one,arrive}=service(); await one.ingestBlock('signet',sourceBlocks.get(10),[]); const at:number[]=[];
+      (bitcoinClient.getBlock as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async id=>{at.push(Date.now()); if(at.length===1){await new Promise(resolve=>setTimeout(resolve,40));} return coreBlock(parseInt(id,16));});
+      arrive(sourceBlocks.get(13),[],[]); await settle(one); expect(at).toHaveLength(2); expect(at[1]-at[0]).toBeGreaterThanOrEqual(40+4*39);
+    });
+    it('builds the same bytes in steps, and lets others work in between',/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async()=>{
+      const txs=Array.from({length:3000},(_,n)=>({txid:hash(n+1),vin:[{is_coinbase:false,txid:hash(400),vout:n,scriptsig:'',witness:['30'+'44'.repeat(70),key],prevout:{scriptpubkey:'0014'+keyHash}}],vout:[{scriptpubkey:taproot,value:n}]})) as any;
+      const block={...makeBlock(12),tx_count:3000} as any; let turns=0,done=false; const others=()=>{turns++;if(!done){setImmediate(others);}}; setImmediate(others);
+      const stepped=await buildSilentPaymentBundleInSteps('signet',block,txs); done=true; expect(turns).toBeGreaterThan(5);
+      expect(stepped).toEqual(buildSilentPaymentBundle('signet',block,txs)); expect(stepped.manifest.candidate_output_count).toBe(3000);
+    });
   });
   it('distinguishes unavailable network, missing height, no persisted coverage and source disagreement',/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async()=>{
     const service=new SilentPaymentsService();
