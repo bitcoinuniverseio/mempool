@@ -2894,15 +2894,15 @@
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-chainstates.component.ts",
-      "sha256": "9d535e8a5c3e113ef2722b04f19991ce15e9e2c4a8bcf6defbb94ac1a3ae3323",
+      "sha256": "09bae9bb4ce0fed0012b177690da8229035a2d7f11737984acaefdfe7fea3eb3",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6585
+      "bytes": 3640
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-overview.component.ts",
-      "sha256": "fc2553f7ed03f07eefe7515c321f2513080908923280c6cac66015bc7cbcde6f",
+      "sha256": "14619669b9e414f5ebedbc4dec558f6c34c9453e11d026ebcf63ae952e4cf263",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8305
+      "bytes": 8765
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-planner.component.ts",
@@ -2912,21 +2912,21 @@
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-snapshot-detail.component.ts",
-      "sha256": "d8ef7b95af77e021796533af76439b4133511d184ab97589425c22556582b411",
+      "sha256": "313210ca38ed72cca764ea5de36b0e81fd9af5da8991c1142973a1b73d9161e6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8295
+      "bytes": 5428
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-snapshots.component.ts",
-      "sha256": "343d804b2a8e1c814e4f9e0e7dce512444df31b678bcc031e36d571aa8344992",
+      "sha256": "60f8415246ccc1f2e3752c765792772a3169ece7645a65454f4d5151a2e9df54",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5468
+      "bytes": 3455
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-verify.component.ts",
-      "sha256": "10e66e71c0f9daf29e241dab23d0c0e1f8b14b1f5a4d6487c2d3f4ef30923539",
+      "sha256": "14a57409a638351514a80b886e63d709444ac0b776d68b0439ab517da5c7fc35",
       "sha256Encoding": "utf8-lf",
-      "bytes": 16371
+      "bytes": 11881
     },
     {
       "path": "frontend/src/app/universe/chain-dashboard/chain-dashboard.component.ts",
@@ -13760,7 +13760,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-overview.component.ts",
-          "sha256": "fc2553f7ed03f07eefe7515c321f2513080908923280c6cac66015bc7cbcde6f",
+          "sha256": "14619669b9e414f5ebedbc4dec558f6c34c9453e11d026ebcf63ae952e4cf263",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13815,7 +13815,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-snapshots.component.ts",
-          "sha256": "343d804b2a8e1c814e4f9e0e7dce512444df31b678bcc031e36d571aa8344992",
+          "sha256": "60f8415246ccc1f2e3752c765792772a3169ece7645a65454f4d5151a2e9df54",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13862,7 +13862,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-snapshot-detail.component.ts",
-          "sha256": "d8ef7b95af77e021796533af76439b4133511d184ab97589425c22556582b411",
+          "sha256": "313210ca38ed72cca764ea5de36b0e81fd9af5da8991c1142973a1b73d9161e6",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -13926,7 +13926,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-verify.component.ts",
-          "sha256": "10e66e71c0f9daf29e241dab23d0c0e1f8b14b1f5a4d6487c2d3f4ef30923539",
+          "sha256": "14a57409a638351514a80b886e63d709444ac0b776d68b0439ab517da5c7fc35",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14045,7 +14045,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-chainstates.component.ts",
-          "sha256": "9d535e8a5c3e113ef2722b04f19991ce15e9e2c4a8bcf6defbb94ac1a3ae3323",
+          "sha256": "09bae9bb4ce0fed0012b177690da8229035a2d7f11737984acaefdfe7fea3eb3",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -61716,7 +61716,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-verify.component.ts",
-          "sha256": "10e66e71c0f9daf29e241dab23d0c0e1f8b14b1f5a4d6487c2d3f4ef30923539",
+          "sha256": "14a57409a638351514a80b886e63d709444ac0b776d68b0439ab517da5c7fc35",
           "sha256Encoding": "utf8-lf"
         },
         {

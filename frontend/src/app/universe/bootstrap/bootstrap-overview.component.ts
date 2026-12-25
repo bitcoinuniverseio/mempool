@@ -12,6 +12,7 @@ import { switchMap, catchError } from 'rxjs/operators';
 import { BootstrapApiService, BootstrapOverview } from './bootstrap.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
 
 @Component({
   selector: 'app-bootstrap-overview',
@@ -34,11 +35,11 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
         <div class="go">
           <a *ngIf="ready('planning_status')" class="btn btn-primary" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Plan my node</a>
           <a *ngIf="ready('verification_store_status')" class="btn btn-outline-primary" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Check a snapshot</a>
-          <p *ngIf="!ready('planning_status') && !ready('verification_store_status')">Not ready to try here yet.</p>
+          <a *ngIf="!ready('planning_status') && !ready('verification_store_status')" class="btn btn-primary" href="https://github.com/bitcoin/bitcoin/blob/master/doc/assumeutxo.md" target="_blank" rel="noopener noreferrer">See how in Bitcoin Core<span class="visually-hidden"> (opens a new tab)</span></a>
         </div>
       </section>
 
-      <app-page-state [loading]="loading" [error]="error" (retry)="load()"></app-page-state>
+      <app-page-state [loading]="loading" [error]="!off && error" (retry)="load()"></app-page-state>
 
       <ng-container *ngIf="!loading && overview">
         <ng-container *ngIf="overview.featured_snapshots?.length">
@@ -106,9 +107,11 @@ export class BootstrapOverviewComponent implements OnInit, OnDestroy {
     { name: 'Start', path: '' }, { name: 'Snapshots', path: '/snapshots' }, { name: 'Check', path: '/verify' }, { name: 'Plan', path: '/planner' }, { name: 'Progress', path: '/chainstates' },
   ];
   /** Hidden only when the server says this step cannot work yet. */
-  ready(step: 'planning_status' | 'verification_store_status'): boolean { return !this.overview || this.overview[step] === 'available'; }
+  ready(step: 'planning_status' | 'verification_store_status'): boolean { return !this.off && (!this.overview || this.overview[step] === 'available'); }
   loading = true;
   error: string | null = null;
+  /** The server has no source for this, which is not a failed read. */
+  off = false;
   overview: BootstrapOverview | null = null;
   private sub?: Subscription;
 
@@ -126,11 +129,13 @@ export class BootstrapOverviewComponent implements OnInit, OnDestroy {
           this.overview = null;
           this.loading = true;
           this.error = null;
+          this.off = false;
           this.cdr.markForCheck();
           return timer(0, 15000).pipe(
             switchMap(() =>
               this.bootstrapApi.getOverview$().pipe(
                 catchError((err) => {
+                  this.off = sourceOff(err);
                   this.overview = null;
                   this.error =
                     'Not available right now.';
@@ -144,7 +149,7 @@ export class BootstrapOverviewComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (data) => {
           this.overview = data;
-          if (data) this.error = null;
+          if (data) { this.error = null; this.off = false; }
           this.loading = false;
           this.cdr.markForCheck();
         },

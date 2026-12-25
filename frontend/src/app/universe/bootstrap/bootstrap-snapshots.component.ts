@@ -1,7 +1,9 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription } from 'rxjs';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { SNAPSHOT_STYLES, SnapshotHeadComponent, SnapshotOffComponent, gigabytes, snapshotSays } from './snapshot-look';
 import { BootstrapApiService, AssumeUtxoSnapshot } from './bootstrap.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
@@ -9,82 +11,33 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
 @Component({
   selector: 'app-bootstrap-snapshots',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, SnapshotHeadComponent, SnapshotOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Node snapshots</h1>
-          <span class="badge bg-secondary" *ngIf="snapshots.length > 0">
-            {{ snapshots.length }} snapshots
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Known snapshots and whether each file has been checked.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/node/bootstrap' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/node/bootstrap/snapshots' | relativeUrl">Snapshots</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Plan</a>
-          <a class="nav-link" [routerLink]="'/node/bootstrap/chainstates' | relativeUrl">Sync</a>
-        </nav>
-      </header>
-
-      <app-page-state [loading]="loading" [error]="error"></app-page-state>
-
-      <div *ngIf="!loading && snapshots.length > 0" class="card p-4 bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0">
-          <table class="table table-hover align-middle">
-            <thead>
-              <tr>
-                <th>Height</th>
-                <th>Block hash</th>
-                <th>Coins</th>
-                <th>Size</th>
-                <th>Snapshot hash</th>
-                <th>Core version</th>
-                <th>Producer</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let s of snapshots">
-                <td class="font-monospace fw-bold">#{{ s.height }}</td>
-                <td class="font-monospace small text-truncate" style="max-width: 180px;">{{ s.block_hash }}</td>
-                <td class="font-monospace">{{ s.coins_count === null ? 'Not set' : (s.coins_count | number) }}</td>
-                <td>{{ (s.file_size_bytes / 1073741824).toFixed(2) }} GB</td>
-                <td class="font-monospace small text-truncate" style="max-width: 180px;">{{ s.base_utxo_hash ?? 'Not set' }}</td>
-                <td><span class="badge bg-secondary font-monospace">{{ s.release_version }}</span></td>
-                <td class="font-monospace small">{{ s.producer_id }}</td>
-                <td>
-                  <span class="badge" [ngClass]="s.status === 'pinned_core' ? 'bg-success' : s.status === 'invalid' ? 'bg-danger' : 'bg-secondary'">{{ s.status }}</span>
-                  <div class="small text-muted" *ngIf="s.latest_verification_state">Last check: {{ s.latest_verification_state }}</div>
-                </td>
-                <td class="text-nowrap">
-                  <a [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, s.height]" class="btn btn-sm btn-outline-primary me-1">
-                    Details
-                  </a>
-                  <a [href]="manifestUrl(s)" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Manifest</a>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-snapshot-head heading="Pick a snapshot"></app-snapshot-head>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <app-snapshot-off *ngIf="off"></app-snapshot-off>
+      <p *ngIf="!loading && !error && !snapshots.length" class="mid" role="status">No snapshot yet.</p>
+      <ul *ngIf="!loading && snapshots.length" class="cards">
+        <li *ngFor="let s of snapshots"><a class="open" [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, s.height]">Block {{ s.height | number }}</a><span [class.good]="s.status === 'pinned_core'" [class.bad]="s.status === 'invalid'">{{ says(s.status) }}</span><span>{{ size(s.file_size_bytes) }}</span></li>
+      </ul>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--u-brand); color: var(--u-brand-contrast); }
+  styles: [SNAPSHOT_STYLES, `
+    .open { align-items: center; color: inherit; display: flex; font-size: 1.15rem; font-weight: 700; justify-content: space-between; min-height: 44px; text-decoration: none; }
+    .open::before { border-radius: var(--u-radius-lg); content: ''; inset: 0; position: absolute; }
+    .open::after { border: solid var(--u-brand); border-width: 2.5px 2.5px 0 0; content: ''; flex: none; height: 11px; transform: rotate(45deg); width: 11px; }
+    li:hover { border-color: var(--u-brand); }
   `],
 })
 export class BootstrapSnapshotsComponent implements OnInit, OnDestroy {
+  readonly says = snapshotSays;
+  readonly size = gigabytes;
   loading = true;
   error: string | null = null;
+  /** The server has no source for this, which is not a failed read. */
+  off = false;
   snapshots: AssumeUtxoSnapshot[] = [];
   private sub?: Subscription;
   private request?: Subscription;
@@ -94,17 +47,13 @@ export class BootstrapSnapshotsComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
-  manifestUrl(snapshot: AssumeUtxoSnapshot): string {
-    return this.bootstrapApi.snapshotManifestUrl(snapshot.snapshot_id);
-  }
-
   ngOnInit(): void {
     this.sub = this.bootstrapApi.networkChanged$.subscribe(() => {
-      this.request?.unsubscribe();this.snapshots=[];this.error=null;this.loading=true;this.cdr.markForCheck();
+      this.request?.unsubscribe();this.snapshots=[];this.error=null;this.off=false;this.loading=true;this.cdr.markForCheck();
 
       this.request = this.bootstrapApi.getSnapshots$().subscribe({
         next: data => {if (!(Array.isArray(data) && data.every(s => (s as any).network === this.bootstrapApi.network))) {this.error='Not available right now.';} else {this.snapshots=data;}this.loading=false;this.cdr.markForCheck();},
-        error: err => {this.error='Not available right now.';this.loading=false;this.cdr.markForCheck();}
+        error: err => {this.off=sourceOff(err);this.error='Not available right now.';this.loading=false;this.cdr.markForCheck();}
       });
     });
   }
