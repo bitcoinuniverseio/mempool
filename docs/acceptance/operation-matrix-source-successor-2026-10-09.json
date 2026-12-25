@@ -4124,9 +4124,9 @@
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-address.component.ts",
-      "sha256": "5667a82711441c1128f3a2ff12160baf979ffcd730cd1373addccd0ba0b367c2",
+      "sha256": "df402a44ca7650f868b0bfeaa08722d35a16ddb9af86288dc3dde5ff43d73b26",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9727
+      "bytes": 8469
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-coverage.component.ts",
@@ -4136,9 +4136,9 @@
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-overview.component.ts",
-      "sha256": "0562500eb049b5b9faa968d375057c57dbf8330aa4aaa32eab1888f8b018b753",
+      "sha256": "3efa12c52d55560f1e881d8c2c673e9f2d7803686a3ea1f1f38daefa50858937",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7093
+      "bytes": 5220
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-psbt.component.ts",
@@ -4148,9 +4148,9 @@
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-scan.component.ts",
-      "sha256": "0ed3479156f68d6a1af19444aa5ce7f1e3bed7a8f0ac7591b11134dd11a06869",
+      "sha256": "6c1b3e7789d734328193e6385194a15a2b61acb4f7e276eda25d5842358406b7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 11767
+      "bytes": 15847
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-contracts.component.ts",
@@ -9667,7 +9667,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-overview.component.ts",
-          "sha256": "0562500eb049b5b9faa968d375057c57dbf8330aa4aaa32eab1888f8b018b753",
+          "sha256": "3efa12c52d55560f1e881d8c2c673e9f2d7803686a3ea1f1f38daefa50858937",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9799,7 +9799,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-scan.component.ts",
-          "sha256": "0ed3479156f68d6a1af19444aa5ce7f1e3bed7a8f0ac7591b11134dd11a06869",
+          "sha256": "6c1b3e7789d734328193e6385194a15a2b61acb4f7e276eda25d5842358406b7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9895,7 +9895,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-address.component.ts",
-          "sha256": "5667a82711441c1128f3a2ff12160baf979ffcd730cd1373addccd0ba0b367c2",
+          "sha256": "df402a44ca7650f868b0bfeaa08722d35a16ddb9af86288dc3dde5ff43d73b26",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -57850,7 +57850,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-scan.component.ts",
-          "sha256": "0ed3479156f68d6a1af19444aa5ce7f1e3bed7a8f0ac7591b11134dd11a06869",
+          "sha256": "6c1b3e7789d734328193e6385194a15a2b61acb4f7e276eda25d5842358406b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -57971,7 +57971,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-scan.component.ts",
-          "sha256": "0ed3479156f68d6a1af19444aa5ce7f1e3bed7a8f0ac7591b11134dd11a06869",
+          "sha256": "6c1b3e7789d734328193e6385194a15a2b61acb4f7e276eda25d5842358406b7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -58092,7 +58092,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-address.component.ts",
-          "sha256": "5667a82711441c1128f3a2ff12160baf979ffcd730cd1373addccd0ba0b367c2",
+          "sha256": "df402a44ca7650f868b0bfeaa08722d35a16ddb9af86288dc3dde5ff43d73b26",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -58214,7 +58214,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-address.component.ts",
-          "sha256": "5667a82711441c1128f3a2ff12160baf979ffcd730cd1373addccd0ba0b367c2",
+          "sha256": "df402a44ca7650f868b0bfeaa08722d35a16ddb9af86288dc3dde5ff43d73b26",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -58311,7 +58311,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-address.component.ts",
-          "sha256": "5667a82711441c1128f3a2ff12160baf979ffcd730cd1373addccd0ba0b367c2",
+          "sha256": "df402a44ca7650f868b0bfeaa08722d35a16ddb9af86288dc3dde5ff43d73b26",
           "sha256Encoding": "utf8-lf"
         }
       ],

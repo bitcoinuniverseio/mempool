@@ -1,7 +1,9 @@
 import { createHash, createECDH } from 'node:crypto';
 import { Point } from '@noble/secp256k1';
-import { ReplaySubject, Subject, of } from 'rxjs';
+import { ReplaySubject, Subject, of, throwError } from 'rxjs';
 import { scanSilentBundle, verifySilentBundle } from './silent-payments-scanner';
+import { bech32m } from '@scure/base';
+import { checkScanKey, receiverKeys } from './silent-keys';
 import { SilentPaymentsScanComponent } from './silent-payments-scan.component';
 import { SilentPaymentsAddressComponent } from './silent-payments-address.component';
 import { SILENT_PAYMENT_SAMPLE_ADDRESS } from './silent-payments-samples';
@@ -113,5 +115,41 @@ describe('scanner consumer privacy boundary',()=>{
     expect(http.get.mock.calls[0][0]).toContain('?chain=bitcoin&network=signet');
     state.network='';networks.next('');pending.next({chain:'bitcoin',network:'signet'});
     expect(results).not.toHaveBeenCalled();expect(api.path('/payments/silent')).toBe('/payments/silent');
+  });
+});
+
+describe('finding my own payments',()=>{
+  const address=(scan:string,spend:string,prefix='tsp',version=0)=>bech32m.encode(prefix,[version,...bech32m.toWords(Buffer.from(Point.BASE.multiply(BigInt('0x'+scan)).toHex()+spend,'hex'))],1023);
+  function page(f:ReturnType<typeof fixture>,over:any={}){
+    const api:any={network:'signet',networkChanges$:new Subject<string>(),getCoverage$:()=>of({latest_indexed_height:12,last_updated:null}),getBlockManifest$:vi.fn(()=>of(f.manifest)),getBlockBundleBytes$:vi.fn(()=>of(f.raw)),...over};
+    const component=new SilentPaymentsScanComponent(api,{markForCheck:vi.fn()} as any);component.ngOnInit();return {api,component};
+  }
+  it('reads the address on this device and catches a key from another wallet',()=>{
+    const f=fixture();const own=address(f.scan,f.spend);
+    expect(receiverKeys(own,'signet').spend).toBe(f.spend);expect(()=>checkScanKey(f.scan,receiverKeys(own,'signet').scan)).not.toThrow();
+    expect(()=>checkScanKey(scalarBytes(key()).toString('hex'),receiverKeys(own,'signet').scan)).toThrow('another address');
+    expect(()=>receiverKeys(own.slice(0,-1)+(own.endsWith('q')?'p':'q'),'signet')).toThrow('typo');
+    expect(()=>receiverKeys(own,'mainnet')).toThrow('test coins');expect(()=>receiverKeys(address(f.scan,f.spend,'sp'),'signet')).toThrow('real bitcoin');
+    expect(()=>receiverKeys(address(f.scan,f.spend,'tsp',1),'signet')).toThrow('not supported');
+  });
+  it('fills in the newest blocks and finds payments with an address',async()=>{
+    const f=fixture();const {component}=page(f);expect([component.startHeight,component.endHeight]).toEqual([3,12]);
+    component.startHeight=12;component.spendPubkey=address(f.scan,f.spend);component.scanKey=f.scan;await component.startScan();
+    expect(component.scanComplete).toBe(true);expect(component.headline).toBe('2 payments found');component.ngOnDestroy();
+  });
+  it('keeps what was typed after a mistake and asks the server nothing',async()=>{
+    const f=fixture();const {api,component}=page(f);component.spendPubkey=address(f.scan,f.spend);component.scanKey='nope';await component.startScan();
+    expect(component.errorMessage).toContain('not a scan key');expect(component.scanKey).toBe('nope');expect(api.getBlockManifest$).not.toHaveBeenCalled();
+    component.scanKey=f.scan;component.startHeight=13;component.endHeight=13;await component.startScan();expect(component.errorMessage).toContain('newest one here');component.ngOnDestroy();
+  });
+  it('keeps payments already found when the search is cut short, and never says there were none',async()=>{
+    const f=fixture();let asked=0;const {component}=page(f,{getCoverage$:()=>of({latest_indexed_height:20,last_updated:null}),getBlockManifest$:()=>asked++?throwError(()=>({status:503})):of(f.manifest)});
+    component.startHeight=12;component.endHeight=14;component.spendPubkey=f.spend;component.scanKey=f.scan;await component.startScan();
+    expect(component.scanComplete).toBe(false);expect(component.detectedOutputs.length).toBe(2);expect(component.errorMessage).toBe('The search stopped at block 13. The rest is not searched yet.');expect(component.scanKey).toBe('');component.ngOnDestroy();
+  });
+  it('drops everything when a block was replaced',async()=>{
+    const f=fixture();let asked=0;const {component}=page(f,{getBlockManifest$:()=>of(asked++?{...f.manifest,block_hash:'09'.repeat(32)}:f.manifest)});
+    component.startHeight=12;component.spendPubkey=f.spend;component.scanKey=f.scan;await component.startScan();
+    expect(component.detectedOutputs).toEqual([]);expect(component.errorMessage).toContain('replaced');component.ngOnDestroy();
   });
 });

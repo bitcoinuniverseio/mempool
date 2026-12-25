@@ -4,12 +4,13 @@ import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { SilentPictureComponent } from './silent-picture.component';
 import { SilentPaymentsApiService } from './silent-payments.service';
 
 @Component({
   selector: 'app-silent-payments-address',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, SilentPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl silent">
@@ -40,15 +41,7 @@ import { SilentPaymentsApiService } from './silent-payments.service';
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg>
           <div><h2>No typos</h2><p>{{ good.network === 'mainnet' ? 'Make sure it came from the right person.' : 'A test address. Test coins only.' }}<ng-container *ngIf="amount"> Asks for {{ amount }} BTC.</ng-container></p></div>
         </div>
-        <figure>
-          <svg viewBox="0 0 312 130" role="img" aria-label="One address turns into a new one for each payment">
-            <path class="way" d="M78 65C130 65 130 23 176 23M78 65h98M78 65c52 0 52 42 98 42" />
-            <rect class="tag" x="6" y="43" width="72" height="44" rx="10" /><path class="lock" d="M34 63v-5a8 8 0 0 1 16 0v5M31 63h22v14H31z" />
-            <image *ngFor="let y of [7, 49, 91]" href="/resources/universe/chains/bitcoin.svg" x="180" [attr.y]="y" width="32" height="32" />
-            <text *ngFor="let row of rows" x="220" [attr.y]="row.y">{{ row.text }}</text>
-          </svg>
-          <figcaption>Each payment gets its own new address. Only the owner can link them.</figcaption>
-        </figure>
+        <app-silent-picture />
         <details><summary>Details</summary><dl><dt>Network</dt><dd>{{ good.network }}</dd><dt>Scan key, finds payments</dt><dd>{{ good.scan_pubkey }}</dd><dt>Spend key, spends them</dt><dd>{{ good.spend_pubkey }}</dd></dl></details>
       </section>
     </div>
@@ -71,13 +64,6 @@ import { SilentPaymentsApiService } from './silent-payments.service';
     .verdict svg { fill: none; flex: none; height: 56px; stroke: var(--u-text-secondary); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 56px; }
     .verdict.yes svg { stroke: var(--u-state-proven); }
     .verdict.no svg { stroke: var(--u-state-unavailable); }
-    figure { margin: 1.25rem 0 0; }
-    figure svg { display: block; margin: 0 auto; max-width: 460px; width: 100%; }
-    .way { fill: none; stroke: var(--u-text-secondary); stroke-dasharray: 3 5; stroke-width: 2; }
-    .tag { fill: var(--u-brand-subtle); stroke: var(--u-brand); stroke-width: 2; }
-    .lock { fill: none; stroke: var(--u-brand); stroke-linejoin: round; stroke-width: 2.5; }
-    text { fill: var(--u-text-primary); font-size: 13px; font-weight: 600; }
-    figcaption { margin-top: 0.75rem; text-align: center; }
     summary { align-items: center; cursor: pointer; display: inline-flex; margin-top: 0.75rem; min-height: 44px; text-decoration: underline; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
@@ -94,7 +80,6 @@ export class SilentPaymentsAddressComponent implements OnDestroy {
   answer: { kind: 'bad' | 'other' | 'down'; title: string; text: string } | null = null;
   ordinary = '';
   amount = '';
-  readonly rows = [{ y: 28, text: 'Payment 1' }, { y: 70, text: 'Payment 2' }, { y: 112, text: 'Payment 3' }];
   result: { valid: boolean; network?: string; scan_pubkey?: string; spend_pubkey?: string } | null = null;
 
   constructor(
