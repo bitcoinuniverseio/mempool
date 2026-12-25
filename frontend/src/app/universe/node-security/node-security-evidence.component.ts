@@ -13,15 +13,21 @@ import { combineLatest, Observable, of, Subscription } from 'rxjs';
 import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 import { NodeSecurityApiService } from './node-security.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { NODE_SAFE_STYLES, NodeSafeHeadComponent, NodeSafeOffComponent, exposureSays, ordersFrom, seriousSays, supportSays, webLink } from './node-security-look';
 export const securityError = (_e?: any): string => 'Not available right now.';
 @Component({
   selector: 'app-node-security-evidence',
   standalone: true,
-  imports: [CommonModule, RouterModule, RelativeUrlPipe, FactListComponent],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, FactListComponent, PageStateComponent, NodeSafeHeadComponent, NodeSafeOffComponent],
   templateUrl: './node-security-evidence.component.html',
-  styles: [
-    '.nav .nav-link { display:inline-flex; align-items:center; min-height:44px; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } td,dd { overflow-wrap:anywhere; }',
-  ],
+  styles: [NODE_SAFE_STYLES, `
+    .steps svg { background: var(--u-brand-subtle); border-radius: var(--u-radius-md); color: var(--u-brand); fill: none; height: 72px; padding: 12px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 72px; }
+    .pair { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); width: 100%; }
+    .pair b { overflow-wrap: anywhere; }
+    app-fact-list { display: block; text-align: left; }
+  `],
 })
 export class NodeSecurityEvidenceComponent implements OnInit, OnDestroy {
   @Input() view = 'overview';
@@ -29,15 +35,11 @@ export class NodeSecurityEvidenceComponent implements OnInit, OnDestroy {
   vm: any = { loading: true };
   exposures: any = null;
   private sub = new Subscription();
-  links = [
-    ['', 'Overview'],
-    ['fleet', 'Fleet'],
-    ['advisories', 'Advisories'],
-    ['releases', 'Releases'],
-    ['artifacts', 'Files'],
-    ['upgrade', 'Upgrade'],
-    ['configuration', 'Settings'],
-  ];
+  readonly seriousSays = seriousSays;
+  readonly exposureSays = exposureSays;
+  readonly supportSays = supportSays;
+  readonly ordersFrom = ordersFrom;
+  readonly webLink = webLink;
   constructor(
     @Inject(NodeSecurityApiService) public api: NodeSecurityApiService,
     @Inject(ActivatedRoute) private route: ActivatedRoute,
@@ -77,7 +79,7 @@ export class NodeSecurityEvidenceComponent implements OnInit, OnDestroy {
             return request.pipe(
               map((data) => ({ data, loading: false })),
               catchError((e) =>
-                of({ error: securityError(e), loading: false })
+                of({ error: securityError(e), off: sourceOff(e), loading: false })
               ),
               startWith({ loading: true })
             );
@@ -106,13 +108,6 @@ export class NodeSecurityEvidenceComponent implements OnInit, OnDestroy {
             this.cdr.markForCheck();
           })
       );
-  }
-  display(value: unknown): string {
-    return value === null || value === undefined
-      ? 'Unknown'
-      : typeof value === 'object'
-        ? JSON.stringify(value, null, 2)
-        : String(value);
   }
   ngOnDestroy(): void {
     this.sub.unsubscribe();
