@@ -15,6 +15,7 @@ Backup of the previous file on the host: `rpc_relay_v3.py.bak-20261219-errid`.
 `simulation_rpc_bridge.py` gives the Explorer package simulator (`/tools/package`,
 `POST /api/v1/mempool/simulate`) the two node calls the shared relay refuses:
 `decoderawtransaction` and `testmempoolaccept`. The relay and its allowlist stay as they are.
+The policy page (`/tools/policy-lab`) and the PayJoin checks use it for `testmempoolaccept` only.
 
 - **Scope:** its own loopback port and credential, those two calls only, one transaction or one
   package of at most 25 and 4,000,000 hex characters. No batches, no extra arguments, no
@@ -26,5 +27,6 @@ Backup of the previous file on the host: `rpc_relay_v3.py.bak-20261219-errid`.
   (`http://127.0.0.1:<port>`) and `UNIVERSE_SIMULATION_RPC_COOKIE_FILE` (the same
   `user:password`). Unset, the simulator keeps using the ordinary node client.
 - **Check:** post an unsigned transaction to `/api/v1/mempool/simulate`. A decoded txid with the
-  node's own rejection is success; 503 means the node was not asked.
+  node's own rejection is success; 503 means the node was not asked. Then post the same one to
+  `/api/v1/intelligence/policy/evaluations`, which also needs the relay.
 - **Undo:** remove the two variables and restart the backend, then stop the unit.
