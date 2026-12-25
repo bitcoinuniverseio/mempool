@@ -18,8 +18,9 @@ export interface NodeBootstrapCapability {
   node_software: string;
   exact_version: string;
   network: string;
-  supports_dumptxoutset: boolean;
-  supports_loadtxoutset: boolean;
+  /** null: the node was not allowed to say. Never treat that as a no, or as a yes. */
+  supports_dumptxoutset: boolean | null;
+  supports_loadtxoutset: boolean | null;
   supports_getchainstates: boolean;
   compiled_assumeutxo_heights: number[];
   current_phase: NodeBootstrapChainstatePhase;
@@ -277,7 +278,7 @@ export interface NodeBootstrapPlan {
       free_bytes: number;
       total_bytes: number | null;
     };
-    supports_loadtxoutset: boolean;
+    supports_loadtxoutset: boolean | null;
   };
   selected_snapshot: {
     snapshot_id: string;

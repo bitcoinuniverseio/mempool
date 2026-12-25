@@ -572,7 +572,8 @@ export class BootstrapService {
     if (params.job_type === 'generate_snapshot') {
       requireSupportedNode(observation, this.network);
       if (!observation.capability.supports_dumptxoutset) {
-        throw new BootstrapEvidenceError('node-capability-missing', 'The owned node does not expose dumptxoutset.', 409);
+        throw new BootstrapEvidenceError('node-capability-missing', observation.capability.supports_dumptxoutset === null
+        ? 'Whether the owned node offers dumptxoutset could not be checked.' : 'The owned node does not expose dumptxoutset.', 409);
       }
       if (observation.observation.current_phase !== 'fully_validated') {
         throw new BootstrapEvidenceError('chainstate-not-eligible', `A snapshot is only generated from a fully validated chainstate; the node is in ${observation.observation.current_phase}.`, 409);
