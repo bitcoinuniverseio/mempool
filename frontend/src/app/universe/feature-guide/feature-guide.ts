@@ -99,9 +99,13 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
   ['wildkin', { summary: 'Digital creatures recorded on Bitcoin.', steps: [s('sparkle', 'A creature'), s('users', 'Its family'), s('cube', 'Kept on-chain')], links: [{ label: 'Tokens and art', path: '/protocols' }, BLOCKS] }],
 ];
 
+/** Pages that open with their own picture of how it works. */
+const OWN_PICTURE = new Set(['node/bootstrap', 'network/light-client']);
+
 export function featureGuideFor(url: string): FeatureGuide | null {
   const path = (url || '').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')
     .replace(/^(testnet4?|signet|regtest|liquid(testnet)?|dogecoin|zcash)\/(?=.)/, '');
+  if (OWN_PICTURE.has(path)) { return null; }
   let best: FeatureGuide | null = null;
   let bestLength = -1;
   for (const [prefix, guide] of GUIDES) {

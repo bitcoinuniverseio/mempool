@@ -1339,8 +1339,8 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
       },
       {
         path: 'network/blocks/live',
-        loadComponent: () => import('@app/universe/block-propagation/block-propagation-live.component').then(m => m.BlockPropagationLiveComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'blocks',
       },
       {
         path: 'network/blocks/:blockHash',
@@ -1364,8 +1364,8 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
       },
       {
         path: 'network/stale-tips',
-        loadComponent: () => import('@app/universe/block-propagation/block-propagation-stale-tips.component').then(m => m.BlockPropagationStaleTipsComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'blocks/stale',
       },
       {
         path: 'network/fibre',

@@ -1,0 +1,30 @@
+ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
+.card { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 18px 16px; text-decoration: none; }
+a.card:hover { border-color: var(--u-brand); }
+.card b { font-size: 1.15rem; }
+h2 { font-size: 1.35rem; font-weight: 700; margin: 32px 0 12px; }
+p { margin: 0; }
+.none { font-size: 1.1rem; padding: 32px 0; text-align: center; }
+.big { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.big div { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 20px 12px; text-align: center; }
+.big strong { display: block; font-size: clamp(1.6rem, 7vw, 2.4rem); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.lane { align-items: center; display: grid; gap: 4px 10px; grid-template-columns: 1fr auto; }
+.lane i { background: var(--u-surface-inset); border-radius: 999px; grid-column: 1 / -1; height: 12px; overflow: hidden; }
+.lane i::before { background: var(--c, var(--u-brand)); border-radius: 999px; content: ''; display: block; height: 100%; min-width: 6px; width: var(--w); }
+.lane span:last-of-type { font-variant-numeric: tabular-nums; font-weight: 700; }
+.soft { --c: var(--u-text-muted); }
+.state { align-items: center; display: flex; gap: 10px; }
+.state::before { background: var(--u-state-pending); border-radius: 50%; content: ''; flex: none; height: 14px; width: 14px; }
+.state.good::before { background: var(--u-state-proven); }
+.state.bad::before { background: var(--u-state-unavailable); }
+.fork { align-items: center; display: grid; gap: 0 8px; grid-template-columns: 44px 48px 1fr; }
+.fork svg { fill: none; height: 112px; stroke: var(--u-border-strong); stroke-width: 3; width: 48px; }
+
+.cube { background: #f7931a; border-radius: 10px; height: 44px; width: 44px; }
+.sides { display: grid; gap: 12px; }
+.sides p { min-height: 50px; }
+.sides b { display: block; }
+.card dl { margin: 0; }
+.card dt { color: var(--u-text-secondary); font-weight: 400; }
+.card dd { overflow-wrap: anywhere; }
+@media (max-width: 575px) { .big { grid-template-columns: 1fr 1fr; } .big div:last-child:nth-child(odd) { grid-column: 1 / -1; } }

@@ -2816,27 +2816,27 @@
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-block-detail.component.ts",
-      "sha256": "c47a381c2e16a85617b85ec4e11dcd9989228090229efab1c2547e72643f5fd3",
+      "sha256": "a6e92cf737aa1d2cb80c49601e2ff1e3ad9496da0afd99d90050fc731e7f2e21",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3828
+      "bytes": 3166
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-compact-blocks.component.ts",
-      "sha256": "4312d7d010f21065958c1251826764ef8799e94a511ab06d870d8dce2576a4a8",
+      "sha256": "cf01bb3892805bacce0d4661d530cb13c61323e89f6dadf09b7aa2e4b048d610",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3609
+      "bytes": 2651
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-fibre.component.ts",
-      "sha256": "6bbdd9ada7280d669ea573316693266865f7f0674f36d460047a253597a53a59",
+      "sha256": "260f7445f77709e3232b3574f15adbc60627fdfbea69b477a3e3c5454c1d74b7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3262
+      "bytes": 2622
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-fork-races.component.ts",
-      "sha256": "0cf27c67ea92bca54402b28c5a3091ef6ebde61deb4fd0ee071a5a2bf1cb0b9b",
+      "sha256": "739f849b7a39915e9e6d10efe28783d7e1bd0848b59f88326f02394790913ff4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3298
+      "bytes": 2480
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-live.component.ts",
@@ -2846,15 +2846,15 @@
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-overview.component.ts",
-      "sha256": "a7e009d14eb7107cfffc2a3ac88de06d11bf0ca21f12c65038deb8f0e2f4ffff",
+      "sha256": "fb4bb0ee5b6376bcc0ed2f6c512b9c55bde6874090eeb374bd4ba686eb878b5b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3800
+      "bytes": 2853
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-race-detail.component.ts",
-      "sha256": "4e52647a6986273b1ca61c61a54719986a6f6b1afcad289c8a3eb173f4b010cb",
+      "sha256": "7e97dd17cb2a8d3037eb621c6632d09f375a03c588838a92b171f0bb0daaa8f7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3374
+      "bytes": 2835
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-stale-tips.component.ts",
@@ -18272,7 +18272,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-overview.component.ts",
-          "sha256": "a7e009d14eb7107cfffc2a3ac88de06d11bf0ca21f12c65038deb8f0e2f4ffff",
+          "sha256": "fb4bb0ee5b6376bcc0ed2f6c512b9c55bde6874090eeb374bd4ba686eb878b5b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18334,7 +18334,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-block-detail.component.ts",
-          "sha256": "c47a381c2e16a85617b85ec4e11dcd9989228090229efab1c2547e72643f5fd3",
+          "sha256": "a6e92cf737aa1d2cb80c49601e2ff1e3ad9496da0afd99d90050fc731e7f2e21",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18365,7 +18365,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-compact-blocks.component.ts",
-          "sha256": "4312d7d010f21065958c1251826764ef8799e94a511ab06d870d8dce2576a4a8",
+          "sha256": "cf01bb3892805bacce0d4661d530cb13c61323e89f6dadf09b7aa2e4b048d610",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18396,7 +18396,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-fork-races.component.ts",
-          "sha256": "0cf27c67ea92bca54402b28c5a3091ef6ebde61deb4fd0ee071a5a2bf1cb0b9b",
+          "sha256": "739f849b7a39915e9e6d10efe28783d7e1bd0848b59f88326f02394790913ff4",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18427,7 +18427,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-race-detail.component.ts",
-          "sha256": "4e52647a6986273b1ca61c61a54719986a6f6b1afcad289c8a3eb173f4b010cb",
+          "sha256": "7e97dd17cb2a8d3037eb621c6632d09f375a03c588838a92b171f0bb0daaa8f7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18481,7 +18481,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-fibre.component.ts",
-          "sha256": "6bbdd9ada7280d669ea573316693266865f7f0674f36d460047a253597a53a59",
+          "sha256": "260f7445f77709e3232b3574f15adbc60627fdfbea69b477a3e3c5454c1d74b7",
           "sha256Encoding": "utf8-lf"
         }
       },

@@ -15,6 +15,12 @@ describe('featureGuideFor', () => {
     expect(featureGuideFor('/mempool-block/0')).toBeNull();
   });
 
+  it('steps aside where the page draws it itself, not on the pages below', () => {
+    expect([featureGuideFor('/node/bootstrap'), featureGuideFor('/signet/network/light-client')]).toEqual([null, null]);
+    expect(featureGuideFor('/node/bootstrap/planner')?.steps).toHaveLength(3);
+    expect(featureGuideFor('/network/light-client/scan')?.steps).toHaveLength(3);
+  });
+
   it('always has three short steps and two links', () => {
     for (const url of ['/ark', '/rgb', '/lightning', '/network/global', '/tools/script', '/intelligence/reserves']) {
       const guide = featureGuideFor(url)!;
