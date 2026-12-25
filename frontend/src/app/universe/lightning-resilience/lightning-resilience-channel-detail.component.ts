@@ -4,11 +4,64 @@ import { RouterModule, ActivatedRoute } from '@angular/router';
 import { Subscription, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { LightningResilienceApiService } from './lightning-resilience.service';
+import { LightningHeadComponent, SlotGridComponent } from './lightning-health';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-@Component({selector:'app-lightning-resilience-channel-detail',standalone:true,imports:[CommonModule,RouterModule,RelativeUrlPipe],template:`<div class="container-xl py-4"><h1 class="h2">Channel</h1><nav class="nav nav-pills gap-2 mb-4" aria-label="Lightning health pages"><a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/lightning/resilience' | relativeUrl">Overview</a><a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/lightning/resilience/htlcs' | relativeUrl">Slots</a><a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/lightning/resilience/onion-messages' | relativeUrl">Messages</a><a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/lightning/resilience/simulate' | relativeUrl">Test</a><a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/lightning/resilience/mitigations' | relativeUrl">Fixes</a></nav><p *ngIf="loading" role="status">Loading…</p><p *ngIf="loadError" role="alert" class="alert alert-warning">{{ loadError }}</p><section *ngIf="channel"><p>{{ channel.scope }}</p><p>Observed: {{ channel.observed_at_utc }}</p><dl><dt>Channel</dt><dd>{{ channel.short_channel_id }}</dd><dt>Capacity</dt><dd>{{ channel.capacity_sats | number }} sats</dd><dt>Pending total</dt><dd>{{ channel.pending_htlc_value_sats | number }} sats</dd><dt>Incoming slots</dt><dd>{{ channel.incoming.slots_in_use }} / {{ channel.incoming.slot_capacity ?? 'Unknown' }}</dd><dt>Outgoing slots</dt><dd>{{ channel.outgoing.slots_in_use }} / {{ channel.outgoing.slot_capacity ?? 'Unknown' }}</dd></dl><p class="text-break">Local node: <a [routerLink]="['/lightning/resilience/node' | relativeUrl,channel.node1_pubkey]">{{ channel.node1_pubkey }}</a></p><p class="text-break">Remote node: <a [routerLink]="['/lightning/resilience/node' | relativeUrl,channel.node2_pubkey]">{{ channel.node2_pubkey }}</a></p></section></div>`})
-export class LightningResilienceChannelDetailComponent implements OnInit,OnDestroy {
- channel:any=null;loadError:string|null=null;loading=false;private subscription?:Subscription;
- constructor(@Inject(ActivatedRoute) private route:ActivatedRoute,@Inject(LightningResilienceApiService) private api:LightningResilienceApiService,@Inject(ChangeDetectorRef) private cdr:ChangeDetectorRef){}
- ngOnInit(){this.subscription=this.route.paramMap.pipe(switchMap(params=>{const id=params.get('shortId');return id?this.api.watch$(()=>this.api.getChannel$(id),null):of({value:null,error:'Channel not found.',loading:false});})).subscribe(s=>{this.channel=s.value;this.loadError=s.error;this.loading=s.loading;this.cdr.markForCheck();});}
- ngOnDestroy(){this.subscription?.unsubscribe();}
+
+@Component({
+  selector: 'app-lightning-resilience-channel-detail',
+  standalone: true,
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, LightningHeadComponent, SlotGridComponent],
+  template: `
+    <div class="container-xl py-4">
+      <app-lightning-head title="Channel"></app-lightning-head>
+      <app-page-state [loading]="loading" [error]="loadError" (retry)="load()"></app-page-state>
+      <article *ngIf="channel">
+        <div class="ends">
+          <a [routerLink]="['/lightning/resilience/node' | relativeUrl, channel.node1_pubkey]"><b>Our node</b><span>{{ short(channel.node1_pubkey) }}</span></a>
+          <strong>{{ channel.capacity_sats | number }} sats<small>{{ channel.short_channel_id }}</small></strong>
+          <a [routerLink]="['/lightning/resilience/node' | relativeUrl, channel.node2_pubkey]"><b>Other node</b><span>{{ short(channel.node2_pubkey) }}</span></a>
+        </div>
+        <div class="ways">
+          <section *ngFor="let way of ways">
+            <h2>{{ way.name }}</h2>
+            <app-slot-grid *ngIf="way.side?.slot_capacity" [used]="way.side.slots_in_use" [total]="way.side.slot_capacity"></app-slot-grid>
+            <p>{{ way.side?.slots_in_use | number }}<ng-container *ngIf="way.side?.slot_capacity"> of {{ way.side.slot_capacity | number }}</ng-container> slots taken</p>
+          </section>
+        </div>
+        <p class="held"><b>{{ channel.pending_htlc_value_sats | number }} sats</b> waiting<ng-container *ngIf="channel.observed_at_utc"> · {{ channel.observed_at_utc | date:'MMM d, HH:mm' }}</ng-container></p>
+      </article>
+    </div>
+  `,
+  styles: [`
+    .ends { align-items: stretch; display: grid; gap: 12px; margin-bottom: 16px; }
+    .ends a, .ends strong { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; justify-content: center; min-height: 72px; padding: 12px 16px; text-align: center; text-decoration: none; }
+    .ends a:hover { border-color: var(--u-brand); }
+    .ends a span { color: var(--u-brand); }
+    .ends strong { background: var(--u-brand-subtle); border-color: var(--u-brand); font-size: 1.35rem; }
+    .ends small { color: var(--u-text-secondary); font-size: 1rem; font-weight: 400; }
+    .ways { display: grid; gap: 16px; }
+    .ways section { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 20px; }
+    h2 { font-size: 1.2rem; font-weight: 700; }
+    p { font-size: 1.1rem; margin: 12px 0 0; text-align: center; }
+    @media (min-width: 768px) { .ends { grid-template-columns: 1fr 1.2fr 1fr; } .ways { grid-template-columns: 1fr 1fr; } }
+  `],
+})
+export class LightningResilienceChannelDetailComponent implements OnInit, OnDestroy {
+  channel: any = null;
+  loadError: string | null = null;
+  loading = false;
+  private subscription?: Subscription;
+  constructor(@Inject(ActivatedRoute) private route: ActivatedRoute, @Inject(LightningResilienceApiService) private api: LightningResilienceApiService, @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef) {}
+  ngOnInit(): void { this.load(); }
+  load(): void {
+    this.subscription?.unsubscribe();
+    this.subscription = this.route.paramMap.pipe(switchMap(params => {
+      const id = params.get('shortId');
+      return id ? this.api.watch$<any>(() => this.api.getChannel$(id), null) : of({ value: null, error: 'Channel not found.', loading: false });
+    })).subscribe(state => { this.channel = state.value; this.loadError = state.error; this.loading = state.loading; this.cdr.markForCheck(); });
+  }
+  get ways(): { name: string; side: any }[] { return [{ name: 'Coming in', side: this.channel?.incoming }, { name: 'Going out', side: this.channel?.outgoing }]; }
+  short(key: string): string { return key ? key.slice(0, 8) + '…' + key.slice(-6) : ''; }
+  ngOnDestroy(): void { this.subscription?.unsubscribe(); }
 }

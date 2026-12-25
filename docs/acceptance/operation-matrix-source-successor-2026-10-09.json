@@ -2906,9 +2906,9 @@
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-planner.component.ts",
-      "sha256": "966c6272f800993391ba46bd5db84e58221ce1319a0e9498b83c2f497756d350",
+      "sha256": "38f8ca4a87989848b9e1ecac9f4c648f30fac2e612393fad7b6b2658375a02d9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 15727
+      "bytes": 15786
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-snapshot-detail.component.ts",
@@ -3398,45 +3398,45 @@
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-channel-detail.component.ts",
-      "sha256": "39548d870a61ad3b167d6e8bcd3a30d7752454c2883dce76be58990f3a9e8a11",
+      "sha256": "7e57f51f414d7f49d7afb6b46a6714ac23ba7a9c1c0285e6fbd91eba13590d44",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3314
+      "bytes": 4605
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-htlcs.component.ts",
-      "sha256": "fef6ce64adc9b451d7877e9e61e38f85efc5d11feafa10773b336d2df21f9d68",
+      "sha256": "40b3d198441ec267cbfb86668d8934cad511b27faa4a468add693bf626520343",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2678
+      "bytes": 1762
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-mitigations.component.ts",
-      "sha256": "787a6fc99e10c80952201155b58851347a31af647219e3a80d9ffa4ed09c28ac",
+      "sha256": "5594b08e59046c0824d770c814c4afda5f987cd025f34c21dd8c075f81566084",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2367
+      "bytes": 3692
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-node-detail.component.ts",
-      "sha256": "2817636375738d9206a464ec70ac4cfb548fd039fcf23700ffa9bfda276f5b86",
+      "sha256": "77a58cc81132eea9f91cf19ccd440ceba8edc7e61e9ccabf0cf1c2418a2c896e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3061
+      "bytes": 4415
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-onion.component.ts",
-      "sha256": "3e0f7f5bdf66ec812dd40e8559d0e605aa7e4d774dd5ecf466a9384cbcf1fd3a",
+      "sha256": "b31cc26b45e8a090b6dc6ec6e2f4e0e817f2641357770d99577f5a6ef3af6ae2",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2482
+      "bytes": 2924
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-overview.component.ts",
-      "sha256": "4265d76eb63d3baad4b15bddd990a799885b6e1246616689fa209bd265fddfd6",
+      "sha256": "70dab4f2ae0fb9b5c0ab73f7090ecfac3949cada966f938c76c17ab1742f57f2",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3155
+      "bytes": 2846
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-simulate.component.ts",
-      "sha256": "61c8d6d3c95e9b6e99c3d31b8496cf4e10d57b04b8ca2b79895c25fbb08b9e53",
+      "sha256": "a08773a8d9bc9b67dd8b984a22da07e0407f36b1fec9ce92b6ab31f15e372d5f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5350
+      "bytes": 10543
     },
     {
       "path": "frontend/src/app/universe/liquid-observatory/liquid-observatory.component.ts",
@@ -14006,7 +14006,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-planner.component.ts",
-          "sha256": "966c6272f800993391ba46bd5db84e58221ce1319a0e9498b83c2f497756d350",
+          "sha256": "38f8ca4a87989848b9e1ecac9f4c648f30fac2e612393fad7b6b2658375a02d9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17998,7 +17998,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-overview.component.ts",
-          "sha256": "4265d76eb63d3baad4b15bddd990a799885b6e1246616689fa209bd265fddfd6",
+          "sha256": "70dab4f2ae0fb9b5c0ab73f7090ecfac3949cada966f938c76c17ab1742f57f2",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18033,7 +18033,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-htlcs.component.ts",
-          "sha256": "fef6ce64adc9b451d7877e9e61e38f85efc5d11feafa10773b336d2df21f9d68",
+          "sha256": "40b3d198441ec267cbfb86668d8934cad511b27faa4a468add693bf626520343",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18060,7 +18060,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-onion.component.ts",
-          "sha256": "3e0f7f5bdf66ec812dd40e8559d0e605aa7e4d774dd5ecf466a9384cbcf1fd3a",
+          "sha256": "b31cc26b45e8a090b6dc6ec6e2f4e0e817f2641357770d99577f5a6ef3af6ae2",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18099,7 +18099,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-channel-detail.component.ts",
-          "sha256": "39548d870a61ad3b167d6e8bcd3a30d7752454c2883dce76be58990f3a9e8a11",
+          "sha256": "7e57f51f414d7f49d7afb6b46a6714ac23ba7a9c1c0285e6fbd91eba13590d44",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18130,7 +18130,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-node-detail.component.ts",
-          "sha256": "2817636375738d9206a464ec70ac4cfb548fd039fcf23700ffa9bfda276f5b86",
+          "sha256": "77a58cc81132eea9f91cf19ccd440ceba8edc7e61e9ccabf0cf1c2418a2c896e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18182,7 +18182,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-simulate.component.ts",
-          "sha256": "61c8d6d3c95e9b6e99c3d31b8496cf4e10d57b04b8ca2b79895c25fbb08b9e53",
+          "sha256": "a08773a8d9bc9b67dd8b984a22da07e0407f36b1fec9ce92b6ab31f15e372d5f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18209,7 +18209,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-mitigations.component.ts",
-          "sha256": "787a6fc99e10c80952201155b58851347a31af647219e3a80d9ffa4ed09c28ac",
+          "sha256": "5594b08e59046c0824d770c814c4afda5f987cd025f34c21dd8c075f81566084",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -61829,7 +61829,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-planner.component.ts",
-          "sha256": "966c6272f800993391ba46bd5db84e58221ce1319a0e9498b83c2f497756d350",
+          "sha256": "38f8ca4a87989848b9e1ecac9f4c648f30fac2e612393fad7b6b2658375a02d9",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -69039,7 +69039,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/lightning-resilience/lightning-resilience-simulate.component.ts",
-          "sha256": "61c8d6d3c95e9b6e99c3d31b8496cf4e10d57b04b8ca2b79895c25fbb08b9e53",
+          "sha256": "a08773a8d9bc9b67dd8b984a22da07e0407f36b1fec9ce92b6ab31f15e372d5f",
           "sha256Encoding": "utf8-lf"
         }
       ],

@@ -103,7 +103,7 @@ const GIB = 1073741824;
                       <dt class="col-6 text-muted">Tip height</dt><dd class="col-6 font-monospace">{{ plan.measured.tip_height | number }}</dd>
                       <dt class="col-6 text-muted">Headers</dt><dd class="col-6 font-monospace">{{ plan.measured.headers | number }}</dd>
                       <dt class="col-6 text-muted">Blocks on disk</dt><dd class="col-6 font-monospace">{{ gb(plan.measured.blocks_on_disk_bytes) }} GB</dd>
-                      <dt class="col-6 text-muted">loadtxoutset</dt><dd class="col-6 font-monospace">{{ plan.measured.supports_loadtxoutset ? 'Supported' : 'Not available' }}</dd>
+                      <dt class="col-6 text-muted">loadtxoutset</dt><dd class="col-6 font-monospace">{{ plan.measured.supports_loadtxoutset === null ? 'Unknown' : plan.measured.supports_loadtxoutset ? 'Supported' : 'Not available' }}</dd>
                     </dl>
                   </div>
                 </div>
