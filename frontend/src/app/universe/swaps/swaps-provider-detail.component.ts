@@ -1,57 +1,45 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedModule } from '@app/shared/shared.module';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { combineLatest, of, Subscription } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { SwapsApiService, SwapProvider } from './swaps.service';
+import { SwapHeadComponent } from './swap-look';
+import { providerFacts } from './swap-status';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-swaps-provider-detail',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, SharedModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, SwapHeadComponent, PageStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: ['.text-muted { color: var(--u-text-muted) !important; }'],
+  styles: [`
+    section { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin: 0 auto; max-width: 720px; padding: 24px 16px; text-align: center; }
+    h2 { font-size: 1.4rem; font-weight: 700; margin: 0; }
+    dl { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+    dl div { flex: 1 1 140px; background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 16px 8px; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { font-size: 1.2rem; font-weight: 700; margin: 0; }
+    summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; margin-top: 12px; min-height: 44px; }
+    details p { margin: 0; overflow-wrap: anywhere; }
+    .btn { align-items: center; display: inline-flex; margin-top: 16px; min-height: 48px; padding-inline: 24px; }
+  `],
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <a [routerLink]="'/swaps/providers' | relativeUrl" class="btn btn-sm btn-outline-secondary">← Providers</a>
-        </div>
-        <h1>{{ provider?.name || 'Swap provider' }}</h1>
-        <p class="text-muted font-monospace" *ngIf="provider">{{ provider.identity_key }}</p>
-      </header>
-
-      <p *ngIf="loading" role="status">Loading…</p>
-      <p *ngIf="error" class="text-muted" role="status">Not available right now.</p><div *ngIf="provider" class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Details</h5>
-        <div class="row g-3">
-          <div class="col-md-4">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Refund wait</div>
-              <div class="fs-5 fw-bold">{{ provider.timeout_policy_blocks }} blocks</div>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Cooperative claims</div>
-              <div class="fs-5 fw-bold">{{ provider.cooperative_claim_support ? 'Yes' : 'No' }}</div>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="p-3 border rounded bg-body">
-              <div class="text-muted small">Signature</div>
-              <div class="fs-5 fw-bold text-muted">Not checked</div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-swap-head [heading]="provider?.name || 'Swap service'"></app-swap-head>
+      <app-page-state [loading]="loading"></app-page-state>
+      <section *ngIf="error" role="status"><h2>{{ error }}</h2><a class="btn btn-primary" [routerLink]="'/swaps/providers' | relativeUrl">See all services</a></section>
+      <section *ngIf="provider as p">
+        <dl><div *ngFor="let fact of facts(p)"><dt>{{ fact[0] }}</dt><dd>{{ fact[1] }}</dd></div></dl>
+        <details *ngIf="p.identity_key"><summary>Its key, not checked by us</summary><p>{{ p.identity_key }}</p></details>
+      </section>
     </div>
   `,
 })
 export class SwapsProviderDetailComponent implements OnInit, OnDestroy {
   public provider?: SwapProvider; public error = '';
+  readonly facts = providerFacts;
   public loading = true;
   private sub?: Subscription;
 

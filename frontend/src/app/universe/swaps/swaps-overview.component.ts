@@ -1,129 +1,63 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedModule } from '@app/shared/shared.module';
 import { RouterModule } from '@angular/router';
 import { Subscription, catchError, of, switchMap } from 'rxjs';
 import { SwapsApiService, SwapsOverview } from './swaps.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { BITCOIN, LIGHTNING, LIQUID, SwapHeadComponent } from './swap-look';
+
+/** Every kind of swap, in the words people use for it. */
+const WAYS = [
+  { path: '/swaps/submarine', name: 'Pay a Lightning bill', from: BITCOIN, to: LIGHTNING },
+  { path: '/swaps/reverse', name: 'Turn Lightning into bitcoin', from: LIGHTNING, to: BITCOIN },
+  { path: '/swaps/chain', name: 'Move to Liquid', from: BITCOIN, to: LIQUID },
+];
 
 @Component({
   selector: 'app-swaps-overview',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, SharedModule],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, SwapHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: ['.text-muted { color: var(--u-text-muted) !important; }'],
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Swaps</h1>
-          <span class="badge bg-secondary" *ngIf="overview && overview.active_providers_count != null">
-            {{ overview.active_providers_count }} providers
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Swap between Bitcoin, Lightning and Liquid.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link active" [routerLink]="'/swaps' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/swaps/submarine' | relativeUrl">Submarine</a>
-          <a class="nav-link" [routerLink]="'/swaps/reverse' | relativeUrl">Reverse</a>
-          <a class="nav-link" [routerLink]="'/swaps/chain' | relativeUrl">Chain</a>
-          <a class="nav-link" [routerLink]="'/swaps/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/swaps/inspect' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/swaps/recover' | relativeUrl">Recover</a>
-          <a class="nav-link" [routerLink]="'/swaps/simulate' | relativeUrl">Refund time</a>
-        </nav>
-      </header>
-
-      <app-page-state [loading]="loading" [error]="error"></app-page-state>
-
-      <div *ngIf="!loading && overview" class="row g-4">
-        <div class="col-12 col-md-3" *ngIf="overview.total_swaps_observed != null">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Swaps</div>
-            <div class="fs-4 fw-bold mt-1">{{ overview.total_swaps_observed }}</div>
-            
-          </div>
-        </div>
-        <div class="col-12 col-md-3" *ngIf="overview.active_providers_count != null">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Providers</div>
-            <div class="fs-4 fw-bold mt-1">{{ overview.active_providers_count }}</div>
-            
-          </div>
-        </div>
-        <div class="col-12 col-md-3" *ngIf="overview.total_volume_sats != null">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Volume</div>
-            <div class="fs-4 fw-bold mt-1">{{ (overview.total_volume_sats / 100000000).toFixed(2) + ' BTC' }}</div>
-            
-          </div>
-        </div>
-        <div class="col-12 col-md-3">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Swap types</div>
-            <div class="fs-4 fw-bold mt-1">{{ overview.protocols.length }}</div>
-            
-          </div>
-        </div>
-
-        <div class="col-12" *ngIf="overview.recent_observations?.length">
-          <div class="card bg-body-tertiary border p-3">
-            <h2 class="h5">Past lockup checks</h2>
-            <p class="small text-muted">Snapshots, not current status.</p>
-            <div class="table-responsive" tabindex="0" role="region" aria-label="Past lockup checks, scroll horizontally" i18n-aria-label><table class="table table-hover small">
-              <thead><tr><th>Output</th><th>Value (sats)</th><th>Stage</th><th>Block</th><th>Checked</th></tr></thead>
-              <tbody><tr *ngFor="let observation of overview.recent_observations">
-                <td class="text-break font-monospace">{{ observation.txid }}:{{ observation.vout }}</td>
-                <td>{{ observation.value_sats | number }}</td><td>{{ observation.stage }}</td>
-                <td class="text-break font-monospace">{{ observation.block_height }} / {{ observation.block_hash }}</td><td>{{ observation.observed_at }}</td>
-              </tr></tbody>
-            </table></div>
-          </div>
-        </div>
-        <div class="col-12">
-          <div class="card bg-body-tertiary border p-3">
-            <h5 class="card-title mb-3">Recent swaps</h5>
-            <div class="table-responsive" tabindex="0" role="region" aria-label="Recent swaps, scroll horizontally" i18n-aria-label>
-              <table class="table table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th>Swap ID</th>
-                    <th>Type</th>
-                    <th>Network</th>
-                    <th>Provider</th>
-                    <th>Amount (sats)</th>
-                    <th>Refund after</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody><tr *ngIf="overview.recent_swaps.length === 0"><td colspan="7" class="text-muted">No swaps to show yet.</td></tr>
-                  <tr *ngFor="let s of overview.recent_swaps">
-                    <td class="text-truncate font-monospace" style="max-width: 180px;">{{ s.swap_id }}</td>
-                    <td><span class="badge bg-dark">{{ s.swap_type | uppercase }}</span></td>
-                    <td>{{ s.network }} <span *ngIf="s.secondary_network">→ {{ s.secondary_network }}</span></td>
-                    <td>{{ s.provider_id }}</td>
-                    <td>{{ s.expected_amount_sats | number }}</td>
-                    <td class="font-monospace">{{ s.timeout_height }}</td>
-                    <td>
-                      <span class="badge" [ngClass]="s.status === 'claimed' ? 'bg-success' : 'bg-warning text-dark'">
-                        {{ s.status }}
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+    <div class="container-xl py-4">
+      <app-swap-head heading="What do you want to do?"></app-swap-head>
+      <div class="ways">
+        <a *ngFor="let way of ways" [routerLink]="way.path | relativeUrl">
+          <span class="pair" aria-hidden="true"><img [src]="way.from.logo" alt="" width="60" height="60"><svg viewBox="0 0 32 24"><path d="M2 12h27M20 4l9 8-9 8" /></svg><img [src]="way.to.logo" alt="" width="60" height="60"></span>
+          <b>{{ way.name }}</b><span>{{ way.from.name }} to {{ way.to.name }}</span>
+        </a>
+        <a [routerLink]="'/swaps/recover' | relativeUrl">
+          <span class="pair" aria-hidden="true"><svg class="again" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5" /></svg></span>
+          <b>Get my money back</b><span>My swap is stuck</span>
+        </a>
       </div>
+      <ng-container *ngIf="overview?.recent_swaps?.length">
+        <h2>Latest swaps</h2>
+        <ul><li *ngFor="let swap of overview.recent_swaps"><b *ngIf="swap.expected_amount_sats">{{ swap.expected_amount_sats | number }} sats</b><span>{{ words[swap.swap_type] || 'Swap' }}</span><span *ngIf="swap.status">{{ states[swap.status] || 'Not known yet' }}</span></li></ul>
+      </ng-container>
     </div>
   `,
+  styles: [`
+    .ways { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+    a { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 4px; padding: 28px 16px; text-align: center; text-decoration: none; }
+    a:hover { border-color: var(--u-brand); }
+    a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    a b { font-size: 1.2rem; }
+    .pair { align-items: center; display: flex; gap: 12px; height: 60px; justify-content: center; margin-bottom: 12px; }
+    .pair img { background: #fff; border-radius: 50%; object-fit: contain; }
+    svg { color: var(--u-brand); fill: none; height: 26px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 34px; }
+    .again { height: 60px; stroke-width: 1.8; width: 60px; }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 32px 0 12px; }
+    ul { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+    li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 14px 16px; }
+    li span:last-child { margin-left: auto; }
+    @media (max-width: 575px) { a { align-items: start; display: grid; gap: 0 16px; grid-template-columns: 124px 1fr; padding: 16px; text-align: left; } .pair { gap: 6px; grid-row: 1 / 3; height: 48px; margin: 0; } .pair img { height: 48px; width: 48px; } .pair svg { width: 20px; } .pair .again { height: 48px; width: 48px; } a b { align-self: end; } }
+  `],
 })
 export class SwapsOverviewComponent implements OnInit, OnDestroy {
+  readonly ways = WAYS;
+  readonly words: Record<string, string> = { submarine: 'Bitcoin to Lightning', reverse: 'Lightning to bitcoin', chain: 'Bitcoin to Liquid' };
+  readonly states: Record<string, string> = { claimed: 'Done', completed: 'Done', refunded: 'Refunded', expired: 'Ran out of time', pending: 'On its way' };
   public overview: SwapsOverview | null = null;
   public loading = true;
   public error = '';

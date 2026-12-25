@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { SwapHeadComponent } from './swap-look';
 import { simulateSwapRollback } from './swaps-simulation';
 
 /** A new Bitcoin block takes ten minutes on average. */
@@ -22,11 +23,11 @@ export function waitFor(blocks: number): string {
 @Component({
   selector: 'app-swaps-simulate',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule, SwapHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl refund">
-      <div class="top"><h1>When can I get my refund?</h1><a [routerLink]="'/swaps' | relativeUrl">All swap tools</a></div>
+      <app-swap-head heading="When can I get my refund?"></app-swap-head>
 
       <section class="card">
         <label for="sim-timeout">Refund block</label>
@@ -76,9 +77,6 @@ export function waitFor(blocks: number): string {
   `,
   styles: [`
     .refund { max-width: 760px; padding-bottom: 4rem; padding-top: 2rem; }
-    .top { align-items: center; display: flex; flex-wrap: wrap; gap: 0 1.5rem; justify-content: space-between; margin-bottom: 1rem; }
-    .top a { align-items: center; color: inherit; display: inline-flex; min-height: 44px; text-decoration: underline; }
-    h1 { font-weight: 700; margin: 0; }
     h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
     p { margin: 0; }
     .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }

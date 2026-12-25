@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { refundStatus, swapSteps, waitFor } from './swap-status';
+import { refundStatus, swapSteps, waitFor, providerFacts } from './swap-status';
 
 const plan = (stage: string, more = {}) => ({ stage, timeout_height: 981500, blocks_until_refund: 6, ...more }) as any;
 
@@ -25,5 +25,12 @@ describe('swap answers in plain words', () => {
     expect(swapSteps({ lockup: { ...base, amount_matches: true } })[0]).toMatchObject({ mark: 'wait' });
     expect(swapSteps({ lockup: { ...base, amount_matches: false, current_confirmations: 3 } })[0]).toMatchObject({ mark: 'bad', title: 'The amount is wrong' });
     expect(swapSteps({ lockup: { ...base, script_matches: false, amount_matches: true } })[0]).toMatchObject({ mark: 'bad', title: 'Something does not match' });
+  });
+});
+
+describe('what a swap service reported', () => {
+  it('leaves out what is missing instead of showing an empty unit', () => {
+    expect(providerFacts({})).toEqual([]);
+    expect(providerFacts({ fee_percentage: 0, minimum_amount_sats: 25000, maximum_amount_sats: null, timeout_policy_blocks: 1008 })).toEqual([['Fee', '0%'], ['Smallest', '25,000 sats'], ['Refund after', 'About 7 days']]);
   });
 });

@@ -1,4 +1,4 @@
-import { SwapRecoveryPlan } from './swaps.service';
+import { SwapProvider, SwapRecoveryPlan } from './swaps.service';
 
 export interface SwapStatus { mark: 'good' | 'wait' | 'bad' | 'unsure'; title: string; text: string }
 
@@ -53,4 +53,19 @@ function endStatus(end: any, proven: string, word: string, lockup: any): SwapSta
   if (end.stage === 'not-observable') { return { mark: 'unsure', title: 'Not in these details', text: 'No transaction was given for this.' }; }
   if (end.stage === 'premature-refund') { return { mark: 'wait', title: 'Too early', text: 'The waiting time is not over.' }; }
   return COMMON[end.stage] ?? UNSURE;
+}
+
+/** What a service reported, leaving out whatever it did not. */
+export function providerFacts(p: Partial<SwapProvider>): [string, string][] {
+  const known = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  const sats = (value: number) => value.toLocaleString('en-US') + ' sats', facts: [string, string][] = [];
+  if (known(p.fee_percentage)) { facts.push(['Fee', p.fee_percentage + '%']); }
+  if (known(p.miner_fee_estimate_sats)) { facts.push(['Network fee', sats(p.miner_fee_estimate_sats)]); }
+  if (known(p.minimum_amount_sats)) { facts.push(['Smallest', sats(p.minimum_amount_sats)]); }
+  if (known(p.maximum_amount_sats)) { facts.push(['Largest', sats(p.maximum_amount_sats)]); }
+  if (known(p.timeout_policy_blocks) && p.timeout_policy_blocks > 0) {
+    const hours = p.timeout_policy_blocks / 6;
+    facts.push(['Refund after', hours < 1.5 ? `About ${p.timeout_policy_blocks * 10} minutes` : hours < 36 ? `About ${Math.round(hours)} hours` : `About ${Math.round(hours / 24)} days`]);
+  }
+  return facts;
 }

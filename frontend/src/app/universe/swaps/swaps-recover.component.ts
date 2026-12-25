@@ -6,14 +6,21 @@ import { Subscription } from 'rxjs';
 import { SwapsApiService, SwapRecoveryPlan } from './swaps.service';
 import { publicSwapPackage, checkRecoveryArtifact } from './swaps-package';
 import { refundStatus, SwapStatus } from './swap-status';
+import { BOLTZ_RESCUE, SwapHeadComponent, SwapServicesComponent } from './swap-look';
 import { SwapMarkComponent } from './swap-mark.component';
 import { failureText } from '@app/universe/page-state/failure-text';
 
 @Component({
-  selector: 'app-swaps-recover', standalone: true, imports: [CommonModule, RouterModule, FormsModule, SwapMarkComponent],
+  selector: 'app-swaps-recover', standalone: true, imports: [CommonModule, RouterModule, FormsModule, SwapHeadComponent, SwapServicesComponent, SwapMarkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
-    .text-muted { color: var(--u-text-muted) !important; }
+    .box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: grid; gap: 12px; margin: 0 auto 16px; max-width: 720px; padding: 20px 16px; }
+    label { font-weight: 700; margin: 0 0 -6px; }
+    .form-control { min-height: 48px; }
+    form .btn { min-height: 52px; }
+    .wrong { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); margin: 0 auto 16px; max-width: 720px; padding: 12px 16px; }
+    .first { margin: 0 auto; max-width: 720px; }
+    .or { font-size: 1.35rem; font-weight: 700; margin: 28px auto 12px; max-width: 720px; }
     .answer { display: grid; gap: 1rem; }
     .say, .pay { align-items: center; display: flex; gap: 1rem; }
     .say h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
@@ -27,40 +34,31 @@ import { failureText } from '@app/universe/page-state/failure-text';
     summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: .6rem 0; }
   `],
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <h1>Get a refund</h1>
-        <p class="text-muted">Build a refund if a swap fails.</p>
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle" aria-label="Swap tools">
-          <a class="nav-link" [routerLink]="api.path('/swaps')">Overview</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/submarine')">Submarine</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/reverse')">Reverse</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/chain')">Chain</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/providers')">Providers</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/inspect')">Check</a>
-          <a class="nav-link active" [routerLink]="api.path('/swaps/recover')">Recover</a>
-          <a class="nav-link" [routerLink]="api.path('/swaps/simulate')">Refund time</a>
-        </nav>
-      </header>
-      <form class="card p-4 bg-body-tertiary border" (ngSubmit)="generate()">
-        <p class="text-muted small">For Boltz swaps. Never paste seeds, keys, invoices or preimages.</p>
-        <label for="swap-network">Network</label>
-        <select id="swap-network" class="form-control mb-3" name="network" [ngModel]="api.network" (ngModelChange)="changeNetwork($event)">
-          <option value="mainnet">Mainnet</option><option value="signet">Signet</option><option value="testnet">Testnet</option><option value="testnet4">Testnet4</option><option value="regtest">Regtest</option>
-        </select>
-        <label for="swap-package">Swap details</label>
-        <textarea id="swap-package" class="form-control font-monospace mb-2" rows="9" name="package" [(ngModel)]="raw" (ngModelChange)="reset()" maxlength="16384" required spellcheck="false" autocomplete="off" aria-describedby="swap-fields"></textarea>
-        <p id="swap-fields" class="small text-muted">From your swap service.</p>
-        <label for="swap-file">Or upload the file</label>
-        <input id="swap-file" class="form-control mb-3" type="file" accept="application/json,.json" (change)="importFile($event)">
-        <label for="swap-destination">Send refund to</label>
-        <input id="swap-destination" class="form-control mb-3" name="destination" [(ngModel)]="destination" (ngModelChange)="reset()" required autocomplete="off">
-        <label for="swap-fee">Network fee (sats)</label>
-        <input id="swap-fee" class="form-control mb-3" type="number" name="fee" [(ngModel)]="fee" (ngModelChange)="reset()" min="1" step="1" required>
-        <button class="btn btn-primary align-self-start" type="submit" [disabled]="loading || !raw || !destination || !fee">{{ loading ? 'Loading…' : 'Build refund' }}</button>
+    <div class="container-xl py-4">
+      <app-swap-head heading="Get your money back"></app-swap-head>
+      <app-swap-services class="first" [services]="[boltz]"></app-swap-services>
+      <h2 class="or">Or make it here</h2>
+      <form class="card box" (ngSubmit)="generate()">
+        <label for="swap-file">Public swap details</label>
+        <input id="swap-file" class="form-control" type="file" accept="application/json,.json" (change)="importFile($event)">
+        <details [open]="pasteOpen" (toggle)="pasteOpen = $any($event.target).open"><summary>Or paste it</summary>
+          <label class="visually-hidden" for="swap-package">Swap details</label>
+          <textarea id="swap-package" class="form-control font-monospace" rows="5" name="package" [(ngModel)]="raw" (ngModelChange)="reset()" maxlength="16384" spellcheck="false" autocomplete="off" placeholder="Never paste a seed, key or secret"></textarea>
+        </details>
+        <label for="swap-destination">Send it to</label>
+        <input id="swap-destination" class="form-control" name="destination" placeholder="Your bitcoin address" [(ngModel)]="destination" (ngModelChange)="reset()" required autocomplete="off" spellcheck="false">
+        <label for="swap-fee">Network fee in sats</label>
+        <input id="swap-fee" class="form-control" type="number" inputmode="numeric" name="fee" [(ngModel)]="fee" (ngModelChange)="reset()" min="1" step="1" required>
+        <button class="btn btn-primary" type="submit" [disabled]="loading || !raw || !destination || !fee">{{ loading ? 'Checking…' : 'Make my refund' }}</button>
+        <details *ngIf="api.network !== 'mainnet'" open><summary>Test network</summary>
+          <label class="visually-hidden" for="swap-network">Network</label>
+          <select id="swap-network" class="form-control" name="network" [ngModel]="api.network" (ngModelChange)="changeNetwork($event)">
+            <option value="mainnet">Mainnet</option><option value="signet">Signet</option><option value="testnet">Testnet</option><option value="testnet4">Testnet4</option><option value="regtest">Regtest</option>
+          </select>
+        </details>
       </form>
-      <div *ngIf="error" class="alert alert-danger mt-3" role="alert">{{ error }}</div>
-      <section *ngIf="plan && status as say" class="card p-4 mt-3 answer" aria-live="polite">
+      <div *ngIf="error" class="wrong" role="alert">{{ error }}</div>
+      <section *ngIf="plan && status as say" class="card box answer" aria-live="polite">
         <div class="say"><app-swap-mark [mark]="say.mark" /><div><h2>{{ say.title }}</h2><p>{{ say.text }}</p></div></div>
         <ng-container *ngIf="plan.unsigned_recovery_psbt && decoded">
           <div class="pay"><img src="/resources/universe/chains/bitcoin.svg" alt="Bitcoin" width="48" height="48"><div><strong>{{ plan.recoverable_value_sats | number }} sats</strong><span>to {{ destination.trim() }}</span><span>Network fee {{ plan.estimated_miner_fee_sats | number }} sats</span></div></div>
@@ -77,6 +75,8 @@ import { failureText } from '@app/universe/page-state/failure-text';
   `,
 })
 export class SwapsRecoverComponent implements OnInit, OnDestroy {
+  readonly boltz = BOLTZ_RESCUE;
+  pasteOpen = false;
   raw = ''; destination = ''; fee: number | null = null; loading = false; error = ''; decoded = false; copyStatus = '';
   plan: SwapRecoveryPlan | null = null;
   private request?: Subscription;
@@ -95,7 +95,7 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
     const revision = this.revision;
     try {
       const raw = await file.text();
-      if (revision === this.revision) this.raw = raw;
+      if (revision === this.revision) { this.raw = raw; this.pasteOpen = true; }
     } catch {
       if (revision === this.revision) this.error = 'Could not read the file. Paste the details instead.';
     }
