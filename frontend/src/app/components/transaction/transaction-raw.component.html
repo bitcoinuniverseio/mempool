@@ -57,7 +57,7 @@
             Redirecting to transaction page...
           </ng-container>
         </span>
-        <button *ngIf="!successBroadcast" [disabled]="isLoadingBroadcast || missingSignatures" i18n-ngbTooltip="transaction.missing-signature"
+        <button *ngIf="!successBroadcast" [disabled]="isLoadingBroadcast || missingSignatures || broadcastOutcome?.kind === 'unknown'" i18n-ngbTooltip="transaction.missing-signature"
         ngbTooltip="Transaction cannot be broadcasted because it's missing signature(s)" placement="bottom"
         [disableTooltip]="!missingSignatures" type="button" class="btn btn-sm btn-primary btn-broadcast"
         i18n="transaction.broadcast|Broadcast" (click)="postTx()">Broadcast</button>

@@ -2576,9 +2576,9 @@
     },
     {
       "path": "frontend/src/app/components/push-transaction/push-transaction.component.ts",
-      "sha256": "40c57bc1f751f3af3665371a2191b36207ab09e010fc53e3f9fe4198e6640306",
+      "sha256": "7f9335ea031149612ebbfc2d70a410017d6a5a366e233c0af562ebc48e45cae7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10287
+      "bytes": 11736
     },
     {
       "path": "frontend/src/app/components/rbf-list/rbf-list.component.ts",
@@ -2642,9 +2642,9 @@
     },
     {
       "path": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-      "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+      "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 16647
+      "bytes": 17244
     },
     {
       "path": "frontend/src/app/components/transaction/transaction.component.ts",
@@ -5233,7 +5233,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/push-transaction/push-transaction.component.ts",
-          "sha256": "40c57bc1f751f3af3665371a2191b36207ab09e010fc53e3f9fe4198e6640306",
+          "sha256": "7f9335ea031149612ebbfc2d70a410017d6a5a366e233c0af562ebc48e45cae7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -23466,7 +23466,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-          "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+          "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -49842,7 +49842,7 @@
         },
         {
           "artifact": "frontend/src/app/components/push-transaction/push-transaction.component.ts",
-          "sha256": "40c57bc1f751f3af3665371a2191b36207ab09e010fc53e3f9fe4198e6640306",
+          "sha256": "7f9335ea031149612ebbfc2d70a410017d6a5a366e233c0af562ebc48e45cae7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -50024,7 +50024,7 @@
         },
         {
           "artifact": "frontend/src/app/components/push-transaction/push-transaction.component.ts",
-          "sha256": "40c57bc1f751f3af3665371a2191b36207ab09e010fc53e3f9fe4198e6640306",
+          "sha256": "7f9335ea031149612ebbfc2d70a410017d6a5a366e233c0af562ebc48e45cae7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -80599,7 +80599,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-          "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+          "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -80783,7 +80783,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-          "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+          "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -80967,7 +80967,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-          "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+          "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -81151,7 +81151,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-          "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+          "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -81335,7 +81335,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-          "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+          "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -81519,7 +81519,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-          "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+          "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -81703,7 +81703,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-          "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+          "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -81887,7 +81887,7 @@
         },
         {
           "artifact": "frontend/src/app/components/transaction/transaction-raw.component.ts",
-          "sha256": "63dffb479f5e7440be280f5dc1b705a646b6cc630d2b306f71ff9de76791533a",
+          "sha256": "207edc824f230638d34e187a3803de0cbb113ad0b2269f57d2df634e17666f9b",
           "sha256Encoding": "utf8-lf"
         }
       ],
