@@ -62,7 +62,14 @@ describe('what someone is told after sending a transaction', () => {
   });
   it.each([-22, -25, -26, -27])('says refused only for the verdict %s of the node, without its private words', async code => {
     answer = { code };
-    for (const way of Object.values(ways)) { const told = await way(); expect(told.status).toBe(400); expect(told.body.error).toContain(`{"code":${code}}`); expect(JSON.stringify(told.body)).not.toContain('private'); }
+    for (const way of Object.values(ways)) { const told = await way(); expect(told.status).toBe(400); expect(told.body.error).toContain(`{"code":${code}`); expect(JSON.stringify(told.body)).not.toContain('private'); }
+  });
+  it('says a transaction that is already in a block is already known, and says so of no other refusal', async () => {
+    // The pattern Core's mempool provider uses to tell this from a failed payment.
+    const alreadyKnown = /already (?:known|in mempool)|txn-already-known|already exists/i;
+    answer = { code: -27 }; const { status, body } = await ways.tx();
+    expect(status).toBe(400); expect(body.error).toMatch(alreadyKnown);
+    for (const code of [-22, -25, -26]) { answer = { code }; expect((await ways.tx()).body.error).not.toMatch(alreadyKnown); }
   });
   it('refuses unreadable bytes without asking the node', async () => {
     answer = 'silent'; for (const way of Object.values(ways)) { expect((await way('zz')).status).toBe(400); expect((await way('0011')).status).toBe(400); }
