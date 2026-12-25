@@ -2828,9 +2828,9 @@
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-fibre.component.ts",
-      "sha256": "260f7445f77709e3232b3574f15adbc60627fdfbea69b477a3e3c5454c1d74b7",
+      "sha256": "ab075cc9afad4188d2fe355ee324dd0a39f630268a1702240fab23a980cda976",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2622
+      "bytes": 2521
     },
     {
       "path": "frontend/src/app/universe/block-propagation/block-propagation-fork-races.component.ts",
@@ -2906,9 +2906,9 @@
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-planner.component.ts",
-      "sha256": "38f8ca4a87989848b9e1ecac9f4c648f30fac2e612393fad7b6b2658375a02d9",
+      "sha256": "361d60deb8cd3e69ba7781218396a1adf0137d86ba5767c23e2662c825cce6c1",
       "sha256Encoding": "utf8-lf",
-      "bytes": 15786
+      "bytes": 12701
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-snapshot-detail.component.ts",
@@ -14006,7 +14006,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-planner.component.ts",
-          "sha256": "38f8ca4a87989848b9e1ecac9f4c648f30fac2e612393fad7b6b2658375a02d9",
+          "sha256": "361d60deb8cd3e69ba7781218396a1adf0137d86ba5767c23e2662c825cce6c1",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18481,7 +18481,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/block-propagation/block-propagation-fibre.component.ts",
-          "sha256": "260f7445f77709e3232b3574f15adbc60627fdfbea69b477a3e3c5454c1d74b7",
+          "sha256": "ab075cc9afad4188d2fe355ee324dd0a39f630268a1702240fab23a980cda976",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -61829,7 +61829,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-planner.component.ts",
-          "sha256": "38f8ca4a87989848b9e1ecac9f4c648f30fac2e612393fad7b6b2658375a02d9",
+          "sha256": "361d60deb8cd3e69ba7781218396a1adf0137d86ba5767c23e2662c825cce6c1",
           "sha256Encoding": "utf8-lf"
         },
         {

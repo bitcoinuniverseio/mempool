@@ -824,15 +824,7 @@ export const intelligenceFixtures = {
     hash_match: true,
     findings: [],
   },
-  'POST /api/v1/intelligence/bootstrap/plans': {
-    assumeutxo_ready_hours: 1.2,
-    traditional_ibd_hours: 14.5,
-    background_validation_hours: 16.0,
-    recommended_strategy: 'assumeutxo_bootstrap',
-    estimated_time_savings_hours: 36.5,
-    disk_requirement_gb: 35,
-  },
-
+  'POST /api/v1/intelligence/bootstrap/plans': {"plan_id": "sample", "network": "mainnet", "node_id": "sample", "node_version": "28.0.0", "target_height": 840000, "measurement_status": "measured", "measured": {"node_observed_at": "2026-09-04T05:45:00Z", "current_phase": "traditional_ibd", "tip_height": 312000, "headers": 912000, "blocks_on_disk_bytes": 64424509440, "capacity": {"method": "statfs", "measured_at": "2026-09-04T05:45:00Z", "free_bytes": 128849018880, "total_bytes": null}, "supports_loadtxoutset": true}, "selected_snapshot": {"snapshot_id": "840000", "height": 840000, "block_hash": "0000000000000000000320283a032748cef8227873ff4872689bf23f1cda83a5", "core_version": "28.0", "size_bytes": 11450000000, "sha256": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890", "utxo_commitment": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "verification_id": "sample", "verified_at": "2026-09-03T00:00:00Z"}, "requirements": {"snapshot_file_bytes": 11450000000, "chainstate_estimate_bytes": 11450000000, "headroom_bytes": 2290000000, "required_bytes": 25190000000, "free_bytes": 128849018880, "feasible": true}, "assumptions": ["The declared download speed stays the same."], "caller_declared": {"available_disk_gb": null, "bandwidth_mbps": 100, "matches_measurement": null}, "estimates": {"snapshot_download_hours": 0.25, "ibd_download_hours": null, "basis": "declared bandwidth"}, "expected_transitions": ["snapshot_loading", "fully_validated"], "actions_not_executed": ["Load the snapshot file on the node."], "rollback_instructions": ["Stop the node and remove the chainstate_snapshot folder."], "created_at": "2026-09-04T05:45:01Z"},
   // 20. MuSig2 and Multiparty Center
   'GET /api/v1/intelligence/multiparty/overview': {
     total_products: 4,
