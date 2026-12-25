@@ -61,6 +61,8 @@ export class CollaborativePrivacyService {
       anonymous_credentials: false,
       fidelity_bonds_supported: true,
       specification_url: 'https://github.com/JoinMarket-Org/joinmarket-clientserver',
+      maintenance: 'archived',
+      warning: 'Archived by its makers in November 2026 and no longer fixed. Do not send Payjoins with it: you can lose all the coins you spend.',
     },
     {
       protocol_id: 'whirlpool_archival',

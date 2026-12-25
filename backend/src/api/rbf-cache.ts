@@ -15,6 +15,12 @@ import { rbfRestoreState } from './rbf-snapshot';
 export const RBF_CHECK_CONCURRENCY = 8;
 export const RBF_CHECK_ATTEMPTS = 3;
 export const RBF_CHECK_RETRY_MS = 1000;
+/** Pauses for a node that does not answer while the server already runs: an hour in all, then the history is given up. */
+export const RBF_NODE_WAITS_MS = [1, 2, 4, 8, 15, 15, 15].map(minutes => minutes * 60_000);
+/** So many reads in a row without an answer mean the node, not a transaction. */
+export const RBF_NODE_SILENT_READS = 16;
+/** Changes held in memory while the history is being restored. A busy hour has about half as many. */
+export const RBF_HELD_CHANGES_MAX = 150_000;
 
 /** @asyncSafe */
 function pauseBeforeRetry(ms: number): Promise<void> {
@@ -97,6 +103,11 @@ export class RbfCache {
   private refusedIndexes = 0;
   private expiring: Map<string, number> = new Map();
   private cacheQueue: CacheEvent[] = [];
+  /** What the mempool and blocks changed while the saved history is still being read, in that order. */
+  private held: (() => void)[] | null = null;
+  /** Replacements the listeners already heard of while the changes were held. */
+  private announced: Set<string> = new Set();
+  private stopping = false;
 
   private evictionCount = 0;
   private staleCount = 0;
@@ -163,6 +174,49 @@ export class RbfCache {
 
 
   public add(replaced: Array<MempoolTransactionExtended | RbfTxMetadata>, newTxExtended: MempoolTransactionExtended): void {
+    if (this.held && newTxExtended && replaced?.length) {
+      newTxExtended.replacement = true;
+      // Listeners match against the mempool of this moment, so they are told now and not again later.
+      for (const tx of replaced) { this.announce(tx.txid, newTxExtended.txid); }
+      this.hold(() => this.record(replaced, newTxExtended));
+      return;
+    }
+    this.record(replaced, newTxExtended);
+  }
+
+  /**
+   * The saved history takes minutes from a busy disk, and the server does not wait for it. Until
+   * applyHeldChanges(), changes are only remembered, so the history is read as it was saved.
+   */
+  public holdChanges(): void { this.held ??= []; }
+
+  /** The list cannot grow without end: once it is full, the history is given up and the list applied. */
+  private hold(change: () => void): void {
+    this.held!.push(change);
+    if (this.held!.length < RBF_HELD_CHANGES_MAX || this.stopping) { return; }
+    logger.warn(`Giving up the saved replaced transactions until the next start: ${this.held!.length} changes arrived before they were restored`);
+    this.stopRestore();
+  }
+
+  /** Applies them in their order. Called in the moment the history is ready, or known to be lost. */
+  public applyHeldChanges(): void {
+    const held = this.held; this.held = null;
+    for (const change of held ?? []) { change(); }
+    this.announced.clear();
+  }
+
+  private announce(replaced: string, replacement: string): void {
+    if (this.announced.has(replaced)) { return; }
+    if (this.held) { this.announced.add(replaced); }
+    for (const listener of this.replacementListeners) {
+      try { listener(replaced, replacement); } catch (e) { logger.debug('rbf replacement listener failed: ' + (e instanceof Error ? e.message : e)); }
+    }
+  }
+
+  /** For shutdown: an unfinished read of the history gives up, and its files stay as they are. */
+  public stopRestore(): void { this.stopping = true; }
+
+  private record(replaced: Array<MempoolTransactionExtended | RbfTxMetadata>, newTxExtended: MempoolTransactionExtended): void {
     if ( !newTxExtended
       || !replaced?.length
       || this.txs.has(newTxExtended.txid)
@@ -205,9 +259,7 @@ export class RbfCache {
         continue;
       }
       this.replacedBy.set(replacedTx.txid, newTx.txid);
-      for (const listener of this.replacementListeners) {
-        try { listener(replacedTx.txid, newTx.txid); } catch (e) { logger.debug('rbf replacement listener failed: ' + (e instanceof Error ? e.message : e)); }
-      }
+      this.announce(replacedTx.txid, newTx.txid);
       if (this.treeMap.has(replacedTx.txid)) {
         const treeId = this.treeMap.get(replacedTx.txid);
         if (treeId) {
@@ -245,6 +297,7 @@ export class RbfCache {
   }
 
   public mined(txid): void {
+    if (this.held) { this.hold(() => this.mined(txid)); return; }
     if (!this.txs.has(txid)) {
       return;
     }
@@ -263,6 +316,11 @@ export class RbfCache {
 
   // flag a transaction as removed from the mempool
   public evict(txid: string, fast: boolean = false): void {
+    if (this.held) { this.hold(() => this.expire(txid, fast)); return; }
+    this.expire(txid, fast);
+  }
+
+  private expire(txid: string, fast: boolean = false): void {
     this.evictionCount++;
     if (this.txs.has(txid) && (fast || !this.expiring.has(txid))) {
       const expiryTime = fast ? Date.now() + (1000 * 60 * 10) : Date.now() + (1000 * 86400); // 24 hours
@@ -316,6 +374,7 @@ export class RbfCache {
   public async closeBodies(): Promise<void> { if (this.savingHistory) { await this.savingHistory; } await this.bodies.close(); }
 
   public freezeLiveBody(tx: MempoolTransactionExtended): void {
+    if (this.held) { this.hold(() => this.freezeLiveBody(tx)); return; }
     if (!this.txs.has(tx.txid)) { return; }
     try {
       this.admit(() => {
@@ -386,15 +445,20 @@ export class RbfCache {
   /** @asyncSafe Manifest/body correspondence and original graph guards run before native qualification. */
   public async loadManifest(root: string, manifest: RbfHistoryManifest, mempool: any, spendMap: any): Promise<boolean> {
     try {
+      const asked = Date.now();
       await this.bodies.configure(root);
-      const inputs = await this.bodies.loadReferences(manifest.bodies, manifest.network);
+      const inputs = await this.bodies.loadReferences(manifest.bodies, manifest.network, () => this.stopping);
+      logger.info(`Read ${inputs.length} saved replaced transactions in ${Date.now() - asked} ms`);
       const metadata = inputs.map(input => new RbfTxMetadata(input));
       if (JSON.stringify(metadata.map(tx => [tx.txid, tx])) !== JSON.stringify(manifest.metadata)) { throw new Error('RBF manifest metadata mismatch'); }
       validateRbfSnapshot({ network: manifest.network, rbfCacheSchemaVersion: 1,
         rbf: { txs: inputs.map(input => [input.txid, input]), trees: manifest.trees, expiring: manifest.expiring } }, manifest.network);
       return this.load({ txs: inputs.map(value => ({ value })), trees: manifest.trees,
         expiring: manifest.expiring.map(([key, value]) => ({ key, value })), mempool, spendMap, bodiesLoaded: true });
-    } catch { return false; }
+    } catch (e) {
+      logger.err('The saved replaced transactions cannot be used: ' + (e instanceof Error ? e.message : e));
+      return false;
+    }
   }
 
   public getRbfTree(txId: string): RbfTree | void {
@@ -646,7 +710,7 @@ export class RbfCache {
           this.addTree(tree.tx.txid, tree);
           this.updateTreeMap(tree.tx.txid, tree);
           if (tree.mined) {
-            this.evict(tree.tx.txid);
+            this.expire(tree.tx.txid);
           }
         }
       }
@@ -678,10 +742,12 @@ export class RbfCache {
         }
       }
       for (const { replacedBy, replaces } of Object.values(conflicts)) {
-        this.add([...replaces.values()], replacedBy);
+        this.record([...replaces.values()], replacedBy);
       }
 
+      const asked = Date.now();
       await this.checkTrees();
+      logger.info(`Checked the saved replaced transactions with the node in ${Date.now() - asked} ms`);
       logger.debug(`loaded ${txs.length} txs, ${trees.length} trees into rbf cache, ${expiring.length} due to expire, ${this.staleCount} were stale`);
       this.cleanup();
       return true;
@@ -788,13 +854,13 @@ export class RbfCache {
           if (tree) {
             this.setTreeMined(tree, tx.txid);
             tree.mined = true;
-            this.evict(tx.txid, false);
+            this.expire(tx.txid, false);
           }
         }
       }
     };
 
-    let failedReads = false;
+    let failedReads = false, unanswered: string[] = [];
     if (config.MEMPOOL.BACKEND === 'esplora') {
       let processedCount = 0;
       const sliceLength = Math.ceil(config.ESPLORA.BATCH_QUERY_BASE_SIZE / 40);
@@ -816,10 +882,13 @@ export class RbfCache {
       // unexpired transactions read sequentially through the Core RPC tunnel
       // held the whole API down for about half an hour on every restart. The
       // pool stays well inside the shared RPC budget.
-      let next = 0;
+      // While the server already runs, a node that is away for a moment is waited for instead.
+      const patient = this.held !== null;
+      let next = 0, silent = 0, asking = txids;
       const worker = async (): Promise<void> => {
-        while (next < txids.length) {
-          const txid = txids[next++];
+        while (next < asking.length && !(patient && silent >= RBF_NODE_SILENT_READS)) {
+          if (this.stopping) { failedReads = true; return; }
+          const txid = asking[next++];
           // Restore runs while the node is still busy catching up after a restart, so one
           // timed out read must not discard the whole retained history. A read that keeps
           // failing after the bounded retries still refuses the restore, as before.
@@ -827,14 +896,15 @@ export class RbfCache {
             try {
               // Process each bounded worker result immediately; do not retain all full responses.
               processTxs([await bitcoinApi.$getRawTransaction(txid, false, false)], [txid]);
+              silent = 0;
               break;
             } catch (err) {
               // This path is Core RPC, including Electrum's inherited transaction reader.
               // HTTP404 is an endpoint failure; only Core's structured TX-notfound is absence.
               const failure = err as { code?: unknown; rpcMethod?: unknown } | null;
-              if (failure?.code === -5 && failure.rpcMethod === 'getrawtransaction') { break; }
+              if (failure?.code === -5 && failure.rpcMethod === 'getrawtransaction') { silent = 0; break; }
               if (attempt === RBF_CHECK_ATTEMPTS - 1) {
-                failedReads = true;
+                unanswered.push(txid); silent++;
                 logger.warn(`rbf restore could not check ${txid} after ${RBF_CHECK_ATTEMPTS} attempts: ${failure?.code ?? (err instanceof Error ? err.message : 'unknown')}`);
                 break;
               }
@@ -843,8 +913,17 @@ export class RbfCache {
           }
         }
       };
-      const completed = await Promise.allSettled(Array.from({ length: Math.min(RBF_CHECK_CONCURRENCY, txids.length) }, () => worker()));
-      if (completed.some(result => result.status === 'rejected')) { failedReads = true; }
+      for (let round = 0; ; round++) {
+        const completed = await Promise.allSettled(Array.from({ length: Math.min(RBF_CHECK_CONCURRENCY, asking.length) }, () => worker()));
+        if (completed.some(result => result.status === 'rejected')) { failedReads = true; }
+        // Only what has no answer yet is asked again; what happened to the others since then is among the held changes.
+        asking = [...unanswered, ...asking.slice(next)]; next = 0; silent = 0; unanswered = [];
+        if (failedReads || !asking.length) { break; }
+        if (!patient || round >= RBF_NODE_WAITS_MS.length) { failedReads = true; break; }
+        logger.warn(`The node left ${asking.length} of ${txids.length} saved replaced transactions unanswered; asking again in ${RBF_NODE_WAITS_MS[round]} ms`);
+        const until = Date.now() + RBF_NODE_WAITS_MS[round];
+        while (!this.stopping && Date.now() < until) { await pauseBeforeRetry(Math.min(500, until - Date.now())); }
+      }
     }
 
     // Every worker has completed. Unknown source failures cannot schedule missing expiry.
@@ -852,7 +931,7 @@ export class RbfCache {
     // evict transactions genuinely absent from the qualified Core response
     for (const txid of txids) {
       if (!found[txid]) {
-        this.evict(txid, false);
+        this.expire(txid, false);
       }
     }
   }

@@ -446,8 +446,21 @@ suite can see that.
    RBF restore took 4 min 48 s. The port answered 6 min 11 s after the stop.
    The gateway retries a refused upstream for about 11 s
    (`RESTART_RETRY_DELAYS_MS` in `scripts/universe/gateway.mjs`), so every
-   `/api/v1/` request in that window got a 502. Listening before the RBF
-   restore would still leave about 78 s (stop, process start, cache load), so
+   `/api/v1/` request in that window got a 502.
+
+   Since 25 Dec 2026 the backend listens once the mempool cache is loaded and
+   restores the RBF history in the background. Until the log line
+   `Restoring replaced transactions in the background ended after N ms:
+   available`, replacement history answers 503 `rbf_restore_pending`; fees,
+   blocks and transactions do not wait for it. Any other last word than
+   `available` means that the history stays unavailable until the next start.
+   Any missing silent payments blocks are read in the background too, one old
+   block at a time with a rest of four times as long as the block took (5 s to
+   5 min). To pause that without a restart, create an empty file
+   `silent-payments-catch-up.pause` in the backend's cache directory
+   (`MEMPOOL.CACHE_DIR`); remove it and the job goes on with the next new block.
+   Listening before the restore still leaves about 78 s (stop, process start,
+   cache load) on the times above, so
    a backend cutover needs a second instance that is listening before the old
    one stops. Until then it is not zero downtime. Hold it.
 

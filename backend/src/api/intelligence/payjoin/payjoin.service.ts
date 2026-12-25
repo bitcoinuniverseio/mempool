@@ -166,38 +166,22 @@ export class PayjoinService {
       .map((value) => value.trim())
       .filter(Boolean);
 
+  /**
+   * Only software whose current release was checked in its own source, on 25 Dec 2026.
+   * Not listed, so that nobody is sent there:
+   * - JoinMarket (v0.7.0 to v0.9.12): its makers warn that sending a Payjoin can lose all the
+   *   coins spent. The project is archived and this will not be fixed.
+   * - BTCPay Server: sending and receiving removed in 2.5.0.
+   * - Wasabi Wallet: sending removed in 2.8.5.
+   */
   private compatibilityCatalog: PayjoinCompatibilityEntry[] = [
     {
-      software: 'BTCPay Server',
-      role: 'receiver',
-      bip78_v1_http: true,
-      bip77_v2_ohttp: true,
-      status: 'production',
-      notes: 'Full BIP78 server with optional OHTTP directory support',
-    },
-    {
       software: 'Sparrow Wallet',
-      role: 'both',
-      bip78_v1_http: true,
-      bip77_v2_ohttp: false,
-      status: 'production',
-      notes: 'Desktop sender and receiver support with Tor support',
-    },
-    {
-      software: 'Wasabi Wallet',
       role: 'sender',
       bip78_v1_http: true,
       bip77_v2_ohttp: false,
       status: 'production',
-      notes: 'Automatic Payjoin sending during coinjoin transactions',
-    },
-    {
-      software: 'JoinMarket',
-      role: 'both',
-      bip78_v1_http: true,
-      bip77_v2_ohttp: false,
-      status: 'production',
-      notes: 'Pioneered collaborative transaction structures',
+      notes: 'Sends Payjoin v1. Do not use JoinMarket to send Payjoins: you can lose all the coins you spend.',
     },
   ];
 

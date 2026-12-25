@@ -8,7 +8,8 @@ jest.mock('../api/bitcoin/bitcoin-api-factory', () => ({ __esModule: true, defau
   $getRawTransaction: jest.fn(async (txid: string) => ({ txid, status: { confirmed: false } })),
 } }));
 jest.useFakeTimers({ doNotFake: ['setTimeout', 'clearTimeout', 'setImmediate', 'nextTick', 'queueMicrotask', 'Date'] });
-const { RbfCache } = jest.requireActual('../api/rbf-cache');
+const { RbfCache, RBF_NODE_WAITS_MS, RBF_HELD_CHANGES_MAX } = jest.requireActual('../api/rbf-cache');
+const logged = require('../logger');
 const id = (n: number): string => n.toString(16).padStart(64, '0');
 const tx = (n: number): any => ({ txid: id(n), weight: 400, fee: n, effectiveFeePerVsize: 1, firstSeen: 1,
   vin: [{ sequence: 1, txid: id(100), vout: n }], vout: [{ value: n }], status: { confirmed: false },
@@ -46,6 +47,88 @@ describe('real compact cache and complete body persistence', () => {
     const manifest = readRbfHistoryManifest(directory, 'signet')!; expect(manifest.bodies.every(ref => ref.file)).toBe(true);
     const second = cache(); expect(await second.loadManifest(directory, manifest, {}, new Map())).toBe(true);
     expect(await read(second, id(1))).toEqual(replacement); expect((await read(second, id(1))).vin[0].sequence).toBe(1);
+  });
+  describe('while the saved history is read in the background', () => {
+    const node = require('../api/bitcoin/bitcoin-api-factory').default.$getRawTransaction as jest.Mock;
+    const files = (): Record<string, string> => Object.fromEntries(fs.readdirSync(directory).sort().map(name => [name, fs.readFileSync(join(directory, name), 'utf8')]));
+    /** Saved: 1 replaced 0, and 5 replaced 4. */
+    const saved = async (): Promise<any> => {
+      const first = cache(); first.add([tx(0)], tx(1)); first.add([tx(4)], tx(5)); await first.saveHistory(directory, 'signet'); return readRbfHistoryManifest(directory, 'signet')!;
+    };
+    const happen = (target: any): void => { target.add([tx(1)], tx(2)); target.evict(id(1)); target.add([tx(2)], tx(3)); target.mined(id(3)); target.evict(id(5)); };
+    const facts = (target: any): unknown => ({ trees: [1, 3, 5].map(n => target.getRbfTree(id(n))), replacedBy: [0, 1, 2, 3, 4, 5].map(n => target.getReplacedBy(id(n))), expiring: [...target.expiring.keys()].sort(), known: [...target.txs.keys()].sort() });
+
+    it('ends with the same history as a server that waited, whatever happened meanwhile', async () => {
+      const manifest = await saved(), waited = cache(); expect(await waited.loadManifest(directory, manifest, {}, new Map())).toBe(true); happen(waited);
+      let answer!: () => void; const slow = new Promise<void>(resolve => { answer = resolve; });
+      node.mockImplementation(async (txid: string) => { await slow; return { txid, status: { confirmed: false } }; });
+      try {
+        const second = cache(); second.holdChanges(); const loading = second.loadManifest(directory, manifest, {}, new Map());
+        happen(second); expect(second.has(id(2))).toBe(false);
+        while (!node.mock.calls.length) { await new Promise(resolve => setTimeout(resolve, 5)); }
+        expect(second.getReplacedBy(id(1))).toBeUndefined();
+        answer(); expect(await loading).toBe(true); second.applyHeldChanges();
+        expect(facts(second)).toEqual(facts(waited)); expect(second.getReplacedBy(id(1))).toBe(id(2)); expect(await read(second, id(3))).toMatchObject({ txid: id(3), fee: 3 });
+        // Afterwards changes apply at once again, and the next save holds all of it.
+        second.add([tx(7)], tx(8)); expect(second.getReplacedBy(id(7))).toBe(id(8)); await second.saveHistory(directory, 'signet');
+        const third = cache(); expect(await third.loadManifest(directory, readRbfHistoryManifest(directory, 'signet')!, {}, new Map())).toBe(true); expect(third.getReplacedBy(id(1))).toBe(id(2)); expect(third.has(id(8))).toBe(true);
+      } finally { node.mockImplementation(async (txid: string) => ({ txid, status: { confirmed: false } })); node.mockClear(); }
+    });
+    it('tells listeners of a replacement when it happens, and only once', async () => {
+      const manifest = await saved(), second = cache(), told: string[] = []; second.onReplacement((from: string, to: string) => { told.push(from + to); });
+      second.holdChanges(); const loading = second.loadManifest(directory, manifest, {}, new Map());
+      second.add([tx(1)], tx(2)); expect(told).toEqual([id(1) + id(2)]);
+      expect(await loading).toBe(true); second.applyHeldChanges(); expect(second.getReplacedBy(id(1))).toBe(id(2)); expect(told).toEqual([id(1) + id(2)]);
+      second.add([tx(2)], tx(3)); expect(told).toEqual([id(1) + id(2), id(2) + id(3)]);
+    });
+    it('a damaged file refuses the history, and changes no file, whatever happened meanwhile', async () => {
+      const manifest = await saved(), file = join(directory, manifest.bodies.find(ref => ref.txid === id(4))!.file!);
+      fs.chmodSync(file, 0o600); fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('"fee":4', '"fee":9')); const before = files(); expect(JSON.stringify(before)).toContain('fee\\":9');
+      const second = cache(); second.holdChanges(); const loading = second.loadManifest(directory, manifest, {}, new Map()); happen(second);
+      expect(await loading).toBe(false); expect(files()).toEqual(before);
+    });
+    describe('and the node does not answer', () => {
+      const waits = [...RBF_NODE_WAITS_MS], answer = async (txid: string): Promise<any> => ({ txid, status: { confirmed: false } });
+      const away = (): never => { throw Object.assign(new Error('unavailable'), { code: 'ERPC_HTTP' }); };
+      afterEach(() => { RBF_NODE_WAITS_MS.splice(0, RBF_NODE_WAITS_MS.length, ...waits); node.mockImplementation(answer); node.mockClear(); });
+      it('waits for it, and asks again only for what has no answer yet', async () => {
+        RBF_NODE_WAITS_MS.splice(0, waits.length, 20, 20); const manifest = await saved(), before = files(); node.mockClear();
+        node.mockImplementation(async txid => txid === id(1) && node.mock.calls.filter(([one]) => one === id(1)).length <= 3 ? away() : answer(txid));
+        const second = cache(); second.holdChanges(); expect(await second.loadManifest(directory, manifest, {}, new Map())).toBe(true); expect(files()).toEqual(before);
+        expect([0, 1, 4, 5].map(n => node.mock.calls.filter(([one]) => one === id(n)).length)).toEqual([1, 4, 1, 1]); expect(second.expiring.has(id(1))).toBe(false);
+      });
+      it('gives up in the end, and never treats silence as an answer', async () => {
+        RBF_NODE_WAITS_MS.splice(0, waits.length, 20); const manifest = await saved(), before = files(); node.mockImplementation(async () => away());
+        const second = cache(); second.holdChanges(); expect(await second.loadManifest(directory, manifest, {}, new Map())).toBe(false);
+        expect([...second.expiring]).toEqual([]); expect(files()).toEqual(before);
+      }, 15_000);
+      it('stops a wait at once', async () => {
+        const manifest = await saved(); node.mockImplementation(async () => away());
+        const second = cache(), warned = jest.spyOn(logged, 'warn'); second.holdChanges(); const loading = second.loadManifest(directory, manifest, {}, new Map());
+        try { while (!warned.mock.calls.some(([line]) => String(line).includes('asking again in 60000 ms'))) { await new Promise(resolve => setTimeout(resolve, 10)); } } finally { warned.mockRestore(); }
+        const asked = Date.now(); second.stopRestore(); expect(await loading).toBe(false); expect(Date.now() - asked).toBeLessThan(5_000);
+      }, 15_000);
+      it('gives up when too many changes wait in memory', async () => {
+        const manifest = await saved(); node.mockImplementation(async () => away());
+        const second = cache(); second.holdChanges(); const loading = second.loadManifest(directory, manifest, {}, new Map());
+        for (let n = 0; n < RBF_HELD_CHANGES_MAX; n++) { second.evict(id(1)); }
+        expect(await loading).toBe(false); second.applyHeldChanges(); expect(second.held).toBeNull();
+        second.evict(id(1)); expect(second.held).toBeNull();
+      }, 15_000);
+    });
+    it('names the number of damaged files in the log', async () => {
+      const manifest = await saved(); for (const n of [0, 4]) { const file = join(directory, manifest.bodies.find(ref => ref.txid === id(n))!.file!); fs.chmodSync(file, 0o600); fs.writeFileSync(file, '{}'); }
+      const failed = jest.spyOn(logged, 'err');
+      try { expect(await cache().loadManifest(directory, manifest, {}, new Map())).toBe(false); expect(failed.mock.calls.map(([line]) => line)).toContainEqual(expect.stringContaining('2 of 4 saved replaced transactions are damaged or unreadable')); } finally { failed.mockRestore(); }
+    });
+    it.each(['reading files', 'asking the node'])('a stop while %s gives up at once, changes no file, and the next start has everything', async stage => {
+      const manifest = await saved(), before = files(), second = cache(); second.holdChanges();
+      if (stage === 'reading files') { second.stopRestore(); } else { node.mockImplementation(async (txid: string) => { second.stopRestore(); throw Object.assign(new Error('unreachable'), { code: 'ECONNREFUSED' }); }); }
+      try { expect(await second.loadManifest(directory, manifest, {}, new Map())).toBe(false); expect(node.mock.calls.length).toBeLessThanOrEqual(24); }
+      finally { node.mockImplementation(async (txid: string) => ({ txid, status: { confirmed: false } })); node.mockClear(); }
+      expect(files()).toEqual(before);
+      const third = cache(); expect(await third.loadManifest(directory, manifest, {}, new Map())).toBe(true); expect(third.getReplacedBy(id(0))).toBe(id(1)); expect(third.getReplacedBy(id(4))).toBe(id(5));
+    });
   });
   it('does not grow storage for unchanged saves and retains exactly one previous complete manifest', async () => {
     const first = cache(), replacement = tx(1); first.add([tx(0)], replacement); first.mined(id(1));
@@ -104,18 +187,16 @@ describe('real compact cache and complete body persistence', () => {
   it('restores a complete history from what was really on the disk, whenever the power fails', async () => {
     const first = cache(); await first.configureBodyPersistence(directory);
     // What a power failure leaves: synced files whole, every other file empty.
-    const durable = new Set<string>(), states: string[] = [];
+    const durable = new Set<string>(), states: Map<string, Buffer | string>[] = [];
     const lose = (): void => {
-      const left = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), 'rbf-power-')); states.push(left);
-      for (const name of fs.readdirSync(directory)) {
-        fs.writeFileSync(join(left, name), durable.has(name) ? fs.readFileSync(join(directory, name)) : '');
-      }
+      states.push(new Map(fs.readdirSync(directory).map(name => [name, durable.has(name) ? fs.readFileSync(join(directory, name)) : ''])));
     };
     const originalOpen = fs.promises.open.bind(fs.promises), originalRename = fs.promises.rename.bind(fs.promises);
     const name = (path: unknown): string => relative(directory, String(path));
     const open = jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
-      const handle = await originalOpen(...args), sync = handle.sync.bind(handle);
-      jest.spyOn(handle, 'sync').mockImplementation(async () => { await sync(); durable.add(name(args[0])); lose(); });
+      const handle = await originalOpen(...args);
+      // What counts as synced is recorded here. A real sync adds nothing but waiting for a busy disk.
+      jest.spyOn(handle, 'sync').mockImplementation(async () => { durable.add(name(args[0])); lose(); });
       return handle;
     });
     const rename = jest.spyOn(fs.promises, 'rename').mockImplementation(async (from, to) => {
@@ -128,14 +209,16 @@ describe('real compact cache and complete body persistence', () => {
       }
     } finally { open.mockRestore(); rename.mockRestore(); }
     let restored = 0;
-    try {
-      for (const left of states) {
+    for (const state of states) {
+      const left = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), 'rbf-power-'));
+      try {
+        for (const [name, bytes] of state) { fs.writeFileSync(join(left, name), bytes); }
         const manifest = readRbfHistoryManifest(left, 'signet'); if (!manifest) { continue; }
         expect(await cache().loadManifest(left, manifest, {}, new Map())).toBe(true); restored++;
-      }
-    } finally { for (const left of states) { fs.rmSync(left, { recursive: true, force: true }); } }
+      } finally { fs.rmSync(left, { recursive: true, force: true }); }
+    }
     expect(restored).toBeGreaterThan(20); expect(states.length).toBeGreaterThan(restored);
-  });
+  }, 120_000);
   it('flushes full segments on ordinary updates even with Redis disabled', async () => {
     const config = require('../config').default; expect(config.REDIS.ENABLED).toBe(false);
     const state = require('../api/rbf-snapshot').rbfRestoreState;

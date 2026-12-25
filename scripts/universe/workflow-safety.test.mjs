@@ -45,6 +45,18 @@ test('focused Firefox regression shares the established container launch environ
   assert.throws(() => validate(misplaced));
 });
 
+test('no other job of the run can end while the container job is running', () => {
+  const source = workflow('universe-ci');
+  const names = [...source.slice(source.indexOf('\njobs:\n')).matchAll(/^  ([A-Za-z_][\w-]*):$/gm)].map(match => match[1]);
+  const job = name => source.slice(source.indexOf(`\n  ${name}:\n`)).slice(1).split(/\n  [A-Za-z_][\w-]*:\n/)[0];
+  const needs = name => (job(name).match(/^    needs: \[?([^\]\n]+)/m)?.[1] ?? '').split(',').map(item => item.trim()).filter(Boolean);
+  const before = (name, seen = new Set()) => { for (const need of needs(name)) { if (!seen.has(need)) { seen.add(need); before(need, seen); } } return seen; };
+  assert.deepEqual(names.filter(name => /^    container:/m.test(job(name))), ['mobile-engines']);
+  const waited = before('mobile-engines');
+  assert.deepEqual(names.filter(name => name !== 'mobile-engines' && !waited.has(name)), []);
+  assert.match(job('mobile-engines'), /if: \$\{\{ !cancelled\(\) && needs\.frontend\.result == 'success' \}\}/);
+});
+
 test('smoke origin remains one literal argument in every actual smoke command', () => {
   const source = workflow('universe-production-smoke');
   const commands = source.split('\n').filter(line => /run: node .*\$SMOKE_ORIGIN/.test(line)).map(line => line.trim().slice(5));

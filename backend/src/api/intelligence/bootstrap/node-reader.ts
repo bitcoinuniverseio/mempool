@@ -55,7 +55,9 @@ export class BootstrapNodeReader {
       core.call('getblockchaininfo', []),
       core.call('getnetworkinfo', []),
       core.call('getchainstates', []),
-      core.call('help', []),
+      // Only tells what else the node can do. A relay may refuse this call
+      // alone, and then that is unknown, while everything else is not.
+      core.call('help', []).catch(() => null),
     ]);
     const expectedChain =
       network === 'mainnet' ? 'main' : network === 'testnet' ? 'test' : network;
@@ -73,8 +75,7 @@ export class BootstrapNodeReader {
       !integer(node?.version) ||
       typeof node.subversion !== 'string' ||
       node.subversion.length > 200 ||
-      typeof help !== 'string' ||
-      help.length > 200000
+      (help !== null && (typeof help !== 'string' || help.length > 200000))
     )
       throw Error('Malformed owned node capability observation.');
     if (
@@ -144,10 +145,14 @@ export class BootstrapNodeReader {
             : 'unknown';
     const observed = new Date().toISOString(),
       id = 'owned-core-' + network;
-    const supports = (method: string) =>
-      help
-        .split('\n')
-        .some((line) => line === method || line.startsWith(method + ' '));
+    const supports = (method: string): boolean | null =>
+      help === null
+        ? null
+        : help
+          .split('\n')
+          .some(
+            (line: string) => line === method || line.startsWith(method + ' ')
+          );
     const capability = {
       node_id: id,
       node_software: 'Bitcoin Core RPC',

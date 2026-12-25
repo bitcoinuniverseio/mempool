@@ -43,7 +43,7 @@ function sourceServer(mining: Promise<void>, database: Promise<void>) {
     './api/intelligence/quantum/pqsb-indexer': { pqsbSegwitService: { isEnabled: () => false, start: noop, stop: done } },
     './api/mempool-blocks': { default: { closeSelectionWorker: done } },
     './api/mempool': { default: { destroy: noop } },
-    './api/rbf-cache': { default: { destroy: noop, closeBodies: done } },
+    './api/rbf-cache': { default: { destroy: noop, closeBodies: done, stopRestore: jest.fn() } },
     './api/memory-cache': { default: { destroy: noop } },
     './api/bitcoin/bitcoin-api-factory': { default: { closeTransport: () => { events.push('transport-closed'); } } },
     './logger': { default: { debug: noop, notice: noop, warn: (message: string) => { events.push('warn: ' + message); }, err: (message: string) => { errors.push(message); } } },
@@ -124,8 +124,10 @@ describe('actual native signal shutdown source', () => {
     let completeDriver!: () => void;
     const mining = new Promise<void>(resolve => { completeMining = resolve; });
     const driver = new Promise<void>(resolve => { completeDriver = resolve; });
-    const { server, events, processState } = sourceServer(mining, driver);
+    const { server, events, processState, modules } = sourceServer(mining, driver);
     server.forceExit('SIGTERM');
+    // Reading the saved history can take many minutes; the shutdown must not wait for its end.
+    expect((modules['./api/rbf-cache'] as any).default.stopRestore).toHaveBeenCalledTimes(1);
     server.forceExit('SIGTERM');
     jest.advanceTimersByTime(6000);
     for (let i = 0; i < 128; i++) await Promise.resolve();

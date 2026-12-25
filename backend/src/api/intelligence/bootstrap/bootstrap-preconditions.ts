@@ -100,7 +100,8 @@ export async function evaluateLoadEligibility(input: {
   const { observation, snapshot, catalogue } = input;
   const version = requireSupportedNode(observation, input.network);
   if (!observation.capability.supports_loadtxoutset) {
-    throw new BootstrapEvidenceError('node-capability-missing', 'The owned node does not expose loadtxoutset.', 409);
+    throw new BootstrapEvidenceError('node-capability-missing', observation.capability.supports_loadtxoutset === null
+        ? 'Whether the owned node offers loadtxoutset could not be checked.' : 'The owned node does not expose loadtxoutset.', 409);
   }
   if (snapshot.network !== input.network) {
     throw new BootstrapEvidenceError('unsupported-network', `Snapshot ${snapshot.id} is for ${snapshot.network}.`, 409);

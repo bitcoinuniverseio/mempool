@@ -113,9 +113,13 @@ describe('Configured first-party node authority', () => {
     rpc.getBlockHash.mockResolvedValue(GENESIS.regtest);
     await expect(new BitcoinSwapAuthority().lockup(ctx,lockup.getId(),1)).rejects.toMatchObject({code:'wrong-network'});
   });
-  it.each([{confirmations:undefined},{confirmations:NaN},{confirmations:2},{height:-1},{hash:'33'.repeat(32)}])('rejects unbound or malformed block evidence %j', async changes => {
+  it.each([{confirmations:undefined},{confirmations:NaN},{confirmations:0},{confirmations:4},{height:-1},{hash:'33'.repeat(32)}])('rejects unbound or malformed block evidence %j', async changes => {
     rpc.getBlockHeader.mockResolvedValue({hash:'22'.repeat(32),height:198,confirmations:3,...changes});
     await expect(new BitcoinSwapAuthority().lockup(ctx,lockup.getId(),1)).rejects.toMatchObject({code:'reorged'});
+  });
+  it('accepts a header the relay kept from an earlier tip and counts from the current one', async () => {
+    rpc.getBlockHeader.mockResolvedValue({hash:'22'.repeat(32),height:198,confirmations:1});
+    expect((await new BitcoinSwapAuthority().lockup(ctx,lockup.getId(),1)).confirmations).toBe(3);
   });
   it('rejects a changed checkpoint height even when its hash is repeated', async () => {
     rpc.getBlockchainInfo.mockResolvedValueOnce({chain:'signet',blocks:200,bestblockhash:checkpoint.block_hash,initialblockdownload:false}).mockResolvedValueOnce({chain:'signet',blocks:201,bestblockhash:checkpoint.block_hash,initialblockdownload:false});

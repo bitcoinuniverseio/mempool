@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, writeFile, mkdir, symlink, readFile, stat, truncate } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { listFiles, prewarm, readPressure } from './prewarm.mjs';
+
+const folder = async count => {
+  const root = await mkdtemp(join(tmpdir(), 'prewarm-'));
+  for (let i = 0; i < count; i++) await writeFile(join(root, `f${i}`), 'x'.repeat(10));
+  return root;
+};
+const noWait = async () => {};
+
+test('reads every regular file, also in folders below, and follows no link', async () => {
+  const root = await folder(3); await mkdir(join(root, 'sub')); await writeFile(join(root, 'sub', 'g'), 'y'.repeat(5)); await symlink('/etc/hostname', join(root, 'link'));
+  const files = await listFiles([root]); assert.equal(files.length, 4);
+  const result = await prewarm(files, { filesPerSecond: 1e6, maxRise: 3, pressure: async () => 5, wait: noWait });
+  assert.deepEqual([result.status, result.files, result.bytes], ['done', 4, 35]);
+});
+
+test('stops when the pressure rises by more than allowed, or cannot be read', async () => {
+  const files = await listFiles([await folder(10)]); const series = [5, 8, 8.1];
+  const risen = await prewarm(files, { filesPerSecond: 1e6, maxRise: 3, checkEvery: 2, wait: noWait, pressure: async () => series.shift() });
+  assert.deepEqual([risen.status, risen.files, risen.start, risen.now], ['stopped', 4, 5, 8.1]);
+  assert.equal((await prewarm(files, { filesPerSecond: 1, maxRise: 3, pressure: async () => null })).files, 0);
+  const lost = [5, null]; assert.equal((await prewarm(files, { filesPerSecond: 1e6, maxRise: 3, checkEvery: 2, wait: noWait, pressure: async () => lost.shift() })).status, 'stopped');
+});
+
+test('keeps to the rate', async () => {
+  const files = await listFiles([await folder(5)]); let waited = 0;
+  await prewarm(files, { filesPerSecond: 10, maxRise: 3, pressure: async () => 5, wait: async ms => { waited = ms; } });
+  assert.ok(waited > 350 && waited <= 500, String(waited));
+});
+
+test('a file that has gone meanwhile is counted, not an error', async () => {
+  const files = [...await listFiles([await folder(1)]), { path: '/nonexistent/file', ino: 1, size: 1 }];
+  const result = await prewarm(files, { filesPerSecond: 1e6, maxRise: 3, pressure: async () => 5, wait: noWait });
+  assert.deepEqual([result.status, result.gone], ['done', 1]);
+});
+
+test('reads the full pressure over 300 seconds and changes nothing', async () => {
+  const root = await folder(1); const path = join(root, 'io');
+  await writeFile(path, 'some avg10=1.00 avg60=2.00 avg300=33.00 total=1\nfull avg10=4.00 avg60=5.00 avg300=6.50 total=2\n');
+  assert.equal(await readPressure(path), 6.5); assert.equal(await readPressure(join(root, 'none')), null);
+  const before = await stat(join(root, 'f0'));
+  const out = execFileSync(process.execPath, [new URL('./prewarm.mjs', import.meta.url).pathname, '--files-per-second=1000', '--max-rise=100', root], { encoding: 'utf8' });
+  assert.match(out, /2 files, 0\.0 MB, in memory: 100\.0%/); assert.equal(await readFile(join(root, 'f0'), 'utf8'), 'x'.repeat(10));
+  assert.equal((await stat(join(root, 'f0'))).mtimeMs, before.mtimeMs);
+});
+
+test('small files in memory do not hide a large one that is missing', async () => {
+  const root = await folder(50); const large = join(root, 'large'); await writeFile(large, '');
+  await truncate(large, 400 * 4096); // Never written and never read, so no memory holds it, also where the folder is a memory disk.
+  const out = execFileSync(process.execPath, [new URL('./prewarm.mjs', import.meta.url).pathname, '--check', root], { encoding: 'utf8' });
+  const share = Number(/in memory: ([\d.]+)%/.exec(out)[1]); assert.ok(share < 50, out);
+});

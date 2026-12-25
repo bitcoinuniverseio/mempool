@@ -29,6 +29,8 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
   private readonly sharedSource = new SharedAddressSource();
   private readonly validatedAddresses = new ValidatedAddresses<{ isvalid?: boolean; scriptPubKey: string }>();
   private readonly sharedUtxos = new SharedReads<IEsploraApi.UTXO[]>();
+  // A balance question cannot be withdrawn. Without this, each visitor who gives up and asks again adds one more to a slow server.
+  private readonly sharedBalances = new SharedReads<IElectrumApi.ScriptHashBalance>();
   private readonly addressApi = new BitcoinApi(addressBitcoinClient);
   private readonly addressHttp = config.ELECTRUM.ADDRESS_HTTP_URL === undefined ? null : new AddressHttpReader(
     config.ELECTRUM.ADDRESS_HTTP_URL,
@@ -103,7 +105,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       return this.addressHttp.summary(address, /** @asyncUnsafe */ async active => {
         if (active.aborted) throw new Error('Address HTTP timeout or cancellation');
         this.silence.assertAnswering();
-        return withElectrumDeadline(addressReadAdmission.track(() => this.electrumClient.request('blockchain.scripthash.get_balance', [selected])), 'blockchain.scripthash.get_balance', 15000);
+        return this.sharedBalances.read(selected, step => step.ask(() => withElectrumDeadline(addressReadAdmission.track<IElectrumApi.ScriptHashBalance>(() => this.electrumClient.request('blockchain.scripthash.get_balance', [selected])), 'blockchain.scripthash.get_balance', 15000)), active);
       }, signal, /** @asyncUnsafe */ async active => {
         const info = await addressBitcoinClient.rpc.call('validateaddress', [address], { signal: active });
         if (!info?.isvalid || typeof info.scriptPubKey !== 'string' || !/^(?:[0-9a-f]{2})+$/.test(info.scriptPubKey)) throw new Error('Invalid Bitcoin address');

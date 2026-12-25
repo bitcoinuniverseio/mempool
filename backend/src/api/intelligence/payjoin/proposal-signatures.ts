@@ -10,6 +10,7 @@ import {
 } from './proposal-analysis';
 import { ownedWorkbenchCore } from '../workbench/workbench-core';
 import { PayjoinProposalAnalysisRequest } from './payjoin.models';
+import { hasOpenSignature } from './signature-types';
 
 function witnessStack(bytes: Buffer): Buffer[] {
   let offset = 0;
@@ -167,6 +168,28 @@ export async function verifyFinalProposal(
       vsize,
       feerate,
       error: 'A final input signature or script is invalid.',
+    };
+  const senderOutpoints = new Set(
+    comparison.original.inputs.map((input) => input.outpoint)
+  );
+  // Valid is not enough: a signature that leaves the outputs open is valid for any outputs.
+  const open = finalPsbt.data.inputs.some(
+    (input, index) =>
+      senderOutpoints.has(comparison.proposal.inputs[index].outpoint) &&
+      hasOpenSignature(
+        input,
+        input.finalScriptWitness ? witnessStack(input.finalScriptWitness) : [],
+        comparison.proposal.inputs[index].script
+      )
+  );
+  if (open)
+    return {
+      signatures: false,
+      policy: false,
+      vsize,
+      feerate,
+      error:
+        'Do not send this. A sender signature does not cover the whole payment, so the coins could be redirected. Do not share this file.',
     };
   if (feerate < (req.min_feerate ?? 0))
     return {

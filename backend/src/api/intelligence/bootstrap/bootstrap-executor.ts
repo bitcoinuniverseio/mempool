@@ -201,7 +201,8 @@ export class BootstrapJobExecutor {
   ): Promise<void> {
     const version = requireSupportedNode(observation, this.deps.network);
     if (!observation.capability.supports_dumptxoutset) {
-      throw new BootstrapEvidenceError('node-capability-missing', 'The owned node does not expose dumptxoutset.', 409);
+      throw new BootstrapEvidenceError('node-capability-missing', observation.capability.supports_dumptxoutset === null
+        ? 'Whether the owned node offers dumptxoutset could not be checked.' : 'The owned node does not expose dumptxoutset.', 409);
     }
     const chain = observation.observation;
     if (chain.current_phase !== 'fully_validated') {

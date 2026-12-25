@@ -8,6 +8,7 @@ import { RbfRawBackingCandidate } from './rbf-raw-backing';
 import { isTransientDiskError, RbfSnapshotError, RBF_SNAPSHOT_MAX_BYTES } from './rbf-snapshot';
 import { scanRbfCompactClosure } from './rbf-compact-closure';
 import { RbfMetadataInput } from './rbf-metadata';
+import logger from '../logger';
 
 export interface RbfBodyReference { txid: string; bytes: number; sha256: string; file?: string; source?: string; sourceFile?: string; sourceBytes?: number }
 type RecordBody = RbfBodyReference & { chunks?: string[]; backing?: RbfRawBackingCandidate; writing?: boolean; memoryReaders?: number; live?: WeakRef<{ txid: string }>; verifiedIdentity?: fs.BigIntStats };
@@ -31,6 +32,9 @@ export class RbfBodyCleanupError extends Error {
     this.name = 'RbfBodyCleanupError';
   }
 }
+
+export const RBF_SEGMENT_READERS = 2;
+const RBF_SMALL_SEGMENT_BYTES = 256 * 1024;
 
 export class RbfBodyStore {
   private records = new Map<string, RecordBody>();
@@ -162,9 +166,9 @@ export class RbfBodyStore {
   /** Full immutable inputs are revalidated before installing any reference or returning metadata.
    * @asyncUnsafe Missing/tampered/foreign inputs reject the complete restore, never install a prefix.
    */
-  async loadReferences(refs: RbfBodyReference[], network: string): Promise<RbfMetadataInput[]> {
+  async loadReferences(refs: RbfBodyReference[], network: string, stopped: () => boolean = () => false): Promise<RbfMetadataInput[]> {
     if (!this.root || this.records.size || refs.length > 100_000) { return invalid(); }
-    const staged = new Map<string, RecordBody>(), inputs: RbfMetadataInput[] = [];
+    const staged = new Map<string, RecordBody>(), inputs: RbfMetadataInput[] = [], segments: { record: RecordBody; index: number }[] = [];
     const sources = new Map<string, { backing: RbfRawBackingCandidate; inputs: Map<string, RbfMetadataInput>; file: string }>();
     try {
       for (const ref of refs) {
@@ -190,17 +194,11 @@ export class RbfBodyStore {
         } else {
           if (!ref.file || ref.sourceFile || ref.sourceBytes || ref.bytes > RBF_SNAPSHOT_MAX_BYTES) { return invalid(); }
           const record: RecordBody = { ...ref };
-          const self = this;
-          const wrapped = async function* (): AsyncIterable<Buffer> {
-            yield Buffer.from('{"network":' + JSON.stringify(network) + ',"rbfCacheSchemaVersion":1,"rbf":{"txs":[[' + JSON.stringify(ref.txid) + ',');
-            yield* self.readSegment(record);
-            yield Buffer.from(']],"trees":[],"expiring":[]}}');
-          };
-          const scanned = await scanRbfCompactClosure(wrapped(), network);
-          if (scanned.raw.bodies[0]?.sha256 !== ref.sha256) { return invalid(); }
-          inputs.push(scanned.internalProjection.txs[0][1]); staged.set(ref.txid, record);
+          // Read below. The place in both lists is taken here, so their order is that of the index.
+          segments.push({ record, index: inputs.push(undefined as unknown as RbfMetadataInput) - 1 }); staged.set(ref.txid, record);
         }
       }
+      await this.readSegments(segments, network, inputs, stopped);
       this.records = staged;
       for (const record of staged.values()) {
         if (record.file && record.verifiedIdentity) { this.ownedSegments.set(record.file, record.verifiedIdentity); }
@@ -211,6 +209,50 @@ export class RbfBodyStore {
       await Promise.all([...sources.values()].map(source => source.backing.close()));
       throw e;
     }
+  }
+
+  /**
+   * One small file per replaced transaction, tens of thousands of them. One after another they took
+   * ten minutes from a busy spinning disk. Two at a time leave half of the process's four file
+   * workers to the server, which is answering by then; a large body has the memory to itself.
+   * @asyncUnsafe a failed read refuses the history, and the caller handles that.
+   */
+  private async readSegments(segments: { record: RecordBody; index: number }[], network: string, inputs: RbfMetadataInput[], stopped: () => boolean): Promise<void> {
+    const small = segments.filter(({ record }) => record.bytes <= RBF_SMALL_SEGMENT_BYTES), large = segments.filter(({ record }) => record.bytes > RBF_SMALL_SEGMENT_BYTES);
+    // One unusable file refuses the history. The others are still read, so that the log can say how many there are.
+    const unusable: string[] = []; let refused: unknown;
+    for (const [queue, readers] of [[small, RBF_SEGMENT_READERS], [large, 1]] as const) {
+      let next = 0;
+      /** @asyncUnsafe settled together below. */
+      const reader = async (): Promise<void> => {
+        while (next < queue.length) {
+          if (stopped()) { throw new RbfSnapshotError('snapshot-read-failed'); }
+          const { record, index } = queue[next++];
+          try { inputs[index] = await this.readSegmentInput(record, network); }
+          catch (e) { refused ??= e; unusable.push(record.file ?? record.txid); }
+        }
+      };
+      // Every reader has closed its file before a failure is passed on.
+      const ended = await Promise.allSettled(Array.from({ length: Math.min(readers, queue.length) }, () => reader()));
+      for (const end of ended) { if (end.status === 'rejected') { throw end.reason; } }
+    }
+    if (unusable.length) {
+      logger.err(`${unusable.length} of ${segments.length} saved replaced transactions are damaged or unreadable: ${unusable.slice(0, 5).join(', ')}`);
+      throw refused;
+    }
+  }
+
+  /** @asyncUnsafe rejections propagate to the reader above. */
+  private async readSegmentInput(record: RecordBody, network: string): Promise<RbfMetadataInput> {
+    const self = this;
+    const wrapped = async function* (): AsyncIterable<Buffer> {
+      yield Buffer.from('{"network":' + JSON.stringify(network) + ',"rbfCacheSchemaVersion":1,"rbf":{"txs":[[' + JSON.stringify(record.txid) + ',');
+      yield* self.readSegment(record);
+      yield Buffer.from(']],"trees":[],"expiring":[]}}');
+    };
+    const scanned = await scanRbfCompactClosure(wrapped(), network);
+    if (scanned.raw.bodies[0]?.sha256 !== record.sha256) { return invalid(); }
+    return scanned.internalProjection.txs[0][1];
   }
 
   /** @asyncUnsafe Only a canonical plain existing cache directory is accepted; no alias or new transport. */

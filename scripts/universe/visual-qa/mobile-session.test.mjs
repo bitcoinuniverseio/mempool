@@ -86,17 +86,17 @@ test('the tab measured before is closed only once the next one is open', async (
 
 // A separate process, because only a real one shows which event Node raises.
 // The driver throws the same way: from a `.then` on a connection message.
-function strayRun(body) {
+function strayRun(body, told = 'Target page, context or browser has been closed') {
   const module = JSON.stringify(new URL('./stray-errors.mjs', import.meta.url).href);
   return spawnSync(process.execPath, ['--input-type=module', '-e', `
-    import { handleStrayErrors } from ${module};
+    import { handleStrayErrors, namedAfterCrash } from ${module};
     let open = true, lose;
     const measuring = new Promise((_, reject) => { lose = reject; });
-    const browser = { isConnected: () => open, close: async () => { open = false; lose(new Error('page.goto: Target page, context or browser has been closed')); } };
+    const browser = { isConnected: () => open, close: async () => { open = false; lose(new Error(${JSON.stringify(`page.goto: ${told}`)})); } };
     handleStrayErrors({ browser: () => browser, engine: 'webkit' });
     class WKPage { _onTargetCreated(text) { throw new Error(text); } }
     ${body}
-    await measuring.catch((error) => console.log('case lost:', error.message));
+    await measuring.catch((error) => console.log('case lost:', namedAfterCrash(error, browser).message));
     console.log('run goes on');
   `], { encoding: 'utf8', timeout: 20_000 });
 }
@@ -111,6 +111,13 @@ test('the same assertion as a plain exception is handled alike', () => {
   const run = strayRun("setImmediate(() => new WKPage()._onTargetCreated('Assertion error'));");
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /run goes on/);
+});
+
+test('a page load cut off by the crash counts as a lost browser, and only then', () => {
+  const run = strayRun("Promise.resolve().then(() => new WKPage()._onTargetCreated('Assertion error'));", 'Provisiolal navigation canceled.');
+  assert.match(run.stdout, /case lost: Target page, context or browser has been closed by a driver crash; it said: .*navigation canceled/);
+  const calm = strayRun("setTimeout(() => lose(new Error('page.goto: Provisiolal navigation canceled.')), 5);");
+  assert.match(calm.stdout, /case lost: page\.goto: Provisiolal navigation canceled\./);
 });
 
 test('any other error nobody caught still stops the run', () => {

@@ -64,6 +64,30 @@ describe('Owned bootstrap chainstates', () => {
       )
     ).toBe(true);
   });
+  it('still reports the chainstate when only the help call is refused, and calls the rest unknown', async () => {
+    const f = fixture(),
+      answer = f.call.getMockImplementation()!;
+    f.call.mockImplementation(async (method: string, params: unknown[]) => {
+      if (method === 'help') throw Error('RPC response status 403');
+      return answer(method, params);
+    });
+    const r = await f.reader.read();
+    expect(r.observation).toMatchObject({
+      tip_height: 204,
+      current_phase: 'fully_validated',
+    });
+    expect(r.capability).toMatchObject({
+      supports_loadtxoutset: null,
+      supports_dumptxoutset: null,
+      supports_getchainstates: true,
+    });
+    // Without the chainstates there is nothing to report.
+    f.call.mockImplementation(async (method: string, params: unknown[]) => {
+      if (method === 'getchainstates') throw Error('RPC response status 403');
+      return answer(method, params);
+    });
+    await expect(f.reader.read()).rejects.toThrow('403');
+  });
   it('distinguishes validated history from IBD still syncing', async () => {
     const f = fixture();
     f.info.initialblockdownload = true;

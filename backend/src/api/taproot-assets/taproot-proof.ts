@@ -1,3 +1,4 @@
+import { possibleConfirmations } from '../bitcoin/confirmations';
 import { createHash } from 'crypto';
 import { Transaction } from 'bitcoinjs-lib';
 import { WorkbenchCoreReader } from '../intelligence/workbench/workbench-core';
@@ -120,7 +121,7 @@ async function runVerification(network: string, http: TapdProofSource, core: Wor
       return { valid: false, stage: 'anchor-mismatch', error: 'The verified proof anchor is not on the owned active chain at its stated height.' };
     }
     const header = await core.call('getblockheader', [verified.hash, true]);
-    if (header?.hash !== verified.hash || header?.height !== verified.height || !Number.isSafeInteger(header?.confirmations) || header.confirmations !== before.block_height - verified.height + 1) unknown('Owned Bitcoin anchor header is inconsistent.');
+    if (header?.hash !== verified.hash || header?.height !== verified.height || !possibleConfirmations(header?.confirmations, verified.height, before.block_height)) unknown('Owned Bitcoin anchor header is inconsistent.');
     const ownedRaw = await core.call('getrawtransaction', [verified.txid, false, verified.hash]);
     if (ownedRaw !== verified.raw) unknown('Owned Bitcoin anchor transaction bytes differ from the verified proof.');
     const afterTapd = await daemon();

@@ -67,6 +67,8 @@ export interface SubmissionDiagnosisResult {
     replaces_txids: string[];
     replaced_by_txid: string | null;
     is_replacement: boolean;
+    /** False while the saved replacements are being read, or lost: an empty list is then no answer. */
+    history_available: boolean;
   };
   observed_at_utc?: string;
   first_seen_utc?: string | null;

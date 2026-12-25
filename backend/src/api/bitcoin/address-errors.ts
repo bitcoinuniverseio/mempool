@@ -100,6 +100,12 @@ export function classifyAddressError(e: unknown): AddressErrorCode {
     return 'address-history-too-large';
   }
 
+  // The index is there and has read part of a long history. The next request goes on from that point.
+  if ((response?.status === 503 || response?.status === 504) && typeof response.data === 'string'
+    && response.data.startsWith('The address history is still being read')) {
+    return 'address-query-timeout';
+  }
+
   if (message === 'Invalid Bitcoin address') {
     return 'invalid-address';
   }

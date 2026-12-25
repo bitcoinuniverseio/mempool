@@ -41,7 +41,7 @@ import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 import { ROUTES, installFixtures } from './capture.mjs';
-import { handleStrayErrors } from './stray-errors.mjs';
+import { handleStrayErrors, namedAfterCrash } from './stray-errors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -1133,7 +1133,8 @@ async function run() {
             measurement.status = 'measured';
             measurement.phase = 'complete';
             delete measurement.error;
-          } catch (error) {
+          } catch (thrown) {
+            const error = namedAfterCrash(thrown, browser);
             measurement.error = String(error).slice(0, 500);
             // Losing the browser says nothing about the page, and one lost
             // browser used to take every later window size with it. Measure the
@@ -1152,7 +1153,9 @@ async function run() {
             if (reloads.length) {
               fail(scope, `the page loaded itself again while it was being read (${reloads[0]})`);
             }
-            fail(scope, `could not be measured: ${String(error).slice(0, 200)}`);
+            // Long enough for the reason: a click that waited 30 s was cut off just
+            // before the line that says what it waited for.
+            fail(scope, `could not be measured: ${String(error).slice(0, 1500)}`);
             if (!browser.isConnected() || /ERR_CONNECTION_REFUSED|ECONNREFUSED|Target page, context or browser has been closed/.test(String(error))) {
               console.error(`\nMeasurement stopped at ${scope}. The report preserves prior results and identifies all unfinished cases.`);
               throw error;
