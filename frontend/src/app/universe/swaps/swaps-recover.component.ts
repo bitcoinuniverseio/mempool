@@ -5,6 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SwapsApiService, SwapRecoveryPlan } from './swaps.service';
 import { publicSwapPackage, checkRecoveryArtifact } from './swaps-package';
+import { failureText } from '@app/universe/page-state/failure-text';
 
 @Component({
   selector: 'app-swaps-recover', standalone: true, imports: [CommonModule, RouterModule, FormsModule],
@@ -104,7 +105,7 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
         } catch (err) { this.error = err instanceof Error ? err.message : 'Independent artifact decode failed.'; }
         this.cdr.markForCheck();
       },
-      error: err => { this.loading = false; this.error = 'Not available right now.'; this.cdr.markForCheck(); },
+      error: err => { this.loading = false; this.error = failureText(err, 'These swap details were refused. Copy them again from your swap app.'); this.cdr.markForCheck(); },
     });
   }
   async copy(): Promise<void> {

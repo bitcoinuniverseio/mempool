@@ -1,0 +1,93 @@
+<div class="container-xl ab-page">
+  <a class="ab-back" routerLink="/protocols/absp">All ABSP tokens</a>
+
+  @if (token; as t) {
+    <div class="ab-head">
+      <app-absp-logo [token]="t" />
+      <div><h1>{{ t.symbol || t.name }}</h1><p class="quiet">{{ t.symbol ? t.name : 'On BNB Smart Chain' }}</p></div>
+    </div>
+    <app-absp-go [token]="t" />
+
+    <section class="ab-card ab-supply" aria-label="Supply">
+      @if (units(t.supply.genesisAtomic); as made) {
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <circle [class]="burned === null ? 'unknown' : 'all'" cx="50" cy="50" r="42" />
+          @if (burned !== null) { <circle class="gone" cx="50" cy="50" r="42" transform="rotate(-90 50 50)" [attr.stroke-dasharray]="burned * ring + ' ' + ring" /> }
+          <text x="50" y="51">{{ made }}</text><text x="50" y="62">made at launch</text>
+        </svg>
+      }
+      <dl class="ab-facts">
+        <div><dt>Made at launch</dt><dd>{{ units(t.supply.genesisAtomic) ?? 'Not known' }}</dd></div>
+        @if (units(t.supply.currentAtomic); as left) { <div><dt>@if (burned !== null) { <span class="dot all" aria-hidden="true"></span> }Left today</dt><dd [title]="exact(t.supply.currentAtomic)">{{ left }}</dd></div> }
+        @if (units(t.supply.burnedAtomic); as gone) { <div><dt>@if (burned !== null) { <span class="dot gone" aria-hidden="true"></span> }Burned</dt><dd [title]="exact(t.supply.burnedAtomic)">{{ gone }} @if (burned) { <small>{{ percent(burned) }}</small> }</dd></div> }
+        @if (t.holders !== null) { <div><dt>Holders</dt><dd>{{ t.holders.toLocaleString('en') }}</dd></div> }
+        @if (t.market) { <div><dt>Price</dt><dd>{{ t.market.priceQuote }} {{ t.market.quoteSymbol }}</dd></div> }
+        <div><dt>New supply</dt><dd>{{ t.supply.callableMint ? 'More can be made' : 'Closed. No more can be made.' }}</dd></div>
+        @if (unknown; as missing) { <div><dt>Not known yet</dt><dd class="quiet">{{ missing }}</dd></div> }
+      </dl>
+    </section>
+    @if (loading) { <p class="ab-note quiet" role="status">Checking for today’s numbers…</p> }
+    @else if (unread || evidence.retained) { <div class="ab-note"><p class="quiet" role="status">From the launch record, @if (evidence.retained; as kept) { last read {{ kept.readAt | date: 'd MMM, HH:mm' : 'UTC' }} UTC} @else {checked {{ evidence.verifiedAt | date: 'd MMM y' }}}. We can’t get today’s numbers right now.</p><button type="button" class="ab-button ab-more" (click)="load()">Try again</button></div> }
+    @else if (!live) { <p class="ab-note quiet" role="status">From the launch record, checked {{ evidence.verifiedAt | date: 'd MMM y' }}. Today’s numbers are not connected yet.</p> }
+    @else { <p class="ab-note quiet" role="status">Up to block {{ height(evidence.checkpoint.heightAtomic) }}.</p> }
+
+    @if (t.address; as address) {
+      <section class="ab-card">
+        <div class="ab-copy"><span><small>Contract, BNB Smart Chain</small><br><span class="ab-mono">{{ address }}</span></span>
+          <button type="button" class="ab-button" (click)="copy()">{{ copied ? 'Copied' : 'Copy' }}</button></div>
+        <span class="sr-only" role="status">{{ copied ? 'Address copied' : '' }}</span>
+        @if (t.creation; as made) {
+          @if (dbtc) { <a class="ab-back" [routerLink]="['/protocols/absp/tx', made.transactionHash]">See its launch, block {{ height(made.blockHeightAtomic) }}</a> }
+          @else { <p class="ab-more quiet">Launched in block {{ height(made.blockHeightAtomic) }}</p> }
+        }
+      </section>
+    }
+
+    @if (holders; as list) {
+      <h2>Biggest holders</h2>
+      <section class="ab-card">
+        <ul class="ab-rows">@for (holder of list.rows; track holder.address) {
+          <li><span class="ab-mono" [title]="holder.address">{{ short(holder.address) }}</span><b [title]="exact(holder.balanceAtomic)">{{ units(holder.balanceAtomic) ?? 'Not known' }} <small>{{ percent(holding(holder)) }}</small></b>
+            @if (holding(holder) !== null) { <span class="ab-bar" aria-hidden="true"><span [style.width.%]="holding(holder) * 100"></span></span> }</li>
+        }</ul>
+        @if (list.loading) { <p class="quiet" role="status">Loading…</p> }
+        @else if (list.failed) { <p role="alert">Not available right now.</p><button type="button" class="ab-button ab-more" (click)="list.load(list.next)">Try again</button> }
+        @else if (!list.rows.length) { <p class="quiet">{{ t.supply.currentAtomic === '0' && list.total === 0 ? 'Nobody holds it.' : 'We don’t have its holders yet.' }}</p> }
+        @else if (list.next) { <button type="button" class="ab-button ab-more" (click)="list.load(list.next)">Show more</button> }
+      </section>
+    }
+    @if (activity; as list) {
+      <h2>Latest activity</h2>
+      <section class="ab-card">
+        <ul class="ab-rows">@for (event of events; track event.transactionHash + event.logIndex) {
+          <li>@if (dbtc) { <a [routerLink]="['/protocols/absp/tx', event.transactionHash]">{{ word(event.kind) }}<span class="sr-only"> in transaction {{ short(event.transactionHash) }}</span></a> } @else { <span>{{ word(event.kind) }}</span> }
+            <small>Block {{ height(event.blockHeightAtomic) }}</small>@if (event.kind !== 'approval' && units(event.amountAtomic); as sum) { <b [title]="exact(event.amountAtomic)">{{ sum }}</b> } @else if (moves(event.kind)) { <small>Amount not known</small> }</li>
+        }</ul>
+        @if (list.loading) { <p class="quiet" role="status">Loading…</p> }
+        @else if (list.failed) { <p role="alert">Not available right now.</p><button type="button" class="ab-button ab-more" (click)="list.load(list.next)">Try again</button> }
+        @else if (!events.length && !list.next) { <p class="quiet">{{ list.rows.length ? 'Only automatic pool updates.' : 'We have no record of its activity yet.' }}</p> }
+        @else if (list.next) { <button type="button" class="ab-button ab-more" (click)="list.load(list.next)">Show more</button> }
+      </section>
+    }
+  } @else if (choices.length) {
+    <h1>Which one?</h1><p class="quiet">Several tokens use this name. Match the address before you trade.</p>
+    <app-absp-go />
+    <ul class="ab-grid">@for (choice of choices; track choice.id) { @if (choice.address; as address) { <li><a class="ab-tile" [routerLink]="['/protocols/absp', address]"><app-absp-logo [token]="choice" /><b>{{ choice.symbol || choice.name }}</b><small>{{ choice.name }}</small><small class="ab-mono">{{ short(address) }}</small></a></li> } }</ul>
+    @if (keptAt) { <div class="ab-note"><p class="quiet" role="status">Last read {{ keptAt | date: 'd MMM, HH:mm' : 'UTC' }} UTC. We can’t get an update right now.</p><button type="button" class="ab-button ab-more" (click)="load()">Try again</button></div> }
+    @if (moreChoices) { <p class="ab-note quiet">There are more with this name. Search by address to be sure.</p> }
+  } @else {
+    <h1>ABSP token</h1>
+    <app-absp-go />
+    <div class="ab-card ab-wait">
+      @if (loading) { <span class="ab-ring" aria-hidden="true"></span><span role="status">Looking…</span> }
+      @else {
+        @switch (trouble) {
+          @case ('mistyped') { <p role="alert">Check the address. Something in it is mistyped.</p> }
+          @case ('waiting') { <p role="alert">Only DBTC is ready so far. Other tokens are not connected yet.</p><a class="ab-button" routerLink="/protocols/absp/dbtc">See DBTC</a> }
+          @case ('missing') { <p role="alert">This is not on our list of ABSP tokens.</p> }
+          @default { <p role="alert">We can’t look this one up right now.</p><button type="button" class="ab-button" (click)="load()">Try again</button> }
+        }
+      }
+    </div>
+  }
+</div>

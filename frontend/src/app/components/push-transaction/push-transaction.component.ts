@@ -9,6 +9,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { firstValueFrom, Subject, Subscription, takeUntil } from 'rxjs';
 import { TxResult } from '@interfaces/node-api.interface';
+import { idsOf, sendOutcome, SendOutcome } from '@app/shared/components/send-outcome/send-outcome';
 
 @Component({
   selector: 'app-push-transaction',
@@ -23,6 +24,8 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
   private revision = 0;
   pushTxForm: UntypedFormGroup;
   error: string = '';
+  outcome: SendOutcome | null = null;
+  packageOutcome: SendOutcome | null = null;
   txId: string = '';
   isLoading = false;
 
@@ -59,7 +62,7 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
     });
 
     this.subscriptions.add(this.stateService.networkChanged$.subscribe((network) => {
-      if (network !== this.network) { this.cancelRequests(); this.error = ''; this.errorPackage = ''; this.txId = ''; this.results = []; this.packageMessage = ''; }
+      if (network !== this.network) { this.cancelRequests(); this.error = ''; this.errorPackage = ''; this.outcome = null; this.packageOutcome = null; this.txId = ''; this.results = []; this.packageMessage = ''; }
       this.network = network;
     }));
 
@@ -80,28 +83,6 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
     this.destroyed = true; this.cancelRequests(); this.subscriptions.unsubscribe(); this.cancelled$.complete();
   }
 
-  private formatRpcError(raw: string): string {
-    const cleaned = (raw || '').replace(/\\/g, '');
-    const message = cleaned.match(/"message":"(.*?)"/)?.[1] || cleaned || 'Request unavailable';
-    const lower = message.toLowerCase();
-    if (lower.includes('tx decode failed') || cleaned.includes('-22')) {
-      return `Invalid raw transaction hex (${message}). Paste the full serialized signed transaction in hexadecimal.`;
-    }
-    if (lower.includes('bad-txns-inputs-missingorspent') || cleaned.includes('-25')) {
-      return `Referenced input is missing or already spent (${message}). Verify that all input UTXOs are unspent on this network.`;
-    }
-    if (lower.includes('min relay fee not met')) {
-      return `Fee rate is below the node minimum relay fee (${message}). Increase the transaction fee before broadcasting.`;
-    }
-    if (lower.includes('txn-already-in-mempool') || lower.includes('txn-already-known')) {
-      return `This transaction is already in the mempool (${message}).`;
-    }
-    if (lower.includes('non-final')) {
-      return `Transaction locktime is not yet final (${message}). Wait until the required block height or timestamp.`;
-    }
-    return message;
-  }
-
   async postTx(hex?: string): Promise<string | null> {
     if (this.destroyed || this.isLoading || this.isLoadingPackage) { return null; }
     const rawHex = String(hex ?? this.pushTxForm.get('txHash')?.value ?? '').trim();
@@ -110,16 +91,14 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
       return null;
     }
     const revision = this.revision;
-    this.isLoading = true; this.error = ''; this.txId = '';
+    this.isLoading = true; this.error = ''; this.outcome = null; this.txId = '';
     try {
       const txid = await firstValueFrom(this.apiService.postTransaction$(rawHex).pipe(takeUntil(this.cancelled$)));
       if (this.destroyed || revision !== this.revision) { return null; }
       this.txId = txid; this.pushTxForm.reset(); return txid;
     } catch (error) {
-      if (!this.destroyed && revision === this.revision) {
-        const raw = typeof error.error === 'string' ? error.error : error.message;
-        this.error = 'Failed to broadcast transaction: ' + this.formatRpcError(raw);
-      }
+      const known = await idsOf([rawHex], this.stateService.network);
+      if (!this.destroyed && revision === this.revision) { this.outcome = sendOutcome(error, known); }
       return null;
     } finally { if (revision === this.revision) { this.isLoading = false; } }
   }
@@ -162,6 +141,7 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
     const revision = this.revision;
     this.isLoadingPackage = true;
     this.errorPackage = '';
+    this.packageOutcome = null;
     this.results = [];
     this.apiService.submitPackage$(txs, maxfeerate, maxburnamount).pipe(takeUntil(this.cancelled$))
       .subscribe((result) => {
@@ -175,14 +155,10 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
 
         this.submitTxsForm.reset();
       },
-      (error) => {
+      async (error) => {
+        const known = await idsOf(txs, this.stateService.network);
         if (this.destroyed || revision !== this.revision) { return; }
-        if (typeof error.error?.error === 'string') {
-          const matchText = error.error.error.replace(/\\/g, '').match('"message":"(.*?)"');
-          this.errorPackage = matchText && matchText[1] || error.error.error;
-        } else if (error.message) {
-          this.errorPackage = error.message;
-        }
+        this.packageOutcome = sendOutcome(error, known);
         this.isLoadingPackage = false;
       });
   }

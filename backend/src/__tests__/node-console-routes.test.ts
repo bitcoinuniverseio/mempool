@@ -238,15 +238,22 @@ describe('the rpc route calls what it should', () => {
   });
 
   it('passes the node own words back when it refuses', async () => {
-    nextError = new Error('Block height out of range');
+    nextError = Object.assign(new Error('Block height out of range'), { code: -8 });
     const answer = await call(RPC, { body: { method: 'getblockhash', args: ['800000'] } });
     expect(answer.status).toBe(400);
     // handleError answers JSON, so the node words live on the error field.
     expect(answer.body.error).toContain('Block height out of range');
   });
 
+  it('does not say the node refused when the call never got an answer', async () => {
+    nextError = Object.assign(new Error('RPC transport failed'), { code: 'ERPC_TRANSPORT' });
+    const answer = await call(RPC, { body: { method: 'getblockcount' } });
+    expect(answer.status).toBe(503);
+    expect(answer.body.error).toBe('The node did not answer that call.');
+  });
+
   it('bounds a long rejection so it cannot become the payload', async () => {
-    nextError = new Error('x'.repeat(5000));
+    nextError = Object.assign(new Error('x'.repeat(5000)), { code: -8 });
     const answer = await call(RPC, { body: { method: 'getblockcount' } });
     expect(answer.body.error.length).toBeLessThan(700);
     expect(answer.body.error).toContain('xxx');

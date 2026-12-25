@@ -75,6 +75,7 @@ import { RbfTimelineComponent } from '@components/rbf-timeline/rbf-timeline.comp
 import { AccelerationTimelineComponent } from '@components/acceleration-timeline/acceleration-timeline.component';
 import { RbfTimelineTooltipComponent } from '@components/rbf-timeline/rbf-timeline-tooltip.component';
 import { AccelerationTimelineTooltipComponent } from '@components/acceleration-timeline/acceleration-timeline-tooltip.component';
+import { SendOutcomeComponent } from '@app/shared/components/send-outcome/send-outcome.component';
 import { PushTransactionComponent } from '@components/push-transaction/push-transaction.component';
 import { TestTransactionsComponent } from '@components/test-transactions/test-transactions.component';
 import { AssetCirculationComponent } from '@components/asset-circulation/asset-circulation.component';
@@ -234,6 +235,7 @@ import { GithubLogin } from '@components/github-login.component/github-login.com
     BitcoinInvoiceComponent,
   ],
   imports: [
+    SendOutcomeComponent,
     FeeStripComponent,
     UniverseShowcaseComponent,
     RelativeUrlPipe,
