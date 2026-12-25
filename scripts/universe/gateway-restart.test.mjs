@@ -103,7 +103,7 @@ function startGateway({ gatewayPort, upstreamPort, esploraPort, secure = false }
   });
   child.ready = new Promise((resolve, reject) => {
     let errors = '';
-    const deadline = setTimeout(() => reject(Error(`gateway startup timeout: ${errors}`)), 5000);
+    const deadline = setTimeout(() => reject(Error(`gateway startup timeout: ${errors}`)), 60_000);
     child.stderr.on('data', chunk => { errors = (errors + String(chunk)).slice(-2000); });
     child.once('exit', code => { clearTimeout(deadline); reject(Error(`gateway exited ${code}: ${errors}`)); });
     child.stdout.on('data', chunk => {

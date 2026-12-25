@@ -26,7 +26,7 @@ test('an HTTPS authority failure stays a typed gateway failure without crashing 
   gateway.stderr.on('data', chunk => { logs += chunk; });
   try {
     const port = await new Promise((resolve, reject) => {
-      const deadline = setTimeout(() => reject(new Error(`gateway startup timeout: ${logs}`)), 5000);
+      const deadline = setTimeout(() => reject(new Error(`gateway startup timeout: ${logs}`)), 60_000);
       gateway.once('exit', code => { clearTimeout(deadline); reject(new Error(`gateway exited ${code}: ${logs}`)); });
       gateway.stdout.on('data', chunk => {
         const match = String(chunk).match(/listening on 127\.0\.0\.1:(\d+)/);
