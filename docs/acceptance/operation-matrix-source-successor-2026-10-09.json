@@ -3314,9 +3314,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-      "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+      "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 31968
+      "bytes": 31484
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
@@ -4118,9 +4118,9 @@
     },
     {
       "path": "frontend/src/app/universe/script-studio/script-studio.component.ts",
-      "sha256": "e90249cf00a0940ce3ed39d916d5d22823db61aac0750668201e7e1cd9ab9bed",
+      "sha256": "58e3e180489e5a6b64cec93d9a76b42bb506f3f88e51f3b79a9364f91382213b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 1612
+      "bytes": 1135
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-address.component.ts",
@@ -7438,7 +7438,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/script-studio/script-studio.component.ts",
-          "sha256": "e90249cf00a0940ce3ed39d916d5d22823db61aac0750668201e7e1cd9ab9bed",
+          "sha256": "58e3e180489e5a6b64cec93d9a76b42bb506f3f88e51f3b79a9364f91382213b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -7825,7 +7825,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -52757,7 +52757,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/script-studio/script-studio.component.ts",
-          "sha256": "e90249cf00a0940ce3ed39d916d5d22823db61aac0750668201e7e1cd9ab9bed",
+          "sha256": "58e3e180489e5a6b64cec93d9a76b42bb506f3f88e51f3b79a9364f91382213b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -53277,7 +53277,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -53426,7 +53426,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -53575,7 +53575,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -53724,7 +53724,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -53873,7 +53873,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -54022,7 +54022,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -54171,7 +54171,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -54320,7 +54320,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -54469,7 +54469,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
-          "sha256": "3c56b8973e76be18ad0e958df3ff40854a3d44c682f9135a8934a3699b6b5899",
+          "sha256": "0aa457c004ca0f6e24a0794f34370e4a754ced386d52fa0524284788d63102e7",
           "sha256Encoding": "utf8-lf"
         }
       ],

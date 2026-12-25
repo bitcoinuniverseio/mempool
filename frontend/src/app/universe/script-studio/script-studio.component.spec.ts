@@ -4,7 +4,7 @@ import { ScriptStudioComponent } from './script-studio.component';
 
 const open = (path: string): unknown[][] => {
   const page = new ScriptStudioComponent({ setTitle: () => undefined } as never,
-    { snapshot: { routeConfig: { path } } } as never, { nativeElement: document.createElement('div') } as never);
+    { snapshot: { routeConfig: { path } } } as never);
   const selectTab = vi.fn();
   page.workbench = { selectTab } as never;
   page.ngOnInit();
