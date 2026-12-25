@@ -11,16 +11,16 @@ const allowed = new Set(['chain', 'network', 'swap_id', 'swap_type', 'protocol_i
   'refund_transaction', 'claim_public_key', 'refund_public_key', 'internal_key', 'destination_address', 'fee_sats', 'status']);
 
 export function publicSwapPackage(raw: string, network: string): Record<string, any> {
-  if (!raw.trim() || raw.length > 16384) throw new Error('Enter a public JSON package no larger than 16 KiB.');
+  if (!raw.trim() || raw.length > 16384) throw new Error(raw.trim() ? 'This is too long to be swap details.' : 'Paste your swap details first.');
   let pkg: any;
-  try { pkg = JSON.parse(raw); } catch { throw new Error('The package is not valid JSON.'); }
-  if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) throw new Error('The package must be a JSON object.');
-  if (Object.keys(pkg).some(key => !allowed.has(key))) throw new Error('This form accepts public contract fields only. Remove private backup fields, invoices, preimages, keys used for spending and caller height.');
+  try { pkg = JSON.parse(raw); } catch { throw new Error('These are not swap details. Copy them again from your swap app.'); }
+  if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) throw new Error('These are not swap details. Copy them again from your swap app.');
+  if (Object.keys(pkg).some(key => !allowed.has(key))) throw new Error('Something here does not belong, and it may be secret. Paste only the public swap details.');
   const numbers = new Set(['timeout_height','expected_amount_sats','lockup_vout','fee_sats']);
   if (Object.entries(pkg).some(([key,value]) => numbers.has(key) ? !Number.isSafeInteger(value) || Number(value)<0 : typeof value!=='string')) {
-    throw new Error('Public contract fields must contain their documented scalar strings or integer amounts. Nested objects and arrays are not accepted.');
+    throw new Error('Part of these swap details is damaged. Copy them again from your swap app.');
   }
-  if (pkg.chain !== 'bitcoin' || pkg.network !== network) throw new Error('Package chain/network must match the selected page.');
+  if (pkg.chain !== 'bitcoin' || pkg.network !== network) throw new Error('This swap is on another network.');
   return pkg;
 }
 

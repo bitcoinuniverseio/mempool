@@ -10,17 +10,17 @@ import { OFFCHAIN_SIGNED_SAMPLE } from './offchain-signed-sample';
 import { failureText } from '@app/universe/page-state/failure-text';
 
 export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinswap') {
-  if (text.length > 1000000) throw Error('Package exceeds the 1 MB bound.');
+  if (text.length > 1000000) throw Error('This file is too big.');
   const data = JSON.parse(text), field = kind === 'statechain' ? 'backup_transactions' : 'contracts';
   const profile = kind === 'statechain' ? 'bitcoin-backup-sequence-v1' : 'teleport-p2wsh-contracts-v1';
-  if (!data || Array.isArray(data) || data.verification_profile !== profile || !['mainnet','testnet','testnet4','signet','regtest'].includes(data.network) || Object.keys(data).some(key => !['verification_profile','network',field].includes(key))) throw Error('Unsupported package fields/profile. Supply only the public transaction profile shown by the sample.');
-  if (!Array.isArray(data[field]) || !data[field].length || data[field].length > 32) throw Error('Provide 1 to 32 public transaction entries.');
+  if (!data || Array.isArray(data) || data.verification_profile !== profile || !['mainnet','testnet','testnet4','signet','regtest'].includes(data.network) || Object.keys(data).some(key => !['verification_profile','network',field].includes(key))) throw Error('This is the wrong kind of file, or it holds something extra. Compare it with the sample.');
+  if (!Array.isArray(data[field]) || !data[field].length || data[field].length > 32) throw Error('Use 1 to 32 transactions.');
   const allowed = kind === 'statechain' ? ['transaction_hex','locktime'] : ['role','transaction_hex','refund_transaction_hex','redeem_script_hex'];
   for (const entry of data[field]) {
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry) || Object.keys(entry).some(key => !allowed.includes(key))) throw Error('Unknown fields are rejected before transmission. Never paste wallet secrets.');
-    for (const field of allowed.filter(key => key.endsWith('_hex'))) if (typeof entry[field] !== 'string' || !/^(?:[0-9a-f]{2}){1,100000}$/i.test(entry[field])) throw Error('Public transaction and script fields must contain bounded hex bytes.');
-    if (kind === 'statechain' && entry.locktime !== undefined && (!Number.isInteger(entry.locktime) || entry.locktime <= 0)) throw Error('Invalid declared locktime.');
-    if (kind === 'coinswap' && !['forward_contract','backward_contract'].includes(entry.role)) throw Error('Invalid contract role.');
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry) || Object.keys(entry).some(key => !allowed.includes(key))) throw Error('Something here does not belong, and it may be secret. It was not sent.');
+    for (const field of allowed.filter(key => key.endsWith('_hex'))) if (typeof entry[field] !== 'string' || !/^(?:[0-9a-f]{2}){1,100000}$/i.test(entry[field])) throw Error('A transaction is damaged. Copy it again.');
+    if (kind === 'statechain' && entry.locktime !== undefined && (!Number.isInteger(entry.locktime) || entry.locktime <= 0)) throw Error('A lock time is wrong.');
+    if (kind === 'coinswap' && !['forward_contract','backward_contract'].includes(entry.role)) throw Error('A contract is marked with the wrong side.');
   }
   return data;
 }
@@ -48,7 +48,7 @@ export function publicOffchainPackage(text: string, kind: 'statechain' | 'coinsw
         </section>
         <section class="col-lg-6" aria-live="polite">
           <h2 class="h5">Result <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-          <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+          <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
           <ng-container *ngIf="report">
             <div class="alert" [ngClass]="report.is_valid ? 'alert-success' : 'alert-danger'">{{ report.is_valid ? 'Transactions check out' : 'Check failed' }}</div>
             <p *ngFor="let warning of report.warnings" class="alert alert-warning">{{ warning }}</p>
@@ -79,7 +79,7 @@ export class OffchainPackageWorkspaceComponent implements OnDestroy {
     this.clear();
     let data: any;
     try { data = publicOffchainPackage(this.packageInput, this.kind); }
-    catch (error) { this.error = error instanceof SyntaxError ? 'Invalid JSON syntax.' : (error as Error).message; return; }
+    catch (error) { this.error = error instanceof SyntaxError ? 'This is not a valid file. Copy it again.' : (error as Error).message; return; }
     this.verifying = true; const generation = this.generation;
     const operation = this.kind === 'statechain' ? this.api.verifyStatechainTransfer$(data) : this.api.verifyCoinswapPackage$(data);
     this.request = operation.subscribe({ next: result => { if(generation !== this.generation) return; this.report = result; this.verifying = false; this.cdr.markForCheck(); }, error: error => { if(generation !== this.generation) return; this.error = failureText(error, 'This file was refused. Check it is the right kind.'); this.verifying = false; this.cdr.markForCheck(); } });

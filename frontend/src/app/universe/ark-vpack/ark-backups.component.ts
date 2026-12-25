@@ -29,13 +29,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </header>
 
       <div class="card p-4 bg-body-tertiary border">
-        <h5 class="mb-3">Lock a backup with a password</h5>
+        <h2 class="h5 mb-3">Lock a backup with a password</h2>
         <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
         <div *ngIf="status" class="alert alert-success" role="status">{{ status }}</div>
         <div class="row g-3">
           <div class="col-md-6">
             <div class="p-3 border rounded bg-body">
-              <h6>Save a locked backup</h6>
+              <h3 class="h6">Save a locked backup</h3>
               <label for="ark-package-file" class="form-label small">Load backup file (up to 1 MB)</label>
               <input id="ark-package-file" type="file" accept=".json,application/json" class="form-control mb-2" [disabled]="busy" (change)="loadFile($event, 'package')">
               <label for="ark-package-json" class="form-label small">Backup</label>
@@ -49,7 +49,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
           </div>
           <div class="col-md-6">
             <div class="p-3 border rounded bg-body">
-              <h6>Open a locked backup</h6>
+              <h3 class="h6">Open a locked backup</h3>
               <p class="small text-muted mb-3">Load the backup and enter its password above.</p>
               <label for="ark-envelope-file" class="form-label small">Load encrypted backup</label>
               <input id="ark-envelope-file" type="file" accept=".json,application/json" class="form-control mb-2" [disabled]="busy" (change)="loadFile($event, 'envelope')">
@@ -59,8 +59,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             </div>
           </div>
           <div class="col-12 d-flex gap-2 align-items-center">
-            <button class="btn btn-outline-secondary btn-sm" (click)="clearWorkspace()" [disabled]="busy">Clear Workspace</button>
-            <span *ngIf="busy" role="status">{{ busy === 'export' ? 'Encrypting package…' : busy === 'import' ? 'Authenticating backup…' : 'Reading local file…' }}</span>
+            <button class="btn btn-outline-secondary btn-sm" (click)="clearWorkspace()" [disabled]="busy">Clear all</button>
+            <span *ngIf="busy" role="status">{{ busy === 'export' ? 'Locking…' : busy === 'import' ? 'Opening…' : 'Reading…' }}</span>
           </div>
         </div>
       </div>
@@ -103,7 +103,7 @@ export class ArkBackupsComponent implements OnDestroy {
     const generation = ++this.generation;
     this.busy = 'file';
     try {
-      if (file.size > (kind === 'package' ? MAX_VPACK_BYTES : MAX_VPACK_ENVELOPE_BYTES)) throw new Error('The selected file exceeds the size limit.');
+      if (file.size > (kind === 'package' ? MAX_VPACK_BYTES : MAX_VPACK_ENVELOPE_BYTES)) throw new Error('This file is too big.');
       const text = await file.text();
       if (generation !== this.generation) return;
       if (kind === 'package') {
@@ -111,7 +111,7 @@ export class ArkBackupsComponent implements OnDestroy {
         this.packageText = text;
       } else { this.envelopeText = text; }
     } catch (error) {
-      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'The local file could not be read.';
+      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'Could not read this file.';
     } finally {
       if (generation === this.generation) { this.busy = null; this.cdr.markForCheck(); }
     }
@@ -131,9 +131,9 @@ export class ArkBackupsComponent implements OnDestroy {
       anchor.href = url; anchor.download = 'vpack-encrypted-backup.json';
       document.body.appendChild(anchor);
       try { anchor.click(); } finally { anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 0); }
-      this.status = 'Encrypted backup created. Download requested.';
+      this.status = 'Locked. Check your downloads.';
     } catch (error) {
-      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'The backup could not be encrypted.';
+      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'Could not lock the backup.';
     } finally {
       if (generation === this.generation) { this.passphrase = ''; this.confirmation = ''; this.busy = null; this.cdr.markForCheck(); }
     }
@@ -148,9 +148,9 @@ export class ArkBackupsComponent implements OnDestroy {
       const text = await openVpack(this.envelopeText, this.passphrase, this.state.network);
       if (generation !== this.generation) return;
       this.packageText = text;
-      this.status = 'Authenticated package restored in this workspace.';
+      this.status = 'Opened. Your backup is in the box on this page.';
     } catch (error) {
-      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'The backup could not be authenticated.';
+      if (generation === this.generation) this.error = error instanceof Error ? error.message : 'Could not open the backup.';
     } finally {
       if (generation === this.generation) { this.passphrase = ''; this.confirmation = ''; this.busy = null; this.cdr.markForCheck(); }
     }

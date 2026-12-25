@@ -5,12 +5,27 @@ import { Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SwapsApiService, SwapRecoveryPlan } from './swaps.service';
 import { publicSwapPackage, checkRecoveryArtifact } from './swaps-package';
+import { refundStatus, SwapStatus } from './swap-status';
+import { SwapMarkComponent } from './swap-mark.component';
 import { failureText } from '@app/universe/page-state/failure-text';
 
 @Component({
-  selector: 'app-swaps-recover', standalone: true, imports: [CommonModule, RouterModule, FormsModule],
+  selector: 'app-swaps-recover', standalone: true, imports: [CommonModule, RouterModule, FormsModule, SwapMarkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: ['.text-muted { color: var(--u-text-muted) !important; }'],
+  styles: [`
+    .text-muted { color: var(--u-text-muted) !important; }
+    .answer { display: grid; gap: 1rem; }
+    .say, .pay { align-items: center; display: flex; gap: 1rem; }
+    .say h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+    .say p { margin: 0; }
+    .pay { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 1rem; }
+    .pay div { display: grid; min-width: 0; }
+    .pay strong { font-size: 1.5rem; }
+    .pay span { overflow-wrap: anywhere; }
+    .acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .acts .btn { flex: 1 1 8rem; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+    summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: .6rem 0; }
+  `],
   template: `
     <div class="intelligence-page container-xl">
       <header class="page-header mb-4">
@@ -45,19 +60,18 @@ import { failureText } from '@app/universe/page-state/failure-text';
         <button class="btn btn-primary align-self-start" type="submit" [disabled]="loading || !raw || !destination || !fee">{{ loading ? 'Loading…' : 'Build refund' }}</button>
       </form>
       <div *ngIf="error" class="alert alert-danger mt-3" role="alert">{{ error }}</div>
-      <section *ngIf="plan" class="card p-4 mt-3" aria-live="polite">
-        <h2 class="h5">{{ plan.stage }}</h2>
-        <p *ngFor="let note of plan.notes" class="small">{{ note }}</p>
-        <p *ngIf="plan.current_block_height !== null">Height {{ plan.current_block_height }}. Blocks to wait: {{ plan.blocks_until_refund }}.</p>
-        <p *ngIf="plan.source_context" class="small text-muted text-break">{{ plan.source_context.chain }}/{{ plan.source_context.network }} at {{ plan.source_context.block_hash }} ({{ plan.source_context.observed_at }})</p>
+      <section *ngIf="plan && status as say" class="card p-4 mt-3 answer" aria-live="polite">
+        <div class="say"><app-swap-mark [mark]="say.mark" /><div><h2>{{ say.title }}</h2><p>{{ say.text }}</p></div></div>
         <ng-container *ngIf="plan.unsigned_recovery_psbt && decoded">
-          <p class="text-success">Refund ready to sign.</p>
-          <p>Refund output: {{ plan.recoverable_value_sats | number }} sats. Fee: {{ plan.estimated_miner_fee_sats | number }} sats.</p>
-          <label for="swap-psbt">Unsigned PSBT (base64)</label>
-          <textarea id="swap-psbt" class="form-control font-monospace mb-3" rows="5" readonly [value]="plan.unsigned_recovery_psbt"></textarea>
-          <div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-primary" type="button" (click)="copy()">Copy PSBT</button><button class="btn btn-primary" type="button" (click)="download()">Download PSBT</button><a class="btn btn-outline-secondary" [routerLink]="api.path('/tools/psbt')">Open in PSBT tool</a></div>
-          <p class="small mt-2" *ngIf="copyStatus" role="status">{{ copyStatus }}</p>
+          <div class="pay"><img src="/resources/universe/chains/bitcoin.svg" alt="Bitcoin" width="48" height="48"><div><strong>{{ plan.recoverable_value_sats | number }} sats</strong><span>to {{ destination.trim() }}</span><span>Network fee {{ plan.estimated_miner_fee_sats | number }} sats</span></div></div>
+          <div class="acts"><button class="btn btn-primary" type="button" (click)="download()">Save refund</button><button class="btn btn-outline-primary" type="button" (click)="copy()">Copy</button><a class="btn btn-outline-secondary" [routerLink]="api.path('/tools/psbt')">Look inside</a></div>
+          <p class="mb-0" *ngIf="copyStatus" role="status">{{ copyStatus }}</p>
         </ng-container>
+        <details><summary>Details</summary>
+          <p *ngFor="let note of plan.notes">{{ note }}</p>
+          <p *ngIf="plan.source_context" class="text-break">Checked at block {{ plan.source_context.block_height | number }}, {{ plan.source_context.block_hash }}</p>
+          <ng-container *ngIf="plan.unsigned_recovery_psbt && decoded"><label for="swap-psbt">Refund (PSBT)</label><textarea id="swap-psbt" class="form-control font-monospace" rows="5" readonly [value]="plan.unsigned_recovery_psbt"></textarea></ng-container>
+        </details>
       </section>
     </div>
   `,
@@ -70,6 +84,7 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
   private revision = 0;
   constructor(public api: SwapsApiService, private cdr: ChangeDetectorRef, private router: Router) {}
   ngOnInit(): void { this.networkSub = this.api.network$.subscribe(() => this.reset()); }
+  get status(): SwapStatus | null { return this.plan && refundStatus(this.plan); }
   reset(): void { this.revision++; this.request?.unsubscribe(); this.loading = false; this.plan = null; this.error = ''; this.decoded = false; this.copyStatus = ''; this.cdr.markForCheck(); }
   changeNetwork(network: string): void { this.reset(); this.router.navigateByUrl((network === 'mainnet' ? '' : '/' + network) + '/swaps/recover'); }
   async importFile(event: Event): Promise<void> {
@@ -82,7 +97,7 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
       const raw = await file.text();
       if (revision === this.revision) this.raw = raw;
     } catch {
-      if (revision === this.revision) this.error = 'Could not read the file. Paste the JSON instead.';
+      if (revision === this.revision) this.error = 'Could not read the file. Paste the details instead.';
     }
     this.cdr.markForCheck();
   }
@@ -92,8 +107,8 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
     let pkg: Record<string, any>;
     try {
       pkg = { ...publicSwapPackage(this.raw, network), destination_address: this.destination.trim(), fee_sats: this.fee };
-      if (!Number.isSafeInteger(this.fee) || this.fee! < 1) throw new Error('Fee must be a positive integer number of satoshis.');
-    } catch (err) { this.error = err instanceof Error ? err.message : 'Invalid package.'; return; }
+      if (!Number.isSafeInteger(this.fee) || this.fee! < 1) throw new Error('Enter a network fee of at least 1 sat.');
+    } catch (err) { this.error = err instanceof Error ? err.message : 'These are not swap details.'; return; }
     this.loading = true;
     this.request = this.api.recover$(pkg, network).subscribe({
       next: ({ recovery_plan }) => {
@@ -102,7 +117,7 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
         try {
           if (recovery_plan.unsigned_recovery_psbt) { checkRecoveryArtifact(recovery_plan, pkg, network); this.decoded = true; }
           this.plan = recovery_plan;
-        } catch (err) { this.error = err instanceof Error ? err.message : 'Independent artifact decode failed.'; }
+        } catch { this.error = 'Do not sign this refund. It does not match your swap.'; }
         this.cdr.markForCheck();
       },
       error: err => { this.loading = false; this.error = failureText(err, 'These swap details were refused. Copy them again from your swap app.'); this.cdr.markForCheck(); },
@@ -111,7 +126,7 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
   async copy(): Promise<void> {
     if (!this.plan?.unsigned_recovery_psbt || !this.decoded) return;
     try { await navigator.clipboard.writeText(this.plan.unsigned_recovery_psbt); this.copyStatus = 'Copied.'; }
-    catch { this.copyStatus = 'Clipboard unavailable. Select and copy the PSBT text above.'; }
+    catch { this.copyStatus = 'Could not copy. Use Save refund instead.'; }
     this.cdr.markForCheck();
   }
   download(): void {
