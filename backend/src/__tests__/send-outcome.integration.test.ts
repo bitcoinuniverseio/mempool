@@ -57,8 +57,10 @@ describe('what someone is told after sending a transaction', () => {
   });
   it.each(Object.keys(ways).flatMap(way => unclear.map(([name, given]) => [way, name, given] as const)))('%s: never says refused, and asks the node once, when it %s', async (way, _, given) => {
     answer = given; const told = await ways[way as keyof typeof ways]();
-    expect(told).toMatchObject({ status: 503, cache: 'no-store', body: { outcome: 'unknown', txids: [txid], error: expect.stringContaining('may have been sent') } });
+    expect(told).toMatchObject({ status: 503, cache: 'no-store', body: { outcome: 'unclear', txids: [txid], error: expect.stringContaining('may have been sent') } });
     expect(asked).toHaveLength(1);
+    // Released callers search this text for these words and would take a match as "already sent".
+    expect(JSON.stringify(told.body)).not.toMatch(/known|already/i);
   });
   it.each([-22, -25, -26, -27])('says refused only for the verdict %s of the node, without its private words', async code => {
     answer = { code };
