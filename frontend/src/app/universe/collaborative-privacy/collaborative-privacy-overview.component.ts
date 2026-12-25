@@ -14,7 +14,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
           <h1 class="h2 mb-1">CoinJoin</h1>
-          <p class="text-muted mb-0">Mix coins with others so they cannot be traced.</p>
+          <p class="text-muted mb-0">Mix coins with others so they are harder to trace.</p>
         </div>
       </div>
       <p class="text-muted mb-3" role="status" *ngIf="loadError">{{ loadError }}</p>

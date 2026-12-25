@@ -2,7 +2,7 @@
 import { Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { PAYJOIN_SAMPLE } from './payjoin-sample';
-import { drawPayjoin } from './payjoin-picture';
+import { asksForOpenSignature, drawPayjoin } from './payjoin-picture';
 import { looksLikePsbt } from './psbt-text';
 import { PayjoinAnalyzeComponent } from './payjoin-analyze.component';
 
@@ -55,5 +55,36 @@ describe('the picture of a payjoin', () => {
     expect(view.ready).toBe(false);
     view.proposalPsbt = PAYJOIN_SAMPLE.proposal_psbt;
     expect(view.ready).toBe(true);
+  });
+
+  /** The sample proposal with a signature type asked of one input. */
+  const asking = (type: number, at: number): string => {
+    const bytes = Array.from(atob(PAYJOIN_SAMPLE.proposal_psbt), c => c.charCodeAt(0));
+    const start = (skip: number): number => {
+      let i = 5;
+      for (let map = 0; ; map++) { if (map === skip) { return i; } while (bytes[i]) { i += 1 + bytes[i]; const long = bytes[i] === 0xfd; i += (long ? 3 : 1) + (long ? bytes[i + 1] + bytes[i + 2] * 256 : bytes[i]); } i++; }
+    };
+    bytes.splice(start(1 + at), 0, 1, 3, 4, type, 0, 0, 0);
+    return btoa(String.fromCharCode(...bytes));
+  };
+
+  it.each([0x02, 0x03, 0x81, 0x82, 0x83, 0x50])('says do not sign when your coin is asked for signature type %i, whatever the server says', async type => {
+    const mine = drawPayjoin(PAYJOIN_SAMPLE.original_psbt, asking(type, 0)) && [0, 1].find(at => asksForOpenSignature(PAYJOIN_SAMPLE.original_psbt, asking(type, at)));
+    expect(mine).toBeDefined();
+    expect(asksForOpenSignature(PAYJOIN_SAMPLE.original_psbt, asking(type, 1 - Number(mine)))).toBe(false);
+    const view = page();
+    view.originalPsbt = PAYJOIN_SAMPLE.original_psbt; view.proposalPsbt = asking(type, Number(mine)); view.edited();
+    await vi.waitFor(() => expect(view.openSignature).toBe(true));
+    const good = answer({ is_valid: true, final_signatures_verified: true, node_policy_accepted: true });
+    expect([view.verdict(good), view.checks(good)[0].state]).toEqual([false, false]);
+    expect(view.reason(good)).toContain('Do not sign it');
+    view.reset();
+    expect(view.openSignature).toBe(false);
+  });
+
+  it('stays quiet for a plain signature, and passes on a warning from the server', () => {
+    expect(asksForOpenSignature(PAYJOIN_SAMPLE.original_psbt, PAYJOIN_SAMPLE.proposal_psbt)).toBe(false);
+    for (const at of [0, 1]) { expect(asksForOpenSignature(PAYJOIN_SAMPLE.original_psbt, asking(1, at))).toBe(false); }
+    expect(page().reason(answer({ is_valid: false, psbt_envelope_checks_passed: false, validation_messages: ['Other.', 'Do not sign: because.'] }))).toBe('Do not sign: because.');
   });
 });

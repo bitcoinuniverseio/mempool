@@ -29,6 +29,23 @@ export function readTargets(text: string, network = ''): readonly PaymentTarget[
   try { return looksLikePsbt(text) ? open(text, network).picture.targets : []; } catch { return []; }
 }
 
+/**
+ * Whether the proposal asks the sender to sign in a way that leaves the payment
+ * open. A dishonest receiver can then send all of the sender's coins elsewhere.
+ * A plain signature is type 1; Taproot may also say 0. Anything else counts.
+ * Nothing found is not a promise: unreadable files, and a 0 on a coin that is not
+ * Taproot, are left to the check.
+ */
+export function asksForOpenSignature(original: string, proposal: string): boolean {
+  if (!looksLikePsbt(original) || !looksLikePsbt(proposal)) { return false; }
+  try {
+    const coin = (c: { previousTxid: string | null; previousIndex: number | null }): string => `${c.previousTxid}:${c.previousIndex}`;
+    const mine = new Set(summarizeAmounts(inspectPsbt(decodePsbtInput(original))).inputs.map(coin));
+    const file = inspectPsbt(decodePsbtInput(proposal)), inputs = summarizeAmounts(file).inputs;
+    return file.sighashFindings.some(found => found.value !== 0 && found.value !== 1 && inputs.some(input => input.index === found.inputIndex && mine.has(coin(input))));
+  } catch { return false; }
+}
+
 /** Both files in one drawing. It only shows what they say; the check decides. */
 export function drawPayjoin(original: string, proposal: string, network = ''): PayjoinPicture | null {
   if (!looksLikePsbt(original) || !looksLikePsbt(proposal)) { return null; }

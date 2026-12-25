@@ -88,12 +88,17 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <button type="button" class="btn btn-outline-secondary mt-3" (click)="analyze()">Retry</button>
       </div>
 
+      <section *ngIf="openSignature" class="stop" role="alert">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20.500h20zM12 10v5M12 17.900v.100" /></svg>
+        <div><h2>Do not sign this</h2><p>They could take all the coins you put in.</p></div>
+      </section>
+
       <section *ngIf="result as res" class="card p-3 p-sm-4 mb-4 bg-body-tertiary border" aria-live="polite">
         <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
-        <div class="verdict" [class.ok]="res.is_valid === true" [class.no]="res.is_valid === false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path *ngIf="res.is_valid === true" d="m7.500 12.500 3 3 6-7" /><path *ngIf="res.is_valid === false" d="m8.500 8.500 7 7M15.500 8.500l-7 7" /><path *ngIf="res.is_valid !== true && res.is_valid !== false" d="M12 7v6M12 16.500v.500" /></svg>
+        <div class="verdict" [class.ok]="verdict(res) === true" [class.no]="verdict(res) === false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path *ngIf="verdict(res) === true" d="m7.500 12.500 3 3 6-7" /><path *ngIf="verdict(res) === false" d="m8.500 8.500 7 7M15.500 8.500l-7 7" /><path *ngIf="verdict(res) === null" d="M12 7v6M12 16.500v.500" /></svg>
           <div>
-            <h2>{{ res.is_valid === true ? 'Everything checks out' : res.is_valid === false ? 'Proposal failed checks' : 'No problem found so far' }}</h2>
+            <h2>{{ verdict(res) === true ? 'Everything checks out' : verdict(res) === false ? 'Proposal failed checks' : 'No problem found so far' }}</h2>
             <p>{{ isSample && res.chain_verified === false ? 'The example uses made-up coins, so Bitcoin does not have them.' : reason(res) }}</p>
           </div>
         </div>
@@ -103,7 +108,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
             <span>{{ check.name }}</span><strong>{{ check.state === true ? 'Yes' : check.state === false ? 'No' : 'Not checked' }}</strong>
           </li>
         </ul>
-        <details [open]="res.is_valid === false && !reason(res)">
+        <details [open]="verdict(res) === false && !reason(res)">
           <summary>Details</summary>
           <ul class="plain">
             <li>Coins added: {{ res.inputs_added_by_receiver }}</li>
@@ -158,6 +163,10 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     .btn { min-height: 48px; }
     .go .btn-primary { flex: 1 1 12rem; }
     .soft { color: var(--u-text-secondary); margin: 0.75rem 0 0; text-align: center; }
+    .stop { align-items: center; background: var(--u-surface-raised); border: 3px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); display: flex; gap: 1rem; margin-bottom: 1.5rem; padding: 1.25rem; }
+    .stop svg { color: var(--u-state-unavailable); height: 56px; width: 56px; }
+    .stop h2 { font-size: 1.5rem; }
+    .stop p { font-size: 1.125rem; margin: 4px 0 0; }
     .verdict { align-items: center; display: flex; gap: 1rem; margin: 0.5rem 0 1rem; }
     .verdict > svg { height: 56px; stroke-width: 1.6; width: 56px; }
     .verdict p { margin: 4px 0 0; }
@@ -191,6 +200,8 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
   errorMessage: string | null = null;
   result: PayjoinProposalAnalysisResult | null = null;
   picture: PayjoinPicture | null = null;
+  /** Read from the files in this browser, so it warns whatever the server says. */
+  openSignature = false;
   originalTargets: readonly PaymentTarget[] = [];
   readonly isPsbt = looksLikePsbt;
   private drawn = '';
@@ -216,10 +227,12 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
     this.drawn = key;
     this.originalTargets = [];
     this.picture = null;
+    this.openSignature = false;
     if (!looksLikePsbt(this.originalPsbt)) { return; }
     // Loaded when there is something to draw, so opening the page stays light.
-    import('./payjoin-picture').then(({ drawPayjoin, readTargets }) => {
+    import('./payjoin-picture').then(({ asksForOpenSignature, drawPayjoin, readTargets }) => {
       if (this.drawn !== key) { return; }
+      this.openSignature = asksForOpenSignature(this.originalPsbt, this.proposalPsbt);
       this.originalTargets = readTargets(this.originalPsbt, network);
       this.picture = drawPayjoin(this.originalPsbt, this.proposalPsbt, network);
       const gone = (index: number | null): boolean => index !== null && index >= this.originalTargets.length;
@@ -241,10 +254,15 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
     return this.btc(target.amount) + ' to ' + where;
   }
 
+  /** Never better than what this browser saw for itself. */
+  verdict(res: PayjoinProposalAnalysisResult): boolean | null {
+    return this.openSignature || res.is_valid === false ? false : res.is_valid === true ? true : null;
+  }
+
   /** Each check on its own. Only an explicit answer counts as yes or no. */
   checks(res: PayjoinProposalAnalysisResult): { name: string; state: boolean | null }[] {
     const known = (value: boolean | null | undefined): boolean | null => value === true ? true : value === false ? false : null;
-    const parts = [known(res.structural_checks_passed), known(res.psbt_envelope_checks_passed)];
+    const parts = [known(res.structural_checks_passed), this.openSignature ? false : known(res.psbt_envelope_checks_passed)];
     return [
       { name: 'Keeps your payment as it was', state: parts.includes(false) ? false : parts.includes(null) ? null : true },
       { name: 'Signatures are right', state: known(res.signatures_verified) },
@@ -255,6 +273,10 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
   }
 
   reason(res: PayjoinProposalAnalysisResult): string {
+    // The server's own words for a trap are more exact than ours.
+    const warning = (res.validation_messages || []).find(message => /^Do not (sign|send)/.test(message));
+    if (warning) { return warning; }
+    if (this.openSignature) { return 'It asks for a signature that leaves the payment open. Do not sign it.'; }
     if (res.is_valid === true) { return 'Your wallet can send it.'; }
     if (res.is_valid === null) {
       return res.signatures_verified === true && res.chain_verified === true && !(this.finalPsbt || '').trim()
