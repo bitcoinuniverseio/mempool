@@ -1,11 +1,14 @@
-import { Subscription } from 'rxjs';
-import { SILENT_PAYMENT_SAMPLE_PSBT } from './silent-payments-samples';
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { SilentPaymentsApiService } from './silent-payments.service';
+import { Subscription } from 'rxjs';
+import { looksLikePsbt } from '@app/universe/payjoin/psbt-text';
 import { failureText } from '@app/universe/page-state/failure-text';
+import { SILENT_PAYMENT_SAMPLE_PSBT } from './silent-payments-samples';
+import { SilentPaymentPsbtResult, SilentPaymentsApiService } from './silent-payments.service';
+
+const BAD = 'This is not a valid PSBT.';
 
 @Component({
   selector: 'app-silent-payments-psbt',
@@ -13,175 +16,108 @@ import { failureText } from '@app/universe/page-state/failure-text';
   imports: [CommonModule, RouterModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Silent payment PSBT</h1>
+    <div class="container-xl silent">
+      <div class="top"><h1>Check before you sign</h1><a [routerLink]="api.path('/payments/silent')">About silent payments</a></div>
+
+      <form class="card" (ngSubmit)="inspect()">
+        <div class="head"><label for="psbtInput">PSBT from your wallet</label>
+          <label class="pick">Choose file<input class="visually-hidden" type="file" accept=".psbt,.txt" (change)="take($event)"></label></div>
+        <textarea id="psbtInput" name="rawPsbt" rows="4" maxlength="2796300" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="cHNidP..." aria-describedby="psbt-note" [(ngModel)]="rawPsbt" (ngModelChange)="resetResult()"></textarea>
+        <p id="psbt-note" class="note">Our server reads it. Use one you have not signed yet.</p>
+        <div class="go">
+          <button type="submit" class="btn btn-primary" [disabled]="inspecting || !rawPsbt.trim()">{{ inspecting ? 'Checking' : 'Check' }}</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="loadDemoPsbt()">Try an example</button>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Check Silent Payment fields in an unsigned transaction.
-        </p>
+      </form>
 
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="api.path('/payments/silent')">Overview</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/scan')">Scan</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/address')">Check</a>
-          <a class="nav-link active" [routerLink]="api.path('/payments/silent/psbt')">PSBT</a>
-          <a class="nav-link" [routerLink]="api.path('/payments/silent/coverage')">Coverage</a>
-        </nav>
-      </header>
+      <p *ngIf="errorMessage" class="card problem" role="alert">{{ errorMessage }}</p>
 
-      <!-- PSBT Input Form -->
-      <div class="card p-4 mb-4 bg-body-tertiary border">
-        <form (ngSubmit)="inspect()" #psbtForm="ngForm">
-          <div class="mb-3">
-            <label for="psbtInput" class="form-label small text-muted">PSBT</label>
-            <textarea
-              id="psbtInput"
-              class="form-control font-monospace"
-              rows="4"
-              placeholder="Paste PSBT (starts with cHNidP8)"
-              [(ngModel)]="rawPsbt" (ngModelChange)="resetResult()" maxlength="1398104"
-              name="rawPsbt"
-              required
-            ></textarea>
-          </div>
-
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              (click)="loadDemoPsbt()"
-            >
-              Try an example
-            </button>
-            <button
-              type="submit"
-              class="btn btn-primary px-4"
-              [disabled]="inspecting || !rawPsbt"
-            >
-              Check
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Error State -->
-      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
-        {{ errorMessage }}
-      </div>
-
-      <!-- Results -->
-      <div *ngIf="result" class="card p-4 bg-body-tertiary border">
+      <section *ngIf="result" class="card" aria-live="polite">
         <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
-        <h2 class="h5 mb-3">Result</h2><p class="small text-muted">Fields only. Signatures are not checked.</p>
-        <div class="row g-3">
-          <div class="col-12 col-md-6">
-            <div class="p-3 border rounded bg-body">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="fw-semibold">Sending fields</span>
-                <span class="badge" [ngClass]="result.bip375_present ? 'bg-success' : 'bg-secondary'">
-                  {{ result.bip375_present ? 'Found' : 'Not found' }}
-                </span>
-              </div>
-              <div class="small text-muted">
-                Recipient keys and proofs for sending.
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12 col-md-6">
-            <div class="p-3 border rounded bg-body">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="fw-semibold">Spending fields</span>
-                <span class="badge" [ngClass]="result.bip376_present ? 'bg-success' : 'bg-secondary'">
-                  {{ result.bip376_present ? 'Found' : 'Not found' }}
-                </span>
-              </div>
-              <div class="small text-muted">
-                Data a signer needs to spend.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+        <h2>{{ headline }}</h2>
+        <svg *ngIf="result.bip375_present || result.bip376_present" class="flow" viewBox="0 0 320 96" aria-hidden="true">
+          <path class="way" d="M88 40h48M184 40h48" />
+          <g [class.on]="result.bip376_present"><rect x="16" y="8" width="72" height="64" rx="10" /><path *ngIf="result.bip376_present" d="M43 38v-6a9 9 0 0 1 18 0v6M39 38h26v18H39z" /></g>
+          <image href="/resources/universe/chains/bitcoin.svg" x="140" y="20" width="40" height="40" />
+          <g [class.on]="result.bip375_present"><rect x="232" y="8" width="72" height="64" rx="10" /><path *ngIf="result.bip375_present" d="M259 38v-6a9 9 0 0 1 18 0v6M255 38h26v18h-26z" /></g>
+          <text x="52" y="91">From</text><text x="268" y="91">To</text>
+        </svg>
+        <p>Amounts and signatures are not checked here.</p>
+      </section>
     </div>
   `,
   styles: [`
-    .btn-outline-secondary { color: var(--u-text-muted); border-color: var(--u-text-muted); }
-    :host .text-muted, :host .form-control::placeholder {
-      color: var(--u-text-muted, #a99cb5) !important;
-      opacity: 1;
-    }
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--u-brand, #c40059);
-      color: var(--u-brand-contrast, #fff);
-    }
-    :host .badge.bg-primary {
-      background-color: var(--u-brand, #c40059) !important;
-      color: var(--u-brand-contrast, #fff) !important;
-    }
-    :host .badge.bg-secondary {
-      background-color: var(--u-state-neutral-surface, #edeaf1) !important;
-      color: var(--u-state-neutral, #5e5769) !important;
-    }
-    :host .badge.bg-success {
-      background-color: var(--u-state-proven-surface, #e2f4e9) !important;
-      color: var(--u-state-proven, #0f6b3a) !important;
-    }
+    .silent { max-width: 760px; padding-bottom: 4rem; padding-top: 2rem; }
+    .top { align-items: center; display: flex; flex-wrap: wrap; gap: 0 1.5rem; justify-content: space-between; margin-bottom: 1rem; }
+    .top a { align-items: center; color: inherit; display: inline-flex; min-height: 44px; text-decoration: underline; }
+    h1 { font-weight: 700; margin: 0; }
+    h2 { font-size: 1.375rem; font-weight: 700; margin: 0; }
+    p { margin: 0; }
+    .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: block; margin-bottom: 1rem; padding: 1.25rem; }
+    .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+    .btn { align-items: center; display: inline-flex; flex: 1 1 10rem; justify-content: center; min-height: 48px; }
+    .problem { border: 2px solid var(--u-state-unavailable); font-weight: 600; }
+    .head { align-items: center; display: flex; flex-wrap: wrap; gap: 0 1rem; justify-content: space-between; }
+    label { font-size: 1rem; font-weight: 600; margin: 0; }
+    .pick { align-items: center; cursor: pointer; display: inline-flex; min-height: 44px; position: relative; text-decoration: underline; }
+    textarea { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-sm); color: var(--u-text-primary); font: inherit; padding: 8px 12px; width: 100%; }
+    ::placeholder { color: var(--u-text-secondary); opacity: 1; }
+    .note { color: var(--u-text-secondary); margin-top: .5rem; }
+    .flow { display: block; margin: 1rem auto; max-width: 420px; width: 100%; }
+    .flow rect { fill: var(--u-surface-inset); stroke: var(--u-border-strong); stroke-width: 2; }
+    .flow path { fill: none; stroke: var(--u-brand); stroke-linejoin: round; stroke-width: 2.5; }
+    .flow .way { stroke: var(--u-text-secondary); stroke-dasharray: 3 5; stroke-width: 2; }
+    .flow .on rect { fill: var(--u-brand-subtle); stroke: var(--u-brand); }
+    .flow text { fill: var(--u-text-primary); font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .btn:focus-visible, a:focus-visible, textarea:focus-visible, .pick:focus-within { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
   `],
 })
 export class SilentPaymentsPsbtComponent implements OnDestroy {
-  private request?: Subscription;
-  private networkSub: Subscription;
-  ngOnDestroy(): void { this.request?.unsubscribe(); this.networkSub.unsubscribe(); }
-  resetResult(): void { this.request?.unsubscribe(); this.result = null; this.errorMessage = null; this.inspecting = false; }
-
   rawPsbt = '';
   inspecting = false;
   errorMessage: string | null = null;
-  result: { valid: boolean; bip375_present: boolean; bip376_present: boolean } | null = null;
+  result: SilentPaymentPsbtResult | null = null;
+  private request?: Subscription;
+  private networkSub: Subscription;
 
-  constructor(
-    public api: SilentPaymentsApiService,
-    private cd: ChangeDetectorRef
-  ) { this.networkSub = this.api.networkChanges$.subscribe(() => { this.resetResult(); this.cd.markForCheck(); }); }
+  constructor(public api: SilentPaymentsApiService, private cd: ChangeDetectorRef) {
+    this.networkSub = this.api.networkChanges$.subscribe(() => { this.resetResult(); this.cd.markForCheck(); });
+  }
+  ngOnDestroy(): void { this.request?.unsubscribe(); this.networkSub.unsubscribe(); }
 
-  get isSample(): boolean { return (this.rawPsbt || '').trim() === SILENT_PAYMENT_SAMPLE_PSBT; }
+  get isSample(): boolean { return this.rawPsbt.trim() === SILENT_PAYMENT_SAMPLE_PSBT; }
+  get headline(): string {
+    const pays = this.result?.bip375_present, spends = this.result?.bip376_present;
+    if (pays && spends) { return 'Spends a silent payment and pays a silent address'; }
+    return pays ? 'Pays a silent address' : spends ? 'Spends a silent payment' : 'No silent payment in here';
+  }
 
-  loadDemoPsbt(): void {
-    this.rawPsbt = SILENT_PAYMENT_SAMPLE_PSBT;
-    this.inspect();
+  resetResult(): void { this.request?.unsubscribe(); this.result = null; this.errorMessage = null; this.inspecting = false; }
+  loadDemoPsbt(): void { this.rawPsbt = SILENT_PAYMENT_SAMPLE_PSBT; this.inspect(); }
+
+  async take(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement, file = input.files?.[0];
+    input.value = '';
+    if (!file) { return; }
+    this.resetResult();
+    if (file.size > 2_800_000) { this.errorMessage = 'This file is too big.'; this.cd.markForCheck(); return; }
+    let text = '';
+    for (const byte of new Uint8Array(await file.arrayBuffer())) { text += String.fromCharCode(byte); }
+    this.rawPsbt = text.startsWith('psbt\xff') ? btoa(text) : text.trim();
+    this.inspect(); this.cd.markForCheck();
   }
 
   inspect(): void {
-    if (!this.rawPsbt) return;
+    this.resetResult();
+    const text = this.rawPsbt.trim();
+    if (!text) { return; }
+    // A seed or key pasted by mistake never leaves the page.
+    if (!looksLikePsbt(text)) { this.errorMessage = BAD; return; }
+    const psbt = /^(?:[0-9a-f]{2})+$/i.test(text) ? btoa(text.match(/../g).map(byte => String.fromCharCode(parseInt(byte, 16))).join('')) : text;
     this.inspecting = true;
-    this.errorMessage = null;
-    this.result = null;
-
-    this.request?.unsubscribe();
-    this.request = this.api.validatePsbt$(this.rawPsbt.trim()).subscribe({
-      next: res => {
-        if (res.valid) {
-          this.result = res;
-        } else {
-          this.errorMessage = 'Not a valid PSBT.';
-        }
-        this.inspecting = false;
-        this.cd.markForCheck();
-      },
-      error: err => {
-        this.errorMessage = failureText(err, 'Not a valid PSBT.');
-        this.inspecting = false;
-        this.cd.markForCheck();
-      },
+    this.request = this.api.validatePsbt$(psbt).subscribe({
+      next: result => { if (result.valid) { this.result = result; } else { this.errorMessage = BAD; } this.inspecting = false; this.cd.markForCheck(); },
+      error: error => { this.errorMessage = failureText(error, BAD); this.inspecting = false; this.cd.markForCheck(); },
     });
   }
 }

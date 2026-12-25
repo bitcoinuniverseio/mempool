@@ -39,8 +39,13 @@ describe('Can I pay this address?', () => {
     const { view } = page(of({ valid: true, network: 'mainnet' })); view.typed(address); view.typed('sp1'); expect(view.result).toBeNull();
   });
   it('tells a damaged PSBT from an outage', () => {
-    for (const [answer, text] of [[refused, 'Not a valid PSBT.'], [down, 'Not available right now.']] as const) {
-      const { psbt } = page(answer); psbt.rawPsbt = 'x'; psbt.inspect(); expect(psbt.errorMessage).toBe(text);
+    for (const [answer, text] of [[refused, 'This is not a valid PSBT.'], [down, 'Not available right now.']] as const) {
+      const { psbt } = page(answer); psbt.rawPsbt = 'cHNidP8x'; psbt.inspect(); expect(psbt.errorMessage).toBe(text);
     }
+  });
+  it('never sends text that is not a PSBT, and turns hex into what the server reads', () => {
+    const { psbt, api } = page(of({ valid: true, bip375_present: true, bip376_present: false }));
+    psbt.rawPsbt = 'abandon abandon about'; psbt.inspect(); expect(api.validatePsbt$).not.toHaveBeenCalled(); expect(psbt.errorMessage).toBe('This is not a valid PSBT.');
+    psbt.rawPsbt = '70736274ff00'; psbt.inspect(); expect(api.validatePsbt$).toHaveBeenCalledWith('cHNidP8A'); expect(psbt.headline).toBe('Pays a silent address');
   });
 });

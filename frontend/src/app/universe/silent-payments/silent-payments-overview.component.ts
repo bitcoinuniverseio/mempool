@@ -19,7 +19,7 @@ import { SilentPictureComponent } from './silent-picture.component';
       <nav aria-label="Silent payment tools">
         <a [routerLink]="api.path('/payments/silent/address')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6zM9 12l2 2 4-4.500" /></svg><strong>Can I pay this address?</strong><span>Catches typos before you pay.</span></a>
         <a [routerLink]="api.path('/payments/silent/scan')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 16l5 5M10.500 18a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15z" /></svg><strong>Find my payments</strong><span>Your key stays on this device.</span></a>
-        <a [routerLink]="api.path('/payments/silent/psbt')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4" /></svg><strong>Check a PSBT</strong><span>Before you sign it.</span></a>
+        <a [routerLink]="api.path('/payments/silent/psbt')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4" /></svg><strong>Check before you sign</strong><span>Is it a silent payment?</span></a>
       </nav>
 
       <p class="reach" *ngIf="!loading && overview?.latest_indexed_height as latest"><a [routerLink]="api.path('/payments/silent/coverage')">Searchable up to block {{ latest | number }}<ng-container *ngIf="overview.last_updated">, {{ overview.last_updated | date: 'longDate' }}</ng-container></a></p>
