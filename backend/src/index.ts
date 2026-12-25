@@ -94,6 +94,7 @@ import { timeMachineService } from './api/intelligence/time-machine/time-machine
 import { relayCollectorService } from './api/intelligence/relay/relay-collector.service';
 import { gracefulShutdown, ShutdownProgress } from './api/graceful-shutdown';
 import { startShutdownBackstop } from './api/shutdown-backstop';
+import { endStuckProcess } from './api/end-stuck-process';
 import { TaskDrain } from './api/task-drain';
 import { templateCollectorService } from './api/intelligence/templates/template-collector.service';
 import { eventBus } from './api/intelligence/events/intelligence-event-bus';
@@ -414,7 +415,7 @@ class Server {
     },
     onExit: (elapsedMs) => {
       logger.err(`runMainUpdateLoop() has not finished for ${Math.round(elapsedMs / 1000)} s; exiting so the service manager restarts the backend`);
-      if (!this.shuttingDown) process.exit(70);
+      if (!this.shuttingDown) endStuckProcess();
     },
   });
 
@@ -449,6 +450,8 @@ class Server {
         if (config.MEMPOOL.NETWORK !== reorgNetwork) throw new Error('Reentry source context changed.');
         return { height, hash };
       });
+      // Everything this poll publishes is dated from here, not from when it finishes.
+      const snapshotAt = Date.now();
       const newMempool = await bitcoinApi.$getRawMempool();
       const minFeeMempool = memPool.limitGBT ? await bitcoinSecondClient.getRawMemPool() : null;
       const minFeeTip = memPool.limitGBT ? await bitcoinSecondClient.getBlockCount() : -1;
@@ -458,7 +461,7 @@ class Server {
       if (numHandledBlocks === 0) {
         if (pendingCanonicalTip) await reorgFence.verify();
         const reentryPollGeneration = timeMachineService.getPollGeneration();
-        await memPool.$updateMempool(newMempool, latestAccelerations, minFeeMempool, minFeeTip, pollRate);
+        await memPool.$updateMempool(newMempool, latestAccelerations, minFeeMempool, minFeeTip, pollRate, snapshotAt);
         if (pendingCanonicalTip) {
           if (!await reorgFence.verify() || !timeMachineService.observeVerifiedReentries(newMempool, pendingCanonicalTip, reentryPollGeneration)) {
             timeMachineService.markObservationFailure(Date.now(), 'Canonical source or exact complete poll changed or was unavailable during verified reentry polling.');
@@ -568,8 +571,8 @@ class Server {
     });
     // Record the current poll delta exactly once, including unchanged complete
     // polls. Recently-deleted history belongs to other consumers, not replay.
-    memPool.setObservedPollCallback((newTransactions, deletedTransactions, complete) => {
-      websocketHandler.handleMempoolObservation(complete);
+    memPool.setObservedPollCallback((newTransactions, deletedTransactions, complete, poll) => {
+      websocketHandler.handleMempoolObservation(complete, poll);
       timeMachineService.observePoll(newTransactions, deletedTransactions, complete);
       relayCollectorService.observeMempoolPoll(newTransactions, deletedTransactions, complete);
     });
@@ -750,7 +753,7 @@ class Server {
   }
 
   private shuttingDown = false;
-  /** Bound on the whole signal shutdown. The unit sets SendSIGKILL=no, so this is the only exit guarantee. */
+  /** Bound on the whole signal shutdown. The unit's TimeoutStopSec must be longer than this and the grace below, or systemd kills the process mid-save. */
   static readonly SHUTDOWN_DEADLINE_MS = 120_000;
   /** The off-thread backstop fires this long after the deadline, for a main thread blocked in a syscall. */
   static readonly SHUTDOWN_BACKSTOP_GRACE_MS = 30_000;
@@ -763,8 +766,10 @@ class Server {
     logger.debug(`triggering exit for signal: ${exitEvent}`);
     // An uncaught failure leaves application state uncertain: never serialize
     // fresh state from that process. The last atomic snapshot remains valid.
+    // Nothing is left to save, and process.exit() would wait for a stuck disk sync.
     if (exitEvent === 'uncaughtException' || exitEvent === 'unhandledRejection') {
-      process.exit(code ?? 1);
+      endStuckProcess();
+      return;
     }
     // Keep an incomplete or rejected drain alive for diagnosis, but only until
     // the deadline. Every snapshot is replaced by atomic rename (disk cache
@@ -777,7 +782,9 @@ class Server {
     setTimeout(() => {
       const complete = progress.phase === 'complete';
       logger.err(`Graceful shutdown did not exit within ${Server.SHUTDOWN_DEADLINE_MS / 1000} s; ${complete ? 'writers drained but open handles remain' : 'stuck in ' + progress.describe()}. Exiting.`);
-      process.exit(complete ? (process.exitCode ?? 0) : (code || 1));
+      // Its writers are done, or one of them is stuck: only the first can exit normally.
+      if (complete) process.exit(process.exitCode ?? 0);
+      else endStuckProcess();
     }, Server.SHUTDOWN_DEADLINE_MS).unref();
     const track = <T>(owner: string, work: Promise<T>): Promise<T> => progress.track(owner, work);
     // A database refusal (a connection lost or a commit unconfirmed at any

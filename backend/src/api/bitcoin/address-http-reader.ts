@@ -1,6 +1,6 @@
-import axios from 'axios';
-import http from 'http';
 import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-checkpoint';
+import { AddressSummaryReads, HISTORY_READS_AT_ONCE, HISTORY_READ_TURN_MS, INDEX_READ_MAX_MS, NativeIndex, OVERDUE_READS, nativeIndex, nativeIndexSockets } from './address-summary-reads';
+import { SharedAddressSource } from './shared-address-source';
 import { addressHistoryProblems, addressSummaryProblems } from './esplora-contract';
 import { IEsploraApi } from './esplora-api.interface';
 import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, AddressReadTrace, addressReadFailure } from './address-read-diagnostic';
@@ -8,6 +8,7 @@ import { AddressReadDiagnosticOptions, AddressReadFailure, AddressReadPhase, Add
 type CheckpointReader = (height: number, hash: (height: number, signal?: AbortSignal) => Promise<unknown>, signal: AbortSignal) => Promise<AddressSourceCheckpoint>;
 type BalanceReader = (signal: AbortSignal) => Promise<{ confirmed: number; unconfirmed: number }>;
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
+const cancelled = (): Error => Object.assign(new Error('Address HTTP timeout or cancellation'), { code: 'ETIMEDOUT' });
 const mismatch = (): Error => Object.assign(new Error('Address source disagreement'), { code: 'EADDRESSSOURCE' });
 
 /** Bound lag using the Core observations already made by the existing proof. */
@@ -23,15 +24,30 @@ export function verifyAddressHttpSource(height: number, readHash: (height: numbe
   } } }, 15000, signal);
 }
 
+/** Nobody waited for this source check any more, so it was ended. */
+class SourceCheckGivenUp extends Error {}
+
 /** Explicit operated native HTTP reader. No fallback, timer, full-history read or UTXO path. */
 export class AddressHttpReader {
   private readonly origin: string;
-  private readonly connection = axios.create({
-    httpAgent: new http.Agent({ keepAlive: true, maxSockets: 1, maxTotalSockets: 1 }),
-    proxy: false, maxRedirects: 0, maxContentLength: 4 * 1024 * 1024,
-    responseType: 'text', transformResponse: [], timeout: 15000,
-    headers: { 'Cache-Control': 'no-store' },
-  });
+  private readonly connection: NativeIndex['connection'];
+  // Separate connections, so that a slow address holds up neither the source
+  // check nor the history of another one.
+  private readonly checkpointAgent = nativeIndexSockets(1);
+  private readonly historyAgent = nativeIndexSockets(HISTORY_READS_AT_ONCE + OVERDUE_READS);
+  private readonly summaries: NativeIndex['summaries'];
+  // The index finishes a history page after its reader has gone, as it does a
+  // summary, so pages are shared too, with places of their own.
+  private readonly histories = new AddressSummaryReads(/** @asyncUnsafe */ async (path, signal) =>
+    (await this.connection.get<string>(this.origin + path, { signal, httpAgent: this.historyAgent, timeout: INDEX_READ_MAX_MS })).data,
+  HISTORY_READS_AT_ONCE, HISTORY_READ_TURN_MS, 'history');
+
+  // Every read checks the chain before and after itself, two heights each time.
+  // Reads at the same time share those checks; see SharedAddressSource.
+  private readonly source = new SharedAddressSource();
+  private sourceCheck: AbortController | null = null;
+  private sourceWaiters = 0;
+
   constructor(url: string, private readonly verify: CheckpointReader, private readonly budgetMs = 15000,
     private readonly diagnostic: AddressReadDiagnosticOptions = {}) {
     const parsed = new URL(url);
@@ -40,15 +56,22 @@ export class AddressHttpReader {
       throw new Error('ADDRESS_HTTP_URL requires an explicit operated loopback HTTP origin');
     }
     this.origin = parsed.origin;
+    ({ connection: this.connection, summaries: this.summaries } = nativeIndex(this.origin));
   }
 
   /** @asyncUnsafe Caller owns the bounded operation and handles rejection. */
   private async read(path: string, signal: AbortSignal): Promise<unknown> {
     if (signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
-    const response = await this.connection.get<string>(this.origin + path, { signal });
+    const response = await this.connection.get<string>(this.origin + path, { signal, httpAgent: this.checkpointAgent });
     if (signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
     if (path.startsWith('/block-height/') && hash(response.data.trim())) {return response.data.trim();}
     return JSON.parse(response.data);
+  }
+
+  /** @asyncUnsafe */
+  private async readSummary(path: string, signal: AbortSignal, after?: number): Promise<{ value: unknown; answered: number }> {
+    const { text, answered } = await this.summaries.read(path, signal, after);
+    return { value: JSON.parse(text), answered };
   }
 
   /** @asyncUnsafe */
@@ -56,6 +79,48 @@ export class AddressHttpReader {
     const raw = await this.read('/blocks/tip/height', signal);
     if (!Number.isSafeInteger(raw) || (raw as number) < 0) {throw mismatch();}
     return this.verify(raw as number, (height, selectedSignal) => this.read('/block-height/' + height, selectedSignal || signal), signal);
+  }
+
+  /** One check for everyone. It ends at its own deadline, or when nobody waits for it any more. @asyncUnsafe */
+  private async checkSource(): Promise<AddressSourceCheckpoint> {
+    const check = this.sourceCheck = new AbortController();
+    const timer = setTimeout(() => check.abort(), 15000);
+    timer.unref?.();
+    try {
+      return await this.checkpoint(check.signal);
+    } catch (error) {
+      throw check.signal.reason instanceof SourceCheckGivenUp ? check.signal.reason : error;
+    } finally {
+      clearTimeout(timer);
+      if (this.sourceCheck === check) {this.sourceCheck = null;}
+    }
+  }
+
+  /**
+   * The shared check for one reader, who may leave at any time without ending
+   * it for the others. With `notBefore` it is one that started after that time,
+   * so a block that arrives or is replaced during a read is always noticed.
+   * @asyncUnsafe
+   */
+  private async sharedCheckpoint(signal: AbortSignal, notBefore?: number): Promise<AddressSourceCheckpoint> {
+    for (;;) {
+      if (signal.aborted) {throw cancelled();}
+      let leave = (): void => undefined;
+      const gone = new Promise<never>((_, reject) => {
+        leave = (): void => reject(cancelled());
+        signal.addEventListener('abort', leave, { once: true });
+      });
+      this.sourceWaiters++;
+      try {
+        return await Promise.race([this.source.verify(null, () => this.checkSource(), notBefore), gone]);
+      } catch (error) {
+        // Joined a check that its last reader had just given up: ask again.
+        if (!(error instanceof SourceCheckGivenUp)) {throw error;}
+      } finally {
+        signal.removeEventListener('abort', leave);
+        if (--this.sourceWaiters === 0) {this.sourceCheck?.abort(new SourceCheckGivenUp());}
+      }
+    }
   }
 
   private async run<T>(read: (signal: AbortSignal, checkpoint: AddressSourceCheckpoint, phase: (value: AddressReadPhase) => void) => Promise<T>, caller?: AbortSignal,
@@ -73,10 +138,10 @@ export class AddressHttpReader {
       return await Promise.race([aborted, Promise.resolve().then(async () => {
         if (controller.signal.aborted) {throw new Error('Address HTTP timeout or cancellation');}
         trace?.mark('checkpoint-before');
-        const before = await this.checkpoint(controller.signal);
+        const before = await this.sharedCheckpoint(controller.signal);
         const value = await read(controller.signal, before, phase => trace?.mark(phase));
         trace?.mark('checkpoint-after');
-        const after = await this.checkpoint(controller.signal);
+        const after = await this.sharedCheckpoint(controller.signal, Date.now());
         if (controller.signal.aborted || ['network', 'genesisHash', 'blockHeight', 'blockHash', 'signetChallenge'].some(key => before[key] !== after[key])) {throw mismatch();}
         return value;
       })]);
@@ -102,7 +167,8 @@ export class AddressHttpReader {
       phase('balance-first');
       let observed = await balance(active);
       phase('http-summary-first');
-      const first = await this.read(path, active);
+      // The repeat must be asked for after this answer, never shared with it.
+      const { value: first, answered } = await this.readSummary(path, active);
       if (addressSummaryProblems(first, address).length) {throw mismatch();}
       const value = first as IEsploraApi.Address;
       if (value.chain_stats.funded_txo_count < value.chain_stats.spent_txo_count
@@ -113,7 +179,7 @@ export class AddressHttpReader {
           || BigInt(value.mempool_stats.funded_txo_sum) - BigInt(value.mempool_stats.spent_txo_sum) !== BigInt(observed.unconfirmed)) {throw mismatch();}
         if (round === 0) {
           phase('http-summary-repeat');
-          if (JSON.stringify(await this.read(path, active)) !== JSON.stringify(first)) {throw mismatch();}
+          if (JSON.stringify((await this.readSummary(path, active, answered)).value) !== JSON.stringify(first)) {throw mismatch();}
           phase('balance-repeat');
           observed = await balance(active);
         }
@@ -127,7 +193,8 @@ export class AddressHttpReader {
     const path = '/address/' + encodeURIComponent(address) + '/txs?max_txs=10' + (cursor ? '&after_txid=' + cursor : '');
     return this.run(/** @asyncUnsafe */ async (active, checkpoint) => {
       if (validate) {await validate(active);}
-      const first = await this.read(path, active);
+      // The repeat must be asked for after this answer, never shared with it.
+      const { text, answered } = await this.histories.read(path, active), first = JSON.parse(text) as unknown;
       if (addressHistoryProblems(first, 10).length) {throw mismatch();}
       const rows = first as IEsploraApi.Transaction[];
       if (new Set(rows.map(row => row.txid)).size !== rows.length || rows.some(row => row.txid === cursor
@@ -139,7 +206,7 @@ export class AddressHttpReader {
         const previous = rows[index - 1].status, current = rows[index].status;
         if (previous.confirmed && (!current.confirmed || (current.block_height ?? Infinity) > (previous.block_height ?? -Infinity))) {throw mismatch();}
       }
-      if (JSON.stringify(await this.read(path, active)) !== JSON.stringify(first)) {throw mismatch();}
+      if (JSON.stringify(JSON.parse((await this.histories.read(path, active, answered)).text)) !== JSON.stringify(first)) {throw mismatch();}
       return rows;
     }, signal);
   }

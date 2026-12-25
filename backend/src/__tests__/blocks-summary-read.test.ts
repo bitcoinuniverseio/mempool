@@ -28,6 +28,10 @@ for (const repo of ['Pools', 'Blocks', 'Hashrates', 'BlocksSummaries', 'BlocksAu
 }
 
 import blocks from '../api/blocks';
+import memPoolModule from '../api/mempool';
+import transactionUtilsModule from '../api/transaction-utils';
+
+const memPool = memPoolModule as any, transactionUtils = transactionUtilsModule as any;
 
 const hash = '000000000000000000003d83ef1fd499745adb6fe3f8c6d4f30d1901e79840be';
 const transactions = [{ txid: 'a'.repeat(64) }, { txid: 'b'.repeat(64) }];
@@ -61,5 +65,33 @@ describe('block summary read for a block outside the caches', () => {
     api.$getTxsForBlock.mockResolvedValue(transactions);
     await blocks.$getStrippedBlockTransactions(hash);
     expect(api.$getTxsForBlockWithoutPrevouts).not.toHaveBeenCalled();
+  });
+});
+
+describe('transactions of a block that has just been received', () => {
+  const ids = Array.from({ length: 41 }, (_, n) => n.toString(16).padStart(64, '0'));
+  const tx = (txid: string) => ({ txid, vin: [{ is_coinbase: txid === ids[0] }], vout: [] });
+  const received = { hash, tx: ids.map(txid => ({ txid })) };
+  const read = (block?: unknown) => (blocks as any).$getTransactionsExtended(hash, 981366, 1, false, ids, true, true, false, block);
+  beforeEach(() => {
+    jest.clearAllMocks();
+    transactionUtils.extendMempoolTransaction = (value: unknown) => value;
+    transactionUtils.$getTransactionExtendedRetry = jest.fn(async (txid: string) => tx(txid));
+    api.$getTxsForBlockWithoutPrevouts.mockImplementation(async (_hash: string, block: any) => block.tx.map((entry: any) => tx(entry.txid)));
+    memPool.getMempool = () => ({ [ids[1]]: tx(ids[1]) });
+  });
+
+  it('come from that block, without asking the node for any of them', async () => {
+    expect((await read(received)).map((entry: any) => entry.txid)).toEqual(ids);
+    expect(api.$getTxsForBlockWithoutPrevouts).toHaveBeenCalledTimes(1);
+    // The one already in the mempool is not converted again.
+    expect(api.$getTxsForBlockWithoutPrevouts.mock.calls[0][1].tx).toHaveLength(40);
+    expect(transactionUtils.$getTransactionExtendedRetry).not.toHaveBeenCalled();
+  });
+
+  it('are read one by one when that block cannot be used', async () => {
+    api.$getTxsForBlockWithoutPrevouts.mockRejectedValue(new Error('not an active-chain block'));
+    expect((await read(received)).map((entry: any) => entry.txid)).toEqual(ids);
+    expect(transactionUtils.$getTransactionExtendedRetry).toHaveBeenCalledTimes(40);
   });
 });

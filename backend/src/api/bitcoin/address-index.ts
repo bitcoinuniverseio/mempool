@@ -316,7 +316,7 @@ export async function $probeAddressIndex(chainTip: number | null, signal?: Abort
       $getIndexBlockHash?: (height: number) => Promise<string>;
       $getIndexedTip?: () => Promise<number | null>;
       $getAddress?: (address: string, signal?: AbortSignal) => Promise<unknown>;
-      $getAddressUtxos?: (address: string) => Promise<unknown>;
+      $getAddressUtxos?: (address: string, signal?: AbortSignal) => Promise<unknown>;
     };
     try {
       const { default: api } = await import('./bitcoin-api-factory');
@@ -357,7 +357,7 @@ export async function $probeAddressIndex(chainTip: number | null, signal?: Abort
         (async (): Promise<void> => {
           try {
             active();
-            const utxos = await client.$getAddressUtxos?.(probeAddress);
+            const utxos = await client.$getAddressUtxos?.(probeAddress, signal);
             active();
             utxoAnswered = utxoListProblems(utxos).length === 0;
           } catch (e) {

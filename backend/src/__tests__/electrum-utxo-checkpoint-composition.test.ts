@@ -12,7 +12,7 @@ jest.mock('../config', () => ({ __esModule: true, default: { MEMPOOL: { NETWORK:
 const checkpoint = { blockHeight: 10, blockHash: 'a'.repeat(64), genesisHash: 'b'.repeat(64), network: 'mainnet', signetChallenge: null, verifiedAt: new Date().toISOString() };
 const turn = async (): Promise<void> => { for (let i = 0; i < 40; i++) await Promise.resolve(); };
 function adapter(rows: unknown[] = []) {
-  (Client as unknown as jest.Mock).mockImplementation(() => ({ initElectrum: () => Promise.resolve(), blockchainScripthash_listunspent: () => Promise.resolve(rows) }));
+  (Client as unknown as jest.Mock).mockImplementation(() => ({ initElectrum: () => Promise.resolve(), blockchainScripthash_listunspent: () => Promise.resolve(rows), request: () => Promise.resolve({ confirmed: rows.reduce((sum: number, row: any) => sum + row.value, 0), unconfirmed: 0 }) }));
   (addressBitcoinClient.validateAddress as jest.Mock).mockResolvedValue({ isvalid: true, scriptPubKey: '51' });
   const api = new BitcoindElectrsApi({});
   jest.spyOn(api, '$getIndexedTip').mockResolvedValue(10);

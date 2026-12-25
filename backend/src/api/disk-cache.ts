@@ -9,7 +9,7 @@ import { TransactionExtended } from '../mempool.interfaces';
 import { Common } from './common';
 import rbfCache from './rbf-cache';
 import { TaskDrain } from './task-drain';
-import { RbfSnapshotError, rbfRestoreState } from './rbf-snapshot';
+import { isTransientDiskError, RbfSnapshotError, rbfRestoreState } from './rbf-snapshot';
 import { RbfRawBackingCandidate } from './rbf-raw-backing';
 import { RbfGenerationPublisher } from './rbf-generation';
 import { readRbfHistoryManifest } from './rbf-history-manifest';
@@ -277,7 +277,12 @@ class DiskCache {
         } finally { await original.close(); if (copied) { await copied.close(); } }
       }
       if (!restored) { throw new RbfSnapshotError('snapshot-restore-failed'); }
-      await rbfCache.saveHistory(config.MEMPOOL.CACHE_DIR, config.MEMPOOL.NETWORK);
+      try { await rbfCache.saveHistory(config.MEMPOOL.CACHE_DIR, config.MEMPOOL.NETWORK); }
+      catch (e) {
+        // Everything was read and verified, and its files are still there. Only the new index is due.
+        if (!isTransientDiskError(e)) { throw e; }
+        logger.warn('Restored RBF history, but the disk refused its new index for now: ' + (e as Error).message);
+      }
       rbfRestoreState.completeRestore('restored');
     } catch (e) {
       const reason = e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed';

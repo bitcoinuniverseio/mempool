@@ -222,6 +222,41 @@ function pass(scope, message) {
 }
 
 /**
+ * Turns the window on its side and back, and says how far the line being read
+ * moved on the screen. The scroll offset alone cannot say that: when something
+ * arrives above the reader the browser scrolls to keep their line in place, and
+ * when it does not, the line moves while the offset stays the same.
+ */
+export async function rotateAndBack(page, { width, height }) {
+  const look = () => page.evaluate(() => {
+    if (!window.__lineBeingRead) {
+      const texts = Array.from(document.querySelectorAll('main *'))
+        .filter((el) => Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.data.trim()))
+        .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.height > 0 && rect.top >= innerHeight * 0.3 && rect.bottom <= innerHeight * 0.8)
+        .filter(({ el, rect }) => el.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)));
+      window.__lineBeingRead = texts[0]?.el;
+    }
+    const line = window.__lineBeingRead;
+    return {
+      url: location.pathname + location.search,
+      y: Math.round(window.scrollY),
+      line: line?.isConnected ? Math.round(line.getBoundingClientRect().top) : null,
+    };
+  });
+  const before = await look();
+  await page.setViewportSize({ width: height, height: width });
+  await page.waitForTimeout(500);
+  await page.setViewportSize({ width, height });
+  await page.waitForTimeout(500);
+  const after = await look();
+  // A line that has gone leaves only the offset to go by.
+  const known = before.line !== null && after.line !== null;
+  const moved = known ? Math.abs(after.line - before.line) : Math.abs(after.y - before.y);
+  return { before, after, moved };
+}
+
+/**
  * Everything measured inside the page, in one pass.
  *
  * One evaluate rather than a dozen: each round trip to the browser costs more
@@ -421,9 +456,19 @@ async function mobileProbe(floors) {
   const targetsBelowPlatform = [];
   const seenTargets = new Set();
 
+  // What a closed <details> folds away still reports a full box, laid out over
+  // whatever follows it. Only its own summary can be seen or tapped.
+  const foldedAway = (el) => {
+    for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) {
+      if (!d.open && !d.querySelector(':scope > summary')?.contains(el)) return true;
+    }
+    return false;
+  };
+
   const candidates = Array.from(
     document.querySelectorAll('a[href], button, [role=button], input[type=checkbox], input[type=radio], summary'),
   ).filter((el) => {
+    if (foldedAway(el)) return false;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return false;
     if (rect.bottom < 0 || rect.top > window.innerHeight * 4) return false;
@@ -780,9 +825,9 @@ async function gotoWithOneRetry(page, url) {
   } catch (error) {
     if (error?.name !== 'TimeoutError') throw error;
     console.log(`second attempt: ${url}`);
-    const context = page.context();
-    await page.close().catch(() => undefined);
-    page = await context.newPage();
+    const stalled = page;
+    page = await stalled.context().newPage();
+    await stalled.close().catch(() => undefined);
     await page.goto(url, options);
   }
   return page;
@@ -854,9 +899,13 @@ async function run() {
       let browser;
       let context;
       let page;
+      // Firefox measured the page before in this tab. It is closed only once the
+      // next tab is open: closed first, the new tab often never sent a request.
+      let finished;
       console.log(`[${ENGINE_NAME}] Starting viewport ${viewport.id}`);
       const openBrowser = async () => {
         page = undefined;
+        finished = undefined;
         browser = await BROWSER.launch(mobileBrowserLaunchOptions(BROWSER, ENGINE_NAME, args.executable));
         liveBrowser = browser;
         context = await browser.newContext({
@@ -934,6 +983,8 @@ async function run() {
               await page.goto('about:blank', { waitUntil: 'domcontentloaded', timeout: 45_000 });
             } else {
               page = await context.newPage();
+              await finished?.close();
+              finished = undefined;
             }
             measurement.phase = 'navigation';
             // One retry, at the same budget, before a navigation is called a failure.
@@ -1076,16 +1127,11 @@ async function run() {
             if (viewport.compact && route.id === 'tx') {
               await page.evaluate(() => window.scrollTo(0, Math.min(600, document.body.scrollHeight)));
               await page.waitForTimeout(250);
-              const before = await page.evaluate(() => ({ url: location.pathname + location.search, y: window.scrollY }));
-              await page.setViewportSize({ width: viewport.height, height: viewport.width });
-              await page.waitForTimeout(500);
-              await page.setViewportSize({ width: viewport.width, height: viewport.height });
-              await page.waitForTimeout(500);
-              const after = await page.evaluate(() => ({ url: location.pathname + location.search, y: window.scrollY }));
+              const { before, after, moved } = await rotateAndBack(page, viewport);
               if (before.url !== after.url) {
                 fail(scope, `rotating the device navigated from ${before.url} to ${after.url}`);
-              } else if (Math.abs(before.y - after.y) > Math.max(200, viewport.height * 0.5)) {
-                fail(scope, `rotating the device moved the reading position from ${before.y} to ${after.y}`);
+              } else if (moved > Math.max(200, viewport.height * 0.5)) {
+                fail(scope, `rotating the device moved the reading position by ${moved}px (scrolled from ${before.y} to ${after.y})`);
               } else {
                 pass(scope, 'a rotation and a rotation back keep the route and the reading position');
               }
@@ -1124,7 +1170,7 @@ async function run() {
             page?.off('request', watchReloads);
             writeReport();
             if (!REUSE_PAGE && page) {
-              await page.close();
+              finished = page;
               page = undefined;
             }
           }
@@ -1185,13 +1231,17 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   });
   // Closing the browser fails the case being measured, which then gets its one
   // new browser like any other lost one. A second loss fails it.
+  // The driver can also trip while its browser is already on the way out. The
+  // case waiting on that browser fails by itself then, so there is nothing left
+  // to close, and ending the process here would drop every page after it.
   process.on('uncaughtException', (error) => {
-    if (!isWebKitDriverCrash(error) || !liveBrowser?.isConnected()) {
+    if (!isWebKitDriverCrash(error) || !liveBrowser) {
       console.error(error);
       process.exit(1);
     }
-    console.log(`[${ENGINE_NAME}] The browser driver crashed; closing this browser`);
-    liveBrowser.close().catch(() => undefined);
+    const open = liveBrowser.isConnected();
+    console.log(`[${ENGINE_NAME}] The browser driver crashed; ${open ? 'closing this browser' : 'this browser was already gone'}`);
+    if (open) liveBrowser.close().catch(() => undefined);
   });
   run().catch((e) => { console.error(e); process.exit(1); });
 }

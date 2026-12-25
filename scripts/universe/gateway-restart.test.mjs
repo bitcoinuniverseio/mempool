@@ -395,3 +395,52 @@ test('a restart lets a slow request finish instead of cutting it at five seconds
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { plan: true });
 });
+
+/*
+ * Someone checking a payment must never read an outage as a missing payment.
+ * The backend answers 503 while Bitcoin Core cannot be reached and 404 only
+ * when Core says the transaction does not exist. These hold the gateway to
+ * passing each one on as it is, and to forgetting an outage once it is over.
+ */
+test('a transaction lookup during an outage is passed on as unavailable and recovers at once', async t => {
+  const txid = 'ab'.repeat(32);
+  const block = '0'.repeat(64);
+  const unavailable = { status: 503, body: { error: 'Transaction is temporarily unavailable' } };
+  let answer = unavailable;
+  const seen = [];
+  const { gatewayPort } = await streamingGateway(t, (request, response) => {
+    seen.push(request.url);
+    response.writeHead(answer.status, { 'content-type': 'application/json; charset=utf-8' });
+    response.end(JSON.stringify(answer.body));
+  });
+  const paths = [`/api/tx/${txid}`, `/api/v1/tx/${txid}`, `/api/tx/${txid}/status`, `/api/v1/block/${block}/txs/0`];
+  const read = async path => {
+    const response = await fetch(`http://127.0.0.1:${gatewayPort}${path}`, { signal: AbortSignal.timeout(5_000) });
+    return { status: response.status, body: await response.json(), caching: response.headers.get('cache-control') ?? '' };
+  };
+
+  for (const path of paths) {
+    const { status, body, caching } = await read(path);
+    assert.equal(status, 503, `${path} must stay an outage`);
+    assert.deepEqual(body, unavailable.body);
+    assert.doesNotMatch(caching, /max-age=[1-9]|public|immutable/, `${path} must not store an outage`);
+  }
+
+  answer = { status: 200, body: { txid, status: { confirmed: true } } };
+  for (const path of paths) {
+    const { status, body } = await read(path);
+    assert.equal(status, 200, `${path} must recover on the next request`);
+    assert.deepEqual(body, answer.body);
+  }
+
+  answer = { status: 404, body: { error: 'Transaction not found' } };
+  assert.deepEqual((await read(paths[0])).status, 404, 'a real absence is still reported');
+  assert.equal(seen.length, paths.length * 2 + 1, 'an answered request is never repeated');
+});
+
+test('a backend that hangs up on a transaction lookup is an upstream failure, not a missing transaction', async t => {
+  const { gatewayPort } = await streamingGateway(t, request => request.socket.destroy());
+  const response = await fetch(`http://127.0.0.1:${gatewayPort}/api/tx/${'ab'.repeat(32)}`, { signal: AbortSignal.timeout(30_000) });
+  assert.equal(response.status, 502);
+  assert.doesNotMatch(await response.text(), /not.?found|failed to get/i);
+});

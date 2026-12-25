@@ -38,7 +38,8 @@ export interface ObserverNode {
   readonly fullRbf: boolean | null;
   readonly minRelayFeeRate: number | null;
   readonly clockOffsetMs: number | null;
-  readonly connectedPeers: number;
+  /** Null when the node did not report its connections. */
+  readonly connectedPeers: number | null;
   readonly mempoolTxCount: number | null;
   readonly status: 'online' | 'syncing' | 'degraded';
   readonly network: string;

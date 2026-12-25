@@ -276,9 +276,23 @@ export async function $peersSection(): Promise<Section<PeersSection>> {
   });
 }
 
+/** The public gateway gives up on a request after about 30 seconds, so the page answers well before. */
+export const OVERVIEW_DEADLINE_MS = 8_000;
+/** Does not say that the node is busy: the call may still wait for a free connection here. */
+const NO_ANSWER_YET = 'No answer from the node yet.';
+
+/** What the node has answered so far. */
+type OverviewSections = { -readonly [K in keyof Omit<NodeOverview, 'observedAt'>]?: NodeOverview[K] };
+
+interface Gathering {
+  readonly startedAt: string;
+  readonly sections: OverviewSections;
+  readonly done: Promise<void>;
+}
+
+let gathering: Gathering | null = null;
+
 /**
- * The whole overview.
- *
  * Sections are fetched in sequence rather than together. Each is a small
  * call, the total is five, and a sequence keeps one slow section from
  * holding open five sockets on a node whose RPC budget is shared with every
@@ -286,18 +300,49 @@ export async function $peersSection(): Promise<Section<PeersSection>> {
  *
  * @asyncSafe Every section catches its own failure.
  */
-export async function $nodeOverview(): Promise<NodeOverview> {
-  const chain = await $chainSection();
-  const indexes = await $indexSection();
-  const mempool = await $mempoolSection();
-  const network = await $networkSection();
-  const peers = await $peersSection();
+async function $gather(sections: OverviewSections): Promise<void> {
+  try {
+    sections.chain = await $chainSection();
+    sections.indexes = await $indexSection();
+    sections.mempool = await $mempoolSection();
+    sections.network = await $networkSection();
+    sections.peers = await $peersSection();
+  } finally {
+    gathering = null;
+  }
+}
+
+/**
+ * The whole overview, as far as the node has answered within the deadline.
+ *
+ * A read that is still waiting goes on after the page has answered, and later
+ * requests join it. A slow node is asked once, not once per visitor.
+ * `observedAt` is when the reads started, so shared answers never look newer.
+ *
+ * @asyncSafe Every section catches its own failure.
+ */
+export async function $nodeOverview(deadlineMs: number = OVERVIEW_DEADLINE_MS): Promise<NodeOverview> {
+  if (!gathering) {
+    const sections: OverviewSections = {};
+    const startedAt = new Date().toISOString();
+    // $gather runs up to its first node call before it returns, and ends later than this assignment.
+    gathering = { startedAt, sections, done: $gather(sections) };
+  }
+  const { startedAt, sections, done } = gathering;
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    await Promise.race([done, new Promise<void>((resolve) => { timer = setTimeout(resolve, deadlineMs); })]);
+  } catch {
+    // Every section states its own failure below.
+  } finally {
+    clearTimeout(timer);
+  }
   return {
-    observedAt: new Date().toISOString(),
-    chain,
-    indexes,
-    mempool,
-    network,
-    peers,
+    observedAt: startedAt,
+    chain: sections.chain ?? unavailable(NO_ANSWER_YET),
+    indexes: sections.indexes ?? unavailable(NO_ANSWER_YET),
+    mempool: sections.mempool ?? unavailable(NO_ANSWER_YET),
+    network: sections.network ?? unavailable(NO_ANSWER_YET),
+    peers: sections.peers ?? unavailable(NO_ANSWER_YET),
   };
 }

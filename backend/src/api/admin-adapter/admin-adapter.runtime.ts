@@ -1,3 +1,4 @@
+import { runtimeTiming } from '../../rpc-api/rpc-timing';
 import { NextFunction, Request, Response } from 'express';
 import { cpus, freemem, loadavg, totalmem } from 'os';
 import { promises as fsPromises } from 'fs';
@@ -39,9 +40,11 @@ class RuntimeMetrics {
       expected = now + intervalMs;
     }, intervalMs);
     this.timer.unref?.();
+    runtimeTiming.start();
   }
 
   stop(): void {
+    runtimeTiming.stop();
     if (this.timer) {
       clearInterval(this.timer);
       this.timer = null;

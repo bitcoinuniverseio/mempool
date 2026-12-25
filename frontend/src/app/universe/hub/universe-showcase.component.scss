@@ -112,7 +112,6 @@
   }
 
   .btn-hub.glass {
-    backdrop-filter: blur(8px);
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.18);
     color: #fff;
@@ -170,8 +169,9 @@
 }
 
 .core {
-  animation: core-pulse 4s ease-in-out infinite;
   border-radius: 50%;
+  // A steady glow. Pulsing it had the browser blur 170px again on every frame,
+  // for as long as home was open.
   box-shadow: 0 0 60px rgba(var(--stage-accent-rgb), 0.55), 0 0 140px rgba(var(--stage-accent-rgb), 0.25);
   height: calc(var(--size) * 0.2);
   left: 50%;
@@ -179,11 +179,6 @@
   top: 50%;
   transform: translate(-50%, -50%);
   width: calc(var(--size) * 0.2);
-}
-
-@keyframes core-pulse {
-  0%, 100% { box-shadow: 0 0 50px rgba(var(--stage-accent-rgb), 0.5), 0 0 120px rgba(var(--stage-accent-rgb), 0.2); }
-  50% { box-shadow: 0 0 70px rgba(var(--stage-accent-rgb), 0.7), 0 0 170px rgba(var(--stage-accent-rgb), 0.32); }
 }
 
 .spin {
@@ -292,7 +287,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spin, .sat-body, .core { animation: none; }
+  .spin, .sat-body { animation: none; }
 }
 
 // Sections below the stage.

@@ -64,6 +64,12 @@ restricted to port forwarding and to that single destination port.
 | `universe-explorer-gateway.service` | `scripts/universe/gateway.mjs`, static files plus routing | 127.0.0.1:8099 |
 | `universe-explorer-electrs.service` | `mempool/electrs` v3.3.0, the Bitcoin address index | 127.0.0.1:3001 HTTP, 127.0.0.1:50002 Electrum |
 
+The backend saves its state when it stops and allows itself 120 seconds, plus a
+30 second backstop. Set `TimeoutStopSec=180` on `universe-explorer-backend.service`
+before a rollout: with a shorter limit systemd kills it mid-save on a slow disk,
+and it starts again from the previous complete snapshot. Keep `Restart=always`:
+a backend whose file work is stuck ends itself by signal.
+
 The backend, the overlay and the gateway run as the `universe-explorer` system
 user. The backend additionally holds the `bitcoin` supplementary group so it
 can read the Core cookie, and nothing else. The index runs as its own
@@ -415,6 +421,13 @@ suite can see that.
    query for a known address. Every configured source, fallbacks included, has
    to be loopback or a Unix socket, so a third-party API cannot be introduced
    through the one path nobody watches.
+
+   `ELECTRUM.INDEX_HTTP_URL` is optional and names an operated loopback electrs
+   HTTP origin. When the node does not answer, `/tx/:txid`, its `/status` and
+   `/hex`, and `/block-height/:height` may use it for confirmed facts that match
+   the blocks the backend already holds. Such an answer carries the header
+   `X-Universe-Source: confirmed-index`. It never says that a transaction is
+   missing or unconfirmed, or that a coin is unspent; those stay a 503.
 5. `universe-explorer-release cutover <sha>` runs the gates again, swaps the
    `current` symlink atomically, restarts what has to restart, and verifies.
 

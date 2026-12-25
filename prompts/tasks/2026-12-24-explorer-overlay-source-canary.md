@@ -1,0 +1,661 @@
+# Overlay canary for bounded Ord and Atomicals reads
+
+STATUS: in progress
+OWNER: Explorer feature session (mempool-feature). It is the only deployer for this window, confirmed by the indexers owner at 02:25 UTC.
+UPDATED: 2026-12-24T03:33Z
+DONE: backend-apis #301 merged, main CI 51490237636 green, package built and verified, cutover and rollback rehearsed offline.
+NEXT: Load reduction on both hosts with the indexers owner. When every gate passes: check all limits again, one cutover, 15 minutes of comparison.
+BLOCKER: Full I/O pressure avg300 must be below 10% on both hosts. The coordinator decided on 2026-12-24: no exception and no hardware orders. At 03:03 UTC it was 53.58% and 45.49%.
+REF: Part of `explorer-bitcoinuniverse-io-product-evolution.md`. Follows `2026-12-24-explorer-outage-relay-and-routes.md`.
+
+## Release
+
+| | New | Rollback target (live) |
+|---|---|---|
+| Commit | `aec38fa389fa610bdbf56ef252ba2ba0601fbdae` | `e5c1e6926c3e64a21df729359723e254ebe36d86` |
+| Package run | 51490375028 | 51436282524 |
+| SHA-256 | `4e826d44616d36df905ca7d89511918cb910e396de889fd6aab8750d00ebe0c5` | `802763c77bff0f23bfa73c2313a97c06b2d10b32fed866289e4d02894ea47c35` |
+
+Contains #299, #300 (DBTC stays readable while Core is down) and #301. It replaces the staged `a5b7b6947`. No new settings, database changes or dependency changes against the live release.
+
+## Cause of the overlay outages
+
+- **Connections:** a lookup past its deadline was answered, but its reads and retries went on, and nothing limited the total. #301 fixes this.
+- **Blocked thread:** the indexers owner sampled the main thread in disk reads of `chain-history.sqlite` from 02:06:37 to 02:07:07. A blocked thread cannot close connections, which explains the CLOSE_WAIT counts. #302 fixes this. Merged as `08cdebc82c71e6507ad387bf0a7e73d6350a8531`, main CI run 51498907505 green. It is not in this package and gets its own release after this canary. Package 51506764482-1, SHA-256 `a62c52db521883abb361fe75ba08070d7184ca7c56f016a049f8943395a452a0`, built from exactly that commit through the branch `release/overlay-08cdebc82`; archive, CI log, provenance and RELEASE-SHA agree. Not live. Order: #301 alone, then this, then #303.
+
+## Offline tests with both real packages
+
+Isolated network, the real release script and the real gateway. systemd and the sources were stand-ins.
+
+Load, 24 callers for 12 seconds per state:
+
+| Sources | Live release: answers, p95, peak source connections | New release |
+|---|---|---|
+| Healthy | 202, 2.0 s, 500 | 250, 2.5 s, 36 |
+| 503 at once | 314, 2.6 s, 425 | 1,062, 0.4 s, 10 |
+| Silent | 48, 8.3 s, 169 | 2,522, 0.2 s, 4 |
+
+- Every answer was 200. While the sources failed, all 42 lookups of the test transaction stayed unknown. Unknown is not "none": nothing was reported as absent.
+- In these runs the healthy baseline was `complete: false` with 21 unknown. That was a fault in the stand-in, see the next section. Recovery below means back to that baseline.
+
+### The 42 unknowns by cause
+
+The test transaction has 21 inputs and outputs, and each is looked up in Ord and in Atomicals. New package, one cause at a time:
+
+| Sources | Unknown | Protocols answered |
+|---|---|---|
+| Both healthy, Atomicals names a separate Bitcoin block hash | 0, `complete: true` | all six |
+| Atomicals gives its own state hash as the block hash | 21 | Ordinals, rare sats, Runes |
+| Atomicals names no block hash | 21 | Ordinals, rare sats, Runes |
+| Only Ord answers 503 | 21 | Atomicals, realms, subrealms |
+| Only Atomicals answers 503 | 21 | Ordinals, rare sats, Runes |
+| Both answer 503 | 42 | none |
+
+So in the 503 runs 21 were binding errors, already there before the outage, and 21 came from the 503s. The stand-in used one value for both hashes, which the reader rejects on purpose.
+
+Live, 02:50 to 03:04 UTC. Two transactions had 38 and 6 unknowns, two for each input and output, and none out of coverage:
+
+- **Atomicals half: binding.** The index answers in 8 ms, but its projection stands at 969052, 12,204 blocks behind its provider, and `bitcoinBlockHash` is null. These stay unknown at any load until the projection is rebuilt.
+- **Ord half: saturation.** The proxy on 8385 answered 200, 503 or nothing, with 126 of its 127 clients coming through the tunnel. Ord itself answered the same outputs in 0.6 and 1.7 s. This split is inferred: the public answer does not name the cause per source.
+- Without saturation, those two outputs would count as out of coverage, not as covered: Ord says `indexed: false` for them. Both are spent, and one is above Ord's height of 981141.
+
+### Block hashes against electrs, each at its own height
+
+| Source | Height | Result |
+|---|---|---|
+| Ord | 981141 | Equal, 241 blocks behind |
+| Chainbloom | 981377 | Equal |
+| Drops and OP_DROP | 981364 | Equal |
+| Mezcal, Bitcoin backend | 981382 | Equal |
+| TAP | 919930 | Equal, far behind |
+| DMT | 919430 | Equal, far behind |
+| Atomicals provider | 981256 | Equal |
+| Atomicals projection | 969052 | Not comparable: it gives a state hash and no block hash |
+
+### A busy Ord: quick 503 or short queue
+
+8 lookup places at the proxy, 40 ms per lookup, 6 callers, 25 s:
+
+| Proxy | Live release: answers without unknowns | New release |
+|---|---|---|
+| Quick 503 | 0 of 455 | 2 of 419 |
+| Queue of up to 64 | 209 of 209, p95 0.9 s | 195 of 195, p95 1.3 s |
+
+Neither release reads `Retry-After`. The indexers owner, who is changing the proxy, was advised to use a short bounded queue.
+
+### Recovery after 503s, and the limit on retries
+
+After five failures in a row a source is paused for 1, 2, 4, 8, 16 and then 30 seconds. Each pause ends with one trial read. Recovery therefore waits for the next trial, and depends on how long the outage lasted. The first run (7.4 s against 0.6 s) compared one point of this schedule with a release that never stops asking.
+
+Six callers without a break, 503 at once:
+
+| Outage | New: back to baseline | New: reads per source | Live: back to baseline | Live: reads per source |
+|---|---|---|---|---|
+| 2 s | 2.2 s | 21 | 0.6 s | about 270 |
+| 5 s | 3.2 s | 12 to 14 | | |
+| 10 s | 6.5 s | 23 | 0.3 s | about 2,100 |
+| 14 s | 1.7 s | 23 | | |
+| 20 s | 12.4 s | 24 to 25 | | |
+| 25 s | 6.8 s | 18 | 0.3 s | about 2,700 to 3,400 |
+| 30 s | 1.4 s | 24 to 26 | | |
+| 62 s | 29.6 s | 28 to 30 | | |
+
+- Trials came at about 1, 3, 7, 15, 31 and 61 s, one read per source each. The other reads are the first burst (at most 16 at once) and the health check, which asks `/ready` and `/v1/checkpoint` every 30 s without the gate.
+- Worst case: 30 s plus one read. A shorter longest pause, for example 5 s, would cost one read per source every 5 s. That is a possible later change, not part of this canary.
+
+### Real transactions
+
+Six confirmed transactions from blocks 981360 and 981369, one of them a coinbase, 1 to 4 inputs and 1 to 18 outputs.
+
+- Live overlay at 02:39 UTC: all inputs, outputs, amounts and heights equal the Bitcoin backend's. No protocol answered for them, and all lookups were marked unknown.
+- The same six through both packages offline: complete answers identical, apart from times, with healthy sources. With failing sources and an empty cache, inputs and outputs stayed exact and all lookups unknown.
+
+Handoffs, with constant requests to the gateway (all answered 200):
+
+| Case | Result |
+|---|---|
+| Cutover to the new release | Works |
+| Rollback to the live release | Works |
+| New release does not start | Live release restored by itself |
+| Start slower than usual, long wait | Works |
+| Start slower than the script waits | **Fails:** the read-only candidate stays in service and needs manual recovery |
+
+The last overlay start on the host took 168 s and the script waits 90 s by default. The cutover therefore runs with `UNIVERSE_EXPLORER_WAIT_SECONDS=600`, after `chain-history.sqlite` has been read into memory once.
+
+## Host limits agreed with the indexers owner
+
+Values at 02:25:39 UTC.
+
+| Limit | Value |
+|---|---|
+| Full I/O pressure avg300 below 10% on both hosts (first agreed as 55%, not accepted) | 45.2% |
+| Full memory pressure avg300 below 2% | 0.14% |
+| Available memory at least 20 GB | 60 GB |
+| Free disk at least 20% | 63% |
+| Tunnel sshd below 4,000 of 16,384 open files | 2,679 |
+
+INDEXERS.md requires full I/O pressure avg300 below 10% on each host under representative load. At 02:37 UTC it was 51.07% on universe-indexers-1 and 45.04% on universe-indexers-2, so 55% is not accepted as enough. No switch before this is settled.
+
+At 02:46 UTC: 56.05% and 52.81%, both higher than at 02:37. The indexers owner's answer:
+
+- Neither host gets below 10% soon, and there is no date. Both have two spinning disks. Pressure stayed between 44% and 69% whether they did 150 or 295 reads per second.
+- Reaching 10% probably needs the busiest databases on faster disks. That is an open capacity gap for the owner to decide.
+- The overlay's direct share on universe-indexers-2 is 3 of 172 reads per second. Its indirect share on universe-indexers-1 is not measured.
+- Limit they would defend for one overlay switch: avg300 at most 60% on both hosts and not more than 5 points above 15 minutes earlier; journal commits on universe-indexers-2 under 2 s on average; memory, disk and tunnel limits as below.
+
+The coordinator refused this exception. The 10% target applies. The indexers owner started reversible pause tests at 02:58 UTC: Counterparty candidate and Atomicals ElectrumX on universe-indexers-1, Alkanes on universe-indexers-2.
+
+Overlay before the start: 3,634 open files, 20 close-wait on 8380, 0 on 13015. Baseline to be taken again just before the start.
+
+### How the start is checked
+
+Read-only, one watch for both hosts. All limits must hold for 15 minutes:
+
+1. The pressure watch reads both hosts about every 5 to 6 minutes.
+2. At the first reading below 10% on both hosts, all limits are measured in full. This is the baseline.
+3. After 15 minutes (780 to 1,200 s) all limits are measured again. Disk pressure may be at most 5 points above the baseline.
+4. Every reading in between must be there, in order and below 10%. A gap of more than 420 s, `nan`, `inf`, an empty or unreadable value, or one reading at 10% or more ends the window. The next eligible reading starts a new one.
+
+Until 03:09 UTC the check had two faults: the watch did not write the row that the 15-minute comparison needs, and `nan` would have passed every limit. Neither led to a start. 26 offline tests cover the new check.
+
+Both packages were hashed again at 03:10 UTC. Both match their own job logs. The digest is checked once more on the host before the install.
+
+### Load reduction
+
+Pause tests by the indexers owner, 2026-12-24, share of time under full I/O pressure from the exact counter:
+
+| Host | Time (UTC) | State | Pressure | Reads/s |
+|---|---|---|---|---|
+| universe-indexers-1 | 03:00:17 | Baseline | 54.6% | 237 |
+| | 03:03:49 | Counterparty candidate paused | 49.9% | 235 |
+| | 03:07:19 | ElectrumX paused as well | 41.9% | 251 |
+| universe-indexers-2 | 03:00:15 | Baseline | 43.0% | 171 |
+| | 03:03:45 | Alkanes paused | 46.5% | 170 |
+| | 03:06:15 | Running again | 49.0% | 163 |
+
+- Pausing single jobs does not reach 10%: other jobs use the freed disk time. The owner expects 10% only when the catch-ups are finished, and has no date.
+- The Counterparty candidate belongs to the StampDEX coordinator. It was paused by mistake, runs again without loss, and will not be paused again.
+- Ord proxy, live since 03:19:22: status reads take 1 to 5 ms (before: 6 to 8 s or failure). Output lookups wait up to 3 s in a queue of 160. In 30 s, 2,623 lookups were still refused.
+
+Where the lookups come from: scans of whole blocks. One starts for each opened block page and one at each new tip.
+
+- 20 s on universe-indexers-2 from 03:29:13: 13,386 lookups for 4,518 transactions, while four different blocks were asked for. Of 60 sampled transactions most were in old blocks (around 944,900, 885,290 and 877,237), which Ord holds. A few were in blocks Ord has not reached.
+- **Correction:** the first sample, 15 s from 03:22:03, was read as scans of new blocks only. The larger part is many old blocks scanned side by side, each to its end after the reader has left.
+- **Fix:** backend-apis #303, merged as `434ec551212cae73ec4620fee70aaf8090cb9bf2`, main CI 51503346256 green, not live. Package 51504860565-1, SHA-256 `2735fcb14bdcebb6bb19a71864adb207d407df973b0d2b2b3f7116bbaa6235d0`, started by Codex; the archive, the CI log, the provenance and RELEASE-SHA agree (checked again 04:10). One scan at a time, stopped when nobody has asked for the block for two minutes, at most 8 lookups open per source, and no lookups at sources that cannot answer for the block. It needs its own release after #301 and #302.
+- The live release has no setting that turns the scans off.
+- `POST /outputs` and `POST /inscriptions` pass through the Ord proxy since 03:26:48. Before, it answered 501, so block and address inventories got no Ord data. Not yet confirmed with a real batch.
+- Tunnel sshd: 1,295 open files at 03:30:04, limit 4,000.
+- **Block summaries built while a source was behind:** they stay as they are until they leave the cache. #303 makes this more frequent, because it leaves a source out for the whole block when it is one block behind at a new tip. Fix: backend-apis #304, merged as `678ee07fd85fe8a10a15691a971436e8e209667f` after green CI 51511386829; main CI 51513733714 green, not live. Package of #303 and #304 together: 51514677273-1, SHA-256 `379ca4a3e56bce518a4777c7c79bac8889310124acbb5685cdff4e7c2ea2d035`, checked against the CI job log. A source that could not answer is asked again at most once a minute, and the block is read again once it can. #303 and #304 should go live as one release, so the #303 package is not to be used alone.
+
+### Address reads at Electrs
+
+Traced by the indexers owner in 60 s: 304 history reads for 105 addresses, and 610 height reads for two heights. That is 152 views: each reads its page twice and checks two heights before and after itself (152 x 4 = 608).
+
+What #256 did with them: neither. It shared address summaries only. History pages and the height checks are added on `integrate/outage-recovery`, not live.
+
+Replay of 152 views in 60 s, 105 addresses, at random times, against a stand-in index, all versions at once:
+
+| Page takes | Version | Views answered | p95 | Height reads | History reads |
+|---|---|---|---|---|---|
+| 5 ms | Live `404371b31` | 152 | 171 ms | 608 | 304 |
+| 5 ms | New | 152 | 106 ms | 328 | 304 |
+| 1 s | Live `404371b31` | 2 | 8.6 s | 308 | 152 |
+| 1 s | New | 152 | 2.4 s | 316 | 300 |
+
+- History reads stay at 304 on a fast index: pages are shared only while a read is open, and each view needs its second read. Answers are not stored.
+- Reorg: the check before a read may be at most 1 s old. The check after it always starts after the read has ended. A block replaced at the same height during the read fails every reader (tested).
+- Isolation (tested): a reader who leaves does not end the check of the others, one failure is not passed to later readers, and abandoned slow histories leave room for other addresses.
+- **Own fault, found by the replay:** `f24e34ed5` allowed two history reads at a time and let an abandoned one hold its place for 120 s. With 1 s per page, 15 of 152 views were answered. Now eight at a time, 30 s. It was never released.
+- **Retries beyond 120 s (found by Codex):** #256 closed its request after 120 s while Electrs went on, and the next reader started the same work again. `2651e5bae` made that 30 s for history pages. Replay, time scaled 1:100, one address that needs ten minutes of index work and is tried every 20 s:
+
+| Version | Jobs started at the index | Open at once |
+|---|---|---|
+| Live, every attempt its own request | 30 | 30 |
+| #256, closes after 120 s | 5 | 5 |
+| Now | 1 | 1 |
+
+  A long read now gives its place to other addresses but stays open, and later readers join it. At most 8 summaries and 12 history pages can be open per backend. The log line `[index-read]` states kind, duration and number of open reads, never the address, so this client's share of the index work can be attributed. Not tested against a real Electrs. Every history row still costs a slow lookup there; that is in Electrs, not in this client.
+- The disk load comes from the summaries of a few very large addresses (indexers owner, 75 s from about 03:40). Sharing those is the original part of #256.
+
+### Why the 10% limit depends on #256 on universe-indexers-2
+
+- 03:59:25, full I/O pressure avg300 per service: Electrs 90.05%, the next one (DMT) 6.20%, host 67.26%. Indexers owner: the disk itself had room, the jobs wait in the Electrs read cap (90/s). A trial with 180/s runs until about 04:14.
+- Explorer backend log, 02:06 to 03:59: 815 summary reads failed at the first Electrs answer. In 802 the caller hung up, after 5.3 s at the median. 13 reached our 15 s limit. Since 02:50 there are 124 to 189 failed address reads per ten minutes.
+- Electrs works on after a caller has gone, so repeated reads of a large address add jobs. #256 shares them; it is not live.
+- The caller is a web crawler, ExaSearchBot. Codex, public log 03:36 to 04:06: 335 of 340 hang-ups (HTTP 499) on the address API, 345 different addresses and 25 different subpaths. So sharing reads alone would not have fixed it. Indexers owner, 100 s up to about 04:05: all 16 calls to `/api/v1/address/X` and all 5 to `/address/X/txs` at the backend came from it.
+- **Crawler limit, live since 04:07:10 (Codex):** only this crawler, GET `/api/address/` and `/api/v1/address/`, 2 per minute together, burst 1, otherwise 429. Other clients keep their answers. No second rule from here.
+- The limit started during the 180/s trial. Failed address reads had already fallen to 4 to 9 a minute from 04:01, before it. Effects of the two are only separable at the same cap, before and after.
+- **Result of the crawler limit, both at 90/s, 15 minutes each:** failed address reads fell from 152 (03:40 to 03:55) to 40 (04:10 to 04:25). The pressure did not fall: Electrs still read at its full 90/s at 04:27, its own avg300 was 89.96%, the host's 57.44%. Probably old reads that are still finishing.
+- Indexers owner, about 04:32: 29 Electrs threads read from disk (49 before the limit), 27 of them created before 04:07. A thread can be reused, so this is not exact. In 35 s at about 04:31 no new long read started.
+- Since about 04:36 the owner runs 180/s for up to 20 minutes, with automatic return to 90, so that the old reads end sooner. One job waiting in the cap already counts as pressure; the owner decides on the cap with Codex after this run. The 10% limit is unchanged.
+- **The old reads do not finish by themselves.** Indexers owner: 180/s from 04:36 to 04:41 left 30 reading threads and 56.3% on the host. At 04:46, 28 of 31 were still from before 04:07. Proposed: one planned Electrs restart, about 5 minutes without answers. The owner agreed to wait and do it with the backend release that contains #256, at a time settled with Codex, or earlier only if answers get slow.
+- What an Electrs outage does to the live backend: address summary and history answer 502 `upstream-unavailable`, never an empty address. Fees, tip, blocks, mempool and the backend's own UTXO route do not read Electrs. Isolated test of the live address reader: cut off during 20 reads, all failed cleanly, no fatal error, the first 10 reads after the return succeeded. The whole backend was not tested.
+- Suggested time: with the backend release that contains #256. A restart alone does not open the gate, because universe-indexers-1 is above the limit too (58.45% at 04:45). Correction: a leftover read-only TAP query of the indexers owner ran there from 04:22:55 to 04:48:38, about 3 MB/s, so readings in that time are higher than normal.
+- **Second crawler limit (Codex), live since 04:20:19:** the same crawler, 2 per minute per group for transaction, block transaction and outspend reads and for overlay inventory, transactions, inscriptions and blocks. The address limit of 04:07 is unchanged. So the 15 minutes from 04:10 to 04:25 above contain two states. From 04:10 to 04:20, with the address limit alone, there were 22 failed address reads in ten minutes, against 152 in the 15 minutes before any limit. Codex, public log, matched six-minute windows around 04:20:19: hang-ups of the crawler 123 to 2.
+- **universe-indexers-1** has no single cause. Indexers owner, without the leftover TAP query: 57.7% at 04:49, 59.5% at 04:55, 61.9% at 04:58. The disk was 100% busy. Reads per second from 04:57:31, 30 s: Bitcoin Core 63, Ord 44, Atomicals 35, TAP service 30, ElectrumX 26, Counterparty candidate 18, TAP writer 15, all together 248. The owner expects less than 10% only when the catch-ups finish.
+- **Source labels, backend-apis #305, merged as `8c251b4a455a05cdfcc0d1b7f1602ee4a77d6d49`, PR CI 51514674283 and main CI 51516275732 green, not live:** Drops had stopped at 01:09 and was shown as ready at 28 blocks behind. A source is now shown as behind after about two hours of blocks (12 for Bitcoin). The evidence limit of 144 is unchanged, so old transfers stay verifiable. A 503 on `/v1/checkpoint` is reported as unavailable, not as an invalid answer. The owner restarted the Drops scanner at 04:53:25.
+
+- **Block scans also load the Atomicals service.** Indexers owner, 05:21 UTC: about 960 `/v1/atomicals/utxos/` requests in 14 s through the tunnel, single requests not traced. The live version asks it about every output of a block, although its index stands at 969052. #303 asks once per block and then skips it. If that one question failed, the scan still ran; backend-apis #306 uses the last stated height instead.
+- **Catch-ups, indexers owner:** no time estimate for any of them. ElectrumX is closest by block count, 85 behind at 05:13, about 7.4 minutes per block. Ord is the most important, because Dust20, Bitmap and Names wait for it; it has been saving since 01:47:58. The TAP writer has been in one save since 23 December 06:38. The Atomicals service catch-up is paused since 05:10; pressure was 62.1% at 05:20, because ElectrumX used the freed disk time.
+
+## Disk recovery plans, 24 December, 05:30 UTC
+
+The limit stays: full I/O pressure (avg300) below 10% on both hosts before any release. The indexers owner is the only operator of universe-indexers-1. The owner agreed to both plans, with the change for Electrs below.
+
+**universe-indexers-1**
+
+- Measured by the owner, 05:25: 257 and 252 reads per second in total, disk 100% busy. Atomicals service 15.6 and 15.1 with 84 and 115 output lookups per second, so at most 6%. Ord 42 and 39. TAP 12, with 6 and 4 requests in 30 s.
+- #303 and #306 end about 100 useless lookups per second there. They will not bring the host below 10%.
+- Order: Core, transaction checks and live reads first; Ord and the TAP writer finish their saves; ElectrumX gets the spare time at batch boundaries; the Atomicals catch-up stays paused until ElectrumX has a verified checkpoint, then fills the missing range with hash checks. TAP reads and the Counterparty candidate stay. Reads and pressure are measured after each finished save. Starting point 05:29:13: 269 reads per second, pressure 59.3%, ElectrumX 110, Ord 37, Core 35.
+
+**universe-indexers-2**
+
+- md3: 100 reads per second, 90 of them at the cap of Electrs. The two disks are 35 and 36% busy, about 20 ms per read. Pressure 51 to 52% for the host and 88% inside the Electrs service.
+- Electrs had 29 threads waiting for the disk with 7 client connections open, so at least 22 jobs were probably for clients that had left. The backend logged 6 address lines in 10 minutes.
+- Conclusion, not proven: the pressure is old Electrs jobs waiting at the cap, not a full disk.
+- Cause of the long jobs, found by the owner in the v3.3.0 source: for every history row, Electrs looks up the block of the transaction on disk, although the row already holds the height. The fix trusts that height except where a second block was ever seen. It is written, not built or tested, and its effect is not measured. It needs no reindex.
+- Order: one Electrs restart that brings the tested fix, not a restart only to clear old jobs. The stop is not rehearsed. v3.3.0 waits for running requests and is killed after 5 minutes; the last start took 4 min 45 s. So stop and start under five minutes is not shown. The cap stays at 90. Waiting threads are counted every 10 minutes for an hour from 05:33.
+- Tests asked for: a block replaced while running, the moment before its replacement arrives, a replacement during a stop or a kill, and equal answers of both programs at the same tip.
+
+**Lookups above what an index has reached:**
+
+- backend-apis #307, transaction, address and portfolio reads, merged 06:49 UTC as `d1aa6797cd4ed81fe1622f7803b590706fde0af0`, CI green, reviewed. It also fixes the cache fault the coordinator reproduced: a failed answer was kept for 10 minutes. The open index is asked again after 30 seconds, then at most every 2 minutes; finished answers of the others are carried over. In the ten-minute test the open index is asked 7 times and the finished one once, 20 times each before.
+- backend-apis #306, block scans, open, head `26a6179d0392f21c964596d2a14bdac036ce4aec`. Five review rounds each found a real fault. The important ones were false absences that are also in the live release `e5c1e6926`, found in the code and in tests, not checked on a live page: an Atomicals index that is not ready, an index that goes back below the block during a scan, and a Dogecoin index far behind. Such blocks now read as partial or pending.
+- Follow-up after #306: three cases that show partial or unavailable for too long after a recovery (an index that recovers before the scan ends, Ord going back during a scan, a Dogecoin index silent for a whole scan). None shows an absence that is not proven.
+- Branch `fix/portfolio-proven-assets`, on the merged #307. Portfolio holdings called a list proven although an index had not reached a coin; portfolio v2 kept only the first index's answer, so Realms and other Atomicals on a coin were not listed and the coin could read as proven; an empty Atomicals answer for an unconfirmed output read as empty.
+
+**Electrs jobs, 05:33 to 06:33 UTC, counted every 10 minutes:** 27 to 44 waiting threads, of which 25 to 27 were older than 70 minutes at every count. Newer jobs finish, the old ones hardly do. This is the baseline for the Electrs fix.
+
+**Live sources, 06:46 UTC:** 16 configured, 5 ready: OP Inscriptions and the backend at the tip, Mezcal 1 block behind, Chainbloom 5, Drops 6. Ord is 263 behind, BLOCK-20 10235, TAP 61474. OP20 is unreachable.
+
+**Fees after a new block:** 60 checks in a row from 05:39 to 06:43 UTC answered. The fix is not live, so this is luck of timing or lower load, not proof.
+
+## Fees after a new block
+
+- **Measured, live 404371b31:** 170 checks from 02:00 to 05:10 UTC, one per minute. `fees/recommended` answered 503 four times: 03:32:29, 04:09:36, 04:44:17 and 04:57:56. Each time the backend was processing a new block or running the first poll after it, and the next check was good. The page monitor stayed silent because it reports only two failures in a row.
+- **Cause:** the node tip is read every 30 s on its own timer. If it shows the new block before the backend has processed it, the next fee read closes the fees and also forgets the last complete poll. The block then cannot reopen them, and they stay closed until the next poll ends. After a block that poll took 14 to 34 s in the logged cases.
+- **Fix, on `integrate/outage-recovery`, not live:** a tip mismatch closes the fees but keeps the date of the poll, so the block reopens them. Block processing also waits for a node reading already under way. The 120 s limit counts from the same poll as before, and a lost sync still needs a new complete poll.
+- **What remains:** between the node seeing a block and the backend having processed it, the plain fee routes still answer 503, because the values belong to the previous block. `fees/estimate`, also not live yet, gives them as last known with their time.
+- **Tests:** the new test failed on the old code (`stale` at the previous height) and passes now.
+
+## Failures
+
+- 02:06 to 02:10: public overlay routes timed out again, about 8 minutes after a restart. They recovered without another one.
+
+## #279
+
+Already in `main` and in the live release (`7485f3e4f`, limit of 4, same code apart from one line break). Its owner has been told on the pull request; it stays open for them to close.
+
+**Fee outage from 06:50 UTC, node restart on universe-indexers-1:** the automatic Ubuntu update replaced libc6 and restarted every service that used it, Bitcoin Core included (cause named by the indexers owner). Core stopped 06:49:03, started again 06:52:55 and reads 62733 mempool transactions back from disk, about 10% every 2.5 minutes. Tip, node page and overlay kept answering, fees answered 503 and no wrong fee was shown up to 06:58.
+
+Two faults of the backend found with it, both also in the live `404371b31`:
+- After a restart of the node, fees stay off until a fixed 20 minute timer ends, also when the node is whole again much sooner. If the node needs longer than the timer, the backend removes everything the node has not read back yet and calculates fees from the rest.
+- A backend that starts while the node is loading takes the first few hundred transactions for the whole mempool, so its fees can be far too low.
+
+Fixed on this branch: the node's own `loaded` statement, read before each snapshot, decides whether a snapshot can be complete or remove anything. The timer ends early once the node has loaded and at least 80% is back. Six tests, five of them fail on the old code. Not live.
+
+**Node page in the same outage:** from 06:59 `/node/overview` hung and ended in a bare 502 after 30 seconds, because five node reads run one after another and each may take 30 seconds or more. Fixed on this branch: the page answers within 8 seconds with what the node has said, names each section still missing, and all visitors share one round of reads. Three tests, all fail on the old code. Not live.
+
+**Block hash by height in the same outage:** the live backend asks only Core. Heights 969052, 979354 and 981404 timed out or answered 503 while the private Electrs on universe-indexers-2 answered in about 1 ms (coordinator trace-070155). At 07:06 all three answered 200 publicly, equal to Electrs and to the expected hashes. The verified fallback is part of #255 on this branch, not live, and needs `ELECTRUM.INDEX_HTTP_URL`. Completed today:
+- Readers of one height share one node read, and at most 8 heights wait for a silent node before the index is asked first. 60 different heights cause 8 node reads, before 60.
+- Our newest blocks are named only while the index is on the same chain. Before, a replaced block could still be named while the node was silent.
+- Tested at the route with a hanging node: answer after about 2 seconds, 100 readers at once, a replaced block on either side, the index down too, "not found" only from the node, and return to live answers. Six tests, five fail on the version before.
+
+**Coordinator decisions, 07:05 UTC:** no forced kill and no restart of Electrs. A cutover needs a graceful drain, a rehearsal, a verified fallback, a rollback and proof of recovery under five minutes, after host 1 has recovered. Indexers owns relay-v2 (28342), its upstream and the OP20 recovery; the retired OP20 release stays stopped. TAP freshness is judged by committed height and hash, because its `/ready` ignores the lag. The Atomicals projection is checked at identical hashes once ElectrumX has caught up and `c581b9b6a9` is deployed by its owner.
+
+**End of the outage, and relay-v2:** Core had its whole mempool at 07:05:10. Node reads failed again from about 07:09, because relay-v2 (28342) stood at its 2 GB memory limit with a full accept queue and 150 connections in CLOSE-WAIT, while Core answered in 1 ms. The indexers owner raised the limit to 4 GB and restarted that relay; it answered from 07:12:31. Checked 07:13: four block hashes 200, node page 200 with peers withheld as intended, public tip 981406 at 07:13:43. Fees answered again at 07:15:03, 20 minutes after the timer began and 10 minutes after the node was whole. Fees were out for about 25 minutes in total. The cause in the relay is still open with its owner.
+
+A likely contributor on our side: out of sync, the live backend asks for the whole mempool with details for a single unknown fee, and again 30 seconds after a failure. Estimated 50 to 60 MB per answer, not measured. Removed on this branch, a fee now costs one small read. One new test, it fails on the code before.
+
+**Merged, 07:28 to 07:29 UTC:** backend-apis #306 as `2b14b6ffc37a88d3085ff0e1a5319c297387cde2` (07:28:53) and #308, the portfolio fix, as `0da6f46783d67450b09818fabd20bdcf3bf6ee0b` (07:29:09), both with seven green checks and a clean review. The merged tree `91b4b6559f904c33cb6c8946019433b538c2b7f0` was tested as a whole before: 1180 tests and types. The main CI run of `2b14b6ff` was cancelled because the next merge replaced it; the run of `0da6f467` counts. Nothing of it is live; the order stays #301, #302, #303 with #304, then these.
+
+**Next fault, branch `fix/fork-is-no-proof`:** address pages and both portfolio versions never compared an index's block with the chain. An index on a replaced block at the current height could prove that a coin holds nothing. Found in review and reproduced in tests, not seen live.
+
+**Address pages, 07:26 UTC:** still 504 after 15.8 seconds for two addresses, although Fulcrum's port has been open since 07:17:40.
+
+**#309, replaced blocks (07:43 UTC):** backend-apis #309, head `f585b3f7fef6bd1409572becca4d162434ce5836`. The first review found one blocker: a slow hash read could make the portfolio drop every asset of an address. Fixed and tested; the second review found no blocker. 1076 tests passed on the final code apart from one changed test line, whose file was run again. CI is open. Left for a follow-up: an index that is not configured is skipped, so the others alone can call a coin empty (not the case live, where Ord and Atomicals are configured); an address view that needs more than 5 seconds stays partial; a reorg during one read.
+
+**Fees, 07:34 to 07:38 UTC:** 503 for up to three and a half minutes. One mempool read took 101.6 seconds for 235 transactions, and block 981409 arrived during it. Both fixes for this are in `integrate/outage-recovery` and wait for #233. relay-v2 was restarted with its own fix at 07:40:25 by the indexers owner; from 07:41 to 07:45 every live check passed.
+
+**Electrs on universe-indexers-2 has answered nothing since 07:12:48 UTC.** Its log shows 4915 `/utxo` queries for 380 addresses and 3197 history queries for 293 addresses between 06:40 and 07:13. The history queries have the form of our live backend. It does not send `/utxo` there, by its code; Inscribe probably does, but the log names no sender. First reported wrongly as all ours and corrected. The disks were about 30 percent busy while Electrs sat at its limit of 90 reads a second. The indexers owner raises that limit step by step for at most 40 minutes, without a restart. Our share is fixed by #256, which is not live.
+
+**Senders to Electrs, correction (07:50 UTC):** measured by the Inscribe owner on Hostinger, not checked here. Most requests reach port 3001 through one shared proxy (Hostinger 38385, tunnel 38388). It passes `/address/X/utxo` and `/address/X/txs/mempool` on without cache, lock or limit; its other routes have all three. In 60 seconds, all paths together: a container running `packages/worker` (owner unknown) at least 56 requests, Core's backend `f1e32940` at least 35, Inscribe's worker at least 35. So the 4915 `/utxo` queries cannot be put on one sender.
+
+**Decision needed from Codex or the proxy's owner:** a shared read and a connection limit for these two routes, answers kept for a few seconds at most, never an old answer after an error, and 503 at the limit, which every sender must read as unknown. Retry trigger: that decision, or Electrs answering again.
+
+**#310, block pages (07:48 UTC):** backend-apis #310, head `137b68a283084f5ba938e49aa3bcd059a6140b17`. A block is read again once the index that left it open can answer, with at most one extra reading when an index had already recovered. 653 tests, types and lint passed. CI and review are open.
+
+**Address pages, cause found (07:58 UTC):** Fulcrum caught up at 07:47:33 and Electrs has answered since about 07:50:40, both reported by the indexers owner, and address pages still ended in 504. The live backend `404371b31` sends all address reads to Electrs over one connection. A trace of it shows a history query sent at 07:57:46.23 and nothing after it until the trace ended seconds later. All nine failed reads in the log from 07:54 to 07:57 were waiting for `/address/X`, and in one test Electrs received such a query one second after the backend had given up. Asked directly, Electrs answered the same address in 6 ms. The fix is #256, part of `integrate/outage-recovery`: separate connections for checks, summaries and histories, and shared equal reads. Its 63 tests passed again on this branch. It needs #233 first, then the full CI run and a backend release.
+
+**Core (07:52 UTC, reported by its owner):** `f1e32940` repeats each address read after a timeout. Its fix goes out with Core #943. Until then `MEMPOOL_READ_ATTEMPTS=1` with a restart of Core is an option for Codex to decide. `packages/worker` probably comes from `bitcoinuniverseio/forked-felines`; not verified on the host.
+
+**#310, final head `08cc9665a4354e568977a0ee988dc5e322bafc59`:** the first review found two ways to repeated scans, both fixed; the second found no blocker. Left for a follow-up: a Dogecoin index that fails for whole scans but answers the single question still causes repeated scans, slowing to one in 15 minutes. #309 and #310 together on main: tree `a4a5605b456d99828a6bfda2aa344d212ee8b20d`, 1250 tests and types passed.
+
+**Coordinator decisions, received about 08:00 UTC:** the shared proxy stays unchanged. Core's `MEMPOOL_READ_ATTEMPTS=1` is staged for its next rollout only, no restart now. `packages/worker` is confirmed as Forked Felines. No further relay-v2 restart. The Explorer owns the caller side of the Atomicals load, the indexers owner measures queue full and expired deadline separately. #301 keeps its gates.
+
+**Atomicals load, caller side (08:01 UTC):** the live overlay `e5c1e692` sent 1132 single-output requests in 15 s to an index that stands at 969052. A simulated block with 1200 outputs, five minutes with the page open:
+
+| Version | Index answers | Index busy |
+|---|---|---|
+| Live `e5c1e692` and #301 `aec38fa3` | 1200 | 1200 |
+| #303 with #304 `678ee07f` | 6 | 1201 |
+| #311 | 0 | 0 |
+
+So #301 alone does not lower the number of requests, it limits the open ones; the simulation leaves that limit out. #303 and #304 do not help while the index is busy.
+
+**#311:** backend-apis #311, head `72dc61f5aed25da20078e617ae1e0415f4d277c4`, contains #310. The first review found that a new block's runes could stay hidden, because Ord's stated height may be ten seconds old. Fixed with a test: Ord gets no height. CI and the second review are open. With #309 the tree is `e2fada8e42de101ac3ab6291a8c64bfc787fd7f6`.
+
+**Main CI for #306 and #308:** run 51536265565 on `0da6f467` is green, all jobs.
+
+**Live check after the relay restart, about 08:10 UTC:** tip, hash of 969052, fees and node page answered 200 twice. Six confirmed transactions from blocks 969052, 981375 and 981409 had every previous output, their fee added up exactly, and block height and hash were right. This was a light check, not a load test.
+
+**Electrs PR 5:** the indexers owner plans to run the new program beside the old one on linked index files, once its CI is green, and to compare 30 addresses. The old program stays as the fallback. The switch comes with #256 and only under the coordinator's conditions. Electrs' read limit is now 150 for good, adjusted between 120 and 330 for eight hours.
+
+**Fees 503 at 08:23 UTC (coordinator trace `fees-0823`):** a poll of 74.755 s, of which 73.624 s after reading, right after block 981414. The live log does not separate templates, clients and disk, so the cause of those 73.6 s is not proven. `integrate/outage-recovery` now logs templates and clients apart and states the longest event loop delay.
+
+- **Prompt observation:** with real mempool, fee, socket and storage code and a write that hangs for 73.624 s, all 36 polls were observed at once and REST, bootstrap and socket stayed current. With the live wait on the disk put back, the test fails.
+- **Stale guards:** without new polls all three end at exactly 120 s, and the end of the write does not renew anything. If templates alone take 73.6 s, the previous estimate holds until its own limit and the new one carries the date of its snapshot.
+- **Retry after a refused write or sync:** was missing. One refusal turned replacement history off until a restart. Now the bodies stay in memory, a segment whose sync failed is written again under a new name, and a due index is tried again after 5 s, then at growing intervals up to 60 s. A segment that ten reads could not transfer makes history unavailable. Damaged data stays a final failure.
+- **A save pins one moment (`16a48f8b4`):** it used to drop its index whenever the cache changed during the write. The second review counted 3904 segments in an hour for the first version of the retry, the third 62 for this one. A save asked for during another follows it, so a shutdown keeps what arrived meanwhile.
+- **Third review, fixed in `32bd16e7e`:** a refresh that the 32 MiB limit ended halfway could lead to an index that a restart rejects, and old segments were not reclaimed while a background write ran. Both have a test that fails on `16a48f8b4`.
+- **Reorg:** for up to five seconds a block could be named that the index had already replaced. Fixed in `71e253aa9`.
+- **Fourth review:** nothing blocks. 48 of 48 bodies came back after a half refresh, and one unreferenced segment remained after each of eight saves instead of one more each time.
+- **Tests:** on `32bd16e7e` 1265 of 1266 affected backend tests in 110 files passed. The other one, in `rpc-lifecycle.test.ts`, had a race of its own: aborted before the server had the request, its next call was taken for the first and never answered (40 of 40 when forced, also with the code of #233). It now waits for the request and passes; only that test file changed. Two integration tests (database, NATS) did not run here. 21 tests had failed on this branch since #256 because two setups lacked a module, and two expectations in `mempool-fee-bootstrap.test.ts` were changed on purpose, because `abb1529d4` no longer reads the whole detailed mempool.
+- **Not covered:** real disk faults, power loss, and the load after a block on the live host. The last one follows the release.
+
+**Fees 503 again, about 09:20:50 to 09:22:36 UTC:** blocks 981417 and 981418 came in quick succession. After 981418 was indexed at 09:20:40 the next poll began only around 09:21:55, and the live log does not say why. That poll took 36.4 s, of which 2.0 s reading. Tip and block hash stayed available. Same gap as at 08:23, same fix waiting for #233.
+
+**backend-apis #311 merged** as `397f96765562c2e074bd875c63848c639ed60299`, #310 closed as included. Main CI 51550895615 is green, all seven checks. Package run 51554209240-1, SHA-256 `a48a9ecfbced6c311182126cba712e80d044b6dc5cdc0125e81a3b8c85a0b0f0`, taken from the job log and compared with the copy. Not deployed; it follows #301, #302 and #303 with #304.
+
+**#233, 09:12 UTC:** "Backend build and test" failed in run 51537242933 because one signature test hung for 434 s, while 3356 tests passed. The log points to a stalled runner. A rerun of the failed job is up to the owner of #233 once the run has ended.
+
+**Repeated address reads (coordinator analysis `io-Wupa`), 09:35 to 09:51 UTC:** measured on universe-indexers-2, totals only.
+
+- **At the index, 575 s:** 2198 history reads for 295 addresses. 513 of 586 visits had four reads, which fits two overlapping lookups of two reads each. The same addresses came back after about 40 s and after about five minutes.
+- **At the gateway, 335 s:** 830 history requests for 291 addresses from one Node client over an SSH tunnel from the app host, 478 of them within a minute of the one before for the same address. No visitor. Which app is not established.
+- **Unspent outputs, 335 s:** 561 requests for 287 addresses went straight to Electrs from Node, past the Explorer.
+- **Replay, index reads per address:** two overlapping callers cost 4 with the live code and 2 to 3 on this branch, 88 at most for 40 addresses. Six callers with the same first answer cost 12 live, 3 at `7961c1f02` and 2 at `cd70e2477`.
+- **Kept:** every caller compares two answers, the second asked for after the first had arrived. If they differ, every caller fails. The chain check before and after, and leaving without ending the read for others, are unchanged and tested. Nothing is kept between visits.
+
+**Slow block hash (coordinator analysis `h419-OyCA`):** 5.9 s through the backend at 09:41, under 1 ms at Electrs. Cause not established. `b4435d4b8` adds a `[runtime]` line every 15 s when something was slow and once a minute otherwise: per pool and method the wait for a connection, the answer, the transfer and the parsing, beside the longest event loop delay and processor time. The comparison before and after the fee fix needs the release, so the latency gate stays open.
+
+**Design findings on #199:** passed to its owner in the existing thread, comment 8028722959. Mezcal is not stale: index at 981421, complete rows, newest recorded activity around block 898751. Only the heading "Recent activity" is wrong. Both Atomicals sources are degraded and still catching up. #197 untouched.
+
+**Fee gaps, same cause as at 08:23:** at most 68 s around 09:40 UTC (block 981419) and about a minute until 09:45:47 (blocks 981420 and 981421).
+
+**Review of both commits:** nothing blocks. 3000 random readers with queues, late joins, departures and failures: in all 1676 completed pairs the repeat followed the first answer. A failed index request fails everyone who shares it. One follow-up is closed: a measurement that throws can no longer leave a call open.
+
+**Tests on `b4435d4b8`:** 1369 affected backend tests in 120 files pass. After the follow-up the RPC tests ran again and pass. The database and NATS integration tests did not run here.
+
+**Sender of the address list:** not established. Known is only that a Node client on the app host reaches the gateway over an SSH tunnel. An earlier version of this record named an app from the pattern; that is withdrawn. The coordinator decided: the shared proxy stays unchanged, 503 means unknown, no caller is inferred from a pattern, and the checks in other apps are the coordinator's. A shared limit needs real route results from each app first.
+
+## Explorer during a source outage, at the real routes, 10:30 UTC
+
+New test `backend/src/__tests__/outage-routes.integration.test.ts`: real HTTP routes, readers and connections, with stand-ins only for Core, Electrs and Fulcrum. Each of them answers 503, drops the connection, freezes, or stays silent until it is restarted: 12 cases. Ten routes are asked in each: address, history, unspent outputs, transaction, status, bytes, spends (one, all, batch) and block by height.
+
+- **Rule tested:** a route that fails never says empty, missing or unspent. A route that still answers gives the same facts as before. Afterwards every route recovers.
+- **This branch:** 12 of 12. Only routes that need the failed source fail.
+- **Live code `404371b31`, run in isolation:** 12 of 12 for the nine routes it has. So no false zero in these cases. Two differences: transaction routes answer 500 instead of 503, and unspent outputs wait 60 s when Fulcrum freezes.
+- **Missing live:** `tx/<id>/outspend/<n>` answers 404 for every transaction, because the route does not exist there yet. That 404 says nothing about an output. The route comes with this branch.
+- **Changed:** the two routes for all spends of a transaction now answer 503 when the source fails and 404 only when the source says that a transaction does not exist. Before, both were 500.
+- **Not covered:** a source that answers with wrong or old data (other tests), and Electrs losing a request while it keeps the connection open. The reader then waits for that address for up to six hours, on purpose, so that long work is not started twice. A restart or a closed connection ends it.
+- **Live revisions read at 10:01 UTC:** backend `404371b31151821e28b7fa173f040a8eec37366c`, overlay `e5c1e6926c3e64a21df729359723e254ebe36d86`, gateway `8c98666d4`.
+
+## Node page without an answer, traced from existing samples, 10:30 UTC
+
+- **Samples:** 6 failures on 24 December, at 07:30:19, 08:21:56, 09:03:14, 09:20:54, 09:47:42 and 09:58:57. Each time the watch got no answer within 20 s. In the same samples the block hash and the tip answered 200.
+- **Ruled out:** a relay that refuses, hangs up or is gone. On the live code the page then answers 200 within milliseconds and marks its sections as unavailable (run in isolation).
+- **So the request waited.** Either in the backend, where the page makes five calls one after the other over the 8 connections it shares with all bulk work, or for a slow relay or Core. At 09:58:57 a mempool poll ran alongside that needed 26 s to read 3 transactions. At 09:47:42 the next such poll began about when the request ended. At 09:20:54 new blocks were being processed and fees answered 503.
+- **Not separable afterwards:** neither the backend nor the relay on host 1 has a log entry for these requests. No single cause is established. The indexers session confirms that relay v2 keeps totals only, no time per request, and that it was restarted at 07:40:25 and 09:46:38. Its fault with large batches refused answers from 09:21:35 to 09:26:06 only, after the failure at 09:20:54 had begun, so it does not explain the six.
+- **On this branch:** the page answers after 8 s with what is known, visitors share one read, and `[runtime]` logs queue and answer times apart per method. Not live yet.
+- **New test `node-overview-causes.test.ts`** over real connections: with all connections taken the node is never asked and the time counts as queue; with a silent node it is asked once and the time counts as answer; refusal, hang-up and a dead relay are reported at once, without an internal address. Every case recovers. The text no longer claims that the node is busy, because the call may still wait here.
+- **After the release:** compare the two times in `[runtime]` whenever the page is incomplete. Until then the latency gate stays open.
+
+**Coordinator decision:** Explorer stays on 3001 and the proxy stays as it is. No Electrs cutover until a restart takes less than five minutes, both programs agree at equal block hashes including busy addresses, rollback is proven and all original gates hold. The indexers session owns the candidate.
+
+**Atomicals catching up, 10:33 UTC:** the indexers session started version 4c07c2567e at 10:30:11; it scans from 969052 to 981425. The live Explorer shows both Atomicals sources as not ready and without a height: `index-atomicals-nfts-and-realms` answers `authority-not-ready`, `index-atomicals` (ARC-20) `no-response`, last answer 10:31:43. Nothing above their height is presented as empty in this list. The comparison at one equal block hash follows once the new state is published.
+
+## One read for simultaneous readers of the same unspent outputs, 10:50 UTC
+
+Coordinator evidence `repeat-Rijh` (synthetic, sources equal to the live release): 16 readers of one script caused 16 `listunspent`, 32 node calls and 14 to 17 proofs. Both deadlines answered 502.
+
+- **Now:** 16 readers cause 1 `listunspent`, 2 node calls and 2 proofs. New `shared-reads.ts`, used for `address/<a>/utxo` and `scripthash/<s>/utxo`, which share by script.
+- **Who may join:** only a reader who asks before `listunspent` is sent. Later readers wait and share the next read, so nobody gets an answer older than their request. At most one read runs per script. Nothing is kept after it.
+- **Unchanged:** height limit, block hash proof before and after, different scripts apart. A replaced block refuses the answer to all of its readers.
+- **Leaving:** each reader leaves alone. When all have left, unsent questions are not sent and block details are not read. The last one keeps its admission place until the raw request has settled.
+- **504 `address-query-timeout`:** Electrum deadline, block detail deadline, statistics and source check deadlines, also when a history read passed them on. A failed node call stays 502. No failure becomes an empty list.
+- **Two limits found on the way:** the gateway ends a request after 30 s while a read could take 60 s, so the 504 could not have arrived. A reader now gets it after 25 s. And the refusal after 15 s of Fulcrum silence covered balances only, now unspent outputs too.
+- **Cost:** a caller that asks the backend directly and used to wait more than 25 s for a very slow address now gets 504 instead of a late answer.
+- **Tests:** 20 new in `shared-utxo-reads.test.ts`, one at the real HTTP route, 882 in 77 affected files. Counter-check: letting late readers join a running read fails exactly the freshness test. No load test against the live service, so no claim about live latency.
+
+## Page reads against an Atomicals source that does not answer, 11:05 UTC
+
+Coordinator evidence `atom-qrOB`: the accept queue of ElectrumX on host 1 was full (129/128).
+
+- **Whose client:** the process on Hostinger called "production Explorer" (revision f1e32940) runs a commit of the Core repository, not the Explorer overlay. The overlay runs on indexers-2 and reads port 13015 there. Its code has no `get_ft_info` call; that is in the main backend-apis application and in Core.
+- **Live overlay `e5c1e6926`, port 13015:** 52 open connections at 10:56:51, 28 and 29 around 10:57. This release has no limit per source.
+- **Gap on main `397f96765`:** the limit of 16 connections per source, which starts with #301, covers output checks only. Activity, asset and portfolio pages were outside it. In isolation, against a source that accepts and never answers, 120 readers opened 120 connections, and all 120 were still open 3 s after every reader had given up. When the answer stopped halfway, portfolio readers waited without limit, because their deadline ended with the headers.
+- **Fix, backend-apis #312, merged at 11:25 UTC as `4523637b2000c14d7e900c41a0b88bd0e1199e2c`, not live:** pages share 4 connections per source, apart from the 16 for output checks. The same test opens at most 4, and none is left after 4 s. The portfolio deadline covers the whole answer. A late or refused read is reported as unavailable, never as empty.
+- **Tests:** 4 new over real connections (silent, cut halfway, output checks beside stuck pages, recovery). 716 tests in the 24 affected files passed on the first commit; after the second, 591 in the portfolio, gate and new files.
+- **CI:** the first full run failed on one new test, which allowed 500 ms and took 513 ms on a busy runner. It now checks the order instead: all output checks finish while every page is still stuck. It fails when both share connections. Run 51573475477 at `460fa3183`: all seven jobs passed.
+- **Not covered:** block event reads, and one shared limit across Explorer, Core, Inscribe and dev. The latter needs the other owners.
+- **Live state at 11:02:38:** `index-atomicals` unreachable, last answer 10:31:43, 71 failures in a row. `index-atomicals-nfts-and-realms` answers but is not ready. Both without a height, neither shown as empty.
+- **Releases:** #301 stays first and unchanged. #312 comes after the package `397f96765`.
+- **Node page, 11:11:55 UTC:** again no answer within 20 s, the seventh time on 24 December. Block hash and tip answered 200 in the same sample. 34 of 35 samples between 10:49 and 11:20 were fully green.
+
+## After the ElectrumX restart, 11:37 UTC
+
+- **Reported by the indexers session:** ElectrumX answers again since 11:30:28 with the `get_ft_info` fix (index-atomicals #106). NFTs and Realms continue their block scan from 973404 towards 981429.
+- **Read here:** the live overlay has 1 open connection to 13015, down from 52 at 10:56:51. Both Atomicals sources answer their readiness check again and say "not ready", without a height.
+- **ARC-20 index (3043):** still in backoff. Its last failure was at 11:29:05, during the restart, and its next attempt is due at 12:23:46. 0 of 708 assets proven after 433 attempts. Passed on to the indexers session.
+- **Changed answers:** `dft_info` and `location_summary` are gone from `get`. The overlay does not read them; the main application reads them from `get_ft_info`, which keeps them.
+- **Open:** comparison at one equal block hash, once NFTs and Realms are ready.
+- **Update from the indexers session, 11:46 UTC (reported, not checked here):** the ARC-20 index is by its code the most likely sender of the `get_ft_info` calls, not backend-apis. Its next attempt stays at 12:23:46. 139 tokens are read and wait for confirmation at the newest block, 569 are still to be read; all 708 must be confirmed within one block interval. `get_holders` gave no answer within 20 s; index-atomicals #107 is in CI and needs one more ElectrumX restart of 6 to 7 minutes. NFTs and Realms at 974812.
+- **Electrs candidate (reported):** 2 min 14 s from start to first answer with electrs #7, before 6 min 7 s. Busy addresses are not compared yet, so the cutover conditions are not met.
+
+## Second ElectrumX restart and the disk gate, 12:12 UTC
+
+- **Live overlay `e5c1e6926` during the restart:** counted every 20 s from 11:59:09. Connections to port 13015 rose from 12 to 57 at 12:00:50 and were back to 0 at 12:02:11. None was half-closed. It has no limit per source; #301 sets 16 for output checks, #312 sets 4 for pages. Afterwards, with ElectrumX answering, it held 0 to 45, mostly about 14 (until 12:12:19). So high counts also occur without an outage.
+- **Atomicals sources:** both answered the overlay again at 12:06:20 and say "not ready". NFTs and Realms at 976988 of 981430 (reported by the indexers session).
+- **Disk reads on universe-indexers-2, 25 s sample at about 12:07:** the live Electrs read 2.1 of 3.3 MB/s, the trial on 3103 almost nothing. Full IO pressure avg300 was 57.9% there and 62.5% on universe-indexers-1, where Electrs is not the cause.
+- **Decision requested from the coordinator:** may Electrs switch before #301, once its own conditions are met, while pressure is above 10%? Nothing is switched until then. The limit for #301 stays.
+- **Electrs conditions (reported by the indexers session):** restart 2 min 14 s on the trial. 25 addresses match Fulcrum entry by entry at height 981430. Open: three very busy addresses, the histories of two more, and the rehearsed way back.
+- **Unasked index:** the address and portfolio views called an output empty or proven on the word of Ord alone when Atomicals was not set up. Fixed on backend-apis branch `fix/unasked-index-is-not-empty` (`7a5938a1b`), no PR yet. Mainnet has both set up, so it is not affected now.
+
+## Inner pages of a block, 12:20 UTC
+
+Finding from the design session at about 12:05: `/api/block/<hash>/txs/N` of block 981424 took 1.4 s for N=0, 22.5 s for N=10, and answered 502 after 31 s for N=20.
+
+- **Cause in the live code (`404371b31`):** the route reads the ten transactions one after the other, and the transaction behind every input on its own. On a slow node that takes longer than the 30 s the gateway waits. How many reads the N=20 page needed was not measured.
+- **Already on this branch:** the page comes from one read of the block with its spent outputs, kept five minutes for the next pages.
+- **Remaining gap, now closed:** when that read got no answer, the route asked the same node again, for each transaction. Now it does so only when the node answered but cannot give the block in one piece. A silent, busy or lost node is asked once.
+- **Time limit:** the visitor gets 503 "unavailable" after 25 s at most, before the gateway's 502. A running block read continues and serves the next attempt. No further transaction is read once the visitor has left.
+- **Tests:** 14 in `block-page-read.test.ts` and 4 at the real route (503, dropped, frozen, silent until restarted). The four route tests fail on the previous version with 2 requests instead of 1. 191 tests in the affected files pass. One existing file got a missing stand-in for `Common.isLiquid`; its checks are unchanged.
+- **Not measured:** how long one block read takes on the live node under today's disk load. To check after the release with block 981424, N=0, 10 and 20.
+
+## Way back from a new Electrs, 12:30 UTC
+
+- **Users of port 3001:** our backend and one SSH tunnel from another machine (4 samples within 12 s). Nobody was seen on 50002. Who is behind the tunnel is not known.
+- **A way back through the backend's setting is too slow:** it reads the address at startup only. Its last restart took 13 min 11 s until it answered (01:03:58 to 01:17:09) and 14 min 27 s until it was in sync, under very heavy disk load. There is no figure for a quieter host. Switch and way back would each need one.
+- **Suggested to the indexers session:** keep 3001 as the fixed address and change only which Electrs answers there. To be rehearsed on a spare port, both directions timed. The old Electrs keeps running until the new one is accepted.
+- **Pressure on universe-indexers-1 (reported):** Core, Counterparty, Ord, ElectrumX, TAP and others share the reads. The indexers session does not expect it below 10% while Ord, TAP and Counterparty catch up. So #301 stays on hold there even after an Electrs switch.
+- **Bitcoin height:** 981430 since 11:34:05. Our node's log, Electrs and the site agree. The node has nine peers and looked for a longer chain at 12:12:17 without a result so far.
+
+## A false "empty" for very busy addresses, 12:40 UTC
+
+Found while testing both paths of `address/<a>/utxo` as the coordinator asked.
+
+- **Live, wrong:** at 12:39:58 the gateway answered `200 []` for 1Po1oWkD2LmodfkBYiAktwh76vkF93LKnh, which has 236,019 unspent outputs (trial Electrs on 3103).
+- **Cause:** Fulcrum 2.1.1 hides its limit of 125,000 outputs. `listunspent` then succeeds with an empty list, `get_balance` succeeds with a partial sum, and the error is only in its own log (`Storage.cpp`). `get_history` hides it too and answers with an empty history (corrected by Indexers, seen for l4r4 and 9hw7).
+- **Fix on this branch:** the list counts only when it adds up to the balance (`electrum-hidden-limits.ts`). Up to three attempts, because a payment can arrive between the two questions. Otherwise 413 `address-history-too-large`, or 502 when single outputs are missing. Zero balance alone never proves an empty address. An empty history counts only when the index knows no first payment either (`get_first_use`); live it names none for a never used address and one for l4r4.
+- **Tests:** 13 new ones fail on the previous code, one of them at the real route. The summary and both payment lists showed a false zero as well.
+- **Second wrong answer, live Electrs 3.3.0 on 3001:** 1HFgq6vnpwJxvaDsz8HGA2TgjYYU8HtyBQ has 96,822 history entries and no outputs. It answered 400 "Too many unspent transaction outputs" after 35.2 s. Gateway and trial say 0 at once. Core falls back only on 502 and 504, so this 400 stays.
+- **Equal on 3001, gateway, gateway v1 and trial:** 13XZ…R49T (0 outputs, 2,125 history), bc1qx3…7zk9 (11), bc1qes…dktf (19), bc1qyk…fyug (never used, 0).
+- **Coordinator decision:** Electrs may switch independently of #301, but only with all its own gates: #7 and #256 CI, equal hashes, history and outputs for all 30 busy addresses, load and rollback proof, one writer, restart under five minutes. No waiver for disk pressure. #301 stays on hold.
+
+## Redirecting port 3001 instead of restarting, 13:10 UTC
+
+- **Indexers, on spare ports with test servers:** the rule is set in 310 ms and removed in 32 ms. New connections change over at once, kept ones only after they are closed. Not proven yet with the real programs.
+- **Our side, offline, same HTTP library and connection settings:** 20 idle kept connections closed cost 0 errors. 20 closed while answering cost exactly those 20 requests (ECONNRESET). The next 20 reached the new program each time.
+- **ElectrumX restart 13:05:50 to 13:08:55:** all five live checks stayed 200.
+- **Open for the coordinator:** what "isolate projection persistence from provider health" must cover, and which evidence counts for histories above 125,000 entries.
+
+## NFT and Realm service stopped for repair, 13:21:25 UTC
+
+- **Cause (Indexers):** the search index reached SQLite's maximum of 2,000 segments, so every write fails with "database or disk is full". It is rebuilt; the asset data is not touched. The projection stays at 969052 until then.
+- **Explorer, live at 13:22:33:** `/sources` says `unreachable`, both activity pages answer `unavailable` in 1.2 s and 0.7 s, block 981433 shows all three as `unavailable`, no connection was left open. No false "none".
+- **For the coordinator's decision:** entries read during a refresh are already saved one by one with the target of the run. Only skipping them in the next run is missing.
+
+## Package with #312 and #313, 13:43 UTC
+
+- **Commit:** backend-apis `fadcdcd31da7cfd09ec1af553907522044bb594c`, main CI 51592255506 green.
+- **Run:** 51595123489, attempt 1. **SHA-256:** `3580b404e51e118ff519636952cb2313bed4861052c5e34ef5c1254d10878506`, taken from the job log and equal to the stored file. The release tool in it is unchanged (`78401631...`).
+- **Adds over `397f96765`:** only #312 and #313. No migration, no dependency change. Not live.
+- **Order unchanged:** #301 alone, then #302, then #303 and #304, then this package in place of `397f96765`.
+
+## Recovery of the NFT and Realm service
+
+- **Stopped, 13:22:33:** Explorer `unreachable` and `unavailable`. Inscribe the same (13:27 to 13:31, checked by its session).
+- **Answering but not ready, 13:43:27:** Explorer `degraded`, `authority-not-ready`, 20 seconds after the requested start and without a restart on our side. Blocks 981433 and 969052 say `unavailable` and `pending`, never "none".
+- **Published:** open. Waits for height and Bitcoin block hash from Indexers.
+- **Approved by the coordinator:** resume bound to the block hash. Indexers owns it (index-atomicals-nfts-and-realms #116), not live.
+- **Search:** `+atom` and `ordi` returned no results and no failures although nobody was asked for asset names. Branch `fix/search-names-unasked-sources` names the gap. No PR yet.
+
+## Fees missing after a block, 13:53 UTC
+
+- **Live 404371b31:** `/v1/fees/recommended` answered 503 at 13:53:58 and 13:54:05, and 200 again about 12 seconds later. The last good sample before it was 13:53:02, so the gap was at most about 75 seconds.
+- **Moment:** right after block 981438, which followed 981437 by two to three minutes. Full disk pressure at that time: 69.5% (10 s), 58.4% (300 s).
+- **Fits the known cause** (the update waits for the disk while it saves, fixed in #261), but the journal has no line that times this update. Not proven for this case.
+- **Value afterwards is right:** 1 sat/vB everywhere, with a median of 0.5 in the next block.
+- **Inscribe, stage 2 failed:** its pages show Atomicals lists from block 969052 without their age. Its session is fixing it. `indexedHash` in those lists is a fingerprint, not a block hash.
+
+## Switch and rollback rehearsed for `fadcdcd31`, 14:58 UTC
+
+Private network namespace on the CI server, stand-in sources, empty test databases. So this does not prove the switch with real data volumes.
+
+| Run | Switch and rollback | New release does not start | Slower than the wait |
+|---|---|---|---|
+| From live `e5c1e6926`, tool in the package | no failed request | old one restored, no failed request | **fault, see below** |
+| From `678ee07fd`, tool in the package | no failed request | old one restored, no failed request | **same fault** |
+| From live `e5c1e6926`, fixed tool | no failed request, also a second time | old one restored, no failed request | old one restored; if that is slow too, the candidate keeps serving |
+
+- **Fault in the tool of every package so far, #301 included:** after a start slower than the wait the old release does not return and the candidate serves. A further `cutover` or `preflight` stops that candidate, and every overlay route answers 502.
+- **Fixed tool** (branch `fix/search-names-unasked-sources`, `2f0bb99`, not merged): refuses both in that state, and `settle` returned to the old release with 39 of 39 requests answered.
+- **For the coordinator's decision:** which tool the #301 switch uses. With the old one: wait 600 seconds, and never repeat `cutover` or `preflight` after an unfinished handoff.
+
+## Sources against the chain, 14:42 UTC, tip 981443
+
+- **Every block hash a source reports matches the chain.** At or near the tip: Mezcal, OP Inscriptions 981443; Chainbloom, Drops 981438. Behind: Ord 981241, Block-20 971291, TAP 920030, DMT 919430.
+- **No verifiable block:** ARC-20, NFTs and Realms, Alkanes, Bitmap, Dust20, Names. OP20 unreachable.
+- **Block-20** gave no answer at 14:44 and answered again at 14:53 (Indexers). It says `ready` about 10,100 blocks behind.
+- **NFTs and Realms:** the update failed again at 14:28:49 on text that only looks like an asset ID. Fix: index-atomicals-nfts-and-realms #117, to go live with #116.
+
+## Payments with many inputs, reported by Wallet on 24 December
+
+- **Live 404371b31:** `a1075db5...` with 131 inputs answered 502 after 30 to 32 seconds in 4 of 4 calls. The backend read the parent of each input one after the other; the gateway stops at 30 seconds.
+- **Also live:** pages of a block leave out inputs after the 13th (`lazy`, fee -1). #261 already reads such a page from the whole block, with every input. A payment with exactly 13 inputs got fee -1 although complete.
+- **Now in #261:** a confirmed payment with more than four parents is read in one piece, two questions instead of 132. Otherwise each parent once, four at a time, shared between visitors and kept for the next attempt. A missing parent no longer makes the payment itself look missing.
+- **Tests:** 12, of which 11 fail on the code before. Not measured live.
+
+## Package with the fixed release tool, 15:38 UTC
+
+- **Commit:** backend-apis `b6a639043c9a1edfc3c4b069282bc7f7277c7342` (#314), main CI 51612859203 green.
+- **Run:** 51615451143, attempt 1. **SHA-256:** `d8dff031a5f97b6b9b0c2d7b3b0dadfcc267882511abdf597b0913f7b8aba682`, taken from the job log and equal to the stored file.
+- **Release tool in it:** `c0748d94a0ef2251631d25927255367a5252aec35348a87e6add1f33c4926631`, the same file that was rehearsed.
+- **Adds over `fadcdcd31`:** only #314. Takes its place at the end of the order; the order and all gates stay. Not live.
+- **Rehearsed with that tool, 15:40 to 15:47 UTC, same private setup:** from live `e5c1e6926` to `b6a639043`, and from live to #301 (`aec38fa38`). Both passed all ten steps; 1,440 and 1,359 requests, none failed. Test databases were empty.
+- **Recommended for #301, not decided:** take the release tool from this package and the application from the #301 package, unchanged.
+
+## #261 page check 1 of 3 failed, 16:47 UTC
+
+- **Run 51610577438, head `f4f08b4fa`:** one page of the set failed, the first one. The screenshot of the home page at 375 pixels took longer than 120 seconds. Every other page finished in 48 seconds or less.
+- **Not from this change:** #261 changes one type and one test in the frontend. On develop (run 51586941930) the whole page took 63.8 seconds and passed. The CI server had a load of about 85 to 100 on 32 cores at the time of reading.
+- **Next:** rerun only the failed part once the run has ended. If it fails the same way again, the capture needs a fix, not a third try.
+- **Known faults of the phone check** (found by design, fixed in draft #262): a link in a closed section counts as too small, and late content counts as a lost reading position. If #261 fails with exactly these, it takes that commit.
+
+## Recovery of NFTs and Realms, stage 3, 17:09 UTC
+
+- **Published by Indexers at 17:04:47:** height 981448, Bitcoin block hash `0000000000000000000038c7b5f6685b86954c5008247a91ec225614bf616576`. The same hash in the service, in its `/ready` and in our own block lookup.
+- **Nothing false shown:** block 981450 says `partial` up to 981448, block 981448 says `pending`.
+- **Not recovered for visitors yet:**
+  - The service last observed its source 32 minutes earlier. The Explorer accepts 60 seconds, so it says `checkpoint-observation-stale`. That limit stays.
+  - The activity feed of the service is switched off (`TOKEN_EXPLORER_SOURCE_DISABLED`), so both activity pages say `unavailable`.
+- **Open:** Indexers compares the content with ElectrumX. Inscribe checks its own pages.
+- **Block 981440:** the assets of this block gave no answer twice (502 after 15.7 seconds, then nothing within 29 seconds). Cause: next section.
+
+## Block 981440 without an answer, traced 17:07 to 17:21 UTC
+
+| Request | Time | Result |
+|---|---|---|
+| Block assets, 17:07 | 15.7 s | 502 |
+| Block assets, 17:08:32 | 29 s | nothing |
+| Overlay directly, 17:14:27 | 1.05 s, then 0.018 s | 200 |
+| Gateway, 17:14 | 0.10 s | 200 |
+| Public address, 17:14 | 3.53 s | 200 |
+
+- **Cause 1, the whole overlay stands still.** Its main thread reads `multichain.sqlite`, the store of pending Dogecoin transactions, itself. Stalls of 11.8, 20 and 26.4 seconds between 17:17 and 17:21; a status request took 20.95 seconds during one. Every route waits, for every chain.
+- **Cause 2, a block already read is thrown away.** Every request asks the backend for the block hash first. Nine samples: 0.03 to 7.4 seconds. Electrs on 3001 answered the same question in 0.6 ms.
+- **#302 does not fix cause 1.** It covers another file, `chain-history.sqlite`; none of the 527 stalled samples was on that one.
+- **Fix for both in the overlay:** backend-apis #317, head `4cce3d7d1`. Not merged, not live. The direct hash lookup in Electrs is in #261 and needs `ELECTRUM.INDEX_HTTP_URL` at the backend release.
+- **Unchanged:** the 60-second limit for source observations, the release order and the disk gate.
+
+## Agreed with Indexers, 17:25 UTC
+
+- **Freshness:** index-atomicals-nfts-and-realms #119 looks at height and hash every 20 seconds and renews the time only while ElectrumX still has that block. In CI, not live.
+- **ElectrumX:** nine of nine samples at 17:17 were in `transaction_by_atomical_id`. The caller is unknown; backend-apis main does not contain that call.
+- **Order:** ElectrumX restart, refresh and comparison, #119, then the activity feed.
+- **Open for the coordinator or owner:** the feed needs a new access token on both sides. Nobody creates one without that decision.
+- **ARC-20:** no checkpoint. 420 of 708 names resolved at 17:33, 226 earlier; target height 981452. Its last error was a timeout at 16:27:30. The slow ElectrumX fits as the cause; not proven.
+
+## Coordinator decisions, 17:35 UTC
+
+- **Activity feed:** no new token and no credential changes. Existing approved access only after a comparison at the same block hash. Otherwise both activity pages stay `unavailable`. Passed on to Indexers.
+- **#317 goes live directly after #301.** It builds on #302 to #314, so a package from `main` contains those too. New package and rehearsal after the merge. All disk, rollback and freshness gates stay.
+- **Switch tool for #301:** the fixed one from `b6a639043`, after tests of compatibility and of an interrupted switch.
+- **#280 closed as redundant.** Merging it into `main` `b6a639043` changes nothing. Its test passes on `main` (7 of 7) and fails there without the index hint.
+- **#261:** no rerun until design has delivered its fix for the home page and the contrast check.
+
+## Interrupted switch rehearsed for #301, 17:38 to 17:53 UTC
+
+- **Setup:** real packages, live `e5c1e6926` to `aec38fa38`, the tool killed with SIGKILL at six points, systemd replaced by a stand-in, empty databases.
+- **Tool from `b6a639043`:** no visitor request failed at any point. Five points recover, with `settle` where the candidate was serving. At the sixth, after the route is live and before the clean-up, the candidate stays and **no rollback is possible**.
+- **By hand with that tool:** `systemctl stop universe-explorer-overlay-candidate-<first 12 characters of the SHA>.service`, then the rollback works (274 requests, none failed).
+- **Fixed tool:** branch `fix/overlay-switch-ends-leftover-candidate`. It passed the last five points (1,661 requests, none failed). The first point ran only with the older tool.
+- **For #301:** use the fixed tool once it is merged and in a verified package. Until then the tool from `b6a639043` with the step by hand.
+
+## NFTs and Realms after #119, 18:14 UTC, tip 981459
+
+- **Source ready:** height 981459, lag 0, and the block hash `00000000000000000000011a50612e0d1499ef97f2b8f1f5e9cba0db955e3e2e` is the one of our chain. #119 is live.
+- **Comparison by Indexers:** 114 Atomicals against ElectrumX, no difference. The large run is going.
+- **Activity feed off,** so new blocks stay `partial` for these protocols.
+- **ARC-20 does not answer:** no status within 12 seconds, last answer 17:35:07. At 17:33 it had 420 of 708 names. Asked Indexers.
+- **Fault on our side, live:** block 969052 said "read, proven none" for NFTs, Realms and Subrealms after 250 of 3,673 transactions. The block as a whole said `pending`. Fix: branch `fix/block-proves-nothing-until-read`, on top of #317. Its test fails on the code before.
+
+## Fees missing for two minutes, 17:54:54 UTC
+
+- One mempool update took 120 seconds: 1.9 reading, 118.3 publishing. Fees answered 503 and were back at 17:57:03. Fix in #261, not live.
+
+## ARC-20 answers again, 18:20 UTC
+
+- **Cause, by Indexers:** one database read held the lock every request needs, with about 950 requests waiting. The database had to come from the slow disk.
+- **Done there:** memory limit from 4 to 8 GB and the database read into memory once. The fix in the code (index-atomicals `e8aa895`) is not running yet.
+- **State:** status in 3.7 ms. Not ready, no checkpoint: 0 of 708 proven, 139 stale, 569 pending. The Explorer says `authority-not-ready`.
+- **Open:** the scan failed again at 18:19:52 with a timeout on `transaction_by_atomical_id`.
+
+## NFTs and Realms: content compared, 18:39 UTC
+
+- **By Indexers:** 740 Atomicals of 229,531 compared with ElectrumX, no difference, none unreadable. Same height and hash on both sides at the start (981459) and the end (981460, `0000000000000000000197a02f10c8dc6d91f29584a91c5269fd8e49200c710c`). All candidates of blocks 969045 to 969056 included.
+- **Checked here:** our chain has the same hash at 981460. Block 969052, read to the end (3,673 of 3,673), says `partial` for these protocols and no longer claims proven absence.
+- **Still open:** the activity feed (no approved access), and the content of ARC-20. Its scan is stuck at the token "btc" on slow disk reads; next try 19:19:52.
+
+## #261 with the fixes of design, 18:42 UTC
+
+- Page checks 2 and 3 of run 51610577438 passed. Check 1 failed only on the home page.
+- Taken from design: #263 (`c0e49e2d0`) and #262 (`41cb06c7d`), both read in full. The 120-second freeze could not be reproduced and counts as open.
+- **At the merge:** those commits carry a marker that skips CI. The merge text for develop is written by hand without it.
+
+## Overlay changes for the package after #301, 18:43 UTC
+
+- **#317 merged** as `f18ab08673b5b032f70928a26c3a03ef2657c380`, all pull request checks green. CI on `main`: run 51646086550. Not live.
+- **#318** (switch tool ends a leftover candidate) and **#319** (no proven absence before a block is read to the end) are in CI.
+- **Next:** merge both, wait for green CI on `main`, build one package, rehearse it privately from live and from #301.
