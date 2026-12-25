@@ -1,5 +1,6 @@
 import { Psbt, Transaction } from 'bitcoinjs-lib';
 import { PayjoinProposalAnalysisRequest } from './payjoin.models';
+import { asksForOpenSignature } from './signature-types';
 
 const MAX_MONEY = 2100000000000000;
 export interface InputEvidence { outpoint: string; value: number | null; script: string | null; sequence: number; }
@@ -116,6 +117,9 @@ export function compareProposal(req: PayjoinProposalAnalysisRequest) {
     const finalized = !!(input.finalScriptSig || input.finalScriptWitness);
     if (originalInputs.has(proposal.inputs[index].outpoint) && finalized) envelopeIssues.push('Sender proposal input must not be finalized.');
     if (!originalInputs.has(proposal.inputs[index].outpoint) && !finalized) envelopeIssues.push('Receiver proposal input must be finalized.');
+    if (originalInputs.has(proposal.inputs[index].outpoint) && asksForOpenSignature(input.sighashType, proposal.inputs[index].script)) {
+      envelopeIssues.push('Do not sign: the receiver asks for a signature that does not cover the whole payment. They could then take all the coins you spend.');
+    }
   });
   if (proposalPsbt.data.outputs.some(output => output.bip32Derivation?.length || output.tapBip32Derivation?.length)) envelopeIssues.push('Proposal outputs contain key paths.');
   if (!original.vsize) envelopeIssues.push('Original PSBT is not finalized.');
