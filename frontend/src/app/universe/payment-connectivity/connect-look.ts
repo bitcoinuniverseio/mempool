@@ -34,6 +34,7 @@ export const CONNECT_STYLES = `
   svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
   .tiles svg { color: var(--u-brand); height: 40px; width: 40px; }
   .btn { align-items: center; display: inline-flex; justify-content: center; margin: 0; min-height: 52px; padding-inline: 24px; }
+  .btn + .btn { margin-left: 0; }
   form { display: grid; gap: 12px; text-align: left; width: 100%; }
   label { font-weight: 700; margin: 0 0 -6px; }
   .form-control { min-height: 48px; }

@@ -3,139 +3,107 @@ import { Subscription, take, timeout } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { PayjoinApiService, PayjoinPlaygroundSession } from './payjoin.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+
+interface Coin { who: 'You' | 'Shop'; btc: string; y: number }
+interface Scene { name: string; ins: Coin[]; outs: Coin[]; seen: string; hidden: boolean; next: string }
+
+/** Sats as bitcoin, without trailing zeros. */
+export function inBtc(sats: number): string { return (sats / 1e8).toFixed(8).replace(/\.?0+$/, ''); }
+
+/**
+ * The payment as it stands after each step. The coins are made up from the amount:
+ * you hold five times as much and the shop adds twice as much. Fees are left out.
+ */
+export function sceneFor(step: PayjoinPlaygroundSession['step'], sats: number): Scene {
+  const you = { who: 'You' as const, btc: inBtc(sats * 5) }, change = { who: 'You' as const, btc: inBtc(sats * 4) };
+  if (step === 'original_created') {
+    return { name: 'You prepare the payment', ins: [{ ...you, y: 62 }], outs: [{ who: 'Shop', btc: inBtc(sats), y: 28 }, { ...change, y: 96 }], seen: `Others could guess you pay ${inBtc(sats)}`, hidden: false, next: 'Next: the shop adds a coin' };
+  }
+  const joined = { ins: [{ ...you, y: 28 }, { who: 'Shop' as const, btc: inBtc(sats * 2), y: 96 }], outs: [{ who: 'Shop' as const, btc: inBtc(sats * 3), y: 28 }, { ...change, y: 96 }], seen: `The ${inBtc(sats)} shows up nowhere`, hidden: true };
+  return step === 'proposal_generated' ? { ...joined, name: 'The shop adds a coin', next: 'Next: sign and send' } : { ...joined, name: 'You sign, and it is sent', next: '' };
+}
 
 @Component({
   selector: 'app-payjoin-playground',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Payjoin playground</h1>
+    <div class="container-xl practice">
+      <h1>Practice a Payjoin</h1>
+      <p class="lead-in" id="payjoin-wallet-prerequisites">Practice only. No real payment is made.</p>
+      <div *ngIf="errorMessage" class="wrong" role="alert">{{ errorMessage }}</div>
+
+      <section *ngIf="!session" class="stage">
+        <h2 id="how-much">How much do you pay?</h2>
+        <div class="picks" role="group" aria-labelledby="how-much"><button *ngFor="let sats of amounts" type="button" [attr.aria-pressed]="sats === amountSats" (click)="amountSats = sats">{{ btc(sats) }} BTC</button></div>
+        <button type="button" class="btn btn-primary" (click)="startSession()" [disabled]="starting">{{ starting ? 'Starting…' : 'Start' }}</button>
+      </section>
+
+      <section *ngIf="session && scene as now" class="stage" [class.good]="now.hidden">
+        <ol aria-hidden="true"><li *ngFor="let step of steps; let i = index" [class.done]="i <= at"></li></ol>
+        <div aria-live="polite">
+          <h2>{{ now.name }}</h2>
+          <svg class="flow" viewBox="0 0 320 152" role="img" [attr.aria-label]="words">
+            <path *ngFor="let coin of now.ins" class="way" [attr.d]="'M122 ' + (coin.y + 14) + 'C146 ' + (coin.y + 14) + ' 140 76 160 76'" />
+            <path *ngFor="let coin of now.outs" class="way" [attr.d]="'M160 76C180 76 174 ' + (coin.y + 14) + ' 198 ' + (coin.y + 14)" />
+            <g *ngFor="let coin of now.ins" [class.shop]="coin.who === 'Shop'"><rect x="2" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="12" [attr.y]="coin.y - 2" width="32" height="32" /><text x="52" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="52" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
+            <g *ngFor="let coin of now.outs" [class.shop]="coin.who === 'Shop'"><rect x="198" [attr.y]="coin.y - 12" width="120" height="52" rx="10" /><image href="/resources/universe/chains/bitcoin.svg" x="208" [attr.y]="coin.y - 2" width="32" height="32" /><text x="248" [attr.y]="coin.y + 11">{{ coin.who }}</text><text class="much" x="248" [attr.y]="coin.y + 30">{{ coin.btc }}</text></g>
+          </svg>
+          <p class="seen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" /><path *ngIf="now.hidden" d="M4 3l16 18" /></svg>{{ now.seen }}</p>
         </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Follow a simulated payment between two wallets, one step at a time.
-        </p>
+        <button *ngIf="now.next" type="button" class="btn btn-primary" (click)="advanceSession()" [disabled]="advancing">{{ advancing ? 'One moment…' : now.next }}</button>
+        <a *ngIf="!now.next" class="btn btn-primary" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Do it for real: pick a wallet</a>
+        <button type="button" class="btn btn-outline-secondary" (click)="resetSession()">Start over</button>
+      </section>
 
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/payments/payjoin' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Relays</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Wallets</a>
-          <a class="nav-link active" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Try it</a>
-        </nav>
-      </header>
-
-      <p class="alert alert-secondary" id="payjoin-wallet-prerequisites">Practice only. No real payment is made.</p>
-      <details class="mb-3">
-        <summary>About real payments</summary>
-        <p>Real Payjoins need two compatible wallets with funds. You cannot send one here.</p>
-      </details>
-      <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-      <!-- Start Session Card -->
-      <div *ngIf="!session" class="card p-4 mb-4 bg-body-tertiary border">
-        <h2 class="h5 mb-3">Start a simulation</h2>
-        <div class="row g-3 align-items-end">
-          <div class="col-12 col-md-6">
-            <label for="amountInput" class="form-label small text-muted">Amount (sats)</label>
-            <input
-              id="amountInput"
-              type="number"
-              class="form-control font-monospace"
-              [(ngModel)]="amountSats"
-              min="10000"
-            />
-          </div>
-          <div class="col-12 col-md-6">
-            <button class="btn btn-primary w-100" (click)="startSession()" [disabled]="starting">
-              <span *ngIf="starting" class="spinner-border spinner-border-sm me-1" role="status"></span>
-              {{ starting ? 'Loading…' : 'Start' }}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Active Session Stepper -->
-      <div *ngIf="session" class="card p-4 mb-4 bg-body-tertiary border">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 border-bottom pb-3">
-          <div>
-            <h2 class="h5 m-0 text-primary">Session: <code>{{ session.session_id }}</code></h2>
-            <div class="small text-muted">Amount: {{ session.amount_sats | number }} sats</div>
-          </div>
-          <button class="btn btn-sm btn-outline-secondary" (click)="resetSession()">Start over</button>
-        </div>
-
-        <!-- Step Indicators -->
-        <div class="row g-3 mb-4 text-center">
-          <div class="col-12 col-sm-4">
-            <div class="p-3 border rounded" [ngClass]="session.step === 'original_created' ? 'border-primary bg-body' : 'bg-body-secondary'">
-              <div class="fw-bold small">Step 1</div>
-              <div class="small">Prepare payment</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-4">
-            <div class="p-3 border rounded" [ngClass]="session.step === 'proposal_generated' ? 'border-primary bg-body' : 'bg-body-secondary'">
-              <div class="fw-bold small">Step 2</div>
-              <div class="small">Receiver adds a coin</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-4">
-            <div class="p-3 border rounded" [ngClass]="session.step === 'signed_and_broadcast' ? 'border-success bg-body text-success' : 'bg-body-secondary'">
-              <div class="fw-bold small">Step 3</div>
-              <div class="small">Sign and send</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Next Action Button -->
-        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center" *ngIf="session.step !== 'signed_and_broadcast'">
-          <span class="text-muted small">Continue to the next step.</span>
-          <button class="btn btn-primary" (click)="advanceSession()" [disabled]="advancing">
-            <span *ngIf="advancing" class="spinner-border spinner-border-sm me-1" role="status"></span>
-            {{ session.step === 'original_created' ? 'Next: receiver' : 'Next: sign and send' }}
-          </button>
-        </div>
-
-        <div *ngIf="session.step === 'signed_and_broadcast'" class="alert alert-success mt-2 mb-0">
-          <strong>Done.</strong> Nothing was signed or sent.
-        </div>
-      </div>
-
-      <!-- Events Trace Log -->
-      <div *ngIf="session && session.events_trace.length > 0" class="card p-4 bg-body-tertiary border">
-        <h3 class="h6 mb-3">Steps so far</h3>
-        <ul class="list-group list-group-flush">
-          <li *ngFor="let ev of session.events_trace" class="list-group-item bg-transparent px-0">
-            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-1">
-              <span class="fw-bold">{{ ev.phase }}</span>
-              <span class="text-muted small">{{ ev.timestamp }}</span>
-            </div>
-            <div class="small text-muted">{{ ev.details }}</div>
-          </li>
-        </ul>
-      </div>
+      <p class="lead-in">Real Payjoins need two compatible wallets with funds. You cannot send one here.</p>
+      <p class="back"><a [routerLink]="'/payments/payjoin' | relativeUrl">How Payjoin works</a></p>
     </div>
   `,
   styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--bs-primary, #f7931a);
-      color: #fff;
-    }
+    .practice { max-width: 720px; padding-bottom: 4rem; padding-top: 2rem; text-align: center; }
+    h1 { font-weight: 700; margin: 0; }
+    h2 { font-size: 1.375rem; font-weight: 700; margin: 0 0 .75rem; }
+    .lead-in { font-size: 1.125rem; margin: .5rem 0 1.5rem; }
+    .stage { background: var(--u-surface-raised); border: 2px solid var(--u-border-strong); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 1rem; margin-bottom: 1.5rem; padding: 1.5rem 1rem; }
+    .stage.good { border-color: var(--u-brand); }
+    .picks { display: grid; gap: .75rem; grid-template-columns: repeat(3, 1fr); }
+    .picks button { background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); font-weight: 700; min-height: 64px; padding: .25rem; }
+    .picks button[aria-pressed=true] { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+    .picks button:focus-visible, a:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    .btn { align-items: center; display: flex; justify-content: center; margin: 0; min-height: 52px; width: 100%; }
+    .btn + .btn { margin-left: 0; }
+    ol { display: grid; gap: .5rem; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0; padding: 0; }
+    li { background: var(--u-surface-inset); border: 1px solid var(--u-border-strong); border-radius: 999px; height: 12px; }
+    li.done { background: var(--u-brand); border-color: var(--u-brand); }
+    .flow { display: block; margin: 0 auto; max-width: 440px; width: 100%; }
+    .flow rect { fill: var(--u-brand-subtle); stroke: var(--u-brand); stroke-width: 2; }
+    .flow .shop rect { fill: var(--u-surface-inset); stroke: var(--u-text-secondary); }
+    .way { fill: none; stroke: var(--u-text-secondary); stroke-width: 2; }
+    text { fill: var(--u-text-primary); font-size: 14px; }
+    .much { font-size: 16px; font-weight: 700; }
+    .seen { align-items: center; display: flex; font-size: 1.125rem; font-weight: 600; gap: .5rem; justify-content: center; margin: .75rem 0 0; }
+    .seen svg { fill: none; flex: none; height: 28px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 28px; }
+    .wrong { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); margin-bottom: 1rem; padding: .75rem 1rem; }
+    .back { margin: 0; }
+    .back a { align-items: center; color: var(--u-text-primary); display: inline-flex; font-weight: 600; min-height: 44px; text-decoration: underline; }
   `],
 })
 export class PayjoinPlaygroundComponent implements OnDestroy {
-  amountSats = 100000;
+  readonly amounts = [100_000, 1_000_000, 10_000_000];
+  readonly steps = ['original_created', 'proposal_generated', 'signed_and_broadcast'] as const;
+  readonly btc = inBtc;
+  get scene(): Scene | null { return this.session && sceneFor(this.session.step, this.session.amount_sats); }
+  get at(): number { return this.session ? this.steps.indexOf(this.session.step) : -1; }
+  /** The drawing, for people who hear the page. */
+  get words(): string {
+    const say = (coins: Coin[]) => coins.map(coin => `${coin.who} ${coin.btc}`).join(' and '), now = this.scene;
+    return now ? `In: ${say(now.ins)}. Out: ${say(now.outs)}.` : '';
+  }
+  amountSats = 1_000_000;
   starting = false;
   advancing = false;
   session: PayjoinPlaygroundSession | null = null;

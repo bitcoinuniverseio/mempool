@@ -100,7 +100,7 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
 ];
 
 /** Pages that open with their own picture of how it works. */
-const OWN_PICTURE = new Set(['node/bootstrap', 'network/light-client', 'payments/nwc', 'payments/zaps', 'payments/lnurl', 'swaps/submarine', 'swaps/reverse', 'swaps/chain']);
+const OWN_PICTURE = new Set(['node/bootstrap', 'network/light-client', 'payments/payjoin/playground', 'payments/payjoin/directory', 'payments/nwc', 'payments/zaps', 'payments/lnurl', 'swaps/submarine', 'swaps/reverse', 'swaps/chain']);
 
 export function featureGuideFor(url: string): FeatureGuide | null {
   const path = (url || '').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')

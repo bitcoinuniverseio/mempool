@@ -11,8 +11,8 @@ import { PayjoinApiService } from './payjoin.service';
 describe('Payjoin key evidence', () => {
   it('renders absent and malformed key hashes as unavailable without throwing', () => {
     const component = new PayjoinDirectoryComponent({} as never, {} as never);
-    expect(component.keyLabel(null)).toBe('Unknown');
-    expect(component.keyLabel('html response')).toBe('Unknown');
+    expect(component.keyLabel(null)).toBe('Not known');
+    expect(component.keyLabel('html response')).toBe('Not known');
     expect(component.keyLabel('a'.repeat(64))).toBe('a'.repeat(16) + '...');
   });
   it('renders the actual unavailable-directory template with unknown protocol capability', async () => {
@@ -21,8 +21,8 @@ describe('Payjoin key evidence', () => {
         { provide: StateService, useValue: { network: '', env: { BASE_MODULE: 'mempool', ROOT_NETWORK: 'mainnet' } } },
         { provide: PayjoinApiService, useValue: { getDirectories$: () => of([{ url: 'https://owned.example', ohttp_key_hash: null, bip77_supported: false, bip78_supported: false, bip77_state: 'unknown', bip78_state: 'unavailable', latency_ms: null, error: 'Probe unavailable', last_tested_at: '2026-10-03' }]) } }],
     }, context), { document: '<html><body><app-payjoin-directory></app-payjoin-directory></body></html>', url: 'http://localhost/', allowedHosts: ['localhost'] });
-    expect(html).toContain('Unknown');
-    expect(html).toContain('unknown');
+    expect(html.match(/Not known/g)).toHaveLength(3);
+    expect(html).not.toContain('<dd>Yes');
     expect(html).toContain('Not reached');
     expect(html).not.toContain('Probe unavailable');
     expect(html).not.toContain('v2 Enabled');
