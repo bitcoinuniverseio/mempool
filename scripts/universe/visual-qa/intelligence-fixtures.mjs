@@ -685,16 +685,22 @@ export const intelligenceFixtures = {
 
   // 18. Compact Filter and Light-Client Verification Center
   'GET /api/v1/intelligence/compact-filters/overview': {
-    providers_online: 12,
-    filter_header_tip_height: 855000,
-    checkpoints_indexed: 855,
-    supported_filter_types: ['basic_bip158'],
-  },
-  'GET /api/v1/intelligence/compact-filters/providers': {
-    providers: [
-      { provider_id: 'provider-cf-peer-01', address: '198.51.100.12:8333', service_bits: 'NODE_COMPACT_FILTERS', status: 'healthy', filter_tip: 855000, latency_ms: 45 },
+    total_providers: 2,
+    active_providers: 2,
+    verified_serving_providers: 1,
+    chain_filter_tip_height: 855000,
+    basic_filter_type: '0x00',
+    total_checkpoints: 855,
+    recent_providers: [
+      { provider_id: 'provider-cf-peer-01', address: '198.51.100.12', port: 8333, subversion: '/Satoshi:28.0.0/', services_bitmask: '0x449', has_compact_filters_service_bit: true, actual_filter_serving_verified: true, filter_tip_height: 855000, latency_ms: 45, is_reachable: true, last_probe_at: '2026-09-04T05:45:00Z' },
+      { provider_id: 'node-ashburn-01', address: '198.51.100.44', port: 8333, subversion: '/Satoshi:28.0.0/', services_bitmask: '0x449', has_compact_filters_service_bit: true, actual_filter_serving_verified: false, filter_tip_height: 855000, latency_ms: 118, is_reachable: true, last_probe_at: '2026-09-04T05:45:00Z' },
     ],
+    checkpoints_sample: [],
   },
+  'GET /api/v1/intelligence/compact-filters/providers': [
+      { provider_id: 'provider-cf-peer-01', address: '198.51.100.12', port: 8333, subversion: '/Satoshi:28.0.0/', services_bitmask: '0x449', has_compact_filters_service_bit: true, actual_filter_serving_verified: true, filter_tip_height: 855000, latency_ms: 45, is_reachable: true, last_probe_at: '2026-09-04T05:45:00Z' },
+      { provider_id: 'node-ashburn-01', address: '198.51.100.44', port: 8333, subversion: '/Satoshi:28.0.0/', services_bitmask: '0x449', has_compact_filters_service_bit: true, actual_filter_serving_verified: false, filter_tip_height: 855000, latency_ms: 118, is_reachable: true, last_probe_at: '2026-09-04T05:45:00Z' },
+  ],
   'GET /api/v1/intelligence/compact-filters/providers/provider-cf-peer-01': {
     provider_id: 'provider-cf-peer-01',
     address: '198.51.100.12',
