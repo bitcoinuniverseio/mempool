@@ -1387,7 +1387,7 @@ class BitcoinRoutes {
     if (failure.outcome === 'refused') { handleError(req, res, failure.status, failure.error); return; }
     res.setHeader('Cache-Control', 'no-store');
     if (!req.accepts('json')) { res.status(failure.status).send(failure.error); return; }
-    const txids = failure.outcome === 'unknown' ? sent.map(hex => bitcoinjs.Transaction.fromHex(hex).getId()) : undefined;
+    const txids = failure.outcome === 'unclear' ? sent.map(hex => bitcoinjs.Transaction.fromHex(hex).getId()) : undefined;
     res.status(failure.status).json({ error: failure.error, outcome: failure.outcome, txids });
   }
 

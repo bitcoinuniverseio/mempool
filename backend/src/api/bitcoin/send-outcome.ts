@@ -7,7 +7,7 @@
  * network, and saying "refused" would invite a second payment.
  */
 export type SendCall = 'sendrawtransaction' | 'submitpackage' | 'testmempoolaccept';
-export interface SendFailure { status: 400 | 503; outcome: 'refused' | 'not-sent' | 'unknown'; error: string }
+export interface SendFailure { status: 400 | 503; outcome: 'refused' | 'not-sent' | 'unclear'; error: string }
 
 /** Core's verdicts on the transaction or its parameters, and our own input checks (-1 to -5). */
 const VERDICTS = new Set([-1, -2, -3, -4, -5, -8, -22, -25, -26, -27, -32602]);
@@ -42,5 +42,5 @@ export function describeSendFailure(error: unknown, call: SendCall, handedOver: 
   if (code === 'ERPC_HTTP' && /status 40[13]$/.test(String(message))) {
     return { status: 503, outcome: 'not-sent', error: 'This cannot be sent here right now. Nothing was sent.' };
   }
-  return { status: 503, outcome: 'unknown', error: 'No clear answer from the node. This may have been sent. Look up the transaction ID before you pay again.' };
+  return { status: 503, outcome: 'unclear', error: 'No clear answer from the node. This may have been sent. Look up the transaction ID before you pay again.' };
 }
