@@ -8,25 +8,36 @@ import { DlcApiService } from './dlc.service';
 import { ORACLE_SAMPLE } from './oracle-verification-sample';
 const SAMPLE_ANNOUNCEMENT=JSON.stringify(ORACLE_SAMPLE.announcement,null,2);
 const SAMPLE_ATTESTATION=(()=>{const {announcement,...attestation}=ORACLE_SAMPLE.attestation;return JSON.stringify(attestation,null,2);})();
-@Component({selector:'app-dlc-oracle-verify',standalone:true,imports:[CommonModule,FormsModule],changeDetection:ChangeDetectionStrategy.OnPush,
- template:`<section class="card p-4 my-4">
- <h2 class="h5">Check an oracle <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
- <p class="small text-muted">Check that an oracle really signed an announcement and outcome.</p>
- <p class="small text-muted">Works with standard and older contract files.</p>
- <label for="dlc-announcement-json">Announcement</label>
- <textarea id="dlc-announcement-json" class="form-control font-monospace mb-3" rows="8" [(ngModel)]="announcementInput" (ngModelChange)="edited()" spellcheck="false"></textarea>
- <label for="dlc-attestation-json">Result (uses the announcement above)</label>
- <textarea id="dlc-attestation-json" class="form-control font-monospace mb-3" rows="6" [(ngModel)]="attestationInput" (ngModelChange)="edited()" spellcheck="false"></textarea>
- <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" (click)="verify('announcement')" [disabled]="busy">Check announcement</button><button class="btn btn-primary" (click)="verify('attestation')" [disabled]="busy">Check result</button><button class="btn btn-outline-secondary" (click)="loadSample()">Try an example</button></div>
- <p *ngIf="busy" role="status" class="mt-3">Checking…</p>
- <p *ngIf="error" role="alert" class="text-muted mt-3">{{ error }}</p>
- <div *ngIf="result" class="alert mt-3" [ngClass]="result.verified === true ? 'alert-success' : 'alert-danger'" role="status">
- <strong>{{ result.verified === true ? 'Signature verification passed' : 'Signature verification failed' }}</strong> <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
- <div *ngFor="let error of result.errors">{{ error }}</div>
- <div *ngIf="result.verified === true" class="small text-break">{{ result.announcement_id || result.attestation_id }}</div>
- <div *ngIf="result.conflict_state" class="small">Conflict evidence: {{ result.conflict_state }}</div>
- </div>
- </section>`})
+import { DLC_STYLES } from './dlc-look';
+
+const read=(text:string,otherwise:string):any=>{try{return JSON.parse(text);}catch{throw new Error(otherwise);}};
+
+@Component({
+  selector: 'app-dlc-oracle-verify',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="panel">
+      <h2>Did the judge really sign this?</h2>
+      <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+      <div class="field"><label for="dlc-announcement-json">The question</label><textarea id="dlc-announcement-json" class="form-control" rows="4" placeholder="Paste the announcement" [(ngModel)]="announcementInput" (ngModelChange)="edited()" autocomplete="off" spellcheck="false"></textarea></div>
+      <div class="field"><label for="dlc-attestation-json">The answer, if there is one</label><textarea id="dlc-attestation-json" class="form-control" rows="4" placeholder="Paste the signed result" [(ngModel)]="attestationInput" (ngModelChange)="edited()" autocomplete="off" spellcheck="false"></textarea></div>
+      <div class="go"><button type="button" class="btn btn-primary" (click)="verify(attestationInput.trim() ? 'attestation' : 'announcement')" [disabled]="busy || !announcementInput.trim()">{{ busy ? 'Checking…' : 'Check' }}</button><button type="button" class="btn btn-outline-primary" (click)="loadSample()">Example</button></div>
+      <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
+      <div *ngIf="result" class="answer" role="status">
+        <p class="says" [class.good]="result.verified === true" [class.bad]="result.verified !== true">{{ result.verified === true ? '✓ Yes, the signature fits' : '× No, the signature does not fit' }}</p>
+        <p *ngIf="result.has_conflict === true" class="alarm"><b>The judge gave two answers.</b></p>
+        <p *ngIf="result.verified === true && result.has_conflict !== true" class="quiet">We did not look for a second answer.</p>
+        <details><summary>Details</summary><dl class="more"><ng-container *ngFor="let error of result.errors"><dt>Problem</dt><dd>{{ error }}</dd></ng-container><ng-container *ngIf="result.verified === true"><dt>ID</dt><dd>{{ result.announcement_id || result.attestation_id }}</dd></ng-container></dl></details>
+      </div>
+    </section>
+  `,
+  styles: [DLC_STYLES, `
+    .answer { display: grid; gap: 12px; width: 100%; }
+    .says { font-size: 1.35rem; }
+  `],
+})
 export class DlcOracleVerifyComponent implements OnInit,OnDestroy {
  announcementInput='';attestationInput='';busy=false;result:any=null;error:string|null=null;
  private networkSubscription?:Subscription;
@@ -39,12 +50,12 @@ export class DlcOracleVerifyComponent implements OnInit,OnDestroy {
  verify(kind:'announcement'|'attestation'):void{
   this.edited();const generation=this.generation;this.busy=true;
   try{
-   if(this.announcementInput.length>300000||this.attestationInput.length>150000)throw new Error('Oracle input exceeds the local limit.');
+   if(this.announcementInput.length>300000||this.attestationInput.length>150000)throw new Error('This is too long.');
    const secret=looksLikeSecret(this.announcementInput)||looksLikeSecret(this.attestationInput);if(secret){this.announcementInput='';this.attestationInput='';throw new Error(secret);}
-   const announcement=JSON.parse(this.announcementInput);
+   const announcement=read(this.announcementInput,'The question is not in the right format. Copy all of it.');
    let request;
    if(kind==='announcement')request=this.api.verifyAnnouncement$(announcement);
-   else {const attestation=JSON.parse(this.attestationInput);if(!attestation||typeof attestation!=='object'||Array.isArray(attestation)||attestation.announcement!==undefined)throw new Error('Enter attestation fields only; the signed announcement is supplied separately above.');request=this.api.verifyAttestation$({...attestation,announcement});}
+   else {const attestation=read(this.attestationInput,'The answer is not in the right format. Copy all of it.');if(!attestation||typeof attestation!=='object'||Array.isArray(attestation)||attestation.announcement!==undefined)throw new Error('Put only the answer here. The question goes above.');request=this.api.verifyAttestation$({...attestation,announcement});}
    this.request=request.subscribe({next:result=>{if(generation===this.generation){if(!result||typeof result.verified!=='boolean'||!Array.isArray(result.errors)||!result.errors.every((error:unknown)=>typeof error==='string')||result.verified===true&&result.errors.length){this.error='Not available right now. Result incomplete.';}else{this.result=result;}this.busy=false;this.cdr.markForCheck();}},error:err=>{if(generation===this.generation){this.error='Not available right now.';this.busy=false;this.cdr.markForCheck();}}});
   }catch(error){this.error=error instanceof Error?error.message:'Malformed JSON.';this.busy=false;}
  }

@@ -7,16 +7,19 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { DlcApiService, DlcOracle } from './dlc.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { DlcOffComponent } from './dlc-look';
 
 @Component({
   selector: 'app-dlc-oracle-detail',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, DlcOffComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <a class="back" [routerLink]="'/contracts/dlc/oracles' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>All oracles</a>
-      <app-page-state [loading]="loading" [error]="error" (retry)="load()"></app-page-state>
+      <a class="back" [routerLink]="'/contracts/dlc/oracles' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>All judges</a>
+      <app-page-state [loading]="loading" [error]="!off && error" (retry)="load()"></app-page-state>
+      <app-dlc-off *ngIf="off"></app-dlc-off>
       <article *ngIf="!loading && oracle">
         <svg class="picture" viewBox="0 0 300 120" aria-hidden="true">
           <rect x="14" y="28" width="76" height="64" rx="9" /><path d="M28 74l14-16 12 9 20-24" /><path class="wire" d="M98 60h32M170 60h32M122 52l8 8-8 8M194 52l8 8-8 8" />
@@ -24,14 +27,14 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
           <rect x="210" y="28" width="76" height="64" rx="9" /><path class="good" d="m232 60 12 12 22-24" />
         </svg>
         <h1>{{ oracle.display_name }}</h1>
-        <p class="state" [class.good]="oracle.health === 'healthy'" [class.bad]="oracle.health === 'unreachable'"><span aria-hidden="true"></span>{{ health[oracle.health] ?? 'Not known' }}</p>
-        <p class="two" role="alert" *ngIf="oracle.coverage?.conflicts_detected > 0"><b>Do not rely on this oracle.</b> It signed two answers to the same question.</p>
+        <p class="state" [class.good]="oracle.health === 'healthy'" [class.bad]="oracle.health === 'inactive'"><span aria-hidden="true"></span>{{ health[oracle.health] ?? 'Not known' }}</p>
+        <p class="two" role="alert" *ngIf="oracle.coverage?.active_conflicts > 0"><b>Do not rely on this judge.</b> It signed two answers to the same question.</p>
         <dl>
-          <div *ngIf="oracle.coverage?.total_announcements >= 0"><dt>Questions</dt><dd>{{ oracle.coverage.total_announcements | number }}</dd></div>
+          <div *ngIf="oracle.coverage?.announced_events >= 0"><dt>Questions</dt><dd>{{ oracle.coverage.announced_events | number }}</dd></div>
           <div *ngIf="oracle.coverage?.total_attestations >= 0"><dt>Answers</dt><dd>{{ oracle.coverage.total_attestations | number }}</dd></div>
           <div *ngIf="oracle.last_success_at"><dt>Last seen</dt><dd>{{ oracle.last_success_at | date:'MMM d, y' }}</dd></div>
         </dl>
-        <a class="btn btn-primary" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check an answer</a>
+        <a class="btn btn-primary" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Check an answer</a>
         <details><summary>Key and address</summary><p>{{ oracle.oracle_public_key }}</p><p>{{ oracle.endpoint }}</p></details>
       </article>
     </div>
@@ -68,9 +71,11 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
   `],
 })
 export class DlcOracleDetailComponent implements OnInit, OnDestroy {
-  readonly health: Record<string, string> = { healthy: 'Answering', degraded: 'Answers slowly', unreachable: 'Not answering' };
+  readonly health: Record<string, string> = { healthy: 'Answering', degraded: 'Answers slowly', inactive: 'Not answering' };
   loading = true;
   error: string | null = null;
+  /** The server has no source for this, which is not a failed read. */
+  off = false;
   oracle: DlcOracle | null = null;
   private sub?: Subscription;private request?:Subscription;
 
@@ -85,7 +90,7 @@ export class DlcOracleDetailComponent implements OnInit, OnDestroy {
   load(): void {
     this.sub?.unsubscribe();
     this.sub=combineLatest([this.route.paramMap,(this.state ? this.state.networkChanged$.pipe(startWith(null)) : of(null))]).subscribe(([params])=>{
-      this.request?.unsubscribe();this.oracle=null;this.error=null;this.loading=false;
+      this.request?.unsubscribe();this.oracle=null;this.error=null;this.off=false;this.loading=false;
       const id=params.get('oracleId');
       if(!id){this.error='No ID in this link.';this.cdr.markForCheck();return;}
       this.loading=true;this.cdr.markForCheck();
@@ -94,7 +99,7 @@ export class DlcOracleDetailComponent implements OnInit, OnDestroy {
         if(!data||data.oracle_id!==id){this.error='Not available right now.';}
         else this.oracle=data;
         this.cdr.markForCheck();
-      },error:err=>{this.loading=false;this.error='Not available right now.';this.cdr.markForCheck();}});
+      },error:err=>{this.off=sourceOff(err);this.loading=false;this.error='Not available right now.';this.cdr.markForCheck();}});
     });
   }
   ngOnDestroy(): void {this.sub?.unsubscribe();this.request?.unsubscribe();this.oracle=null;this.loading=false;}

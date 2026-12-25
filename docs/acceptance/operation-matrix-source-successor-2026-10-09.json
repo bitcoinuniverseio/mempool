@@ -3134,45 +3134,45 @@
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-event-detail.component.ts",
-      "sha256": "6d1d63b2280908aa276bd7e3978ea789675008ec1ea294d6889c212f31947613",
+      "sha256": "051a4b89eeb35b4aa86f5c5f31b91e204c9aca6f5386cce65dec056cc6c59a8c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7314
+      "bytes": 5549
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-events.component.ts",
-      "sha256": "b310930f10e9d3d9a59f198cd88ee520c65325316acf6e1d44f61483f4dc6dc4",
+      "sha256": "7c2d848d0ac0343fdf69459214946483d19bd6ccd7e27d7403cf696b1ef3b00b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4682
+      "bytes": 2659
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-inspect.component.ts",
-      "sha256": "6f0af405c3e3bcf7eb7ac3f9701df7193d35dfa8f978be01a0f6b009a95eb360",
+      "sha256": "4c4d24454acdcd272272e6a3894ccdc24ee475acb8fc4c82b5315fe7cc8f6611",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9057
+      "bytes": 8392
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-oracle-detail.component.ts",
-      "sha256": "43b09374bfcd33989e749f35b5780ef32efcc4d0472c3e29c35df55ec05cd9c9",
+      "sha256": "1fe4b7826c33987abd297403b841b8ddade11db2628c640cd9996d75d19071d1",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6840
+      "bytes": 7132
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-oracles.component.ts",
-      "sha256": "259b04cf649e068160971a4f67a3150aeec7d53957693c171a1a2ad19e037a8e",
+      "sha256": "d0209ce9a53a778337b4f80f86a85d0a429f0876af732ae2c4db926af1e3071d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5287
+      "bytes": 2921
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-overview.component.ts",
-      "sha256": "d8ccad489129dd0c48a91c5ce69c0ce37934a0693302cb3c820c677069b3e6e3",
+      "sha256": "4cf058528b111507c08424bc7db6a9d054673842c45517eee0d1e381188513c5",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7163
+      "bytes": 3480
     },
     {
       "path": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
-      "sha256": "543fce9f40ec861c5a80b1ead8e95dd6083d04137ee8b7efc423eba95402eaf8",
+      "sha256": "b0e29cec0d396f4d1e390fa01ed29c2b6b6c9f17469e1ea6bb34a4b7f1d91a2a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6596
+      "bytes": 6356
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-cashu-detail.component.ts",
@@ -12174,7 +12174,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-overview.component.ts",
-          "sha256": "d8ccad489129dd0c48a91c5ce69c0ce37934a0693302cb3c820c677069b3e6e3",
+          "sha256": "4cf058528b111507c08424bc7db6a9d054673842c45517eee0d1e381188513c5",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12229,7 +12229,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-oracles.component.ts",
-          "sha256": "259b04cf649e068160971a4f67a3150aeec7d53957693c171a1a2ad19e037a8e",
+          "sha256": "d0209ce9a53a778337b4f80f86a85d0a429f0876af732ae2c4db926af1e3071d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12268,7 +12268,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-oracle-detail.component.ts",
-          "sha256": "43b09374bfcd33989e749f35b5780ef32efcc4d0472c3e29c35df55ec05cd9c9",
+          "sha256": "1fe4b7826c33987abd297403b841b8ddade11db2628c640cd9996d75d19071d1",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12327,7 +12327,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-events.component.ts",
-          "sha256": "b310930f10e9d3d9a59f198cd88ee520c65325316acf6e1d44f61483f4dc6dc4",
+          "sha256": "7c2d848d0ac0343fdf69459214946483d19bd6ccd7e27d7403cf696b1ef3b00b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12366,7 +12366,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-event-detail.component.ts",
-          "sha256": "6d1d63b2280908aa276bd7e3978ea789675008ec1ea294d6889c212f31947613",
+          "sha256": "051a4b89eeb35b4aa86f5c5f31b91e204c9aca6f5386cce65dec056cc6c59a8c",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12446,7 +12446,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-inspect.component.ts",
-          "sha256": "6f0af405c3e3bcf7eb7ac3f9701df7193d35dfa8f978be01a0f6b009a95eb360",
+          "sha256": "4c4d24454acdcd272272e6a3894ccdc24ee475acb8fc4c82b5315fe7cc8f6611",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12510,7 +12510,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
-          "sha256": "543fce9f40ec861c5a80b1ead8e95dd6083d04137ee8b7efc423eba95402eaf8",
+          "sha256": "b0e29cec0d396f4d1e390fa01ed29c2b6b6c9f17469e1ea6bb34a4b7f1d91a2a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -60465,7 +60465,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/dlc/dlc-inspect.component.ts",
-          "sha256": "6f0af405c3e3bcf7eb7ac3f9701df7193d35dfa8f978be01a0f6b009a95eb360",
+          "sha256": "4c4d24454acdcd272272e6a3894ccdc24ee475acb8fc4c82b5315fe7cc8f6611",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60554,7 +60554,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/dlc/dlc-inspect.component.ts",
-          "sha256": "6f0af405c3e3bcf7eb7ac3f9701df7193d35dfa8f978be01a0f6b009a95eb360",
+          "sha256": "4c4d24454acdcd272272e6a3894ccdc24ee475acb8fc4c82b5315fe7cc8f6611",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60643,7 +60643,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/dlc/dlc-simulate.component.ts",
-          "sha256": "543fce9f40ec861c5a80b1ead8e95dd6083d04137ee8b7efc423eba95402eaf8",
+          "sha256": "b0e29cec0d396f4d1e390fa01ed29c2b6b6c9f17469e1ea6bb34a4b7f1d91a2a",
           "sha256Encoding": "utf8-lf"
         }
       ],

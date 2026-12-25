@@ -7,94 +7,38 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { DlcApiService, DlcOracle } from './dlc.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { DLC_STYLES, DlcHeadComponent, count, healthSays } from './dlc-look';
 
 @Component({
   selector: 'app-dlc-oracles',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, DlcOracleVerifyComponent],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, DlcHeadComponent, DlcOracleVerifyComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Oracles</h1>
-          <span class="badge bg-secondary" *ngIf="oracles.length > 0">
-            {{ oracles.length }} Oracles
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Who signs contract results, and how reliable they are.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/events' | relativeUrl">Events</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/contracts/dlc/simulate' | relativeUrl">Try it</a>
-        </nav>
-      </header>
+    <div class="container-xl py-4">
+      <app-dlc-head heading="Can I trust the judge?"></app-dlc-head>
       <app-dlc-oracle-verify></app-dlc-oracle-verify>
-
-      <app-page-state [loading]="loading" [error]="error"></app-page-state>
-
-      <div *ngIf="!loading && oracles.length > 0" class="row g-4">
-        <div *ngFor="let o of oracles" class="col-12 col-lg-6">
-          <div class="card p-4 h-100 bg-body-tertiary border">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <div>
-                <span class="badge bg-info text-dark me-1">{{ o.endpoint_type }}</span>
-                <span class="badge bg-secondary">{{ o.protocol_revision }}</span>
-                <h2 class="h5 mt-2 mb-1">{{ o.display_name }}</h2>
-                <div class="small font-monospace text-muted text-break">{{ o.oracle_public_key }}</div>
-              </div>
-              <span class="badge" [ngClass]="o.health === 'healthy' ? 'bg-success' : 'bg-warning text-dark'">
-                {{ o.health | uppercase }}
-              </span>
-            </div>
-
-            <div class="row g-2 my-3">
-              <div class="col-4">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Announcements</div>
-                  <div class="fw-bold">{{ o.coverage.total_announcements }}</div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Attestations</div>
-                  <div class="fw-bold">{{ o.coverage.total_attestations }}</div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="p-2 border rounded bg-body">
-                  <div class="text-muted small">Conflicts</div>
-                  <div class="fw-bold" [ngClass]="o.coverage.conflicts_detected > 0 ? 'text-danger' : 'text-success'">
-                    {{ o.coverage.conflicts_detected }}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-              <span class="small text-muted font-monospace text-break">{{ o.endpoint }}</span>
-              <a [routerLink]="['/contracts/dlc/oracle' | relativeUrl, o.oracle_id]" class="btn btn-sm btn-outline-primary">
-                Inspect Oracle
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+      <app-page-state [loading]="loading" [error]="!off && error"></app-page-state>
+      <p *ngIf="off" class="mid quiet" role="status">We do not watch any judge yet.</p>
+      <p *ngIf="!loading && !error && !oracles.length" class="mid quiet" role="status">No judge yet.</p>
+      <ul *ngIf="!loading && oracles.length" class="cards">
+        <li *ngFor="let o of oracles"><a [routerLink]="['/contracts/dlc/oracle' | relativeUrl, o.oracle_id]"><span>{{ o.display_name || o.oracle_id }}</span></a>
+          <span [class.good]="o.health === 'healthy'" [class.bad]="o.health === 'inactive'">{{ healthSays(o.health) }}</span>
+          <b *ngIf="o.coverage?.active_conflicts > 0" class="bad">Gave two answers to one question</b>
+          <span class="quiet">{{ count(o.coverage?.total_attestations) }} answers so far</span></li>
+      </ul>
     </div>
   `,
-  styles: [`
-    .nav-link { color: inherit; padding: 0.4rem 0.8rem; border-radius: 0.375rem; }
-    .nav-link.active { background-color: var(--bs-primary); color: #fff; }
-  `],
+  styles: [DLC_STYLES],
 })
 export class DlcOraclesComponent implements OnInit, OnDestroy {
+  readonly count = count;
+  readonly healthSays = healthSays;
   loading = true;
   error: string | null = null;
+  /** The server has no source for this, which is not a failed read. */
+  off = false;
   oracles: DlcOracle[] = [];
   private sub?: Subscription;
 
@@ -107,7 +51,7 @@ export class DlcOraclesComponent implements OnInit, OnDestroy {
         this.loading = false;
         this.cdr.markForCheck();
       },
-      error: (err) => {
+      error: err => { this.off = sourceOff(err);
         this.error = loadFailureMessage(classifyLoadFailure(err));
         this.loading = false;
         this.cdr.markForCheck();

@@ -1,56 +1,41 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subscription, distinctUntilChanged, startWith } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { DlcApiService } from './dlc.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { rawTransactionId } from '../private-submission/submission-validation';
+import { DLC_STYLES, DlcHeadComponent, DlcTryComponent } from './dlc-look';
+import { sourceOff } from '@app/universe/page-state/source-off';
 
 @Component({
-  selector: 'app-dlc-simulate', standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  selector: 'app-dlc-simulate',
+  standalone: true,
+  imports: [CommonModule, FormsModule, DlcHeadComponent, DlcTryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <h1>Try a contract</h1>
-        <p>Run a test contract from start to finish.</p>
-        <nav class="nav nav-pills flex-wrap gap-2">
-          <a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/contracts/dlc' | relativeUrl">Overview</a>
-          <a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/contracts/dlc/oracles' | relativeUrl">Oracles</a>
-          <a class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/contracts/dlc/inspect' | relativeUrl">Check</a>
-        </nav>
-      </header>
-      <section class="card p-4 mb-4">
-        <h2 class="h5">Your test</h2>
-        <label for="dlc-simulate-scenario">Scenario</label>
-        <select id="dlc-simulate-scenario" class="form-select mb-3" [(ngModel)]="scenarioType" (ngModelChange)="edited()">
-          <option value="settlement">Settlement</option><option value="oracle_outage">Oracle outage</option>
-          <option value="conflicting_attestations">Conflicting attestations</option><option value="refund_timeout">Refund timeout</option><option value="reorg">Reorganization</option>
-        </select>
-        <label for="dlc-simulate-contract">Contract ID</label>
-        <input id="dlc-simulate-contract" class="form-control mb-3" [(ngModel)]="contractId" (ngModelChange)="edited()" maxlength="128" />
-        <label for="dlc-simulate-oracle">Oracle IDs (comma separated)</label>
-        <input id="dlc-simulate-oracle" class="form-control mb-3" [(ngModel)]="selectedOracle" (ngModelChange)="edited()" maxlength="2048" />
-        <label for="dlc-simulate-outcome">Outcome (optional)</label>
-        <input id="dlc-simulate-outcome" class="form-control mb-3" [(ngModel)]="outcome" (ngModelChange)="edited()" maxlength="128" />
-        <button class="btn btn-primary" (click)="runSimulation()" [disabled]="simulating">Run test</button>
-      </section>
-      <p *ngIf="simulating" role="status">Loading…</p>
-      <p *ngIf="error" role="alert" class="text-muted">{{ error }}</p>
-      <section *ngIf="result" class="card p-4">
-        <h2 class="h5">Reported simulation result</h2>
-        <p>Status: {{ result.status }}</p><p>{{ result.message }}</p>
-        <p>Funding transaction decoded from response: <code>{{ fundingTxid }}</code></p>
-        <p>Closing transaction decoded from response: <code>{{ closingTxid }}</code></p>
-        <p>These are source-reported simulation outputs. Decoding transaction bytes does not establish valid signatures, consensus execution, current funding ownership or a mined settlement.</p>
-      </section>
+    <div class="container-xl py-4">
+      <app-dlc-head heading="Try every ending"></app-dlc-head>
+      <section class="panel"><app-dlc-try></app-dlc-try></section>
+      <details class="lab"><summary>Run a real test</summary>
+        <section class="panel">
+          <div class="field"><label for="dlc-simulate-scenario">What happens</label><select id="dlc-simulate-scenario" class="form-select" [(ngModel)]="scenarioType" (ngModelChange)="edited()"><option value="settlement">The judge answers</option><option value="oracle_outage">The judge is gone</option><option value="conflicting_attestations">The judge gives two answers</option><option value="refund_timeout">Time runs out</option><option value="reorg">Bitcoin replaces a block</option></select></div>
+          <div class="field"><label for="dlc-simulate-contract">Contract ID</label><input id="dlc-simulate-contract" class="form-control" [(ngModel)]="contractId" (ngModelChange)="edited()" maxlength="128" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="dlc-simulate-oracle">Judge IDs, with commas</label><input id="dlc-simulate-oracle" class="form-control" [(ngModel)]="selectedOracle" (ngModelChange)="edited()" maxlength="2048" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="dlc-simulate-outcome">Answer (optional)</label><input id="dlc-simulate-outcome" class="form-control" [(ngModel)]="outcome" (ngModelChange)="edited()" maxlength="128" autocomplete="off" spellcheck="false"></div>
+          <button type="button" class="btn btn-primary wide" (click)="runSimulation()" [disabled]="simulating || !contractId.trim() || !selectedOracle.trim()">{{ simulating ? 'Running…' : 'Run the test' }}</button>
+          <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
+          <div *ngIf="result" class="field" aria-live="polite"><h2>{{ endings[result.status] }}</h2><p>{{ result.message }}</p><p class="note">Test coins only. We did not check the signatures.</p><dl class="more"><dt>Payment that locks</dt><dd>{{ fundingTxid }}</dd><dt>Payment that ends it</dt><dd>{{ closingTxid }}</dd></dl></div>
+        </section>
+      </details>
     </div>
   `,
+  styles: [DLC_STYLES, `
+    .lab { display: block; margin: 0 auto; max-width: 720px; }
+  `],
 })
 export class DlcSimulateComponent implements OnInit, OnDestroy {
+  readonly endings: Record<string, string> = { simulated_success: 'The winner was paid', simulated_refund: 'Both got their money back', simulated_conflict: 'The judge gave two answers' };
   scenarioType = 'settlement';
   selectedOracle = '';
   contractId = '';
@@ -78,7 +63,7 @@ export class DlcSimulateComponent implements OnInit, OnDestroy {
     if (!['settlement','oracle_outage','conflicting_attestations','refund_timeout','reorg'].includes(this.scenarioType) ||
       !id.test(this.contractId) || !oracles.length || oracles.length > 16 || new Set(oracles).size !== oracles.length ||
       oracles.some(value => !id.test(value)) || this.outcome.length > 128) {
-      this.error = 'Enter an existing contract ID, 1 to 16 distinct oracle IDs and a supported scenario.';return;
+      this.error = 'Check the IDs. Use letters, numbers, dots and dashes, and name each judge once.';return;
     }
     const params = {scenario: this.scenarioType, contract_id: this.contractId, oracle_ids: oracles, ...(this.outcome ? {outcome: this.outcome} : {})};
     this.simulating = true;
@@ -101,7 +86,7 @@ export class DlcSimulateComponent implements OnInit, OnDestroy {
       },
       error: error => {
         this.simulating = false;
-        this.error = 'Not available right now.';
+        this.error = sourceOff(error) ? 'We cannot run this test yet.' : 'Not available right now.';
         this.cdr.markForCheck();
       },
     });

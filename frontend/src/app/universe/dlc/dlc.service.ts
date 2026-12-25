@@ -3,48 +3,45 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 
+/** The shapes the server sends (backend dlc.models.ts). */
 export interface DlcOracle {
   oracle_id: string;
   oracle_public_key: string;
   display_name: string;
   endpoint: string;
-  endpoint_type: 'direct_http' | 'tor_v3' | 'signed_feed';
+  endpoint_type: string;
   protocol_revision: string;
   registration_source: string;
   first_observed_at: string;
   last_observed_at: string;
   last_success_at: string;
-  health: 'healthy' | 'degraded' | 'unreachable';
+  health: 'healthy' | 'degraded' | 'inactive';
   coverage: {
-    total_announcements: number;
+    total_events: number;
     total_attestations: number;
-    conflicts_detected: number;
+    announced_events: number;
+    active_conflicts: number;
   };
 }
 
 export interface DlcEvent {
   event_id: string;
   oracle_id: string;
-  event_descriptor: {
-    descriptor_type: 'enumerated' | 'numeric';
-    outcomes?: string[];
-    num_digits?: number;
-    min_value?: number;
-    max_value?: number;
-    rounding_intervals?: { begin_interval: number; rounding_mod: number }[];
-  };
+  event_descriptor: { type: 'enumerated' | 'numeric'; outcomes?: string[]; num_digits?: number; unit?: string; min_value?: number; max_value?: number };
   event_maturity_epoch: number;
   maturity_formatted: string;
   nonces: string[];
   announcement_signature: string;
-  verification_status: 'verified' | 'invalid_signature' | 'duplicate_nonce' | 'unsupported_tlv';
-  attestation?: {
-    attestation_time: string;
-    outcomes: string[];
-    signatures: string[];
-    attestation_delay_seconds: number;
-    conflict_detected: boolean;
-  };
+  verified: boolean;
+}
+
+export interface DlcAttestation {
+  event_id: string;
+  outcomes: string[];
+  signatures: string[];
+  attested_at: string;
+  verified: boolean;
+  has_conflict: boolean;
 }
 
 export interface DlcOverviewAnnouncement {
@@ -113,6 +110,12 @@ export class DlcApiService {
   getEventById$(eventId: string): Observable<DlcEvent> {
     return this.httpClient.get<DlcEvent>(
       `${this.apiBaseUrl}/api/v1/intelligence/dlc/events/${encodeURIComponent(eventId)}`
+    );
+  }
+
+  getEventAnswers$(eventId: string): Observable<DlcAttestation[]> {
+    return this.httpClient.get<DlcAttestation[]>(
+      `${this.apiBaseUrl}/api/v1/intelligence/dlc/events/${encodeURIComponent(eventId)}/attestations`
     );
   }
 
