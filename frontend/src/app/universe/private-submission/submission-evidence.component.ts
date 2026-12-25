@@ -155,7 +155,7 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
       )
       .subscribe((v) => {
         this.vm = v;
-        this.block = this.view === 'block' && v.data ? asFindings(v.data) : null;
+        this.block = this.view === 'block' && this.vm.data ? asFindings(this.vm.data) : null;
         this.wait(v.loading);
         this.cdr.markForCheck();
       });
