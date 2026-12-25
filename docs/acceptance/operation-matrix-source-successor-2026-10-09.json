@@ -3338,9 +3338,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-      "sha256": "394c227146631240dce578d10301401bf25d8744dcfb7522441547bc05e1ba4a",
+      "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8911
+      "bytes": 19551
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/watchlists.component.ts",
@@ -7977,7 +7977,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "394c227146631240dce578d10301401bf25d8744dcfb7522441547bc05e1ba4a",
+          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -54618,7 +54618,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "394c227146631240dce578d10301401bf25d8744dcfb7522441547bc05e1ba4a",
+          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -54751,7 +54751,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "394c227146631240dce578d10301401bf25d8744dcfb7522441547bc05e1ba4a",
+          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -54884,7 +54884,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "394c227146631240dce578d10301401bf25d8744dcfb7522441547bc05e1ba4a",
+          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55017,7 +55017,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "394c227146631240dce578d10301401bf25d8744dcfb7522441547bc05e1ba4a",
+          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55150,7 +55150,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "394c227146631240dce578d10301401bf25d8744dcfb7522441547bc05e1ba4a",
+          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55283,7 +55283,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "394c227146631240dce578d10301401bf25d8744dcfb7522441547bc05e1ba4a",
+          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
           "sha256Encoding": "utf8-lf"
         }
       ],
