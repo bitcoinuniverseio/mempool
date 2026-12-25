@@ -42,6 +42,7 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
     .state span { background: var(--u-state-pending); border-radius: 50%; height: 14px; width: 14px; }
     .state.good span { background: var(--u-state-proven); }
     dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; max-width: 720px; width: 100%; }
+    @media (max-width: 575px) { dl { grid-template-columns: 1fr 1fr; } dl div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
     dl div { background: var(--u-surface-inset); border-radius: var(--u-radius-md); padding: 14px; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { font-size: 1.2rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
@@ -66,7 +67,7 @@ export class LightClientProviderDetailComponent implements OnInit, OnDestroy {
     const p = this.provider, list: [string, string][] = [];
     if (p?.filter_tip_height > 0) { list.push(['Filters up to block', p.filter_tip_height.toLocaleString('en-US')]); }
     if (typeof p?.latency_ms === 'number') { list.push(['Answers in', p.latency_ms.toLocaleString('en-US') + ' ms']); }
-    if (p?.subversion) { list.push(['Software', p.subversion.replace(/^\/|\/$/g, '')]); }
+    if (p?.subversion) { list.push(['Software', p.subversion.replace(/^\/|\/$/g, '').replace(/^Satoshi:/, 'Bitcoin Core ')]); }
     return list;
   }
 
