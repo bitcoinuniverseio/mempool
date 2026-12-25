@@ -1,6 +1,7 @@
 import { Transaction } from 'bitcoinjs-lib';
 import { BitcoinCorePolicyAdapter, bitcoinCorePolicyAdapter } from './bitcoin-core-policy-adapter';
 import { InclusionForecaster } from './inclusion-forecast';
+import { PolicyExplainer } from './policy-explainer';
 import { policyLabService } from './policy-lab.service';
 import routes from './policy-lab.routes';
 import mempool from '../../mempool';
@@ -47,4 +48,32 @@ describe('honest queue calculation',()=>{
  it('preserves unavailable fallback as unknown, never made-up probabilities',()=>{expect(InclusionForecaster.empiricalFallback(10)).toMatchObject({next_block:null,queue_capacity_blocks:null});});
  it('keeps owned policy evidence when the forecast snapshot is unavailable',async()=>{const tx=transaction(),report=await new BitcoinCorePolicyAdapter(reader(tx)).evaluatePackage([tx.toHex()]);jest.spyOn(bitcoinCorePolicyAdapter,'evaluatePackage').mockResolvedValue(report);jest.mocked(mempool.isInSync).mockReturnValue(false);const result=await policyLabService.evaluateTransactionOrPackage([tx.toHex()]);expect(result.package_report.overall_allowed).toBe(true);expect(result.forecast.next_block).toBeNull();expect(result.forecast.unavailable_reason).toContain('unavailable');});
  it('binds versioned route and returns typed unsupported-version response',async()=>{const handlers=new Map<string,any>();const app:any={post:(p:string,h:any)=>{handlers.set(p,h);return app;},get:(p:string,h:any)=>{handlers.set(p,h);return app;}};routes.initRoutes(app);const res:any={status:jest.fn().mockReturnThis(),json:jest.fn()};await handlers.get('/api/v1/intelligence/forecasts/models/:version/card')({params:{version:'unknown'}},res);expect(res.status).toHaveBeenCalledWith(404);expect(res.json).toHaveBeenCalledWith(expect.objectContaining({stage:'unknown-model-version'}));});
+});
+describe('explanations of a refusal',()=>{
+ const explain=(reason:string,minimum:number|null=0.1)=>PolicyExplainer.explainVerdict('ab'.repeat(32),reason,reason,minimum)!;
+ it.each(['min relay fee not met','mempool min fee not met','insufficient fee','txn-mempool-conflict','missing-inputs','dust','non-final','unlisted reason'])('states no made-up cost for %s',reason=>{
+  expect(JSON.stringify(explain(reason))).not.toMatch(/estimated_cost|1500|typically/);
+ });
+ it('names the minimum this node reports, and none when it reports none',()=>{
+  expect(explain('min relay fee not met')).toMatchObject({reject_code:'min-relay-fee-not-met',technical_details:expect.stringContaining('0.1 sat/vB')});
+  expect(explain('min relay fee not met',0.1+0.2).technical_details).toContain('0.3 sat/vB');
+  expect(explain('min relay fee not met',null).technical_details).not.toMatch(/\d/);
+ });
+ it.each(['insufficient fee','insufficient fee (including sibling eviction)','too many potential replacements','replacement-adds-unconfirmed','bip125-replacement-disallowed','txn-mempool-conflict'])('explains %s as a refused replacement',reason=>{
+  expect(explain(reason).plain_language_reason).toContain('conflicts with an unconfirmed transaction');
+ });
+ it('keeps a full mempool apart from the fixed relay minimum',()=>{
+  const full=explain('mempool min fee not met');expect(full.reject_code).toBe('mempool-min-fee-not-met');expect(full.plain_language_reason).toContain('full');
+ });
+ it.each([['txn-already-in-mempool','already waiting'],['txn-already-known','confirmed']])('has nothing to fix for %s',(reason,words)=>{
+  const known=explain(reason);expect(known.remediations).toEqual([]);expect(known.plain_language_reason).toContain(words);
+ });
+ it('says that missing inputs can also mean an already confirmed payment',()=>{expect(explain('missing-inputs').plain_language_reason).toContain('already confirmed');});
+ it('gives the node minimum to the explanation of a real evaluation',async()=>{
+  const tx=transaction(),core=reader(tx),original=core.call.getMockImplementation()!;
+  core.call.mockImplementation(async(m,p)=>m==='testmempoolaccept'?[{txid:tx.getId(),allowed:false,'reject-reason':'min relay fee not met'}]:m==='getmempoolinfo'?{...await original(m,p),minrelaytxfee:0.000001}:original(m,p));
+  const report=await new BitcoinCorePolicyAdapter(core).evaluatePackage([tx.toHex()]);
+  jest.spyOn(bitcoinCorePolicyAdapter,'evaluatePackage').mockResolvedValue(report);
+  expect((await policyLabService.evaluateTransactionOrPackage([tx.toHex()])).explanations[0].technical_details).toContain('0.1 sat/vB');
+ });
 });

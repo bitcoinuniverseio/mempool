@@ -6,6 +6,13 @@ const check = (condition: unknown): void => { if (!condition) throw new Error('I
 const integer = (n: unknown): boolean => Number.isSafeInteger(n) && (n as number) >= 0;
 const hash = (s: unknown): boolean => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
 export const validUtc = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 19) === s.slice(0, 19);
+/**
+ * The groups start at 0, 5, 10, 20 and 50 sat/vB, which the names written so
+ * far do not say. Both sets are read, so that a later release can write the
+ * right ones and still be rolled back to this one without losing history.
+ */
+const WRITTEN_FEE_LABELS = ['1-5 sat/vB','6-10 sat/vB','11-20 sat/vB','21-50 sat/vB','50+ sat/vB'];
+const EXACT_FEE_LABELS = ['0-5 sat/vB','5-10 sat/vB','10-20 sat/vB','20-50 sat/vB','50+ sat/vB'];
 /** Validate every retained event and transaction before publishing restored state. */
 export function validateHistorySnapshot(value: unknown, network: string, limits: { checkpoints: number; events: number }): Snapshot {
   const v = value as Snapshot;
@@ -66,7 +73,7 @@ export function validateHistorySnapshot(value: unknown, network: string, limits:
     check(createHash('sha256').update(`${c.block_hash}:${[...ids].sort().join(',')}`).digest('hex') === c.state_hash);
     const rates = entry.transactions.map(([, tx]) => tx.vsize ? tx.fee / tx.vsize : 0).sort((a,b) => a-b);
     check(c.median_feerate_sats_vb === (rates.length ? Math.round(rates[Math.floor(rates.length / 2)] * 100) / 100 : 0));
-    const boundaries = [0,5,10,20,50,Infinity]; const labels = ['1-5 sat/vB','6-10 sat/vB','11-20 sat/vB','21-50 sat/vB','50+ sat/vB'];
+    const boundaries = [0,5,10,20,50,Infinity]; const labels = c.fee_distribution?.[0]?.feerate_bucket === EXACT_FEE_LABELS[0] ? EXACT_FEE_LABELS : WRITTEN_FEE_LABELS;
     check(Array.isArray(c.fee_distribution) && c.fee_distribution.length === 5);
     c.fee_distribution.forEach((b,i) => { const txs = entry.transactions.filter(([,tx]) => { const rate = tx.vsize ? tx.fee/tx.vsize : 0; return rate >= boundaries[i] && rate < boundaries[i+1]; }); check(b.feerate_bucket === labels[i] && b.count === txs.length && b.total_vsize === txs.reduce((sum,[,tx]) => sum+tx.vsize,0)); });
   }

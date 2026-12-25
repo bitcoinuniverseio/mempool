@@ -231,4 +231,25 @@ describe('coinbase and native canonical restoration', () => {
       }
     } finally { reader?.close(); await history.closeHistory(); rmSync(directory, { recursive: true, force: true }); }
   });
+  it('reads saved fee groups under the names written so far and under the exact ones, never a mix', async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'fee-group-names-'));
+    const file = join(directory, 'history.gz');
+    const history = new TimeMachineService({ store: new HistoryStore(file, 'signet'), network: 'signet', now: 1000, feed: () => ({}) });
+    let reader: HistoryStore | undefined;
+    try {
+      history.observeBlock(block(1), [tx], 1100); await history.closeHistory();
+      reader = new HistoryStore(file, 'signet');
+      const original = reader.read() as any;
+      const renamed = (names: string[]) => {
+        const copy = JSON.parse(JSON.stringify(original));
+        copy.checkpoints[0].checkpoint.fee_distribution.forEach((group: any, i: number) => { group.feerate_bucket = names[i] + ' sat/vB'; });
+        return () => validateHistorySnapshot(copy, 'signet', TIME_MACHINE_LIMITS);
+      };
+      expect(original.checkpoints[0].checkpoint.fee_distribution[0].feerate_bucket).toBe('1-5 sat/vB');
+      expect(renamed(['1-5', '6-10', '11-20', '21-50', '50+'])).not.toThrow();
+      expect(renamed(['0-5', '5-10', '10-20', '20-50', '50+'])).not.toThrow();
+      expect(renamed(['0-5', '6-10', '11-20', '21-50', '50+'])).toThrow();
+      expect(renamed(['1-5', '5-10', '10-20', '20-50', '50+'])).toThrow();
+    } finally { reader?.close(); await history.closeHistory(); rmSync(directory, { recursive: true, force: true }); }
+  });
 });
