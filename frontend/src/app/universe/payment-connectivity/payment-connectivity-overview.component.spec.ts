@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { PAYMENT_TOOLS, PaymentConnectivityOverviewComponent } from './payment-connectivity-overview.component';
 
@@ -11,6 +11,13 @@ describe('Payments page', () => {
     expect(page.overview).toBeNull();
     expect(page.error).toBeTruthy();
     expect(page.tools).toBe(PAYMENT_TOOLS);
+  });
+
+  it('lists the wallets under the name the server sends them', () => {
+    const api = { getOverview$: () => of({ products: [{ product_id: 'alby-hub', name: 'Alby Hub' }] }) };
+    const page = new PaymentConnectivityOverviewComponent(api as any, { markForCheck: vi.fn() } as any);
+    page.ngOnInit();
+    expect(page.overview?.products[0].name).toBe('Alby Hub');
   });
 
   it('gives every tool one picture that exists', () => {

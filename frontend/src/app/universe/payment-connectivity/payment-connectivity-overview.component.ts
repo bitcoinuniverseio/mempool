@@ -45,10 +45,10 @@ export const PAYMENT_TOOLS: readonly { name: string; does: string; path: string;
 
       <p *ngIf="error" class="quiet" role="status"><strong>Wallets and apps</strong> {{ error }}</p>
 
-      <section *ngIf="overview?.featured_products?.length" aria-labelledby="pay-apps">
+      <section *ngIf="overview?.products?.length" aria-labelledby="pay-apps">
         <h2 id="pay-apps">Wallets and apps</h2>
         <ul class="apps">
-          <li *ngFor="let p of overview.featured_products">
+          <li *ngFor="let p of overview.products">
             <strong>{{ p.name }}</strong>
             <span class="maker">{{ p.vendor }}</span>
             <span class="can">

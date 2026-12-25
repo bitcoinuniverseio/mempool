@@ -20,7 +20,7 @@ p { margin: 0; }
 .fork { align-items: center; display: grid; gap: 0 8px; grid-template-columns: 44px 48px 1fr; }
 .fork svg { fill: none; height: 112px; stroke: var(--u-border-strong); stroke-width: 3; width: 48px; }
 
-.cube { background: #f7931a; border-radius: 10px; height: 44px; width: 44px; }
+.cube { background: var(--u-brand); border-radius: 10px; height: 44px; width: 44px; }
 .sides { display: grid; gap: 12px; }
 .sides p { min-height: 50px; }
 .sides b { display: block; }
