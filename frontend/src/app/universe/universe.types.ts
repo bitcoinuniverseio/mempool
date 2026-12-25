@@ -1222,7 +1222,7 @@ export interface ObserverNode {
   readonly fullRbf: boolean | null;
   readonly minRelayFeeRate: number | null;
   readonly clockOffsetMs: number | null;
-  readonly connectedPeers: number;
+  readonly connectedPeers: number | null;
   readonly mempoolTxCount: number | null;
   readonly status: 'online' | 'syncing' | 'degraded';
   readonly network: string;

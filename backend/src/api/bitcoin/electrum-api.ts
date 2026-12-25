@@ -4,6 +4,7 @@ import { AddressSourceCheckpoint, verifyAddressSource } from './address-source-c
 import { SharedAddressSource, ValidatedAddresses } from './shared-address-source';
 import Client from '@mempool/electrum-client';
 import { withElectrumDeadline } from './electrum-deadline';
+import { ElectrumSilence } from './electrum-silence';
 import { AbstractBitcoinApi } from './bitcoin-api-abstract-factory';
 import { IEsploraApi } from './esplora-api.interface';
 import { IElectrumApi } from './electrum-api.interface';
@@ -19,18 +20,22 @@ import { readElectrumUtxoMetadata } from './electrum-utxo-metadata';
 import { addressBitcoinClient } from './bitcoin-client';
 import { AddressHttpReader, verifyAddressHttpSource } from './address-http-reader';
 import { addressReadAdmission } from './address-read-admission';
+import { readCompleteHistory, readCompleteUnspent } from './electrum-hidden-limits';
+import { SharedReads, SharedStep } from './shared-reads';
 
 class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
   private electrumClient: any;
+  private readonly silence: ElectrumSilence;
   private readonly sharedSource = new SharedAddressSource();
   private readonly validatedAddresses = new ValidatedAddresses<{ isvalid?: boolean; scriptPubKey: string }>();
+  private readonly sharedUtxos = new SharedReads<IEsploraApi.UTXO[]>();
   private readonly addressApi = new BitcoinApi(addressBitcoinClient);
   private readonly addressHttp = config.ELECTRUM.ADDRESS_HTTP_URL === undefined ? null : new AddressHttpReader(
     config.ELECTRUM.ADDRESS_HTTP_URL,
     (height, readHash, signal) => verifyAddressHttpSource(height, readHash, addressBitcoinClient, signal, config.ESPLORA.MAX_BEHIND_TIP ?? 2),
   );
 
-  public closeTransport(): void { this.electrumClient.close(); }
+  public closeTransport(): void { this.silence.stop(); this.electrumClient.close(); }
 
   constructor(bitcoinClient: any) {
     super(bitcoinClient);
@@ -54,6 +59,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
     );
 
     this.guardElectrumClientTransport(this.electrumClient);
+    this.silence = new ElectrumSilence(this.electrumClient, message => logger.warn(message));
 
     this.electrumClient.initElectrum(electrumConfig, electrumPersistencePolicy)
       .then(() => { })
@@ -96,6 +102,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       let selected: string;
       return this.addressHttp.summary(address, /** @asyncUnsafe */ async active => {
         if (active.aborted) throw new Error('Address HTTP timeout or cancellation');
+        this.silence.assertAnswering();
         return withElectrumDeadline(addressReadAdmission.track(() => this.electrumClient.request('blockchain.scripthash.get_balance', [selected])), 'blockchain.scripthash.get_balance', 15000);
       }, signal, /** @asyncUnsafe */ async active => {
         const info = await addressBitcoinClient.rpc.call('validateaddress', [address], { signal: active });
@@ -148,7 +155,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       );
     } catch (e: any) {
       loadingIndicators.setProgress('address-' + address, 100);
-      throw new Error(typeof e === 'string' ? e : e && e.message || e);
+      throw e instanceof Error ? e : new Error(typeof e === 'string' ? e : e && e.message || e);
     }
   }
 
@@ -162,11 +169,11 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
   private $getExactScriptStatistics(selected: string | ((signal: AbortSignal) => Promise<string>), hash: () => string, caller?: AbortSignal) {
     const active = (signal: AbortSignal): void => { if (signal.aborted) throw new Error('Address statistics timeout'); };
     const request = <T = unknown>(method: string, params: unknown[], signal: AbortSignal): Promise<T> => {
-      active(signal); return withElectrumDeadline(addressReadAdmission.track<T>(() => this.electrumClient.request(method, params)), method, 15000);
+      active(signal); this.silence.assertAnswering(); return withElectrumDeadline(addressReadAdmission.track<T>(() => this.electrumClient.request(method, params)), method, 15000);
     };
     const core = (method: string, params: unknown[], signal: AbortSignal) => { active(signal); return addressBitcoinClient.rpc.call(method, params, { signal }); };
     return collectElectrumAddressStats(selected, {
-      history: signal => request<IElectrumApi.ScriptHashHistory[]>('blockchain.scripthash.get_history', [hash()], signal),
+      history: signal => readCompleteHistory(() => request('blockchain.scripthash.get_history', [hash()], signal), () => request('blockchain.scripthash.get_first_use', [hash()], signal)),
       balance: signal => request<IElectrumApi.ScriptHashBalance>('blockchain.scripthash.get_balance', [hash()], signal),
       core,
       checkpoint: /** @asyncUnsafe */ async signal => {
@@ -181,7 +188,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
   }
 
   /** @asyncUnsafe */
-  async $getAddressUtxos(address: string): Promise<IEsploraApi.UTXO[]> {
+  async $getAddressUtxos(address: string, signal?: AbortSignal): Promise<IEsploraApi.UTXO[]> {
     // Script UTXO acquisition verifies the source before and after the read.
     // A preliminary third checkpoint adds latency without covering new data.
     const addressInfo = await this.$validateAddress(address);
@@ -189,7 +196,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       throw new Error('Invalid Bitcoin address');
     }
     const scripthash = this.encodeScriptHash(addressInfo.scriptPubKey);
-    return this.$getScriptHashUtxos(scripthash);
+    return this.$getScriptHashUtxos(scripthash, signal);
   }
 
   /** @asyncUnsafe */
@@ -200,7 +207,7 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
 
       let history = memoryCache.get<IElectrumApi.ScriptHashHistory[]>('Scripthash_getHistory', scripthash);
       if (!history) {
-        history = await withElectrumDeadline(addressReadAdmission.track(() => this.electrumClient.blockchainScripthash_getHistory(scripthash)), 'blockchain.scripthash.get_history');
+        history = await this.$readHistory(scripthash);
         memoryCache.set('Scripthash_getHistory', scripthash, history, 2);
       }
       if (!history) {
@@ -225,17 +232,29 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
       );
     } catch (e: any) {
       loadingIndicators.setProgress('address-' + scripthash, 100);
-      throw new Error(typeof e === 'string' ? e : e && e.message || e);
+      throw e instanceof Error ? e : new Error(typeof e === 'string' ? e : e && e.message || e);
     }
   }
 
+  /** Readers of the same script share one read; see SharedReads. @asyncUnsafe */
+  async $getScriptHashUtxos(scripthash: string, signal?: AbortSignal): Promise<IEsploraApi.UTXO[]> {
+    return this.sharedUtxos.read(scripthash, step => this.$readScriptHashUtxos(scripthash, step), signal);
+  }
+
   /** @asyncUnsafe */
-  /** @asyncUnsafe */
-  async $getScriptHashUtxos(scripthash: string): Promise<IEsploraApi.UTXO[]> {
-    const checkpoint = await this.$verifySource(await this.$getIndexedTip());
-    const utxos = await this.$getScriptHashUnspent(scripthash);
+  private async $readScriptHashUtxos(scripthash: string, step: SharedStep): Promise<IEsploraApi.UTXO[]> {
+    this.silence.assertAnswering();
+    const tip = await this.$getIndexedTip();
+    step.active();
+    const checkpoint = await this.$verifySource(tip);
+    const utxos = await readCompleteUnspent(() => step.ask(() => this.$getScriptHashUnspent(scripthash)), () => {
+      step.active();
+      return withElectrumDeadline(addressReadAdmission.track<IElectrumApi.ScriptHashBalance>(() => this.electrumClient.request('blockchain.scripthash.get_balance', [scripthash])), 'blockchain.scripthash.get_balance', 15000);
+    });
+    step.active();
     if (utxos.some(row => row.height > checkpoint.blockHeight)) throw new Error('UTXO block exceeds the verified address checkpoint');
-    const result = await readElectrumUtxoMetadata(utxos, (method, params, signal) => addressBitcoinClient.rpc.call(method, params, { signal }));
+    const result = await readElectrumUtxoMetadata(utxos, (method, params, signal) => addressBitcoinClient.rpc.call(method, params, { signal }), undefined, step.signal);
+    step.active();
     const after = await this.$verifySource(checkpoint.blockHeight, Date.now());
     if (after.blockHash !== checkpoint.blockHash || after.genesisHash !== checkpoint.genesisHash || after.network !== checkpoint.network) throw new Error('Address source changed during UTXO acquisition');
     return result;
@@ -272,11 +291,18 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
     if (fromCache) {
       return Promise.resolve(fromCache);
     }
-    return withElectrumDeadline(addressReadAdmission.track<IElectrumApi.ScriptHashHistory[]>(() => this.electrumClient.blockchainScripthash_getHistory(this.encodeScriptHash(scriptHash))), 'blockchain.scripthash.get_history')
+    return this.$readHistory(this.encodeScriptHash(scriptHash))
       .then((history) => {
         memoryCache.set('Scripthash_getHistory', scriptHash, history, 2);
         return history;
       });
+  }
+
+  private $readHistory(scripthash: string): Promise<IElectrumApi.ScriptHashHistory[]> {
+    return readCompleteHistory(
+      () => withElectrumDeadline(addressReadAdmission.track<IElectrumApi.ScriptHashHistory[]>(() => this.electrumClient.blockchainScripthash_getHistory(scripthash)), 'blockchain.scripthash.get_history'),
+      () => withElectrumDeadline(addressReadAdmission.track(() => this.electrumClient.request('blockchain.scripthash.get_first_use', [scripthash])), 'blockchain.scripthash.get_first_use', 15000),
+    );
   }
 
   private encodeScriptHash(scriptPubKey: string): string {

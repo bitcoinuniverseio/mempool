@@ -11,7 +11,7 @@ const start = source.indexOf('if (page && !page.isClosed()) {');
 const end = source.indexOf("measurement.phase = 'navigation';", start);
 assert.ok(start >= 0 && end > start, 'mobile runner page-preparation block must be present');
 const prepare = (storage) => runInNewContext(
-  `(async (context, page) => { ${source.slice(start, end)} return page; })`,
+  `(async (context, page, finished) => { ${source.slice(start, end)} return page; })`,
   { sessionStorage: storage },
 );
 
@@ -72,4 +72,13 @@ test('a missing or closed page is replaced without reading its old session', asy
     assert.equal(created, 1);
     if (previous) assert.deepEqual(previous.calls, []);
   }
+});
+
+test('the tab measured before is closed only once the next one is open', async () => {
+  const order = [];
+  const fresh = pageAdapter({ url: 'about:blank' });
+  const context = { async newPage() { order.push('open next'); return fresh; } };
+  const finished = { async close() { order.push('close finished'); } };
+  assert.equal(await prepare({ clear() {} })(context, undefined, finished), fresh);
+  assert.deepEqual(order, ['open next', 'close finished']);
 });

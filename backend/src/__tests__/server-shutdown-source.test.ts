@@ -22,6 +22,7 @@ function sourceServer(mining: Promise<void>, database: Promise<void>) {
     './api/task-drain': { TaskDrain },
     './api/common': { Common: { isLiquid: () => false } },
     './api/shutdown-backstop': { startShutdownBackstop: (delayMs: number) => { backstop.delayMs = delayMs; return (step: string) => { backstop.steps.push(step); }; } },
+    './api/end-stuck-process': { endStuckProcess: () => { events.push('killed'); } },
     './api/graceful-shutdown': { ShutdownProgress, gracefulShutdown: (...args: Parameters<typeof gracefulShutdown>) => { shutdown = gracefulShutdown(...args); return shutdown; } },
     './database': { default: { drain: () => database, close: async () => { events.push('database-closed'); } } },
     './indexer': { default: { stop: () => { events.push('indexer-stopped'); }, drain: () => mining } },
@@ -109,6 +110,14 @@ describe('actual native signal shutdown source', () => {
     jest.useRealTimers();
   });
 
+  it.each(['uncaughtException', 'unhandledRejection'])('ends by signal on %s, because a normal exit waits for a stuck disk sync, and saves nothing', event => {
+    const { server, events, processState } = sourceServer(Promise.resolve(), Promise.resolve());
+    server.forceExit(event, 1);
+    server.forceExit('SIGTERM');
+    expect(events).toEqual(['killed']);
+    expect(processState.exit).not.toHaveBeenCalled();
+  });
+
   it('does not exit or close resources before controlled late mining and real driver completion', /** @asyncUnsafe Jest owns the test. */ async () => {
     jest.useFakeTimers();
     let completeMining!: () => void;
@@ -176,7 +185,8 @@ describe('actual native signal shutdown source', () => {
     for (let i = 0; i < 128; i++) await Promise.resolve();
     expect(processState.exit).not.toHaveBeenCalled();
     jest.advanceTimersByTime(1);
-    expect(processState.exit).toHaveBeenCalledWith(1);
+    expect(processState.exit).not.toHaveBeenCalled();
+    expect(events).toContain('killed');
     expect(errors).toEqual(['Graceful shutdown did not exit within 120 s; stuck in drainProducers (waiting on: statistics). Exiting.']);
     // Exiting at the deadline never ran a partial save or released resources after the stuck drain.
     expect(saveCache).not.toHaveBeenCalled();
@@ -187,13 +197,14 @@ describe('actual native signal shutdown source', () => {
 
   it('exits at the deadline when a failed drain holds the process', /** @asyncUnsafe Jest owns the test. */ async () => {
     jest.useFakeTimers();
-    const { server, errors, processState, modules } = sourceServer(Promise.resolve(), Promise.resolve());
+    const { server, events, errors, processState, modules } = sourceServer(Promise.resolve(), Promise.resolve());
     (modules['./database'] as any).default.close = async () => { throw new Error('pool close failed'); };
     server.forceExit('SIGTERM');
     for (let i = 0; i < 128; i++) await Promise.resolve();
     expect(errors).toEqual([expect.stringContaining('Graceful shutdown held in releaseResources until the deadline:')]);
     jest.advanceTimersByTime(sandboxDeadline(server));
-    expect(processState.exit).toHaveBeenCalledWith(1);
+    expect(processState.exit).not.toHaveBeenCalled();
+    expect(events).toContain('killed');
     jest.clearAllTimers();
     jest.useRealTimers();
   });
