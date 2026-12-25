@@ -4154,39 +4154,39 @@
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-contracts.component.ts",
-      "sha256": "0833cdd9270d21ee6d1c4d897595353ea74ed35fcb1661eaff910df3da0cf717",
+      "sha256": "940ee7e453e7f2d39fd64bd869d3043b25db6d37914d0e23d409651cd340b65a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4864
+      "bytes": 2558
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-overview.component.ts",
-      "sha256": "5e32ded60fe765e5e437c18696ad20da494786dde167db0fe2d82300376fa63f",
+      "sha256": "e481d51d32f15c732079002161d5f582e02eabfbca3073cd28f2ffd8f4aef3e8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7429
+      "bytes": 3307
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-program-detail.component.ts",
-      "sha256": "03cc470472b7bc09773399d0aaf8273c04473319ff7a190e7cbc99b5e6f5c486",
+      "sha256": "72744c7b243fc5e1b38ed4b4c711956f33464f26f2c6b53100943bcbb66f502b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7152
+      "bytes": 4534
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-tools.component.ts",
-      "sha256": "c481c091ffc00933ed90d3a2d8a9bf3970086ca166dcafa44a694bc7ff661d8c",
+      "sha256": "50b21c7ca8c8b30d286f16fa139c10c73606eca72661e029da6da4f649278af4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7807
+      "bytes": 8083
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-tx.component.ts",
-      "sha256": "d307d05abadbd097f642394b795331d8b532606674d0520d3461528ded0d6d11",
+      "sha256": "4f0c60fa01a1b1669282ccb05f34cea78956adb8ec8b90b22c3da1e435e01837",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4065
+      "bytes": 4755
     },
     {
       "path": "frontend/src/app/universe/simplicity/simplicity-verify.component.ts",
-      "sha256": "b10ddfe5d19566ee40023636d2c6d038889f9f7ec8d522588966f960cd14a1e3",
+      "sha256": "6535ee8275149622cb91ad5e3fe1ba9766e1e7c69169b7c47f1b9509b43affe9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7322
+      "bytes": 6995
     },
     {
       "path": "frontend/src/app/universe/source-page/source-page.component.ts",
@@ -12565,7 +12565,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-overview.component.ts",
-          "sha256": "5e32ded60fe765e5e437c18696ad20da494786dde167db0fe2d82300376fa63f",
+          "sha256": "e481d51d32f15c732079002161d5f582e02eabfbca3073cd28f2ffd8f4aef3e8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12616,7 +12616,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-contracts.component.ts",
-          "sha256": "0833cdd9270d21ee6d1c4d897595353ea74ed35fcb1661eaff910df3da0cf717",
+          "sha256": "940ee7e453e7f2d39fd64bd869d3043b25db6d37914d0e23d409651cd340b65a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12659,7 +12659,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-tx.component.ts",
-          "sha256": "d307d05abadbd097f642394b795331d8b532606674d0520d3461528ded0d6d11",
+          "sha256": "4f0c60fa01a1b1669282ccb05f34cea78956adb8ec8b90b22c3da1e435e01837",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12706,7 +12706,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-program-detail.component.ts",
-          "sha256": "03cc470472b7bc09773399d0aaf8273c04473319ff7a190e7cbc99b5e6f5c486",
+          "sha256": "72744c7b243fc5e1b38ed4b4c711956f33464f26f2c6b53100943bcbb66f502b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12766,7 +12766,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-tools.component.ts",
-          "sha256": "c481c091ffc00933ed90d3a2d8a9bf3970086ca166dcafa44a694bc7ff661d8c",
+          "sha256": "50b21c7ca8c8b30d286f16fa139c10c73606eca72661e029da6da4f649278af4",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12838,7 +12838,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-verify.component.ts",
-          "sha256": "b10ddfe5d19566ee40023636d2c6d038889f9f7ec8d522588966f960cd14a1e3",
+          "sha256": "6535ee8275149622cb91ad5e3fe1ba9766e1e7c69169b7c47f1b9509b43affe9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -60716,7 +60716,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-tools.component.ts",
-          "sha256": "c481c091ffc00933ed90d3a2d8a9bf3970086ca166dcafa44a694bc7ff661d8c",
+          "sha256": "50b21c7ca8c8b30d286f16fa139c10c73606eca72661e029da6da4f649278af4",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60789,7 +60789,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-tools.component.ts",
-          "sha256": "c481c091ffc00933ed90d3a2d8a9bf3970086ca166dcafa44a694bc7ff661d8c",
+          "sha256": "50b21c7ca8c8b30d286f16fa139c10c73606eca72661e029da6da4f649278af4",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60862,7 +60862,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-verify.component.ts",
-          "sha256": "b10ddfe5d19566ee40023636d2c6d038889f9f7ec8d522588966f960cd14a1e3",
+          "sha256": "6535ee8275149622cb91ad5e3fe1ba9766e1e7c69169b7c47f1b9509b43affe9",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60947,7 +60947,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/simplicity/simplicity-verify.component.ts",
-          "sha256": "b10ddfe5d19566ee40023636d2c6d038889f9f7ec8d522588966f960cd14a1e3",
+          "sha256": "6535ee8275149622cb91ad5e3fe1ba9766e1e7c69169b7c47f1b9509b43affe9",
           "sha256Encoding": "utf8-lf"
         }
       ],

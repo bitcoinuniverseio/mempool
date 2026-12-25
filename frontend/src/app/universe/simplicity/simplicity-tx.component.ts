@@ -5,33 +5,44 @@ import { catchError, combineLatest, map, of, startWith, Subscription, switchMap 
 import { StateService } from '@app/services/state.service';
 import { SimplicityApiService, SimplicityTransaction } from './simplicity.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { SimplicityHeadComponent, SIMPLICITY_STYLES } from './simplicity-look';
 
 @Component({
   selector: 'app-simplicity-tx', standalone: true,
-  imports: [CommonModule, RouterModule, RelativeUrlPipe], changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<section class="container-xl py-4">
-    <a class="text-decoration-underline" [routerLink]="'/liquid/simplicity' | relativeUrl">&larr; Simplicity</a>
-    <h1 class="mt-3">Simplicity runs</h1>
-    <p class="text-muted">Programs this transaction ran.</p>
-    <p *ngIf="loading" role="status">Loading…</p>
-    <p *ngIf="error" role="alert" class="text-muted">Not available right now.</p>
-    <ng-container *ngIf="transaction">
-      <p class="font-monospace text-break">{{ transaction.txid }}</p>
-      <p *ngIf="!transaction.has_simplicity">No Simplicity programs ran here.</p>
-      <article *ngFor="let execution of transaction.executions" class="card p-3 mb-3">
-        <h2 class="h5">Input {{ execution.input_index ?? 'unknown' }} · {{ execution.execution_id }}</h2>
-        <p>{{ execution.success ? 'Succeeded' : 'Failed' }}</p>
-        <a class="text-decoration-underline text-break" [routerLink]="['/liquid/simplicity/program' | relativeUrl, execution.program_id]">{{ execution.program_id }}</a>
-        <dl><dt>CMR</dt><dd class="font-monospace text-break">{{ execution.cmr }}</dd>
-          <dt>Cost</dt><dd>{{ execution.total_cost }}</dd>
-          <dt>Memory cells</dt><dd>{{ execution.total_cells }}</dd>
-          <dt>Ran at</dt><dd>{{ execution.executed_at }}</dd></dl>
-        <h3 class="h6">Steps</h3>
-        <div class="table-responsive"><table class="table"><thead><tr><th>Step</th><th>Node</th><th>Expression</th><th>Cost</th><th>Memory change</th></tr></thead>
-          <tbody><tr *ngFor="let step of execution.steps"><td>{{ step.step }}</td><td>{{ step.node_name }}</td><td>{{ step.expression }}</td><td>{{ step.cost }}</td><td>{{ step.memory_delta }}</td></tr></tbody></table></div>
-      </article>
-    </ng-container>
-  </section>`,
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, SimplicityHeadComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="container-xl page">
+      <app-simplicity-head heading="Contracts in this payment"></app-simplicity-head>
+      <p class="panel" *ngIf="loading" role="status">Loading…</p>
+      <section class="panel" *ngIf="error">
+        <div class="verdict quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></div>
+        <h2>Not available right now</h2>
+        <a class="btn btn-primary" [routerLink]="'/tools/simplicity' | relativeUrl">Build a contract</a>
+      </section>
+      <ng-container *ngIf="transaction">
+        <section class="panel" *ngIf="!transaction.has_simplicity"><h2>No contract ran here</h2></section>
+        <section class="panel" *ngFor="let execution of transaction.executions">
+          <ng-container *ngIf="execution.success"><div class="verdict good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg></div></ng-container><ng-container *ngIf="!execution.success"><div class="verdict bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m8.500 8.500 7 7M15.500 8.500l-7 7" /></svg></div></ng-container>
+          <h2>{{ execution.success ? 'It opened' : 'It stayed shut' }}</h2>
+          <a class="btn btn-outline-primary" [routerLink]="['/liquid/simplicity/program' | relativeUrl, execution.program_id]">See the contract</a>
+          <details>
+            <summary>Details</summary>
+            <dl>
+              <dt>Payment</dt><dd>{{ transaction.txid }}</dd>
+              <dt>Input</dt><dd>{{ execution.input_index ?? 'Not known' }}</dd>
+              <dt>Contract</dt><dd>{{ execution.program_id }}</dd>
+              <dt>Fingerprint (CMR)</dt><dd>{{ execution.cmr }}</dd>
+              <dt>Cost</dt><dd>{{ execution.total_cost | number }}</dd>
+              <dt>Memory cells</dt><dd>{{ execution.total_cells | number }}</dd>
+              <dt>Ran at</dt><dd>{{ execution.executed_at }}</dd>
+              <ng-container *ngFor="let step of execution.steps"><dt>Step {{ step.step }}: {{ step.node_name }}</dt><dd>{{ step.expression }} (cost {{ step.cost }}, memory {{ step.memory_delta }})</dd></ng-container>
+            </dl>
+          </details>
+        </section>
+      </ng-container>
+    </div>
+  `,
+  styles: [SIMPLICITY_STYLES],
 })
 export class SimplicityTxComponent implements OnInit, OnDestroy {
   loading = true; error: string | null = null; transaction: SimplicityTransaction | null = null;

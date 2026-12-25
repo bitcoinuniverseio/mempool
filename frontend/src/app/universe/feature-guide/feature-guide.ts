@@ -91,8 +91,6 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
   ['mempool/rbf', { summary: 'Payments replaced with a higher fee.', steps: [s('send', 'Payment sent'), s('gauge', 'Fee raised'), s('check', 'New one confirms')], links: [FEES, BLOCKS] }],
   ['rbf', { summary: 'Payments replaced with a higher fee.', steps: [s('send', 'Payment sent'), s('gauge', 'Fee raised'), s('check', 'New one confirms')], links: [FEES, BLOCKS] }],
   ['mempool', { summary: 'Payments waiting for a block.', steps: [s('send', 'Payment sent'), s('clock', 'Waits in line'), s('cube', 'Mined in a block')], links: [FEES, PAST] }],
-  ['tools/simplicity', { summary: 'Contracts you can prove before you run them.', steps: [s('file', 'Write a program'), s('check', 'Prove what it does'), s('lock', 'Lock coins with it')], links: [{ label: 'Overview', path: '/liquid/simplicity' }, BLOCKS] }],
-  ['simplicity', { summary: 'Contracts you can prove before you run them.', steps: [s('file', 'Write a program'), s('check', 'Prove what it does'), s('lock', 'Lock coins with it')], links: [{ label: 'Try it', path: '/tools/simplicity' }, BLOCKS] }],
   ['tools/psbt', { summary: 'See who a payment file pays before you sign it.', steps: [s('file', 'Open the file'), s('search', 'See who is paid'), s('key', 'Sign in your wallet')], links: [SEND_TEST, FEES] }],
   ['tools/package', { summary: 'Find out if a payment would go through.', steps: [s('file', 'Paste it signed'), s('node', 'Our node tests it'), s('send', 'Send when ready')], links: [{ label: 'Send it', path: '/tx/push' }, SIGN_CHECK] }],
   ['tools', { summary: 'Build and check Bitcoin scripts and payments.', steps: [s('file', 'Paste or build'), s('search', 'We check it'), s('check', 'Ready to use')], links: [SIGN_CHECK, SEND_TEST] }],
@@ -100,7 +98,7 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
 ];
 
 /** Pages that open with their own picture of how it works. */
-const OWN_PICTURE = new Set(['node/bootstrap', 'network/light-client', 'offchain/utxo', 'offchain/recovery', 'offchain/coinswap', 'offchain/coinswap/inspect', 'offchain/statechains', 'offchain/statechains/operators', 'offchain/statechains/verify', 'payments/payjoin/playground', 'payments/payjoin/directory', 'payments/nwc', 'payments/zaps', 'payments/lnurl', 'swaps/submarine', 'swaps/reverse', 'swaps/chain']);
+const OWN_PICTURE = new Set(['tools/timestamp/stamp', 'tools/timestamp/verify', 'node/bootstrap', 'network/light-client', 'offchain/utxo', 'offchain/recovery', 'offchain/coinswap', 'offchain/coinswap/inspect', 'offchain/statechains', 'offchain/statechains/operators', 'offchain/statechains/verify', 'payments/payjoin/playground', 'payments/payjoin/directory', 'payments/nwc', 'payments/zaps', 'payments/lnurl', 'swaps/submarine', 'swaps/reverse', 'swaps/chain']);
 
 export function featureGuideFor(url: string): FeatureGuide | null {
   const path = (url || '').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')
