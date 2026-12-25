@@ -386,8 +386,10 @@ export class RbfCache {
   /** @asyncSafe Manifest/body correspondence and original graph guards run before native qualification. */
   public async loadManifest(root: string, manifest: RbfHistoryManifest, mempool: any, spendMap: any): Promise<boolean> {
     try {
+      const asked = Date.now();
       await this.bodies.configure(root);
       const inputs = await this.bodies.loadReferences(manifest.bodies, manifest.network);
+      logger.info(`Read ${inputs.length} saved replaced transactions in ${Date.now() - asked} ms`);
       const metadata = inputs.map(input => new RbfTxMetadata(input));
       if (JSON.stringify(metadata.map(tx => [tx.txid, tx])) !== JSON.stringify(manifest.metadata)) { throw new Error('RBF manifest metadata mismatch'); }
       validateRbfSnapshot({ network: manifest.network, rbfCacheSchemaVersion: 1,
@@ -681,7 +683,9 @@ export class RbfCache {
         this.add([...replaces.values()], replacedBy);
       }
 
+      const asked = Date.now();
       await this.checkTrees();
+      logger.info(`Checked the saved replaced transactions with the node in ${Date.now() - asked} ms`);
       logger.debug(`loaded ${txs.length} txs, ${trees.length} trees into rbf cache, ${expiring.length} due to expire, ${this.staleCount} were stale`);
       this.cleanup();
       return true;

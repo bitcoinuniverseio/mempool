@@ -32,6 +32,9 @@ export class RbfBodyCleanupError extends Error {
   }
 }
 
+export const RBF_SEGMENT_READERS = 8;
+const RBF_SMALL_SEGMENT_BYTES = 256 * 1024;
+
 export class RbfBodyStore {
   private records = new Map<string, RecordBody>();
   private pendingBytes = 0;
@@ -164,7 +167,7 @@ export class RbfBodyStore {
    */
   async loadReferences(refs: RbfBodyReference[], network: string): Promise<RbfMetadataInput[]> {
     if (!this.root || this.records.size || refs.length > 100_000) { return invalid(); }
-    const staged = new Map<string, RecordBody>(), inputs: RbfMetadataInput[] = [];
+    const staged = new Map<string, RecordBody>(), inputs: RbfMetadataInput[] = [], segments: { record: RecordBody; index: number }[] = [];
     const sources = new Map<string, { backing: RbfRawBackingCandidate; inputs: Map<string, RbfMetadataInput>; file: string }>();
     try {
       for (const ref of refs) {
@@ -190,17 +193,11 @@ export class RbfBodyStore {
         } else {
           if (!ref.file || ref.sourceFile || ref.sourceBytes || ref.bytes > RBF_SNAPSHOT_MAX_BYTES) { return invalid(); }
           const record: RecordBody = { ...ref };
-          const self = this;
-          const wrapped = async function* (): AsyncIterable<Buffer> {
-            yield Buffer.from('{"network":' + JSON.stringify(network) + ',"rbfCacheSchemaVersion":1,"rbf":{"txs":[[' + JSON.stringify(ref.txid) + ',');
-            yield* self.readSegment(record);
-            yield Buffer.from(']],"trees":[],"expiring":[]}}');
-          };
-          const scanned = await scanRbfCompactClosure(wrapped(), network);
-          if (scanned.raw.bodies[0]?.sha256 !== ref.sha256) { return invalid(); }
-          inputs.push(scanned.internalProjection.txs[0][1]); staged.set(ref.txid, record);
+          // Read below. The place in both lists is taken here, so their order is that of the index.
+          segments.push({ record, index: inputs.push(undefined as unknown as RbfMetadataInput) - 1 }); staged.set(ref.txid, record);
         }
       }
+      await this.readSegments(segments, network, inputs);
       this.records = staged;
       for (const record of staged.values()) {
         if (record.file && record.verifiedIdentity) { this.ownedSegments.set(record.file, record.verifiedIdentity); }
@@ -211,6 +208,43 @@ export class RbfBodyStore {
       await Promise.all([...sources.values()].map(source => source.backing.close()));
       throw e;
     }
+  }
+
+  /**
+   * One small file per replaced transaction, tens of thousands of them, read before the server
+   * listens. One after another they took ten minutes from a busy spinning disk. A few at a time let
+   * the disk order its reads; a large body still has the memory to itself.
+   * @asyncUnsafe a failed read refuses the history, and the caller handles that.
+   */
+  private async readSegments(segments: { record: RecordBody; index: number }[], network: string, inputs: RbfMetadataInput[]): Promise<void> {
+    const small = segments.filter(({ record }) => record.bytes <= RBF_SMALL_SEGMENT_BYTES), large = segments.filter(({ record }) => record.bytes > RBF_SMALL_SEGMENT_BYTES);
+    for (const [queue, readers] of [[small, RBF_SEGMENT_READERS], [large, 1]] as const) {
+      let next = 0, failed = false;
+      /** @asyncUnsafe settled together below. */
+      const reader = async (): Promise<void> => {
+        while (!failed && next < queue.length) {
+          const { record, index } = queue[next++];
+          try { inputs[index] = await this.readSegmentInput(record, network); }
+          catch (e) { failed = true; throw e; }
+        }
+      };
+      // Every reader has closed its file before a failure is passed on.
+      const ended = await Promise.allSettled(Array.from({ length: Math.min(readers, queue.length) }, () => reader()));
+      for (const end of ended) { if (end.status === 'rejected') { throw end.reason; } }
+    }
+  }
+
+  /** @asyncUnsafe rejections propagate to the reader above. */
+  private async readSegmentInput(record: RecordBody, network: string): Promise<RbfMetadataInput> {
+    const self = this;
+    const wrapped = async function* (): AsyncIterable<Buffer> {
+      yield Buffer.from('{"network":' + JSON.stringify(network) + ',"rbfCacheSchemaVersion":1,"rbf":{"txs":[[' + JSON.stringify(record.txid) + ',');
+      yield* self.readSegment(record);
+      yield Buffer.from(']],"trees":[],"expiring":[]}}');
+    };
+    const scanned = await scanRbfCompactClosure(wrapped(), network);
+    if (scanned.raw.bodies[0]?.sha256 !== record.sha256) { return invalid(); }
+    return scanned.internalProjection.txs[0][1];
   }
 
   /** @asyncUnsafe Only a canonical plain existing cache directory is accepted; no alias or new transport. */
