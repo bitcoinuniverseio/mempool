@@ -187,18 +187,16 @@ describe('real compact cache and complete body persistence', () => {
   it('restores a complete history from what was really on the disk, whenever the power fails', async () => {
     const first = cache(); await first.configureBodyPersistence(directory);
     // What a power failure leaves: synced files whole, every other file empty.
-    const durable = new Set<string>(), states: string[] = [];
+    const durable = new Set<string>(), states: Map<string, Buffer | string>[] = [];
     const lose = (): void => {
-      const left = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), 'rbf-power-')); states.push(left);
-      for (const name of fs.readdirSync(directory)) {
-        fs.writeFileSync(join(left, name), durable.has(name) ? fs.readFileSync(join(directory, name)) : '');
-      }
+      states.push(new Map(fs.readdirSync(directory).map(name => [name, durable.has(name) ? fs.readFileSync(join(directory, name)) : ''])));
     };
     const originalOpen = fs.promises.open.bind(fs.promises), originalRename = fs.promises.rename.bind(fs.promises);
     const name = (path: unknown): string => relative(directory, String(path));
     const open = jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
-      const handle = await originalOpen(...args), sync = handle.sync.bind(handle);
-      jest.spyOn(handle, 'sync').mockImplementation(async () => { await sync(); durable.add(name(args[0])); lose(); });
+      const handle = await originalOpen(...args);
+      // What counts as synced is recorded here. A real sync adds nothing but waiting for a busy disk.
+      jest.spyOn(handle, 'sync').mockImplementation(async () => { durable.add(name(args[0])); lose(); });
       return handle;
     });
     const rename = jest.spyOn(fs.promises, 'rename').mockImplementation(async (from, to) => {
@@ -211,14 +209,16 @@ describe('real compact cache and complete body persistence', () => {
       }
     } finally { open.mockRestore(); rename.mockRestore(); }
     let restored = 0;
-    try {
-      for (const left of states) {
+    for (const state of states) {
+      const left = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), 'rbf-power-'));
+      try {
+        for (const [name, bytes] of state) { fs.writeFileSync(join(left, name), bytes); }
         const manifest = readRbfHistoryManifest(left, 'signet'); if (!manifest) { continue; }
         expect(await cache().loadManifest(left, manifest, {}, new Map())).toBe(true); restored++;
-      }
-    } finally { for (const left of states) { fs.rmSync(left, { recursive: true, force: true }); } }
+      } finally { fs.rmSync(left, { recursive: true, force: true }); }
+    }
     expect(restored).toBeGreaterThan(20); expect(states.length).toBeGreaterThan(restored);
-  });
+  }, 120_000);
   it('flushes full segments on ordinary updates even with Redis disabled', async () => {
     const config = require('../config').default; expect(config.REDIS.ENABLED).toBe(false);
     const state = require('../api/rbf-snapshot').rbfRestoreState;

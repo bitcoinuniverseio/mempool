@@ -1,4 +1,4 @@
-jest.mock('../../../config', () => ({ __esModule: true, default: { MEMPOOL: { NETWORK: 'signet' }, DATABASE: { ENABLED: true } } }));
+jest.mock('../../../config', () => ({ __esModule: true, default: { MEMPOOL: { NETWORK: 'signet', CACHE_DIR: '/nonexistent' }, DATABASE: { ENABLED: true } } }));
 jest.mock('../../../database', () => ({ __esModule: true, default: { query: jest.fn(), $atomicQuery: jest.fn() } }));
 jest.mock('../../blocks', () => ({ __esModule: true, default: { setNewBlockCallback: jest.fn() } }));
 jest.mock('../../bitcoin/bitcoin-api-factory', () => ({ __esModule: true, default: { $getBlockHash: jest.fn(), $getBlockHeightTip: jest.fn(), $getBlock: jest.fn(), $getTxsForBlock: jest.fn() } }));
@@ -9,11 +9,15 @@ jest.mock('../../bitcoin/bitcoin-client', () => {
   return { __esModule: true, default: core, addressBitcoinClient: core };
 });
 
+import * as fs from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import config from '../../../config';
 import DB from '../../../database';
 import blocks from '../../blocks';
 import bitcoinApi from '../../bitcoin/bitcoin-api-factory';
 import bitcoinClient from '../../bitcoin/bitcoin-client';
-import { CATCH_UP_PAUSE, SilentPaymentsService } from './silent-payments.service';
+import { CATCH_UP_PAUSE, CATCH_UP_PAUSE_FILE, SilentPaymentsService } from './silent-payments.service';
 import { buildSilentPaymentBundle, buildSilentPaymentBundleInSteps } from './silent-payments-ingestion';
 import routes from './silent-payments.routes';
 
@@ -146,6 +150,19 @@ describe('durable shared-block consumer (controlled transactional storage)',()=>
       for(let n=12;n<=30;n++){arrive(sourceBlocks.get(n),[],[]);} expect((one as any).newest.block.height).toBe(30);
       release(); await settle(one); expect([...records.keys()].sort()).toEqual(Array.from({length:21},(_,i)=>10+i)); expect((one as any).newest).toBeNull();
       expect((await one.getCoverageOverview('signet')).status).toBe('current');
+    });
+    it('stops before the next old block while the pause file is there, and goes on without a restart',/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async()=>{
+      const directory=fs.mkdtempSync(join(tmpdir(),'sp-pause-')), pause=join(directory,CATCH_UP_PAUSE_FILE), before=config.MEMPOOL.CACHE_DIR; config.MEMPOOL.CACHE_DIR=directory;
+      try {
+        const {one,arrive}=service(); await one.ingestBlock('signet',sourceBlocks.get(10),[]);
+        (bitcoinClient.getBlock as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async id=>{if(id===hash(12)){fs.writeFileSync(pause,'');} return coreBlock(parseInt(id,16));});
+        arrive(sourceBlocks.get(15),[],[]); await settle(one); expect([...records.keys()].sort()).toEqual([10,11,12]);
+        expect(await one.getCoverageOverview('signet')).toMatchObject({status:'stale',latest_indexed_height:12,reason:expect.stringContaining('paused by the operator')});
+        fs.unlinkSync(pause); (bitcoinClient.getBlock as jest.Mock).mockImplementation(/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async id=>coreBlock(parseInt(id,16)));
+        arrive(sourceBlocks.get(16),[],[]); await settle(one); expect([...records.keys()].sort()).toEqual([10,11,12,13,14,15,16]);
+        // A backend that keeps up needs no old block, so the switch does not touch it.
+        fs.writeFileSync(pause,''); arrive(sourceBlocks.get(17),[],[]); await settle(one); expect(records.has(17)).toBe(true);
+      } finally { config.MEMPOOL.CACHE_DIR=before; fs.rmSync(directory,{recursive:true,force:true}); }
     });
     it('rests longer the slower a block was, and not before the newest block',/** @asyncUnsafe Jest awaits these promises and owns their failures. */ async()=>{
       Object.assign(CATCH_UP_PAUSE,{min:5,max:200}); const {one,arrive}=service(); await one.ingestBlock('signet',sourceBlocks.get(10),[]); const at:number[]=[];

@@ -124,6 +124,23 @@ describe('routes a payment is decided on, while a source fails', () => {
     expect(questions).toBeGreaterThan(0); expect(questions).toBeLessThanOrEqual(3);
   }, 60_000);
 
+  it('visitors who give up on an address and ask again do not add a balance question each time', async () => {
+    await healthy(); const questions = (): number => asked.filter(method => method === 'blockchain.scripthash.get_balance').length;
+    asked.length = 0; const answers = await Promise.all(Array.from({ length: 16 }, () => ask('address/' + address)));
+    expect(answers.map(answer => answer.status)).toEqual(Array(16).fill(200));
+    // Each visitor still has a first balance and one asked after the summary: never a single question for both.
+    expect(questions()).toBeGreaterThan(1); expect(questions()).toBeLessThanOrEqual(8);
+
+    // The index is stuck. Ten visitors come one after another, and each leaves before there is an answer.
+    mode.fulcrum = 'frozen'; asked.length = 0; const visitors: Promise<unknown>[] = [];
+    for (let visitor = 0; visitor < 10; visitor++) {
+      visitors.push(fetch(origin + 'address/' + address, { signal: AbortSignal.timeout(100) }).catch(() => undefined));
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    await Promise.all(visitors); expect(questions()).toBe(1);
+    await healthy();
+  }, 60_000);
+
   it.each(FAILURES)('a page of a block asks a node once, says 503 and works again afterwards, when the node is %s', async failure => {
     await healthy(); const { bitcoinCoreApi } = require('../api/bitcoin/bitcoin-api-factory'), page = 'block/' + hash(20) + '/txs/0';
     const forget = (): void => bitcoinCoreApi.verboseBlocks.clear();

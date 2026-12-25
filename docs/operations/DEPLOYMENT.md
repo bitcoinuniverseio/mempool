@@ -454,8 +454,13 @@ suite can see that.
    available`, replacement history answers 503 `rbf_restore_pending`; fees,
    blocks and transactions do not wait for it. Any other last word than
    `available` means that the history stays unavailable until the next start.
-   This still leaves about 78 s (stop, process start, cache load) on the times
-   above, so
+   Any missing silent payments blocks are read in the background too, one old
+   block at a time with a rest of four times as long as the block took (5 s to
+   5 min). To pause that without a restart, create an empty file
+   `silent-payments-catch-up.pause` in the backend's cache directory
+   (`MEMPOOL.CACHE_DIR`); remove it and the job goes on with the next new block.
+   Listening before the restore still leaves about 78 s (stop, process start,
+   cache load) on the times above, so
    a backend cutover needs a second instance that is listening before the old
    one stops. Until then it is not zero downtime. Hold it.
 

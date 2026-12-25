@@ -1,4 +1,6 @@
 import { createHash } from 'crypto';
+import { existsSync } from 'fs';
+import { join } from 'path';
 import config from '../../../config';
 import DB from '../../../database';
 import logger from '../../../logger';
@@ -14,7 +16,9 @@ import { SilentPaymentBlockBundle, SilentPaymentBlockManifest, SilentPaymentCove
 export class SilentPaymentUnavailable extends Error {}
 
 /** After an old block the catch-up rests four times as long as the block took, within these bounds (ms). */
-export const CATCH_UP_PAUSE = { min: 5_000, max: 60_000, factor: 4 };
+export const CATCH_UP_PAUSE = { min: 5_000, max: 300_000, factor: 4 };
+/** While a file of this name lies in the cache directory, no old block is read. It is looked for before each one, without a restart. */
+export const CATCH_UP_PAUSE_FILE = 'silent-payments-catch-up.pause';
 
 export class SilentPaymentsService {
   private static instance: SilentPaymentsService;
@@ -120,6 +124,7 @@ export class SilentPaymentsService {
     const end = Math.min(block.height, start + 143);
     for (let height = start; height <= end; height++) {
       const started = Date.now();
+      if (height !== block.height && existsSync(join(config.MEMPOOL.CACHE_DIR, CATCH_UP_PAUSE_FILE))) {throw new SilentPaymentUnavailable('Reading older blocks is paused by the operator; newer blocks follow after them.');}
       const { block: nextBlock, transactions: txs } = height === block.height ? { block, transactions } : await this.readOldBlock(await bitcoinApi.$getBlockHash(height));
       if (checkpoint && nextBlock.previousblockhash !== checkpoint.block_hash) {throw new SilentPaymentUnavailable('Block continuity changed during ingestion; retry on the next shared block.');}
       if (await bitcoinApi.$getBlockHash(height) !== nextBlock.id) {throw new SilentPaymentUnavailable('Block changed during ingestion; checkpoint was not advanced.');}
