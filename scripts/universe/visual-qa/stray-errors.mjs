@@ -8,6 +8,21 @@ export function isWebKitDriverCrash(error) {
   return error?.message === 'Assertion error' && /\bWKPage\._onTargetCreated\b/.test(error?.stack ?? '');
 }
 
+/** Browsers closed because their driver asserted. */
+const crashed = new WeakSet();
+
+/**
+ * What a case being measured in a crashed browser really died of.
+ *
+ * A page still loading when the driver goes down is told that its navigation
+ * was cancelled, which reads like a fault of the page. It is the lost browser,
+ * so it is reported as one and gets the same single second reading.
+ */
+export function namedAfterCrash(error, browser) {
+  if (!crashed.has(browser) || /Target page, context or browser has been closed/.test(String(error))) return error;
+  return new Error(`Target page, context or browser has been closed by a driver crash; it said: ${error}`);
+}
+
 /**
  * Decides about an error that reached nobody.
  *
@@ -26,6 +41,7 @@ export function handleStrayErrors({ browser, engine, proc = process }) {
   const decide = (error) => {
     if (isWebKitDriverCrash(error) && browser()) {
       const open = browser().isConnected();
+      crashed.add(browser());
       console.log(`[${engine}] The browser driver crashed; ${open ? 'closing this browser' : 'this browser was already gone'}`);
       if (open) browser().close().catch(() => undefined);
       return;
