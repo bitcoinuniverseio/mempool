@@ -7,7 +7,8 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { mobileProbe, TOUCH_FLOOR, FIELD_FLOOR, mobileBrowserLaunchOptions, isWebKitDriverCrash, rotateAndBack } from './mobile-check.mjs';
+import { mobileProbe, TOUCH_FLOOR, FIELD_FLOOR, mobileBrowserLaunchOptions, rotateAndBack } from './mobile-check.mjs';
+import { isWebKitDriverCrash } from './stray-errors.mjs';
 
 export async function runMobileProbeRegressions(page, { probe = mobileProbe } = {}) {
   await page.setContent(`<!doctype html><html><head><style>
