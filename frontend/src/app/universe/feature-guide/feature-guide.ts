@@ -98,7 +98,7 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
 ];
 
 /** Pages that open with their own picture of how it works. */
-const OWN_PICTURE = new Set(['intelligence/reserves', 'intelligence/reserves/verify', 'intelligence/reserves/providers', 'tools/timestamp/stamp', 'tools/timestamp/verify', 'node/bootstrap', 'network/light-client', 'offchain/utxo', 'offchain/recovery', 'offchain/coinswap', 'offchain/coinswap/inspect', 'offchain/statechains', 'offchain/statechains/operators', 'offchain/statechains/verify', 'payments/payjoin/playground', 'payments/payjoin/directory', 'payments/nwc', 'payments/zaps', 'payments/lnurl', 'swaps/submarine', 'swaps/reverse', 'swaps/chain']);
+const OWN_PICTURE = new Set(['mining/decentralized', 'mining/decentralized/datum', 'mining/decentralized/p2pool', 'mining/decentralized/braidpool', 'mining/decentralized/compare', 'intelligence/reserves', 'intelligence/reserves/verify', 'intelligence/reserves/providers', 'tools/timestamp/stamp', 'tools/timestamp/verify', 'node/bootstrap', 'network/light-client', 'offchain/utxo', 'offchain/recovery', 'offchain/coinswap', 'offchain/coinswap/inspect', 'offchain/statechains', 'offchain/statechains/operators', 'offchain/statechains/verify', 'payments/payjoin/playground', 'payments/payjoin/directory', 'payments/nwc', 'payments/zaps', 'payments/lnurl', 'swaps/submarine', 'swaps/reverse', 'swaps/chain']);
 
 export function featureGuideFor(url: string): FeatureGuide | null {
   const path = (url || '').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')

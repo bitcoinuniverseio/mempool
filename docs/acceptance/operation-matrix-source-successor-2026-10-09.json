@@ -3488,39 +3488,39 @@
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-braidpool.component.ts",
-      "sha256": "9915cc00b502c977cc5cae5f8f507b79b5fad5ad84ab2595c7a07c073b9ef00d",
+      "sha256": "80c9ca266e8dc5946c4fa9cf6d2678cf36e7c04cbea300b7733a2638673abf8f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4304
+      "bytes": 411
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-compare.component.ts",
-      "sha256": "54011030d0618657b84b6e0d545eaf8a28a4619e497c3e7693fc34bfd99b510f",
+      "sha256": "cb741bdc4f0e06737da8b8bc898fe3e143e25103c33ce7f40354646574215299",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4609
+      "bytes": 3316
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-datum.component.ts",
-      "sha256": "cf0c59e3274b6da5b9df0546ef25e081dccac7449dbc2038fbafdf6856d1ec14",
+      "sha256": "71147fe266cf87f1e6e4aa6f51905d5347f5b90d8657079b9d68d297af731805",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4266
+      "bytes": 399
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-overview.component.ts",
-      "sha256": "123727c0e144c28491161bbaeaa4dbd66e6bac471088057736dd301a65a4c656",
+      "sha256": "9dd26cf3cd07c73478f36bd40a1d7a2d0c89c343ffeb63a03fc1b145dd1600f0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7258
+      "bytes": 5340
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-p2pool.component.ts",
-      "sha256": "c9d92b374e83280b66f79afbad4d1c8b47a33a13cddc55fb414110b8c21b0318",
+      "sha256": "378bb1f5cc7ea15d301bd9acf8d87bd959d19cc4d2271fffcec1b520ffac2108",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4163
+      "bytes": 402
     },
     {
       "path": "frontend/src/app/universe/mining-decentralized/decentralized-mining-share-detail.component.ts",
-      "sha256": "7a11c64ed02039db5e523d0ecf43ac20a6ac9458159688e374027437880b28f9",
+      "sha256": "687b3f4e5c0bffc335128be21680d57844895d396698c0cd3c7c912142d929cf",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4975
+      "bytes": 3552
     },
     {
       "path": "frontend/src/app/universe/mining-lab/bitcoin-mining.component.ts",
@@ -14443,7 +14443,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-overview.component.ts",
-          "sha256": "123727c0e144c28491161bbaeaa4dbd66e6bac471088057736dd301a65a4c656",
+          "sha256": "9dd26cf3cd07c73478f36bd40a1d7a2d0c89c343ffeb63a03fc1b145dd1600f0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14498,7 +14498,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-datum.component.ts",
-          "sha256": "cf0c59e3274b6da5b9df0546ef25e081dccac7449dbc2038fbafdf6856d1ec14",
+          "sha256": "71147fe266cf87f1e6e4aa6f51905d5347f5b90d8657079b9d68d297af731805",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14553,7 +14553,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-p2pool.component.ts",
-          "sha256": "c9d92b374e83280b66f79afbad4d1c8b47a33a13cddc55fb414110b8c21b0318",
+          "sha256": "378bb1f5cc7ea15d301bd9acf8d87bd959d19cc4d2271fffcec1b520ffac2108",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14608,7 +14608,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-braidpool.component.ts",
-          "sha256": "9915cc00b502c977cc5cae5f8f507b79b5fad5ad84ab2595c7a07c073b9ef00d",
+          "sha256": "80c9ca266e8dc5946c4fa9cf6d2678cf36e7c04cbea300b7733a2638673abf8f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14647,7 +14647,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-share-detail.component.ts",
-          "sha256": "7a11c64ed02039db5e523d0ecf43ac20a6ac9458159688e374027437880b28f9",
+          "sha256": "687b3f4e5c0bffc335128be21680d57844895d396698c0cd3c7c912142d929cf",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14698,7 +14698,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-decentralized/decentralized-mining-compare.component.ts",
-          "sha256": "54011030d0618657b84b6e0d545eaf8a28a4619e497c3e7693fc34bfd99b510f",
+          "sha256": "cb741bdc4f0e06737da8b8bc898fe3e143e25103c33ce7f40354646574215299",
           "sha256Encoding": "utf8-lf"
         }
       },

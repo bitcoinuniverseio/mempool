@@ -2,95 +2,46 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRe
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
-import { DecentralizedMiningApiService, MiningShare } from './decentralized-mining.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { DecentralizedMiningApiService, MiningShare } from './decentralized-mining.service';
+import { MINING_STYLES, MiningHeadComponent, MiningPictureComponent, Way, shareSays, wayOf } from './mining-look';
 
 @Component({
   selector: 'app-decentralized-mining-share-detail',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, MiningHeadComponent, MiningPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="mb-2">
-          <a [routerLink]="'/mining/decentralized' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back
-          </a>
-        </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2" *ngIf="share">
-          <div>
-            <h1 class="m-0 font-monospace">{{ share.share_id }}</h1>
-            <div class="text-muted small mt-1">Pool: {{ share.protocol | uppercase }}</div>
-          </div>
-          <span class="badge" [ngClass]="share.is_valid ? 'bg-success' : 'bg-danger'">
-            {{ share.is_valid ? 'Valid' : 'Invalid' }}
-          </span>
-        </div>
-      </header>
-
-      <app-page-state [loading]="loading" [error]="error"></app-page-state>
-
-      <div *ngIf="!loading && share" class="row g-4">
-        <div class="col-12 col-lg-7">
-          <div class="card p-4 bg-body-tertiary border mb-4">
-            <h2 class="h5 mb-3">Details</h2>
-            <dl class="row mb-0">
-              <dt class="col-sm-4 text-muted">Height</dt>
-              <dd class="col-sm-8 font-monospace">#{{ share.share_height }}</dd>
-
-              <dt class="col-sm-4 text-muted">Miner</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ share.miner_identity }}</dd>
-
-              <dt class="col-sm-4 text-muted">Payout</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ share.payout_script }}</dd>
-
-              <dt class="col-sm-4 text-muted">Difficulty</dt>
-              <dd class="col-sm-8 font-monospace small">{{ share.difficulty_target }}</dd>
-
-              <dt class="col-sm-4 text-muted">Template Hash</dt>
-              <dd class="col-sm-8 font-monospace small text-break">{{ share.template_hash }}</dd>
-
-              <dt class="col-sm-4 text-muted">Seen</dt>
-              <dd class="col-sm-8 small">{{ share.observed_at }}</dd>
-            </dl>
-          </div>
-
-          <div class="card p-4 bg-body-tertiary border" *ngIf="share.parent_share_hashes.length > 0">
-            <h2 class="h5 mb-3">Parent shares</h2>
-            <div *ngFor="let parent of share.parent_share_hashes" class="p-2 border rounded bg-body font-monospace small text-break mb-1">
-              {{ parent }}
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-5">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">On Bitcoin</h2>
-            <div *ngIf="share.on_chain_txid" class="p-3 border rounded bg-body mb-3">
-              <div class="text-muted small">Block payout transaction</div>
-              <div class="font-monospace small text-break mt-1">{{ share.on_chain_txid }}</div>
-              <div class="mt-2">
-                <span class="badge bg-success">Paid out</span>
-              </div>
-            </div>
-
-            <div *ngIf="!share.on_chain_txid" class="text-center py-4 text-muted">
-              <div class="badge bg-secondary mb-2">Pool share only</div>
-              <p class="small m-0">Counted by the pool, but did not find a Bitcoin block.</p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-mining-head heading="A miner's work"></app-mining-head>
+      <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
+      <section *ngIf="!loading && !share" class="panel">
+        <app-mining-picture kind="datum"></app-mining-picture>
+        <h2>{{ error }}</h2>
+        <a class="btn btn-primary" [routerLink]="'/mining/decentralized' | relativeUrl">Who decides what gets in?</a>
+      </section>
+      <section *ngIf="!loading && share" class="panel">
+        <app-mining-picture *ngIf="way" [kind]="way.kind"></app-mining-picture>
+        <h2 [ngClass]="says(share).look">{{ says(share).text }}</h2>
+        <dl class="lines"><ng-container *ngIf="way"><dt>Made with</dt><dd>{{ way.name }}</dd></ng-container><dt>Number</dt><dd>{{ share.height | number }}</dd><dt>When</dt><dd>{{ share.mined_at | date:'MMM d, y, h:mm a' }}</dd></dl>
+        <details><summary>Details</summary><dl class="keys"><dt>Work</dt><dd>{{ share.share_id }}</dd><dt>Difficulty</dt><dd>{{ share.difficulty | number }}</dd><dt>Pays to</dt><dd>{{ share.miner_payout_script }}</dd><ng-container *ngIf="share.parent_share_ids?.length"><dt>Builds on</dt><dd *ngFor="let p of share.parent_share_ids">{{ p }}</dd></ng-container></dl></details>
+      </section>
     </div>
   `,
+  styles: [MINING_STYLES, `
+    details { width: 100%; }
+    summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; min-height: 44px; }
+    .keys { margin: 8px 0 0; text-align: left; }
+    .keys dt { color: var(--u-text-secondary); font-weight: 400; }
+    .keys dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+  `],
 })
 export class DecentralizedMiningShareDetailComponent implements OnInit, OnDestroy {
   loading = true;
   error: string | null = null;
   share: MiningShare | null = null;
+  readonly says = shareSays;
   private sub?: Subscription;
 
   constructor(
@@ -99,16 +50,17 @@ export class DecentralizedMiningShareDetailComponent implements OnInit, OnDestro
     private cdr: ChangeDetectorRef
   ) {}
 
+  get way(): Way | undefined { return wayOf(this.share?.protocol_id); }
+
   ngOnInit(): void {
-    const shareId = this.route.snapshot.paramMap.get('shareId') || 'share-datum-881290';
-    this.sub = this.miningApi.getShareById$(shareId).subscribe({
+    this.sub = this.miningApi.getShareById$(this.route.snapshot.paramMap.get('shareId') ?? '').subscribe({
       next: (data) => {
         this.share = data;
         this.loading = false;
         this.cdr.markForCheck();
       },
       error: (err) => {
-        this.error = loadFailureMessage(classifyLoadFailure(err));
+        this.error = err?.status === 404 ? 'We do not know this work' : 'We cannot read this yet';
         this.loading = false;
         this.cdr.markForCheck();
       },
