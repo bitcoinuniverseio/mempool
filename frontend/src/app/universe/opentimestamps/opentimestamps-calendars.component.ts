@@ -5,6 +5,8 @@ import { RouterModule } from '@angular/router';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { OpenTimestampsApiService, TimestampCalendar } from './opentimestamps.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { TIMESTAMP_STYLES, TimestampHeadComponent } from './timestamp-look';
 
 /**
  * The allowlisted calendars, as this deployment last observed them. A
@@ -14,59 +16,29 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 @Component({
   selector: 'app-opentimestamps-calendars',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, TimestampHeadComponent],
   template: `
     <div class="container-xl py-4">
-      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">Calendars</h1>
-          <p class="text-muted mb-0">Servers that collect hashes to stamp.</p>
-        </div>
-        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
-
-      <p class="text-muted" role="alert" *ngIf="loadError">{{ loadError }}</p>
-      <p class="text-muted" *ngIf="loading" role="status">Loading…</p>
-
-      <div class="card" *ngIf="!loading && !loadError">
-        <p class="small p-3 text-muted">Counts cover stamps made here only.</p>
-        <p class="text-muted p-3 mb-0" *ngIf="!calendars.length">No calendar is configured.</p>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Calendar servers, scroll horizontally" i18n-aria-label *ngIf="calendars.length">
-          <table class="table table-hover mb-0">
-            <thead>
-              <tr>
-                <th>Calendar</th>
-                <th>Status</th>
-                <th>Waiting</th>
-                <th>Confirmed</th>
-                <th>Latest block</th>
-                <th>Last checked</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let c of calendars">
-                <td>
-                  <div class="fw-bold">{{ c.name }}</div>
-                  <div class="small text-muted font-monospace text-break">{{ c.url }}</div>
-                </td>
-                <td>
-                  <span class="badge" [class.badge-success]="c.health_status === 'online'" [class.badge-warning]="c.health_status === 'degraded'" [class.badge-offline]="c.health_status === 'offline'" [title]="c.health_detail">
-                    {{ c.health_status | titlecase }}
-                  </span>
-                </td>
-                <td>{{ c.pending_coverage?.complete === false ? 'At least ' : '' }}{{ c.pending_attestations_count | number }}</td>
-                <td>{{ c.anchored_coverage?.complete === false ? 'At least ' : '' }}{{ c.anchored_proofs_count | number }}</td>
-                <td class="fw-bold">{{ c.last_anchor_block_height ?? 'None yet' }}</td>
-                <td class="small text-muted">{{ c.health_observed_at ? (c.health_observed_at | date:'short') : 'Not yet' }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-timestamp-head heading="Who puts it in Bitcoin?"></app-timestamp-head>
+      <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
+      <ng-container *ngIf="!loading && !loadError">
+        <section *ngIf="!calendars.length" class="panel"><img src="/resources/universe/brands/opentimestamps.png" alt="OpenTimestamps" width="64" height="64"><div role="status"><h2>No helper is connected here yet</h2></div><p>You can stamp for free at OpenTimestamps.</p>
+          <a class="btn btn-primary" href="https://opentimestamps.org" target="_blank" rel="noopener noreferrer">Open OpenTimestamps<span class="visually-hidden"> (opens a new tab)</span></a><a class="btn btn-outline-primary" [routerLink]="'/tools/timestamp/verify' | relativeUrl">Check a stamp</a></section>
+        <p *ngIf="calendars.length" class="mid">Helpers collect many stamps and put them in one block.</p>
+        <ul *ngIf="calendars.length"><li *ngFor="let c of calendars"><h2>{{ c.name }}</h2>
+          <span class="state" [class.good]="c.health_status === 'online'">{{ c.health_status === 'online' ? 'Answers now' : c.health_status === 'degraded' ? 'Answers slowly' : 'Does not answer' }}</span>
+          <span>{{ c.anchored_coverage?.complete === false ? 'At least ' : '' }}{{ c.anchored_proofs_count | number }} of our stamps in Bitcoin</span>
+          <span *ngIf="c.pending_attestations_count">{{ c.pending_coverage?.complete === false ? 'At least ' : '' }}{{ c.pending_attestations_count | number }} waiting</span>
+          <span class="quiet">{{ c.health_observed_at ? 'Checked ' + (c.health_observed_at | date:'d MMM, HH:mm') : 'Not checked yet' }}</span></li></ul>
+      </ng-container>
     </div>
   `,
-  styles: [`
-    .badge-offline { color: var(--u-state-unavailable); background: var(--u-state-unavailable-surface); }
+  styles: [TIMESTAMP_STYLES, `
+    img { border-radius: 14px; }
+    ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    li { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 6px; overflow-wrap: anywhere; padding: 16px; }
+    .state { font-weight: 700; }
+    .good { color: var(--u-state-proven); }
   `],
 })
 export class OpenTimestampsCalendarsComponent implements OnInit, OnDestroy {

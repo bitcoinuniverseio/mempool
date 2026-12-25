@@ -5,6 +5,8 @@ import { RouterModule } from '@angular/router';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { OpenTimestampsApiService, TimestampAnchor, TimestampCoverage } from './opentimestamps.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { StampedBlock, StampedBlocksComponent, TIMESTAMP_STYLES, TimestampHeadComponent, stampedBlocks } from './timestamp-look';
 
 /**
  * Bitcoin blocks that anchored proofs stamped through this deployment, one
@@ -14,52 +16,22 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 @Component({
   selector: 'app-opentimestamps-batches',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, RelativeUrlPipe, PageStateComponent, TimestampHeadComponent, StampedBlocksComponent],
   template: `
     <div class="container-xl py-4">
-      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">Anchors</h1>
-          <p class="text-muted mb-0">Bitcoin blocks holding proofs stamped here.</p>
-        </div>
-        <a [routerLink]="'/tools/timestamp' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
-
-      <p class="text-muted" role="alert" *ngIf="loadError">{{ loadError }}</p>
-      <p class="text-muted" *ngIf="loading" role="status">Loading…</p>
-
-      <div class="card" *ngIf="!loading && !loadError">
-        <p class="p-3 small text-muted" *ngIf="coverage && !coverage.complete">Showing recent records only.</p>
-        <p class="text-muted p-3 mb-0" *ngIf="!anchors.length">No anchors yet.</p>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Anchors, scroll horizontally" i18n-aria-label *ngIf="anchors.length">
-          <table class="table table-hover mb-0">
-            <thead>
-              <tr>
-                <th>Calendar</th>
-                <th>Block</th>
-                <th>Block hash</th>
-                <th>Proofs</th>
-                <th>Merkle root</th>
-                <th>Anchored</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let a of anchors">
-                <td>{{ a.calendar_id }}</td>
-                <td class="fw-bold"><a [routerLink]="['/block' | relativeUrl, a.block_hash]">{{ a.block_height }}</a></td>
-                <td class="font-monospace text-muted" [title]="a.block_hash">{{ a.block_hash | slice:0:16 }}&hellip;</td>
-                <td>{{ a.leaf_count | number }}</td>
-                <td class="font-monospace text-muted" [title]="a.merkle_root">{{ a.merkle_root | slice:0:16 }}&hellip;</td>
-                <td class="small">{{ a.anchored_at | date:'medium' }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <app-timestamp-head heading="Stamps in Bitcoin"></app-timestamp-head>
+      <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
+      <ng-container *ngIf="!loading && !loadError">
+        <section *ngIf="!anchors.length" class="panel"><div role="status"><h2>No stamp in a block yet</h2></div><a class="btn btn-primary" [routerLink]="'/tools/timestamp/stamp' | relativeUrl">Stamp a file</a></section>
+        <app-stamped-blocks [blocks]="blocks" [more]="true"></app-stamped-blocks>
+        <p class="mid quiet" *ngIf="coverage && !coverage.complete">Showing recent records only.</p>
+      </ng-container>
     </div>
   `,
+  styles: [TIMESTAMP_STYLES],
 })
 export class OpenTimestampsBatchesComponent implements OnInit, OnDestroy {
+  public blocks: StampedBlock[] = [];
   private subscription?: Subscription;
   public ngOnDestroy(): void { this.subscription?.unsubscribe(); }
   public coverage: TimestampCoverage | null = null;
@@ -75,6 +47,7 @@ export class OpenTimestampsBatchesComponent implements OnInit, OnDestroy {
       this.loadError = state.error ? loadFailureMessage(classifyLoadFailure(state.error)) : null;
       this.anchors = state.value?.anchors ?? [];
       this.coverage = state.value?.coverage ?? null;
+      this.blocks = stampedBlocks(this.anchors);
     });
   }
 }

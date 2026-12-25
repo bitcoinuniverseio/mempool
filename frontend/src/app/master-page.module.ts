@@ -1433,13 +1433,13 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
       },
       {
         path: 'tools/timestamp/inspect',
-        loadComponent: () => import('@app/universe/opentimestamps/opentimestamps-inspect.component').then(m => m.OpenTimestampsInspectComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'tools/timestamp/verify',
       },
       {
         path: 'tools/timestamp/git',
-        loadComponent: () => import('@app/universe/opentimestamps/opentimestamps-git.component').then(m => m.OpenTimestampsGitComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'tools/timestamp',
       },
       {
         path: 'intelligence/timestamps',
