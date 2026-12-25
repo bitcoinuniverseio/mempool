@@ -32,6 +32,8 @@
  * browser opens. See capture-args.mjs.
  */
 
+import { afterLostBrowser } from './lost-browser.mjs';
+import { handleStrayErrors } from './stray-errors.mjs';
 import { mkdirSync, statfsSync, writeFileSync } from 'node:fs';
 import { availableParallelism, freemem, loadavg, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -697,17 +699,41 @@ async function run() {
   // The Lens is drawn with WebGL. Headless Chromium has no GPU, so without a
   // software rasteriser the product's signature view is a grey rectangle in
   // every screenshot and the one thing worth reviewing goes unreviewed.
-  const browser = await playwright[BROWSER].launch({
+  const launch = () => playwright[BROWSER].launch({
     args: BROWSER === 'chromium'
       ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
       : [],
   });
+  let browser = await launch();
+  handleStrayErrors({ browser: () => browser, engine: BROWSER });
   const findings = [];
+  const lostBrowsers = [];
+  /**
+   * One browser serves the whole matrix, so losing it used to end a run that
+   * was 44 minutes in. The rule is the phone check's: one more reading for a
+   * page that lost its browser, a failure the second time. Returns the losses
+   * so far, or null when the case is to fail. Only a browser that is really
+   * gone counts; a page that navigated itself away is judged as it was.
+   */
+  const afterLoss = async (phase, scope, error, losses) => {
+    if (!/has been closed/.test(String(error))) return null;
+    const again = afterLostBrowser({ phase, reloads: 0, error, losses: losses ?? undefined });
+    const temp = statfsSync(tmpdir());
+    const line = `browser lost during ${phase} of ${scope}; load ${loadavg()[0].toFixed(0)}, ${(freemem() / 2 ** 30).toFixed(1)} GiB memory, `
+      + `${((temp.bavail * temp.bsize) / 2 ** 30).toFixed(1)} GiB and ${temp.ffree} files of temp space free; ${again ? 'measured again in a new one' : 'not measured again'}`;
+    lostBrowsers.push(line);
+    console.log(line);
+    if (!again) return null;
+    await browser.close().catch(() => undefined);
+    await new Promise((done) => setTimeout(done, again.wait));
+    return again.losses;
+  };
   let shots = 0;
 
   for (const state of states) {
     for (const theme of themes) {
       for (const viewport of viewports) {
+        const openContext = async () => {
         const context = await browser.newContext({
           viewport: { width: viewport.width, height: viewport.height },
           deviceScaleFactor: 1,
@@ -739,14 +765,40 @@ async function run() {
             return getContext.call(this, type, attributes);
           };
         }, [theme, savedStorageSeed]);
+        return context;
+        };
+        /** A context in a browser that works, opening a new browser when the last one is gone. */
+        const freshContext = async (losses) => {
+          for (;;) {
+            try {
+              if (!browser.isConnected()) browser = await launch();
+              return { context: await openContext(), losses };
+            } catch (error) {
+              losses = await afterLoss('page-creation', `${state}/${theme}@${viewport.id}`, error, losses);
+              if (!losses) throw error;
+            }
+          }
+        };
+        let { context, losses } = await freshContext();
 
-        for (const route of routes) {
+        for (let index = 0; index < routes.length; index++) {
+          const route = routes[index];
           if (!stateApplies(state, route.id)) continue;
           if (context._fixtureRouter) {
             context._fixtureRouter.currentRouteId = route.id;
           }
           context._unmatchedFixtureErrors = [];
-          const page = await context.newPage();
+          const label = `${route.id}__${state}__${theme}__${viewport.id}`;
+          let page;
+          try {
+            page = await context.newPage();
+          } catch (error) {
+            losses = await afterLoss('page-creation', label, error, losses);
+            if (!losses) throw error;
+            ({ context, losses } = await freshContext(losses));
+            index--;
+            continue;
+          }
           const consoleErrors = [];
           const expectedFetchErrors = [];
           // A state that tells a request to fail gets exactly that, and the
@@ -772,7 +824,6 @@ async function run() {
           });
           page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
-          const label = `${route.id}__${state}__${theme}__${viewport.id}`;
           const startedAt = Date.now();
           try {
             await page.goto(BASE + route.path, { waitUntil: 'domcontentloaded', timeout: 45_000 });
@@ -931,6 +982,7 @@ async function run() {
               overflowBy, consoleErrors, expectedFetchErrors, brokenImages, violations, obscured, contrast, progress, settledAfterMs,
               unmatchedFixtures,
             });
+            losses = undefined;
           } catch (error) {
             // A server that has gone away is not a page that failed. Reporting
             // it as one buries the actual event under a hundred identical
@@ -945,6 +997,12 @@ async function run() {
                   `Nothing was measured after that point, so this run proves nothing.`,
               );
               process.exit(2);
+            }
+            losses = await afterLoss('measuring', label, error, losses);
+            if (losses) {
+              ({ context, losses } = await freshContext(losses));
+              index--;
+              continue;
             }
             // A screenshot that never comes back leaves no picture to look at.
             // Say whether the page or the machine had stopped. Still a failure.
@@ -1014,7 +1072,7 @@ async function run() {
     }
   }
 
-  const report = { browser: BROWSER, base: BASE, screenshots: shots, findings };
+  const report = { browser: BROWSER, base: BASE, screenshots: shots, lostBrowsers, findings };
   writeFileSync(join(OUT, `report-${BROWSER}.json`), JSON.stringify(report, null, 2));
   const summary = summarise(report);
   const { blocking: stuck, contrastNotMeasured, unmatched, failed } = summary;
