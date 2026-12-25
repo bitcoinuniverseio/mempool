@@ -3800,39 +3800,39 @@
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-lightning-address.component.ts",
-      "sha256": "d4b7b901268479f6ac0a1b5180dc24251358f26d8ebcadc8a18cd24263e64b16",
+      "sha256": "01c7f472431da4c8c745310ae2cfde62e0335bba8b93c013814b7d807bb2b58b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3510
+      "bytes": 4310
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-lnurl.component.ts",
-      "sha256": "1ae52269e659e2fc7cce5f70e3673e2c538ad1f305474b7964ac5b944fae61f9",
+      "sha256": "6e644b75649cb381c2c5d0cd8281c9bbf0401f640fa65f87627512243d80951d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4858
+      "bytes": 2896
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-nwc-compatibility.component.ts",
-      "sha256": "78174d328ea24148798fa444d914efe0bb1cf32738c32393b95236bfd71d776c",
+      "sha256": "65118e73073d754460ec56e87e70b94d5d47dace169c5afef8cb0ebfd922dfb2",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4289
+      "bytes": 1845
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-nwc-inspect.component.ts",
-      "sha256": "7e55ca5b52cad3a146f63145ca594da6121ce8b639ffd3e000ddbd2e8280d3d3",
+      "sha256": "9ca4c2ea0719f8d358d937459975fcde8f890f370b0764945b2e1c0a311acfc0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6141
+      "bytes": 3979
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-nwc.component.ts",
-      "sha256": "6622475e1243d54013d37bc8bd35103a0a468ba11edf3abe7310301efa8a6889",
+      "sha256": "f1d8a245672ee1afaefe1afb68d7f82a32e9e3a4f1369b364b3cc44050d4551f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4339
+      "bytes": 3509
     },
     {
       "path": "frontend/src/app/universe/payment-connectivity/payment-zaps.component.ts",
-      "sha256": "01f17c49773e4299844be9af76b38411074e5a16971f70122e22be4bc39cc2ff",
+      "sha256": "5988d3e375646ff9087e33fb780e8593e91b988c780d5c1188e3ae54147311c3",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7094
+      "bytes": 4255
     },
     {
       "path": "frontend/src/app/universe/payment-studio/payment-studio.component.ts",
@@ -14820,7 +14820,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-nwc.component.ts",
-          "sha256": "6622475e1243d54013d37bc8bd35103a0a468ba11edf3abe7310301efa8a6889",
+          "sha256": "f1d8a245672ee1afaefe1afb68d7f82a32e9e3a4f1369b364b3cc44050d4551f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14900,7 +14900,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-nwc-inspect.component.ts",
-          "sha256": "7e55ca5b52cad3a146f63145ca594da6121ce8b639ffd3e000ddbd2e8280d3d3",
+          "sha256": "9ca4c2ea0719f8d358d937459975fcde8f890f370b0764945b2e1c0a311acfc0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -14942,7 +14942,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-nwc-compatibility.component.ts",
-          "sha256": "78174d328ea24148798fa444d914efe0bb1cf32738c32393b95236bfd71d776c",
+          "sha256": "65118e73073d754460ec56e87e70b94d5d47dace169c5afef8cb0ebfd922dfb2",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15001,7 +15001,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-lnurl.component.ts",
-          "sha256": "1ae52269e659e2fc7cce5f70e3673e2c538ad1f305474b7964ac5b944fae61f9",
+          "sha256": "6e644b75649cb381c2c5d0cd8281c9bbf0401f640fa65f87627512243d80951d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15043,7 +15043,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-lightning-address.component.ts",
-          "sha256": "d4b7b901268479f6ac0a1b5180dc24251358f26d8ebcadc8a18cd24263e64b16",
+          "sha256": "01c7f472431da4c8c745310ae2cfde62e0335bba8b93c013814b7d807bb2b58b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15123,7 +15123,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-zaps.component.ts",
-          "sha256": "01f17c49773e4299844be9af76b38411074e5a16971f70122e22be4bc39cc2ff",
+          "sha256": "5988d3e375646ff9087e33fb780e8593e91b988c780d5c1188e3ae54147311c3",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -62211,7 +62211,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-nwc-inspect.component.ts",
-          "sha256": "7e55ca5b52cad3a146f63145ca594da6121ce8b639ffd3e000ddbd2e8280d3d3",
+          "sha256": "9ca4c2ea0719f8d358d937459975fcde8f890f370b0764945b2e1c0a311acfc0",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62292,7 +62292,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-nwc-inspect.component.ts",
-          "sha256": "7e55ca5b52cad3a146f63145ca594da6121ce8b639ffd3e000ddbd2e8280d3d3",
+          "sha256": "9ca4c2ea0719f8d358d937459975fcde8f890f370b0764945b2e1c0a311acfc0",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62373,7 +62373,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-zaps.component.ts",
-          "sha256": "01f17c49773e4299844be9af76b38411074e5a16971f70122e22be4bc39cc2ff",
+          "sha256": "5988d3e375646ff9087e33fb780e8593e91b988c780d5c1188e3ae54147311c3",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62450,7 +62450,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/payment-connectivity/payment-zaps.component.ts",
-          "sha256": "01f17c49773e4299844be9af76b38411074e5a16971f70122e22be4bc39cc2ff",
+          "sha256": "5988d3e375646ff9087e33fb780e8593e91b988c780d5c1188e3ae54147311c3",
           "sha256Encoding": "utf8-lf"
         }
       ],
