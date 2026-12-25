@@ -5,6 +5,9 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SilentPaymentsApiService } from './silent-payments.service';
+import { failureText } from '@app/universe/page-state/failure-text';
+
+const NOT_VALID = 'Not a valid silent payment address. Do not pay it. Copy it again.';
 
 @Component({
   selector: 'app-silent-payments-address',
@@ -159,13 +162,13 @@ export class SilentPaymentsAddressComponent implements OnDestroy {
         if (res.valid) {
           this.result = res;
         } else {
-          this.errorMessage = 'Not a valid silent payment address.';
+          this.errorMessage = NOT_VALID;
         }
         this.validating = false;
         this.cd.markForCheck();
       },
       error: err => {
-        this.errorMessage = 'Not available right now.';
+        this.errorMessage = failureText(err, NOT_VALID);
         this.validating = false;
         this.cd.markForCheck();
       },
