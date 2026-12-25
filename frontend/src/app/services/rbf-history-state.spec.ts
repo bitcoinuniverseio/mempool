@@ -34,4 +34,13 @@ describe('RBF restore eligibility and bounded consumer reads', () => {
     const states: RbfReadState<string>[] = []; const sub = scopedRbfRead$(requests, changes, availability, () => network, () => true, factory).subscribe(s => states.push(s)); requests.next('old'); network = ''; changes.next(''); expect(old.observed).toBe(false); old.next('stale'); expect(states.at(-1)?.status).toBe('loading');
     requests.next('new'); expect(states.at(-1)?.status).toBe('unavailable'); requests.next('new'); availability.next('unavailable'); expect(fresh.observed).toBe(false); fresh.next('stale'); requests.next('new'); expect(states.at(-1)).toEqual({ status: 'ready', value: 'retry' }); expect(factory).toHaveBeenCalledTimes(4); sub.unsubscribe();
   });
+  it('asks once more when the history comes back, and only for the transaction on screen', () => {
+    const requests = new Subject<string>(), changes = new Subject<string>(), availability = new BehaviorSubject('loading'); let open = false;
+    const factory = vi.fn((txid: string) => open ? of(txid) : throwError(() => ({ status: 503 }))); const states: RbfReadState<string>[] = [];
+    const sub = scopedRbfRead$(requests, changes, availability, () => '', () => true, factory).subscribe(s => states.push(s));
+    availability.next('unavailable'); requests.next('one'); expect(states.at(-1)?.status).toBe('unavailable');
+    open = true; availability.next('available'); expect(states.at(-1)).toEqual({ status: 'ready', value: 'one' });
+    for (let i = 0; i < 5; i++) { availability.next('available'); } expect(factory).toHaveBeenCalledTimes(2);
+    availability.next('unavailable'); changes.next(''); availability.next('available'); expect(factory).toHaveBeenCalledTimes(2); expect(states.at(-1)?.status).toBe('loading'); sub.unsubscribe();
+  });
 });

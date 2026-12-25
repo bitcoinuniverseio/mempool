@@ -5,7 +5,7 @@ import { ReplacementInfo, RbfHistoryAvailability } from '@interfaces/websocket.i
 
 export type RbfReadState<T> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'unavailable' };
 // Buffered same-origin gateway has a fixed 30s upstream deadline; allow 5s delivery margin.
-// Only first response is bounded. No automatic retry, poll or idle expiry of retained history.
+// Only first response is bounded. No automatic retry, poll or idle expiry of retained history, except one read when it returns.
 export const RBF_READ_TIMEOUT_MS = 35_000;
 export function rbfRead$<T>(factory: () => Observable<T>, validate: (value: unknown) => boolean = () => true): Observable<RbfReadState<T>> {
   return defer(factory).pipe(timeout({ first: RBF_READ_TIMEOUT_MS }), take(1), throwIfEmpty(() => new Error('missing replacement response')),
@@ -52,12 +52,25 @@ export class RbfHistoryState {
   private clearTimer(): void { if (this.timer !== null) {clearTimeout(this.timer);} this.timer = null; }
 }
 
+/** Asks once per request, and once more when the history comes back after being away. */
 export function scopedRbfRead$<T>(requests$: Observable<string>, networkChanges$: Observable<string>, availability$: Observable<string>, currentNetwork: () => string, allowed: () => boolean, factory: (txid: string) => Observable<T>, validate: (value: unknown) => boolean = () => true): Observable<RbfReadState<T>> {
-  return merge(
-    requests$.pipe(map(txid => ({ status: 'request' as const, txid, network: currentNetwork() }))),
-    networkChanges$.pipe(map(() => ({ status: 'loading' as const }))),
-    availability$.pipe(filter(status => status === 'unavailable'), map(() => ({ status: 'unavailable' as const }))),
-  ).pipe(switchMap(event => event.status === 'request'
+  type Ask = { status: 'request'; txid: string; network: string };
+  return defer(() => {
+    let last: Ask | null = null;
+    let away = false;
+    return merge<(Ask | { status: 'loading' | 'unavailable' })[]>(
+      requests$.pipe(map(txid => last = { status: 'request', txid, network: currentNetwork() })),
+      networkChanges$.pipe(map(() => { last = null; return { status: 'loading' as const }; })),
+      availability$.pipe(
+        map(status => {
+          if (status === 'unavailable') { away = true; return { status: 'unavailable' as const }; }
+          if (status !== 'available' || !away) { return null; }
+          away = false; return last;
+        }),
+        filter(event => event !== null),
+      ),
+    );
+  }).pipe(switchMap(event => event.status === 'request'
     ? rbfRead$(() => factory(event.txid), validate).pipe(map(state => state.status === 'ready' && (event.network !== currentNetwork() || !allowed()) ? { status: 'unavailable' } as RbfReadState<T> : state))
     : of<RbfReadState<T>>({ status: event.status })));
 }
