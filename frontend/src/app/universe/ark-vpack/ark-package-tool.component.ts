@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { StateService } from '@app/services/state.service';
 import { Subscription } from 'rxjs';
+import { failureText } from '@app/universe/page-state/failure-text';
 
 @Component({
   selector: 'app-ark-package-tool', standalone: true, imports: [FactListComponent, CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,7 +57,7 @@ export class ArkPackageToolComponent implements OnDestroy, OnChanges {
         if (result?.anchor?.source?.network !== network || typeof result.vtxo_id !== 'string' || result.protocol_verified !== null || result.exit_viable !== null) this.error = 'The source returned invalid package evidence.';
         else this.result = result;
         this.loading = false; this.cd.markForCheck();
-      }, error: response => { if (!current()) return; this.error = 'Not available right now.'; this.loading = false; this.cd.markForCheck(); },
+      }, error: response => { if (!current()) return; this.error = failureText(response, 'This backup was refused. Export it again from your wallet.'); this.loading = false; this.cd.markForCheck(); },
     });
   }
   ngOnDestroy(): void { this.destroyed = true; this.invalidate(); this.networkSubscription.unsubscribe(); }

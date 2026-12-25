@@ -309,7 +309,8 @@ export class UniverseHubService {
         trades: num(row.trades),
         change: num(row.changePercent ?? row.priceChange),
         progress: null,
-        link: '/rune/' + encodeURIComponent(String(row.runeId)),
+        // Plain: the router encodes it. Encoded here as well, every rune opened as "not a rune".
+        link: '/rune/' + String(row.runeId),
         external: false,
       }));
     });

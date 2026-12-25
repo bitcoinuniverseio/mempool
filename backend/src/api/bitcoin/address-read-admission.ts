@@ -48,6 +48,18 @@ export class AddressReadAdmission {
     const owner = new AddressReadOwner();
     try { return await this.context.run(owner, read); } finally { owner.seal(() => this.active--); }
   }
+  /**
+   * A read shared by several callers. Its raw work belongs to none of their places,
+   * so one caller leaving does not stop it. It takes no place itself: the callers
+   * hold theirs, and the last one keeps it until `settled`.
+   */
+  detached<T>(read: () => Promise<T>): { result: Promise<T>; settled: Promise<void> } {
+    const owner = new AddressReadOwner();
+    let done!: () => void;
+    const settled = new Promise<void>(resolve => { done = resolve; });
+    const result = this.context.run(owner, () => Promise.resolve().then(read)).finally(() => owner.seal(done));
+    return { result, settled };
+  }
   /** A direct capability read owns admission; an existing route lease is reused. */
   inheritOrRun<T>(read: () => Promise<T>): Promise<T> {
     const owner = this.context.getStore();

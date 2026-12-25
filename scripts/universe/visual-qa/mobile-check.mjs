@@ -825,9 +825,9 @@ async function gotoWithOneRetry(page, url) {
   } catch (error) {
     if (error?.name !== 'TimeoutError') throw error;
     console.log(`second attempt: ${url}`);
-    const context = page.context();
-    await page.close().catch(() => undefined);
-    page = await context.newPage();
+    const stalled = page;
+    page = await stalled.context().newPage();
+    await stalled.close().catch(() => undefined);
     await page.goto(url, options);
   }
   return page;
@@ -899,9 +899,13 @@ async function run() {
       let browser;
       let context;
       let page;
+      // Firefox measured the page before in this tab. It is closed only once the
+      // next tab is open: closed first, the new tab often never sent a request.
+      let finished;
       console.log(`[${ENGINE_NAME}] Starting viewport ${viewport.id}`);
       const openBrowser = async () => {
         page = undefined;
+        finished = undefined;
         browser = await BROWSER.launch(mobileBrowserLaunchOptions(BROWSER, ENGINE_NAME, args.executable));
         liveBrowser = browser;
         context = await browser.newContext({
@@ -979,6 +983,8 @@ async function run() {
               await page.goto('about:blank', { waitUntil: 'domcontentloaded', timeout: 45_000 });
             } else {
               page = await context.newPage();
+              await finished?.close();
+              finished = undefined;
             }
             measurement.phase = 'navigation';
             // One retry, at the same budget, before a navigation is called a failure.
@@ -1164,7 +1170,7 @@ async function run() {
             page?.off('request', watchReloads);
             writeReport();
             if (!REUSE_PAGE && page) {
-              await page.close();
+              finished = page;
               page = undefined;
             }
           }
@@ -1225,13 +1231,17 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   });
   // Closing the browser fails the case being measured, which then gets its one
   // new browser like any other lost one. A second loss fails it.
+  // The driver can also trip while its browser is already on the way out. The
+  // case waiting on that browser fails by itself then, so there is nothing left
+  // to close, and ending the process here would drop every page after it.
   process.on('uncaughtException', (error) => {
-    if (!isWebKitDriverCrash(error) || !liveBrowser?.isConnected()) {
+    if (!isWebKitDriverCrash(error) || !liveBrowser) {
       console.error(error);
       process.exit(1);
     }
-    console.log(`[${ENGINE_NAME}] The browser driver crashed; closing this browser`);
-    liveBrowser.close().catch(() => undefined);
+    const open = liveBrowser.isConnected();
+    console.log(`[${ENGINE_NAME}] The browser driver crashed; ${open ? 'closing this browser' : 'this browser was already gone'}`);
+    if (open) liveBrowser.close().catch(() => undefined);
   });
   run().catch((e) => { console.error(e); process.exit(1); });
 }

@@ -107,7 +107,7 @@ it('cancels queued and active work, cleans caller listeners and permits a fresh 
 it('bounds the entire operation including a silent native response', async () => {
   mode = 'timeout'; await expect(reader(50).summary(address, balance)).rejects.toMatchObject({ code: 'ETIMEDOUT' });
 });
-it('cancels work queued behind the single HTTP socket without starting a second native request', async () => {
+it('cancels work queued behind the source check without starting a second native request', async () => {
   const r = reader(1000), first = new AbortController(), queued = new AbortController(); mode = 'timeout';
   const pending = r.summary(address, balance, first.signal);
   const pendingResult = pending.catch(error => error);
@@ -118,11 +118,137 @@ it('cancels work queued behind the single HTTP socket without starting a second 
   first.abort(); expect((await pendingResult).code).toBe('ETIMEDOUT');
   mode = ''; expect(await r.history(address, '')).toHaveLength(10);
 });
-it('shares one connected HTTP socket across parallel address operations', async () => {
+it('uses one connection for each kind of read, however many run', async () => {
   let connected = 0, maximum = 0;
   server.on('connection', socket => { connected++; maximum = Math.max(maximum, connected); socket.once('close', () => connected--); });
-  const r = reader(); await Promise.all([r.summary(address, balance), r.history(address, '')]);
-  expect(maximum).toBe(1);
+  const r = reader(); await Promise.all([r.summary(address, balance), r.summary(address, balance), r.history(address, '')]);
+  expect(maximum).toBeLessThanOrEqual(3);
+});
+describe('history pages', () => {
+  const asked = (): number => paths.filter(p => p.includes('/txs')).length;
+  const slow = (ms: number): { finished: () => number; peak: () => number } => {
+    let finished = 0, open = 0, peak = 0; const [answer] = server.listeners('request') as http.RequestListener[];
+    server.removeAllListeners('request');
+    // Like the index: the page is finished even when its client has gone.
+    server.on('request', (req: http.IncomingMessage, res: http.ServerResponse) => {
+      if (!req.url!.includes('/txs')) { answer(req, res); return; }
+      peak = Math.max(peak, ++open);
+      setTimeout(() => { finished++; open--; answer(req, res); }, ms);
+    });
+    return { finished: () => finished, peak: () => peak };
+  };
+  it('asks the index two or three times for five readers of one page, not ten times', async () => {
+    slow(30); const r = reader();
+    const pages = await Promise.all(Array.from({ length: 5 }, () => r.history(address, '')));
+    expect(pages.every(page => page.length === 10)).toBe(true);
+    // A reader who arrives during the repeat starts with that one and needs one more.
+    expect(asked()).toBeGreaterThanOrEqual(2); expect(asked()).toBeLessThanOrEqual(3);
+  });
+  it('keeps the read of a reader who gave up for the next one', async () => {
+    slow(200); const r = reader(), gone = new AbortController();
+    const first = r.history(address, '', gone.signal).catch(error => error);
+    await new Promise(resolve => setTimeout(resolve, 100)); gone.abort();
+    expect((await first).code).toBe('ETIMEDOUT');
+    expect(await r.history(address, '')).toHaveLength(10);
+    // The abandoned read, and the repeat asked for after its answer.
+    expect(asked()).toBe(2);
+  });
+  it('never has two reads of one page open, so a repeat always follows its first answer', async () => {
+    const { finished, peak } = slow(30), r = reader();
+    await r.history(address, ''); expect(finished()).toBe(2);
+    await Promise.all([r.history(address, ''), r.history(address, '')]);
+    expect(finished()).toBeGreaterThanOrEqual(4); expect(peak()).toBe(1);
+  });
+  it('halves the reads of a list that two callers ask for at the same time, as measured live', async () => {
+    // 2026-12-24, 09:35 to 09:45: 513 of 586 visits were two whole operations of two reads each, milliseconds apart.
+    slow(60); const r = reader(), list = Array.from({ length: 40 }, (_, n) => 'tb1pwatched' + n);
+    const caller = (): Promise<unknown[]> => Promise.all(list.map(value => r.history(value, '')));
+    const first = caller(); await new Promise(resolve => setTimeout(resolve, 13));
+    const pages = (await Promise.all([first, caller()])).flat() as unknown[][];
+    expect(pages.every(page => page.length === 10)).toBe(true);
+    const reads = list.map(value => paths.filter(p => p.includes(value + '/txs')).length);
+    expect(Math.min(...reads)).toBe(2); expect(Math.max(...reads)).toBeLessThanOrEqual(3);
+    expect(reads.reduce((sum, n) => sum + n, 0)).toBeLessThanOrEqual(list.length * 2 + 8);
+    // Nothing is kept: the next visit reads both again.
+    await r.history(list[0], ''); expect(paths.filter(p => p.includes(list[0] + '/txs')).length).toBe(reads[0] + 2);
+  });
+  it('asks once for the first answer and once for the repeat, however many readers have the same first answer', async () => {
+    const { peak } = slow(30), r = reader();
+    const pages = await Promise.all(Array.from({ length: 6 }, () => r.history(address, '')));
+    expect(pages.every(page => page.length === 10)).toBe(true); expect(asked()).toBe(2); expect(peak()).toBe(1);
+  });
+  it('fails every reader of a shared page whose second read differs', async () => {
+    slow(30); mode = 'changedHistory'; const r = reader();
+    const results = await Promise.allSettled([r.history(address, ''), r.history(address, ''), r.history(address, '')]);
+    for (const result of results) { expect(result).toMatchObject({ status: 'rejected', reason: { code: 'EADDRESSSOURCE' } }); }
+    expect(await r.history(address, '')).toHaveLength(10);
+  });
+  it('does not share pages of different cursors or addresses', async () => {
+    slow(10); const r = reader();
+    await Promise.all([r.history(address, ''), r.history(address, hash(10)), r.history('tb1pother', '')]);
+    expect(asked()).toBe(6);
+  });
+});
+describe('checks of the chain around a read', () => {
+  const heights = (): number => paths.filter(p => p.startsWith('/block-height/')).length;
+  const other = (n: number): string => 'tb1preader' + n;
+  /** Holds answers to `path` until released. */
+  const hold = (path: (url: string) => boolean): { release: () => void; held: () => number } => {
+    const [answer] = server.listeners('request') as http.RequestListener[]; let waiting: (() => void)[] = [], open = false, held = 0;
+    server.removeAllListeners('request');
+    server.on('request', (req: http.IncomingMessage, res: http.ServerResponse) => {
+      if (open || !path(req.url!)) { answer(req, res); return; }
+      held++; waiting.push(() => answer(req, res));
+    });
+    return { held: () => held, release: () => { open = true; waiting.forEach(go => go()); waiting = []; } };
+  };
+  const until = async (ready: () => boolean): Promise<void> => { while (!ready()) { await new Promise(resolve => setTimeout(resolve, 2)); } };
+
+  it('are shared by readers of different addresses', async () => {
+    const r = reader(), all = Array.from({ length: 20 }, (_, n) => other(n));
+    const pages = await Promise.all(all.map(value => r.history(value, '')));
+    expect(pages.every(page => page.length === 10)).toBe(true);
+    // Alone each reader needs four. Every page is still read twice.
+    expect(paths.filter(p => p.includes('/txs'))).toHaveLength(40); expect(heights()).toBeLessThanOrEqual(44);
+  });
+  it('notice a block that was replaced during the read, for every reader', async () => {
+    const pages = hold(url => url.includes('/txs')), r = reader();
+    const results = Promise.allSettled([r.history(other(1), ''), r.history(other(2), '')]);
+    await until(() => pages.held() === 2);
+    // Same height, another block: core and index agree on the new one.
+    core.rpc.call.mockImplementation(async (method, params) => method === 'getblockchaininfo'
+      ? { chain: 'signet', blocks: 20, bestblockhash: hash(77), signet_challenge: '51' } : hash(params[0] === 20 ? 77 : params[0]));
+    const [answer] = server.listeners('request') as http.RequestListener[]; server.removeAllListeners('request');
+    server.on('request', (req: http.IncomingMessage, res: http.ServerResponse) => { if (req.url === '/block-height/20') { res.end(hash(77)); } else { answer(req, res); } });
+    pages.release();
+    for (const result of await results) { expect(result).toMatchObject({ status: 'rejected', reason: { code: 'EADDRESSSOURCE' } }); }
+  });
+  it('go on for the others when one reader leaves', async () => {
+    const check = hold(url => url === '/blocks/tip/height'), r = reader(), gone = new AbortController();
+    const first = r.history(other(1), '', gone.signal).catch(error => error), second = r.history(other(2), '');
+    await until(() => check.held() === 1); gone.abort();
+    expect((await first).code).toBe('ETIMEDOUT'); check.release();
+    expect(await second).toHaveLength(10);
+  });
+  it('end when the last reader leaves, and do not fail the next one', async () => {
+    const check = hold(url => url === '/blocks/tip/height'), r = reader(1000), gone = new AbortController();
+    const first = r.history(other(1), '', gone.signal).catch(error => error);
+    await until(() => check.held() === 1); gone.abort();
+    // In the same turn, before the ended check has settled.
+    const next = r.history(other(2), ''); expect((await first).code).toBe('ETIMEDOUT');
+    check.release(); expect(await next).toHaveLength(10);
+  });
+  it('and slow histories nobody waits for leave room for another address', async () => {
+    const slow = hold(url => /slow\d\/txs/.test(url)), r = reader(1000), gone = new AbortController();
+    const left = Promise.allSettled([1, 2, 3].map(n => r.history('tb1pslow' + n, '', gone.signal)));
+    await until(() => slow.held() === 3); gone.abort(); await left;
+    expect(await r.history(other(1), '')).toHaveLength(10); slow.release();
+  });
+  it('do not pass one failure on to later readers', async () => {
+    const r = reader(); mode = 'wrongHash';
+    await expect(r.history(other(1), '')).rejects.toThrow('differs from the owned active chain');
+    mode = ''; expect(await r.history(other(1), '')).toHaveLength(10);
+  });
 });
 it.each(['https://127.0.0.1:3022', 'http://example.com', 'http://user:pass@127.0.0.1:3022', 'http://127.0.0.1:3022/path', 'http://127.0.0.1:3022?fallback=1', ''])('rejects unqualified origin %s', url => {
   expect(() => new AddressHttpReader(url, jest.fn())).toThrow();
@@ -209,4 +335,51 @@ it.each(['throws', 'rejects'])('reporter %s does not replace source failure', as
   });
   await expect(r.summary(address, balance)).rejects.toBe(failure);
   await Promise.resolve();
+});
+describe('slow summaries', () => {
+  const pause = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
+  const wide = (name: string, reads: AddressHttpReader): Promise<unknown> => reads.summary(name, balance).then(value => value.chain_stats.tx_count, error => error.code);
+  let slow: Map<string, number>, asked: Map<string, number>, busy: number, most: number;
+  beforeEach(() => {
+    slow = new Map(); asked = new Map(); busy = 0; most = 0;
+    server.removeAllListeners('request');
+    server.on('request', (req, res) => {
+      const path = req.url!, name = path.split('/').pop()!;
+      if (path === '/blocks/tip/height') { res.end('20'); return; }
+      if (path.startsWith('/block-height/')) { res.end(hash(Number(name))); return; }
+      asked.set(name, (asked.get(name) ?? 0) + 1); busy++; most = Math.max(most, busy);
+      // Like the real index: works on after a disconnect, and is quick once it has finished.
+      setTimeout(() => { busy--; slow.delete(name); res.end(JSON.stringify({ ...summary(), address: name })); }, slow.get(name) ?? 0);
+    });
+  });
+
+  it('answers other addresses while one is slow', async () => {
+    slow.set('large', 4000); const r = reader(3000);
+    const large = wide('large', r); await pause(50);
+    expect(await Promise.all(Array.from({ length: 10 }, (_, n) => wide('small' + n, r)))).toEqual(Array(10).fill(13500));
+    expect(await large).toBe('ETIMEDOUT');
+  });
+  it('lets a retry join the read that is still running, so a large address finishes', async () => {
+    slow.set('large', 1500);
+    const hurried = reader(500), patient = reader(10000);
+    expect(await Promise.all([wide('large', hurried), wide('large', hurried)])).toEqual(['ETIMEDOUT', 'ETIMEDOUT']);
+    expect(await wide('large', patient)).toBe(13500);
+    // One shared slow read, then the fresh repeat that every answer needs.
+    expect(asked.get('large')).toBe(2);
+  });
+  it('never repeats a reading with an answer asked for before it', async () => {
+    const r = reader(), readBalance = jest.fn(balance);
+    await Promise.all(Array.from({ length: 5 }, () => r.summary(address, readBalance)));
+    expect(asked.get(address)).toBeGreaterThanOrEqual(2);
+    expect(asked.get(address)).toBeLessThan(10);
+    expect(readBalance).toHaveBeenCalledTimes(10);
+  });
+  it('bounds the work on the index and drops reads nobody waits for', async () => {
+    for (let n = 0; n < 20; n++) { slow.set('large' + n, 700); }
+    const r = reader(300);
+    expect(await Promise.all(Array.from({ length: 20 }, (_, n) => wide('large' + n, r)))).toEqual(Array(20).fill('ETIMEDOUT'));
+    await pause(900);
+    expect(most).toBe(4); expect(asked.size).toBe(4); expect(busy).toBe(0);
+    expect(await wide('small', r)).toBe(13500);
+  });
 });

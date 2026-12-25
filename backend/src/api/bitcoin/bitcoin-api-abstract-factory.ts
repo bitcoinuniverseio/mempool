@@ -1,6 +1,15 @@
 import { IBitcoinApi, SubmitPackageResult, TestMempoolAcceptResult } from './bitcoin-api.interface';
 import { IEsploraApi } from './esplora-api.interface';
 
+export interface BatchedMempoolRead {
+  transactions: IEsploraApi.Transaction[];
+  /** The node answered that these are not in its mempool. */
+  departed: string[];
+  /** Batches that brought back no usable answer at all, and the longest any batch took. */
+  failedBatches: number;
+  slowestMs: number;
+}
+
 export interface AbstractBitcoinApi {
   /** Close a read-only transport only after producer and HTTP completion. */
   closeTransport?(): void;
@@ -15,25 +24,25 @@ export interface AbstractBitcoinApi {
   $getBlockHashTip(): Promise<string>;
   $getTxIdsForBlock(hash: string, fallbackToCore?: boolean): Promise<string[]>;
   $getTxsForBlock(hash: string, fallbackToCore?: boolean): Promise<IEsploraApi.Transaction[]>;
-  /** Core-backed APIs only: a block's transactions from one verbose read, without prevouts. */
-  $getTxsForBlockWithoutPrevouts?(hash: string): Promise<IEsploraApi.Transaction[]>;
+  /** Core-backed APIs only: a block's transactions from one verbose read, or from one already received, without prevouts. */
+  $getTxsForBlockWithoutPrevouts?(hash: string, received?: IBitcoinApi.VerboseBlock): Promise<IEsploraApi.Transaction[]>;
   $getBlockHash(height: number): Promise<string>;
   $getBlockHeader(hash: string): Promise<string>;
   $getBlock(hash: string): Promise<IEsploraApi.Block>;
   $getRawBlock(hash: string): Promise<Buffer>;
   $getAddress(address: string, signal?: AbortSignal): Promise<IEsploraApi.Address>;
   $getAddressTransactions(address: string, lastSeenTxId: string, signal?: AbortSignal): Promise<IEsploraApi.Transaction[]>;
-  $getAddressUtxos(address: string): Promise<IEsploraApi.UTXO[]>;
+  $getAddressUtxos(address: string, signal?: AbortSignal): Promise<IEsploraApi.UTXO[]>;
   $getAddressPrefix(prefix: string): string[];
   $getScriptHash(scripthash: string): Promise<IEsploraApi.ScriptHash>;
   $getScriptHashTransactions(address: string, lastSeenTxId: string): Promise<IEsploraApi.Transaction[]>;
-  $getScriptHashUtxos(scripthash: string): Promise<IEsploraApi.UTXO[]>;
+  $getScriptHashUtxos(scripthash: string, signal?: AbortSignal): Promise<IEsploraApi.UTXO[]>;
   $sendRawTransaction(rawTransaction: string): Promise<string>;
   $testMempoolAccept(rawTransactions: string[], maxfeerate?: number): Promise<TestMempoolAcceptResult[]>;
   $submitPackage(rawTransactions: string[], maxfeerate?: number, maxburnamount?: number): Promise<SubmitPackageResult>;
   $getOutspend(txId: string, vout: number): Promise<IEsploraApi.Outspend>;
   $getOutspends(txId: string): Promise<IEsploraApi.Outspend[]>;
-  $getMempoolTransactionsBatched?(txids: string[]): Promise<IEsploraApi.Transaction[]>;
+  $getMempoolTransactionsBatched?(txids: string[]): Promise<BatchedMempoolRead>;
   $getBatchedOutspends(txId: string[]): Promise<IEsploraApi.Outspend[][]>;
   $getBatchedOutspendsInternal(txId: string[]): Promise<IEsploraApi.Outspend[][]>;
   $getOutSpendsByOutpoint(outpoints: { txid: string, vout: number }[]): Promise<IEsploraApi.Outspend[]>;

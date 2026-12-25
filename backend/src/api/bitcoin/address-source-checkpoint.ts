@@ -8,6 +8,7 @@ export interface AddressSourceCheckpoint {
   signetChallenge: string | null;
   verifiedAt: string;
 }
+const deadlineExceeded = (): Error => Object.assign(new Error('Address source verification exceeded its deadline'), { code: 'ETIMEDOUT' });
 const isHash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
 /**
  * IMPLEMENTATION-HANDOFF [API-01] [API-01-CANCEL]
@@ -55,7 +56,7 @@ export async function verifyAddressSource(
   else signal?.addEventListener('abort', cancel, {once: true});
   let timer: ReturnType<typeof setTimeout>;
   const ensureActive = (): void => {
-    if (controller.signal.aborted) throw new Error('Address source verification exceeded its deadline');
+    if (controller.signal.aborted) throw deadlineExceeded();
   };
   const readCore = (method: string, params: unknown[]) => {
     ensureActive();
@@ -89,7 +90,7 @@ export async function verifyAddressSource(
   };
   try {
     return await Promise.race([verify(), new Promise<AddressSourceCheckpoint>((_, reject) => {
-      timer = setTimeout(() => { controller.abort(); reject(new Error('Address source verification exceeded its deadline')); }, budgetMs);
+      timer = setTimeout(() => { controller.abort(); reject(deadlineExceeded()); }, budgetMs);
     })]);
   } finally {
     clearTimeout(timer!);

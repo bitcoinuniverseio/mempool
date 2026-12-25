@@ -1,4 +1,5 @@
 import { defaultMock, isolatedBackend, quietLogger } from '../../test-support/isolated-backend-helper';
+import { BlockHashReads } from '../api/bitcoin/block-hash-reads';
 import { bitcoinObservationMatches } from '../api/bitcoin/bitcoin-source-observation';
 import { rbfRestoreState } from '../api/rbf-snapshot';
 
@@ -37,7 +38,7 @@ function fixture(rbfState?: typeof rbfRestoreState) {
   const messages: any[] = [];
   websocket.addWebsocketServer({ clients: new Set([{ readyState: 1, 'want-stats': true, send: (value: string) => messages.push(JSON.parse(value)) }]) });
   const routes = isolatedBackend('api/bitcoin/bitcoin.routes.ts', {
-    '../../config': defaultMock(config), '../mempool': defaultMock(mempool), '../fee-api': defaultMock(fees),
+    '../../config': defaultMock(config), '../mempool': defaultMock(mempool), '../fee-api': defaultMock(fees), './block-hash-reads': { BlockHashReads },
     '../rbf-snapshot': { ...rbfSnapshot, rbfRestoreState: rbfState ?? rbfSnapshot.rbfRestoreState },
   }).default;
   return { state, config, fees, websocket, messages, routes, rbfSnapshot };
@@ -198,4 +199,111 @@ test.each(['getRecommendedFees', 'getPreciseRecommendedFees'])('REST %s retains 
   routes[method]({}, res);
   expect(res.statusCode).toBe(503);
   expect(res.json).not.toHaveBeenCalled();
+});
+
+const NOW = 1_790_000_000_000;
+const at = (ms: number) => jest.spyOn(Date, 'now').mockReturnValue(ms);
+const iso = (ms: number) => new Date(ms).toISOString();
+
+test('fees are dated when the node was asked, and completion only records how long the poll took', () => {
+  const { fees, websocket, messages } = fixture();
+  websocket.handleMempoolObservation(true, { snapshotAt: NOW - 90_000, completedAt: NOW });
+  expect(fees.getFeeEstimate()).toMatchObject({ status: 'ready', observedAt: iso(NOW - 90_000), completedAt: iso(NOW), pollDurationMs: 90_000, lastKnown: null });
+  expect(messages.at(-1).liveObservation).toMatchObject({ status: 'ready', observedAt: iso(NOW - 90_000) });
+  at(NOW + 30_000);
+  expect(fees.getFeeEstimate()).toMatchObject({ status: 'stale', values: null, observedAt: iso(NOW - 90_000) });
+  expect(JSON.parse(websocket.getSerializedInitData()).liveObservation.status).toBe('stale');
+});
+
+test('a poll slower than the limit never reads as live, and its values are kept with their true date', () => {
+  const { fees, websocket, messages, state } = fixture();
+  websocket.handleMempoolObservation(true, { snapshotAt: NOW - 400_024, completedAt: NOW });
+  expect(messages.at(-1)).toMatchObject({ fees: null, feeEstimate: { status: 'stale', values: null,
+    lastKnown: { observedAt: iso(NOW - 400_024), completedAt: iso(NOW), tip: { height: 123, hash: HASH } } } });
+  expect(Object.keys(messages.at(-1).feeEstimate.lastKnown.values)).toHaveLength(5);
+  expect(fees.getObservedRecommendedFee(false)).toBeNull();
+  expect(fees.observeBlock(state.tip)).toMatchObject({ status: 'stale', values: null });
+});
+
+test('a partial poll keeps a complete estimate that is still current, without renewing it', () => {
+  const { fees, websocket, messages } = fixture();
+  websocket.handleMempoolObservation(true, { snapshotAt: NOW, completedAt: NOW });
+  at(NOW + 60_000);
+  websocket.handleMempoolObservation(false, { snapshotAt: NOW + 55_000, completedAt: NOW + 60_000 });
+  expect(messages.at(-1).feeEstimate).toMatchObject({ status: 'ready', observedAt: iso(NOW) });
+  at(NOW + 120_000);
+  websocket.handleMempoolObservation(false, { snapshotAt: NOW + 115_000, completedAt: NOW + 120_000 });
+  expect(fees.getFeeEstimate()).toMatchObject({ values: null, lastKnown: { observedAt: iso(NOW) } });
+  expect(fees.getFeeEstimate().status).not.toBe('ready');
+});
+
+test('the last known estimate survives a lost sync, and ends with its age limit or a network change', () => {
+  const { config, fees, state, websocket } = fixture();
+  expect(fees.getFeeEstimate().lastKnown).toBeNull();
+  websocket.handleMempoolObservation(true);
+  state.synced = false;
+  expect(fees.getFeeEstimate()).toMatchObject({ status: 'syncing', values: null, lastKnown: { observedAt: iso(NOW) } });
+  config.MEMPOOL.NETWORK = 'testnet';
+  expect(fees.getFeeEstimate().lastKnown).toBeNull();
+  config.MEMPOOL.NETWORK = 'mainnet';
+  at(NOW + 3_599_999);
+  expect(fees.getFeeEstimate().lastKnown).toMatchObject({ observedAt: iso(NOW) });
+  at(NOW + 3_600_000);
+  expect(fees.getFeeEstimate().lastKnown).toBeNull();
+});
+
+test('a failed calculation neither becomes nor erases the last known estimate', () => {
+  const { fees, state, websocket } = fixture();
+  websocket.handleMempoolObservation(true);
+  const { values } = fees.getFeeEstimate();
+  state.minimum = NaN;
+  expect(fees.observe()).toMatchObject({ status: 'unavailable', values: null, lastKnown: { observedAt: iso(NOW), values } });
+});
+
+test('REST estimate states current and last known fees apart, while the plain routes stay closed', () => {
+  const { routes, websocket } = fixture();
+  const get = (method: string) => {
+    const res = { statusCode: 200, status: jest.fn().mockReturnThis(), send: jest.fn(), json: jest.fn(), setHeader: jest.fn() };
+    routes[method]({}, res);
+    return res;
+  };
+  expect(get('getFeeEstimate').json).toHaveBeenCalledWith(expect.objectContaining({ status: 'unavailable', values: null, lastKnown: null }));
+  websocket.handleMempoolObservation(true);
+  expect(get('getFeeEstimate').json).toHaveBeenCalledWith(expect.objectContaining({ status: 'ready', lastKnown: null, servedAt: iso(NOW) }));
+  at(NOW + 120_000);
+  const stale = get('getFeeEstimate');
+  expect(stale.json).toHaveBeenCalledWith(expect.objectContaining({ status: 'stale', values: null, servedAt: iso(NOW + 120_000),
+    lastKnown: expect.objectContaining({ observedAt: iso(NOW) }) }));
+  expect(stale.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
+  expect(get('getRecommendedFees').status).toHaveBeenCalledWith(503);
+});
+
+test('a block brings fees back at once, also when the node tip was seen before the block was processed', () => {
+  const { fees, state, websocket } = fixture();
+  websocket.handleMempoolObservation(true);
+  at(NOW + 20_000);
+  state.nodeHeight = 124;
+  state.nodeHash = 'b'.repeat(64);
+  // A reader in this gap gets no current fees: they belong to the previous block.
+  expect(fees.getFeeEstimate()).toMatchObject({ status: 'syncing', values: null, reason: 'node-checkpoint-unverified', lastKnown: { observedAt: iso(NOW) } });
+  expect(fees.getObservedRecommendedFee(false)).toBeNull();
+  // The block does, without waiting for the next poll and without a newer date.
+  expect(fees.observeBlock({ height: 124, id: 'b'.repeat(64) })).toMatchObject({ status: 'ready', observedAt: iso(NOW), tip: { height: 124 } });
+  at(NOW + 120_000);
+  expect(fees.getFeeEstimate()).toMatchObject({ status: 'stale', values: null });
+});
+
+test('a block after a tip mismatch cannot renew an expired poll or one from before a lost sync', () => {
+  const { fees, state, websocket } = fixture();
+  websocket.handleMempoolObservation(true);
+  state.nodeHeight = 124;
+  expect(fees.getFeeEstimate().status).toBe('syncing');
+  at(NOW + 120_000);
+  state.nodeObserved = NOW + 120_000;
+  expect(fees.observeBlock({ height: 124, id: HASH }).status).toBe('stale');
+  websocket.handleMempoolObservation(true);
+  state.synced = false;
+  expect(fees.getFeeEstimate().status).toBe('syncing');
+  state.synced = true;
+  expect(fees.observeBlock({ height: 124, id: HASH }).status).toBe('stale');
 });

@@ -42,7 +42,7 @@
 
     </div>
 
-    <p class="red-color d-inline">{{ errorBroadcast }}</p>
+    <app-send-outcome [outcome]="broadcastOutcome"></app-send-outcome>
 
     <div class="clearfix"></div>
 
@@ -50,7 +50,7 @@
       <div class="alert alert-mempool" style="align-items: center;">
         <span>
           <fa-icon [icon]="['fas', 'info-circle']" [fixedWidth]="true"></fa-icon>
-          <ng-container *ngIf="!successBroadcast" i18n="transaction.local-tx|This transaction is stored locally in your browser.">
+          <ng-container *ngIf="!successBroadcast && !broadcastOutcome?.txids.length" i18n="transaction.local-tx|This transaction is stored locally in your browser.">
             This transaction is stored locally in your browser. Broadcast it to add it to the mempool.
           </ng-container>
           <ng-container *ngIf="successBroadcast" i18n="transaction.redirecting|Redirecting to transaction page...">

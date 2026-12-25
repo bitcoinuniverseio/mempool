@@ -166,6 +166,29 @@ export function contrastProbe() {
     return covered > 0.6;
   };
 
+  // A gradient clipped to the letters is the ink, not something behind them.
+  const clippedToText = (cs) => /\btext\b/.test(cs.webkitBackgroundClip || cs.backgroundClip || '');
+
+  // Every colour the letters themselves can be painted in. Usually one. When
+  // the fill is see-through and a background is clipped to the text, the
+  // letters show that background, so each of its stops is an ink of its own.
+  // See-through text with nothing clipped to it stays see-through, and fails.
+  const inksOf = (el, declared) => {
+    const own = getComputedStyle(el);
+    const fill = el instanceof SVGElement ? null : parse(own.webkitTextFillColor);
+    const ink = fill || declared;
+    if (ink.a >= 1) return [ink];
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (!clippedToText(cs)) continue;
+      const base = parse(cs.backgroundColor);
+      const stops = cs.backgroundImage && cs.backgroundImage !== 'none' ? gradientStops(cs.backgroundImage) : [];
+      const painted = stops.length ? stops.map((c) => (base ? over(c, base) : c)) : base ? [base] : [];
+      if (painted.length) return painted.map((c) => over(ink, c));
+    }
+    return [ink];
+  };
+
   // Keep only the extremes of a set of candidate colours. Compositing is
   // monotone per channel, so the worst contrast for any ink is produced by one
   // of these two, which keeps the search bounded instead of combinatorial.
@@ -198,6 +221,11 @@ export function contrastProbe() {
       const alpha = Number.isFinite(op) ? op : 1;
       const layer = [];
       let opaque = false;
+
+      if (clippedToText(cs)) {
+        n = n.parentElement;
+        continue;
+      }
 
       // An ancestor only paints behind this text if its box actually covers
       // it. Absolutely positioned children routinely sit outside the parent
@@ -298,10 +326,17 @@ export function contrastProbe() {
     const { colours, unknown } = paintedBackdrops(el, rect);
     let worst = Infinity;
     let worstBackground = bg;
-    for (const surface of colours) {
-      const ink = over({ r: declared.r, g: declared.g, b: declared.b, a: declared.a * opacity }, surface);
-      const r = floor2(ratio(ink, surface));
-      if (r < worst) { worst = r; worstBackground = surface; }
+    let worstInk = cs.color;
+    for (const colour of inksOf(el, declared)) {
+      for (const surface of colours) {
+        const ink = over({ r: colour.r, g: colour.g, b: colour.b, a: colour.a * opacity }, surface);
+        const r = floor2(ratio(ink, surface));
+        if (r < worst) {
+          worst = r;
+          worstBackground = surface;
+          worstInk = colour === declared ? cs.color : 'rgba(' + [colour.r, colour.g, colour.b].map(Math.round).join(', ') + ', ' + floor2(colour.a) + ')';
+        }
+      }
     }
     if (!Number.isFinite(worst)) continue;
 
@@ -314,7 +349,7 @@ export function contrastProbe() {
     const row = {
       text: text.slice(0, 60),
       selector: path(el),
-      foreground: cs.color,
+      foreground: worstInk,
       background:
         'rgb(' + Math.round(worstBackground.r) + ',' + Math.round(worstBackground.g) + ',' + Math.round(worstBackground.b) + ')',
       opacity: Number(opacity.toFixed(2)),

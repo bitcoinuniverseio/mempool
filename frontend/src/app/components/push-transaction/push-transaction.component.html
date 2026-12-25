@@ -7,6 +7,7 @@
     </div>
     <button [disabled]="isLoading" type="submit" class="btn btn-primary mr-2" i18n="shared.send-button">Send</button>
     <p class="red-color d-inline">{{ error }}</p> <a *ngIf="txId" [routerLink]="['/tx/' | relativeUrl, txId]">{{ txId }}</a>
+    <app-send-outcome [outcome]="outcome"></app-send-outcome>
   </form>
 
   @if (network === '' || network === 'testnet' || network === 'testnet4' || network === 'signet') {
@@ -28,6 +29,7 @@
       <button [disabled]="isLoadingPackage" type="submit" class="btn btn-primary mr-2" i18n="shared.send-all-button">Send all</button>
       <p *ngIf="errorPackage" class="red-color d-inline">{{ errorPackage }}</p>
       <p *ngIf="packageMessage" class="d-inline">{{ packageMessage }}</p>
+      <app-send-outcome [outcome]="packageOutcome"></app-send-outcome>
       
     </form>
 

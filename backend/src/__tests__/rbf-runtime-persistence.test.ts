@@ -61,6 +61,81 @@ describe('real compact cache and complete body persistence', () => {
     expect(files.filter(file => /^rbf-history-[0-9a-f]{64}-/.test(file))).toHaveLength(2);
     expect(files.filter(file => file.startsWith('rbf-body-'))).toHaveLength(3); // old body + current/rollback replacement
   });
+  it('publishes an index only after every segment it names is on the disk', async () => {
+    const first = cache(); await first.configureBodyPersistence(directory); first.add([tx(0)], tx(1)); first.mined(id(1));
+    const index = join(directory, 'rbf-history-current.json'), indexThere: boolean[] = [];
+    const originalOpen = fs.promises.open.bind(fs.promises);
+    const spy = jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
+      const handle = await originalOpen(...args), sync = handle.sync.bind(handle);
+      if (String(args[0]).includes('rbf-body-')) {
+        jest.spyOn(handle, 'sync').mockImplementation(async () => { await sync(); indexThere.push(fs.existsSync(index)); });
+      }
+      return handle;
+    });
+    try {
+      await first.updateCache(); expect(indexThere).toEqual([]);
+      await first.saveHistory(directory, 'signet');
+      expect(indexThere).toEqual([false, false]); expect(fs.existsSync(index)).toBe(true);
+    } finally { spy.mockRestore(); }
+  });
+  it('keeps saving while a disk sync hangs, and the next index has everything that arrived meanwhile', async () => {
+    const first = cache(); await first.configureBodyPersistence(directory); first.add([tx(0)], tx(1)); first.mined(id(1));
+    const originalOpen = fs.promises.open.bind(fs.promises);
+    let release: () => void = () => undefined;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const spy = jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
+      const handle = await originalOpen(...args), sync = handle.sync.bind(handle);
+      jest.spyOn(handle, 'sync').mockImplementation(async () => { await held; await sync(); });
+      return handle;
+    });
+    try {
+      const saving = first.saveHistory(directory, 'signet');
+      for (let n = 2; n < 40; n += 2) {
+        first.add([tx(n)], tx(n + 1)); first.mined(id(n + 1));
+        await first.updateCache();
+      }
+      expect(fs.existsSync(join(directory, 'rbf-history-current.json'))).toBe(false);
+      release(); await saving; await first.saveHistory(directory, 'signet');
+    } finally { release(); spy.mockRestore(); }
+    const second = cache();
+    expect(await second.loadManifest(directory, readRbfHistoryManifest(directory, 'signet'), {}, new Map())).toBe(true);
+    for (const n of [0, 1, 2, 39]) { expect((await read(second, id(n))).witness).toBe(tx(n).witness); }
+  });
+  it('restores a complete history from what was really on the disk, whenever the power fails', async () => {
+    const first = cache(); await first.configureBodyPersistence(directory);
+    // What a power failure leaves: synced files whole, every other file empty.
+    const durable = new Set<string>(), states: string[] = [];
+    const lose = (): void => {
+      const left = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), 'rbf-power-')); states.push(left);
+      for (const name of fs.readdirSync(directory)) {
+        fs.writeFileSync(join(left, name), durable.has(name) ? fs.readFileSync(join(directory, name)) : '');
+      }
+    };
+    const originalOpen = fs.promises.open.bind(fs.promises), originalRename = fs.promises.rename.bind(fs.promises);
+    const name = (path: unknown): string => relative(directory, String(path));
+    const open = jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
+      const handle = await originalOpen(...args), sync = handle.sync.bind(handle);
+      jest.spyOn(handle, 'sync').mockImplementation(async () => { await sync(); durable.add(name(args[0])); lose(); });
+      return handle;
+    });
+    const rename = jest.spyOn(fs.promises, 'rename').mockImplementation(async (from, to) => {
+      await originalRename(from, to); if (durable.has(name(from))) { durable.add(name(to)); } lose();
+    });
+    try {
+      for (let n = 0; n < 8; n += 2) {
+        first.add([tx(n)], tx(n + 1)); first.mined(id(n + 1));
+        await first.updateCache(); lose(); await first.saveHistory(directory, 'signet'); lose();
+      }
+    } finally { open.mockRestore(); rename.mockRestore(); }
+    let restored = 0;
+    try {
+      for (const left of states) {
+        const manifest = readRbfHistoryManifest(left, 'signet'); if (!manifest) { continue; }
+        expect(await cache().loadManifest(left, manifest, {}, new Map())).toBe(true); restored++;
+      }
+    } finally { for (const left of states) { fs.rmSync(left, { recursive: true, force: true }); } }
+    expect(restored).toBeGreaterThan(20); expect(states.length).toBeGreaterThan(restored);
+  });
   it('flushes full segments on ordinary updates even with Redis disabled', async () => {
     const config = require('../config').default; expect(config.REDIS.ENABLED).toBe(false);
     const state = require('../api/rbf-snapshot').rbfRestoreState;

@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'crypto';
 import { join } from 'path';
 import { TextDecoder } from 'util';
 import { captureHistoryJson } from './intelligence/time-machine/history-json';
-import { RBF_SNAPSHOT_MAX_BYTES, RbfSnapshotError } from './rbf-snapshot';
+import { isTransientDiskError, RBF_SNAPSHOT_MAX_BYTES, RbfSnapshotError } from './rbf-snapshot';
 import { RbfBodyReference } from './rbf-body-store';
 import { RbfTxMetadata } from './rbf-metadata';
 
@@ -36,7 +36,7 @@ function readJson(path: string, maximum: number): { value: any; sha256: string }
     return { value, sha256: digest(bytes) };
   } catch (e: any) {
     if (!seen && e?.code === 'ENOENT') { return null; }
-    if (e instanceof RbfSnapshotError) { throw e; }
+    if (e instanceof RbfSnapshotError || isTransientDiskError(e)) { throw e; }
     throw new RbfSnapshotError(seen ? 'snapshot-invalid' : 'snapshot-read-failed');
   } finally { if (fd !== undefined) { fs.closeSync(fd); } }
 }
@@ -76,19 +76,23 @@ function readPointer(root: string, file: string, network: string): { pointer: an
   return { pointer, manifest };
 }
 
-/** Body segments referenced by the published current and rollback manifests. */
-export function readRbfHistoryProtectedFiles(root: string, network: string): ReadonlySet<string> {
-  const protectedFiles = new Set<string>();
-  for (const entry of [readPointer(root, 'rbf-history-current.json', network), readPointer(root, 'rbf-history-rollback.json', network)]) {
-    for (const body of entry?.manifest.bodies || []) { if (body.file) { protectedFiles.add(body.file); } }
-  }
-  return protectedFiles;
-}
-
 /** Capture the small immutable index before asynchronous writes; no whole-body collection.
- * @asyncUnsafe Failure leaves old pointer and immutable bodies intact; no automatic retry.
+ * @asyncUnsafe Failure leaves old pointer and immutable bodies intact. The caller may try again: every
+ * attempt uses new names, and the files of one that failed before replacing the pointer are removed.
  */
 export async function writeRbfHistoryManifest(root: string, manifest: RbfHistoryManifest): Promise<ReadonlySet<string>> {
+  const attempt: { files: string[]; replacing: boolean } = { files: [], replacing: false };
+  try { return await publishRbfHistoryManifest(root, manifest, attempt); }
+  catch (e) {
+    // Once the pointer may have been replaced, its files stay and no later attempt can tell what is durable.
+    if (attempt.replacing) { throw new Error('RBF history index publication is uncertain: ' + (e instanceof Error ? e.message : e)); }
+    for (const file of attempt.files) { await fs.promises.unlink(join(root, file)).catch(() => undefined); }
+    throw e;
+  }
+}
+
+/** @asyncUnsafe The caller owns failure and removes the files this attempt named. */
+async function publishRbfHistoryManifest(root: string, manifest: RbfHistoryManifest, attempt: { files: string[]; replacing: boolean }): Promise<ReadonlySet<string>> {
   const captured = captureHistoryJson(manifest, RBF_SNAPSHOT_MAX_BYTES), id = randomUUID();
   const previous = readPointer(root, 'rbf-history-current.json', manifest.network);
   const rollback = readPointer(root, 'rbf-history-rollback.json', manifest.network);
@@ -97,16 +101,8 @@ export async function writeRbfHistoryManifest(root: string, manifest: RbfHistory
     for (const body of entry?.manifest.bodies || []) { if (body.file) { protectedFiles.add(body.file); } }
   }
   if (previous?.pointer.sha256 === captured.sha256) { return protectedFiles; }
-  // Persist the former complete pointer as rollback before replacing current. A crash leaves
-  // current intact; no source/segment is reclaimed until current publication succeeds.
-  if (previous) {
-    const temporaryRollback = join(root, 'rbf-rollback-incomplete-' + id + '.json');
-    const rollbackHandle = await fs.promises.open(temporaryRollback, 'wx', 0o600);
-    try { await rollbackHandle.writeFile(JSON.stringify(previous.pointer)); await rollbackHandle.sync(); }
-    finally { await rollbackHandle.close(); }
-    await fs.promises.rename(temporaryRollback, join(root, 'rbf-history-rollback.json'));
-  }
   const name = 'rbf-history-' + captured.sha256 + '-' + id + '.json';
+  attempt.files.push(name);
   let handle = await fs.promises.open(join(root, name), 'wx', 0o600);
   try {
     for (const text of captured.chunks) {
@@ -122,10 +118,22 @@ export async function writeRbfHistoryManifest(root: string, manifest: RbfHistory
   const verified = readJson(join(root, name), RBF_SNAPSHOT_MAX_BYTES);
   if (!verified || verified.sha256 !== captured.sha256) { throw new RbfSnapshotError('snapshot-changed'); }
   const temporary = 'rbf-pointer-incomplete-' + id + '.json';
+  attempt.files.push(temporary);
   handle = await fs.promises.open(join(root, temporary), 'wx', 0o600);
   try {
     await handle.writeFile(JSON.stringify({ schemaVersion: 'mempool-rbf-pointer-v2', file: name, sha256: captured.sha256 })); await handle.sync();
   } finally { await handle.close(); }
+  // Persist the former complete pointer as rollback before replacing current. A crash leaves
+  // current intact; no source/segment is reclaimed until current publication succeeds.
+  if (previous) {
+    const rollbackName = 'rbf-rollback-incomplete-' + id + '.json', temporaryRollback = join(root, rollbackName);
+    attempt.files.push(rollbackName);
+    const rollbackHandle = await fs.promises.open(temporaryRollback, 'wx', 0o600);
+    try { await rollbackHandle.writeFile(JSON.stringify(previous.pointer)); await rollbackHandle.sync(); }
+    finally { await rollbackHandle.close(); }
+    await fs.promises.rename(temporaryRollback, join(root, 'rbf-history-rollback.json'));
+  }
+  attempt.replacing = true;
   await fs.promises.rename(join(root, temporary), join(root, 'rbf-history-current.json'));
   protectedFiles.clear();
   for (const body of [...manifest.bodies, ...(previous?.manifest.bodies || [])]) {

@@ -55,6 +55,23 @@ it('uses only the explicitly qualified native HTTP reader in Electrum mode while
   expect(get.mock.calls.some(([url]) => url.startsWith('http://127.0.0.1:38300/'))).toBe(false);
   expect(rpc.mock.calls.some(([method]) => method === 'getrawmempool')).toBe(true);
 });
+it('shares one running summary between rebuilds that give up, and never uses one asked for before the rebuild began', async () => {
+  config.MEMPOOL.BACKEND = 'electrum'; config.ELECTRUM.ADDRESS_HTTP_URL = 'http://127.0.0.1:3023';
+  const answers: ((value: unknown) => void)[] = [], implementation = get.getMockImplementation()!;
+  get.mockImplementation((url, options) => url.includes('/address/') ? new Promise(resolve => answers.push(resolve)) : implementation(url, options));
+  const settle = async () => { for (let n = 0; n < 200; n++) { await Promise.resolve(); } };
+  const first = new AbortController(), given = new EsploraReconstructionSource().snapshot('address', first.signal);
+  await settle(); expect(answers).toHaveLength(1);
+  first.abort(); await expect(given).rejects.toMatchObject({ status: 499 });
+  // Two more, from other versions of the rebuild: each has its own source, and neither starts a second read.
+  const later = [1, 2].map(() => new EsploraReconstructionSource().snapshot('address', new AbortController().signal));
+  await settle(); expect(answers).toHaveLength(1);
+  answers[0]({ data: JSON.stringify({ address: 'old' }) });
+  await settle(); expect(answers).toHaveLength(2);
+  answers[1]({ data: JSON.stringify({ address: 'fresh' }) });
+  expect((await Promise.all(later)).map(snapshot => (snapshot.summary as { address: string }).address)).toEqual(['fresh', 'fresh']);
+  expect(answers).toHaveLength(2);
+});
 it.each([undefined, 'https://127.0.0.1:3022', 'http://example.invalid:3022', 'http://127.0.0.1:3022/api', 'http://127.0.0.1:3022?source=other'])('rejects absent or unqualified native reconstruction origin %s before any reads', origin => {
   config.MEMPOOL.BACKEND = 'electrum'; config.ELECTRUM.ADDRESS_HTTP_URL = origin;
   expect(() => new EsploraReconstructionSource()).toThrow();

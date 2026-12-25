@@ -10,7 +10,7 @@ export class BackendInfo {
   private backendInfo: IBackendInfo;
   private timer;
   private syncTimer;
-  private syncInflight = false;
+  private syncInflight: Promise<void> | null = null;
 
   constructor() {
     // This file is created by ./fetch-version.ts during building
@@ -79,11 +79,14 @@ export class BackendInfo {
    *
    * @asyncSafe
    */
-  public async $updateChainSync(): Promise<void> {
-    if (this.syncInflight) {
-      return;
-    }
-    this.syncInflight = true;
+  public $updateChainSync(): Promise<void> {
+    // A caller that needs the new tip waits for the reading already on its way.
+    this.syncInflight ??= this.$readChainSync().finally(() => { this.syncInflight = null; });
+    return this.syncInflight;
+  }
+
+  /** @asyncSafe */
+  private async $readChainSync(): Promise<void> {
     try {
       const info = await addressBitcoinClient.getBlockchainInfo();
       this.backendInfo.chainSync = {
@@ -98,8 +101,6 @@ export class BackendInfo {
       };
     } catch (e) {
       logger.debug(`Could not read chain sync state. Reason: ${(e instanceof Error ? e.message : e)}`);
-    } finally {
-      this.syncInflight = false;
     }
   }
 

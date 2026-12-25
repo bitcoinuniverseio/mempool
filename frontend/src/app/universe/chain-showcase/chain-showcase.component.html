@@ -165,7 +165,7 @@
             </span>
           </ng-template>
         </ng-template>
-        <a *ngIf="tokenLink(t) as link; else rowExternal" class="t-row" [routerLink]="link" [attr.aria-label]="t.tick">
+        <a *ngIf="chain === 'zcash'; else rowExternal" class="t-row" [routerLink]="['/zcash/protocols', t.protocol === 'zrunes' ? 'zrunes' : 'zrc20', tokenReference(t)]" [attr.aria-label]="t.tick">
           <ng-container *ngTemplateOutlet="rowBody"></ng-container>
         </a>
         <ng-template #rowExternal>
