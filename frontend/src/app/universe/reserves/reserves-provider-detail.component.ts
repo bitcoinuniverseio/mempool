@@ -7,107 +7,47 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { ReservesApiService, ReserveProvider, ReserveSnapshot } from './reserves.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { Cover, RESERVES_STYLES, ReserveBarsComponent, ReservesHeadComponent, coverOf } from './reserves-look';
 
 @Component({
   selector: 'app-reserves-provider-detail',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, ReservesHeadComponent, ReserveBarsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">{{ provider ? provider.name : 'Provider' }}</h1>
-          <span class="badge" *ngIf="provider" [ngClass]="provider.solvency_ratio_percentage == null ? 'bg-secondary' : provider.solvency_ratio_percentage >= 100 ? 'bg-success' : 'bg-danger'">
-            {{ provider.solvency_ratio_percentage == null ? 'Not established' : provider.solvency_ratio_percentage + '%' }} covered
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Signed proofs from this provider.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a>
-          <a class="nav-link active" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers</a>
-          <a class="nav-link" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
+    <div class="container-xl py-4">
+      <app-reserves-head [heading]="provider?.name ?? 'Company'"></app-reserves-head>
       <app-page-state [loading]="loading" [error]="error"></app-page-state>
-
-      <div *ngIf="!loading && provider" class="content-body">
-        <!-- Summary Cards -->
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-md-4">
-            <div class="card p-3 bg-body-tertiary border h-100">
-              <div class="text-muted small">Reserves</div>
-              <div class="h4 my-1 text-primary">{{ provider.total_reserve_sats == null ? 'Unknown' : (provider.total_reserve_sats / 100000000).toFixed(2) + ' BTC' }}</div>
-              <div class="small text-muted">Held on-chain</div>
-            </div>
-          </div>
-          <div class="col-12 col-md-4">
-            <div class="card p-3 bg-body-tertiary border h-100">
-              <div class="text-muted small">Owed to customers</div>
-              <div class="h4 my-1 text-secondary">{{ provider.total_liability_sats == null ? 'Unknown' : (provider.total_liability_sats / 100000000).toFixed(2) + ' BTC' }}</div>
-              <div class="small text-muted">Customer balances</div>
-            </div>
-          </div>
-          <div class="col-12 col-md-4">
-            <div class="card p-3 bg-body-tertiary border h-100">
-              <div class="text-muted small">Proof</div>
-              <div class="h4 my-1 text-info text-uppercase">{{ provider.proof_standard }}</div>
-              <div class="small text-muted">Updates: {{ provider.attestation_frequency }}</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Snapshots List -->
-        <section class="card p-4 bg-body-tertiary border">
-          <h2 class="h5 mb-3">Proofs</h2>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Proofs, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Proof</th>
-                  <th>Block</th>
-                  <th>Time</th>
-                  <th class="text-end">Reserves</th>
-                  <th class="text-end">Owed</th>
-                  <th class="text-end">Coverage</th>
-                  <th class="text-end"><span class="visually-hidden">Action</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let s of snapshots">
-                  <td class="font-monospace fw-semibold">{{ s.snapshot_id }}</td>
-                  <td>{{ s.block_height ?? 'Unknown' }}</td>
-                  <td class="text-muted small">{{ s.timestamp_utc | date:'medium' }}</td>
-                  <td class="text-end">{{ s.total_reserve_sats == null ? 'Unknown' : (s.total_reserve_sats / 100000000).toFixed(2) + ' BTC' }}</td>
-                  <td class="text-end">{{ s.total_liability_sats == null ? 'Unknown' : (s.total_liability_sats / 100000000).toFixed(2) + ' BTC' }}</td>
-                  <td class="text-end fw-bold text-success">{{ s.solvency_ratio == null ? 'Not established' : (s.solvency_ratio * 100).toFixed(2) + '%' }}</td>
-                  <td class="text-end">
-                    <a class="btn btn-sm btn-outline-primary" [routerLink]="['/intelligence/reserves/snapshot' | relativeUrl, s.snapshot_id]">
-                      View
-                    </a>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+      <ng-container *ngIf="!loading && provider">
+        <section class="panel"><app-reserve-bars [held]="provider.total_reserve_sats" [owed]="provider.total_liability_sats"></app-reserve-bars></section>
+        <h2 class="mid">Proofs</h2>
+        <p *ngIf="!snapshots.length" class="none">None yet.</p>
+        <ul class="proofs">
+          <li *ngFor="let s of snapshots"><a [routerLink]="['/intelligence/reserves/snapshot' | relativeUrl, s.snapshot_id]">
+            <span><b>{{ s.timestamp_utc | date:'mediumDate' }}</b><small *ngIf="s.block_height != null">Block {{ s.block_height | number }}</small></span>
+            <span class="says" [class.good]="cover(s).state === 'covered'" [class.bad]="cover(s).state === 'short'">{{ cover(s).says }}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+          </a></li>
+        </ul>
+      </ng-container>
     </div>
   `,
-  styles: [`
-    .intelligence-page {
-      padding: 1.5rem 1rem 3rem;
-    }
-  `]
+  styles: [RESERVES_STYLES, `
+    .panel { padding: 24px 20px; text-align: left; }
+    .mid { margin: 8px 0 16px; text-align: center; }
+    .proofs { display: grid; gap: 12px; list-style: none; margin: 0 auto; max-width: 720px; padding: 0; }
+    .proofs a { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 12px; min-height: 72px; padding: 12px 16px; text-decoration: none; }
+    .proofs a:hover { border-color: var(--u-brand); }
+    .proofs span { display: grid; min-width: 0; }
+    .proofs small { color: var(--u-text-secondary); font-size: 1rem; white-space: nowrap; }
+    .says { font-weight: 600; margin-left: auto; text-align: right; }
+    svg { fill: none; flex: none; height: 20px; stroke: currentColor; stroke-linecap: round; stroke-width: 2; width: 20px; }
+  `],
 })
 export class ReservesProviderDetailComponent implements OnInit, OnDestroy {
   public provider: ReserveProvider | null = null;
   public snapshots: ReserveSnapshot[] = [];
+  cover(s: ReserveSnapshot): Cover { return coverOf(s.total_reserve_sats, s.total_liability_sats, s.verified_onchain === true && s.authenticated_root === true); }
   public loading = true;
   public error = '';
 

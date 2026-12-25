@@ -3362,39 +3362,39 @@
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-channel-lifecycle.component.ts",
-      "sha256": "3f4b982b04c6b440c7a5fa0e67c8df4609ee7f1e92e79dd154d16503517e0a6a",
+      "sha256": "9f1db3f3223d6bb0f66d0b978b4c8f6b807063814f6ca645a26280ce95f3d570",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6095
+      "bytes": 4948
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-closure-forensics.component.ts",
-      "sha256": "396b052dd0f7c1a60d2b534092a5e60d09d7669730bdba99bd16e9ad48cfea47",
+      "sha256": "1f1029f1b22b72f1c7a8034e265df002e17b1b42c5f5c51655fba5b74efc016a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5041
+      "bytes": 4176
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-liquidity.component.ts",
-      "sha256": "651f0ff4207c706249b0e17862cb1144bc8a296e3ef43baaefc3561eb6ad3ea2",
+      "sha256": "919565d60d441c34be63f6ead894adffeed932dc7c9f6f25a54e3e1183b88adc",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6635
+      "bytes": 4793
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-lsp.component.ts",
-      "sha256": "4c43354cdf9a2a64681778158004baa63a9f4152c3fd5d3df4e74d3aef4111d8",
+      "sha256": "58c0b43f56c9931ae972d74a3fc1164cd586b08aa1b9880eac01adbd94c94a68",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4901
+      "bytes": 3741
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-node-reliability.component.ts",
-      "sha256": "f97dcc30ba8257cdc27605e40494e93a788133d255fc66cfe10f995cf5eb5363",
+      "sha256": "39f49368982d495117062625acbe8aa041964a7fc28a7db4366537dad3ea2750",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5960
+      "bytes": 3204
     },
     {
       "path": "frontend/src/app/universe/lightning-reliability/lightning-reliability-overview.component.ts",
-      "sha256": "8dd922090153d4feb46d132a55eb176994ad6364a75995fb48ca8e38d2fe3aa3",
+      "sha256": "f03a7856fd0d4a7043f61eaa95bbe7676b24d70f7b63bb57d415c580b6e3b4b6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6573
+      "bytes": 4579
     },
     {
       "path": "frontend/src/app/universe/lightning-resilience/lightning-resilience-channel-detail.component.ts",
@@ -4064,33 +4064,33 @@
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-overview.component.ts",
-      "sha256": "855a4f049d30757edee562d10e35115b64567c91474c8655d4844e1a5f1c8cbf",
+      "sha256": "4ce2fbf4db7b44dc49a01d524a82b3e81639000e4ec408a228cd611da35edab8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9059
+      "bytes": 3903
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-provider-detail.component.ts",
-      "sha256": "76c5415b5d321f6478496f3d098851f4e6634e6d104e21751981109d39b3358e",
+      "sha256": "aad7973eb708c6cc9998459304fa58241fe090d93b1e28aeb87c2cc8e41dce1a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7238
+      "bytes": 4889
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-providers.component.ts",
-      "sha256": "4f0d79fa0ea61f6f1d693bcac7227817bd0e10771fd9831a14e9be43aae63c5f",
+      "sha256": "b12d09e4a7c8017cf71af9114ca25340b1ca0752eb0b5ae300728186f81e887f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5053
+      "bytes": 2841
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-snapshot-detail.component.ts",
-      "sha256": "a2aa7a64b84633d2a16380586cedcf380b2c72cdc75fa4ce0e1506e6c97cb589",
+      "sha256": "d750be2ab8147223c6ae47f595550dca5aec949d183234aeb859d1e3d5583822",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5949
+      "bytes": 4418
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-      "sha256": "267638b088b42ce289d91273a873b34e63d77f998d79ea4f44701e4aae8d865a",
+      "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5221
+      "bytes": 10810
     },
     {
       "path": "frontend/src/app/universe/rgb/rgb-studio.component.ts",
@@ -9312,7 +9312,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-reliability-overview.component.ts",
-          "sha256": "8dd922090153d4feb46d132a55eb176994ad6364a75995fb48ca8e38d2fe3aa3",
+          "sha256": "f03a7856fd0d4a7043f61eaa95bbe7676b24d70f7b63bb57d415c580b6e3b4b6",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9380,7 +9380,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-liquidity.component.ts",
-          "sha256": "651f0ff4207c706249b0e17862cb1144bc8a296e3ef43baaefc3561eb6ad3ea2",
+          "sha256": "919565d60d441c34be63f6ead894adffeed932dc7c9f6f25a54e3e1183b88adc",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9435,7 +9435,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-lsp.component.ts",
-          "sha256": "4c43354cdf9a2a64681778158004baa63a9f4152c3fd5d3df4e74d3aef4111d8",
+          "sha256": "58c0b43f56c9931ae972d74a3fc1164cd586b08aa1b9880eac01adbd94c94a68",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9486,7 +9486,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-node-reliability.component.ts",
-          "sha256": "f97dcc30ba8257cdc27605e40494e93a788133d255fc66cfe10f995cf5eb5363",
+          "sha256": "39f49368982d495117062625acbe8aa041964a7fc28a7db4366537dad3ea2750",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9541,7 +9541,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-channel-lifecycle.component.ts",
-          "sha256": "3f4b982b04c6b440c7a5fa0e67c8df4609ee7f1e92e79dd154d16503517e0a6a",
+          "sha256": "9f1db3f3223d6bb0f66d0b978b4c8f6b807063814f6ca645a26280ce95f3d570",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9592,7 +9592,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-closure-forensics.component.ts",
-          "sha256": "396b052dd0f7c1a60d2b534092a5e60d09d7669730bdba99bd16e9ad48cfea47",
+          "sha256": "1f1029f1b22b72f1c7a8034e265df002e17b1b42c5f5c51655fba5b74efc016a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11810,7 +11810,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-overview.component.ts",
-          "sha256": "855a4f049d30757edee562d10e35115b64567c91474c8655d4844e1a5f1c8cbf",
+          "sha256": "4ce2fbf4db7b44dc49a01d524a82b3e81639000e4ec408a228cd611da35edab8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11857,7 +11857,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-providers.component.ts",
-          "sha256": "4f0d79fa0ea61f6f1d693bcac7227817bd0e10771fd9831a14e9be43aae63c5f",
+          "sha256": "b12d09e4a7c8017cf71af9114ca25340b1ca0752eb0b5ae300728186f81e887f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11924,7 +11924,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-provider-detail.component.ts",
-          "sha256": "76c5415b5d321f6478496f3d098851f4e6634e6d104e21751981109d39b3358e",
+          "sha256": "aad7973eb708c6cc9998459304fa58241fe090d93b1e28aeb87c2cc8e41dce1a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11983,7 +11983,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-snapshot-detail.component.ts",
-          "sha256": "a2aa7a64b84633d2a16380586cedcf380b2c72cdc75fa4ce0e1506e6c97cb589",
+          "sha256": "d750be2ab8147223c6ae47f595550dca5aec949d183234aeb859d1e3d5583822",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12115,7 +12115,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "267638b088b42ce289d91273a873b34e63d77f998d79ea4f44701e4aae8d865a",
+          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -57765,7 +57765,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/lightning-reliability/lightning-liquidity.component.ts",
-          "sha256": "651f0ff4207c706249b0e17862cb1144bc8a296e3ef43baaefc3561eb6ad3ea2",
+          "sha256": "919565d60d441c34be63f6ead894adffeed932dc7c9f6f25a54e3e1183b88adc",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -59997,7 +59997,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "267638b088b42ce289d91273a873b34e63d77f998d79ea4f44701e4aae8d865a",
+          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60114,7 +60114,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "267638b088b42ce289d91273a873b34e63d77f998d79ea4f44701e4aae8d865a",
+          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60231,7 +60231,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "267638b088b42ce289d91273a873b34e63d77f998d79ea4f44701e4aae8d865a",
+          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60348,7 +60348,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "267638b088b42ce289d91273a873b34e63d77f998d79ea4f44701e4aae8d865a",
+          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
           "sha256Encoding": "utf8-lf"
         }
       ],

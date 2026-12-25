@@ -1,116 +1,43 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { LightningReliabilityApiService, LightningNodeReliability } from './lightning-reliability.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { LIGHTNING_STYLES, LightningHeadComponent, LightningOffComponent, ShareRingComponent } from './lightning-look';
 
 @Component({
   selector: 'app-lightning-node-reliability',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, CommonModule, LightningHeadComponent, LightningOffComponent, ShareRingComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <a [routerLink]="'/lightning/reliability' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back
-          </a>
-        </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Node reliability</h1>
-          <span class="badge bg-success" *ngIf="node">
-            {{ node.uptime_30d_percentage }}% uptime (30 days)
-          </span>
-        </div>
-      </header>
-
-      <app-page-state [loading]="loading" [error]="error"></app-page-state>
-
-      <div *ngIf="!loading && node" class="content-body">
-        <!-- Node Identity Summary -->
-        <div class="card p-4 mb-4 bg-body-tertiary border">
-          <div class="row g-3">
-            <div class="col-12 col-md-4">
-              <div class="text-muted small">Name</div>
-              <div class="h4 text-primary">{{ node.alias || 'Unnamed' }}</div>
-            </div>
-            <div class="col-12 col-md-8">
-              <div class="text-muted small">Public key</div>
-              <div class="font-monospace text-break small">{{ node.node_pubkey }}</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Reliability Score Cards -->
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-sm-6 col-md-4">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Reachable</div>
-              <div class="h3 my-1 text-success">{{ node.reachability_score.toFixed(1) }}%</div>
-              <div class="small text-muted">Connection success</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-4">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Last update</div>
-              <div class="h3 my-1 text-primary">{{ node.gossip_freshness_seconds }}s ago</div>
-              <div class="small text-muted">From network gossip</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-md-4">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Fee changes</div>
-              <div class="h3 my-1 text-secondary">{{ (node.policy_volatility_score * 100).toFixed(1) }}%</div>
-              <div class="small text-muted">How often fees change</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Probe History -->
-        <div class="card p-4 bg-body-tertiary border">
-          <h2 class="h5 mb-3">Checks by region</h2>
-          <div *ngIf="node.probes.length === 0" class="text-muted small">
-            No checks yet.
-          </div>
-          <div *ngIf="node.probes.length > 0" class="table-responsive" tabindex="0" role="region" aria-label="Checks by region, scroll sideways" i18n-aria-label>
-            <table class="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Region</th>
-                  <th>Connected</th>
-                  <th>Latency</th>
-                  <th>Provider features</th>
-                  <th class="text-end">When</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let p of node.probes">
-                  <td class="fw-semibold">{{ p.sensor_region }}</td>
-                  <td>
-                    <span class="badge bg-success" *ngIf="p.handshake_success">Success</span>
-                    <span class="badge bg-danger" *ngIf="!p.handshake_success">Failed</span>
-                  </td>
-                  <td>{{ p.latency_ms }} ms</td>
-                  <td>
-                    <span *ngFor="let s of p.lsps_supported" class="badge bg-secondary me-1">{{ s }}</span>
-                  </td>
-                  <td class="text-end text-muted small">{{ p.observed_at }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-lightning-head [heading]="node?.alias || 'Lightning node'"></app-lightning-head>
+      <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
+      <app-lightning-off *ngIf="!loading && !node" says="We do not watch this node yet"></app-lightning-off>
+      <ng-container *ngIf="!loading && node">
+        <section class="panel">
+          <app-share-ring [value]="node.uptime_30d_percentage" label="online, 30 days"></app-share-ring>
+          <details><summary>Node key</summary><code>{{ node.node_pubkey }}</code></details>
+        </section>
+        <ng-container *ngIf="node.probes?.length">
+          <h2 class="mid">Does it answer?</h2>
+          <ul class="rows">
+            <li *ngFor="let p of node.probes"><b>{{ place(p.sensor_region) }}</b><span [class.good]="p.handshake_success" [class.bad]="!p.handshake_success">{{ p.handshake_success ? 'Yes, in ' + p.latency_ms + ' ms' : 'No answer' }}</span></li>
+          </ul>
+        </ng-container>
+      </ng-container>
     </div>
   `,
+  styles: [LIGHTNING_STYLES],
 })
 export class LightningNodeReliabilityComponent implements OnInit, OnDestroy {
   node: LightningNodeReliability | null = null;
   loading = true;
   error: string | null = null;
+  /** 'us-east' reads as 'US East'. */
+  place(region: string): string { return region.split(/[-_ ]+/).map(w => w.length <= 2 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' '); }
   private sub = new Subscription();
 
   constructor(
@@ -131,7 +58,7 @@ export class LightningNodeReliabilityComponent implements OnInit, OnDestroy {
   }
 
   private fetchNode(pubkey: string): void {
-    this.loading = true;
+    this.loading = true; this.node = null; this.error = null;
     this.sub.add(
       this.api.getNodeReliability$(pubkey).subscribe({
         next: data => {

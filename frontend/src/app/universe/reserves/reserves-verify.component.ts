@@ -1,40 +1,176 @@
 import { Component, OnInit, OnDestroy, Inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { ReservesApiService, VerificationResult } from './reserves.service';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-@Component({selector:'app-reserves-verify',standalone:true,imports:[CommonModule,FormsModule,RouterModule,RelativeUrlPipe],changeDetection:ChangeDetectionStrategy.OnPush,
- template:`<section class="container-xl py-4"><h1>Check a proof</h1>
- <nav class="nav nav-pills flex-wrap gap-2 mb-4" aria-label="Reserves sections">
-  <a class="nav-link" [routerLink]="'/intelligence/reserves' | relativeUrl">Overview</a>
-  <a class="nav-link" [routerLink]="'/intelligence/reserves/providers' | relativeUrl">Providers</a>
-  <a class="nav-link active" aria-current="page" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check</a>
- </nav>
- <label for="proof-type">Proof type</label><select id="proof-type" class="form-select mb-3" [ngModel]="proofType" (ngModelChange)="setProofType($event)"><option value="bip127">Signed transaction</option><option value="merkle">Customer balance</option></select>
- <p *ngIf="proofType === 'bip127'">Paste the message and signed transaction. Nothing is sent.</p>
- <p *ngIf="proofType === 'merkle'">Paste your balance proof to check it is in the list.</p>
- <label for="proof-json">Proof</label> <span *ngIf="isSample" class="u-sample-badge">Sample data</span><textarea id="proof-json" rows="14" class="form-control font-monospace mb-3" [ngModel]="proofJson" (ngModelChange)="editProof($event)"></textarea>
- <button class="btn btn-primary me-2" [disabled]="verifying" (click)="verify()">{{ verifying ? 'Checking…' : 'Check' }}</button><button class="btn btn-outline-secondary" (click)="loadSample()">Try an example</button>
- <p *ngIf="error" role="alert" class="text-danger mt-3">{{ error }}</p>
- <article *ngIf="result" class="card p-3 mt-4"><h2 class="h5">{{ result.verified ? 'Verified' : result.inclusion_verified ? 'In the list, provider not confirmed' : 'Not verified' }} <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
- <p>{{ result.scope }}</p><dl><dt>Verified amount</dt><dd>{{ result.total_verified_sats }} sats</dd><dt>Items</dt><dd>{{ result.verified_items_count }}</dd>
- <ng-container *ngIf="result.proof_type === 'merkle_inclusion'"><dt>In the list</dt><dd>{{ result.inclusion_verified ? 'Yes' : 'No' }}</dd><dt>Your balance</dt><dd>{{ result.included_liability_sats ?? 0 }} sats</dd><dt>Provider signature</dt><dd>{{ result.authenticated_root ? 'Confirmed' : 'Not confirmed' }}</dd></ng-container><dt>Coverage</dt><dd>Not established</dd></dl>
- <p *ngFor="let message of result.errors" class="text-danger">{{ message }}</p><p *ngFor="let warning of result.warnings" class="text-warning">{{ warning }}</p><code class="text-break">{{ result.attestation_digest }}</code></article></section>`})
-export class ReservesVerifyComponent implements OnInit,OnDestroy {
- proofType:'bip127'|'merkle'='bip127'; proofJson=''; verifying=false; result:VerificationResult|null=null; error:string|null=null;
- private revision=0; private pending?:Subscription; private network?:Subscription;
- constructor(@Inject(ReservesApiService) private api:ReservesApiService,@Inject(ChangeDetectorRef) private cd:ChangeDetectorRef,@Inject(StateService) private state:StateService){}
- ngOnInit():void{this.network=this.state.networkChanged$.subscribe(()=>this.clear());this.loadSample();}
- ngOnDestroy():void{this.clear();this.network?.unsubscribe();}
- clear():void{this.revision++;this.pending?.unsubscribe();this.result=null;this.error=null;this.verifying=false;this.cd.markForCheck();}
- editProof(value:string):void{this.clear();this.proofJson=value;}
- setProofType(type:'bip127'|'merkle'):void{this.clear();this.proofType=type;this.loadSample();}
- get isSample():boolean{return (this.proofJson||'').trim()===this.sampleJson();}
- loadSample():void{this.clear();this.proofJson=this.sampleJson();}
- private sampleJson():string{return JSON.stringify(this.proofType==='bip127'?{expected_message:'Your provider and attestation date',transaction_hex:''}:{scheme:'universe-liability-sha256-v1',leaf:{account_id:'example-account',nonce:'00'.repeat(16),liability_sats:1000},merkle_root:'4722cfd8a94ac803d74c18b00d4e9903269db7ec3234ab859bdf49ca0a948faf',path:[],index:0},null,2);}
- verify():void{this.clear();let proof:any;try{proof=JSON.parse(this.proofJson);}catch{this.error='Check the proof format.';return;}const revision=this.revision;this.verifying=true;
- this.pending=this.api.verifyProof(this.proofType==='bip127'?{proof_type:'bip127',bip127_proof:proof}:{proof_type:'merkle_inclusion',merkle_proof:proof}).subscribe({next:value=>{if(revision!==this.revision)return;this.result=value;this.verifying=false;this.cd.markForCheck();},error:()=>{if(revision!==this.revision)return;this.error='Not available right now.';this.verifying=false;this.cd.markForCheck();}});}
+import { RESERVES_STYLES, ReservesHeadComponent, btc } from './reserves-look';
+
+const MAX_FILE = 1_000_000;
+
+@Component({
+  selector: 'app-reserves-verify',
+  standalone: true,
+  imports: [CommonModule, FormsModule, ReservesHeadComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="container-xl py-4">
+      <app-reserves-head heading="Check a proof"></app-reserves-head>
+      <div class="picks" role="group" aria-label="What to check">
+        <button type="button" class="pick" [attr.aria-pressed]="proofType === 'merkle'" (click)="setProofType('merkle')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M8 8h8M8 12h3M13 14l2 2 3.500-4" /></svg>My balance is on the list
+        </button>
+        <button type="button" class="pick" [attr.aria-pressed]="proofType === 'bip127'" (click)="setProofType('bip127')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.500" /><path d="m11.500 11.500 8-8M16 7l3 3" /></svg>They hold the coins
+        </button>
+      </div>
+
+      <form class="panel" (ngSubmit)="verify()">
+        <ng-container *ngIf="proofType === 'merkle'">
+          <div class="field">
+            <label for="proof-json">Proof from the company</label>
+            <textarea id="proof-json" name="proof" rows="7" class="form-control" spellcheck="false" placeholder="Paste it, or choose the file" [ngModel]="proofJson" (ngModelChange)="editProof($event)"></textarea>
+          </div>
+          <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+        </ng-container>
+        <ng-container *ngIf="proofType === 'bip127'">
+          <div class="field">
+            <label for="proof-message">Message they signed</label>
+            <input id="proof-message" name="message" class="form-control" autocomplete="off" [ngModel]="message" (ngModelChange)="editMessage($event)">
+          </div>
+          <div class="field">
+            <label for="proof-transaction">Signed proof</label>
+            <textarea id="proof-transaction" name="transaction" rows="5" class="form-control" spellcheck="false" [ngModel]="transaction" (ngModelChange)="editTransaction($event)"></textarea>
+          </div>
+        </ng-container>
+        <div class="go">
+          <button type="submit" class="btn btn-primary" [disabled]="verifying || !ready">{{ verifying ? 'Checking…' : 'Check' }}</button>
+          <button type="button" class="btn btn-outline-primary" (click)="file.click()">Choose a file</button>
+          <button *ngIf="proofType === 'merkle' && !isSample" type="button" class="btn btn-outline-primary" (click)="loadSample()">Try an example</button>
+        </div>
+        <input #file type="file" class="visually-hidden" tabindex="-1" aria-hidden="true" accept=".json,.txt,application/json,text/plain" (change)="read(file)">
+        <p class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Our server checks it. No payment is sent.</p>
+      </form>
+
+      <section *ngIf="error" class="panel" role="alert"><p><b>{{ error }}</b></p></section>
+      <section *ngIf="result" class="panel" aria-live="polite">
+        <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+        <h2>{{ headline }}</h2>
+        <ul class="checks">
+          <ng-container *ngIf="result.proof_type === 'merkle_inclusion'">
+            <li [class.good]="result.inclusion_verified" [class.bad]="!result.inclusion_verified">{{ result.inclusion_verified ? 'Your balance is on the list' : 'This balance does not match the list' }}</li>
+            <li [class.good]="result.authenticated_root">{{ result.authenticated_root ? 'The company signed the list' : 'Company not confirmed' }}</li>
+          </ng-container>
+          <ng-container *ngIf="result.proof_type === 'bip127'">
+            <li [class.good]="result.verified" [class.bad]="!result.verified">{{ result.verified ? 'The signer holds these coins now' : 'This proof does not check out' }}</li>
+            <li *ngIf="result.verified">Who signed is not confirmed</li>
+          </ng-container>
+          <li>Enough for everyone? Not proven</li>
+        </ul>
+        <details *ngIf="result.scope || result.errors?.length || result.warnings?.length || result.attestation_digest">
+          <summary>Details</summary>
+          <p *ngFor="let message of result.errors">{{ message }}</p>
+          <p *ngFor="let warning of result.warnings">{{ warning }}</p>
+          <p *ngIf="result.scope">{{ result.scope }}</p>
+          <code *ngIf="result.attestation_digest">{{ result.attestation_digest }}</code>
+        </details>
+      </section>
+    </div>
+  `,
+  styles: [RESERVES_STYLES, `
+    .picks { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; margin: 0 auto 16px; max-width: 720px; }
+    .pick { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; font-weight: 600; gap: 8px; min-height: 96px; padding: 14px 10px; text-align: center; }
+    .pick[aria-pressed=true] { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+    .pick:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    svg { fill: none; flex: none; height: 32px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.800; width: 32px; }
+    .pick svg { color: var(--u-brand); }
+    .field { display: grid; gap: 8px; text-align: left; width: 100%; }
+    label { font-weight: 700; margin: 0; }
+    input.form-control { min-height: 48px; }
+    .go { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+    .go .btn { flex: 1 1 10rem; }
+    .lock { align-items: center; color: var(--u-text-secondary); display: flex; gap: 8px; }
+    .lock svg { height: 22px; width: 22px; }
+  `],
+})
+export class ReservesVerifyComponent implements OnInit, OnDestroy {
+  proofType: 'bip127' | 'merkle' = 'merkle';
+  proofJson = '';
+  message = '';
+  transaction = '';
+  verifying = false;
+  result: VerificationResult | null = null;
+  error: string | null = null;
+  private revision = 0;
+  private pending?: Subscription;
+  private network?: Subscription;
+
+  constructor(
+    @Inject(ReservesApiService) private api: ReservesApiService,
+    @Inject(ChangeDetectorRef) private cd: ChangeDetectorRef,
+    @Inject(StateService) private state: StateService,
+  ) {}
+
+  ngOnInit(): void { this.network = this.state.networkChanged$.subscribe(() => this.clear()); }
+  ngOnDestroy(): void { this.clear(); this.network?.unsubscribe(); }
+
+  /** Any change drops the old answer, so it can never sit beside a proof it was not about. */
+  clear(): void {
+    this.revision++; this.pending?.unsubscribe(); this.result = null; this.error = null; this.verifying = false; this.cd.markForCheck();
+  }
+  editProof(value: string): void { this.clear(); this.proofJson = value; }
+  editMessage(value: string): void { this.clear(); this.message = value; }
+  editTransaction(value: string): void { this.clear(); this.transaction = value; }
+  setProofType(type: 'bip127' | 'merkle'): void { this.clear(); this.proofType = type; }
+
+  get ready(): boolean { return this.proofType === 'merkle' ? !!this.proofJson.trim() : !!this.message && !!this.transaction.trim(); }
+  get isSample(): boolean { return this.proofType === 'merkle' && this.proofJson.trim() === SAMPLE; }
+  loadSample(): void { this.clear(); this.proofType = 'merkle'; this.proofJson = SAMPLE; }
+
+  /** Only what was proven. An amount is named only when the check that covers it passed. */
+  get headline(): string {
+    const r = this.result;
+    if (r?.proof_type === 'bip127') { return r.verified ? btc(r.total_verified_sats) + ' held' : 'Not confirmed'; }
+    return r?.inclusion_verified ? (r.included_liability_sats ?? 0).toLocaleString('en-US') + ' sats on the list' : 'Not confirmed';
+  }
+
+  async read(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0]; input.value = '';
+    if (!file) { return; }
+    this.clear(); const revision = this.revision;
+    if (file.size > MAX_FILE) { this.error = 'This file is too big for a proof.'; return; }
+    const text = await file.text().catch(() => null);
+    if (revision !== this.revision) { return; }
+    if (text === null) { this.error = 'We could not read this file.'; } else { this.take(text); }
+    this.cd.markForCheck();
+  }
+
+  /** A file can hold either kind of proof, so the page picks the right one. */
+  take(text: string): void {
+    this.clear();
+    let value: any = null;
+    try { value = JSON.parse(text); } catch { /* not JSON: a bare signed proof, or a mistake the check will name */ }
+    if (typeof value?.transaction_hex === 'string') { this.proofType = 'bip127'; this.message = String(value.expected_message ?? ''); this.transaction = value.transaction_hex; }
+    else if (!value && this.proofType === 'bip127') { this.transaction = text.trim(); }
+    else { this.proofType = 'merkle'; this.proofJson = text.trim(); }
+  }
+
+  verify(): void {
+    this.clear();
+    let merkle: any;
+    if (this.proofType === 'merkle') {
+      try { merkle = JSON.parse(this.proofJson); } catch { merkle = null; }
+      if (!merkle || typeof merkle !== 'object') { this.error = 'This does not look like a proof. Paste all of it.'; return; }
+    }
+    const revision = this.revision; this.verifying = true;
+    this.pending = this.api.verifyProof(this.proofType === 'bip127'
+      ? { proof_type: 'bip127', bip127_proof: { expected_message: this.message, transaction_hex: this.transaction.trim().toLowerCase() } }
+      : { proof_type: 'merkle_inclusion', merkle_proof: merkle }).subscribe({
+      next: value => { if (revision !== this.revision) { return; } this.result = value; this.verifying = false; this.cd.markForCheck(); },
+      error: () => { if (revision !== this.revision) { return; } this.error = 'We could not check it. Try again.'; this.verifying = false; this.cd.markForCheck(); },
+    });
+  }
 }
+
+/** A list with one made-up customer. */
+const SAMPLE = JSON.stringify({ scheme: 'universe-liability-sha256-v1', leaf: { account_id: 'example-account', nonce: '00'.repeat(16), liability_sats: 1000 }, merkle_root: '4722cfd8a94ac803d74c18b00d4e9903269db7ec3234ab859bdf49ca0a948faf', path: [], index: 0 }, null, 2);
