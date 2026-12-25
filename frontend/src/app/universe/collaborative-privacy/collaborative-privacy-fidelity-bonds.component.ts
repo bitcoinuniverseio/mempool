@@ -6,6 +6,7 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { JoinmarketWarningComponent } from './joinmarket-warning.component';
 import { CollaborativePrivacyApiService } from './collaborative-privacy.service';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { MIX_STYLES } from './mix-look';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
@@ -13,46 +14,27 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   standalone: true,
   imports: [PageStateComponent, JoinmarketWarningComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-    <div class="container-xl py-4">
-      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">JoinMarket bonds</h1>
-          <p class="text-muted mb-0">Coins makers lock up to show they are real.</p>
-        </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
-      <app-joinmarket-warning class="d-block mb-4"></app-joinmarket-warning>
+    <div class="container-xl mix">
+      <h1>Locked coins</h1>
+      <p class="lead-in">JoinMarket sellers lock coins to show they are real.</p>
+      <app-joinmarket-warning></app-joinmarket-warning>
       <app-page-state [loading]="loading" [error]="loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
-      <p class="text-center py-4" role="status" *ngIf="!loading && !loadError && !bonds.length">No bonds right now.</p>
-
-      <div class="card bg-dark border-secondary mb-4" *ngIf="bonds.length">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Bonds, scroll horizontally" i18n-aria-label>
-          <table class="table table-dark table-hover mb-0">
-            <thead>
-              <tr>
-                <th>Bond</th>
-                <th>Maker</th>
-                <th>Amount</th>
-                <th>Unlocks at block</th>
-                <th>Score</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let b of bonds">
-                <td class="font-monospace text-info">{{ b.bond_id }}</td>
-                <td class="font-monospace text-muted">{{ b.maker_pubkey }}</td>
-                <td class="fw-bold text-success">{{ b.amount_btc ?? 'Unknown' }} BTC</td>
-                <td class="fw-semibold">{{ b.lock_expiry_block }}</td>
-                <td class="text-warning font-monospace">{{ b.fidelity_score | number }}</td>
-                <td><span class="badge bg-secondary">{{ b.status | uppercase }}</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <p class="lead-in" role="status" *ngIf="!loading && !loadError && !bonds.length">No locked coins to show right now.</p>
+      <ul class="cards" *ngIf="bonds.length">
+        <li *ngFor="let b of bonds"><h2>{{ b.amount_btc === null || b.amount_btc === undefined ? 'Amount not known' : b.amount_btc + ' BTC' }}</h2><dl>
+          <dt>Locked until block</dt><dd>{{ (b.lock_expiry_block | number) || 'Not known' }}</dd>
+          <dt>Score</dt><dd>{{ (b.fidelity_score | number) || 'Not known' }}</dd>
+          <dt>Now</dt><dd>{{ b.status || 'Not known' }}</dd>
+          <dt>Seller</dt><dd>{{ b.maker_pubkey || 'Not known' }}</dd>
+        </dl></li>
+      </ul>
+      <nav aria-label="Next">
+        <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Was my payment mixed?</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      </nav>
     </div>
-  `
+  `,
+  styles: [MIX_STYLES],
 })
 export class CollaborativePrivacyFidelityBondsComponent implements OnInit, OnDestroy {
   private networkSub?: Subscription; private request?: Subscription;

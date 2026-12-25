@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { CollaborativePrivacyApiService } from './collaborative-privacy.service';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { MIX_STYLES } from './mix-look';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
@@ -12,45 +13,26 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   standalone: true,
   imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-    <div class="container-xl py-4">
-      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">CoinJoin coordinators</h1>
-          <p class="text-muted mb-0">Coordinators we know about.</p>
-        </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
+    <div class="container-xl mix">
+      <h1>Who runs the mixes</h1>
+      <p class="lead-in">They bring people together. They never hold your coins.</p>
       <app-page-state [loading]="loading" [error]="loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
-      <p class="text-center py-4" role="status" *ngIf="!loading && !loadError && !coordinators.length">No coordinators right now.</p>
-
-      <div class="card bg-dark border-secondary mb-4" *ngIf="coordinators.length">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Coordinators, scroll horizontally" i18n-aria-label>
-          <table class="table table-dark table-hover mb-0">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Protocol</th>
-                <th>Fee</th>
-                <th>Endpoint</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let c of coordinators">
-                <td class="font-monospace text-info">{{ c.coordinator_id }}</td>
-                <td class="fw-bold">{{ c.name }}</td>
-                <td><span class="badge bg-secondary">{{ c.protocol }}</span></td>
-                <td class="text-warning">{{ c.fee_rate_pct }}%</td>
-                <td class="font-monospace text-muted small">{{ c.onion_endpoint }}</td>
-                <td><span class="badge bg-secondary">{{ c.status | uppercase }}</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <p class="lead-in" role="status" *ngIf="!loading && !loadError && !coordinators.length">Nobody to show right now.</p>
+      <ul class="cards" *ngIf="coordinators.length">
+        <li *ngFor="let c of coordinators"><h2>{{ c.name || 'No name given' }}</h2><dl>
+          <dt>Way to mix</dt><dd>{{ c.protocol || 'Not known' }}</dd>
+          <dt>Fee</dt><dd>{{ c.fee_rate_pct === null || c.fee_rate_pct === undefined ? 'Not known' : c.fee_rate_pct + '%' }}</dd>
+          <dt>Now</dt><dd>{{ c.status || 'Not known' }}</dd>
+          <ng-container *ngIf="c.onion_endpoint"><dt>Address</dt><dd>{{ c.onion_endpoint }}</dd></ng-container>
+        </dl></li>
+      </ul>
+      <nav aria-label="Next">
+        <a class="main" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Was my payment mixed?</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      </nav>
     </div>
-  `
+  `,
+  styles: [MIX_STYLES],
 })
 export class CollaborativePrivacyCoordinatorsComponent implements OnInit, OnDestroy {
   private networkSub?: Subscription; private request?: Subscription;

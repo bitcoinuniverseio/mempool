@@ -33,7 +33,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <h2>Ways to mix</h2>
       <nav aria-label="Ways to mix">
         <a [routerLink]="'/privacy/collaborative/wabisabi' | relativeUrl"><strong>WabiSabi</strong><span>Any amount</span></a>
-        <a [routerLink]="'/privacy/collaborative/whirlpool' | relativeUrl"><strong>Whirlpool</strong><span>Fixed amounts</span></a>
+        <a [routerLink]="'/privacy/collaborative/whirlpool' | relativeUrl"><strong>Whirlpool</strong><span>First one closed</span></a>
         <a class="danger" [routerLink]="'/privacy/collaborative/joinmarket' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20.500h20zM12 10v5M12 17.900v.100" /></svg><strong>JoinMarket</strong><span>Unsafe</span></a>
       </nav>
 
