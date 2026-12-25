@@ -4142,9 +4142,9 @@
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-psbt.component.ts",
-      "sha256": "2745578bead407e52c6edc61ca3efa8b7e142d773e4043d40d3d6bca23b8d22c",
+      "sha256": "9eae4ae9f6fe03a9105675d8e1c5689cc2c144a8f0ba31c1c8489d6cb98558d7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7148
+      "bytes": 7095
     },
     {
       "path": "frontend/src/app/universe/silent-payments/silent-payments-scan.component.ts",
@@ -9991,7 +9991,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-psbt.component.ts",
-          "sha256": "2745578bead407e52c6edc61ca3efa8b7e142d773e4043d40d3d6bca23b8d22c",
+          "sha256": "9eae4ae9f6fe03a9105675d8e1c5689cc2c144a8f0ba31c1c8489d6cb98558d7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -58408,7 +58408,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-psbt.component.ts",
-          "sha256": "2745578bead407e52c6edc61ca3efa8b7e142d773e4043d40d3d6bca23b8d22c",
+          "sha256": "9eae4ae9f6fe03a9105675d8e1c5689cc2c144a8f0ba31c1c8489d6cb98558d7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -58528,7 +58528,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-psbt.component.ts",
-          "sha256": "2745578bead407e52c6edc61ca3efa8b7e142d773e4043d40d3d6bca23b8d22c",
+          "sha256": "9eae4ae9f6fe03a9105675d8e1c5689cc2c144a8f0ba31c1c8489d6cb98558d7",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -58625,7 +58625,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/silent-payments/silent-payments-psbt.component.ts",
-          "sha256": "2745578bead407e52c6edc61ca3efa8b7e142d773e4043d40d3d6bca23b8d22c",
+          "sha256": "9eae4ae9f6fe03a9105675d8e1c5689cc2c144a8f0ba31c1c8489d6cb98558d7",
           "sha256Encoding": "utf8-lf"
         }
       ],
