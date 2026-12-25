@@ -782,3 +782,4 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Tested in the backend: such a refusal ends the shared request, readers cause one request per wave and never a loop, and the next visitor asks again.
   - Open: a history that needs 12 hours would need about 2,000 requests of 20 s at today's speed. The disk is protected, but such an address stays unanswered until Electrs reads less per entry.
 - **develop's backend job** was started again on its own at about 05:19 UTC, 25 December, with the runners calm.
+- **develop's backend job is green on the rerun** (run 51704552534, job 159919445510, ended about 06:09 UTC, 25 December) without a change: 3,621 unit tests and the 28 database tests passed; the slow test took 8.0 s. Still failed in that run: "WebKit and Firefox". It is run again after #265's rerun of the same job has ended.
