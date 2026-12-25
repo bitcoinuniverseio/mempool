@@ -4,157 +4,47 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { EcashApiService, EcashOverview } from './ecash.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { ECASH_STYLES, EcashHeadComponent } from './ecash-look';
 
 @Component({
   selector: 'app-ecash-overview',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, EcashHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Ecash</h1>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Private digital cash backed by bitcoin.
-        </p>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link active" [routerLink]="'/ecash' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ecash/cashu' | relativeUrl">Cashu</a>
-          <a class="nav-link" [routerLink]="'/ecash/fedimint' | relativeUrl">Fedimint</a>
-          <a class="nav-link" [routerLink]="'/ecash/inspect' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <app-page-state [loading]="loading" [error]="error && 'Not available right now.'"></app-page-state>
-
-      <div *ngIf="!loading && overview" class="content-body">
-        <!-- Top Metrics Cards -->
-        <section class="row g-3 mb-4">
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Cashu mints</div>
-              <div class="h4 my-1 text-primary">{{ overview.total_cashu_mints }}</div>
-              <div class="small text-muted">Mints we track</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Fedimint groups</div>
-              <div class="h4 my-1 text-success">{{ overview.total_fedimint_federations ?? 'n/a' }}</div>
-              <div class="small text-muted">{{ overview.total_fedimint_federations === null ? 'Not counted yet' : 'Run by several people' }}</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Guardians</div>
-              <div class="h4 my-1 text-info">{{ overview.total_verified_guardians ?? 'n/a' }}</div>
-              <div class="small text-muted">{{ overview.total_verified_guardians === null ? 'Not counted yet' : 'People running groups' }}</div>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card p-3 h-100 bg-body-tertiary border">
-              <div class="text-muted small">Signed claims</div>
-              <div class="h4 my-1 text-warning">{{ overview.active_claims_count ?? 'n/a' }}</div>
-              <div class="small text-muted">{{ overview.active_claims_count === null ? 'Checked when you ask' : 'Signed by the operator' }}</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Cashu Mints Preview -->
-        <section class="card p-4 bg-body-tertiary border mb-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 m-0">Cashu mints</h2>
-            <a [routerLink]="'/ecash/cashu' | relativeUrl" class="btn btn-sm btn-outline-primary">All mints</a>
-          </div>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Cashu mints, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Mint</th>
-                  <th>Address</th>
-                  <th>Features</th>
-                  <th>Keysets</th>
-                  <th class="text-end"><span class="visually-hidden">Open</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let m of overview.mints">
-                  <td class="fw-bold">{{ m.name }}</td>
-                  <td><code>{{ m.mint_url }}</code></td>
-                  <td>
-                    <span *ngIf="m.nuts_supported === null">Unknown</span><span *ngFor="let nut of m.nuts_supported" class="badge bg-secondary me-1">NUT-{{ nut }}</span>
-                  </td>
-                  <td>{{ m.active_keysets_count ?? 'Unknown' }} active</td>
-                  <td class="text-end">
-                    <a [routerLink]="['/ecash/cashu' | relativeUrl, m.mint_id]" class="btn btn-sm btn-outline-primary">
-                      Open
-                    </a>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Fedimint Federations Preview -->
-        <section class="card p-4 bg-body-tertiary border mb-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 m-0">Fedimint groups</h2>
-            <a [routerLink]="'/ecash/fedimint' | relativeUrl" class="btn btn-sm btn-outline-primary">All groups</a>
-          </div>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="Fedimint groups, scroll horizontally" i18n-aria-label>
-            <table class="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Group</th>
-                  <th>Signers needed</th>
-                  <th>Modules</th>
-                  <th>Epoch</th>
-                  <th class="text-end"><span class="visually-hidden">Open</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let f of overview.federations">
-                  <td class="fw-bold">{{ f.name }}</td>
-                  <td><span class="badge bg-info">{{ f.threshold }} of {{ f.guardians_count }}</span></td>
-                  <td>
-                    <span *ngFor="let mod of f.modules" class="badge bg-secondary me-1">{{ mod }}</span>
-                  </td>
-                  <td>Epoch {{ f.current_epoch | number }}</td>
-                  <td class="text-end">
-                    <a [routerLink]="['/ecash/fedimint' | relativeUrl, f.federation_id]" class="btn btn-sm btn-outline-primary">
-                      Open
-                    </a>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+    <div class="container-xl py-4">
+      <app-ecash-head heading="Cash on your phone, backed by bitcoin"></app-ecash-head>
+      <section class="panel">
+        <svg class="picture" viewBox="0 0 340 128" role="img" aria-label="A mint keeps the bitcoin and gives you ecash. You hand the ecash to a friend.">
+          <path d="M12 52h64L44 26zM18 52v44h52V52M32 60v28M44 60v28M56 60v28M10 104h68" /><image href="/resources/universe/chains/bitcoin.svg" x="32" y="104" width="24" height="24" />
+          <path class="hot" d="M90 70h32M114 62l8 8-8 8" />
+          <rect class="hot tint" x="134" y="42" width="76" height="52" rx="8" /><circle class="hot" cx="172" cy="68" r="13" /><path class="hot" d="M146 54h4M194 82h4" />
+          <path class="hot" d="M222 70h32M246 62l8 8-8 8" />
+          <circle cx="294" cy="46" r="15" /><path d="M268 96c0-34 52-34 52 0" />
+        </svg>
+        <h2>How much is my ecash worth?</h2>
+        <a class="btn btn-primary" [routerLink]="'/ecash/inspect' | relativeUrl">Check my ecash</a>
+        <p class="quiet">The mint keeps the bitcoin. If it disappears, your ecash is worth nothing.</p>
+      </section>
+      <h2 class="mid">Who keeps the bitcoin?</h2>
+      <div class="cards">
+        <section><div class="who"><img src="/resources/universe/brands/cashu.png" width="52" height="52" alt=""><span><b>Cashu</b><small>{{ count(overview?.total_cashu_mints, 'mint', 'mints') }}</small></span></div><p>One operator keeps it.</p><a class="btn btn-outline-primary" [routerLink]="'/ecash/cashu' | relativeUrl">See Cashu mints</a></section>
+        <section><div class="who"><img src="/resources/universe/brands/fedimint.png" width="52" height="52" alt=""><span><b>Fedimint</b><small>{{ count(overview?.total_fedimint_federations, 'group', 'groups') }}</small></span></div><p>A group keeps it together.</p><a class="btn btn-outline-primary" [routerLink]="'/ecash/fedimint' | relativeUrl">See Fedimint groups</a></section>
       </div>
     </div>
   `,
-  styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--bs-primary, #f7931a);
-      color: #fff;
-    }
+  styles: [ECASH_STYLES, `
+    .picture { color: var(--u-text-secondary); fill: none; max-width: 440px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    .hot { stroke: var(--u-brand); }
+    .tint { fill: var(--u-brand-subtle); }
   `],
 })
 export class EcashOverviewComponent implements OnInit, OnDestroy {
   overview: EcashOverview | null = null;
   loading = true;
   error: string | null = null;
+  /** Nothing instead of a zero when nobody counted. */
+  count(n: number | null | undefined, one: string, many: string): string { return Number.isInteger(n) ? n!.toLocaleString('en-US') + ' ' + (n === 1 ? one : many) : ''; }
   private sub = new Subscription();
 
   constructor(

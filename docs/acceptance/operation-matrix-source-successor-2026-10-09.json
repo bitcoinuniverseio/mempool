@@ -3176,39 +3176,39 @@
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-cashu-detail.component.ts",
-      "sha256": "dd47c567f48e0b32bd97bfa98a556eb405740e2a163981109fd79f5600fcb19f",
+      "sha256": "7ecb55700115e31ffa51674def4fd35ea135ea282208f572212955e95f142c1b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5025
+      "bytes": 4443
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-cashu.component.ts",
-      "sha256": "dcc3469a2627aa97fb47a235bacf45b6144fac5f8314a977dafc62107042a3b9",
+      "sha256": "e8a9b520c641e37072ef7f77bd8c94a3a526010a5686244d21c2f043dc232550",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4810
+      "bytes": 3328
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-fedimint-detail.component.ts",
-      "sha256": "291f174637a667a969d3f3b3cfd3de745ba12c3f32eb4123e9138e2561ddea7b",
+      "sha256": "57e6742c936719774f55c46b318cfa74b34bd9d939253fc083c54db6649563d7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5979
+      "bytes": 3801
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-fedimint.component.ts",
-      "sha256": "077b2d6027a51ac7d451e3637186ff97c6cad9d104f7bff3f865a8219c725e3f",
+      "sha256": "3aaddb56111a87f605ae8822d02070f1f10e3f96a7acaf956e25cc9ec384a091",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4585
+      "bytes": 2777
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-inspect.component.ts",
-      "sha256": "831960c8964ac97a5a92b6ac82fb7c0cc98ae63a40e53f1b2a3a4afda19accb8",
+      "sha256": "b83586384497af3e5838b051a7ce48f73b498e2daf608321293a9145563f75a4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5101
+      "bytes": 5992
     },
     {
       "path": "frontend/src/app/universe/ecash/ecash-overview.component.ts",
-      "sha256": "26aba7c0c6e06b61fac3f45e6488c0e9dc6cab198b1a04906cb59019e31599aa",
+      "sha256": "0d20ff0bce39f2c17ac848afc995c26ffb941326f4f70a8226ead96b0d1cf545",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7959
+      "bytes": 3942
     },
     {
       "path": "frontend/src/app/universe/fractal/cat20-center.component.ts",
@@ -10498,7 +10498,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-overview.component.ts",
-          "sha256": "26aba7c0c6e06b61fac3f45e6488c0e9dc6cab198b1a04906cb59019e31599aa",
+          "sha256": "0d20ff0bce39f2c17ac848afc995c26ffb941326f4f70a8226ead96b0d1cf545",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10557,7 +10557,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-cashu.component.ts",
-          "sha256": "dcc3469a2627aa97fb47a235bacf45b6144fac5f8314a977dafc62107042a3b9",
+          "sha256": "e8a9b520c641e37072ef7f77bd8c94a3a526010a5686244d21c2f043dc232550",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10608,7 +10608,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-cashu-detail.component.ts",
-          "sha256": "dd47c567f48e0b32bd97bfa98a556eb405740e2a163981109fd79f5600fcb19f",
+          "sha256": "7ecb55700115e31ffa51674def4fd35ea135ea282208f572212955e95f142c1b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10667,7 +10667,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-fedimint.component.ts",
-          "sha256": "077b2d6027a51ac7d451e3637186ff97c6cad9d104f7bff3f865a8219c725e3f",
+          "sha256": "3aaddb56111a87f605ae8822d02070f1f10e3f96a7acaf956e25cc9ec384a091",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10722,7 +10722,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-fedimint-detail.component.ts",
-          "sha256": "291f174637a667a969d3f3b3cfd3de745ba12c3f32eb4123e9138e2561ddea7b",
+          "sha256": "57e6742c936719774f55c46b318cfa74b34bd9d939253fc083c54db6649563d7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10794,7 +10794,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ecash/ecash-inspect.component.ts",
-          "sha256": "831960c8964ac97a5a92b6ac82fb7c0cc98ae63a40e53f1b2a3a4afda19accb8",
+          "sha256": "b83586384497af3e5838b051a7ce48f73b498e2daf608321293a9145563f75a4",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -59203,7 +59203,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/ecash/ecash-inspect.component.ts",
-          "sha256": "831960c8964ac97a5a92b6ac82fb7c0cc98ae63a40e53f1b2a3a4afda19accb8",
+          "sha256": "b83586384497af3e5838b051a7ce48f73b498e2daf608321293a9145563f75a4",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -59276,7 +59276,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/ecash/ecash-inspect.component.ts",
-          "sha256": "831960c8964ac97a5a92b6ac82fb7c0cc98ae63a40e53f1b2a3a4afda19accb8",
+          "sha256": "b83586384497af3e5838b051a7ce48f73b498e2daf608321293a9145563f75a4",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -59349,7 +59349,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/ecash/ecash-inspect.component.ts",
-          "sha256": "831960c8964ac97a5a92b6ac82fb7c0cc98ae63a40e53f1b2a3a4afda19accb8",
+          "sha256": "b83586384497af3e5838b051a7ce48f73b498e2daf608321293a9145563f75a4",
           "sha256Encoding": "utf8-lf"
         }
       ],
