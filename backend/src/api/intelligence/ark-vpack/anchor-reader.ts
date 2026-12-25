@@ -36,9 +36,18 @@ export class AnchorReader {
       if (descriptorEvidence.derived_samples.length !== 1) throw new AnchorReadError('unsupported-descriptor', 'The descriptor must derive one standard output script.', 400);
       commitment = scriptHex === null ? null : scriptHex === descriptorEvidence.derived_samples[0].script_pub_key;
     }
+    // A spent output has no live entry, and the count in the transaction may be
+    // hours old, so its height comes from its block in the active chain.
+    let minedAt: number | null = null;
+    if (!utxo && tx && Number.isSafeInteger(tx.confirmations) && tx.confirmations > 0) {
+      const header = await this.call('getblockheader', [tx.blockhash, true]);
+      if (header?.hash !== tx.blockhash || !Number.isSafeInteger(header.height) || header.height < 0 || header.height > before.blocks
+        || await this.call('getblockhash', [header.height]) !== tx.blockhash) throw new AnchorReadError('source-changed', 'The anchor block is not in the active chain; retry the verification.');
+      minedAt = header.height;
+    }
     const after = await this.call('getblockchaininfo', []);
     if (after.chain !== before.chain || after.bestblockhash !== before.bestblockhash) throw new AnchorReadError('source-changed', 'The chain checkpoint changed; retry the verification.');
-    const confirmations = utxo?.confirmations ?? (tx && Number.isSafeInteger(tx.confirmations) ? Math.max(0, tx.confirmations) : null);
+    const confirmations = utxo?.confirmations ?? (minedAt !== null ? before.blocks - minedAt + 1 : tx && Number.isSafeInteger(tx.confirmations) ? 0 : null);
     const known = !!(utxo || output);
     const status = utxo ? 'unspent' : output ? 'spent' : tx ? 'invalid-output' : 'unknown';
     return {

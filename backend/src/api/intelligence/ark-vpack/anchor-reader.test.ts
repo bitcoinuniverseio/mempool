@@ -1,16 +1,19 @@
 import { AnchorReader } from './anchor-reader';
 jest.mock('../workbench/workbench-core', () => ({ ownedWorkbenchCore: {} }));
 const txid = '11'.repeat(32), hash = '22'.repeat(32);
-function reader(tx: any, utxo: any, chain = 'signet') {
+const mined = '44'.repeat(32);
+function reader(tx: any, utxo: any, chain = 'signet', active = mined) {
   const call = jest.fn(async (method: string) => {
     if (method === 'getblockchaininfo') return { chain, bestblockhash: hash, blocks: 100 };
     if (method === 'getrawtransaction') { if (!tx) throw { code: -5 }; return tx; }
     if (method === 'gettxout') return utxo;
+    if (method === 'getblockheader') return { hash: mined, height: 60, confirmations: 5 };
+    if (method === 'getblockhash') return active;
     throw Error('Unexpected RPC');
   });
   return { service: new AnchorReader({ network: 'signet', call }), call };
 }
-const tx = { txid, confirmations: 5, vout: [{ n: 0, value: 0.001, scriptPubKey: { hex: '51' } }] };
+const tx = { txid, blockhash: mined, confirmations: 5, vout: [{ n: 0, value: 0.001, scriptPubKey: { hex: '51' } }] };
 const utxo = { bestblock: hash, confirmations: 5, value: 0.001, scriptPubKey: { hex: '51' } };
 describe('Owned Ark anchor evidence', () => {
   it.each(['x:0', `${txid}:-1`, `${txid}:1junk`, `${txid}:4294967296`])('rejects malformed input %s before source reads', async value => {
@@ -22,6 +25,16 @@ describe('Owned Ark anchor evidence', () => {
   });
   it('proves known output is absent from current UTXO view', async () => {
     expect(await reader(tx, null).service.verify(`${txid}:0`)).toMatchObject({ spend_status: 'spent', outpoint_verified: true });
+  });
+  it('takes the height of a spent output from its block, not from a count the relay kept', async () => {
+    expect(await reader(tx, null).service.verify(`${txid}:0`)).toMatchObject({ spend_status: 'spent', exists_onchain: true, block_height: 60, confirmations: 41 });
+  });
+  it('gives no answer for a spent output whose block has left the active chain', async () => {
+    await expect(reader(tx, null, 'signet', '55'.repeat(32)).service.verify(`${txid}:0`)).rejects.toMatchObject({ code: 'source-changed' });
+  });
+  it('keeps an unconfirmed transaction without a height', async () => {
+    const waiting = { ...tx, confirmations: 0, blockhash: undefined };
+    expect(await reader(waiting, null).service.verify(`${txid}:0`)).toMatchObject({ exists_onchain: false, confirmations: 0, block_height: null });
   });
   it('does not interpret unavailable transaction as nonexistent', async () => {
     expect(await reader(null, null).service.verify(`${txid}:0`)).toMatchObject({ spend_status: 'unknown', exists_onchain: null, confirmations: null });
