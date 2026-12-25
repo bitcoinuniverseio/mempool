@@ -1,6 +1,6 @@
 <div class="kinds" role="group" aria-label="Show">
   <ng-container *ngFor="let k of kinds">
-    <button type="button" *ngIf="has(k.id)" [class.on]="k.id === kind" [attr.aria-pressed]="k.id === kind" (click)="pick(k.id)">{{ k.label }}</button>
+    <button type="button" *ngIf="has(k.id)" [class.on]="k.id === kind" [attr.aria-pressed]="k.id === kind" (click)="pick(k.id)">{{ k.label }}<ng-container *ngIf="single"> {{ many(k.id) | number }}</ng-container></button>
   </ng-container>
 </div>
 
@@ -29,7 +29,7 @@
       </p>
       <div class="links">
         <a class="tx" [routerLink]="['/intelligence/ordering/tx' | relativeUrl, row.txid]" [attr.aria-label]="'Payment ' + row.txid">{{ row.txid.slice(0, 8) }}…{{ row.txid.slice(-6) }}</a>
-        <a [routerLink]="['/intelligence/ordering/block' | relativeUrl, row.hash]">Block {{ row.height | number }}</a>
+        <a *ngIf="!single" [routerLink]="['/intelligence/ordering/block' | relativeUrl, row.hash]">Block {{ row.height | number }}</a>
       </div>
     </li>
   </ol>
@@ -37,7 +37,7 @@
 </ng-container>
 <ng-template #none><p class="hint">Nothing unusual found.</p></ng-template>
 
-<details *ngIf="found?.coverage?.length" class="checked">
+<details *ngIf="!single && found?.coverage?.length" class="checked">
   <summary>Blocks checked</summary>
   <p>The first 200 findings per block, against our own node's preview. Other nodes may have seen more.</p>
   <ul>

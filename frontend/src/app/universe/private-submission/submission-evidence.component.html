@@ -57,29 +57,33 @@
       <a class="btn btn-primary" [routerLink]="'/mempool/receipts' | relativeUrl">Check a receipt</a>
       <details><summary>Details</summary><app-fact-list [record]="data"></app-fact-list></details>
     </section>
-    <ng-container *ngIf="view === 'tx'">
-      <h2>Details</h2>
-      <p>
-        <strong>{{ display(data.evidence_state) }}</strong>: {{ orderingLabel(data.evidence_state) }}
-        <span *ngIf="data.template_coverage === 'no-template-observed'"> No template for this block.</span>
-        <span *ngIf="data.sensor_observer_id"> Observer: {{ data.sensor_observer_id }}.</span>
-      </p>
-      <app-fact-list [record]="data"></app-fact-list>
-    </ng-container>
+    <section *ngIf="view === 'tx'" class="panel">
+      <img src="/resources/universe/chains/bitcoin.svg" width="64" height="64" alt="">
+      <h2>{{ orderingLabel(data.evidence_state) }}</h2>
+      <ul class="places">
+        <li *ngIf="isPlace(data.template_position) && data.template_position !== data.block_position"><strong>{{ data.template_position + 1 | number }}</strong><span>Place we expected</span></li>
+        <li *ngIf="isPlace(data.block_position)"><strong>{{ data.block_position + 1 | number }}</strong><span>Place in the block</span></li>
+        <li *ngIf="data.fee_sats_vb != null"><strong>{{ data.fee_sats_vb | number: '1.0-1' }}</strong><span>sat/vB paid</span></li>
+      </ul>
+      <div class="go">
+        <a class="btn btn-primary" [routerLink]="['/tx' | relativeUrl, data.txid]">Open the payment</a>
+        <a class="btn btn-outline-primary" *ngIf="data.block_hash" [routerLink]="['/intelligence/ordering/block' | relativeUrl, data.block_hash]">Block {{ data.block_height | number }}</a>
+      </div>
+      <details><summary>Details</summary><p>Seen from our own node only.</p><app-fact-list [record]="data"></app-fact-list></details>
+    </section>
     <ng-container *ngIf="view === 'block'">
-      <h2>Block {{ data.height }}</h2>
-      <p>
-        Mined {{ data.mined_timestamp_utc }} on {{ data.network }}. Template coverage: <strong>{{ data.template_coverage }}</strong><span *ngIf="data.templates_compared?.length"> ({{ data.templates_compared.join(', ') }})</span>. Observer: {{ data.sensor?.observer_id ?? 'unknown' }} ({{ data.sensor?.observers ?? 1 }} observer).
-        <span *ngIf="data.truncated"> List shortened.</span>
-      </p>
-      <p *ngIf="data.transactions.length === 0">No transactions recorded.</p>
-      <article *ngFor="let row of data.transactions" class="card p-3 mb-3">
-        <a [routerLink]="['/intelligence/ordering/tx' | relativeUrl, row.txid]">{{ row.txid }}</a>
-        <p>
-          Position {{ display(row.block_position) }} · <strong>{{ display(row.evidence_state) }}</strong>: {{ orderingLabel(row.evidence_state) }} · Confidence: {{ display(row.confidence_rating) }}
-        </p>
-      </article>
-      <p class="small">{{ data.scope }}</p>
+      <section class="panel">
+        <img src="/resources/universe/chains/bitcoin.svg" width="64" height="64" alt="">
+        <h2>Block {{ data.height | number }}</h2>
+        <p>{{ data.mined_timestamp_utc | date: 'd MMMM y, HH:mm' }}, {{ data.transactions.length | number }}{{ data.truncated ? '+' : '' }} {{ data.transactions.length === 1 ? 'payment' : 'payments' }}</p>
+        <a class="btn btn-outline-primary" [routerLink]="['/block' | relativeUrl, data.block_hash]">Open the block</a>
+        <details><summary>Details</summary><dl>
+          <dt>Our preview</dt><dd>{{ data.template_coverage === 'no-template-observed' ? 'None for this block' : data.templates_compared?.length ? data.templates_compared.join(', ') : 'Recorded' }}</dd>
+          <dt>Seen from</dt><dd>{{ data.sensor?.observer_id ?? 'Not known' }}</dd>
+          <dt>Nodes watching</dt><dd>{{ data.sensor?.observers ?? 1 }}</dd>
+        </dl><p>{{ data.scope }}</p></details>
+      </section>
+      <app-ordering-findings *ngIf="block" [data]="block" [single]="true"></app-ordering-findings>
     </ng-container>
     <ng-container *ngIf="view === 'ordering'">
       <p *ngIf="data.state === 'no-blocks-observed'" role="status">

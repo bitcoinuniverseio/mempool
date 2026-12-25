@@ -14,6 +14,7 @@ import { combineLatest, Observable, of, Subscription } from 'rxjs';
 import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 import {
   OrderingEvidenceState,
+  OrderingFindings,
   PrivateSubmissionApiService,
 } from './private-submission.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
@@ -29,18 +30,23 @@ const statusOf = (e: any): number | null =>
 
 /** Plain-language labels for the typed ordering states the backend emits. */
 export const ORDERING_STATE_LABELS: Record<OrderingEvidenceState, string> = {
-  publicly_observed_before_inclusion: 'Seen in this observer\'s mempool before the block included it.',
-  not_observed_by_our_sensors: 'Never seen by this observer before inclusion.',
-  observed_only_in_template: 'Seen only in a collected block template, not in the mempool poll.',
-  provider_receipt_precedes_inclusion: 'A provider receipt predates inclusion.',
-  included_without_public_observation: 'Included without any public observation by this observer.',
-  ordering_changed_between_template_and_block: 'Its position changed between the collected template and the mined block.',
-  dependency_required_order: 'Its position follows from a dependency on an earlier transaction in the block.',
-  fee_consistent_order: 'Its position is consistent with fee-rate ordering.',
-  protocol_sensitive_order: 'Its position matters to a protocol that depends on ordering.',
-  insufficient_coverage: 'This observer has too little coverage of the block to say.',
-  unknown: 'Unknown.',
+  publicly_observed_before_inclusion: 'We saw it waiting before it was mined.',
+  not_observed_by_our_sensors: 'We never saw it waiting.',
+  observed_only_in_template: 'Our block preview had it, but our waiting list check missed it.',
+  provider_receipt_precedes_inclusion: 'A service gave a receipt before it was mined.',
+  included_without_public_observation: 'We first saw it inside the block.',
+  ordering_changed_between_template_and_block: 'It landed in a different place than we expected.',
+  dependency_required_order: 'It comes after a payment it depends on.',
+  fee_consistent_order: 'Its place fits its fee.',
+  protocol_sensitive_order: 'Its place matters to a token or app.',
+  insufficient_coverage: 'We saw too little of this block to say.',
+  unknown: 'Not known.',
 };
+
+const asFindings = (block: any): OrderingFindings => ({
+  network: block.network, state: 'observed', findings: block.transactions, retention: { blocks: 1, retained_blocks: 1 }, scope: block.scope,
+  coverage: [{ block_hash: block.block_hash, height: block.height, template_coverage: block.template_coverage, transactions: block.transactions.length, findings: block.transactions.length }],
+});
 
 @Component({
   selector: 'app-submission-evidence',
@@ -54,6 +60,10 @@ export const ORDERING_STATE_LABELS: Record<OrderingEvidenceState, string> = {
     .pin { fill: var(--u-brand); stroke: var(--u-brand); }
     .next { fill: var(--u-text-primary); font-size: 15px; font-weight: 700; stroke: none; text-anchor: middle; }
     .mid { text-align: center; }
+    .places { display: flex; flex-wrap: wrap; gap: 12px 40px; justify-content: center; list-style: none; margin: 0; padding: 0; }
+    .places li { display: grid; }
+    .places strong { font-size: 1.5rem; }
+    .go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   `],
 })
 export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
@@ -66,6 +76,8 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
    * empty success, and a 503 reads as an absent source.
    */
   vm: any = { loading: true };
+  /** One block, in the shape the findings picture reads. */
+  block: OrderingFindings | null = null;
   raw = '';
   diagnosis: any = null;
   diagnosisError = '';
@@ -143,6 +155,7 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
       )
       .subscribe((v) => {
         this.vm = v;
+        this.block = this.view === 'block' && v.data ? asFindings(v.data) : null;
         this.wait(v.loading);
         this.cdr.markForCheck();
       });
@@ -154,7 +167,7 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
     return 'other';
   }
   orderingLabel(state: unknown): string {
-    return (typeof state === 'string' && (this.orderingLabels as Record<string, string>)[state]) || 'Unknown.';
+    return (typeof state === 'string' && (this.orderingLabels as Record<string, string>)[state]) || ORDERING_STATE_LABELS.unknown;
   }
   /** A long wait says so, so it does not look stuck. */
   private wait(loading: boolean): void {
@@ -164,6 +177,7 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
       this.waiting = setTimeout(() => { this.slow = true; this.cdr.markForCheck(); }, 8000);
     }
   }
+  isPlace(value: unknown): value is number { return Number.isInteger(value) && (value as number) >= 0; }
   /** Where it stands in line: 0 is the next block, 3 is anything further back. */
   get spot(): number {
     const at = this.diagnosis?.package?.projected_block_index;

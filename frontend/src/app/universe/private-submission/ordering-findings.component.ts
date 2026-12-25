@@ -4,13 +4,14 @@ import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { OrderingEvidenceState, OrderingFindings, TransactionOrderingEvidence } from './private-submission.service';
 
-type Kind = 'moved' | 'new' | 'preview' | 'linked';
+type Kind = 'moved' | 'new' | 'preview' | 'linked' | 'seen';
 
 const KIND_OF: Partial<Record<OrderingEvidenceState, Kind>> = {
   ordering_changed_between_template_and_block: 'moved',
   included_without_public_observation: 'new',
   observed_only_in_template: 'preview',
   dependency_required_order: 'linked',
+  publicly_observed_before_inclusion: 'seen',
 };
 const PAGE = 12;
 const distance = (row: TransactionOrderingEvidence): number =>
@@ -45,6 +46,7 @@ export class OrderingFindingsComponent {
     { id: 'new', label: 'Surprise', hint: 'We first saw these inside the block.' },
     { id: 'preview', label: 'Preview only', hint: 'In our block preview, but missed by our waiting list check.' },
     { id: 'linked', label: 'Linked', hint: 'Placed after the payment they depend on.' },
+    { id: 'seen', label: 'Seen waiting', hint: 'We saw these waiting before they were mined.' },
   ];
   kind: Kind = 'moved';
   shown: OrderingRow[] = [];
@@ -54,6 +56,8 @@ export class OrderingFindingsComponent {
   private totals = new Map<string, number>();
   private count = PAGE;
 
+  /** One block on its own page: no block links, no list of blocks. */
+  @Input() single = false;
   @Input({ required: true }) set data(value: OrderingFindings) {
     this.found = value;
     this.byKind = new Map(this.kinds.map(k => [k.id, []]));
@@ -68,6 +72,7 @@ export class OrderingFindingsComponent {
   }
 
   get hint(): string { return this.kinds.find(k => k.id === this.kind)?.hint ?? ''; }
+  many(kind: Kind): number { return this.byKind.get(kind)?.length ?? 0; }
   has(kind: Kind): boolean { return !!this.byKind.get(kind)?.length; }
   pick(kind: Kind): void { this.kind = kind; this.count = PAGE; this.show(); }
   more(): void { this.count += PAGE; this.show(); }

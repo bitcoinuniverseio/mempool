@@ -3974,15 +3974,15 @@
     },
     {
       "path": "frontend/src/app/universe/private-submission/private-submission-ordering-tx.component.ts",
-      "sha256": "7f271694ce65b1d99b6d0f2909a3dd7a0023789608c4edae193bb8bfd40df9cb",
+      "sha256": "8fef3fdf532edaf16da8e5ccdb04a0765022683b1f7d969d972ad17384bdb649",
       "sha256Encoding": "utf8-lf",
-      "bytes": 410
+      "bytes": 408
     },
     {
       "path": "frontend/src/app/universe/private-submission/private-submission-ordering.component.ts",
-      "sha256": "70e950549c741fd49748c1cc68170102f31de9bf8d85e438ed9d120fdb59c43a",
+      "sha256": "524047a21e989778ca8c7c0d6110aff08f6306c9b1c77c0d65f7fb94b6a374f3",
       "sha256Encoding": "utf8-lf",
-      "bytes": 411
+      "bytes": 405
     },
     {
       "path": "frontend/src/app/universe/private-submission/private-submission-overview.component.ts",
@@ -18754,7 +18754,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/private-submission/private-submission-ordering.component.ts",
-          "sha256": "70e950549c741fd49748c1cc68170102f31de9bf8d85e438ed9d120fdb59c43a",
+          "sha256": "524047a21e989778ca8c7c0d6110aff08f6306c9b1c77c0d65f7fb94b6a374f3",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18789,7 +18789,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/private-submission/private-submission-ordering-tx.component.ts",
-          "sha256": "7f271694ce65b1d99b6d0f2909a3dd7a0023789608c4edae193bb8bfd40df9cb",
+          "sha256": "8fef3fdf532edaf16da8e5ccdb04a0765022683b1f7d969d972ad17384bdb649",
           "sha256Encoding": "utf8-lf"
         }
       },
