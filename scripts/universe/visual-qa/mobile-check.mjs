@@ -43,6 +43,7 @@ import { fileURLToPath } from 'url';
 import { ROUTES, installFixtures } from './capture.mjs';
 import { readArgs, selectIds } from './qa-args.mjs';
 import { afterLostBrowser } from './lost-browser.mjs';
+import { handleStrayErrors } from './stray-errors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -78,16 +79,6 @@ const REUSE_PAGE = ENGINE_NAME !== 'firefox';
 
 /** The browser being measured with, so a crash outside any awaited call can end it. */
 let liveBrowser;
-
-/**
- * Playwright's own WebKit driver asserts when the engine announces a second
- * replacement page before the first has settled. It throws from a connection
- * callback, where no awaited call can catch it, and that ended the process with
- * most window sizes unmeasured. Only that one assertion counts.
- */
-export function isWebKitDriverCrash(error) {
-  return error?.message === 'Assertion error' && /\bWKPage\._onTargetCreated\b/.test(error?.stack ?? '');
-}
 
 function mobileBrowserLaunchOptions(browser, engineName = 'chromium', executablePath) {
   if (executablePath !== undefined && (engineName !== 'chromium' || typeof executablePath !== 'string' || !executablePath.trim())) {
@@ -1217,29 +1208,7 @@ async function run() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
-  // A sample answer still on its way when the browser dies has nobody to
-  // receive it, and left alone that ends the process with no report. The case
-  // being measured fails on the same loss and is dealt with there. Anything
-  // else nobody caught still stops the run.
-  process.on('unhandledRejection', (reason) => {
-    if (/Target page, context or browser has been closed/.test(String(reason))) return;
-    console.error(reason);
-    process.exit(1);
-  });
-  // Closing the browser fails the case being measured, which then gets its one
-  // new browser like any other lost one. A second loss fails it.
-  // The driver can also trip while its browser is already on the way out. The
-  // case waiting on that browser fails by itself then, so there is nothing left
-  // to close, and ending the process here would drop every page after it.
-  process.on('uncaughtException', (error) => {
-    if (!isWebKitDriverCrash(error) || !liveBrowser) {
-      console.error(error);
-      process.exit(1);
-    }
-    const open = liveBrowser.isConnected();
-    console.log(`[${ENGINE_NAME}] The browser driver crashed; ${open ? 'closing this browser' : 'this browser was already gone'}`);
-    if (open) liveBrowser.close().catch(() => undefined);
-  });
+  handleStrayErrors({ browser: () => liveBrowser, engine: ENGINE_NAME });
   run().catch((e) => { console.error(e); process.exit(1); });
 }
 
