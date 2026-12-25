@@ -87,7 +87,7 @@
 
 .cs-art-cap {
   align-items: flex-end;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.62) 45%, rgba(0, 0, 0, 0.86));
+  background: rgba(0, 0, 0, 0.74);
   bottom: 0;
   display: flex;
   font-size: 12px;
@@ -95,7 +95,7 @@
   justify-content: space-between;
   left: 0;
   opacity: 0;
-  padding: 22px 8px 7px;
+  padding: 6px 8px;
   position: absolute;
   right: 0;
   transition: opacity var(--u-duration-fast) ease;
