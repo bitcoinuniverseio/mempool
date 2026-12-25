@@ -163,9 +163,15 @@ class NodeConsoleRoutes {
       // The node's own words, which are what a reader came for, bounded so a
       // long rejection cannot itself become the payload.
       const message = typeof e?.message === 'string' ? e.message.slice(0, 500) : '';
+      // Only a numeric code is the node speaking. Anything else is a call that
+      // did not reach it or got no usable answer.
+      if (!Number.isSafeInteger(e?.code)) {
+        handleError(req, res, 503, 'The node did not answer that call.');
+        return;
+      }
       handleError(req, res, 400, message
         ? `The node refused: ${message}`
-        : 'The node did not answer that call.');
+        : 'The node refused that call.');
     }
   }
 }

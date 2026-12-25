@@ -22,6 +22,7 @@ import transactionRepository from '../../repositories/TransactionRepository';
 import rbfCache from '../rbf-cache';
 import { rbfRestoreState, RbfSnapshotError } from '../rbf-snapshot';
 import { calculateMempoolTxCpfp } from '../cpfp';
+import { describeSendFailure, SendCall } from './send-outcome';
 import { handleError } from '../../utils/api';
 import { classifyAddressError, sendAddressError } from './address-errors';
 import { addressReadAdmission } from './address-read-admission';
@@ -98,7 +99,7 @@ class BitcoinRoutes {
       .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/cached', this.getCachedTx)
       .get(config.MEMPOOL.API_URL_PREFIX + 'replacements', this.getRbfReplacements)
       .get(config.MEMPOOL.API_URL_PREFIX + 'fullrbf/replacements', this.getFullRbfReplacements)
-      .post(config.MEMPOOL.API_URL_PREFIX + 'tx/push', this.$postTransactionForm)
+      .post(config.MEMPOOL.API_URL_PREFIX + 'tx/push', this.$postTransactionForm.bind(this))
       .get(config.MEMPOOL.API_URL_PREFIX + 'blocks', this.getBlocks.bind(this))
       .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/:height', this.getBlocks.bind(this))
       .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash', this.getBlock)
@@ -115,7 +116,7 @@ class BitcoinRoutes {
       .post(config.MEMPOOL.API_URL_PREFIX + 'prevouts', this.$getPrevouts)
       .post(config.MEMPOOL.API_URL_PREFIX + 'cpfp', this.getCpfpLocalTxs)
       // Temporarily add txs/package endpoint for all backends until esplora supports it
-      .post(config.MEMPOOL.API_URL_PREFIX + 'txs/package', this.$submitPackage)
+      .post(config.MEMPOOL.API_URL_PREFIX + 'txs/package', this.$submitPackage.bind(this))
       // Internal routes
       .get(config.MEMPOOL.API_URL_PREFIX + 'internal/blocks/definition/list', this.getBlockDefinitionHashes)
       .get(config.MEMPOOL.API_URL_PREFIX + 'internal/blocks/definition/current', this.getCurrentBlockDefinitionHash)
@@ -130,8 +131,8 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)
           .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)
-          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction)
-          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions)
+          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))
+          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)
@@ -1329,53 +1330,65 @@ class BitcoinRoutes {
 
   private async $postTransaction(req: Request, res: Response) {
     res.setHeader('content-type', 'text/plain');
+    let rawTx: string | undefined;
     try {
-      const rawTx = Common.getTransactionFromRequest(req, false);
+      rawTx = Common.getTransactionFromRequest(req, false);
       const txIdResult = await bitcoinApi.$sendRawTransaction(rawTx);
       res.send(txIdResult);
     } catch (e: any) {
-      handleError(req, res, 400, (e.message && e.code) ? 'sendrawtransaction RPC error: ' + JSON.stringify({ code: e.code })
-        : 'Failed to send raw transaction');
+      this.sendFailed(req, res, e, 'sendrawtransaction', rawTx === undefined ? [] : [rawTx]);
     }
   }
 
   private async $postTransactionForm(req: Request, res: Response) {
     res.setHeader('content-type', 'text/plain');
+    let rawTx: string | undefined;
     try {
-      const txHex = Common.getTransactionFromRequest(req, true);
-      const txIdResult = await bitcoinClient.sendRawTransaction(txHex);
+      rawTx = Common.getTransactionFromRequest(req, true);
+      const txIdResult = await bitcoinClient.sendRawTransaction(rawTx);
       res.send(txIdResult);
     } catch (e: any) {
-      handleError(req, res, 400, (e.message && e.code) ? 'sendrawtransaction RPC error: ' + JSON.stringify({ code: e.code })
-        : 'Failed to send raw transaction');
+      this.sendFailed(req, res, e, 'sendrawtransaction', rawTx === undefined ? [] : [rawTx]);
     }
   }
 
   private async $testTransactions(req: Request, res: Response) {
+    let checked: string[] = [];
     try {
       const rawTxs = Common.getTransactionsFromRequest(req);
       const maxfeerate = optionalRpcAmount(req.query.maxfeerate, 1);
+      checked = rawTxs;
       const result = await bitcoinApi.$testMempoolAccept(rawTxs, maxfeerate);
       res.send(result);
     } catch (e: any) {
-      handleError(req, res, 400, (e.message && e.code) ? 'testmempoolaccept RPC error: ' + JSON.stringify({ code: e.code })
-        : 'Failed to test transactions');
+      this.sendFailed(req, res, e, 'testmempoolaccept', checked);
     }
   }
 
   private async $submitPackage(req: Request, res: Response) {
+    let checked: string[] = [];
     try {
       const rawTxs = Common.getTransactionsFromRequest(req);
       const maxfeerate = optionalRpcAmount(req.query.maxfeerate, 1);
       const maxburnamount = optionalRpcAmount(req.query.maxburnamount, 21000000);
+      checked = rawTxs;
       const result = maxburnamount === undefined
         ? maxfeerate === undefined ? await bitcoinClient.submitPackage(rawTxs) : await bitcoinClient.submitPackage(rawTxs, maxfeerate)
         : await bitcoinClient.rpc.call('submitpackage', { package: rawTxs, ...(maxfeerate === undefined ? {} : { maxfeerate }), maxburnamount });
       res.send(result);
     } catch (e: any) {
-      handleError(req, res, 400, (e.message && e.code) ? 'submitpackage RPC error: ' + JSON.stringify({ code: e.code })
-        : 'Failed to submit package');
+      this.sendFailed(req, res, e, 'submitpackage', checked);
     }
+  }
+
+  /** `sent` holds the checked transactions once the node call has begun, and is empty before that. */
+  private sendFailed(req: Request, res: Response, error: unknown, call: SendCall, sent: string[]): void {
+    const failure = describeSendFailure(error, call, sent.length > 0);
+    if (failure.outcome === 'refused') { handleError(req, res, failure.status, failure.error); return; }
+    res.setHeader('Cache-Control', 'no-store');
+    if (!req.accepts('json')) { res.status(failure.status).send(failure.error); return; }
+    const txids = failure.outcome === 'unclear' ? sent.map(hex => bitcoinjs.Transaction.fromHex(hex).getId()) : undefined;
+    res.status(failure.status).json({ error: failure.error, outcome: failure.outcome, txids });
   }
 
   private async $getPrevouts(req: Request, res: Response) {
