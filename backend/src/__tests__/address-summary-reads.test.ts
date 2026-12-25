@@ -106,3 +106,27 @@ it('states long work and how much is open, and never the address', async () => {
   ]);
   expect(JSON.stringify((logger.warn as jest.Mock).mock.calls)).not.toContain('bc1q');
 });
+
+it('asks an index that stops long work once per wave of readers, never in a loop, and ends when the history is read', async () => {
+  // The index works for 20 seconds, keeps its progress and refuses. The third request finds the rest.
+  let asked = 0;
+  const refusal = Object.assign(new Error('Request failed with status code 504'), { response: { status: 504, data: 'The address history is still being read (done up to block 7). Try again.' } });
+  const reads = new AddressSummaryReads(() => new Promise((resolve, reject) => {
+    const last = ++asked === 3; setTimeout(() => last ? resolve('answer') : reject(refusal), 20_000);
+  }));
+  // Readers without a deadline of their own see the refusal, also those who wait for a newer answer than the one in progress.
+  const before = reads.mark(), patient = new AbortController().signal, seen: string[] = [];
+  const reader = (after?: number): Promise<unknown> => reads.read('/address/x', patient, after).then(answer => seen.push(answer.text), error => seen.push(String(error.response.status)));
+  const wave = [reader(), reader(), reader(before)];
+  await jest.advanceTimersByTimeAsync(0);
+  const newer = reader(reads.mark());
+  await jest.advanceTimersByTimeAsync(19_999); expect(asked).toBe(1);
+  await jest.advanceTimersByTimeAsync(1); await Promise.all(wave);
+  expect(seen).toEqual(['504', '504', '504']); expect(asked).toBe(2);
+  await jest.advanceTimersByTimeAsync(20_000); await newer;
+  expect(seen).toHaveLength(4); expect(seen[3]).toBe('504');
+  // Nobody asks any more, so nothing goes to the index.
+  await jest.advanceTimersByTimeAsync(600_000); expect(asked).toBe(2);
+  const next = reader(); await jest.advanceTimersByTimeAsync(20_000); await next;
+  expect(seen[4]).toBe('answer'); expect(asked).toBe(3);
+});
