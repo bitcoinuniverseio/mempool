@@ -987,3 +987,8 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - DBTC: token record and launch transaction answer 200 with state `reference`; holders, activity and any other transaction answer 503 `index-not-live`. Current supply and holders are null, never zero. There is no live BNB Smart Chain source behind it.
   - Alkanes: checkpoint 923326 of 26 September, "The Alkanes upstream height moved below the local checkpoint". Bitmap: `ord_lag_exceeded`, Ord 3 blocks behind at that time.
   - Asked of Indexers: state and needs of the Stamps ledger and `index-stamps`, source of SRC-20, a BNB Smart Chain node, Alkanes, Ord.
+- **Dependencies for Stamps, SRC-20 and DBTC (Indexers, about 22:55 UTC, 25 December):**
+  - Stamps ledger: runs nowhere. New source is StampDEX #331 (`78f50552`, draft): snapshot at 956000, then about 25,600 blocks, 5 hours to 3 days by estimate. The import needs only universe-indexers-2 and can start after the Explorer switch. The catch-up reads Bitcoin Core and Counterparty on universe-indexers-1, for which Codex requires avg300 below 10%; it was 43% at 22:47. `index-stamps` comes after the ledger. SRC-20 and SRC-101 come from the same source.
+  - DBTC: no BNB Smart Chain node of ours; indexers-3 belongs to Open Group and is not used. Core #950 (draft) reads the chain's own network without RPC: trades, transfers and holders, by estimate 1.5 to 3.5 days and 60 to 150 GB of traffic. Quotes, simulation and sending still need a node.
+  - Alkanes: rockshrew was at 896437 on 24 December, below the index's 923326; needs a verified recovery point, none known. Ord catches up by itself after its save.
+  - Open with Codex: a host for the DBTC reader; the 10% limit on universe-indexers-1 for the Stamps catch-up.
