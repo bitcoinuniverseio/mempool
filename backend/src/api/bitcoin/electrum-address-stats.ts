@@ -61,7 +61,7 @@ export async function collectElectrumAddressStats(selectedScriptHash: string | (
         if (responseBytes > 32 * 1024 * 1024 || transaction?.txid !== entry.tx_hash || !Array.isArray(transaction.vin) || !Array.isArray(transaction.vout) || transaction.vin.length + transaction.vout.length > 100000) throw new Error('Invalid or oversized Core transaction statistics contract');
         const confirmed = entry.height > 0, section = confirmed ? stats.chain_stats : stats.mempool_stats;
         if (confirmed) {
-          if (entry.height > checkpoint.blockHeight || !Number.isSafeInteger(transaction.confirmations) || transaction.confirmations < checkpoint.blockHeight - entry.height + 1 || !validHash(transaction.blockhash)) throw new Error('History confirmation does not match the active checkpoint');
+          if (entry.height > checkpoint.blockHeight || !Number.isSafeInteger(transaction.confirmations) || transaction.confirmations < 1 || !validHash(transaction.blockhash)) throw new Error('History confirmation does not match the active checkpoint');
           if (!headers.has(entry.height)) headers.set(entry.height, core('getblockhash', [entry.height]));
           if (await headers.get(entry.height) !== transaction.blockhash) throw new Error('History funding block is not active');
         } else if ((transaction.confirmations ?? 0) !== 0 || transaction.blockhash != null) throw new Error('Mempool history contains a confirmed transaction');

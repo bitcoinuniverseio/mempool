@@ -163,6 +163,11 @@ describe('exact proof checkpoints and early-negative stability', () => {
     const s = setup(undefined, (method, result) => method === 'getblockheader' ? { ...result, confirmations } : result);
     expect(await s.authority.verifyProof(id, encoded)).toMatchObject({ valid: false, stage: 'unavailable-verifier' });
   });
+  it('verifies an anchor whose header the relay kept from an earlier tip', async () => {
+    const s = setup((path, body) => path.endsWith('getinfo') ? { ...body, block_height: 140 } : body,
+      (method, result) => method === 'getblockchaininfo' ? { ...result, blocks: 140 } : result);
+    expect(await s.authority.verifyProof(id, encoded)).toMatchObject({ valid: true, stage: 'verified' });
+  });
   it('requires the native daemon checkpoint to equal the selected Bitcoin tip', async () => {
     const s = setup((path, body) => path.endsWith('getinfo') ? { ...body, block_height: 99 } : body);
     expect(await s.authority.verifyProof(id, encoded)).toMatchObject({ valid: false, stage: 'unavailable-verifier' });

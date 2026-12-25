@@ -1,3 +1,4 @@
+import { possibleConfirmations } from '../../bitcoin/confirmations';
 import { ownedWorkbenchCore, WorkbenchCoreReader } from '../workbench/workbench-core';
 import { decodeMerkleProof } from './merkle-proof';
 import { VerificationEvidenceError } from './verification-errors';
@@ -86,7 +87,7 @@ export class SpvProofReader {
     try { header = await this.core.call('getblockheader', [decoded.blockHash, true]); }
     catch { throw new VerificationEvidenceError('unavailable-proof-block', 'The proof block is unavailable to the owned node. Chain membership is unknown.'); }
     if (header?.confirmations === -1) return this.invalid('The proof block is outside the owned active chain.');
-    if (header?.hash !== decoded.blockHash || header.merkleroot !== decoded.merkleRoot || !integer(header.height) || !Number.isSafeInteger(header.confirmations) || header.confirmations < 1 || header.confirmations !== before.block_height - header.height + 1 || !integer(header.nTx) || header.nTx < 1) throw new VerificationEvidenceError('invalid-proof-source', 'Owned block metadata is inconsistent with the proof/checkpoint.');
+    if (header?.hash !== decoded.blockHash || header.merkleroot !== decoded.merkleRoot || !integer(header.height) || !possibleConfirmations(header.confirmations, header.height, before.block_height) || !integer(header.nTx) || header.nTx < 1) throw new VerificationEvidenceError('invalid-proof-source', 'Owned block metadata is inconsistent with the proof/checkpoint.');
     if (header.nTx !== decoded.transactionCount) return this.invalid('Proof transaction count differs from the owned block.');
     if (request.block_height !== undefined && request.block_height !== header.height) return this.invalid('Supplied block height differs from the owned block.');
     const rawHeader = await this.call('getblockheader', [decoded.blockHash, false]);
@@ -101,7 +102,7 @@ export class SpvProofReader {
     return { txid: request.txid, block_hash: decoded.blockHash, block_height: header.height, tx_index: match.index,
       ...metadata, proof_hex: String(request.proof_hex).toLowerCase(), matches: decoded.matches,
       is_valid: true, is_verified: true, verification_status: 'valid', network: this.core.network,
-      confirmations: header.confirmations, nonzero_flag_padding: decoded.nonzeroPadding,
+      confirmations: after.block_height - header.height + 1, nonzero_flag_padding: decoded.nonzeroPadding,
       generated_at_utc: new Date().toISOString(), source: after, verification_scope: scope };
   }
 }

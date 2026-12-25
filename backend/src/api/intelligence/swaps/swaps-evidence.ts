@@ -1,3 +1,4 @@
+import { possibleConfirmations } from '../../bitcoin/confirmations';
 import { Transaction } from 'bitcoinjs-lib';
 import bitcoinClient from '../../bitcoin/bitcoin-client';
 import config from '../../../config';
@@ -62,8 +63,8 @@ export class BitcoinSwapAuthority implements SwapAuthority {
     if (raw.blockhash !== undefined) {
       if (typeof raw.blockhash !== 'string' || !/^[0-9a-f]{64}$/.test(raw.blockhash)) throw new SwapEvidenceError('invalid', 'Node returned an invalid transaction block identity.');
       const header = await this.rpc<any>('getBlockHeader', raw.blockhash, true);
-      if (!header || header.hash !== raw.blockhash || !Number.isSafeInteger(header.confirmations) || header.confirmations < 1 || !Number.isSafeInteger(header.height) || header.height < 0 || header.height > context.block_height ||
-          header.confirmations !== context.block_height - header.height + 1 ||
+      if (!header || header.hash !== raw.blockhash || !Number.isSafeInteger(header.height) || header.height < 0 || header.height > context.block_height ||
+          !possibleConfirmations(header.confirmations, header.height, context.block_height) ||
           await this.rpc<string>('getBlockHash', header.height) !== raw.blockhash) {
         throw new SwapEvidenceError('reorged', 'Transaction is not in the selected active chain checkpoint.');
       }

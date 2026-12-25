@@ -31,6 +31,18 @@ it('allows extra Core confirmations above the indexed common checkpoint while bi
   const { reader, transactions } = setup(); transactions[hash(1)].confirmations = 12;
   expect((await collectElectrumAddressStats(selected, reader)).chain_stats.funded_txo_count).toBe(1);
 });
+it('counts an address whose older transaction the relay kept from an earlier tip', async () => {
+  const { reader, transactions } = setup(); transactions[hash(1)].confirmations = 3;
+  expect((await collectElectrumAddressStats(selected, reader)).chain_stats.funded_txo_count).toBe(1);
+});
+it.each([0, -1, undefined, 1.5])('rejects a confirmed history entry with %s confirmations', async confirmations => {
+  const { reader, transactions } = setup(); (transactions[hash(1)] as any).confirmations = confirmations;
+  await expect(collectElectrumAddressStats(selected, reader)).rejects.toThrow('active checkpoint');
+});
+it('rejects a kept transaction whose block has left the active chain', async () => {
+  const { reader, transactions } = setup(); Object.assign(transactions[hash(1)], { confirmations: 3, blockhash: hash(11) });
+  await expect(collectElectrumAddressStats(selected, reader)).rejects.toThrow('not active');
+});
 it.each(['history', 'balance', 'checkpoint'])('rejects %s changes before publishing statistics', async field => {
   const { reader } = setup();
   if (field === 'history') (reader.history as jest.Mock).mockResolvedValueOnce([{ tx_hash: hash(1), height: 10 }, { tx_hash: hash(2), height: 0 }]).mockResolvedValueOnce([{ tx_hash: hash(1), height: 10 }]);
