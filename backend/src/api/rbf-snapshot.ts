@@ -110,6 +110,8 @@ class RbfRestoreState {
     this.phase = 'failed'; this.reason = reason;
   }
   get canQueuePersistence(): boolean { return this.phase === 'restoring' || this.phase === 'available'; }
+  /** Still being read. Unlike a failure, this passes. */
+  get pending(): boolean { return this.phase === 'restoring'; }
   get unavailable(): boolean { return this.phase !== 'available'; }
   diagnostic(): { schemaVersion: 'universe-rbf-history-availability-v1'; status: 'available' | 'unavailable'; reason: RbfRestoreFailure | 'rbf_restore_pending' | null } {
     return { schemaVersion: 'universe-rbf-history-availability-v1', status: this.unavailable ? 'unavailable' : 'available',

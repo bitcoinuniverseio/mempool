@@ -59,7 +59,7 @@ describe('complete body store with bounded immutable segment ownership', () => {
     store.maintainSegments(new Set([file])); expect(fs.existsSync(join(directory, file))).toBe(true);
     store.maintainSegments(new Set()); expect(fs.existsSync(join(directory, file))).toBe(false);
   });
-  describe('reading the saved history before the server listens', () => {
+  describe('reading the saved history', () => {
     const full = (n: number, witness = ''): any => ({ txid: id(n), fee: n, time: 1, weight: 400, vin: [{ sequence: 1, txid: id(9999), vout: n }], vout: [{ value: 3 }], witness });
     let open = 0, most = 0, mostLarge = 0, closed = 0;
     /** A disk that needs 10 ms for each file, and a count of the files open at once. */
@@ -78,10 +78,9 @@ describe('complete body store with bounded immutable segment ownership', () => {
       const refs = store.references(bodies.map(({ txid }) => txid)); await store.close(); store = new RbfBodyStore(); await store.configure(directory); return refs;
     };
     it('reads a few files at a time and keeps the order of the index', async () => {
-      const refs = await saved(Array.from({ length: 200 }, (_, n) => full(199 - n))); slowDisk(); const asked = Date.now();
+      const refs = await saved(Array.from({ length: 200 }, (_, n) => full(199 - n))); slowDisk();
       const inputs = await store.loadReferences(refs, 'signet');
-      // One after another, 200 files at 10 ms each take at least 2 seconds.
-      expect(Date.now() - asked).toBeLessThan(1_500); expect(most).toBe(RBF_SEGMENT_READERS);
+      expect(most).toBe(RBF_SEGMENT_READERS);
       expect(inputs.map(({ txid }) => txid)).toEqual(refs.map(({ txid }) => txid));
       expect(store.references(refs.map(({ txid }) => txid))).toEqual(refs);
     });

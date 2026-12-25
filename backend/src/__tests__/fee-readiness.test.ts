@@ -4,7 +4,7 @@ import { bitcoinObservationMatches } from '../api/bitcoin/bitcoin-source-observa
 import { rbfRestoreState } from '../api/rbf-snapshot';
 
 const HASH = 'a'.repeat(64);
-function fixture(rbfState?: typeof rbfRestoreState) {
+function fixture(rbfState?: typeof rbfRestoreState, extra: Record<string, any> = {}) {
   const state = { synced: true, network: 'main', tip: { height: 123, id: HASH }, poll: Date.now(), minimum: 0.000001,
     nodeHash: HASH, nodeHeight: 123, nodeObserved: Date.now(), nodeIbd: false };
   const config = { MEMPOOL: { NETWORK: 'mainnet', INITIAL_BLOCKS_AMOUNT: 8 }, FIAT_PRICE: {}, STATISTICS: {}, DATABASE: {}, WALLETS: {} };
@@ -16,7 +16,7 @@ function fixture(rbfState?: typeof rbfRestoreState) {
   const projected = { getMempoolBlocks: () => [], getMempoolBlocksWithTransactions: () => [], getMempoolBlockDeltas: () => [],
     $updateBlockTemplates: async () => {}, $makeBlockTemplates: async () => {} };
   Object.assign(mempool, { getMempool: () => ({}), getMempoolCandidates: () => ({}), getSpendMap: () => new Map(),
-    handleRbfTransactions: () => {}, removeFromSpendMap: () => {}, addToSpendMap: () => {} });
+    handleRbfTransactions: () => {}, removeFromSpendMap: () => {}, addToSpendMap: () => {}, getAccelerations: () => ({}) });
   const fees = isolatedBackend('api/fee-api.ts', {
     '../config': defaultMock(config), './mempool': defaultMock(mempool), './blocks': defaultMock(blocks), './mempool-blocks': defaultMock(projected),
     './backend-info': defaultMock(info), './bitcoin/bitcoin-source-observation': { bitcoinObservationMatches },
@@ -34,6 +34,7 @@ function fixture(rbfState?: typeof rbfRestoreState) {
     './rbf-cache': defaultMock({ getRbfChanges: () => ({ trees: {} }), getRbfTrees: () => ({}), getLatestRbfSummary: () => [] }),
     './rbf-snapshot': { ...rbfSnapshot, rbfRestoreState: rbfState ?? rbfSnapshot.rbfRestoreState },
     './services/acceleration': defaultMock({ getAccelerations: () => ({}), getAccelerationDelta: () => [] }),
+    ...extra,
   }).default;
   const messages: any[] = [];
   websocket.addWebsocketServer({ clients: new Set([{ readyState: 1, 'want-stats': true, send: (value: string) => messages.push(JSON.parse(value)) }]) });
@@ -306,4 +307,20 @@ test('a block after a tip mismatch cannot renew an expired poll or one from befo
   expect(fees.getFeeEstimate().status).toBe('syncing');
   state.synced = true;
   expect(fees.observeBlock({ height: 124, id: HASH }).status).toBe('stale');
+});
+
+test.each([['still being read', 0], ['read', 1]])('a block audit is stored only once the saved replacements are known: %s', async (phase, stored) => {
+  let state!: typeof rbfRestoreState;
+  jest.isolateModules(() => { state = jest.requireActual('../api/rbf-snapshot').rbfRestoreState; });
+  state.beginRestore(); if (phase === 'read') { state.completeRestore('restored'); }
+  const saveAudit = jest.fn(async () => {}), auditBlock = jest.fn(() => ({ unseen: [], censored: [], added: [], prioritized: [], fresh: [], sigop: [], fullrbf: [], accelerated: [], score: 1, similarity: 1 }));
+  const { state: chain, config, websocket, messages } = fixture(state, {
+    './common': { Common: { findRbfTransactions: () => ({}), findMinedRbfTransactions: () => ({}), indexingEnabled: () => true } },
+    './audit': defaultMock({ auditBlock }), './services/acceleration': defaultMock({ getAccelerations: () => ({}), getAccelerationDelta: () => [], isAcceleratedBlock: () => false }),
+    '../repositories/BlocksAuditsRepository': defaultMock({ $saveAudit: saveAudit }), '../repositories/BlocksSummariesRepository': defaultMock({ $saveTemplate: async () => {} }),
+    './mempool-blocks': defaultMock({ getMempoolBlocks: () => [], getMempoolBlocksWithTransactions: () => [], getMempoolBlockDeltas: () => [], $updateBlockTemplates: async () => {}, $makeBlockTemplates: async () => [] }),
+  });
+  (config.MEMPOOL as any).AUDIT = true;
+  await websocket.handleNewBlock({ ...chain.tip, extras: { pool: { id: 1 } } }, [], []);
+  expect(saveAudit).toHaveBeenCalledTimes(stored); expect(auditBlock).toHaveBeenCalledTimes(stored); expect(messages).toHaveLength(1);
 });
