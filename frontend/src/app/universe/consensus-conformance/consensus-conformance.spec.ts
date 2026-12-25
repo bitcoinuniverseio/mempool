@@ -86,6 +86,13 @@ describe('actual conformance evidence UI', () => {
     expect(c.value).toBeNull();
     c.ngOnDestroy();
   });
+  it('gives a verdict only when something was tested', () => {
+    const c = new ConformanceEvidenceComponent({} as any, {} as any, cdr);
+    for (const [value, agree] of [[null, null], [{ total_differential_cases: 0, divergences_classified_count: 0 }, null], [{ total_differential_cases: 9 }, null], [{ total_differential_cases: 9, divergences_classified_count: 0 }, true], [{ total_differential_cases: 9, divergences_classified_count: 1 }, false]] as const) {
+      c.value = value;
+      expect(c.agree).toBe(agree);
+    }
+  });
   it('renders real evidence counters and pending acceptance without invented conformance percentages', async () => {
     const s = state();
     const overview = {
@@ -122,9 +129,11 @@ describe('actual conformance evidence UI', () => {
         allowedHosts: ['localhost'],
       }
     );
-    expect(html).toContain('Access token');
-    expect(html).toContain('Full block validation pending');
-    expect(html).toContain('not-configured');
+    // Nothing was tested: no verdict, no counts, and no form that could only fail.
+    expect(html).toContain('No results yet');
+    expect(html).not.toContain('They all agree');
+    expect(html).not.toContain('Access token');
+    expect(html).not.toContain('not-configured');
     expect(html).not.toContain('100% MATCH');
     expect(html).not.toContain('Complete in Lean');
   });

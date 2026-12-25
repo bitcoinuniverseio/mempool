@@ -3,37 +3,36 @@
 
   <form [formGroup]="pushTxForm" (submit)="pushTxForm.valid && postTx()" novalidate>
     <div class="mb-3">
-      <textarea formControlName="txHash" class="form-control" rows="5" i18n-placeholder="transaction.hex" placeholder="Transaction hex"></textarea>
+      <textarea formControlName="txHash" aria-label="Signed transaction" class="form-control" rows="5" i18n-placeholder="transaction.hex" placeholder="Transaction hex"></textarea>
     </div>
-    <button [disabled]="isLoading || locked" type="submit" class="btn btn-primary mr-2" i18n="shared.send-button">Send</button>
+    <button [disabled]="isLoading || locked" type="submit" class="btn btn-primary send" i18n="shared.send-button">Send</button>
     <p class="red-color d-inline">{{ error }}</p> <a *ngIf="txId" [routerLink]="['/tx/' | relativeUrl, txId]">{{ txId }}</a>
     <app-send-outcome [outcome]="outcome"></app-send-outcome>
   </form>
 
   @if (network === '' || network === 'testnet' || network === 'testnet4' || network === 'signet') {
-    <br>
-    <h1 class="text-left" style="margin-top: 1rem;" i18n="shared.submit-transactions|Submit Package">Send several at once</h1>
+    <details class="more">
+    <summary><h2 i18n="shared.submit-transactions|Submit Package">Send several at once</h2></summary>
 
     <form [formGroup]="submitTxsForm" (submit)="submitTxsForm.valid && submitTxs()" novalidate>
       <div class="mb-3">
-        <textarea formControlName="txs" class="form-control" rows="5" i18n-placeholder="transaction.test-transactions" placeholder="Transactions in hex, separated by commas"></textarea>
+        <textarea formControlName="txs" aria-label="Signed transactions" class="form-control" rows="5" i18n-placeholder="transaction.test-transactions" placeholder="Transactions in hex, separated by commas"></textarea>
       </div>
+      <details class="limits">
+      <summary>Limits</summary>
       <label for="maxfeerate" i18n="test.tx.max-fee-rate">Maximum fee rate (sat/vB)</label>
       <input type="number" class="form-control input-dark" formControlName="maxfeerate" id="maxfeerate"
           [value]="10000" placeholder="10,000 s/vb" [class]="{invalid: invalidMaxfeerate}" aria-describedby="package-maxfeerate-help">
       <p id="package-maxfeerate-help" class="small text-muted" i18n="submitpackage.tx.max-fee-rate-help">Zero turns the cap off. Leave blank for 10,000 sat/vB.</p>
-      <label i18n="submitpackage.tx.max-burn-amount">Maximum burn amount (sats)</label>
+      <label for="maxburnamount" i18n="submitpackage.tx.max-burn-amount">Maximum burn amount (sats)</label>
       <input type="number" class="form-control input-dark" formControlName="maxburnamount" id="maxburnamount"
           [value]="0" placeholder="0 sat" [class]="{invalid: invalidMaxburnamount}">
-      <br>
-      <button [disabled]="isLoadingPackage || packageLocked" type="submit" class="btn btn-primary mr-2" i18n="shared.send-all-button">Send all</button>
+      </details>
+      <button [disabled]="isLoadingPackage || packageLocked" type="submit" class="btn btn-primary send" i18n="shared.send-all-button">Send all</button>
       <p *ngIf="errorPackage" class="red-color d-inline">{{ errorPackage }}</p>
       <p *ngIf="packageMessage" class="d-inline">{{ packageMessage }}</p>
       <app-send-outcome [outcome]="packageOutcome"></app-send-outcome>
-      
     </form>
-
-    <br>
 
     <div class="box" *ngIf="results?.length">
       <table class="accept-results table table-fixed table-borderless table-striped">
@@ -73,5 +72,6 @@
         </tbody>
       </table>
     </div>
+    </details>
   }
 </div>

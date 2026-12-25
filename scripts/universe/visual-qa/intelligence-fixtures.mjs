@@ -699,26 +699,29 @@ export const intelligenceFixtures = {
   },
   'GET /api/v1/intelligence/compact-filters/providers/provider-cf-peer-01': {
     provider_id: 'provider-cf-peer-01',
-    address: '198.51.100.12:8333',
-    service_bits: 'NODE_COMPACT_FILTERS',
-    status: 'healthy',
-    filter_tip: 855000,
+    address: '198.51.100.12',
+    port: 8333,
+    subversion: '/Satoshi:28.0.0/',
+    services_bitmask: '0x449',
+    has_compact_filters_service_bit: true,
+    actual_filter_serving_verified: true,
+    filter_tip_height: 855000,
     latency_ms: 45,
-    successful_probes_rate: 0.998,
-    reorg_tolerance: 'compatible',
+    is_reachable: true,
+    last_probe_at: '2026-09-04T05:45:00Z',
   },
   'GET /api/v1/intelligence/compact-filters/providers/node-ashburn-01': {
     provider_id: 'node-ashburn-01',
-    address: '198.51.100.44:8333',
-    service_bits: 'NODE_COMPACT_FILTERS | NODE_NETWORK',
-    status: 'healthy',
-    filter_tip: 855000,
+    address: '198.51.100.44',
+    port: 8333,
+    subversion: '/Satoshi:28.0.0/',
+    services_bitmask: '0x449',
+    has_compact_filters_service_bit: true,
+    actual_filter_serving_verified: true,
+    filter_tip_height: 855000,
     latency_ms: 38,
-    software_version: 'Satoshi:28.0.0',
-    last_successful_observation: '2026-09-04T05:45:00Z',
-    agreement_rate: '99.98%',
-    successful_probes_rate: 0.9998,
-    reorg_tolerance: 'compatible',
+    is_reachable: true,
+    last_probe_at: '2026-09-04T05:45:00Z',
   },
   'GET /api/v1/intelligence/compact-filters/checkpoints': {
     checkpoints: [
@@ -1564,47 +1567,46 @@ export const intelligenceFixtures = {
 
   // 7. Consensus Conformance
   'GET /api/v1/intelligence/consensus-conformance/overview': {
-    total_conformance_tests: 18450,
-    passing_conformance_tests: 18448,
-    divergent_test_cases: 2,
-    active_implementations_count: 5,
-    formal_theorems_verified: 42,
-    total_fuzz_executions_24h: 12500000,
+    total_implementations_evaluated: 2,
+    total_consensus_targets: 4,
+    total_differential_cases: 18450,
+    divergences_classified_count: 1,
+    machine_proved_formal_theorems_count: 0,
     implementations: [
-      { id: 'bitcoin-core', name: 'Bitcoin Core v28.0', language: 'C++', conformance_pct: 100.0, status: 'reference' },
-      { id: 'btcd', name: 'btcd v0.24.2', language: 'Go', conformance_pct: 99.98, status: 'active' },
+      { implementation_id: 'bitcoin-core', name: 'Bitcoin Core', version: 'v28.0', language: 'C++', health_status: 'configured' },
+      { implementation_id: 'btcd', name: 'btcd', version: 'v0.24.2', language: 'Go', health_status: 'configured' },
     ],
-    recent_divergences: [
-      { case_id: 'case-div-tapscript-sigops-01', title: 'Tapscript Annex Signature Operations Counting', bip_reference: 'BIP 342', severity: 'critical', affected_implementations: ['bcoin', 'btcd'] },
-    ],
+    targets: [{ target_id: 'transaction_parse', name: 'transaction parse' }, { target_id: 'script_verify', name: 'script verify' }],
+    availability: 'pins-verified',
+    unsupported_acceptance: [],
   },
-  'GET /api/v1/intelligence/consensus-conformance/implementations': [
-    { id: 'bitcoin-core', name: 'Bitcoin Core v28.0', language: 'C++', conformance_pct: 100.0, status: 'reference' },
-    { id: 'btcd', name: 'btcd v0.24.2', language: 'Go', conformance_pct: 99.98, status: 'active' },
-  ],
-  'GET /api/v1/intelligence/consensus-conformance/cases': [
-    { case_id: 'case-div-tapscript-sigops-01', title: 'Tapscript Annex Signature Operations Counting', bip_reference: 'BIP 342', severity: 'critical', affected_implementations: ['bcoin', 'btcd'] },
-  ],
+  'GET /api/v1/intelligence/consensus-conformance/cases': {
+    cases: [{
+      case_id: 'case-div-tapscript-sigops-01', target: 'script_verify', title: 'Tapscript Annex Signature Operations Counting', severity: 'unassessed', has_difference: true,
+      input_hex_sample: '020000000001015f8a',
+      implementation_outcomes: [
+        { implementation_id: 'bitcoin-core', status: 'accepted', error_or_result: 'valid', execution_time_ms: 1.2 },
+        { implementation_id: 'btcd', status: 'rejected', error_or_result: 'invalid annex', execution_time_ms: 2.1 },
+      ],
+      expectations: [{ implementation_id: 'btcd', expected: 'accepted', actual: 'rejected', passed: false }],
+    }],
+  },
   'GET /api/v1/intelligence/consensus-conformance/cases/case-div-tapscript-sigops-01': {
-    case_id: 'case-div-tapscript-sigops-01',
-    title: 'Tapscript Annex Signature Operations Counting',
-    bip_reference: 'BIP 342',
-    severity: 'critical',
-    raw_tx: '020000000001015f8a...',
-    affected_implementations: ['bcoin', 'btcd'],
-    results: [
-      { impl: 'Bitcoin Core v28.0', outcome: 'VALID', exit_code: 0, execution_ms: 1.2 },
-      { impl: 'btcd v0.24.2', outcome: 'INVALID_ANNEX_FORMAT', exit_code: 1, execution_ms: 2.1 },
+    case_id: 'case-div-tapscript-sigops-01', target: 'script_verify', title: 'Tapscript Annex Signature Operations Counting', severity: 'unassessed', has_difference: true,
+    input_hex_sample: '020000000001015f8a',
+    implementation_outcomes: [
+      { implementation_id: 'bitcoin-core', status: 'accepted', error_or_result: 'valid', execution_time_ms: 1.2 },
+      { implementation_id: 'btcd', status: 'rejected', error_or_result: 'invalid annex', execution_time_ms: 2.1 },
     ],
+    expectations: [{ implementation_id: 'btcd', expected: 'accepted', actual: 'rejected', passed: false }],
   },
   'POST /api/v1/intelligence/consensus-conformance/cases/case-div-tapscript-sigops-01/replay': {
     case_id: 'case-div-tapscript-sigops-01',
-    replay_status: 'completed',
-    reproduced_divergence: true,
+    reproduced: true,
   },
-  'GET /api/v1/intelligence/consensus-conformance/formal-artifacts': [
-    { spec_id: 'spec-taproot-bip341', name: 'Taproot Key Path & Script Path Specification', prover: 'Coq / Rocq', theorems_count: 18, verified: true, mathematical_invariants: 'Key aggregation safety' },
-  ],
+  'GET /api/v1/intelligence/consensus-conformance/formal-artifacts': {
+    formal_artifacts: [],
+  },
 
   // 8. Node Security
   'GET /api/v1/intelligence/node-security/overview': {
