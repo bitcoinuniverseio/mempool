@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sendOutcome } from './send-outcome';
+import { forgetMemory, isUnclear, markSending, settleSending } from './unclear-sends';
 
 const id = 'ab'.repeat(32), other = 'cd'.repeat(32);
 const live = (code: unknown, call = 'sendrawtransaction') => JSON.stringify({ error: `${call} RPC error: ` + JSON.stringify({ code }) });
@@ -35,5 +36,41 @@ describe('sendOutcome', () => {
   });
   it('explains a refusal in plain words', () => {
     expect(sendOutcome({ status: 400, error: '{\\"code\\":-26,\\"message\\":\\"min relay fee not met\\"}' }).text).toContain('fee is too low');
+  });
+});
+
+describe('one payment, whichever page it was sent from', () => {
+  const store = () => { const items = new Map<string, string>(); return { getItem: (k: string) => items.get(k) ?? null, setItem: (k: string, v: string) => { items.set(k, v); } }; };
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); forgetMemory(); });
+
+  it('is known to a second tab, and settled there too', () => {
+    vi.stubGlobal('localStorage', store());
+    markSending('signet', ['0300']);
+    forgetMemory();
+    expect(isUnclear('signet', ['0300'])).toBe(true);
+    settleSending('signet', ['0300']);
+    forgetMemory();
+    expect(isUnclear('signet', ['0300'])).toBe(false);
+  });
+  it('is forgotten after a day', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('localStorage', store());
+    markSending('signet', ['0300']);
+    vi.advanceTimersByTime(23 * 3600_000);
+    expect(isUnclear('signet', ['0300'])).toBe(true);
+    vi.advanceTimersByTime(2 * 3600_000);
+    expect(isUnclear('signet', ['0300'])).toBe(false);
+  });
+  it('still holds in this tab when the browser refuses to store it', () => {
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('full'); } });
+    markSending('signet', ['0300']);
+    expect(isUnclear('signet', ['0300'])).toBe(true);
+  });
+  it('knows mainnet with and without its name, and keeps networks apart', () => {
+    markSending('', ['0200']);
+    expect(isUnclear('mainnet', [' 0200 '])).toBe(true);
+    expect(isUnclear('signet', ['0200'])).toBe(false);
+    settleSending('mainnet', ['0200']);
+    expect(isUnclear('', ['0200'])).toBe(false);
   });
 });

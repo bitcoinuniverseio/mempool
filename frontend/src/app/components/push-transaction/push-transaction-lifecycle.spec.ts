@@ -11,7 +11,7 @@ function setup() {
  const network=new BehaviorSubject('signet');const api={postTransaction$:vi.fn(),submitPackage$:vi.fn().mockReturnValue(of({'package_msg':'success','tx-results':{}}))};
  const c=new PushTransactionComponent(new UntypedFormBuilder(),api as any,{network:'signet',networkChanged$:network} as any,{setTitle:vi.fn(),setDescription:vi.fn()} as any,{} as any,{fragment:of(null)} as any,{navigate:vi.fn()} as any,{transform:(x:string)=>x} as any);c.ngOnInit();return {c,api,network};
 }
-beforeEach(()=>{sessionStorage.clear();forgetMemory();});
+beforeEach(()=>{localStorage.clear();forgetMemory();});
 describe('push form lifecycle and exact amount boundary',()=>{
  it('never sends a payment again without a clear answer, not even after a reload',async()=>{
   const {c,api}=setup();api.postTransaction$.mockReturnValue(throwError(()=>({status:504})));c.pushTxForm.get('txHash').setValue(FIRST_PAYMENT);

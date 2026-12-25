@@ -16,6 +16,10 @@ import {
   SubmissionCapabilities,
   SubmissionMethod,
 } from './private-submission.service';
+import { SendOutcomeComponent } from '@app/shared/components/send-outcome/send-outcome.component';
+import { sendOutcome, SendOutcome } from '@app/shared/components/send-outcome/send-outcome';
+import { isUnclear, markSending, settleSending } from '@app/shared/components/send-outcome/unclear-sends';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 interface MethodChoice {
@@ -41,10 +45,8 @@ export function methodChoices(
   ) {
     choices.push({
       method: 'privatebroadcast_tor',
-      label: 'Tor private broadcast',
-      detail: capabilities.tor_active
-        ? 'Tor circuit active'
-        : 'Tor circuit not active',
+      label: 'Tor',
+      detail: 'Your address stays hidden',
     });
   }
   if (
@@ -53,17 +55,15 @@ export function methodChoices(
   ) {
     choices.push({
       method: 'privatebroadcast_i2p',
-      label: 'I2P private broadcast',
-      detail: capabilities.i2p_active
-        ? 'I2P router active'
-        : 'I2P router not active',
+      label: 'I2P',
+      detail: 'Your address stays hidden',
     });
   }
   if (capabilities.public_p2p_enabled) {
     choices.push({
       method: 'public_p2p',
-      label: 'Public P2P relay',
-      detail: 'Not private: the transaction is gossiped to the public network',
+      label: 'Normal',
+      detail: 'Not private',
     });
   }
   return choices;
@@ -78,35 +78,35 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
   switch (status) {
     case 'broadcast_completed':
       return {
-        heading: 'Relay says done (not verified)',
+        heading: 'The relay says it is done',
         badge: 'REPORTED COMPLETED',
         tone: 'secondary',
       };
     case 'queued':
-      return { heading: 'Queued for relay', badge: 'QUEUED', tone: 'warning' };
+      return { heading: 'Next in line', badge: 'QUEUED', tone: 'warning' };
     case 'acknowledged':
       return {
-        heading: 'Acknowledged by relay',
+        heading: 'The relay has it',
         badge: 'ACKNOWLEDGED',
         tone: 'warning',
       };
     case 'aborted':
       return {
-        heading: 'Broadcast aborted',
+        heading: 'Cancelled. Nothing was sent',
         badge: 'ABORTED',
         tone: 'secondary',
       };
     case 'failed':
-      return { heading: 'Broadcast failed', badge: 'FAILED', tone: 'danger' };
+      return { heading: 'This may have been sent', badge: 'FAILED', tone: 'danger' };
     case 'relaying':
       return {
-        heading: 'Relaying privately',
+        heading: 'Being sent',
         badge: 'RELAYING',
         tone: 'warning',
       };
     case 'submitted':
       return {
-        heading: 'Accepted; waiting to confirm',
+        heading: 'Sent. Waiting for a block',
         badge: 'SUBMITTED',
         tone: 'warning',
       };
@@ -118,215 +118,118 @@ export function statusPresentation(status: PrivateBroadcastStatus): {
       };
     case 'rejected':
       return {
-        heading: 'Rejected',
+        heading: 'Not sent',
         badge: 'REJECTED',
         tone: 'danger',
       };
     case 'cancelled':
       return {
-        heading: 'Cancelled before relay',
+        heading: 'Cancelled. Nothing was sent',
         badge: 'CANCELLED',
         tone: 'secondary',
       };
     case 'abort-too-late':
       return {
-        heading: 'Relay had already started; nothing was undone',
+        heading: 'Too late to cancel',
         badge: 'ABORT TOO LATE',
         tone: 'warning',
       };
     default:
       return {
-        heading: 'Unknown state',
+        heading: 'Not known yet',
         badge: String(status).toUpperCase(),
         tone: 'secondary',
       };
   }
 }
 
+/** Answers the server gives before it stores anything, so nothing can have left. */
+const BEFORE_STORING = new Set(['invalid-input', 'unavailable-relay', 'durable-store-unavailable']);
+/** The only states that prove the payment did not go out. */
+const NOT_OUT: readonly PrivateBroadcastStatus[] = ['cancelled', 'aborted', 'rejected'];
+const STEPS = ['In line', 'Sending', 'In a block'];
+
 @Component({
   selector: 'app-private-submission-broadcast',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule, PageStateComponent, SendOutcomeComponent],
   template: `
     <div class="container-xl py-4">
-      <div
-        class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom"
-      >
-        <div>
-          <h1 class="h2 mb-1">Private broadcast</h1>
-          <p class="text-muted mb-0">
-            Send a transaction without revealing your IP.
-          </p>
-        </div>
-        <a
-          [routerLink]="'/mempool/submission' | relativeUrl"
-          class="btn btn-outline-secondary btn-sm"
-          >Back</a
-        >
-      </div>
+      <h1>Send privately</h1>
+      <section class="panel">
+        <svg class="picture" viewBox="0 0 360 120" role="img" aria-label="Your payment goes through hidden relays, so the network never sees where it came from.">
+          <rect x="14" y="22" width="44" height="76" rx="9" /><path d="M30 88h12" />
+          <path class="wire" d="M66 60h30M264 60h30M286 52l8 8-8 8" />
+          <circle class="layer" cx="180" cy="60" r="50" /><circle class="layer" cx="180" cy="60" r="35" /><circle class="layer in" cx="180" cy="60" r="20" />
+          <path class="lock" d="M174 58v-4a6 6 0 0 1 12 0v4M172 58h16v11h-16z" /><path class="wire dash" d="M96 60h64M200 60h64" />
+          <circle cx="324" cy="60" r="24" /><path d="M300 60h48M324 36q-22 24 0 48q22-24 0-48" />
+        </svg>
 
-      <div class="text-muted" role="alert" *ngIf="capabilityError">
-        {{ capabilityError }}
-      </div>
-      <div class="text-muted" role="alert" *ngIf="loadError">
-        {{ loadError }}
-      </div>
+        <app-page-state [loading]="!capabilities && !capabilityError"></app-page-state>
+        <ng-container *ngIf="capabilityError || (capabilities && !choices.length)">
+          <h2>{{ capabilityError || 'Not ready here yet.' }}</h2>
+          <a class="btn btn-primary" [routerLink]="'/tx/push' | relativeUrl">Send the normal way</a>
+        </ng-container>
 
-      <div class="row g-4" *ngIf="!capabilityError">
-        <div class="col-lg-6">
-          <div class="card bg-dark border-secondary p-3">
-            <h2 class="h5 card-title mb-3">Send a transaction</h2>
-            <div class="mb-3">
-              <label
-                class="form-label text-muted small"
-                for="rawTxHex"
-                >Transaction (hex)</label
-              >
-              <textarea
-                id="rawTxHex"
-                class="form-control bg-black text-light border-secondary font-monospace"
-                rows="6"
-                placeholder="02000000000101..."
-                [(ngModel)]="rawTxHex"
-                (ngModelChange)="reset()"
-                maxlength="8000000"
-              ></textarea>
-            </div>
+        <form *ngIf="capabilities && choices.length && !broadcastReceipt" (ngSubmit)="submitPrivate()">
+          <label for="rawTxHex">Signed transaction</label>
+          <textarea id="rawTxHex" name="rawTxHex" class="form-control" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste it here" maxlength="8000000" [(ngModel)]="rawTxHex" (ngModelChange)="reset()"></textarea>
+          <fieldset *ngIf="choices.length > 1"><legend class="visually-hidden">Send through</legend>
+            <label *ngFor="let choice of choices" class="way" [class.on]="method === choice.method"><input type="radio" name="method" [value]="choice.method" [(ngModel)]="method" (ngModelChange)="reset()"><span><b>{{ choice.label }}</b>{{ choice.detail }}</span></label>
+          </fieldset>
+          <p *ngIf="loadError && !outcome" class="wrong" role="alert">{{ loadError }}</p>
+          <app-send-outcome [outcome]="outcome"></app-send-outcome>
+          <button class="btn btn-primary" type="submit" [disabled]="!canSubmit">{{ submitting ? 'Sending…' : method === 'public_p2p' ? 'Send' : 'Send privately' }}</button>
+        </form>
 
-            <div class="mb-3">
-              <div class="text-muted small mb-1">Send via</div>
-              <div
-                *ngIf="!capabilities && !capabilityError"
-                class="text-muted small"
-              >
-                Loading…
-              </div>
-              <div
-                *ngIf="capabilities && choices.length === 0"
-                class="text-muted small"
-              >
-                No route available.
-              </div>
-              <label
-                class="form-check touch-check-label"
-                *ngFor="let choice of choices"
-              >
-                <input
-                  class="form-check-input"
-                  type="radio"
-                  name="method"
-                  [value]="choice.method"
-                  [(ngModel)]="method"
-                  (ngModelChange)="reset()"
-                />
-                <span class="form-check-label"
-                  >{{ choice.label }}
-                  <span class="text-muted">({{ choice.detail }})</span></span
-                >
-              </label>
-              <div *ngIf="capabilities" class="text-muted small mt-1">
-                Queue: {{ capabilities.current_queue_count }} of
-                {{ capabilities.queue_limit }}. Core
-                {{ capabilities.core_version }}.
-              </div>
-            </div>
-
-            <button
-              class="btn btn-success w-100"
-              (click)="submitPrivate()"
-              [disabled]="!canSubmit"
-            >
-              {{ submitting ? 'Sending…' : 'Send' }}
-            </button>
+        <div *ngIf="broadcastReceipt as receipt" class="receipt">
+          <h2 aria-live="polite">{{ presentation.heading }}</h2>
+          <ol *ngIf="step >= 0"><li *ngFor="let name of steps; let i = index" [class.done]="i < step || receipt.status === 'confirmed'" [class.now]="i === step && receipt.status !== 'confirmed'" [attr.aria-current]="i === step ? 'step' : null"><span aria-hidden="true"></span>{{ name }}</li></ol>
+          <p *ngIf="loadError" class="wrong" role="alert">{{ loadError }}</p>
+          <div class="go">
+            <a *ngIf="visible(receipt.status)" class="btn btn-primary" [routerLink]="['/tx/' | relativeUrl, receipt.txid]">See the payment</a>
+            <button *ngIf="!isTerminal(receipt.status)" type="button" class="btn btn-outline-primary" [disabled]="refreshing" (click)="refreshStatus()">{{ refreshing ? 'Checking…' : 'Check again' }}</button>
+            <button *ngIf="receipt.can_abort" type="button" class="btn btn-outline-secondary" [disabled]="aborting" (click)="abort()">{{ aborting ? 'Cancelling…' : 'Cancel' }}</button>
+            <button *ngIf="isTerminal(receipt.status)" type="button" class="btn btn-outline-primary" (click)="another()">Send another</button>
           </div>
+          <details><summary>Payment ID</summary><p>{{ receipt.txid }}</p></details>
         </div>
-
-        <div class="col-lg-6">
-          <div
-            class="card bg-dark border-secondary p-4 h-100"
-            *ngIf="broadcastReceipt as receipt"
-          >
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2
-                class="h5 card-title mb-0"
-                [ngClass]="'text-' + presentation.tone"
-              >
-                {{ presentation.heading }}
-              </h2>
-              <span class="badge" [ngClass]="'bg-' + presentation.tone">{{
-                presentation.badge
-              }}</span>
-            </div>
-
-            <div class="mb-3">
-              <div class="text-muted small">
-                Token
-              </div>
-              <code
-                class="p-2 bg-black rounded text-light d-block text-break"
-                >{{ receipt.submission_token }}</code
-              >
-            </div>
-            <div class="mb-3">
-              <div class="text-muted small">Transaction ID</div>
-              <code class="p-2 bg-black rounded text-info d-block text-break">{{
-                receipt.txid
-              }}</code>
-            </div>
-            <div class="row small text-muted mb-3">
-              <div class="col-6">
-                Method: <span class="text-light">{{ receipt.method }}</span>
-              </div>
-              <div class="col-6">
-                Network: <span class="text-light">{{ receipt.network }}</span>
-              </div>
-              <div class="col-6">
-                Queued:
-                <span class="text-light">{{ receipt.queued_at_utc }}</span>
-              </div>
-              <div class="col-6">
-                Retries:
-                <span class="text-light">{{ receipt.retry_count }}</span>
-              </div>
-            </div>
-            <div
-              class="alert alert-danger bg-dark border-danger small"
-              *ngIf="receipt.last_error"
-            >
-              The relay reported an error.
-            </div>
-
-            <div class="d-flex gap-2">
-              <button
-                class="btn btn-outline-secondary btn-sm"
-                (click)="refreshStatus()"
-                [disabled]="refreshing || isTerminal(receipt.status)"
-              >
-                {{ refreshing ? 'Refreshing…' : 'Refresh' }}
-              </button>
-              <button
-                class="btn btn-outline-danger btn-sm"
-                *ngIf="receipt.can_abort"
-                (click)="abort()"
-                [disabled]="aborting"
-              >
-                {{ aborting ? 'Cancelling…' : 'Cancel' }}
-              </button>
-            </div>
-          </div>
-
-          <div
-            class="card bg-dark border-secondary p-5 text-center h-100 d-flex justify-content-center"
-            *ngIf="!broadcastReceipt"
-          >
-            <p class="text-muted mb-0">
-              Paste a transaction and pick a route.
-            </p>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
   `,
+  styles: [`
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0 auto 20px; max-width: 720px; }
+    h2 { font-size: 1.4rem; font-weight: 700; margin: 0; }
+    p { margin: 0; }
+    .panel { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: flex; flex-direction: column; gap: 20px; margin: 0 auto; max-width: 720px; padding: 28px 16px; text-align: center; }
+    .picture { color: var(--u-text-muted); fill: none; max-width: 440px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; width: 100%; }
+    .wire, .layer, .lock { stroke: var(--u-brand); }
+    .layer { fill: var(--u-brand); fill-opacity: .08; }
+    .dash { stroke-dasharray: 3 7; }
+    form, .receipt { display: grid; gap: 16px; width: 100%; }
+    form > label { font-weight: 700; margin: 0 0 -8px; text-align: left; }
+    textarea { font-family: monospace; }
+    fieldset { border: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); margin: 0; padding: 0; }
+    .way { align-items: center; border: 2px solid var(--u-border); border-radius: var(--u-radius-md); cursor: pointer; display: flex; gap: 12px; margin: 0; min-height: 64px; padding: 10px 14px; text-align: left; }
+    .way.on { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+    .way:focus-within { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
+    .way input { accent-color: var(--u-brand); flex: none; height: 22px; width: 22px; }
+    .way b { display: block; }
+    .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 52px; padding-inline: 24px; }
+    .wrong { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); padding: 12px 16px; }
+    ol { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0; padding: 0; }
+    li { font-weight: 600; position: relative; }
+    li span { background: var(--u-surface-raised); border: 3px solid var(--u-border-strong); border-radius: 50%; display: block; height: 28px; margin: 0 auto 8px; position: relative; width: 28px; z-index: 1; }
+    li + li::before { background: var(--u-border-strong); content: ''; height: 3px; left: -50%; position: absolute; right: 50%; top: 13px; }
+    li.done span { background: var(--u-state-proven); border-color: var(--u-state-proven); }
+    li.now span { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+    .go { display: grid; gap: 12px; }
+    @media (min-width: 576px) { .go { display: flex; justify-content: center; } }
+    summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; list-style: none; min-height: 44px; }
+    details p { overflow-wrap: anywhere; }
+    @media (prefers-reduced-motion: no-preference) { li.now span { animation: wait 1.6s infinite; } }
+    @keyframes wait { 50% { box-shadow: 0 0 0 8px var(--u-brand-subtle); } }
+  `],
 })
 export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
   rawTxHex = '';
@@ -339,6 +242,8 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
   aborting = false;
   broadcastReceipt: PrivateBroadcastRecord | null = null;
   loadError: string | null = null;
+  outcome: SendOutcome | null = null;
+  readonly steps = STEPS;
   private request?: Subscription;
   private capabilityRequest?: Subscription;
   private networkSub?: Subscription;
@@ -346,6 +251,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
     txid: string;
     method: SubmissionMethod;
     network: string;
+    raw: string;
     token?: string;
     ownerToken?: string;
   };
@@ -380,6 +286,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
     this.broadcastReceipt = null;
     this.expected = undefined;
     this.loadError = null;
+    this.outcome = null;
     this.submitting = false;
     this.refreshing = false;
     this.aborting = false;
@@ -387,6 +294,8 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
   get canSubmit(): boolean {
     return (
       !this.submitting &&
+      this.outcome?.kind !== 'unknown' &&
+      (!this.broadcastReceipt || NOT_OUT.includes(this.broadcastReceipt.status)) &&
       !this.refreshing &&
       !this.aborting &&
       !!this.rawTxHex.trim() &&
@@ -397,6 +306,19 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
   get presentation(): ReturnType<typeof statusPresentation> {
     return statusPresentation(this.broadcastReceipt?.status ?? 'failed');
   }
+  /** Where it is on its way; -1 when it is not on its way. */
+  get step(): number {
+    switch (this.broadcastReceipt?.status) {
+      case 'queued': case 'acknowledged': return 0;
+      case 'relaying': case 'abort-too-late': return 1;
+      case 'submitted': case 'broadcast_completed': case 'confirmed': return 2;
+      default: return -1;
+    }
+  }
+  visible(s: PrivateBroadcastStatus): boolean {
+    return ['submitted', 'broadcast_completed', 'confirmed', 'failed'].includes(s);
+  }
+  another(): void { this.rawTxHex = ''; this.reset(); }
   isTerminal(s: PrivateBroadcastStatus): boolean {
     return [
       'broadcast_completed',
@@ -417,21 +339,31 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
         txid: rawTransactionId(raw),
         method,
         network: this.api.network,
+        raw,
       };
     } catch {
       this.loadError = 'This is not a valid transaction.';
       return;
     }
+    const { txid, network } = this.expected;
+    if (isUnclear(network, [raw])) { this.outcome = sendOutcome(undefined, [txid]); return; }
     this.submitting = true;
+    // Written down before it leaves: an answer that gets lost, a reload or an edit cannot repeat it.
+    markSending(network, [raw]);
     this.request = this.api.submitPrivate$({ raw_tx: raw, method }).subscribe({
       next: (r) => {
         this.broadcastReceipt = this.acceptRecord(r);
+        if (!this.broadcastReceipt) { this.outcome = sendOutcome(undefined, [txid]); }
         this.submitting = false;
       },
       error: (e) => {
         this.broadcastReceipt = null;
         this.loadError =
           loadFailureMessage(classifyLoadFailure(e));
+        this.outcome = [400, 503].includes(e?.status) && BEFORE_STORING.has(e?.error?.stage)
+          ? { kind: 'not-sent', title: 'Nothing was sent', text: e.error.stage === 'invalid-input' ? 'This is not a complete signed transaction.' : 'Private sending is not ready right now.', txids: [] }
+          : sendOutcome({ status: [400, 404, 405].includes(e?.status) ? 0 : e?.status }, [txid]);
+        if (this.outcome.kind !== 'unknown') { settleSending(network, [raw]); }
         this.submitting = false;
       },
     });
@@ -450,7 +382,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
         this.refreshing = false;
       },
       error: (e) => {
-        this.broadcastReceipt = null;
+        // The receipt stays: without it the payment could not be followed or cancelled.
         this.loadError =
           loadFailureMessage(classifyLoadFailure(e));
         this.refreshing = false;
@@ -474,7 +406,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
           this.loadError =
             r?.status === 'abort-too-late'
               ? 'Too late to cancel. The relay already started.'
-              : 'The relay did not confirm an abort.';
+              : 'The relay did not confirm it. It may still be sent.';
           return;
         }
         this.refreshStatus();
@@ -509,10 +441,11 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
       !Number.isFinite(Date.parse(r.queued_at_utc))
     ) {
       this.loadError =
-        'Could not confirm this broadcast (not a broadcast record for this transaction).';
+        'The answer was unclear (not a broadcast record for this transaction).';
       return null;
     }
     e.token = r.submission_token;
+    if (NOT_OUT.includes(r.status)) { settleSending(e.network, [e.raw]); }
     if (typeof r.owner_token === 'string' && /^[0-9a-f]{64}$/i.test(r.owner_token)) {
       // Kept in memory only for this page's readback and abort; never rendered.
       e.ownerToken = r.owner_token;

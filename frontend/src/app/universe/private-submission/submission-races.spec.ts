@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { Transaction } from 'bitcoinjs-lib';
+import { settleSending } from '@app/shared/components/send-outcome/unclear-sends';
 import { PrivateSubmissionBroadcastComponent } from './private-submission-broadcast.component';
 import { PrivateSubmissionReceiptsComponent } from './private-submission-receipts.component';
-import { validCapabilities, validProvider } from './submission-validation';
+import { rawTransactionId, validCapabilities, validProvider } from './submission-validation';
 const tx = new Transaction();
 tx.addInput(Buffer.alloc(32, 1), 0);
 tx.addOutput(Buffer.from([0x51]), 1000);
@@ -28,6 +29,7 @@ const record = {
   can_abort: true,
 };
 function make() {
+  settleSending('signet', [tx.toHex()]);
   const network$ = new BehaviorSubject('signet'),
     requests: Subject<any>[] = [],
     api: any = {
@@ -52,6 +54,13 @@ function make() {
   return { c, api, requests, network$ };
 }
 describe('Private submission exact identity and cancellation', () => {
+  it('reads the first Bitcoin payment ever made, which pays bare public keys', () => {
+    const first =
+      '0100000001c997a5e56e104102fa209c6a852dd90660a20b2d9c352423edce25857fcd3704000000004847304402204e45e16932b8af514961a1d3a1a25fdf3f4f7732e9d624c6c61548ab5fb8cd410220181522ec8eca07de4860a4acdd12909d831cc56cbbac4622082221a8768d1d0901ffffffff0200ca9a3b00000000434104ae1a62fe09c5f51b13905f07f06b99a2f7159b2225f374cd378d71302fa28414e7aab37397f554a7df5f142c21c1b7303b8a0626f1baded5c72a704f7e6cd84cac00286bee0000000043410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac00000000';
+    expect(rawTransactionId(first)).toBe('f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16');
+    expect(() => rawTransactionId(first.slice(0, -8))).toThrow();
+    expect(() => rawTransactionId(first + '00')).toThrow();
+  });
   it.each([
     { txid: 'ab'.repeat(32) },
     { network: 'mainnet' },
@@ -84,7 +93,14 @@ describe('Private submission exact identity and cancellation', () => {
     requests[0].next(record);
     expect(c.broadcastReceipt).toBeNull();
     c.submitPrivate();
-    requests[1].next(record);
+    expect(requests).toHaveLength(1); // It may have left before the edit.
+    const next = new Transaction();
+    next.addInput(Buffer.alloc(32, 2), 0);
+    next.addOutput(Buffer.from([0x51]), 1000);
+    c.reset();
+    c.rawTxHex = next.toHex();
+    c.submitPrivate();
+    requests[1].next({ ...record, txid: next.getId() });
     c.refreshStatus();
     network$.next('testnet');
     requests[2].next({ ...record, status: 'broadcast_completed' });
