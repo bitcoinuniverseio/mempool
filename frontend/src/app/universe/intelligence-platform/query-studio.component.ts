@@ -4,6 +4,9 @@ import { SavedQueryPanelComponent } from './saved-query-panel.component';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { Subscription } from 'rxjs';
 import { IntelligenceApiService, QueryExecutionResult, QuerySchemaResult, TableSchemaInfo } from './intelligence-api.service';
 
@@ -35,152 +38,102 @@ export function classifyQueryFailure(err: any, fallback: string): QueryFailure {
   return { kind, stage, reason, position, message };
 }
 
+/** A ready question: the exact query it runs, and the live chart that answers it without one. */
+export interface ReadyQuestion { label: string; icon: string; table: string; sql: string; chart: string; }
+
+export const READY_QUESTIONS: readonly ReadyQuestion[] = [
+  { label: 'Which blocks paid most?', table: 'blocks', chart: '/graphs/mining/block-fees', icon: 'M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10', sql: 'SELECT height, blockTimestamp, fees, tx_count FROM blocks ORDER BY fees DESC LIMIT 10' },
+  { label: 'How many payments wait?', table: 'statistics', chart: '/graphs/mempool', icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 7v5l3 3', sql: 'SELECT added, unconfirmed_transactions, vbytes_per_second FROM statistics ORDER BY added DESC LIMIT 10' },
+  { label: 'What is Bitcoin worth?', table: 'prices', chart: '/graphs/price', icon: 'M4 18l5-6 4 3 7-9M15 6h5v5', sql: 'SELECT time, USD, EUR, GBP FROM prices ORDER BY time DESC LIMIT 10' },
+  { label: 'How hard is mining?', table: 'difficulty_adjustments', chart: '/graphs/mining/hashrate-difficulty', icon: 'M4 18a9 9 0 1 1 16 0M12 15l4-5', sql: 'SELECT time, height, difficulty, adjustment FROM difficulty_adjustments ORDER BY height DESC LIMIT 10' },
+  { label: 'Which blocks were fullest?', table: 'blocks', chart: '/graphs/mining/block-sizes-weights', icon: 'M5 20V11M12 20V4M19 20v-6', sql: 'SELECT height, blockTimestamp, weight, tx_count FROM blocks ORDER BY weight DESC LIMIT 10' },
+];
+
+const COLUMN: Record<string, string> = {
+  height: 'Block', blockTimestamp: 'When', time: 'When', added: 'When', fees: 'Fees (sats)', tx_count: 'Payments', unconfirmed_transactions: 'Waiting',
+  vbytes_per_second: 'Arriving (vB/s)', difficulty: 'Difficulty', adjustment: 'Change', weight: 'Weight',
+};
+
 @Component({
   selector: 'app-query-studio',
   standalone: true,
-  imports: [CommonModule, FormsModule, SavedQueryPanelComponent],
+  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe, PageStateComponent, SavedQueryPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header">
-        <div class="title-row">
-          <h1>Query studio</h1>
+    <div class="container-xl py-4">
+      <h1>Ask the Bitcoin data</h1>
+      <ul class="asks">
+        <li *ngFor="let q of questions">
+          <button *ngIf="schemaInfo; else chart" type="button" class="ask" [class.on]="sqlQuery === q.sql" [attr.aria-pressed]="sqlQuery === q.sql" [disabled]="loading" (click)="ask(q)"><ng-container *ngTemplateOutlet="face"></ng-container></button>
+          <ng-template #chart><a class="ask" [routerLink]="q.chart | relativeUrl"><ng-container *ngTemplateOutlet="face"></ng-container></a></ng-template>
+          <ng-template #face><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="q.icon" /></svg><span>{{ q.label }}</span></ng-template>
+        </li>
+      </ul>
+
+      <app-page-state [loading]="loading && !rows.length" [error]="queryError && queryError.kind !== 'grammar' ? failureTitle(queryError) : null" (retry)="executeQuery()"></app-page-state>
+      <p *ngIf="queryError?.kind === 'grammar'" class="wrong" role="alert"><b>{{ failureTitle(queryError) }}</b> {{ queryError.message }}<ng-container *ngIf="queryError.position !== null"> (at character {{ queryError.position }})</ng-container></p>
+
+      <section *ngIf="queryResult" class="result" aria-live="polite">
+        <p *ngIf="!rows.length" class="none">Nothing found.</p>
+        <div *ngIf="rows.length" class="table-responsive" tabindex="0" role="region" aria-label="Answer, scroll sideways">
+          <table class="table">
+            <thead><tr><th *ngFor="let col of queryResult.columns" scope="col">{{ heading(col) }}</th></tr></thead>
+            <tbody><tr *ngFor="let row of rows"><td *ngFor="let col of queryResult.columns" [attr.data-label]="heading(col)">
+              <a *ngIf="col === 'height' && row[col] !== null; else plain" [routerLink]="['/block/' | relativeUrl, row[col]]">{{ show(row[col]) }}</a><ng-template #plain>{{ show(row[col]) }}</ng-template>
+            </td></tr></tbody>
+          </table>
         </div>
-        <p class="subtitle">
-          Run a read-only query on one table.
-        </p>
-      </header>
+        <button *ngIf="queryResult.next_cursor" type="button" class="btn btn-outline-primary" [disabled]="loading" (click)="loadMore()">{{ loading ? 'Loading…' : 'Show more' }}</button>
+      </section>
 
-      <app-saved-query-panel [sql]="sqlQuery" (load)="useSaved($event)" />
-      <div class="row g-4 mb-4">
-        <!-- Schema Sidebar -->
-        <div class="col-md-4 order-2 order-md-1">
-          <div class="card h-100">
-            <div class="card-header">
-              <h5 class="mb-0">Tables</h5>
-            </div>
-            <div class="card-body p-2">
-              <div *ngIf="schemaLoading" class="small text-muted p-2">Loading…</div>
-              <div *ngIf="schemaError" class="small text-muted mb-2 px-2" role="alert">
-                Not available right now.
-              </div>
-              <div *ngIf="schemaInfo" class="small text-muted mb-2 px-2">
-                Updated {{ schemaInfo.observed_at }}.
-                <span *ngIf="schemaInfo.missing_tables?.length">Not available: {{ schemaInfo.missing_tables.join(', ') }}.</span>
-              </div>
-              <div *ngIf="schemaInfo && schema.length === 0 && !schemaError" class="small text-muted p-2">No tables available.</div>
-              <div *ngFor="let table of schema" class="mb-3 p-2 rounded bg-dark-subtle">
-                <div class="fw-bold font-monospace text-primary">{{ table.table_name }}</div>
-                <div class="small text-muted mb-2">{{ table.description }}</div>
-                <ul class="list-unstyled small mb-0 font-monospace">
-                  <li *ngFor="let col of table.columns" class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
-                    <span>{{ col.name }}<span *ngIf="col.is_primary_key" class="text-muted"> (pk)</span></span>
-                    <span class="text-muted">{{ col.type }}{{ col.nullable ? '?' : '' }}</span>
-                  </li>
-                </ul>
-                <div class="small text-muted mt-1" *ngIf="table.indexes?.length">Indexes: {{ table.indexes.join(', ') }}</div>
-              </div>
-              <div *ngIf="schemaInfo?.grammar" class="small text-muted p-2 border-top">{{ schemaInfo.grammar }}</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- SQL Editor and Execution -->
-        <div class="col-md-8 order-1 order-md-2">
-          <div class="card mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-              <h5 class="mb-0">Query</h5>
-              <div class="d-flex gap-2 align-items-center">
-                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadSampleQuery()">
-                  Use example
-                </button>
-              </div>
-            </div>
-            <div class="card-body">
-              <label class="form-label small text-muted" for="sqlQueryInput">SQL query</label>
-              <textarea
-                id="sqlQueryInput"
-                class="form-control font-monospace mb-3"
-                rows="5"
-                [(ngModel)]="sqlQuery" (ngModelChange)="invalidate()"
-                placeholder="SELECT txid, fee_sats, feerate FROM mempool_transactions LIMIT 20"
-              ></textarea>
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <span *ngIf="queryError" class="text-danger small" role="alert">
-                  <strong>{{ failureTitle(queryError) }}</strong> {{ queryError.message }}
-                  <span *ngIf="queryError.position !== null">(at character {{ queryError.position }})</span>
-                </span>
-                <span *ngIf="!queryError && queryResult" class="text-success small">
-                  {{ queryResult.row_count }} rows in {{ queryResult.execution_time_ms }} ms
-                </span>
-                <button
-                  type="button"
-                  class="btn btn-primary ms-auto"
-                  [disabled]="loading || !sqlQuery.trim()"
-                  (click)="executeQuery()"
-                >
-                  {{ loading ? 'Loading…' : 'Run query' }}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Empty Initial State -->
-          <div *ngIf="!queryResult && !loading && !queryError" class="p-4 rounded bg-dark-subtle text-muted text-center">
-            Run a query to see results.
-          </div>
-
-          <!-- Query Results -->
-          <div *ngIf="queryResult" class="card">
-            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-              <h5 class="mb-0">Results</h5>
-              <span class="badge badge-secondary">{{ rows.length }} rows</span>
-            </div>
-            <div class="small text-muted px-3 pt-2" *ngIf="queryResult.truncated">
-              Showing the first {{ queryResult.source?.max_rows }} rows. More exist.
-            </div>
-            <div class="small text-muted px-3 pt-2" *ngIf="queryResult.precision">{{ queryResult.precision }}</div>
-            <div class="table-responsive" tabindex="0">
-              <table class="table table-sm table-hover mb-0">
-                <thead>
-                  <tr>
-                    <th *ngFor="let col of queryResult.columns">{{ col }}</th>
-                  </tr>
-                </thead>
-                <tbody *ngIf="rows.length; else emptyRows">
-                  <tr *ngFor="let row of rows">
-                    <td *ngFor="let col of queryResult.columns" class="font-monospace small text-break">
-                      {{ cell(row[col]) }}
-                    </td>
-                  </tr>
-                </tbody>
-                <ng-template #emptyRows><tbody><tr><td [attr.colspan]="queryResult.columns?.length || 1" class="text-center text-muted py-4">No rows matched.</td></tr></tbody></ng-template>
-              </table>
-            </div>
-            <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2" *ngIf="queryResult.next_cursor">
-              <span class="small text-muted">More rows available.</span>
-              <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="loading" (click)="loadMore()">
-                {{ loading ? 'Loading…' : 'Load more' }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <details *ngIf="schemaInfo"><summary>Write your own (SQL)</summary>
+        <form (ngSubmit)="executeQuery()">
+          <label for="sqlQueryInput">Query</label>
+          <textarea id="sqlQueryInput" name="sql" class="form-control" rows="4" spellcheck="false" autocapitalize="off" [(ngModel)]="sqlQuery" (ngModelChange)="invalidate()" placeholder="SELECT height, fees FROM blocks LIMIT 10"></textarea>
+          <button type="submit" class="btn btn-primary" [disabled]="loading || !sqlQuery.trim()">Run</button>
+        </form>
+        <h2>What you can ask about</h2>
+        <details *ngFor="let table of schema" class="topic"><summary>{{ table.table_name }}</summary><p>{{ table.description }}</p><code *ngFor="let col of table.columns">{{ col.name }}</code></details>
+        <app-saved-query-panel [sql]="sqlQuery" (load)="useSaved($event)" />
+      </details>
     </div>
   `,
   styles: [`
-    .intelligence-page { padding-top: 2rem; padding-bottom: 4rem; }
-    .page-header { margin-bottom: 2rem; }
-    .title-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .badge {
-      display: inline-block; padding: 0.35em 0.65em; font-size: 0.75em;
-      font-weight: 700; line-height: 1; text-align: center; white-space: nowrap;
-      vertical-align: baseline; border-radius: 0.25rem;
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin-bottom: 20px; }
+    h2 { font-size: 1.2rem; font-weight: 700; margin: 24px 0 8px; }
+    .asks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); list-style: none; margin: 0 0 24px; padding: 0; }
+    .ask { align-items: center; background: var(--u-surface-raised); border: 2px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; font-size: 1.1rem; font-weight: 700; gap: 14px; height: 100%; min-height: 80px; padding: 14px 16px; text-align: left; text-decoration: none; width: 100%; }
+    .ask:hover, .ask.on { border-color: var(--u-brand); }
+    .ask.on { background: var(--u-brand-subtle); }
+    .ask svg { background: var(--u-brand-subtle); border-radius: 14px; fill: none; flex: none; height: 52px; padding: 11px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 52px; }
+    @media (min-width: 768px) { .asks { grid-template-columns: repeat(5, 1fr); } .ask { flex-direction: column; justify-content: center; padding: 22px 12px; text-align: center; } .ask svg { height: 68px; padding: 15px; width: 68px; } }
+    .wrong { border: 2px solid var(--u-state-unavailable); border-radius: var(--u-radius-md); padding: 14px 16px; }
+    .wrong b { display: block; }
+    .result { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); margin-bottom: 16px; padding: 12px; text-align: center; }
+    .none { font-size: 1.1rem; margin: 0; padding: 32px 0; }
+    table { font-variant-numeric: tabular-nums; margin: 0; }
+    th, td { padding: 12px 10px; text-align: center; vertical-align: middle; white-space: nowrap; }
+    td a { align-items: center; display: inline-flex; font-weight: 700; justify-content: center; min-height: 44px; min-width: 44px; }
+    @media (max-width: 575px) {
+      table, tbody, tr { display: block; }
+      thead { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); }
+      tr { border-bottom: 1px solid var(--u-border); padding: 8px 0; }
+      tr:last-child { border-bottom: 0; }
+      td { align-items: center; border: 0; display: flex; gap: 16px; justify-content: space-between; min-height: 40px; overflow-wrap: anywhere; padding: 4px; text-align: right; white-space: normal; }
+      td::before { color: var(--u-text-secondary); content: attr(data-label); flex: none; }
     }
-    .badge-primary { background-color: var(--primary, #0d6efd); color: #fff; }
-    .badge-secondary { background-color: var(--secondary, #6c757d); color: #fff; }
-    .badge-success { background-color: var(--success, #198754); color: #fff; }
-    .badge-secondary { background-color: var(--secondary, #6c757d); color: #fff; }
+    .btn { min-height: 48px; min-width: 140px; }
+    .result .btn, form .btn { margin-top: 12px; }
+    summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 8px; list-style: none; min-height: 48px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { border: solid var(--u-brand); border-width: 0 2.5px 2.5px 0; content: ''; height: 10px; transform: translateY(-3px) rotate(45deg); width: 10px; }
+    details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+    label { font-weight: 600; }
+    textarea { font-family: monospace; }
+    .topic { border-top: 1px solid var(--u-border); }
+    .topic:last-of-type { margin-bottom: 24px; }
+    .topic p { margin-bottom: 8px; }
+    .topic code { background: var(--u-surface-inset); border-radius: 8px; color: var(--u-text-primary); display: inline-block; font-size: 1rem; margin: 0 6px 6px 0; padding: 4px 10px; }
   `],
 })
 export class QueryStudioComponent implements OnInit, OnDestroy {
@@ -222,10 +175,10 @@ export class QueryStudioComponent implements OnInit, OnDestroy {
 
   failureTitle(failure: QueryFailure): string {
     switch (failure.kind) {
-      case 'grammar': return 'Rejected by the query grammar.';
-      case 'engine': return failure.reason === 'unconfigured' ? 'No analytics replica is configured on this deployment.' : 'The analytics engine is unavailable.';
-      case 'deadline': return 'The query did not finish inside its deadline.';
-      default: return 'The request failed.';
+      case 'grammar': return 'This query cannot run.';
+      case 'engine': return 'Not available right now.';
+      case 'deadline': return 'This took too long. Ask for less.';
+      default: return 'That did not work.';
     }
   }
 
@@ -237,8 +190,28 @@ export class QueryStudioComponent implements OnInit, OnDestroy {
 
   useSaved(sql: string): void { this.invalidate(); this.sqlQuery=sql; this.cdr.markForCheck(); }
 
+  /** Only questions this server has the table for; all of them while they lead to charts. */
+  get questions(): readonly ReadyQuestion[] {
+    return this.schemaInfo ? READY_QUESTIONS.filter(q => this.schema.some(table => table.table_name === q.table)) : READY_QUESTIONS;
+  }
+
+  ask(question: ReadyQuestion): void { this.sqlQuery = question.sql; this.executeQuery(); }
+
+  heading(column: string): string { return COLUMN[column] ?? column; }
+
+  /** Grouped digits and readable dates, never rounded. */
+  show(value: unknown): string {
+    const text = this.cell(value);
+    if (/^-?\d{4,}$/.test(text)) { return BigInt(text).toLocaleString('en-US'); }
+    if (/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/.test(text)) {
+      const date = new Date(text.replace(' ', 'T').replace(/(\d)$/, '$1Z'));
+      if (!isNaN(+date)) { return date.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }); }
+    }
+    return text;
+  }
+
   loadSampleQuery(): void {
-    this.sqlQuery = 'SELECT txid, fee_sats, feerate FROM mempool_transactions LIMIT 10';
+    this.sqlQuery = this.questions[0]?.sql ?? READY_QUESTIONS[0].sql;
     this.invalidate();
   }
 

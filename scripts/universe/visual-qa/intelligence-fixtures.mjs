@@ -361,32 +361,21 @@ export const intelligenceFixtures = {
 
   // 12. Query Studio
   'GET /api/v1/intelligence/query/schema': {
+    network: 'mainnet', source: 'sample', observed_at: '2026-09-04T05:45:00Z', missing_tables: [], grammar: 'One SELECT over one readable table.',
     tables: [
-      {
-        name: 'mempool_transactions',
-        columns: [
-          { name: 'txid', type: 'varchar(64)' },
-          { name: 'fee_sats', type: 'bigint' },
-          { name: 'vsize', type: 'integer' },
-          { name: 'feerate', type: 'double' },
-        ],
-      },
-      {
-        name: 'blocks',
-        columns: [
-          { name: 'height', type: 'integer' },
-          { name: 'hash', type: 'varchar(64)' },
-          { name: 'total_fees', type: 'bigint' },
-        ],
-      },
+      { table_name: 'blocks', description: 'One row per block.', indexes: [], columns: ['height', 'blockTimestamp', 'fees', 'tx_count', 'weight'].map(name => ({ name, type: 'bigint', nullable: false, is_primary_key: name === 'height' })) },
+      { table_name: 'statistics', description: 'Payments waiting over time.', indexes: [], columns: ['added', 'unconfirmed_transactions', 'vbytes_per_second'].map(name => ({ name, type: 'int', nullable: false, is_primary_key: false })) },
+      { table_name: 'prices', description: 'Bitcoin price over time.', indexes: [], columns: ['time', 'USD', 'EUR', 'GBP'].map(name => ({ name, type: 'float', nullable: false, is_primary_key: false })) },
+      { table_name: 'difficulty_adjustments', description: 'Every difficulty change.', indexes: [], columns: ['time', 'height', 'difficulty', 'adjustment'].map(name => ({ name, type: 'double', nullable: false, is_primary_key: false })) },
     ],
   },
   'POST /api/v1/intelligence/query/execute': {
-    row_count: 2,
-    columns: ['txid', 'fee_sats', 'vsize', 'feerate'],
+    query_id: 'sample', sql: '', executed_sql: '', row_count: 2, execution_time_ms: 4, truncated: false, next_cursor: null, precision: '',
+    source: { engine: 'sample', table: 'blocks', network: 'mainnet', deadline_ms: 5000, max_rows: 100, result_bytes_limit: 1048576 },
+    columns: ['height', 'blockTimestamp', 'fees', 'tx_count'],
     rows: [
-      [sampleIds.TXID_A, 4120, 141, 29.2],
-      [sampleIds.TXID_B, 1988, 222, 9.0],
+      { height: 840000, blockTimestamp: '2024-04-20 00:09:27', fees: '3762561499', tx_count: 3050 },
+      { height: 840001, blockTimestamp: '2024-04-20 00:20:06', fees: '1604869318', tx_count: 2562 },
     ],
   },
 
