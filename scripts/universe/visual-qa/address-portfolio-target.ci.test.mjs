@@ -21,8 +21,11 @@ const LINK='app-address a.address-hero-cta[href^="/portfolio/bitcoin/"]';
  * check does for any page. Two CI runs stalled here for the full 90 s, while
  * the live page opened in under 5 s on an equally busy host, so the first stall
  * says what it was waiting for. A page that stalls twice fails.
+ *
+ * It waits for the link it measures, not for "load": Firefox once fetched all 65
+ * files, had nothing left to wait for, and still never reported the page loaded.
  */
-export async function openAddress(browser, options, { url = new URL(route.path, base).href, timeout = 90000, prepare = (context) => installFixtures(context, 'populated') } = {}) {
+export async function openAddress(browser, options, { url = new URL(route.path, base).href, timeout = 90000, prepare = (context) => installFixtures(context, 'populated'), ready = LINK } = {}) {
   for (let attempt = 1; ; attempt += 1) {
     const context = await browser.newContext(options);
     const waiting = new Set();
@@ -32,7 +35,8 @@ export async function openAddress(browser, options, { url = new URL(route.path, 
       const page = await context.newPage();
       page.on('request', (request) => waiting.add(request));
       for (const event of ['requestfinished', 'requestfailed']) page.on(event, (request) => { waiting.delete(request); finished += 1; });
-      await page.goto(url, { waitUntil: 'load', timeout });
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout });
+      await page.locator(ready).waitFor({ state: 'visible', timeout });
       return { context, page };
     } catch (error) {
       await context.close().catch(() => undefined);
