@@ -46,7 +46,7 @@ export function sendOutcome(error: unknown, known: readonly string[] = []): Send
   if (fields.outcome === 'not-sent' || NEVER_REACHED.has(status)) {
     return { kind: 'not-sent', title: 'Nothing was sent', text: 'Try again in a moment.', txids: [] };
   }
-  if (status === 400 && fields.outcome !== 'unknown' && code) {
+  if (status === 400 && fields.outcome !== 'unclear' && code) {
     if (code === '-27') { return { kind: 'confirmed', title: 'Already confirmed', text: 'This payment is in a block.', txids }; }
     if (/already-(in-mempool|known)/i.test(words)) { return { kind: 'waiting', title: 'Already sent', text: 'It is waiting for a block.', txids }; }
     const text = MESSAGES.find(([pattern]) => pattern.test(words))?.[1] ?? REASONS[code] ?? 'The node refused it. Check the transaction.';

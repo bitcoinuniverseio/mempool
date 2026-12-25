@@ -16,7 +16,7 @@ describe('sendOutcome', () => {
   });
   it('never trusts a code outside a 400', () => { expect(sendOutcome({ status: 503, error: live(-26) }).kind).toBe('unknown'); });
   it('reads the new answers, as text or as an object', () => {
-    const body = { error: 'No clear answer', outcome: 'unknown', txids: [other, 'javascript:alert(1)'] };
+    const body = { error: 'No clear answer', outcome: 'unclear', txids: [other, 'javascript:alert(1)'] };
     for (const error of [body, JSON.stringify(body)]) { expect(sendOutcome({ status: 503, error }, [id])).toMatchObject({ kind: 'unknown', txids: [other] }); }
     expect(sendOutcome({ status: 503, error: { outcome: 'not-sent' } }, [id])).toMatchObject({ kind: 'not-sent', txids: [] });
   });
