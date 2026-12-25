@@ -16,6 +16,33 @@ assert.ok(['chromium','firefox'].includes(engine));
 // The Portfolio button in the address header.
 const LINK='app-address a.address-hero-cta[href^="/portfolio/bitcoin/"]';
 
+/**
+ * Opens the page, and gives one second attempt in a new context, as the mobile
+ * check does for any page. Two CI runs stalled here for the full 90 s, while
+ * the live page opened in under 5 s on an equally busy host, so the first stall
+ * says what it was waiting for. A page that stalls twice fails.
+ */
+export async function openAddress(browser, options, { url = new URL(route.path, base).href, timeout = 90000, prepare = (context) => installFixtures(context, 'populated') } = {}) {
+  for (let attempt = 1; ; attempt += 1) {
+    const context = await browser.newContext(options);
+    const waiting = new Set();
+    let finished = 0;
+    try {
+      await prepare(context);
+      const page = await context.newPage();
+      page.on('request', (request) => waiting.add(request));
+      for (const event of ['requestfinished', 'requestfailed']) page.on(event, (request) => { waiting.delete(request); finished += 1; });
+      await page.goto(url, { waitUntil: 'load', timeout });
+      return { context, page };
+    } catch (error) {
+      await context.close().catch(() => undefined);
+      if (error?.name !== 'TimeoutError') throw error;
+      console.log(`stalled at ${options.viewport.width}x${options.viewport.height}, attempt ${attempt}: ${finished} requests done, ${waiting.size} waiting: ${[...waiting].slice(0, 10).map((request) => new URL(request.url()).pathname).join(', ') || 'none'}`);
+      if (attempt === 2) throw error;
+    }
+  }
+}
+
 // Six viewports take 33 s in Firefox on an idle slot. On a full build host one
 // page load alone passed 30 s, so the budget is for the machine, not the page.
 test('shipped address portfolio link keeps a touch target at each failed CI viewport', { timeout: 600000 }, async () => {
@@ -23,11 +50,8 @@ test('shipped address portfolio link keeps a touch target at each failed CI view
   const reproducedCrowdedTargets=[];
   try {
     for (const [width, height] of [[320,640],[360,740],[390,844],[430,932],[844,390],[768,1024]]) {
-      const context = await browser.newContext({ viewport: {width,height}, ...(engine==='chromium'?{hasTouch:true,isMobile:true}:{}), serviceWorkers:'block' });
+      const { context, page } = await openAddress(browser, { viewport: {width,height}, ...(engine==='chromium'?{hasTouch:true,isMobile:true}:{}), serviceWorkers:'block' });
       try {
-        await installFixtures(context, 'populated');
-        const page = await context.newPage();
-        await page.goto(new URL(route.path, base).href, {waitUntil:'load',timeout:90000});
         const help=page.locator(LINK);
         await help.waitFor({state:'visible',timeout:10000});
         assert.ok((await help.getAttribute('href')).startsWith('/portfolio/bitcoin/mainnet/'));
