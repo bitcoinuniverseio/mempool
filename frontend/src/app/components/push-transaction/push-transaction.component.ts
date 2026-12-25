@@ -120,11 +120,11 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
   private amount(value: unknown, precision: number): number | null {
     if (value == null || value === '') { return null; }
     const text = String(value).trim();
-    if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(text)) { throw new Error('Use a nonnegative decimal amount'); }
+    if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(text)) { throw new Error('use a number like 10'); }
     const [whole, fraction = ''] = text.split('.');
-    if (fraction.length > precision) { throw new Error('Amount has unsupported fractional precision'); }
+    if (fraction.length > precision) { throw new Error('too many decimals'); }
     const atomic = BigInt(whole) * 10n ** BigInt(precision) + BigInt(fraction.padEnd(precision, '0') || '0');
-    if (atomic > BigInt(Number.MAX_SAFE_INTEGER)) { throw new Error('Amount exceeds exact supported range'); }
+    if (atomic > BigInt(Number.MAX_SAFE_INTEGER)) { throw new Error('this number is too large'); }
     return Number(atomic) / 100_000_000;
   }
 
@@ -133,8 +133,8 @@ export class PushTransactionComponent implements OnInit, OnDestroy {
     let txs: string[] = [];
     try {
       txs = (this.submitTxsForm.get('txs')?.value as string).split(',').map(hex => hex.trim());
-      if (!txs.length || txs.some(tx => !tx || !/^(?:[a-fA-F0-9]{2})+$/.test(tx))) { this.errorPackage = 'Enter complete transaction hex values'; return; }
-      if (txs.length > 25) { this.errorPackage = 'Exceeded maximum of 25 transactions'; return; }
+      if (!txs.length || txs.some(tx => !tx || !/^(?:[a-fA-F0-9]{2})+$/.test(tx))) { this.errorPackage = 'Paste complete signed transactions, with a comma between them.'; return; }
+      if (txs.length > 25) { this.errorPackage = 'You can send up to 25 at once.'; return; }
       if (txs?.length === 1 && [this.submitTxsForm.get('maxfeerate')?.value, this.submitTxsForm.get('maxburnamount')?.value].every(value => value == null || value === '')) {
         this.pushTxForm.get('txHash').setValue(txs[0]);
         this.submitTxsForm.get('txs').setValue('');
