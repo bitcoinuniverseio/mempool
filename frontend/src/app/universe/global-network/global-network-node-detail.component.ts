@@ -7,129 +7,38 @@ import { StateService } from '@app/services/state.service';
 import { globalRead$ } from './global-network-observations';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { GLOBAL_STYLES, GlobalHeadComponent, lockSays, softwareOf } from './global-look';
 
 @Component({
   selector: 'app-global-network-node-detail',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, GlobalHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <a [routerLink]="'/network/global/nodes' | relativeUrl" class="btn btn-sm btn-outline-secondary">
-            &larr; Back
-          </a>
-        </div>
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Peer details</h1>
-          <span class="badge bg-success" *ngIf="node && node.transport_v2">
-            Encrypted
-          </span>
-          <span class="badge bg-secondary" *ngIf="node && node.transport_v2 === false">
-            Not encrypted
-          </span>
-        </div>
-      </header>
-
+    <div class="container-xl py-4">
+      <app-global-head heading="One connected node"></app-global-head>
       <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
-      <button *ngIf="!loading && !error" type="button" class="btn btn-outline-primary mb-3" (click)="retry()">Refresh</button>
-
-      <div *ngIf="!loading && node" class="content-body">
-        <p role="status" class="text-muted">{{ node.chain_network | titlecase }} &bull; {{ node.endpoint_id }}</p>
-        <details class="mb-3">
-          <summary>Source details</summary>
-          <p class="small text-muted text-break">{{ node.scope }} Chain {{ node.chain_network }}; genesis {{ node.genesis_hash }};
-          observed {{ node.observed_at_utc }} (reported age {{ node.age_ms }} ms / freshness {{ node.freshness_limit_ms }} ms).
-          Address network {{ node.network }}. No independent operator or Signet challenge attestation.</p>
-        </details>
-        <!-- Endpoint Primary Summary -->
-        <div class="card p-4 mb-4 bg-body-tertiary border">
-          <div class="row g-3">
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Address</div>
-              <div class="h4 text-primary font-monospace text-break">{{ node.endpoint_id }}</div>
-            </div>
-            <div class="col-12 col-md-6">
-              <div class="text-muted small">Software</div>
-              <div class="h4 font-monospace text-break">{{ node.user_agent }}</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Technical Telemetry Details -->
-        <div class="row g-4 mb-4">
-          <div class="col-12 col-md-6">
-            <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">Features</h2>
-              <ul class="list-group list-group-flush bg-transparent">
-                <li class="list-group-item bg-transparent d-flex flex-wrap gap-2 justify-content-between px-0">
-                  <span class="text-muted">Encrypted connection</span>
-                  <span class="badge bg-secondary" *ngIf="node.transport_v2 === null">Unknown</span>
-                  <span class="badge bg-success" *ngIf="node.transport_v2">Supported</span>
-                  <span class="badge bg-secondary" *ngIf="node.transport_v2 === false">Not offered</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex flex-wrap gap-2 justify-content-between px-0">
-                  <span class="text-muted">Extended address support</span>
-                  <span class="badge bg-info" *ngIf="node.addrv2">Enabled</span>
-                  <span class="badge bg-secondary" *ngIf="node.addrv2 === null">Unknown</span>
-                  <span class="badge bg-secondary" *ngIf="node.addrv2 === false">Not reported</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex flex-wrap gap-2 justify-content-between px-0">
-                  <span class="text-muted">Relays transactions</span>
-                  <span class="fw-semibold">{{ node.relay === null ? 'Unknown' : node.relay ? 'Yes' : 'No' }}</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex flex-wrap gap-2 justify-content-between px-0">
-                  <span class="text-muted">Services</span>
-                  <code class="fw-semibold">{{ node.services_hex === null ? 'Unknown' : '0x' + node.services_hex }}</code>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="col-12 col-md-6">
-            <div class="card p-4 h-100 bg-body-tertiary border">
-              <h2 class="h5 mb-3">Details</h2>
-              <ul class="list-group list-group-flush bg-transparent">
-                <li class="list-group-item bg-transparent d-flex flex-wrap gap-2 justify-content-between px-0">
-                  <span class="text-muted">Reported block height</span>
-                  <span class="fw-semibold">{{ node.start_height === null ? 'Unknown' : (node.start_height | number) }}</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex flex-wrap gap-2 justify-content-between px-0">
-                  <span class="text-muted">Ping</span>
-                  <span class="fw-semibold">{{ node.latency_ms !== null && node.latency_ms >= 0 ? node.latency_ms + ' ms' : 'n/a' }}</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex flex-wrap gap-2 justify-content-between px-0">
-                  <span class="text-muted">Network (ASN)</span>
-                  <span class="fw-semibold">{{ node.asn ? 'AS' + node.asn : 'Unavailable' }}</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex flex-wrap gap-2 justify-content-between px-0">
-                  <span class="text-muted">Country</span>
-                  <span class="badge bg-secondary">{{ node.country_code || 'Unknown' }}</span>
-                </li>
-                <li class="list-group-item bg-transparent d-flex flex-wrap gap-2 justify-content-between px-0">
-                  <span class="text-muted">Last seen</span>
-                  <span class="small text-muted">{{ node.observed_at }}</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="card p-3 bg-body-tertiary border d-flex flex-row flex-wrap gap-3 justify-content-between align-items-center">
-          <div>
-            <div class="fw-semibold">Check a public connection</div>
-            <div class="small text-muted">See if a node can be reached from here.</div>
-          </div>
-          <a [routerLink]="'/network/global/self-check' | relativeUrl" class="btn btn-primary">
-            Check connection
-          </a>
-        </div>
-      </div>
+      <section *ngIf="!loading && node as n" class="panel">
+        <img *ngIf="software(n.user_agent).core" class="core" src="/resources/universe/brands/bitcoin-core.png" width="64" height="64" alt="">
+        <div role="status"><h2>{{ software(n.user_agent).name }}</h2><p class="quiet address">{{ n.endpoint_id }}</p></div>
+        <ul class="facts">
+          <li><span>Connection</span><span [class.good]="n.transport_v2 === true">{{ lockSays(n.transport_v2) }}</span></li>
+          <li><span>Answers in</span><span>{{ n.latency_ms !== null && n.latency_ms >= 0 ? (n.latency_ms | number:'1.0-0') + ' ms' : 'Not known' }}</span></li>
+          <li><span>Passes payments on</span><span>{{ n.relay === null ? 'Not known' : n.relay ? 'Yes' : 'No' }}</span></li>
+          <li><span>Blocks when it connected</span><span>{{ n.start_height === null ? 'Not known' : (n.start_height | number) }}</span></li>
+        </ul>
+        <a [routerLink]="'/network/global/nodes' | relativeUrl" class="btn btn-outline-primary">See all nodes</a>
+        <details><summary>Details</summary><dl class="more"><dt>It says it runs</dt><dd>{{ n.user_agent || 'Not known' }}</dd><dt>Network</dt><dd>{{ n.chain_network }}, {{ n.network }}</dd><dt>First block</dt><dd>{{ n.genesis_hash }}</dd><dt>Services</dt><dd>{{ n.services_hex === null ? 'Not known' : '0x' + n.services_hex }}</dd><ng-container *ngIf="n.country_code"><dt>Country</dt><dd>{{ n.country_code }}</dd></ng-container><ng-container *ngIf="n.asn"><dt>Internet provider</dt><dd>AS{{ n.asn }}</dd></ng-container><dt>Seen at</dt><dd>{{ n.observed_at_utc | date:'medium' }}</dd><dt>Seen by</dt><dd>{{ n.scope }}</dd></dl></details>
+      </section>
     </div>
   `,
+  styles: [GLOBAL_STYLES, `
+    .address { overflow-wrap: anywhere; }
+  `],
 })
 export class GlobalNetworkNodeDetailComponent implements OnInit, OnDestroy {
+  readonly software = softwareOf;
+  readonly lockSays = lockSays;
   node: GlobalNetworkNodeDetail | null = null;
   loading = true;
   error: string | null = null;

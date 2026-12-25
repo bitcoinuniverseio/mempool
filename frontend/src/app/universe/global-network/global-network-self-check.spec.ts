@@ -10,7 +10,7 @@ function setup() {
   const api = { performSelfCheck$: vi.fn().mockReturnValue(of(receipt())) };
   const component = new GlobalNetworkSelfCheckComponent(api as any, { markForCheck: vi.fn() } as any,
     { network: 'signet', networkChanged$: network } as any);
-  component.ngOnInit(); component.endpointAddress = 'example.org';
+  component.ngOnInit(); component.endpointAddress = 'example.org'; component.port = 8333;
   return { component, api, network };
 }
 afterEach(() => vi.useRealTimers());
@@ -51,7 +51,14 @@ describe('TCP-only public endpoint consumer', () => {
   it('accepts a scoped timeout without claiming connection refusal', () => {
     const { component, api } = setup(); api.performSelfCheck$.mockReturnValue(of({ ...receipt(), reachable: false, latency_ms: null, error: 'TCP connect timeout' }));
     component.runSelfCheck(); expect(component.result?.error).toBe('TCP connect timeout');
-    expect(component.resultLabel).toBe('Endpoint not reachable');
+    expect(component.resultLabel).toBe('No, we could not reach it');
+  });
+  it('takes the port out of a pasted address, and says why a home address is refused', () => {
+    const { component, api } = setup(); component.endpointAddress = ' example.org:18444 '; component.runSelfCheck();
+    expect(api.performSelfCheck$).toHaveBeenCalledWith('example.org', 18444);
+    component.clearResult(); component.endpointAddress = '192.168.1.5';
+    api.performSelfCheck$.mockReturnValueOnce(throwError(() => ({ status: 400 }))); component.runSelfCheck();
+    expect(component.errorMessage).toContain('Use your internet address');
   });
   it('bounds an unavailable response and supports explicit retry', () => {
     vi.useFakeTimers(); const { component, api } = setup(); const pending = new Subject();

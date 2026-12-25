@@ -3224,39 +3224,39 @@
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-node-detail.component.ts",
-      "sha256": "ef53af577281b1d7c89875e12d58c2a71df720b5e574b35046d830f3f221e9a0",
+      "sha256": "66e60e08c0abe7230907a353628816bbd0be535f7b0c97fea1eba1fec45aa234",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8495
+      "bytes": 4172
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-nodes.component.ts",
-      "sha256": "3b47d408f424c79644fce34bc40150e6087e68a6d74c3787f0cf32424d9d5c14",
+      "sha256": "28919406ecb08b9f991fb52d5e484242e36455d4fdb3a06999f352dcf50603be",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9143
+      "bytes": 6857
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-overview.component.ts",
-      "sha256": "9018ae6670cbb72653bc3dfce86d7d0f950152e5789e8f6fa751d6974b4e3057",
+      "sha256": "c8b75eaa173bf18bf073650d41be2ba09b2a0085546b1956e7eb0ac2f8446f90",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9164
+      "bytes": 4673
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-seeds.component.ts",
-      "sha256": "3b80d02c3ffc4463bbc844a488a9d2ece5cfb19d30439b54c96c416bc03a6ede",
+      "sha256": "cbc5c82191fcb8f8199b9d4ec9e3db39c95d78a137e878a4a31511db4232efc5",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6029
+      "bytes": 4211
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-self-check.component.ts",
-      "sha256": "9f70362285c45e59f128d759d5230bc4b12f4ae031e330c6bd26baeec9f41f50",
+      "sha256": "b935243b0fde28d027e8f9ccb0cc6a816f2bbb9b712aba0ab540f3a7a8f80fd0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 9702
+      "bytes": 7063
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-snapshots.component.ts",
-      "sha256": "8483366ae5ee637e4991cb50c70800e6a97bf33676c491816debf1a926ffe523",
+      "sha256": "2ddf464c41e8e19e417736e3b3435f2e34ab4114b6424751a299543c35ddb3b1",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6964
+      "bytes": 4534
     },
     {
       "path": "frontend/src/app/universe/inscription/inscription.component.ts",
@@ -8908,7 +8908,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-overview.component.ts",
-          "sha256": "9018ae6670cbb72653bc3dfce86d7d0f950152e5789e8f6fa751d6974b4e3057",
+          "sha256": "c8b75eaa173bf18bf073650d41be2ba09b2a0085546b1956e7eb0ac2f8446f90",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9008,7 +9008,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-nodes.component.ts",
-          "sha256": "3b47d408f424c79644fce34bc40150e6087e68a6d74c3787f0cf32424d9d5c14",
+          "sha256": "28919406ecb08b9f991fb52d5e484242e36455d4fdb3a06999f352dcf50603be",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9063,7 +9063,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-node-detail.component.ts",
-          "sha256": "ef53af577281b1d7c89875e12d58c2a71df720b5e574b35046d830f3f221e9a0",
+          "sha256": "66e60e08c0abe7230907a353628816bbd0be535f7b0c97fea1eba1fec45aa234",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9122,7 +9122,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-snapshots.component.ts",
-          "sha256": "8483366ae5ee637e4991cb50c70800e6a97bf33676c491816debf1a926ffe523",
+          "sha256": "2ddf464c41e8e19e417736e3b3435f2e34ab4114b6424751a299543c35ddb3b1",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9181,7 +9181,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-seeds.component.ts",
-          "sha256": "3b80d02c3ffc4463bbc844a488a9d2ece5cfb19d30439b54c96c416bc03a6ede",
+          "sha256": "cbc5c82191fcb8f8199b9d4ec9e3db39c95d78a137e878a4a31511db4232efc5",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9257,7 +9257,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-self-check.component.ts",
-          "sha256": "9f70362285c45e59f128d759d5230bc4b12f4ae031e330c6bd26baeec9f41f50",
+          "sha256": "b935243b0fde28d027e8f9ccb0cc6a816f2bbb9b712aba0ab540f3a7a8f80fd0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -57575,7 +57575,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/global-network/global-network-nodes.component.ts",
-          "sha256": "3b47d408f424c79644fce34bc40150e6087e68a6d74c3787f0cf32424d9d5c14",
+          "sha256": "28919406ecb08b9f991fb52d5e484242e36455d4fdb3a06999f352dcf50603be",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -57680,7 +57680,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/global-network/global-network-self-check.component.ts",
-          "sha256": "9f70362285c45e59f128d759d5230bc4b12f4ae031e330c6bd26baeec9f41f50",
+          "sha256": "b935243b0fde28d027e8f9ccb0cc6a816f2bbb9b712aba0ab540f3a7a8f80fd0",
           "sha256Encoding": "utf8-lf"
         }
       ],

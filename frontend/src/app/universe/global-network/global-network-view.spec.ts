@@ -44,11 +44,11 @@ describe('Actual Global templates with controlled producer-shaped envelopes', ()
       { provide: GlobalNetworkApiService, useValue: { getNodeDetail$: () => of(detail) } }] });
     const fixture = TestBed.createComponent(GlobalNetworkNodeDetailComponent); fixture.detectChanges();
     const rows = [...fixture.nativeElement.querySelectorAll('li')] as HTMLElement[];
-    const height = rows.find(row => row.textContent.includes('Reported block height'));
-    expect(height?.lastElementChild?.textContent.trim()).toBe('Unknown');
+    const height = rows.find(row => row.textContent.includes('Blocks when it connected'));
+    expect(height?.lastElementChild?.textContent.trim()).toBe('Not known');
     const disclosure = fixture.nativeElement.querySelector('details');
     expect(disclosure.open).toBe(false); expect(disclosure.textContent).toContain(detail.genesis_hash);
-    expect(disclosure.querySelector('summary').textContent).toBe('Source details');
+    expect(disclosure.querySelector('summary').textContent).toBe('Details');
     expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(endpoint);
     fixture.destroy();
   });
@@ -76,8 +76,8 @@ describe('Actual Global templates with controlled producer-shaped envelopes', ()
       { provide: GlobalNetworkApiService, useValue: new GlobalNetworkApiService(http as any, state as any) }] });
     const fixture = TestBed.createComponent(GlobalNetworkSeedsComponent); fixture.detectChanges();
     const text = fixture.nativeElement.textContent;
-    expect(text).toContain(seed.hostname); expect(text).toContain('Unknown'); expect(text).toContain('not probed');
-    expect(text).toContain(configured.scope); expect(text).toContain('does not attest an independently observed node identity');
+    expect(text).toContain(seed.hostname); expect(text).toContain('Could not ask'); expect(text).not.toContain('Gave'); expect(text).toContain('We did not test them');
+    expect(text).toContain(configured.scope);
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
     expect(http.get).toHaveBeenCalledOnce();
     expect(fixture.nativeElement.querySelector('a[href="/network/global/nodes"]')).toBeTruthy(); fixture.destroy();
@@ -115,9 +115,9 @@ describe('Actual Global templates with controlled producer-shaped envelopes', ()
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: StateService, useValue: state },
       { provide: GlobalNetworkApiService, useValue: new GlobalNetworkApiService(http as any, state as any) }] });
     const fixture = TestBed.createComponent(GlobalNetworkSnapshotsComponent); fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Configured network signet');
-    expect(fixture.nativeElement.textContent).toContain('testnet • Peers connected to the owned node');
-    expect(fixture.nativeElement.textContent).toContain('Unknown'); fixture.destroy();
+    expect(fixture.nativeElement.textContent).not.toContain('signet');
+    expect(fixture.nativeElement.textContent).toMatch(/Networktestnet\s*Seen byPeers connected to the owned node/);
+    expect(fixture.nativeElement.textContent).toContain('EncryptedNot known'); fixture.destroy();
   });
 
   it('never labels an unavailable source as an empty peer result, then shows genuine empty on recovery', () => {
@@ -130,10 +130,10 @@ describe('Actual Global templates with controlled producer-shaped envelopes', ()
       { provide: GlobalNetworkApiService, useValue: new GlobalNetworkApiService(http as any, state as any) }] });
     const fixture = TestBed.createComponent(GlobalNetworkNodesComponent); fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
-    expect(fixture.nativeElement.textContent).not.toContain('No nodes matched');
+    expect(fixture.nativeElement.textContent).not.toContain('Talking to no one');
     const retry = [...fixture.nativeElement.querySelectorAll('button')].find((button: any) => button.textContent.includes('Retry')) as HTMLButtonElement;
     retry.click(); fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('No nodes matched'); fixture.destroy();
+    expect(fixture.nativeElement.textContent).toContain('Talking to no one'); fixture.destroy();
   });
 });

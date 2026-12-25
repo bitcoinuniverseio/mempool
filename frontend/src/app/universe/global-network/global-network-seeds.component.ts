@@ -1,104 +1,51 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
 import { Subscription, Subject } from 'rxjs';
 import { GlobalNetworkApiService, GlobalNetworkDnsSeed, GlobalNetworkDnsReport } from './global-network.service';
 import { StateService } from '@app/services/state.service';
 import { globalRead$ } from './global-network-observations';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { GLOBAL_STYLES, GlobalHeadComponent, plural } from './global-look';
 
 @Component({
   selector: 'app-global-network-seeds',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, CommonModule, GlobalHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Peer discovery</h1>
-          <span class="badge bg-secondary" *ngIf="seeds.length > 0">
-            {{ seeds.length }} sources
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Where new nodes find their first peers.
-        </p>
-
-        <!-- Sub-navigation tabs -->
-        <nav aria-label="Peer navigation" class="nav nav-pills gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link" [routerLink]="'/network/global' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/network/global/nodes' | relativeUrl">Peers</a>
-          <a class="nav-link" [routerLink]="'/network/global/snapshots' | relativeUrl">History</a>
-          <a class="nav-link active" aria-current="page" [routerLink]="'/network/global/seeds' | relativeUrl">Discovery</a>
-          <a class="nav-link" [routerLink]="'/network/global/self-check' | relativeUrl">Check</a>
-        </nav>
-      </header>
-
-      <p *ngIf="report" role="status" class="text-muted">{{ report.configured_network | titlecase }} &bull; {{ seeds.length }} discovery sources</p>
-      <details *ngIf="report" class="mb-3">
-        <summary>Source details</summary>
-        <p class="small text-muted">Configured network {{ report.configured_network }}. {{ report.scope }}.
-          This configured selection does not attest an independently observed node identity.</p>
-      </details>
-      <p *ngIf="!loading && report && !seeds.length">No sources for this network yet.</p>
+    <div class="container-xl py-4">
+      <app-global-head heading="How a new node finds the others"></app-global-head>
+      <section class="panel">
+        <svg class="picture" viewBox="0 0 320 104" role="img" aria-label="A new node asks a helper, and the helper points to other nodes.">
+          <rect x="8" y="26" width="64" height="44" rx="6" /><path d="M30 86h20M40 70v16" /><path class="hot" d="M86 48h34M112 40l8 8-8 8" />
+          <circle class="hot tint" cx="160" cy="36" r="14" /><path class="hot tint" d="M134 84c0-34 52-34 52 0z" /><path class="hot" d="M200 48h30M222 40l8 8-8 8" />
+          <circle cx="262" cy="22" r="9" /><circle cx="300" cy="48" r="9" /><circle cx="262" cy="78" r="9" /><path d="M269 28l23 14M269 72l23-18M262 31v38" />
+        </svg>
+        <p>These people run the address books.</p>
+      </section>
       <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
-      <button *ngIf="!loading && !error" type="button" class="btn btn-outline-primary mb-3" (click)="retry()">Refresh</button>
-
-      <div *ngIf="!loading && seeds.length > 0" class="card bg-body-tertiary border">
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Discovery sources, scroll sideways" i18n-aria-label>
-          <table class="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th>Host</th>
-                <th>Maintainer</th>
-                <th>Status</th>
-                <th>Addresses</th>
-                <th>Reachable</th>
-                <th class="text-end">Last checked (UTC)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let s of seeds">
-                <td><code class="fw-bold">{{ s.hostname }}</code></td>
-                <td>{{ s.maintainer }}</td>
-                <td>
-                  <span class="badge bg-success" *ngIf="s.active === true">Active</span><span *ngIf="s.active === null" class="badge bg-secondary">Unknown</span>
-                  <span class="badge bg-warning" *ngIf="s.active === false">Inactive</span>
-                </td>
-                <td class="fw-semibold">{{ s.discovered_addrs_count === null ? 'Unknown' : (s.discovered_addrs_count | number) }}</td>
-                <td>
-                  <div class="d-flex align-items-center gap-2" *ngIf="s.reachable_ratio !== null">
-                    <div class="progress flex-grow-1" style="height: 6px; min-width: 60px;">
-                      <div class="progress-bar bg-success" [style.width.%]="s.reachable_ratio * 100"></div>
-                    </div>
-                    <span class="small">{{ (s.reachable_ratio * 100).toFixed(1) }}%</span>
-                  </div>
-                  <span class="small text-muted" *ngIf="s.reachable_ratio === null">not probed</span>
-                  <span class="small text-danger d-block" *ngIf="s.error">Check failed</span>
-                </td>
-                <td class="text-end text-muted small">{{ s.last_query_at }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <p *ngIf="!loading && report && !seeds.length" class="mid">None for this network.</p>
+      <ul class="cards">
+        <li *ngFor="let s of seeds"><b>{{ s.maintainer && s.maintainer !== 'chainparams' ? s.maintainer : s.hostname }}</b><span class="quiet">{{ s.hostname }}</span><span [class.good]="gave(s) === 'yes'" [class.bad]="gave(s) === 'error'">{{ says(s) }}</span></li>
+      </ul>
+      <details *ngIf="report"><summary>Details</summary><dl class="more"><dt>Network</dt><dd>{{ report.configured_network }}</dd><dt>Checked at</dt><dd>{{ seeds[0] ? (seeds[0].last_query_at | date:'medium') : 'Not known' }}</dd><dt>Addresses they gave</dt><dd>We did not test them.</dd><dt>Note</dt><dd>{{ report.scope }}</dd></dl></details>
     </div>
   `,
-  styles: [`
-    .nav-link {
-      color: inherit;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.375rem;
-    }
-    .nav-link.active {
-      background-color: var(--u-brand);
-      color: var(--u-brand-contrast);
-    }
+  styles: [GLOBAL_STYLES, `
+    .picture { color: var(--u-text-secondary); fill: none; max-width: 420px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    .hot { stroke: var(--u-brand); }
+    .tint { fill: var(--u-brand-subtle); }
   `],
 })
 export class GlobalNetworkSeedsComponent implements OnInit, OnDestroy {
+  gave(s: GlobalNetworkDnsSeed): 'yes' | 'nothing' | 'error' | 'unknown' {
+    if (s.error) { return 'error'; }
+    if (s.active === null || s.discovered_addrs_count === null) { return 'unknown'; }
+    return s.active && s.discovered_addrs_count > 0 ? 'yes' : 'nothing';
+  }
+  says(s: GlobalNetworkDnsSeed): string {
+    return { yes: 'Gave ' + plural(s.discovered_addrs_count ?? 0, 'address', 'addresses'), nothing: 'Gave none this time', error: 'Could not ask', unknown: 'Not known' }[this.gave(s)];
+  }
   seeds: GlobalNetworkDnsSeed[] = [];
   report: GlobalNetworkDnsReport | null = null;
   loading = true;

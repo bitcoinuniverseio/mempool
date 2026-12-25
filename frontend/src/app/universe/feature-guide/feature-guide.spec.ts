@@ -22,12 +22,16 @@ describe('featureGuideFor', () => {
   });
 
   it('always has three short steps and two links', () => {
-    for (const url of ['/ark', '/rgb', '/lightning', '/network/global', '/tools/script', '/intelligence/staking']) {
+    for (const url of ['/ark', '/rgb', '/lightning', '/network/global/node/1.2.3.4:8333', '/tools/script', '/intelligence/staking']) {
       const guide = featureGuideFor(url)!;
       expect(guide.steps).toHaveLength(3);
       expect(guide.links).toHaveLength(2);
       for (const step of guide.steps) expect(step.label.split(' ').length).toBeLessThanOrEqual(4);
     }
+  });
+
+  it('stays away where the page has its own picture', () => {
+    for (const url of ['/network/global', '/ecash', '/signet/network/global/self-check?x=1']) { expect(featureGuideFor(url)).toBeNull(); }
   });
 
   it('leads from every tool to the two checks people need before paying', () => {
