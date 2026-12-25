@@ -2900,9 +2900,9 @@
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-overview.component.ts",
-      "sha256": "51bec931911e5e155aba1c799ed5cb353f45cd48ee62592f89f6982be9009919",
+      "sha256": "fc2553f7ed03f07eefe7515c321f2513080908923280c6cac66015bc7cbcde6f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10483
+      "bytes": 8305
     },
     {
       "path": "frontend/src/app/universe/bootstrap/bootstrap-planner.component.ts",
@@ -13772,7 +13772,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/bootstrap/bootstrap-overview.component.ts",
-          "sha256": "51bec931911e5e155aba1c799ed5cb353f45cd48ee62592f89f6982be9009919",
+          "sha256": "fc2553f7ed03f07eefe7515c321f2513080908923280c6cac66015bc7cbcde6f",
           "sha256Encoding": "utf8-lf"
         }
       },

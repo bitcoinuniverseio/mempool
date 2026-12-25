@@ -757,10 +757,23 @@ export const intelligenceFixtures = {
 
   // 19. AssumeUTXO and Node Bootstrap Center
   'GET /api/v1/intelligence/bootstrap/overview': {
-    known_snapshots_count: 6,
-    active_chainstates: 2,
-    latest_assumeutxo_base_height: 840000,
-    network: 'bitcoin-mainnet',
+    total_snapshots: 1,
+    configured_nodes_count: 1,
+    dual_chainstate_nodes_count: 0,
+    recommended_snapshot_height: 840000,
+    snapshot_catalogue_status: 'available',
+    snapshot_catalogue_reason: null,
+    verification_store_status: 'available',
+    verification_store_reason: null,
+    planning_status: 'available',
+    operator_status: 'available',
+    operator_reason: null,
+    featured_snapshots: [
+      { snapshot_id: '840000', network: 'mainnet', height: 840000, block_hash: '0000000000000000000320283a032748cef8227873ff4872689bf23f1cda83a5', coins_count: 176948713, base_utxo_hash: null, sha256_checksum: 'abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890', file_size_bytes: 11450000000, release_version: '28.0', status: 'pinned_core', producer_id: 'sample', pinned_commitment: true, latest_verification_id: null, latest_verification_state: null },
+    ],
+    observed_nodes: [
+      { node_id: 'sample', client_version: '28.0', dual_chainstate_active: false, background_ibd_height: null, snapshot_chainstate_height: null, tip_height: 855000, sync_percent: 100, estimated_time_to_validation_completion_sec: null, current_phase: 'synced', observed_at: '2026-09-04T05:45:00Z' },
+    ],
   },
   'GET /api/v1/intelligence/bootstrap/snapshots': {
     snapshots: [
@@ -1122,6 +1135,7 @@ export const intelligenceFixtures = {
     estimated_miner_fee_sats: 840,
     recovery_strategy: 'CLTV Expiry Sweep',
   },
+  'GET /api/blocks/tip/height': 855000,
   'POST /api/v1/intelligence/swaps/simulate': {
     simulated: true,
     expected_slippage_pct: 0.02,

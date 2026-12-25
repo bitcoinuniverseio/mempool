@@ -19,221 +19,94 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
   imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div
-          class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2"
-        >
-          <h1 class="m-0">Fast node setup</h1>
-          <span
-            class="badge bg-secondary"
-            *ngIf="overview && overview.recommended_snapshot_height !== null"
-          >
-            Suggested snapshot #{{ overview.recommended_snapshot_height }}
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Start a new Bitcoin node faster from a trusted snapshot.
-        </p>
+    <div class="container-xl py-4">
+      <h1>Start a Bitcoin node faster</h1>
+      <nav class="nav nav-pills" aria-label="Node setup pages">
+        <a *ngFor="let tab of tabs" class="nav-link" [class.active]="!tab.path" [attr.aria-current]="tab.path ? null : 'page'" [routerLink]="'/node/bootstrap' + tab.path | relativeUrl">{{ tab.name }}</a>
+      </nav>
 
-        <nav
-          class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle"
-        >
-          <a
-            class="nav-link active"
-            [routerLink]="'/node/bootstrap' | relativeUrl"
-            >Overview</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/node/bootstrap/snapshots' | relativeUrl"
-            >Snapshots</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/node/bootstrap/verify' | relativeUrl"
-            >Check</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/node/bootstrap/planner' | relativeUrl"
-            >Plan</a
-          >
-          <a
-            class="nav-link"
-            [routerLink]="'/node/bootstrap/chainstates' | relativeUrl"
-            >Sync</a
-          >
-        </nav>
-      </header>
+      <section class="how">
+        <ol>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v30M20 27l12 12 12-12M12 46v8h40v-8" /></svg><b>Get a snapshot</b><span>Who owns which coins, at one block.</span></li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="12" width="44" height="16" rx="4" /><rect x="10" y="34" width="44" height="16" rx="4" /><path d="M18 20h12M18 42h12" /><circle cx="45" cy="20" r="2" /><circle cx="45" cy="42" r="2" /></svg><b>Use your node</b><span>It follows new blocks right away.</span></li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 12 15v15c0 13 8 22 20 27 12-5 20-14 20-27V15zM22 32l7 7 13-15" /></svg><b>Old blocks get checked</b><span>All of them, while you use it.</span></li>
+        </ol>
+        <div class="go">
+          <a *ngIf="ready('planning_status')" class="btn btn-primary" [routerLink]="'/node/bootstrap/planner' | relativeUrl">Plan my node</a>
+          <a *ngIf="ready('verification_store_status')" class="btn btn-outline-primary" [routerLink]="'/node/bootstrap/verify' | relativeUrl">Check a snapshot</a>
+          <p *ngIf="!ready('planning_status') && !ready('verification_store_status')">Not ready to try here yet.</p>
+        </div>
+      </section>
 
-      <app-page-state [loading]="loading" [error]="error"></app-page-state>
+      <app-page-state [loading]="loading" [error]="error" (retry)="load()"></app-page-state>
 
-      <div *ngIf="!loading && overview" class="row g-3 mb-4">
-        <div class="col-12 col-md-3" *ngFor="let f of subfeatures(overview)">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="d-flex justify-content-between align-items-center gap-2">
-              <span class="text-muted small">{{ f.label }}</span>
-              <span class="badge" [ngClass]="f.status === 'available' ? 'bg-success' : 'bg-warning text-dark'">{{ f.status }}</span>
-            </div>
-            <div class="small text-muted mt-2" *ngIf="f.reason">{{ f.reason }}</div>
-            <div class="small text-muted mt-2" *ngIf="!f.reason && f.status === 'unavailable'">Not available right now.</div>
-          </div>
-        </div>
-      </div>
-      <div *ngIf="!loading && overview" class="row g-4">
-        <div class="col-12 col-md-3">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Snapshots</div>
-            <div class="fs-4 fw-bold mt-1">
-              {{
-                overview.total_snapshots === null
-                  ? 'Not available'
-                  : overview.total_snapshots
-              }}
-            </div>
-            <div class="small text-muted mt-1">In the trusted list</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-3">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Nodes</div>
-            <div class="fs-4 fw-bold mt-1">
-              {{ overview.configured_nodes_count }}
-            </div>
-            <div class="small text-muted mt-1">Connected</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-3">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Syncing from snapshot</div>
-            <div class="fs-4 fw-bold text-success mt-1">
-              {{ overview.dual_chainstate_nodes_count }}
-            </div>
-            <div class="small text-muted mt-1">Checking history behind</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-3">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Time saved</div>
-            <div class="fs-4 fw-bold text-primary mt-1">Not measured</div>
-            <div class="small text-muted mt-1">
-              Needs a real run
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-8">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h5 m-0">Checked snapshots</h2>
-              <a
-                [routerLink]="'/node/bootstrap/snapshots' | relativeUrl"
-                class="small text-decoration-none"
-                >View All &rarr;</a
-              >
-            </div>
-            <div
-              class="table-responsive"
-              tabindex="0"
-              role="region"
-              aria-label="Pinned AssumeUTXO Snapshots, scroll horizontally"
-              i18n-aria-label
-            >
-              <table class="table table-sm table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th>Height</th>
-                    <th>Coins</th>
-                    <th>Size</th>
-                    <th>Core version</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let s of overview.featured_snapshots">
-                    <td>
-                      <a
-                        [routerLink]="[
-                          '/node/bootstrap/snapshot' | relativeUrl,
-                          s.height,
-                        ]"
-                        class="fw-bold font-monospace text-decoration-none"
-                      >
-                        #{{ s.height }}
-                      </a>
-                    </td>
-                    <td class="font-monospace small">
-                      {{ s.coins_count === null ? 'Not set' : (s.coins_count | number) }}
-                    </td>
-                    <td class="small">
-                      {{ (s.file_size_bytes / 1073741824).toFixed(2) }} GB
-                    </td>
-                    <td class="font-monospace small">
-                      {{ s.release_version }}
-                    </td>
-                    <td>
-                      <span
-                        class="badge"
-                        [ngClass]="
-                          s.status === 'pinned_core'
-                            ? 'bg-success'
-                            : 'bg-secondary'
-                        "
-                      >
-                        {{ s.status }}
-                      </span>
-                    </td>
-                  </tr>
-                  <tr *ngIf="overview.featured_snapshots.length === 0">
-                    <td colspan="5" class="text-muted small">No checked snapshots on this network yet.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-4">
-          <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">How it stays safe</h2>
-            <p class="small text-muted mb-3">
-              The node starts from the snapshot and checks older blocks in the background.
-            </p>
-            <a
-              [routerLink]="'/node/bootstrap/planner' | relativeUrl"
-              class="btn btn-outline-primary btn-sm w-100"
-            >
-              Plan a node setup &rarr;
-            </a>
-          </div>
-        </div>
-      </div>
+      <ng-container *ngIf="!loading && overview">
+        <ng-container *ngIf="overview.featured_snapshots?.length">
+          <h2>Snapshots</h2>
+          <ul>
+            <li *ngFor="let s of overview.featured_snapshots">
+              <a [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, s.height]">
+                <svg viewBox="0 0 24 24" aria-hidden="true" [class.good]="s.status === 'pinned_core'"><circle cx="12" cy="12" r="10" /><path [attr.d]="s.status === 'pinned_core' ? 'm7.500 12.500 3 3 6-7' : 'M8 12h8'" /></svg>
+                <span><b>Block {{ s.height | number }}</b>{{ s.status === 'pinned_core' ? 'Checked' : 'Not checked yet' }} · {{ s.file_size_bytes / 1073741824 | number:'1.1-1' }} GB</span>
+              </a>
+            </li>
+          </ul>
+        </ng-container>
+        <ng-container *ngIf="overview.observed_nodes?.length">
+          <h2>Our node</h2>
+          <ul>
+            <li *ngFor="let node of overview.observed_nodes" class="node">
+              <b>Block {{ node.tip_height | number }}</b>
+              <span class="bar" role="img" [attr.aria-label]="(node.sync_percent | number:'1.0-1') + '% synced'"><i [style.width.%]="node.sync_percent"></i></span>
+              <span>{{ node.sync_percent | number:'1.0-1' }}% synced</span>
+            </li>
+          </ul>
+        </ng-container>
+      </ng-container>
     </div>
   `,
-  styles: [
-    `
-      .nav-link {
-        color: inherit;
-        padding: 0.4rem 0.8rem;
-        border-radius: 0.375rem;
-      }
-      .nav-link.active {
-        background-color: var(--u-brand);
-        color: var(--u-brand-contrast);
-      }
-    `,
-  ],
+  styles: [`
+    h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 32px 0 12px; }
+    nav { gap: 2px; margin: 16px 0 24px; }
+    .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 7px; }
+    @media (min-width: 480px) { .nav-link { padding-inline: 14px; } }
+    svg { fill: none; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+    .how { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); padding: 24px 16px; }
+    ol { display: grid; gap: 20px; list-style: none; margin: 0; padding: 0; }
+    ol li { align-items: center; display: grid; gap: 0 16px; grid-template-columns: 72px 1fr; }
+    ol svg { background: var(--u-brand-subtle); border-radius: 18px; grid-row: 1 / 3; height: 72px; padding: 12px; width: 72px; }
+    ol b { align-self: end; font-size: 1.15rem; }
+    ol span { align-self: start; color: var(--u-text-secondary); }
+    .go { display: grid; gap: 12px; margin-top: 24px; }
+    .go p { color: var(--u-text-secondary); font-size: 1.1rem; margin: 0; text-align: center; }
+    .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; padding-inline: 24px; }
+    ul { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); list-style: none; margin: 0; padding: 0; }
+    ul a, .node { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; gap: 14px; padding: 16px; text-decoration: none; }
+    ul a { align-items: center; }
+    ul a:hover { border-color: var(--u-brand); }
+    ul a b { display: block; font-size: 1.1rem; }
+    ul svg { flex: none; height: 40px; stroke: var(--u-text-muted); stroke-width: 2; width: 40px; }
+    ul svg.good { stroke: var(--u-state-proven); }
+    .node { flex-direction: column; gap: 8px; }
+    .bar { background: var(--u-surface-inset); border-radius: 999px; height: 12px; overflow: hidden; }
+    .bar i { background: var(--u-brand); border-radius: 999px; display: block; height: 100%; }
+    @media (min-width: 768px) {
+      .how { padding: 36px 24px; }
+      ol { grid-template-columns: repeat(3, 1fr); }
+      ol li { display: flex; flex-direction: column; gap: 6px; text-align: center; }
+      ol b, ol span { align-self: center; }
+      ol svg { height: 104px; padding: 18px; width: 104px; }
+      .go { display: flex; justify-content: center; }
+    }
+  `],
 })
 export class BootstrapOverviewComponent implements OnInit, OnDestroy {
-  subfeatures(overview: BootstrapOverview): { label: string; status: string; reason: string | null }[] {
-    return [
-      { label: 'Snapshot catalogue', status: overview.snapshot_catalogue_status ?? 'unavailable', reason: overview.snapshot_catalogue_reason ?? null },
-      { label: 'Verification store', status: overview.verification_store_status ?? 'unavailable', reason: overview.verification_store_reason ?? null },
-      { label: 'Planning', status: overview.planning_status ?? 'unavailable', reason: overview.planning_status === 'available' ? null : 'Planning needs the catalogue and the verification store.' },
-      { label: 'Operator jobs', status: overview.operator_status ?? 'unavailable', reason: overview.operator_reason ?? null },
-    ];
-  }
+  readonly tabs = [
+    { name: 'Start', path: '' }, { name: 'Snapshots', path: '/snapshots' }, { name: 'Check', path: '/verify' }, { name: 'Plan', path: '/planner' }, { name: 'Progress', path: '/chainstates' },
+  ];
+  /** Hidden only when the server says this step cannot work yet. */
+  ready(step: 'planning_status' | 'verification_store_status'): boolean { return !this.overview || this.overview[step] === 'available'; }
   loading = true;
   error: string | null = null;
   overview: BootstrapOverview | null = null;
@@ -244,7 +117,9 @@ export class BootstrapOverviewComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
-  ngOnInit(): void {
+  ngOnInit(): void { this.load(); }
+  load(): void {
+    this.sub?.unsubscribe();
     this.sub = this.bootstrapApi.networkChanged$
       .pipe(
         switchMap(() => {
