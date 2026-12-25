@@ -11,7 +11,7 @@ describe('sendOutcome', () => {
   it.each(['ERPC_TRANSPORT', 'ETIMEDOUT', 'ERPC_HTTP', 26, null])('never calls code %j a refusal', code => {
     expect(sendOutcome({ status: 400, error: live(code) }, [id])).toMatchObject({ kind: 'unknown', txids: [id] });
   });
-  it.each([{ status: 0 }, { status: 500 }, { status: 502 }, { status: 503 }, { status: 504 }, { status: 400, error: '{"error":"Failed to send raw transaction"}' }, { message: 'lost' }, undefined])('is unsure without a verdict: %j', error => {
+  it.each([{ status: 0 }, { status: 500 }, { status: 502 }, { status: 503 }, { status: 504 }, { status: 404 }, { status: 405 }, { status: 400, error: '{"error":"Failed to send raw transaction"}' }, { message: 'lost' }, undefined])('is unsure without a verdict: %j', error => {
     expect(sendOutcome(error, [id])).toMatchObject({ kind: 'unknown', title: 'This may have been sent', txids: [id] });
   });
   it('never trusts a code outside a 400', () => { expect(sendOutcome({ status: 503, error: live(-26) }).kind).toBe('unknown'); });

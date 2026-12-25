@@ -14,8 +14,8 @@ export interface SendOutcome {
   txids: string[];
 }
 
-/** Turned away before any node was asked. */
-const NEVER_REACHED = new Set([401, 403, 404, 405, 413, 414, 415, 429]);
+/** Turned away before any node was asked. Not 404 or 405: a proxy can answer those after passing the payment on. */
+const NEVER_REACHED = new Set([401, 403, 413, 414, 415, 429]);
 
 const REASONS: Record<string, string> = {
   '-1': 'This is not a complete signed transaction. Copy it again.',
