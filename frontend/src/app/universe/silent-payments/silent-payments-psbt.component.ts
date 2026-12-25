@@ -177,7 +177,8 @@ export class SilentPaymentsPsbtComponent implements OnDestroy {
         this.cd.markForCheck();
       },
       error: err => {
-        this.errorMessage = 'Not available right now.';
+        // The server refuses a damaged PSBT with 400. That is an answer, not an outage.
+        this.errorMessage = err?.status === 400 ? 'Not a valid PSBT.' : 'Not available right now.';
         this.inspecting = false;
         this.cd.markForCheck();
       },
