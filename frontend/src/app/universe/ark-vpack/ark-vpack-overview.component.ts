@@ -6,90 +6,52 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { ArkVpackApiService, isVpackOverview, VpackOverview } from './ark-vpack.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { ARK_STYLES, ArkHeadComponent, ArkPictureComponent } from './ark-look';
 
 @Component({
   selector: 'app-ark-vpack-overview',
   standalone: true,
-  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule, ArkHeadComponent, ArkPictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header mb-4">
-        <div class="title-row d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <h1 class="m-0">Ark backups</h1>
-          <span class="badge bg-secondary" *ngIf="overview">
-            {{ overview.active_providers_count }} providers
-          </span>
-        </div>
-        <p class="subtitle text-muted mt-2 mb-3">
-          Check, save and plan exits for your Ark coins.
-        </p>
-
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
-          <a class="nav-link active" [routerLink]="'/ark/vpack' | relativeUrl">Overview</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/ark/vpack/translate' | relativeUrl">Convert</a>
-          <a class="nav-link" [routerLink]="'/ark/backups' | relativeUrl">Backups</a>
-          <a class="nav-link" [routerLink]="'/ark/exit' | relativeUrl">Exit</a>
-          <a class="nav-link" [routerLink]="'/ark/exit/simulate' | relativeUrl">Exit cost</a>
-          <a class="nav-link" [routerLink]="'/ark/providers' | relativeUrl">Providers</a>
-        </nav>
-      </header>
-
-      <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
-
-      <div *ngIf="!loading && overview" class="row g-4">
-        <div class="col-12 col-md-3">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Supported proof formats</div>
-            <div class="fs-4 fw-bold mt-1">{{ overview.total_vpack_versions }}</div>
-            <div class="small text-muted mt-1">{{ overview.active_versions.join(', ') || 'None reported' }}</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-3">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Providers</div>
-            <div class="fs-4 fw-bold mt-1">{{ overview.active_providers_count }}</div>
-            <div class="small text-muted mt-1">Known providers</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-3">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Anchors seen</div>
-            <div class="fs-4 fw-bold mt-1">{{ overview.recent_verified_anchors }}</div>
-            <div class="small text-info mt-1">Checked on chain</div>
-          </div>
-        </div>
-        <div class="col-12 col-md-3">
-          <div class="card p-3 bg-body-tertiary border h-100">
-            <div class="text-muted small">Formats</div>
-            <div class="fs-4 fw-bold mt-1">{{ overview.supported_implementations.length }}</div>
-            <div class="small text-muted mt-1">Built in</div>
-          </div>
-        </div>
-
-        <div class="col-12">
-          <div class="card bg-body-tertiary border p-3">
-            <h5 class="card-title mb-3">Supported wallets</h5>
-            <div class="row g-3">
-              <div class="col-md-6" *ngFor="let impl of overview.supported_implementations">
-                <div class="p-3 border rounded bg-body">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="m-0">{{ impl.implementation_name }}</h6>
-                    <span class="badge bg-primary">{{ impl.implementation_revision }}</span>
-                  </div>
-                  <p class="small text-muted mb-2">Supported V-PACK versions: {{ impl.supported_vpack_versions.join(', ') }}</p>
-                  <a [routerLink]="'/ark/vpack/translate' | relativeUrl" class="btn btn-sm btn-outline-secondary">Translate to MVV</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container-xl py-4">
+      <app-ark-head heading="Always keep a way out of Ark"></app-ark-head>
+      <section class="panel">
+        <app-ark-picture></app-ark-picture>
+        <h2>Is your Ark provider gone?</h2>
+        <a class="btn btn-primary" [routerLink]="'/ark/exit' | relativeUrl">Get my bitcoin out</a>
+        <p class="quiet">Do it before your coins expire.</p>
+      </section>
+      <ul class="ways">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg><b>Back up my coins</b><a class="btn btn-outline-primary" [routerLink]="'/ark/backups' | relativeUrl">Back up</a></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" /><path d="M15.500 15.500L21 21" /></svg><b>Is my coin still there?</b><a class="btn btn-outline-primary" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check a coin</a></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.500" rx="7" ry="3" /><path d="M5 6.500v5.500c0 1.700 3.100 3 7 3s7-1.300 7-3V6.500M5 12v5.500c0 1.700 3.100 3 7 3s7-1.300 7-3V12" /></svg><b>What does leaving cost?</b><a class="btn btn-outline-primary" [routerLink]="'/ark/exit/simulate' | relativeUrl">See the cost</a></li>
+      </ul>
+      <section class="panel">
+        <h2>Works with</h2>
+        <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
+        <ng-container *ngIf="!loading && overview">
+          <ul class="wallets"><li *ngFor="let impl of overview.supported_implementations"><img *ngIf="impl.implementation_id === 'arkade'" src="/resources/universe/brands/arkade.png" width="56" height="56" alt=""><i *ngIf="impl.implementation_id !== 'arkade'" aria-hidden="true">{{ nameOf(impl).charAt(0) }}</i><b>{{ nameOf(impl) }}</b></li></ul>
+          <p><a [routerLink]="'/ark/vpack/translate' | relativeUrl">Move a backup between them</a></p>
+          <details><summary>Details</summary><dl class="more"><ng-container *ngFor="let impl of overview.supported_implementations"><dt>{{ impl.implementation_name }}</dt><dd>{{ impl.implementation_revision }}, reads {{ impl.supported_vpack_versions.join(', ') }}</dd></ng-container></dl><p><a [routerLink]="'/ark/providers' | relativeUrl">Ark providers</a></p></details>
+        </ng-container>
+      </section>
     </div>
   `,
+  styles: [ARK_STYLES, `
+    .ways { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); list-style: none; margin: 0 auto 16px; max-width: 720px; padding: 0; }
+    .ways li { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: grid; gap: 12px; justify-items: center; padding: 20px 16px; text-align: center; }
+    .ways svg { fill: none; height: 44px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.800; width: 44px; }
+    .ways .btn { width: 100%; }
+    .wallets { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; list-style: none; margin: 0; padding: 0; }
+    .wallets li { display: grid; gap: 8px; justify-items: center; }
+    .wallets img, .wallets i { border-radius: 14px; }
+    .wallets i { align-items: center; background: var(--u-surface-inset); display: flex; font-size: 1.6rem; font-style: normal; font-weight: 700; height: 56px; justify-content: center; width: 56px; }
+    p a { align-items: center; display: inline-flex; min-height: 44px; }
+  `],
 })
 export class ArkVpackOverviewComponent implements OnInit, OnDestroy {
+  nameOf(impl: { implementation_id: string; implementation_name: string }): string { return ({ arkade: 'Arkade', bark: 'Bark' } as Record<string, string>)[impl.implementation_id] ?? impl.implementation_name; }
   public overview: VpackOverview | null = null;
   public loading = true;
   private sub?: Subscription;

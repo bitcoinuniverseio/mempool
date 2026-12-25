@@ -2714,45 +2714,45 @@
     },
     {
       "path": "frontend/src/app/universe/ark-vpack/ark-backups.component.ts",
-      "sha256": "e7bc9f8ace0f73a6b19ce7945394476ccdd795226631b1289485632f2f3f3100",
+      "sha256": "946a968de12c3114f144a6ef2f771dc02d836bdd5b7019c2ada6960f3f88b729",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8707
+      "bytes": 9253
     },
     {
       "path": "frontend/src/app/universe/ark-vpack/ark-exit-simulate.component.ts",
-      "sha256": "d0977091292aaf340d262a9ddfd49eb2a2ec61473f608a99f1d9b9c3da76d4ef",
+      "sha256": "0a3ec8efefc41827e14ce1dbc310eb9bc4964d97d92f85012eed860a30700a26",
       "sha256Encoding": "utf8-lf",
-      "bytes": 1696
+      "bytes": 1210
     },
     {
       "path": "frontend/src/app/universe/ark-vpack/ark-exit.component.ts",
-      "sha256": "c534f2eaea0a165152c397674f487fea631ce60f1967b61d57d615406ac43e1d",
+      "sha256": "d987967201992c13106cfdb9b4efb446b749fe39fd81babeab538453bb92c2fa",
       "sha256Encoding": "utf8-lf",
-      "bytes": 1689
+      "bytes": 1193
     },
     {
       "path": "frontend/src/app/universe/ark-vpack/ark-providers.component.ts",
-      "sha256": "7033ed84bec4912b486c26959b78a9b8b19206f3aaf4aca2b0d0906f88b3d0ad",
+      "sha256": "d3dd1f1e11bfaf6c7feef488bf364275ece0662bc6d1e6c08b77303f41c25ea0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4620
+      "bytes": 4184
     },
     {
       "path": "frontend/src/app/universe/ark-vpack/ark-vpack-overview.component.ts",
-      "sha256": "2dfc7c4c88c07553961dbc17c693e2a0d306c0a6b9f0a8ea55a3f4992f7e9000",
+      "sha256": "1a78fefb49e201a61b1e1a18a93bbef46479fcfd47d1273eaab1edb4869738a5",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5900
+      "bytes": 5980
     },
     {
       "path": "frontend/src/app/universe/ark-vpack/ark-vpack-translate.component.ts",
-      "sha256": "ca56063bd483f38c0821dd1ff461ac90f5accdaf76b60934cbbabf1710b1501b",
+      "sha256": "b80a27bdb4a0f4225f26a1991805119bbb0c8ea1b37931651970c20476278cfc",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3619
+      "bytes": 2446
     },
     {
       "path": "frontend/src/app/universe/ark-vpack/ark-vpack-verify.component.ts",
-      "sha256": "3d15145fee0aad51cb274bcba10fb8c96c8da970d41c060fc9da05f350208076",
+      "sha256": "f5378c4423c9904a69efbd3a0a0e1744672a9059d129249bd98efead6720f7e8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5865
+      "bytes": 6764
     },
     {
       "path": "frontend/src/app/universe/ark-vpack/ark-vtxo-detail.component.ts",
@@ -17603,7 +17603,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ark-vpack/ark-vpack-overview.component.ts",
-          "sha256": "2dfc7c4c88c07553961dbc17c693e2a0d306c0a6b9f0a8ea55a3f4992f7e9000",
+          "sha256": "1a78fefb49e201a61b1e1a18a93bbef46479fcfd47d1273eaab1edb4869738a5",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17653,7 +17653,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ark-vpack/ark-vpack-verify.component.ts",
-          "sha256": "3d15145fee0aad51cb274bcba10fb8c96c8da970d41c060fc9da05f350208076",
+          "sha256": "f5378c4423c9904a69efbd3a0a0e1744672a9059d129249bd98efead6720f7e8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17711,7 +17711,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ark-vpack/ark-vpack-translate.component.ts",
-          "sha256": "ca56063bd483f38c0821dd1ff461ac90f5accdaf76b60934cbbabf1710b1501b",
+          "sha256": "b80a27bdb4a0f4225f26a1991805119bbb0c8ea1b37931651970c20476278cfc",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17788,7 +17788,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ark-vpack/ark-backups.component.ts",
-          "sha256": "e7bc9f8ace0f73a6b19ce7945394476ccdd795226631b1289485632f2f3f3100",
+          "sha256": "946a968de12c3114f144a6ef2f771dc02d836bdd5b7019c2ada6960f3f88b729",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17830,7 +17830,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ark-vpack/ark-exit.component.ts",
-          "sha256": "c534f2eaea0a165152c397674f487fea631ce60f1967b61d57d615406ac43e1d",
+          "sha256": "d987967201992c13106cfdb9b4efb446b749fe39fd81babeab538453bb92c2fa",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17884,7 +17884,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ark-vpack/ark-exit-simulate.component.ts",
-          "sha256": "d0977091292aaf340d262a9ddfd49eb2a2ec61473f608a99f1d9b9c3da76d4ef",
+          "sha256": "0a3ec8efefc41827e14ce1dbc310eb9bc4964d97d92f85012eed860a30700a26",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -17939,7 +17939,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ark-vpack/ark-providers.component.ts",
-          "sha256": "7033ed84bec4912b486c26959b78a9b8b19206f3aaf4aca2b0d0906f88b3d0ad",
+          "sha256": "d3dd1f1e11bfaf6c7feef488bf364275ece0662bc6d1e6c08b77303f41c25ea0",
           "sha256Encoding": "utf8-lf"
         }
       },

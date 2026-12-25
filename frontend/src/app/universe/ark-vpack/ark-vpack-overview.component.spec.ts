@@ -36,7 +36,7 @@ describe('Ark V-PACK implementation response contract', () => {
   it('renders backend implementation objects with their reported versions', () => {
     const view = render([implementation]);
     expect(view.nativeElement.textContent).toContain('Arkade');
-    expect(view.nativeElement.textContent).toContain('Supported V-PACK versions: v0.1.0-mvv');
+    expect(view.nativeElement.textContent).toContain('reads v0.1.0-mvv');
     expect(view.componentInstance.loadError).toBeNull();
   });
 
