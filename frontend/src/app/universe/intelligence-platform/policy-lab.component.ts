@@ -112,7 +112,6 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
                 <div *ngFor="let rem of expl.remediations" class="remediation-item p-2 rounded bg-dark-subtle mb-2">
                   <div class="d-flex justify-content-between">
                     <strong>{{ rem.title }}</strong>
-                    <span *ngIf="rem.estimated_cost_sats" class="badge badge-secondary">~{{ rem.estimated_cost_sats }} sats</span>
                   </div>
                   <div class="small mt-1">{{ rem.description }}</div>
                   <div class="small text-muted mt-1"><em>Trade-offs: {{ rem.tradeoffs }}</em></div>

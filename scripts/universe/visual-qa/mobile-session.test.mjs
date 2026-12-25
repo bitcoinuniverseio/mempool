@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { afterLostBrowser } from './lost-browser.mjs';
 
 // Exercise the runner's actual page-preparation block without starting a browser
 // or replacing the product's fixture responses. A reset failure must reach the
@@ -81,4 +82,33 @@ test('the tab measured before is closed only once the next one is open', async (
   const finished = { async close() { order.push('close finished'); } };
   assert.equal(await prepare({ clear() {} })(context, undefined, finished), fresh);
   assert.deepEqual(order, ['open next', 'close finished']);
+});
+
+const lost = 'browserContext.newPage: Target page, context or browser has been closed';
+/** Loses the browser in each phase in turn and reports how many cases were given another go. */
+const survive = (phases, options = {}) => {
+  let losses;
+  const waits = [];
+  for (const phase of phases) {
+    const again = afterLostBrowser({ phase, reloads: 0, error: lost, losses, ...options });
+    if (!again) break;
+    losses = again.losses;
+    waits.push(again.wait);
+  }
+  return waits;
+};
+
+test('a browser lost on an empty tab gets three new ones, further apart, then fails', () => {
+  assert.deepEqual(survive(Array(5).fill('page-creation')), [2_000, 10_000, 30_000]);
+});
+
+test('a page that loses the browser twice still fails, whatever happened on empty tabs', () => {
+  for (const phase of ['session-reset', 'navigation', 'measuring']) assert.equal(survive([phase, phase]).length, 1);
+  assert.equal(survive(['navigation', 'page-creation', 'navigation']).length, 2);
+  assert.equal(survive(['page-creation', 'navigation', 'navigation']).length, 2);
+});
+
+test('a self-reloading page or any other error is never measured again', () => {
+  assert.equal(survive(['navigation'], { reloads: 1 }).length, 0);
+  assert.equal(survive(['page-creation'], { error: 'net::ERR_CONNECTION_REFUSED' }).length, 0);
 });

@@ -3290,9 +3290,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
-      "sha256": "399a67f2cff5608d760d1723191282425dce57e424edcc183e9eb1763df4f1bb",
+      "sha256": "113960381222e275f1a14858e03ef9222796bf2312f94cf39ad61e3b1b83795c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 14129
+      "bytes": 13998
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
@@ -3752,9 +3752,9 @@
     },
     {
       "path": "frontend/src/app/universe/opentimestamps/opentimestamps-verify.component.ts",
-      "sha256": "5c1008c17589f1e6ee2d2d8c78c99c43c912216e0334eb6a055a453f80391823",
+      "sha256": "de6020fc184c250e42bc76b0e94a7b5ba5039810e858b2e50cc0586f13a1f643",
       "sha256Encoding": "utf8-lf",
-      "bytes": 19024
+      "bytes": 19045
     },
     {
       "path": "frontend/src/app/universe/outpoint/outpoint.component.ts",
@@ -7641,7 +7641,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
-          "sha256": "399a67f2cff5608d760d1723191282425dce57e424edcc183e9eb1763df4f1bb",
+          "sha256": "113960381222e275f1a14858e03ef9222796bf2312f94cf39ad61e3b1b83795c",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -18971,7 +18971,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/opentimestamps/opentimestamps-verify.component.ts",
-          "sha256": "5c1008c17589f1e6ee2d2d8c78c99c43c912216e0334eb6a055a453f80391823",
+          "sha256": "de6020fc184c250e42bc76b0e94a7b5ba5039810e858b2e50cc0586f13a1f643",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -53067,7 +53067,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
-          "sha256": "399a67f2cff5608d760d1723191282425dce57e424edcc183e9eb1763df4f1bb",
+          "sha256": "113960381222e275f1a14858e03ef9222796bf2312f94cf39ad61e3b1b83795c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -53172,7 +53172,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
-          "sha256": "399a67f2cff5608d760d1723191282425dce57e424edcc183e9eb1763df4f1bb",
+          "sha256": "113960381222e275f1a14858e03ef9222796bf2312f94cf39ad61e3b1b83795c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -69559,7 +69559,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/opentimestamps/opentimestamps-verify.component.ts",
-          "sha256": "5c1008c17589f1e6ee2d2d8c78c99c43c912216e0334eb6a055a453f80391823",
+          "sha256": "de6020fc184c250e42bc76b0e94a7b5ba5039810e858b2e50cc0586f13a1f643",
           "sha256Encoding": "utf8-lf"
         },
         {

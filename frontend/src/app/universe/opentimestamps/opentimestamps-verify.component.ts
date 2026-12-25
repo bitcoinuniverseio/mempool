@@ -92,12 +92,12 @@ import { EXAMPLE, hashFile, hashOfProof, isProof, toBase64 } from './timestamp-f
     .card { background: var(--u-surface-raised); border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-md); display: block; margin-bottom: 1rem; padding: 1.25rem; }
     .drop { border: 2px dashed var(--u-border-strong); text-align: center; }
     .drop.over { background: var(--u-brand-subtle); border-color: var(--u-brand); }
-    .pair { align-items: center; display: flex; gap: 0.75rem; justify-content: center; margin: 0.75rem 0 1.25rem; }
+    .pair { align-items: stretch; display: flex; gap: 0.75rem; justify-content: center; margin: 0.75rem 0 1.25rem; }
     .slot { align-items: center; border: 2px solid transparent; border-radius: var(--u-radius-md); display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; max-width: 240px; min-width: 0; padding: 12px 8px; }
     .slot span { color: var(--u-text-secondary); max-width: 100%; overflow-wrap: anywhere; }
     .slot.full { background: var(--u-brand-subtle); border-color: var(--u-brand); }
     .slot.full span { color: var(--u-text-primary); }
-    .plus { font-size: 1.75rem; }
+    .plus { align-self: center; font-size: 1.75rem; }
     svg { fill: none; flex: none; height: 56px; stroke: var(--u-brand); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 56px; }
     .go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
     .btn { align-items: center; display: inline-flex; flex: 1 1 10rem; justify-content: center; margin: 0; min-height: 48px; position: relative; }
