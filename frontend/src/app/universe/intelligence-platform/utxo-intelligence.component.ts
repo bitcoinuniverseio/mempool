@@ -9,6 +9,8 @@ import { CoinsMadeComponent } from '../utxo-set/coins-made';
 import { SUPPLY_STYLES,agesOf,kindsOf,share,sizesOf,wide } from '../utxo-set/supply-look';
 import { UtxoEvidenceService,UtxoEvidence } from '../utxo-set/utxo-evidence.service';
 
+const DAY=144;
+
 /** The coins that exist, how long they have rested, and which are too small to move. */
 @Component({
   selector:'app-utxo-intelligence',standalone:true,imports:[CommonModule,RouterModule,RelativeUrlPipe,CoinsMadeComponent],changeDetection:ChangeDetectionStrategy.OnPush,
@@ -18,11 +20,16 @@ import { UtxoEvidenceService,UtxoEvidence } from '../utxo-set/utxo-evidence.serv
   <app-coins-made *ngIf="bitcoin"></app-coins-made>
   <p *ngIf="loading && !bitcoin" class="quiet" role="status">Loading…</p>
   <p *ngIf="loadError && !bitcoin" class="quiet" role="alert">Not available right now.</p>
+  <p *ngIf="allUnavailable && bitcoin" class="quiet" role="status">The coin count is not available right now.</p>
+
+  <ng-container *ngIf="!allUnavailable">
+    <section *ngFor="let name of missing" class="card-box"><h2>{{ name }}</h2><p class="quiet">Not available right now.</p></section>
+  </ng-container>
 
   <section *ngIf="cohorts" class="card-box">
     <h2>How long coins have rested</h2>
     <ng-container *ngTemplateOutlet="bars; context: { $implicit: ages(cohorts) }"></ng-container>
-    <p class="quiet">Part of all bitcoins, by when they last moved</p>
+    <p class="quiet">Part of all bitcoins in this count, by when they last moved. {{ at(cohorts.block_height) }}</p>
     <details><summary>By size and address</summary>
       <h3>Size of the coins</h3>
       <ng-container *ngTemplateOutlet="bars; context: { $implicit: sizes(cohorts) }"></ng-container>
@@ -34,7 +41,7 @@ import { UtxoEvidenceService,UtxoEvidence } from '../utxo-set/utxo-evidence.serv
   <section *ngIf="thresholds.length" class="card-box">
     <h2>Too small to spend</h2>
     <ul class="bars"><li *ngFor="let t of thresholds"><span>At {{ t.feerate_sats_vb | number }} sat/vB</span><b>{{ t.uneconomical_utxo_count | number }} coins</b><i aria-hidden="true"><em [style.width]="wide(t.percent_of_utxos)"></em></i></li></ul>
-    <p class="quiet">Moving them costs more than they are worth.</p>
+    <p class="quiet">Moving them costs more than they are worth. {{ at(thresholdsBlock ?? 0) }}</p>
     <details><summary>Details</summary><p>{{ thresholds[0].unknown_spend_cost_utxo_count | number }} more coins have a cost we cannot tell.</p></details>
   </section>
 
@@ -51,6 +58,7 @@ import { UtxoEvidenceService,UtxoEvidence } from '../utxo-set/utxo-evidence.serv
   <section *ngIf="overview" class="card-box">
     <h2>Latest count</h2>
     <ul class="tiles"><li><b>{{ btc(overview.total_amount_sats) }}</b>BTC</li><li><b>{{ overview.total_utxos | number }}</b>coins</li><li><b>{{ overview.block_height | number }}</b>block</li></ul>
+    <p class="quiet">{{ at(overview.block_height) }}</p>
     <details><summary>Details</summary>
       <p *ngIf="reconciliation">{{ reconciliation.reconciled === true ? 'Counted twice, with the same result.' : 'Not counted a second time yet.' }}</p>
       <dl><dt>Block hash</dt><dd>{{ overview.block_hash }}</dd><dt>Fingerprint of all coins</dt><dd>{{ overview.muhash }}</dd><dt>Counted</dt><dd>{{ overview.observed_at_utc | date:'d MMM y, HH:mm':'UTC' }} UTC</dd></dl>
@@ -79,16 +87,40 @@ import { UtxoEvidenceService,UtxoEvidence } from '../utxo-set/utxo-evidence.serv
 })
 export class UtxoIntelligenceComponent implements OnInit,OnDestroy {
  overview:any=null;cohorts:any=null;thresholds:any[]=[];transitions:any[]=[];reconciliation:any=null;loading=false;loadError:string|null=null;states:Record<string,UtxoEvidence>={};private subscriptions:Subscription[]=[];
- private readonly sectionNames:Record<string,string>={overview:'Count',cohorts:'Groups',thresholds:'Too small to spend',reconciliation:'Second count',transitions:'New and spent'};
+ private readonly sectionNames:Record<string,string>={overview:'Latest count',cohorts:'How long coins have rested',thresholds:'Too small to spend',reconciliation:'Second count',transitions:'New and spent coins'};
  /** Real bitcoins get the picture, which needs no count. A test network has none to show. */
  readonly bitcoin:boolean;
  readonly ages=agesOf;readonly sizes=sizesOf;readonly kinds=kindsOf;readonly share=share;readonly wide=wide;
  private busiest=1;
- constructor(@Inject(UtxoEvidenceService) private api:UtxoEvidenceService,@Inject(ChangeDetectorRef) private cdr:ChangeDetectorRef,@Optional() @Inject(StateService) state?:StateService){this.bitcoin=!!state&&(state.network||state.env?.ROOT_NETWORK||'mainnet')==='mainnet';}
+ private tip=0;
+ thresholdsBlock:number|null=null;
+ constructor(@Inject(UtxoEvidenceService) private api:UtxoEvidenceService,@Inject(ChangeDetectorRef) private cdr:ChangeDetectorRef,@Optional() @Inject(StateService) private state?:StateService){this.bitcoin=!!state&&(state.network||state.env?.ROOT_NETWORK||'mainnet')==='mainnet';}
  get sourceDisclosures():string[]{return Object.entries(this.states).flatMap(([key,state])=>state.kind==='available'&&state.message?[(this.sectionNames[key]??key)+': '+state.message]:[]);}
+ get allUnavailable():boolean{const states=Object.values(this.states);return states.length>0&&states.every(state=>state.kind==='unavailable');}
  btc(sats:unknown):string{return typeof sats==='number'&&Number.isSafeInteger(sats)&&sats>=0?atomicToDisplay(String(sats),8):'Not reported';}
+ /** Which block a count stands for, and how far Bitcoin has moved on since. */
+ at(height:number):string{const behind=this.tip-height;return 'Counted at block '+height.toLocaleString('en-US')+(behind>0?', '+behind+(behind===1?' block ago.':' blocks ago.'):'.');}
+ /** A count more than a day of blocks old says nothing about now. */
+ private old(value:any):boolean{return this.tip>0&&typeof value?.block_height==='number'&&this.tip-value.block_height>DAY;}
+ /** The parts to name as missing. The second count is only a detail of the first. */
+ get missing():string[]{return Object.entries(this.states).filter(([key,state])=>key!=='reconciliation'&&state.kind==='unavailable').map(([key])=>this.sectionNames[key]);}
  /** Every bar on one scale, so a busy block looks busy. */
  flow(count:number):string{return wide(count/this.busiest*100);}
- ngOnInit(){for(const [key,path] of [['overview','overview'],['cohorts','cohorts'],['thresholds','economic-thresholds'],['reconciliation','reconciliation'],['transitions','spend-transitions']]){this.subscriptions.push(this.api.watch$('/api/v1/intelligence/utxo/'+path).subscribe(s=>{this.states[key]=s;switch(key){case 'overview':this.overview=s.value;this.loading=s.kind==='loading';this.loadError=s.kind==='unavailable'?s.message:null;break;case 'cohorts':this.cohorts=s.value;break;case 'thresholds':this.thresholds=s.value?.thresholds??[];break;case 'reconciliation':this.reconciliation=s.value;break;case 'transitions':this.transitions=s.value?.transitions??[];this.busiest=Math.max(1,...this.transitions.flatMap(t=>[t.created_count,t.spent_count]));}this.cdr.markForCheck();}));}}
+ ngOnInit(){
+  const tip=this.state?.chainTip$?.subscribe(height=>{if(height>this.tip){this.tip=height;for(const key of Object.keys(this.states)){this.show(key,this.states[key]);}this.cdr.markForCheck();}});
+  if(tip){this.subscriptions.push(tip);}
+  for(const [key,path] of [['overview','overview'],['cohorts','cohorts'],['thresholds','economic-thresholds'],['reconciliation','reconciliation'],['transitions','spend-transitions']]){this.subscriptions.push(this.api.watch$('/api/v1/intelligence/utxo/'+path).subscribe(s=>{this.show(key,s);this.cdr.markForCheck();}));}
+ }
+ private show(key:string,answer:UtxoEvidence):void{
+  const s:UtxoEvidence=answer.kind==='available'&&this.old(answer.value)?{kind:'unavailable',value:null,message:'Not available right now.'}:answer;
+  this.states[key]=s;
+  switch(key){
+   case 'overview':this.overview=s.value;this.loading=s.kind==='loading';this.loadError=s.kind==='unavailable'?s.message:null;break;
+   case 'cohorts':this.cohorts=s.value;break;
+   case 'thresholds':this.thresholds=s.value?.thresholds??[];this.thresholdsBlock=s.value?.block_height??null;break;
+   case 'reconciliation':this.reconciliation=s.value;break;
+   case 'transitions':this.transitions=s.value?.transitions??[];this.busiest=Math.max(1,...this.transitions.flatMap(t=>[t.created_count,t.spent_count]));
+  }
+ }
  ngOnDestroy(){this.subscriptions.forEach(s=>s.unsubscribe());}
 }

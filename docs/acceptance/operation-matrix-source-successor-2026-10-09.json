@@ -3332,9 +3332,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/utxo-intelligence.component.ts",
-      "sha256": "56617babba0aaef1c167fe0e8c078a54aac9e5b94128c3fd11cd59fb8c733510",
+      "sha256": "6d226fd2e8f45a1f6283da27ea69fd49ff5182cc9faf08e34ebfa76a0223c5c0",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7409
+      "bytes": 9358
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
@@ -4262,9 +4262,9 @@
     },
     {
       "path": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
-      "sha256": "af5ec665595f19460d52282b272d1a84c90d47222dd568f52071488e71e4e92a",
+      "sha256": "2da44cd895b66111a941799275664a3ed27c674c876b46b02d39bb6b3aa36972",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3037
+      "bytes": 3206
     },
     {
       "path": "frontend/src/app/universe/wildkin/wildkin-bloodlines.component.ts",
@@ -8319,7 +8319,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/utxo-intelligence.component.ts",
-          "sha256": "56617babba0aaef1c167fe0e8c078a54aac9e5b94128c3fd11cd59fb8c733510",
+          "sha256": "6d226fd2e8f45a1f6283da27ea69fd49ff5182cc9faf08e34ebfa76a0223c5c0",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15174,7 +15174,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
-          "sha256": "af5ec665595f19460d52282b272d1a84c90d47222dd568f52071488e71e4e92a",
+          "sha256": "2da44cd895b66111a941799275664a3ed27c674c876b46b02d39bb6b3aa36972",
           "sha256Encoding": "utf8-lf"
         }
       },

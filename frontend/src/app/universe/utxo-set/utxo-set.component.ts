@@ -5,9 +5,9 @@ import { SeoService } from '@app/services/seo.service';
 import { StateService } from '@app/services/state.service';
 import { CoinsMadeComponent } from './coins-made';
 import { UtxoEvidenceService } from './utxo-evidence.service';
-import { SUPPLY_STYLES, kind, share, wide } from './supply-look';
+import { SUPPLY_STYLES, kind, share, sizesOf, wide } from './supply-look';
 import { atomicToDisplay } from '../portfolio/shared/exact';
-interface UtxoViewModel {kind:'loading'|'ready'|'error';checkpoints?:any[];valueCohorts?:any[];scriptTypes?:any[];protocolUtxos?:any;utreexo?:any;message?:string;unavailable?:string[];disclosures?:string[];}
+interface UtxoViewModel {kind:'loading'|'ready'|'error';checkpoints?:any[];countedAt?:number;valueCohorts?:any[];scriptTypes?:any[];protocolUtxos?:any;utreexo?:any;message?:string;unavailable?:string[];disclosures?:string[];}
 @Component({
   selector: 'app-utxo-set',
   templateUrl: './utxo-set.component.html',
@@ -22,6 +22,7 @@ export class UtxoSetComponent implements OnInit,OnDestroy {
  /** Real bitcoins get the picture, so nothing is missing when the counts are. */
  readonly bitcoin:boolean;
  readonly kind=kind;
+ readonly sizes=sizesOf;
  readonly share=share;
  readonly wide=wide;
  checkpointBtc(value:unknown):string{return typeof value==='string'&&/^(0|[1-9][0-9]{0,15})$/.test(value)&&BigInt(value)<=2100000000000000n?atomicToDisplay(value,8):'Not reported';}
@@ -30,7 +31,7 @@ export class UtxoSetComponent implements OnInit,OnDestroy {
   if(parts.every(p=>p.kind==='unavailable')){this.state.next({kind:'error',message:unavailable.join(' '),unavailable});return;}
   if(parts.every(p=>p.kind==='loading')){this.state.next({kind:'loading'});return;}
   const disclosures=parts.flatMap((p,i)=>p.kind==='available'&&p.message?[labels[i]+': '+p.message]:[]);
-  this.state.next({kind:'ready',checkpoints:checkpoints.value?.checkpoints,valueCohorts:distribution.value?.valueCohorts,scriptTypes:distribution.value?.scriptTypes,protocolUtxos:protocol.value??undefined,utreexo:utreexo.value??undefined,unavailable,disclosures});
+  this.state.next({kind:'ready',checkpoints:checkpoints.value?.checkpoints,countedAt:distribution.value?.blockHeight,valueCohorts:distribution.value?.valueCohorts?.map((c:any)=>({value_band:c.label,percent_of_supply:c.supplyPercentage})),scriptTypes:distribution.value?.scriptTypes,protocolUtxos:protocol.value??undefined,utreexo:utreexo.value??undefined,unavailable,disclosures});
  });}
  ngOnDestroy(){this.subscription?.unsubscribe();}
 }

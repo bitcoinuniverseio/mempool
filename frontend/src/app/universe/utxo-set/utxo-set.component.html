@@ -17,12 +17,13 @@
       <section *ngIf="vm.scriptTypes?.length" class="card-box">
         <h2>Kind of address</h2>
         <ul class="bars"><li *ngFor="let s of vm.scriptTypes"><span>{{ kind(s.scriptType) }}</span><b>{{ share(s.percentage) }}</b><i aria-hidden="true"><em [style.width]="wide(s.percentage)"></em></i></li></ul>
+        <p class="quiet">Part of all bitcoins in this count, at block {{ vm.countedAt | number }}</p>
       </section>
 
       <section *ngIf="vm.valueCohorts?.length" class="card-box">
         <h2>Size of the coins</h2>
-        <ul class="bars"><li *ngFor="let c of vm.valueCohorts"><span>{{ c.label }}</span><b>{{ share(c.supplyPercentage) }}</b><i aria-hidden="true"><em [style.width]="wide(c.supplyPercentage)"></em></i></li></ul>
-        <p class="quiet">Part of all bitcoins held in coins of this size</p>
+        <ul class="bars"><li *ngFor="let c of sizes({ value_cohorts: vm.valueCohorts })"><span>{{ c.name }}</span><b>{{ share(c.percent) }}</b><i aria-hidden="true"><em [style.width]="wide(c.percent)"></em></i></li></ul>
+        <p class="quiet">Part of all bitcoins in this count, at block {{ vm.countedAt | number }}</p>
       </section>
 
       <section *ngFor="let c of vm.checkpoints; let first = first" class="card-box">

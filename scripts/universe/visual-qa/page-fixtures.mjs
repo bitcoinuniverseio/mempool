@@ -139,7 +139,7 @@ export const pageFixtures = {
   '/api/v1/utxo-set/checkpoints': { network: 'mainnet', total: 1, checkpoints: [{ network: 'mainnet', blockHeight: 981600, blockHash, muhashHex: 'cd'.repeat(32), totalTxOuts: 180000000, bogoSize: '13000000000', totalAmountSats: '2012999999999999', verifiedAtTimestamp: 1791158400 }] },
   '/api/v1/utxo-set/distribution': {
     network: 'mainnet', blockHeight: 981600, blockHash,
-    valueCohorts: [{ label: 'under 0.01 BTC', txOutCount: 160, totalAmountSats: '25', supplyPercentage: '2.5' }, { label: 'over 0.01 BTC', txOutCount: 40, totalAmountSats: '975', supplyPercentage: '97.5' }],
+    valueCohorts: [{ label: '<10k sats', txOutCount: 160, totalAmountSats: '25', supplyPercentage: '2.5' }, { label: '>=1B sats', txOutCount: 40, totalAmountSats: '975', supplyPercentage: '97.5' }],
     scriptTypes: [{ scriptType: 'p2wpkh', count: 120, totalAmountSats: '600', percentage: '60' }, { scriptType: 'p2tr', count: 60, totalAmountSats: '100', percentage: '10' }, { scriptType: 'p2pkh', count: 20, totalAmountSats: '300', percentage: '30' }],
   },
   '/api/v1/utxo-set/protocols': { ordinalsBearingCount: 41000000, runesBearingCount: 12000000, stampsBearingCount: 300000, multiProtocolCount: 0, pureBitcoinCount: 126700000 },
