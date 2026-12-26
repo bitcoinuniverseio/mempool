@@ -1394,4 +1394,21 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - `feat/legal-from-inventory` (`aba910c6c`), no pull request yet. The page is drawn from a list of stored keys and a list of outside parties. The test fails for an unlisted key, cookie or outside connection (tried with both) and for a changed text with an old date. 150 frontend tests and all 22 docs steps passed. Not looked at in a browser yet.
 - Found in the inventory: the page claimed that no outside service is called, the language cookie lasted until 2050, and five values were stored at the first page view without any choice. The first two are corrected, the values are no longer stored.
 - Read in the official texts: GDPR Articles 13 and 21, ePrivacy Directive Article 5(3), Directive 93/13/EEC Articles 5 and 6 and Annex 1 (a), (b), (q), and the California Attorney General's CCPA page. Operator, contact and liability cap follow the wording Inscribe already publishes.
-- Open for Codex before a merge: how long the web server and the hosts keep their logs, and whether opened pages may be remembered by default (it can be switched off now).
+- Decided by Codex: opened pages and searches are remembered only for those who turn it on. Done, with a separate clear and off, and lists from earlier versions are removed. 166 frontend tests, 11 backend tests and all 22 docs steps passed before the last commit (`06a9d6069`), which adds one test that fails on purpose.
+- Server records no longer contain a visitor's address. Before, the backend wrote it when a live connection failed (none in the last 24 hours).
+
+### 26 December, 11:55 UTC: how long logs are kept (names, sizes and settings only, no contents)
+
+| Place | Holds visitors' addresses | Kept |
+| --- | --- | --- |
+| Hostinger `/var/log/nginx/access.log` | yes | 21 daily files, oldest 6 December |
+| Hostinger `/var/log/nginx/domains/explorer.bitcoinuniverse.io-ssl_log` | yes | since 25 December 12:01, then moved to the archive |
+| Hostinger monthly archive in the account's `logs` folder | yes | **no rule that deletes it**; other sites have files from June 2026, the Explorer from December only |
+| Hostinger journal | not checked | 7 days, with a size cap |
+| Index hosts 1 and 2, journal | only in failed live connections, removed with this branch | by size, about 4 GB, oldest 20 December |
+| Index hosts 1 and 2, syslog | same | weekly, 4 old files, up to about 5 weeks |
+
+- No backup job was found on the index hosts. Hostinger has two database backup jobs of other apps. Snapshots by the hosting companies cannot be seen from the machines.
+- Needed before the page can be released: a rule that deletes the monthly archive, and the word on provider snapshots. The page cannot pass CI before a period is entered.
+- Decided for `/admin`: one verified server session per person and stored roles through the shared `admin-control`; `ADMIN_PANEL_PIN` only in addition. It stays closed until that is validated.
+- Decided for Inscribe's waiting runs: only runs replaced within the same pull request, with evidence. Inscribe had cancelled five that fit; 69 full runs stay.
