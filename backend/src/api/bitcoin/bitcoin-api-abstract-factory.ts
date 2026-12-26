@@ -32,6 +32,8 @@ export interface AbstractBitcoinApi {
   $getRawBlock(hash: string): Promise<Buffer>;
   $getAddress(address: string, signal?: AbortSignal): Promise<IEsploraApi.Address>;
   $getAddressTransactions(address: string, lastSeenTxId: string, signal?: AbortSignal): Promise<IEsploraApi.Transaction[]>;
+  /** Only confirmed or only waiting transactions. Absent where the source cannot tell them apart by itself. */
+  $getAddressTransactionsPart?(address: string, part: 'chain' | 'mempool', lastSeenTxId: string, signal?: AbortSignal): Promise<IEsploraApi.Transaction[]>;
   $getAddressUtxos(address: string, signal?: AbortSignal): Promise<IEsploraApi.UTXO[]>;
   $getAddressPrefix(prefix: string): string[];
   $getScriptHash(scripthash: string): Promise<IEsploraApi.ScriptHash>;

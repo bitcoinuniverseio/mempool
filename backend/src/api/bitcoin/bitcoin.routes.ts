@@ -35,6 +35,8 @@ import { ConfirmedReads, liveOrProven } from './confirmed-reads';
 import { OperatedIndex } from './operated-index';
 import { initUtxoReconstructionRoutes } from './utxo-reconstruction.routes';
 import { initChainSourceIdentityRoutes } from './chain-source-identity.routes';
+import { SpvProofReader } from '../intelligence/verification/spv-proof';
+import { VerificationEvidenceError } from '../intelligence/verification/verification-errors';
 
 const TXID_REGEX = /^[a-f0-9]{64}$/i;
 const BLOCK_HASH_REGEX = /^[a-f0-9]{64}$/i;
@@ -139,6 +141,7 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)
           .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)
           .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)
           .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)
           .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)
@@ -151,6 +154,8 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/chain/:lastTxId?', this.getAddressChainTransactions)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)
@@ -817,6 +822,39 @@ class BitcoinRoutes {
     }
   }
 
+  private getAddressChainTransactions(req: Request, res: Response): Promise<void> {
+    return BitcoinRoutes.$sendAddressTransactionsPart(req, res, 'chain');
+  }
+
+  private getAddressMempoolTransactions(req: Request, res: Response): Promise<void> {
+    return BitcoinRoutes.$sendAddressTransactionsPart(req, res, 'mempool');
+  }
+
+  /** @asyncSafe */
+  private static async $sendAddressTransactionsPart(req: Request, res: Response, part: 'chain' | 'mempool'): Promise<void> {
+    if (!bitcoinApi.$getAddressTransactionsPart) {
+      sendAddressError(req, res, 'address-backend-unavailable');
+      return;
+    }
+    if (!ADDRESS_REGEX.test(req.params.address)) {
+      sendAddressError(req, res, 'invalid-address');
+      return;
+    }
+    const lastTxId = req.params.lastTxId ?? '';
+    if (lastTxId && !TXID_REGEX.test(lastTxId)) {
+      handleError(req, res, 400, 'Invalid transaction ID');
+      return;
+    }
+    const request = addressRequestSignal(req, res);
+    try {
+      res.json(await addressReadAdmission.run(() => bitcoinApi.$getAddressTransactionsPart!(req.params.address, part, lastTxId.toLowerCase(), request.signal)));
+    } catch (e) {
+      sendAddressError(req, res, classifyAddressError(e));
+    } finally {
+      request.release();
+    }
+  }
+
   private async getAddressTransactions(req: Request, res: Response): Promise<void> {
     if (config.MEMPOOL.BACKEND === 'none') {
       sendAddressError(req, res, 'address-backend-unavailable');
@@ -1312,6 +1350,35 @@ class BitcoinRoutes {
       res.json(result);
     } catch (e) {
       handleError(req, res, 500, e instanceof Error ? e.message : 'Failed to get transaction merkle proof');
+    }
+  }
+
+  /** The proof as the node writes it, handed out only after it was checked against the node's own chain. */
+  private async getTransactionMerkleBlockProof(req: Request, res: Response): Promise<void> {
+    if (!TXID_REGEX.test(req.params.txId)) {
+      handleError(req, res, 400, 'Invalid transaction ID');
+      return;
+    }
+    const txid = req.params.txId.toLowerCase();
+    try {
+      const { status } = await transactionUtils.$getTransactionExtended(txid, true);
+      if (!status?.confirmed || !status.block_hash) {
+        handleError(req, res, 404, 'Transaction is not confirmed yet, so there is no proof');
+        return;
+      }
+      const proof = await new SpvProofReader().generate({ txid, block_hash: status.block_hash });
+      if (!('proof_hex' in proof) || proof.is_valid !== true) {
+        handleError(req, res, 503, 'The proof could not be checked. Try again.');
+        return;
+      }
+      res.setHeader('content-type', 'text/plain');
+      res.send(proof.proof_hex);
+    } catch (e) {
+      if (e instanceof VerificationEvidenceError) {
+        handleError(req, res, 503, 'The proof is not available right now. Try again.');
+        return;
+      }
+      BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
     }
   }
 

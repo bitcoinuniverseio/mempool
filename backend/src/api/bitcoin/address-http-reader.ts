@@ -27,6 +27,17 @@ export function verifyAddressHttpSource(height: number, readHash: (height: numbe
 /** Nobody waited for this source check any more, so it was ended. */
 class SourceCheckGivenUp extends Error {}
 
+/** Part of an address's history: both, only what is in blocks, or only what is waiting. */
+export type AddressHistoryPart = 'all' | 'chain' | 'mempool';
+/** Transactions per page, as the API documentation promises for each call. */
+const HISTORY_PAGE: Readonly<Record<AddressHistoryPart, number>> = { all: 10, chain: 25, mempool: 50 };
+
+function historyPath(address: string, part: AddressHistoryPart, cursor: string): string {
+  const base = '/address/' + encodeURIComponent(address) + '/txs', size = '?max_txs=' + HISTORY_PAGE[part];
+  if (part === 'all') {return base + size + (cursor ? '&after_txid=' + cursor : '');}
+  return base + '/' + part + (cursor ? '/' + cursor : '') + size;
+}
+
 /** Explicit operated native HTTP reader. No fallback, timer, full-history read or UTXO path. */
 export class AddressHttpReader {
   private readonly origin: string;
@@ -188,16 +199,18 @@ export class AddressHttpReader {
     }, signal, trace);
   }
 
-  history(address: string, cursor: string, signal?: AbortSignal, validate?: (signal: AbortSignal) => Promise<void>): Promise<IEsploraApi.Transaction[]> {
-    if (cursor && !hash(cursor)) {return Promise.reject(new Error('Invalid address transaction cursor'));}
-    const path = '/address/' + encodeURIComponent(address) + '/txs?max_txs=10' + (cursor ? '&after_txid=' + cursor : '');
+  history(address: string, cursor: string, signal?: AbortSignal, validate?: (signal: AbortSignal) => Promise<void>,
+    part: AddressHistoryPart = 'all'): Promise<IEsploraApi.Transaction[]> {
+    if (cursor && (!hash(cursor) || part === 'mempool')) {return Promise.reject(new Error('Invalid address transaction cursor'));}
+    const path = historyPath(address, part, cursor);
     return this.run(/** @asyncUnsafe */ async (active, checkpoint) => {
       if (validate) {await validate(active);}
       // The repeat must be asked for after this answer, never shared with it.
       const { text, answered } = await this.histories.read(path, active), first = JSON.parse(text) as unknown;
-      if (addressHistoryProblems(first, 10).length) {throw mismatch();}
+      if (addressHistoryProblems(first, HISTORY_PAGE[part]).length) {throw mismatch();}
       const rows = first as IEsploraApi.Transaction[];
       if (new Set(rows.map(row => row.txid)).size !== rows.length || rows.some(row => row.txid === cursor
+        || part !== 'all' && row.status.confirmed !== (part === 'chain')
         || row.status.confirmed && (row.status.block_height ?? Infinity) > checkpoint.blockHeight
         || !Number.isSafeInteger(row.fee) || row.fee < 0 || !Number.isSafeInteger(row.weight) || row.weight < 1
         || row.vout.some(output => !Number.isSafeInteger(output.value) || output.value < 0 || output.value > 21000000 * 100000000)
