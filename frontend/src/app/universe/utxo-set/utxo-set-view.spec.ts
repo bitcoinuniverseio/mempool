@@ -25,7 +25,7 @@ describe('Actual UTXO checkpoint template, controlled observations',()=>{
  it('keeps available metadata informational, then clears the checkpoint and alerts only on unavailable evidence',()=>{
   const observations=new Subject<any>(),disclosure='From signet checkpoint. Not yet checked by an independent source.';
   const api={watch$:(path:string)=>path.endsWith('/overview')?observations:of({kind:'unavailable',value:null,message:'Controlled unavailable projection.'})};
-  TestBed.configureTestingModule({providers:[{provide:UtxoEvidenceService,useValue:api}]});
+  TestBed.configureTestingModule({providers:[provideRouter([]),{provide:StateService,useValue:{network:'',env:{ROOT_NETWORK:'signet'}}},{provide:UtxoEvidenceService,useValue:api}]});
   const fixture=TestBed.createComponent(UtxoIntelligenceComponent);fixture.detectChanges();
   const observation={network:'signet',block_height:102,block_hash:'cd'.repeat(32),total_utxos:1,total_amount_sats:1,muhash:'ab'.repeat(32),observed_at_utc:'2026-10-05T00:00:00.000Z',scope:'Controlled owned checkpoint; no source attestation.',dormant_10yr_sats:null};
   observations.next({kind:'available',value:observation,message:disclosure});fixture.detectChanges();

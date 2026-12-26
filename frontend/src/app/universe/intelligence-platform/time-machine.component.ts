@@ -19,7 +19,7 @@ function validHistoryUtc(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
 }
 
-function validHistorySummary(value: any, network: string): boolean {
+export function validHistorySummary(value: any, network: string): boolean {
   const integer = (n: unknown): boolean => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
   return !!value && typeof value.state_hash === 'string' && /^[0-9a-f]{64}$/.test(value.state_hash)
     && typeof value.checkpoint_block_hash === 'string' && /^[0-9a-f]{64}$/.test(value.checkpoint_block_hash)
@@ -32,7 +32,7 @@ function validHistorySummary(value: any, network: string): boolean {
     && Array.isArray(value.gap_intervals) && value.gap_intervals.length <= 50000 && value.gap_intervals.every((gap: any) => gap && validHistoryUtc(gap.start_utc) && validHistoryUtc(gap.end_utc) && Date.parse(gap.end_utc) >= Date.parse(gap.start_utc) && typeof gap.reason === 'string' && gap.reason.length > 0 && gap.reason.length <= 256);
 }
 
-function validHistoryCoverage(value: any, network: string): boolean {
+export function validHistoryCoverage(value: any, network: string): boolean {
   const integer = (n: unknown): boolean => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
   const nullableUtc = (s: unknown): boolean => s === null || validHistoryUtc(s);
   return !!value && value.network === network && typeof value.observer_id === 'string' && value.observer_id.length > 0 && value.observer_id.length <= 128

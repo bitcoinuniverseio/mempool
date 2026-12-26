@@ -32,6 +32,48 @@ export const intelligenceSampleIds = {
   SAMPLE_SPV_BLOCK: sampleIds.BLOCK_HASH,
 };
 
+/**
+ * The coin count of a small sample chain. The page adds every group up and
+ * compares it with the count, so the groups here are made from one total.
+ */
+const COINS = 84210, COIN_SATS = 1234500000000, COUNT_BLOCK = 887412;
+const COUNTED = { network: 'mainnet', block_height: COUNT_BLOCK, block_hash: BLOCK_HASH };
+const COUNT_STATS = {
+  ...COUNTED, total_utxos: COINS, total_amount_sats: COIN_SATS, muhash: '9c5f3a1d0e7b2c4a6f8e1d3b5a7c9e0f2b4d6a8c0e1f3a5b7c9d1e3f5a7b9c1d',
+  bogo_size: '6231540', observed_at_utc: '2026-12-26T12:00:00.000Z', block_time: 1798286400,
+};
+/** Name, part of the coins and part of the value in thousandths. The last group takes what is left. */
+const coinGroups = (field, rows) => {
+  let coins = COINS, sats = COIN_SATS;
+  return rows.map(([name, count, value], i) => {
+    const last = i === rows.length - 1;
+    const utxo_count = last ? coins : Math.floor(COINS * count / 1000), total_sats = last ? sats : COIN_SATS / 1000 * value;
+    coins -= utxo_count; sats -= total_sats;
+    return { [field]: name, utxo_count, total_sats, percent_of_supply: total_sats / COIN_SATS * 100 };
+  });
+};
+
+/** Pools as the server lists them: names from the public pool list, times made up. */
+const poolLabel = ([name, tag, site], i) => ({
+  label_id: `pool-${i + 1}`, entity_type: 'pool', entity_id: `pool-${i + 1}`, name, category: 'mining_pool', confidence_level: 2, confidence_score: 0.9,
+  status: 'verified', source: 'pools_definition', created_at: '2026-12-26T12:00:00.000Z', updated_at: '2026-12-26T12:00:00.000Z',
+  evidence: [{ evidence_type: 'coinbase_tag', reference_uri: site, verified_at_utc: null, description: `Coinbase tag "${tag}" in the pools definition.` }],
+});
+const poolLabels = [
+  ['Universe Pool', '/Universe/', 'https://bitcoinuniverse.io'], ['Orbit Mining', '/Orbit/', 'https://bitcoinuniverse.io'],
+  ['AntPool', '/AntPool/', 'https://www.antpool.com'], ['F2Pool', 'F2Pool', 'https://www.f2pool.com'], ['Luxor', '/LUXOR/', 'https://mining.luxor.tech'],
+  ['Braiins Pool', '/slush/', 'https://braiins.com/pool'], ['ViaBTC', '/ViaBTC/', 'https://viabtc.com'], ['Foundry USA', '/Foundry USA Pool', 'https://foundrydigital.com'],
+  ['SpiderPool', 'SpiderPool', 'https://www.spiderpool.com'], ['OCEAN', '< OCEAN.XYZ >', 'https://ocean.xyz'],
+].map(poolLabel);
+
+/** Named a sample, so nobody takes it for a real service. */
+const sampleAccelerator = {
+  provider_id: 'accelerator-under-test', identity_key: 'ab'.repeat(32), name: 'Sample accelerator', provider_signature: null, status_endpoint: null,
+  keys: [{ kid: 'sample-key', algorithm: 'ed25519', publicKey: 'ab'.repeat(32), validFrom: '2026-01-01T00:00:00.000Z', validUntil: null }],
+  supported_networks: ['mainnet'], submission_modes: ['configured_accelerator'], payment_methods: ['Bitcoin', 'Lightning'], partner_mining_claims: ['Foundry USA', 'AntPool'],
+  minimum_fee_sats: 5000, maximum_tx_vsize: 100000, health_status: 'unmeasured', effective_from: '2026-01-01T00:00:00.000Z', expires_at: null,
+};
+
 export const intelligenceFixtures = {
   // 1. Policy Lab
   'GET /api/v1/intelligence/policy/profiles': {
@@ -480,25 +522,25 @@ export const intelligenceFixtures = {
 
   // 5. Time Machine
   'GET /api/v1/intelligence/history/coverage': {
-    total_checkpoints: 48,
-    oldest_checkpoint_height: 840000,
-    newest_checkpoint_height: 887412,
-    oldest_timestamp_utc: '2024-04-20T00:00:00Z',
-    newest_timestamp_utc: '2026-09-04T00:00:00Z',
-    status: 'online',
+    network: 'mainnet', observer_id: 'single-process',
+    observing_since_utc: '2026-12-25T06:00:00.000Z', earliest_recorded_event_utc: '2026-12-25T06:00:04.000Z',
+    latest_recorded_event_utc: '2026-12-26T12:00:00.000Z', observed_through_utc: '2026-12-26T12:00:00.000Z',
+    persistence: { enabled: true, pending: false, error: null },
+    total_events: 48210, total_checkpoints: 144, earliest_checkpoint_height: 887269, latest_checkpoint_height: 887412,
+    coverage_gaps: [{ start_utc: '2026-12-25T18:10:00.000Z', end_utc: '2026-12-25T18:22:00.000Z', reason: 'observer-restart' }],
   },
+  // One saved moment, the newest one, which is what "Latest" asks for.
   'POST /api/v1/intelligence/history/replays': {
-    state_hash: 'state_887412_reconstructed_hash',
-    target_block_height: 887412,
-    timestamp_utc: '2026-09-04T00:00:00Z',
-    mempool_size: 4810,
-    mempool_vsize: 3410200,
+    state_hash: 'd'.repeat(64), checkpoint_block_hash: BLOCK_HASH, nearest_checkpoint_id: 'chk-mainnet-887412', network: 'mainnet',
+    target_timestamp_utc: '2026-12-26T12:00:00.000Z', target_block_height: 887412, applied_events_count: 312,
+    total_transactions: 4810, total_vsize: 3410200, total_weight: 13640800, total_fees_sats: 28640120, projected_blocks_count: 4,
+    median_feerate_sats_vb: 7.4, coverage_status: 'complete', gap_intervals: [],
     fee_distribution: [
-      { feerate_bucket: '1-2 sat/vB', count: 120, total_vsize: 94000 },
-      { feerate_bucket: '2-5 sat/vB', count: 850, total_vsize: 610000 },
-      { feerate_bucket: '5-10 sat/vB', count: 1840, total_vsize: 1350000 },
-      { feerate_bucket: '10-20 sat/vB', count: 1620, total_vsize: 1120000 },
-      { feerate_bucket: '20+ sat/vB', count: 380, total_vsize: 236200 },
+      { feerate_bucket: '1-5 sat/vB', count: 970, total_vsize: 704000 },
+      { feerate_bucket: '6-10 sat/vB', count: 1840, total_vsize: 1350000 },
+      { feerate_bucket: '11-20 sat/vB', count: 1620, total_vsize: 1120000 },
+      { feerate_bucket: '21-50 sat/vB', count: 330, total_vsize: 204200 },
+      { feerate_bucket: '50+ sat/vB', count: 50, total_vsize: 32000 },
     ],
   },
 
@@ -635,66 +677,35 @@ export const intelligenceFixtures = {
 
   // 7. UTXO Set
   'GET /api/v1/intelligence/utxo/overview': {
-    total_utxos: 175420100,
-    total_amount_sats: 1978000000000000,
-    checkpoint_height: 887400,
-    checkpoint_block_hash: sampleIds.BLOCK_HASH,
-    reconciliation_status: 'verified',
+    ...COUNT_STATS, dormant_10yr_sats: null, uneconomical_at_10_sat_vb_sats: null, last_reconciled_utc: null, reconciled: false, projection_configured: true,
+    source: { method: 'sample', observed_at_utc: COUNT_STATS.observed_at_utc, freshness_limit_ms: 30000 }, scope: 'A sample.',
   },
-  // Reconciliation carries the owned Core checkpoint beside the projection.
   'GET /api/v1/intelligence/utxo/reconciliation': {
-    network: 'mainnet',
-    block_height: 887400,
-    block_hash: sampleIds.BLOCK_HASH,
-    total_utxos: 175420100,
-    total_amount_sats: 1978000000000000,
-    muhash: '9c5f3a1d0e7b2c4a6f8e1d3b5a7c9e0f2b4d6a8c0e1f3a5b7c9d1e3f5a7b9c1d',
-    bogo_size: '12840000000',
-    observed_at_utc: '2025-03-01T12:00:00.000Z',
-    block_time: 1740830400,
-    reconciled: true,
-    projection_available: true,
-    projection_muhash: '9c5f3a1d0e7b2c4a6f8e1d3b5a7c9e0f2b4d6a8c0e1f3a5b7c9d1e3f5a7b9c1d',
-    projection_total_utxos: 175420100,
-    projection_total_amount_sats: 1978000000000000,
-    projection_height: 887400,
-    hash_serialized_2: null,
-    rollback_floor_height: 887112,
-    reorg_safe_checkpoint_height: null,
-    scope: 'Owned Core coinstatsindex checkpoint compared with the owned projection.',
+    ...COUNT_STATS, reconciled: true, projection_available: true, projection_muhash: COUNT_STATS.muhash, projection_total_utxos: COINS,
+    projection_total_amount_sats: COIN_SATS, projection_height: COUNT_BLOCK, rollback_floor_height: COUNT_BLOCK - 288, persistence: 'atomic-checkpoint',
+    hash_serialized_2: null, reorg_safe_checkpoint_height: null, reconciled_at_utc: '2026-12-26T12:00:01.000Z', scope: 'A sample.',
   },
   'GET /api/v1/intelligence/utxo/spend-transitions': {
-    transitions: [
-      {
-        height: 887400,
-        block_hash: sampleIds.BLOCK_HASH,
-        created_count: 8120,
-        created_sats: '412000000000',
-        spent_count: 7644,
-        spent_sats: '398500000000',
-        net_utxo_change: 476,
-        coin_days_destroyed: 1842.5,
-        coin_age_destroyed_sat_seconds: '15919200000000000',
-        scope: 'Projected spendable outputs, including coinbase; ages use non-negative block-time deltas.',
-      },
-    ],
-    count: 1,
+    ...COUNTED, count: 6,
+    transitions: [[812, 764], [1420, 988], [655, 1310], [930, 902], [74, 18], [1105, 1040]].map(([created_count, spent_count], i) => ({
+      height: COUNT_BLOCK - i, block_hash: i ? String(i).repeat(64) : BLOCK_HASH, created_count, created_sats: String(created_count * 5000000), spent_count,
+      spent_sats: String(spent_count * 4900000), net_utxo_change: created_count - spent_count, coin_days_destroyed: 1842.5,
+      coin_age_destroyed_sat_seconds: '15919200000000', scope: 'A sample.',
+    })),
   },
+  // In the order the server met them, which is not youngest first.
   'GET /api/v1/intelligence/utxo/cohorts': {
-    cohorts: [
-      { cohort: '< 1 day', utxo_count: 420000, percentage: 0.24 },
-      { cohort: '1d - 1w', utxo_count: 1540000, percentage: 0.88 },
-      { cohort: '1w - 1m', utxo_count: 4800000, percentage: 2.74 },
-      { cohort: '1m - 1y', utxo_count: 28400000, percentage: 16.19 },
-      { cohort: '> 1 year', utxo_count: 140260100, percentage: 79.95 },
-    ],
+    ...COUNTED, reconciled: true, scope: 'A sample.',
+    script_types: coinGroups('script_type', [['p2wpkh', 420, 410], ['p2tr', 310, 60], ['p2sh', 130, 210], ['p2wsh', 20, 190], ['p2pkh', 110, 120], ['p2pk', 10, 10]]),
+    age_cohorts: coinGroups('age_band', [['2-5 years', 240, 210], ['<1 day', 20, 15], ['1-7 days', 30, 35], ['>=10 years', 60, 170], ['7-30 days', 60, 50], ['30-90 days', 90, 80], ['90-180 days', 80, 70], ['180-365 days', 110, 100], ['1-2 years', 160, 130], ['5-10 years', 150, 140]]),
+    value_cohorts: coinGroups('value_band', [['100k-1M sats', 190, 20], ['<10k sats', 420, 1], ['10k-100k sats', 230, 4], ['1M-10M sats', 100, 75], ['10M-100M sats', 45, 200], ['100M-1B sats', 12, 300], ['>=1B sats', 3, 400]]),
   },
   'GET /api/v1/intelligence/utxo/economic-thresholds': {
-    thresholds: [
-      { feerate_sat_vb: 1, dust_limit_p2wpkh_sats: 294, dust_limit_p2tr_sats: 330 },
-      { feerate_sat_vb: 10, dust_limit_p2wpkh_sats: 2940, dust_limit_p2tr_sats: 3300 },
-      { feerate_sat_vb: 50, dust_limit_p2wpkh_sats: 14700, dust_limit_p2tr_sats: 16500 },
-    ],
+    ...COUNTED, count: 6,
+    thresholds: [[1, 1210], [5, 9840], [10, 18320], [20, 29150], [50, 38870], [100, 45600]].map(([feerate_sats_vb, uneconomical_utxo_count]) => ({
+      feerate_sats_vb, uneconomical_utxo_count, uneconomical_sats: uneconomical_utxo_count * 546, percent_of_utxos: uneconomical_utxo_count / COINS * 100,
+      percent_of_supply: uneconomical_utxo_count * 546 / COIN_SATS * 100, unknown_spend_cost_utxo_count: 12631, scope: 'A sample.',
+    })),
   },
 
   // 8. Transaction Graph
@@ -832,26 +843,10 @@ export const intelligenceFixtures = {
   },
 
   // 10. Knowledge Registry
-  'GET /api/v1/intelligence/knowledge/labels': {
-    labels: [
-      {
-        entity: sampleIds.ADDRESS,
-        category: 'exchange',
-        label: 'Universe Hot Wallet',
-        confidence: 0.99,
-        verified_by: 'Universe Knowledge Committee',
-      },
-    ],
-  },
+  'GET /api/v1/intelligence/knowledge/labels': { schema: 'universe-knowledge-labels-v1', network: 'mainnet', count: poolLabels.length, labels: poolLabels },
   'GET /api/v1/intelligence/knowledge/audit-log': {
-    entries: [
-      {
-        log_id: 'audit-101',
-        action: 'label_verified',
-        entity: sampleIds.ADDRESS,
-        timestamp_utc: '2026-09-02T10:00:00Z',
-      },
-    ],
+    schema: 'universe-knowledge-audit-v1', network: 'mainnet', count: 1,
+    audit_events: [{ audit_id: 'audit-101', label_id: 'pool-3', action: 'verified', actor_id: 'sample', evidence_summary: 'A sample.', timestamp_utc: '2026-12-26T10:00:00.000Z' }],
   },
 
   // 11. Developer Platform
@@ -2698,15 +2693,8 @@ export const intelligenceFixtures = {
   ],
   // The VTXO page reads the Ark route; the shape is ArkVtxo.
   'GET /api/v1/ark/vtxos/vtxo-864190-001': {
-    vtxoId: 'vtxo-864190-001',
-    batchId: 'batch-864190',
-    amountSats: '250000',
-    userPubkey: '02b1c3d5e7f9a1b3c5d7e9f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a9b1c3',
-    aspPubkey: '028b9c1d3e5f7a9b1c3d5e7f9a1b3c5d7e9f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c',
-    timelockExpiryBlocks: 864300,
-    treeDepth: 4,
-    treeIndex: 7,
-    status: 'spendable',
+    network: 'mainnet', vtxoId: 'vtxo-864190-001', batchId: 'batch-864190', amountSats: '250000',
+    userPubkey: '02' + 'b1'.repeat(32), aspPubkey: '02' + '8b'.repeat(32), timelockExpiryBlocks: 864300, treeDepth: 4, treeIndex: 7, status: 'spendable',
   },
   'GET /api/v1/intelligence/ark/vpack/vtxos/vtxo-864190-001': {
     vtxo_id: 'vtxo-864190-001',
@@ -2908,20 +2896,8 @@ export const intelligenceFixtures = {
     last_error: null,
     can_abort: true,
   },
-  'GET /api/v1/intelligence/accelerators/providers': [
-    { provider_id: 'accelerator-under-test', name: 'Accelerator Under Test', hashrate_coverage_pct: 65.4, supported_pools: ['Foundry USA', 'AntPool'], minimum_fee_usd: 5.0, status: 'online', success_rate_pct: 99.4 },
-  ],
-  'GET /api/v1/intelligence/accelerators/providers/accelerator-under-test': {
-    provider_id: 'accelerator-under-test',
-    name: 'Accelerator Under Test',
-    hashrate_coverage_pct: 65.4,
-    supported_pools: ['Foundry USA', 'AntPool'],
-    minimum_fee_usd: 5.0,
-    status: 'online',
-    success_rate_pct: 99.4,
-    api_endpoint: 'https://api.bitcoinuniverse.io/v1/accelerator',
-    verification_format: 'ed25519_signed_receipt',
-  },
+  'GET /api/v1/intelligence/accelerators/providers': { network: 'mainnet', providers: [sampleAccelerator] },
+  'GET /api/v1/intelligence/accelerators/providers/accelerator-under-test': sampleAccelerator,
   'POST /api/v1/intelligence/accelerators/receipts/verify': {
     verified: true,
     provider_id: 'accelerator-under-test',

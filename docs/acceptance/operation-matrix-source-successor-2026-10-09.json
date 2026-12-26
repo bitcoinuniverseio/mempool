@@ -3320,9 +3320,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-      "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
+      "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
       "sha256Encoding": "utf8-lf",
-      "bytes": 25636
+      "bytes": 25650
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/transaction-graph.component.ts",
@@ -3332,9 +3332,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/utxo-intelligence.component.ts",
-      "sha256": "15a0c4b9b9cc01ade0ae6d4d0d580b8f86fe8b9d39a060dcc5cad11ba7d9b9c3",
+      "sha256": "56617babba0aaef1c167fe0e8c078a54aac9e5b94128c3fd11cd59fb8c733510",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5477
+      "bytes": 7409
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
@@ -4262,9 +4262,9 @@
     },
     {
       "path": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
-      "sha256": "7fa9017aa60c4d357fc92db61bc9abffc5fb42503f0c24f6c9a7acd9058e3c95",
+      "sha256": "af5ec665595f19460d52282b272d1a84c90d47222dd568f52071488e71e4e92a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5130
+      "bytes": 3037
     },
     {
       "path": "frontend/src/app/universe/wildkin/wildkin-bloodlines.component.ts",
@@ -8177,7 +8177,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
+          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -8319,7 +8319,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/utxo-intelligence.component.ts",
-          "sha256": "15a0c4b9b9cc01ade0ae6d4d0d580b8f86fe8b9d39a060dcc5cad11ba7d9b9c3",
+          "sha256": "56617babba0aaef1c167fe0e8c078a54aac9e5b94128c3fd11cd59fb8c733510",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15174,7 +15174,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
-          "sha256": "7fa9017aa60c4d357fc92db61bc9abffc5fb42503f0c24f6c9a7acd9058e3c95",
+          "sha256": "af5ec665595f19460d52282b272d1a84c90d47222dd568f52071488e71e4e92a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -55676,7 +55676,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
+          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55789,7 +55789,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
+          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55902,7 +55902,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
+          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -56015,7 +56015,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "675eef5d6b0b9c6d34f3eb0ec5d4a0f0256590c4bac5cbd237fe4f9d74d596cd",
+          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
           "sha256Encoding": "utf8-lf"
         }
       ],
