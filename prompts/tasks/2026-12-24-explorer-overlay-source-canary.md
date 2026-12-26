@@ -1269,3 +1269,10 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Inscribe run 50803982510 (created 21 December 12:47, pull request already merged) waited five days for free runners; two browser jobs run since 06:46:46. Found by Inscribe, not started by a session today. It already has one failed job. Codex decides if it disturbs the next full run; nothing was cancelled.
   - bitmap-universe run 51911480814 (#498, started 06:49:23): one job done, "journeys (mobile)" runs since 06:55:20.
   - Slot for one heavy job: Inscribe feature, one build on 6 of 32 CPUs and then one browser worker; stops within a minute when the full run starts. StampDEX: a small private-chain run, at most 20 minutes.
+- **Test gateway `ux-gw-cand` stopped, 26 December, 06:56:57 UTC, on Codex's word:** "If your 15 minute watch and remaining ownership, rollback and dependency checks are clear, stop only ux-gw-cand reversibly. Preserve live services."
+  - Before: nobody connected in 15 minutes (checked once a second); Codex found no port 18099, process or setting for it on Hostinger (06:54 UTC); unit file unchanged against the saved copy, same process 721855, nobody connected at that moment.
+  - After: port and process gone. Live gateway 643577, backend 2843913 and overlay 2965815 kept their process numbers. Tip, overlay and block 969052 answered 200 at 06:57:03.
+  - Fees answered 503 right after the stop, because of block 981657 (indexed 06:56:48, before the stop): the known gap after a block.
+  - Kept: program folder, state folder, settings file, saved unit file in `/var/lib/universe-explorer/rollback-20261226-ux-gw-cand` (root only).
+  - Way back: copy the saved unit file to `/run/systemd/system/ux-gw-cand.service`, `systemctl daemon-reload`, `systemctl start ux-gw-cand`. Not tried.
+- **Decided by Codex:** "Do not cancel unrelated runs. Leave 50803982510 running unless Codex verifies a superseding same-PR run. I will check."
