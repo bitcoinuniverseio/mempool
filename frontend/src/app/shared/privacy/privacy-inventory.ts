@@ -19,6 +19,8 @@ export const LEGAL_CONTACT = 'legal@bitcoinuniverse.io';
  * spec keeps the page from being released before that.
  */
 export const LOGS_DELETED_WITHIN: string | null = null;
+/** The same for the visit statistics the web server makes from its log. They hold addresses too. */
+export const STATISTICS_DELETED_WITHIN: string | null = null;
 
 export interface StoredItem {
   id: string;

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LEGAL_UPDATED, LOGS_DELETED_WITHIN, NOT_OFFERED_KEYS, OUTSIDE_PARTIES, STORED_ITEMS } from './privacy-inventory';
+import { LEGAL_UPDATED, LOGS_DELETED_WITHIN, STATISTICS_DELETED_WITHIN, NOT_OFFERED_KEYS, OUTSIDE_PARTIES, STORED_ITEMS } from './privacy-inventory';
 import { clearStoredData, RECENT_ON_KEY, remembersRecent, setRemembersRecent } from './browser-data';
 import { StorageService } from '../../services/storage.service';
 
@@ -38,7 +38,7 @@ const LOGS_ADDRESS = /logger\.\w+\([^;]*(?:remoteAddress|x-forwarded-for|req\.ip
 const OPENS = /\bfetch\(|axios\.(?:get|post|put|request|create)|https?\.(?:request|get)\(|new WebSocket\(|(?:net|tls)\.connect\(/;
 
 /** Of both lists and both pages. When it changes, set LEGAL_UPDATED to the day of the change. */
-const FINGERPRINT: Readonly<Record<string, string>> = { '2026-12-26': '2cacf7e552a887f7' };
+const FINGERPRINT: Readonly<Record<string, string>> = { '2026-12-26': 'f625df98b39ee2da' };
 
 describe('privacy page and terms', () => {
   it('names every key the browser stores', () => {
@@ -79,8 +79,8 @@ describe('privacy page and terms', () => {
     expect(files(SERVER, path => !path.startsWith('api/admin-adapter/')).filter(path => LOGS_ADDRESS.test(text(SERVER, path)))).toEqual([]);
   });
 
-  it('is not released before the life of the server logs is confirmed', () => {
-    expect(LOGS_DELETED_WITHIN).toMatch(/\d/);
+  it('is not released before the life of the server logs and statistics is confirmed', () => {
+    expect([LOGS_DELETED_WITHIN, STATISTICS_DELETED_WITHIN]).toEqual([expect.stringMatching(/\d/), expect.stringMatching(/\d/)]);
   });
 
   it('carries the date of its last change', () => {
