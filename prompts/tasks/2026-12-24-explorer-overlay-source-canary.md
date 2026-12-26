@@ -1542,3 +1542,13 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **Cause, very likely:** the organisation keeps artifacts and logs for 1 day (read: `days: 1, maximum_allowed_days: 400`), and whole runs go with them about 24 hours after their last update. Between 14:57 and 15:25 UTC eight more runs disappeared (Inscribe 5, Bitmap 2, Zordinals 1), all created on 25 December between 14:59 and 15:15 UTC. Of eight older or longer runs checked, every one still listed was last updated less than 24 hours ago. So nobody deletes them by hand.
 - Who set the value to 1 day, and when, only the organisation's audit log shows. Changing it is an owner decision.
 - Our release run 51915796768 would disappear on 27 December at about 09:48 UTC; it is saved with checksums in `S/out/ci-evidence`.
+
+### 26 December, 15:30 UTC: no timed restart; stand-in built
+
+- **Codex, relayed by Indexers:** "At 04:00 UTC reassess live memory with Explorer. No timed restart. If cutover still pending and OOM imminent, authorize one coordinated graceful restart only with verified failover, progress and rollback. Probe live routes throughout."
+- **Stand-in:** stages `standby`, `cover`, `uncover` in the switch script: second backend (new version, no database, asks the node every 10 s) from a copy in memory, bridge in front of the live routes, then the one restart of the old version, then back. `graceful_restart.sh run` now refuses unless the live routes go to the bridge and the stand-in is complete and at the live tip.
+- **Guard:** above 10% nothing of it runs without the file `standby-allowed` on the host, written only after an explicit yes. The real switch keeps its 10% gate; tested that it refuses at 24%.
+- **Rehearsed with dummy services at a simulated 24%:** 90 of 90 reads answered 200 during the restart; afterwards the real switch at 4% ran on the same rig without a failed read. Not yet verified on the real host.
+- **Limit:** block list, mining and watchlists need the database and pause for the 3 to 4 minutes of a restart; that is longer than the 150 s allowed for a read gap in a release.
+- **Measured on host 2, read only:** saved files 32,179, 932 MB, 79% in memory; saved mempool 22 minutes old; 59 GB of memory available.
+- Bitmap #518 merged at 15:27:12 UTC, all checks green on the first try.
