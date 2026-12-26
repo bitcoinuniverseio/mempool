@@ -1,90 +1,33 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <span>Fractal Bitcoin</span>
-    </nav>
-    <h1>Fractal Bitcoin</h1>
-    <p class="summary">
-      Blocks and fees on Fractal Bitcoin.
-    </p>
-  </header>
-
-  <nav class="nav-tabs">
-    <a [routerLink]="['/fractal' | relativeUrl]" class="active">Overview</a>
-    <a [routerLink]="['/fractal/cat20' | relativeUrl]">CAT-20</a>
-  </nav>
+<div class="container-xl page">
+  <app-fractal-head heading="Fractal Bitcoin"></app-fractal-head>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading…</p>
-    </div>
+    <section class="card-box mid">
+      <app-fractal-picture></app-fractal-picture>
+      <h2>Like Bitcoin, with more blocks</h2>
+      <p>Built for 20 blocks while Bitcoin makes one.</p>
+      <div *ngIf="vm.kind === 'error' && vm.off" class="go"><a class="btn btn-primary" [routerLink]="'/blocks' | relativeUrl">See Bitcoin blocks</a><a class="btn btn-outline-primary" [routerLink]="'/tokens' | relativeUrl">See tokens on Bitcoin</a></div>
+    </section>
 
-    <div *ngIf="vm.kind === 'error'" class="panel">
-      <p role="status">Not available right now.</p>
-      <button type="button" class="btn btn-outline-secondary" (click)="retry()">Try again</button>
-    </div>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The latest blocks are not loading right now.'" (retry)="retry()"></app-page-state>
 
-    <ng-container *ngIf="vm.kind === 'ready' && vm.tip">
-      <section class="panel">
-        <p>Updated {{ vm.tip.observation.observedAt | date:'medium' }}</p>
-        <details><summary>Source details</summary><p class="mono">Source revision {{ vm.tip.observation.source.sourceRevision }}<br>Binary SHA256 {{ vm.tip.observation.source.binarySha256 }}<br>Configuration SHA256 {{ vm.tip.observation.source.configurationSha256 }}<br>Genesis {{ vm.tip.observation.genesisHash }}<br>Block one {{ vm.tip.observation.blockOneHash }}</p></details>
-        <p>Checkpoint #{{ vm.tip.observation.checkpoint.height }} <span class="mono">{{ vm.tip.observation.checkpoint.hash }}</span></p>
-        <p>{{ vm.tip.observation.ready ? 'Up to date.' : 'Still catching up.' }}</p>
-        <p class="text-muted" role="status" *ngIf="vm.mempoolFailure">Pending payments: not available right now.</p>
-        <p role="alert" *ngIf="vm.blockFailure">Latest block: not available right now.</p>
-      </section>
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-label">Height</span>
-          <span class="metric-value">#{{ vm.tip.height }}</span>
-          <span class="metric-sub">{{ vm.tip.network }}</span>
-        </div>
-        <div class="metric-card" *ngIf="vm.mempool">
-          <span class="metric-label">Pending</span>
-          <span class="metric-value">{{ vm.mempool.count }} txs</span>
-          <span class="metric-sub">CAT-20 pending: {{ vm.mempool.pendingCat20TxCount === null ? 'Unknown' : vm.mempool.pendingCat20TxCount }}</span>
-        </div>
-        <div class="metric-card" *ngIf="vm.mempool">
-          <span class="metric-label">Median fee</span>
-          <span class="metric-value">{{ vm.mempool.medianFeeRate === null ? 'Unknown' : vm.mempool.medianFeeRate + ' sat/vB' }}</span>
-                  </div>
-        <div class="metric-card" *ngIf="vm.latestBlock">
-          <span class="metric-label">Difficulty</span>
-          <span class="metric-value">{{ vm.latestBlock.difficulty }}</span>
-                  </div>
-      </div>
-
-      <section class="panel" *ngIf="vm.latestBlock">
-        <h2>Latest block</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Latest block, scroll horizontally">
-<table class="data-table">
-          <tbody>
-            <tr>
-              <td><strong>Height</strong></td>
-              <td>#{{ vm.latestBlock.height }}</td>
-            </tr>
-            <tr>
-              <td><strong>Hash</strong></td>
-              <td class="mono">{{ vm.latestBlock.hash }}</td>
-            </tr>
-            <tr>
-              <td><strong>Transactions</strong></td>
-              <td>{{ vm.latestBlock.txCount }} txs</td>
-            </tr>
-            <tr>
-              <td><strong>Weight</strong></td>
-              <td>{{ vm.latestBlock.weight }} WU ({{ vm.latestBlock.size }} bytes)</td>
-            </tr>
-            <tr>
-              <td><strong>Miner</strong></td>
-              <td>{{ vm.latestBlock.miner || 'Unknown' }}</td>
-            </tr>
-          </tbody>
-        </table>
-</div>
-      </section>
-    </ng-container>
+    <section class="card-box" *ngIf="vm.kind === 'ready' && vm.tip as tip">
+      <h2>Latest block</h2>
+      <p class="big mid">#{{ tip.height }}</p>
+      <p class="mid quiet">{{ tip.observation.ready ? 'Up to date' : 'Still catching up' }} · {{ tip.network }}</p>
+      <ul class="tiles">
+        <li *ngIf="vm.latestBlock"><b>{{ vm.latestBlock.txCount | number }}</b>{{ vm.latestBlock.txCount === 1 ? 'payment' : 'payments' }}</li>
+        <li *ngIf="vm.mempool"><b>{{ vm.mempool.count | number }}</b>waiting</li>
+        <li *ngIf="vm.mempool"><b>{{ vm.mempool.medianFeeRate === null ? 'Unknown' : vm.mempool.medianFeeRate + ' sat/vB' }}</b>usual fee</li>
+      </ul>
+      <p class="mid quiet note" role="status" *ngIf="vm.mempoolFailure">Pending payments: not available right now.</p>
+      <p class="mid note" role="alert" *ngIf="vm.blockFailure">What is in it: not available right now.</p>
+      <details><summary>Details</summary><dl>
+        <dt>Block hash</dt><dd>{{ tip.hash }}</dd>
+        <ng-container *ngIf="vm.latestBlock as b"><dt>Size</dt><dd>{{ b.size }} bytes</dd><dt>Difficulty</dt><dd>{{ b.difficulty }}</dd><dt>Miner</dt><dd>{{ b.miner || 'Unknown' }}</dd></ng-container>
+        <ng-container *ngIf="vm.mempool as m"><dt>Tokens waiting</dt><dd>CAT-20 pending: {{ m.pendingCat20TxCount === null ? 'Unknown' : m.pendingCat20TxCount }}</dd></ng-container>
+        <dt>Seen</dt><dd>{{ tip.observation.observedAt | date:'medium' }}</dd>
+      </dl></details>
+    </section>
   </ng-container>
 </div>

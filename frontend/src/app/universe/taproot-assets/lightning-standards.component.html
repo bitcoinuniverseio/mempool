@@ -1,131 +1,59 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <a [routerLink]="['/taproot-assets' | relativeUrl]">Taproot Assets</a>
-      <span class="divider">/</span>
-      <span>Lightning offers</span>
-    </nav>
-    <h1>Lightning offers</h1>
-    <p class="summary">
-      Read a Lightning offer.
-    </p>
-  </header>
+<div class="container-xl page">
+  <app-assets-head heading="Lightning offers"></app-assets-head>
 
-  <nav class="nav-tabs">
-    <a [routerLink]="['/taproot-assets' | relativeUrl]">Assets</a>
-    <a [routerLink]="['/lightning/offers' | relativeUrl]" class="active">Offers</a>
-  </nav>
-
-  <!-- Decoder Section -->
-  <section class="panel">
-    <h2>Read an offer</h2>
-    <div class="form-group">
-      <label for="offerInput">Offer (starts with lno1)</label>
-      <input id="offerInput" type="text" [(ngModel)]="offerInput" (ngModelChange)="clearDecode()" maxlength="16384" placeholder="lno1..." />
-    </div>
-    <button type="button" class="btn btn-primary" (click)="decode()" [disabled]="!offerInput.trim() || decoding">
-      Read
-    </button>
-  </section>
-  <p *ngIf="decoding" role="status">Loading…</p>
-
-  <section class="panel" *ngIf="decodeError">
-    <p role="alert">{{ decodeUnavailable ? 'Not available right now.' : 'Could not read this offer.' }}</p>
+  <section class="card-box mid">
+    <ng-container *ngIf="!read">
+      <svg class="art" viewBox="0 0 300 110" aria-hidden="true"><rect x="10" y="10" width="90" height="90" rx="12" /><path d="M24 24h22v22H24zM64 24h22v22H64zM24 64h22v22H24zM64 64h8v8h-8zM80 80h6v6h-6zM80 64h6M64 82v4" /><path class="hot" d="M114 55h62M168 47l9 8-9 8" /><rect x="190" y="6" width="58" height="98" rx="10" /><path class="hot" d="M206 56l9 9 17-19" /></svg>
+      <h2>See what you pay for, before you pay</h2>
+      <p>An offer is a code you can pay again and again.</p>
+    </ng-container>
+    <form class="ask" (ngSubmit)="decode()">
+      <label for="offerInput">Paste an offer</label>
+      <input id="offerInput" name="offer" type="text" class="form-control" [(ngModel)]="offerInput" (ngModelChange)="clearDecode()" maxlength="16384" placeholder="lno1…" autocomplete="off" autocapitalize="off" spellcheck="false" [attr.aria-invalid]="!!wrong" [attr.aria-describedby]="wrong ? 'offer-wrong' : null">
+      <button type="submit" class="btn btn-primary" [disabled]="!offerInput.trim()">Read</button>
+      <p *ngIf="wrong" id="offer-wrong" role="alert"><b>{{ wrong }}</b></p>
+      <p class="quiet">It is read on your device.</p>
+    </form>
   </section>
 
-  <ng-container *ngIf="decodedOffer">
-    <section class="panel">
-      <h2>Offer</h2>
-      <p><strong>ID:</strong> <span class="mono text-break">{{ decodedOffer.offer_id }}</span></p>
-      <p><strong>Description:</strong> {{ decodedOffer.description ?? 'Not specified' }}</p>
-      <p><strong>Issuer:</strong> {{ decodedOffer.issuer ?? 'Not specified' }}</p>
-      <p><strong>Amount:</strong> {{ amountLabel(decodedOffer) }}</p>
-      <p><strong>Quantity:</strong> {{ quantityLabel(decodedOffer) }}</p>
-      <p><strong>Blinded paths:</strong> {{ decodedOffer.blinded_path_count }}</p>
-      <p><strong>Expires (Unix time):</strong> {{ decodedOffer.absolute_expiry ?? 'Not specified' }}</p>
-      <p>{{ decodedOffer.expired ? 'Expired' : 'Not expired' }} &middot; {{ decodedOffer.network_compatible ? 'This network' : 'Other network' }} &middot; {{ decodedOffer.usable_for_invoice_request ? 'Can be paid' : 'Cannot be paid' }}{{ decodedOffer.unknown_required_features ? ' &middot; Unknown features' : '' }}</p>
-      <p class="text-muted">Payment is not checked.</p>
-    </section>
-  </ng-container>
+  <section *ngIf="read as o" class="card-box mid" aria-live="polite">
+    <ng-container *ngIf="says(o) as s"><p class="state" [class.good]="s.good"><span aria-hidden="true">{{ s.good ? '✓' : '!' }}</span> {{ s.says }}</p></ng-container>
+    <h2 class="price">{{ price(o) }}</h2>
+    <p class="what" *ngIf="o.what">{{ o.what }}</p>
+    <p *ngIf="o.who">from <b>{{ o.who }}</b> <span class="quiet">(their own words)</span></p>
+    <ng-container *ngIf="says(o).good">
+      <img *ngIf="qr" class="qr" [src]="qr" width="232" height="232" alt="QR code of this offer">
+      <p *ngIf="qr">Scan it with a Lightning wallet</p>
+      <div class="go"><a class="btn btn-primary" [href]="'lightning:' + o.text">Open wallet</a><button type="button" class="btn btn-outline-primary" (click)="copy(o.text)">{{ copied ? 'Copied' : 'Copy' }}</button></div>
+    </ng-container>
+    <details><summary>Details</summary>
+      <dl>
+        <dt>Ends</dt><dd>{{ o.endsAt === null ? 'Never' : (o.endsAt | date:'medium') }}</dd>
+        <dt>How many</dt><dd>{{ many(o.most) }}</dd>
+        <dt>Hides who gets paid</dt><dd>{{ o.hidden ? 'Yes' : 'No' }}</dd>
+        <ng-container *ngIf="decodedOffer"><dt>Offer ID</dt><dd>{{ decodedOffer.offer_id }}</dd></ng-container>
+      </dl>
+    </details>
+  </section>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <p *ngIf="vm.kind === 'loading'" role="status">Loading…</p>
-    <ng-container *ngIf="vm.kind !== 'loading'">
-      <p *ngIf="vm.offersError || vm.quotesError" class="text-muted" role="status">Not available right now.</p>
-      <p *ngIf="vm.offersPending" role="status">Loading…</p>
-      <button type="button" class="btn btn-secondary read-action" *ngIf="!(vm.offersError && !vm.restartRequired)" [disabled]="vm.offersPending" (click)="restartOffers()">{{ vm.offersError || vm.quotesError ? 'Try again' : 'Refresh' }}</button>
-      <button type="button" class="btn btn-secondary read-action" *ngIf="vm.offersError && !vm.restartRequired" [disabled]="vm.offersPending" (click)="retryOffers()">Try again</button>
-      <button type="button" class="btn btn-secondary read-action" *ngIf="vm.offerPage?.nextCursor && !vm.restartRequired" [disabled]="vm.offersPending" (click)="moreOffers()">Load more</button>
-      <section class="panel" *ngIf="vm.offerPage as page">
-        <h2>Offers</h2>
-        <p>{{ vm.offers?.length }} of {{ page.total }} shown.</p>
-        <details>
-        <summary>Source details</summary>
-        <p>Source: {{ page.source.implementation }} {{ page.source.version }} · {{ page.source.network }} · Node <code>{{ page.source.nodeId }}</code>.</p>
-        <p>Genesis <code>{{ page.source.genesisHash }}</code><span *ngIf="page.source.signetChallenge"> · Signet challenge <code>{{ page.source.signetChallenge }}</code></span>.</p>
-        <p>Catalog anchor {{ page.source.catalogAnchor.height }}: <code>{{ page.source.catalogAnchor.hash }}</code>. Observed checkpoint {{ page.source.checkpoint.height }}: <code>{{ page.source.checkpoint.hash }}</code>.</p>
-        <p>Publication <code>{{ page.source.publicationSha256 }}</code> · Observed {{ page.source.observedAt }}.</p>
-        <p>{{ page.source.scope }}</p>
-        </details>
-      </section>
-      <p *ngIf="vm.offerPage && !vm.offers?.length && !vm.offersPending && !vm.offersError">No offers yet.</p>
-      <!-- Active Offers -->
-      <section class="panel" *ngIf="vm.offers?.length">
-        <h2>All offers</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Offers, scroll horizontally">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Description</th>
-              <th>Issuer</th>
-              <th>Amount</th>
-              <th>Paths</th>
-              <th>Status</th>
-              <th>ID and expiry</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let o of vm.offers">
-              <td><strong>{{ o.description }}</strong></td>
-              <td>{{ o.issuer }}</td>
-              <td class="mono">{{ listedAmount(o) }}</td>
-              <td>{{ o.blindRoutesCount }} paths</td>
-              <td><span class="badge">{{ listedValidity(o) }}</span></td>
-              <td>ID <code>{{ o.offerId }}</code><br>Decoded ID <code>{{ o.decoderOfferId }}</code><br>Expires (Unix time): {{ o.expiryAtomic ?? 'Not specified' }}</td>
-            </tr>
-          </tbody>
-        </table>
-        </div>
-      </section>
+    <section class="card-box" *ngIf="vm.offers?.length">
+      <h2>Open offers</h2>
+      <ul class="cards">
+        <li *ngFor="let o of vm.offers"><b>{{ o.description }}</b><span *ngIf="o.issuer">from {{ o.issuer }}</span><span>{{ listedPrice(o) }}</span><span class="quiet">{{ listedSays(o) }}</span></li>
+      </ul>
+      <p *ngIf="vm.offerPage as page" class="quiet more">{{ vm.offers?.length }} of {{ page.total }}</p>
+      <details *ngIf="vm.offerPage?.source as source"><summary>Where this comes from</summary><dl><dt>Node</dt><dd>{{ source.nodeId }}</dd><dt>Block</dt><dd>{{ source.checkpoint.height | number }}</dd><dt>Seen</dt><dd>{{ source.observedAt | date:'medium' }}</dd></dl></details>
+      <div class="go"><button type="button" class="btn btn-outline-primary" *ngIf="vm.offerPage?.nextCursor && !vm.restartRequired && !vm.offersError" [disabled]="vm.offersPending" (click)="moreOffers()">{{ vm.offersPending ? 'Loading…' : 'Show more' }}</button></div>
+    </section>
+    <section class="card-box mid" *ngIf="vm.offersError && !offersOff && (vm.offers?.length || vm.restartRequired)" role="status">
+      <p>{{ vm.restartRequired ? 'The list has changed.' : 'More offers are not loading right now.' }}</p>
+      <button type="button" class="btn btn-outline-primary" [disabled]="vm.offersPending" (click)="vm.restartRequired ? restartOffers() : retryOffers()">{{ vm.restartRequired ? 'Load it again' : 'Retry' }}</button>
+    </section>
 
-      <!-- RFQ Quotes -->
-      <section class="panel" *ngIf="vm.quotes?.length">
-        <h2>Exchange quotes</h2>
-        <div class="table-responsive" tabindex="0" role="region" aria-label="Exchange quotes, scroll horizontally">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Pair</th>
-              <th>Ask</th>
-              <th>Bid</th>
-              <th>Spread</th>
-              <th>Expires (UTC)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let q of vm.quotes">
-              <td><strong>{{ q.baseAsset }} / {{ q.quoteAsset }}</strong></td>
-              <td class="mono">{{ q.askRate ?? 'not quoted' }}</td>
-              <td class="mono">{{ q.bidRate ?? 'not quoted' }}</td>
-              <td><span class="badge badge-info">{{ q.spreadBps === null ? 'one-sided' : q.spreadBps + ' bps' }}</span></td>
-              <td>{{ quoteExpiry(q.validUntil) }}</td>
-            </tr>
-          </tbody>
-        </table>
-        </div>
-      </section>
-    </ng-container>
+    <section class="card-box" *ngIf="vm.quotes?.length">
+      <h2>Exchange rates</h2>
+      <ul class="cards"><li *ngFor="let q of vm.quotes"><b>{{ q.baseAsset }} / {{ q.quoteAsset }}</b><span>Buy {{ q.askRate ?? 'not offered' }} · Sell {{ q.bidRate ?? 'not offered' }}</span><span class="quiet">Until {{ quoteExpiry(q.validUntil) }}</span></li></ul>
+    </section>
   </ng-container>
 </div>

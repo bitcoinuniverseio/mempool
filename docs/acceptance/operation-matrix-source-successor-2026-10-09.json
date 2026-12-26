@@ -3212,15 +3212,15 @@
     },
     {
       "path": "frontend/src/app/universe/fractal/cat20-center.component.ts",
-      "sha256": "e06c3025c22c351ebd240a1b949a62a0ccfc78bb10405e665842295803f3af6f",
+      "sha256": "fad8d9a2983e93138f5ee80109e5b10d26f98d4221d654306508b5593b0dd848",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4677
+      "bytes": 6648
     },
     {
       "path": "frontend/src/app/universe/fractal/fractal-dashboard.component.ts",
-      "sha256": "f7224963dd73ebda43dcf50189b37a1913fd7f346be578791305346801c9bfa8",
+      "sha256": "93c8ec064127b89400af3fa57426eacea773f10571b86ccf0c17bead397e87d4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2661
+      "bytes": 3127
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-node-detail.component.ts",
@@ -4244,15 +4244,15 @@
     },
     {
       "path": "frontend/src/app/universe/taproot-assets/lightning-standards.component.ts",
-      "sha256": "f62ae541708c5f8ca0724961aa65fabd2569984ba456688819591a628875d9cc",
+      "sha256": "3193349e9229fdb797e0580c7e4fed981e601454b785fea5e4d04547810d1a05",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8483
+      "bytes": 11222
     },
     {
       "path": "frontend/src/app/universe/taproot-assets/taproot-assets.component.ts",
-      "sha256": "7d4183cf86bec0d63450ee741b909a747118873f716a49357c801c9369bd3007",
+      "sha256": "5ee43fa19d8ddc8d9ec776a4b6c7d408299ef091ed735e5e45254c96b8d46335",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6963
+      "bytes": 9167
     },
     {
       "path": "frontend/src/app/universe/universe-api.service.ts",
@@ -6470,7 +6470,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/fractal/fractal-dashboard.component.ts",
-          "sha256": "f7224963dd73ebda43dcf50189b37a1913fd7f346be578791305346801c9bfa8",
+          "sha256": "93c8ec064127b89400af3fa57426eacea773f10571b86ccf0c17bead397e87d4",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -6549,7 +6549,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/fractal/cat20-center.component.ts",
-          "sha256": "e06c3025c22c351ebd240a1b949a62a0ccfc78bb10405e665842295803f3af6f",
+          "sha256": "fad8d9a2983e93138f5ee80109e5b10d26f98d4221d654306508b5593b0dd848",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -7132,7 +7132,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/taproot-assets/taproot-assets.component.ts",
-          "sha256": "7d4183cf86bec0d63450ee741b909a747118873f716a49357c801c9369bd3007",
+          "sha256": "5ee43fa19d8ddc8d9ec776a4b6c7d408299ef091ed735e5e45254c96b8d46335",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -7208,7 +7208,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/taproot-assets/lightning-standards.component.ts",
-          "sha256": "f62ae541708c5f8ca0724961aa65fabd2569984ba456688819591a628875d9cc",
+          "sha256": "3193349e9229fdb797e0580c7e4fed981e601454b785fea5e4d04547810d1a05",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -52505,7 +52505,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/taproot-assets/lightning-standards.component.ts",
-          "sha256": "f62ae541708c5f8ca0724961aa65fabd2569984ba456688819591a628875d9cc",
+          "sha256": "3193349e9229fdb797e0580c7e4fed981e601454b785fea5e4d04547810d1a05",
           "sha256Encoding": "utf8-lf"
         }
       ],

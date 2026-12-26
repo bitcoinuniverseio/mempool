@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { BehaviorSubject, Observable, Subscription, defaultIfEmpty, distinctUntilChanged, finalize, startWith, take, timeout } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -12,7 +11,10 @@ import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { Bolt12Offer, Bolt12OfferPage, LightningRfqQuote } from '@app/universe/universe.types';
 import { checkedOfferPage, listedOfferAmount, OfferCatalogChangedError } from './bolt12-offer-page';
-import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { ASSET_STYLES, AssetsHeadComponent } from './assets-look';
+import { ReadOffer, findOffer, insteadOfOffer, offerSays, priceOf, readOffer } from './offer-reader';
+import { sourceOff } from '../page-state/source-off';
+import * as QRCode from 'qrcode';
 
 interface StandardsViewModel {
   readonly kind: 'loading' | 'ready' | 'error';
@@ -28,9 +30,22 @@ interface StandardsViewModel {
 @Component({
   selector: 'app-lightning-standards',
   templateUrl: './lightning-standards.component.html',
-  styleUrls: ['../product-page.scss'],
+  styles: [ASSET_STYLES + `
+    .ask { display: grid; gap: 12px; margin: 0 auto; max-width: 480px; text-align: center; width: 100%; }
+    .state { font-weight: 700; margin: 0; }
+    .state.good { color: var(--u-state-proven); }
+    .price { font-size: clamp(1.6rem, 7vw, 2.4rem); font-weight: 700; line-height: 1.15; }
+    .state:not(.good) { color: var(--u-state-unavailable); }
+    .what { font-size: 1.2rem; }
+    .qr { background: var(--u-logo-plate); border-radius: var(--u-radius-md); height: auto; max-width: 100%; padding: 12px; }
+    .more { margin: 12px 0; text-align: center; }
+    .card-box > h2 { text-align: center; }
+    details { width: 100%; }
+    .art { color: var(--u-text-secondary); fill: none; max-width: 320px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 100%; }
+    .hot { stroke: var(--u-brand); stroke-width: 4; }
+  `],
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, AssetsHeadComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LightningStandardsComponent implements OnInit, OnDestroy {
@@ -39,13 +54,29 @@ export class LightningStandardsComponent implements OnInit, OnDestroy {
   decodeError: string | null = null;
   decoding = false;
   decodeUnavailable = false;
+  /** What the device itself read. It needs no server. */
+  read: ReadOffer | null = null;
+  qr = '';
+  copied = false;
+  offersOff = false;
+  readonly price = priceOf;
+  says(o: ReadOffer): { good: boolean; says: string } { return offerSays(o, this.api.network || 'mainnet', Date.now()); }
+  /** Said only when neither the device nor the server can read it. */
+  get wrong(): string { return !this.decodeError || this.read || this.decoding ? '' : insteadOfOffer(this.offerInput); }
+  listedSays(o: Bolt12Offer): string { return ({ 'usable-unverified': 'Open', 'source-disabled': 'Switched off', 'already-used': 'Used up', expired: 'Ended', 'wrong-chain': 'For another network', 'unsupported-required-features': 'Needs a newer wallet' } as const)[o.validity]; }
+  many(most: bigint | null): string { return most === null ? 'One each time' : most === 0n ? 'As many as you like' : 'Up to ' + most; }
+  listedPrice(o: Bolt12Offer): string { const raw = o.currency !== undefined ? o.currencyAmountAtomic : o.amountMsat; return raw === undefined ? 'You choose' : /^\d+$/.test(String(raw)) ? priceOf({ amount: BigInt(raw), currency: o.currency ?? null }) : listedOfferAmount(o); }
+  copy(text: string): void { navigator.clipboard?.writeText(text).then(() => { this.copied = true; this.cdr.markForCheck(); }, () => undefined); }
+  private async draw(o: ReadOffer): Promise<void> {
+    const revision = this.revision, url = o.text.length > 1500 ? '' : await QRCode.toDataURL(o.text.toUpperCase(), { errorCorrectionLevel: 'L', margin: 1, scale: 6 }).catch(() => '');
+    if (revision === this.revision) { this.qr = url; this.cdr.markForCheck(); }
+  }
   private reads?: Subscription;
   private offerRequest?: Subscription;
   private rfqRequest?: Subscription;
   private scopeRevision = 0;
   private destroyed = false;
   private retryContinuation = false;
-  readonly listedAmount = listedOfferAmount;
   private decodingRequest?: Subscription;
   private revision = 0;
 
@@ -99,6 +130,7 @@ export class LightningStandardsComponent implements OnInit, OnDestroy {
       },
       error: error => {
         if (revision !== this.scopeRevision) return;
+        this.offersOff = sourceOff(error);
         this.publish({offersError:error?.status === 409 ? 'The public offer catalog changed or its cursor expired. Restart the offer list; accepted rows remain the previous observation.' : loadFailureMessage(classifyLoadFailure(error)), restartRequired:error?.status === 409});
       },
     });
@@ -122,8 +154,9 @@ export class LightningStandardsComponent implements OnInit, OnDestroy {
 
   decode(): void {
     this.clearDecode();
-    const input = this.offerInput.trim();
+    const input = findOffer(this.offerInput);
     if (!/^lno1/i.test(input) || new TextEncoder().encode(input).length>16384) { this.decodeError='Paste an offer that starts with lno1.'; return; }
+    this.read = readOffer(input); if (this.read) { void this.draw(this.read); }
     const revision=this.revision, network=this.api.network||'mainnet', digest=bytesToHex(sha256(new TextEncoder().encode(input)));
     this.decoding=true;
     this.decodingRequest=this.api.decodeBolt12Offer$(input).subscribe({
@@ -141,7 +174,7 @@ export class LightningStandardsComponent implements OnInit, OnDestroy {
       },
     });
   }
-  clearDecode(): void {this.revision++;this.decodingRequest?.unsubscribe();this.decodedOffer=null;this.decodeError=null;this.decoding=false;this.decodeUnavailable=false;this.cdr.markForCheck();}
+  clearDecode(): void {this.revision++;this.read=null;this.qr='';this.copied=false;this.decodingRequest?.unsubscribe();this.decodedOffer=null;this.decodeError=null;this.decoding=false;this.decodeUnavailable=false;this.cdr.markForCheck();}
   amountLabel(offer: Bolt12DecodedOffer): string {return offer.amount===null?'Not specified':offer.amount.kind==='bitcoin'?`${offer.amount.amount_msat} msat`:`${offer.amount.amount_minor_units} ${offer.amount.currency} minor units`;}
   quantityLabel(offer: Bolt12DecodedOffer): string {return offer.quantity.kind==='bounded'?offer.quantity.maximum:offer.quantity.kind;}
   ngOnDestroy(): void {this.destroyed=true;this.scopeRevision++;this.clearDecode();this.reads?.unsubscribe();this.offerRequest?.unsubscribe();this.rfqRequest?.unsubscribe();this.state.complete();}
