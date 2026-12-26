@@ -34,6 +34,7 @@ import statisticsRoutes from './api/statistics/statistics.routes';
 import pricesRoutes from './api/prices/prices.routes';
 import miningRoutes from './api/mining/mining-routes';
 import liquidRoutes from './api/liquid/liquid.routes';
+import { unknownRoute, unreadableBody } from './api/api-errors';
 import bitcoinRoutes from './api/bitcoin/bitcoin.routes';
 import servicesRoutes from './api/services/services-routes';
 import fundingTxFetcher from './tasks/lightning/sync-tasks/funding-tx-fetcher';
@@ -732,6 +733,9 @@ class Server {
     consensusConformanceRoutes.initRoutes(this.app);
     nodeSecurityRoutes.initRoutes(this.app);
     collaborativePrivacyRoutes.initRoutes(this.app);
+    // Nothing may be registered after these two.
+    this.app.use(unknownRoute);
+    this.app.use(unreadableBody);
   }
 
   healthCheck(): void {
