@@ -43,8 +43,6 @@ export const PAYMENT_TOOLS: readonly { name: string; does: string; path: string;
         </li>
       </ul>
 
-      <p *ngIf="error" class="quiet" role="status"><strong>Wallets and apps</strong> {{ error }}</p>
-
       <section *ngIf="overview?.products?.length" aria-labelledby="pay-apps">
         <h2 id="pay-apps">Wallets and apps</h2>
         <ul class="apps">
@@ -66,7 +64,6 @@ export const PAYMENT_TOOLS: readonly { name: string; does: string; path: string;
     h1 { margin: 0; }
     h2 { font-size: var(--u-text-xl); margin: var(--u-space-6) 0 var(--u-space-3); }
     .lede { color: var(--u-text-secondary); font-size: var(--u-text-lg); margin: var(--u-space-1) 0 var(--u-space-5); }
-    .quiet { color: var(--u-text-secondary); font-size: var(--u-text-sm); margin: var(--u-space-5) 0 0; }
     ul { list-style: none; margin: 0; padding: 0; }
     .tools, .apps { display: grid; gap: var(--u-space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
     .tool {
@@ -113,8 +110,7 @@ export class PaymentConnectivityOverviewComponent implements OnInit, OnDestroy {
         this.overview = data;
         this.cdr.markForCheck();
       },
-      // The tools never depend on the app directory, so a failed read is one
-      // line under them instead of replacing the page.
+      // The list of apps is an extra. Without it the page simply ends after the tools.
       error: (err) => {
         this.error = loadFailureMessage(classifyLoadFailure(err));
         this.cdr.markForCheck();
