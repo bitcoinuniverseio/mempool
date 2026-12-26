@@ -1464,3 +1464,4 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - **8393 is not restarted before #325 is live.** Order: backend switch, #301, then the overlay release with #325.
 - The index has DRC-20 and Dunes switched off. The status page already says so.
 - Core #947: backend and frontend tests green, eight route parts and the visual comparison running.
+- **backend-apis #325 merged** 13:54 UTC as `75fef0122fd7a41f008e5bfe3223cfbe251ea6c8` after all seven checks. Not live; it belongs to the overlay release after #301.
