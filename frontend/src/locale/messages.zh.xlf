@@ -13362,6 +13362,146 @@
         <source>Last known</source>
         <target>最近已知</target>
       </trans-unit>
+      <trans-unit id="universe.ago.min" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> min ago</source>
+        <target><x id="COUNT" equiv-text="COUNT"/> 分钟前</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.hours" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> h ago</source>
+        <target><x id="COUNT" equiv-text="COUNT"/> 小时前</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.day" datatype="html">
+        <source>1 day ago</source>
+        <target>1 天前</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.days" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> days ago</source>
+        <target><x id="COUNT" equiv-text="COUNT"/> 天前</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.months" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> months ago</source>
+        <target><x id="COUNT" equiv-text="COUNT"/> 个月前</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.years" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> years ago</source>
+        <target><x id="COUNT" equiv-text="COUNT"/> 年前</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.now" datatype="html">
+        <source>just now</source>
+        <target>刚刚</target>
+      </trans-unit>
+      <trans-unit id="address.insight.one-coming" datatype="html">
+        <source>Payment on the way</source>
+        <target>有一笔付款在途</target>
+      </trans-unit>
+      <trans-unit id="address.insight.many-coming" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> payments on the way</source>
+        <target><x id="COUNT" equiv-text="COUNT"/> 笔付款在途</target>
+      </trans-unit>
+      <trans-unit id="address.insight.never-spent" datatype="html">
+        <source>Never spent</source>
+        <target>从未花费</target>
+      </trans-unit>
+      <trans-unit id="address.insight.empty" datatype="html">
+        <source>Empty now</source>
+        <target>现在为空</target>
+      </trans-unit>
+      <trans-unit id="address.insight.last-active" datatype="html">
+        <source>Last active <x id="AGO" equiv-text="AGO"/></source>
+        <target>最近活动：<x id="AGO" equiv-text="AGO"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.hour" datatype="html">
+        <source>About 1 hour: <x id="RATE" equiv-text="RATE"/></source>
+        <target>约 1 小时：<x id="RATE" equiv-text="RATE"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.cheapest" datatype="html">
+        <source>Cheapest: <x id="RATE" equiv-text="RATE"/></source>
+        <target>最便宜：<x id="RATE" equiv-text="RATE"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.fee" datatype="html">
+        <source>Fee for the next block</source>
+        <target>进入下一个区块的手续费</target>
+      </trans-unit>
+      <trans-unit id="search.answer.block" datatype="html">
+        <source>Latest block</source>
+        <target>最新区块</target>
+      </trans-unit>
+      <trans-unit id="search.answer.waiting" datatype="html">
+        <source>Waiting to be mined</source>
+        <target>等待打包</target>
+      </trans-unit>
+      <trans-unit id="search.answer.waiting-count" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> transactions</source>
+        <target><x id="COUNT" equiv-text="COUNT"/> 笔交易</target>
+      </trans-unit>
+      <trans-unit id="search.answer.next-needs" datatype="html">
+        <source>Next block needs <x id="RATE" equiv-text="RATE"/></source>
+        <target>下一个区块需要 <x id="RATE" equiv-text="RATE"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.halving" datatype="html">
+        <source>Next halving</source>
+        <target>下次减半</target>
+      </trans-unit>
+      <trans-unit id="search.answer.at-block" datatype="html">
+        <source>Block <x id="HEIGHT" equiv-text="HEIGHT"/></source>
+        <target>区块 <x id="HEIGHT" equiv-text="HEIGHT"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.halving-left" datatype="html">
+        <source><x id="BLOCKS" equiv-text="BLOCKS"/> blocks to go, about <x id="DAYS" equiv-text="DAYS"/> days</source>
+        <target>还剩 <x id="BLOCKS" equiv-text="BLOCKS"/> 个区块，约 <x id="DAYS" equiv-text="DAYS"/> 天</target>
+      </trans-unit>
+      <trans-unit id="search.answer.difficulty" datatype="html">
+        <source>Next difficulty change</source>
+        <target>下次难度调整</target>
+      </trans-unit>
+      <trans-unit id="search.answer.in-blocks" datatype="html">
+        <source>In <x id="BLOCKS" equiv-text="BLOCKS"/> blocks</source>
+        <target><x id="BLOCKS" equiv-text="BLOCKS"/> 个区块后</target>
+      </trans-unit>
+      <trans-unit id="address.activity.waiting" datatype="html">
+        <source>Waiting</source>
+        <target>等待中</target>
+      </trans-unit>
+      <trans-unit id="address.activity.now" datatype="html">
+        <source>Just now</source>
+        <target>刚刚</target>
+      </trans-unit>
+      <trans-unit id="address.activity.title" datatype="html">
+        <source>Activity</source>
+        <target>活动</target>
+      </trans-unit>
+      <trans-unit id="address.activity.pending" datatype="html">
+        <source>Pending</source>
+        <target>待确认</target>
+      </trans-unit>
+      <trans-unit id="address.activity.none" datatype="html">
+        <source>No activity yet.</source>
+        <target>暂无活动。</target>
+      </trans-unit>
+      <trans-unit id="address.activity.loading" datatype="html">
+        <source>Loading…</source>
+        <target>加载中…</target>
+      </trans-unit>
+      <trans-unit id="address.activity.more" datatype="html">
+        <source>Show more</source>
+        <target>显示更多</target>
+      </trans-unit>
+      <trans-unit id="address.activity.received" datatype="html">
+        <source>Received</source>
+        <target>已收到</target>
+      </trans-unit>
+      <trans-unit id="address.activity.sent" datatype="html">
+        <source>Sent</source>
+        <target>已发送</target>
+      </trans-unit>
+      <trans-unit id="address.activity.moved" datatype="html">
+        <source>Moved</source>
+        <target>已转移</target>
+      </trans-unit>
+      <trans-unit id="address.activity.waiting-block" datatype="html">
+        <source>Waiting for a block</source>
+        <target>等待进入区块</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

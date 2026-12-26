@@ -1,3 +1,5 @@
+import { agoText, justNow } from '@app/universe/time-ago';
+
 /**
  * Instant answers for plain questions typed into search ("fees", "latest
  * block", "how many waiting", "halving"). The answer comes from the live
@@ -51,35 +53,35 @@ export function liveAnswerFor(rawQuery: string, live: LiveSnapshot, nowSeconds =
     case 'fee': {
       if (live.fastestFee == null) {return null;}
       const parts: string[] = [];
-      if (live.hourFee != null) {parts.push(`About 1 hour: ${rate(live.hourFee)}`);}
-      if (live.economyFee != null) {parts.push(`Cheapest: ${rate(live.economyFee)}`);}
-      return { kind, title: 'Fee for the next block', value: rate(live.fastestFee), detail: parts.join(' · '), route: ['/mempool-block', '0'] };
+      if (live.hourFee != null) {parts.push($localize`:@@search.answer.hour:About 1 hour: ${rate(live.hourFee)}:RATE:`);}
+      if (live.economyFee != null) {parts.push($localize`:@@search.answer.cheapest:Cheapest: ${rate(live.economyFee)}:RATE:`);}
+      return { kind, title: $localize`:@@search.answer.fee:Fee for the next block`, value: rate(live.fastestFee), detail: parts.join(' · '), route: ['/mempool-block', '0'] };
     }
     case 'block': {
       if (live.tipHeight == null) {return null;}
       const parts: string[] = [];
       if (live.tipPool) {parts.push(live.tipPool);}
       if (live.tipTime) {parts.push(ago(nowSeconds - live.tipTime));}
-      return { kind, title: 'Latest block', value: n(live.tipHeight), detail: parts.join(' · '), route: ['/block', String(live.tipHeight)] };
+      return { kind, title: $localize`:@@search.answer.block:Latest block`, value: n(live.tipHeight), detail: parts.join(' · '), route: ['/block', String(live.tipHeight)] };
     }
     case 'waiting': {
       if (live.waiting == null) {return null;}
-      return { kind, title: 'Waiting to be mined', value: `${n(live.waiting)} transactions`, detail: live.fastestFee != null ? `Next block needs ${rate(live.fastestFee)}` : '', route: ['/mempool-block', '0'] };
+      return { kind, title: $localize`:@@search.answer.waiting:Waiting to be mined`, value: $localize`:@@search.answer.waiting-count:${n(live.waiting)}:COUNT: transactions`, detail: live.fastestFee != null ? $localize`:@@search.answer.next-needs:Next block needs ${rate(live.fastestFee)}:RATE:` : '', route: ['/mempool-block', '0'] };
     }
     case 'halving': {
       if (live.tipHeight == null) {return null;}
       const next = (Math.floor(live.tipHeight / HALVING_INTERVAL) + 1) * HALVING_INTERVAL;
       const left = next - live.tipHeight;
       const days = Math.round((left * 10) / (60 * 24));
-      return { kind, title: 'Next halving', value: `Block ${n(next)}`, detail: `${n(left)} blocks to go, about ${n(days)} days`, route: ['/mining'] };
+      return { kind, title: $localize`:@@search.answer.halving:Next halving`, value: $localize`:@@search.answer.at-block:Block ${n(next)}:HEIGHT:`, detail: $localize`:@@search.answer.halving-left:${n(left)}:BLOCKS: blocks to go, about ${n(days)}:DAYS: days`, route: ['/mining'] };
     }
     case 'difficulty': {
       if (live.difficultyChange == null) {return null;}
       const sign = live.difficultyChange > 0 ? '+' : '';
       return {
-        kind, title: 'Next difficulty change',
+        kind, title: $localize`:@@search.answer.difficulty:Next difficulty change`,
         value: `${sign}${(Math.round(live.difficultyChange * 100) / 100).toFixed(2)}%`,
-        detail: live.difficultyBlocksLeft != null ? `In ${n(live.difficultyBlocksLeft)} blocks` : '',
+        detail: live.difficultyBlocksLeft != null ? $localize`:@@search.answer.in-blocks:In ${n(live.difficultyBlocksLeft)}:BLOCKS: blocks` : '',
         route: ['/mining'],
       };
     }
@@ -87,9 +89,9 @@ export function liveAnswerFor(rawQuery: string, live: LiveSnapshot, nowSeconds =
 }
 
 function ago(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 60) {return 'just now';}
+  if (!Number.isFinite(seconds) || seconds < 60) {return justNow();}
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) {return `${minutes} min ago`;}
+  if (minutes < 60) {return agoText(minutes, 'min');}
   const hours = Math.round(minutes / 60);
-  return `${hours} h ago`;
+  return agoText(hours, 'h');
 }

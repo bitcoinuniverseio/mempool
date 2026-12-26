@@ -13361,6 +13361,146 @@
         <source>Last known</source>
         <target>Último dado</target>
       </trans-unit>
+      <trans-unit id="universe.ago.min" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> min ago</source>
+        <target>há <x id="COUNT" equiv-text="COUNT"/> min</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.hours" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> h ago</source>
+        <target>há <x id="COUNT" equiv-text="COUNT"/> h</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.day" datatype="html">
+        <source>1 day ago</source>
+        <target>há 1 dia</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.days" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> days ago</source>
+        <target>há <x id="COUNT" equiv-text="COUNT"/> dias</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.months" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> months ago</source>
+        <target>há <x id="COUNT" equiv-text="COUNT"/> meses</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.years" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> years ago</source>
+        <target>há <x id="COUNT" equiv-text="COUNT"/> anos</target>
+      </trans-unit>
+      <trans-unit id="universe.ago.now" datatype="html">
+        <source>just now</source>
+        <target>agora mesmo</target>
+      </trans-unit>
+      <trans-unit id="address.insight.one-coming" datatype="html">
+        <source>Payment on the way</source>
+        <target>Pagamento a caminho</target>
+      </trans-unit>
+      <trans-unit id="address.insight.many-coming" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> payments on the way</source>
+        <target><x id="COUNT" equiv-text="COUNT"/> pagamentos a caminho</target>
+      </trans-unit>
+      <trans-unit id="address.insight.never-spent" datatype="html">
+        <source>Never spent</source>
+        <target>Nunca gasto</target>
+      </trans-unit>
+      <trans-unit id="address.insight.empty" datatype="html">
+        <source>Empty now</source>
+        <target>Vazio agora</target>
+      </trans-unit>
+      <trans-unit id="address.insight.last-active" datatype="html">
+        <source>Last active <x id="AGO" equiv-text="AGO"/></source>
+        <target>Última atividade: <x id="AGO" equiv-text="AGO"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.hour" datatype="html">
+        <source>About 1 hour: <x id="RATE" equiv-text="RATE"/></source>
+        <target>Cerca de 1 hora: <x id="RATE" equiv-text="RATE"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.cheapest" datatype="html">
+        <source>Cheapest: <x id="RATE" equiv-text="RATE"/></source>
+        <target>Mais barata: <x id="RATE" equiv-text="RATE"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.fee" datatype="html">
+        <source>Fee for the next block</source>
+        <target>Taxa para o próximo bloco</target>
+      </trans-unit>
+      <trans-unit id="search.answer.block" datatype="html">
+        <source>Latest block</source>
+        <target>Último bloco</target>
+      </trans-unit>
+      <trans-unit id="search.answer.waiting" datatype="html">
+        <source>Waiting to be mined</source>
+        <target>À espera de mineração</target>
+      </trans-unit>
+      <trans-unit id="search.answer.waiting-count" datatype="html">
+        <source><x id="COUNT" equiv-text="COUNT"/> transactions</source>
+        <target><x id="COUNT" equiv-text="COUNT"/> transações</target>
+      </trans-unit>
+      <trans-unit id="search.answer.next-needs" datatype="html">
+        <source>Next block needs <x id="RATE" equiv-text="RATE"/></source>
+        <target>O próximo bloco pede <x id="RATE" equiv-text="RATE"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.halving" datatype="html">
+        <source>Next halving</source>
+        <target>Próximo halving</target>
+      </trans-unit>
+      <trans-unit id="search.answer.at-block" datatype="html">
+        <source>Block <x id="HEIGHT" equiv-text="HEIGHT"/></source>
+        <target>Bloco <x id="HEIGHT" equiv-text="HEIGHT"/></target>
+      </trans-unit>
+      <trans-unit id="search.answer.halving-left" datatype="html">
+        <source><x id="BLOCKS" equiv-text="BLOCKS"/> blocks to go, about <x id="DAYS" equiv-text="DAYS"/> days</source>
+        <target>Faltam <x id="BLOCKS" equiv-text="BLOCKS"/> blocos, cerca de <x id="DAYS" equiv-text="DAYS"/> dias</target>
+      </trans-unit>
+      <trans-unit id="search.answer.difficulty" datatype="html">
+        <source>Next difficulty change</source>
+        <target>Próxima mudança de dificuldade</target>
+      </trans-unit>
+      <trans-unit id="search.answer.in-blocks" datatype="html">
+        <source>In <x id="BLOCKS" equiv-text="BLOCKS"/> blocks</source>
+        <target>Em <x id="BLOCKS" equiv-text="BLOCKS"/> blocos</target>
+      </trans-unit>
+      <trans-unit id="address.activity.waiting" datatype="html">
+        <source>Waiting</source>
+        <target>Em espera</target>
+      </trans-unit>
+      <trans-unit id="address.activity.now" datatype="html">
+        <source>Just now</source>
+        <target>Agora mesmo</target>
+      </trans-unit>
+      <trans-unit id="address.activity.title" datatype="html">
+        <source>Activity</source>
+        <target>Atividade</target>
+      </trans-unit>
+      <trans-unit id="address.activity.pending" datatype="html">
+        <source>Pending</source>
+        <target>Pendente</target>
+      </trans-unit>
+      <trans-unit id="address.activity.none" datatype="html">
+        <source>No activity yet.</source>
+        <target>Ainda não há atividade.</target>
+      </trans-unit>
+      <trans-unit id="address.activity.loading" datatype="html">
+        <source>Loading…</source>
+        <target>Carregando…</target>
+      </trans-unit>
+      <trans-unit id="address.activity.more" datatype="html">
+        <source>Show more</source>
+        <target>Ver mais</target>
+      </trans-unit>
+      <trans-unit id="address.activity.received" datatype="html">
+        <source>Received</source>
+        <target>Recebido</target>
+      </trans-unit>
+      <trans-unit id="address.activity.sent" datatype="html">
+        <source>Sent</source>
+        <target>Enviado</target>
+      </trans-unit>
+      <trans-unit id="address.activity.moved" datatype="html">
+        <source>Moved</source>
+        <target>Movido</target>
+      </trans-unit>
+      <trans-unit id="address.activity.waiting-block" datatype="html">
+        <source>Waiting for a block</source>
+        <target>Esperando um bloco</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
