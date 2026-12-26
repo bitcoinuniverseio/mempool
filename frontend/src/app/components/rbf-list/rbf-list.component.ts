@@ -47,6 +47,7 @@ export class RbfList implements OnInit, OnDestroy {
       switchMap(([fullRbf, network]) => merge(
         this.nextRbfSubject.pipe(switchMap(() => rbfRead$(() => this.apiService.getRbfList$(fullRbf), validRbfList))),
         this.stateService.rbfLatest$.pipe(map(value => ({ status: 'ready', value } as RbfReadState<RbfTree[]>))),
+        // Only the server can take the history away. A lost live connection leaves the loaded list alone.
         this.stateService.rbfHistoryAvailability$.pipe(filter(status => status === 'unavailable'), map(() => ({ status: 'unavailable' } as RbfReadState<RbfTree[]>))),
       ).pipe(
         filter(() => network === this.stateService.network),
@@ -55,7 +56,7 @@ export class RbfList implements OnInit, OnDestroy {
       takeUntil(this.destroyed$),
       tap(state => {
         this.isLoading = state.status === 'loading';
-        this.loadError = state.status === 'unavailable' ? 'Replacement history is unavailable. Retry to load it.' : null;
+        this.loadError = state.status === 'unavailable' ? 'Replaced payments could not be loaded.' : null;
       }),
       map(state => state.status === 'ready' ? state.value : []),
       shareReplay({ bufferSize: 1, refCount: true }),

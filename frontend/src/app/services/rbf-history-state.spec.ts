@@ -43,4 +43,19 @@ describe('RBF restore eligibility and bounded consumer reads', () => {
     for (let i = 0; i < 5; i++) { availability.next('available'); } expect(factory).toHaveBeenCalledTimes(2);
     availability.next('unavailable'); changes.next(''); availability.next('available'); expect(factory).toHaveBeenCalledTimes(2); expect(states.at(-1)?.status).toBe('loading'); sub.unsubscribe();
   });
+  it('leaves an answer on screen while the connection is away, and swaps it only for a new answer', () => {
+    const requests = new Subject<string>(), availability = new BehaviorSubject('available'); let reply: Observable<string> = of('first');
+    const factory = vi.fn(() => reply); const states: RbfReadState<string>[] = [];
+    const sub = scopedRbfRead$(requests, new Subject<string>(), availability, () => '', () => true, factory).subscribe(s => states.push(s));
+    requests.next('one'); expect(states.at(-1)).toEqual({ status: 'ready', value: 'first' }); const shown = states.length;
+    availability.next('offline'); availability.next('offline'); expect(states).toHaveLength(shown);
+    reply = throwError(() => ({ status: 503 })); availability.next('available'); expect(factory).toHaveBeenCalledTimes(2); expect(states).toHaveLength(shown);
+    availability.next('offline'); reply = of('second'); availability.next('available'); expect(states.slice(shown)).toEqual([{ status: 'ready', value: 'second' }]);
+    availability.next('unavailable'); expect(states.at(-1)?.status).toBe('unavailable'); sub.unsubscribe();
+  });
+  it('does not cut off a first answer that is still on its way when the connection drops', () => {
+    const requests = new Subject<string>(), availability = new BehaviorSubject('loading'), answer = new Subject<string>(); const states: RbfReadState<string>[] = [];
+    const sub = scopedRbfRead$(requests, new Subject<string>(), availability, () => '', () => true, () => answer).subscribe(s => states.push(s));
+    requests.next('one'); availability.next('offline'); expect(answer.observed).toBe(true); answer.next('here'); expect(states.at(-1)).toEqual({ status: 'ready', value: 'here' }); sub.unsubscribe();
+  });
 });

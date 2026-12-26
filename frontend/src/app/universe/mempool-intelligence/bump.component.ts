@@ -21,6 +21,9 @@ import {
 import { formatFeerate, formatSats, formatVsize, shorten } from './cluster-format';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
+/** How long the full price check may take before the simple answer is shown. */
+export const ESTIMATE_AFTER_MS = 2500;
+
 /**
  * What it would cost to make an unconfirmed transaction confirm sooner.
  *
@@ -60,6 +63,7 @@ export class BumpComponent implements OnInit, OnDestroy {
    */
   estimate: { rate: number; extraSats: number; replaceable: boolean } | null = null;
   private estimateSubscription: Subscription | null = null;
+  private slow: ReturnType<typeof setTimeout> | null = null;
   private feesSubscription: Subscription | null = null;
   readonly maxTarget = MAX_TARGET;
 
@@ -121,7 +125,7 @@ export class BumpComponent implements OnInit, OnDestroy {
     this.routeSubscription?.unsubscribe();
     this.planSubscription?.unsubscribe();
     this.feesSubscription?.unsubscribe();
-    this.estimateSubscription?.unsubscribe();
+    this.dropEstimate();
   }
 
   private readQueryTarget(raw: string | null): void {
@@ -176,12 +180,15 @@ export class BumpComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = null;
     this.planSubscription?.unsubscribe();
+    // A price check that hangs must not keep the simple answer back.
+    this.slow = setTimeout(() => this.loadEstimate(), ESTIMATE_AFTER_MS);
     this.planSubscription = this.api.getBumpPlan$(this.txid, this.target).subscribe({
       next: (plan) => {
         if(!plan || plan.txid!==this.txid || plan.targetFeerate!==this.target || typeof plan.alreadyAtTarget!=='boolean' ||
           typeof plan.rbf?.available!=='boolean' || typeof plan.cpfp?.available!=='boolean' || !Array.isArray(plan.rbf.evictedTxids)) {
           this.loading=false;this.error='Not available right now.';this.cd.markForCheck();return;
         }
+        this.dropEstimate();
         this.plan = plan;
         this.recommendation = recommend(plan);
         this.warnings = plan.alreadyAtTarget ? [] : warningsFor(plan);
@@ -194,13 +201,19 @@ export class BumpComponent implements OnInit, OnDestroy {
         this.recommendation = null;
         this.warnings = [];
         this.error = $localize`:@@mempool.bump.failed:No plan could be built for that transaction.`;
-        this.loadEstimate();
+        if (!this.estimate) { this.loadEstimate(); } else { this.error = null; }
         this.cd.markForCheck();
       },
     });
   }
 
+  private dropEstimate(): void {
+    if (this.slow !== null) { clearTimeout(this.slow); this.slow = null; }
+    this.estimateSubscription?.unsubscribe(); this.estimateSubscription = null; this.estimate = null;
+  }
+
   private loadEstimate(): void {
+    if (this.slow !== null) { clearTimeout(this.slow); this.slow = null; }
     const txid = this.txid, target = this.target;
     if (!this.electrs || !txid || target === null) { return; }
     this.estimateSubscription?.unsubscribe();
@@ -221,7 +234,7 @@ export class BumpComponent implements OnInit, OnDestroy {
     });
   }
 
-  clearPlan(): void {this.estimateSubscription?.unsubscribe();this.estimateSubscription=null;this.estimate=null;this.planSubscription?.unsubscribe();this.planSubscription=null;this.plan=null;this.recommendation=null;this.warnings=[];this.error=null;this.loading=false;this.cd.markForCheck();}
+  clearPlan(): void {this.dropEstimate();this.planSubscription?.unsubscribe();this.planSubscription=null;this.plan=null;this.recommendation=null;this.warnings=[];this.error=null;this.loading=false;this.cd.markForCheck();}
 
   /** The answer in one place, from the full plan or from the simpler estimate. */
   get state(): { fast: boolean; rate: number; target: number; at: number; goalAt: number } | null {

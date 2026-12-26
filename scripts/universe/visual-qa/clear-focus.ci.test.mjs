@@ -50,6 +50,8 @@ async function open(id, [width, height]) {
     });
   }
   const page = await context.newPage();
+  // Firefox reports the empty first page late: see late-collections.ci.test.mjs.
+  await page.waitForEvent('domcontentloaded', { timeout: 1000 }).catch(() => undefined);
   await page.goto(new URL(ROUTES.find((route) => route.id === id).path, base).href, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.waitForTimeout(2600);
   return { context, page };
@@ -79,7 +81,8 @@ test('a tap or a click never moves the page', { timeout: 90000 }, async () => {
   try {
     // A link that the bar covers in part, pressed on the part that shows.
     const spot = await page.evaluate(() => {
-      document.addEventListener('click', (event) => event.preventDefault(), true);
+      // The press and its focus are real, only the link is not followed.
+      window.addEventListener('click', (event) => { event.preventDefault(); event.stopImmediatePropagation(); }, true);
       const bar = document.querySelector('.primary-nav').getBoundingClientRect();
       const link = Array.from(document.querySelectorAll('main a[href], app-start a[href], app-dashboard a[href]')).find((a) => { const r = a.getBoundingClientRect(); return r.height > 40 && r.width > 60 && r.top + scrollY > innerHeight; });
       scrollBy({ top: link.getBoundingClientRect().top - (bar.top - 20), behavior: 'instant' });
@@ -87,7 +90,9 @@ test('a tap or a click never moves the page', { timeout: 90000 }, async () => {
     });
     await page.waitForTimeout(300); const before = await page.evaluate(() => scrollY);
     await page.mouse.click(spot.x, spot.y); await page.waitForTimeout(400);
+    assert.ok(before > 100, `scrolled only ${before}px, so the link was never at the bar`);
     assert.equal(await page.evaluate(() => scrollY), before);
+    assert.equal(await page.evaluate(() => location.pathname), '/', 'the link was followed');
   } finally { await context.close(); }
 });
 

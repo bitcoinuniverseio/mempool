@@ -22,7 +22,7 @@
   </form>
 
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
-  <div class="answer waiting" *ngIf="loading" role="status" aria-busy="true"><span class="badge-mark turning" aria-hidden="true"></span><h2 i18n="mempool.bump.loading">Checking…</h2></div>
+  <div class="answer waiting" *ngIf="loading && !estimate" role="status" aria-busy="true"><span class="badge-mark turning" aria-hidden="true"></span><h2 i18n="mempool.bump.loading">Checking…</h2></div>
 
   <section *ngIf="state as s" class="answer" [ngClass]="s.fast ? 'good' : 'slow'" role="status">
     <span class="badge-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path [attr.d]="s.fast ? 'M5 12l5 5L20 7' : 'M12 6v6l4 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'" /></svg></span>
