@@ -117,12 +117,18 @@ export const LIVE_HEAD_START_MS = 2000;
  * The live answer, or the proven one when the live read fails or stays silent.
  * A live "not found" is an answer, and stands. When neither can answer, the
  * caller gets the live error.
+ *
+ * While the live read stays silent, a failed proof is tried once more: it may
+ * have shared a comparison that was already running out, and without a second
+ * try one short stall would leave the caller waiting for a node that hangs.
  * @asyncUnsafe
  */
 export async function liveOrProven<T>(live: () => Promise<T>, proven: (() => Promise<T>) | null, isMissing: (error: unknown) => boolean,
   headStartMs = LIVE_HEAD_START_MS): Promise<{ value: T; proven: boolean }> {
   type Outcome = { value: T; proven: boolean } | { error: unknown };
-  const first: Promise<Outcome> = Promise.resolve().then(live).then(value => ({ value, proven: false }), error => ({ error }));
+  let answered = false;
+  const first: Promise<Outcome> = Promise.resolve().then(live).then(value => ({ value, proven: false }), error => ({ error }))
+    .then(outcome => { answered = true; return outcome; });
   const settle = (outcome: Outcome): { value: T; proven: boolean } => { if ('error' in outcome) { throw outcome.error; } return outcome; };
   if (!proven) { return settle(await first); }
   let timer: NodeJS.Timeout | undefined;
@@ -130,7 +136,8 @@ export async function liveOrProven<T>(live: () => Promise<T>, proven: (() => Pro
   const early = await Promise.race([first, silent]);
   clearTimeout(timer);
   if (early && (!('error' in early) || isMissing(early.error))) { return settle(early); }
-  const second: Promise<Outcome | null> = proven().then(value => ({ value, proven: true }), () => null);
+  const prove = (): Promise<Outcome | null> => proven().then(value => ({ value, proven: true }), () => null);
+  const second = prove().then(found => found ?? (answered ? null : prove()));
   const next = await Promise.race([first.then(outcome => 'error' in outcome ? second.then(found => found ?? outcome) : outcome), second.then(found => found ?? first)]);
   return settle(next);
 }

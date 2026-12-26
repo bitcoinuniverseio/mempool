@@ -254,6 +254,39 @@ describe('live first', () => {
   });
 });
 
+describe('a proof that fails while the live read is silent', () => {
+  const isMissing = (): boolean => false;
+  const silent = (): Promise<string> => new Promise(() => undefined);
+  it('is tried once more, so one stall does not leave the reader waiting for the node', async () => {
+    const proven = jest.fn().mockRejectedValueOnce(new Error('stalled')).mockResolvedValue('proven');
+    expect(await liveOrProven(silent, proven, isMissing, 1)).toEqual({ value: 'proven', proven: true });
+    expect(proven).toHaveBeenCalledTimes(2);
+  });
+  it('is not tried a third time, and the live answer still counts', async () => {
+    let answer: (value: string) => void = () => undefined;
+    const proven = jest.fn().mockRejectedValue(new Error('not provable'));
+    const read = liveOrProven(() => new Promise<string>(resolve => { answer = resolve; }), proven, isMissing, 1);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(proven).toHaveBeenCalledTimes(2);
+    answer('live');
+    expect(await read).toEqual({ value: 'live', proven: false });
+  });
+  it('is not repeated once the live read has failed', async () => {
+    const proven = jest.fn().mockRejectedValue(new Error('not provable'));
+    await expect(liveOrProven(async () => { throw new Error('node down'); }, proven, isMissing, 1)).rejects.toThrow('node down');
+    expect(proven).toHaveBeenCalledTimes(1);
+  });
+  it('does not inherit a comparison that was running out', async () => {
+    index.hang = true;
+    const shared = new ConfirmedReads(new OperatedIndex(origin, 'mainnet', () => held, 300));
+    const early = shared.blockHash(100).catch(() => 'failed');
+    await new Promise(resolve => setTimeout(resolve, 150));
+    index.hang = false;
+    expect(await liveOrProven(silent, () => shared.blockHash(100), isMissing, 1)).toEqual({ value: id('block100'), proven: true });
+    expect(await early).toBe('failed');
+  });
+});
+
 describe('the block at a height while the node hangs', () => {
   // As seen on 2026-12-24: Core read its mempool back after a restart and answered no height within 8 seconds.
   let release: ((outcome: (height: number) => Promise<string>) => void)[] = [];
