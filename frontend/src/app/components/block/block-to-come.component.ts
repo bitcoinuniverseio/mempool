@@ -9,6 +9,15 @@ export function whenMined(height: number, tip: number, now: number): Date | null
   return Number.isFinite(when.getTime()) && when.getUTCFullYear() < 10_000 ? when : null;
 }
 
+/**
+ * The number asked for when it really is ahead of Bitcoin, else null. An
+ * unknown newest block, or one three hours old, proves nothing about today.
+ */
+export function stillToCome(asked: number | null, tip: number, newest: readonly { height: number; timestamp: number }[], now: number): number | null {
+  const last = newest.find((block) => block.height === tip);
+  return asked !== null && Number.isSafeInteger(asked) && tip > 0 && asked > tip && !!last && now / 1000 - last.timestamp < 10_800 ? asked : null;
+}
+
 /** A block number that is still ahead: the newest block, the gap, and the one asked for. */
 @Component({
   selector: 'app-block-to-come', standalone: true, imports: [CommonModule, RouterModule, RelativeUrlPipe],
@@ -18,9 +27,10 @@ export function whenMined(height: number, tip: number, now: number): Date | null
       <div class="way" aria-hidden="true">
         <span class="cube">{{ tip | number }}</span><i></i><span class="cube later">{{ height | number }}</span>
       </div>
-      <h2>Not mined yet</h2>
-      <p *ngIf="when">Expected {{ soon ? 'around' : 'in' }} <b>{{ when | date:format }}</b></p>
-      <p class="quiet">{{ height - tip | number }} {{ height - tip === 1 ? 'block' : 'blocks' }} to go</p>
+      <h2>{{ near ? 'Not here yet' : 'Not mined yet' }}</h2>
+      <p *ngIf="near">The newest block we know is <b>{{ tip | number }}</b></p>
+      <p *ngIf="when && !near">Expected {{ soon ? 'around' : 'in' }} <b>{{ when | date:format }}</b></p>
+      <p class="quiet">{{ near ? 'It can arrive any minute.' : (height - tip | number) + ' blocks to go' }}</p>
       <a class="btn btn-primary" [routerLink]="['/block' | relativeUrl, tip]">See the newest block</a>
     </section>
   `,
@@ -41,6 +51,8 @@ export class BlockToComeComponent {
   @Input() height = 0;
   private readonly now = Date.now();
   get when(): Date | null { return whenMined(this.height, this.tip, this.now); }
+  /** Another node may already have the next one or two. */
+  get near(): boolean { return this.height - this.tip <= 2; }
   /** Within two days the hour is worth saying; years away, only the month or the year is. */
   get soon(): boolean { return this.height - this.tip <= 288; }
   get format(): string { return this.soon ? 'd MMMM, HH:mm' : this.height - this.tip > 525_600 ? 'y' : 'MMMM y'; }

@@ -10,6 +10,7 @@ import { WebsocketService } from '@app/services/websocket.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { Acceleration, BlockAudit, BlockExtended, TransactionStripped } from '@interfaces/node-api.interface';
 import { ApiService } from '@app/services/api.service';
+import { stillToCome } from '@components/block/block-to-come.component';
 import { BlockOverviewGraphComponent } from '@components/block-overview-graph/block-overview-graph.component';
 import { detectWebGL } from '@app/shared/graphs.utils';
 import { seoDescriptionNetwork, typicalBlockFee } from '@app/shared/common.utils';
@@ -61,8 +62,8 @@ export class BlockComponent implements OnInit, OnDestroy {
   overviewTransitionDirection: string;
   isLoadingOverview = true;
   error: any;
-  /** The number asked for, when Bitcoin has not reached it yet. */
-  toCome: number | null = null;
+  /** The number asked for, when the server has no such block. */
+  private unknownHeight: number | null = null;
   blockSubsidy: number;
   fees: number;
   block$: Observable<any>;
@@ -109,6 +110,11 @@ export class BlockComponent implements OnInit, OnDestroy {
 
   @ViewChildren('blockGraphProjected') blockGraphProjected: QueryList<BlockOverviewGraphComponent>;
   @ViewChildren('blockGraphActual') blockGraphActual: QueryList<BlockOverviewGraphComponent>;
+
+  /** Set only while the newest block is known and recent, which can be after the answer for this number. */
+  get toCome(): number | null {
+    return this.network.startsWith('liquid') ? null : stillToCome(this.unknownHeight, this.stateService.latestBlockHeight, this.latestBlocks, Date.now());
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -191,7 +197,7 @@ export class BlockComponent implements OnInit, OnDestroy {
         const blockHash: string = params.get('id') || '';
         this.block = undefined;
         this.error = undefined;
-        this.toCome = null;
+        this.unknownHeight = null;
         this.fees = undefined;
         this.oobFees = 0;
 
@@ -246,8 +252,7 @@ export class BlockComponent implements OnInit, OnDestroy {
                   );
                 }),
                 catchError((err) => {
-                  const asked = parseInt(blockHash, 10), tip = this.stateService.latestBlockHeight;
-                  this.toCome = err?.status === 404 && tip > 0 && asked > tip && Number.isSafeInteger(asked) ? asked : null;
+                  this.unknownHeight = err?.status === 404 ? parseInt(blockHash, 10) : null;
                   this.error = err;
                   this.isLoadingBlock = false;
                   this.isLoadingOverview = false;
