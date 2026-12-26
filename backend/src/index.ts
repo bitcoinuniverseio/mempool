@@ -757,6 +757,8 @@ class Server {
   static readonly SHUTDOWN_DEADLINE_MS = 120_000;
   /** The off-thread backstop fires this long after the deadline, for a main thread blocked in a syscall. */
   static readonly SHUTDOWN_BACKSTOP_GRACE_MS = 30_000;
+  /** After a complete drain nothing is left to save; open handles get this long to close on their own. */
+  static readonly LEFTOVER_HANDLES_GRACE_MS = 5_000;
   /** In-flight HTTP responses get this long before their sockets are destroyed. */
   static readonly HTTP_DRAIN_GRACE_MS = 10_000;
 
@@ -858,9 +860,12 @@ class Server {
       },
       drainDatabase,
       flushHistory: /** @asyncUnsafe The shutdown owner catches and holds on failure. */ async () => {
-        await Promise.all([track('time machine history', timeMachineService.closeHistory()), track('event bus', eventBus.drain()), track('fractal runtime', closeFractalRuntime())]);
+        // The mempool is saved whatever these say, a refusal among them is reported afterwards.
+        const others = await Promise.allSettled([track('time machine history', timeMachineService.closeHistory()), track('event bus', eventBus.drain()), track('fractal runtime', closeFractalRuntime())]);
         await track('disk cache save', diskCache.$saveCacheToDisk(true));
         await track('disk cache', diskCache.drain());
+        const refused = others.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+        if (refused) throw refused.reason;
       },
       releaseResources: /** @asyncUnsafe The shutdown owner catches and holds on failure. */ async () => {
         await drainDatabase();
@@ -875,7 +880,15 @@ class Server {
         process.exitCode = databaseRefusal === undefined ? (code ?? 0) : 1;
         logger.notice('Native writers drained; waiting for remaining transport handles to close.');
       },
-    }, progress).catch((error: unknown) => {
+    }, progress).then(() => {
+      // Unref'd: it fires only if a handle keeps the process alive. On 2026-12-26 that cost a release 100 s.
+      setTimeout(() => {
+        const kinds: Record<string, number> = {};
+        for (const kind of (process as unknown as { getActiveResourcesInfo(): string[] }).getActiveResourcesInfo()) kinds[kind] = (kinds[kind] ?? 0) + 1;
+        logger.warn(`Everything is saved, but handles are still open after ${Server.LEFTOVER_HANDLES_GRACE_MS / 1000} s: ${JSON.stringify(kinds)}. Exiting.`);
+        process.exit(process.exitCode ?? 0);
+      }, Server.LEFTOVER_HANDLES_GRACE_MS).unref();
+    }).catch((error: unknown) => {
       logger.err(`Graceful shutdown held in ${progress.describe()} until the deadline: ` + (error instanceof Error ? error.message : String(error)));
       process.exitCode = code ?? 1;
     });
@@ -883,7 +896,8 @@ class Server {
   exitCleanup(): void {
     backendInfo.stopPolling();
     if (config.DATABASE.ENABLED) {
-      DB.releasePidLock();
+      // An error here would cancel the exit. The next start recognizes a lock file without its process.
+      try { DB.releasePidLock(); } catch (e) { logger.warn('Database lock file could not be removed: ' + (e instanceof Error ? e.message : String(e))); }
     }
     this.server?.close();
     this.serverUnixSocket?.close();

@@ -25,7 +25,8 @@ beforeEach(async () => {
     if (path === '/blocks/tip/height') { res.end(mode === 'genesis' ? '0' : '20'); return; }
     if (path.startsWith('/block-height/')) { res.end(mode === 'wrongHash' ? hash(99) : hash(Number(path.split('/').pop()))); return; }
     if (path.includes('/txs')) {
-      histories++; let rows = Array.from({ length: 10 }, (_, n) => transaction(n + (path.includes('after_txid') ? 11 : 1)));
+      histories++; let rows = Array.from({ length: path.includes('/txs/chain') ? 25 : 10 }, (_, n) => transaction(n + (path.includes('after_txid') ? 11 : path.includes('/txs/chain/') ? 26 : 1)));
+      if (path.includes('/txs/mempool') !== (mode === 'otherPart')) rows = rows.map(row => ({ ...row, status: { confirmed: false } as typeof row.status }));
       if (mode === 'oversized') rows.push(transaction(30));
       if (mode === 'duplicate') rows[1] = rows[0];
       if (mode === 'order') rows[1].status.block_height = 21;
@@ -60,6 +61,20 @@ it('uses exactly10-row native cursor reads and excludes the previous cursor with
     '/address/' + address + '/txs?max_txs=10', '/address/' + address + '/txs?max_txs=10',
     '/address/' + address + '/txs?max_txs=10&after_txid=' + hash(10), '/address/' + address + '/txs?max_txs=10&after_txid=' + hash(10),
   ]);
+});
+it('reads only confirmed or only waiting transactions, with the page sizes the documentation names', async () => {
+  const r = reader(); const first = await r.history(address, '', undefined, undefined, 'chain');
+  const second = await r.history(address, first[24].txid, undefined, undefined, 'chain'), waiting = await r.history(address, '', undefined, undefined, 'mempool');
+  expect([first.length, second.length, waiting.length]).toEqual([25, 25, 10]);
+  expect(first.concat(second).every(row => row.status.confirmed)).toBe(true); expect(waiting.some(row => row.status.confirmed)).toBe(false);
+  expect([...new Set(paths.filter(p => p.includes('/txs')))]).toEqual(['/address/' + address + '/txs/chain?max_txs=25',
+    '/address/' + address + '/txs/chain/' + hash(25) + '?max_txs=25', '/address/' + address + '/txs/mempool?max_txs=50']);
+});
+it.each(['chain', 'mempool'] as const)('refuses a %s page that holds the other kind', async part => {
+  mode = 'otherPart'; await expect(reader().history(address, '', undefined, undefined, part)).rejects.toMatchObject({ code: 'EADDRESSSOURCE' });
+});
+it('has no further pages of waiting transactions', async () => {
+  await expect(reader().history(address, hash(1), undefined, undefined, 'mempool')).rejects.toThrow('cursor'); expect(histories).toBe(0);
 });
 it.each(['wrongHash', 'genesis'])('rejects %s source proof before returning address data', async defect => {
   mode = defect; await expect(reader().summary(address, balance)).rejects.toThrow(); expect(summaries).toBe(0);

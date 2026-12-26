@@ -121,13 +121,22 @@ class BitcoindElectrsApi extends BitcoinApi implements AbstractBitcoinApi {
     return { address, ...stats, electrum: true };
   }
 
+  /** Only the operated index keeps the two apart; the Electrum protocol has no pages. @asyncUnsafe */
+  async $getAddressTransactionsPart(address: string, part: 'chain' | 'mempool', lastSeenTxId: string, signal?: AbortSignal): Promise<IEsploraApi.Transaction[]> {
+    if (!this.addressHttp) { throw new Error('No address index for this call'); }
+    return this.addressHttp.history(address, lastSeenTxId, signal, active => this.$requireAddress(address, active), part);
+  }
+
+  /** @asyncUnsafe */
+  private async $requireAddress(address: string, active: AbortSignal): Promise<void> {
+    if (active.aborted) { throw new Error('Address HTTP timeout or cancellation'); }
+    const info = await addressBitcoinClient.rpc.call('validateaddress', [address], { signal: active });
+    if (!info?.isvalid) { throw new Error('Invalid Bitcoin address'); }
+  }
+
   /** @asyncUnsafe */
   async $getAddressTransactions(address: string, lastSeenTxId: string, signal?: AbortSignal): Promise<IEsploraApi.Transaction[]> {
-    if (this.addressHttp) return this.addressHttp.history(address, lastSeenTxId, signal, /** @asyncUnsafe */ async active => {
-      if (active.aborted) throw new Error('Address HTTP timeout or cancellation');
-      const info = await addressBitcoinClient.rpc.call('validateaddress', [address], { signal: active });
-      if (!info?.isvalid) throw new Error('Invalid Bitcoin address');
-    });
+    if (this.addressHttp) return this.addressHttp.history(address, lastSeenTxId, signal, active => this.$requireAddress(address, active));
     await this.$verifySource(await this.$getIndexedTip());
     const addressInfo = await this.$validateAddress(address);
     if (!addressInfo || !addressInfo.isvalid) {

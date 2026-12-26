@@ -50,6 +50,14 @@ export function integer(v: unknown, max = Number.MAX_SAFE_INTEGER): number {
   return v;
 }
 export class OwnedDataSource implements DataSource {
+  /**
+   * Headers already read from our node and checked against their own hash, so
+   * they can never change. Without them every snapshot asked for 32 headers one
+   * after another, and a busy node let the whole snapshot run out of time.
+   * Which of them belong to the chain is still decided anew from the tip.
+   */
+  private headers = new Map<string, string>();
+
   constructor(
     private client: any = bitcoinClient,
     public network = config.MEMPOOL.NETWORK
@@ -83,7 +91,8 @@ export class OwnedDataSource implements DataSource {
     for (let height = tipHeight; height >= 0 && headers.length < LIMITS.headers; height--) {
       if (Date.now() > deadline)
         throw new DataStudioEvidenceError('data-source-timeout', 'Owned header collection exceeded its deadline.');
-      const raw = await this.client.getBlockHeader(hash, false);
+      const known = this.headers.get(hash);
+      const raw = known ?? (await this.client.getBlockHeader(hash, false));
       if (typeof raw !== 'string' || !/^[0-9a-f]{160}$/i.test(raw))
         throw new DataStudioEvidenceError('invalid-owned-data', 'Owned header serialization is invalid.');
       const block = Block.fromHex(raw);
@@ -92,6 +101,10 @@ export class OwnedDataSource implements DataSource {
           'invalid-owned-data',
           'Owned header hash does not match its requested identity.'
         );
+      if (known === undefined) {
+        this.headers.set(hash, raw);
+        if (this.headers.size > 2 * LIMITS.headers) this.headers.delete(this.headers.keys().next().value!);
+      }
       headers.push({
         height,
         hash,

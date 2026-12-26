@@ -180,8 +180,9 @@ export class PriceService {
 
       return this.singlePriceObservable$.pipe(
         map((conversion) => {
-          if (conversion.prices.length <= 0) {
-            return undefined;
+          // Nothing stored near this block: only a recent one may take the live price.
+          if (!conversion?.prices?.length) {
+            return this.nearestPrice(this.getEmptyPrice(), -Infinity, blockTimestamp);
           }
           const found = {
             price: this.stateService.env.ADDITIONAL_CURRENCIES ? {

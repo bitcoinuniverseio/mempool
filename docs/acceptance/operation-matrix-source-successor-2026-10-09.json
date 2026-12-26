@@ -1922,15 +1922,15 @@
     },
     {
       "path": "backend/src/api/bitcoin/bitcoin.routes.ts",
-      "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+      "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 61422
+      "bytes": 64607
     },
     {
       "path": "backend/src/api/bitcoin/electrum-api.ts",
-      "sha256": "d015f9aa965bd6c6f8f76470c4a713a0ad31b18fb3732f6051faaf700f4f281a",
+      "sha256": "ef21268ff0a7e33a419eb4c75d4f6fcfd697a04ca7f002ebe1d1b9668402806c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 19722
+      "bytes": 20317
     },
     {
       "path": "backend/src/api/capabilities.routes.ts",
@@ -2192,9 +2192,9 @@
     },
     {
       "path": "backend/src/api/intelligence/templates/templates.routes.ts",
-      "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+      "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7886
+      "bytes": 8432
     },
     {
       "path": "backend/src/api/intelligence/time-machine/time-machine.routes.ts",
@@ -2324,9 +2324,9 @@
     },
     {
       "path": "backend/src/index.ts",
-      "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+      "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
       "sha256Encoding": "utf8-lf",
-      "bytes": 45297
+      "bytes": 46578
     },
     {
       "path": "docs/acceptance/2026-09-05-controls.json",
@@ -95949,7 +95949,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96011,7 +96011,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96073,7 +96073,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96135,7 +96135,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96197,7 +96197,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96259,7 +96259,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96321,7 +96321,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96383,7 +96383,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96445,7 +96445,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96507,7 +96507,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96569,7 +96569,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96631,7 +96631,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96693,7 +96693,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96755,7 +96755,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96817,7 +96817,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96879,7 +96879,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -96941,7 +96941,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97003,7 +97003,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97065,7 +97065,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97127,7 +97127,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97189,7 +97189,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97251,7 +97251,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97313,7 +97313,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97375,7 +97375,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97437,7 +97437,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97499,7 +97499,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97561,7 +97561,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97623,7 +97623,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97685,7 +97685,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97747,7 +97747,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97809,7 +97809,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97871,7 +97871,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97933,7 +97933,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -97995,7 +97995,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98027,7 +98027,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/utxo', this.getScriptHashUtxo)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/chain/:lastTxId?', this.getAddressChainTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/utxo', this.getScriptHashUtxo)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98062,7 +98062,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98094,7 +98094,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/chain/:lastTxId?', this.getAddressChainTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98129,7 +98129,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98191,7 +98191,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98223,7 +98223,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/chain/:lastTxId?', this.getAddressChainTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98258,7 +98258,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98290,7 +98290,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/chain/:lastTxId?', this.getAddressChainTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98325,7 +98325,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98357,7 +98357,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs', this.getAddressTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/chain/:lastTxId?', this.getAddressChainTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98392,7 +98392,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98454,7 +98454,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98486,7 +98486,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address', this.getAddress)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98521,7 +98521,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98553,7 +98553,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block-height/:height', this.getBlockHeight)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98588,7 +98588,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98620,7 +98620,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs/:index', this.getBlockTransactions)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98655,7 +98655,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98687,7 +98687,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txs', this.getBlockTransactions)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98722,7 +98722,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98754,7 +98754,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txids', this.getTxIdsForBlock)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/txid/:index', this.getTxIdAtIndex)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/status', this.getBlockStatus)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98789,7 +98789,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98821,7 +98821,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/raw', this.getRawBlock)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98856,7 +98856,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98888,7 +98888,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'blocks/tip/hash', this.getBlockTipHash)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98923,7 +98923,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -98955,7 +98955,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'block/:hash/header', this.getBlockHeader)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -98990,7 +98990,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99022,7 +99022,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'txs/outspends', this.$getBatchedOutspends)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -99057,7 +99057,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99089,7 +99089,7 @@
         "remainingPrerequisite": "Resolve configured registration, method variants, authorization and actual dependency readback"
       },
       "remainingWork": "Execute and reconcile the complete method, query, event, network and role variants. Historical/source assertions are not current acceptance.",
-      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get",
+      "sourceCall": "app\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool', this.getMempool)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/txids', this.getMempoolTxIds)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'mempool/recent', this.getRecentMempoolTransactions)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId', this.getTransaction)\n          .post(config.MEMPOOL.API_URL_PREFIX + 'tx', this.$postTransaction.bind(this))\n          .post(config.MEMPOOL.API_URL_PREFIX + 'txs/test', this.$testTransactions.bind(this))\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/hex', this.getRawTransaction)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/raw', this.getRawTransactionBytes)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/status', this.getTransactionStatus)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspend/:vout', this.getTransactionOutspend)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/outspends', this.getTransactionOutspends)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkle-proof', this.getTransactionMerkleProof)\n          .get(config.MEMPOOL.API_URL_PREFIX + 'tx/:txId/merkleblock-proof', this.getTransactionMerkleBlockProof)\n          .get",
       "candidateClassification": "route-registration-candidate",
       "routeConditions": [
         {
@@ -99124,7 +99124,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99191,7 +99191,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99258,7 +99258,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99325,7 +99325,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99392,7 +99392,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99459,7 +99459,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99535,7 +99535,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         },
         {
@@ -99622,7 +99622,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99689,7 +99689,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -99756,7 +99756,7 @@
         },
         {
           "artifact": "backend/src/api/bitcoin/bitcoin.routes.ts",
-          "sha256": "2a8f87a6538d08fdfadd6629c4b0257b00e956742141f71747477ef86bfc3740",
+          "sha256": "1c7756b0f31ced30f11fa382ed1e119603e109b6e1b92fa38425d436e842f01c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -107715,7 +107715,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -107777,7 +107777,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -107839,7 +107839,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -107901,7 +107901,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -107963,7 +107963,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -108025,7 +108025,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -108087,7 +108087,7 @@
         },
         {
           "artifact": "backend/src/api/intelligence/templates/templates.routes.ts",
-          "sha256": "0ccf469a55df2cc2714b7f7d99d3a987ea7b76e5e333255677a517527dfaee6a",
+          "sha256": "81d14b84b6e32b8886785be8b29cd65edc2f006a3c22671797253933e142e7ee",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -117046,7 +117046,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117145,7 +117145,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117244,7 +117244,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117343,7 +117343,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117442,7 +117442,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117541,7 +117541,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117640,7 +117640,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117739,7 +117739,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -117838,7 +117838,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -118113,7 +118113,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },
@@ -118218,7 +118218,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -118385,7 +118385,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -118552,7 +118552,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -118719,7 +118719,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -118886,7 +118886,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -119053,7 +119053,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -119224,7 +119224,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "multipartyRoutes.initRoutes"
         },
@@ -123311,7 +123311,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123431,7 +123431,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123551,7 +123551,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123671,7 +123671,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123791,7 +123791,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -123911,7 +123911,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124031,7 +124031,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124151,7 +124151,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124271,7 +124271,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124391,7 +124391,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124511,7 +124511,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124631,7 +124631,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "privateSubmissionRoutes.initRoutes"
         },
@@ -124757,7 +124757,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -124924,7 +124924,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125091,7 +125091,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125258,7 +125258,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125425,7 +125425,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125592,7 +125592,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125763,7 +125763,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -125960,7 +125960,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "openTimestampsRoutes.initRoutes"
         },
@@ -127789,7 +127789,7 @@
         },
         {
           "artifact": "backend/src/index.ts",
-          "sha256": "a594d5db29b6fc50ca75d8710e9eed5c91e00c358cc7d7a1e8ef51a730eb0a25",
+          "sha256": "b0177e00d3d1d4ea510646d8512f4f1e2ea117e8deab137aeee525e5b9c3b312",
           "sha256Encoding": "utf8-lf",
           "symbol": "bootstrapRoutes.initRoutes"
         },

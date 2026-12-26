@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import { Block } from 'bitcoinjs-lib';
 import { DataStudioService, exportBytes } from './data-studio.service';
 import { DataSource, DataSnapshot, snapshotDigest, OwnedDataSource } from './data-studio-source';
 const fixture = (network = 'regtest'): DataSnapshot => {
@@ -221,5 +222,96 @@ describe('owned source checkpoint brackets', () => {
     await expect(new OwnedDataSource(client(valid, final), 'regtest').read()).rejects.toMatchObject({
       code: 'data-tip-changed',
     });
+  });
+});
+
+describe('block headers of repeated snapshots', () => {
+  const genesis = fixture().genesis;
+  const genesisHeader =
+    '01000000' +
+    '00'.repeat(32) +
+    '3ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4a' +
+    'dae5494dffff7f2002000000';
+  /** A regtest node whose blocks can be added and replaced. */
+  const node = () => {
+    const chain = [{ hash: genesis, header: genesisHeader }];
+    const known = new Map([[genesis, genesisHeader]]);
+    const add = (nonce: number) => {
+      const block = Block.fromHex(genesisHeader);
+      block.prevHash = Buffer.from(chain[chain.length - 1].hash, 'hex').reverse();
+      block.nonce = nonce;
+      const entry = { hash: block.getId(), header: block.toHex(true) };
+      known.set(entry.hash, entry.header);
+      chain.push(entry);
+    };
+    const client = {
+      getBlockHash: async () => genesis,
+      getBlockchainInfo: async () => ({
+        chain: 'regtest',
+        blocks: chain.length - 1,
+        bestblockhash: chain[chain.length - 1].hash,
+        initialblockdownload: false,
+      }),
+      getBlockHeader: jest.fn(async (hash: string) => known.get(hash)),
+      getRawMemPool: async () => ({ txids: [], mempool_sequence: 0 }),
+    };
+    return { chain, client, add };
+  };
+  const hashes = (snapshot: DataSnapshot) => snapshot.datasets['bitcoin.blocks'].map((row) => row.hash);
+
+  it('reads each header once and then only the new ones', async () => {
+    const { chain, client, add } = node();
+    for (let i = 1; i <= 40; i++) add(i);
+    const source = new OwnedDataSource(client, 'regtest');
+    await source.read();
+    expect(client.getBlockHeader).toHaveBeenCalledTimes(32);
+    add(41);
+    const next = await source.read();
+    expect(client.getBlockHeader).toHaveBeenCalledTimes(33);
+    expect(hashes(next)).toEqual(chain.slice(-32).map((block) => block.hash));
+  });
+
+  it('follows a replaced block and never lists the old one', async () => {
+    const { chain, client, add } = node();
+    for (let i = 1; i <= 5; i++) add(i);
+    const source = new OwnedDataSource(client, 'regtest');
+    const replaced = chain[5].hash;
+    expect(hashes(await source.read())).toContain(replaced);
+    chain.pop();
+    add(100);
+    add(101);
+    const after = hashes(await source.read());
+    expect(after).toEqual(chain.map((block) => block.hash));
+    expect(after).not.toContain(replaced);
+  });
+
+  it('goes on where a snapshot ran out of time', async () => {
+    const { client, add } = node();
+    for (let i = 1; i <= 40; i++) add(i);
+    const source = new OwnedDataSource(client, 'regtest');
+    let now = 1_000_000;
+    const clock = jest.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const read = client.getBlockHeader.getMockImplementation()!;
+      client.getBlockHeader.mockImplementation(async (hash: string) => {
+        now += 1_000;
+        return read(hash);
+      });
+      await expect(source.read()).rejects.toMatchObject({ code: 'data-source-timeout' });
+      expect((await source.read()).datasets['bitcoin.blocks']).toHaveLength(32);
+      expect(client.getBlockHeader).toHaveBeenCalledTimes(32);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('does not keep a header that is not the one asked for', async () => {
+    const { client, add } = node();
+    add(1);
+    const source = new OwnedDataSource(client, 'regtest');
+    client.getBlockHeader.mockResolvedValueOnce(genesisHeader);
+    await expect(source.read()).rejects.toMatchObject({ code: 'invalid-owned-data' });
+    expect((await source.read()).datasets['bitcoin.blocks']).toHaveLength(2);
+    expect(client.getBlockHeader).toHaveBeenCalledTimes(3);
   });
 });

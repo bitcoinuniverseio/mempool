@@ -2,6 +2,11 @@ import type { Config } from '@jest/types';
 
 const config: Config.InitialOptions = {
   preset: 'ts-jest',
+  // Each file is only translated here. `npm run test:types` checks the types of
+  // all files once, and `test` and `test:ci` run it first.
+  transform: {
+    '^.+\\.tsx?$': ['ts-jest', { tsconfig: 'tsconfig.test.json' }],
+  },
   testEnvironment: 'node',
   verbose: true,
   automock: false,

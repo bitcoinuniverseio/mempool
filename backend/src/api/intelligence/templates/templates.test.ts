@@ -61,6 +61,28 @@ describe('template collector: real sources only', () => {
     expect(templateCollectorService.getSources().find(s => s.source_type === 'core_gbt')).toMatchObject({ status: 'offline', last_error: 'Core template observation unavailable' });
   });
 
+  it('a request the connection does not allow is named as such and repeated only every hour', async () => {
+    let calls = 0, status = 403;
+    const refused = async () => { calls++; throw Object.assign(new Error(`RPC response status ${status}`), { code: 'ERPC_HTTP' }); };
+    const core = () => templateCollectorService.getSources().find(s => s.source_type === 'core_gbt');
+    templateCollectorService.fetchCoreTemplate = refused;
+    await templateCollectorService.collectCoreTemplate(1_000_000);
+    expect(core()).toMatchObject({ status: 'not_collected', last_template_at: null, last_error: 'The connection to the node does not allow this request' });
+    await templateCollectorService.collectCoreTemplate(1_000_000 + 59 * 60_000);
+    expect(calls).toBe(1);
+    // Once it is allowed, the next hourly attempt brings the template without a restart.
+    templateCollectorService.fetchCoreTemplate = async () => { calls++; return gbt(100, [{ txid: 'a'.repeat(64), fee: 100, weight: 400 }]); };
+    await templateCollectorService.collectCoreTemplate(1_000_000 + 60 * 60_000);
+    expect(calls).toBe(2);
+    expect(core()).toMatchObject({ status: 'active', last_error: null });
+    // A busy node is asked again at once.
+    status = 503; templateCollectorService.fetchCoreTemplate = refused;
+    await templateCollectorService.collectCoreTemplate(1_000_000 + 61 * 60_000);
+    await templateCollectorService.collectCoreTemplate(1_000_000 + 62 * 60_000);
+    expect(calls).toBe(4);
+    expect(core()).toMatchObject({ status: 'offline', last_error: 'Core template observation unavailable' });
+  });
+
   it('the projection is a template for the height Core reported and diffs against Core are real set differences', async () => {
     templateCollectorService.fetchCoreTemplate = async () => gbt(100, [{ txid: 'a'.repeat(64), fee: 100, weight: 400 }, { txid: 'b'.repeat(64), fee: 300, weight: 800 }, { txid: 'c'.repeat(64), fee: 50, weight: 400 }]);
     const core = (await templateCollectorService.collectCoreTemplate())!;
