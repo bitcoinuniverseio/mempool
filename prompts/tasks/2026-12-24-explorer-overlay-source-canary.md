@@ -1618,3 +1618,12 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **State:** open, owner Explorer feature.
 - **Coordinator, about 17:14 UTC:** Core and heavy jobs stay held until the index read has ended, pressure is below 10 % and public response times have recovered. No further large address questions against the live index, no index restart. The Payjoin block stays.
 - **Cause found and fixed in code (17:18 UTC, not live):** the drain was complete after 51 s. The process then waited for open handles until its 120 s limit. On exit, removing the lock file failed (EACCES, the folder belongs to root), and an error in the exit handler cancels the exit in Node (shown: exit after 268 ms without the error, still alive after 2 s with it). Only the safeguard at 150 s ended it. Now: exit 5 s after everything is saved, the open handles are named in the log, and a lock file that cannot be removed is only a warning. Commit `707ce1207`, in `integrate/server-1226`. Expected stop with the same drain: about 56 s, stop plus start about 83 s. Still to prove with real connections before the next release.
+
+### 26 December, 17:32 UTC: `fe93af4c3` finished and verified
+
+- Index reads ended by 17:22 UTC without a restart (about 71 and 412 MB). Host 2 below 10 % since 17:27:13, 6.96 % at 17:30. Index 31 kB/s over 60 s, so the new version asks for nothing large on its own in this sample.
+- 20 of 20 public checks passed (`verify-clear.txt`). Public medians, before to now: tip 1.071 to 0.677 s, recent 1.468 to 0.885, transaction status 2.178 to 1.691, block list 1.399 to 0.790, fees 1.082 to 0.688, mining 1.383 to 0.684. 240 of 240 answers 200.
+- On host 2 the medians are about equal, except transaction status (0.487 before, 0.622 now). Slowest tenth for tip, block list and fees 0.85 to 0.93 s (0.55 to 0.62 before). Open, with the 2 s stalls.
+- Memory of the new process: 2.65 GB at 16:53, 2.85 at 17:04, 3.37 at 17:30 UTC. Too early for a trend. To watch.
+- Way back: possible, old release and unit file kept, checksums right. It would pause all reads, because the second backend is stopped.
+- Still open: Payjoin block (evidence handed to the coordinator), pause file for old blocks (until Indexers reports host 1 calm), stop below 60 s, stalls.
