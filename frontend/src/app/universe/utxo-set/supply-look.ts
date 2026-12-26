@@ -22,14 +22,14 @@ export const SUPPLY_STYLES = `
     dd { margin: 0 0 12px; overflow-wrap: anywhere; }
 `;
 
-const KINDS = new Map([['p2tr', 'Taproot, bc1p…'], ['p2wpkh', 'SegWit, bc1q…'], ['p2wsh', 'SegWit script, bc1q…'], ['p2sh', 'Script, 3…'], ['p2pkh', 'Oldest, 1…'], ['p2pk', 'Bare key, no address'], ['other', 'Other']]);
+const KINDS = new Map([['p2tr', 'Taproot, bc1p…'], ['p2wpkh', 'SegWit, bc1q…'], ['p2wsh', $localize`:@@mempool.supply.k-script:SegWit script, bc1q…`], ['p2sh', $localize`:@@mempool.supply.k-sh:Script, 3…`], ['p2pkh', $localize`:@@mempool.supply.k-old:Oldest, 1…`], ['p2pk', $localize`:@@mempool.supply.k-bare:Bare key, no address`], ['other', $localize`:@@mempool.supply.k-other:Other`]]);
 /** The kind of address, by how it starts. */
 export const kind = (type: unknown): string => KINDS.get(String(type).toLowerCase()) ?? String(type);
 
 /** Youngest first, as the server names them. */
-const AGES = new Map([['<1 day', 'Under a day'], ['1-7 days', '1 to 7 days'], ['7-30 days', '1 to 4 weeks'], ['30-90 days', '1 to 3 months'], ['90-180 days', '3 to 6 months'], ['180-365 days', '6 to 12 months'], ['1-2 years', '1 to 2 years'], ['2-5 years', '2 to 5 years'], ['5-10 years', '5 to 10 years'], ['>=10 years', 'Over 10 years']]);
+const AGES = new Map([['<1 day', $localize`:@@mempool.supply.a1:Under a day`], ['1-7 days', $localize`:@@mempool.supply.a2:1 to 7 days`], ['7-30 days', $localize`:@@mempool.supply.a3:1 to 4 weeks`], ['30-90 days', $localize`:@@mempool.supply.a4:1 to 3 months`], ['90-180 days', $localize`:@@mempool.supply.a5:3 to 6 months`], ['180-365 days', $localize`:@@mempool.supply.a6:6 to 12 months`], ['1-2 years', $localize`:@@mempool.supply.a7:1 to 2 years`], ['2-5 years', $localize`:@@mempool.supply.a8:2 to 5 years`], ['5-10 years', $localize`:@@mempool.supply.a9:5 to 10 years`], ['>=10 years', $localize`:@@mempool.supply.a10:Over 10 years`]]);
 /** Smallest first, as the server names them. */
-const SIZES = new Map([['<10k sats', 'Under 0.0001 BTC'], ['10k-100k sats', '0.0001 to 0.001 BTC'], ['100k-1M sats', '0.001 to 0.01 BTC'], ['1M-10M sats', '0.01 to 0.1 BTC'], ['10M-100M sats', '0.1 to 1 BTC'], ['100M-1B sats', '1 to 10 BTC'], ['>=1B sats', '10 BTC and more']]);
+const SIZES = new Map([['<10k sats', $localize`:@@mempool.supply.s1:Under 0.0001 BTC`], ['10k-100k sats', $localize`:@@mempool.supply.s2:0.0001 to 0.001 BTC`], ['100k-1M sats', $localize`:@@mempool.supply.s3:0.001 to 0.01 BTC`], ['1M-10M sats', $localize`:@@mempool.supply.s4:0.01 to 0.1 BTC`], ['10M-100M sats', $localize`:@@mempool.supply.s5:0.1 to 1 BTC`], ['100M-1B sats', $localize`:@@mempool.supply.s6:1 to 10 BTC`], ['>=1B sats', $localize`:@@mempool.supply.s7:10 BTC and more`]]);
 
 /** A count more than a day of blocks behind says nothing about now. */
 export function tooOld(value: any, tip: number): boolean {
@@ -49,6 +49,6 @@ export const kindsOf = (cohorts: any): Bar[] => bars(cohorts?.script_types, 'scr
 
 export function share(value: unknown): string {
   const n = Number(value);
-  return value !== null && value !== undefined && Number.isFinite(n) && n >= 0 && n <= 100 ? (n > 0 && n < 0.1 ? 'under 0.1%' : Math.round(n * 10) / 10 + '%') : 'Not known';
+  return value !== null && value !== undefined && Number.isFinite(n) && n >= 0 && n <= 100 ? (n > 0 && n < 0.1 ? '< 0.1%' : Math.round(n * 10) / 10 + '%') : $localize`:@@mempool.nodes.unknown:Not known`;
 }
 export function wide(value: unknown): string { const n = Number(value); return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) + '%' : '0%'; }

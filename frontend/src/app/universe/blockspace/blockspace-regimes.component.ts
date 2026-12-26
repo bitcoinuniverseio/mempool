@@ -18,18 +18,18 @@ const MOST = 12;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl fees">
-      <app-blockspace-nav heading="Fee trends" lede="When it was cheap, and when it was busy" active="fees"></app-blockspace-nav>
+      <app-blockspace-nav heading="Fee trends" i18n-heading="@@mempool.room.trends" lede="When it was cheap, and when it was busy" i18n-lede="@@mempool.room.trends-lede" active="fees"></app-blockspace-nav>
 
-      <div *ngIf="loading" class="panel waiting" role="status"><span class="visually-hidden">Loading</span></div>
+      <div *ngIf="loading" class="panel waiting" role="status"><span class="visually-hidden" i18n="@@mempool.common.loading-s">Loading</span></div>
       <app-page-state [error]="error" (retry)="ngOnInit()"></app-page-state>
-      <p *ngIf="!loading && !error && !periods.length" class="quiet" role="status">No fee periods yet.</p>
+      <p *ngIf="!loading && !error && !periods.length" class="quiet" role="status" i18n="@@mempool.room.no-periods">No fee periods yet.</p>
 
       <section *ngIf="periods.length" class="panel" aria-labelledby="fees-now">
         <p id="fees-now" class="now">
           <strong>{{ last.median_feerate | number:'1.0-1' }}</strong> sat/vB
           <span class="level" [ngClass]="level(last.regime_type).tone">{{ level(last.regime_type).name }}</span>
         </p>
-        <div class="scroll" tabindex="0" role="region" aria-label="Fee periods">
+        <div class="scroll" tabindex="0" role="region" aria-label="Fee periods" i18n-aria-label="@@mempool.room.periods">
           <ol>
             <li *ngFor="let r of periods; trackBy: trackPeriod" [ngClass]="level(r.regime_type).tone">
               <a [routerLink]="('/block/' + r.start_height) | relativeUrl" [attr.aria-label]="label(r)" [title]="label(r)">
@@ -40,7 +40,7 @@ const MOST = 12;
             </li>
           </ol>
         </div>
-        <p class="quiet">Middle fee of each period, in sat/vB</p>
+        <p class="quiet" i18n="@@mempool.room.middle">Middle fee of each period, in sat/vB</p>
       </section>
     </div>
   `,
@@ -92,7 +92,7 @@ export class BlockspaceRegimesComponent implements OnInit, OnDestroy {
   lasted(r: BlockspaceRegimeEvent): string {
     if (r.end_height === undefined) { return 'Now'; }
     const blocks = r.end_height - r.start_height + 1;
-    return blocks === 1 ? '1 block' : `${blocks} blocks`;
+    return blocks === 1 ? $localize`:@@mempool.room.one-block:1 block` : $localize`:@@mempool.silent.blocks:${blocks}:INTERPOLATION: blocks`;
   }
 
   height(r: BlockspaceRegimeEvent): string {
@@ -102,7 +102,7 @@ export class BlockspaceRegimesComponent implements OnInit, OnDestroy {
 
   label(r: BlockspaceRegimeEvent): string {
     const fee = Math.round(r.median_feerate * 10) / 10;
-    return `${feeLevel(r.regime_type).name}, ${fee} sat/vB, blocks ${r.start_height} to ${r.end_height ?? 'now'}`;
+    return `${feeLevel(r.regime_type).name}, ${fee} sat/vB, ${r.start_height} → ${r.end_height ?? $localize`:@@mempool.room.now:now`}`;
   }
 
   trackPeriod = (_: number, r: BlockspaceRegimeEvent): string => r.regime_id;

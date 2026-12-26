@@ -8,7 +8,7 @@ import { globalRead$, selectedGlobalNetwork } from './global-network-observation
 import { GlobalNetworkApiService, GlobalNetworkObservation, GlobalNetworkNodesReport } from './global-network.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
-import { GLOBAL_STYLES, GlobalHeadComponent, PeerRingComponent, lockSays, plural, softwareOf } from './global-look';
+import { GLOBAL_STYLES, GlobalHeadComponent, PeerRingComponent, lockSays, softwareOf } from './global-look';
 
 @Component({
   selector: 'app-global-network-nodes',
@@ -17,28 +17,28 @@ import { GLOBAL_STYLES, GlobalHeadComponent, PeerRingComponent, lockSays, plural
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-global-head heading="Who our node talks to"></app-global-head>
+      <app-global-head heading="Who our node talks to" i18n-heading="@@mempool.nodes.n-title"></app-global-head>
       <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
       <ng-container *ngIf="!loading && !error && report">
         <app-peer-ring *ngIf="!totalCount" [total]="0"></app-peer-ring>
         <div *ngIf="totalCount" class="tools">
-          <div class="pills" role="group" aria-label="Show"><button *ngFor="let f of filters" type="button" class="btn" [class.btn-primary]="transportFilter === f.id" [class.btn-outline-primary]="transportFilter !== f.id" [attr.aria-pressed]="transportFilter === f.id" (click)="transportFilter = f.id; applyFilter()">{{ f.name }}</button></div>
-          <input *ngIf="totalCount > 8 || searchQuery" type="search" class="form-control" placeholder="Program or address" aria-label="Find a node" [(ngModel)]="searchQuery" (ngModelChange)="applyFilter()">
+          <div class="pills" role="group" aria-label="Show" i18n-aria-label="@@mempool.follow.show"><button *ngFor="let f of filters" type="button" class="btn" [class.btn-primary]="transportFilter === f.id" [class.btn-outline-primary]="transportFilter !== f.id" [attr.aria-pressed]="transportFilter === f.id" (click)="transportFilter = f.id; applyFilter()">{{ f.name }}</button></div>
+          <input *ngIf="totalCount > 8 || searchQuery" type="search" class="form-control" placeholder="Program or address" i18n-placeholder="@@mempool.nodes.program" aria-label="Find a node" i18n-aria-label="@@mempool.nodes.find" [(ngModel)]="searchQuery" (ngModelChange)="applyFilter()">
         </div>
-        <p role="status" class="quiet count" *ngIf="totalCount">{{ filteredNodes.length ? plural(filteredNodes.length, 'node', 'nodes') + (totalCount > nodes.length ? ' on this page, ' + (totalCount | number) + ' in all' : '') : 'Nothing matches.' }}</p>
+        <p role="status" class="quiet count" *ngIf="totalCount">{{ filteredNodes.length ? filteredNodes.length + (totalCount > nodes.length ? ' / ' + (totalCount | number) : '') + ' ' + (filteredNodes.length === 1 && totalCount === 1 ? words.node : words.nodes) : words.none }}</p>
         <ul class="cards">
           <li *ngFor="let node of filteredNodes">
             <a [routerLink]="['/network/global/node' | relativeUrl, node.endpoint_id]"><b>{{ software(node.user_agent).name }}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
             <span class="quiet">{{ node.endpoint_id }}</span>
             <span [class.good]="node.transport_v2 === true">{{ lockSays(node.transport_v2) }}</span>
-            <span *ngIf="node.latency_ms !== null && node.latency_ms >= 0">Answers in {{ node.latency_ms | number:'1.0-0' }} ms</span>
+            <span *ngIf="node.latency_ms !== null && node.latency_ms >= 0" i18n="@@mempool.nodes.answers-ms">Answers in {{ node.latency_ms | number:'1.0-0' }} ms</span>
           </li>
         </ul>
         <div class="turn" *ngIf="totalCount > nodes.length || offset">
-          <button type="button" class="btn btn-outline-primary" (click)="previousPage()" [disabled]="offset === 0">Previous</button>
-          <button type="button" class="btn btn-outline-primary" (click)="nextPage()" [disabled]="offset + nodes.length >= totalCount">Next</button>
+          <button type="button" class="btn btn-outline-primary" (click)="previousPage()" [disabled]="offset === 0" i18n="@@mempool.nodes.previous">Previous</button>
+          <button type="button" class="btn btn-outline-primary" (click)="nextPage()" [disabled]="offset + nodes.length >= totalCount" i18n="@@mempool.nodes.next">Next</button>
         </div>
-        <details><summary>Details</summary><dl class="more"><dt>Network</dt><dd>{{ report.chain_network }}</dd><dt>First block</dt><dd>{{ report.genesis_hash }}</dd><dt>Seen at</dt><dd>{{ report.observed_at_utc | date:'medium' }}</dd><dt>Seen by</dt><dd>{{ report.scope }}</dd></dl></details>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.nodes.network">Network</dt><dd>{{ report.chain_network }}</dd><dt i18n="@@mempool.nodes.first-block">First block</dt><dd>{{ report.genesis_hash }}</dd><dt i18n="@@mempool.nodes.seen-at">Seen at</dt><dd>{{ report.observed_at_utc | date:'medium' }}</dd><dt i18n="@@mempool.nodes.seen-by">Seen by</dt><dd>{{ report.scope }}</dd></dl></details>
       </ng-container>
     </div>
   `,
@@ -57,10 +57,15 @@ import { GLOBAL_STYLES, GlobalHeadComponent, PeerRingComponent, lockSays, plural
   `],
 })
 export class GlobalNetworkNodesComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    node: $localize`:@@mempool.nodes.w-node:node`,
+    nodes: $localize`:@@mempool.nodes.w-nodes:nodes`,
+    none: $localize`:@@mempool.nodes.no-match:Nothing matches.`,
+  };
   readonly software = softwareOf;
   readonly lockSays = lockSays;
-  readonly plural = plural;
-  readonly filters = [{ id: 'all', name: 'All' }, { id: 'v2', name: 'Encrypted' }, { id: 'v1', name: 'Not encrypted' }];
+  readonly filters = [{ id: 'all', name: $localize`:@@mempool.connect.t-all:All` }, { id: 'v2', name: $localize`:@@mempool.nodes.encrypted:Encrypted` }, { id: 'v1', name: $localize`:@@mempool.nodes.not-encrypted:Not encrypted` }];
   nodes: GlobalNetworkObservation[] = [];
   filteredNodes: GlobalNetworkObservation[] = [];
   report: GlobalNetworkNodesReport | null = null;

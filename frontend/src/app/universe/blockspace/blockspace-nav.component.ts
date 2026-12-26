@@ -12,7 +12,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <header>
       <div><h1>{{ heading }}</h1><p>{{ lede }}</p></div>
-      <nav aria-label="Block space">
+      <nav aria-label="Block space" i18n-aria-label="@@mempool.room.title">
         <a *ngFor="let tab of tabs" [routerLink]="tab.path | relativeUrl" [class.here]="tab.id === active" [attr.aria-current]="tab.id === active ? 'page' : null">{{ tab.name }}</a>
       </nav>
     </header>
@@ -33,8 +33,8 @@ export class BlockspaceNavComponent {
   @Input() lede = '';
   @Input() active: 'now' | 'blocks' | 'fees' = 'now';
   readonly tabs = [
-    { id: 'now', name: 'Now', path: '/intelligence/blockspace' },
-    { id: 'blocks', name: 'Blocks', path: '/intelligence/blockspace/composition' },
-    { id: 'fees', name: 'Fees', path: '/intelligence/blockspace/regimes' },
+    { id: 'now', name: $localize`:@@mempool.room.t-now:Now`, path: '/intelligence/blockspace' },
+    { id: 'blocks', name: $localize`:@@mempool.room.t-blocks:Blocks`, path: '/intelligence/blockspace/composition' },
+    { id: 'fees', name: $localize`:@@mempool.room.fees:Fees`, path: '/intelligence/blockspace/regimes' },
   ];
 }

@@ -25,7 +25,7 @@ export class UtxoSetComponent implements OnInit,OnDestroy {
  readonly sizes=sizesOf;
  readonly share=share;
  readonly wide=wide;
- checkpointBtc(value:unknown):string{return typeof value==='string'&&/^(0|[1-9][0-9]{0,15})$/.test(value)&&BigInt(value)<=2100000000000000n?atomicToDisplay(value,8):'Not reported';}
+ checkpointBtc(value:unknown):string{return typeof value==='string'&&/^(0|[1-9][0-9]{0,15})$/.test(value)&&BigInt(value)<=2100000000000000n?atomicToDisplay(value,8):$localize`:@@mempool.time.not-reported:Not reported`;}
  ngOnInit(){this.subscription=combineLatest([this.api.watch$('/api/v1/utxo-set/checkpoints'),this.api.watch$('/api/v1/utxo-set/distribution'),this.api.watch$('/api/v1/utxo-set/protocols'),this.api.watch$('/api/v1/utreexo/roots'),(this.network?.chainTip$??of(0)).pipe(startWith(0),distinctUntilChanged())]).subscribe(([...answers])=>{
   const tip=answers.pop() as number;
   const parts=(answers as UtxoEvidence[]).map(p=>p.kind==='available'&&tooOld(p.value,tip)?{kind:'unavailable' as const,value:null,message:$localize`:@@mempool.common.off:Not available right now.`}:p),[checkpoints,distribution,protocol,utreexo]=parts,labels=['Checkpoints','Groups','Protocols','Utreexo'];const unavailable=parts.flatMap((p,i)=>p.kind==='unavailable'?[labels[i]+': '+p.message]:[]);

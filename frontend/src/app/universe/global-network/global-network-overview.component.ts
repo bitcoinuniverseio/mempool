@@ -16,23 +16,23 @@ import { GLOBAL_STYLES, GlobalHeadComponent, PeerRingComponent, ReachPictureComp
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-global-head heading="Bitcoin runs on computers like yours"></app-global-head>
+      <app-global-head heading="Bitcoin runs on computers like yours" i18n-heading="@@mempool.nodes.o-title"></app-global-head>
       <section class="panel">
         <app-reach-picture></app-reach-picture>
-        <h2>Can others reach my node?</h2>
-        <a class="btn btn-primary" [routerLink]="'/network/global/self-check' | relativeUrl">Check my node</a>
+        <h2 i18n="@@mempool.nodes.reach">Can others reach my node?</h2>
+        <a class="btn btn-primary" [routerLink]="'/network/global/self-check' | relativeUrl" i18n="@@mempool.nodes.check-mine">Check my node</a>
       </section>
       <section class="panel">
-        <h2>Our node right now</h2>
+        <h2 i18n="@@mempool.nodes.ours">Our node right now</h2>
       <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
         <ng-container *ngIf="!loading && overview as o">
           <app-peer-ring [total]="o.total_reachable_nodes" [locked]="o.bip324_v2_adoption_percentage === null ? null : o.active_epoch.v2_nodes"></app-peer-ring>
-          <ul class="bars" *ngIf="programs(o.top_user_agents) as list" aria-label="Programs they run">
+          <ul class="bars" *ngIf="programs(o.top_user_agents) as list" aria-label="Programs they run" i18n-aria-label="@@mempool.nodes.programs-run">
             <li *ngFor="let p of list"><img *ngIf="p.core" class="core" src="/resources/universe/brands/bitcoin-core.png" width="36" height="36" alt=""><svg *ngIf="!p.core" viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="6" width="28" height="19" rx="3" /><path d="M12 31h12M18 25v6" /></svg><span class="name">{{ p.name }}</span><b>{{ p.count | number }}</b><span class="bar" aria-hidden="true"><i [style.width.%]="p.count / o.total_reachable_nodes * 100"></i></span></li>
           </ul>
-          <p *ngIf="o.geographic_distribution.length">More in {{ country(o.geographic_distribution[0].country) }} than anywhere else.</p>
-          <a class="btn btn-outline-primary" [routerLink]="'/network/global/nodes' | relativeUrl">See them all</a>
-          <details><summary>Details</summary><dl class="more"><dt>Network</dt><dd>{{ o.active_epoch.network }}</dd><dt>Seen at</dt><dd>{{ o.last_updated | date:'medium' }}</dd><dt>Seen by</dt><dd>{{ o.active_epoch.scope }}</dd></dl></details>
+          <p *ngIf="o.geographic_distribution.length" i18n="@@mempool.nodes.more-in">More in {{ country(o.geographic_distribution[0].country) }} than anywhere else.</p>
+          <a class="btn btn-outline-primary" [routerLink]="'/network/global/nodes' | relativeUrl" i18n="@@mempool.nodes.see-them">See them all</a>
+          <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.nodes.network">Network</dt><dd>{{ o.active_epoch.network }}</dd><dt i18n="@@mempool.nodes.seen-at">Seen at</dt><dd>{{ o.last_updated | date:'medium' }}</dd><dt i18n="@@mempool.nodes.seen-by">Seen by</dt><dd>{{ o.active_epoch.scope }}</dd></dl></details>
         </ng-container>
       </section>
     </div>

@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-import { blockspaceValue, blockspaceShare } from './blockspace-format';
+import { UNKNOWN, blockspaceValue, blockspaceShare } from './blockspace-format';
 import { BlockspaceKind, MapTile, blockspaceKind, feeLevel, mapTiles } from './blockspace-kinds';
 import { BlockspaceNavComponent } from './blockspace-nav.component';
 import { BlockspaceApiService, BlockspaceCompositionPoint, BlockspaceOverview, BlockspaceSemanticClass } from './blockspace.service';
@@ -75,11 +75,11 @@ export class BlockspaceOverviewComponent implements OnInit, OnDestroy {
 
   percent(share: number | null): string {
     const text = blockspaceValue(share);
-    return text === 'Unknown' ? text : text + '%';
+    return text === UNKNOWN ? text : text + '%';
   }
 
   blockLabel(b: BlockspaceCompositionPoint): string {
-    return `Block ${b.block_height}: payments ${this.share(b.monetary_weight, b.total_weight)}, data ${this.share(b.arbitrary_data_weight, b.total_weight)}, merged coins ${this.share(b.consolidation_weight, b.total_weight)}`;
+    return $localize`:@@mempool.room.block:Block` + ` ${b.block_height}: ` + [$localize`:@@mempool.room.pay:Payments` + ' ' + this.share(b.monetary_weight, b.total_weight), $localize`:@@mempool.room.data:Data` + ' ' + this.share(b.arbitrary_data_weight, b.total_weight), $localize`:@@mempool.room.merged:Merged coins` + ' ' + this.share(b.consolidation_weight, b.total_weight)].join(', ');
   }
 
   fullness(b: BlockspaceCompositionPoint): string {

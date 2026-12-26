@@ -151,7 +151,7 @@ export function buildProvenanceGraph(
   let drawnInputs = 0;
   for (const input of tx.inputs) {
     if (!add(inputNode(input))) {
-      notes.push(`${tx.inputs.length - drawnInputs} more ${tx.inputs.length - drawnInputs === 1 ? 'source is' : 'sources are'} not drawn. The payment page lists them all.`);
+      notes.push($localize`:@@mempool.came.more-from:Sources not drawn: ${tx.inputs.length - drawnInputs}:INTERPOLATION:. The payment page lists them all.`);
       break;
     }
     drawnInputs++;
@@ -166,10 +166,10 @@ export function buildProvenanceGraph(
   let truncatedOutputs = false;
   let truncatedSpenders = 0;
   if (tx.outputs.some((_, index) => outspends[index]?.spent == null)) {
-    notes.push('We could not check where some of the coins went.');
+    notes.push($localize`:@@mempool.came.n-where:We could not check where some of the coins went.`);
   }
   if (tx.inputs.some(input => input.valueSat === null)) {
-    notes.push('Some amounts are not known.');
+    notes.push($localize`:@@mempool.came.n-amounts:Some amounts are not known.`);
   }
   tx.outputs.forEach((output, index) => {
     const outspend = outspends[index] ?? { spent: null, txid: null };
@@ -194,9 +194,9 @@ export function buildProvenanceGraph(
       });
     }
   });
-  if (truncatedSpenders) { notes.push(`${truncatedSpenders} later ${truncatedSpenders === 1 ? 'payment is' : 'payments are'} not drawn.`); }
+  if (truncatedSpenders) { notes.push($localize`:@@mempool.came.more-later:Later payments not drawn: ${truncatedSpenders}:INTERPOLATION:.`); }
   if (truncatedOutputs) {
-    notes.push('More coins are not drawn. The payment page lists them all.');
+    notes.push($localize`:@@mempool.came.n-more:More coins are not drawn. The payment page lists them all.`);
   }
 
   // Replacement history: this transaction and the versions it superseded,
@@ -237,10 +237,10 @@ export function buildProvenanceGraph(
   }
 
   if (extras.rbfAvailable !== true && extras.rbfHistory === null && extras.replaces.length === 0) {
-    notes.push('We could not check for a replacement of this payment.');
+    notes.push($localize`:@@mempool.came.n-replaced:We could not check for a replacement of this payment.`);
   }
   if (notes.length === 0 && nodes.length >= MAX_NODES) {
-    notes.push(`Only the first ${MAX_NODES} are drawn.`);
+    notes.push($localize`:@@mempool.came.only-first:Only the first ${MAX_NODES}:INTERPOLATION: are drawn.`);
   }
 
   return { nodes, edges, notes };
@@ -296,9 +296,9 @@ export function graphFlow(graph: ProvenanceGraph, txid: string): GraphFlow {
     from, replacedBy: newer, older: unique(linked('replacement', 'to', 'from')), together: unique(linked('package', 'from', 'to')),
     to: outputs.map(node => {
       const spend = graph.edges.find(edge => edge.kind === 'spend' && edge.from === node.id);
-      return { node, says: node.state === 'spent' ? 'Spent' : node.state === 'unspent' ? 'Still there' : 'Not known', next: spend ? byId.get(spend.to) ?? null : null };
+      return { node, says: node.state === 'spent' ? $localize`:@@mempool.came.spent:Spent` : node.state === 'unspent' ? $localize`:@@mempool.came.there:Still there` : $localize`:@@mempool.nodes.unknown:Not known`, next: spend ? byId.get(spend.to) ?? null : null };
     }),
-    state: newer ? 'Replaced' : { confirmed: 'Done', pending: 'Waiting' }[byId.get(center)?.state ?? ''] ?? 'Not known',
+    state: newer ? $localize`:@@mempool.came.s-replaced:Replaced` : { confirmed: $localize`:@@mempool.came.s-done:Done`, pending: $localize`:@@mempool.came.s-waiting:Waiting` }[byId.get(center)?.state ?? ''] ?? $localize`:@@mempool.nodes.unknown:Not known`,
     most: Math.max(0, ...[...from, ...outputs].map(node => node.valueSat ?? 0)),
   };
 }

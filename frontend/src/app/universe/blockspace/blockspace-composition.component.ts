@@ -1,4 +1,4 @@
-import { blockspaceShare } from './blockspace-format';
+import { UNKNOWN, blockspaceShare } from './blockspace-format';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -15,18 +15,18 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl past">
-      <app-blockspace-nav heading="Blocks" lede="What filled each block" active="blocks"></app-blockspace-nav>
+      <app-blockspace-nav heading="Blocks" i18n-heading="@@mempool.room.t-blocks" lede="What filled each block" i18n-lede="@@mempool.room.blocks-lede" active="blocks"></app-blockspace-nav>
       <app-page-state [loading]="loading" [error]="error" (retry)="ngOnInit()"></app-page-state>
-      <p *ngIf="!loading && !error && !composition.length" class="none" role="status">No blocks yet.</p>
+      <p *ngIf="!loading && !error && !composition.length" class="none" role="status" i18n="@@mempool.room.no-blocks">No blocks yet.</p>
       <ng-container *ngIf="!loading && composition.length">
-        <ul class="key" aria-label="Colours">
-          <li class="pay">Payments</li><li class="data">Data</li><li class="cons">Merged coins</li><li *ngIf="hasLayer2" class="l2">Layer 2</li>
+        <ul class="key" aria-label="Colours" i18n-aria-label="@@mempool.room.colours">
+          <li class="pay" i18n="@@mempool.room.pay">Payments</li><li class="data" i18n="@@mempool.room.data">Data</li><li class="cons" i18n="@@mempool.room.merged">Merged coins</li><li *ngIf="hasLayer2" class="l2">Layer 2</li>
         </ul>
         <ol>
           <li *ngFor="let point of composition; trackBy: trackHeight">
             <a [routerLink]="('/block/' + point.block_height) | relativeUrl">
               <strong>{{ point.block_height | number }}</strong><span class="time">{{ point.timestamp_utc | date:'HH:mm' }}</span>
-              <span class="fee"><small>Fees</small> {{ shortBtc(point.total_fee_sats) }}</span>
+              <span class="fee"><small i18n="@@mempool.room.fees">Fees</small> {{ shortBtc(point.total_fee_sats) }}</span>
               <span class="mix" role="img" [attr.aria-label]="mixLabel(point)" [title]="mixLabel(point)">
                 <i class="pay" [style.width]="pct(point.monetary_weight, point.total_weight)"></i>
                 <i class="data" [style.width]="pct(point.arbitrary_data_weight, point.total_weight)"></i>
@@ -98,21 +98,21 @@ export class BlockspaceCompositionComponent implements OnInit, OnDestroy {
 
   /** The kind that took the most room, with its share. */
   public mostly(p: BlockspaceCompositionPoint): string {
-    const parts: [string, number | null][] = [['payments', p.monetary_weight], ['data', p.arbitrary_data_weight], ['merged coins', p.consolidation_weight], ['Layer 2', p.layer2_weight]];
+    const parts: [string, number | null][] = [[$localize`:@@mempool.room.pay:Payments`, p.monetary_weight], [$localize`:@@mempool.room.data:Data`, p.arbitrary_data_weight], [$localize`:@@mempool.room.merged:Merged coins`, p.consolidation_weight], ['Layer 2', p.layer2_weight]];
     const known = parts.filter(([, weight]) => typeof weight === 'number' && weight > 0).sort((a, b) => b[1] - a[1])[0];
-    const share = known ? this.share(known[1], p.total_weight) : 'Unknown';
-    return share === 'Unknown' ? 'Unknown' : share.replace(/\.\d%$/, '%') + ' ' + known[0];
+    const share = known ? this.share(known[1], p.total_weight) : UNKNOWN;
+    return share === UNKNOWN ? UNKNOWN : share.replace(/\.\d%$/, '%') + ' ' + known[0];
   }
 
   public shortBtc(value: unknown): string {
-    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? (value / 1e8).toFixed(4) + ' BTC' : 'Unknown';
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? (value / 1e8).toFixed(4) + ' BTC' : UNKNOWN;
   }
 
   public mixLabel(p: BlockspaceCompositionPoint): string {
     const parts = [
-      'Payments ' + this.share(p.monetary_weight, p.total_weight),
-      'Data ' + this.share(p.arbitrary_data_weight, p.total_weight),
-      'Merged coins ' + this.share(p.consolidation_weight, p.total_weight),
+      $localize`:@@mempool.room.pay:Payments` + ' ' + this.share(p.monetary_weight, p.total_weight),
+      $localize`:@@mempool.room.data:Data` + ' ' + this.share(p.arbitrary_data_weight, p.total_weight),
+      $localize`:@@mempool.room.merged:Merged coins` + ' ' + this.share(p.consolidation_weight, p.total_weight),
     ];
     if (typeof p.layer2_weight === 'number') {
       parts.push('Layer 2 ' + this.share(p.layer2_weight, p.total_weight));

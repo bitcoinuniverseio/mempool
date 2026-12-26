@@ -52,7 +52,7 @@ describe('actual Esplora provenance decoding', () => {
     const graph = buildProvenanceGraph({ ...tx, inputs: Array.from({ length: MAX_NODES - 2 }, (_, vout) => ({ txid: parent, vout, valueSat: null })) }, [{ spent: true, txid: spender }, { spent: false, txid: null }]);
     const ids = new Set(graph.nodes.map(node => node.id));
     expect(graph.edges.every(edge => ids.has(edge.from) && ids.has(edge.to))).toBe(true);
-    expect(graph.notes.join(' ')).toContain('1 later payment is not drawn');
+    expect(graph.notes.join(' ')).toContain('Later payments not drawn: 1.');
     const cut = graphFlow(graph, id);
     expect([cut.from.length, cut.to.length, cut.to[0].says, cut.to[0].next]).toEqual([MAX_NODES - 2, 1, 'Spent', null]);
     const full = graphFlow(buildProvenanceGraph(tx, [{ spent: true, txid: spender }, { spent: false, txid: null }]), id);

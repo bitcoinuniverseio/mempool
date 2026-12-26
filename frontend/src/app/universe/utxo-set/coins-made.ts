@@ -36,15 +36,15 @@ const btc = (sats: bigint): number => Number(sats) / 1e8;
         <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" /><circle class="part" cx="100" cy="100" r="86" pathLength="100" [attr.stroke-dasharray]="percent + ' 100'" transform="rotate(-90 100 100)" /><image href="/resources/universe/chains/bitcoin.svg" x="52" y="52" width="96" height="96" /></svg>
       </div>
       <div class="says">
-        <p class="big">{{ made / 1000000 | number:'1.2-2' }} million</p>
-        <p>of 21 million bitcoins are made. That is {{ percent | number:'1.0-1' }}%.</p>
-        <p class="quiet">Lost coins still count.</p>
+        <p class="big" i18n="@@mempool.supply.million">{{ made / 1000000 | number:'1.2-2' }} million</p>
+        <p i18n="@@mempool.supply.of21">of 21 million bitcoins are made. That is {{ percent | number:'1.0-1' }}%.</p>
+        <p class="quiet" i18n="@@mempool.supply.lost">Lost coins still count.</p>
       </div>
     </section>
     <section *ngIf="height !== null" class="eras" aria-labelledby="eras-title">
-      <h2 id="eras-title">New bitcoins per block</h2>
-      <ol><li *ngFor="let e of eras" [class.now]="e.now" [class.later]="e.later"><b>{{ e.reward }}</b><i [style.height.%]="e.reward * 2" aria-hidden="true"></i><span>{{ e.now ? 'Now' : e.year }}</span></li></ol>
-      <p>Halves again around <b>{{ next.when | date:'MMMM y' }}</b>, at block {{ next.block | number }}.</p>
+      <h2 id="eras-title" i18n="@@mempool.supply.per-block">New bitcoins per block</h2>
+      <ol><li *ngFor="let e of eras" [class.now]="e.now" [class.later]="e.later"><b>{{ e.reward }}</b><i [style.height.%]="e.reward * 2" aria-hidden="true"></i><span>{{ e.now ? nowWord : e.year }}</span></li></ol>
+      <p i18n="@@mempool.supply.halves">Halves again around <b>{{ next.when | date:'MMMM y' }}</b>, at block {{ next.block | number }}.</p>
     </section>
   `,
   styles: [`
@@ -75,6 +75,7 @@ export class CoinsMadeComponent implements OnInit, OnDestroy {
   height: number | null = null;
   /** Neither the live feed nor a plain question gave a block height. */
   failed = false;
+  readonly nowWord = $localize`:@@mempool.room.t-now:Now`;
   readonly offWord = $localize`:@@mempool.common.off:Not available right now.`;
   made = 0;
   percent = 0;

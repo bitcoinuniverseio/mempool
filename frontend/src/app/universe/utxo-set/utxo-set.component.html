@@ -1,40 +1,40 @@
 <div class="container-xl supply">
-  <h1>How many bitcoins exist?</h1>
+  <h1 i18n="@@mempool.supply.title">How many bitcoins exist?</h1>
   <app-coins-made></app-coins-made>
 
   <ng-container *ngIf="vm$ | async as vm">
     <ng-container *ngIf="vm.kind === 'ready'">
       <section *ngIf="vm.protocolUtxos as p" class="card-box">
-        <h2>What the coins carry</h2>
+        <h2 i18n="@@mempool.supply.carry">What the coins carry</h2>
         <ul class="tiles">
-          <li><b>{{ p.pureBitcoinCount | number }}</b>Only bitcoin</li>
-          <li><b>{{ p.ordinalsBearingCount | number }}</b>Inscriptions</li>
+          <li><b>{{ p.pureBitcoinCount | number }}</b><span i18n="@@mempool.supply.w-only">Only bitcoin</span></li>
+          <li><b>{{ p.ordinalsBearingCount | number }}</b><span i18n="@@mempool.supply.w-ins">Inscriptions</span></li>
           <li><b>{{ p.runesBearingCount | number }}</b>Runes</li>
           <li><b>{{ p.stampsBearingCount | number }}</b>Stamps</li>
         </ul>
       </section>
 
       <section *ngIf="vm.scriptTypes?.length" class="card-box">
-        <h2>Kind of address</h2>
+        <h2 i18n="@@mempool.supply.kind">Kind of address</h2>
         <ul class="bars"><li *ngFor="let s of vm.scriptTypes"><span>{{ kind(s.scriptType) }}</span><b>{{ share(s.percentage) }}</b><i aria-hidden="true"><em [style.width]="wide(s.percentage)"></em></i></li></ul>
-        <p class="quiet">Part of all bitcoins in this count, at block {{ vm.countedAt | number }}</p>
+        <p class="quiet" i18n="@@mempool.supply.part">Part of all bitcoins in this count, at block {{ vm.countedAt | number }}</p>
       </section>
 
       <section *ngIf="vm.valueCohorts?.length" class="card-box">
-        <h2>Size of the coins</h2>
+        <h2 i18n="@@mempool.supply.coin-size">Size of the coins</h2>
         <ul class="bars"><li *ngFor="let c of sizes({ value_cohorts: vm.valueCohorts })"><span>{{ c.name }}</span><b>{{ share(c.percent) }}</b><i aria-hidden="true"><em [style.width]="wide(c.percent)"></em></i></li></ul>
-        <p class="quiet">Part of all bitcoins in this count, at block {{ vm.countedAt | number }}</p>
+        <p class="quiet" i18n="@@mempool.supply.part">Part of all bitcoins in this count, at block {{ vm.countedAt | number }}</p>
       </section>
 
       <section *ngFor="let c of vm.checkpoints; let first = first" class="card-box">
-        <h2 *ngIf="first">Counted by our node</h2>
-        <ul class="tiles"><li><b>{{ checkpointBtc(c.totalAmountSats) }}</b>BTC</li><li><b>{{ c.totalTxOuts | number }}</b>coins</li><li><b>{{ c.blockHeight | number }}</b>block</li></ul>
-        <details><summary>Details</summary><dl><dt>Block hash</dt><dd>{{ c.blockHash }}</dd><dt>Fingerprint of all coins</dt><dd>{{ c.muhashHex }}</dd></dl></details>
+        <h2 *ngIf="first" i18n="@@mempool.supply.counted">Counted by our node</h2>
+        <ul class="tiles"><li><b>{{ checkpointBtc(c.totalAmountSats) }}</b>BTC</li><li><b>{{ c.totalTxOuts | number }}</b><span i18n="@@mempool.supply.w-coins">coins</span></li><li><b>{{ c.blockHeight | number }}</b><span i18n="@@mempool.supply.w-block">block</span></li></ul>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl><dt i18n="@@mempool.supply.hash">Block hash</dt><dd>{{ c.blockHash }}</dd><dt i18n="@@mempool.supply.print-all">Fingerprint of all coins</dt><dd>{{ c.muhashHex }}</dd></dl></details>
       </section>
 
-      <details *ngIf="vm.utreexo as u" class="card-box"><summary>Proof roots for small nodes</summary><dl><dt>Block</dt><dd>{{ u.blockHeight | number }}</dd><dt>Coins</dt><dd>{{ u.numLeaves | number }}</dd><dt>Roots</dt><dd *ngFor="let r of u.roots">{{ r }}</dd></dl></details>
-      <details *ngIf="vm.disclosures?.length" class="card-box"><summary>About these counts</summary><p *ngFor="let disclosure of vm.disclosures" class="from">{{ disclosure }}</p></details>
+      <details *ngIf="vm.utreexo as u" class="card-box"><summary i18n="@@mempool.supply.roots-for">Proof roots for small nodes</summary><dl><dt i18n="@@mempool.supply.block">Block</dt><dd>{{ u.blockHeight | number }}</dd><dt i18n="@@mempool.supply.coins">Coins</dt><dd>{{ u.numLeaves | number }}</dd><dt i18n="@@mempool.supply.roots">Roots</dt><dd *ngFor="let r of u.roots">{{ r }}</dd></dl></details>
+      <details *ngIf="vm.disclosures?.length" class="card-box"><summary i18n="@@mempool.supply.about">About these counts</summary><p *ngFor="let disclosure of vm.disclosures" class="from">{{ disclosure }}</p></details>
     </ng-container>
-    <p *ngIf="vm.kind === 'error' && !bitcoin" class="quiet" role="status">Not available right now.</p>
+    <p *ngIf="vm.kind === 'error' && !bitcoin" class="quiet" role="status" i18n="@@mempool.common.off">Not available right now.</p>
   </ng-container>
 </div>

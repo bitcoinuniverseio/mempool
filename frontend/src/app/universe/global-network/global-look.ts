@@ -15,7 +15,7 @@ export function softwareOf(agent: string | null | undefined): { name: string; co
     const knots = /knots/i.test(raw);
     return { name: (knots ? 'Bitcoin Knots ' : 'Bitcoin Core ') + parts.join('.'), core: !knots };
   }
-  return { name: raw.replace(/^\/+|\/+$/g, '') || 'Not known', core: false };
+  return { name: raw.replace(/^\/+|\/+$/g, '') || $localize`:@@mempool.nodes.unknown:Not known`, core: false };
 }
 
 export interface PeerBar { name: string; count: number; core: boolean; }
@@ -29,7 +29,7 @@ export function programs(rows: { agent: string; count: number }[]): PeerBar[] {
   return [...found.values()].sort((a, b) => b.count - a.count);
 }
 
-export const lockSays = (v2: boolean | null | undefined): string => v2 === true ? 'Encrypted' : v2 === false ? 'Not encrypted' : 'Encryption not known';
+export const lockSays = (v2: boolean | null | undefined): string => v2 === true ? $localize`:@@mempool.nodes.encrypted:Encrypted` : v2 === false ? $localize`:@@mempool.nodes.not-encrypted:Not encrypted` : $localize`:@@mempool.nodes.enc-unknown:Encryption not known`;
 
 /** The port a node listens on when nobody changed it. */
 export const usualPort = (network: string): number => (({ testnet: 18333, testnet4: 48333, signet: 38333 }) as Record<string, number>)[network] ?? 8333;
@@ -46,7 +46,7 @@ export function splitAddress(input: string, port: number): { host: string; port:
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Node pages">
+    <nav class="nav nav-pills" aria-label="Node pages" i18n-aria-label="@@mempool.nodes.pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/network/global' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -58,7 +58,7 @@ export function splitAddress(input: string, port: number): { host: string; port:
 })
 export class GlobalHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Nodes', path: '' }, { name: 'Check mine', path: '/self-check' }, { name: 'Connected', path: '/nodes' }, { name: 'First contact', path: '/seeds' }, { name: 'History', path: '/snapshots' }];
+  readonly tabs = [{ name: $localize`:@@mempool.nodes.t-nodes:Nodes`, path: '' }, { name: $localize`:@@mempool.nodes.t-mine:Check mine`, path: '/self-check' }, { name: $localize`:@@mempool.nodes.t-connected:Connected`, path: '/nodes' }, { name: $localize`:@@mempool.nodes.t-first:First contact`, path: '/seeds' }, { name: $localize`:@@mempool.nodes.t-history:History`, path: '/snapshots' }];
 }
 
 /** The way from the internet to a node: not tried, open or closed. */
@@ -99,8 +99,8 @@ export class ReachPictureComponent { @Input() open: boolean | null = null; }
       <circle class="us" cx="120" cy="120" r="30" /><image href="/resources/universe/chains/bitcoin.svg" x="98" y="98" width="44" height="44" />
     </svg>
     <p><b>{{ says }}</b></p>
-    <p class="key" *ngIf="locked !== null && total"><span aria-hidden="true"></span>{{ locked | number }} of {{ total | number }} encrypted</p>
-    <p class="quiet" *ngIf="locked === null && total">Encryption not known</p>
+    <p class="key" *ngIf="locked !== null && total"><span aria-hidden="true"></span><span i18n="@@mempool.nodes.of-encrypted">{{ locked | number }} of {{ total | number }} encrypted</span></p>
+    <p class="quiet" *ngIf="locked === null && total" i18n="@@mempool.nodes.enc-unknown">Encryption not known</p>
   `,
   styles: [`
     :host { display: grid; gap: 8px; justify-items: center; text-align: center; width: 100%; }
@@ -120,7 +120,7 @@ export class PeerRingComponent {
   @Input() total = 0;
   /** Null when nobody measured it. */
   @Input() locked: number | null = null;
-  get says(): string { return this.total ? 'Talking to ' + plural(this.total, 'other node', 'other nodes') : 'Talking to no one right now'; }
+  get says(): string { return this.total ? this.total === 1 ? $localize`:@@mempool.nodes.talk-one:Talking to 1 other node` : $localize`:@@mempool.nodes.talk:Talking to ${this.total.toLocaleString('en-US')}:INTERPOLATION: other nodes` : $localize`:@@mempool.nodes.talk-none:Talking to no one right now`; }
   get size(): number { return this.total > 60 ? 3.5 : this.total > 24 ? 5.5 : 9; }
   /** Every node gets its own dot up to 150, so the picture never rounds. */
   get dots(): { x: number; y: number; locked: boolean }[] {

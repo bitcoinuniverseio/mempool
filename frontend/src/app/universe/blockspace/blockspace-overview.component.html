@@ -1,17 +1,17 @@
 <div class="container-xl bs">
-  <app-blockspace-nav heading="Block space" lede="What fills Bitcoin blocks" active="now"></app-blockspace-nav>
+  <app-blockspace-nav heading="Block space" i18n-heading="@@mempool.room.title" lede="What fills Bitcoin blocks" i18n-lede="@@mempool.room.lede" active="now"></app-blockspace-nav>
 
-  <div *ngIf="loading" class="map waiting" role="status"><span class="visually-hidden">Loading</span></div>
+  <div *ngIf="loading" class="map waiting" role="status"><span class="visually-hidden" i18n="@@mempool.common.loading-s">Loading</span></div>
   <app-page-state [error]="error" (retry)="ngOnInit()"></app-page-state>
 
   <ng-container *ngIf="!loading && overview">
     <div class="bar">
-      <div class="switch" role="group" aria-label="Size by">
-        <button type="button" [attr.aria-pressed]="measure === 'space'" (click)="show('space')">Space used</button>
-        <button type="button" [attr.aria-pressed]="measure === 'fees'" (click)="show('fees')">Fees paid</button>
+      <div class="switch" role="group" aria-label="Size by" i18n-aria-label="@@mempool.room.size-by">
+        <button type="button" [attr.aria-pressed]="measure === 'space'" (click)="show('space')" i18n="@@mempool.room.space-used">Space used</button>
+        <button type="button" [attr.aria-pressed]="measure === 'fees'" (click)="show('fees')" i18n="@@mempool.room.fees-paid">Fees paid</button>
       </div>
       <a class="fee" [routerLink]="'/intelligence/blockspace/regimes' | relativeUrl">
-        <span>Typical fee</span>
+        <span i18n="@@mempool.room.typical">Typical fee</span>
         <strong>{{ value(overview.median_feerate_24h, 'sat/vB') }}</strong>
         <span *ngIf="overview.current_regime as r" class="level" [ngClass]="level(r.regime_type).tone">{{ level(r.regime_type).name }}</span>
       </a>
@@ -27,7 +27,7 @@
         </button>
       </li>
     </ul>
-    <ng-template #uncounted><p class="quiet" role="status">Block space: Unknown</p></ng-template>
+    <ng-template #uncounted><p class="quiet" role="status" i18n="@@mempool.room.unknown">Block space: Unknown</p></ng-template>
 
     <section *ngIf="picked as p" class="panel detail" aria-live="polite">
       <div class="who" [ngClass]="p.group">
@@ -35,16 +35,16 @@
         <div><h2>{{ p.name }}</h2><p>{{ p.about }}</p></div>
       </div>
       <dl [ngClass]="p.group">
-        <div><dt>Space</dt><dd><span class="track"><i [style.width]="pct(p.space, 100)"></i></span><b>{{ percent(p.space) }}</b></dd></div>
-        <div><dt>Fees</dt><dd><span class="track"><i [style.width]="pct(p.fees, 100)"></i></span><b>{{ percent(p.fees) }}</b></dd></div>
+        <div><dt i18n="@@mempool.room.space">Space</dt><dd><span class="track"><i [style.width]="pct(p.space, 100)"></i></span><b>{{ percent(p.space) }}</b></dd></div>
+        <div><dt i18n="@@mempool.room.fees">Fees</dt><dd><span class="track"><i [style.width]="pct(p.fees, 100)"></i></span><b>{{ percent(p.fees) }}</b></dd></div>
       </dl>
-      <p class="count"><b>{{ p.count | number }}</b> transactions</p>
+      <p class="count"><b>{{ p.count | number }}</b> <span i18n="@@mempool.room.n-tx">transactions</span></p>
     </section>
 
     <section *ngIf="blocks.length" class="panel" aria-labelledby="bs-latest">
       <div class="bar">
-        <h2 id="bs-latest">Latest blocks</h2>
-        <ul class="key"><li class="pay">Payments</li><li class="data">Data</li><li class="cons">Merged coins</li></ul>
+        <h2 id="bs-latest" i18n="@@mempool.room.latest">Latest blocks</h2>
+        <ul class="key"><li class="pay" i18n="@@mempool.room.pay">Payments</li><li class="data" i18n="@@mempool.room.data">Data</li><li class="cons" i18n="@@mempool.room.merged">Merged coins</li></ul>
       </div>
       <ol class="blocks">
         <li *ngFor="let b of blocks; trackBy: trackBlock">
@@ -61,10 +61,10 @@
     </section>
 
     <p class="quiet">
-      Blocks {{ overview.window?.from_height }} to {{ overview.window?.to_height }}.
-      <ng-container *ngIf="overview.window?.covers_24h === null">Time range unknown.</ng-container>
-      <ng-container *ngIf="overview.window?.transactions_complete !== true">Counts cover only the transactions we have seen.</ng-container>
-      <ng-container *ngFor="let s of thin; let first = first"><ng-container *ngIf="first">Too small to draw: </ng-container><ng-container *ngIf="!first">, </ng-container>{{ s.name }} {{ percent(size(s)) }}</ng-container>
+      <span i18n="@@mempool.room.range">Blocks {{ overview.window?.from_height }} to {{ overview.window?.to_height }}.</span>
+      <ng-container *ngIf="overview.window?.covers_24h === null" i18n="@@mempool.room.no-range">Time range unknown.</ng-container>
+      <ng-container *ngIf="overview.window?.transactions_complete !== true" i18n="@@mempool.room.partly">Counts cover only the transactions we have seen.</ng-container>
+      <ng-container *ngFor="let s of thin; let first = first"><ng-container *ngIf="first"><span i18n="@@mempool.room.too-small">Too small to draw:</span> </ng-container><ng-container *ngIf="!first">, </ng-container>{{ s.name }} {{ percent(size(s)) }}</ng-container>
     </p>
   </ng-container>
 

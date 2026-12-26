@@ -13,23 +13,23 @@ import { GLOBAL_STYLES, GlobalHeadComponent, ReachPictureComponent, splitAddress
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-global-head heading="Can others reach my node?"></app-global-head>
+      <app-global-head heading="Can others reach my node?" i18n-heading="@@mempool.nodes.reach"></app-global-head>
       <section class="panel">
         <app-reach-picture [open]="result ? result.reachable : null"></app-reach-picture>
         <div class="answer" aria-live="polite">
           <ng-container *ngIf="result as r">
             <h2 [class.good]="r.reachable" [class.bad]="!r.reachable">{{ resultLabel }}</h2>
-            <p *ngIf="r.reachable">Something answers at {{ r.endpoint_address }} in {{ r.latency_ms | number:'1.0-0' }} ms. We did not check that it is Bitcoin.</p>
-            <ol *ngIf="!r.reachable"><li>Is your node running?</li><li>Does your router send port {{ r.port }} to it?</li><li>Is this your internet address, not your home one?</li></ol>
+            <p *ngIf="r.reachable" i18n="@@mempool.nodes.answers-at">Something answers at {{ r.endpoint_address }} in {{ r.latency_ms | number:'1.0-0' }} ms. We did not check that it is Bitcoin.</p>
+            <ol *ngIf="!r.reachable"><li i18n="@@mempool.nodes.q1">Is your node running?</li><li i18n="@@mempool.nodes.q2">Does your router send port {{ r.port }} to it?</li><li i18n="@@mempool.nodes.q3">Is this your internet address, not your home one?</li></ol>
           </ng-container>
         </div>
         <p *ngIf="errorMessage" role="alert"><b>{{ errorMessage }}</b></p>
         <form (ngSubmit)="runSelfCheck()" #checkForm="ngForm">
-          <div class="wide"><label for="endpointInput">Internet address</label><input id="endpointInput" type="text" class="form-control" placeholder="203.0.113.10" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="endpointAddress" (ngModelChange)="clearResult()" name="endpointAddress" required [disabled]="probing"></div>
-          <div><label for="portInput">Port</label><input id="portInput" type="number" inputmode="numeric" class="form-control" [(ngModel)]="port" (ngModelChange)="clearResult()" name="port" min="1" max="65535" required [disabled]="probing"></div>
-          <button type="submit" class="btn btn-primary" [disabled]="probing || checkForm.invalid">{{ probing ? 'Checking…' : result || errorMessage ? 'Check again' : 'Check' }}</button>
+          <div class="wide"><label for="endpointInput" i18n="@@mempool.nodes.ip">Internet address</label><input id="endpointInput" type="text" class="form-control" placeholder="203.0.113.10" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="endpointAddress" (ngModelChange)="clearResult()" name="endpointAddress" required [disabled]="probing"></div>
+          <div><label for="portInput" i18n="@@mempool.nodes.port">Port</label><input id="portInput" type="number" inputmode="numeric" class="form-control" [(ngModel)]="port" (ngModelChange)="clearResult()" name="port" min="1" max="65535" required [disabled]="probing"></div>
+          <button type="submit" class="btn btn-primary" [disabled]="probing || checkForm.invalid">{{ probing ? words.busy : result || errorMessage ? words.again : words.check }}</button>
         </form>
-        <details *ngIf="result as r"><summary>Details</summary><dl class="more"><dt>Address</dt><dd>{{ r.resolved_address }}, port {{ r.port }}</dd><dt>Checked from</dt><dd>{{ r.probed_from_region }}</dd><dt>Checked at</dt><dd>{{ r.probed_at | date:'medium' }}</dd><dt>Encryption</dt><dd>Not checked</dd></dl></details>
+        <details *ngIf="result as r"><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt i18n="@@mempool.nodes.address">Address</dt><dd>{{ r.resolved_address }}:{{ r.port }}</dd><dt i18n="@@mempool.nodes.from">Checked from</dt><dd>{{ r.probed_from_region }}</dd><dt i18n="@@mempool.nodes.checked-at">Checked at</dt><dd>{{ r.probed_at | date:'medium' }}</dd><dt i18n="@@mempool.nodes.encryption">Encryption</dt><dd i18n="@@mempool.nodes.unchecked">Not checked</dd></dl></details>
       </section>
     </div>
   `,
@@ -47,6 +47,12 @@ import { GLOBAL_STYLES, GlobalHeadComponent, ReachPictureComponent, splitAddress
   `],
 })
 export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    busy: $localize`:@@mempool.real.busy:Checking…`,
+    again: $localize`:@@mempool.reached.again:Check again`,
+    check: $localize`:@@mempool.common.check:Check`,
+  };
   private readonly cancelled$ = new Subject<void>();
   private readonly subscriptions = new Subscription();
   private destroyed = false;
@@ -64,7 +70,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
     private state: StateService
   ) { this.network = state.network; this.port = usualPort(state.network); }
 
-  get resultLabel(): string { return this.result?.reachable ? 'Yes, others can reach it' : 'No, we could not reach it'; }
+  get resultLabel(): string { return this.result?.reachable ? $localize`:@@mempool.nodes.yes-reach:Yes, others can reach it` : $localize`:@@mempool.nodes.no-reach:No, we could not reach it`; }
 
   ngOnInit(): void {
     this.subscriptions.add(this.state.networkChanged$.subscribe(network => {
@@ -97,7 +103,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
     if (this.destroyed || this.probing) { return; }
     const { host: endpoint, port } = splitAddress(this.endpointAddress, this.port);
     if (!endpoint || endpoint.length > 255 || !Number.isInteger(port) || port < 1 || port > 65535) {
-      this.errorMessage = 'Enter an address and a port from 1 to 65535.'; return;
+      this.errorMessage = $localize`:@@mempool.nodes.enter:Enter an address and a port from 1 to 65535.`; return;
     }
     this.endpointAddress = endpoint; this.port = port;
     const revision = this.revision;
@@ -110,7 +116,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
       next: res => {
         if (this.destroyed || revision !== this.revision) { return; }
         if (!this.validReceipt(res, endpoint, port)) {
-          this.errorMessage = 'The check returned an answer we could not read.';
+          this.errorMessage = $localize`:@@mempool.nodes.unreadable:The check returned an answer we could not read.`;
           this.result = null;
         } else { this.result = res; }
         this.probing = false;
@@ -118,7 +124,7 @@ export class GlobalNetworkSelfCheckComponent implements OnInit, OnDestroy {
       },
       error: err => {
         if (this.destroyed || revision !== this.revision) { return; }
-        this.errorMessage = err?.status === 400 ? 'Use your internet address. Home addresses like 192.168.1.5 do not work here.' : 'Could not check this node right now.';
+        this.errorMessage = err?.status === 400 ? $localize`:@@mempool.nodes.home:Use your internet address. Home addresses like 192.168.1.5 do not work here.` : $localize`:@@mempool.nodes.not-now:Could not check this node right now.`;
         this.probing = false;
         this.cd.markForCheck();
       },

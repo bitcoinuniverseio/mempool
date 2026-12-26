@@ -16,20 +16,20 @@ import { GLOBAL_STYLES, GlobalHeadComponent, softwareOf } from './global-look';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-global-head heading="How many nodes ours talked to"></app-global-head>
+      <app-global-head heading="How many nodes ours talked to" i18n-heading="@@mempool.nodes.h-title"></app-global-head>
       <app-page-state [loading]="loading" [error]="error" (retry)="retry()"></app-page-state>
-      <section *ngIf="!loading && report && !snapshots.length" class="panel"><div role="status"><h2>Nothing saved yet</h2></div><a class="btn btn-primary" [routerLink]="'/network/global/self-check' | relativeUrl">Check my node</a></section>
+      <section *ngIf="!loading && report && !snapshots.length" class="panel"><div role="status"><h2 i18n="@@mempool.nodes.h-none">Nothing saved yet</h2></div><a class="btn btn-primary" [routerLink]="'/network/global/self-check' | relativeUrl" i18n="@@mempool.nodes.check-mine">Check my node</a></section>
       <ol *ngIf="!loading && snapshots.length">
         <li *ngFor="let s of snapshots.slice(0, shown)">
           <details><summary><span>{{ s.timestamp_utc | date:'d MMM, HH:mm' }}</span><b>{{ s.total_nodes | number }}</b><span class="bar" aria-hidden="true"><i [style.width.%]="most ? s.total_nodes / most * 100 : 0"></i></span></summary>
-            <dl class="more"><dt>Encrypted</dt><dd>{{ s.v2_percentage === null ? 'Not known' : s.v2_percentage + '%' }}</dd><dt>Block</dt><dd>{{ s.block_height | number }}</dd>
-              <ng-container *ngIf="s.top_clients.length"><dt>Programs</dt><dd *ngFor="let c of s.top_clients">{{ software(c.client).name }}: {{ c.count | number }}</dd></ng-container>
-              <ng-container *ngIf="s.geo_distribution.length"><dt>Countries</dt><dd *ngFor="let g of s.geo_distribution">{{ g.country }}: {{ g.count | number }}</dd></ng-container>
-              <ng-container *ngIf="s.top_asns.length"><dt>Internet providers</dt><dd *ngFor="let a of s.top_asns">{{ a.org }}: {{ a.count | number }}</dd></ng-container>
-              <dt>Network</dt><dd>{{ s.network }}</dd><dt>Seen by</dt><dd>{{ s.scope }}</dd></dl></details>
+            <dl class="more"><dt i18n="@@mempool.nodes.encrypted">Encrypted</dt><dd>{{ s.v2_percentage === null ? unknown : s.v2_percentage + '%' }}</dd><dt i18n="@@mempool.nodes.block">Block</dt><dd>{{ s.block_height | number }}</dd>
+              <ng-container *ngIf="s.top_clients.length"><dt i18n="@@mempool.nodes.programs">Programs</dt><dd *ngFor="let c of s.top_clients">{{ software(c.client).name }}: {{ c.count | number }}</dd></ng-container>
+              <ng-container *ngIf="s.geo_distribution.length"><dt i18n="@@mempool.nodes.countries">Countries</dt><dd *ngFor="let g of s.geo_distribution">{{ g.country }}: {{ g.count | number }}</dd></ng-container>
+              <ng-container *ngIf="s.top_asns.length"><dt i18n="@@mempool.nodes.isps">Internet providers</dt><dd *ngFor="let a of s.top_asns">{{ a.org }}: {{ a.count | number }}</dd></ng-container>
+              <dt i18n="@@mempool.nodes.network">Network</dt><dd>{{ s.network }}</dd><dt i18n="@@mempool.nodes.seen-by">Seen by</dt><dd>{{ s.scope }}</dd></dl></details>
         </li>
       </ol>
-      <p *ngIf="!loading && snapshots.length > shown" class="mid"><button type="button" class="btn btn-outline-primary" (click)="shown = shown + 12">Show more</button></p>
+      <p *ngIf="!loading && snapshots.length > shown" class="mid"><button type="button" class="btn btn-outline-primary" (click)="shown = shown + 12" i18n="@@mempool.common.show-more">Show more</button></p>
     </div>
   `,
   styles: [GLOBAL_STYLES, `
@@ -42,6 +42,7 @@ import { GLOBAL_STYLES, GlobalHeadComponent, softwareOf } from './global-look';
   `],
 })
 export class GlobalNetworkSnapshotsComponent implements OnInit, OnDestroy {
+  readonly unknown = $localize`:@@mempool.nodes.unknown:Not known`;
   readonly software = softwareOf;
   shown = 12;
   get most(): number { return Math.max(0, ...this.snapshots.map(s => s.total_nodes)); }

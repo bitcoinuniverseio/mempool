@@ -50,6 +50,8 @@ interface SourceState {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProvenanceGraphComponent {
+  /** Words the template chooses between. */
+  readonly words = { off: $localize`:@@mempool.came.off:This payment is not loading right now.`, fewer: $localize`:@@mempool.came.fewer:Show fewer`, all: $localize`:@@mempool.came.all:Show all` };
   private readonly network = inject(StateService);
   private selectedNetwork = this.network.network;
   private readonly route = inject(ActivatedRoute);
@@ -102,7 +104,7 @@ export class ProvenanceGraphComponent {
       });
       const unavailable: string[] = [];
       if (!extras.packageAvailable && transaction.confirmed === false) {
-        unavailable.push('We could not check which waiting payments belong to it.');
+        unavailable.push($localize`:@@mempool.came.no-partners:We could not check which waiting payments belong to it.`);
       }
       const stated: ProvenanceGraph = {
         ...graph,
@@ -112,7 +114,7 @@ export class ProvenanceGraphComponent {
     }));
   }
 
-  btc(sats: number | null): string { return sats === null ? 'Amount not known' : `${formatAtomicAmount(String(sats), 8)} BTC`; }
+  btc(sats: number | null): string { return sats === null ? $localize`:@@mempool.came.no-amount:Amount not known` : `${formatAtomicAmount(String(sats), 8)} BTC`; }
   share(sats: number | null, most: number): number { return sats && most ? sats / most * 100 : 0; }
   /** A plain click stays in the app. Any other click is left to the browser. */
   follow(event: MouseEvent, path: string | null): void {

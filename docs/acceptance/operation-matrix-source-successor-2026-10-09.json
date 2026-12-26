@@ -2870,21 +2870,21 @@
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-composition.component.ts",
-      "sha256": "f0eca0543fca58cb749a3d97631f79ea5308052cb43a065f297c222e4d42a2f1",
+      "sha256": "e8b3ad960135b6df6518497f1e1d115d68cf8fce037dbc0f32526f9eef35ec12",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6980
+      "bytes": 7438
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-overview.component.ts",
-      "sha256": "3a15c7ada25920a24d6064e95b7693ed2bca22a4a28e10b6062a58f6576fd7cd",
+      "sha256": "22545c129ff23fd02488f4b8604c27c97f029113b1430485831db70853dc7777",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4827
+      "bytes": 4998
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-regimes.component.ts",
-      "sha256": "a600c85461c5d8aa6b4842e86f98cc86b0bf681a5c4be395230d55b239f96db7",
+      "sha256": "a700cfab2e1181e13c808d53cae26a17d5c89ff614f930dc8237136f1e412b56",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6118
+      "bytes": 6438
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-taxonomy.component.ts",
@@ -3224,39 +3224,39 @@
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-node-detail.component.ts",
-      "sha256": "66e60e08c0abe7230907a353628816bbd0be535f7b0c97fea1eba1fec45aa234",
+      "sha256": "196157caaeefe1aca9ec351b5883f159223749f9949ba5b5270358f5c4bd1a66",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4172
+      "bytes": 4922
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-nodes.component.ts",
-      "sha256": "28919406ecb08b9f991fb52d5e484242e36455d4fdb3a06999f352dcf50603be",
+      "sha256": "8d3833031b64f6130a2b2f7d2be3f265124cc732873615a613d233ed8990eb97",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6857
+      "bytes": 7614
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-overview.component.ts",
-      "sha256": "c8b75eaa173bf18bf073650d41be2ba09b2a0085546b1956e7eb0ac2f8446f90",
+      "sha256": "2ade0415e051bcfe5bc1a9f3f365178a0a10b28884cc8d555b7971e291b32c8d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4673
+      "bytes": 5038
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-seeds.component.ts",
-      "sha256": "cbc5c82191fcb8f8199b9d4ec9e3db39c95d78a137e878a4a31511db4232efc5",
+      "sha256": "b7e93ad167f7ed02582cb9c1fab1dfa5e02dd7d39b5df151aaa309acecd32733",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4211
+      "bytes": 4829
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-self-check.component.ts",
-      "sha256": "b935243b0fde28d027e8f9ccb0cc6a816f2bbb9b712aba0ab540f3a7a8f80fd0",
+      "sha256": "a3614a46e54632b547e3e11bb460d10fd504d4a8bf2ce07499f68444edc2a0fb",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7063
+      "bytes": 7895
     },
     {
       "path": "frontend/src/app/universe/global-network/global-network-snapshots.component.ts",
-      "sha256": "2ddf464c41e8e19e417736e3b3435f2e34ab4114b6424751a299543c35ddb3b1",
+      "sha256": "699cb1293d23ee12301c77db89c13bd5918d60c91786add4e7424a02979c1b63",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4534
+      "bytes": 4952
     },
     {
       "path": "frontend/src/app/universe/inscription/inscription.component.ts",
@@ -3998,9 +3998,9 @@
     },
     {
       "path": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-      "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
+      "sha256": "d2045d2acbb5470e1abcf00c54439104f47e0e9926090c620b82ca2ae904f59f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6863
+      "bytes": 7177
     },
     {
       "path": "frontend/src/app/universe/pulse/pulse.component.ts",
@@ -4262,9 +4262,9 @@
     },
     {
       "path": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
-      "sha256": "5a528da489f630f027b1524180cacc4c830830e96a661fc6eb99db145c9c5b95",
+      "sha256": "2047940dd5b24fcfdca8b8ff41d92698a18724ab88519b2344a0f0c7cc119459",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3543
+      "bytes": 3581
     },
     {
       "path": "frontend/src/app/universe/wildkin/wildkin-bloodlines.component.ts",
@@ -8896,7 +8896,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-overview.component.ts",
-          "sha256": "c8b75eaa173bf18bf073650d41be2ba09b2a0085546b1956e7eb0ac2f8446f90",
+          "sha256": "2ade0415e051bcfe5bc1a9f3f365178a0a10b28884cc8d555b7971e291b32c8d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -8996,7 +8996,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-nodes.component.ts",
-          "sha256": "28919406ecb08b9f991fb52d5e484242e36455d4fdb3a06999f352dcf50603be",
+          "sha256": "8d3833031b64f6130a2b2f7d2be3f265124cc732873615a613d233ed8990eb97",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9051,7 +9051,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-node-detail.component.ts",
-          "sha256": "66e60e08c0abe7230907a353628816bbd0be535f7b0c97fea1eba1fec45aa234",
+          "sha256": "196157caaeefe1aca9ec351b5883f159223749f9949ba5b5270358f5c4bd1a66",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9110,7 +9110,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-snapshots.component.ts",
-          "sha256": "2ddf464c41e8e19e417736e3b3435f2e34ab4114b6424751a299543c35ddb3b1",
+          "sha256": "699cb1293d23ee12301c77db89c13bd5918d60c91786add4e7424a02979c1b63",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9169,7 +9169,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-seeds.component.ts",
-          "sha256": "cbc5c82191fcb8f8199b9d4ec9e3db39c95d78a137e878a4a31511db4232efc5",
+          "sha256": "b7e93ad167f7ed02582cb9c1fab1dfa5e02dd7d39b5df151aaa309acecd32733",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -9245,7 +9245,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/global-network/global-network-self-check.component.ts",
-          "sha256": "b935243b0fde28d027e8f9ccb0cc6a816f2bbb9b712aba0ab540f3a7a8f80fd0",
+          "sha256": "a3614a46e54632b547e3e11bb460d10fd504d4a8bf2ce07499f68444edc2a0fb",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11539,7 +11539,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/blockspace/blockspace-overview.component.ts",
-          "sha256": "3a15c7ada25920a24d6064e95b7693ed2bca22a4a28e10b6062a58f6576fd7cd",
+          "sha256": "22545c129ff23fd02488f4b8604c27c97f029113b1430485831db70853dc7777",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11590,7 +11590,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/blockspace/blockspace-composition.component.ts",
-          "sha256": "f0eca0543fca58cb749a3d97631f79ea5308052cb43a065f297c222e4d42a2f1",
+          "sha256": "e8b3ad960135b6df6518497f1e1d115d68cf8fce037dbc0f32526f9eef35ec12",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11641,7 +11641,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/blockspace/blockspace-regimes.component.ts",
-          "sha256": "a600c85461c5d8aa6b4842e86f98cc86b0bf681a5c4be395230d55b239f96db7",
+          "sha256": "a700cfab2e1181e13c808d53cae26a17d5c89ff614f930dc8237136f1e412b56",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15174,7 +15174,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
-          "sha256": "5a528da489f630f027b1524180cacc4c830830e96a661fc6eb99db145c9c5b95",
+          "sha256": "2047940dd5b24fcfdca8b8ff41d92698a18724ab88519b2344a0f0c7cc119459",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15352,7 +15352,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
+          "sha256": "d2045d2acbb5470e1abcf00c54439104f47e0e9926090c620b82ca2ae904f59f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -57561,7 +57561,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/global-network/global-network-nodes.component.ts",
-          "sha256": "28919406ecb08b9f991fb52d5e484242e36455d4fdb3a06999f352dcf50603be",
+          "sha256": "8d3833031b64f6130a2b2f7d2be3f265124cc732873615a613d233ed8990eb97",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -57666,7 +57666,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/global-network/global-network-self-check.component.ts",
-          "sha256": "b935243b0fde28d027e8f9ccb0cc6a816f2bbb9b712aba0ab540f3a7a8f80fd0",
+          "sha256": "a3614a46e54632b547e3e11bb460d10fd504d4a8bf2ce07499f68444edc2a0fb",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62513,7 +62513,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
+          "sha256": "d2045d2acbb5470e1abcf00c54439104f47e0e9926090c620b82ca2ae904f59f",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62618,7 +62618,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
+          "sha256": "d2045d2acbb5470e1abcf00c54439104f47e0e9926090c620b82ca2ae904f59f",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62723,7 +62723,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
+          "sha256": "d2045d2acbb5470e1abcf00c54439104f47e0e9926090c620b82ca2ae904f59f",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62828,7 +62828,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
+          "sha256": "d2045d2acbb5470e1abcf00c54439104f47e0e9926090c620b82ca2ae904f59f",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62933,7 +62933,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
+          "sha256": "d2045d2acbb5470e1abcf00c54439104f47e0e9926090c620b82ca2ae904f59f",
           "sha256Encoding": "utf8-lf"
         }
       ],
