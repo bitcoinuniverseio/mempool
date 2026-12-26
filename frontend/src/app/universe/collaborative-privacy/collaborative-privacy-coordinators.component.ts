@@ -5,7 +5,8 @@ import { RouterModule } from '@angular/router';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
 import { CollaborativePrivacyApiService } from './collaborative-privacy.service';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
-import { MIX_STYLES } from './mix-look';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { MIX_STYLES, healthOf, wayToMix } from './mix-look';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
@@ -16,14 +17,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     <div class="container-xl mix">
       <h1>Who runs the mixes</h1>
       <p class="lead-in">They bring people together. They never hold your coins.</p>
-      <app-page-state [loading]="loading" [error]="loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
-      <p class="lead-in" role="status" *ngIf="!loading && !loadError && !coordinators.length">Nobody to show right now.</p>
+      <app-page-state [loading]="loading" [error]="!off && loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
+      <p class="lead-in" role="status" *ngIf="!loading && (off || !loadError) && !coordinators.length">Nobody to show right now.</p>
       <ul class="cards" *ngIf="coordinators.length">
         <li *ngFor="let c of coordinators"><h2>{{ c.name || 'No name given' }}</h2><dl>
-          <dt>Way to mix</dt><dd>{{ c.protocol || 'Not known' }}</dd>
-          <dt>Fee</dt><dd>{{ c.fee_rate_pct === null || c.fee_rate_pct === undefined ? 'Not known' : c.fee_rate_pct + '%' }}</dd>
-          <dt>Now</dt><dd>{{ c.status || 'Not known' }}</dd>
-          <ng-container *ngIf="c.onion_endpoint"><dt>Address</dt><dd>{{ c.onion_endpoint }}</dd></ng-container>
+          <dt>Way to mix</dt><dd>{{ way(c.protocol) }}</dd>
+          <dt>Fee</dt><dd>{{ c.fee_policy_description || 'Not known' }}</dd>
+          <dt>Now</dt><dd>{{ health(c.health_status) }}</dd>
         </dl></li>
       </ul>
       <nav aria-label="Next">
@@ -41,12 +41,16 @@ export class CollaborativePrivacyCoordinatorsComponent implements OnInit, OnDest
 
   public loadError: string | null = null;
   public loading = false;
+  /** Nobody watches this for us yet, which is not a failed read. */
+  off = false;
+  readonly way = wayToMix;
+  readonly health = healthOf;
 
   constructor(private api: CollaborativePrivacyApiService) {}
 
   public ngOnInit(): void { this.networkSub=this.api.networkChanged$.subscribe(()=>this.load()); }
   load(): void {
-    this.request?.unsubscribe(); this.coordinators=[]; this.loadError=null; this.loading=true;
+    this.request?.unsubscribe(); this.coordinators=[]; this.loadError=null; this.off=false; this.loading=true;
     this.request=this.api.getCoordinators$().subscribe({
       next: res => {
         this.loading = false;
@@ -56,6 +60,7 @@ export class CollaborativePrivacyCoordinatorsComponent implements OnInit, OnDest
       error: err => {
         this.loading = false;
         this.coordinators = [];
+        this.off = sourceOff(err);
         this.loadError = loadFailureMessage(classifyLoadFailure(err));
       },
     });

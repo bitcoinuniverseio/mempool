@@ -2870,21 +2870,21 @@
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-composition.component.ts",
-      "sha256": "32e0e09cf3f5008ad0472528125acaea2e6cbf63cbab4fb4f127e07458e7440d",
+      "sha256": "f0eca0543fca58cb749a3d97631f79ea5308052cb43a065f297c222e4d42a2f1",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7576
+      "bytes": 6980
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-overview.component.ts",
-      "sha256": "7411288fb78012889803145896c50ec16990fb9f6f88f29e192f462900ccb8db",
+      "sha256": "3a15c7ada25920a24d6064e95b7693ed2bca22a4a28e10b6062a58f6576fd7cd",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4725
+      "bytes": 4827
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-regimes.component.ts",
-      "sha256": "bccd776ad2858517c33cffa4498c9044f8ff683e47e49f190f5c874cb3ea9673",
+      "sha256": "a600c85461c5d8aa6b4842e86f98cc86b0bf681a5c4be395230d55b239f96db7",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6004
+      "bytes": 6118
     },
     {
       "path": "frontend/src/app/universe/blockspace/blockspace-taxonomy.component.ts",
@@ -2954,15 +2954,15 @@
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-coordinators.component.ts",
-      "sha256": "92b36649d65ea1a89100c8897017dc492c653bdad3e576b94fafc836b5aae89b",
+      "sha256": "14ae7771b16b735a831a6f59c5678c138f4d4af2227f2454fb1f6119c75f6a5c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2962
+      "bytes": 3081
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-fidelity-bonds.component.ts",
-      "sha256": "651277ae33cf1fc7ea27bfa2be4ddd92546427cab5aac25733002e85defc12a4",
+      "sha256": "5ef25e0e479ba6f96dd91a70f8831fb680996e6ab6c410b12ace61d2aeeeb44e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3087
+      "bytes": 3234
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-inspect.component.ts",
@@ -2978,15 +2978,15 @@
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-overview.component.ts",
-      "sha256": "0d6d28c538fd62c695c5e3b052453580763e4b30c861d3ebf7b804d15c33b6f7",
+      "sha256": "868061dffe70ee844f0a9ea27dffbac5db3b1ad6534e6f8ce66ee269d16cd9d9",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6873
+      "bytes": 7012
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-round-detail.component.ts",
-      "sha256": "3865f3f24d23ad4f577e70a6daef7792eee9254fc7481f364919a9109daef3ed",
+      "sha256": "0d9e12e0c0620e78d0c4a1d171b6797ceb50f9107df3b8e9089bec552e665737",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5284
+      "bytes": 5369
     },
     {
       "path": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-wabisabi.component.ts",
@@ -11539,7 +11539,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/blockspace/blockspace-overview.component.ts",
-          "sha256": "7411288fb78012889803145896c50ec16990fb9f6f88f29e192f462900ccb8db",
+          "sha256": "3a15c7ada25920a24d6064e95b7693ed2bca22a4a28e10b6062a58f6576fd7cd",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11590,7 +11590,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/blockspace/blockspace-composition.component.ts",
-          "sha256": "32e0e09cf3f5008ad0472528125acaea2e6cbf63cbab4fb4f127e07458e7440d",
+          "sha256": "f0eca0543fca58cb749a3d97631f79ea5308052cb43a065f297c222e4d42a2f1",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11641,7 +11641,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/blockspace/blockspace-regimes.component.ts",
-          "sha256": "bccd776ad2858517c33cffa4498c9044f8ff683e47e49f190f5c874cb3ea9673",
+          "sha256": "a600c85461c5d8aa6b4842e86f98cc86b0bf681a5c4be395230d55b239f96db7",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19699,7 +19699,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-overview.component.ts",
-          "sha256": "0d6d28c538fd62c695c5e3b052453580763e4b30c861d3ebf7b804d15c33b6f7",
+          "sha256": "868061dffe70ee844f0a9ea27dffbac5db3b1ad6534e6f8ce66ee269d16cd9d9",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19820,7 +19820,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-coordinators.component.ts",
-          "sha256": "92b36649d65ea1a89100c8897017dc492c653bdad3e576b94fafc836b5aae89b",
+          "sha256": "14ae7771b16b735a831a6f59c5678c138f4d4af2227f2454fb1f6119c75f6a5c",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19851,7 +19851,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-round-detail.component.ts",
-          "sha256": "3865f3f24d23ad4f577e70a6daef7792eee9254fc7481f364919a9109daef3ed",
+          "sha256": "0d9e12e0c0620e78d0c4a1d171b6797ceb50f9107df3b8e9089bec552e665737",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19878,7 +19878,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/collaborative-privacy/collaborative-privacy-fidelity-bonds.component.ts",
-          "sha256": "651277ae33cf1fc7ea27bfa2be4ddd92546427cab5aac25733002e85defc12a4",
+          "sha256": "5ef25e0e479ba6f96dd91a70f8831fb680996e6ab6c410b12ace61d2aeeeb44e",
           "sha256Encoding": "utf8-lf"
         }
       },

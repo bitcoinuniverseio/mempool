@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRe
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { blockspaceValue, blockspaceShare } from './blockspace-format';
 import { BlockspaceKind, MapTile, blockspaceKind, feeLevel, mapTiles } from './blockspace-kinds';
@@ -12,13 +13,13 @@ type Measure = 'space' | 'fees';
 interface Slice extends BlockspaceKind { readonly id: string; readonly space: number | null; readonly fees: number | null; readonly count: number }
 
 /** Below this share a tile is too thin to read or tap, so it is named under the map instead. */
-const THIN = { wide: 0.8, narrow: 1.5 };
+const THIN = { wide: 0.8, narrow: 3 };
 const FULL_BLOCK = 4_000_000;
 
 @Component({
   selector: 'app-blockspace-overview',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, BlockspaceNavComponent],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, BlockspaceNavComponent, PageStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './blockspace-overview.component.html',
   styleUrls: ['./blockspace-overview.component.scss'],

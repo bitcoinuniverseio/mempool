@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRe
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { feeLevel } from './blockspace-kinds';
 import { BlockspaceNavComponent } from './blockspace-nav.component';
@@ -13,14 +14,14 @@ const MOST = 12;
 @Component({
   selector: 'app-blockspace-regimes',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, BlockspaceNavComponent],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, BlockspaceNavComponent, PageStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl fees">
       <app-blockspace-nav heading="Fee trends" lede="When it was cheap, and when it was busy" active="fees"></app-blockspace-nav>
 
       <div *ngIf="loading" class="panel waiting" role="status"><span class="visually-hidden">Loading</span></div>
-      <p *ngIf="error" class="quiet" role="status">{{ error }}</p>
+      <app-page-state [error]="error" (retry)="ngOnInit()"></app-page-state>
       <p *ngIf="!loading && !error && !periods.length" class="quiet" role="status">No fee periods yet.</p>
 
       <section *ngIf="periods.length" class="panel" aria-labelledby="fees-now">

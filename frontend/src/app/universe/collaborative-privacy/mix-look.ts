@@ -29,3 +29,11 @@ export const MIX_STYLES = `
   dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
   @media (min-width: 576px) { nav { grid-template-columns: 1fr 1fr; } }
 `;
+
+const word = (words: Record<string, string>, key: unknown): string => new Map(Object.entries(words)).get(String(key)) ?? 'Not known';
+export const wayToMix = (protocol: unknown): string => word({ wabisabi: 'WabiSabi', joinmarket: 'JoinMarket', whirlpool_archival: 'Whirlpool' }, protocol);
+export const healthOf = (status: unknown): string => word({ online: 'Online', degraded: 'Slow', offline: 'Offline' }, status);
+/** Only a full proof is called one. Everything else says how little is known. */
+export const howSure = (classification: unknown): string => new Map([['protocol_proven', 'Proven to be a mix'], ['protocol_claimed', 'Said to be a mix'], ['shape_consistent', 'Looks like a mix'], ['shape_inconsistent', 'Does not look like a mix']]).get(String(classification)) ?? 'We can’t say if this is a mix';
+/** An exact amount in BTC without trailing zeros. */
+export const btcOf = (sats: unknown): string => typeof sats === 'number' && Number.isSafeInteger(sats) && sats >= 0 ? (sats / 1e8).toFixed(8).replace(/\.?0+$/, '') + ' BTC' : 'Not known';

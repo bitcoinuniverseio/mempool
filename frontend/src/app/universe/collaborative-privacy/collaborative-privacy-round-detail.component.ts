@@ -1,110 +1,94 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Subscription, combineLatest } from 'rxjs';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { Subscription, combineLatest } from 'rxjs';
 import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state';
-import { CollaborativePrivacyApiService } from './collaborative-privacy.service';
-import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { CollaborativePrivacyApiService, CollaborativeRound } from './collaborative-privacy.service';
+import { MIX_STYLES, btcOf, howSure, wayToMix } from './mix-look';
+
+/** Coins drawn at once. A bigger crowd is said in the caption. */
+const MOST = 60;
 
 @Component({
   selector: 'app-collaborative-privacy-round-detail',
   standalone: true,
   imports: [PageStateComponent, RelativeUrlPipe, CommonModule, RouterModule],
   template: `
-    <div class="container-xl py-4">
+    <div class="container-xl mix">
+      <h1>{{ round ? 'A mix of ' + btc(round.registered_amount_sats) : 'A mix' }}</h1>
       <ng-container *ngIf="!round">
-        <h1 class="h2 text-center">Mix</h1>
-        <app-page-state [loading]="loading" [error]="loadError && (loadError === noRound ? noRound : 'Not available right now.')"></app-page-state>
-        <p class="text-center"><a class="btn btn-outline-secondary" [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a></p>
+        <p *ngIf="off || loadError === noRound" class="lead-in" role="status">{{ off ? 'We do not follow single mixes yet. You can still check a payment.' : noRound }}</p>
+        <app-page-state [loading]="loading" [error]="!off && loadError !== noRound && loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
       </ng-container>
-      <ng-container *ngIf="round"><div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-          <h1 class="h2 mb-1">Round <span class="text-info font-monospace">{{ round.round_id }}</span></h1>
-          <p class="text-muted mb-0">{{ round.protocol }} coordinated by {{ round.coordinator }}</p>
-        </div>
-        <a [routerLink]="'/privacy/collaborative' | relativeUrl" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
-
-      <div class="row g-3 mb-4">
-        <div class="col-md-3">
-          <div class="card bg-dark border-secondary p-3 h-100">
-            <div class="text-muted small text-uppercase">Crowd size</div>
-            <div class="display-6 fw-bold text-success my-1">{{ round.anonymity_set }}</div>
-            <div class="small text-muted">Equal outputs</div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card bg-dark border-secondary p-3 h-100">
-            <div class="text-muted small text-uppercase">Entropy</div>
-            <div class="display-6 fw-bold text-info my-1">{{ round.entropy_bits }} bits</div>
-            <div class="small text-muted">How mixed it is</div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card bg-dark border-secondary p-3 h-100">
-            <div class="text-muted small text-uppercase">Mixed</div>
-            <div class="display-6 fw-bold text-light my-1">{{ round.total_btc }} BTC</div>
-            <div class="small text-muted">Total in round</div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card bg-dark border-secondary p-3 h-100">
-            <div class="text-muted small text-uppercase">Participants</div>
-            <div class="display-6 fw-bold text-primary my-1">{{ round.inputs_count }} / {{ round.outputs_count }}</div>
-            <div class="small text-muted">Inputs vs outputs</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card bg-dark border-secondary">
-        <div class="card-header border-secondary">
-          <h5 class="card-title mb-0">Transaction</h5>
-        </div>
-        <div class="card-body">
-          <dl class="row mb-0">
-            <dt class="col-sm-3 text-muted">Block</dt>
-            <dd class="col-sm-9 fw-bold">{{ round.block_height }}</dd>
-
-            <dt class="col-sm-3 text-muted">ID</dt>
-            <dd class="col-sm-9 font-monospace text-break text-info">{{ round.txid }}</dd>
-
-            <dt class="col-sm-3 text-muted">Fee rate</dt>
-            <dd class="col-sm-9 text-warning font-monospace">{{ round.fee_rate_sat_vb }} sat/vB</dd>
-
-            <dt class="col-sm-3 text-muted">Time</dt>
-            <dd class="col-sm-9 text-muted font-monospace">{{ round.timestamp }}</dd>
-          </dl>
-        </div>
-      </div>
+      <ng-container *ngIf="round as r">
+        <p class="lead-in">{{ sure(r.classification) }}</p>
+        <figure>
+          <div class="crowd" aria-hidden="true"><i *ngFor="let coin of coins; let first = first" [class.one]="first"></i></div>
+          <figcaption>{{ crowd > 1 ? 'Each equal coin hides among ' + (crowd | number) : 'The crowd is not known' }}</figcaption>
+        </figure>
+        <ul class="cards"><li><dl>
+          <dt>Way to mix</dt><dd>{{ way(r.protocol) }}</dd>
+          <dt>Now</dt><dd>{{ r.phase === 'ended' ? 'Finished' : 'Still going' }}</dd>
+          <dt>Coins in</dt><dd>{{ (r.input_count | number) || 'Not known' }}</dd>
+          <dt>Coins out</dt><dd>{{ (r.output_count | number) || 'Not known' }}</dd>
+          <dt>Network fee</dt><dd>{{ btc(r.mining_fee_sats) }}</dd>
+          <dt>Mixing fee</dt><dd>{{ btc(r.coordinator_fee_sats) }}</dd>
+          <ng-container *ngIf="r.completed_at_utc || r.started_at_utc as when"><dt>{{ r.completed_at_utc ? 'Ended' : 'Started' }}</dt><dd>{{ when | date:'d MMM y, HH:mm' }}</dd></ng-container>
+        </dl></li></ul>
       </ng-container>
+      <nav aria-label="Next">
+        <a *ngIf="round?.final_txid" class="main" [routerLink]="['/tx/' | relativeUrl, round.final_txid]">See the payment</a>
+        <a [class.main]="!round?.final_txid" [routerLink]="'/privacy/collaborative/inspect' | relativeUrl">Was my payment mixed?</a>
+        <a [routerLink]="'/privacy/collaborative' | relativeUrl">Back to CoinJoin</a>
+      </nav>
     </div>
-  `
+  `,
+  styles: [MIX_STYLES, `
+    .crowd { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 auto; max-width: 440px; }
+    .crowd i { background: var(--u-surface-inset); border: 2px solid var(--u-text-secondary); border-radius: 50%; height: 26px; width: 26px; }
+    .crowd .one { background: var(--u-brand); border-color: var(--u-brand); }
+    @media (min-width: 576px) { nav a:first-child:nth-last-child(3) { grid-column: 1 / -1; } }
+  `],
 })
 export class CollaborativePrivacyRoundDetailComponent implements OnInit, OnDestroy {
-  readonly noRound = 'No round in this link.';
-  loading=false; private context?:Subscription; private request?:Subscription;
-  ngOnDestroy():void {this.context?.unsubscribe();this.request?.unsubscribe();this.round=null;}
-  public round: any = null;
+  readonly noRound = 'No mix in this link.';
+  readonly btc = btcOf;
+  readonly sure = howSure;
+  readonly way = wayToMix;
+  round: CollaborativeRound | null = null;
+  loading = false;
+  loadError: string | null = null;
+  /** Nobody watches mixes for us yet, which is not a failed read. */
+  off = false;
+  private roundId = '';
+  private context?: Subscription;
+  private request?: Subscription;
 
-  public loadError: string | null = null;
+  constructor(private route: ActivatedRoute, private api: CollaborativePrivacyApiService) {}
 
-  constructor(
-    private route: ActivatedRoute,
-    private api: CollaborativePrivacyApiService
-  ) {}
+  ngOnInit(): void { this.context = combineLatest([this.route.paramMap, this.api.networkChanged$]).subscribe(([params]) => { this.roundId = params.get('roundId') ?? ''; this.load(); }); }
+  ngOnDestroy(): void { this.context?.unsubscribe(); this.request?.unsubscribe(); this.round = null; }
 
-  public ngOnInit(): void {
-    this.context=combineLatest([this.route.paramMap,this.api.networkChanged$]).subscribe(([params])=>{
-      this.request?.unsubscribe();this.round=null;this.loadError=null;this.loading=false;
-      const roundId=params.get('roundId');
-      if(!roundId){this.loadError=this.noRound;return;}
-      const network=this.api.network;this.loading=true;
-      this.request=this.api.getRound$(roundId).subscribe({next:res=>{
-        this.loading=false;
-        if(!res || res.round_id!==roundId || res.network!==network){this.loadError='Not available right now.';return;}
-        this.round=res;
-      },error:err=>{this.loading=false;this.round=null;this.loadError=loadFailureMessage(classifyLoadFailure(err));}});
+  /** The smallest crowd that is sure, never the best case. */
+  get crowd(): number { const least = this.round?.effective_anonymity_set_min; return Number.isSafeInteger(least) && least > 0 ? least : 0; }
+  get coins(): number[] { return Array.from({ length: Math.min(MOST, this.crowd) }, (_, i) => i); }
+
+  load(): void {
+    this.request?.unsubscribe();
+    this.round = null; this.loadError = null; this.off = false; this.loading = false;
+    if (!this.roundId) { this.loadError = this.noRound; return; }
+    const network = this.api.network, wanted = this.roundId;
+    this.loading = true;
+    this.request = this.api.getRound$(wanted).subscribe({
+      next: (res) => {
+        this.loading = false;
+        if (!res || res.round_id !== wanted || res.network !== network) { this.loadError = 'Not available right now.'; return; }
+        this.round = res;
+      },
+      error: (err) => { this.loading = false; this.off = sourceOff(err); this.loadError = loadFailureMessage(classifyLoadFailure(err)); },
     });
   }
 }

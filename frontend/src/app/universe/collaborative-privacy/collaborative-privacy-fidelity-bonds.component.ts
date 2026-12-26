@@ -6,7 +6,8 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { JoinmarketWarningComponent } from './joinmarket-warning.component';
 import { CollaborativePrivacyApiService } from './collaborative-privacy.service';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
-import { MIX_STYLES } from './mix-look';
+import { sourceOff } from '@app/universe/page-state/source-off';
+import { MIX_STYLES, btcOf } from './mix-look';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
@@ -18,13 +19,12 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <h1>Locked coins</h1>
       <p class="lead-in">JoinMarket sellers lock coins to show they are real.</p>
       <app-joinmarket-warning></app-joinmarket-warning>
-      <app-page-state [loading]="loading" [error]="loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
-      <p class="lead-in" role="status" *ngIf="!loading && !loadError && !bonds.length">No locked coins to show right now.</p>
+      <app-page-state [loading]="loading" [error]="!off && loadError && 'Not available right now.'" (retry)="load()"></app-page-state>
+      <p class="lead-in" role="status" *ngIf="!loading && (off || !loadError) && !bonds.length">No locked coins to show right now.</p>
       <ul class="cards" *ngIf="bonds.length">
-        <li *ngFor="let b of bonds"><h2>{{ b.amount_btc === null || b.amount_btc === undefined ? 'Amount not known' : b.amount_btc + ' BTC' }}</h2><dl>
-          <dt>Locked until block</dt><dd>{{ (b.lock_expiry_block | number) || 'Not known' }}</dd>
-          <dt>Score</dt><dd>{{ (b.fidelity_score | number) || 'Not known' }}</dd>
-          <dt>Now</dt><dd>{{ b.status || 'Not known' }}</dd>
+        <li *ngFor="let b of bonds"><h2>{{ btc(b.locked_sats) }}</h2><dl>
+          <dt>Locked until block</dt><dd>{{ (b.locktime_height | number) || 'Not known' }}</dd>
+          <dt>Now</dt><dd>{{ b.is_active === true ? 'Locked' : b.is_active === false ? 'Open again' : 'Not known' }}</dd>
           <dt>Seller</dt><dd>{{ b.maker_pubkey || 'Not known' }}</dd>
         </dl></li>
       </ul>
@@ -43,12 +43,15 @@ export class CollaborativePrivacyFidelityBondsComponent implements OnInit, OnDes
 
   public loadError: string | null = null;
   public loading = false;
+  /** Nobody watches this for us yet, which is not a failed read. */
+  off = false;
+  readonly btc = btcOf;
 
   constructor(private api: CollaborativePrivacyApiService) {}
 
   public ngOnInit(): void { this.networkSub=this.api.networkChanged$.subscribe(()=>this.load()); }
   load(): void {
-    this.request?.unsubscribe(); this.bonds=[]; this.loadError=null; this.loading=true;
+    this.request?.unsubscribe(); this.bonds=[]; this.loadError=null; this.off=false; this.loading=true;
     this.request=this.api.getFidelityBonds$().subscribe({
       next: res => {
         this.loading = false;
@@ -58,6 +61,7 @@ export class CollaborativePrivacyFidelityBondsComponent implements OnInit, OnDes
       error: err => {
         this.loading = false;
         this.bonds = [];
+        this.off = sourceOff(err);
         this.loadError = loadFailureMessage(classifyLoadFailure(err));
       },
     });

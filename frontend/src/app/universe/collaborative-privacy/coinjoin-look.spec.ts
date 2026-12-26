@@ -38,3 +38,10 @@ describe('does a payment look mixed', () => {
     expect([readTxid('hello'), readTxid(id + '3'), readTxid('')]).toEqual([null, null, null]);
   });
 });
+
+import { btcOf, howSure } from './mix-look';
+it('calls a mix proven only after a proof and writes no amount it was not told', () => {
+  expect(howSure('protocol_proven')).toBe('Proven to be a mix');
+  for (const other of ['protocol_claimed', 'shape_consistent', 'insufficient_evidence', 'not_evaluated', undefined]) { expect(howSure(other)).not.toContain('Proven'); }
+  expect([btcOf(4820000000), btcOf(0), btcOf(null), btcOf(-1)]).toEqual(['48.2 BTC', '0 BTC', 'Not known', 'Not known']);
+});

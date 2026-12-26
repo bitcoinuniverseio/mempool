@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CollaborativePrivacyApiService, CollaborativeOverview } from './collaborative-privacy.service';
+import { btcOf, wayToMix } from './mix-look';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
@@ -39,7 +40,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 
       <ng-container *ngIf="overview?.recent_rounds?.length">
         <h2>Latest mixes</h2>
-        <ul><li *ngFor="let r of overview.recent_rounds"><a [routerLink]="['/privacy/collaborative/round' | relativeUrl, r.round_id]"><strong>{{ r.total_btc }} BTC</strong><span>{{ r.protocol }}, crowd of {{ r.anonymity_set }}</span></a></li></ul>
+        <ul><li *ngFor="let r of overview.recent_rounds"><a [routerLink]="['/privacy/collaborative/round' | relativeUrl, r.round_id]"><strong>{{ btc(r.registered_amount_sats) }}</strong><span>{{ way(r.protocol) }}, crowd of {{ r.effective_anonymity_set_min | number }}</span></a></li></ul>
       </ng-container>
       <p class="more"><a [routerLink]="'/privacy/collaborative/coordinators' | relativeUrl">Who runs the mixes</a></p>
     </div>
@@ -77,6 +78,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `],
 })
 export class CollaborativePrivacyOverviewComponent implements OnInit, OnDestroy {
+  readonly btc = btcOf;
+  readonly way = wayToMix;
   readonly people = ['You', 'Ana', 'Ben'];
   /** Only adds the latest mixes. The page is complete without them. */
   overview: CollaborativeOverview | null = null;

@@ -2,7 +2,7 @@
   <app-blockspace-nav heading="Block space" lede="What fills Bitcoin blocks" active="now"></app-blockspace-nav>
 
   <div *ngIf="loading" class="map waiting" role="status"><span class="visually-hidden">Loading</span></div>
-  <p *ngIf="error" class="quiet" role="status">{{ error }}</p>
+  <app-page-state [error]="error" (retry)="ngOnInit()"></app-page-state>
 
   <ng-container *ngIf="!loading && overview">
     <div class="bar">
