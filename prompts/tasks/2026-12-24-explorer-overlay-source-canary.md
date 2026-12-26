@@ -1495,3 +1495,10 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Follow-up in our code: the source should say whether the node refused, took too long or crossed a new block. Today all three read "unavailable" and the log is silent.
 - Second round of world builds since the pause at 14:44 UTC (two builds); reported to Codex. StampDEX main and Core #947 still running.
 - Owner step from universe-perf for Wallet CI (reuse of finished Zcash and Lightning builds) passed to Codex, not verified by me.
+
+### 26 December, 14:52 UTC: cause of the missing node template, and Inscribe's payment fix
+
+- **Node template:** the relay behind 28342 allows a fixed list of methods; `getblocktemplate` is not on it and gets 403 (read by Indexers from the relay file, no call made). `submitpackage`, `gettxoutsetinfo` and `getpeerinfo` are not on the list either (method names read by me). Effect of the second: sending packages from the Explorer's own push page cannot work on live; the merged release answers "Nothing was sent". No other app of ours sends packages through us. No change to the relay: owner decision, and only with a restart that is needed anyway.
+- **Our side:** `fix/template-source-refused` names the refusal, logs it once, asks hourly instead of every two minutes. 41 tests pass, types and lint clean, 21 of 22 documentation steps; the naming step waits for the rename in #272.
+- **Inscribe, small payment fix `46f3cc906`:** built and green in Chromium at 320 and 1,280 px; batch repeat 106 of 106. Not merged, no CI run, Firefox and WebKit still open. Needs a one-time exception from Codex, because the decision of 24 December rules out direct uploads of unmerged files. Not deployed.
+- Wallet's Stamps layout run follows in the browser from 15:00 UTC at the latest.
