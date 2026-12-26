@@ -4,6 +4,7 @@ import {
   buildClusters,
   feerateDiagram,
   mergeChunks,
+  thinDiagram,
   type ClusterInputTx,
   type ClusterView,
   type DiagramPoint,
@@ -63,6 +64,7 @@ export interface ClusterListResult {
 }
 
 export interface DiagramResult {
+  /** Exact points of the curve, without those too close together to draw. */
   readonly points: readonly DiagramPoint[];
   /**
    * The same cumulative curve built by ordering transactions on their own fee
@@ -70,6 +72,7 @@ export interface DiagramResult {
    * per transaction fee rate is the wrong thing to sort a block by.
    */
   readonly naivePoints: readonly DiagramPoint[];
+  /** Every chunk in the mempool, which is usually more than `points` holds. */
   readonly chunkCount: number;
   readonly totalVsize: number;
   readonly totalFeeSats: number;
@@ -268,7 +271,11 @@ class MempoolIntelligence {
   ): DiagramResult {
     const view = this.build(mempool, now);
     const merged = mergeChunks(view.clusters);
-    const points = feerateDiagram(merged.map((entry) => entry.chunk));
+    // A chunk knows its place in its own cluster, where nearly every one is
+    // first. Here it is numbered by its place in the whole mempool.
+    const points = feerateDiagram(
+      merged.map((entry, index) => ({ ...entry.chunk, index })),
+    );
 
     const naiveOrder = [...view.inputs].sort((a, b) => {
       const left = a.fee * b.vsize;
@@ -294,8 +301,8 @@ class MempoolIntelligence {
 
     const last = points[points.length - 1];
     return {
-      points,
-      naivePoints,
+      points: thinDiagram(points),
+      naivePoints: thinDiagram(naivePoints),
       chunkCount: merged.length,
       totalVsize: last ? last.vsize : 0,
       totalFeeSats: last ? last.feeSats : 0,
