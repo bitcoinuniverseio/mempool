@@ -12,7 +12,9 @@ const genesis: Record<string, string> = { mainnet: '00040fe8ec8471911baa1db1266e
 const hash = (value: unknown) => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const height = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0;
 const atomic = (value: unknown, signed = false) => typeof value === 'string' && (signed ? /^-?(0|[1-9][0-9]{0,15})$/ : /^(0|[1-9][0-9]{0,15})$/).test(value) && value !== '-0';
-const ids = ['transparent', 'sprout', 'sapling', 'orchard', 'lockbox', 'ironwood'];
+const ids = ['transparent', 'sprout', 'sapling', 'orchard', 'lockbox', 'ironwood', 'fdldf'];
+// The FDLDF lockbox (ZIP 1018) is a counted pool from NU8, branch 42e13092.
+const nu8Heights: Record<string, number> = { mainnet: 3685000, testnet: 4726000 };
 
 /** Reject inconsistent pages before replacing the independently observed history view. */
 export function checkedZcashHistory(raw: unknown, network: string, prior?: ZcashPoolHistory): ZcashPoolHistory {
@@ -37,7 +39,7 @@ export function checkedZcashHistory(raw: unknown, network: string, prior?: Zcash
   for (let index = 0; index < value.blocks.length; index++) {
     const block = value.blocks[index], previous = value.blocks[index - 1];
     if (!block || !height(block.height) || !hash(block.hash) || !hash(block.parent) || !height(block.timestamp) || !atomic(block.supplyZat)
-      || !Array.isArray(block.pools) || block.pools.length < 5 || block.pools.length > 6) invalid();
+      || !Array.isArray(block.pools) || block.pools.length < 5 || block.pools.length > ids.length) invalid();
     const seen = new Set<string>(); let sum = 0n;
     for (const pool of block.pools) {
       if (!pool || !ids.includes(pool.id) || seen.has(pool.id) || !atomic(pool.balanceZat) || !atomic(pool.netChangeZat, true) || typeof pool.monitored !== 'boolean') invalid();
@@ -45,6 +47,7 @@ export function checkedZcashHistory(raw: unknown, network: string, prior?: Zcash
       if (previous) { const before = previous.pools.find(row => row.id === pool.id); if (!before || BigInt(pool.balanceZat) - BigInt(before.balanceZat) !== BigInt(pool.netChangeZat)) invalid(); }
     }
     if (sum !== BigInt(block.supplyZat) || ids.slice(0, 5).some(id => !seen.has(id)) || value.source.implementation === 'zebra' && !seen.has('ironwood')
+      || block.height >= nu8Heights[network] && !seen.has('fdldf')
       || previous && (block.height !== previous.height + 1 || block.parent !== previous.hash || block.pools.length !== previous.pools.length)) invalid();
   }
   if (prior) {
