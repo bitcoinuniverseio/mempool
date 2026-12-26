@@ -18825,6 +18825,138 @@
         <source>Part of these swap details is damaged. Copy them again from your swap app.</source>
         <target>Parte destes dados está danificada. Copie-os de novo do seu app.</target>
       </trans-unit>
+      <trans-unit id="mempool.incident.title" datatype="html">
+        <source>Chain incidents</source>
+        <target>Incidentes da rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.lead" datatype="html">
+        <source>Two blocks can arrive at once. One stays, the other is dropped.</source>
+        <target>Dois blocos podem chegar ao mesmo tempo. Um fica e o outro é descartado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.none" datatype="html">
+        <source>No incidents recorded</source>
+        <target>Nenhum incidente registrado</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.since" datatype="html">
+        <source>Watching since <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. We can miss some.</source>
+        <target>Observamos desde <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. Podemos deixar passar algum.</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.rolled" datatype="html">
+        <source>The chain rolled back to an earlier block. No replacement branch was seen.</source>
+        <target>A rede voltou a um bloco anterior. Nenhum bloco substituto foi visto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.block" datatype="html">
+        <source>Block</source>
+        <target>Bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.dropped" datatype="html">
+        <source>Blocks dropped</source>
+        <target>Blocos descartados</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.seen" datatype="html">
+        <source>Seen</source>
+        <target>Visto</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.state" datatype="html">
+        <source>State</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.open-block" datatype="html">
+        <source>Open the block</source>
+        <target>Abrir o bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.from" datatype="html">
+        <source>Where this comes from</source>
+        <target>De onde vem</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.over" datatype="html">
+        <source>Over</source>
+        <target>Encerrado</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.open" datatype="html">
+        <source>Still open</source>
+        <target>Ainda em aberto</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.reorg" datatype="html">
+        <source>A block was replaced</source>
+        <target>Um bloco foi substituído</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.quiet" datatype="html">
+        <source>No new block for a while</source>
+        <target>Faz tempo que não há bloco novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.differ" datatype="html">
+        <source>Our nodes saw different blocks</source>
+        <target>Nossos nós viram blocos diferentes</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.back" datatype="html">
+        <source>A block was taken back</source>
+        <target>Um bloco foi retirado</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.still" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> still open</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> ainda em aberto</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.picture" datatype="html">
+        <source>A relay passes sealed messages between you and the shop.</source>
+        <target>Um retransmissor passa mensagens lacradas entre você e a loja.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.unknown" datatype="html">
+        <source>Not known</source>
+        <target>Não se sabe</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.yes" datatype="html">
+        <source>Yes</source>
+        <target>Sim</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.no" datatype="html">
+        <source>No</source>
+        <target>Não</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.answers" datatype="html">
+        <source>Answers in <x id="time" equiv-text="time"/> ms</source>
+        <target>Responde em <x id="time" equiv-text="time"/> ms</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.silent" datatype="html">
+        <source>Not reached</source>
+        <target>Sem resposta</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.title" datatype="html">
+        <source>Payjoin relays</source>
+        <target>Retransmissores Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.sealed" datatype="html">
+        <source>They pass sealed messages. They cannot read them.</source>
+        <target>Passam mensagens lacradas. Não podem lê-las.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.none" datatype="html">
+        <source>We do not list any relay yet</source>
+        <target>Ainda não listamos nenhum retransmissor</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.auto" datatype="html">
+        <source>Your wallet picks one for you.</source>
+        <target>Sua carteira escolhe um para você.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.pick" datatype="html">
+        <source>Pick a Payjoin wallet</source>
+        <target>Escolher uma carteira Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.v2" datatype="html">
+        <source>New Payjoin (v2)</source>
+        <target>Payjoin novo (v2)</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.v1" datatype="html">
+        <source>First Payjoin (v1)</source>
+        <target>Primeiro Payjoin (v1)</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.key" datatype="html">
+        <source>Key</source>
+        <target>Chave</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.how" datatype="html">
+        <source>How Payjoin works</source>
+        <target>Como funciona o Payjoin</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

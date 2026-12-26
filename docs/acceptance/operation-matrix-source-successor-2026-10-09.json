@@ -3272,9 +3272,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/incident-center.component.ts",
-      "sha256": "fc56768fcfdbacd518c5a5aedeae7e93f63e3a76aa8cc8e9bf112370e1839925",
+      "sha256": "dff5df0cc57beb6dbf7c9c772f08b43f32ce7404b7db845186e0136886df110d",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10671
+      "bytes": 11027
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/knowledge-registry.component.ts",
@@ -3764,9 +3764,9 @@
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-directory.component.ts",
-      "sha256": "e984be5d572d254015973600cd2cd603447ed792e5e8f3ee4b9e16c952f46fcb",
+      "sha256": "bc254baa5cac27a51da0fa65dead22c154409cfe75d8b1b1a45832806a83edf8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5999
+      "bytes": 7502
     },
     {
       "path": "frontend/src/app/universe/payjoin/payjoin-overview.component.ts",
@@ -8425,7 +8425,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/incident-center.component.ts",
-          "sha256": "fc56768fcfdbacd518c5a5aedeae7e93f63e3a76aa8cc8e9bf112370e1839925",
+          "sha256": "dff5df0cc57beb6dbf7c9c772f08b43f32ce7404b7db845186e0136886df110d",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -10256,7 +10256,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/payjoin/payjoin-directory.component.ts",
-          "sha256": "e984be5d572d254015973600cd2cd603447ed792e5e8f3ee4b9e16c952f46fcb",
+          "sha256": "bc254baa5cac27a51da0fa65dead22c154409cfe75d8b1b1a45832806a83edf8",
           "sha256Encoding": "utf8-lf"
         }
       },

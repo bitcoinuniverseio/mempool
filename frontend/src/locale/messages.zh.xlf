@@ -18826,6 +18826,138 @@
         <source>Part of these swap details is damaged. Copy them again from your swap app.</source>
         <target>部分兑换详情已损坏，请从兑换应用中重新复制。</target>
       </trans-unit>
+      <trans-unit id="mempool.incident.title" datatype="html">
+        <source>Chain incidents</source>
+        <target>链上异常</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.lead" datatype="html">
+        <source>Two blocks can arrive at once. One stays, the other is dropped.</source>
+        <target>两个区块可能同时到达：一个保留，另一个被丢弃。</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.none" datatype="html">
+        <source>No incidents recorded</source>
+        <target>没有异常记录</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.since" datatype="html">
+        <source>Watching since <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. We can miss some.</source>
+        <target>自 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 起监测，可能会有遗漏。</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.rolled" datatype="html">
+        <source>The chain rolled back to an earlier block. No replacement branch was seen.</source>
+        <target>链回退到较早的区块，未发现替代分支。</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.block" datatype="html">
+        <source>Block</source>
+        <target>区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.dropped" datatype="html">
+        <source>Blocks dropped</source>
+        <target>被丢弃的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.seen" datatype="html">
+        <source>Seen</source>
+        <target>发现时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.state" datatype="html">
+        <source>State</source>
+        <target>状态</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.open-block" datatype="html">
+        <source>Open the block</source>
+        <target>查看区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.from" datatype="html">
+        <source>Where this comes from</source>
+        <target>数据来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.over" datatype="html">
+        <source>Over</source>
+        <target>已结束</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.open" datatype="html">
+        <source>Still open</source>
+        <target>仍未结束</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.reorg" datatype="html">
+        <source>A block was replaced</source>
+        <target>一个区块被替换</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.quiet" datatype="html">
+        <source>No new block for a while</source>
+        <target>较长时间没有新区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.differ" datatype="html">
+        <source>Our nodes saw different blocks</source>
+        <target>我们的节点看到了不同的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.back" datatype="html">
+        <source>A block was taken back</source>
+        <target>一个区块被撤回</target>
+      </trans-unit>
+      <trans-unit id="mempool.incident.still" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> still open</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 起仍未结束</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.picture" datatype="html">
+        <source>A relay passes sealed messages between you and the shop.</source>
+        <target>中继在您和商家之间传递加密消息。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.unknown" datatype="html">
+        <source>Not known</source>
+        <target>未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.yes" datatype="html">
+        <source>Yes</source>
+        <target>是</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.no" datatype="html">
+        <source>No</source>
+        <target>否</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.answers" datatype="html">
+        <source>Answers in <x id="time" equiv-text="time"/> ms</source>
+        <target>响应时间 <x id="time" equiv-text="time"/> 毫秒</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.silent" datatype="html">
+        <source>Not reached</source>
+        <target>无法连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.title" datatype="html">
+        <source>Payjoin relays</source>
+        <target>Payjoin 中继</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.sealed" datatype="html">
+        <source>They pass sealed messages. They cannot read them.</source>
+        <target>它们传递加密消息，但无法读取内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.none" datatype="html">
+        <source>We do not list any relay yet</source>
+        <target>我们尚未列出任何中继</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.auto" datatype="html">
+        <source>Your wallet picks one for you.</source>
+        <target>您的钱包会自动选择。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.pick" datatype="html">
+        <source>Pick a Payjoin wallet</source>
+        <target>选择支持 Payjoin 的钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.v2" datatype="html">
+        <source>New Payjoin (v2)</source>
+        <target>新版 Payjoin (v2)</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.v1" datatype="html">
+        <source>First Payjoin (v1)</source>
+        <target>初版 Payjoin (v1)</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.key" datatype="html">
+        <source>Key</source>
+        <target>密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-relay.how" datatype="html">
+        <source>How Payjoin works</source>
+        <target>Payjoin 如何运作</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Injector, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subscription } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Subscription, timeout } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { WebsocketService } from '@app/services/websocket.service';
+import { PageStateComponent } from '../page-state/page-state.component';
 
 const ERA = 210_000, FIRST = 5_000_000_000n, YEARS = [2009, 2012, 2016, 2020, 2024];
 /** The most coins that can ever exist: every reward of every era, rounded down as Bitcoin does. */
@@ -25,9 +27,10 @@ const btc = (sats: bigint): number => Number(sats) / 1e8;
 
 /** How many bitcoins exist, worked out from Bitcoin's own rules and the newest block. */
 @Component({
-  selector: 'app-coins-made', standalone: true, imports: [CommonModule],
+  selector: 'app-coins-made', standalone: true, imports: [CommonModule, PageStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <app-page-state *ngIf="height === null" [loading]="!failed" [error]="failed && offWord" (retry)="ask()"></app-page-state>
     <section *ngIf="height !== null" class="made">
       <div class="ring">
         <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" /><circle class="part" cx="100" cy="100" r="86" pathLength="100" [attr.stroke-dasharray]="percent + ' 100'" transform="rotate(-90 100 100)" /><image href="/resources/universe/chains/bitcoin.svg" x="52" y="52" width="96" height="96" /></svg>
@@ -70,6 +73,9 @@ const btc = (sats: bigint): number => Number(sats) / 1e8;
 })
 export class CoinsMadeComponent implements OnInit, OnDestroy {
   height: number | null = null;
+  /** Neither the live feed nor a plain question gave a block height. */
+  failed = false;
+  readonly offWord = $localize`:@@mempool.common.off:Not available right now.`;
   made = 0;
   percent = 0;
   next = nextHalving(0, 0);
@@ -78,14 +84,28 @@ export class CoinsMadeComponent implements OnInit, OnDestroy {
   private readonly injector = inject(Injector);
   private readonly cd = inject(ChangeDetectorRef);
   private tip?: Subscription;
+  private question?: Subscription;
 
   ngOnInit(): void {
     // Only real bitcoins. A test network's coins are worth nothing and need no picture.
     if ((this.state.network || this.state.env?.ROOT_NETWORK || 'mainnet') !== 'mainnet') { return; }
     this.injector.get(WebsocketService, null)?.want(['blocks']);
-    this.tip = this.state.chainTip$?.subscribe((height) => { if (height > 0) { this.draw(height, Date.now()); this.cd.markForCheck(); } });
+    this.tip = this.state.chainTip$?.subscribe((height) => { if (height > 0) { this.question?.unsubscribe(); this.draw(height, Date.now()); this.cd.markForCheck(); } });
+    if (this.height === null) { this.ask(); }
   }
-  ngOnDestroy(): void { this.tip?.unsubscribe(); }
+  /** The live feed can be slow or blocked. One small question to our node gives the same height. */
+  ask(): void {
+    this.failed = false;
+    this.question?.unsubscribe();
+    const http = this.injector.get(HttpClient, null);
+    if (!http) { return; }
+    const base = this.state.isBrowser ? '' : `${this.state.env.NGINX_PROTOCOL}://${this.state.env.NGINX_HOSTNAME}:${this.state.env.NGINX_PORT}`;
+    this.question = http.get(base + '/api/blocks/tip/height', { responseType: 'text' }).pipe(timeout(15000)).subscribe({
+      next: (text) => { const height = Number(text); if (/^\d{1,9}$/.test(text.trim()) && height > 0) { this.draw(Math.max(height, this.height ?? 0), Date.now()); } else { this.failed = true; } this.cd.markForCheck(); },
+      error: () => { this.failed = true; this.cd.markForCheck(); },
+    });
+  }
+  ngOnDestroy(): void { this.tip?.unsubscribe(); this.question?.unsubscribe(); }
 
   draw(height: number, now: number): void {
     const era = Math.floor(height / ERA), from = Math.max(0, era - 4);

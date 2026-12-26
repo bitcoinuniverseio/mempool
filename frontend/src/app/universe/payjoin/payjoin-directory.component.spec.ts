@@ -4,7 +4,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { renderApplication } from '@angular/platform-server';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { PayjoinApiService } from './payjoin.service';
 
@@ -26,5 +26,15 @@ describe('Payjoin key evidence', () => {
     expect(html).toContain('Not reached');
     expect(html).not.toContain('Probe unavailable');
     expect(html).not.toContain('v2 Enabled');
+  });
+  it('offers a wallet instead of a retry that can never work when no relay is set up', () => {
+    const answer = (body: unknown, status = 503) => {
+      const component = new PayjoinDirectoryComponent({ getDirectories$: () => throwError(() => ({ status, error: body })) } as never, { markForCheck: () => undefined } as never);
+      component.load();
+      return component.error;
+    };
+    expect(answer({ stage: 'unavailable-payjoin-directories' })).toBeNull();
+    expect(answer({ stage: 'node-unreachable' })).toBe('Not available right now.');
+    expect(answer('gateway', 502)).toBe('Not available right now.');
   });
 });
