@@ -6,10 +6,8 @@ import { StateService } from '@app/services/state.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { atomicToDisplay } from '../portfolio/shared/exact';
 import { CoinsMadeComponent } from '../utxo-set/coins-made';
-import { SUPPLY_STYLES,agesOf,kindsOf,share,sizesOf,wide } from '../utxo-set/supply-look';
+import { SUPPLY_STYLES,agesOf,kindsOf,share,sizesOf,tooOld,wide } from '../utxo-set/supply-look';
 import { UtxoEvidenceService,UtxoEvidence } from '../utxo-set/utxo-evidence.service';
-
-const DAY=144;
 
 /** The coins that exist, how long they have rested, and which are too small to move. */
 @Component({
@@ -100,8 +98,6 @@ export class UtxoIntelligenceComponent implements OnInit,OnDestroy {
  btc(sats:unknown):string{return typeof sats==='number'&&Number.isSafeInteger(sats)&&sats>=0?atomicToDisplay(String(sats),8):'Not reported';}
  /** Which block a count stands for, and how far Bitcoin has moved on since. */
  at(height:number):string{const behind=this.tip-height;return 'Counted at block '+height.toLocaleString('en-US')+(behind>0?', '+behind+(behind===1?' block ago.':' blocks ago.'):'.');}
- /** A count more than a day of blocks old says nothing about now. */
- private old(value:any):boolean{return this.tip>0&&typeof value?.block_height==='number'&&this.tip-value.block_height>DAY;}
  /** The parts to name as missing. The second count is only a detail of the first. */
  get missing():string[]{return Object.entries(this.states).filter(([key,state])=>key!=='reconciliation'&&state.kind==='unavailable').map(([key])=>this.sectionNames[key]);}
  /** Every bar on one scale, so a busy block looks busy. */
@@ -112,7 +108,7 @@ export class UtxoIntelligenceComponent implements OnInit,OnDestroy {
   for(const [key,path] of [['overview','overview'],['cohorts','cohorts'],['thresholds','economic-thresholds'],['reconciliation','reconciliation'],['transitions','spend-transitions']]){this.subscriptions.push(this.api.watch$('/api/v1/intelligence/utxo/'+path).subscribe(s=>{this.show(key,s);this.cdr.markForCheck();}));}
  }
  private show(key:string,answer:UtxoEvidence):void{
-  const s:UtxoEvidence=answer.kind==='available'&&this.old(answer.value)?{kind:'unavailable',value:null,message:'Not available right now.'}:answer;
+  const s:UtxoEvidence=answer.kind==='available'&&tooOld(answer.value,this.tip)?{kind:'unavailable',value:null,message:'Not available right now.'}:answer;
   this.states[key]=s;
   switch(key){
    case 'overview':this.overview=s.value;this.loading=s.kind==='loading';this.loadError=s.kind==='unavailable'?s.message:null;break;

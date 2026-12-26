@@ -29,6 +29,12 @@ const AGES = new Map([['<1 day', 'Under a day'], ['1-7 days', '1 to 7 days'], ['
 /** Smallest first, as the server names them. */
 const SIZES = new Map([['<10k sats', 'Under 0.0001 BTC'], ['10k-100k sats', '0.0001 to 0.001 BTC'], ['100k-1M sats', '0.001 to 0.01 BTC'], ['1M-10M sats', '0.01 to 0.1 BTC'], ['10M-100M sats', '0.1 to 1 BTC'], ['100M-1B sats', '1 to 10 BTC'], ['>=1B sats', '10 BTC and more']]);
 
+/** A count more than a day of blocks behind says nothing about now. */
+export function tooOld(value: any, tip: number): boolean {
+  const height = value?.block_height ?? value?.blockHeight ?? value?.checkpoints?.[0]?.blockHeight;
+  return tip > 0 && typeof height === 'number' && tip - height > 144;
+}
+
 export interface Bar { name: string; percent: number; }
 const bars = (rows: unknown, field: string, names: Map<string, string>): Bar[] => {
   const order = [...names.keys()], place = (row: Record<string, unknown>): number => { const at = order.indexOf(String(row[field])); return at < 0 ? order.length : at; };

@@ -48,11 +48,12 @@ describe('Actual UTXO checkpoint template, controlled observations',()=>{
   tip.next(887412);gone='cohorts';page=open();expect(text(page)).toContain('How long coins have rested'+'Not available right now.');expect(text(page)).not.toContain('Under a day');expect(text(page)).toContain('Too small to spend');page.destroy();
  });
  it('lists coin sizes smallest first, in bitcoin, with the block they were counted at',()=>{
-  const value={blockHeight:887412,valueCohorts:[{label:'>=1B sats',supplyPercentage:'60'},{label:'<10k sats',supplyPercentage:'40'}],scriptTypes:[]};
+  const tip=new BehaviorSubject(887412),value={blockHeight:887412,valueCohorts:[{label:'>=1B sats',supplyPercentage:'60'},{label:'<10k sats',supplyPercentage:'40'}],scriptTypes:[]};
   const api={watch$:(path:string)=>of(path.endsWith('distribution')?{kind:'available',value,message:null}:{kind:'unavailable',value:null,message:'x'})};
-  TestBed.configureTestingModule({providers:[provideRouter([]),{provide:StateService,useValue:{network:'',env:{ROOT_NETWORK:'signet'}}},{provide:SeoService,useValue:{setTitle(){}}},{provide:UtxoEvidenceService,useValue:api}]});
+  TestBed.configureTestingModule({providers:[provideRouter([]),{provide:StateService,useValue:{network:'',env:{ROOT_NETWORK:'signet'},chainTip$:tip}},{provide:SeoService,useValue:{setTitle(){}}},{provide:UtxoEvidenceService,useValue:api}]});
   TestBed.overrideComponent(UtxoSetComponent,{set:{template:readFileSync('src/app/universe/utxo-set/utxo-set.component.html','utf8'),styles:[],styleUrls:[]}});
   const page=TestBed.createComponent(UtxoSetComponent);page.detectChanges();
-  expect([...page.nativeElement.querySelectorAll('.bars span')].map((x:any)=>x.textContent)).toEqual(['Under 0.0001 BTC','10 BTC and more']);expect(page.nativeElement.textContent).toContain('at block 887,412');page.destroy();
+  expect([...page.nativeElement.querySelectorAll('.bars span')].map((x:any)=>x.textContent)).toEqual(['Under 0.0001 BTC','10 BTC and more']);expect(page.nativeElement.textContent).toContain('at block 887,412');
+  tip.next(887412+145);page.detectChanges();expect(page.nativeElement.querySelectorAll('.bars')).toHaveLength(0);expect(page.nativeElement.textContent).not.toContain('887,412');page.destroy();
  });
 });
