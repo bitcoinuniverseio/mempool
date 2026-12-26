@@ -27,6 +27,8 @@ const TOKEN_TABS: ReadonlyArray<{ readonly kind: TokenKind; readonly label: stri
   { kind: 'op20', label: 'OP-20', logo: '/resources/universe/protocols/op20.svg' },
 ];
 
+const TOKEN_ROWS = 8;
+
 /**
  * The home page's first screen: Bitcoin's collections, tokens and
  * protocols, shown with their own artwork and live market numbers.
@@ -53,7 +55,8 @@ export class UniverseShowcaseComponent {
   readonly tabs = TOKEN_TABS;
   readonly protocols = HUB_PROTOCOLS;
   readonly skeleton = Array.from({ length: 5 });
-  readonly rowSkeleton = Array.from({ length: 6 });
+  /** As many as the rows that come, so the list keeps its height. */
+  readonly rowSkeleton = Array.from({ length: TOKEN_ROWS });
 
 
   private readonly retry$ = new BehaviorSubject<number>(0);
@@ -80,7 +83,7 @@ export class UniverseShowcaseComponent {
 
   readonly tokens$: Observable<{ kind: TokenKind; rows: HubToken[] | null | undefined }> = combineLatest([this.tab$, this.retry$]).pipe(
     switchMap(([kind]) => this.hub.tokens$(kind).pipe(
-      map(rows => ({ kind, rows: rows ? rows.slice(0, 8) : rows })),
+      map(rows => ({ kind, rows: rows ? rows.slice(0, TOKEN_ROWS) : rows })),
       startWith({ kind, rows: undefined }),
     )),
   );
@@ -109,6 +112,9 @@ export class UniverseShowcaseComponent {
     if (!el) {return;}
     el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' });
   }
+
+  /** Free lines under a short list where it has two columns. */
+  wideRoom(rows: number): number { return Math.ceil(TOKEN_ROWS / 2) - Math.ceil(rows / 2); }
 
   tabLink(kind: TokenKind): Record<string, string> | null {
     return kind === 'runes' ? null : { tab: kind };
