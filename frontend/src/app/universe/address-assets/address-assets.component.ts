@@ -1,9 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  EventEmitter,
   Input,
   OnChanges,
   Optional,
+  Output,
   SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -90,7 +92,7 @@ export interface ProtocolHolding {
   /** One inscription, shown by its picture instead of an amount. */
   readonly isArt: boolean;
   readonly art: string | null;
-  readonly logo: string | null;
+  readonly logo: ReturnType<typeof protocolLogo>;
   readonly protocolLabel: string;
 }
 
@@ -181,6 +183,8 @@ export class AddressAssetsComponent implements OnChanges {
   @Input() utxos: Utxo[] | null = null;
   @Input() sourceState:
     'idle' | 'loading' | 'complete' | 'limit' | 'unavailable' = 'idle';
+  /** Asks the page to read the address's coins again, when that is what failed. */
+  @Output() readonly sourceRetry = new EventEmitter<void>();
 
   state$: Observable<AddressAssetsState>;
   readonly shorten = shortenAssetId;
@@ -320,6 +324,12 @@ export class AddressAssetsComponent implements OnChanges {
     this.retry$.next(this.retry$.value + 1);
   }
 
+  /** Repeats whichever read failed: the coins themselves, or what they carry. */
+  checkAgain(): void {
+    if (this.sourceState === 'unavailable') {this.sourceRetry.emit();}
+    else {this.retry();}
+  }
+
   trackByHolding(index: number, holding: ProtocolHolding): string {
     return holding.assetKey;
   }
@@ -415,7 +425,7 @@ function present(holding: ProtocolHolding): ProtocolHolding {
     ...holding,
     isArt,
     art: isArt ? inscriptionArt(holding.assetId) : null,
-    logo: protocolLogo(holding.protocolId)?.src ?? null,
+    logo: protocolLogo(holding.protocolId),
     protocolLabel: protocolName(holding.protocolId),
     displayName: isArt && holding.displayName === holding.assetId ? shortenAssetId(holding.assetId, 8) : holding.displayName,
     initials: initialsFor(holding.ticker ?? '', holding.displayName, holding.protocolId),

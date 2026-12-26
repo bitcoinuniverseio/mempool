@@ -152,8 +152,8 @@ export function localCandidates(raw: string, network: Network): CommandCandidate
   for (const match of classifyUniverseQuery(value)) {
     if (match.kind === 'protocol') { continue; }
     candidates.push({
-      kind: match.kind.replace(/-/g, ' '),
-      chain: 'bitcoin',
+      kind: match.kind === 'absp' ? 'token' : match.kind.replace(/-/g, ' '),
+      chain: match.kind === 'absp' ? 'BNB Smart Chain' : 'bitcoin',
       label: match.value,
       path: match.route.join('/').replace(/\/+/g, '/'),
       source: 'pattern',

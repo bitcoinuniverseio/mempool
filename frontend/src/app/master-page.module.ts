@@ -1,3 +1,4 @@
+import { ABSP_LINKS } from '@app/universe/absp/absp-links';
 import { FeatureGuideComponent } from '@app/universe/feature-guide/feature-guide.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -37,6 +38,7 @@ export const masterPageRoutes: Routes = [
         redirectTo: 'blocks',
         pathMatch: 'full'
       },
+      ...ABSP_LINKS,
       {
         path: 'tx/push',
         component: PushTransactionComponent,

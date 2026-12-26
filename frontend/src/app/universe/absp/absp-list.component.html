@@ -1,0 +1,35 @@
+<div class="container-xl ab-page">
+  <div class="ab-head">
+    <img class="ab-logo" src="/resources/universe/protocols/absp.png" alt="" width="72" height="72">
+    <div><h1>ABSP tokens</h1><p class="quiet">DBTC and others, on BNB Smart Chain.</p></div>
+  </div>
+  <app-absp-go />
+
+  <form class="ab-ask" (ngSubmit)="open()">
+    <input type="text" name="query" placeholder="Name, address or transaction" aria-label="Token name, address or transaction" autocomplete="off" autocapitalize="off" spellcheck="false" [(ngModel)]="query" [attr.aria-invalid]="mistyped || null" [attr.aria-describedby]="mistyped ? 'ab-hint' : null">
+    <button type="submit" class="ab-button">Find</button>
+  </form>
+  @if (mistyped) { <p class="ab-hint" id="ab-hint" role="alert">Check the address. Something in it is mistyped.</p> }
+
+  <div class="ab-tabs" role="group" aria-label="Which tokens">
+    @for (item of views; track item.id) { <button type="button" class="ab-button" [attr.aria-pressed]="view === item.id" (click)="show(item.id)">{{ item.name }}</button> }
+  </div>
+
+  <ul class="ab-grid">
+    @for (token of tokens; track token.id) {
+      <li>
+        @if (token.address; as address) {
+          <a class="ab-tile" [routerLink]="['/protocols/absp', address]"><app-absp-logo [token]="token" /><b>{{ token.symbol || token.name }}</b>
+            @if (token.symbol) { <small>{{ token.name }}</small> } @if (shared(token)) { <small class="ab-mono">{{ short(address) }}</small> }</a>
+        } @else {
+          <div class="ab-tile"><app-absp-logo [token]="token" /><b>{{ token.name }}</b><small>Not out yet</small></div>
+        }
+      </li>
+    }
+  </ul>
+  @if (loading) { <p class="ab-note quiet" role="status">Looking for more…</p> }
+  @else if (failed) { <div class="ab-note"><p role="alert">{{ view === 'all' ? 'Other tokens can’t be listed right now.' : 'Not available right now.' }}</p><button type="button" class="ab-button ab-more" (click)="load(next)">Try again</button></div> }
+  @else if (!tokens.length) { <p class="ab-note quiet" role="status">{{ partial ? 'None that we know of.' : 'None.' }}</p> }
+  @else if (partial && view === 'all') { <p class="ab-note quiet" role="status">There may be more. New tokens are not being picked up yet.</p> }
+  @if (next && !loading && !failed) { <button type="button" class="ab-button ab-more" (click)="load(next)">Show more</button> }
+</div>
