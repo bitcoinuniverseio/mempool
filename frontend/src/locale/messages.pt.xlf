@@ -17245,6 +17245,598 @@
         <source>price</source>
         <target>preço</target>
       </trans-unit>
+      <trans-unit id="mempool.common.home" datatype="html">
+        <source>Home</source>
+        <target>Início</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.off" datatype="html">
+        <source>Not available right now.</source>
+        <target>Indisponível agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.retry" datatype="html">
+        <source>Retry</source>
+        <target>Tentar de novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.loading" datatype="html">
+        <source>Loading…</source>
+        <target>Carregando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.stop" datatype="html">
+        <source>Stop</source>
+        <target>Parar</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Atualizar</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.details" datatype="html">
+        <source>Details</source>
+        <target>Detalhes</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.load-more" datatype="html">
+        <source>Load more</source>
+        <target>Carregar mais</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.none-found" datatype="html">
+        <source>None found.</source>
+        <target>Nada encontrado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.unknown" datatype="html">
+        <source>Unknown</source>
+        <target>Desconhecido</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.crumbs" datatype="html">
+        <source>Breadcrumb</source>
+        <target>Trilha de navegação</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.pages" datatype="html">
+        <source>Liquid pages</source>
+        <target>Páginas da Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.between" datatype="html">
+        <source>Between Bitcoin and Liquid</source>
+        <target>Entre Bitcoin e Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.in" datatype="html">
+        <source>In</source>
+        <target>Entram</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.out" datatype="html">
+        <source>Out</source>
+        <target>Saem</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.read-of" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> blocks read.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> blocos lidos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.incomplete" datatype="html">
+        <source>Counts below are not complete.</source>
+        <target>Os números abaixo ainda não estão completos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.hidden" datatype="html">
+        <source>Hidden</source>
+        <target>Oculto</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.public" datatype="html">
+        <source>Public</source>
+        <target>Público</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.into" datatype="html">
+        <source>Into Liquid</source>
+        <target>Para a Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.out-to" datatype="html">
+        <source>Out to Bitcoin</source>
+        <target>De volta ao Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.period" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, blocks <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> to <x id="INTERPOLATION_2" equiv-text="INTERPOLATION_2"/></source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, blocos <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> a <x id="INTERPOLATION_2" equiv-text="INTERPOLATION_2"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.summary" datatype="html">
+        <source>Fast Bitcoin transfers with hidden amounts.</source>
+        <target>Envios rápidos de bitcoin com valores ocultos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.overview" datatype="html">
+        <source>Overview</source>
+        <target>Visão geral</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.reveal" datatype="html">
+        <source>Reveal</source>
+        <target>Revelar</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.more-off" datatype="html">
+        <source>Could not load more right now.</source>
+        <target>Não foi possível carregar mais agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.latest" datatype="html">
+        <source>Latest block</source>
+        <target>Último bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.amounts" datatype="html">
+        <source>Amounts</source>
+        <target>Valores</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.assets" datatype="html">
+        <source>Assets</source>
+        <target>Ativos</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.first-issued" datatype="html">
+        <source>First issued</source>
+        <target>Emissão inicial</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.asset-id" datatype="html">
+        <source>Asset ID</source>
+        <target>ID do ativo</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.issued-in" datatype="html">
+        <source>Issued in</source>
+        <target>Emitido em</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.commitment" datatype="html">
+        <source>Amount commitment</source>
+        <target>Compromisso do valor</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.entropy" datatype="html">
+        <source>Entropy</source>
+        <target>Entropia</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.circulation" datatype="html">
+        <source>In circulation, issuer</source>
+        <target>Em circulação, emissor</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.name-from" datatype="html">
+        <source>Name from</source>
+        <target>Origem do nome</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.names" datatype="html">
+        <source>Names are set by the publisher and not checked.</source>
+        <target>Os nomes são definidos por quem publica e não são verificados.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.arrived" datatype="html">
+        <source>Arrived</source>
+        <target>Chegou</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.amount" datatype="html">
+        <source>Amount</source>
+        <target>Valor</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.from-btc" datatype="html">
+        <source>From Bitcoin</source>
+        <target>Do Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.to-liquid" datatype="html">
+        <source>To Liquid</source>
+        <target>Para a Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.confirmations" datatype="html">
+        <source>Confirmations</source>
+        <target>Confirmações</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.proof" datatype="html">
+        <source>Proof</source>
+        <target>Prova</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.requested" datatype="html">
+        <source>Requested</source>
+        <target>Solicitado</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.payout" datatype="html">
+        <source>Bitcoin payout</source>
+        <target>Pagamento em Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.no-payout" datatype="html">
+        <source>Unknown; no proven parent transaction</source>
+        <target>Desconhecido: nenhuma transação Bitcoin comprovada</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.request" datatype="html">
+        <source>Request</source>
+        <target>Pedido</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.goes-to" datatype="html">
+        <source>Goes to</source>
+        <target>Vai para</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.network" datatype="html">
+        <source>Network</source>
+        <target>Rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.mainnet" datatype="html">
+        <source>Liquid mainnet</source>
+        <target>Rede principal da Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.testnet" datatype="html">
+        <source>Liquid testnet</source>
+        <target>Rede de testes da Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.regtest" datatype="html">
+        <source>Local test network</source>
+        <target>Rede de testes local</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.node" datatype="html">
+        <source>Node</source>
+        <target>Nó</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.node-block" datatype="html">
+        <source>Node block</source>
+        <target>Bloco do nó</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.signing" datatype="html">
+        <source>Signing script</source>
+        <target>Script de assinatura</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.held" datatype="html">
+        <source>Bitcoin held</source>
+        <target>Bitcoin em custódia</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.signers" datatype="html">
+        <source>Signers online, needed</source>
+        <target>Assinantes on-line, necessários</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.block" datatype="html">
+        <source>Block</source>
+        <target>Bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.new-assets" datatype="html">
+        <source>New assets seen</source>
+        <target>Novos ativos vistos</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.checked" datatype="html">
+        <source>Checked</source>
+        <target>Verificado</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.blocks-read" datatype="html">
+        <source>Blocks read</source>
+        <target>Blocos lidos</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.liquid-block" datatype="html">
+        <source>Liquid block</source>
+        <target>Bloco da Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.btc-block" datatype="html">
+        <source>Bitcoin block</source>
+        <target>Bloco do Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.first-blocks" datatype="html">
+        <source>First blocks</source>
+        <target>Primeiros blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.versions" datatype="html">
+        <source>Versions</source>
+        <target>Versões</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.profile" datatype="html">
+        <source>Source profile</source>
+        <target>Perfil da fonte</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.group-off" datatype="html">
+        <source>Signing group: not available right now.</source>
+        <target>Grupo de assinatura: indisponível agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.signing-period" datatype="html">
+        <source>Signing period</source>
+        <target>Período de assinatura</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.rules" datatype="html">
+        <source>Rules</source>
+        <target>Regras</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.block-script" datatype="html">
+        <source>Block script</source>
+        <target>Script de bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.btc-script" datatype="html">
+        <source>Bitcoin script</source>
+        <target>Script do Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.rules-at" datatype="html">
+        <source>Rules at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Regras no bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.rule-changes" datatype="html">
+        <source>Rule changes shown</source>
+        <target>Mudanças de regras mostradas</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.asset-list" datatype="html">
+        <source>Asset list</source>
+        <target>Lista de ativos</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.read-more" datatype="html">
+        <source>Read more</source>
+        <target>Ler mais</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.none-yet" datatype="html">
+        <source>None so far.</source>
+        <target>Nenhum por enquanto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.syncing" datatype="html">
+        <source>Syncing</source>
+        <target>Sincronizando</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.synced" datatype="html">
+        <source>In sync</source>
+        <target>Sincronizado</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.details-of" datatype="html">
+        <source>Details of <x id="name" equiv-text="name"/></source>
+        <target>Detalhes de <x id="name" equiv-text="name"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.updated" datatype="html">
+        <source>Updated. Refresh to see the new data.</source>
+        <target>Atualizado. Recarregue para ver os dados novos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.changed" datatype="html">
+        <source>The data changed. Refreshing.</source>
+        <target>Os dados mudaram. Atualizando.</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.cancelled" datatype="html">
+        <source>Cancelled.</source>
+        <target>Cancelado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.pages" datatype="html">
+        <source>Payjoin pages</source>
+        <target>Páginas do Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.yours" datatype="html">
+        <source>Your payment</source>
+        <target>Seu pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.theirs" datatype="html">
+        <source>Their proposal</source>
+        <target>A proposta da outra parte</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.paste" datatype="html">
+        <source>Paste PSBT</source>
+        <target>Cole o PSBT</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.paste-signed" datatype="html">
+        <source>Paste signed PSBT</source>
+        <target>Cole o PSBT assinado</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.file" datatype="html">
+        <source>Choose file</source>
+        <target>Escolher arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.keep" datatype="html">
+        <source>Keep the payment address and amount</source>
+        <target>Manter o endereço e o valor do pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.added" datatype="html">
+        <source>Coins added: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Moedas adicionadas: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.worth" datatype="html">
+        <source>Worth: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sats</source>
+        <target>Valor: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sats</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.fee-change" datatype="html">
+        <source>Fee change: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> sats</source>
+        <target>Mudança na taxa: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> sats</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.fee-rate" datatype="html">
+        <source>Fee rate: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sat/vB, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> vB</source>
+        <target>Taxa por vB: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sat/vB, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> vB</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.does" datatype="html">
+        <source>What the proposal does</source>
+        <target>O que a proposta faz</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.was" datatype="html">
+        <source>Was <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Antes <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.fee" datatype="html">
+        <source>Fee</source>
+        <target>Taxa</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.fee-was" datatype="html">
+        <source>, was <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>, antes <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.checking" datatype="html">
+        <source>Checking…</source>
+        <target>Verificando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.good" datatype="html">
+        <source>Everything checks out</source>
+        <target>Está tudo certo</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.bad" datatype="html">
+        <source>Proposal failed checks</source>
+        <target>A proposta não passou na verificação</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.so-far" datatype="html">
+        <source>No problem found so far</source>
+        <target>Nenhum problema até agora</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.made-up" datatype="html">
+        <source>The example uses made-up coins, so Bitcoin does not have them.</source>
+        <target>O exemplo usa moedas inventadas, por isso elas não existem no Bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.yes" datatype="html">
+        <source>Yes</source>
+        <target>Sim</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.no" datatype="html">
+        <source>No</source>
+        <target>Não</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.unchecked" datatype="html">
+        <source>Not checked</source>
+        <target>Não verificado</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.data" datatype="html">
+        <source>Stored data</source>
+        <target>Dados gravados</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.no-address" datatype="html">
+        <source>No address</source>
+        <target>Sem endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.amount-unknown" datatype="html">
+        <source>Amount unknown</source>
+        <target>Valor desconhecido</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.pays-to" datatype="html">
+        <source><x id="amount" equiv-text="amount"/> to <x id="where" equiv-text="where"/></source>
+        <target><x id="amount" equiv-text="amount"/> para <x id="where" equiv-text="where"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-kept" datatype="html">
+        <source>Keeps your payment as it was</source>
+        <target>Seu pagamento continua igual</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-signatures" datatype="html">
+        <source>Signatures are right</source>
+        <target>As assinaturas estão certas</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-coins" datatype="html">
+        <source>Coins are there to spend</source>
+        <target>As moedas podem ser gastas</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-signed" datatype="html">
+        <source>Signed by you</source>
+        <target>Assinado por você</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-accept" datatype="html">
+        <source>Bitcoin would accept it</source>
+        <target>O Bitcoin aceitaria</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-open" datatype="html">
+        <source>It asks for a signature that leaves the payment open. Do not sign it.</source>
+        <target>Pede uma assinatura que deixa o pagamento aberto. Não assine.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-ready" datatype="html">
+        <source>Your wallet can send it.</source>
+        <target>Sua carteira pode enviar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-sign" datatype="html">
+        <source>Sign it in your wallet, then add the signed file in Options.</source>
+        <target>Assine na sua carteira e adicione o arquivo assinado em Opções.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-some" datatype="html">
+        <source>Some checks could not run yet.</source>
+        <target>Algumas verificações ainda não foram feitas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-changes" datatype="html">
+        <source>It changes something in your payment. Do not sign it.</source>
+        <target>Muda algo no seu pagamento. Não assine.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-signature" datatype="html">
+        <source>A signature is wrong. Do not sign it.</source>
+        <target>Há uma assinatura errada. Não assine.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-coin" datatype="html">
+        <source>A coin is spent or does not exist. Do not sign it.</source>
+        <target>Uma moeda já foi gasta ou não existe. Não assine.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-file" datatype="html">
+        <source>Your signed file is not right. Do not send it.</source>
+        <target>Seu arquivo assinado não está certo. Não envie.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-refused" datatype="html">
+        <source>Bitcoin would not accept it.</source>
+        <target>O Bitcoin não aceitaria.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.e-files" datatype="html">
+        <source>These files could not be read. Check that both are complete.</source>
+        <target>Não foi possível ler estes arquivos. Verifique se ambos estão completos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.e-off" datatype="html">
+        <source>The check is not available right now.</source>
+        <target>A verificação está indisponível agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.check" datatype="html">
+        <source>Check</source>
+        <target>Verificar</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.clear" datatype="html">
+        <source>Clear</source>
+        <target>Limpar</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.title" datatype="html">
+        <source>Check a Payjoin</source>
+        <target>Verificar um Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.t-overview" datatype="html">
+        <source>Overview</source>
+        <target>Visão geral</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.t-relays" datatype="html">
+        <source>Relays</source>
+        <target>Retransmissores</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.t-wallets" datatype="html">
+        <source>Wallets</source>
+        <target>Carteiras</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.t-try" datatype="html">
+        <source>Try it</source>
+        <target>Experimentar</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.not-psbt" datatype="html">
+        <source>This is not a PSBT.</source>
+        <target>Isto não é um PSBT.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.options" datatype="html">
+        <source>Options</source>
+        <target>Opções</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.which-payment" datatype="html">
+        <source>Which one is the payment?</source>
+        <target>Qual é o pagamento?</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.unsure" datatype="html">
+        <source>Not sure</source>
+        <target>Não sei</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.which-fee" datatype="html">
+        <source>Which one may pay more fee?</source>
+        <target>Qual pode pagar mais taxa?</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.none" datatype="html">
+        <source>None</source>
+        <target>Nenhum</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.max-fee" datatype="html">
+        <source>Most extra fee (sats)</source>
+        <target>Taxa extra máxima (sats)</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.min-rate" datatype="html">
+        <source>Lowest fee rate (sat/vB)</source>
+        <target>Taxa mínima (sat/vB)</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.signed" datatype="html">
+        <source>Signed by you</source>
+        <target>Assinado por você</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.example" datatype="html">
+        <source>Try an example</source>
+        <target>Testar um exemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.only-checks" datatype="html">
+        <source>Only checks. Nothing is signed or sent.</source>
+        <target>Só verifica. Nada é assinado nem enviado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.stop" datatype="html">
+        <source>Do not sign this</source>
+        <target>Não assine isto</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.stop-text" datatype="html">
+        <source>They could take all the coins you put in.</source>
+        <target>Eles poderiam levar todas as moedas que você colocar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.sample" datatype="html">
+        <source>Sample data</source>
+        <target>Dados de exemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.from-you" datatype="html">
+        <source>From you</source>
+        <target>De você</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.from-them" datatype="html">
+        <source>Added by them</source>
+        <target>Adicionado pela outra parte</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

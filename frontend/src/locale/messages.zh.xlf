@@ -17246,6 +17246,598 @@
         <source>price</source>
         <target>价格</target>
       </trans-unit>
+      <trans-unit id="mempool.common.home" datatype="html">
+        <source>Home</source>
+        <target>首页</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.off" datatype="html">
+        <source>Not available right now.</source>
+        <target>暂不可用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.retry" datatype="html">
+        <source>Retry</source>
+        <target>重试</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.loading" datatype="html">
+        <source>Loading…</source>
+        <target>加载中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.stop" datatype="html">
+        <source>Stop</source>
+        <target>停止</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.refresh" datatype="html">
+        <source>Refresh</source>
+        <target>刷新</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.details" datatype="html">
+        <source>Details</source>
+        <target>详情</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.load-more" datatype="html">
+        <source>Load more</source>
+        <target>加载更多</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.none-found" datatype="html">
+        <source>None found.</source>
+        <target>未找到。</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.unknown" datatype="html">
+        <source>Unknown</source>
+        <target>未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.crumbs" datatype="html">
+        <source>Breadcrumb</source>
+        <target>导航路径</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.pages" datatype="html">
+        <source>Liquid pages</source>
+        <target>Liquid 页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.between" datatype="html">
+        <source>Between Bitcoin and Liquid</source>
+        <target>比特币与 Liquid 之间</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.in" datatype="html">
+        <source>In</source>
+        <target>转入</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.out" datatype="html">
+        <source>Out</source>
+        <target>转出</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.read-of" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> blocks read.</source>
+        <target>已读取 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> / <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> 个区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.incomplete" datatype="html">
+        <source>Counts below are not complete.</source>
+        <target>下方数字尚不完整。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.hidden" datatype="html">
+        <source>Hidden</source>
+        <target>隐藏</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.public" datatype="html">
+        <source>Public</source>
+        <target>公开</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.into" datatype="html">
+        <source>Into Liquid</source>
+        <target>转入 Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.out-to" datatype="html">
+        <source>Out to Bitcoin</source>
+        <target>转回比特币</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.period" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, blocks <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> to <x id="INTERPOLATION_2" equiv-text="INTERPOLATION_2"/></source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>，区块 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> 至 <x id="INTERPOLATION_2" equiv-text="INTERPOLATION_2"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.summary" datatype="html">
+        <source>Fast Bitcoin transfers with hidden amounts.</source>
+        <target>快速的比特币转账，金额隐藏。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.overview" datatype="html">
+        <source>Overview</source>
+        <target>概览</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.reveal" datatype="html">
+        <source>Reveal</source>
+        <target>显示金额</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.more-off" datatype="html">
+        <source>Could not load more right now.</source>
+        <target>目前无法加载更多。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.latest" datatype="html">
+        <source>Latest block</source>
+        <target>最新区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.amounts" datatype="html">
+        <source>Amounts</source>
+        <target>金额</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.assets" datatype="html">
+        <source>Assets</source>
+        <target>资产</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.first-issued" datatype="html">
+        <source>First issued</source>
+        <target>首次发行</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.asset-id" datatype="html">
+        <source>Asset ID</source>
+        <target>资产 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.issued-in" datatype="html">
+        <source>Issued in</source>
+        <target>发行交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.commitment" datatype="html">
+        <source>Amount commitment</source>
+        <target>金额承诺</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.entropy" datatype="html">
+        <source>Entropy</source>
+        <target>熵</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.circulation" datatype="html">
+        <source>In circulation, issuer</source>
+        <target>流通量、发行方</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.name-from" datatype="html">
+        <source>Name from</source>
+        <target>名称来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.names" datatype="html">
+        <source>Names are set by the publisher and not checked.</source>
+        <target>名称由发布者设定，未经核实。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.arrived" datatype="html">
+        <source>Arrived</source>
+        <target>已到账</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.amount" datatype="html">
+        <source>Amount</source>
+        <target>金额</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.from-btc" datatype="html">
+        <source>From Bitcoin</source>
+        <target>来自比特币</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.to-liquid" datatype="html">
+        <source>To Liquid</source>
+        <target>到 Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.confirmations" datatype="html">
+        <source>Confirmations</source>
+        <target>确认数</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.proof" datatype="html">
+        <source>Proof</source>
+        <target>证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.requested" datatype="html">
+        <source>Requested</source>
+        <target>已申请</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.payout" datatype="html">
+        <source>Bitcoin payout</source>
+        <target>比特币付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.no-payout" datatype="html">
+        <source>Unknown; no proven parent transaction</source>
+        <target>未知：没有已证实的比特币交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.request" datatype="html">
+        <source>Request</source>
+        <target>申请</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.goes-to" datatype="html">
+        <source>Goes to</source>
+        <target>收款方</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.network" datatype="html">
+        <source>Network</source>
+        <target>网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.mainnet" datatype="html">
+        <source>Liquid mainnet</source>
+        <target>Liquid 主网</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.testnet" datatype="html">
+        <source>Liquid testnet</source>
+        <target>Liquid 测试网</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.regtest" datatype="html">
+        <source>Local test network</source>
+        <target>本地测试网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.node" datatype="html">
+        <source>Node</source>
+        <target>节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.node-block" datatype="html">
+        <source>Node block</source>
+        <target>节点区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.signing" datatype="html">
+        <source>Signing script</source>
+        <target>签名脚本</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.held" datatype="html">
+        <source>Bitcoin held</source>
+        <target>托管的比特币</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.signers" datatype="html">
+        <source>Signers online, needed</source>
+        <target>在线及所需签名者</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.block" datatype="html">
+        <source>Block</source>
+        <target>区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.new-assets" datatype="html">
+        <source>New assets seen</source>
+        <target>发现的新资产</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.checked" datatype="html">
+        <source>Checked</source>
+        <target>检查时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.blocks-read" datatype="html">
+        <source>Blocks read</source>
+        <target>已读取区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.liquid-block" datatype="html">
+        <source>Liquid block</source>
+        <target>Liquid 区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.btc-block" datatype="html">
+        <source>Bitcoin block</source>
+        <target>比特币区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.first-blocks" datatype="html">
+        <source>First blocks</source>
+        <target>创世区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.versions" datatype="html">
+        <source>Versions</source>
+        <target>版本</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.profile" datatype="html">
+        <source>Source profile</source>
+        <target>来源配置</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.group-off" datatype="html">
+        <source>Signing group: not available right now.</source>
+        <target>签名小组：暂不可用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.signing-period" datatype="html">
+        <source>Signing period</source>
+        <target>签名周期</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.rules" datatype="html">
+        <source>Rules</source>
+        <target>规则</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.block-script" datatype="html">
+        <source>Block script</source>
+        <target>区块脚本</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.btc-script" datatype="html">
+        <source>Bitcoin script</source>
+        <target>比特币脚本</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.rules-at" datatype="html">
+        <source>Rules at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 的规则</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.rule-changes" datatype="html">
+        <source>Rule changes shown</source>
+        <target>已显示的规则变更</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.asset-list" datatype="html">
+        <source>Asset list</source>
+        <target>资产列表</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.read-more" datatype="html">
+        <source>Read more</source>
+        <target>继续读取</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.none-yet" datatype="html">
+        <source>None so far.</source>
+        <target>暂时没有。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.syncing" datatype="html">
+        <source>Syncing</source>
+        <target>同步中</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.synced" datatype="html">
+        <source>In sync</source>
+        <target>已同步</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.details-of" datatype="html">
+        <source>Details of <x id="name" equiv-text="name"/></source>
+        <target><x id="name" equiv-text="name"/> 的详情</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.updated" datatype="html">
+        <source>Updated. Refresh to see the new data.</source>
+        <target>已更新，刷新即可查看新数据。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.changed" datatype="html">
+        <source>The data changed. Refreshing.</source>
+        <target>数据已变化，正在刷新。</target>
+      </trans-unit>
+      <trans-unit id="mempool.liquid.cancelled" datatype="html">
+        <source>Cancelled.</source>
+        <target>已取消。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.pages" datatype="html">
+        <source>Payjoin pages</source>
+        <target>Payjoin 页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.yours" datatype="html">
+        <source>Your payment</source>
+        <target>您的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.theirs" datatype="html">
+        <source>Their proposal</source>
+        <target>对方的提案</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.paste" datatype="html">
+        <source>Paste PSBT</source>
+        <target>粘贴 PSBT</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.paste-signed" datatype="html">
+        <source>Paste signed PSBT</source>
+        <target>粘贴已签名的 PSBT</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.file" datatype="html">
+        <source>Choose file</source>
+        <target>选择文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.keep" datatype="html">
+        <source>Keep the payment address and amount</source>
+        <target>保持收款地址和金额不变</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.added" datatype="html">
+        <source>Coins added: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>加入的币：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.worth" datatype="html">
+        <source>Worth: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sats</source>
+        <target>价值：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 聪</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.fee-change" datatype="html">
+        <source>Fee change: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> sats</source>
+        <target>手续费变化：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> 聪</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.fee-rate" datatype="html">
+        <source>Fee rate: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sat/vB, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> vB</source>
+        <target>费率：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sat/vB，<x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> vB</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.does" datatype="html">
+        <source>What the proposal does</source>
+        <target>提案的内容</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.was" datatype="html">
+        <source>Was <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>原为 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.fee" datatype="html">
+        <source>Fee</source>
+        <target>手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.fee-was" datatype="html">
+        <source>, was <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>，原为 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.checking" datatype="html">
+        <source>Checking…</source>
+        <target>正在检查…</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.good" datatype="html">
+        <source>Everything checks out</source>
+        <target>一切正常</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.bad" datatype="html">
+        <source>Proposal failed checks</source>
+        <target>提案未通过检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.so-far" datatype="html">
+        <source>No problem found so far</source>
+        <target>目前未发现问题</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.made-up" datatype="html">
+        <source>The example uses made-up coins, so Bitcoin does not have them.</source>
+        <target>示例使用虚构的币，因此比特币网络上并不存在。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.yes" datatype="html">
+        <source>Yes</source>
+        <target>是</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.no" datatype="html">
+        <source>No</source>
+        <target>否</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.unchecked" datatype="html">
+        <source>Not checked</source>
+        <target>未检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.data" datatype="html">
+        <source>Stored data</source>
+        <target>存储的数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.no-address" datatype="html">
+        <source>No address</source>
+        <target>无地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.amount-unknown" datatype="html">
+        <source>Amount unknown</source>
+        <target>金额未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.pays-to" datatype="html">
+        <source><x id="amount" equiv-text="amount"/> to <x id="where" equiv-text="where"/></source>
+        <target><x id="amount" equiv-text="amount"/> 至 <x id="where" equiv-text="where"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-kept" datatype="html">
+        <source>Keeps your payment as it was</source>
+        <target>您的付款保持不变</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-signatures" datatype="html">
+        <source>Signatures are right</source>
+        <target>签名正确</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-coins" datatype="html">
+        <source>Coins are there to spend</source>
+        <target>币可以花费</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-signed" datatype="html">
+        <source>Signed by you</source>
+        <target>由您签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.c-accept" datatype="html">
+        <source>Bitcoin would accept it</source>
+        <target>比特币网络会接受</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-open" datatype="html">
+        <source>It asks for a signature that leaves the payment open. Do not sign it.</source>
+        <target>它要求的签名会让付款处于开放状态。请勿签名。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-ready" datatype="html">
+        <source>Your wallet can send it.</source>
+        <target>您的钱包可以发送。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-sign" datatype="html">
+        <source>Sign it in your wallet, then add the signed file in Options.</source>
+        <target>请在钱包中签名，然后在“选项”中添加已签名文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-some" datatype="html">
+        <source>Some checks could not run yet.</source>
+        <target>部分检查尚未进行。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-changes" datatype="html">
+        <source>It changes something in your payment. Do not sign it.</source>
+        <target>它更改了您的付款内容。请勿签名。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-signature" datatype="html">
+        <source>A signature is wrong. Do not sign it.</source>
+        <target>有签名错误。请勿签名。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-coin" datatype="html">
+        <source>A coin is spent or does not exist. Do not sign it.</source>
+        <target>有币已被花费或不存在。请勿签名。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-file" datatype="html">
+        <source>Your signed file is not right. Do not send it.</source>
+        <target>您的已签名文件有误。请勿发送。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.r-refused" datatype="html">
+        <source>Bitcoin would not accept it.</source>
+        <target>比特币网络不会接受。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.e-files" datatype="html">
+        <source>These files could not be read. Check that both are complete.</source>
+        <target>无法读取这些文件，请检查两者是否完整。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.e-off" datatype="html">
+        <source>The check is not available right now.</source>
+        <target>检查功能暂不可用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.check" datatype="html">
+        <source>Check</source>
+        <target>检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.clear" datatype="html">
+        <source>Clear</source>
+        <target>清除</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.title" datatype="html">
+        <source>Check a Payjoin</source>
+        <target>检查 Payjoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.t-overview" datatype="html">
+        <source>Overview</source>
+        <target>概览</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.t-relays" datatype="html">
+        <source>Relays</source>
+        <target>中继</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.t-wallets" datatype="html">
+        <source>Wallets</source>
+        <target>钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.t-try" datatype="html">
+        <source>Try it</source>
+        <target>试一试</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.not-psbt" datatype="html">
+        <source>This is not a PSBT.</source>
+        <target>这不是 PSBT。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.options" datatype="html">
+        <source>Options</source>
+        <target>选项</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.which-payment" datatype="html">
+        <source>Which one is the payment?</source>
+        <target>哪一个是付款？</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.unsure" datatype="html">
+        <source>Not sure</source>
+        <target>不确定</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.which-fee" datatype="html">
+        <source>Which one may pay more fee?</source>
+        <target>哪一个可以多付手续费？</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.none" datatype="html">
+        <source>None</source>
+        <target>无</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.max-fee" datatype="html">
+        <source>Most extra fee (sats)</source>
+        <target>最多额外手续费（聪）</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.min-rate" datatype="html">
+        <source>Lowest fee rate (sat/vB)</source>
+        <target>最低费率（sat/vB）</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.signed" datatype="html">
+        <source>Signed by you</source>
+        <target>由您签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.example" datatype="html">
+        <source>Try an example</source>
+        <target>试试示例</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.only-checks" datatype="html">
+        <source>Only checks. Nothing is signed or sent.</source>
+        <target>仅作检查，不会签名或发送。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.stop" datatype="html">
+        <source>Do not sign this</source>
+        <target>请勿签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.stop-text" datatype="html">
+        <source>They could take all the coins you put in.</source>
+        <target>对方可能拿走您投入的所有币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.sample" datatype="html">
+        <source>Sample data</source>
+        <target>示例数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.from-you" datatype="html">
+        <source>From you</source>
+        <target>来自您</target>
+      </trans-unit>
+      <trans-unit id="mempool.payjoin-check.from-them" datatype="html">
+        <source>Added by them</source>
+        <target>对方加入</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

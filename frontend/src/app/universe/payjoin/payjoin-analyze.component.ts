@@ -29,92 +29,92 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <div class="intelligence-page container-xl check">
       <header class="page-header mb-4">
-        <h1 class="m-0">Check a Payjoin</h1>
-        <nav class="nav nav-pills flex-wrap gap-2 pt-2 mt-3" aria-label="Payjoin pages">
-          <a class="nav-link" [routerLink]="'/payments/payjoin' | relativeUrl">Overview</a>
-          <a class="nav-link active" aria-current="page" [routerLink]="'/payments/payjoin/analyze' | relativeUrl">Check</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl">Relays</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl">Wallets</a>
-          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl">Try it</a>
+        <h1 class="m-0" i18n="@@mempool.payjoin-check.title">Check a Payjoin</h1>
+        <nav class="nav nav-pills flex-wrap gap-2 pt-2 mt-3" aria-label="Payjoin pages" i18n-aria-label="@@mempool.payjoin-check.pages">
+          <a class="nav-link" [routerLink]="'/payments/payjoin' | relativeUrl" i18n="@@mempool.payjoin-check.t-overview">Overview</a>
+          <a class="nav-link active" aria-current="page" [routerLink]="'/payments/payjoin/analyze' | relativeUrl" i18n="@@mempool.common.check">Check</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/directory' | relativeUrl" i18n="@@mempool.payjoin-check.t-relays">Relays</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/compatibility' | relativeUrl" i18n="@@mempool.payjoin-check.t-wallets">Wallets</a>
+          <a class="nav-link" [routerLink]="'/payments/payjoin/playground' | relativeUrl" i18n="@@mempool.payjoin-check.t-try">Try it</a>
         </nav>
       </header>
 
       <form class="card p-3 p-sm-4 mb-4 bg-body-tertiary border" (ngSubmit)="analyze()">
         <div class="two">
           <div class="file">
-            <label for="origPsbt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>Your payment</label>
-            <textarea id="origPsbt" name="originalPsbt" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste PSBT" [(ngModel)]="originalPsbt" (ngModelChange)="edited()"></textarea>
-            <label class="pick">Choose file<input class="visually-hidden" type="file" accept=".psbt,.txt" (change)="take($event, 'originalPsbt')" /></label>
-            <p class="bad" *ngIf="originalPsbt.trim() && !isPsbt(originalPsbt)" role="alert">This is not a PSBT.</p>
+            <label for="origPsbt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg><ng-container i18n="@@mempool.payjoin-check.yours">Your payment</ng-container></label>
+            <textarea id="origPsbt" name="originalPsbt" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste PSBT" i18n-placeholder="@@mempool.payjoin-check.paste" [(ngModel)]="originalPsbt" (ngModelChange)="edited()"></textarea>
+            <label class="pick"><ng-container i18n="@@mempool.payjoin-check.file">Choose file</ng-container><input class="visually-hidden" type="file" accept=".psbt,.txt" (change)="take($event, 'originalPsbt')" /></label>
+            <p class="bad" *ngIf="originalPsbt.trim() && !isPsbt(originalPsbt)" role="alert" i18n="@@mempool.payjoin-check.not-psbt">This is not a PSBT.</p>
           </div>
           <div class="file">
-            <label for="propPsbt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>Their proposal</label>
-            <textarea id="propPsbt" name="proposalPsbt" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste PSBT" [(ngModel)]="proposalPsbt" (ngModelChange)="edited()"></textarea>
-            <label class="pick">Choose file<input class="visually-hidden" type="file" accept=".psbt,.txt" (change)="take($event, 'proposalPsbt')" /></label>
-            <p class="bad" *ngIf="proposalPsbt.trim() && !isPsbt(proposalPsbt)" role="alert">This is not a PSBT.</p>
+            <label for="propPsbt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg><ng-container i18n="@@mempool.payjoin-check.theirs">Their proposal</ng-container></label>
+            <textarea id="propPsbt" name="proposalPsbt" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste PSBT" i18n-placeholder="@@mempool.payjoin-check.paste" [(ngModel)]="proposalPsbt" (ngModelChange)="edited()"></textarea>
+            <label class="pick"><ng-container i18n="@@mempool.payjoin-check.file">Choose file</ng-container><input class="visually-hidden" type="file" accept=".psbt,.txt" (change)="take($event, 'proposalPsbt')" /></label>
+            <p class="bad" *ngIf="proposalPsbt.trim() && !isPsbt(proposalPsbt)" role="alert" i18n="@@mempool.payjoin-check.not-psbt">This is not a PSBT.</p>
           </div>
         </div>
 
         <details>
-          <summary>Options</summary>
+          <summary i18n="@@mempool.payjoin-check.options">Options</summary>
           <div class="options">
-            <label for="payjoin-payment-index"><span>Which one is the payment?</span>
+            <label for="payjoin-payment-index"><span i18n="@@mempool.payjoin-check.which-payment">Which one is the payment?</span>
               <select id="payjoin-payment-index" name="paymentIndex" [(ngModel)]="paymentIndex" (ngModelChange)="edited()">
-                <option [ngValue]="null">Not sure</option>
+                <option [ngValue]="null" i18n="@@mempool.payjoin-check.unsure">Not sure</option>
                 <option *ngFor="let t of originalTargets" [ngValue]="t.index">{{ name(t) }}</option>
               </select></label>
-            <label for="payjoin-fee-index"><span>Which one may pay more fee?</span>
+            <label for="payjoin-fee-index"><span i18n="@@mempool.payjoin-check.which-fee">Which one may pay more fee?</span>
               <select id="payjoin-fee-index" name="feeIndex" [(ngModel)]="feeIndex" (ngModelChange)="edited()">
-                <option [ngValue]="null">None</option>
+                <option [ngValue]="null" i18n="@@mempool.payjoin-check.none">None</option>
                 <option *ngFor="let t of originalTargets" [ngValue]="t.index">{{ name(t) }}</option>
               </select></label>
-            <label for="payjoin-fee-limit"><span>Most extra fee (sats)</span><input id="payjoin-fee-limit" name="feeLimit" type="number" min="0" step="1" [(ngModel)]="feeLimit" (ngModelChange)="edited()" /></label>
-            <label for="payjoin-min-feerate"><span>Lowest fee rate (sat/vB)</span><input id="payjoin-min-feerate" name="minFeerate" type="number" min="0" [(ngModel)]="minFeerate" (ngModelChange)="edited()" /></label>
-            <label class="tick" *ngIf="paymentIndex !== null"><input name="disableSubstitution" type="checkbox" [(ngModel)]="disableSubstitution" (ngModelChange)="edited()" /> Keep the payment address and amount</label>
-            <label class="wide" for="payjoin-final-psbt"><span>Signed by you</span><textarea id="payjoin-final-psbt" name="finalPsbt" rows="3" spellcheck="false" placeholder="Paste signed PSBT" [(ngModel)]="finalPsbt" (ngModelChange)="edited()"></textarea></label>
+            <label for="payjoin-fee-limit"><span i18n="@@mempool.payjoin-check.max-fee">Most extra fee (sats)</span><input id="payjoin-fee-limit" name="feeLimit" type="number" min="0" step="1" [(ngModel)]="feeLimit" (ngModelChange)="edited()" /></label>
+            <label for="payjoin-min-feerate"><span i18n="@@mempool.payjoin-check.min-rate">Lowest fee rate (sat/vB)</span><input id="payjoin-min-feerate" name="minFeerate" type="number" min="0" [(ngModel)]="minFeerate" (ngModelChange)="edited()" /></label>
+            <label class="tick" *ngIf="paymentIndex !== null"><input name="disableSubstitution" type="checkbox" [(ngModel)]="disableSubstitution" (ngModelChange)="edited()" /> <ng-container i18n="@@mempool.payjoin-check.keep">Keep the payment address and amount</ng-container></label>
+            <label class="wide" for="payjoin-final-psbt"><span i18n="@@mempool.payjoin-check.signed">Signed by you</span><textarea id="payjoin-final-psbt" name="finalPsbt" rows="3" spellcheck="false" placeholder="Paste signed PSBT" i18n-placeholder="@@mempool.payjoin-check.paste-signed" [(ngModel)]="finalPsbt" (ngModelChange)="edited()"></textarea></label>
           </div>
         </details>
 
         <div class="go">
-          <button type="submit" class="btn btn-primary" [disabled]="analyzing || !ready">{{ analyzing ? 'Checking…' : 'Check' }}</button>
-          <button type="button" class="btn btn-outline-secondary" *ngIf="!originalPsbt && !proposalPsbt" (click)="loadDemoPsbts()">Try an example</button>
-          <button type="button" class="btn btn-outline-secondary" *ngIf="originalPsbt || proposalPsbt" (click)="reset()">Clear</button>
+          <button type="submit" class="btn btn-primary" [disabled]="analyzing || !ready">{{ analyzing ? say.checking : say.check }}</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="!originalPsbt && !proposalPsbt" (click)="loadDemoPsbts()" i18n="@@mempool.payjoin-check.example">Try an example</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="originalPsbt || proposalPsbt" (click)="reset()" i18n="@@mempool.common.clear">Clear</button>
         </div>
-        <p class="soft">Only checks. Nothing is signed or sent.</p>
+        <p class="soft" i18n="@@mempool.payjoin-check.only-checks">Only checks. Nothing is signed or sent.</p>
       </form>
 
       <div *ngIf="errorMessage" class="card p-4 mb-4 bg-body-tertiary border" role="alert">
         <p class="m-0">{{ errorMessage }}</p>
-        <button type="button" class="btn btn-outline-secondary mt-3" (click)="analyze()">Retry</button>
+        <button type="button" class="btn btn-outline-secondary mt-3" (click)="analyze()" i18n="@@mempool.common.retry">Retry</button>
       </div>
 
       <section *ngIf="openSignature" class="stop" role="alert">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20.500h20zM12 10v5M12 17.900v.100" /></svg>
-        <div><h2>Do not sign this</h2><p>They could take all the coins you put in.</p></div>
+        <div><h2 i18n="@@mempool.payjoin-check.stop">Do not sign this</h2><p i18n="@@mempool.payjoin-check.stop-text">They could take all the coins you put in.</p></div>
       </section>
 
       <section *ngIf="result as res" class="card p-3 p-sm-4 mb-4 bg-body-tertiary border" aria-live="polite">
-        <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+        <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.payjoin-check.sample">Sample data</span>
         <div class="verdict" [class.ok]="verdict(res) === true" [class.no]="verdict(res) === false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path *ngIf="verdict(res) === true" d="m7.500 12.500 3 3 6-7" /><path *ngIf="verdict(res) === false" d="m8.500 8.500 7 7M15.500 8.500l-7 7" /><path *ngIf="verdict(res) === null" d="M12 7v6M12 16.500v.500" /></svg>
           <div>
-            <h2>{{ verdict(res) === true ? 'Everything checks out' : verdict(res) === false ? 'Proposal failed checks' : 'No problem found so far' }}</h2>
-            <p>{{ isSample && res.chain_verified === false ? 'The example uses made-up coins, so Bitcoin does not have them.' : reason(res) }}</p>
+            <h2>{{ verdict(res) === true ? say.good : verdict(res) === false ? say.bad : say.soFar }}</h2>
+            <p>{{ isSample && res.chain_verified === false ? say.madeUp : reason(res) }}</p>
           </div>
         </div>
         <ul class="checks">
           <li *ngFor="let check of checks(res)" [class.ok]="check.state === true" [class.no]="check.state === false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path *ngIf="check.state === true" d="m5 12.500 5 5 9-11" /><path *ngIf="check.state === false" d="M6 6l12 12M18 6 6 18" /><path *ngIf="check.state === null" d="M6 12h12" /></svg>
-            <span>{{ check.name }}</span><strong>{{ check.state === true ? 'Yes' : check.state === false ? 'No' : 'Not checked' }}</strong>
+            <span>{{ check.name }}</span><strong>{{ check.state === true ? say.yes : check.state === false ? say.no : say.unchecked }}</strong>
           </li>
         </ul>
         <details [open]="verdict(res) === false && !reason(res)">
-          <summary>Details</summary>
+          <summary i18n="@@mempool.common.details">Details</summary>
           <ul class="plain">
-            <li>Coins added: {{ res.inputs_added_by_receiver }}</li>
-            <li *ngIf="res.receiver_contributed_sats !== null">Worth: {{ res.receiver_contributed_sats | number }} sats</li>
-            <li *ngIf="res.fee_delta_sats !== null">Fee change: {{ res.fee_delta_sats >= 0 ? '+' : '' }}{{ res.fee_delta_sats | number }} sats</li>
-            <li *ngIf="res.final_feerate_sats_vb != null">Fee rate: {{ res.final_feerate_sats_vb | number: '1.0-3' }} sat/vB, {{ res.final_vsize | number }} vB</li>
+            <li i18n="@@mempool.payjoin-check.added">Coins added: {{ res.inputs_added_by_receiver }}</li>
+            <li *ngIf="res.receiver_contributed_sats !== null" i18n="@@mempool.payjoin-check.worth">Worth: {{ res.receiver_contributed_sats | number }} sats</li>
+            <li *ngIf="res.fee_delta_sats !== null" i18n="@@mempool.payjoin-check.fee-change">Fee change: {{ res.fee_delta_sats >= 0 ? '+' : '' }}{{ res.fee_delta_sats | number }} sats</li>
+            <li *ngIf="res.final_feerate_sats_vb != null" i18n="@@mempool.payjoin-check.fee-rate">Fee rate: {{ res.final_feerate_sats_vb | number: '1.0-3' }} sat/vB, {{ res.final_vsize | number }} vB</li>
             <li *ngFor="let h of res.heuristics_broken">{{ h }}</li>
             <li *ngFor="let msg of res.validation_messages">{{ msg }}</li>
           </ul>
@@ -122,16 +122,16 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       </section>
 
       <section *ngIf="picture as pay" class="card p-3 p-sm-4 mb-4 bg-body-tertiary border">
-        <h2>What the proposal does <span *ngIf="isSample && !result" class="u-sample-badge">Sample data</span></h2>
+        <h2><ng-container i18n="@@mempool.payjoin-check.does">What the proposal does</ng-container> <span *ngIf="isSample && !result" class="u-sample-badge" i18n="@@mempool.payjoin-check.sample">Sample data</span></h2>
         <div class="flow">
           <ul>
-            <li *ngFor="let amount of pay.yours" class="coin"><img src="/resources/universe/chains/bitcoin.svg" width="32" height="32" alt=""><div><strong>{{ btc(amount) }}</strong><span>From you</span></div></li>
-            <li *ngFor="let amount of pay.added" class="coin theirs"><img src="/resources/universe/chains/bitcoin.svg" width="32" height="32" alt=""><div><strong>{{ btc(amount) }}</strong><span>Added by them</span></div></li>
+            <li *ngFor="let amount of pay.yours" class="coin"><img src="/resources/universe/chains/bitcoin.svg" width="32" height="32" alt=""><div><strong>{{ btc(amount) }}</strong><span i18n="@@mempool.payjoin-check.from-you">From you</span></div></li>
+            <li *ngFor="let amount of pay.added" class="coin theirs"><img src="/resources/universe/chains/bitcoin.svg" width="32" height="32" alt=""><div><strong>{{ btc(amount) }}</strong><span i18n="@@mempool.payjoin-check.from-them">Added by them</span></div></li>
           </ul>
           <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
           <ul>
-            <li *ngFor="let t of pay.targets" class="coin"><div><strong>{{ btc(t.amount) }}</strong><span *ngIf="t.before !== null">Was {{ btc(t.before) }}</span><code>{{ t.address || (t.data ? 'Stored data' : 'No address') }}</code></div></li>
-            <li class="coin fee"><div><strong>{{ btc(pay.fee) }}</strong><span>Fee<ng-container *ngIf="pay.feeBefore !== null && pay.feeBefore !== pay.fee">, was {{ btc(pay.feeBefore) }}</ng-container></span></div></li>
+            <li *ngFor="let t of pay.targets" class="coin"><div><strong>{{ btc(t.amount) }}</strong><span *ngIf="t.before !== null" i18n="@@mempool.payjoin-check.was">Was {{ btc(t.before) }}</span><code>{{ t.address || (t.data ? say.data : say.noAddress) }}</code></div></li>
+            <li class="coin fee"><div><strong>{{ btc(pay.fee) }}</strong><span><ng-container i18n="@@mempool.payjoin-check.fee">Fee</ng-container><ng-container *ngIf="pay.feeBefore !== null && pay.feeBefore !== pay.fee" i18n="@@mempool.payjoin-check.fee-was">, was {{ btc(pay.feeBefore) }}</ng-container></span></div></li>
           </ul>
         </div>
       </section>
@@ -188,6 +188,20 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `],
 })
 export class PayjoinAnalyzeComponent implements OnDestroy {
+  /** Words the template chooses between. */
+  readonly say = {
+    checking: $localize`:@@mempool.payjoin-check.checking:Checking…`,
+    good: $localize`:@@mempool.payjoin-check.good:Everything checks out`,
+    bad: $localize`:@@mempool.payjoin-check.bad:Proposal failed checks`,
+    soFar: $localize`:@@mempool.payjoin-check.so-far:No problem found so far`,
+    madeUp: $localize`:@@mempool.payjoin-check.made-up:The example uses made-up coins, so Bitcoin does not have them.`,
+    yes: $localize`:@@mempool.payjoin-check.yes:Yes`,
+    no: $localize`:@@mempool.payjoin-check.no:No`,
+    unchecked: $localize`:@@mempool.payjoin-check.unchecked:Not checked`,
+    data: $localize`:@@mempool.payjoin-check.data:Stored data`,
+    noAddress: $localize`:@@mempool.payjoin-check.no-address:No address`,
+    check: $localize`:@@mempool.common.check:Check`,
+  };
   originalPsbt = '';
   proposalPsbt = '';
   paymentIndex: number | null = null;
@@ -247,11 +261,11 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
       && (!(this.finalPsbt || '').trim() || looksLikePsbt(this.finalPsbt));
   }
 
-  btc(amount: bigint | null): string { return amount === null ? 'Amount unknown' : (formatSats(amount).replace(/\.?0+$/, '') || '0') + ' BTC'; }
+  btc(amount: bigint | null): string { return amount === null ? $localize`:@@mempool.payjoin-check.amount-unknown:Amount unknown` : (formatSats(amount).replace(/\.?0+$/, '') || '0') + ' BTC'; }
 
   name(target: PaymentTarget): string {
-    const where = target.address ? target.address.slice(0, 8) + '…' + target.address.slice(-4) : 'No address';
-    return this.btc(target.amount) + ' to ' + where;
+    const where = target.address ? target.address.slice(0, 8) + '…' + target.address.slice(-4) : this.say.noAddress;
+    return $localize`:@@mempool.payjoin-check.pays-to:${this.btc(target.amount)}:amount: to ${where}:where:`;
   }
 
   /** Never better than what this browser saw for itself. */
@@ -264,11 +278,11 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
     const known = (value: boolean | null | undefined): boolean | null => value === true ? true : value === false ? false : null;
     const parts = [known(res.structural_checks_passed), this.openSignature ? false : known(res.psbt_envelope_checks_passed)];
     return [
-      { name: 'Keeps your payment as it was', state: parts.includes(false) ? false : parts.includes(null) ? null : true },
-      { name: 'Signatures are right', state: known(res.signatures_verified) },
-      { name: 'Coins are there to spend', state: known(res.chain_verified) },
-      { name: 'Signed by you', state: known(res.final_signatures_verified) },
-      { name: 'Bitcoin would accept it', state: known(res.node_policy_accepted) },
+      { name: $localize`:@@mempool.payjoin-check.c-kept:Keeps your payment as it was`, state: parts.includes(false) ? false : parts.includes(null) ? null : true },
+      { name: $localize`:@@mempool.payjoin-check.c-signatures:Signatures are right`, state: known(res.signatures_verified) },
+      { name: $localize`:@@mempool.payjoin-check.c-coins:Coins are there to spend`, state: known(res.chain_verified) },
+      { name: $localize`:@@mempool.payjoin-check.c-signed:Signed by you`, state: known(res.final_signatures_verified) },
+      { name: $localize`:@@mempool.payjoin-check.c-accept:Bitcoin would accept it`, state: known(res.node_policy_accepted) },
     ];
   }
 
@@ -276,16 +290,16 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
     // The server's own words for a trap are more exact than ours.
     const warning = (res.validation_messages || []).find(message => /^Do not (sign|send)/.test(message));
     if (warning) { return warning; }
-    if (this.openSignature) { return 'It asks for a signature that leaves the payment open. Do not sign it.'; }
-    if (res.is_valid === true) { return 'Your wallet can send it.'; }
+    if (this.openSignature) { return $localize`:@@mempool.payjoin-check.r-open:It asks for a signature that leaves the payment open. Do not sign it.`; }
+    if (res.is_valid === true) { return $localize`:@@mempool.payjoin-check.r-ready:Your wallet can send it.`; }
     if (res.is_valid === null) {
       return res.signatures_verified === true && res.chain_verified === true && !(this.finalPsbt || '').trim()
-        ? 'Sign it in your wallet, then add the signed file in Options.'
-        : 'Some checks could not run yet.';
+        ? $localize`:@@mempool.payjoin-check.r-sign:Sign it in your wallet, then add the signed file in Options.`
+        : $localize`:@@mempool.payjoin-check.r-some:Some checks could not run yet.`;
     }
     const failed = this.checks(res).findIndex(check => check.state === false);
-    return ['It changes something in your payment. Do not sign it.', 'A signature is wrong. Do not sign it.', 'A coin is spent or does not exist. Do not sign it.',
-      'Your signed file is not right. Do not send it.', 'Bitcoin would not accept it.'][failed] ?? '';
+    return [$localize`:@@mempool.payjoin-check.r-changes:It changes something in your payment. Do not sign it.`, $localize`:@@mempool.payjoin-check.r-signature:A signature is wrong. Do not sign it.`, $localize`:@@mempool.payjoin-check.r-coin:A coin is spent or does not exist. Do not sign it.`,
+      $localize`:@@mempool.payjoin-check.r-file:Your signed file is not right. Do not send it.`, $localize`:@@mempool.payjoin-check.r-refused:Bitcoin would not accept it.`][failed] ?? '';
   }
 
   /** Wallets save PSBTs as binary files; pasted ones are text. */
@@ -384,8 +398,8 @@ export class PayjoinAnalyzeComponent implements OnDestroy {
         error: (err) => {
           if (generation !== this.generation) return;
           this.errorMessage = err?.status === 400
-            ? 'These files could not be read. Check that both are complete.'
-            : 'The check is not available right now.';
+            ? $localize`:@@mempool.payjoin-check.e-files:These files could not be read. Check that both are complete.`
+            : $localize`:@@mempool.payjoin-check.e-off:The check is not available right now.`;
           this.analyzing = false;
           this.cd.markForCheck();
         },
