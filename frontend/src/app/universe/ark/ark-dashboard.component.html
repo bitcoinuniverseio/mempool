@@ -1,25 +1,14 @@
 <div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <span>Ark</span>
-    </nav>
-    <h1>Ark</h1>
-    <p class="summary">
-      Fast Bitcoin payments, settled in rounds.
-    </p>
-  </header>
+  <app-ark-head heading="Ark"></app-ark-head>
+  <section class="start">
+    <app-ark-picture></app-ark-picture>
+    <h2>Fast payments. Your way back stays open.</h2>
+    <p>If the Ark service goes away, you can still get your bitcoin.</p>
+    <div class="go"><a class="btn btn-primary" [routerLink]="'/ark/exit' | relativeUrl">Get my money out</a><a class="btn btn-outline-primary" [routerLink]="'/ark/backups' | relativeUrl">Make a backup</a></div>
+  </section>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading Ark…</p>
-    </div>
-
-    <div *ngIf="vm.kind === 'error'" class="panel">
-      <p class="text-muted" role="status" [attr.title]="vm.message">Not available right now.</p>
-      <button type="button" class="btn btn-outline-secondary" (click)="retry()">Try again</button>
-    </div>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The latest rounds are not available right now.'" (retry)="retry()"></app-page-state>
 
     <ng-container *ngIf="vm.kind === 'ready'">
       <p *ngIf="vm.operatorFailure" class="text-muted" role="alert">Operator details are not available right now.</p>
@@ -55,26 +44,26 @@
         <h2>Rounds</h2>
                 <p class="text-muted">{{ page.observedCount }} completed of {{ page.nativeObservedCount }} found.</p>
                 <p *ngIf="!vm.batches?.length">No rounds in this time range.</p>
-        <div class="table-responsive" role="region" aria-label="Ark completed-round observation table" tabindex="0" *ngIf="vm.batches?.length">
-        <table class="data-table">
+        <div class="table-responsive" role="region" aria-label="Rounds" tabindex="0" *ngIf="vm.batches?.length">
+        <table class="data-table rounds">
           <thead>
             <tr>
               <th>Round</th>
-              <th>Anchor tx</th>
-              <th>Root hash</th>
+              <th>Payment</th>
+              <th>Fingerprint</th>
               <th>Coins</th>
-              <th>Total (BTC)</th>
-              <th>Status</th>
+              <th>BTC</th>
+              <th>State</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let b of vm.batches">
-              <td class="mono"><button class="btn btn-link p-0" (click)="readDetail(b)">{{ b.batchId }}</button></td>
-              <td class="mono"><a [routerLink]="['/tx' | relativeUrl, b.anchorTxid]">{{ b.anchorTxid.slice(0, 16) }}...</a></td>
-              <td class="mono">{{ b.rootHash === null ? 'Unknown' : b.rootHash.slice(0, 16) + '...' }}</td>
-              <td>{{ b.vtxoCount === null ? 'Unknown' : b.vtxoCount }}</td>
-              <td>{{ b.totalAmountSats === null ? 'Unknown' : formatAtomicAmount(b.totalAmountSats, 8) }}</td>
-              <td><span class="badge badge-secondary">{{ b.status }}</span></td>
+              <td class="mono" data-label="Round"><button class="btn btn-link p-0" (click)="readDetail(b)">{{ b.batchId }}</button></td>
+              <td class="mono" data-label="Payment"><a [routerLink]="['/tx' | relativeUrl, b.anchorTxid]">{{ b.anchorTxid.slice(0, 16) }}...</a></td>
+              <td class="mono" data-label="Fingerprint">{{ b.rootHash === null ? 'Unknown' : b.rootHash.slice(0, 16) + '...' }}</td>
+              <td data-label="Coins">{{ b.vtxoCount === null ? 'Unknown' : b.vtxoCount }}</td>
+              <td data-label="BTC">{{ b.totalAmountSats === null ? 'Unknown' : formatAtomicAmount(b.totalAmountSats, 8) }}</td>
+              <td data-label="State">{{ b.status === 'swept' ? 'Closed' : 'Done' }}</td>
             </tr>
           </tbody>
         </table>
@@ -86,27 +75,26 @@
           <p *ngIf="detail.kind === 'loading'" role="status">Loading…</p>
           <p *ngIf="detail.message" role="alert">Not available right now. Select the round again.</p>
           <ng-container *ngIf="detail.batch as batch">
-            <p class="mono">Round {{ batch.batchId }}. Anchor transaction: {{ batch.anchorTxid }}.</p>
+            <p class="mono">Round {{ batch.batchId }}. Payment: {{ batch.anchorTxid }}.</p>
             <p>Root hash: {{ batch.rootHash === null ? 'Unknown' : batch.rootHash }}. Bitcoin confirmation: Unknown.</p>
-            <p>Observed VTXO count: {{ batch.vtxoCount === null ? 'Unknown' : batch.vtxoCount }}.</p>
-            <p>Observed amount: {{ batch.totalAmountSats === null ? 'Unknown' : formatAtomicAmount(batch.totalAmountSats, 8) + ' BTC (' + batch.totalAmountSats + ' sats)' }}.</p>
-            <p>Expiry: {{ batch.expirationTimestamp === null ? 'Unknown' : batch.expirationTimestamp + ' Unix seconds' }}.</p>
-            <p class="mono">Source profile: {{ batch.source?.profileSha256 }}. Checkpoint: {{ batch.source?.anchor?.height }} / {{ batch.source?.anchor?.hash }} at {{ batch.source?.observedAt }}.</p>
+            <p>Coins: {{ batch.vtxoCount === null ? 'Unknown' : batch.vtxoCount }}.</p>
+            <p>Amount: {{ batch.totalAmountSats === null ? 'Unknown' : formatAtomicAmount(batch.totalAmountSats, 8) + ' BTC (' + batch.totalAmountSats + ' sats)' }}.</p>
+            <p>Expiry: {{ batch.expirationTimestamp === null ? 'Unknown' : (batch.expirationTimestamp * 1000 | date:'medium') }}.</p>
+            <details><summary>Where this comes from</summary><p class="mono">Source profile: {{ batch.source?.profileSha256 }}. Checkpoint: {{ batch.source?.anchor?.height }} / {{ batch.source?.anchor?.hash }} at {{ batch.source?.observedAt }}.</p></details>
           </ng-container>
         </section>
       </ng-container>
       <app-ark-native-proof [operators]="vm.operators || []"></app-ark-native-proof>
     </ng-container>
-    <details class="panel" *ngIf="vm.kind === 'ready' || windowError" [open]="!!windowError">
+    <details class="panel older" *ngIf="vm.kind === 'ready' || windowError" [open]="!!windowError">
       <summary>Find older rounds</summary>
-      <label for="ark-round-after">From (Unix time)</label>
-      <input id="ark-round-after" class="form-control" [(ngModel)]="afterSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
-      <label for="ark-round-before">To (Unix time, blank for now)</label>
-      <input id="ark-round-before" class="form-control" [(ngModel)]="beforeSeconds" [ngModelOptions]="{standalone:true}" inputmode="numeric">
+      <label for="ark-round-after">From</label>
+      <input id="ark-round-after" type="datetime-local" class="form-control" (change)="afterSeconds = seconds($any($event.target).value) || '0'">
+      <label for="ark-round-before">To</label>
+      <input id="ark-round-before" type="datetime-local" class="form-control" (change)="beforeSeconds = seconds($any($event.target).value)">
       <label for="ark-round-limit">How many (1 to 100)</label>
       <input id="ark-round-limit" class="form-control" [(ngModel)]="windowLimit" [ngModelOptions]="{standalone:true}" type="number" min="1" max="100">
       <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'">Show rounds</button>
-      <button class="btn btn-outline-secondary mt-2 ms-2" (click)="retry()" [disabled]="vm.kind === 'loading'">Retry</button>
       <p *ngIf="windowError" role="alert">{{ windowError }}</p>
     </details>
   </ng-container>

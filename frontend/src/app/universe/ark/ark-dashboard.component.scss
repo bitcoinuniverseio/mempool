@@ -1,0 +1,21 @@
+.start { align-items: center; background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); color: var(--u-text-primary); display: flex; flex-direction: column; gap: 16px; margin: 0 auto 16px; max-width: 760px; padding: 28px 16px; text-align: center; }
+.start h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+.btn.btn-primary { border-radius: 999px; font-weight: 700; }
+.start p { margin: 0; }
+.go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; }
+.btn, .btn:hover { text-decoration: none; }
+.go .btn { align-items: center; display: inline-flex; flex: 1 1 200px; justify-content: center; margin: 0; max-width: 300px; min-height: 52px; }
+.older summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; min-height: 44px; }
+.older label { display: block; font-weight: 600; margin: 12px 0 4px; }
+.older input, .older .btn { min-height: 48px; }
+.rounds .btn-link { min-height: 44px; overflow-wrap: anywhere; text-align: left; white-space: normal; }
+@media (max-width: 767px) {
+  .rounds, .rounds tbody, .rounds tr { display: block; }
+  .rounds thead { clip-path: inset(50%); display: block; height: 1px; overflow: hidden; position: absolute; width: 1px; }
+  .rounds thead th { display: block; height: 1px; max-width: 1px; overflow: hidden; padding: 0; }
+  .rounds tr { background: var(--u-surface-inset); border-radius: var(--u-radius-md); margin-bottom: 12px; padding: 8px 14px; }
+  .rounds td { align-items: center; border: 0; display: flex; gap: 16px; justify-content: space-between; min-height: 40px; overflow-wrap: anywhere; padding: 4px 0; text-align: right; white-space: normal; }
+  .rounds td::before { color: var(--u-text-secondary); content: attr(data-label); flex: none; }
+}
+details summary { align-items: center; cursor: pointer; display: flex; min-height: 44px; }
+.mono { overflow-wrap: anywhere; }

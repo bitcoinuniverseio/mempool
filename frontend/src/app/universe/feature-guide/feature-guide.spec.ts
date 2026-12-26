@@ -22,7 +22,7 @@ describe('featureGuideFor', () => {
   });
 
   it('always has three short steps and two links', () => {
-    for (const url of ['/ark', '/rgb', '/lightning', '/network/global/node/1.2.3.4:8333', '/tools/script', '/intelligence/staking']) {
+    for (const url of ['/ark/vtxo/1', '/rgb', '/lightning', '/network/global/node/1.2.3.4:8333', '/tools/script', '/intelligence/staking']) {
       const guide = featureGuideFor(url)!;
       expect(guide.steps).toHaveLength(3);
       expect(guide.links).toHaveLength(2);

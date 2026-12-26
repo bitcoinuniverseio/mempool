@@ -14,7 +14,7 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
   selector: 'app-ark-native-proof', standalone: true, imports: [CommonModule, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="panel">
+    <section class="panel" *ngIf="available || text || verdict">
       <h2>Check an Ark proof</h2>
       <p>Paste a proof file to check it was signed into a round.</p>
       <label for="ark-native-proof-json">Proof file (JSON)</label>
@@ -22,8 +22,8 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
         [ngModelOptions]="{standalone:true}" placeholder="universe-ark-native-proof-v1"></textarea>
       <p class="text-muted">Never paste private keys.</p>
       <button class="btn btn-primary" (click)="verify()" [disabled]="pending || !text.trim() || !available">Check proof</button>
-      <button class="btn btn-outline-secondary ms-2" (click)="clear()" [disabled]="!text && !pending && !verdict && !error">Clear proof</button>
-      <p *ngIf="!available">Native verification is unavailable until the selected Signet provider identity is observed.</p>
+      <button class="btn btn-outline-secondary" (click)="clear()" [disabled]="!text && !pending && !verdict && !error">Clear proof</button>
+      <p *ngIf="!available">Not available right now.</p>
       <p *ngIf="pending" role="status" aria-live="polite">Checking…</p>
       <p *ngIf="error" class="alert alert-warning" role="alert">{{ error }}</p>
       <ng-container *ngIf="verdict">
@@ -42,6 +42,13 @@ import { ArkNativeProofVerdict, ArkNativeProofInput, ArkNativeObservation, readA
         </ng-container>
       </ng-container>
     </section>`,
+  styles: [`
+    .panel { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-md); color: var(--u-text-primary); margin-bottom: 1rem; padding: 1.25rem; }
+    h2 { font-size: 1.1rem; font-weight: 700; }
+    h3 { font-size: 1.1rem; font-weight: 700; margin-top: 16px; }
+    p { overflow-wrap: anywhere; }
+    .btn { margin: 0 8px 8px 0; min-height: 48px; }
+  `],
 })
 export class ArkNativeProofComponent implements OnInit, OnChanges, OnDestroy {
   @Input() operators: ArkOperator[] = [];

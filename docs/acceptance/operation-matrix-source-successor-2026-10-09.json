@@ -2762,9 +2762,9 @@
     },
     {
       "path": "frontend/src/app/universe/ark/ark-dashboard.component.ts",
-      "sha256": "e05ea2ce7c391aa0cb03e752a14de4f8c50539446320aad97f4858ae29975235",
+      "sha256": "9220a8ea0f7d0d0fca0cf350689d98c53a0b9f448393a2b15098bec4ddee56ec",
       "sha256Encoding": "utf8-lf",
-      "bytes": 7575
+      "bytes": 8352
     },
     {
       "path": "frontend/src/app/universe/bitcoin-staking/staking-delegation-detail.component.ts",
@@ -4262,9 +4262,9 @@
     },
     {
       "path": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
-      "sha256": "ad55ae908793c575a19cd83e5e3e3a535d90659b8e1bc599518187a10db90d56",
+      "sha256": "7fa9017aa60c4d357fc92db61bc9abffc5fb42503f0c24f6c9a7acd9058e3c95",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2698
+      "bytes": 5130
     },
     {
       "path": "frontend/src/app/universe/wildkin/wildkin-bloodlines.component.ts",
@@ -7267,7 +7267,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/ark/ark-dashboard.component.ts",
-          "sha256": "e05ea2ce7c391aa0cb03e752a14de4f8c50539446320aad97f4858ae29975235",
+          "sha256": "9220a8ea0f7d0d0fca0cf350689d98c53a0b9f448393a2b15098bec4ddee56ec",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15174,7 +15174,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/utxo-set/utxo-set.component.ts",
-          "sha256": "ad55ae908793c575a19cd83e5e3e3a535d90659b8e1bc599518187a10db90d56",
+          "sha256": "7fa9017aa60c4d357fc92db61bc9abffc5fb42503f0c24f6c9a7acd9058e3c95",
           "sha256Encoding": "utf8-lf"
         }
       },

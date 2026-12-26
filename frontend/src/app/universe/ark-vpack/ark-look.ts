@@ -42,18 +42,18 @@ export function saveFile(name: string, content: BlobPart, type = 'application/js
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Ark pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/ark/' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/ark' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`
     h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 700; margin: 0; overflow-wrap: anywhere; }
     nav { gap: 2px; margin: 16px 0 24px; }
-    .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 12px; }
+    .nav-link { align-items: center; display: inline-flex; min-height: 44px; padding-inline: 10px; }
   `],
 })
 export class ArkHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Safety', path: 'vpack' }, { name: 'Get out', path: 'exit' }, { name: 'Back up', path: 'backups' }, { name: 'Check a coin', path: 'vpack/verify' }];
+  readonly tabs = [{ name: 'Start', path: '' }, { name: 'Safety', path: '/vpack' }, { name: 'Get out', path: '/exit' }, { name: 'Back up', path: '/backups' }, { name: 'Check a coin', path: '/vpack/verify' }];
 }
 
 /** From Ark, past a provider that is gone, back to Bitcoin. */
