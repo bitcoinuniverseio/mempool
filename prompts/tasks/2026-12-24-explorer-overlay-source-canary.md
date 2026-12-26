@@ -1592,3 +1592,18 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Comparison over five blocks, 50 questions: 45 equal. In the other five the LIVE version gave no answer within 20 s (transaction lists of whole blocks), the new one took at most 3.3 s. Median 2.26 s live, 0.33 s new, taken three at a time with the live version carrying all public traffic, so the two are not measured under equal load.
 - The coordinator confirmed: no Core merge or deployment from 16:40 UTC until this release is reported finished and verified. Switch not before 16:47 UTC.
 - Known limit: the second backend's copy lives in memory. A power loss of the host during the switch would lose replacements that only the second backend saw. The live folder on the disk is untouched by it.
+
+### 26 December, 16:45 to 17:13 UTC: backend release `fe93af4c3` is live
+
+- Gate: 15 minutes below 10 % on host 2 from 16:30:10 to 16:45:11 UTC, 157 own readings, highest 8.58 %. Indexers counted independently and agreed.
+- Bridge took the public traffic at 16:45:28, the old version was stopped at 16:47:08, the new one answered fully at 16:50:06, history of replaced payments at 16:53:22. Public traffic directly on the new version since 16:56:13. Second backend and bridge stopped at 17:06:06.
+- Reads through the public path during the switch: 4 routes, 280 checks each, all 200, slowest 2.5 s.
+- **Missed target:** pages that need the database (statistics, mining, watchlists) and live updates were away for 178 s, the limit was 150 s. The old version needed 151 s to stop: it waited 120 s for open handles, then failed on its lock file (EACCES) and was killed. Its saved history was valid.
+- The new version contains the change that ends a stuck stop by signal, but the second backend, same version, also took 121 s to stop. The wait itself is not shorter. Open.
+- 20 of 20 public checks passed at 16:58 and at 17:07 UTC. Public medians, before to after: tip 1.071 to 0.788 s, block list 1.399 to 1.082, fees 1.082 to 0.879, transaction status 2.178 to 1.570, recent 1.468 to 0.995, mining 1.383 to 0.895. On host 2 the medians are about equal; the slowest tenth is worse for tip, block list and fees (0.55 to 0.62 before, 0.88 to 0.90 s after).
+- The new process blocks for 1.5 to 2.4 s in every 15 s window. The old version did not log this. Processor use is similar (1.84 cores on average before, 1.94 after). Cause open.
+- Address with 52 payments recomputed from its history: received, spent, balance and unspent outputs agree to the satoshi. Block 981708: 6,015 of 6,015 transactions. Fee snapshot 3 to 5 s old.
+- Payjoin, asked directly on the new version with invented proposals: sender types 0x02, 0x03, 0x81, 0x82, 0x83 all answered with "Do not sign"; without a type and with 0x01 the signature checks pass, and the proposal is refused only because the invented coins do not exist. The wallet list names Sparrow as sender only and warns about JoinMarket. The block on Hostinger is still in place.
+- Large addresses: one answered 413, the other 502 once at once and once after 2.3 s, and 504 for the summary. Never "empty".
+- **My mistake:** at about 17:07:50 UTC two questions about these addresses went directly to the live index, which keeps reading after the asker has gone. Pressure on host 2 rose from 5.4 to above 16 %. No restart. Waiting for the reads to end before "finished and verified".
+- Way back ready: old release complete (checksums), old unit file and history pointer kept. Without the second backend a way back pauses reads.
