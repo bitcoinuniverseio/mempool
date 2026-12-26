@@ -7290,8 +7290,8 @@
         <note priority="1" from="description">chain-tips.no-stale-blocks-yet</note>
       </trans-unit>
       <trans-unit id="page.stale-chain-tips" datatype="html">
-        <source>Stale Chain Tips</source>
-        <target>陈旧链尖</target>
+        <source>Orphaned blocks</source>
+        <target>孤块</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/stale-list/stale-list.component.ts</context>
           <context context-type="linenumber">62</context>
@@ -11523,8 +11523,8 @@
         <target>系统状态</target>
       </trans-unit>
       <trans-unit id="universe.footer.agents-mcp" datatype="html">
-        <source>Agents &amp; MCP</source>
-        <target>智能体与 MCP</target>
+        <source>Agents</source>
+        <target>智能体</target>
       </trans-unit>
       <trans-unit id="9a32e1aa0067a23c3322537d6993104f31a94bbc" datatype="html">
         <source>How this explorer reads assets</source>
@@ -11639,8 +11639,8 @@
         <target>Bitcoin Universe 官网</target>
       </trans-unit>
       <trans-unit id="universe.ecosystem.agents-mcp" datatype="html">
-        <source>Agents &amp; MCP Hub</source>
-        <target>智能体与 MCP 中心</target>
+        <source>Agents</source>
+        <target>智能体</target>
       </trans-unit>
       <trans-unit id="9ab9b802a4152450ee4358a476826f3a5f51d327" datatype="html">
         <source>Reconnecting</source>
@@ -11947,24 +11947,24 @@
         <target>最近观测</target>
       </trans-unit>
       <trans-unit id="universe.dash.fee-none" datatype="html">
-        <source>No Priority</source>
-        <target>无优先级</target>
+        <source>Cheapest</source>
+        <target>最便宜</target>
       </trans-unit>
       <trans-unit id="universe.dash.fee-low" datatype="html">
-        <source>Low Priority</source>
-        <target>低优先级</target>
+        <source>Slow</source>
+        <target>慢速</target>
       </trans-unit>
       <trans-unit id="universe.dash.fee-medium" datatype="html">
-        <source>Medium Priority</source>
-        <target>中优先级</target>
+        <source>Normal</source>
+        <target>普通</target>
       </trans-unit>
       <trans-unit id="universe.dash.fee-high" datatype="html">
-        <source>High Priority</source>
-        <target>高优先级</target>
+        <source>Fast</source>
+        <target>快速</target>
       </trans-unit>
       <trans-unit id="universe.dash.title" datatype="html">
-        <source>dashboard</source>
-        <target>总览</target>
+        <source><x id="CHAIN" equiv-text="this.profile.name"/>: blocks, tokens and collections</source>
+        <target><x id="CHAIN" equiv-text="this.profile.name"/>：区块、代币和收藏品</target>
       </trans-unit>
       <trans-unit id="universe.dash.sub-core" datatype="html">
         <source>Core node</source>

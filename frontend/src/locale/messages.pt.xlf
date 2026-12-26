@@ -7290,8 +7290,8 @@
         <note priority="1" from="description">chain-tips.no-stale-blocks-yet</note>
       </trans-unit>
       <trans-unit id="page.stale-chain-tips" datatype="html">
-        <source>Stale Chain Tips</source>
-        <target>Pontas de Cadeia Obsoletas</target>
+        <source>Orphaned blocks</source>
+        <target>Blocos órfãos</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/stale-list/stale-list.component.ts</context>
           <context context-type="linenumber">62</context>
@@ -11522,8 +11522,8 @@
         <target>Status do sistema</target>
       </trans-unit>
       <trans-unit id="universe.footer.agents-mcp" datatype="html">
-        <source>Agents &amp; MCP</source>
-        <target>Agentes e MCP</target>
+        <source>Agents</source>
+        <target>Agentes</target>
       </trans-unit>
       <trans-unit id="9a32e1aa0067a23c3322537d6993104f31a94bbc" datatype="html">
         <source>How this explorer reads assets</source>
@@ -11638,8 +11638,8 @@
         <target>Início do Bitcoin Universe</target>
       </trans-unit>
       <trans-unit id="universe.ecosystem.agents-mcp" datatype="html">
-        <source>Agents &amp; MCP Hub</source>
-        <target>Central de Agentes e MCP</target>
+        <source>Agents</source>
+        <target>Agentes</target>
       </trans-unit>
       <trans-unit id="9ab9b802a4152450ee4358a476826f3a5f51d327" datatype="html">
         <source>Reconnecting</source>
@@ -11946,24 +11946,24 @@
         <target>Última observação</target>
       </trans-unit>
       <trans-unit id="universe.dash.fee-none" datatype="html">
-        <source>No Priority</source>
-        <target>Sem prioridade</target>
+        <source>Cheapest</source>
+        <target>Mais barata</target>
       </trans-unit>
       <trans-unit id="universe.dash.fee-low" datatype="html">
-        <source>Low Priority</source>
-        <target>Prioridade baixa</target>
+        <source>Slow</source>
+        <target>Lenta</target>
       </trans-unit>
       <trans-unit id="universe.dash.fee-medium" datatype="html">
-        <source>Medium Priority</source>
-        <target>Prioridade média</target>
+        <source>Normal</source>
+        <target>Normal</target>
       </trans-unit>
       <trans-unit id="universe.dash.fee-high" datatype="html">
-        <source>High Priority</source>
-        <target>Prioridade alta</target>
+        <source>Fast</source>
+        <target>Rápida</target>
       </trans-unit>
       <trans-unit id="universe.dash.title" datatype="html">
-        <source>dashboard</source>
-        <target>painel</target>
+        <source><x id="CHAIN" equiv-text="this.profile.name"/>: blocks, tokens and collections</source>
+        <target><x id="CHAIN" equiv-text="this.profile.name"/>: blocos, tokens e coleções</target>
       </trans-unit>
       <trans-unit id="universe.dash.sub-core" datatype="html">
         <source>Core node</source>
