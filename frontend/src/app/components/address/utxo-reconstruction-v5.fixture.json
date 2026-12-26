@@ -1,0 +1,713 @@
+[
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 0,
+  "address": "address",
+  "network": "mainnet",
+  "status": "PARTIAL",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": null,
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "confirmed",
+   "pageLimit": 100,
+   "confirmedEpoch": 0,
+   "confirmedTransactionsProcessed": 0,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 0,
+   "confirmedTailTransactionsExpected": null,
+   "candidateOutputs": 0,
+   "verifiedOutputs": 0,
+   "retainedBytes": 0
+  }
+ },
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 1,
+  "address": "address",
+  "network": "mainnet",
+  "status": "PARTIAL",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": null,
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "confirmed",
+   "pageLimit": 100,
+   "confirmedEpoch": 0,
+   "confirmedTransactionsProcessed": 3,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 0,
+   "confirmedTailTransactionsExpected": null,
+   "candidateOutputs": 0,
+   "verifiedOutputs": 0,
+   "retainedBytes": 5344
+  }
+ },
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 2,
+  "address": "address",
+  "network": "mainnet",
+  "status": "PARTIAL",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": null,
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "reconcile-confirmed",
+   "pageLimit": 100,
+   "confirmedEpoch": 0,
+   "confirmedTransactionsProcessed": 3,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 0,
+   "confirmedTailTransactionsExpected": null,
+   "candidateOutputs": 0,
+   "verifiedOutputs": 0,
+   "retainedBytes": 5344
+  }
+ },
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 3,
+  "address": "address",
+  "network": "mainnet",
+  "status": "PARTIAL",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": {
+   "checkpoint": {
+    "network": "mainnet",
+    "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+    "blockHeight": 20,
+    "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+    "signetChallenge": null,
+    "verifiedAt": "2026-12-27T00:00:00.000Z"
+   },
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "outspends",
+   "pageLimit": 100,
+   "confirmedEpoch": 0,
+   "confirmedTransactionsProcessed": 3,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 0,
+   "confirmedTailTransactionsExpected": 0,
+   "candidateOutputs": 2,
+   "verifiedOutputs": 0,
+   "retainedBytes": 5344
+  }
+ },
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 4,
+  "address": "address",
+  "network": "mainnet",
+  "status": "COMPLETE_CONFIRMED",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": {
+   "checkpoint": {
+    "network": "mainnet",
+    "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+    "blockHeight": 20,
+    "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+    "signetChallenge": null,
+    "verifiedAt": "2026-12-27T00:00:00.000Z"
+   },
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "complete",
+   "pageLimit": 100,
+   "confirmedEpoch": 0,
+   "confirmedTransactionsProcessed": 3,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 0,
+   "confirmedTailTransactionsExpected": 0,
+   "candidateOutputs": 2,
+   "verifiedOutputs": 2,
+   "retainedBytes": 5344
+  },
+  "result": {
+   "outputCount": 2,
+   "balanceAtomic": "110",
+   "pendingSpendCount": 1,
+   "pendingSpendAtomic": "40",
+   "items": [
+    {
+     "txid": "0000000000000000000000000000000000000000000000000000000000000003",
+     "vout": 0,
+     "valueAtomic": "40",
+     "status": {
+      "confirmed": true,
+      "block_height": 12,
+      "block_hash": "000000000000000000000000000000000000000000000000000000000000000c",
+      "block_time": 1012
+     },
+     "pendingSpend": true
+    },
+    {
+     "txid": "0000000000000000000000000000000000000000000000000000000000000002",
+     "vout": 0,
+     "valueAtomic": "70",
+     "status": {
+      "confirmed": true,
+      "block_height": 11,
+      "block_hash": "000000000000000000000000000000000000000000000000000000000000000b",
+      "block_time": 1011
+     },
+     "pendingSpend": false
+    }
+   ]
+  },
+  "pending": {
+   "state": "observed",
+   "observedAt": "2026-12-27T00:00:00.000Z",
+   "receipts": [
+    {
+     "txid": "0000000000000000000000000000000000000000000000000000000000000032",
+     "vout": 0,
+     "valueAtomic": "35"
+    }
+   ],
+   "completeness": "not-proven",
+   "receiptsAtomic": "35"
+  }
+ },
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 4,
+  "address": "address",
+  "network": "mainnet",
+  "status": "COMPLETE_CONFIRMED",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": {
+   "checkpoint": {
+    "network": "mainnet",
+    "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+    "blockHeight": 20,
+    "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+    "signetChallenge": null,
+    "verifiedAt": "2026-12-27T00:00:00.000Z"
+   },
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "complete",
+   "pageLimit": 100,
+   "confirmedEpoch": 0,
+   "confirmedTransactionsProcessed": 3,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 0,
+   "confirmedTailTransactionsExpected": 0,
+   "candidateOutputs": 2,
+   "verifiedOutputs": 2,
+   "retainedBytes": 5344
+  },
+  "result": {
+   "outputCount": 2,
+   "balanceAtomic": "110",
+   "pendingSpendCount": 1,
+   "pendingSpendAtomic": "40",
+   "items": [
+    {
+     "txid": "0000000000000000000000000000000000000000000000000000000000000003",
+     "vout": 0,
+     "valueAtomic": "40",
+     "status": {
+      "confirmed": true,
+      "block_height": 12,
+      "block_hash": "000000000000000000000000000000000000000000000000000000000000000c",
+      "block_time": 1012
+     },
+     "pendingSpend": true
+    },
+    {
+     "txid": "0000000000000000000000000000000000000000000000000000000000000002",
+     "vout": 0,
+     "valueAtomic": "70",
+     "status": {
+      "confirmed": true,
+      "block_height": 11,
+      "block_hash": "000000000000000000000000000000000000000000000000000000000000000b",
+      "block_time": 1011
+     },
+     "pendingSpend": false
+    }
+   ]
+  },
+  "pending": {
+   "state": "unverified",
+   "observedAt": null,
+   "receipts": [],
+   "completeness": "not-proven",
+   "receiptsAtomic": "0"
+  }
+ },
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 5,
+  "address": "address",
+  "network": "mainnet",
+  "status": "PARTIAL",
+  "reason": "CONFIRMED_TAIL_CHANGED",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 21,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000015",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": null,
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "reconcile-confirmed",
+   "pageLimit": 100,
+   "confirmedEpoch": 1,
+   "confirmedTransactionsProcessed": 3,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 0,
+   "confirmedTailTransactionsExpected": null,
+   "candidateOutputs": 0,
+   "verifiedOutputs": 0,
+   "retainedBytes": 5344
+  }
+ },
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 6,
+  "address": "address",
+  "network": "mainnet",
+  "status": "PARTIAL",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 21,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000015",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": {
+   "checkpoint": {
+    "network": "mainnet",
+    "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+    "blockHeight": 21,
+    "blockHash": "0000000000000000000000000000000000000000000000000000000000000015",
+    "signetChallenge": null,
+    "verifiedAt": "2026-12-27T00:00:00.000Z"
+   },
+   "chainStats": {
+    "funded_txo_count": 4,
+    "funded_txo_sum": 235,
+    "spent_txo_count": 2,
+    "spent_txo_sum": 140,
+    "tx_count": 4
+   }
+  },
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "outspends",
+   "pageLimit": 100,
+   "confirmedEpoch": 1,
+   "confirmedTransactionsProcessed": 3,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 1,
+   "confirmedTailTransactionsExpected": 1,
+   "candidateOutputs": 2,
+   "verifiedOutputs": 0,
+   "retainedBytes": 7380
+  }
+ },
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 7,
+  "address": "address",
+  "network": "mainnet",
+  "status": "COMPLETE_CONFIRMED",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 21,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000015",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": {
+   "checkpoint": {
+    "network": "mainnet",
+    "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+    "blockHeight": 21,
+    "blockHash": "0000000000000000000000000000000000000000000000000000000000000015",
+    "signetChallenge": null,
+    "verifiedAt": "2026-12-27T00:00:00.000Z"
+   },
+   "chainStats": {
+    "funded_txo_count": 4,
+    "funded_txo_sum": 235,
+    "spent_txo_count": 2,
+    "spent_txo_sum": 140,
+    "tx_count": 4
+   }
+  },
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "complete",
+   "pageLimit": 100,
+   "confirmedEpoch": 1,
+   "confirmedTransactionsProcessed": 3,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 1,
+   "confirmedTailTransactionsExpected": 1,
+   "candidateOutputs": 2,
+   "verifiedOutputs": 2,
+   "retainedBytes": 7380
+  },
+  "result": {
+   "outputCount": 2,
+   "balanceAtomic": "95",
+   "pendingSpendCount": 0,
+   "pendingSpendAtomic": "0",
+   "items": [
+    {
+     "txid": "0000000000000000000000000000000000000000000000000000000000000002",
+     "vout": 0,
+     "valueAtomic": "70",
+     "status": {
+      "confirmed": true,
+      "block_height": 11,
+      "block_hash": "000000000000000000000000000000000000000000000000000000000000000b",
+      "block_time": 1011
+     },
+     "pendingSpend": false
+    },
+    {
+     "txid": "0000000000000000000000000000000000000000000000000000000000000004",
+     "vout": 0,
+     "valueAtomic": "25",
+     "status": {
+      "confirmed": true,
+      "block_height": 21,
+      "block_hash": "0000000000000000000000000000000000000000000000000000000000000015",
+      "block_time": 1021
+     },
+     "pendingSpend": false
+    }
+   ]
+  },
+  "pending": {
+   "state": "observed",
+   "observedAt": "2026-12-27T00:00:00.000Z",
+   "receipts": [],
+   "completeness": "not-proven",
+   "receiptsAtomic": "0"
+  }
+ },
+ {
+  "schema": "universe-address-utxo-reconstruction-v5",
+  "scope": "confirmed",
+  "sessionId": "12345678-1234-1234-1234-123456789abc",
+  "cursor": 7,
+  "address": "address",
+  "network": "mainnet",
+  "status": "CANCELLED",
+  "reason": "Explicitly cancelled",
+  "confirmedAnchor": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 20,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000014",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z",
+   "sourceId": "0000000000000000000000000000000000000000000000000000000000000009",
+   "scriptPubKey": "0014aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "chainStats": {
+    "funded_txo_count": 3,
+    "funded_txo_sum": 210,
+    "spent_txo_count": 1,
+    "spent_txo_sum": 100,
+    "tx_count": 3
+   }
+  },
+  "latestObservedTip": {
+   "network": "mainnet",
+   "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+   "blockHeight": 21,
+   "blockHash": "0000000000000000000000000000000000000000000000000000000000000015",
+   "signetChallenge": null,
+   "verifiedAt": "2026-12-27T00:00:00.000Z"
+  },
+  "confirmedTailAnchor": {
+   "checkpoint": {
+    "network": "mainnet",
+    "genesisHash": "0000000000000000000000000000000000000000000000000000000000000007",
+    "blockHeight": 21,
+    "blockHash": "0000000000000000000000000000000000000000000000000000000000000015",
+    "signetChallenge": null,
+    "verifiedAt": "2026-12-27T00:00:00.000Z"
+   },
+   "chainStats": {
+    "funded_txo_count": 4,
+    "funded_txo_sum": 235,
+    "spent_txo_count": 2,
+    "spent_txo_sum": 140,
+    "tx_count": 4
+   }
+  },
+  "observedAt": "2026-12-27T00:00:00.000Z",
+  "expiresAt": "2026-12-27T01:00:00.000Z",
+  "progress": {
+   "phase": "complete",
+   "pageLimit": 100,
+   "confirmedEpoch": 1,
+   "confirmedTransactionsProcessed": 3,
+   "confirmedTransactionsExpected": 3,
+   "confirmedTailTransactionsProcessed": 1,
+   "confirmedTailTransactionsExpected": 1,
+   "candidateOutputs": 0,
+   "verifiedOutputs": 2,
+   "retainedBytes": 0
+  }
+ }
+]

@@ -24,7 +24,7 @@ function setup() {
   const http = { post: vi.fn().mockReturnValue(of(fixture())), delete: vi.fn().mockReturnValue(of({})) };
   const component = new UtxoReconstructionComponent(http as any, { network: 'signet', networkChanged$: network,
     env: { ROOT_NETWORK: 'mainnet' } } as any, { markForCheck: vi.fn() } as any);
-  component.address = address; component.ngOnInit(); return { component, http, network };
+  component.address = address; component.ngOnInit(); component.selectVersion('v1'); return { component, http, network };
 }
 afterEach(() => vi.useRealTimers());
 
