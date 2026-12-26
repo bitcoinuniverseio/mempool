@@ -23202,6 +23202,250 @@
         <source>Block time</source>
         <target>Hora del bloque</target>
       </trans-unit>
+      <trans-unit id="mempool.reserves.pages" datatype="html">
+        <source>Reserves pages</source>
+        <target>Páginas de reservas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.holds" datatype="html">
+        <source>Holds</source>
+        <target>Tiene</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.owes" datatype="html">
+        <source>Owes</source>
+        <target>Debe</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.see" datatype="html">
+        <source>See the proofs</source>
+        <target>Ver las pruebas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.short" datatype="html">
+        <source>Short by <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Le faltan <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.unproven" datatype="html">
+        <source>Not proven yet</source>
+        <target>Aún sin probar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.covers" datatype="html">
+        <source>Covers what it owes</source>
+        <target>Cubre lo que debe</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.claims" datatype="html">
+        <source>Says it has enough</source>
+        <target>Dice que tiene suficiente</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-ex" datatype="html">
+        <source>Exchange</source>
+        <target>Casa de cambio</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-cu" datatype="html">
+        <source>Keeps bitcoin for others</source>
+        <target>Guarda bitcoin de otros</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-le" datatype="html">
+        <source>Lender</source>
+        <target>Prestamista</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-to" datatype="html">
+        <source>Backs a token</source>
+        <target>Respalda un token</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-co" datatype="html">
+        <source>Company</source>
+        <target>Empresa</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.not-proven" datatype="html">
+        <source>Not proven</source>
+        <target>Sin probar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.companies" datatype="html">
+        <source>Companies</source>
+        <target>Empresas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.check" datatype="html">
+        <source>Check a proof</source>
+        <target>Comprobar una prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.o-title" datatype="html">
+        <source>Is your bitcoin really there?</source>
+        <target>¿Está tu bitcoin de verdad ahí?</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.o-pic" datatype="html">
+        <source>You hand your bitcoin to a company. It should hold as much as it owes.</source>
+        <target>Entregas tu bitcoin a una empresa. Debe tener tanto como debe.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.o-keeps" datatype="html">
+        <source>A company keeps your bitcoin?</source>
+        <target>¿Una empresa guarda tu bitcoin?</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.o-list" datatype="html">
+        <source>Check that your balance is on its list.</source>
+        <target>Comprueba que tu saldo está en su lista.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.check-mine" datatype="html">
+        <source>Check my balance</source>
+        <target>Comprobar mi saldo</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.none-yet" datatype="html">
+        <source>No company has published a proof here yet.</source>
+        <target>Ninguna empresa ha publicado una prueba aquí todavía.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-load" datatype="html">
+        <source>We could not load the companies.</source>
+        <target>No pudimos cargar las empresas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-provider" datatype="html">
+        <source>Provider not found.</source>
+        <target>No se encontró la empresa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.proofs" datatype="html">
+        <source>Proofs</source>
+        <target>Pruebas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.none" datatype="html">
+        <source>None yet.</source>
+        <target>Aún ninguna.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.block-n" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.s-title" datatype="html">
+        <source>One proof</source>
+        <target>Una prueba</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-snapshot" datatype="html">
+        <source>Snapshot not found.</source>
+        <target>No se encontró la prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.found" datatype="html">
+        <source>Coins found on Bitcoin</source>
+        <target>Monedas encontradas en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.unchecked" datatype="html">
+        <source>Coins not checked on Bitcoin</source>
+        <target>Monedas sin comprobar en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.signed" datatype="html">
+        <source>Signed by the company</source>
+        <target>Firmado por la empresa</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.unsigned" datatype="html">
+        <source>Company signature not confirmed</source>
+        <target>Firma de la empresa sin confirmar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.all-proofs" datatype="html">
+        <source>All its proofs</source>
+        <target>Todas sus pruebas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.block" datatype="html">
+        <source>Block</source>
+        <target>Bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.coins" datatype="html">
+        <source>Coins</source>
+        <target>Monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.signatures" datatype="html">
+        <source>Signatures</source>
+        <target>Firmas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.fingerprint" datatype="html">
+        <source>List fingerprint</source>
+        <target>Huella de la lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.what" datatype="html">
+        <source>What to check</source>
+        <target>Qué comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.ph" datatype="html">
+        <source>Paste it, or choose the file</source>
+        <target>Pégala o elige el archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.q-list" datatype="html">
+        <source>My balance is on the list</source>
+        <target>Mi saldo está en la lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.q-hold" datatype="html">
+        <source>They hold the coins</source>
+        <target>Tienen las monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.server" datatype="html">
+        <source>Our server checks it. No payment is sent.</source>
+        <target>Lo comprueba nuestro servidor. No se envía ningún pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.held" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> held</source>
+        <target>Tiene <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.sats-on" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sats on the list</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sats en la lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.not-confirmed" datatype="html">
+        <source>Not confirmed</source>
+        <target>Sin confirmar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.too-big" datatype="html">
+        <source>This file is too big for a proof.</source>
+        <target>Este archivo es demasiado grande para una prueba.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.unread" datatype="html">
+        <source>We could not read this file.</source>
+        <target>No pudimos leer este archivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-proof" datatype="html">
+        <source>This does not look like a proof. Paste all of it.</source>
+        <target>Esto no parece una prueba. Pégala completa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-check" datatype="html">
+        <source>We could not check it. Try again.</source>
+        <target>No pudimos comprobarlo. Inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.is-on" datatype="html">
+        <source>Your balance is on the list</source>
+        <target>Tu saldo está en la lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.not-on" datatype="html">
+        <source>This balance does not match the list</source>
+        <target>Este saldo no coincide con la lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.list-signed" datatype="html">
+        <source>The company signed the list</source>
+        <target>La empresa firmó la lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.list-unsigned" datatype="html">
+        <source>Company not confirmed</source>
+        <target>Empresa sin confirmar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.signer-holds" datatype="html">
+        <source>The signer holds these coins now</source>
+        <target>Quien firma tiene estas monedas ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.fails" datatype="html">
+        <source>This proof does not check out</source>
+        <target>Esta prueba no es correcta</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.from-co" datatype="html">
+        <source>Proof from the company</source>
+        <target>Prueba de la empresa</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.message" datatype="html">
+        <source>Message they signed</source>
+        <target>Mensaje que firmaron</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.signed-proof" datatype="html">
+        <source>Signed proof</source>
+        <target>Prueba firmada</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.who" datatype="html">
+        <source>Who signed is not confirmed</source>
+        <target>No se confirma quién firmó</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.everyone" datatype="html">
+        <source>Enough for everyone? Not proven</source>
+        <target>¿Alcanza para todos? Sin probar</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

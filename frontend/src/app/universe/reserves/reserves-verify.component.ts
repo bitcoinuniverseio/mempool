@@ -15,60 +15,60 @@ const MAX_FILE = 1_000_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-reserves-head heading="Check a proof"></app-reserves-head>
-      <div class="picks" role="group" aria-label="What to check">
+      <app-reserves-head heading="Check a proof" i18n-heading="@@mempool.reserves.check"></app-reserves-head>
+      <div class="picks" role="group" aria-label="What to check" i18n-aria-label="@@mempool.reserves.what">
         <button type="button" class="pick" [attr.aria-pressed]="proofType === 'merkle'" (click)="setProofType('merkle')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M8 8h8M8 12h3M13 14l2 2 3.500-4" /></svg>My balance is on the list
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M8 8h8M8 12h3M13 14l2 2 3.500-4" /></svg><span i18n="@@mempool.reserves.q-list">My balance is on the list</span>
         </button>
         <button type="button" class="pick" [attr.aria-pressed]="proofType === 'bip127'" (click)="setProofType('bip127')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.500" /><path d="m11.500 11.500 8-8M16 7l3 3" /></svg>They hold the coins
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.500" /><path d="m11.500 11.500 8-8M16 7l3 3" /></svg><span i18n="@@mempool.reserves.q-hold">They hold the coins</span>
         </button>
       </div>
 
       <form class="panel" (ngSubmit)="verify()">
         <ng-container *ngIf="proofType === 'merkle'">
           <div class="field">
-            <label for="proof-json">Proof from the company</label>
-            <textarea id="proof-json" name="proof" rows="7" class="form-control" spellcheck="false" placeholder="Paste it, or choose the file" [ngModel]="proofJson" (ngModelChange)="editProof($event)"></textarea>
+            <label for="proof-json" i18n="@@mempool.reserves.from-co">Proof from the company</label>
+            <textarea id="proof-json" name="proof" rows="7" class="form-control" spellcheck="false" placeholder="Paste it, or choose the file" i18n-placeholder="@@mempool.reserves.ph" [ngModel]="proofJson" (ngModelChange)="editProof($event)"></textarea>
           </div>
-          <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+          <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.silent.sample">Sample data</span>
         </ng-container>
         <ng-container *ngIf="proofType === 'bip127'">
           <div class="field">
-            <label for="proof-message">Message they signed</label>
+            <label for="proof-message" i18n="@@mempool.reserves.message">Message they signed</label>
             <input id="proof-message" name="message" class="form-control" autocomplete="off" [ngModel]="message" (ngModelChange)="editMessage($event)">
           </div>
           <div class="field">
-            <label for="proof-transaction">Signed proof</label>
+            <label for="proof-transaction" i18n="@@mempool.reserves.signed-proof">Signed proof</label>
             <textarea id="proof-transaction" name="transaction" rows="5" class="form-control" spellcheck="false" [ngModel]="transaction" (ngModelChange)="editTransaction($event)"></textarea>
           </div>
         </ng-container>
         <div class="go">
-          <button type="submit" class="btn btn-primary" [disabled]="verifying || !ready">{{ verifying ? 'Checking…' : 'Check' }}</button>
-          <button type="button" class="btn btn-outline-primary" (click)="file.click()">Choose a file</button>
-          <button *ngIf="proofType === 'merkle' && !isSample" type="button" class="btn btn-outline-primary" (click)="loadSample()">Try an example</button>
+          <button type="submit" class="btn btn-primary" [disabled]="verifying || !ready">{{ verifying ? words.busy : words.check }}</button>
+          <button type="button" class="btn btn-outline-primary" (click)="file.click()" i18n="@@mempool.stamp.choose">Choose a file</button>
+          <button *ngIf="proofType === 'merkle' && !isSample" type="button" class="btn btn-outline-primary" (click)="loadSample()" i18n="@@mempool.silent.try">Try an example</button>
         </div>
         <input #file type="file" class="visually-hidden" tabindex="-1" aria-hidden="true" accept=".json,.txt,application/json,text/plain" (change)="read(file)">
-        <p class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Our server checks it. No payment is sent.</p>
+        <p class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg><span i18n="@@mempool.reserves.server">Our server checks it. No payment is sent.</span></p>
       </form>
 
       <section *ngIf="error" class="panel" role="alert"><p><b>{{ error }}</b></p></section>
       <section *ngIf="result" class="panel" aria-live="polite">
-        <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+        <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.silent.sample">Sample data</span>
         <h2>{{ headline }}</h2>
         <ul class="checks">
           <ng-container *ngIf="result.proof_type === 'merkle_inclusion'">
-            <li [class.good]="result.inclusion_verified" [class.bad]="!result.inclusion_verified">{{ result.inclusion_verified ? 'Your balance is on the list' : 'This balance does not match the list' }}</li>
-            <li [class.good]="result.authenticated_root">{{ result.authenticated_root ? 'The company signed the list' : 'Company not confirmed' }}</li>
+            <li [class.good]="result.inclusion_verified" [class.bad]="!result.inclusion_verified">{{ result.inclusion_verified ? words.isOn : words.notOn }}</li>
+            <li [class.good]="result.authenticated_root">{{ result.authenticated_root ? words.signed : words.unsigned }}</li>
           </ng-container>
           <ng-container *ngIf="result.proof_type === 'bip127'">
-            <li [class.good]="result.verified" [class.bad]="!result.verified">{{ result.verified ? 'The signer holds these coins now' : 'This proof does not check out' }}</li>
-            <li *ngIf="result.verified">Who signed is not confirmed</li>
+            <li [class.good]="result.verified" [class.bad]="!result.verified">{{ result.verified ? words.holds : words.fails }}</li>
+            <li *ngIf="result.verified" i18n="@@mempool.reserves.who">Who signed is not confirmed</li>
           </ng-container>
-          <li>Enough for everyone? Not proven</li>
+          <li i18n="@@mempool.reserves.everyone">Enough for everyone? Not proven</li>
         </ul>
         <details *ngIf="result.scope || result.errors?.length || result.warnings?.length || result.attestation_digest">
-          <summary>Details</summary>
+          <summary i18n="@@mempool.common.details">Details</summary>
           <p *ngFor="let message of result.errors">{{ message }}</p>
           <p *ngFor="let warning of result.warnings">{{ warning }}</p>
           <p *ngIf="result.scope">{{ result.scope }}</p>
@@ -94,6 +94,17 @@ const MAX_FILE = 1_000_000;
   `],
 })
 export class ReservesVerifyComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    isOn: $localize`:@@mempool.reserves.is-on:Your balance is on the list`,
+    notOn: $localize`:@@mempool.reserves.not-on:This balance does not match the list`,
+    signed: $localize`:@@mempool.reserves.list-signed:The company signed the list`,
+    unsigned: $localize`:@@mempool.reserves.list-unsigned:Company not confirmed`,
+    holds: $localize`:@@mempool.reserves.signer-holds:The signer holds these coins now`,
+    fails: $localize`:@@mempool.reserves.fails:This proof does not check out`,
+    busy: $localize`:@@mempool.real.busy:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+  };
   proofType: 'bip127' | 'merkle' = 'merkle';
   proofJson = '';
   message = '';
@@ -130,18 +141,18 @@ export class ReservesVerifyComponent implements OnInit, OnDestroy {
   /** Only what was proven. An amount is named only when the check that covers it passed. */
   get headline(): string {
     const r = this.result;
-    if (r?.proof_type === 'bip127') { return r.verified ? btc(r.total_verified_sats) + ' held' : 'Not confirmed'; }
-    return r?.inclusion_verified ? (r.included_liability_sats ?? 0).toLocaleString('en-US') + ' sats on the list' : 'Not confirmed';
+    if (r?.proof_type === 'bip127') { return r.verified ? $localize`:@@mempool.reserves.held:${btc(r.total_verified_sats)}:INTERPOLATION: held` : $localize`:@@mempool.reserves.not-confirmed:Not confirmed`; }
+    return r?.inclusion_verified ? $localize`:@@mempool.reserves.sats-on:${(r.included_liability_sats ?? 0).toLocaleString('en-US')}:INTERPOLATION: sats on the list` : $localize`:@@mempool.reserves.not-confirmed:Not confirmed`;
   }
 
   async read(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0]; input.value = '';
     if (!file) { return; }
     this.clear(); const revision = this.revision;
-    if (file.size > MAX_FILE) { this.error = 'This file is too big for a proof.'; return; }
+    if (file.size > MAX_FILE) { this.error = $localize`:@@mempool.reserves.too-big:This file is too big for a proof.`; return; }
     const text = await file.text().catch(() => null);
     if (revision !== this.revision) { return; }
-    if (text === null) { this.error = 'We could not read this file.'; } else { this.take(text); }
+    if (text === null) { this.error = $localize`:@@mempool.reserves.unread:We could not read this file.`; } else { this.take(text); }
     this.cd.markForCheck();
   }
 
@@ -160,14 +171,14 @@ export class ReservesVerifyComponent implements OnInit, OnDestroy {
     let merkle: any;
     if (this.proofType === 'merkle') {
       try { merkle = JSON.parse(this.proofJson); } catch { merkle = null; }
-      if (!merkle || typeof merkle !== 'object') { this.error = 'This does not look like a proof. Paste all of it.'; return; }
+      if (!merkle || typeof merkle !== 'object') { this.error = $localize`:@@mempool.reserves.no-proof:This does not look like a proof. Paste all of it.`; return; }
     }
     const revision = this.revision; this.verifying = true;
     this.pending = this.api.verifyProof(this.proofType === 'bip127'
       ? { proof_type: 'bip127', bip127_proof: { expected_message: this.message, transaction_hex: this.transaction.trim().toLowerCase() } }
       : { proof_type: 'merkle_inclusion', merkle_proof: merkle }).subscribe({
       next: value => { if (revision !== this.revision) { return; } this.result = value; this.verifying = false; this.cd.markForCheck(); },
-      error: () => { if (revision !== this.revision) { return; } this.error = 'We could not check it. Try again.'; this.verifying = false; this.cd.markForCheck(); },
+      error: () => { if (revision !== this.revision) { return; } this.error = $localize`:@@mempool.reserves.no-check:We could not check it. Try again.`; this.verifying = false; this.cd.markForCheck(); },
     });
   }
 }

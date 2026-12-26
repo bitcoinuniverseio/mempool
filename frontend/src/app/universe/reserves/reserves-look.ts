@@ -14,13 +14,13 @@ export interface Cover { state: 'covered' | 'claimed' | 'short' | 'unknown'; say
  */
 export function coverOf(held: number | null | undefined, owed: number | null | undefined, proven = false): Cover {
   const known = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
-  if (!known(held) || !known(owed)) { return { state: 'unknown', says: 'Not proven yet', held: 0, owed: 0 }; }
+  if (!known(held) || !known(owed)) { return { state: 'unknown', says: $localize`:@@mempool.reserves.unproven:Not proven yet`, held: 0, owed: 0 }; }
   const most = Math.max(held, owed, 1);
-  return { state: held < owed ? 'short' : proven ? 'covered' : 'claimed', says: held < owed ? 'Short by ' + btc(owed - held) : proven ? 'Covers what it owes' : 'Says it has enough', held: held / most * 100, owed: owed / most * 100 };
+  return { state: held < owed ? 'short' : proven ? 'covered' : 'claimed', says: held < owed ? $localize`:@@mempool.reserves.short:Short by ${btc(owed - held)}:INTERPOLATION:` : proven ? $localize`:@@mempool.reserves.covers:Covers what it owes` : $localize`:@@mempool.reserves.claims:Says it has enough`, held: held / most * 100, owed: owed / most * 100 };
 }
 
-const KINDS: Record<string, string> = { exchange: 'Exchange', custodian: 'Keeps bitcoin for others', lending: 'Lender', wrapped_token_custody: 'Backs a token' };
-export const kindOf = (p: Pick<ReserveProvider, 'category'>): string => KINDS[p.category] ?? 'Company';
+const KINDS: Record<string, string> = { exchange: $localize`:@@mempool.reserves.k-ex:Exchange`, custodian: $localize`:@@mempool.reserves.k-cu:Keeps bitcoin for others`, lending: $localize`:@@mempool.reserves.k-le:Lender`, wrapped_token_custody: $localize`:@@mempool.reserves.k-to:Backs a token` };
+export const kindOf = (p: Pick<ReserveProvider, 'category'>): string => KINDS[p.category] ?? $localize`:@@mempool.reserves.k-co:Company`;
 
 /** The heading and tabs of the reserves pages. */
 @Component({
@@ -28,9 +28,9 @@ export const kindOf = (p: Pick<ReserveProvider, 'category'>): string => KINDS[p.
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Reserves pages">
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/intelligence/reserves' | relativeUrl">Companies</a>
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check a proof</a>
+    <nav class="nav nav-pills" aria-label="Reserves pages" i18n-aria-label="@@mempool.reserves.pages">
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/intelligence/reserves' | relativeUrl" i18n="@@mempool.reserves.companies">Companies</a>
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/intelligence/reserves/verify' | relativeUrl" i18n="@@mempool.reserves.check">Check a proof</a>
     </nav>
   `,
   styles: [`
@@ -48,11 +48,11 @@ export class ReservesHeadComponent { @Input() heading = ''; }
   template: `
     <dl>
       <div>
-        <dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="3" /><circle cx="12" cy="11.500" r="3.500" /><path d="M6 19v2M18 19v2" /></svg>Holds</dt><dd>{{ held == null ? 'Not proven' : amount(held) }}</dd>
+        <dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="3" /><circle cx="12" cy="11.500" r="3.500" /><path d="M6 19v2M18 19v2" /></svg><span i18n="@@mempool.reserves.holds">Holds</span></dt><dd>{{ held == null ? unproven : amount(held) }}</dd>
         <span class="track" [class.none]="cover.state === 'unknown'" aria-hidden="true"><i class="held" [style.width.%]="cover.held"></i></span>
       </div>
       <div>
-        <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500" /><path d="M2.500 20c0-8 13-8 13 0M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.500.800 3.500 3 3.500 5.500" /></svg>Owes</dt><dd>{{ owed == null ? 'Not proven' : amount(owed) }}</dd>
+        <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500" /><path d="M2.500 20c0-8 13-8 13 0M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.500.800 3.500 3 3.500 5.500" /></svg><span i18n="@@mempool.reserves.owes">Owes</span></dt><dd>{{ owed == null ? unproven : amount(owed) }}</dd>
         <span class="track" [class.none]="cover.state === 'unknown'" aria-hidden="true"><i [style.width.%]="cover.owed"></i></span>
       </div>
     </dl>
@@ -76,6 +76,7 @@ export class ReservesHeadComponent { @Input() heading = ''; }
   `],
 })
 export class ReserveBarsComponent {
+  readonly unproven = $localize`:@@mempool.reserves.not-proven:Not proven`;
   @Input() held: number | null | undefined = null;
   @Input() owed: number | null | undefined = null;
   /** Both the coins and the company's signature were confirmed. */
@@ -93,7 +94,7 @@ export class ReserveBarsComponent {
       <li *ngFor="let p of companies">
         <div class="who"><span class="face" aria-hidden="true">{{ p.name.slice(0, 1) }}</span><span><b>{{ p.name }}</b><small>{{ kind(p) }}</small></span></div>
         <app-reserve-bars [held]="p.total_reserve_sats" [owed]="p.total_liability_sats"></app-reserve-bars>
-        <a [routerLink]="['/intelligence/reserves/provider' | relativeUrl, p.provider_id]">See the proofs<span class="visually-hidden"> of {{ p.name }}</span></a>
+        <a [routerLink]="['/intelligence/reserves/provider' | relativeUrl, p.provider_id]"><span i18n="@@mempool.reserves.see">See the proofs</span><span class="visually-hidden">: {{ p.name }}</span></a>
       </li>
     </ul>
   `,

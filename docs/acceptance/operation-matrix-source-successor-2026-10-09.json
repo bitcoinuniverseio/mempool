@@ -4052,33 +4052,33 @@
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-overview.component.ts",
-      "sha256": "4ce2fbf4db7b44dc49a01d524a82b3e81639000e4ec408a228cd611da35edab8",
+      "sha256": "14a2d3dad224888479f4760c14b338640e82a063e1593b31cc4524b0e08f11a6",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3903
+      "bytes": 4195
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-provider-detail.component.ts",
-      "sha256": "2507460b11c2b4ff24beaeaf3bc9f487f401381397ed9eb23b315bb5251b16f9",
+      "sha256": "ad1d4fa799a52e9d2b476cdb37f98b20d4c026674d926b6228d745bde444042c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4920
+      "bytes": 5123
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-providers.component.ts",
-      "sha256": "b12d09e4a7c8017cf71af9114ca25340b1ca0752eb0b5ae300728186f81e887f",
+      "sha256": "3de36ce28a0cfe0d259069992322add12fc4cb5f50897ec068e173cacce67b11",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2841
+      "bytes": 3150
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-snapshot-detail.component.ts",
-      "sha256": "a4a5ae96a4108acacc6999695e0ba9df83f7f9cf223c57fdf261a77302ef2b94",
+      "sha256": "a90c8b02609cddd31b3252d8827911542cd7d05f71df63fc2ed4760d9bb3d111",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4449
+      "bytes": 5108
     },
     {
       "path": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-      "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
+      "sha256": "74862efe5ac279ec32c6beb90af21f751bc372423055295a597546481258c00c",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10810
+      "bytes": 12293
     },
     {
       "path": "frontend/src/app/universe/rgb/rgb-studio.component.ts",
@@ -11798,7 +11798,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-overview.component.ts",
-          "sha256": "4ce2fbf4db7b44dc49a01d524a82b3e81639000e4ec408a228cd611da35edab8",
+          "sha256": "14a2d3dad224888479f4760c14b338640e82a063e1593b31cc4524b0e08f11a6",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11845,7 +11845,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-providers.component.ts",
-          "sha256": "b12d09e4a7c8017cf71af9114ca25340b1ca0752eb0b5ae300728186f81e887f",
+          "sha256": "3de36ce28a0cfe0d259069992322add12fc4cb5f50897ec068e173cacce67b11",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11912,7 +11912,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-provider-detail.component.ts",
-          "sha256": "2507460b11c2b4ff24beaeaf3bc9f487f401381397ed9eb23b315bb5251b16f9",
+          "sha256": "ad1d4fa799a52e9d2b476cdb37f98b20d4c026674d926b6228d745bde444042c",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -11971,7 +11971,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-snapshot-detail.component.ts",
-          "sha256": "a4a5ae96a4108acacc6999695e0ba9df83f7f9cf223c57fdf261a77302ef2b94",
+          "sha256": "a90c8b02609cddd31b3252d8827911542cd7d05f71df63fc2ed4760d9bb3d111",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -12103,7 +12103,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
+          "sha256": "74862efe5ac279ec32c6beb90af21f751bc372423055295a597546481258c00c",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -59983,7 +59983,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
+          "sha256": "74862efe5ac279ec32c6beb90af21f751bc372423055295a597546481258c00c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60100,7 +60100,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
+          "sha256": "74862efe5ac279ec32c6beb90af21f751bc372423055295a597546481258c00c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60217,7 +60217,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
+          "sha256": "74862efe5ac279ec32c6beb90af21f751bc372423055295a597546481258c00c",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -60334,7 +60334,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/reserves/reserves-verify.component.ts",
-          "sha256": "bc00577f0027ca0b1bfa8cd277b5baa7d263374f6297e12845bd96fc640c12e2",
+          "sha256": "74862efe5ac279ec32c6beb90af21f751bc372423055295a597546481258c00c",
           "sha256Encoding": "utf8-lf"
         }
       ],

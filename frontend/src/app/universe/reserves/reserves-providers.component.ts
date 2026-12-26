@@ -15,19 +15,24 @@ import { RESERVES_STYLES, ReserveCompaniesComponent, ReservesHeadComponent } fro
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-reserves-head heading="Companies"></app-reserves-head>
+      <app-reserves-head heading="Companies" i18n-heading="@@mempool.reserves.companies"></app-reserves-head>
       <app-page-state *ngIf="loading" [loading]="true"></app-page-state>
       <app-reserve-companies *ngIf="providers.length" [companies]="providers"></app-reserve-companies>
       <section *ngIf="!loading && !providers.length" class="panel">
-        <div role="status"><h2>{{ error && !unpublished ? 'We could not load the companies.' : 'No company has published a proof here yet.' }}</h2></div>
-        <button *ngIf="error && !unpublished" type="button" class="btn btn-outline-primary" (click)="load()">Try again</button>
-        <a class="btn btn-primary" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check my balance</a>
+        <div role="status"><h2>{{ error && !unpublished ? words.noLoad : words.none }}</h2></div>
+        <button *ngIf="error && !unpublished" type="button" class="btn btn-outline-primary" (click)="load()" i18n="@@mempool.common.try-again">Try again</button>
+        <a class="btn btn-primary" [routerLink]="'/intelligence/reserves/verify' | relativeUrl" i18n="@@mempool.reserves.check-mine">Check my balance</a>
       </section>
     </div>
   `,
   styles: [RESERVES_STYLES],
 })
 export class ReservesProvidersComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    noLoad: $localize`:@@mempool.reserves.no-load:We could not load the companies.`,
+    none: $localize`:@@mempool.reserves.none-yet:No company has published a proof here yet.`,
+  };
   public providers: ReserveProvider[] = [];
   public loading = true;
   public error = '';

@@ -23202,6 +23202,250 @@
         <source>Block time</source>
         <target>区块时间</target>
       </trans-unit>
+      <trans-unit id="mempool.reserves.pages" datatype="html">
+        <source>Reserves pages</source>
+        <target>储备页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.holds" datatype="html">
+        <source>Holds</source>
+        <target>持有</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.owes" datatype="html">
+        <source>Owes</source>
+        <target>欠付</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.see" datatype="html">
+        <source>See the proofs</source>
+        <target>查看证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.short" datatype="html">
+        <source>Short by <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>缺少 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.unproven" datatype="html">
+        <source>Not proven yet</source>
+        <target>尚未证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.covers" datatype="html">
+        <source>Covers what it owes</source>
+        <target>足以偿付欠款</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.claims" datatype="html">
+        <source>Says it has enough</source>
+        <target>自称足够</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-ex" datatype="html">
+        <source>Exchange</source>
+        <target>交易所</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-cu" datatype="html">
+        <source>Keeps bitcoin for others</source>
+        <target>为他人保管比特币</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-le" datatype="html">
+        <source>Lender</source>
+        <target>借贷机构</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-to" datatype="html">
+        <source>Backs a token</source>
+        <target>为代币提供支持</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.k-co" datatype="html">
+        <source>Company</source>
+        <target>公司</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.not-proven" datatype="html">
+        <source>Not proven</source>
+        <target>未证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.companies" datatype="html">
+        <source>Companies</source>
+        <target>公司</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.check" datatype="html">
+        <source>Check a proof</source>
+        <target>检查证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.o-title" datatype="html">
+        <source>Is your bitcoin really there?</source>
+        <target>你的比特币真的在吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.o-pic" datatype="html">
+        <source>You hand your bitcoin to a company. It should hold as much as it owes.</source>
+        <target>你把比特币交给公司，它持有的应不少于欠付的。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.o-keeps" datatype="html">
+        <source>A company keeps your bitcoin?</source>
+        <target>有公司替你保管比特币？</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.o-list" datatype="html">
+        <source>Check that your balance is on its list.</source>
+        <target>检查你的余额是否在其名单上。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.check-mine" datatype="html">
+        <source>Check my balance</source>
+        <target>检查我的余额</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.none-yet" datatype="html">
+        <source>No company has published a proof here yet.</source>
+        <target>尚无公司在此发布证明。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-load" datatype="html">
+        <source>We could not load the companies.</source>
+        <target>无法加载公司列表。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-provider" datatype="html">
+        <source>Provider not found.</source>
+        <target>未找到该公司。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.proofs" datatype="html">
+        <source>Proofs</source>
+        <target>证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.none" datatype="html">
+        <source>None yet.</source>
+        <target>暂无。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.block-n" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.s-title" datatype="html">
+        <source>One proof</source>
+        <target>一份证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-snapshot" datatype="html">
+        <source>Snapshot not found.</source>
+        <target>未找到该证明。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.found" datatype="html">
+        <source>Coins found on Bitcoin</source>
+        <target>已在比特币上找到这些币</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.unchecked" datatype="html">
+        <source>Coins not checked on Bitcoin</source>
+        <target>未在比特币上检查这些币</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.signed" datatype="html">
+        <source>Signed by the company</source>
+        <target>由公司签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.unsigned" datatype="html">
+        <source>Company signature not confirmed</source>
+        <target>公司签名未确认</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.all-proofs" datatype="html">
+        <source>All its proofs</source>
+        <target>其全部证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.block" datatype="html">
+        <source>Block</source>
+        <target>区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.coins" datatype="html">
+        <source>Coins</source>
+        <target>币</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.signatures" datatype="html">
+        <source>Signatures</source>
+        <target>签名</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.fingerprint" datatype="html">
+        <source>List fingerprint</source>
+        <target>名单指纹</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.what" datatype="html">
+        <source>What to check</source>
+        <target>检查什么</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.ph" datatype="html">
+        <source>Paste it, or choose the file</source>
+        <target>粘贴，或选择文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.q-list" datatype="html">
+        <source>My balance is on the list</source>
+        <target>我的余额在名单上</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.q-hold" datatype="html">
+        <source>They hold the coins</source>
+        <target>他们持有这些币</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.server" datatype="html">
+        <source>Our server checks it. No payment is sent.</source>
+        <target>由我们的服务器检查，不会发送付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.held" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> held</source>
+        <target>持有 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.sats-on" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sats on the list</source>
+        <target>名单上有 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 聪</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.not-confirmed" datatype="html">
+        <source>Not confirmed</source>
+        <target>未确认</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.too-big" datatype="html">
+        <source>This file is too big for a proof.</source>
+        <target>此文件太大，不像证明。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.unread" datatype="html">
+        <source>We could not read this file.</source>
+        <target>无法读取此文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-proof" datatype="html">
+        <source>This does not look like a proof. Paste all of it.</source>
+        <target>这不像证明，请粘贴完整内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.no-check" datatype="html">
+        <source>We could not check it. Try again.</source>
+        <target>无法检查，请重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.is-on" datatype="html">
+        <source>Your balance is on the list</source>
+        <target>你的余额在名单上</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.not-on" datatype="html">
+        <source>This balance does not match the list</source>
+        <target>此余额与名单不符</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.list-signed" datatype="html">
+        <source>The company signed the list</source>
+        <target>公司已签署名单</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.list-unsigned" datatype="html">
+        <source>Company not confirmed</source>
+        <target>公司未确认</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.signer-holds" datatype="html">
+        <source>The signer holds these coins now</source>
+        <target>签名者目前持有这些币</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.fails" datatype="html">
+        <source>This proof does not check out</source>
+        <target>此证明未通过检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.from-co" datatype="html">
+        <source>Proof from the company</source>
+        <target>公司提供的证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.message" datatype="html">
+        <source>Message they signed</source>
+        <target>他们签署的消息</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.signed-proof" datatype="html">
+        <source>Signed proof</source>
+        <target>已签名的证明</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.who" datatype="html">
+        <source>Who signed is not confirmed</source>
+        <target>签名者身份未确认</target>
+      </trans-unit>
+      <trans-unit id="mempool.reserves.everyone" datatype="html">
+        <source>Enough for everyone? Not proven</source>
+        <target>够所有人吗？未证明</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -16,15 +16,15 @@ import { Cover, RESERVES_STYLES, ReserveBarsComponent, ReservesHeadComponent, co
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-reserves-head [heading]="provider?.name ?? 'Company'"></app-reserves-head>
+      <app-reserves-head [heading]="provider?.name ?? company"></app-reserves-head>
       <app-page-state [loading]="loading" [error]="error"></app-page-state>
       <ng-container *ngIf="!loading && provider">
         <section class="panel"><app-reserve-bars [held]="provider.total_reserve_sats" [owed]="provider.total_liability_sats"></app-reserve-bars></section>
-        <h2 class="mid">Proofs</h2>
-        <p *ngIf="!snapshots.length" class="none">None yet.</p>
+        <h2 class="mid" i18n="@@mempool.reserves.proofs">Proofs</h2>
+        <p *ngIf="!snapshots.length" class="none" i18n="@@mempool.reserves.none">None yet.</p>
         <ul class="proofs">
           <li *ngFor="let s of snapshots"><a [routerLink]="['/intelligence/reserves/snapshot' | relativeUrl, s.snapshot_id]">
-            <span><b>{{ s.timestamp_utc | date:'mediumDate' }}</b><small *ngIf="s.block_height != null">Block {{ s.block_height | number }}</small></span>
+            <span><b>{{ s.timestamp_utc | date:'mediumDate' }}</b><small *ngIf="s.block_height != null" i18n="@@mempool.reserves.block-n">Block {{ s.block_height | number }}</small></span>
             <span class="says" [class.good]="cover(s).state === 'covered'" [class.bad]="cover(s).state === 'short'">{{ cover(s).says }}</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
           </a></li>
@@ -45,6 +45,7 @@ import { Cover, RESERVES_STYLES, ReserveBarsComponent, ReservesHeadComponent, co
   `],
 })
 export class ReservesProviderDetailComponent implements OnInit, OnDestroy {
+  readonly company = $localize`:@@mempool.reserves.k-co:Company`;
   public provider: ReserveProvider | null = null;
   public snapshots: ReserveSnapshot[] = [];
   cover(s: ReserveSnapshot): Cover { return coverOf(s.total_reserve_sats, s.total_liability_sats, s.verified_onchain === true && s.authenticated_root === true); }
@@ -65,7 +66,7 @@ export class ReservesProviderDetailComponent implements OnInit, OnDestroy {
       switchMap(([params]) => {
         this.provider = null; this.snapshots = []; this.error = ''; this.loading = true; this.cd.markForCheck();
         const id = params.get('providerId');
-        if (!id || id.length > 256) { this.error = 'Provider not found.'; return of(null); }
+        if (!id || id.length > 256) { this.error = $localize`:@@mempool.reserves.no-provider:Provider not found.`; return of(null); }
         return forkJoin({ provider: this.reservesApi.getProviderById(id), snapshots: this.reservesApi.getSnapshots(id) }).pipe(
           map(value => {
             if (value.provider?.provider_id !== id || !Array.isArray(value.snapshots) || value.snapshots.some(snapshot => snapshot.provider_id !== id)) throw new Error('Mismatched provider evidence');
