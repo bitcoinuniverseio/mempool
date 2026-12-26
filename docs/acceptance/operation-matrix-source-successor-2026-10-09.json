@@ -4276,9 +4276,9 @@
     },
     {
       "path": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
-      "sha256": "13235c0861e838879b02c4e91dc93bbf58f73e594cec5ee8cbd0aafb6d15ef69",
+      "sha256": "046ab0669b2625c38dad94ec72c2e3c0bed9c8f5f0c40da7c79a93e09268dfea",
       "sha256Encoding": "utf8-lf",
-      "bytes": 8789
+      "bytes": 8891
     },
     {
       "path": "scripts/universe/acceptance-matrix.mjs",
@@ -6654,7 +6654,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
-          "sha256": "13235c0861e838879b02c4e91dc93bbf58f73e594cec5ee8cbd0aafb6d15ef69",
+          "sha256": "046ab0669b2625c38dad94ec72c2e3c0bed9c8f5f0c40da7c79a93e09268dfea",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -52055,7 +52055,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/zcash-privacy/zcash-viewing-key-workspace.component.ts",
-          "sha256": "13235c0861e838879b02c4e91dc93bbf58f73e594cec5ee8cbd0aafb6d15ef69",
+          "sha256": "046ab0669b2625c38dad94ec72c2e3c0bed9c8f5f0c40da7c79a93e09268dfea",
           "sha256Encoding": "utf8-lf"
         }
       ],
