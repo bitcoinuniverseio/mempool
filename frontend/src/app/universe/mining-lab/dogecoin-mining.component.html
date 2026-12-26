@@ -7,6 +7,7 @@
       <p class="empty-note" *ngIf="stats.unavailable" role="status" i18n="universe.mining.unavailable">Not available right now.</p>
       <p class="empty-note" *ngIf="!stats.window && !stats.unavailable" role="status" i18n="universe.mining.no-data">No blocks to measure yet.</p>
     <ng-container *ngIf="stats.window">
+      <p *ngIf="stats.intervals.samples" class="big"><b>{{ duration(stats.intervals.meanSeconds) }}</b> <span i18n="universe.mining.on-average">on average</span></p>
       <div class="chart dense" *ngIf="stats.bars.length" [style.--target-share]="stats.targetPercent / 100"
         role="img" i18n-aria-label="universe.mining.doge.chart" aria-label="Time each recent block took, against a one minute target">
         <span class="target"><span i18n="universe.mining.doge.target">1 min</span></span>
@@ -17,10 +18,9 @@
         </div>
       </div>
       <dl class="tiles" *ngIf="stats.intervals.samples">
-        <div class="tile"><dt i18n="universe.mining.mean">Average</dt><dd>{{ duration(stats.intervals.meanSeconds) }}</dd></div>
-        <div class="tile"><dt i18n="universe.mining.median">Typical</dt><dd>{{ duration(stats.intervals.medianSeconds) }}</dd></div>
-        <div class="tile"><dt i18n="universe.mining.target-label">Target</dt><dd>{{ duration(TARGET_SECONDS) }}</dd></div>
-        <div class="tile"><dt i18n="universe.mining.empty">Empty blocks</dt><dd>{{ stats.empty.emptyCount | number }} / {{ stats.empty.samples | number }}</dd></div>
+        <div class="tile"><dt i18n="universe.mining.fastest">Fastest</dt><dd>{{ duration(stats.intervals.fastestSeconds) }}</dd></div>
+        <div class="tile"><dt i18n="universe.mining.slowest">Slowest</dt><dd>{{ duration(stats.intervals.slowestSeconds) }}</dd></div>
+        <div class="tile"><dt i18n="universe.mining.empty">Empty blocks</dt><dd>{{ stats.empty.emptyCount | number }}</dd></div>
       </dl>
     </ng-container>
   </ng-container>
@@ -29,8 +29,8 @@
   </ng-template>
   </section>
 
-  <section class="panel">
-    <h2 class="heading" i18n="universe.mining.doge.viewer">Check a block</h2>
+  <details class="panel fold">
+    <summary><h2 class="heading" i18n="universe.mining.doge.viewer">Check a block</h2></summary>
     <p class="hint" i18n="universe.mining.doge.viewer-hint">
       Paste a Dogecoin block (hex). Checked in your browser.
     </p>
@@ -55,6 +55,8 @@
           </ng-container>
         </div>
 
+        <details class="fold">
+        <summary i18n="universe.mining.doge.details">Details</summary>
         <h3 class="sub">Dogecoin header</h3>
         <table class="table">
           <tbody>
@@ -92,7 +94,8 @@
           {{ unwrapped.branchHashes.length }} {{ unwrapped.branchHashes.length === 1 ? 'hash' : 'hashes' }}.
         </p>
         <code class="branch" *ngFor="let branchHash of unwrapped.branchHashes">{{ branchHash }}</code>
+        </details>
       </div>
     </ng-container>
-  </section>
+  </details>
 </div>

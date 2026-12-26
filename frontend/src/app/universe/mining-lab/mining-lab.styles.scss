@@ -24,6 +24,7 @@
 .heading,
 .sub {
   font-size: var(--u-text-lg);
+  font-weight: var(--u-weight-bold);
   margin: var(--u-space-3) 0 var(--u-space-2);
 }
 
@@ -167,6 +168,54 @@
   padding: var(--u-space-3) 0;
 }
 
+// The answer first, then the chart.
+.big {
+  color: var(--u-text-secondary);
+  margin: var(--u-space-2) 0 0;
+
+  b {
+    color: var(--u-text-primary);
+    font-size: clamp(2rem, 9vw, 2.75rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+}
+
+.fold {
+  > summary {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    font-weight: var(--u-weight-semibold);
+    gap: var(--u-space-2);
+    justify-content: space-between;
+    list-style: none;
+    min-height: 44px;
+
+    &::-webkit-details-marker { display: none; }
+
+    &::after {
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      content: '';
+      flex: none;
+      height: 0.6rem;
+      transform: rotate(45deg);
+      width: 0.6rem;
+    }
+
+    &:focus-visible {
+      border-radius: var(--u-radius-sm);
+      outline: 2px solid var(--u-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .heading { margin: 0; }
+  }
+
+  &[open] > summary::after { transform: rotate(-135deg); }
+}
+
 // --- Charts and tiles ---------------------------------------------------------
 
 .panel-head {
@@ -201,8 +250,8 @@
   border-top: 2px dashed var(--u-text-muted);
   // Logos sit under the plot: 20px of image and 8px of gap.
   bottom: calc(28px + var(--plot) * var(--target-share, 0.5));
-  color: var(--u-text-muted);
-  font-size: var(--u-text-xs);
+  color: var(--u-text-secondary);
+  font-size: var(--u-text-sm);
   inset-inline: 0;
   pointer-events: none;
   position: absolute;
@@ -271,8 +320,8 @@
   padding: var(--u-space-3);
 
   dt {
-    color: var(--u-text-muted);
-    font-size: var(--u-text-xs);
+    color: var(--u-text-secondary);
+    font-size: var(--u-text-sm);
     font-weight: var(--u-weight-medium);
   }
 
@@ -350,10 +399,7 @@
 @media (max-width: 575.98px) {
   .chart { --plot: 140px; }
 
-  .tiles {
-    grid-template-columns: 1fr 1fr;
-
-    // An odd count leaves a hole, so the headline figure takes a full row.
-    .tile:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-  }
+  .tiles { gap: var(--u-space-2); grid-template-columns: repeat(3, 1fr); }
+  .tile { padding: var(--u-space-3) var(--u-space-2); text-align: center; }
+  .tile dd { font-size: var(--u-text-base); }
 }

@@ -3536,9 +3536,9 @@
     },
     {
       "path": "frontend/src/app/universe/mining-lab/mining-lab.component.ts",
-      "sha256": "8c685e28cdce8a44b471ec9875d4692ad68d9418dffc322d271069dd8302256e",
+      "sha256": "fb8e88c741843586af6b9f2459ca0dbca9f12ed632752f5a547938ffa0a55177",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3799
+      "bytes": 3913
     },
     {
       "path": "frontend/src/app/universe/mining-lab/reorgs.component.ts",
@@ -15581,7 +15581,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mining-lab/mining-lab.component.ts",
-          "sha256": "8c685e28cdce8a44b471ec9875d4692ad68d9418dffc322d271069dd8302256e",
+          "sha256": "fb8e88c741843586af6b9f2459ca0dbca9f12ed632752f5a547938ffa0a55177",
           "sha256Encoding": "utf8-lf"
         }
       },

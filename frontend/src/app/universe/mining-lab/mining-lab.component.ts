@@ -17,9 +17,6 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <div class="hub">
       <h1 class="title" i18n="universe.mining.hub-title">Mining</h1>
-      <p class="lede" i18n="universe.mining.hub-lede">
-        How blocks get built, and what can go wrong.
-      </p>
 
       <a class="module" [routerLink]="'/labs/mining/bitcoin' | relativeUrl">
         <img src="/resources/universe/chains/bitcoin.svg" alt="" width="56" height="56">
@@ -46,9 +43,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `,
   styles: [`
     .hub { display: grid; gap: var(--u-space-4); grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin: var(--u-space-5) auto; max-width: 64rem; padding: 0 var(--u-space-4); }
-    .title, .lede { grid-column: 1 / -1; margin: 0; }
+    .title { grid-column: 1 / -1; margin: 0; }
     .title { font-size: var(--u-text-2xl); }
-    .lede { color: var(--u-text-muted); margin-top: calc(var(--u-space-3) * -1); }
     .module {
       background: var(--u-surface-raised); border: 1px solid var(--u-border);
       border-radius: var(--u-radius-lg); box-shadow: var(--u-shadow-sm); color: inherit; padding: var(--u-space-5); text-decoration: none;
@@ -56,8 +52,13 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
     }
     .module:hover { border-color: var(--u-brand); transform: translateY(-3px); }
     .module:focus-visible { outline: 2px solid var(--u-focus-ring); outline-offset: 2px; }
-    .module h2 { font-size: var(--u-text-lg); margin: var(--u-space-4) 0 var(--u-space-1); }
-    .module p { color: var(--u-text-muted); margin: 0; }
+    .module h2 { font-size: var(--u-text-lg); font-weight: var(--u-weight-bold); margin: var(--u-space-4) 0 var(--u-space-1); }
+    .module p { color: var(--u-text-secondary); margin: 0; }
+    @media (max-width: 575.98px) {
+      .module { column-gap: var(--u-space-4); display: grid; grid-template-columns: 56px 1fr; padding: var(--u-space-4); }
+      .module > :first-child { align-self: center; grid-row: span 2; }
+      .module h2 { align-self: end; margin: 0; }
+    }
     path { fill: none; stroke-width: 3; }
     .won { stroke: var(--u-state-proven); }
     .lost { stroke: var(--u-state-unavailable); stroke-dasharray: 4 4; }

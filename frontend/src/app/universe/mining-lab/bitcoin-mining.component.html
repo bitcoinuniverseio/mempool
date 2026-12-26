@@ -11,6 +11,8 @@
         <span class="window"><ng-container i18n="universe.mining.window">Last</ng-container> {{ stats.window | number }} <ng-container i18n="universe.mining.blocks-word">blocks</ng-container></span>
       </header>
 
+      <p class="big"><b>{{ duration(stats.intervals.meanSeconds) }}</b> <span i18n="universe.mining.on-average">on average</span></p>
+
       <div class="chart" [style.--target-share]="stats.targetPercent / 100">
         <span class="target" aria-hidden="true"><span i18n="universe.mining.target">10 min</span></span>
         <div class="bars">
@@ -23,11 +25,6 @@
       </div>
 
       <dl class="tiles">
-        <div class="tile">
-          <dt i18n="universe.mining.mean">Average</dt>
-          <dd>{{ duration(stats.intervals.meanSeconds) }}</dd>
-        </div>
-        <div class="tile"><dt i18n="universe.mining.median">Typical</dt><dd>{{ duration(stats.intervals.medianSeconds) }}</dd></div>
         <div class="tile"><dt i18n="universe.mining.fastest">Fastest</dt><dd>{{ duration(stats.intervals.fastestSeconds) }}</dd></div>
         <div class="tile"><dt i18n="universe.mining.slowest">Slowest</dt><dd>{{ duration(stats.intervals.slowestSeconds) }}</dd></div>
         <div class="tile"><dt i18n="universe.mining.empty">Empty blocks</dt><dd>{{ stats.empty.emptyCount | number }}</dd></div>

@@ -158,8 +158,8 @@ export function intervalBars(
 export function formatDuration(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds)) { return '-'; }
   const whole = Math.round(seconds);
-  if (whole < 60) { return `${whole}s`; }
+  if (whole < 60) { return `${whole} s`; }
   const minutes = Math.floor(whole / 60);
-  if (minutes < 60) { return whole % 60 ? `${minutes}m ${whole % 60}s` : `${minutes}m`; }
-  return minutes % 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${Math.floor(minutes / 60)}h`;
+  if (minutes < 60) { return whole % 60 ? `${minutes} min ${whole % 60} s` : `${minutes} min`; }
+  return minutes % 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${Math.floor(minutes / 60)} h`;
 }
