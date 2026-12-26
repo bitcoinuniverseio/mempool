@@ -1433,3 +1433,13 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - **Expiry:** with 7 days a line is at most 39 days old. Everything is on hold until deleting is approved. Seen from 9 January 2027: four archives, 55,304,313 bytes, all held.
 - **Memory of the live backend:** the floor rose from 3,071 MB at 08:53 to 3,556 MB at 12:44 UTC, faster than assumed. New forecast for the crash level: 27 December, about 08:00 to 14:00 UTC, instead of 28 December. No warnings so far; the conditions for the one restart are not met.
 - Blocks 938,530 to 938,900 on host 1: nothing of ours was found reading them. Requests that name only a transaction or an address cannot be ruled out.
+
+### 26 December, 13:18 UTC: statistics stay on, archive rule for the dry run only
+
+- Codex: no change to the server-wide `stats.conf` and no new right for the account; statistics may go off only by a verified way for the two hosts alone. Seven days after the month is approved for the archive dry run only. No deletion. A statistics expiry is proposed separately, after looking for existing rules. No unverified privacy claims.
+- **No such way found** in cPanel 11.138, so the statistics stay on. The existing data can be read by the account's own user and the administrator only.
+- **No existing rule sets a duration** for them. Proposal: `docs/operations/statistics-expiry-proposal.md`. AWStats and Webalizer reports could follow the archive rule; files that mix all months have no safe way yet.
+- StampDEX's privacy page says "typically up to 90 days" for server logs. Whether that is true was not checked; passed on to Codex.
+- The privacy page now says that the web server makes visit statistics with addresses (`14accd6c6`). It stays held: one test fails on purpose until both periods are confirmed.
+- StampDEX #336: machine stopped twice (12:25 and 13:02 UTC), no test failed. Codex changed the machines at 13:09. Third attempt running.
+- Core #947: run 51952439216 red in one job, a test needs `dotenv` before the packages are installed. Passed on.
