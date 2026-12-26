@@ -1296,3 +1296,9 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - **08, `agent.json`:** 404 as a web page on live too. `llms.txt` answers. Open, small.
   - The two product experiments are proposals; nothing decided.
 - Slots at 07:33 UTC: Inscribe, Core design and StampDEX (last small test until 07:47 at the latest) hold still. Stamps freeze moved to 12:00 UTC. All four Electrs requests still read at 07:30; host 2 about 30 %; Ord level at 981659.
+- **Fiat prices, decided by Codex (about 07:35 UTC):** "leave fiat unavailable until a verified Universe-owned source exists. No external provider, invented zero, stale value presented as current, or implied fiat conversion. Keep BTC and sats fully functional. Track the missing source in the existing record and continue release checks independently. Preserve the ongoing CI run."
+  - Live: prices are off, no provider is asked. Two leftovers found: `/api/v1/historical-price` gives the last stored price (28 August, 79,167 dollars) for every later date and 0 before 2010; and the live page has no limit for how far a stored price reaches. The page's limit (8 days) is in the waiting release.
+  - The route is fixed on `fix/fiat-only-near-its-date` (`8aad6e45e5c14e1115d6973f207ffe46294514f8`, no pull request, not in the running release): with the fix 9 of 9 tests pass, without it 5 fail; the page's price tests 8 of 8; types and style passed.
+  - Not changed: the exchange rates in that answer also date from 28 August.
+  - Missing source tracked in finding 04 of `2026-12-26-qa-audit-explorer.md` on that branch.
+- Design wrote both later points of the review as code in #272 (Dogecoin and Zcash pages, empty list of collections), browser proof after the run.
