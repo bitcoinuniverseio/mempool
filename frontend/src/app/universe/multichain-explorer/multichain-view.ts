@@ -1130,8 +1130,8 @@ export interface OutpointAssetsReading {
 const ASSET_COVERAGE_LABEL: Record<string, string> = {
   partial: $localize`:@@universe.chain.assets-partial:Partially checked`,
   unscanned: $localize`:@@universe.chain.assets-unscanned:Not scanned yet`,
-  'out-of-coverage': $localize`:@@universe.chain.assets-out-of-coverage:Outside the authority's coverage`,
-  unavailable: $localize`:@@universe.chain.assets-unavailable:Asset authority unavailable`,
+  'out-of-coverage': $localize`:@@universe.chain.assets-out-of-coverage:Not checked`,
+  unavailable: $localize`:@@universe.chain.assets-unavailable:Not available right now`,
 };
 
 const ASSET_COVERAGE_TONE: Record<string, EvidenceTone> = {
@@ -1340,8 +1340,8 @@ const FEE_ACTIVATION_BASIS_LABEL: Record<string, string> = {
   'block-height': $localize`:@@universe.fee.basis-height:the upgrade in force at this transaction's own block`,
   'next-block': $localize`:@@universe.fee.basis-next:the upgrade the next block will be mined under`,
   'pre-overwinter': $localize`:@@universe.fee.basis-pre:a height before the first network upgrade`,
-  unknown: $localize`:@@universe.fee.basis-unknown:not stated by the authority`,
-  unstated: $localize`:@@universe.fee.basis-unstated:not stated by the authority`,
+  unknown: $localize`:@@universe.fee.basis-unknown:not stated`,
+  unstated: $localize`:@@universe.fee.basis-unstated:not stated`,
 };
 
 function feeEvidenceReading(
@@ -1432,13 +1432,13 @@ const PROTOCOL_STATE_TONE: Record<string, EvidenceTone> = {
 
 const PROTOCOL_STATE_LABEL: Record<string, string> = {
   'confirmed-accepted': $localize`:@@universe.chain.action-accepted:Accepted`,
-  'confirmed-rejected': $localize`:@@universe.chain.action-rejected:Rejected by the protocol rules`,
-  candidate: $localize`:@@universe.chain.action-candidate:Candidate, not yet evaluated`,
-  unevaluated: $localize`:@@universe.chain.action-unevaluated:Not yet evaluated`,
-  'outside-coverage': $localize`:@@universe.chain.action-outside:Outside the indexer's coverage`,
-  evicted: $localize`:@@universe.chain.action-evicted:Dropped before evaluation`,
-  expired: $localize`:@@universe.chain.action-expired:Expired before evaluation`,
-  reorged: $localize`:@@universe.chain.action-reorged:Removed by a chain reorganisation`,
+  'confirmed-rejected': $localize`:@@universe.chain.action-rejected:Not valid`,
+  candidate: $localize`:@@universe.chain.action-candidate:Waiting`,
+  unevaluated: $localize`:@@universe.chain.action-unevaluated:Not checked yet`,
+  'outside-coverage': $localize`:@@universe.chain.action-outside:Not checked`,
+  evicted: $localize`:@@universe.chain.action-evicted:Dropped`,
+  expired: $localize`:@@universe.chain.action-expired:Expired`,
+  reorged: $localize`:@@universe.chain.action-reorged:Undone`,
 };
 
 function sumAtomic(
@@ -2053,7 +2053,7 @@ export function readAddressHoldings(
   let completenessNote: string | null = null;
   if (!complete && privacy?.publiclyObservable !== false) {
     if (Number.isSafeInteger(unknownCount) && unknownCount > 0) {
-      completenessNote = $localize`:@@universe.chain.holdings-unknown:Some outputs could not be checked against every protocol authority.`;
+      completenessNote = $localize`:@@universe.chain.holdings-unknown:Some tokens could not be checked.`;
     } else if (Number.isSafeInteger(outOfCoverageCount) && outOfCoverageCount > 0) {
       completenessNote = $localize`:@@universe.chain.holdings-out-of-coverage:Some outputs are outside the protocol authorities' coverage.`;
     } else {

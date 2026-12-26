@@ -16191,12 +16191,12 @@
         <target>已撤销</target>
       </trans-unit>
       <trans-unit id="universe.chain.action-rejected" datatype="html">
-        <source>Rejected by the protocol rules</source>
-        <target>被协议规则拒绝</target>
+        <source>Not valid</source>
+        <target>无效</target>
       </trans-unit>
       <trans-unit id="universe.chain.action-unevaluated" datatype="html">
-        <source>Not yet evaluated</source>
-        <target>尚未评估</target>
+        <source>Not checked yet</source>
+        <target>尚未检查</target>
       </trans-unit>
       <trans-unit id="universe.chain.shielded-default-notice" datatype="html">
         <source>Shielded senders, recipients, and amounts are not recorded in a form this explorer can read.</source>
@@ -16505,6 +16505,46 @@
       <trans-unit id="node.group.mempool" datatype="html">
         <source>Waiting payments</source>
         <target>等待中的付款</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-candidate" datatype="html">
+        <source>Waiting</source>
+        <target>等待中</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-outside" datatype="html">
+        <source>Not checked</source>
+        <target>未检查</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-evicted" datatype="html">
+        <source>Dropped</source>
+        <target>已丢弃</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-expired" datatype="html">
+        <source>Expired</source>
+        <target>已过期</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-reorged" datatype="html">
+        <source>Undone</source>
+        <target>已撤销</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.assets-out-of-coverage" datatype="html">
+        <source>Not checked</source>
+        <target>未检查</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.assets-unavailable" datatype="html">
+        <source>Not available right now</source>
+        <target>暂不可用</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.holdings-unknown" datatype="html">
+        <source>Some tokens could not be checked.</source>
+        <target>部分代币无法检查。</target>
+      </trans-unit>
+      <trans-unit id="universe.fee.basis-unknown" datatype="html">
+        <source>not stated</source>
+        <target>未说明</target>
+      </trans-unit>
+      <trans-unit id="universe.fee.basis-unstated" datatype="html">
+        <source>not stated</source>
+        <target>未说明</target>
       </trans-unit>
     </body>
   </file>

@@ -16190,12 +16190,12 @@
         <target>Desfeito</target>
       </trans-unit>
       <trans-unit id="universe.chain.action-rejected" datatype="html">
-        <source>Rejected by the protocol rules</source>
-        <target>Rejeitado pelas regras do protocolo</target>
+        <source>Not valid</source>
+        <target>Inválido</target>
       </trans-unit>
       <trans-unit id="universe.chain.action-unevaluated" datatype="html">
-        <source>Not yet evaluated</source>
-        <target>Ainda não avaliado</target>
+        <source>Not checked yet</source>
+        <target>Ainda não verificado</target>
       </trans-unit>
       <trans-unit id="universe.chain.shielded-default-notice" datatype="html">
         <source>Shielded senders, recipients, and amounts are not recorded in a form this explorer can read.</source>
@@ -16504,6 +16504,46 @@
       <trans-unit id="node.group.mempool" datatype="html">
         <source>Waiting payments</source>
         <target>Pagamentos em espera</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-candidate" datatype="html">
+        <source>Waiting</source>
+        <target>Em espera</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-outside" datatype="html">
+        <source>Not checked</source>
+        <target>Não verificado</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-evicted" datatype="html">
+        <source>Dropped</source>
+        <target>Descartado</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-expired" datatype="html">
+        <source>Expired</source>
+        <target>Expirado</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-reorged" datatype="html">
+        <source>Undone</source>
+        <target>Desfeito</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.assets-out-of-coverage" datatype="html">
+        <source>Not checked</source>
+        <target>Não verificado</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.assets-unavailable" datatype="html">
+        <source>Not available right now</source>
+        <target>Indisponível agora</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.holdings-unknown" datatype="html">
+        <source>Some tokens could not be checked.</source>
+        <target>Alguns tokens não puderam ser verificados.</target>
+      </trans-unit>
+      <trans-unit id="universe.fee.basis-unknown" datatype="html">
+        <source>not stated</source>
+        <target>não indicado</target>
+      </trans-unit>
+      <trans-unit id="universe.fee.basis-unstated" datatype="html">
+        <source>not stated</source>
+        <target>não indicado</target>
       </trans-unit>
     </body>
   </file>
