@@ -204,6 +204,12 @@ async function visitAndCollect(context, path, screenshotName, reader) {
         .waitForSelector('.timeline-panel .timeline-shell:not(.loading) .timeline-row, .timeline-panel .notice.empty', { timeout: 15_000 })
         .catch(() => {});
     }
+    if (path.endsWith('/mining')) {
+      // Same here: the heading comes first, the blocks a few seconds later.
+      await page
+        .waitForFunction(() => document.querySelector('.chain-page') && !document.querySelector('.chain-page[aria-busy="true"], .chain-page .timeline-shell.loading'), null, { timeout: 15_000 })
+        .catch(() => {});
+    }
     const facts = await page.evaluate(reader);
     mkdirSync(OUT, { recursive: true });
     await page.screenshot({ path: join(OUT, screenshotName), fullPage: true });
