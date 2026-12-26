@@ -40,6 +40,8 @@
     word-break: break-all;
     font-family: monospace;
     font-size: 0.85rem;
+    // Below 16px an iPhone zooms the page in and leaves it there.
+    @media (pointer: coarse), (max-width: 991.98px) { font-size: var(--u-text-field); }
     background: var(--u-surface-raised);
     color: inherit;
     border: 1px solid var(--u-border);

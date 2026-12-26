@@ -118,6 +118,16 @@ dd b { min-width: 3.5rem; text-align: right; }
   .panel { padding: var(--u-space-4); }
 }
 
+// Rows on a touch screen, so every block is wide enough for a thumb.
+@media (pointer: coarse), (max-width: 991.98px) {
+  .blocks { display: grid; gap: 6px; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .blocks a { height: 96px; }
+}
+
+@media (max-width: 639.98px) {
+  .blocks { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .map li, .track i { transition: none; }
   .waiting { animation: none; }
