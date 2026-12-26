@@ -1,0 +1,34 @@
+# Source: production/indexers-1/simulation_rpc_bridge.py, installed as
+# /opt/universe-explorer-simulation-rpc/simulation_rpc_bridge.py.
+# The operator supplies, in a drop-in:
+#   Environment=SIMULATION_LISTEN_PORT=<free loopback port>
+#   LoadCredential=node.cookie:<cookie file of the running Bitcoin Core>
+#   LoadCredential=client.auth:<user:password file for the Explorer, root 0600>
+[Unit]
+Description=Loopback Bitcoin Core bridge for the Explorer package simulator (two read calls, no broadcast)
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/bin/python3 /opt/universe-explorer-simulation-rpc/simulation_rpc_bridge.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryMax=512M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target
