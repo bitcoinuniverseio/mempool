@@ -16,7 +16,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { sourceOff } from '@app/universe/page-state/source-off';
 import { NODE_SAFE_STYLES, NodeSafeHeadComponent, NodeSafeOffComponent, exposureSays, ordersFrom, seriousSays, supportSays, webLink } from './node-security-look';
-export const securityError = (_e?: any): string => 'Not available right now.';
+export const securityError = (_e?: any): string => $localize`:@@mempool.common.off:Not available right now.`;
 @Component({
   selector: 'app-node-security-evidence',
   standalone: true,
@@ -39,6 +39,9 @@ export class NodeSecurityEvidenceComponent implements OnInit, OnDestroy {
   readonly exposureSays = exposureSays;
   readonly supportSays = supportSays;
   readonly ordersFrom = ordersFrom;
+  readonly unknown = $localize`:@@mempool.node-safe.unknown:Not known`;
+  readonly signedSays = (checked: unknown): string => checked === true ? $localize`:@@mempool.node-safe.signed:Signature confirmed` : checked === false ? $localize`:@@mempool.node-safe.signed-no:Signature not confirmed` : $localize`:@@mempool.node-safe.signed-unchecked:Signature not checked`;
+  readonly reportSays = (status: unknown): string => status === 'pgp_verified' ? $localize`:@@mempool.node-safe.report-signed:The report is signed by the project.` : $localize`:@@mempool.node-safe.report-not:We did not confirm who signed the report.`;
   readonly webLink = webLink;
   constructor(
     @Inject(NodeSecurityApiService) public api: NodeSecurityApiService,

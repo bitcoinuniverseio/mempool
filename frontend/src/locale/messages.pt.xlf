@@ -19865,6 +19865,434 @@
         <source>Fee can be raised later</source>
         <target>A taxa pode ser aumentada depois</target>
       </trans-unit>
+      <trans-unit id="mempool.node-safe.unknown" datatype="html">
+        <source>Not known</source>
+        <target>Desconhecido</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.small" datatype="html">
+        <source>Small problem</source>
+        <target>Problema pequeno</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.problem" datatype="html">
+        <source>Problem</source>
+        <target>Problema</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.serious" datatype="html">
+        <source>Serious problem</source>
+        <target>Problema grave</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.very" datatype="html">
+        <source>Very serious problem</source>
+        <target>Problema muito grave</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.has" datatype="html">
+        <source>Has a known problem</source>
+        <target>Tem um problema conhecido</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.in-check" datatype="html">
+        <source>Has a known problem, kept in check</source>
+        <target>Tem um problema conhecido, sob controle</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.fixed" datatype="html">
+        <source>Problem fixed</source>
+        <target>Problema resolvido</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.none" datatype="html">
+        <source>No known problem</source>
+        <target>Nenhum problema conhecido</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.not-reach" datatype="html">
+        <source>The problem does not reach it</source>
+        <target>O problema não o atinge</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.updates" datatype="html">
+        <source>Gets updates</source>
+        <target>Recebe atualizações</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.important" datatype="html">
+        <source>Gets only important fixes</source>
+        <target>Recebe só correções importantes</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.no-updates" datatype="html">
+        <source>No more updates</source>
+        <target>Sem mais atualizações</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.this-computer" datatype="html">
+        <source>This computer only</source>
+        <target>Só este computador</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.own-network" datatype="html">
+        <source>Its own network only</source>
+        <target>Só a própria rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.internet" datatype="html">
+        <source>The internet, with a password</source>
+        <target>A internet, com senha</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-start" datatype="html">
+        <source>Start</source>
+        <target>Início</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-download" datatype="html">
+        <source>My download</source>
+        <target>Meu download</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-problems" datatype="html">
+        <source>Problems</source>
+        <target>Problemas</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-versions" datatype="html">
+        <source>Versions</source>
+        <target>Versões</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-lock" datatype="html">
+        <source>Lock it</source>
+        <target>Proteja</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.core-problems" datatype="html">
+        <source>Bitcoin Core lists every known problem</source>
+        <target>O Bitcoin Core lista todos os problemas conhecidos</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.see-problems" datatype="html">
+        <source>See known problems</source>
+        <target>Ver os problemas conhecidos</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.core-versions" datatype="html">
+        <source>Bitcoin Core lists every version</source>
+        <target>O Bitcoin Core lista todas as versões</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.supported" datatype="html">
+        <source>Is my version still supported?</source>
+        <target>Minha versão ainda tem suporte?</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.no-nodes" datatype="html">
+        <source>We do not show our own nodes yet</source>
+        <target>Ainda não mostramos nossos nós</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.pages" datatype="html">
+        <source>Node safety pages</source>
+        <target>Páginas de segurança do nó</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.tab" datatype="html">
+        <source> (opens a new tab)</source>
+        <target> (abre em nova aba)</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.check-download" datatype="html">
+        <source>Check my download</source>
+        <target>Verificar meu download</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.q-real" datatype="html">
+        <source>Is my download real?</source>
+        <target>Meu download é autêntico?</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.q-real-2" datatype="html">
+        <source>Check it before you open it.</source>
+        <target>Verifique antes de abrir.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.q-known" datatype="html">
+        <source>Is there a known problem?</source>
+        <target>Há um problema conhecido?</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.q-known-2" datatype="html">
+        <source>See what was fixed, and when.</source>
+        <target>Veja o que foi corrigido e quando.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.q-strangers" datatype="html">
+        <source>Can strangers get in?</source>
+        <target>Estranhos conseguem entrar?</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.q-strangers-2" datatype="html">
+        <source>Three things to keep closed.</source>
+        <target>Três coisas para manter fechadas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.own" datatype="html">
+        <source>Our own nodes</source>
+        <target>Nossos nós</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.see-own" datatype="html">
+        <source>See our nodes</source>
+        <target>Ver nossos nós</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.known" datatype="html">
+        <source>Known problems</source>
+        <target>Problemas conhecidos</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.none-listed" datatype="html">
+        <source>No known problem on our list.</source>
+        <target>Nenhum problema conhecido na nossa lista.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.nodes-none" datatype="html">
+        <source>No nodes yet.</source>
+        <target>Nenhum nó ainda.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.versions-none" datatype="html">
+        <source>No versions yet.</source>
+        <target>Nenhuma versão ainda.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.print" datatype="html">
+        <source>Fingerprint</source>
+        <target>Impressão digital</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.plan" datatype="html">
+        <source>Plan an upgrade</source>
+        <target>Planejar uma atualização</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.has-it" datatype="html">
+        <source>Has the problem</source>
+        <target>Tem o problema</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.fixed-in" datatype="html">
+        <source>Fixed in</source>
+        <target>Corrigido em</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.can-happen" datatype="html">
+        <source>What can happen</source>
+        <target>O que pode acontecer</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.to-do" datatype="html">
+        <source>What to do</source>
+        <target>O que fazer</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.only-if" datatype="html">
+        <source>Only if</source>
+        <target>Só se</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.are-fine" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> are fine</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> estão bem</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.run-old" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> run a version without updates</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> usam uma versão sem atualizações</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.fixed-in-v" datatype="html">
+        <source>Fixed in <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Corrigido em <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.new" datatype="html">
+        <source>What is new</source>
+        <target>Novidades</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.full" datatype="html">
+        <source>Read the full report</source>
+        <target>Ler o relatório completo</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.orders" datatype="html">
+        <source>Takes orders from:</source>
+        <target>Recebe ordens de:</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.signed" datatype="html">
+        <source>Signature confirmed</source>
+        <target>Assinatura confirmada</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.signed-no" datatype="html">
+        <source>Signature not confirmed</source>
+        <target>Assinatura não confirmada</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.signed-unchecked" datatype="html">
+        <source>Signature not checked</source>
+        <target>Assinatura não verificada</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.report-signed" datatype="html">
+        <source>The report is signed by the project.</source>
+        <target>O relatório é assinado pelo projeto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.report-not" datatype="html">
+        <source>We did not confirm who signed the report.</source>
+        <target>Não confirmamos quem assinou o relatório.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.change" datatype="html">
+        <source>Change</source>
+        <target>Trocar</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.choose" datatype="html">
+        <source>Choose</source>
+        <target>Escolher</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.same" datatype="html">
+        <source>It is on the list</source>
+        <target>Está na lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.stop" datatype="html">
+        <source>Do not open this file</source>
+        <target>Não abra este arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.missing" datatype="html">
+        <source>Not on this list</source>
+        <target>Não está nesta lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.exactly" datatype="html">
+        <source>Your file is exactly</source>
+        <target>Seu arquivo é exatamente</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.delete" datatype="html">
+        <source>It is not the file the list describes. Delete it and download it again.</source>
+        <target>Não é o arquivo que a lista descreve. Apague e baixe de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.same-version" datatype="html">
+        <source>Is the list for the same version?</source>
+        <target>A lista é da mesma versão?</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.no-list" datatype="html">
+        <source>No list yet?</source>
+        <target>Ainda sem a lista?</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.get-list" datatype="html">
+        <source>Get it at bitcoincore.org</source>
+        <target>Baixe em bitcoincore.org</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.yours" datatype="html">
+        <source>Your download</source>
+        <target>Seu download</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.yours-2" datatype="html">
+        <source> your download</source>
+        <target> seu download</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.official" datatype="html">
+        <source>The official list</source>
+        <target>A lista oficial</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.official-2" datatype="html">
+        <source> the official list</source>
+        <target> a lista oficial</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.stay" datatype="html">
+        <source>Your files stay on this device.</source>
+        <target>Seus arquivos ficam neste aparelho.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.good-as-list" datatype="html">
+        <source>This is only as good as the list. Take it from bitcoincore.org yourself. We did not check who signed it.</source>
+        <target>Isso vale tanto quanto a lista. Baixe você mesmo de bitcoincore.org. Não verificamos quem a assinou.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.copy-failed" datatype="html">
+        <source>Copying did not work. Select the text above.</source>
+        <target>Não foi possível copiar. Selecione o texto acima.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.about-conf" datatype="html">
+        <source>For bitcoin.conf. This page does not check your setup.</source>
+        <target>Para o bitcoin.conf. Esta página não verifica sua configuração.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.guide" datatype="html">
+        <source>Bitcoin Core safety guide</source>
+        <target>Guia de segurança do Bitcoin Core</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.copied" datatype="html">
+        <source>Copied</source>
+        <target>Copiado</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.only-this" datatype="html">
+        <source>Orders from this computer only</source>
+        <target>Ordens só deste computador</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.only-this-2" datatype="html">
+        <source>That is how Bitcoin Core starts. Keep it so.</source>
+        <target>É assim que o Bitcoin Core começa. Deixe assim.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.no-password" datatype="html">
+        <source>Set no password yourself</source>
+        <target>Não defina uma senha</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.no-password-2" datatype="html">
+        <source>Bitcoin Core makes a new secret key each time it starts.</source>
+        <target>O Bitcoin Core cria uma nova chave secreta a cada início.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.port" datatype="html">
+        <source>Close port 8332 in your router</source>
+        <target>Feche a porta 8332 no roteador</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.port-2" datatype="html">
+        <source>Port 8333 may be open. Other nodes use it.</source>
+        <target>A 8333 pode ficar aberta. Outros nós a usam.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.settings" datatype="html">
+        <source>Settings to copy</source>
+        <target>Configurações para copiar</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.fill" datatype="html">
+        <source>Fill in both versions.</source>
+        <target>Preencha as duas versões.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.show-steps" datatype="html">
+        <source>Show me the steps</source>
+        <target>Ver os passos</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.have" datatype="html">
+        <source>You have</source>
+        <target>Você tem</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.want" datatype="html">
+        <source>You want</source>
+        <target>Você quer</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.nothing-changes" datatype="html">
+        <source>Nothing changes on your node.</source>
+        <target>Nada muda no seu nó.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.offline" datatype="html">
+        <source>About <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> seconds offline</source>
+        <target>Cerca de <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> segundos offline</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.step" datatype="html">
+        <source>Step <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Passo <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.wait" datatype="html">
+        <source>Then wait <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> minutes</source>
+        <target>Depois espere <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> minutos</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.notes" datatype="html">
+        <source>Read the release notes</source>
+        <target>Ler as notas da versão</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.from-to" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> to <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target>De <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> para <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.first" datatype="html">
+        <source>Install these first:</source>
+        <target>Instale antes:</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.back" datatype="html">
+        <source>To go back:</source>
+        <target>Para voltar:</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-own" datatype="html">
+        <source>Our nodes</source>
+        <target>Nossos nós</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-one-problem" datatype="html">
+        <source>A known problem</source>
+        <target>Um problema conhecido</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-good" datatype="html">
+        <source>Is my version still good?</source>
+        <target>Minha versão ainda é boa?</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-one-node" datatype="html">
+        <source>One of our nodes</source>
+        <target>Um dos nossos nós</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.t-safe" datatype="html">
+        <source>Is my node safe?</source>
+        <target>Meu nó é seguro?</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.cannot-plan" datatype="html">
+        <source>We cannot plan this for you yet.</source>
+        <target>Ainda não podemos planejar isso para você.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.not-the-list" datatype="html">
+        <source>This is not the list. Its name is SHA256SUMS.</source>
+        <target>Esta não é a lista. O nome dela é SHA256SUMS.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.too-big" datatype="html">
+        <source>This file is too big to check here.</source>
+        <target>Este arquivo é grande demais para verificar aqui.</target>
+      </trans-unit>
+      <trans-unit id="mempool.node-safe.unread" datatype="html">
+        <source>We could not read this file. Try again.</source>
+        <target>Não conseguimos ler este arquivo. Tente de novo.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

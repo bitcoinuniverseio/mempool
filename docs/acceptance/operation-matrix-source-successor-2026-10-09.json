@@ -3620,57 +3620,57 @@
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-advisories.component.ts",
-      "sha256": "d9075a9598c17863c0eda5231ceb1e71b29bb30329f30b32afd25ab5f92a4a69",
+      "sha256": "4a93c9a90801fdae5df8dc7056dc7e88662b775e3f96ab2c56e5e96e13c990b8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 417
+      "bytes": 456
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-advisory-detail.component.ts",
-      "sha256": "2ae2d0663d63afba246c1960966a34be0ae6ce8ade5aefc262c1ae55824e73db",
+      "sha256": "ff2be2e2783609cc9ac4ce918fb81f12c4224c8fdd111a825dc92f4babb6a4fa",
       "sha256Encoding": "utf8-lf",
-      "bytes": 425
+      "bytes": 472
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-artifacts.component.ts",
-      "sha256": "4ef5b15623320e994198fd7bd6c552bcd282a7c34b29f66d4e25ca4dc5d1a1ab",
+      "sha256": "c94d07c7cbe2705e69de691c2bb05e5eb21dd3635012acce2acedfa563651281",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6993
+      "bytes": 8192
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-configuration.component.ts",
-      "sha256": "25b45408b597c377c8485447ea5c4d66eb618312b58cdac72649462a1417c765",
+      "sha256": "f237b912f4302a302e86ef0d5cc94dcb30a1cb25899e2888a4646c0f03342095",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2978
+      "bytes": 3720
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-fleet.component.ts",
-      "sha256": "c85e226e63da3ed492a905c7120c642b552a24a1338263e4904d13853c6edb08",
+      "sha256": "36cac4a15072243466c5363fa68b5cc235b71aa18b42cd7204c07cbdc57951f5",
       "sha256Encoding": "utf8-lf",
-      "bytes": 397
+      "bytes": 436
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-node-detail.component.ts",
-      "sha256": "9e7b50d5a37ea119457f7686dcf044da96f21972e5b977dbf7029741ea450bb0",
+      "sha256": "e8e8a2632e9637fd7de2d5202f253a8dd43744678102a1bf9d48a6fde636969e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 414
+      "bytes": 458
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-overview.component.ts",
-      "sha256": "fa2cd2d36937dfbddaaa66f0918783615aa7100307bfdedff741d9819afb8de0",
+      "sha256": "66053ab7674a5f998672dd6399d05d03571b404935a38cdf8c39cb898ed2f469",
       "sha256Encoding": "utf8-lf",
-      "bytes": 413
+      "bytes": 453
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-releases.component.ts",
-      "sha256": "96647c46952f4992dfcc4cffd52e57c5ae735df8753deedd9924040dc3807be2",
+      "sha256": "1847d3f85c3257180979a4ba57e1c9c0d2cf63a47260342e53c77620d27286a8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 422
+      "bytes": 462
     },
     {
       "path": "frontend/src/app/universe/node-security/node-security-upgrade.component.ts",
-      "sha256": "681470ea4b223ca6ebe01436dd2552c09967469a2f7c130515980779e8910a42",
+      "sha256": "9f877381cfc99606aab949844e2a4d88db1f96c6e24ba862c292698607ad5164",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4713
+      "bytes": 5419
     },
     {
       "path": "frontend/src/app/universe/offchain/coinswap-inspect.component.ts",
@@ -19396,7 +19396,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-security/node-security-overview.component.ts",
-          "sha256": "fa2cd2d36937dfbddaaa66f0918783615aa7100307bfdedff741d9819afb8de0",
+          "sha256": "66053ab7674a5f998672dd6399d05d03571b404935a38cdf8c39cb898ed2f469",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19431,7 +19431,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-security/node-security-fleet.component.ts",
-          "sha256": "c85e226e63da3ed492a905c7120c642b552a24a1338263e4904d13853c6edb08",
+          "sha256": "36cac4a15072243466c5363fa68b5cc235b71aa18b42cd7204c07cbdc57951f5",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19462,7 +19462,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-security/node-security-node-detail.component.ts",
-          "sha256": "9e7b50d5a37ea119457f7686dcf044da96f21972e5b977dbf7029741ea450bb0",
+          "sha256": "e8e8a2632e9637fd7de2d5202f253a8dd43744678102a1bf9d48a6fde636969e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19493,7 +19493,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-security/node-security-advisories.component.ts",
-          "sha256": "d9075a9598c17863c0eda5231ceb1e71b29bb30329f30b32afd25ab5f92a4a69",
+          "sha256": "4a93c9a90801fdae5df8dc7056dc7e88662b775e3f96ab2c56e5e96e13c990b8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19524,7 +19524,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-security/node-security-advisory-detail.component.ts",
-          "sha256": "2ae2d0663d63afba246c1960966a34be0ae6ce8ade5aefc262c1ae55824e73db",
+          "sha256": "ff2be2e2783609cc9ac4ce918fb81f12c4224c8fdd111a825dc92f4babb6a4fa",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19551,7 +19551,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-security/node-security-releases.component.ts",
-          "sha256": "96647c46952f4992dfcc4cffd52e57c5ae735df8753deedd9924040dc3807be2",
+          "sha256": "1847d3f85c3257180979a4ba57e1c9c0d2cf63a47260342e53c77620d27286a8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19578,7 +19578,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-security/node-security-artifacts.component.ts",
-          "sha256": "4ef5b15623320e994198fd7bd6c552bcd282a7c34b29f66d4e25ca4dc5d1a1ab",
+          "sha256": "c94d07c7cbe2705e69de691c2bb05e5eb21dd3635012acce2acedfa563651281",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19618,7 +19618,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-security/node-security-upgrade.component.ts",
-          "sha256": "681470ea4b223ca6ebe01436dd2552c09967469a2f7c130515980779e8910a42",
+          "sha256": "9f877381cfc99606aab949844e2a4d88db1f96c6e24ba862c292698607ad5164",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -19636,7 +19636,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/node-security/node-security-configuration.component.ts",
-          "sha256": "25b45408b597c377c8485447ea5c4d66eb618312b58cdac72649462a1417c765",
+          "sha256": "f237b912f4302a302e86ef0d5cc94dcb30a1cb25899e2888a4646c0f03342095",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -69814,7 +69814,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/node-security/node-security-upgrade.component.ts",
-          "sha256": "681470ea4b223ca6ebe01436dd2552c09967469a2f7c130515980779e8910a42",
+          "sha256": "9f877381cfc99606aab949844e2a4d88db1f96c6e24ba862c292698607ad5164",
           "sha256Encoding": "utf8-lf"
         }
       ],

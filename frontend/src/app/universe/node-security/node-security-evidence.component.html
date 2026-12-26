@@ -2,9 +2,9 @@
   <app-node-safe-head [heading]="$any(view === 'advisory' && vm.data?.title) || title"></app-node-safe-head>
 
   <ul *ngIf="view === 'overview'" class="cards steps">
-    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h16l9 9v29H12z M28 5v9h9" /><path class="ok" d="M18 29l5 5 9-10" /></svg><a class="go" [routerLink]="'/node/security/artifacts' | relativeUrl"><span>Is my download real?</span></a><span>Check it before you open it.</span></li>
-    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7L43 40H5z M24 19v10 M24 34v1" /></svg><a class="go" [routerLink]="'/node/security/advisories' | relativeUrl"><span>Is there a known problem?</span></a><span>See what was fixed, and when.</span></li>
-    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 21h30v21H9z M15 21v-6a9 9 0 0 1 18 0v6 M24 29v6" /></svg><a class="go" [routerLink]="'/node/security/configuration' | relativeUrl"><span>Can strangers get in?</span></a><span>Three things to keep closed.</span></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h16l9 9v29H12z M28 5v9h9" /><path class="ok" d="M18 29l5 5 9-10" /></svg><a class="go" [routerLink]="'/node/security/artifacts' | relativeUrl"><span i18n="@@mempool.node-safe.q-real">Is my download real?</span></a><span i18n="@@mempool.node-safe.q-real-2">Check it before you open it.</span></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7L43 40H5z M24 19v10 M24 34v1" /></svg><a class="go" [routerLink]="'/node/security/advisories' | relativeUrl"><span i18n="@@mempool.node-safe.q-known">Is there a known problem?</span></a><span i18n="@@mempool.node-safe.q-known-2">See what was fixed, and when.</span></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 21h30v21H9z M15 21v-6a9 9 0 0 1 18 0v6 M24 29v6" /></svg><a class="go" [routerLink]="'/node/security/configuration' | relativeUrl"><span i18n="@@mempool.node-safe.q-strangers">Can strangers get in?</span></a><span i18n="@@mempool.node-safe.q-strangers-2">Three things to keep closed.</span></li>
   </ul>
 
   <app-page-state *ngIf="view !== 'overview' || !vm.off" [loading]="!!vm.loading" [error]="!vm.off && vm.error"></app-page-state>
@@ -12,54 +12,54 @@
 
   <ng-container *ngIf="vm.data as data">
     <section *ngIf="view === 'overview'">
-      <h2 class="mid">Our own nodes</h2>
-      <p class="mid big">{{ data.healthy_nodes_count | number }} of {{ data.total_fleet_nodes_monitored | number }} are fine</p>
-      <p *ngIf="data.eol_nodes_count" class="mid bad">{{ data.eol_nodes_count | number }} run a version without updates</p>
-      <p class="mid"><a class="btn btn-outline-primary" [routerLink]="'/node/security/fleet' | relativeUrl">See our nodes</a></p>
-      <h2 *ngIf="data.active_advisories.length" class="mid">Known problems</h2>
+      <h2 class="mid" i18n="@@mempool.node-safe.own">Our own nodes</h2>
+      <p class="mid big" i18n="@@mempool.node-safe.are-fine">{{ data.healthy_nodes_count | number }} of {{ data.total_fleet_nodes_monitored | number }} are fine</p>
+      <p *ngIf="data.eol_nodes_count" class="mid bad" i18n="@@mempool.node-safe.run-old">{{ data.eol_nodes_count | number }} run a version without updates</p>
+      <p class="mid"><a class="btn btn-outline-primary" [routerLink]="'/node/security/fleet' | relativeUrl" i18n="@@mempool.node-safe.see-own">See our nodes</a></p>
+      <h2 *ngIf="data.active_advisories.length" class="mid" i18n="@@mempool.node-safe.known">Known problems</h2>
       <ng-container *ngTemplateOutlet="problems; context: { $implicit: data.active_advisories }"></ng-container>
     </section>
 
     <ng-container *ngIf="view === 'advisories'">
       <ng-container *ngTemplateOutlet="problems; context: { $implicit: data }"></ng-container>
-      <p *ngIf="!data.length" class="mid" role="status">No known problem on our list.</p>
+      <p *ngIf="!data.length" class="mid" role="status" i18n="@@mempool.node-safe.none-listed">No known problem on our list.</p>
     </ng-container>
 
     <ng-container *ngIf="view === 'fleet'">
       <ul class="cards">
         <li *ngFor="let n of data"><a class="go" [routerLink]="['/node/security/node' | relativeUrl, n.node_id]"><span>{{ n.node_id }}</span></a><span>{{ n.software }} {{ n.version }}</span><span [class.good]="n.exposure_status === 'not_affected' || n.exposure_status === 'fixed'" [class.bad]="n.exposure_status === 'affected'">{{ exposureSays(n.exposure_status) }}</span></li>
       </ul>
-      <p *ngIf="!data.length" class="mid" role="status">No nodes yet.</p>
+      <p *ngIf="!data.length" class="mid" role="status" i18n="@@mempool.node-safe.nodes-none">No nodes yet.</p>
     </ng-container>
 
     <ng-container *ngIf="view === 'releases'">
       <ul class="cards">
-        <li *ngFor="let r of data"><h2>{{ r.project }} {{ r.version }}</h2><span [class.good]="r.eol_status === 'supported'" [class.bad]="r.eol_status === 'end_of_life'">{{ supportSays(r.eol_status) }}</span><span class="quiet">{{ r.release_date_utc | date: "d MMM y" }}</span><span>{{ r.signature_verified === true ? "Signature confirmed" : r.signature_verified === false ? "Signature not confirmed" : "Signature not checked" }}. We did not rebuild it.</span>
-          <a *ngIf="webLink(r.release_notes_url) as url" class="btn btn-outline-primary" [href]="url" target="_blank" rel="noopener noreferrer">What is new<span class="visually-hidden"> in {{ r.version }} (opens a new tab)</span></a>
-          <details><summary>Fingerprint</summary><p class="quiet">{{ r.official_tarball_sha256 || "Not known" }}</p></details></li>
+        <li *ngFor="let r of data"><h2>{{ r.project }} {{ r.version }}</h2><span [class.good]="r.eol_status === 'supported'" [class.bad]="r.eol_status === 'end_of_life'">{{ supportSays(r.eol_status) }}</span><span class="quiet">{{ r.release_date_utc | date: "d MMM y" }}</span><span>{{ signedSays(r.signature_verified) }}. We did not rebuild it.</span>
+          <a *ngIf="webLink(r.release_notes_url) as url" class="btn btn-outline-primary" [href]="url" target="_blank" rel="noopener noreferrer"><span i18n="@@mempool.node-safe.new">What is new</span><span class="visually-hidden"> {{ r.version }}</span><span class="visually-hidden" i18n="@@mempool.node-safe.tab"> (opens a new tab)</span></a>
+          <details><summary i18n="@@mempool.node-safe.print">Fingerprint</summary><p class="quiet">{{ r.official_tarball_sha256 || unknown }}</p></details></li>
       </ul>
-      <p *ngIf="!data.length" class="mid" role="status">No versions yet.</p>
-      <p class="mid"><a class="btn btn-outline-primary" [routerLink]="'/node/security/upgrade' | relativeUrl">Plan an upgrade</a></p>
+      <p *ngIf="!data.length" class="mid" role="status" i18n="@@mempool.node-safe.versions-none">No versions yet.</p>
+      <p class="mid"><a class="btn btn-outline-primary" [routerLink]="'/node/security/upgrade' | relativeUrl" i18n="@@mempool.node-safe.plan">Plan an upgrade</a></p>
     </ng-container>
 
     <section *ngIf="view === 'advisory'" class="panel">
       <p class="big" [class.bad]="data.severity === 'high' || data.severity === 'critical'">{{ seriousSays(data.severity) }}</p>
-      <div class="pair"><div class="note"><p class="quiet">Has the problem</p><b>{{ data.affected_versions || "Not known" }}</b></div><div class="note"><p class="quiet">Fixed in</p><b class="good">{{ data.fixed_versions || "Not known" }}</b></div></div>
-      <dl class="more"><dt>What can happen</dt><dd>{{ data.impact_summary || "Not known" }}</dd><dt>What to do</dt><dd>{{ data.mitigation || "Not known" }}</dd><dt>Only if</dt><dd>{{ data.attack_preconditions || "Not known" }}</dd></dl>
-      <a *ngIf="webLink(data.source_url) as url" class="btn btn-primary" [href]="url" target="_blank" rel="noopener noreferrer">Read the full report<span class="visually-hidden"> (opens a new tab)</span></a>
-      <p class="quiet">{{ data.signature_status === "pgp_verified" ? "The report is signed by the project." : "We did not confirm who signed the report." }}</p>
+      <div class="pair"><div class="note"><p class="quiet" i18n="@@mempool.node-safe.has-it">Has the problem</p><b>{{ data.affected_versions || unknown }}</b></div><div class="note"><p class="quiet" i18n="@@mempool.node-safe.fixed-in">Fixed in</p><b class="good">{{ data.fixed_versions || unknown }}</b></div></div>
+      <dl class="more"><dt i18n="@@mempool.node-safe.can-happen">What can happen</dt><dd>{{ data.impact_summary || unknown }}</dd><dt i18n="@@mempool.node-safe.to-do">What to do</dt><dd>{{ data.mitigation || unknown }}</dd><dt i18n="@@mempool.node-safe.only-if">Only if</dt><dd>{{ data.attack_preconditions || unknown }}</dd></dl>
+      <a *ngIf="webLink(data.source_url) as url" class="btn btn-primary" [href]="url" target="_blank" rel="noopener noreferrer"><span i18n="@@mempool.node-safe.full">Read the full report</span><span class="visually-hidden" i18n="@@mempool.node-safe.tab"> (opens a new tab)</span></a>
+      <p class="quiet">{{ reportSays(data.signature_status) }}</p>
     </section>
 
     <section *ngIf="view === 'node'" class="panel">
       <h2>{{ data.node_id }}</h2>
       <p>{{ data.software }} {{ data.version }}</p>
       <p class="big" [class.bad]="data.exposure_status === 'affected'">{{ exposureSays(data.exposure_status) }}</p>
-      <p>Takes orders from: <b>{{ ordersFrom(data.rpc_exposure_boundary) }}</b></p>
-      <details><summary>Details</summary><app-fact-list [record]="data"></app-fact-list><app-fact-list *ngIf="exposures?.data" [record]="exposures.data"></app-fact-list></details>
+      <p><span i18n="@@mempool.node-safe.orders">Takes orders from:</span> <b>{{ ordersFrom(data.rpc_exposure_boundary) }}</b></p>
+      <details><summary i18n="@@mempool.common.details">Details</summary><app-fact-list [record]="data"></app-fact-list><app-fact-list *ngIf="exposures?.data" [record]="exposures.data"></app-fact-list></details>
     </section>
   </ng-container>
 </div>
 
 <ng-template #problems let-list>
-  <ul class="cards"><li *ngFor="let a of list"><a class="go" [routerLink]="['/node/security/advisory' | relativeUrl, a.advisory_id]"><span>{{ a.title }}</span></a><span [class.bad]="a.severity === 'high' || a.severity === 'critical'">{{ seriousSays(a.severity) }}</span><span *ngIf="a.fixed_versions">Fixed in {{ a.fixed_versions }}</span></li></ul>
+  <ul class="cards"><li *ngFor="let a of list"><a class="go" [routerLink]="['/node/security/advisory' | relativeUrl, a.advisory_id]"><span>{{ a.title }}</span></a><span [class.bad]="a.severity === 'high' || a.severity === 'critical'">{{ seriousSays(a.severity) }}</span><span *ngIf="a.fixed_versions" i18n="@@mempool.node-safe.fixed-in-v">Fixed in {{ a.fixed_versions }}</span></li></ul>
 </ng-template>

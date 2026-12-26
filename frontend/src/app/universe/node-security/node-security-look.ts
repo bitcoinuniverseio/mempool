@@ -3,13 +3,13 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
-const pick = (words: Record<string, string>, key: unknown): string => new Map(Object.entries(words)).get(String(key)) ?? 'Not known';
-export const seriousSays = (severity: unknown): string => pick({ low: 'Small problem', medium: 'Problem', high: 'Serious problem', critical: 'Very serious problem' }, severity);
+const pick = (words: Record<string, string>, key: unknown): string => new Map(Object.entries(words)).get(String(key)) ?? $localize`:@@mempool.node-safe.unknown:Not known`;
+export const seriousSays = (severity: unknown): string => pick({ low: $localize`:@@mempool.node-safe.small:Small problem`, medium: $localize`:@@mempool.node-safe.problem:Problem`, high: $localize`:@@mempool.node-safe.serious:Serious problem`, critical: $localize`:@@mempool.node-safe.very:Very serious problem` }, severity);
 export const exposureSays = (state: unknown): string => pick({
-  affected: 'Has a known problem', affected_but_mitigated: 'Has a known problem, kept in check', fixed: 'Problem fixed', not_affected: 'No known problem', configuration_not_exposed: 'The problem does not reach it',
+  affected: $localize`:@@mempool.node-safe.has:Has a known problem`, affected_but_mitigated: $localize`:@@mempool.node-safe.in-check:Has a known problem, kept in check`, fixed: $localize`:@@mempool.node-safe.fixed:Problem fixed`, not_affected: $localize`:@@mempool.node-safe.none:No known problem`, configuration_not_exposed: $localize`:@@mempool.node-safe.not-reach:The problem does not reach it`,
 }, state);
-export const supportSays = (state: unknown): string => pick({ supported: 'Gets updates', maintenance: 'Gets only important fixes', end_of_life: 'No more updates' }, state);
-export const ordersFrom = (state: unknown): string => pick({ localhost_only: 'This computer only', private_subnet: 'Its own network only', public_authenticated: 'The internet, with a password' }, state);
+export const supportSays = (state: unknown): string => pick({ supported: $localize`:@@mempool.node-safe.updates:Gets updates`, maintenance: $localize`:@@mempool.node-safe.important:Gets only important fixes`, end_of_life: $localize`:@@mempool.node-safe.no-updates:No more updates` }, state);
+export const ordersFrom = (state: unknown): string => pick({ localhost_only: $localize`:@@mempool.node-safe.this-computer:This computer only`, private_subnet: $localize`:@@mempool.node-safe.own-network:Its own network only`, public_authenticated: $localize`:@@mempool.node-safe.internet:The internet, with a password` }, state);
 /** Only a real web link may become a link. */
 export const webLink = (url: unknown): string | null => typeof url === 'string' && /^https:\/\/[^\s]+$/.test(url) ? url : null;
 
@@ -33,7 +33,7 @@ export function compareFile(hash: string, name: string, list: ListedFile[]): Fil
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Node safety pages">
+    <nav class="nav nav-pills" aria-label="Node safety pages" i18n-aria-label="@@mempool.node-safe.pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/node/security' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -45,7 +45,7 @@ export function compareFile(hash: string, name: string, list: ListedFile[]): Fil
 })
 export class NodeSafeHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Start', path: '' }, { name: 'My download', path: '/artifacts' }, { name: 'Problems', path: '/advisories' }, { name: 'Versions', path: '/releases' }, { name: 'Lock it', path: '/configuration' }];
+  readonly tabs = [{ name: $localize`:@@mempool.node-safe.t-start:Start`, path: '' }, { name: $localize`:@@mempool.node-safe.t-download:My download`, path: '/artifacts' }, { name: $localize`:@@mempool.node-safe.t-problems:Problems`, path: '/advisories' }, { name: $localize`:@@mempool.node-safe.t-versions:Versions`, path: '/releases' }, { name: $localize`:@@mempool.node-safe.t-lock:Lock it`, path: '/configuration' }];
 }
 
 /** Where to look while we keep no list ourselves. */
@@ -56,8 +56,8 @@ export class NodeSafeHeadComponent {
     <section class="panel">
       <img *ngIf="place.url" src="/resources/universe/brands/bitcoin-core.png" alt="" width="64" height="64">
       <div role="status"><h2>{{ place.title }}</h2></div>
-      <a *ngIf="place.url" class="btn btn-primary" [href]="place.url" target="_blank" rel="noopener noreferrer">{{ place.action }}<span class="visually-hidden"> (opens a new tab)</span></a>
-      <a class="btn" [class.btn-primary]="!place.url" [class.btn-outline-primary]="place.url" [routerLink]="'/node/security/artifacts' | relativeUrl">Check my download</a>
+      <a *ngIf="place.url" class="btn btn-primary" [href]="place.url" target="_blank" rel="noopener noreferrer">{{ place.action }}<span class="visually-hidden" i18n="@@mempool.node-safe.tab"> (opens a new tab)</span></a>
+      <a class="btn" [class.btn-primary]="!place.url" [class.btn-outline-primary]="place.url" [routerLink]="'/node/security/artifacts' | relativeUrl" i18n="@@mempool.node-safe.check-download">Check my download</a>
     </section>
   `,
   styles: [`
@@ -70,9 +70,9 @@ export class NodeSafeHeadComponent {
 export class NodeSafeOffComponent {
   @Input() view = '';
   get place(): { title: string; url?: string; action?: string } {
-    if (this.view === 'advisories' || this.view === 'advisory') { return { title: 'Bitcoin Core lists every known problem', url: 'https://bitcoincore.org/en/security-advisories/', action: 'See known problems' }; }
-    if (this.view === 'releases') { return { title: 'Bitcoin Core lists every version', url: 'https://bitcoincore.org/en/lifecycle/', action: 'Is my version still supported?' }; }
-    return { title: 'We do not show our own nodes yet' };
+    if (this.view === 'advisories' || this.view === 'advisory') { return { title: $localize`:@@mempool.node-safe.core-problems:Bitcoin Core lists every known problem`, url: 'https://bitcoincore.org/en/security-advisories/', action: $localize`:@@mempool.node-safe.see-problems:See known problems` }; }
+    if (this.view === 'releases') { return { title: $localize`:@@mempool.node-safe.core-versions:Bitcoin Core lists every version`, url: 'https://bitcoincore.org/en/lifecycle/', action: $localize`:@@mempool.node-safe.supported:Is my version still supported?` }; }
+    return { title: $localize`:@@mempool.node-safe.no-nodes:We do not show our own nodes yet` };
   }
 }
 
