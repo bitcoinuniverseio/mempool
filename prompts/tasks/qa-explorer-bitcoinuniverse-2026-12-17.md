@@ -1189,10 +1189,10 @@ Read on `https://explorer.bitcoinuniverse.io` with single requests, no browser. 
 | `20261224-01` | Transaction batch, `data/query` and `data/mcp/rpc` answer POST with 200 JSON. | `/mcp` is not an endpoint: GET returns the page, POST 405. The documented address is `/api/v1/data/mcp/rpc`. The dev proxy still needs its POST rule (Codex). |
 | `20261224-02` | `status`, `protocols`, `sources` and `chains` answer in under 1 s. Of 22 sources, 7 are ready, 5 degraded, 3 stale, 6 not configured and 1 not reachable. | The sources themselves (Indexers). `bitcoin/status` took 3.5 s. |
 | `20261224-03` | The latest Zcash block opens by hash with 200 in 0.4 s. | Block page by height: design. |
-| `20261224-04` | Dogecoin dashboard 0.9 s, the named address 2.8 s, both 200. | The block strips on `/dogecoin` and `/zcash` are empty in the browser although the data has blocks: design is on it. |
+| `20261224-04` | Dogecoin dashboard 0.9 s, the named address 2.8 s, both 200. | None. A live check saw empty block strips, but it had only read the placeholder too early (design, #272). |
 | `20261224-05` | The live socket connects (101). | Dev socket 404 (Codex), retry button: design. |
 | `20261224-06` | `rbf` answers 200 with empty lists for a transaction that was not replaced. | How the page reads it, and the missing estimate: design. |
 | `20261224-07` | Pages of a block's transactions answer: 1.1 s, 6.9 s, 1.1 s. | `/.well-known/agent-card.json` is 404. Links and titles: design. |
 | `20261219-03` | Still wrong. | Fixed in mempool PR #277, not live. |
 
-Ranks of 24 December: the data part of rank 2 (freshness per protocol in the output batch) is backend-apis PR #327, not live. Rank 1 (safety check in three steps, unsigned fee bump, receipt) builds on `/outpoints/:txid/:vout/verdict` and `/receipt/:txid`, which are live; the rest is not started.
+Ranks of 24 December: the data part of rank 2 (freshness per protocol in the output batch) is backend-apis PR #327, merged as e679fdf35, not live. Rank 1 (safety check in three steps, unsigned fee bump, receipt) builds on `/outpoints/:txid/:vout/verdict` and `/receipt/:txid`, which are live; the rest is not started.
