@@ -338,6 +338,27 @@ describe('open one address without saving', () => {
     expect(navigate).toHaveBeenCalledWith(['/portfolio/p', 'local-test', 'overview']);
   });
 
+  it('saves an address once when the list holds it twice, and says so', async () => {
+    const { view, store } = setup(undefined, 'unlocked');
+    const choice = Array.from(view.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+      .find((button) => button.textContent?.includes('Import an address list'))!;
+    choice.click(); view.detectChanges();
+    const button = enter(view, `${publicAddress}\nbc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu\n${publicAddress}`);
+    expect(view.nativeElement.textContent).toContain('2 Bitcoin addresses found. One was listed twice and counts once');
+    button.click();
+    await vi.waitFor(() => expect(store.updatePortfolio).toHaveBeenCalledOnce());
+    expect(store.updatePortfolio.mock.calls[0][1]({ accounts: [] }).accounts).toHaveLength(2);
+  });
+
+  it('names the line that is not an address', () => {
+    const { view } = setup(undefined, 'unlocked');
+    const choice = Array.from(view.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+      .find((button) => button.textContent?.includes('Import an address list'))!;
+    choice.click(); view.detectChanges();
+    expect(enter(view, `${publicAddress}\nnot an address`).disabled).toBe(true);
+    expect(view.nativeElement.textContent).toContain('Line 2 holds no Bitcoin, Dogecoin or Zcash address.');
+  });
+
   it('accepts a header CSV list and preserves each public address and label', async () => {
     const { view, navigate, store } = setup(undefined, 'unlocked');
     const choice = Array.from(view.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)

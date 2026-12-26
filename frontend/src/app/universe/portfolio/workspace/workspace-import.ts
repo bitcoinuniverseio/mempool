@@ -9,7 +9,7 @@ import {
  * Bringing a watchlist in, and keeping out everything that must not come in.
  *
  * A visitor arrives with a file of addresses from a previous tool or a
- * backup. The importer reads CSV or JSON, keeps one valid watched address
+ * backup. The importer reads JSON, keeps one valid watched address
  * per row, and states plainly what it rejected and why. Two refusals are
  * absolute: text that looks like key material is never read into the
  * workspace at all, and a row the grammar cannot validate is named in the
@@ -29,6 +29,8 @@ export interface ImportEntry {
 export interface ImportRejection {
   readonly row: number;
   readonly reason: string;
+  /** The row is fine but was already there. */
+  readonly duplicate?: true;
 }
 
 export interface ImportResult {
@@ -43,18 +45,6 @@ const ADDRESS = /^[0-9A-Za-z]{10,256}$/;
 /** True for input that must never enter the workspace. */
 export function isSecretLike(text: string): boolean {
   return looksSecretLike(text);
-}
-
-/**
- * Imports CSV text: one row per address. A header naming the columns is
- * detected and skipped; rejection rows count data rows, header excluded.
- */
-export function importCsv(text: string): ImportResult {
-  const rows = splitCsvRows(text ?? '');
-  if (rows.length && String(rows[0][0] ?? '').trim().toLowerCase() === 'address') {
-    rows.shift();
-  }
-  return importRows(rows.map((row) => ({ address: row[0] ?? '', chain: row[1] ?? '', network: row[2] ?? '', label: row[3] ?? '', group: row[4] ?? '' })));
 }
 
 /** Imports JSON text: an array of entries, each shaped like a watch row. */
@@ -87,8 +77,8 @@ function importRows(rows: unknown[]): ImportResult {
       return;
     }
     const address = String(record.address ?? '').trim();
-    const chain = String(record.chain ?? 'bitcoin').trim().toLowerCase() || 'bitcoin';
-    const network = String(record.network ?? 'mainnet').trim().toLowerCase() || 'mainnet';
+    const chain = String(record.chain ?? '').trim().toLowerCase();
+    const network = String(record.network ?? '').trim().toLowerCase();
 
     if (isSecretLike(address)) {
       rejections.push({ row: index + 1, reason: 'Looks like key material. It was not read in.' });
@@ -98,17 +88,17 @@ function importRows(rows: unknown[]): ImportResult {
       rejections.push({ row: index + 1, reason: 'The address is not the shape of an address.' });
       return;
     }
-    if (!CHAIN.test(chain)) {
+    if (chain && !CHAIN.test(chain)) {
       rejections.push({ row: index + 1, reason: `Unknown chain "${chain}".` });
       return;
     }
-    if (!NETWORK.test(network)) {
+    if (network && !NETWORK.test(network)) {
       rejections.push({ row: index + 1, reason: `Unknown network "${network}".` });
       return;
     }
     const key = `${chain}:${network}:${address}`;
     if (seen.has(key)) {
-      rejections.push({ row: index + 1, reason: 'A duplicate of an earlier row.' });
+      rejections.push({ row: index + 1, reason: 'A duplicate of an earlier row.', duplicate: true });
       return;
     }
     seen.add(key);
@@ -139,7 +129,7 @@ function asRecord(row: unknown): Record<string, unknown> | null {
 }
 
 /** Splits CSV lines, honoring quoted fields; no parser dependencies. */
-function splitCsvRows(text: string): string[][] {
+export function splitCsvRows(text: string): string[][] {
   const rows: string[][] = [];
   let fields: string[] = [];
   let field = '';
