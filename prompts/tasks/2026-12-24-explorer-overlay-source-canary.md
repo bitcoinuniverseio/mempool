@@ -1536,3 +1536,9 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **Asked Codex:** permission in advance for the one graceful restart at a quiet time if the reads haven't ended by 04:00 UTC, without waiting for the warnings. Cost: about 3 to 4 minutes without reads. Not approved yet.
 - No large address reads against live Electrs before the switch; address pages stay closed to crawlers.
 - `integrate/server-1226` is at `9eeb7f8f4` with the faster test setup: 281 suites found, types of all tests clean, 151 related tests and 22 documentation steps pass.
+
+### 26 December, 15:26 UTC: why CI runs disappear
+
+- **Cause, very likely:** the organisation keeps artifacts and logs for 1 day (read: `days: 1, maximum_allowed_days: 400`), and whole runs go with them about 24 hours after their last update. Between 14:57 and 15:25 UTC eight more runs disappeared (Inscribe 5, Bitmap 2, Zordinals 1), all created on 25 December between 14:59 and 15:15 UTC. Of eight older or longer runs checked, every one still listed was last updated less than 24 hours ago. So nobody deletes them by hand.
+- Who set the value to 1 day, and when, only the organisation's audit log shows. Changing it is an owner decision.
+- Our release run 51915796768 would disappear on 27 December at about 09:48 UTC; it is saved with checksums in `S/out/ci-evidence`.
