@@ -151,7 +151,7 @@ export function buildProvenanceGraph(
   let drawnInputs = 0;
   for (const input of tx.inputs) {
     if (!add(inputNode(input))) {
-      notes.push(`The remaining ${tx.inputs.length - drawnInputs} prevouts are not drawn. The full list is on the transaction page.`);
+      notes.push(`${tx.inputs.length - drawnInputs} more ${tx.inputs.length - drawnInputs === 1 ? 'source is' : 'sources are'} not drawn. The payment page lists them all.`);
       break;
     }
     drawnInputs++;
@@ -166,10 +166,10 @@ export function buildProvenanceGraph(
   let truncatedOutputs = false;
   let truncatedSpenders = 0;
   if (tx.outputs.some((_, index) => outspends[index]?.spent == null)) {
-    notes.push("Spend status is unknown for outputs without a valid source response.");
+    notes.push('We could not check where some of the coins went.');
   }
   if (tx.inputs.some(input => input.valueSat === null)) {
-    notes.push("Some previous output amounts are unavailable; their values remain unknown.");
+    notes.push('Some amounts are not known.');
   }
   tx.outputs.forEach((output, index) => {
     const outspend = outspends[index] ?? { spent: null, txid: null };
@@ -194,9 +194,9 @@ export function buildProvenanceGraph(
       });
     }
   });
-  if (truncatedSpenders) { notes.push(`${truncatedSpenders} spenders are not drawn because the node limit was reached.`); }
+  if (truncatedSpenders) { notes.push(`${truncatedSpenders} later ${truncatedSpenders === 1 ? 'payment is' : 'payments are'} not drawn.`); }
   if (truncatedOutputs) {
-    notes.push(`Outputs past node ${MAX_NODES} are not drawn. The full list is on the transaction page.`);
+    notes.push('More coins are not drawn. The payment page lists them all.');
   }
 
   // Replacement history: this transaction and the versions it superseded,
@@ -237,10 +237,10 @@ export function buildProvenanceGraph(
   }
 
   if (extras.rbfAvailable !== true && extras.rbfHistory === null && extras.replaces.length === 0) {
-    notes.push('No replacement history was available. The graph shows the observed transaction connections only.');
+    notes.push('We could not check for a replacement of this payment.');
   }
   if (notes.length === 0 && nodes.length >= MAX_NODES) {
-    notes.push(`The graph is bounded at ${MAX_NODES} nodes.`);
+    notes.push(`Only the first ${MAX_NODES} are drawn.`);
   }
 
   return { nodes, edges, notes };
@@ -272,86 +272,33 @@ export function graphJson(graph: ProvenanceGraph): string {
   return JSON.stringify({ schemaVersion: 'universe-provenance-graph-v1', ...graph }, null, 2);
 }
 
-export interface LayoutNode extends GraphNode {
-  readonly x: number;
-  readonly y: number;
+export interface GraphFlow {
+  readonly from: readonly GraphNode[];
+  readonly to: ReadonlyArray<{ readonly node: GraphNode; readonly says: string; readonly next: GraphNode | null }>;
+  /** The payment's own state in plain words. */
+  readonly state: string;
+  readonly replacedBy: GraphNode | null;
+  readonly older: readonly GraphNode[];
+  readonly together: readonly GraphNode[];
+  /** The largest known amount, which the bars are measured against. */
+  readonly most: number;
 }
 
-export interface LayoutEdge extends GraphEdge {
-  readonly x1: number;
-  readonly y1: number;
-  readonly x2: number;
-  readonly y2: number;
-}
-
-export interface GraphLayout {
-  readonly nodes: readonly LayoutNode[];
-  readonly edges: readonly LayoutEdge[];
-  readonly width: number;
-  readonly height: number;
-}
-
-const LAYER_BY_KIND: Record<GraphNodeKind, number> = {
-  prevout: 0,
-  transaction: 1,
-  output: 2,
-  spender: 3,
-};
-
-const COLUMN_WIDTH = 240;
-const ROW_HEIGHT = 56;
-const PADDING = 24;
-const NODE_WIDTH = 90;
-const NODE_HEIGHT = 40;
-
-/**
- * A deterministic layered layout.
- *
- * Nodes are ordered by kind, then by the stable order the builder produced,
- * so the same data always draws the same picture. Nothing random, nothing
- * force-directed: a graph that rearranges itself between visits is a graph
- * nobody can learn to read.
- */
-export function layoutGraph(graph: ProvenanceGraph): GraphLayout {
-  const kindOrder: GraphNodeKind[] = ['prevout', 'transaction', 'output', 'spender'];
-  const byKind = new Map<GraphNodeKind, GraphNode[]>();
-  for (const node of graph.nodes) {
-    const list = byKind.get(node.kind) ?? [];
-    list.push(node);
-    byKind.set(node.kind, list);
-  }
-
-  const positions = new Map<string, { x: number; y: number }>();
-  const nodes: LayoutNode[] = [];
-  let maxRows = 0;
-
-  for (const kind of kindOrder) {
-    const list = byKind.get(kind) ?? [];
-    list.forEach((node, index) => {
-      const x = PADDING + LAYER_BY_KIND[kind] * COLUMN_WIDTH;
-      const y = PADDING + index * ROW_HEIGHT;
-      positions.set(node.id, { x, y });
-      nodes.push({ ...node, x, y });
-    });
-    maxRows = Math.max(maxRows, list.length);
-  }
-
-  const edges: LayoutEdge[] = graph.edges
-    .map((edge) => {
-      const from = positions.get(edge.from);
-      const to = positions.get(edge.to);
-      if (!from || !to) { return null; }
-      return {
-        ...edge,
-        x1: from.x + NODE_WIDTH,
-        y1: from.y + NODE_HEIGHT / 2,
-        x2: to.x,
-        y2: to.y + NODE_HEIGHT / 2,
-      };
-    })
-    .filter((edge): edge is LayoutEdge => edge !== null);
-
-  const width = PADDING * 2 + 3 * COLUMN_WIDTH + NODE_WIDTH;
-  const height = PADDING * 2 + Math.max(0, maxRows - 1) * ROW_HEIGHT + NODE_HEIGHT;
-  return { nodes, edges, width, height };
+/** The same graph as three columns, always in the order the payment has them. */
+export function graphFlow(graph: ProvenanceGraph, txid: string): GraphFlow {
+  const byId = new Map(graph.nodes.map(node => [node.id, node])), center = `tx:${txid}`;
+  const linked = (kind: GraphEdgeKind, side: 'from' | 'to', other: 'from' | 'to'): GraphNode[] =>
+    graph.edges.filter(edge => edge.kind === kind && edge[side] === center).map(edge => byId.get(edge[other])).filter((node): node is GraphNode => !!node);
+  const from = linked('input', 'to', 'from'), outputs = linked('output', 'from', 'to');
+  const unique = (nodes: GraphNode[]): GraphNode[] => [...new Map(nodes.map(node => [node.id, node])).values()];
+  const newer = linked('replacement', 'from', 'to')[0] ?? null;
+  return {
+    from, replacedBy: newer, older: unique(linked('replacement', 'to', 'from')), together: unique(linked('package', 'from', 'to')),
+    to: outputs.map(node => {
+      const spend = graph.edges.find(edge => edge.kind === 'spend' && edge.from === node.id);
+      return { node, says: node.state === 'spent' ? 'Spent' : node.state === 'unspent' ? 'Still there' : 'Not known', next: spend ? byId.get(spend.to) ?? null : null };
+    }),
+    state: newer ? 'Replaced' : { confirmed: 'Done', pending: 'Waiting' }[byId.get(center)?.state ?? ''] ?? 'Not known',
+    most: Math.max(0, ...[...from, ...outputs].map(node => node.valueSat ?? 0)),
+  };
 }

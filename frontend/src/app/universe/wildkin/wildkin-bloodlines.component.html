@@ -1,60 +1,19 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/protocols' | relativeUrl]">Protocols</a>
-      <span class="divider">/</span>
-      <a [routerLink]="['/wildkin' | relativeUrl]">Wildkin</a>
-      <span class="divider">/</span>
-      <span>Bloodlines</span>
-    </nav>
-    <h1>Wildkin bloodlines</h1>
-    <p class="summary">
-      Family trees of Wildkin creatures.
-    </p>
-  </header>
-
-  <nav class="nav-tabs">
-    <a [routerLink]="['/wildkin' | relativeUrl]">Overview</a>
-    <a [routerLink]="['/wildkin/creatures' | relativeUrl]">Creatures</a>
-    <a [routerLink]="['/wildkin/bloodlines' | relativeUrl]" class="active">Families</a>
-  </nav>
-
+<div class="container-xl page">
+  <app-wildkin-head heading="Wildkin families"></app-wildkin-head>
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading…</p>
-    </div>
-
-    <p *ngIf="vm.kind === 'error'" class="text-muted" role="status">Not available right now.</p>
+    <section class="card-box" *ngIf="vm.off"><app-wildkin-picture [quiet]="true"></app-wildkin-picture></section>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The families are not loading right now.'" (retry)="retry()"></app-page-state>
 
     <ng-container *ngIf="vm.kind === 'ready'">
-      <section class="panel">
-        <h2>Braids</h2>
-        <p class="text-muted">A braid joins two parents into one new creature.</p>
-
-        <table class="data-table" *ngIf="vm.braids?.length">
-          <thead>
-            <tr>
-              <th>Transaction</th>
-              <th>Child</th>
-              <th>Parent 1</th>
-              <th>Parent 2</th>
-              <th>Inheritance</th>
-              <th>Block</th>
-              <th>Valid</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let b of vm.braids">
-              <td class="mono"><a [routerLink]="['/tx' | relativeUrl, b.braidTxid]">{{ b.braidTxid.slice(0, 16) }}...</a></td>
-              <td class="mono"><strong><a [routerLink]="['/wildkin/creature' | relativeUrl, b.heirCreatureId]">{{ b.heirCreatureId }}</a></strong></td>
-              <td class="mono"><a [routerLink]="['/wildkin/creature' | relativeUrl, b.parentAId]">{{ b.parentAId }}</a></td>
-              <td class="mono"><a [routerLink]="['/wildkin/creature' | relativeUrl, b.parentBId]">{{ b.parentBId }}</a></td>
-              <td class="mono">{{ b.inheritanceManifestHash.slice(0, 14) }}...</td>
-              <td>{{ b.blockHeight }}</td>
-              <td><span class="badge" [class.badge-success]="b.valid === true" [class.badge-danger]="b.valid === false">{{ braidVerdict(b.valid) }}</span></td>
-            </tr>
-          </tbody>
-        </table>
+      <section class="card-box mid" *ngIf="!vm.braids?.length"><p>No children yet.</p></section>
+      <section class="card-box mid" *ngFor="let b of vm.braids">
+        <div class="tree">
+          <a class="btn btn-outline-primary" [routerLink]="['/wildkin/creature' | relativeUrl, b.parentAId]">{{ b.parentAId }}</a><a class="btn btn-outline-primary" [routerLink]="['/wildkin/creature' | relativeUrl, b.parentBId]">{{ b.parentBId }}</a>
+          <svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M50 2c0 22 50 12 50 36M150 2c0 22-50 12-50 36" /></svg>
+          <a class="btn btn-primary child" [routerLink]="['/wildkin/creature' | relativeUrl, b.heirCreatureId]">{{ b.heirCreatureId }}</a>
+        </div>
+        <p [class.good]="b.valid === true" [class.bad]="b.valid === false"><b>{{ braidVerdict(b.valid) }}</b></p>
+        <details><summary>Details</summary><dl><dt>Payment</dt><dd><a [routerLink]="['/tx' | relativeUrl, b.braidTxid]">{{ b.braidTxid }}</a></dd><dt>Block</dt><dd>{{ b.blockHeight | number }}</dd><dt>What was passed on</dt><dd>{{ b.inheritanceManifestHash }}</dd></dl></details>
       </section>
     </ng-container>
   </ng-container>

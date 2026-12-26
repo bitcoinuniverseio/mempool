@@ -1,162 +1,49 @@
-<div class="container-xl product-page">
-  <header class="page-head">
-    <nav class="crumbs">
-      <a [routerLink]="['/' | relativeUrl]">Home</a>
-      <span class="divider">/</span>
-      <span>Network</span>
-    </nav>
-    <h1>Node comparison</h1>
-    <p class="summary">
-      How our node relays and builds blocks.
-    </p>
-  </header>
+<div class="container-xl page">
+  <h1>What our node sees</h1>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <div *ngIf="vm.kind === 'loading'" class="panel" aria-busy="true">
-      <p>Loading…</p>
-    </div>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind !== 'loading' && vm.kind !== 'ready' && !vm.templates && 'This is not loading right now.'" (retry)="retry()"></app-page-state>
 
-    <div *ngIf="vm.kind === 'unavailable'" class="panel">
-      <p class="text-muted" role="status">Not available right now.</p>
-      <button type="button" class="btn-secondary" (click)="retry()">Retry</button>
-    </div>
-
-    <div *ngIf="vm.kind === 'error'" class="panel">
-      <p class="text-muted" role="status">Not available right now.</p>
-      <button type="button" class="btn-secondary" (click)="retry()">Retry</button>
-    </div>
-
-    <ng-container *ngIf="vm.kind === 'ready' && vm.propagation && vm.templates">
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-label">Observers</span>
-          <span class="metric-value">{{ vm.propagation.observer.observers }}</span>
-          <span class="metric-sub">{{ vm.propagation.observer.observerId }}</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Delay between nodes</span>
-          <span class="metric-value">{{ measured(vm.propagation.medianLatencyMs, 'ms') }}</span>
-          <span class="metric-sub">Needs more than one node</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Window</span>
-          <span class="metric-value">{{ vm.propagation.window.collection }}</span>
-          <span class="metric-sub">{{ vm.propagation.window.retainedTransactions }} transactions kept</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Fee spread</span>
-          <span class="metric-value">{{ measured(vm.templates.feeRateSpreadSatVb, 'sat/vB') }}</span>
-          <span class="metric-sub">{{ vm.templates.candidateTemplates.length }} block templates</span>
-        </div>
-      </div>
-
-      <!-- Fleet Matrix -->
-      <section class="panel">
-        <h2>Relay rules</h2>
-        <p *ngIf="vm.nodes?.length === 1">One node, so some values are unknown.</p>
-        <table class="data-table fleet-table" *ngIf="vm.nodes?.length">
-          <thead>
-            <tr>
-              <th>Node</th>
-              <th>Region</th>
-              <th>Software</th>
-              <th>Replace by fee</th>
-              <th>Min fee</th>
-              <th>Clock drift</th>
-              <th>Mempool</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let n of vm.nodes">
-              <td data-label="Node"><strong>{{ n.name }}</strong><span class="mono"> ({{ n.network }})</span></td>
-              <td data-label="Region">{{ n.region === 'unknown' ? 'unknown' : n.region }}</td>
-              <td class="mono" data-label="Software">{{ n.clientVersion }}</td>
-              <td data-label="Replace by fee">
-                <span *ngIf="n.fullRbf === null">unknown</span>
-                <span *ngIf="n.fullRbf !== null" class="badge" [ngClass]="n.fullRbf ? 'badge-success' : 'badge-warning'">{{ n.fullRbf ? 'On' : 'Opt-in' }}</span>
-              </td>
-              <td data-label="Min fee">{{ measured(n.minRelayFeeRate, 'sat/vB') }}</td>
-              <td data-label="Clock drift">{{ measured(n.clockOffsetMs, 'ms') }}</td>
-              <td data-label="Mempool">{{ n.mempoolTxCount === null ? 'not measured' : n.mempoolTxCount + ' txs' }}</td>
-              <td data-label="Status"><span class="badge" [ngClass]="n.status === 'online' ? 'badge-success' : 'badge-warning'">{{ n.status }}</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <!-- First-Seen Propagation Timeline -->
-      <section class="panel">
-        <h2 *ngIf="vm.propagation.state === 'observed' && vm.propagation.txid">Transaction timeline (<span class="mono">{{ vm.propagation.txid.slice(0, 16) }}...</span>)</h2>
-        <h2 *ngIf="vm.propagation.state !== 'observed'">Transaction timeline</h2>
-        <p *ngIf="vm.propagation.state === 'no-observations'">Nothing recorded yet.</p>
-        <p *ngIf="vm.propagation.state === 'not-observed'">This transaction was not seen.</p>
-        <ng-container *ngIf="vm.propagation.state === 'observed'">
-          <p>Seen by {{ vm.propagation.observer.observerId }}; last checked {{ vm.propagation.window.lastPollUtc ?? 'never' }}.</p>
-          <table class="data-table propagation-table">
-            <thead>
-              <tr>
-                <th>Node</th>
-                <th>After first seen (ms)</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let o of vm.propagation.nodeObservations">
-                <td><strong>{{ o.nodeName }}</strong><span class="mono" *ngIf="!o.completePoll"> (partial)</span></td>
-                <td>+{{ o.deltaFromFirstMs }} ms</td>
-                <td><span class="badge" [ngClass]="o.presence === 'present' ? 'badge-success' : 'badge-warning'">{{ o.presence === 'present' ? 'In mempool' : 'Left mempool' }}</span></td>
-              </tr>
-            </tbody>
-          </table>
+    <ng-container *ngIf="vm.templates as all">
+      <section class="card-box mid" *ngIf="all.state !== 'observed' || !all.candidateTemplates.length"><h2>Next block</h2><p>Nothing to show yet.</p></section>
+      <section class="card-box mid" *ngFor="let t of all.state === 'observed' ? all.candidateTemplates : []">
+        <h2>Next block <span class="quiet">{{ all.blockHeight | number }}</span></h2>
+        <ng-container *ngIf="block(t, all.consensusMempoolTxCount) as b">
+          <div class="cube" aria-hidden="true"><i *ngIf="b.full !== null" [style.height.%]="b.full"></i><img src="/resources/universe/chains/bitcoin.svg" alt="" width="56" height="56"></div>
+          <p class="big" *ngIf="b.full !== null">{{ b.full }}% full</p>
+          <ng-container *ngIf="b.waiting !== null">
+            <span class="bar" aria-hidden="true"><i [style.width.%]="b.waiting ? b.payments / b.waiting * 100 : 0"></i></span>
+            <p><b>{{ b.payments | number }}</b> of {{ b.waiting | number }} waiting payments fit</p>
+          </ng-container>
+          <p *ngIf="b.waiting === null"><b>{{ b.payments | number }}</b> payments</p>
+          <p *ngIf="b.fees !== null">The miner earns <b>{{ b.fees }} BTC</b> in fees</p>
+          <p class="quiet">{{ b.guess ? 'Our best guess. The miner decides.' : 'Built by Bitcoin Core. The miner decides.' }}</p>
+          <div class="go"><a class="btn btn-primary" [routerLink]="'/mempool-block/0' | relativeUrl">Look inside</a></div>
+          <details><summary>Details</summary><dl><dt>Weight</dt><dd>{{ templateWeight(t.totalWeight, t.estimatedWeight, t.weightBasis) }}</dd><dt>Middle fee</dt><dd>{{ measured(t.expectedMedianFeeRate, 'sat/vB') }}</dd><dt>Made at</dt><dd>{{ t.observedAtUtc | date:'medium' }}</dd><dt>Comes after block</dt><dd>{{ t.prevBlockHash }}</dd></dl></details>
         </ng-container>
       </section>
+    </ng-container>
 
-      <!-- Block Template Observatory -->
-      <section class="panel">
-        <h2 *ngIf="vm.templates.state === 'observed'">Next block (height #{{ vm.templates.blockHeight }})</h2>
-        <h2 *ngIf="vm.templates.state !== 'observed'">Next block</h2>
-        <p *ngIf="vm.templates.state === 'no-templates-observed'">No block templates yet.</p>
-        <table class="data-table candidate-template-table" *ngIf="vm.templates.state === 'observed'">
-          <thead>
-            <tr>
-              <th>Source</th>
-              <th>Transactions</th>
-              <th>Weight</th>
-              <th>Fees (sats)</th>
-              <th>Median fee rate</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let t of vm.templates.candidateTemplates">
-              <td data-label="Template source"><strong>{{ t.poolName }}</strong><span class="mono"> ({{ t.sourceType }})</span></td>
-              <td data-label="Transactions">{{ t.txCount }}</td>
-              <td data-label="Weight">{{ templateWeight(t.totalWeight, t.estimatedWeight, t.weightBasis) }}</td>
-              <td class="mono" data-label="Fees">{{ t.totalFeesSats }}</td>
-              <td data-label="Fee rate">{{ measured(t.expectedMedianFeeRate, 'sat/vB') }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <table class="data-table" *ngIf="vm.templates.sources?.length">
-          <thead>
-            <tr>
-              <th>Source</th>
-              <th>Status</th>
-              <th>Last template</th>
-              <th>Problem</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let s of vm.templates.sources">
-              <td><strong>{{ s.name }}</strong></td>
-              <td><span class="badge" [ngClass]="s.status === 'active' ? 'badge-success' : 'badge-warning'">{{ s.status }}</span></td>
-              <td class="mono">{{ s.lastTemplateAt ?? 'none' }}</td>
-              <td>{{ s.lastError ? 'Check failed' : '' }}</td>
-            </tr>
-          </tbody>
-        </table>
+    <ng-container *ngIf="vm.kind === 'ready' && vm.propagation as seen">
+      <section class="card-box" *ngFor="let n of vm.nodes">
+        <div class="top"><h2>{{ n.name }}</h2><b [class.good]="n.status === 'online'" [class.wait]="n.status !== 'online'">{{ says(n.status) }}</b></div>
+        <p>{{ program(n.clientVersion) }}</p>
+        <ul class="tiles">
+          <li *ngIf="n.connectedPeers !== null"><b>{{ n.connectedPeers | number }}</b>connections</li>
+          <li *ngIf="n.mempoolTxCount !== null"><b>{{ n.mempoolTxCount | number }}</b>waiting payments</li>
+          <li *ngIf="n.minRelayFeeRate !== null"><b>{{ n.minRelayFeeRate }} sat/vB</b>lowest fee it takes</li>
+          <li *ngIf="n.fullRbf !== null"><b>{{ n.fullRbf ? 'Yes' : 'If marked' }}</b>lets you raise a fee</li>
+        </ul>
       </section>
 
+      <section class="card-box mid" *ngIf="seen.state === 'observed' && seen.txid as txid">
+        <h2>Last payment we saw</h2>
+        <p class="big" *ngIf="seen.firstSeenTimestamp !== null">{{ seen.firstSeenTimestamp | date:'mediumTime' }}</p>
+        <ul class="arrivals" *ngIf="seen.nodeObservations.length > 1">
+          <li *ngFor="let o of seen.nodeObservations"><span>{{ o.nodeName }}</span><b>{{ o.deltaFromFirstMs === 0 ? 'First' : '+' + (o.deltaFromFirstMs / 1000 | number:'1.0-2') + ' seconds' }}</b></li>
+        </ul>
+        <div class="go"><a class="btn btn-outline-primary" [routerLink]="['/tx' | relativeUrl, txid]">Open it</a></div>
+      </section>
     </ng-container>
   </ng-container>
 </div>

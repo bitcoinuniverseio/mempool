@@ -3350,9 +3350,9 @@
     },
     {
       "path": "frontend/src/app/universe/l2-observatory/l2-observatory.component.ts",
-      "sha256": "6f11f37a7f1e884f8de0da62c2bbf8d99faadcc634c1e387970b497175f103d8",
+      "sha256": "7c7360b2cc715f3923bcafaaf8458e552d970f81f650e85ac84fdd006b867bc8",
       "sha256Encoding": "utf8-lf",
-      "bytes": 3816
+      "bytes": 5098
     },
     {
       "path": "frontend/src/app/universe/labs/privacy/privacy-lab.component.ts",
@@ -3602,9 +3602,9 @@
     },
     {
       "path": "frontend/src/app/universe/network-observatory/network-observatory.component.ts",
-      "sha256": "df35492d54e8d6a6a3868158980b3155fa6442d5769abbb3e1e411ffc08b0811",
+      "sha256": "3247fb5d87de79a59991925dbeb4cbaeb06e0f2d02a1e9bc652e0ae17f0f4957",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5483
+      "bytes": 5512
     },
     {
       "path": "frontend/src/app/universe/node-console/node-overview.component.ts",
@@ -3998,9 +3998,9 @@
     },
     {
       "path": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-      "sha256": "fa3369238318e7542c0667fa8e7bd0abc4a4c4f2197fae3c0353c69a16c35d5d",
+      "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
       "sha256Encoding": "utf8-lf",
-      "bytes": 6910
+      "bytes": 6863
     },
     {
       "path": "frontend/src/app/universe/pulse/pulse.component.ts",
@@ -4268,21 +4268,21 @@
     },
     {
       "path": "frontend/src/app/universe/wildkin/wildkin-bloodlines.component.ts",
-      "sha256": "ccb5364f58af8b1ed96dc03e83ee98a402ab7046aa823ffb46258dec68a5e736",
+      "sha256": "18a0a6ae8429eeac5d66346ea5a46226ce23f37f2f242d75034f8b826ff63d12",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2174
+      "bytes": 3321
     },
     {
       "path": "frontend/src/app/universe/wildkin/wildkin-creatures.component.ts",
-      "sha256": "96c2b214affd5ce36da89d09b66f709d0eb6cd8cea074c74ae205cbfa35ca243",
+      "sha256": "b3691866de995f75fee60143ff66ebcc88083b65f8a6feb45e71ed52d0a67d5f",
       "sha256Encoding": "utf8-lf",
-      "bytes": 2554
+      "bytes": 3294
     },
     {
       "path": "frontend/src/app/universe/wildkin/wildkin.component.ts",
-      "sha256": "4823a96570acf9c37a4fd28a8595939fe1e78ae2aa5369324f2a267db2f1640f",
+      "sha256": "baa10edf2622bf04d4bb664f9a10e9a698164a73228cd44812c703394452fe7a",
       "sha256Encoding": "utf8-lf",
-      "bytes": 1662
+      "bytes": 2487
     },
     {
       "path": "frontend/src/app/universe/workbench/psbt-workbench.component.ts",
@@ -6245,7 +6245,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/wildkin/wildkin.component.ts",
-          "sha256": "4823a96570acf9c37a4fd28a8595939fe1e78ae2aa5369324f2a267db2f1640f",
+          "sha256": "baa10edf2622bf04d4bb664f9a10e9a698164a73228cd44812c703394452fe7a",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -6328,7 +6328,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/wildkin/wildkin-creatures.component.ts",
-          "sha256": "96c2b214affd5ce36da89d09b66f709d0eb6cd8cea074c74ae205cbfa35ca243",
+          "sha256": "b3691866de995f75fee60143ff66ebcc88083b65f8a6feb45e71ed52d0a67d5f",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -6403,7 +6403,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/wildkin/wildkin-bloodlines.component.ts",
-          "sha256": "ccb5364f58af8b1ed96dc03e83ee98a402ab7046aa823ffb46258dec68a5e736",
+          "sha256": "18a0a6ae8429eeac5d66346ea5a46226ce23f37f2f242d75034f8b826ff63d12",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -7049,7 +7049,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/network-observatory/network-observatory.component.ts",
-          "sha256": "df35492d54e8d6a6a3868158980b3155fa6442d5769abbb3e1e411ffc08b0811",
+          "sha256": "3247fb5d87de79a59991925dbeb4cbaeb06e0f2d02a1e9bc652e0ae17f0f4957",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -7481,7 +7481,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/l2-observatory/l2-observatory.component.ts",
-          "sha256": "6f11f37a7f1e884f8de0da62c2bbf8d99faadcc634c1e387970b497175f103d8",
+          "sha256": "7c7360b2cc715f3923bcafaaf8458e552d970f81f650e85ac84fdd006b867bc8",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -15352,7 +15352,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "fa3369238318e7542c0667fa8e7bd0abc4a4c4f2197fae3c0353c69a16c35d5d",
+          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -62513,7 +62513,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "fa3369238318e7542c0667fa8e7bd0abc4a4c4f2197fae3c0353c69a16c35d5d",
+          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62618,7 +62618,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "fa3369238318e7542c0667fa8e7bd0abc4a4c4f2197fae3c0353c69a16c35d5d",
+          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62723,7 +62723,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "fa3369238318e7542c0667fa8e7bd0abc4a4c4f2197fae3c0353c69a16c35d5d",
+          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62828,7 +62828,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "fa3369238318e7542c0667fa8e7bd0abc4a4c4f2197fae3c0353c69a16c35d5d",
+          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -62933,7 +62933,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/provenance-graph/provenance-graph.component.ts",
-          "sha256": "fa3369238318e7542c0667fa8e7bd0abc4a4c4f2197fae3c0353c69a16c35d5d",
+          "sha256": "1e5b7870f4b07de5a86e0e34e8000e2b828a2c9bc2d03cac533efe2b27bbafb4",
           "sha256Encoding": "utf8-lf"
         }
       ],

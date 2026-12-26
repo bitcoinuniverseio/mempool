@@ -49,10 +49,10 @@ describe('Wildkin pages on an absent source', () => {
 describe('Wildkin source verdict and route transitions', () => {
   it('distinguishes invalid and missing braid verdicts', () => {
     const page = new WildkinBloodlinesComponent({} as never, seo);
-    expect(page.braidVerdict(true)).toBe('Source Reports Valid');
-    expect(page.braidVerdict(false)).toBe('Source Reports Invalid');
-    expect(page.braidVerdict(undefined)).toBe('Validity Not Reported');
-    expect(page.braidVerdict('true')).toBe('Validity Not Reported');
+    expect(page.braidVerdict(true)).toBe('This family is real');
+    expect(page.braidVerdict(false)).toBe('This does not follow the rules');
+    expect(page.braidVerdict(undefined)).toBe('Not checked');
+    expect(page.braidVerdict('true')).toBe('Not checked');
   });
   it('clears old creature immediately and cancels route reads on destroy', () => {
     const paramMap = new Subject<any>(); const response = new Subject<any>();

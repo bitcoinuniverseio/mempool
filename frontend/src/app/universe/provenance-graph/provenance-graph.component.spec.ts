@@ -35,10 +35,10 @@ function fixture() {
   const view = TestBed.createComponent(ProvenanceGraphComponent); view.detectChanges();
   return { view, component: view.componentInstance, params, networkChanged$, requests, getTransaction$, router };
 }
-it('renders the initial nested diagram and selected-network links with one source request', () => {
+it('renders the initial flow and selected-network links with one source request', () => {
   const { view, requests, getTransaction$, component, router } = fixture();
   requests[0].next(source()); view.detectChanges(); view.detectChanges();
-  expect(view.nativeElement.querySelectorAll('svg .node')).toHaveLength(3);
+  expect(view.nativeElement.querySelectorAll('.flow .node')).toHaveLength(3);
   expect(view.nativeElement.querySelector('a').getAttribute('href')).toMatch(/^\/signet\//);
   expect(getTransaction$).toHaveBeenCalledTimes(1);
   component.open(`/tx/${id}`); expect(router.navigateByUrl).toHaveBeenCalledWith(`/signet/tx/${id}`);
@@ -47,12 +47,12 @@ it('clears and cancels immediately on route, network and destruction', () => {
   const { view, requests, params, networkChanged$ } = fixture();
   requests[0].next(source()); view.detectChanges(); view.detectChanges();
   params.next(convertToParamMap({ txid: other })); view.detectChanges();
-  expect(view.nativeElement.querySelector('svg')).toBeNull();
+  expect(view.nativeElement.querySelector('.flow')).toBeNull();
   expect(view.nativeElement.textContent).toContain('Loading');
   networkChanged$.next('testnet4'); view.detectChanges();
   expect(requests[1].observed).toBe(false);
   requests[1].next(source(other)); view.detectChanges();
-  expect(view.nativeElement.querySelector('svg')).toBeNull();
+  expect(view.nativeElement.querySelector('.flow')).toBeNull();
   requests[2].next(source(other)); view.detectChanges(); view.detectChanges();
   expect(view.nativeElement.querySelector('a').getAttribute('href')).toMatch(/^\/testnet4\//);
   params.next(convertToParamMap({ txid: id })); view.detectChanges(); view.destroy();
@@ -61,7 +61,7 @@ it('clears and cancels immediately on route, network and destruction', () => {
 it('rejects a mismatched source transaction and invalid route instead of showing old facts', () => {
   const { view, requests, params, getTransaction$ } = fixture();
   requests[0].next(source(other)); view.detectChanges();
-  expect(view.nativeElement.querySelector('svg')).toBeNull();
+  expect(view.nativeElement.querySelector('.flow')).toBeNull();
   expect(view.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
   params.next(convertToParamMap({ txid: 'bad' })); view.detectChanges();
   expect(getTransaction$).toHaveBeenCalledTimes(1);

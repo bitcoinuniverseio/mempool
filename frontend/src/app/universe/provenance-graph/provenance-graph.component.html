@@ -1,101 +1,46 @@
-<ng-container *ngIf="result$ | async as result">
+<div class="container-xl page" *ngIf="result$ | async as result">
+  <h1>Where the coins came from</h1>
 
-  <div class="page">
-    <h1 class="title" i18n="universe.provenance.title">Coin sources</h1>
-    <p class="txid"><code>{{ result.txid }}</code></p>
+  <app-page-state [loading]="result.state === 'loading'" [error]="result.state === 'unavailable' && 'This payment is not loading right now.'"></app-page-state>
+  <section class="card-box" *ngIf="result.state === 'invalid'" role="alert"><p>That is not a transaction id. It has 64 letters and numbers.</p></section>
 
-    <p *ngIf="result.state === 'loading'" role="status">Loading…</p>
-    <p>Where this transaction's coins came from and went. It does not show owners.</p>
+  <ng-container *ngIf="flow$ | async as flow">
+    <p class="card-box now" role="status" *ngIf="flow.replacedBy as newer"><b>This payment was replaced.</b> <a class="btn btn-primary" [href]="networkPath(newer.path)" (click)="follow($event, newer.path)">Open the new one</a></p>
 
-    <div class="unavailable" *ngIf="result.state === 'invalid'" role="alert">
-      <ng-container i18n="universe.provenance.invalid">
-        That is not a transaction id. It should be 64 hexadecimal characters.
-      </ng-container>
+    <div class="flow">
+      <section aria-labelledby="flow-from">
+        <h2 id="flow-from">Came from</h2>
+        <p *ngIf="!flow.from.length" class="node new"><b>New coins</b><span>Made with this block</span></p>
+        <ul>
+          <li *ngFor="let n of all ? flow.from : flow.from.slice(0, few)"><a class="node" [href]="networkPath(n.path)" (click)="follow($event, n.path)"><b>{{ btc(n.valueSat) }}</b><span class="bar" aria-hidden="true"><i [style.width.%]="share(n.valueSat, flow.most)"></i></span><span class="id">{{ n.label }}</span></a></li>
+        </ul>
+      </section>
+
+      <svg class="arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M4 12h38M34 4l9 8-9 8" /></svg>
+      <a class="node center" [href]="networkPath('/tx/' + result.txid)" (click)="follow($event, '/tx/' + result.txid)"><img src="/resources/universe/chains/bitcoin.svg" alt="" width="48" height="48"><b>This payment</b><span>{{ flow.state }}</span><span class="id">{{ result.txid.slice(0, 8) }}…{{ result.txid.slice(-6) }}</span></a>
+      <svg class="arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M4 12h38M34 4l9 8-9 8" /></svg>
+
+      <section aria-labelledby="flow-to">
+        <h2 id="flow-to">Went to</h2>
+        <ul>
+          <li *ngFor="let o of all ? flow.to : flow.to.slice(0, few)">
+            <a class="node" [href]="networkPath(o.node.path)" (click)="follow($event, o.node.path)"><b>{{ btc(o.node.valueSat) }}</b><span class="bar" aria-hidden="true"><i [style.width.%]="share(o.node.valueSat, flow.most)"></i></span><span>{{ o.says }}</span></a>
+            <a *ngIf="o.next as next" class="next" [href]="networkPath(next.path)" (click)="follow($event, next.path)">Next payment <span aria-hidden="true">›</span></a>
+          </li>
+        </ul>
+      </section>
     </div>
+    <p class="mid" *ngIf="flow.from.length > few || flow.to.length > few"><button type="button" class="btn btn-outline-primary" [attr.aria-expanded]="all" (click)="all = !all">{{ all ? 'Show fewer' : 'Show all' }}</button></p>
 
-    <div class="unavailable" *ngIf="result.state === 'unavailable'" role="alert">
-      <ng-container i18n="universe.provenance.unavailable">
-        Not available right now.
-      </ng-container>
-    </div>
+    <section class="card-box" *ngIf="flow.older.length || flow.together.length">
+      <ng-container *ngIf="flow.older.length"><h2>It replaced</h2><ul class="links"><li *ngFor="let n of flow.older"><a class="btn btn-outline-primary" [href]="networkPath(n.path)" (click)="follow($event, n.path)">{{ n.label }}</a></li></ul></ng-container>
+      <ng-container *ngIf="flow.together.length"><h2>Waits together with</h2><ul class="links"><li *ngFor="let n of flow.together"><a class="btn btn-outline-primary" [href]="networkPath(n.path)" (click)="follow($event, n.path)">{{ n.label }}</a></li></ul></ng-container>
+    </section>
 
-    <ng-container *ngIf="layout$ | async as layout">
-
-      <div class="toolbar">
-        <button type="button" class="tool" (click)="download(result.graph, 'json')" i18n="universe.provenance.export-json">Export JSON</button>
-        <button type="button" class="tool" (click)="download(result.graph, 'csv')" i18n="universe.provenance.export-csv">Export CSV</button>
-      </div>
-
-      <figure class="drawing" role="group" i18n-aria-label="universe.provenance.drawing-label" aria-label="Coin sources diagram. The same data is in the table below.">
-        <svg [attr.viewBox]="'0 0 ' + layout.width + ' ' + layout.height" [attr.width]="layout.width" [attr.height]="layout.height" focusable="false">
-          <g class="edges">
-            <g *ngFor="let edge of layout.edges" class="edge" [ngClass]="edgeClass(edge.kind)">
-              <title>{{ edgeWord(edge.kind) }}</title>
-              <line [attr.x1]="edge.x1" [attr.y1]="edge.y1" [attr.x2]="edge.x2" [attr.y2]="edge.y2" />
-            </g>
-          </g>
-          <g *ngFor="let node of layout.nodes" class="node" [ngClass]="'node-' + node.kind" tabindex="0" role="link" [attr.aria-label]="nodeLabel(node.state, node.label, node.valueSat)" (click)="open(node.path)" (keydown.enter)="open(node.path)">
-            <title>{{ node.state }}: {{ node.label }}</title>
-            <rect [attr.x]="node.x" [attr.y]="node.y" width="90" height="40" rx="6" />
-            <text [attr.x]="node.x + 45" [attr.y]="node.y + 18" text-anchor="middle">{{ node.label }}</text>
-            <text class="state" [attr.x]="node.x + 45" [attr.y]="node.y + 32" text-anchor="middle">{{ node.state }}</text>
-          </g>
-        </svg>
-        <figcaption class="legend">
-          <span class="legend-item"><span class="swatch prevout"></span> <ng-container i18n="universe.provenance.legend-prevout">Source</ng-container></span>
-          <span class="legend-item"><span class="swatch transaction"></span> <ng-container i18n="universe.provenance.legend-tx">Transaction</ng-container></span>
-          <span class="legend-item"><span class="swatch output"></span> <ng-container i18n="universe.provenance.legend-output">Output</ng-container></span>
-          <span class="legend-item"><span class="swatch spender"></span> <ng-container i18n="universe.provenance.legend-spender">Spent by</ng-container></span>
-        </figcaption>
-      </figure>
-
-      <div class="notes" *ngIf="result.graph.notes.length" role="note">
-        <p *ngFor="let note of result.graph.notes">{{ note }}</p>
-      </div>
-
-      <h2 class="heading" i18n="universe.provenance.table-heading">As a table</h2>
-      <div class="facts">
-        <table class="table">
-          <caption class="visually-hidden" i18n="universe.provenance.nodes-caption">Items in the diagram</caption>
-          <thead>
-            <tr>
-              <th scope="col" i18n="universe.provenance.col-object">Item</th>
-              <th scope="col" i18n="universe.provenance.col-kind">Type</th>
-              <th scope="col" i18n="universe.provenance.col-state">State</th>
-              <th scope="col" i18n="universe.provenance.col-value">Value (sats)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let node of layout.nodes">
-              <td><a [href]="networkPath(node.path)" (click)="open(node.path); $event.preventDefault()"><code>{{ node.label }}</code></a></td>
-              <td>{{ node.kind }}</td>
-              <td>{{ node.state }}</td>
-              <td>{{ node.valueSat === null ? 'Unknown' : (node.valueSat | number) }}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table class="table">
-          <caption class="visually-hidden" i18n="universe.provenance.edges-caption">Links in the diagram</caption>
-          <thead>
-            <tr>
-              <th scope="col" i18n="universe.provenance.col-from">From</th>
-              <th scope="col" i18n="universe.provenance.col-to">To</th>
-              <th scope="col" i18n="universe.provenance.col-relationship">Link</th>
-              <th scope="col" i18n="universe.provenance.col-value">Value (sats)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let edge of layout.edges">
-              <td><code>{{ edge.from }}</code></td>
-              <td><code>{{ edge.to }}</code></td>
-              <td>{{ edgeWord(edge.kind) }}</td>
-              <td>{{ edge.valueSat === null ? 'Not stated' : (edge.valueSat | number) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-    </ng-container>
-  </div>
-</ng-container>
+    <section class="card-box mid">
+      <p>This does not show who owns the coins.</p>
+      <p class="quiet" *ngFor="let note of result.graph.notes">{{ note }}</p>
+      <details><summary>Save</summary><div class="go"><button type="button" class="btn btn-outline-primary" (click)="download(result.graph, 'csv')">For a spreadsheet</button><button type="button" class="btn btn-outline-primary" (click)="download(result.graph, 'json')">For a program</button></div></details>
+    </section>
+  </ng-container>
+</div>

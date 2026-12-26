@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readGraphTransaction, readGraphOutspends, readGraphReplacements, readGraphPackage } from './provenance-sources';
-import { buildProvenanceGraph, layoutGraph, MAX_NODES, replacementPairs } from './provenance-graph';
+import { buildProvenanceGraph, graphFlow, MAX_NODES, replacementPairs } from './provenance-graph';
 
 const id = 'a'.repeat(64), parent = 'b'.repeat(64), spender = 'c'.repeat(64);
 const source = () => ({ txid: id, vin: [{ txid: parent, vout: 3, prevout: { value: 1000 } }], vout: [{ value: 700 }, { value: 200 }], fee: 100, status: { confirmed: true } });
@@ -27,7 +27,7 @@ describe('actual Esplora provenance decoding', () => {
     const tx = readGraphTransaction(source(), id)!;
     const graph = buildProvenanceGraph(tx, readGraphOutspends(null, 2));
     expect(graph.nodes.filter(node => node.kind === 'output').map(node => node.state)).toEqual(['unknown', 'unknown']);
-    expect(graph.notes.join(' ')).toContain('Spend status is unknown');
+    expect(graph.notes.join(' ')).toContain('could not check where some of the coins went');
     const observed = buildProvenanceGraph(tx, readGraphOutspends([{ spent: true, txid: spender }, { spent: false }], 2));
     expect(observed.nodes.find(node => node.kind === 'spender')?.state).toBe('unknown');
     expect(readGraphOutspends([{ spent: 'false' }, { spent: true, txid: 'bad' }], 2).every(item => item.spent === null)).toBe(true);
@@ -47,14 +47,16 @@ describe('actual Esplora provenance decoding', () => {
     expect(readGraphReplacements({ replacements: tree, replaces: [] }, id).available).toBe(false);
     expect(replacementPairs(tree).length).toBeLessThanOrEqual(MAX_NODES * 4);
   });
-  it('never creates edges to omitted nodes and encloses every rendered node', () => {
+  it('never creates edges to omitted nodes and shows every coin', () => {
     const tx = readGraphTransaction(source(), id)!;
     const graph = buildProvenanceGraph({ ...tx, inputs: Array.from({ length: MAX_NODES - 2 }, (_, vout) => ({ txid: parent, vout, valueSat: null })) }, [{ spent: true, txid: spender }, { spent: false, txid: null }]);
     const ids = new Set(graph.nodes.map(node => node.id));
     expect(graph.edges.every(edge => ids.has(edge.from) && ids.has(edge.to))).toBe(true);
-    expect(graph.notes.join(' ')).toContain('spenders are not drawn');
-    const full = layoutGraph(buildProvenanceGraph(tx, [{ spent: true, txid: spender }, { spent: false, txid: null }]));
-    expect(full.nodes.every(node => node.x + 90 < full.width && node.y + 40 < full.height)).toBe(true);
+    expect(graph.notes.join(' ')).toContain('1 later payment is not drawn');
+    const cut = graphFlow(graph, id);
+    expect([cut.from.length, cut.to.length, cut.to[0].says, cut.to[0].next]).toEqual([MAX_NODES - 2, 1, 'Spent', null]);
+    const full = graphFlow(buildProvenanceGraph(tx, [{ spent: true, txid: spender }, { spent: false, txid: null }]), id);
+    expect([full.from.length, full.to.length, full.to[0].next?.path]).toEqual([tx.inputs.length, tx.outputs.length, `/tx/${spender}`]);
   });
   it('labels a replaced transaction as replaced without declaring it confirmed', () => {
     const graph = buildProvenanceGraph(readGraphTransaction(source(), id)!, [], { rbfHistory: null, replaces: [parent], packageTxids: [] });
