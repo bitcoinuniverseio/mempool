@@ -1179,3 +1179,4 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - **QA finding D02, blank `/pulse`:** the page waits for two side reads. Already fixed in the local #207 branch (starting values and a 15 second limit), not in this release.
 - A search of mine over all release folders on universe-indexers-2 was too broad for its disks (about 02:31 UTC, under two minutes); ended by hand. Only exact paths there from now on.
 - Full run 51883984164: "Documentation gates" green at 02:33 UTC.
+- **Decided by Codex on Fulcrum (about 02:35 UTC), relayed to Indexers:** after the verified backend switch, isolated build and test only, under storage gates; required are compared disk reads, correctness and latency, a timed restart and a tested way back. No live change without a separate decision. Keep watching Ord, preserve live reads, wait for safe headroom, do not disturb active jobs. Codex inspects the runners' storage.
