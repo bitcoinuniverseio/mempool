@@ -10,8 +10,8 @@ export const LIGHTNING: Kind = { name: 'Lightning', logo: B + 'lightning.png' };
 export const LIQUID: Kind = { name: 'Liquid', logo: '/resources/liquid-bitcoin.png' };
 
 export interface Service { name: string; logo: string; does: string; url: string; /** Dark marks need a white tile. */ tile?: boolean; }
-export const BOLTZ: Service = { name: 'Boltz', logo: B + 'boltz.png', does: 'Bitcoin, Lightning and Liquid', url: 'https://boltz.exchange/' };
-export const LOOP: Service = { name: 'Lightning Loop', logo: B + 'lightninglabs-mark.png', does: 'For your own Lightning node', url: 'https://lightning.engineering/loop/', tile: true };
+export const BOLTZ: Service = { name: 'Boltz', logo: B + 'boltz.png', does: $localize`:@@mempool.swap.does-boltz:Bitcoin, Lightning and Liquid`, url: 'https://boltz.exchange/' };
+export const LOOP: Service = { name: 'Lightning Loop', logo: B + 'lightninglabs-mark.png', does: $localize`:@@mempool.swap.does-loop:For your own Lightning node`, url: 'https://lightning.engineering/loop/', tile: true };
 
 /** The heading and tabs of every swap page. */
 @Component({
@@ -19,7 +19,7 @@ export const LOOP: Service = { name: 'Lightning Loop', logo: B + 'lightninglabs-
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Swap pages">
+    <nav class="nav nav-pills" aria-label="Swap pages" i18n-aria-label="@@mempool.swap.pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/swaps' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -31,7 +31,7 @@ export const LOOP: Service = { name: 'Lightning Loop', logo: B + 'lightninglabs-
 })
 export class SwapHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Swap', path: '' }, { name: 'Services', path: '/providers' }, { name: 'Check', path: '/inspect' }, { name: 'Refund', path: '/recover' }, { name: 'Refund time', path: '/simulate' }];
+  readonly tabs = [{ name: $localize`:@@mempool.swap.t-swap:Swap`, path: '' }, { name: $localize`:@@mempool.swap.t-services:Services`, path: '/providers' }, { name: $localize`:@@mempool.swap.t-check:Check`, path: '/inspect' }, { name: $localize`:@@mempool.swap.t-refund:Refund`, path: '/recover' }, { name: $localize`:@@mempool.swap.t-time:Refund time`, path: '/simulate' }];
 }
 
 /** Real services, opened on their own sites. */
@@ -56,7 +56,7 @@ export class SwapHeadComponent {
 export class SwapServicesComponent { @Input() services: readonly Service[] = []; }
 
 /** Where Boltz lets people take back a failed swap. */
-export const BOLTZ_RESCUE: Service = { name: 'Refund at Boltz', logo: BOLTZ.logo, does: 'Bring your rescue key', url: 'https://boltz.exchange/rescue' };
+export const BOLTZ_RESCUE: Service = { name: $localize`:@@mempool.swap.rescue:Refund at Boltz`, logo: BOLTZ.logo, does: $localize`:@@mempool.swap.rescue-key:Bring your rescue key`, url: 'https://boltz.exchange/rescue' };
 
 export interface Way { heading: string; from: Kind; to: Kind; steps: readonly string[]; fails: string; services: readonly Service[]; }
 
@@ -73,9 +73,9 @@ export interface Way { heading: string; from: Kind; to: Kind; steps: readonly st
         <li><img [src]="way.to.logo" alt="" width="72" height="72"><b>{{ way.steps[2] }}</b></li>
       </ol>
       <p class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5" /></svg><span>{{ way.fails }}</span></p>
-      <h2>Swap now</h2>
+      <h2 i18n="@@mempool.swap.now">Swap now</h2>
       <app-swap-services [services]="way.services"></app-swap-services>
-      <a class="stuck" [routerLink]="'/swaps/recover' | relativeUrl">My swap is stuck</a>
+      <a class="stuck" [routerLink]="'/swaps/recover' | relativeUrl" i18n="@@mempool.swap.stuck">My swap is stuck</a>
     </div>
   `,
   styles: [`

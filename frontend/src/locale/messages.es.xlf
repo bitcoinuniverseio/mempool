@@ -18258,6 +18258,574 @@
         <source>Moved back <x id="places" equiv-text="places"/></source>
         <target>Bajó <x id="places" equiv-text="places"/></target>
       </trans-unit>
+      <trans-unit id="mempool.swap.back" datatype="html">
+        <source>Get your money back</source>
+        <target>Recupera tu dinero</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.never" datatype="html">
+        <source>Never paste a seed, key or secret</source>
+        <target>Nunca pegues una frase semilla, clave o secreto</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.your-address" datatype="html">
+        <source>Your bitcoin address</source>
+        <target>Tu dirección de bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.to" datatype="html">
+        <source>to <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>a <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.fee-is" datatype="html">
+        <source>Network fee <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sats</source>
+        <target>Comisión de red: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sats</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.checked-at" datatype="html">
+        <source>Checked at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target>Comprobado en el bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.checking" datatype="html">
+        <source>Checking…</source>
+        <target>Comprobando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.make" datatype="html">
+        <source>Make my refund</source>
+        <target>Crear mi reembolso</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-big" datatype="html">
+        <source>File is too large.</source>
+        <target>El archivo es demasiado grande.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-read" datatype="html">
+        <source>Could not read the file. Paste the details instead.</source>
+        <target>No se pudo leer el archivo. Pega los datos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-fee" datatype="html">
+        <source>Enter a network fee of at least 1 sat.</source>
+        <target>Escribe una comisión de red de al menos 1 sat.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-not" datatype="html">
+        <source>These are not swap details.</source>
+        <target>Estos no son datos de un intercambio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-match" datatype="html">
+        <source>Do not sign this refund. It does not match your swap.</source>
+        <target>No firmes este reembolso. No coincide con tu intercambio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-refused" datatype="html">
+        <source>These swap details were refused. Copy them again from your swap app.</source>
+        <target>Se rechazaron estos datos. Cópialos de nuevo desde tu app de intercambio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.copied" datatype="html">
+        <source>Copied.</source>
+        <target>Copiado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-copy" datatype="html">
+        <source>Could not copy. Use Save refund instead.</source>
+        <target>No se pudo copiar. Usa Guardar reembolso.</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.copy" datatype="html">
+        <source>Copy</source>
+        <target>Copiar</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.or-here" datatype="html">
+        <source>Or make it here</source>
+        <target>O créalo aquí</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.public" datatype="html">
+        <source>Public swap details</source>
+        <target>Datos públicos del intercambio</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.or-paste" datatype="html">
+        <source>Or paste it</source>
+        <target>O pégalo</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.swap-details" datatype="html">
+        <source>Swap details</source>
+        <target>Datos del intercambio</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.send-to" datatype="html">
+        <source>Send it to</source>
+        <target>Enviar a</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.fee-sats" datatype="html">
+        <source>Network fee in sats</source>
+        <target>Comisión de red en sats</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.test" datatype="html">
+        <source>Test network</source>
+        <target>Red de pruebas</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.network" datatype="html">
+        <source>Network</source>
+        <target>Red</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.save" datatype="html">
+        <source>Save refund</source>
+        <target>Guardar reembolso</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.look" datatype="html">
+        <source>Look inside</source>
+        <target>Ver por dentro</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.psbt" datatype="html">
+        <source>Refund (PSBT)</source>
+        <target>Reembolso (PSBT)</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-unsure" datatype="html">
+        <source>Could not check it</source>
+        <target>No se pudo comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-moment" datatype="html">
+        <source>Try again in a moment.</source>
+        <target>Inténtalo de nuevo en un momento.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-mismatch" datatype="html">
+        <source>Something does not match</source>
+        <target>Algo no coincide</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-again" datatype="html">
+        <source>Copy the details again from your swap app.</source>
+        <target>Copia los datos de nuevo desde tu app de intercambio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-wrong-net" datatype="html">
+        <source>Wrong network</source>
+        <target>Red equivocada</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-other-net" datatype="html">
+        <source>This swap is on another network.</source>
+        <target>Este intercambio está en otra red.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-unsupported" datatype="html">
+        <source>This kind of swap is not supported</source>
+        <target>Este tipo de intercambio no es compatible</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-use-app" datatype="html">
+        <source>Use the refund in your swap app.</source>
+        <target>Usa el reembolso de tu app de intercambio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-not-now" datatype="html">
+        <source>Not in a block right now</source>
+        <target>Ahora no está en un bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-next" datatype="html">
+        <source>Check again after the next block.</source>
+        <target>Comprueba de nuevo tras el próximo bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-not-yet" datatype="html">
+        <source>Not in a block yet</source>
+        <target>Aún no está en un bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-ready" datatype="html">
+        <source>Your refund is ready</source>
+        <target>Tu reembolso está listo</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-sign" datatype="html">
+        <source>Check the amount and address, then sign it in your wallet. Nothing is sent yet.</source>
+        <target>Revisa el importe y la dirección y fírmalo en tu cartera. Aún no se ha enviado nada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-early" datatype="html">
+        <source>Too early</source>
+        <target>Demasiado pronto</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-moved" datatype="html">
+        <source>These coins have moved</source>
+        <target>Estas monedas ya se movieron</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-before" datatype="html">
+        <source>They were paid out or refunded before.</source>
+        <target>Ya se pagaron o reembolsaron.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-deposit" datatype="html">
+        <source>Deposit</source>
+        <target>Depósito</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-paid" datatype="html">
+        <source>Paid out</source>
+        <target>Pagado</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-refunded" datatype="html">
+        <source>Refunded</source>
+        <target>Reembolsado</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-there" datatype="html">
+        <source>The deposit is there</source>
+        <target>El depósito está ahí</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-both" datatype="html">
+        <source>Amount and contract match.</source>
+        <target>El importe y el contrato coinciden.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-amount" datatype="html">
+        <source>The amount is wrong</source>
+        <target>El importe es incorrecto</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-not-amount" datatype="html">
+        <source>The deposit is not the amount in these details.</source>
+        <target>El depósito no es el importe de estos datos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-in-block" datatype="html">
+        <source>It is in a block.</source>
+        <target>Está en un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-unchecked" datatype="html">
+        <source>Not checked</source>
+        <target>Sin comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-first" datatype="html">
+        <source>The deposit comes first.</source>
+        <target>Primero va el depósito.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-not-in" datatype="html">
+        <source>Not in these details</source>
+        <target>No está en estos datos</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-no-tx" datatype="html">
+        <source>No transaction was given for this.</source>
+        <target>No se indicó ninguna transacción para esto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-wait" datatype="html">
+        <source>The waiting time is not over.</source>
+        <target>El tiempo de espera no ha terminado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-fee" datatype="html">
+        <source>Fee</source>
+        <target>Comisión</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-network" datatype="html">
+        <source>Network fee</source>
+        <target>Comisión de red</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-small" datatype="html">
+        <source>Smallest</source>
+        <target>Mínimo</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-large" datatype="html">
+        <source>Largest</source>
+        <target>Máximo</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-after" datatype="html">
+        <source>Refund after</source>
+        <target>Reembolso tras</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-after" datatype="html">
+        <source>You can take it after block <x id="block" equiv-text="block"/>. <x id="wait" equiv-text="wait"/></source>
+        <target>Puedes retirarlo después del bloque <x id="block" equiv-text="block"/>. <x id="wait" equiv-text="wait"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-one" datatype="html">
+        <source>That is 1 block, about <x id="time" equiv-text="time"/>.</source>
+        <target>Falta 1 bloque, unos <x id="time" equiv-text="time"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-many" datatype="html">
+        <source>That is <x id="blocks" equiv-text="blocks"/> blocks, about <x id="time" equiv-text="time"/>.</source>
+        <target>Faltan <x id="blocks" equiv-text="blocks"/> bloques, unos <x id="time" equiv-text="time"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.minutes" datatype="html">
+        <source><x id="count" equiv-text="count"/> minutes</source>
+        <target><x id="count" equiv-text="count"/> minutos</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.hours" datatype="html">
+        <source><x id="count" equiv-text="count"/> hours</source>
+        <target><x id="count" equiv-text="count"/> horas</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.days" datatype="html">
+        <source><x id="count" equiv-text="count"/> days</source>
+        <target><x id="count" equiv-text="count"/> días</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.about" datatype="html">
+        <source>About <x id="time" equiv-text="time"/></source>
+        <target>Unos <x id="time" equiv-text="time"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-services" datatype="html">
+        <source>Services</source>
+        <target>Servicios</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-check" datatype="html">
+        <source>Check</source>
+        <target>Comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-refund" datatype="html">
+        <source>Refund</source>
+        <target>Reembolso</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-time" datatype="html">
+        <source>Refund time</source>
+        <target>Plazo de reembolso</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.does-boltz" datatype="html">
+        <source>Bitcoin, Lightning and Liquid</source>
+        <target>Bitcoin, Lightning y Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.does-loop" datatype="html">
+        <source>For your own Lightning node</source>
+        <target>Para tu propio nodo Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.rescue" datatype="html">
+        <source>Refund at Boltz</source>
+        <target>Reembolso en Boltz</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.rescue-key" datatype="html">
+        <source>Bring your rescue key</source>
+        <target>Lleva tu clave de rescate</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-swap" datatype="html">
+        <source>Swap</source>
+        <target>Intercambio</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.pages" datatype="html">
+        <source>Swap pages</source>
+        <target>Páginas de intercambio</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.now" datatype="html">
+        <source>Swap now</source>
+        <target>Intercambiar ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.stuck" datatype="html">
+        <source>My swap is stuck</source>
+        <target>Mi intercambio está atascado</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-liquid" datatype="html">
+        <source>Bitcoin to Liquid</source>
+        <target>De Bitcoin a Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-send" datatype="html">
+        <source>You send bitcoin</source>
+        <target>Envías bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-both" datatype="html">
+        <source>Both sides are locked</source>
+        <target>Ambas partes quedan bloqueadas</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-collect-l" datatype="html">
+        <source>You collect on Liquid</source>
+        <target>Lo recoges en Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-back" datatype="html">
+        <source>If it fails, you can take your bitcoin back.</source>
+        <target>Si falla, puedes recuperar tus bitcoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-lightning" datatype="html">
+        <source>Lightning to bitcoin</source>
+        <target>De Lightning a bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-pay-l" datatype="html">
+        <source>You pay on Lightning</source>
+        <target>Pagas en Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-locked" datatype="html">
+        <source>Bitcoin is locked for you</source>
+        <target>Se bloquea bitcoin para ti</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-collect" datatype="html">
+        <source>You collect it</source>
+        <target>Lo recoges</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-self" datatype="html">
+        <source>If it fails, your payment comes back by itself.</source>
+        <target>Si falla, tu pago vuelve solo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-pay" datatype="html">
+        <source>Pay Lightning with bitcoin</source>
+        <target>Pagar Lightning con bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-stays" datatype="html">
+        <source>It stays locked</source>
+        <target>Queda bloqueado</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-bill" datatype="html">
+        <source>The bill is paid</source>
+        <target>La factura se paga</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-bill" datatype="html">
+        <source>Pay a Lightning bill</source>
+        <target>Pagar una factura Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-turn" datatype="html">
+        <source>Turn Lightning into bitcoin</source>
+        <target>Pasar Lightning a bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-move" datatype="html">
+        <source>Move to Liquid</source>
+        <target>Pasar a Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-bl" datatype="html">
+        <source>Bitcoin to Lightning</source>
+        <target>De Bitcoin a Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-done" datatype="html">
+        <source>Done</source>
+        <target>Hecho</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-expired" datatype="html">
+        <source>Ran out of time</source>
+        <target>Se agotó el tiempo</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-way" datatype="html">
+        <source>On its way</source>
+        <target>En camino</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-title" datatype="html">
+        <source>What do you want to do?</source>
+        <target>¿Qué quieres hacer?</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-unknown" datatype="html">
+        <source>Not known yet</source>
+        <target>Aún no se sabe</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-back" datatype="html">
+        <source>Get my money back</source>
+        <target>Recuperar mi dinero</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-latest" datatype="html">
+        <source>Latest swaps</source>
+        <target>Últimos intercambios</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-title" datatype="html">
+        <source>When can I get my refund?</source>
+        <target>¿Cuándo puedo recuperar mi dinero?</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-type" datatype="html">
+        <source>Type a block number, like <x id="block" equiv-text="block"/>.</source>
+        <target>Escribe un número de bloque, como <x id="block" equiv-text="block"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-future" datatype="html">
+        <source>The block you paid in has not happened yet.</source>
+        <target>El bloque en que pagaste aún no existe.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-order" datatype="html">
+        <source>The refund block comes after the block you paid in.</source>
+        <target>El bloque de reembolso va después del bloque en que pagaste.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-ready" datatype="html">
+        <source>Ready now</source>
+        <target>Ya puedes</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-take" datatype="html">
+        <source>If the swap did not finish, take your money back.</source>
+        <target>Si el intercambio no terminó, recupera tu dinero.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-back-to" datatype="html">
+        <source>Back to</source>
+        <target>Vuelta a</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-now" datatype="html">
+        <source>Now</source>
+        <target>Ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-none" datatype="html">
+        <source>None undone</source>
+        <target>Ninguno deshecho</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-again" datatype="html">
+        <source>Your payment must confirm again.</source>
+        <target>Tu pago debe confirmarse de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-stays" datatype="html">
+        <source>Your payment stays confirmed.</source>
+        <target>Tu pago sigue confirmado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-go-one" datatype="html">
+        <source>1 block to go</source>
+        <target>Falta 1 bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-go" datatype="html">
+        <source><x id="blocks" equiv-text="blocks"/> blocks to go</source>
+        <target>Faltan <x id="blocks" equiv-text="blocks"/> bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-undone-one" datatype="html">
+        <source>1 block undone</source>
+        <target>1 bloque deshecho</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-undone" datatype="html">
+        <source><x id="blocks" equiv-text="blocks"/> blocks undone</source>
+        <target><x id="blocks" equiv-text="blocks"/> bloques deshechos</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-block" datatype="html">
+        <source>Refund block</source>
+        <target>Bloque de reembolso</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-where" datatype="html">
+        <source>In your swap app: "refund", "timeout" or "expires at".</source>
+        <target>En tu app de intercambio: "refund", "timeout" o "expires at".</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-add" datatype="html">
+        <source>Add the block you paid in</source>
+        <target>Añadir el bloque en que pagaste</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-paid-in" datatype="html">
+        <source>Block you paid in</source>
+        <target>Bloque en que pagaste</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.sample" datatype="html">
+        <source>Sample data</source>
+        <target>Datos de ejemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.example" datatype="html">
+        <source>Try an example</source>
+        <target>Probar un ejemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-off" datatype="html">
+        <source>Could not read the newest block</source>
+        <target>No se pudo leer el bloque más reciente</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-you" datatype="html">
+        <source>You paid</source>
+        <target>Pagaste</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-what" datatype="html">
+        <source>What if new blocks are undone?</source>
+        <target>¿Y si se deshacen bloques nuevos?</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-blocks" datatype="html">
+        <source>Blocks undone</source>
+        <target>Bloques deshechos</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-later" datatype="html">
+        <source>The refund comes later.</source>
+        <target>El reembolso llega más tarde.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-format" datatype="html">
+        <source>Format looks right (<x id="count" equiv-text="count"/> fields). Not checked on chain yet.</source>
+        <target>El formato parece correcto (<x id="count" equiv-text="count"/> campos). Aún no se ha comprobado en la cadena.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-title" datatype="html">
+        <source>Check a swap</source>
+        <target>Comprobar un intercambio</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-paste" datatype="html">
+        <source>Paste the public details of your swap</source>
+        <target>Pega los datos públicos de tu intercambio</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-never" datatype="html">
+        <source>Never paste a secret, seed or key.</source>
+        <target>Nunca pegues un secreto, frase semilla o clave.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-result" datatype="html">
+        <source>Result</source>
+        <target>Resultado</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-lightning" datatype="html">
+        <source>Lightning payments cannot be checked here.</source>
+        <target>Los pagos Lightning no se pueden comprobar aquí.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-long" datatype="html">
+        <source>This is too long to be swap details.</source>
+        <target>Es demasiado largo para ser datos de un intercambio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-first" datatype="html">
+        <source>Paste your swap details first.</source>
+        <target>Pega primero los datos de tu intercambio.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-not" datatype="html">
+        <source>These are not swap details. Copy them again from your swap app.</source>
+        <target>Estos no son datos de un intercambio. Cópialos de nuevo desde tu app.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-secret" datatype="html">
+        <source>Something here does not belong, and it may be secret. Paste only the public swap details.</source>
+        <target>Algo aquí no corresponde y puede ser secreto. Pega solo los datos públicos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-damaged" datatype="html">
+        <source>Part of these swap details is damaged. Copy them again from your swap app.</source>
+        <target>Parte de estos datos está dañada. Cópialos de nuevo desde tu app.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

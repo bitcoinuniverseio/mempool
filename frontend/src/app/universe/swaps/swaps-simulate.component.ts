@@ -27,32 +27,32 @@ export function waitFor(blocks: number): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl refund">
-      <app-swap-head heading="When can I get my refund?"></app-swap-head>
+      <app-swap-head heading="When can I get my refund?" i18n-heading="@@mempool.swap.m-title"></app-swap-head>
 
       <section class="card">
-        <label for="sim-timeout">Refund block</label>
+        <label for="sim-timeout" i18n="@@mempool.swap.m-block">Refund block</label>
         <input id="sim-timeout" type="text" inputmode="numeric" autocomplete="off" aria-describedby="sim-where" [ngModel]="timeoutText" (ngModelChange)="timeoutText = $event; type()">
-        <p id="sim-where">In your swap app: "refund", "timeout" or "expires at".</p>
+        <p id="sim-where" i18n="@@mempool.swap.m-where">In your swap app: "refund", "timeout" or "expires at".</p>
         <details [open]="paidOpen" (toggle)="paidOpen = $any($event.target).open">
-          <summary>Add the block you paid in</summary>
-          <label for="sim-lockup">Block you paid in</label>
+          <summary i18n="@@mempool.swap.m-add">Add the block you paid in</summary>
+          <label for="sim-lockup" i18n="@@mempool.swap.m-paid-in">Block you paid in</label>
           <input id="sim-lockup" type="text" inputmode="numeric" autocomplete="off" [ngModel]="paidText" (ngModelChange)="paidText = $event; type()">
         </details>
-        <span *ngIf="sample" class="u-sample-badge">Sample data</span>
+        <span *ngIf="sample" class="u-sample-badge" i18n="@@mempool.swap.sample">Sample data</span>
         <div class="go">
-          <button type="button" class="btn btn-outline-secondary" *ngIf="!timeoutText && !paidText" [disabled]="tip < 1" (click)="example()">Try an example</button>
-          <button type="button" class="btn btn-outline-secondary" *ngIf="timeoutText || paidText" (click)="clear()">Clear</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="!timeoutText && !paidText" [disabled]="tip < 1" (click)="example()" i18n="@@mempool.swap.example">Try an example</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="timeoutText || paidText" (click)="clear()" i18n="@@mempool.common.clear">Clear</button>
         </div>
       </section>
 
-      <section class="card" *ngIf="offline && tip < 1" role="status"><h2>Could not read the newest block</h2><div class="go"><button type="button" class="btn btn-outline-secondary" (click)="readTip()">Retry</button></div></section>
+      <section class="card" *ngIf="offline && tip < 1" role="status"><h2 i18n="@@mempool.swap.m-off">Could not read the newest block</h2><div class="go"><button type="button" class="btn btn-outline-secondary" (click)="readTip()" i18n="@@mempool.common.retry">Retry</button></div></section>
       <p class="card" *ngIf="error" role="alert">{{ error }}</p>
 
       <section class="card" *ngIf="result as now">
         <div class="verdict" [class.yes]="now.refundHeightSatisfied" aria-live="polite">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path [attr.d]="now.refundHeightSatisfied ? 'm7.500 12.500 3 3 6-7' : 'M12 6.500V12l3.500 2'" /></svg>
-          <div><h2>{{ now.refundHeightSatisfied ? 'Ready now' : wait(now.blocksUntilRefund) }}</h2>
-          <p>{{ now.refundHeightSatisfied ? 'If the swap did not finish, take your money back.' : (now.blocksUntilRefund | number) + (now.blocksUntilRefund === 1 ? ' block' : ' blocks') + ' to go' }}</p></div>
+          <div><h2>{{ now.refundHeightSatisfied ? say.ready : wait(now.blocksUntilRefund) }}</h2>
+          <p>{{ now.refundHeightSatisfied ? say.take : say.toGo(now.blocksUntilRefund) }}</p></div>
         </div>
 
         <div class="line" aria-hidden="true">
@@ -60,17 +60,17 @@ export function waitFor(blocks: number): string {
           <img [style.left.%]="donePart" src="/resources/universe/chains/bitcoin.svg" width="36" height="36" alt="">
         </div>
         <dl>
-          <div *ngIf="paid"><dt>You paid</dt><dd>{{ paid | number }}</dd></div>
-          <div><dt>{{ depth ? 'Back to' : 'Now' }}</dt><dd>{{ now.ancestorHeight | number }}</dd></div>
-          <div><dt>Refund</dt><dd>{{ timeout | number }}</dd></div>
+          <div *ngIf="paid"><dt i18n="@@mempool.swap.m-you">You paid</dt><dd>{{ paid | number }}</dd></div>
+          <div><dt>{{ depth ? say.backTo : say.now }}</dt><dd>{{ now.ancestorHeight | number }}</dd></div>
+          <div><dt i18n="@@mempool.swap.t-refund">Refund</dt><dd>{{ timeout | number }}</dd></div>
         </dl>
-        <div class="go" *ngIf="now.refundHeightSatisfied && !depth"><a class="btn btn-primary" [routerLink]="'/swaps/recover' | relativeUrl">Build my refund</a></div>
+        <div class="go" *ngIf="now.refundHeightSatisfied && !depth"><a class="btn btn-primary" [routerLink]="'/swaps/recover' | relativeUrl" i18n="@@mempool.swap.make">Make my refund</a></div>
 
         <details class="undo" [open]="undoOpen" (toggle)="undoOpen = $any($event.target).open">
-          <summary>What if new blocks are undone?</summary>
-          <label for="sim-depth">Blocks undone</label>
-          <input id="sim-depth" type="range" min="0" [max]="maxDepth" step="1" [ngModel]="depth" (ngModelChange)="depth = +$event; work()" [attr.aria-valuetext]="depth + ' blocks undone'">
-          <p aria-live="polite"><strong>{{ depth ? depth + (depth === 1 ? ' block' : ' blocks') + ' undone' : 'None undone' }}</strong><span *ngIf="depth && paid">{{ now.lockupDisplaced ? 'Your payment must confirm again.' : 'Your payment stays confirmed.' }}</span><span *ngIf="depth && !paid">The refund comes later.</span></p>
+          <summary i18n="@@mempool.swap.m-what">What if new blocks are undone?</summary>
+          <label for="sim-depth" i18n="@@mempool.swap.m-blocks">Blocks undone</label>
+          <input id="sim-depth" type="range" min="0" [max]="maxDepth" step="1" [ngModel]="depth" (ngModelChange)="depth = +$event; work()" [attr.aria-valuetext]="say.undone(depth)">
+          <p aria-live="polite"><strong>{{ depth ? say.undone(depth) : say.noneUndone }}</strong><span *ngIf="depth && paid">{{ now.lockupDisplaced ? say.again : say.stays }}</span><span *ngIf="depth && !paid" i18n="@@mempool.swap.m-later">The refund comes later.</span></p>
         </details>
       </section>
     </div>
@@ -114,6 +114,18 @@ export class SwapsSimulateComponent implements OnInit, OnDestroy {
   result: ReturnType<typeof simulateSwapRollback> | null = null;
   donePart = 0; lostPart = 0;
   readonly wait = waitFor;
+  /** Words the template chooses between. */
+  readonly say = {
+    ready: $localize`:@@mempool.swap.m-ready:Ready now`,
+    take: $localize`:@@mempool.swap.m-take:If the swap did not finish, take your money back.`,
+    backTo: $localize`:@@mempool.swap.m-back-to:Back to`,
+    now: $localize`:@@mempool.swap.m-now:Now`,
+    noneUndone: $localize`:@@mempool.swap.m-none:None undone`,
+    again: $localize`:@@mempool.swap.m-again:Your payment must confirm again.`,
+    stays: $localize`:@@mempool.swap.m-stays:Your payment stays confirmed.`,
+    toGo: (n: number): string => n === 1 ? $localize`:@@mempool.swap.m-go-one:1 block to go` : $localize`:@@mempool.swap.m-go:${n.toLocaleString('en-US')}:blocks: blocks to go`,
+    undone: (n: number): string => n === 1 ? $localize`:@@mempool.swap.m-undone-one:1 block undone` : $localize`:@@mempool.swap.m-undone:${n}:blocks: blocks undone`,
+  };
   private request?: Subscription;
   private readonly subscriptions = new Subscription();
 
@@ -154,9 +166,9 @@ export class SwapsSimulateComponent implements OnInit, OnDestroy {
     this.result = null; this.error = '';
     this.timeout = this.block(this.timeoutText); this.paid = this.block(this.paidText);
     if (this.tip < 1 || !this.timeoutText.trim()) { return; }
-    if (this.timeout === null || (this.paidText.trim() && this.paid === null)) { this.error = 'Type a block number, like ' + this.tip + '.'; return; }
-    if (this.paid !== null && this.paid > this.tip) { this.error = 'The block you paid in has not happened yet.'; return; }
-    if (this.paid !== null && this.paid >= this.timeout) { this.error = 'The refund block comes after the block you paid in.'; return; }
+    if (this.timeout === null || (this.paidText.trim() && this.paid === null)) { this.error = $localize`:@@mempool.swap.m-type:Type a block number, like ${this.tip}:block:.`; return; }
+    if (this.paid !== null && this.paid > this.tip) { this.error = $localize`:@@mempool.swap.m-future:The block you paid in has not happened yet.`; return; }
+    if (this.paid !== null && this.paid >= this.timeout) { this.error = $localize`:@@mempool.swap.m-order:The refund block comes after the block you paid in.`; return; }
     this.depth = Math.min(this.depth, this.maxDepth);
     this.result = simulateSwapRollback({ currentHeight: this.tip, lockupHeight: this.paid ?? this.tip, timeoutHeight: this.timeout, depth: this.depth, feeRate: 1, feeThreshold: 1 });
     // Without the first block the line covers the last day before the refund.

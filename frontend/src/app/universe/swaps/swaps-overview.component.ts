@@ -8,9 +8,9 @@ import { BITCOIN, LIGHTNING, LIQUID, SwapHeadComponent } from './swap-look';
 
 /** Every kind of swap, in the words people use for it. */
 const WAYS = [
-  { path: '/swaps/submarine', name: 'Pay a Lightning bill', from: BITCOIN, to: LIGHTNING },
-  { path: '/swaps/reverse', name: 'Turn Lightning into bitcoin', from: LIGHTNING, to: BITCOIN },
-  { path: '/swaps/chain', name: 'Move to Liquid', from: BITCOIN, to: LIQUID },
+  { path: '/swaps/submarine', name: $localize`:@@mempool.swap.o-bill:Pay a Lightning bill`, from: BITCOIN, to: LIGHTNING },
+  { path: '/swaps/reverse', name: $localize`:@@mempool.swap.o-turn:Turn Lightning into bitcoin`, from: LIGHTNING, to: BITCOIN },
+  { path: '/swaps/chain', name: $localize`:@@mempool.swap.o-move:Move to Liquid`, from: BITCOIN, to: LIQUID },
 ];
 
 @Component({
@@ -20,20 +20,20 @@ const WAYS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-swap-head heading="What do you want to do?"></app-swap-head>
+      <app-swap-head heading="What do you want to do?" i18n-heading="@@mempool.swap.o-title"></app-swap-head>
       <div class="ways">
         <a *ngFor="let way of ways" [routerLink]="way.path | relativeUrl">
           <span class="pair" aria-hidden="true"><img [src]="way.from.logo" alt="" width="60" height="60"><svg viewBox="0 0 32 24"><path d="M2 12h27M20 4l9 8-9 8" /></svg><img [src]="way.to.logo" alt="" width="60" height="60"></span>
-          <b>{{ way.name }}</b><span>{{ way.from.name }} to {{ way.to.name }}</span>
+          <b>{{ way.name }}</b><span>{{ way.from.name }} → {{ way.to.name }}</span>
         </a>
         <a [routerLink]="'/swaps/recover' | relativeUrl">
           <span class="pair" aria-hidden="true"><svg class="again" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5" /></svg></span>
-          <b>Get my money back</b><span>My swap is stuck</span>
+          <b i18n="@@mempool.swap.o-back">Get my money back</b><span i18n="@@mempool.swap.stuck">My swap is stuck</span>
         </a>
       </div>
       <ng-container *ngIf="overview?.recent_swaps?.length">
-        <h2>Latest swaps</h2>
-        <ul><li *ngFor="let swap of overview.recent_swaps"><b *ngIf="swap.expected_amount_sats">{{ swap.expected_amount_sats | number }} sats</b><span>{{ words[swap.swap_type] || 'Swap' }}</span><span *ngIf="swap.status">{{ states[swap.status] || 'Not known yet' }}</span></li></ul>
+        <h2 i18n="@@mempool.swap.o-latest">Latest swaps</h2>
+        <ul><li *ngFor="let swap of overview.recent_swaps"><b *ngIf="swap.expected_amount_sats">{{ swap.expected_amount_sats | number }} sats</b><span>{{ words[swap.swap_type] || swapWord }}</span><span *ngIf="swap.status">{{ states[swap.status] || unknownWord }}</span></li></ul>
       </ng-container>
     </div>
   `,
@@ -56,8 +56,10 @@ const WAYS = [
 })
 export class SwapsOverviewComponent implements OnInit, OnDestroy {
   readonly ways = WAYS;
-  readonly words: Record<string, string> = { submarine: 'Bitcoin to Lightning', reverse: 'Lightning to bitcoin', chain: 'Bitcoin to Liquid' };
-  readonly states: Record<string, string> = { claimed: 'Done', completed: 'Done', refunded: 'Refunded', expired: 'Ran out of time', pending: 'On its way' };
+  readonly swapWord = $localize`:@@mempool.swap.t-swap:Swap`;
+  readonly unknownWord = $localize`:@@mempool.swap.o-unknown:Not known yet`;
+  readonly words: Record<string, string> = { submarine: $localize`:@@mempool.swap.o-bl:Bitcoin to Lightning`, reverse: $localize`:@@mempool.swap.w-lightning:Lightning to bitcoin`, chain: $localize`:@@mempool.swap.w-liquid:Bitcoin to Liquid` };
+  readonly states: Record<string, string> = { claimed: $localize`:@@mempool.swap.o-done:Done`, completed: $localize`:@@mempool.swap.o-done:Done`, refunded: $localize`:@@mempool.swap.s-refunded:Refunded`, expired: $localize`:@@mempool.swap.o-expired:Ran out of time`, pending: $localize`:@@mempool.swap.o-way:On its way` };
   public overview: SwapsOverview | null = null;
   public loading = true;
   public error = '';
@@ -69,7 +71,7 @@ export class SwapsOverviewComponent implements OnInit, OnDestroy {
     this.sub = this.api.network$.pipe(switchMap(network => {
       this.overview = null; this.error = ''; this.loading = true; this.cdr.markForCheck();
       return this.api.getOverview$(network).pipe(catchError(err => {
-        this.error = 'Not available right now.';
+        this.error = $localize`:@@mempool.common.off:Not available right now.`;
         return of(null);
       }));
     })).subscribe({

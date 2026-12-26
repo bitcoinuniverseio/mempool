@@ -11,16 +11,16 @@ const allowed = new Set(['chain', 'network', 'swap_id', 'swap_type', 'protocol_i
   'refund_transaction', 'claim_public_key', 'refund_public_key', 'internal_key', 'destination_address', 'fee_sats', 'status']);
 
 export function publicSwapPackage(raw: string, network: string): Record<string, any> {
-  if (!raw.trim() || raw.length > 16384) throw new Error(raw.trim() ? 'This is too long to be swap details.' : 'Paste your swap details first.');
+  if (!raw.trim() || raw.length > 16384) throw new Error(raw.trim() ? $localize`:@@mempool.swap.p-long:This is too long to be swap details.` : $localize`:@@mempool.swap.p-first:Paste your swap details first.`);
   let pkg: any;
-  try { pkg = JSON.parse(raw); } catch { throw new Error('These are not swap details. Copy them again from your swap app.'); }
-  if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) throw new Error('These are not swap details. Copy them again from your swap app.');
-  if (Object.keys(pkg).some(key => !allowed.has(key))) throw new Error('Something here does not belong, and it may be secret. Paste only the public swap details.');
+  try { pkg = JSON.parse(raw); } catch { throw new Error($localize`:@@mempool.swap.p-not:These are not swap details. Copy them again from your swap app.`); }
+  if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) throw new Error($localize`:@@mempool.swap.p-not:These are not swap details. Copy them again from your swap app.`);
+  if (Object.keys(pkg).some(key => !allowed.has(key))) throw new Error($localize`:@@mempool.swap.p-secret:Something here does not belong, and it may be secret. Paste only the public swap details.`);
   const numbers = new Set(['timeout_height','expected_amount_sats','lockup_vout','fee_sats']);
   if (Object.entries(pkg).some(([key,value]) => numbers.has(key) ? !Number.isSafeInteger(value) || Number(value)<0 : typeof value!=='string')) {
-    throw new Error('Part of these swap details is damaged. Copy them again from your swap app.');
+    throw new Error($localize`:@@mempool.swap.p-damaged:Part of these swap details is damaged. Copy them again from your swap app.`);
   }
-  if (pkg.chain !== 'bitcoin' || pkg.network !== network) throw new Error('This swap is on another network.');
+  if (pkg.chain !== 'bitcoin' || pkg.network !== network) throw new Error($localize`:@@mempool.swap.s-other-net:This swap is on another network.`);
   return pkg;
 }
 

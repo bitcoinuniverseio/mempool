@@ -18258,6 +18258,574 @@
         <source>Moved back <x id="places" equiv-text="places"/></source>
         <target>下降 <x id="places" equiv-text="places"/> 位</target>
       </trans-unit>
+      <trans-unit id="mempool.swap.back" datatype="html">
+        <source>Get your money back</source>
+        <target>取回您的资金</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.never" datatype="html">
+        <source>Never paste a seed, key or secret</source>
+        <target>切勿粘贴助记词、密钥或秘密信息</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.your-address" datatype="html">
+        <source>Your bitcoin address</source>
+        <target>您的比特币地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.to" datatype="html">
+        <source>to <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>至 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.fee-is" datatype="html">
+        <source>Network fee <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> sats</source>
+        <target>网络手续费 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 聪</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.checked-at" datatype="html">
+        <source>Checked at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target>检查于区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>，<x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.checking" datatype="html">
+        <source>Checking…</source>
+        <target>正在检查…</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.make" datatype="html">
+        <source>Make my refund</source>
+        <target>生成我的退款</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-big" datatype="html">
+        <source>File is too large.</source>
+        <target>文件过大。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-read" datatype="html">
+        <source>Could not read the file. Paste the details instead.</source>
+        <target>无法读取文件，请改为粘贴详情。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-fee" datatype="html">
+        <source>Enter a network fee of at least 1 sat.</source>
+        <target>请输入至少 1 聪的网络手续费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-not" datatype="html">
+        <source>These are not swap details.</source>
+        <target>这不是兑换详情。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-match" datatype="html">
+        <source>Do not sign this refund. It does not match your swap.</source>
+        <target>请勿签名此退款，它与您的兑换不符。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-refused" datatype="html">
+        <source>These swap details were refused. Copy them again from your swap app.</source>
+        <target>这些兑换详情被拒绝，请从兑换应用中重新复制。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.copied" datatype="html">
+        <source>Copied.</source>
+        <target>已复制。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.e-copy" datatype="html">
+        <source>Could not copy. Use Save refund instead.</source>
+        <target>无法复制，请使用“保存退款”。</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.copy" datatype="html">
+        <source>Copy</source>
+        <target>复制</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.or-here" datatype="html">
+        <source>Or make it here</source>
+        <target>或在此生成</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.public" datatype="html">
+        <source>Public swap details</source>
+        <target>公开的兑换详情</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.or-paste" datatype="html">
+        <source>Or paste it</source>
+        <target>或粘贴</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.swap-details" datatype="html">
+        <source>Swap details</source>
+        <target>兑换详情</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.send-to" datatype="html">
+        <source>Send it to</source>
+        <target>发送至</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.fee-sats" datatype="html">
+        <source>Network fee in sats</source>
+        <target>网络手续费（聪）</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.test" datatype="html">
+        <source>Test network</source>
+        <target>测试网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.network" datatype="html">
+        <source>Network</source>
+        <target>网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.save" datatype="html">
+        <source>Save refund</source>
+        <target>保存退款</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.look" datatype="html">
+        <source>Look inside</source>
+        <target>查看内容</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.psbt" datatype="html">
+        <source>Refund (PSBT)</source>
+        <target>退款（PSBT）</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-unsure" datatype="html">
+        <source>Could not check it</source>
+        <target>无法检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-moment" datatype="html">
+        <source>Try again in a moment.</source>
+        <target>请稍后重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-mismatch" datatype="html">
+        <source>Something does not match</source>
+        <target>有内容不匹配</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-again" datatype="html">
+        <source>Copy the details again from your swap app.</source>
+        <target>请从兑换应用中重新复制详情。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-wrong-net" datatype="html">
+        <source>Wrong network</source>
+        <target>网络错误</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-other-net" datatype="html">
+        <source>This swap is on another network.</source>
+        <target>此兑换位于其他网络。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-unsupported" datatype="html">
+        <source>This kind of swap is not supported</source>
+        <target>不支持此类兑换</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-use-app" datatype="html">
+        <source>Use the refund in your swap app.</source>
+        <target>请使用兑换应用中的退款功能。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-not-now" datatype="html">
+        <source>Not in a block right now</source>
+        <target>目前不在区块中</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-next" datatype="html">
+        <source>Check again after the next block.</source>
+        <target>请在下一个区块后再检查。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-not-yet" datatype="html">
+        <source>Not in a block yet</source>
+        <target>尚未进入区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-ready" datatype="html">
+        <source>Your refund is ready</source>
+        <target>您的退款已就绪</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-sign" datatype="html">
+        <source>Check the amount and address, then sign it in your wallet. Nothing is sent yet.</source>
+        <target>请核对金额和地址，然后在钱包中签名。目前尚未发送。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-early" datatype="html">
+        <source>Too early</source>
+        <target>时间未到</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-moved" datatype="html">
+        <source>These coins have moved</source>
+        <target>这些币已转移</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-before" datatype="html">
+        <source>They were paid out or refunded before.</source>
+        <target>它们此前已支付或退款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-deposit" datatype="html">
+        <source>Deposit</source>
+        <target>存入</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-paid" datatype="html">
+        <source>Paid out</source>
+        <target>已支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-refunded" datatype="html">
+        <source>Refunded</source>
+        <target>已退款</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-there" datatype="html">
+        <source>The deposit is there</source>
+        <target>已收到存入</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-both" datatype="html">
+        <source>Amount and contract match.</source>
+        <target>金额与合约相符。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-amount" datatype="html">
+        <source>The amount is wrong</source>
+        <target>金额不正确</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-not-amount" datatype="html">
+        <source>The deposit is not the amount in these details.</source>
+        <target>存入金额与详情不符。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-in-block" datatype="html">
+        <source>It is in a block.</source>
+        <target>已进入区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-unchecked" datatype="html">
+        <source>Not checked</source>
+        <target>未检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-first" datatype="html">
+        <source>The deposit comes first.</source>
+        <target>需先完成存入。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-not-in" datatype="html">
+        <source>Not in these details</source>
+        <target>不在这些详情中</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-no-tx" datatype="html">
+        <source>No transaction was given for this.</source>
+        <target>未提供相应交易。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-wait" datatype="html">
+        <source>The waiting time is not over.</source>
+        <target>等待时间尚未结束。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-fee" datatype="html">
+        <source>Fee</source>
+        <target>手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-network" datatype="html">
+        <source>Network fee</source>
+        <target>网络手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-small" datatype="html">
+        <source>Smallest</source>
+        <target>最小</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-large" datatype="html">
+        <source>Largest</source>
+        <target>最大</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.f-after" datatype="html">
+        <source>Refund after</source>
+        <target>退款等待</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-after" datatype="html">
+        <source>You can take it after block <x id="block" equiv-text="block"/>. <x id="wait" equiv-text="wait"/></source>
+        <target>您可在区块 <x id="block" equiv-text="block"/> 之后取回。<x id="wait" equiv-text="wait"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-one" datatype="html">
+        <source>That is 1 block, about <x id="time" equiv-text="time"/>.</source>
+        <target>还需 1 个区块，约 <x id="time" equiv-text="time"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.s-many" datatype="html">
+        <source>That is <x id="blocks" equiv-text="blocks"/> blocks, about <x id="time" equiv-text="time"/>.</source>
+        <target>还需 <x id="blocks" equiv-text="blocks"/> 个区块，约 <x id="time" equiv-text="time"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.minutes" datatype="html">
+        <source><x id="count" equiv-text="count"/> minutes</source>
+        <target><x id="count" equiv-text="count"/> 分钟</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.hours" datatype="html">
+        <source><x id="count" equiv-text="count"/> hours</source>
+        <target><x id="count" equiv-text="count"/> 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.days" datatype="html">
+        <source><x id="count" equiv-text="count"/> days</source>
+        <target><x id="count" equiv-text="count"/> 天</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.about" datatype="html">
+        <source>About <x id="time" equiv-text="time"/></source>
+        <target>约 <x id="time" equiv-text="time"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-services" datatype="html">
+        <source>Services</source>
+        <target>服务</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-check" datatype="html">
+        <source>Check</source>
+        <target>检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-refund" datatype="html">
+        <source>Refund</source>
+        <target>退款</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-time" datatype="html">
+        <source>Refund time</source>
+        <target>退款时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.does-boltz" datatype="html">
+        <source>Bitcoin, Lightning and Liquid</source>
+        <target>比特币、闪电网络和 Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.does-loop" datatype="html">
+        <source>For your own Lightning node</source>
+        <target>适用于您自己的闪电节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.rescue" datatype="html">
+        <source>Refund at Boltz</source>
+        <target>在 Boltz 退款</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.rescue-key" datatype="html">
+        <source>Bring your rescue key</source>
+        <target>请准备救援密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.t-swap" datatype="html">
+        <source>Swap</source>
+        <target>兑换</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.pages" datatype="html">
+        <source>Swap pages</source>
+        <target>兑换页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.now" datatype="html">
+        <source>Swap now</source>
+        <target>立即兑换</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.stuck" datatype="html">
+        <source>My swap is stuck</source>
+        <target>我的兑换卡住了</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-liquid" datatype="html">
+        <source>Bitcoin to Liquid</source>
+        <target>比特币兑换到 Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-send" datatype="html">
+        <source>You send bitcoin</source>
+        <target>您发送比特币</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-both" datatype="html">
+        <source>Both sides are locked</source>
+        <target>双方资金锁定</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-collect-l" datatype="html">
+        <source>You collect on Liquid</source>
+        <target>您在 Liquid 上领取</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-back" datatype="html">
+        <source>If it fails, you can take your bitcoin back.</source>
+        <target>如果失败，您可以取回比特币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-lightning" datatype="html">
+        <source>Lightning to bitcoin</source>
+        <target>闪电网络兑换到比特币</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-pay-l" datatype="html">
+        <source>You pay on Lightning</source>
+        <target>您通过闪电网络支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-locked" datatype="html">
+        <source>Bitcoin is locked for you</source>
+        <target>比特币为您锁定</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-collect" datatype="html">
+        <source>You collect it</source>
+        <target>您领取</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-self" datatype="html">
+        <source>If it fails, your payment comes back by itself.</source>
+        <target>如果失败，您的付款会自动退回。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-pay" datatype="html">
+        <source>Pay Lightning with bitcoin</source>
+        <target>用比特币支付闪电账单</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-stays" datatype="html">
+        <source>It stays locked</source>
+        <target>资金保持锁定</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.w-bill" datatype="html">
+        <source>The bill is paid</source>
+        <target>账单已支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-bill" datatype="html">
+        <source>Pay a Lightning bill</source>
+        <target>支付闪电账单</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-turn" datatype="html">
+        <source>Turn Lightning into bitcoin</source>
+        <target>将闪电余额换成比特币</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-move" datatype="html">
+        <source>Move to Liquid</source>
+        <target>转到 Liquid</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-bl" datatype="html">
+        <source>Bitcoin to Lightning</source>
+        <target>比特币兑换到闪电网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-done" datatype="html">
+        <source>Done</source>
+        <target>已完成</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-expired" datatype="html">
+        <source>Ran out of time</source>
+        <target>已超时</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-way" datatype="html">
+        <source>On its way</source>
+        <target>进行中</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-title" datatype="html">
+        <source>What do you want to do?</source>
+        <target>您想做什么？</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-unknown" datatype="html">
+        <source>Not known yet</source>
+        <target>尚未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-back" datatype="html">
+        <source>Get my money back</source>
+        <target>取回我的资金</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.o-latest" datatype="html">
+        <source>Latest swaps</source>
+        <target>最新兑换</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-title" datatype="html">
+        <source>When can I get my refund?</source>
+        <target>我何时可以取回退款？</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-type" datatype="html">
+        <source>Type a block number, like <x id="block" equiv-text="block"/>.</source>
+        <target>请输入区块号，例如 <x id="block" equiv-text="block"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-future" datatype="html">
+        <source>The block you paid in has not happened yet.</source>
+        <target>您付款所在的区块尚未产生。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-order" datatype="html">
+        <source>The refund block comes after the block you paid in.</source>
+        <target>退款区块应在您付款的区块之后。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-ready" datatype="html">
+        <source>Ready now</source>
+        <target>现在即可</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-take" datatype="html">
+        <source>If the swap did not finish, take your money back.</source>
+        <target>如果兑换未完成，请取回您的资金。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-back-to" datatype="html">
+        <source>Back to</source>
+        <target>回到</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-now" datatype="html">
+        <source>Now</source>
+        <target>现在</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-none" datatype="html">
+        <source>None undone</source>
+        <target>没有撤销</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-again" datatype="html">
+        <source>Your payment must confirm again.</source>
+        <target>您的付款需要重新确认。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-stays" datatype="html">
+        <source>Your payment stays confirmed.</source>
+        <target>您的付款仍为已确认。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-go-one" datatype="html">
+        <source>1 block to go</source>
+        <target>还需 1 个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-go" datatype="html">
+        <source><x id="blocks" equiv-text="blocks"/> blocks to go</source>
+        <target>还需 <x id="blocks" equiv-text="blocks"/> 个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-undone-one" datatype="html">
+        <source>1 block undone</source>
+        <target>撤销 1 个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-undone" datatype="html">
+        <source><x id="blocks" equiv-text="blocks"/> blocks undone</source>
+        <target>撤销 <x id="blocks" equiv-text="blocks"/> 个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-block" datatype="html">
+        <source>Refund block</source>
+        <target>退款区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-where" datatype="html">
+        <source>In your swap app: "refund", "timeout" or "expires at".</source>
+        <target>在兑换应用中查找 "refund"、"timeout" 或 "expires at"。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-add" datatype="html">
+        <source>Add the block you paid in</source>
+        <target>添加您付款的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-paid-in" datatype="html">
+        <source>Block you paid in</source>
+        <target>您付款的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.sample" datatype="html">
+        <source>Sample data</source>
+        <target>示例数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.example" datatype="html">
+        <source>Try an example</source>
+        <target>试试示例</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-off" datatype="html">
+        <source>Could not read the newest block</source>
+        <target>无法读取最新区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-you" datatype="html">
+        <source>You paid</source>
+        <target>您的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-what" datatype="html">
+        <source>What if new blocks are undone?</source>
+        <target>如果新区块被撤销怎么办？</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-blocks" datatype="html">
+        <source>Blocks undone</source>
+        <target>被撤销的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.m-later" datatype="html">
+        <source>The refund comes later.</source>
+        <target>退款会推迟。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-format" datatype="html">
+        <source>Format looks right (<x id="count" equiv-text="count"/> fields). Not checked on chain yet.</source>
+        <target>格式看起来正确（<x id="count" equiv-text="count"/> 个字段），尚未在链上检查。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-title" datatype="html">
+        <source>Check a swap</source>
+        <target>检查兑换</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-paste" datatype="html">
+        <source>Paste the public details of your swap</source>
+        <target>粘贴兑换的公开详情</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-never" datatype="html">
+        <source>Never paste a secret, seed or key.</source>
+        <target>切勿粘贴秘密信息、助记词或密钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-result" datatype="html">
+        <source>Result</source>
+        <target>结果</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.i-lightning" datatype="html">
+        <source>Lightning payments cannot be checked here.</source>
+        <target>此处无法检查闪电付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-long" datatype="html">
+        <source>This is too long to be swap details.</source>
+        <target>内容过长，不是兑换详情。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-first" datatype="html">
+        <source>Paste your swap details first.</source>
+        <target>请先粘贴兑换详情。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-not" datatype="html">
+        <source>These are not swap details. Copy them again from your swap app.</source>
+        <target>这不是兑换详情，请从兑换应用中重新复制。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-secret" datatype="html">
+        <source>Something here does not belong, and it may be secret. Paste only the public swap details.</source>
+        <target>其中有不应出现的内容，可能是秘密信息。请仅粘贴公开的兑换详情。</target>
+      </trans-unit>
+      <trans-unit id="mempool.swap.p-damaged" datatype="html">
+        <source>Part of these swap details is damaged. Copy them again from your swap app.</source>
+        <target>部分兑换详情已损坏，请从兑换应用中重新复制。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

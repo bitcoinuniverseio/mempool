@@ -6,5 +6,5 @@ import { BITCOIN, BOLTZ, LIGHTNING, LOOP, SwapWayComponent, Way } from './swap-l
   template: '<app-swap-way [way]="way"></app-swap-way>',
 })
 export class SwapsReverseComponent {
-  readonly way: Way = { heading: 'Lightning to bitcoin', from: LIGHTNING, to: BITCOIN, steps: ['You pay on Lightning', 'Bitcoin is locked for you', 'You collect it'], fails: 'If it fails, your payment comes back by itself.', services: [BOLTZ, LOOP] };
+  readonly way: Way = { heading: $localize`:@@mempool.swap.w-lightning:Lightning to bitcoin`, from: LIGHTNING, to: BITCOIN, steps: [$localize`:@@mempool.swap.w-pay-l:You pay on Lightning`, $localize`:@@mempool.swap.w-locked:Bitcoin is locked for you`, $localize`:@@mempool.swap.w-collect:You collect it`], fails: $localize`:@@mempool.swap.w-self:If it fails, your payment comes back by itself.`, services: [BOLTZ, LOOP] };
 }

@@ -6,5 +6,5 @@ import { BITCOIN, BOLTZ, LIQUID, SwapWayComponent, Way } from './swap-look';
   template: '<app-swap-way [way]="way"></app-swap-way>',
 })
 export class SwapsChainComponent {
-  readonly way: Way = { heading: 'Bitcoin to Liquid', from: BITCOIN, to: LIQUID, steps: ['You send bitcoin', 'Both sides are locked', 'You collect on Liquid'], fails: 'If it fails, you can take your bitcoin back.', services: [BOLTZ] };
+  readonly way: Way = { heading: $localize`:@@mempool.swap.w-liquid:Bitcoin to Liquid`, from: BITCOIN, to: LIQUID, steps: [$localize`:@@mempool.swap.w-send:You send bitcoin`, $localize`:@@mempool.swap.w-both:Both sides are locked`, $localize`:@@mempool.swap.w-collect-l:You collect on Liquid`], fails: $localize`:@@mempool.swap.w-back:If it fails, you can take your bitcoin back.`, services: [BOLTZ] };
 }

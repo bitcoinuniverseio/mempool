@@ -35,23 +35,23 @@ import { failureText } from '@app/universe/page-state/failure-text';
   `],
   template: `
     <div class="container-xl py-4">
-      <app-swap-head heading="Get your money back"></app-swap-head>
+      <app-swap-head heading="Get your money back" i18n-heading="@@mempool.swap.back"></app-swap-head>
       <app-swap-services class="first" [services]="[boltz]"></app-swap-services>
-      <h2 class="or">Or make it here</h2>
+      <h2 class="or" i18n="@@mempool.swap.or-here">Or make it here</h2>
       <form class="card box" (ngSubmit)="generate()">
-        <label for="swap-file">Public swap details</label>
+        <label for="swap-file" i18n="@@mempool.swap.public">Public swap details</label>
         <input id="swap-file" class="form-control" type="file" accept="application/json,.json" (change)="importFile($event)">
-        <details [open]="pasteOpen" (toggle)="pasteOpen = $any($event.target).open"><summary>Or paste it</summary>
-          <label class="visually-hidden" for="swap-package">Swap details</label>
-          <textarea id="swap-package" class="form-control font-monospace" rows="5" name="package" [(ngModel)]="raw" (ngModelChange)="reset()" maxlength="16384" spellcheck="false" autocomplete="off" placeholder="Never paste a seed, key or secret"></textarea>
+        <details [open]="pasteOpen" (toggle)="pasteOpen = $any($event.target).open"><summary i18n="@@mempool.swap.or-paste">Or paste it</summary>
+          <label class="visually-hidden" for="swap-package" i18n="@@mempool.swap.swap-details">Swap details</label>
+          <textarea id="swap-package" class="form-control font-monospace" rows="5" name="package" [(ngModel)]="raw" (ngModelChange)="reset()" maxlength="16384" spellcheck="false" autocomplete="off" placeholder="Never paste a seed, key or secret" i18n-placeholder="@@mempool.swap.never"></textarea>
         </details>
-        <label for="swap-destination">Send it to</label>
-        <input id="swap-destination" class="form-control" name="destination" placeholder="Your bitcoin address" [(ngModel)]="destination" (ngModelChange)="reset()" required autocomplete="off" spellcheck="false">
-        <label for="swap-fee">Network fee in sats</label>
+        <label for="swap-destination" i18n="@@mempool.swap.send-to">Send it to</label>
+        <input id="swap-destination" class="form-control" name="destination" placeholder="Your bitcoin address" i18n-placeholder="@@mempool.swap.your-address" [(ngModel)]="destination" (ngModelChange)="reset()" required autocomplete="off" spellcheck="false">
+        <label for="swap-fee" i18n="@@mempool.swap.fee-sats">Network fee in sats</label>
         <input id="swap-fee" class="form-control" type="number" inputmode="numeric" name="fee" [(ngModel)]="fee" (ngModelChange)="reset()" min="1" step="1" required>
-        <button class="btn btn-primary" type="submit" [disabled]="loading || !raw || !destination || !fee">{{ loading ? 'Checking…' : 'Make my refund' }}</button>
-        <details *ngIf="api.network !== 'mainnet'" open><summary>Test network</summary>
-          <label class="visually-hidden" for="swap-network">Network</label>
+        <button class="btn btn-primary" type="submit" [disabled]="loading || !raw || !destination || !fee">{{ loading ? checking : make }}</button>
+        <details *ngIf="api.network !== 'mainnet'" open><summary i18n="@@mempool.swap.test">Test network</summary>
+          <label class="visually-hidden" for="swap-network" i18n="@@mempool.swap.network">Network</label>
           <select id="swap-network" class="form-control" name="network" [ngModel]="api.network" (ngModelChange)="changeNetwork($event)">
             <option value="mainnet">Mainnet</option><option value="signet">Signet</option><option value="testnet">Testnet</option><option value="testnet4">Testnet4</option><option value="regtest">Regtest</option>
           </select>
@@ -61,14 +61,14 @@ import { failureText } from '@app/universe/page-state/failure-text';
       <section *ngIf="plan && status as say" class="card box answer" aria-live="polite">
         <div class="say"><app-swap-mark [mark]="say.mark" /><div><h2>{{ say.title }}</h2><p>{{ say.text }}</p></div></div>
         <ng-container *ngIf="plan.unsigned_recovery_psbt && decoded">
-          <div class="pay"><img src="/resources/universe/chains/bitcoin.svg" alt="Bitcoin" width="48" height="48"><div><strong>{{ plan.recoverable_value_sats | number }} sats</strong><span>to {{ destination.trim() }}</span><span>Network fee {{ plan.estimated_miner_fee_sats | number }} sats</span></div></div>
-          <div class="acts"><button class="btn btn-primary" type="button" (click)="download()">Save refund</button><button class="btn btn-outline-primary" type="button" (click)="copy()">Copy</button><a class="btn btn-outline-secondary" [routerLink]="api.path('/tools/psbt')">Look inside</a></div>
+          <div class="pay"><img src="/resources/universe/chains/bitcoin.svg" alt="Bitcoin" width="48" height="48"><div><strong>{{ plan.recoverable_value_sats | number }} sats</strong><span i18n="@@mempool.swap.to">to {{ destination.trim() }}</span><span i18n="@@mempool.swap.fee-is">Network fee {{ plan.estimated_miner_fee_sats | number }} sats</span></div></div>
+          <div class="acts"><button class="btn btn-primary" type="button" (click)="download()" i18n="@@mempool.swap.save">Save refund</button><button class="btn btn-outline-primary" type="button" (click)="copy()" i18n="@@mempool.common.copy">Copy</button><a class="btn btn-outline-secondary" [routerLink]="api.path('/tools/psbt')" i18n="@@mempool.swap.look">Look inside</a></div>
           <p class="mb-0" *ngIf="copyStatus" role="status">{{ copyStatus }}</p>
         </ng-container>
-        <details><summary>Details</summary>
+        <details><summary i18n="@@mempool.common.details">Details</summary>
           <p *ngFor="let note of plan.notes">{{ note }}</p>
-          <p *ngIf="plan.source_context" class="text-break">Checked at block {{ plan.source_context.block_height | number }}, {{ plan.source_context.block_hash }}</p>
-          <ng-container *ngIf="plan.unsigned_recovery_psbt && decoded"><label for="swap-psbt">Refund (PSBT)</label><textarea id="swap-psbt" class="form-control font-monospace" rows="5" readonly [value]="plan.unsigned_recovery_psbt"></textarea></ng-container>
+          <p *ngIf="plan.source_context" class="text-break" i18n="@@mempool.swap.checked-at">Checked at block {{ plan.source_context.block_height | number }}, {{ plan.source_context.block_hash }}</p>
+          <ng-container *ngIf="plan.unsigned_recovery_psbt && decoded"><label for="swap-psbt" i18n="@@mempool.swap.psbt">Refund (PSBT)</label><textarea id="swap-psbt" class="form-control font-monospace" rows="5" readonly [value]="plan.unsigned_recovery_psbt"></textarea></ng-container>
         </details>
       </section>
     </div>
@@ -76,6 +76,8 @@ import { failureText } from '@app/universe/page-state/failure-text';
 })
 export class SwapsRecoverComponent implements OnInit, OnDestroy {
   readonly boltz = BOLTZ_RESCUE;
+  readonly checking = $localize`:@@mempool.swap.checking:Checking…`;
+  readonly make = $localize`:@@mempool.swap.make:Make my refund`;
   pasteOpen = false;
   raw = ''; destination = ''; fee: number | null = null; loading = false; error = ''; decoded = false; copyStatus = '';
   plan: SwapRecoveryPlan | null = null;
@@ -91,13 +93,13 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
     this.reset();
-    if (file.size > 16384) { this.error = 'File is too large.'; return; }
+    if (file.size > 16384) { this.error = $localize`:@@mempool.swap.e-big:File is too large.`; return; }
     const revision = this.revision;
     try {
       const raw = await file.text();
       if (revision === this.revision) { this.raw = raw; this.pasteOpen = true; }
     } catch {
-      if (revision === this.revision) this.error = 'Could not read the file. Paste the details instead.';
+      if (revision === this.revision) this.error = $localize`:@@mempool.swap.e-read:Could not read the file. Paste the details instead.`;
     }
     this.cdr.markForCheck();
   }
@@ -107,8 +109,8 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
     let pkg: Record<string, any>;
     try {
       pkg = { ...publicSwapPackage(this.raw, network), destination_address: this.destination.trim(), fee_sats: this.fee };
-      if (!Number.isSafeInteger(this.fee) || this.fee! < 1) throw new Error('Enter a network fee of at least 1 sat.');
-    } catch (err) { this.error = err instanceof Error ? err.message : 'These are not swap details.'; return; }
+      if (!Number.isSafeInteger(this.fee) || this.fee! < 1) throw new Error($localize`:@@mempool.swap.e-fee:Enter a network fee of at least 1 sat.`);
+    } catch (err) { this.error = err instanceof Error ? err.message : $localize`:@@mempool.swap.e-not:These are not swap details.`; return; }
     this.loading = true;
     this.request = this.api.recover$(pkg, network).subscribe({
       next: ({ recovery_plan }) => {
@@ -117,16 +119,16 @@ export class SwapsRecoverComponent implements OnInit, OnDestroy {
         try {
           if (recovery_plan.unsigned_recovery_psbt) { checkRecoveryArtifact(recovery_plan, pkg, network); this.decoded = true; }
           this.plan = recovery_plan;
-        } catch { this.error = 'Do not sign this refund. It does not match your swap.'; }
+        } catch { this.error = $localize`:@@mempool.swap.e-match:Do not sign this refund. It does not match your swap.`; }
         this.cdr.markForCheck();
       },
-      error: err => { this.loading = false; this.error = failureText(err, 'These swap details were refused. Copy them again from your swap app.'); this.cdr.markForCheck(); },
+      error: err => { this.loading = false; this.error = failureText(err, $localize`:@@mempool.swap.e-refused:These swap details were refused. Copy them again from your swap app.`); this.cdr.markForCheck(); },
     });
   }
   async copy(): Promise<void> {
     if (!this.plan?.unsigned_recovery_psbt || !this.decoded) return;
-    try { await navigator.clipboard.writeText(this.plan.unsigned_recovery_psbt); this.copyStatus = 'Copied.'; }
-    catch { this.copyStatus = 'Could not copy. Use Save refund instead.'; }
+    try { await navigator.clipboard.writeText(this.plan.unsigned_recovery_psbt); this.copyStatus = $localize`:@@mempool.swap.copied:Copied.`; }
+    catch { this.copyStatus = $localize`:@@mempool.swap.e-copy:Could not copy. Use Save refund instead.`; }
     this.cdr.markForCheck();
   }
   download(): void {
