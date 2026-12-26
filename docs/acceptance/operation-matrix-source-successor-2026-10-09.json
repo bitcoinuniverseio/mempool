@@ -3296,9 +3296,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-      "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
+      "sha256": "8bfa7f1f494dc1db3e6254a1fed0785e58a82147a3504be59e5a3e660dc2a468",
       "sha256Encoding": "utf8-lf",
-      "bytes": 10543
+      "bytes": 18423
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/query-studio.component.ts",
@@ -8837,7 +8837,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
+          "sha256": "8bfa7f1f494dc1db3e6254a1fed0785e58a82147a3504be59e5a3e660dc2a468",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -57198,7 +57198,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
+          "sha256": "8bfa7f1f494dc1db3e6254a1fed0785e58a82147a3504be59e5a3e660dc2a468",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -57319,7 +57319,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
+          "sha256": "8bfa7f1f494dc1db3e6254a1fed0785e58a82147a3504be59e5a3e660dc2a468",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -57440,7 +57440,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
-          "sha256": "e07eb43f1a19ddff989a1a1a69ef30826754c6a7b0007499862a0399acaf3bdf",
+          "sha256": "8bfa7f1f494dc1db3e6254a1fed0785e58a82147a3504be59e5a3e660dc2a468",
           "sha256Encoding": "utf8-lf"
         }
       ],

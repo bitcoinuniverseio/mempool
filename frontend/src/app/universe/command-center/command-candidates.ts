@@ -119,7 +119,7 @@ const PRODUCT_COMMANDS: ReadonlyArray<{ readonly keywords: readonly string[]; re
   { keywords: ['api', 'developers', 'keys', 'webhook', 'rest'], kind: 'product', label: 'Developer API', path: '/developers' },
   { keywords: ['watchlist', 'watchlists', 'alerts', 'blinded', 'notification'], kind: 'product', label: 'Watchlists', path: '/user/watchlists' },
   { keywords: ['knowledge', 'labels', 'attribution', 'evidence', 'registry'], kind: 'product', label: 'Known addresses', path: '/intelligence/knowledge' },
-  { keywords: ['protocols', 'runes', 'ordinals', 'brc20', 'metaprotocols'], kind: 'product', label: 'Decoder', path: '/explore/protocols' },
+  { keywords: ['protocols', 'runes', 'ordinals', 'brc20', 'metaprotocols'], kind: 'product', label: 'What’s inside a payment', path: '/explore/protocols' },
 ];
 
 /**
