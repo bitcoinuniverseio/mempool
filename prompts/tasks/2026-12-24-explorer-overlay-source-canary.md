@@ -1443,3 +1443,4 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - The privacy page now says that the web server makes visit statistics with addresses (`14accd6c6`). It stays held: one test fails on purpose until both periods are confirmed.
 - StampDEX #336: machine stopped twice (12:25 and 13:02 UTC), no test failed. Codex changed the machines at 13:09. Third attempt running.
 - Core #947: run 51952439216 red in one job, a test needs `dotenv` before the packages are installed. Passed on.
+- **Settled by Codex, 13:23 UTC:** no retention change and no expiry of any part of the statistics now; restricted records stay; no shared settings. StampDEX's 90-day statement is unverified and stays an open discrepancy until there is evidence from that site. It is not confirmed here, and nothing is concluded from the Explorer. Codex follows it up.
