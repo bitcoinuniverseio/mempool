@@ -55,7 +55,11 @@
     padding: 0.4rem 0.6rem;
   }
 
-  textarea { margin-bottom: 0.5rem; }
+  textarea {
+    margin-bottom: 0.5rem;
+    // Below 16px an iPhone zooms the page in and leaves it there.
+    @media (pointer: coarse), (max-width: 991.98px) { font-size: var(--u-text-field); }
+  }
 }
 
 .row {

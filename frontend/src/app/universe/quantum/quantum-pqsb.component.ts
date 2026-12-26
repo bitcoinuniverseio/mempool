@@ -313,6 +313,7 @@ const LAYOUT_FILTERS: readonly LayoutFilterOption[] = [
       font-size: 0.85rem;
       cursor: pointer;
     }
+    @media (pointer: coarse), (max-width: 991.98px) { .pqsb-filter-btn { min-height: 44px; } }
     .pqsb-filter-btn.active {
       background: var(--u-brand, #c40059);
       border-color: var(--u-brand, #c40059);

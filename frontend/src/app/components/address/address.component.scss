@@ -489,6 +489,7 @@ h1 {
   button {
     min-height: 38px;
     padding: 0 1rem;
+    @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
     border: 0;
     border-radius: 999px;
     background: transparent;
