@@ -74,6 +74,13 @@
   color: var(--u-text-secondary);
 }
 
+// The answer to what was just searched: a sentence, so sentence case and full size.
+.said {
+  color: var(--u-text-primary);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
 .active {
   background-color: var(--active-bg);
 }
