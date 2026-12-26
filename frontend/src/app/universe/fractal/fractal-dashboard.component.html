@@ -18,7 +18,7 @@
       <ul class="tiles">
         <li *ngIf="vm.latestBlock"><b>{{ vm.latestBlock.txCount | number }}</b>{{ vm.latestBlock.txCount === 1 ? 'payment' : 'payments' }}</li>
         <li *ngIf="vm.mempool"><b>{{ vm.mempool.count | number }}</b>waiting</li>
-        <li *ngIf="vm.mempool"><b>{{ vm.mempool.medianFeeRate === null ? 'Unknown' : vm.mempool.medianFeeRate + ' sat/vB' }}</b>usual fee</li>
+        <li *ngIf="vm.mempool && vm.mempool.medianFeeRate !== null"><b>{{ vm.mempool.medianFeeRate }} sat/vB</b>usual fee</li>
       </ul>
       <p class="mid quiet note" role="status" *ngIf="vm.mempoolFailure">Pending payments: not available right now.</p>
       <p class="mid note" role="alert" *ngIf="vm.blockFailure">What is in it: not available right now.</p>

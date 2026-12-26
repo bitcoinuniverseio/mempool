@@ -114,7 +114,7 @@
       </ng-container>
       <ng-template #collectionsPending>
         <div class="rail pending" data-clip-ok *ngIf="(data$ | async) === undefined; else collectionsError" aria-hidden="true">
-          <div *ngFor="let s of skeleton"><span class="skel" style="aspect-ratio:1"></span><span class="skel line name">&nbsp;</span><span class="skel line meta">&nbsp;</span></div>
+          <div *ngFor="let s of skeleton"><span class="skel" style="aspect-ratio:1"></span><span class="skel line name">&nbsp;</span><span class="skel line meta">&nbsp;</span><span class="cs-progress"></span></div>
         </div>
       </ng-template>
       <ng-template #collectionsEmpty>

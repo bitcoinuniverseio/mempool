@@ -8,8 +8,7 @@ import { Cat20Holder, Cat20Page, Cat20Token, Cat20TokenDetail } from '@app/unive
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { FRACTAL_STYLES, FractalHeadComponent, minted, stateSays, tokens } from './fractal-look';
 import { PageStateComponent } from '../page-state/page-state.component';
-import { sourceOff } from '../page-state/source-off';
-import { fractalFailure, mergeCatPage, correlateCatHolders } from './fractal-evidence';
+import { fractalOff, fractalFailure, mergeCatPage, correlateCatHolders } from './fractal-evidence';
 
 interface Cat20ViewModel {
   readonly kind: 'loading' | 'ready' | 'detail' | 'error';
@@ -59,11 +58,11 @@ export class Cat20CenterComponent implements OnInit, OnDestroy {
       switchMap(([params]) => {
         this.scopeReset.next();this.state.next({kind:'loading'});
         const id=params.get('tokenId');
-        if (!id) return this.api.getCat20Tokens$({limit:50}).pipe(map(page => {const accepted=mergeCatPage(undefined,page);return {kind:'ready',tokens:accepted.items,page:accepted} as Cat20ViewModel;}),catchError(error=>of<Cat20ViewModel>({kind:'error',message:fractalFailure(error),off:sourceOff(error)})));
+        if (!id) return this.api.getCat20Tokens$({limit:50}).pipe(map(page => {const accepted=mergeCatPage(undefined,page);return {kind:'ready',tokens:accepted.items,page:accepted} as Cat20ViewModel;}),catchError(error=>of<Cat20ViewModel>({kind:'error',message:fractalFailure(error),off:fractalOff(error)})));
         return this.api.getCat20Token$(id).pipe(switchMap(selected => this.api.getCat20Holders$(selected.tokenId,{limit:50}).pipe(
           map(page => {correlateCatHolders(selected,page);const accepted=mergeCatPage(undefined,page);return {kind:'detail',selected,holders:accepted.items,page:accepted} as Cat20ViewModel;}),
           catchError(error => of<Cat20ViewModel>({kind:'detail',selected,holderFailure:fractalFailure(error)})),
-        )),catchError(error=>of<Cat20ViewModel>({kind:'error',message:fractalFailure(error),off:sourceOff(error)})));
+        )),catchError(error=>of<Cat20ViewModel>({kind:'error',message:fractalFailure(error),off:fractalOff(error)})));
       }),
       // Keep the context stream alive after a failed source read so Retry works.
       // Each source branch catches below through a deferred per-scope wrapper.

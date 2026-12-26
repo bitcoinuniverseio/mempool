@@ -7,8 +7,7 @@ import { UniverseApiService } from '@app/universe/universe-api.service';
 import { FractalBlockSummary, FractalMempoolOverview, FractalTip } from '@app/universe/universe.types';
 import { FRACTAL_STYLES, FractalHeadComponent, FractalPictureComponent } from './fractal-look';
 import { PageStateComponent } from '../page-state/page-state.component';
-import { sourceOff } from '../page-state/source-off';
-import { fractalFailure } from './fractal-evidence';
+import { fractalOff, fractalFailure } from './fractal-evidence';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 interface FractalViewModel {
@@ -53,7 +52,7 @@ export class FractalDashboardComponent implements OnInit, OnDestroy {
         this.api.getFractalMempool$().pipe(map(mempool => ({mempool})), catchError(error => of({mempoolFailure: fractalFailure(error)}))),
         this.api.getFractalBlock$(tip.hash).pipe(map(latestBlock => ({latestBlock})), catchError(error => of({blockFailure: fractalFailure(error)}))),
       ]).pipe(map(([mempool, block]): FractalViewModel => ({kind:'ready',tip,...mempool,...block})))),
-      catchError(error => of<FractalViewModel>({kind:'error',message:fractalFailure(error),off:sourceOff(error)})),
+      catchError(error => of<FractalViewModel>({kind:'error',message:fractalFailure(error),off:fractalOff(error)})),
       startWith<FractalViewModel>({kind:'loading'}),
     )), takeUntil(this.destroyed)).subscribe(vm => this.state.next(vm));
   }

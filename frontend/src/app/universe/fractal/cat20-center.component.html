@@ -17,21 +17,21 @@
         <h2>{{ t.name }} <span class="quiet">{{ t.symbol }}</span></h2>
         <p class="big">{{ tokens(t.circulatingSupplyAtomic, t.decimals) }}</p>
         <p>made so far</p>
-        <ng-container *ngIf="minted(t.circulatingSupplyAtomic, t.maxSupplyAtomic) as part"><span class="bar" aria-hidden="true"><i [style.width.%]="part"></i></span><p>{{ part }}% of {{ tokens(t.maxSupplyAtomic, t.decimals) }}</p></ng-container>
-        <ul class="tiles full"><li><b>{{ t.holderCount | number }}</b>holders</li><li><b>{{ t.transferCount === null ? 'Unknown' : (t.transferCount | number) }}</b>sends</li><li><b>{{ stateSays(t.state) }}</b>state</li></ul>
+        <ng-container *ngIf="t.maxSupplyAtomic !== null && { part: minted(t.circulatingSupplyAtomic, t.maxSupplyAtomic) } as share"><span *ngIf="share.part !== null" class="bar" aria-hidden="true"><i [style.width.%]="share.part"></i></span><p *ngIf="share.part !== null">{{ share.part }}% of {{ tokens(t.maxSupplyAtomic, t.decimals) }}</p></ng-container>
+        <ul class="tiles full"><li><b>{{ t.holderCount | number }}</b>holders</li><li *ngIf="t.transferCount !== null"><b>{{ t.transferCount | number }}</b>sends</li><li *ngIf="t.state !== null"><b>{{ stateSays(t.state) }}</b></li></ul>
         <details><summary>Details</summary><dl>
           <dt>Most that can exist</dt><dd>{{ tokens(t.maxSupplyAtomic, t.decimals) }}</dd>
           <dt>Most per mint</dt><dd>{{ tokens(t.mintLimitAtomic, t.decimals) }}</dd>
           <dt>Token ID</dt><dd>{{ t.tokenId }}</dd>
           <dt>Made in</dt><dd>{{ t.deployTxid }}</dd>
           <dt>Block</dt><dd>{{ t.deployHeight | number }}</dd>
-          <dt>Minter</dt><dd>{{ t.minterAddress === null ? 'Unknown' : t.minterAddress }}</dd>
+          <dt>Minter key</dt><dd>{{ t.minterPubKey }}</dd>
         </dl></details>
       </section>
       <section class="card-box" *ngIf="vm.holders?.length || vm.holderFailure">
         <h2>Biggest holders</h2>
         <p class="quiet mid note" *ngIf="vm.holderFailure" role="status">Not available right now.</p>
-        <ol class="holders"><li *ngFor="let h of vm.holders"><span class="who">{{ h.ownerPubKeyHash.slice(0, 8) }}…{{ h.ownerPubKeyHash.slice(-6) }}</span><b>{{ tokens(h.balanceAtomic, t.decimals) }}</b><ng-container *ngIf="h.percentage !== null"><span class="bar" aria-hidden="true"><i [style.width]="h.percentage + '%'"></i></span><span class="quiet">{{ h.percentage }}%</span></ng-container></li></ol>
+        <ol class="holders"><li *ngFor="let h of vm.holders"><span class="who">{{ h.ownerPubKeyHash.slice(0, 8) }}…{{ h.ownerPubKeyHash.slice(-6) }}</span><b>{{ tokens(h.balanceAtomic, t.decimals) }}</b><ng-container *ngIf="{ part: minted(h.balanceAtomic, t.circulatingSupplyAtomic) } as share"><ng-container *ngIf="share.part !== null"><span class="bar" aria-hidden="true"><i [style.width.%]="share.part"></i></span><span class="quiet">{{ share.part }}%</span></ng-container></ng-container></li></ol>
       </section>
     </ng-container>
 
