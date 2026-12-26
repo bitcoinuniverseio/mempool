@@ -75,11 +75,11 @@ const COMPARE_WAIT_MS = 30_000;
           <div class="card p-3 bg-dark-subtle h-100">
             <div class="d-flex justify-content-between">
               <span class="badge badge-primary">{{ source.source_type === 'core_gbt' ? 'Bitcoin Core' : 'Mempool estimate' }}</span>
-              <span class="badge" [ngClass]="{ 'badge-success': source.status === 'active', 'badge-warning': source.status === 'degraded', 'badge-danger': source.status === 'offline', 'badge-secondary': source.status === 'not_collected' }">{{ source.status === 'active' ? 'Live' : source.status === 'degraded' ? 'Limited' : source.status === 'offline' ? (source.last_template_at ? 'Paused' : 'Off') : 'Starting' }}</span>
+              <span class="badge" [ngClass]="{ 'badge-success': source.status === 'active', 'badge-warning': source.status === 'degraded', 'badge-danger': source.status === 'offline', 'badge-secondary': source.status === 'not_collected' }">{{ source.status === 'active' ? 'Live' : source.status === 'degraded' ? 'Limited' : stopped(source) ? (source.last_template_at ? 'Paused' : 'Off') : 'Starting' }}</span>
             </div>
             <h5 class="mt-2 mb-1">{{ source.name }}</h5>
             <div *ngIf="source.software_version && source.software_version !== 'unknown until first template'" class="small text-muted mt-2">{{ source.software_version }}</div>
-            <div class="small text-muted" [attr.title]="source.last_template_at || null">{{ source.last_template_at ? 'Updated ' + ago(source.last_template_at) : source.status === 'offline' ? 'Not available right now.' : 'Not collected yet' }}</div>
+            <div class="small text-muted" [attr.title]="source.last_template_at || null">{{ source.last_template_at ? 'Updated ' + ago(source.last_template_at) : stopped(source) ? 'Not available right now.' : 'Not collected yet' }}</div>
             <p *ngIf="source.last_error && source.last_template_at" class="small text-muted">No recent template.</p>
           </div>
         </div>
@@ -260,6 +260,8 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
   get frame(): BlockFrame | null { return this.overview ? this.frames[this.picked] ?? null : null; }
   /** Only sources that have something to draw. */
   get chartSources(): any[] { return (this.overview?.sources ?? []).filter((s: any) => this.overview.latest_templates.some((t: any) => t.source_id === s.source_id)); }
+  /** Gives nothing: it went offline, or the node refuses to be asked. Without a reason it has only not started yet. */
+  stopped(source: any): boolean { return source.status === 'offline' || source.status === 'not_collected' && !!source.last_error; }
   /** Our own projection, not a template a miner could be given. */
   get estimated(): boolean { return this.overview?.sources.find((s: any) => s.source_id === this.chartSource)?.source_type === 'mempool_projection'; }
   /** The newest moment of a source that is still collecting. A source can stop without saying so, and a page can stay open, so an old moment is never live. */
