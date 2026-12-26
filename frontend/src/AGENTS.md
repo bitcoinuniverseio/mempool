@@ -61,7 +61,7 @@ Always inspect live readiness and coverage before relying on a chain or protocol
 - `GET /api/v1/data/catalog`: available datasets, fields, and query bounds.
 - `POST /api/v1/data/query`: bounded read-only dataset query.
 - `GET /api/v1/data/live/snapshots`: Server-Sent Events stream of live chain snapshots.
-- `POST /api/v1/data/mcp/rpc`: read-only MCP JSON-RPC endpoint supporting `tools/list` and `tools/call` (`data_catalog`, `data_query`).
+- `POST /api/v1/data/mcp/rpc`: read-only MCP JSON-RPC endpoint supporting `tools/list` and `tools/call` (`data_catalog`, `data_query`, and `check_outputs` where `tools/list` offers it). `check_outputs` says what up to 50 outputs carry before you spend them. Only `nothing-found` is an answer to rely on; treat `not-fully-checked` as unknown, never as empty.
 
 ### Quantum Readiness and Espresso PQSB-SegWit (Bitcoin mainnet)
 - `GET /api/v1/intelligence/quantum/pqsb` (alias `/api/v1/intelligence/quantum/pqsb/feed`): bounded cursor-paginated feed of locally verified Espresso PQSB-SegWit spends from block 978243 to tip (`?limit=25&layout=p2wsh-pins&cursor=...`), plus coverage status and summary totals.

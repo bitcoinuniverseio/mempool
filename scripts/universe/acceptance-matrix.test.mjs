@@ -81,6 +81,8 @@ test('the regeneration command retains every reviewed execution assertion by def
   assert(evidence.rows.some(row => row.status === 'BLOCKED'));
   for (const assertion of evidence.rows) {
     const row = byId.get(assertion.id);
+    // PATINA, TANDEM and ANIMA: removed for good, evidence kept in the file only.
+    if (/^PRO-(27|29|32)\//.test(assertion.id)) { assert.equal(row, undefined, assertion.id); continue; }
     assert.equal(row.status, assertion.status, assertion.id);
     assert.equal(row.acceptanceScope, assertion.scope, assertion.id);
     assert(row.evidence.length > 0, assertion.id);
@@ -147,14 +149,14 @@ test('actual source matrix preserves named inventories and required distinct var
   const matrix = buildMatrix(), byId = new Map(matrix.rows.map(row => [row.id, row]));
   assert.deepEqual(matrix.sourceCounts, { navigation: 351, namedOperations: 37, protocolIdentities: 39,
     uiCandidates: 304, apiCandidates: 546, additionalRouteDeclarations: 55, components: 302, controls: 1569, handlerBindings: 344 });
-  assert.equal(matrix.sourceGroups['protocol-operation'].length, 124);
+  assert.equal(matrix.sourceGroups['protocol-operation'].length, 113);
   assert.equal(matrix.sourceGroups['transaction-summary-variant'].length, 21);
   assert.equal(matrix.sourceGroups['health-verification'].length, 40);
   const chainstates = matrix.rows.filter(row => row.route === '/api/v1/intelligence/bootstrap/chainstates' && row.method === 'GET');
   assert.equal(chainstates.length, 1, 'The current all-node chainstates route must be retained exactly once');
   assert.equal(chainstates[0].kind, 'current-api-addition');
   assert.equal(byId.get('API-4dc9791028b6').role, 'public request at this route; no handler authorization guard');
-  assert.equal(matrix.healthHandoff.protocolOperationBindings, 124);
+  assert.equal(matrix.healthHandoff.protocolOperationBindings, 113);
   assert.equal(matrix.healthHandoff.historicalProtocolOperationBindings, 119);
   assert.equal(byId.get('H-01').priorAssertion.status, 'FAIL');
   assert.equal(byId.get('H-01').status, 'NOT TESTED');
@@ -163,7 +165,7 @@ test('actual source matrix preserves named inventories and required distinct var
   assert.equal(byId.get('R-04-SPENT').entry, '/dogecoin/outpoint/:txid/:vout');
   assert.equal(byId.get('PRO-01/registry').handoffBinding.coverageId, 'PRO-01.registry');
   assert(!byId.has('PRO-01.registry'), 'A second handoff name must not duplicate the existing operation row');
-  assert.equal(byId.get('R-07').links.length, 124);
+  assert.equal(byId.get('R-07').links.length, 113);
   assert.equal(byId.get('PRO-35/chain-list').status, 'NOT TESTED');
   assert.equal(byId.get('SUMMARY/transaction-assets/bitcoin/success').status, 'NOT TESTED');
   assert.equal(byId.get('SUMMARY/transaction-assets/zcash/reorg').network, 'unverified');
@@ -191,7 +193,7 @@ test('actual source matrix preserves named inventories and required distinct var
     assert.match(byId.get(id)?.routeResolution || '', /outbound dependency configuration/);
   }
   assert(!matrix.gaps.some(gap => outboundRoutes.some(([id]) => gap.id === id)));
-  assert.equal(byId.get('PRO-32/status').route, '/api/v1/anima/status');
+  assert(!byId.has('PRO-32/status'), 'ANIMA was removed for good and is owed no operation');
   assert.equal(byId.get('PRO-01/outpoints-batch').method, 'POST');
   assert.deepEqual(byId.get('PRO-01/outpoint').declaredNetworks, ['mainnet']);
   assert.equal(byId.get('PRO-01/outpoint').network, 'unverified');

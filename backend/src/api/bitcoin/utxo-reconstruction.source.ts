@@ -218,11 +218,8 @@ export class EsploraReconstructionSource implements ReconstructionSource {
   mempool(address: string, limit: number, signal: AbortSignal): Promise<IEsploraApi.Transaction[]> {
     return this.get(`/address/${encodeURIComponent(address)}/txs/mempool?max_txs=${limit}`, signal);
   }
-  /** @asyncUnsafe */
-  async verifyOutputs(outputs: ReconstructionOutput[], signal: AbortSignal, checkpoint: AddressSourceCheckpoint): Promise<void> {
-    if (outputs.length > 100) throw new ReconstructionError(400, 'Independent output verification batch exceeds 100');
-    if (!outputs.length) return;
-    active(signal);
+  /** Rows of the index in the order asked, one for each output. @asyncUnsafe */
+  private async outspends(outputs: ReconstructionOutput[], signal: AbortSignal): Promise<IEsploraApi.Outspend[]> {
     let response;
     try {
       response = await this.http.post<IEsploraApi.Outspend[]>(this.origin + '/internal/txs/outspends/by-outpoint', outputs.map(output => `${output.txid}:${output.vout}`), { signal, socketPath: this.socketPath });
@@ -232,9 +229,11 @@ export class EsploraReconstructionSource implements ReconstructionSource {
         axios.isAxiosError(error) && ['ECONNABORTED', 'ETIMEDOUT'].includes(error.code || '') ? 'DEADLINE' : 'UPSTREAM_UNAVAILABLE');
     }
     active(signal);
-    if (!Array.isArray(response.data) || response.data.length !== outputs.length || response.data.some(row => row?.spent !== false || row.txid != null || row.vin != null || row.status != null)) throw new ReconstructionError(409, 'Index outspend readback does not confirm every candidate output is unspent');
-    // One live read-only batch at a time, at most twenty calls: network latency
-    // cannot multiply across one hundred outputs, and every original fence stays.
+    if (!Array.isArray(response.data) || response.data.length !== outputs.length) throw new ReconstructionError(409, 'Index outspend readback does not answer for every candidate output');
+    return response.data;
+  }
+  /** @asyncUnsafe */
+  private async fundingHashes(outputs: ReconstructionOutput[], signal: AbortSignal): Promise<Map<number, string>> {
     const heights = [...new Set(outputs.filter(output => output.status.confirmed).map(output => output.status.block_height!))];
     const hashes = new Map<number, string>();
     for (let start = 0; start < heights.length; start += 20) {
@@ -242,6 +241,56 @@ export class EsploraReconstructionSource implements ReconstructionSource {
       const rows = await this.rpcBatch(batch.map(height => ({ method: 'getblockhash', params: [height] })), signal);
       batch.forEach((height, index) => hashes.set(height, rows[index]));
     }
+    return hashes;
+  }
+  /**
+   * Checks coins against the confirmed chain alone, and names those that a waiting
+   * transaction already spends. Each coin is asked for by itself, so that a mempool
+   * that changes every second cannot hold up an address it does not touch.
+   * @asyncUnsafe
+   */
+  async verifyConfirmedOutputs(outputs: ReconstructionOutput[], signal: AbortSignal, checkpoint: AddressSourceCheckpoint): Promise<string[]> {
+    if (outputs.length > 100) throw new ReconstructionError(400, 'Independent output verification batch exceeds 100');
+    if (!outputs.length) return [];
+    active(signal);
+    if (outputs.some(output => output.status.confirmed !== true)) throw new ReconstructionError(422, 'Only confirmed outputs belong to a confirmed list');
+    const spends = await this.outspends(outputs, signal), waiting = new Set<string>();
+    const key = (output: ReconstructionOutput): string => `${output.txid}:${output.vout}`;
+    outputs.forEach((output, index) => {
+      const row = spends[index];
+      if (row?.spent === false) return;
+      if (row?.spent !== true || row.status?.confirmed !== false) throw new ReconstructionError(409, 'Index says that a confirmed transaction spent a candidate output');
+      waiting.add(key(output));
+    });
+    const hashes = await this.fundingHashes(outputs, signal);
+    for (let start = 0; start < outputs.length; start += 10) {
+      active(signal);
+      const batch = outputs.slice(start, start + 10);
+      const rows = await this.rpcBatch(batch.flatMap(output => [false, true].map(mempool => ({ method: 'gettxout' as const, params: [output.txid, output.vout, mempool] }))), signal);
+      batch.forEach((output, index) => {
+        const confirmed = rows[index * 2], height = output.status.block_height!;
+        if (!confirmed || confirmed.bestblock !== checkpoint.blockHash || confirmed.scriptPubKey?.hex !== output.scriptpubkey ||
+            typeof confirmed.value !== 'number' || !Number.isFinite(confirmed.value) || confirmed.value < 0 || confirmed.value > 21000000 ||
+            Number(confirmed.value.toFixed(8)) !== confirmed.value || confirmed.value.toFixed(8) !== (output.value / 100000000).toFixed(8) ||
+            confirmed.confirmations !== checkpoint.blockHeight - height + 1) throw new ReconstructionError(409, 'Independent Core UTXO readback differs from the confirmed output');
+        if (hashes.get(height) !== output.status.block_hash) throw new ReconstructionError(409, 'Reconstructed funding block differs from the owned active chain');
+        const now = rows[index * 2 + 1];
+        if (now === null) waiting.add(key(output));
+        else if (now?.bestblock !== checkpoint.blockHash) throw new ReconstructionError(409, 'Independent Core UTXO readback differs from the confirmed output');
+      });
+    }
+    return [...waiting];
+  }
+  /** @asyncUnsafe */
+  async verifyOutputs(outputs: ReconstructionOutput[], signal: AbortSignal, checkpoint: AddressSourceCheckpoint): Promise<void> {
+    if (outputs.length > 100) throw new ReconstructionError(400, 'Independent output verification batch exceeds 100');
+    if (!outputs.length) return;
+    active(signal);
+    const spends = await this.outspends(outputs, signal);
+    if (spends.some(row => row?.spent !== false || row.txid != null || row.vin != null || row.status != null)) throw new ReconstructionError(409, 'Index outspend readback does not confirm every candidate output is unspent');
+    // One live read-only batch at a time, at most twenty calls: network latency
+    // cannot multiply across one hundred outputs, and every original fence stays.
+    const hashes = await this.fundingHashes(outputs, signal);
     for (let start = 0; start < outputs.length; start += 20) {
       active(signal);
       const batch = outputs.slice(start, start + 20);

@@ -29,3 +29,30 @@ export function looksSecretLike(text: string): boolean {
   }
   return false;
 }
+
+/** Zcash spending and viewing keys, and private keys of test networks and Dogecoin. */
+const NAMED_KEY = /^(?:secret-|zxview|uview|uivk|zivk)/i;
+const OTHER_WIF = /^(?:[c9][1-9A-HJ-NP-Za-km-z]{50,51}|[6Q][1-9A-HJ-NP-Za-km-z]{50,51})$/;
+
+/** True when the text is a key or a recovery phrase and has to be refused in words. */
+export function isKeyMaterial(text: string): boolean {
+  const value = (text ?? '').trim();
+  return looksSecretLike(value) || NAMED_KEY.test(value) || OTHER_WIF.test(value);
+}
+
+/**
+ * True when the text may turn into a key or a recovery phrase as it is typed.
+ *
+ * A search that asks the server on every pause would send a phrase word by
+ * word long before it has twelve. So the start of a key and four plain words
+ * in a row already stay in the browser. Nothing is lost: no address, id or
+ * asset name looks like that.
+ */
+export function mayBecomeKeyMaterial(text: string): boolean {
+  const value = (text ?? '').trim();
+  if (isKeyMaterial(value)) { return true; }
+  if (/^(?:[xyzvtu]prv|6P[1-9A-HJ-NP-Za-km-z]{8})/i.test(value)) { return true; }
+  if (/^[5KLc9Q6][1-9A-HJ-NP-Za-km-z]{34,}$/.test(value) && !/^[0-9a-f]+$/.test(value)) { return true; }
+  const words = value.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  return words.length >= 4 && words.every(word => /^[a-z]{3,8}$/.test(word));
+}

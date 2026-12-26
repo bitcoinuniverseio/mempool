@@ -1,11 +1,11 @@
 # explorer.bitcoinuniverse.io | QA Verification & Core Product Discovery (2026-12-26 Pass R3)
 
-STATUS: pending
-OWNER: none
-UPDATED: 2026-12-26T13:26:00Z
-DONE: Completed three consecutive timed Playwright QA passes on https://dev.explorer.bitcoinuniverse.io (13:14:09Z-13:23:13Z UTC; 3m15s, 1m43s, 1m04s) across desktop 1440x900 and mobile 390x844, covering fresh journeys across Mining Pool drilldowns, all 7 Developer Workbench tabs with live submissions and invalid mutations, /saved mobile CRUD, AI Agent /agents and live MCP JSON-RPC, /data Studio, /tools/calculator, fresh protocols (Rare Sats, ChainBloom, Atomicals, Runes), search edge cases, and PR #276 deployment status. Logged 8 defects and 3 ranked post-fix product opportunities.
-NEXT: Remove the nginx HTTP 403 block on POST /api/* endpoints on dev (breaking all 7 /tools/workbench tools, /api/v1/data/mcp/rpc, /api/v1/universe/transactions/batch, and /api/tx), fix /api/v1/ws 404 handshakes, deploy PR #276 (c735ac36) to fix mobile CLS 0.3539, wire /mining/pool/:slug KPI hydration, fix /protocols/runes blank body and /protocols/atomicals route, and handle Zcash zs1 and future block searches cleanly. Then validate Workbench live-chain context linking and proof-stamped MCP inspection.
-BLOCKER: none
+STATUS: active
+OWNER: universe-feature-task
+UPDATED: 2026-12-26T21:59Z
+DONE: Claimed on 2026-12-26. The release with the smaller mobile layout movement (PR #276) is live. On feat/bump-safety: the loader that lets each Workbench tool read a transaction of the chosen chain (O01, logic), check_outputs for agents with a freshness limit and proof per output (O02, tool), a reader for Zcash addresses that runs only in the browser (O03, phase 1), the redirect of the interface description, and a fix that keeps seed phrases and private keys typed into search from leaving the browser. /protocols/atomicals is solved on the design branch ux/after-272. Mining pool figures and pages that stay empty are with design.
+NEXT: Release PR #277, then open the pull request for feat/bump-safety. Design wires the Workbench loader and the agent runner into the pages. This session wires the Zcash address hint into search and the key guard into the quick search after PR #272. Then repeat the eight findings of this pass on production.
+BLOCKER: POST /api/* answers 403 and the live socket 404 on the dev site. Both are settings of the public web server, Codex owns them. Production is not affected.
 REF: https://dev.explorer.bitcoinuniverse.io | https://github.com/bitcoinuniverseio/mempool/blob/develop/prompts/tasks/qa-explorer-product-discovery-20261226.md | https://github.com/bitcoinuniverseio/mempool/blob/develop/prompts/tasks/2026-12-26-qa-audit-explorer.md | /home/ubuntu/qa-op-20261226-r3/evidence/explorer.bitcoinuniverse.io/
 
 ---

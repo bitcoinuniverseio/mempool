@@ -437,6 +437,42 @@ export function feerateDiagram(chunks: readonly ChunkView[]): DiagramPoint[] {
   return points;
 }
 
+/** Points at the start of a curve that are never dropped. */
+export const DIAGRAM_LEADING_POINTS = 101;
+/** The smallest step worth sending, as a fraction of a curve's total. */
+const DIAGRAM_STEPS = 500;
+
+/**
+ * Drops the points of a curve that are too close together to be seen.
+ *
+ * A busy mempool draws two curves of about a hundred thousand points, nine
+ * megabytes in all, for a chart under a thousand pixels wide. A point is kept
+ * once it is a five hundredth of the total size or of the total fee past the
+ * last one kept, so no dropped point is further than that from the line, and a
+ * curve is never longer than about eleven hundred points.
+ *
+ * Points are dropped, never moved: every one sent is an exact running total.
+ * The leading points all stay, because a reader also lists the first groups
+ * one by one, and the last stays so the curve ends at the true total.
+ */
+export function thinDiagram(points: readonly DiagramPoint[]): DiagramPoint[] {
+  const last = points[points.length - 1];
+  if (!last) { return []; }
+  const vsizeStep = last.vsize / DIAGRAM_STEPS;
+  const feeStep = last.feeSats / DIAGRAM_STEPS;
+  const kept: DiagramPoint[] = [];
+  let previous = points[0];
+  points.forEach((point, index) => {
+    const far = (vsizeStep > 0 && point.vsize - previous.vsize >= vsizeStep)
+      || (feeStep > 0 && point.feeSats - previous.feeSats >= feeStep);
+    if (index < DIAGRAM_LEADING_POINTS || index === points.length - 1 || far) {
+      kept.push(point);
+      previous = point;
+    }
+  });
+  return kept;
+}
+
 /**
  * Merges every cluster's chunks into one mempool wide ordering.
  *

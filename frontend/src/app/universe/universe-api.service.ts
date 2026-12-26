@@ -18,6 +18,7 @@ import {
   ExplorerTransactionAssetFlow,
   OutpointBatchResponse,
   OutpointEnrichment,
+  OutpointFreshnessRequest,
   ProtocolsResponse,
   SourcesResponse,
   StatusResponse,
@@ -475,13 +476,13 @@ export class UniverseApiService {
   }
 
   /** Assets attached to up to {@link UNIVERSE_OUTPOINT_BATCH_LIMIT} outpoints. */
-  getOutpoints$(outpoints: string[]): Observable<OutpointBatchResponse> {
+  getOutpoints$(outpoints: string[], freshness?: OutpointFreshnessRequest): Observable<OutpointBatchResponse> {
     if (outpoints.length > UNIVERSE_OUTPOINT_BATCH_LIMIT) {
       return throwError(() => new Error('universe-outpoints-batch-limit-exceeded'));
     }
     return this.scopedRequest<OutpointBatchResponse>(
       this.apiBaseUrl + '/api/v1/universe/outpoints/batch',
-      { outpoints: outpoints.slice() }
+      { outpoints: outpoints.slice(), ...freshness }
     ).pipe(take(1));
   }
 

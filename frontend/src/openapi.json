@@ -240,7 +240,7 @@
     "/api/v1/data/mcp/rpc": {
       "post": {
         "operationId": "callReadOnlyMcpRpc",
-        "summary": "Execute a read-only MCP JSON-RPC request (tools/list, tools/call for data_catalog or data_query)",
+        "summary": "Execute a read-only MCP JSON-RPC request (tools/list, tools/call for data_catalog, data_query, or check_outputs where tools/list offers it)",
         "requestBody": {
           "required": true,
           "content": {

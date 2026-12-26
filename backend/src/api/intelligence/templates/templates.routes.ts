@@ -44,6 +44,12 @@ class TemplatesRoutes {
     try {
       const sources = templateCollectorService.getSources();
       const templates = templateCollectorService.getTemplatesForHeight();
+      const latest = templates.slice(-OVERVIEW_TEMPLATES).reverse();
+      // Two dozen full transaction lists come to more than five megabytes, for
+      // a page that shows only their counts until two are compared. A reader
+      // that asks for none is told so by the same two fields that describe a
+      // cut list, and can read one template in full at `:templateId`.
+      const withoutTxids = req.query.txids === 'none';
       // The overview shows the newest collections; the full list is paged through the stream and per-height routes.
       res.json({
         configured_network: config.MEMPOOL.NETWORK,
@@ -51,7 +57,9 @@ class TemplatesRoutes {
         sources_count: sources.length,
         candidate_templates_count: templates.length,
         sources,
-        latest_templates: templates.slice(-OVERVIEW_TEMPLATES).reverse(),
+        latest_templates: withoutTxids
+          ? latest.map(template => ({ ...template, txids: [], txids_returned_count: 0, txids_truncated: template.tx_count > 0 }))
+          : latest,
       });
     } catch (e) {
       handleError(req, res, 500, e instanceof Error ? e.message : 'Failed to fetch templates overview');
