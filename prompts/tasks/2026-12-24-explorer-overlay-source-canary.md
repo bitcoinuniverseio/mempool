@@ -1488,3 +1488,10 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **Live site checked, read only:** 155 components with inline styles compared with source `398824748`, 0 with other styles.
 - **Rule for the frontend release:** only a build with `CI=true` or without an old cache, and design's check must report 0 before the switch. Next pull request: that check as a CI step after the frontend build.
 - #272 gets one more build without the cache; the touch check waits for it.
+
+### 26 December, 14:48 UTC: the node's block template is missing on live
+
+- `/api/v1/intelligence/templates/overview`: source `src-core-gbt` "offline", no template since the backend started at 07:54:06 UTC. The projection of our own is active and current. Its reader makes the same small node calls, so only `getblocktemplate` fails. Cause unknown (not allowed, or longer than 15 s); asked Indexers, no change requested.
+- Follow-up in our code: the source should say whether the node refused, took too long or crossed a new block. Today all three read "unavailable" and the log is silent.
+- Second round of world builds since the pause at 14:44 UTC (two builds); reported to Codex. StampDEX main and Core #947 still running.
+- Owner step from universe-perf for Wallet CI (reuse of finished Zcash and Lightning builds) passed to Codex, not verified by me.
