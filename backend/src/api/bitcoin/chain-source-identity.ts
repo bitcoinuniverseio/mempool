@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import { Application } from 'express';
 import config from '../../config';
 import { verifyAddressSource } from './address-source-checkpoint';
+import { AddressHistoryProof, HistoryLookup } from './address-history-proof';
 
 /** Static profile fingerprint only: computes no source observations or RPC reads. */
 export function chainSourceConfigurationSha256(selector: unknown): string {
@@ -22,6 +23,8 @@ export interface IdentityIndexReader {
   selector: unknown;
   tip(signal: AbortSignal): Promise<number | null>;
   hash(height: number, signal: AbortSignal): Promise<unknown>;
+  /** Asks every connection that answers address reads. Absent when the index cannot be asked. */
+  history?: HistoryLookup;
 }
 export interface IdentityDependencies {
   index(): IdentityIndexReader;
@@ -30,6 +33,8 @@ export interface IdentityDependencies {
 }
 export class ChainSourceIdentity {
   private active = 0;
+  private historyProof = new AddressHistoryProof();
+  private provenConfiguration = '';
   constructor(private dependencies: IdentityDependencies, private budgetMs = 15000) {}
 
   async observe(signal?: AbortSignal) {
@@ -62,10 +67,15 @@ export class ChainSourceIdentity {
         return reader.hash(height, controller.signal);
       }, core, this.budgetMs);
       ensureActive();
+      const addressHistory = await this.$addressHistory(reader, configurationSha256, checkpoint, core, controller.signal);
+      ensureActive();
       return {
         schema: 'universe-chain-source-identity-v1', chain: 'bitcoin', network: checkpoint.network,
         genesisHash: checkpoint.genesisHash, signetChallenge: checkpoint.signetChallenge,
+        // What the index knows as its tip. Address history can still be missing for it.
         checkpoint: { heightAtomic: String(checkpoint.blockHeight), blockHash: checkpoint.blockHash },
+        // Address history is written up to and including this block. Null when that is not proven.
+        addressHistory: addressHistory && { heightAtomic: String(addressHistory.height), blockHash: addressHistory.blockHash },
         releaseSha, configurationSha256, observedAt: checkpoint.verifiedAt,
       };
     };
@@ -74,6 +84,28 @@ export class ChainSourceIdentity {
         timer = setTimeout(() => { controller.abort(); reject(new Error('Identity observation exceeded deadline')); }, this.budgetMs);
       })]);
     } finally { clearTimeout(timer!); controller.abort(); signal?.removeEventListener('abort', abort); this.active--; }
+  }
+
+  /** Never fails the identity: a proof that cannot be made is reported as missing. @asyncSafe */
+  private async $addressHistory(reader: IdentityIndexReader, configuration: string, checkpoint: { blockHeight: number; blockHash: string },
+    core: { rpc: { call(method: string, params: unknown[]): Promise<any> } }, signal: AbortSignal) {
+    if (!reader.history) { return null; }
+    if (this.provenConfiguration !== configuration) {
+      this.provenConfiguration = configuration;
+      this.historyProof = new AddressHistoryProof();
+    }
+    const controller = new AbortController();
+    const abort = (): void => controller.abort();
+    signal.addEventListener('abort', abort, { once: true });
+    let timer: ReturnType<typeof setTimeout>;
+    try {
+      return await Promise.race([
+        this.historyProof.prove({ height: checkpoint.blockHeight, blockHash: checkpoint.blockHash },
+          (method, params) => core.rpc.call(method, params), reader.history, controller.signal),
+        new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), this.budgetMs / 3); }),
+      ]);
+    } catch { return null; }
+    finally { clearTimeout(timer!); controller.abort(); signal.removeEventListener('abort', abort); }
   }
 }
 

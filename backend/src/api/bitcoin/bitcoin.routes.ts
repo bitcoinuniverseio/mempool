@@ -1312,7 +1312,7 @@ class BitcoinRoutes {
 
   /** One output of `outspends`. An output the transaction does not have is not found, never spent or unspent. */
   private async getTransactionOutspend(req: Request, res: Response): Promise<void> {
-    const vout = readUnsignedInteger(req.params.vout, 0xffffffff);
+    const vout = /^(?:0|[1-9][0-9]*)$/.test(req.params.vout) ? readUnsignedInteger(req.params.vout, 0xffffffff) : null;
     if (!TXID_REGEX.test(req.params.txId) || vout === null) {
       handleError(req, res, 400, vout === null ? 'Invalid output index' : 'Invalid transaction ID');
       return;
@@ -1323,6 +1323,7 @@ class BitcoinRoutes {
         handleError(req, res, 404, 'The transaction has no output at that index');
         return;
       }
+      res.setHeader('Cache-Control', 'no-store');
       res.json(outspends[vout]);
     } catch (e) {
       BitcoinRoutes.sendLookupError(req, res, e, 'Transaction');
