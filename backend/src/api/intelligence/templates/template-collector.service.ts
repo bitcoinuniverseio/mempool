@@ -122,6 +122,8 @@ export const TEMPLATE_LIMITS = { templates: 200, comparisons: 200, pollMs: 120_0
 
 /** A refusal does not end by asking again soon; an hour later the connection may allow it. */
 const REFUSED_FOR_MS = 60 * 60_000;
+/** The way to the node may hand out its last answer for up to a minute, so a new block is asked for again after that. */
+const REUSED_FOR_MS = 61_000;
 /** The way to the node turned the call away before the node saw it. */
 const refusedOnTheWay = (error: unknown): boolean => {
   const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
@@ -143,6 +145,7 @@ export class TemplateCollectorService {
   private tipRevision = 0;
   private pollTimer: NodeJS.Timeout | null = null;
   private initialPollTimer: NodeJS.Timeout | null = null;
+  private repeatTimer: NodeJS.Timeout | null = null;
   private stopping = false;
   private readonly work = new TaskDrain();
   private polling = false;
@@ -278,7 +281,14 @@ export class TemplateCollectorService {
       }
       if (!atomic(result.transactions.reduce((sum, tx) => sum + tx.weight, 0)) || !money(result.transactions.reduce((sum, tx) => sum + tx.fee, 0))) throw new Error('Invalid template totals');
       if (result.transactions.every(tx => tx.sigops !== undefined) && !atomic(result.transactions.reduce((sum, tx) => sum + (tx.sigops ?? 0), 0))) throw new Error('Invalid template sigops total');
-      if (context && (result.height !== context.checkpoint.height + 1 || result.previousblockhash !== context.checkpoint.block_hash)) throw new Error('Template parent does not match Core');
+      if (context && (result.height !== context.checkpoint.height + 1 || result.previousblockhash !== context.checkpoint.block_hash)) {
+        source.status = 'degraded';
+        source.last_error = 'The template still belongs to an earlier block';
+        this.currentContext = null;
+        this.lastCoreTemplateId = null;
+        this.askAgain();
+        return null;
+      }
       const observedAt = now ?? Date.now();
       if (requestedTipRevision !== this.tipRevision &&
         (result.height !== this.currentHeight || result.previousblockhash !== this.currentParentHash)) {
@@ -393,8 +403,16 @@ export class TemplateCollectorService {
     this.initialPollTimer.unref?.();
   }
 
+  /** One more attempt when a reused answer has run out; a waiting one is enough. */
+  private askAgain(): void {
+    if (this.repeatTimer || this.stopping || !this.pollTimer) { return; }
+    this.repeatTimer = setTimeout(() => { this.repeatTimer = null; this.collect().catch(() => undefined); }, REUSED_FOR_MS);
+    this.repeatTimer.unref?.();
+  }
+
   public stopPolling(): void {
     this.stopping = true;
+    if (this.repeatTimer) { clearTimeout(this.repeatTimer); this.repeatTimer = null; }
     if (this.initialPollTimer) { clearTimeout(this.initialPollTimer); this.initialPollTimer = null; }
     if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
   }
