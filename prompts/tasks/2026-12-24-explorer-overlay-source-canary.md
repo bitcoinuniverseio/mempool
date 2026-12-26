@@ -1676,3 +1676,5 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
   - Fix as backend-apis PR #326 (an unchanged transaction every five minutes instead of on every poll). Not live; its effect is not measured.
 - **Memory on the build server:** /tmp lies in memory and holds 50 of 63 GB, swap is full. A first figure of mine for a hanging Wallet test (17.6 GB) was wrong, right is 0.66 GB with swap. Owners of old jobs are being asked; nothing was ended.
 - **Inscribe #888:** 9c2c9e443 approved by Codex for the full CI after StampDEX main.
+- **Two token lists on Inscribe answer 503 (Codex, `codex-reads-1950.md`): SRC-20 (Core and Stamps) and Mezcal (Indexers).** The Explorer's own view at 19:51 UTC: the Mezcal index is ready, 0 blocks behind, so the index runs and only the interface Inscribe expects is missing. Stamps and SRC-20 are shown as "not configured", not as empty. Nothing to correct here; read again after the Stamps import.
+- **Question to Codex (19:50 UTC):** small overlay release before #301, live version plus #325 and #326 (`release/overlay-live-dogecoin` 065113de0; 232 tests pass; not built).
