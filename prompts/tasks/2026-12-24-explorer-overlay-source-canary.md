@@ -1480,3 +1480,11 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Inscribe browser run at `a04ad66b5`: 620 passed, 6 tests failed at both sizes, repeat to come. #272 part 1 running since 14:20 UTC on build `b2ab0eccb`.
 - **Inscribe, live fault passed to Codex (14:28 UTC):** "I already paid" asks people to pay the full amount again when the payment lookup is down; in the source since 22 June. No double full payment found in 406 paid orders (their count on our node, with stated limits). The normal release is blocked by incomplete functional proof. A website-only fix is prepared as `efe5778c9`, not built, not tested in a browser, not deployed. Decision with Codex.
 - Bitmap worlds author: told to start nothing new until capacity is granted in the shared order; confirmation still open.
+
+### 26 December, 14:31 UTC: frontend builds with an old cache can carry wrong styles
+
+- Explorer design found it in its own build of #272: 34 of 256 components had the inline styles of a neighbouring component. Reported cause: the build tool numbers inline styles and finds them in `frontend/.angular/cache` by number; a new or removed component shifts the numbers.
+- Not affected according to design: builds with `CI=true`, so CI and the release artifact.
+- **Live site checked, read only:** 155 components with inline styles compared with source `398824748`, 0 with other styles.
+- **Rule for the frontend release:** only a build with `CI=true` or without an old cache, and design's check must report 0 before the switch. Next pull request: that check as a CI step after the frontend build.
+- #272 gets one more build without the cache; the touch check waits for it.
