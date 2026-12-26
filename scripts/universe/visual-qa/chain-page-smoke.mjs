@@ -194,8 +194,10 @@ async function visitAndCollect(context, path, screenshotName, reader) {
       .waitForSelector('main h1, .chain-page h1, .title-block h1', { timeout: 15_000 })
       .catch(() => {});
     if (path === '/dogecoin' || path === '/zcash') {
+      // The grey placeholder has a row too. Waiting for any row read the page
+      // before its blocks had arrived and reported a full strip as empty.
       await page
-        .waitForSelector('.timeline-panel .timeline-row, .timeline-panel .notice.empty', { timeout: 15_000 })
+        .waitForSelector('.timeline-panel .timeline-shell:not(.loading) .timeline-row, .timeline-panel .notice.empty', { timeout: 15_000 })
         .catch(() => {});
     }
     const facts = await page.evaluate(reader);
