@@ -1,18 +1,20 @@
+import { FactListComponent } from '@app/universe/fact-list/fact-list.component';
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, Input, OnDestroy, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { StateService } from '@app/services/state.service';
 import { Subscription } from 'rxjs';
+import { failureText } from '@app/universe/page-state/failure-text';
 
 @Component({
-  selector: 'app-ark-package-tool', standalone: true, imports: [CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-ark-package-tool', standalone: true, imports: [FactListComponent, CommonModule, FormsModule], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *ngIf="!hideInput"><label class="form-label">Paste your Ark backup</label>
-    <textarea class="form-control font-monospace mb-3" rows="8" [(ngModel)]="input" (ngModelChange)="invalidate()" aria-label="V-PACK package request JSON"></textarea></ng-container>
+    <textarea class="form-control font-monospace mb-3" rows="8" [(ngModel)]="input" (ngModelChange)="invalidate()" aria-label="Ark backup"></textarea></ng-container>
     <ng-container *ngIf="operation.startsWith('exit/')">
       <label class="form-label">Fee rate (sat/vB)</label>
-      <input class="form-control mb-3" type="number" min="0.001" max="1000000" [(ngModel)]="feeRate" (ngModelChange)="invalidate()">
+      <input class="form-control mb-3" type="number" aria-label="Fee rate (sat/vB)" min="0.001" max="1000000" [(ngModel)]="feeRate" (ngModelChange)="invalidate()">
       <label class="form-label">Recovery address (optional)</label>
       <input class="form-control mb-3" [(ngModel)]="recoveryAddress" (ngModelChange)="invalidate()" aria-label="Recovery address">
     </ng-container>
@@ -22,7 +24,7 @@ import { Subscription } from 'rxjs';
       <p>{{ result.verification_scope || result.scope }}</p>
       <p>Full Ark protocol verification: Not established · Exit viability: Not established</p>
       <p *ngFor="let warning of result.warnings" class="text-warning">{{ warning }}</p>
-      <pre class="border rounded p-3" style="max-height:36rem;overflow:auto">{{ result | json }}</pre>
+      <app-fact-list [record]="result"></app-fact-list>
     </section>`,
 })
 export class ArkPackageToolComponent implements OnDestroy, OnChanges {
@@ -55,7 +57,7 @@ export class ArkPackageToolComponent implements OnDestroy, OnChanges {
         if (result?.anchor?.source?.network !== network || typeof result.vtxo_id !== 'string' || result.protocol_verified !== null || result.exit_viable !== null) this.error = 'The source returned invalid package evidence.';
         else this.result = result;
         this.loading = false; this.cd.markForCheck();
-      }, error: response => { if (!current()) return; this.error = 'Not available right now.'; this.loading = false; this.cd.markForCheck(); },
+      }, error: response => { if (!current()) return; this.error = failureText(response, 'This backup was refused. Export it again from your wallet.'); this.loading = false; this.cd.markForCheck(); },
     });
   }
   ngOnDestroy(): void { this.destroyed = true; this.invalidate(); this.networkSubscription.unsubscribe(); }

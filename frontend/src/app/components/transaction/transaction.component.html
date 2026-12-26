@@ -1,4 +1,4 @@
-<div class="container-xl">
+<div class="container-xl" [attr.aria-busy]="(isLoadingTx && !error) || loadingCachedTx ? 'true' : null">
   @if (rbfHistoryRequested && rbfHistoryStatus === 'loading' && tx && !tx.status?.confirmed) {
     <p role="status" class="small text-muted mb-2">Loading replacement history...</p>
   }

@@ -26,9 +26,9 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
         <nav class="nav nav-pills flex-wrap gap-2 pt-2 border-top border-secondary-subtle">
           <a class="nav-link" [routerLink]="'/offchain/utxo' | relativeUrl">Overview</a>
           <a class="nav-link" [routerLink]="'/offchain/statechains/operators' | relativeUrl">Statechains</a>
-          <a class="nav-link" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/offchain/statechains/verify' | relativeUrl">Check transfer</a>
           <a class="nav-link" [routerLink]="'/offchain/coinswap' | relativeUrl">CoinSwap</a>
-          <a class="nav-link" [routerLink]="'/offchain/coinswap/inspect' | relativeUrl">Check</a>
+          <a class="nav-link" [routerLink]="'/offchain/coinswap/inspect' | relativeUrl">Check swap</a>
           <a class="nav-link active" [routerLink]="'/offchain/recovery' | relativeUrl">Recover</a>
         </nav>
       </header>

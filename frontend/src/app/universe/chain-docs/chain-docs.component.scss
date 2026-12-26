@@ -12,170 +12,296 @@
 
 @include page.universe-chain-title;
 
-.docs-layout {
-  display: grid;
-  gap: var(--u-space-3);
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+.docs-nav {
+  display: flex;
+  gap: var(--u-space-2);
+  margin: 0 0 var(--u-space-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  a {
+    align-items: center;
+    border: 1px solid var(--u-border);
+    border-radius: 999px;
+    color: var(--u-text-secondary);
+    display: inline-flex;
+    flex: 0 0 auto;
+    font-size: var(--u-text-sm);
+    font-weight: var(--u-weight-semibold);
+    min-height: 44px;
+    padding: 0 var(--u-space-4);
+    text-decoration: none;
+
+    &:hover,
+    &.active {
+      border-color: var(--u-brand);
+      color: var(--u-brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--u-focus-ring);
+      outline-offset: -2px;
+    }
+  }
 }
 
-// The mobile toggle: visible only below the two-column breakpoint.
-.nav-toggle {
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
-  background: var(--u-surface-raised);
-  color: var(--u-text-secondary);
-  font-size: var(--u-text-sm);
-  font-weight: var(--u-weight-semibold);
-  padding: var(--u-space-2) var(--u-space-3);
-  cursor: pointer;
-  text-align: left;
+.docs-section {
+  margin: 0 0 var(--u-space-6);
+  // Deep links land the heading below the fixed header rather than under it.
+  scroll-margin-top: 5rem;
 
-  // The control that opens the table of contents on a phone, at 38px tall.
-  // It runs the width of the page, so only the shorter side needs the floor
-  // and the label keeps its left alignment.
-  @media (pointer: coarse), (max-width: 991.98px) {
-    min-height: var(--u-touch-target);
+  h2 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 var(--u-space-4);
+  }
+}
+
+.docs-cards {
+  display: grid;
+  gap: var(--u-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.docs-card {
+  @include u.universe-surface;
+
+  align-content: start;
+  color: var(--u-text-primary);
+  column-gap: var(--u-space-3);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: var(--u-space-4);
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease;
+
+  &:hover {
+    border-color: var(--u-brand);
+    color: var(--u-text-primary);
+    transform: translateY(-2px);
   }
 
   &:focus-visible {
     outline: 2px solid var(--u-focus-ring);
     outline-offset: 2px;
   }
+
+  > span:last-child {
+    color: var(--u-text-secondary);
+    font-size: var(--u-text-sm);
+  }
 }
 
-.docs-nav {
-  @include u.universe-surface;
+.docs-icon {
+  align-items: center;
+  background: var(--u-brand-subtle);
+  border-radius: var(--u-radius-md);
+  align-self: start;
+  display: inline-flex;
+  grid-row: span 2;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
 
-  display: none;
-  padding: var(--u-space-3);
+  path {
+    fill: none;
+    stroke: var(--u-brand);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}
 
-  &.open {
-    display: block;
+// Four stages joined by a line: a column on a phone, a row on a desktop.
+.docs-steps {
+  display: grid;
+  gap: var(--u-space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    column-gap: var(--u-space-4);
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    position: relative;
+
+    > span:last-child {
+      color: var(--u-text-secondary);
+      font-size: var(--u-text-sm);
+    }
+
+    &:not(:last-child)::after {
+      background: var(--u-border-strong, var(--u-border));
+      content: '';
+      height: calc(100% - 56px + var(--u-space-4));
+      left: 27px;
+      position: absolute;
+      top: 56px;
+      width: 2px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    gap: var(--u-space-5);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    li {
+      align-content: start;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--u-space-1);
+
+      &:not(:last-child)::after {
+        height: 2px;
+        left: 64px;
+        top: 27px;
+        width: calc(100% - 64px + var(--u-space-5) - 8px);
+      }
+    }
+  }
+}
+
+.docs-cube {
+  border-radius: var(--u-radius-md);
+  display: block;
+  grid-row: span 2;
+  height: 56px;
+  position: relative;
+  width: 56px;
+
+  &.sent {
+    border: 2px solid var(--u-brand);
+    border-radius: 50%;
+  }
+
+  &.waiting {
+    border: 2px dashed var(--u-brand);
+  }
+
+  &.mined,
+  &.settled {
+    background: var(--u-brand);
+  }
+
+  &.settled i {
+    background: var(--u-brand);
+    border-radius: var(--u-radius-sm);
+    height: 10px;
+    left: 8px;
+    opacity: 0.55;
+    position: absolute;
+    right: 8px;
+    top: -13px;
+
+    & + i {
+      left: 16px;
+      opacity: 0.3;
+      right: 16px;
+      top: -26px;
+    }
+  }
+}
+
+.docs-figures {
+  display: grid;
+  gap: var(--u-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin: 0;
+
+  > div {
+    @include u.universe-surface;
+
+    padding: var(--u-space-4);
+  }
+
+  dt {
+    color: var(--u-text-secondary);
+    font-size: var(--u-text-sm);
+    font-weight: var(--u-weight-medium);
+  }
+
+  dd {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+}
+
+.docs-note {
+  color: var(--u-text-secondary);
+  margin: var(--u-space-3) 0 0;
+}
+
+.docs-split {
+  display: grid;
+  gap: var(--u-space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  > div {
+    @include u.universe-surface;
+
+    padding: var(--u-space-4);
+
+    &.private {
+      border-style: dashed;
+    }
+  }
+
+  h3 {
+    font-size: var(--u-text-base, 1rem);
+    font-weight: 700;
+    margin: 0 0 var(--u-space-2);
   }
 
   ul {
+    color: var(--u-text-secondary);
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
   li + li {
-    margin-top: 0.15rem;
+    margin-top: var(--u-space-2);
+  }
+}
+
+.docs-endpoints {
+  @include u.universe-surface;
+
+  list-style: none;
+  margin: var(--u-space-4) 0 0;
+  padding: 0 var(--u-space-4);
+
+  li {
+    align-items: center;
+    display: grid;
+    gap: 0 var(--u-space-4);
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--u-space-3) 0;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 16rem minmax(0, 1fr);
+    }
+
+    & + li {
+      border-top: 1px solid var(--u-border);
+    }
+  }
+
+  a,
+  code {
+    color: var(--u-text-secondary);
+    font-family: var(--u-font-data);
+    font-size: var(--u-text-sm);
+    overflow-wrap: anywhere;
   }
 
   a {
-    display: block;
-    padding: 0.3rem var(--u-space-2);
-    border-radius: var(--u-radius-sm);
-    border-left: 2px solid transparent;
-    color: var(--u-text-secondary);
-    font-size: var(--u-text-sm);
-    text-decoration: none;
-
-    // A list of repeated targets, which on a phone is exactly the case the
-    // 44 pixel rule is about.
-    @media (pointer: coarse), (max-width: 991.98px) {
-      align-items: center;
-      display: flex;
-      min-height: 44px;
-    }
-
-    &:hover {
-      color: var(--u-brand);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--u-focus-ring);
-      outline-offset: 2px;
-    }
-
-    &.active {
-      border-left-color: var(--u-brand);
-      background: var(--u-brand-subtle);
-      color: var(--u-brand);
-      font-weight: var(--u-weight-semibold);
-    }
-  }
-}
-
-.docs-main {
-  min-width: 0;
-}
-
-.docs-section {
-  // Deep links land the heading below the fixed header rather than under it.
-  scroll-margin-top: 5rem;
-
-  p {
-    max-width: var(--u-width-prose);
-    font-size: var(--u-text-sm);
-    line-height: var(--u-leading-normal);
-    color: var(--u-text-secondary);
-  }
-}
-
-.docs-list {
-  margin: 0;
-  padding-left: 1.2rem;
-  max-width: var(--u-width-prose);
-
-  li {
-    font-size: var(--u-text-sm);
-    line-height: var(--u-leading-normal);
-    color: var(--u-text-secondary);
-    margin-bottom: var(--u-space-2);
-  }
-}
-
-// A definition list of chart routes stacks: the route above its meaning.
-.chart-list {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-pre {
-  background: var(--u-surface-raised);
-  border: 1px solid var(--u-border);
-  border-radius: var(--u-radius-md);
-  padding: var(--u-space-3) var(--u-space-4);
-  margin: 0 0 var(--u-space-3);
-  overflow-x: auto;
-
-  // A sample wide enough to scroll is a scrollable region, so it takes
-  // focus and has to show that it has it.
-  &:focus-visible {
-    outline: 2px solid var(--u-focus-ring);
-    outline-offset: 2px;
-  }
-
-  code {
-    font-family: var(--u-font-data);
-    font-size: var(--u-text-xs);
-    line-height: var(--u-leading-snug);
-    color: var(--u-text-primary);
-    white-space: pre;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--u-focus-ring);
-    outline-offset: 2px;
-  }
-}
-
-@media (min-width: 992px) {
-  .docs-layout {
-    grid-template-columns: 14rem minmax(0, 1fr);
-  }
-
-  .nav-toggle {
-    display: none;
-  }
-
-  .docs-nav {
-    display: block;
-    position: sticky;
-    top: 5rem;
-    max-height: calc(100vh - 6rem);
-    overflow-y: auto;
+    align-items: center;
+    color: var(--u-brand);
+    display: inline-flex;
+    min-height: 44px;
   }
 }

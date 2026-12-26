@@ -82,11 +82,7 @@
             {{ block.tx_count | number }}<span class="phone-unit" i18n="universe.blocks.txs-unit"> txs</span>
           </td>
           <td role="cell" i18n-data-label="latest-blocks.size" data-label="Size" class="size" *ngIf="!widget" [class]="isMempoolModule ? '' : 'legacy'">
-            <div class="progress" role="progressbar" i18n-aria-label="blocks.block-size|Block size" aria-label="Block size">
-              <div class="progress-bar progress-mempool"
-                [ngStyle]="{'width': (block.weight / stateService.env.BLOCK_WEIGHT_UNITS)*100 + '%' }"></div>
-              <div class="progress-text" [innerHTML]="block.size | bytes: 2"></div>
-            </div>
+            <span [innerHTML]="block.size | bytes: 2"></span>
           </td>
         </tr>
       </tbody>

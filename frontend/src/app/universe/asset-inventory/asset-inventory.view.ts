@@ -41,6 +41,9 @@ const PROTOCOL_NAMES: Readonly<Record<string, string>> = {
   unat: 'UNAT',
   dust20: 'DUST-20',
   block20: 'BLOCK-20',
+  runes: 'Runes',
+  alkanes: 'Alkanes',
+  src20: 'SRC-20',
 };
 
 export interface CoverageRow {
@@ -174,8 +177,8 @@ export interface InventoryViewModel {
   readonly totalItems: number | null;
 }
 
-export function protocolName(protocolId: string, names: ReadonlyMap<string, string>): string {
-  return names.get(protocolId) || PROTOCOL_NAMES[protocolId] || protocolId;
+export function protocolName(protocolId: string, names?: ReadonlyMap<string, string>): string {
+  return names?.get(protocolId) || PROTOCOL_NAMES[protocolId] || protocolId;
 }
 
 export function coverageStateLabel(state: InventoryCoverageState): string {

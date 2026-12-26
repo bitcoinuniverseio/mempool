@@ -1,8 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { NgxEchartsDirective } from 'ngx-echarts';
-import type { EChartsCoreOption } from 'echarts/core';
 import {
   BehaviorSubject,
   Observable,
@@ -14,9 +12,9 @@ import {
   switchMap,
 } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
-import { StateService } from '@app/services/state.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
-import { buildPoolDonutOptions } from '@app/universe/chain-graphs/chain-chart-options';
+import { poolLogoPath } from '@app/universe/chain-graphs/pool-logo';
+import { seriesColor } from '@app/shared/chart-theme';
 import {
   ChainProfile,
   ExactNumber,
@@ -26,43 +24,38 @@ import {
 import { ExplorerChain, MiningPoolsView } from '@app/universe/universe.types';
 
 interface PoolRankingRow {
-  readonly rank: number;
   readonly poolId: string;
   readonly name: string;
   readonly blocks: ExactNumber | null;
   readonly sharePercent: number;
-  readonly evidence: readonly string[];
   readonly unknown: boolean;
+  readonly logo: string | null;
+  readonly color: string;
 }
 
 type PoolsStatus = 'loading' | 'error' | 'empty' | 'ready';
 
 interface PoolsVm {
   readonly status: PoolsStatus;
-  readonly view: MiningPoolsView | null;
   readonly rows: readonly PoolRankingRow[];
-  readonly donut: EChartsCoreOption | null;
+  readonly leader: PoolRankingRow | null;
+  /** The shares as a CSS conic gradient. */
+  readonly donut: string;
   readonly window: string;
 }
 
 const POOL_WINDOWS = ['24h', '3d', '1w', '1m'] as const;
 
-const EVIDENCE_LABELS: Record<string, string> = {
-  'coinbase-tag': $localize`:@@universe.graphs.evidence-tag:coinbase tag`,
-  'payout-address': $localize`:@@universe.graphs.evidence-address:payout address`,
-  'auxpow-parent-tag': $localize`:@@universe.graphs.evidence-auxpow:AuxPoW parent tag`,
-};
-
 /**
- * The pools ranking page: the same evidence-based attribution the mining
- * page shows, with a donut of shares beside the full ranking table. Blocks
- * nothing matched stay in the Unknown bucket, drawn in a muted colour so a
- * gap in the evidence never wears a pool's colour.
+ * Who mined the recent blocks: a donut of shares and a ranked list with each
+ * pool's logo. Blocks nothing identified stay under Unknown, in a muted
+ * colour. Drawn in plain CSS, so the mining page can use it without loading
+ * the chart library.
  */
 @Component({
   selector: 'app-chain-pools-ranking',
   standalone: true,
-  imports: [CommonModule, NgxEchartsDirective],
+  imports: [CommonModule],
   templateUrl: './chain-pools-ranking.component.html',
   styleUrls: ['./chain-pools-ranking.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,46 +63,42 @@ const EVIDENCE_LABELS: Record<string, string> = {
 export class ChainPoolsRankingComponent implements OnInit {
   readonly chain: Exclude<ExplorerChain, 'bitcoin'>;
   readonly profile: ChainProfile;
-  readonly isBrowser: boolean;
   readonly windows = POOL_WINDOWS;
-  readonly chartInitOptions = { renderer: 'svg' };
+
+  /** False when another page embeds the ranking and names itself. */
+  @Input() ownPage = true;
 
   vm$: Observable<PoolsVm>;
 
-  private readonly window$ = new BehaviorSubject<string>('1w');
+  private readonly window$ = new BehaviorSubject<string>('24h');
   private readonly retry$ = new BehaviorSubject<number>(0);
-  private readonly animate: boolean;
 
   constructor(
     router: Router,
     private readonly api: UniverseApiService,
-    private readonly seo: SeoService,
-    stateService: StateService
+    private readonly seo: SeoService
   ) {
     this.chain =
       router.url.split(/[?#]/, 1)[0].split('/').filter(Boolean)[0] === 'dogecoin'
         ? 'dogecoin'
         : 'zcash';
     this.profile = chainProfile(this.chain);
-    this.isBrowser = stateService.isBrowser;
-    this.animate =
-      this.isBrowser &&
-      typeof window.matchMedia === 'function' &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   ngOnInit(): void {
-    this.seo.setTitle(
-      $localize`:@@universe.graphs.pools-title:${this.profile.name}:CHAIN: mining pools`
-    );
+    if (this.ownPage) {
+      this.seo.setTitle(
+        $localize`:@@universe.graphs.pools-title:${this.profile.name}:CHAIN: mining pools`
+      );
+    }
     this.vm$ = combineLatest([this.window$, this.retry$]).pipe(
       switchMap(([window]) =>
         this.api.getChainMiningPools$(this.chain, window).pipe(
           map((view) => this.buildVm(view, window)),
           catchError(() =>
-            of<PoolsVm>({ status: 'error', view: null, rows: [], donut: null, window })
+            of(this.emptyVm('error', window))
           ),
-          startWith<PoolsVm>({ status: 'loading', view: null, rows: [], donut: null, window })
+          startWith(this.emptyVm('loading', window))
         )
       )
     );
@@ -129,34 +118,41 @@ export class ChainPoolsRankingComponent implements OnInit {
     return row.poolId;
   }
 
+  private emptyVm(status: PoolsStatus, window: string): PoolsVm {
+    return { status, rows: [], leader: null, donut: '', window };
+  }
+
   private buildVm(view: MiningPoolsView, window: string): PoolsVm {
     if (!view.pools.length) {
-      return { status: 'empty', view, rows: [], donut: null, window };
+      return this.emptyVm('empty', window);
     }
-    const rows = view.pools.map((pool, index) => ({
-      rank: index + 1,
-      poolId: pool.poolId,
-      name:
-        pool.poolId === 'unknown'
+    let colorIndex = 0;
+    const rows = view.pools.map((pool) => {
+      const unknown = pool.poolId === 'unknown';
+      return {
+        poolId: pool.poolId,
+        name: unknown
           ? $localize`:@@universe.graphs.pool-unknown:Unknown`
           : pool.name,
-      blocks: formatExactInteger(pool.blocksAtomic),
-      sharePercent: Math.min(100, Math.max(0, Number(pool.shareDecimal) * 100)),
-      evidence: pool.evidence.map((kind) => EVIDENCE_LABELS[kind] ?? kind),
-      unknown: pool.poolId === 'unknown',
-    }));
+        blocks: formatExactInteger(pool.blocksAtomic),
+        sharePercent: Math.min(100, Math.max(0, Number(pool.shareDecimal) * 100)),
+        unknown,
+        logo: poolLogoPath(pool.poolId),
+        color: unknown ? 'var(--u-text-faint)' : seriesColor(colorIndex++),
+      };
+    }).sort((a, b) => Number(a.unknown) - Number(b.unknown));
+    let start = 0;
+    const stops = rows.map((row) => {
+      const end = start + row.sharePercent;
+      const stop = `${row.color} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
+      start = end;
+      return stop;
+    });
     return {
       status: 'ready',
-      view,
       rows,
-      donut: buildPoolDonutOptions(
-        rows.map((row) => ({
-          name: row.name,
-          value: row.sharePercent,
-          muted: row.unknown,
-        })),
-        this.animate
-      ),
+      leader: rows.find((row) => !row.unknown) ?? null,
+      donut: `conic-gradient(${stops.join(', ')})`,
       window,
     };
   }

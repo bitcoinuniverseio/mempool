@@ -7,6 +7,7 @@ import { StateService } from '@app/services/state.service';
 import { Filter, toFilters } from '@app/shared/filters.utils';
 import { getTransactionFlags, addInnerScriptsToVin, countSigops, fillUnsignedInput } from '@app/shared/transaction.utils';
 import { decodeRawTransaction } from '@app/shared/transaction-codec.utils';
+import { sendOutcome, SendOutcome } from '@app/shared/components/send-outcome/send-outcome';
 import { catchError, firstValueFrom, Subscription, switchMap, tap, EMPTY, timer } from 'rxjs';
 import { WebsocketService } from '@app/services/websocket.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -41,7 +42,7 @@ export class TransactionRawComponent implements OnInit, OnDestroy {
   hasPrevouts: boolean;
   missingPrevouts: string[];
   isLoadingBroadcast: boolean;
-  errorBroadcast: string;
+  broadcastOutcome: SendOutcome | null = null;
   successBroadcast: boolean;
   isCoinbase: boolean;
   broadcastSubscription: Subscription;
@@ -306,7 +307,7 @@ export class TransactionRawComponent implements OnInit, OnDestroy {
     if (this.destroyed || this.isLoadingBroadcast) return;
     this.broadcastSubscription?.unsubscribe();
     this.isLoadingBroadcast = true;
-    this.errorBroadcast = null;
+    this.broadcastOutcome = null;
 
     this.broadcastSubscription = this.apiService.postTransaction$(this.rawHexTransaction).pipe(
       tap((txid: string) => {
@@ -320,14 +321,8 @@ export class TransactionRawComponent implements OnInit, OnDestroy {
         )
       ),
       catchError((error) => {
-        if (typeof error?.error === 'string') {
-          const matchText = error.error.replace(/\\/g, '').match('"message":"(.*?)"');
-          this.errorBroadcast = 'Failed to broadcast transaction, reason: ' + (matchText && matchText[1] || error.error);
-        } else if (error?.message) {
-          this.errorBroadcast = 'Failed to broadcast transaction, reason: ' + error.message;
-        }
         this.isLoadingBroadcast = false;
-        this.errorBroadcast ||= 'Failed to broadcast transaction. Check connectivity and retry.';
+        this.broadcastOutcome = sendOutcome(error, this.transaction?.txid ? [this.transaction.txid] : []);
         return EMPTY;
       })
     ).subscribe();
@@ -339,7 +334,7 @@ export class TransactionRawComponent implements OnInit, OnDestroy {
     this.psbt = null;
     this.error = null;
     this.errorPrevouts = null;
-    this.errorBroadcast = null;
+    this.broadcastOutcome = null;
     this.successBroadcast = false;
     this.isLoading = false;
     this.isLoadingPrevouts = false;

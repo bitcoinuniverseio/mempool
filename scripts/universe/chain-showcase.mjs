@@ -26,6 +26,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import net from 'node:net';
+import { requestedWidth } from './media-cache.mjs';
 
 const SHOWCASE_PATH = /^\/api\/v1\/showcase\/(?:(zcash|dogecoin)|media\/([0-9a-f]{24}))$/;
 const SUMMARY_TTL_MS = 10 * 60_000;
@@ -136,7 +137,7 @@ export function readEnvelope(scriptSig, state) {
 }
 
 /** A newline-delimited JSON-RPC client for our ElectrumX; reconnects on demand. */
-export function createElectrum({ host, port, timeoutMs = 15_000 }) {
+export function createElectrum({ host, port, timeoutMs = 15_000, parse = JSON.parse }) {
   let socket = null;
   let buffer = '';
   let nextId = 1;
@@ -162,7 +163,7 @@ export function createElectrum({ host, port, timeoutMs = 15_000 }) {
         const line = buffer.slice(0, newline);
         buffer = buffer.slice(newline + 1);
         let message;
-        try { message = JSON.parse(line); } catch { continue; }
+        try { message = parse(line); } catch { continue; }
         const entry = pending.get(message.id);
         if (!entry) continue;
         pending.delete(message.id);
@@ -408,6 +409,8 @@ export function createShowcaseService({
   fetchImpl = fetch,
   now = Date.now,
   isHidden = () => false,
+  /** (id, { type, body }, width) => a smaller copy, when the gateway can make one. */
+  resize = null,
 } = {}) {
   const zcashBase = zcashIndexer.endsWith('/') ? zcashIndexer : `${zcashIndexer}/`;
   const mediaDir = stateDir ? join(stateDir, 'showcase-media') : null;
@@ -516,7 +519,7 @@ export function createShowcaseService({
       getJson(new URL('nft-collections?sort=minted&order=desc&limit=50', zcashBase)),
       getJson(new URL('tokens?sort=holders&limit=12', zcashBase)),
       getJson(new URL('zrunes?sort=holders&limit=8', zcashBase)).catch(() => null),
-      getJson(new URL('inscriptions?order=newest&media=image&kind=artifact&limit=60', zcashBase)).catch(() => null),
+      getJson(new URL('inscriptions?order=newest&media=image&kind=artifact&limit=100', zcashBase)).catch(() => null),
     ]);
     const live = (collections.items || []).filter(c => toNumber(c.minted) > 0 && !/\btest/i.test(c.collection));
     const built = await limitAll(live.slice(0, 8), 3, async (c) => {
@@ -579,7 +582,7 @@ export function createShowcaseService({
         seenContent.add(key);
         return true;
       })
-      .slice(0, 24)
+      .slice(0, 60)
       .map(i => ({ id: i.id, image: media(`zcash:${i.id}`, used), height: toNumber(i.genesis_height), label: null, price: null }));
     // Collection art fills the wall when the newest inscriptions are few.
     for (const c of collectionRows) {
@@ -625,7 +628,7 @@ export function createShowcaseService({
       getJson('https://api.doggy.market/token/trending', 20_000),
     ]);
     const list = Array.isArray(nfts) ? nfts : [];
-    const top = list.filter(n => n?.collection?.collectionId && n.collection.image).slice(0, 18);
+    const top = list.filter(n => n?.collection?.collectionId && n.collection.image).slice(0, 40);
     const collectionRows = top.map(n => ({
       id: n.collection.collectionId,
       name: n.collection.name,
@@ -664,7 +667,7 @@ export function createShowcaseService({
     const tokenRows = tokenList
       .filter(t => t?.tick)
       .sort((a, b) => (toNumber(b.holders) || 0) - (toNumber(a.holders) || 0))
-      .slice(0, 12)
+      .slice(0, 50)
       .map(t => {
         const max = toNumber(t.max);
         const minted = toNumber(t.mintedAmt);
@@ -683,6 +686,7 @@ export function createShowcaseService({
           x: cleanUrl(t.twitterUrl),
         };
       });
+    await dropDeadImages(tokenRows, used);
     return {
       body: {
         chain: 'dogecoin',
@@ -697,7 +701,7 @@ export function createShowcaseService({
         collections: collectionRows,
         tokens: tokenRows,
         runes: [],
-        art: art.slice(0, 24),
+        art: art.slice(0, 60),
         artKind: 'sales',
       },
       used,
@@ -807,6 +811,22 @@ export function createShowcaseService({
     return pending;
   }
 
+  /**
+   * Fetch each row's image once while the summary is built and clear the ones
+   * whose source refuses us (doggy.market answers 403 for DRC-20 logos), so the
+   * page draws its monogram at once instead of asking for a picture that fails.
+   */
+  async function dropDeadImages(rows, used) {
+    await limitAll(rows.filter(row => row.image), 4, async (row) => {
+      const id = String(row.image).split('/').pop();
+      const found = await mediaFor(id).catch(() => null);
+      if (!found) {
+        row.image = null;
+        if (used) delete used[id];
+      }
+    });
+  }
+
   function warmMedia(ids) {
     limitAll(ids, 2, id => mediaFor(id)).catch(() => {});
   }
@@ -816,7 +836,9 @@ export function createShowcaseService({
       if (route.kind === 'media') {
         const source = sources.get(route.id);
         const hiddenId = source && /^(doge|zcash):/.test(source) ? source.split(':')[1] : null;
-        const found = hiddenId && isHidden(hiddenId) ? null : await mediaFor(route.id);
+        let found = hiddenId && isHidden(hiddenId) ? null : await mediaFor(route.id);
+        const width = requestedWidth(request.url);
+        if (found && resize && width) found = await resize(route.id, found, width).catch(() => found);
         if (response.headersSent || response.destroyed) return;
         if (!found) {
           response.writeHead(404, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' });

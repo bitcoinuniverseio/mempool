@@ -45,7 +45,8 @@ export class PolicyLabService {
         const explanation = PolicyExplainer.explainVerdict(
           member.txid,
           member.reject_code,
-          member.reject_reason
+          member.reject_reason,
+          report.node_profile.min_relay_tx_fee_sats_vb
         );
         if (explanation) {
           explanations.push(explanation);

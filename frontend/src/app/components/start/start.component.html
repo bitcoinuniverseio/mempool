@@ -60,8 +60,8 @@
   <img *ngIf="stateService.isLiquid()" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="pixel" style="visibility: hidden; position: absolute;" onload="(() => { const b = document.getElementById('blockchain-container'); const d = document.getElementById('divider'); if (b && d) { b.scrollLeft = d.getBoundingClientRect().x - (window.innerWidth >= 768 ? 420 : (window.innerWidth * 0.5)); }})()">
 </ng-container>
 
-<app-universe-showcase *ngIf="showHero" part="sections"></app-universe-showcase>
+<app-fee-strip *ngIf="showHero"></app-fee-strip>
 
-<app-home-hero *ngIf="showHero" [compact]="true"></app-home-hero>
+<app-universe-showcase *ngIf="showHero" part="sections"></app-universe-showcase>
 
 <router-outlet></router-outlet>

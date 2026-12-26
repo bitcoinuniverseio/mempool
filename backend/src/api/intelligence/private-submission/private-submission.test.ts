@@ -3,6 +3,7 @@ import { Transaction } from 'bitcoinjs-lib';
 import privateSubmissionService, { SubmissionEvidenceError } from './private-submission.service';
 import { setPrivateRelayRuntime } from './private-relay.runtime';
 import { ACCELERATOR_RECEIPT_SCHEMA, AcceleratorDirectory, deterministicJson, parseAcceleratorDirectory, receiptSigningMessage, useAcceleratorDirectory } from './accelerator-directory';
+import { RelayCollectorService } from '../relay/relay-collector.service';
 import { OrderingEvidenceService } from './ordering-evidence.service';
 import { AcceleratorReceipt } from './private-submission.models';
 import { DiagnosisReaders } from './transaction-diagnosis';
@@ -128,6 +129,28 @@ describe('ordering evidence from recorded templates and first-seen observations'
     }, 'signet');
   }
   afterEach(() => { privateSubmissionService.ordering = new OrderingEvidenceService({ templatesForHeight: () => [], firstSeen: () => null }); });
+
+  it('answers the findings for full blocks without stalling the event loop', () => {
+    const relay = new RelayCollectorService({ network: 'signet' });
+    const id = (n: number): string => n.toString(16).padStart(64, '0');
+    relay.observeMempoolPoll(Array.from({ length: 10_000 }, (_, i) => ({ txid: id(i) })), [], true);
+    const recorded: CandidateTemplate[] = [];
+    const ordering = new OrderingEvidenceService({ templatesForHeight: height => recorded.filter(t => t.height === height), firstSeen: txid => relay.getFirstSeen(txid) }, 'signet');
+    const mined = Date.now() + 60_000;
+    for (let height = 1; height <= 10; height++) {
+      const ids = Array.from({ length: 4000 }, (_, i) => id((height * 1000 + i) % 10_000));
+      recorded.push({ ...template('t' + height, ids, new Date(mined - 30_000).toISOString()), height });
+      ordering.observeBlock({ id: id(900_000 + height), height, previousblockhash: PARENT, timestamp: mined / 1000 } as unknown as BlockExtended,
+        ids.map(txid => ({ txid, vin: [], fee: 1, vsize: 1 })) as unknown as TransactionExtended[], mined);
+    }
+    const started = performance.now();
+    const result = ordering.listOrderingFindings();
+    // The quadratic version needed 400 million date parses here, about a minute.
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(result.coverage).toHaveLength(10);
+    expect(result.findings).toHaveLength(0);
+    expect(ordering.getBlockOrdering(id(900_001)).transactions[0].evidence_state).toBe('publicly_observed_before_inclusion');
+  });
 
   it('compares the mined order with the recorded template and the first-seen observations', () => {
     const ordering = service([template('tmpl-1', [UNSEEN, TX], '2023-11-14T22:14:00.000Z')], { [TX]: '2023-11-14T22:13:00.000Z', [CHILD]: '2023-11-14T22:13:30.000Z' });

@@ -271,6 +271,11 @@ describe('BootstrapService planning', () => {
     const noLoad = await ready({ core: fakeCore({ blocks: 10, headers: 200, ibd: true, help: 'getchainstates\n' }) });
     await expect(noLoad.service.createBootstrapPlan({})).rejects.toThrow(expect.objectContaining({ code: 'node-capability-missing' }));
 
+    const refusing = fakeCore({ blocks: 10, headers: 200, ibd: true }); const answer = refusing.call;
+    refusing.call = async (method, params) => { if (method === 'help') { throw new Error('RPC response status 403'); } return answer(method, params); };
+    const unknown = await ready({ core: refusing });
+    await expect(unknown.service.createBootstrapPlan({})).rejects.toThrow(expect.objectContaining({ code: 'node-capability-missing', message: expect.stringContaining('could not be checked') }));
+
     const v29 = await ready({ core: fakeCore({ blocks: 10, headers: 200, ibd: true, subversion: '/Satoshi:29.0.0/' }) });
     await expect(v29.service.createBootstrapPlan({})).rejects.toThrow(expect.objectContaining({ code: 'no-compatible-snapshot' }));
 

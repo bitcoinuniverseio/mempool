@@ -2,6 +2,7 @@ import { Transaction } from 'bitcoinjs-lib';
 import { IBitcoinApi } from '../../bitcoin/bitcoin-api.interface';
 import memPool from '../../mempool';
 import rbfCache from '../../rbf-cache';
+import { rbfRestoreState } from '../../rbf-snapshot';
 import { MempoolTransactionExtended } from '../../../mempool.interfaces';
 import { SubmissionDiagnosisResult, SubmissionMethod } from './private-submission.models';
 
@@ -25,6 +26,8 @@ export interface DiagnosisReaders {
   mempoolInfo: () => Pick<IBitcoinApi.MempoolInfo, 'mempoolminfee' | 'minrelaytxfee' | 'loaded'> | null;
   replaces: (txid: string) => string[] | undefined;
   replacedBy: (txid: string) => string | undefined;
+  /** False while the saved history is being read, or lost: then "replaces nothing" is not known. */
+  historyAvailable?: () => boolean;
 }
 
 export const ownedDiagnosisReaders: DiagnosisReaders = {
@@ -32,6 +35,7 @@ export const ownedDiagnosisReaders: DiagnosisReaders = {
   mempoolInfo: () => memPool.getMempoolInfo(),
   replaces: txid => rbfCache.getReplaces(txid),
   replacedBy: txid => rbfCache.getReplacedBy(txid),
+  historyAvailable: () => !rbfRestoreState.unavailable,
 };
 
 const BTC_PER_KVB_TO_SAT_PER_VB = 100_000;
@@ -92,6 +96,7 @@ export function diagnoseFromOwnedMempool(rawTxOrTxid: string, readers: Diagnosis
       replaces_txids: replaces,
       replaced_by_txid: replacedBy,
       is_replacement: entry.replacement === true,
+      history_available: readers.historyAvailable?.() ?? true,
     },
     observed_at_utc: new Date().toISOString(),
     first_seen_utc: typeof entry.firstSeen === 'number' ? new Date(entry.firstSeen * 1000).toISOString() : null,

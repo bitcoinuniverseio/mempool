@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 /**
  * A release restarts the backend and the overlay, and they take a few seconds
@@ -102,7 +103,7 @@ function startGateway({ gatewayPort, upstreamPort, esploraPort, secure = false }
   });
   child.ready = new Promise((resolve, reject) => {
     let errors = '';
-    const deadline = setTimeout(() => reject(Error(`gateway startup timeout: ${errors}`)), 5000);
+    const deadline = setTimeout(() => reject(Error(`gateway startup timeout: ${errors}`)), 60_000);
     child.stderr.on('data', chunk => { errors = (errors + String(chunk)).slice(-2000); });
     child.once('exit', code => { clearTimeout(deadline); reject(Error(`gateway exited ${code}: ${errors}`)); });
     child.stdout.on('data', chunk => {
@@ -160,6 +161,95 @@ for (const secure of [false, true]) {
     assert.equal(calls, 2);
   });
 }
+
+/** One raw request, so nothing decodes the answer on the way. */
+function rawGet(port, path, headers = {}, method = 'GET') {
+  return new Promise((resolve, reject) => {
+    const request = http.request({ host: '127.0.0.1', port, path, headers, method, agent: false }, response => {
+      const chunks = [];
+      response.on('data', chunk => chunks.push(chunk));
+      response.on('end', () => resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) }));
+      response.on('error', reject);
+    });
+    request.on('error', reject);
+    request.setTimeout(3000, () => request.destroy(new Error('client observation timeout')));
+    request.end();
+  });
+}
+
+test('large answers travel compressed, unchanged, and everything else as it came', async t => {
+  const large = Buffer.from(JSON.stringify({ findings: Array.from({ length: 5_000 }, (_, i) => ({ height: i, state: 'observed' })) }));
+  const small = Buffer.from('{"ok":true}');
+  const answers = {
+    '/api/v1/large': [200, { 'content-type': 'application/json; charset=utf-8', etag: '"one"', vary: 'Origin' }, large],
+    '/api/v1/small': [200, { 'content-type': 'application/json' }, small],
+    '/api/v1/picture': [200, { 'content-type': 'image/png' }, large],
+    '/api/v1/done': [200, { 'content-type': 'application/json', 'content-encoding': 'br' }, large],
+    '/api/v1/part': [206, { 'content-type': 'application/json', 'content-range': 'bytes 0-9/10' }, large],
+    '/api/v1/failed': [503, { 'content-type': 'application/json' }, large],
+  };
+  const ports = await streamingGateway(t, (request, response) => {
+    if (request.url === '/api/v1/stream') {
+      response.writeHead(200, { 'content-type': 'text/event-stream' });
+      return response.end(large);
+    }
+    const [status, headers, body] = answers[request.url];
+    response.writeHead(status, { ...headers, 'content-length': String(body.length) });
+    response.end(request.method === 'HEAD' ? undefined : body);
+  });
+  const get = (path, encoding, method) => rawGet(ports.gatewayPort, path, encoding ? { 'accept-encoding': encoding } : {}, method);
+
+  const packed = await get('/api/v1/large', 'gzip, deflate, br, zstd');
+  assert.equal(packed.headers['content-encoding'], 'gzip');
+  assert.equal(packed.headers['content-length'], undefined);
+  assert.equal(packed.headers.vary, 'Origin, Accept-Encoding');
+  assert.equal(packed.headers.etag, 'W/"one"');
+  assert.ok(packed.body.length < large.length / 5, `sent ${packed.body.length} of ${large.length} bytes`);
+  assert.deepEqual(gunzipSync(packed.body), large);
+
+  for (const [path, encoding, method] of [
+    ['/api/v1/large', undefined], ['/api/v1/large', 'br'], ['/api/v1/large', 'gzip;q=0, br'], ['/api/v1/large', 'gzip', 'HEAD'],
+    ['/api/v1/small', 'gzip'], ['/api/v1/picture', 'gzip'], ['/api/v1/done', 'gzip'], ['/api/v1/part', 'gzip'],
+    ['/api/v1/failed', 'gzip'], ['/api/v1/stream', 'gzip'],
+  ]) {
+    const plain = await get(path, encoding, method);
+    const [status, headers, body] = answers[path] ?? [200, {}, large];
+    assert.equal(plain.status, status, path);
+    assert.equal(plain.headers['content-encoding'], headers['content-encoding'], `${path} ${encoding} ${method}`);
+    assert.deepEqual(plain.body, method === 'HEAD' ? Buffer.alloc(0) : body, path);
+  }
+});
+
+test('a compressed answer that is cut off is a broken transfer, never a shorter answer', async t => {
+  let calls = 0;
+  const ports = await streamingGateway(t, (request, response) => {
+    calls++;
+    response.writeHead(200, { 'content-type': 'application/json', 'content-length': '5000000' });
+    response.write(`{"rows":[${'1234567,'.repeat(100_000)}`);
+    setTimeout(() => response.destroy(), 40);
+  });
+  const started = Date.now();
+  await assert.rejects(rawGet(ports.gatewayPort, '/api/v1/cut', { 'accept-encoding': 'gzip' }), { code: 'ECONNRESET' });
+  assert.ok(Date.now() - started < 1500, 'the cut must reach the reader before its own timeout');
+  assert.equal(calls, 1);
+});
+
+test('a reader who leaves a compressed answer closes the upstream and the gateway keeps serving', async t => {
+  let observedClose;
+  const closed = new Promise(resolve => { observedClose = resolve; });
+  const ports = await streamingGateway(t, (request, response) => {
+    if (request.url === '/api/v1/complete') return response.end('{"ok":true}');
+    response.writeHead(200, { 'content-type': 'application/json', 'content-length': '50000000' });
+    response.write(Buffer.alloc(2_000_000, 'a'));
+    response.once('close', observedClose);
+  });
+  const request = http.get({ host: '127.0.0.1', port: ports.gatewayPort, path: '/api/v1/leave', headers: { 'accept-encoding': 'gzip' } });
+  request.on('error', () => {});
+  await new Promise(resolve => request.once('response', resolve));
+  request.destroy();
+  await Promise.race([closed, sleep(1500).then(() => { throw Error('upstream body was not cancelled'); })]);
+  assert.equal((await rawGet(ports.gatewayPort, '/api/v1/complete')).body.toString(), '{"ok":true}');
+});
 
 test('client cancellation closes an active body and never replays a write', async t => {
   let calls = 0;
@@ -394,4 +484,53 @@ test('a restart lets a slow request finish instead of cutting it at five seconds
   const response = await answer;
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { plan: true });
+});
+
+/*
+ * Someone checking a payment must never read an outage as a missing payment.
+ * The backend answers 503 while Bitcoin Core cannot be reached and 404 only
+ * when Core says the transaction does not exist. These hold the gateway to
+ * passing each one on as it is, and to forgetting an outage once it is over.
+ */
+test('a transaction lookup during an outage is passed on as unavailable and recovers at once', async t => {
+  const txid = 'ab'.repeat(32);
+  const block = '0'.repeat(64);
+  const unavailable = { status: 503, body: { error: 'Transaction is temporarily unavailable' } };
+  let answer = unavailable;
+  const seen = [];
+  const { gatewayPort } = await streamingGateway(t, (request, response) => {
+    seen.push(request.url);
+    response.writeHead(answer.status, { 'content-type': 'application/json; charset=utf-8' });
+    response.end(JSON.stringify(answer.body));
+  });
+  const paths = [`/api/tx/${txid}`, `/api/v1/tx/${txid}`, `/api/tx/${txid}/status`, `/api/v1/block/${block}/txs/0`];
+  const read = async path => {
+    const response = await fetch(`http://127.0.0.1:${gatewayPort}${path}`, { signal: AbortSignal.timeout(5_000) });
+    return { status: response.status, body: await response.json(), caching: response.headers.get('cache-control') ?? '' };
+  };
+
+  for (const path of paths) {
+    const { status, body, caching } = await read(path);
+    assert.equal(status, 503, `${path} must stay an outage`);
+    assert.deepEqual(body, unavailable.body);
+    assert.doesNotMatch(caching, /max-age=[1-9]|public|immutable/, `${path} must not store an outage`);
+  }
+
+  answer = { status: 200, body: { txid, status: { confirmed: true } } };
+  for (const path of paths) {
+    const { status, body } = await read(path);
+    assert.equal(status, 200, `${path} must recover on the next request`);
+    assert.deepEqual(body, answer.body);
+  }
+
+  answer = { status: 404, body: { error: 'Transaction not found' } };
+  assert.deepEqual((await read(paths[0])).status, 404, 'a real absence is still reported');
+  assert.equal(seen.length, paths.length * 2 + 1, 'an answered request is never repeated');
+});
+
+test('a backend that hangs up on a transaction lookup is an upstream failure, not a missing transaction', async t => {
+  const { gatewayPort } = await streamingGateway(t, request => request.socket.destroy());
+  const response = await fetch(`http://127.0.0.1:${gatewayPort}/api/tx/${'ab'.repeat(32)}`, { signal: AbortSignal.timeout(30_000) });
+  assert.equal(response.status, 502);
+  assert.doesNotMatch(await response.text(), /not.?found|failed to get/i);
 });

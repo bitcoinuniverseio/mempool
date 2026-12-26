@@ -91,7 +91,7 @@ export class AddressesTreemap implements OnChanges {
                 <table style="table-layout: fixed;">
                   <tbody>
                     <tr>
-                      <td colspan="2"><b style="color: white; margin-left: 2px">${value.data.address}</b></td>
+                      <td colspan="2"><b style="color: var(--u-text-primary); margin-left: 2px">${value.data.address}</b></td>
                     </tr>
                     <tr>
                       <td>Received</td>

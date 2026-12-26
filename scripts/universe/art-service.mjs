@@ -15,6 +15,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { requestedWidth } from './media-cache.mjs';
 import { contentOf, parseBlock, parseTransaction, reservedRuneName, runestoneOf, summarize, transactionSummary } from './onchain-art.mjs';
 
 const ART_PATH = /^\/api\/v1\/art\/(recent|block\/([0-9a-f]{64})|tx\/([0-9a-f]{64})|content\/([0-9a-f]{64})i(\d{1,5}))$/;
@@ -85,7 +86,7 @@ export function withoutHidden(body, hidden) {
   return out;
 }
 
-export function createArtService({ backend, fetchImpl = fetch, now = Date.now, snapshotFile = null, hiddenFile = null } = {}) {
+export function createArtService({ backend, fetchImpl = fetch, now = Date.now, snapshotFile = null, hiddenFile = null, media = null } = {}) {
   let hidden = loadHidden(hiddenFile);
   let hiddenCheckedAt = now();
   let hiddenMtime = 0;
@@ -308,16 +309,36 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
     return found;
   }
 
+  /**
+   * An inscription's bytes from the artwork cache, or from `load` the first
+   * time. Hidden art is refused by id and by the hash of the full-size file.
+   */
+  async function visibleContent(id, { width = null, load, background = false }) {
+    const list = hiddenNow();
+    const refuse = () => {
+      const error = new Error('hidden');
+      error.status = 451;
+      throw error;
+    };
+    if (list.has(id)) refuse();
+    const key = `ord:${id}`;
+    const full = media ? null : await load();
+    if (list.size) {
+      const whole = full || await media.get(key, load, { background });
+      whole.sha256 ??= createHash('sha256').update(whole.body).digest('hex');
+      if (list.has(whole.sha256)) refuse();
+    }
+    return full || media.get(key, load, { width, background });
+  }
+
   async function serve(request, response, route) {
     try {
       if (route.kind === 'content') {
-        const list = hiddenNow();
-        const found = list.has(`${route.txid}i${route.index}`) ? null : await inscriptionContent(route.txid, route.index);
-        if (!found || (list.size && list.has(found.sha256 ??= createHash('sha256').update(found.body).digest('hex')))) {
-          const error = new Error('hidden');
-          error.status = 451;
-          throw error;
-        }
+        const id = `${route.txid}i${route.index}`;
+        const found = await visibleContent(id, {
+          width: requestedWidth(request.url),
+          load: () => inscriptionContent(route.txid, route.index),
+        });
         if (response.headersSent || response.destroyed) return;
         response.writeHead(200, {
           'content-type': found.type,
@@ -375,7 +396,7 @@ export function createArtService({ backend, fetchImpl = fetch, now = Date.now, s
     return () => clearInterval(timer);
   }
 
-  return { serve, warm, blockSummary, recentSummary, txSummary, inscriptionContent, runeInfo };
+  return { serve, warm, visibleContent, blockSummary, recentSummary, txSummary, inscriptionContent, runeInfo };
 }
 
 /** One answer for the last blocks: newest art first, activity totals, top tokens and new runes. */

@@ -127,7 +127,7 @@ class PoolsParser {
         block.extras.pool = reindexedBlock.extras.pool;
       }
       // update persistent cache with the reindexed data
-      void diskCache.$saveCacheToDisk();
+      diskCache.$saveCacheToDisk().catch(e => logger.warn(`Disk cache not saved after the pool update: ${e instanceof Error ? e.message : e}`));
       void redisCache.$updateBlocks(blocks.getBlocks());
     }
   }

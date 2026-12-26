@@ -52,20 +52,6 @@
     }
   }
 
-  .refresh-btn {
-    display: inline-grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 1px solid var(--u-border);
-    background: transparent;
-    color: var(--u-text-secondary);
-    cursor: pointer;
-
-    @media (pointer: coarse), (max-width: 991.98px) { width: var(--u-touch-target); height: var(--u-touch-target); }
-    &:hover { color: var(--u-text-primary); border-color: var(--u-border-strong); }
-  }
 
   .dot {
     display: inline-block;

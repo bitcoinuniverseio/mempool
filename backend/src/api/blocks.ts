@@ -184,6 +184,7 @@ class Blocks {
     quiet: boolean = false,
     addMempoolData: boolean = false,
     stale: boolean = false,
+    received?: IBitcoinApi.VerboseBlock,
   ): Promise<TransactionExtended[]> {
     const isEsplora = config.MEMPOOL.BACKEND === 'esplora';
     const transactionMap: { [txid: string]: TransactionExtended } = {};
@@ -251,11 +252,15 @@ class Blocks {
 
     // Against Core (electrum or none), a block the mempool no longer holds is
     // read in one verbose request rather than two round trips per transaction.
+    // A new block has just been received whole, so its transactions need no request at
+    // all. Asking for them one after another held up the main loop, and fees with it,
+    // for minutes on a slow node.
     const missingFromMempool = txIds.length - totalFound;
-    if (!isEsplora && !stale && !onlyCoinbase && missingFromMempool > CORE_BULK_BLOCK_READ_THRESHOLD
+    if (!isEsplora && !stale && !onlyCoinbase && missingFromMempool > (received ? 0 : CORE_BULK_BLOCK_READ_THRESHOLD)
       && bitcoinApi.$getTxsForBlockWithoutPrevouts) {
       try {
-        const rawTransactions = await bitcoinApi.$getTxsForBlockWithoutPrevouts(blockHash);
+        const rawTransactions = await bitcoinApi.$getTxsForBlockWithoutPrevouts(blockHash,
+          received && { ...received, tx: received.tx.filter(tx => !transactionMap[tx.txid]) });
         for (const tx of rawTransactions) {
           if (!transactionMap[tx.txid]) {
             transactionMap[tx.txid] = addMempoolData ? transactionUtils.extendMempoolTransaction(tx) : transactionUtils.extendTransaction(tx);
@@ -1174,7 +1179,7 @@ class Blocks {
       const verboseBlock = await bitcoinClient.getBlock(blockHash, 2);
       const block = BitcoinApi.convertBlock(verboseBlock);
       const txIds: string[] = verboseBlock.tx.map(tx => tx.txid);
-      const transactions = await this.$getTransactionsExtended(blockHash, block.height, block.timestamp, false, txIds, false, true) as MempoolTransactionExtended[];
+      const transactions = await this.$getTransactionsExtended(blockHash, block.height, block.timestamp, false, txIds, false, true, false, verboseBlock) as MempoolTransactionExtended[];
 
       // fill in missing transaction fee data from verboseBlock
       for (let i = 0; i < transactions.length; i++) {
@@ -1304,7 +1309,7 @@ class Blocks {
         await redisCache.$updateBlocks(this.blocks);
         await redisCache.$updateBlockSummaries(this.blockSummaries);
         await redisCache.$removeTransactions(txIds);
-        await rbfCache.updateCache();
+        await rbfCache.saveDue();
       }
 
       handledBlocks++;

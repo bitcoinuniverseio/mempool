@@ -1,3 +1,4 @@
+import { TransactionsListModule } from '@components/transactions-list/transactions-list.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { inject } from '@angular/core';
@@ -45,6 +46,7 @@ export class BlockRoutingModule { }
     CommonModule,
     BlockRoutingModule,
     SharedModule,
+    TransactionsListModule,
     BlockAssetsComponent,
     AssetInventoryComponent,
     BookmarkButtonComponent,

@@ -1,4 +1,5 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { combineLatest, EMPTY, fromEvent, interval, merge, Observable, of, Subject, Subscription, timer } from 'rxjs';
 import { catchError, delayWhen, distinctUntilChanged, filter, map, scan, share, shareReplay, startWith, switchMap, takeUntil, tap, throttleTime } from 'rxjs/operators';
 import { AuditStatus, BlockExtended, CurrentPegs, FederationAddress, FederationUtxo, OptimizedMempoolStats, PegsVolume, RecentPeg, TransactionStripped } from '@interfaces/node-api.interface';
@@ -95,6 +96,9 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   lensIndex = 0;
 
   private destroy$ = new Subject();
+
+  /** The Bitcoin home page shows its fees, art and tokens above, so only the closing call stays here. */
+  readonly home = !!inject(ActivatedRoute, { optional: true })?.snapshot?.data?.['homeHero'] && !this.stateService.network;
 
   constructor(
     public stateService: StateService,

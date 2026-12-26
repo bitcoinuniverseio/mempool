@@ -22,6 +22,7 @@ function sourceServer(mining: Promise<void>, database: Promise<void>) {
     './api/task-drain': { TaskDrain },
     './api/common': { Common: { isLiquid: () => false } },
     './api/shutdown-backstop': { startShutdownBackstop: (delayMs: number) => { backstop.delayMs = delayMs; return (step: string) => { backstop.steps.push(step); }; } },
+    './api/end-stuck-process': { endStuckProcess: () => { events.push('killed'); } },
     './api/graceful-shutdown': { ShutdownProgress, gracefulShutdown: (...args: Parameters<typeof gracefulShutdown>) => { shutdown = gracefulShutdown(...args); return shutdown; } },
     './database': { default: { drain: () => database, close: async () => { events.push('database-closed'); } } },
     './indexer': { default: { stop: () => { events.push('indexer-stopped'); }, drain: () => mining } },
@@ -42,7 +43,7 @@ function sourceServer(mining: Promise<void>, database: Promise<void>) {
     './api/intelligence/quantum/pqsb-indexer': { pqsbSegwitService: { isEnabled: () => false, start: noop, stop: done } },
     './api/mempool-blocks': { default: { closeSelectionWorker: done } },
     './api/mempool': { default: { destroy: noop } },
-    './api/rbf-cache': { default: { destroy: noop, closeBodies: done } },
+    './api/rbf-cache': { default: { destroy: noop, closeBodies: done, stopRestore: jest.fn() } },
     './api/memory-cache': { default: { destroy: noop } },
     './api/bitcoin/bitcoin-api-factory': { default: { closeTransport: () => { events.push('transport-closed'); } } },
     './logger': { default: { debug: noop, notice: noop, warn: (message: string) => { events.push('warn: ' + message); }, err: (message: string) => { errors.push(message); } } },
@@ -109,14 +110,24 @@ describe('actual native signal shutdown source', () => {
     jest.useRealTimers();
   });
 
+  it.each(['uncaughtException', 'unhandledRejection'])('ends by signal on %s, because a normal exit waits for a stuck disk sync, and saves nothing', event => {
+    const { server, events, processState } = sourceServer(Promise.resolve(), Promise.resolve());
+    server.forceExit(event, 1);
+    server.forceExit('SIGTERM');
+    expect(events).toEqual(['killed']);
+    expect(processState.exit).not.toHaveBeenCalled();
+  });
+
   it('does not exit or close resources before controlled late mining and real driver completion', /** @asyncUnsafe Jest owns the test. */ async () => {
     jest.useFakeTimers();
     let completeMining!: () => void;
     let completeDriver!: () => void;
     const mining = new Promise<void>(resolve => { completeMining = resolve; });
     const driver = new Promise<void>(resolve => { completeDriver = resolve; });
-    const { server, events, processState } = sourceServer(mining, driver);
+    const { server, events, processState, modules } = sourceServer(mining, driver);
     server.forceExit('SIGTERM');
+    // Reading the saved history can take many minutes; the shutdown must not wait for its end.
+    expect((modules['./api/rbf-cache'] as any).default.stopRestore).toHaveBeenCalledTimes(1);
     server.forceExit('SIGTERM');
     jest.advanceTimersByTime(6000);
     for (let i = 0; i < 128; i++) await Promise.resolve();
@@ -176,7 +187,8 @@ describe('actual native signal shutdown source', () => {
     for (let i = 0; i < 128; i++) await Promise.resolve();
     expect(processState.exit).not.toHaveBeenCalled();
     jest.advanceTimersByTime(1);
-    expect(processState.exit).toHaveBeenCalledWith(1);
+    expect(processState.exit).not.toHaveBeenCalled();
+    expect(events).toContain('killed');
     expect(errors).toEqual(['Graceful shutdown did not exit within 120 s; stuck in drainProducers (waiting on: statistics). Exiting.']);
     // Exiting at the deadline never ran a partial save or released resources after the stuck drain.
     expect(saveCache).not.toHaveBeenCalled();
@@ -187,13 +199,14 @@ describe('actual native signal shutdown source', () => {
 
   it('exits at the deadline when a failed drain holds the process', /** @asyncUnsafe Jest owns the test. */ async () => {
     jest.useFakeTimers();
-    const { server, errors, processState, modules } = sourceServer(Promise.resolve(), Promise.resolve());
+    const { server, events, errors, processState, modules } = sourceServer(Promise.resolve(), Promise.resolve());
     (modules['./database'] as any).default.close = async () => { throw new Error('pool close failed'); };
     server.forceExit('SIGTERM');
     for (let i = 0; i < 128; i++) await Promise.resolve();
     expect(errors).toEqual([expect.stringContaining('Graceful shutdown held in releaseResources until the deadline:')]);
     jest.advanceTimersByTime(sandboxDeadline(server));
-    expect(processState.exit).toHaveBeenCalledWith(1);
+    expect(processState.exit).not.toHaveBeenCalled();
+    expect(events).toContain('killed');
     jest.clearAllTimers();
     jest.useRealTimers();
   });

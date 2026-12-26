@@ -9,6 +9,7 @@ import { LiquidMasterPageComponent } from '@components/liquid-master-page/liquid
 import { StartComponent } from '@components/start/start.component';
 import { PushTransactionComponent } from '@components/push-transaction/push-transaction.component';
 import { BlocksList } from '@components/blocks-list/blocks-list.component';
+import { TransactionsListModule } from '@components/transactions-list/transactions-list.module';
 import { AssetGroupComponent } from '@components/assets/asset-group/asset-group.component';
 import { AssetsComponent } from '@components/assets/assets.component';
 import { AssetsFeaturedComponent } from '@components/assets/assets-featured/assets-featured.component';
@@ -160,6 +161,7 @@ export class LiquidRoutingModule { }
     CommonModule,
     LiquidRoutingModule,
     SharedModule,
+    TransactionsListModule,
     NgxEchartsModule.forRoot({
       echarts: () => import('../graphs/echarts').then(m => m.fittedEcharts),
     })
@@ -168,6 +170,11 @@ export class LiquidRoutingModule { }
     LiquidMasterPageComponent,
     FederationWalletComponent,
     FederationUtxosListComponent,
+    AssetsNavComponent,
+    AssetsComponent,
+    AssetsFeaturedComponent,
+    AssetComponent,
+    AssetGroupComponent,
   ]
 })
 export class LiquidMasterPageModule { }

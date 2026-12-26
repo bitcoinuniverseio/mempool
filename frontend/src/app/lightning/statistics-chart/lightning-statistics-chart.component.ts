@@ -128,7 +128,7 @@ export class LightningStatisticsChartComponent implements OnDestroy, OnInit, OnC
     if (!this.widget && data.channel_count.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`:@@af1176facd00a0580509fb2900ab0cf7f9b39ae7:Indexing in progress`,
@@ -138,7 +138,7 @@ export class LightningStatisticsChartComponent implements OnDestroy, OnInit, OnC
     } else if (this.widget && data.channel_count.length > 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 11
         },
         text: $localize`:@@ea8db27e6db64f8b940711948c001a1100e5fe9f:Lightning Network Capacity`,
@@ -191,7 +191,7 @@ export class LightningStatisticsChartComponent implements OnDestroy, OnInit, OnC
           const date = new Date(ticks[0].data[0]).toLocaleDateString(this.locale, { year: 'numeric', month: 'short', day: 'numeric' });
 
           const tooltip = `
-            <b style="color: white; margin-left: 18px">${date}</b><br>
+            <b style="color: var(--u-text-primary); margin-left: 18px">${date}</b><br>
             <span>${sizeString}</span><br>
             <span>${weightString}</span>
           `;

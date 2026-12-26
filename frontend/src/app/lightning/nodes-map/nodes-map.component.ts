@@ -142,7 +142,7 @@ export class NodesMap implements OnInit, OnChanges {
     if (nodes.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`No data to display yet. Try again later.`,
@@ -210,7 +210,7 @@ export class NodesMap implements OnInit, OnChanges {
                 `${this.amountShortenerPipe.transform(data[2], 2)} sats`;
 
               return `
-                <b style="color: white">${alias}</b><br>
+                <b style="color: var(--u-text-primary)">${alias}</b><br>
                 ${liquidity}<br>` +
                 $localize`:@@205c1b86ac1cc419c4d0cca51fdde418c4ffdc20:${data[5]}:INTERPOLATION: channels` + `<br>
                 ${getFlagEmoji(data[7])} ${data[6]}

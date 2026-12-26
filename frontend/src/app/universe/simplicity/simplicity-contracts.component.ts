@@ -65,7 +65,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
                   {{ p.cmr }}
                 </td>
                 <td><span class="badge bg-secondary">{{ p.program_type }}</span></td>
-                <td class="font-monospace small">{{ p.resource_bounds.max_cost_weight }} WU</td>
+                <td class="font-monospace small">{{ p.resource_bounds?.max_cost_weight ?? '–' }} WU</td>
                 <td class="font-monospace small">{{ p.resource_bounds.max_memory_cells }} cells</td>
                 <td>
                   <span class="badge" [ngClass]="(p.formal_verification_state === 'proof_checked') ? 'bg-success' : 'bg-secondary'">

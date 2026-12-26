@@ -22,6 +22,8 @@ const {
   serveImmutableApi,
   clearImmutableApiCache,
   backendCachedRouteFor,
+  chainPoolsRouteFor,
+  ordRecordRouteFor,
   collectionPagePaths,
   pinnedHubCount,
 } = await import('./gateway.mjs');
@@ -814,6 +816,47 @@ test('data catalog: only a plain read of the catalog is cached, on a short windo
   assert.equal(backendCachedRouteFor('/api/v1/data/catalog', '', 'POST'), null);
 });
 
+test('pool rankings: only the known mainnet windows are cached, under one key each', () => {
+  const upstream = new URL('http://127.0.0.1:3400');
+  const path = '/api/v1/dogecoin/mining/pools';
+  const route = chainPoolsRouteFor(path, '?window=1w&network=mainnet', 'GET', upstream);
+  assert.equal(route.path, `${path}?network=mainnet&window=1w`);
+  assert.equal(route.upstream, upstream);
+  assert.equal(chainPoolsRouteFor(path, '', 'GET', upstream).path, route.path);
+  assert.equal(chainPoolsRouteFor(path, '?window=9y', 'GET', upstream), null);
+  assert.equal(chainPoolsRouteFor(path, '?network=testnet', 'GET', upstream), null);
+  assert.equal(chainPoolsRouteFor('/api/v1/dogecoin/mining/summary', '', 'GET', upstream), null);
+  assert.equal(chainPoolsRouteFor(path, '', 'POST', upstream), null);
+});
+
+test('inscription and rune records: kept only when the index answered', async () => {
+  clearHubDataCache();
+  const id = `${'a'.repeat(64)}i0`;
+  const path = `/api/v1/universe/inscriptions/${id}`;
+  const scope = '?chain=bitcoin&network=mainnet';
+  const upstream = new URL('http://127.0.0.1:3400');
+  assert.equal(ordRecordRouteFor(path, scope, 'GET', upstream).path, path + scope);
+  assert.equal(ordRecordRouteFor(path, '', 'GET', upstream).path, path + scope);
+  assert.ok(ordRecordRouteFor('/api/v1/universe/runes/UNCOMMON%E2%80%A2GOODS', scope, 'GET', upstream));
+  assert.equal(ordRecordRouteFor(path, '?chain=bitcoin&network=testnet', 'GET', upstream), null);
+  assert.equal(ordRecordRouteFor(`${path}/preview`, scope, 'GET', upstream), null);
+  assert.equal(ordRecordRouteFor(path, scope, 'POST', upstream), null);
+  const up = await hubUpstream((n) => [200, JSON.stringify({ status: n === 1 ? 'unavailable' : 'ok', n })]);
+  try {
+    const route = ordRecordRouteFor(path, scope, 'GET', up.upstream);
+    const states = [];
+    for (let i = 0; i < 3; i++) {
+      const out = recorder();
+      await serveHubData({ method: 'GET' }, out, route, () => 1_000_000);
+      states.push(out.headers['x-hub-cache']);
+    }
+    assert.deepEqual(states, ['miss', 'miss', 'fresh']);
+  } finally {
+    clearHubDataCache();
+    up.close();
+  }
+});
+
 test('data catalog: served from memory inside its window and refreshed after it', async () => {
   clearHubDataCache();
   const up = await hubUpstream((n) => [200, JSON.stringify({ n })]);
@@ -849,6 +892,7 @@ const BLOCK_HASH = '00000000000000000000a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4
 test('block pages: only hash-named transaction pages on 25-item boundaries are cached', () => {
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs`), `/api/block/${BLOCK_HASH}/txs`);
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs/50`), `/api/block/${BLOCK_HASH}/txs/50`);
+  assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs/10`), `/api/block/${BLOCK_HASH}/txs/10`);
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txids`), `/api/block/${BLOCK_HASH}/txids`);
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs/7`), null);
   assert.equal(immutableApiKeyFor(`/api/block/${BLOCK_HASH}/txs`, '?x=1'), null);

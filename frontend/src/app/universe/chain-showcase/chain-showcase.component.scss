@@ -27,15 +27,13 @@
   i { background: var(--stage-accent); display: block; height: 100%; }
 }
 
-.cs-source, .cs-note {
+.cs-source {
   color: var(--u-text-muted);
   font-size: var(--u-text-sm);
   margin: var(--u-space-1) 0 0;
 
   a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 }
-
-.cs-note { margin: calc(var(--u-space-2) * -1) 0 var(--u-space-3); }
 
 .cs-live {
   animation: cs-pulse 2s ease-in-out infinite;
@@ -89,7 +87,7 @@
 
 .cs-art-cap {
   align-items: flex-end;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.62) 45%, rgba(0, 0, 0, 0.86));
   bottom: 0;
   display: flex;
   font-size: 12px;
@@ -97,7 +95,7 @@
   justify-content: space-between;
   left: 0;
   opacity: 0;
-  padding: 18px 8px 6px;
+  padding: 22px 8px 7px;
   position: absolute;
   right: 0;
   transition: opacity var(--u-duration-fast) ease;
@@ -122,9 +120,11 @@
   white-space: nowrap;
 }
 
+// A protocol with no published mark: the network's accent on the dark tile,
+// so the letter reads in both themes.
 .cs-letter {
   align-items: center;
-  color: var(--u-text-primary);
+  color: var(--stage-accent);
   display: flex;
   font-size: 1.6rem;
   font-weight: 850;

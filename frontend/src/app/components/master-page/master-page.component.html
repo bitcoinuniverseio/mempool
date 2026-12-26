@@ -122,7 +122,7 @@
       <li class="nav-item mobile-primary" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" id="btn-home">
         <a class="nav-link mobile-primary" [routerLink]="chainRoute('dashboard')" (click)="collapse()">
           <span class="nav-icon"><app-svg-images name="nav-tachometer" width="21.59" height="100%"></app-svg-images></span>
-          <span class="nav-label" i18n="master-page.nav-dashboard">Dashboard</span>
+          <span class="nav-label" i18n="master-page.nav-home">Home</span>
         </a>
       </li>
       <li class="nav-item mobile-primary" routerLinkActive="active" id="btn-universe-collections" *ngIf="activeChain === 'bitcoin' && network.val === ''">

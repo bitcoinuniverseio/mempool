@@ -208,6 +208,14 @@ footer {
   a {
     color: var(--u-text-secondary);
 
+    // Fourteen pixels tall is a line of text, not something a thumb can hit.
+    @media (pointer: coarse), (max-width: 991.98px) {
+      align-items: center;
+      display: inline-flex;
+      min-height: var(--u-touch-target);
+      min-width: var(--u-touch-target);
+    }
+
     &:hover {
       color: var(--u-brand);
     }

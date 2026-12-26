@@ -248,3 +248,23 @@
 
 .checked-to { white-space: nowrap; }
 .muted { color: var(--u-text-muted); }
+
+// Nothing found: the finding and what was checked share one quiet line.
+.asset-inventory.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0.25rem 1rem;
+  margin-top: 1rem;
+
+  .headline { margin: 0; }
+
+  .coverage-details {
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    &[open] { flex-basis: 100%; }
+  }
+}

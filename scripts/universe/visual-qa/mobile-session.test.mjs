@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { spawnSync } from 'node:child_process';
 
 // Exercise the runner's actual page-preparation block without starting a browser
 // or replacing the product's fixture responses. A reset failure must reach the
@@ -11,7 +12,7 @@ const start = source.indexOf('if (page && !page.isClosed()) {');
 const end = source.indexOf("measurement.phase = 'navigation';", start);
 assert.ok(start >= 0 && end > start, 'mobile runner page-preparation block must be present');
 const prepare = (storage) => runInNewContext(
-  `(async (context, page) => { ${source.slice(start, end)} return page; })`,
+  `(async (context, page, finished) => { ${source.slice(start, end)} return page; })`,
   { sessionStorage: storage },
 );
 
@@ -71,5 +72,58 @@ test('a missing or closed page is replaced without reading its old session', asy
     assert.equal(await prepare({ clear() { throw new Error('old session accessed'); } })(context, previous), fresh);
     assert.equal(created, 1);
     if (previous) assert.deepEqual(previous.calls, []);
+  }
+});
+
+test('the tab measured before is closed only once the next one is open', async () => {
+  const order = [];
+  const fresh = pageAdapter({ url: 'about:blank' });
+  const context = { async newPage() { order.push('open next'); return fresh; } };
+  const finished = { async close() { order.push('close finished'); } };
+  assert.equal(await prepare({ clear() {} })(context, undefined, finished), fresh);
+  assert.deepEqual(order, ['open next', 'close finished']);
+});
+
+// A separate process, because only a real one shows which event Node raises.
+// The driver throws the same way: from a `.then` on a connection message.
+function strayRun(body, told = 'Target page, context or browser has been closed') {
+  const module = JSON.stringify(new URL('./stray-errors.mjs', import.meta.url).href);
+  return spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { handleStrayErrors, namedAfterCrash } from ${module};
+    let open = true, lose;
+    const measuring = new Promise((_, reject) => { lose = reject; });
+    const browser = { isConnected: () => open, close: async () => { open = false; lose(new Error(${JSON.stringify(`page.goto: ${told}`)})); } };
+    handleStrayErrors({ browser: () => browser, engine: 'webkit' });
+    class WKPage { _onTargetCreated(text) { throw new Error(text); } }
+    ${body}
+    await measuring.catch((error) => console.log('case lost:', namedAfterCrash(error, browser).message));
+    console.log('run goes on');
+  `], { encoding: 'utf8', timeout: 20_000 });
+}
+
+test('the WebKit driver assertion, raised inside a promise, costs one browser and not the run', () => {
+  const run = strayRun("Promise.resolve().then(() => new WKPage()._onTargetCreated('Assertion error'));");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /The browser driver crashed; closing this browser\ncase lost: .*closed\nrun goes on/);
+});
+
+test('the same assertion as a plain exception is handled alike', () => {
+  const run = strayRun("setImmediate(() => new WKPage()._onTargetCreated('Assertion error'));");
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /run goes on/);
+});
+
+test('a page load cut off by the crash counts as a lost browser, and only then', () => {
+  const run = strayRun("Promise.resolve().then(() => new WKPage()._onTargetCreated('Assertion error'));", 'Provisiolal navigation canceled.');
+  assert.match(run.stdout, /case lost: Target page, context or browser has been closed by a driver crash; it said: .*navigation canceled/);
+  const calm = strayRun("setTimeout(() => lose(new Error('page.goto: Provisiolal navigation canceled.')), 5);");
+  assert.match(calm.stdout, /case lost: page\.goto: Provisiolal navigation canceled\./);
+});
+
+test('any other error nobody caught still stops the run', () => {
+  for (const body of ["Promise.resolve().then(() => new WKPage()._onTargetCreated('boom'));", "setImmediate(() => { throw new Error('Assertion error'); });"]) {
+    const run = strayRun(body);
+    assert.equal(run.status, 1);
+    assert.doesNotMatch(run.stdout, /run goes on/);
   }
 });

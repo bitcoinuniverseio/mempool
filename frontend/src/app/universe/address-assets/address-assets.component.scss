@@ -1,278 +1,193 @@
-@use '../universe-tokens' as u;
-@use '../asset-summary/asset-summary' as summary;
-
-/**
- * The address asset holdings panel.
- *
- * Geometry comes from the shared asset-summary mixins, the same ones the
- * transaction summary uses, so the two panels cannot drift into rendering the
- * same fact two different ways. What is local here is the outpoint list and the
- * panel's own notices.
- *
- * Two defects this replaces are worth naming. The quantity column was
- * `max-content` at every width, so one arbitrary precision integer set the
- * row's intrinsic width and pushed the panel past the page. And every output
- * identifier was expanded by default, so an address with many outputs produced
- * an unbounded wall of links above everything else on the page. The links are
- * all still here, and none is clamped away: they moved into each row's own
- * disclosure, which is where a reader opens the one holding they are checking.
- *
- * The global identifier mixin is used, never modified: other panels depend on it.
- */
+/** The tokens and art an address holds. */
 
 :host {
-  @include u.universe-protocol-tokens;
-  @include u.universe-state-tokens;
-
   display: block;
   margin-bottom: 1rem;
 }
 
-.panel {
-  @include summary.asset-summary-panel;
-  @include summary.asset-summary-identity;
-  @include summary.asset-summary-quantity;
-  @include summary.asset-summary-controls;
-  @include summary.asset-summary-details;
-  @include summary.asset-summary-visually-hidden;
+:host:empty { display: none; }
 
-  margin-top: 0;
+.holdings {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 20px;
+  padding: 18px;
 
-  .universe-chip {
-    @include u.universe-chip;
-  }
-
-  &.unavailable {
-    border-left: 3px solid var(--universe-state-unavailable);
-  }
-
-  .summary-header {
-    @include summary.asset-summary-header;
-  }
-
-  .summary-badge {
-    margin-left: auto;
-  }
-
-  .summary-count {
-    font-size: var(--u-text-sm);
-    color: var(--u-text-secondary);
-  }
-
-  // Reserved geometry, so the answer arriving does not move the page.
-  .summary-skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: var(--u-space-2);
-    min-height: 3.5rem;
-
-    .skeleton-bar {
-      display: block;
-      height: 1.5rem;
-      border-radius: var(--u-radius-sm);
-      background: var(--u-surface-sunken);
-    }
-  }
-
-  .summary-notice {
-    display: flex;
-    flex-wrap: wrap;
+  h2 {
     align-items: center;
-    gap: var(--u-space-2) var(--u-space-3);
-    margin: 0;
-    max-width: 72ch;
-    font-size: var(--u-text-sm);
-    color: var(--u-text-secondary);
-  }
-
-  .summary-retry {
-    background: var(--u-surface-raised);
-    border: 1px solid var(--u-border-strong);
-    border-radius: var(--u-radius-sm);
     color: var(--u-text-primary);
-    cursor: pointer;
-    font: inherit;
-    font-weight: var(--u-weight-semibold);
-    padding: 0.25rem 0.85rem;
-
-    @include u.universe-touch-box;
-
-    &:hover {
-      background: var(--u-surface-hover);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--u-focus-ring);
-      outline-offset: 2px;
-    }
-  }
-
-  .summary-table {
-    @include summary.asset-summary-table;
-  }
-
-  .cell-label {
-    display: none;
-  }
-
-  .disclose-cell {
-    text-align: right;
-  }
-
-  .protocol-link {
-    font-size: var(--u-text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    min-width: 0;
-
-    @include u.universe-touch-line;
-  }
-
-  // Every outpoint, readable and wrappable, each link at the touch target
-  // floor. Nothing is clamped or omitted to shorten the panel.
-  .outpoint-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.6rem;
-    min-width: 0;
-
-    li {
-      min-width: 0;
-    }
-
-    .identifier {
-      @include u.universe-identifier;
-      @include u.universe-touch-line;
-
-      overflow-wrap: anywhere;
-      min-width: 0;
-    }
-  }
-
-  .summary-coverage {
-    margin-top: var(--u-space-3);
-    font-size: var(--u-text-sm);
-    color: var(--u-text-secondary);
-
-    summary {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--u-space-2);
-      cursor: pointer;
-
-      @include u.universe-touch-line;
-
-      &:focus-visible {
-        outline: 2px solid var(--u-focus-ring);
-        outline-offset: 2px;
-      }
-    }
-
-    .coverage-list {
-      list-style: none;
-      margin: var(--u-space-2) 0;
-      padding: 0;
-      display: grid;
-      gap: 0.3rem;
-
-      li {
-        display: grid;
-        grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
-        gap: 0.2rem var(--u-space-3);
-        align-items: baseline;
-      }
-    }
-
-    .coverage-name {
-      color: var(--u-text-primary);
-      min-width: 0;
-    }
-
-    .coverage-state {
-      color: var(--u-text-secondary);
-      font-variant-numeric: tabular-nums;
-      min-width: 0;
-    }
-
-    .coverage-reason {
-      color: var(--u-text-muted);
-      font-size: var(--u-text-xs);
-      min-width: 0;
-    }
-  }
-
-  // Driven by the panel's own width: the address page's container is narrower
-  // than the transaction page's, so a viewport query would stack one and not
-  // the other at the same reading width.
-  @container (max-width: 720px) {
-    @include summary.asset-summary-stacked;
-
-    padding: var(--u-space-3);
-
-    .summary-badge {
-      margin-left: 0;
-    }
-
-    .summary-coverage .coverage-list li {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    // One line per holding: identity, amount, disclosure. The output count
-    // moves into the row's details, where the outputs themselves are listed.
-    .summary-table tr.asset-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      align-items: center;
-      gap: 0 var(--u-space-2);
-    }
-
-    .summary-table td.quantity-cell {
-      display: block;
-      text-align: right;
-    }
-
-    .summary-table td.positions-cell,
-    .cell-label {
-      display: none;
-    }
-
-    .disclose-cell {
-      position: static;
-    }
-
-    .asset-name {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  }
-
-  @include summary.asset-summary-environment;
-}
-
-.disclose-mark {
-  display: block;
-  transition: transform 0.15s ease;
-
-  &.open {
-    transform: rotate(180deg);
+    font-size: 1.25rem;
+    font-weight: 700;
+    gap: 10px;
+    margin: 0 0 12px;
   }
 }
 
-.panel .quantity-number .quantity-approx {
-  display: inline;
-  margin-right: 0.1em;
-  font-size: inherit;
-  font-style: normal;
+.count {
+  background: var(--u-surface-sunken);
+  border-radius: 999px;
   color: var(--u-text-secondary);
+  font-size: var(--u-text-sm);
+  font-weight: 700;
+  padding: 2px 10px;
 }
 
-.panel .summary-table tbody th,
-.panel .summary-table tbody td {
-  vertical-align: middle;
+.holding-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.holding {
+  background: var(--u-surface-sunken);
+  border-radius: 14px;
+  min-width: 0;
+}
+
+.holding-row {
+  align-items: center;
+  display: flex;
+}
+
+.holding-main {
+  align-items: center;
+  border-radius: 14px;
+  color: inherit;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 12px;
+  min-height: 64px;
+  min-width: 0;
+  padding: 10px 4px 10px 12px;
+  text-decoration: none;
+
+  &:hover b { text-decoration: underline; }
+}
+
+.holding-art {
+  border-radius: 50%;
+  flex: none;
+  height: 44px;
+  overflow: hidden;
+  width: 44px;
+
+  &.square { border-radius: 12px; height: 56px; width: 56px; }
+}
+
+.holding-text {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+
+  b {
+    color: var(--u-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    align-items: center;
+    color: var(--u-text-secondary);
+    display: flex;
+    font-size: var(--u-text-sm);
+    gap: 6px;
+  }
+
+  small img { border-radius: 4px; }
+}
+
+.holding-amount {
+  color: var(--u-text-primary);
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  max-width: 45%;
+  overflow-wrap: anywhere;
+  text-align: right;
+
+  small { color: var(--u-text-secondary); display: block; font-weight: 500; }
+}
+
+.holding-toggle {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  color: var(--u-text-secondary);
+  display: flex;
+  flex: none;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+
+  svg { transition: transform 180ms ease; }
+  &:hover { color: var(--u-text-primary); }
+}
+
+.open .holding-toggle svg { transform: rotate(180deg); }
+
+.holding-details {
+  border-top: 1px solid var(--u-divider);
+  display: grid;
+  gap: 8px 16px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0 12px;
+  padding: 12px 0 14px;
+
+  dt { color: var(--u-text-secondary); font-weight: 500; }
+  dd { color: var(--u-text-primary); margin: 0; min-width: 0; overflow-wrap: anywhere; }
+}
+
+.identifier { overflow-wrap: anywhere; }
+
+.outpoint-list {
+  display: grid;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  color: var(--u-link, var(--link-color));
+  font-weight: 600;
+  padding: 0 4px;
+
+  &:hover { text-decoration: underline; }
+}
+
+.more-note,
+.copy-failed { color: var(--u-text-secondary); font-size: var(--u-text-sm); }
+
+.more-note { margin: 12px 0 0; }
+
+.looking {
+  align-items: center;
+  color: var(--u-text-secondary);
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 2px;
+}
+
+.looking-marks {
+  display: flex;
+  gap: 4px;
+
+  img { animation: looking 1.4s ease-in-out infinite; border-radius: 50%; }
+  img + img { animation-delay: 0.25s; }
+}
+
+@keyframes looking {
+  50% { opacity: 0.35; transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .looking-marks img { animation: none; }
+  .holding-toggle svg { transition: none; }
 }

@@ -1,13 +1,12 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 @Component({
   selector: 'app-light-client-privacy',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule, FormsModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl">
@@ -32,32 +31,15 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
       <div class="row g-4">
         <div class="col-12 col-lg-6">
           <div class="card p-4 bg-body-tertiary border h-100">
-            <h2 class="h5 mb-3">Privacy settings</h2><p role="status" class="text-muted">Not available right now.</p>
-            <div class="mb-3">
-              <div class="form-check form-switch mb-2">
-                <input class="form-check-input" type="checkbox" role="switch" disabled id="torRoute" [(ngModel)]="torOnly" />
-                <label class="form-check-label fw-bold" for="torRoute">Use Tor</label>
-              </div>
-              <p class="small text-muted mb-3">
-                Hides which blocks you fetch from your IP address.
-              </p>
-
-              <div class="form-check form-switch mb-2">
-                <input class="form-check-input" type="checkbox" role="switch" disabled id="decoyReqs" [(ngModel)]="decoyRequests" />
-                <label class="form-check-label fw-bold" for="decoyReqs">Add decoy requests</label>
-              </div>
-              <p class="small text-muted mb-3">
-                Fetches extra random blocks to hide the real matches.
-              </p>
-
-              <div class="form-check form-switch mb-2">
-                <input class="form-check-input" type="checkbox" role="switch" disabled id="splitProviders" [(ngModel)]="splitPeers" />
-                <label class="form-check-label fw-bold" for="splitProviders">Use separate servers</label>
-              </div>
-              <p class="small text-muted mb-0">
-                Fetches blocks and filters from different peers.
-              </p>
-            </div>
+            <h2 class="h5 mb-3">How to stay private</h2>
+            <dl class="mb-0">
+              <dt>Use Tor</dt>
+              <dd class="text-muted">Hides your IP address.</dd>
+              <dt>Ask for extra blocks</dt>
+              <dd class="text-muted">Hides which ones matter to you.</dd>
+              <dt>Use several servers</dt>
+              <dd class="text-muted mb-0">No single one sees everything.</dd>
+            </dl>
           </div>
         </div>
 
@@ -108,7 +90,4 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   `],
 })
 export class LightClientPrivacyComponent {
-  torOnly = false;
-  decoyRequests = false;
-  splitPeers = false;
 }

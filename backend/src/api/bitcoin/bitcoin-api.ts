@@ -1,5 +1,5 @@
 import * as bitcoinjs from 'bitcoinjs-lib';
-import { AbstractBitcoinApi, HealthCheckHost } from './bitcoin-api-abstract-factory';
+import { AbstractBitcoinApi, BatchedMempoolRead, HealthCheckHost } from './bitcoin-api-abstract-factory';
 import { IBitcoinApi, SubmitPackageResult, TestMempoolAcceptResult } from './bitcoin-api.interface';
 import { IEsploraApi } from './esplora-api.interface';
 import blocks from '../blocks';
@@ -8,8 +8,12 @@ import { TransactionExtended } from '../../mempool.interfaces';
 import transactionUtils from '../transaction-utils';
 import { Common } from '../common';
 import config from '../../config';
+import logger from '../../logger';
 import axios from 'axios';
 import http from 'http';
+import pLimit from '../../utils/p-limit';
+import { PrevoutReads } from './prevout-reads';
+import { rpcPoolLimits } from '../../rpc-api/pool-limits';
 import { OutspendHttpGet, OutspendSource, SourceOutput } from './outspend-source';
 
 /** The owned Esplora HTTP API, with the same timeout the Esplora client uses. */
@@ -27,10 +31,18 @@ function esploraOutspendHttp(): OutspendHttpGet | null {
   return (path: string) => client.get(origin + path, { socketPath, validateStatus: () => true });
 }
 
+/** Inputs with what they spend, where a list reads its transactions one by one. */
+const LAZY_INPUTS = 13;
+
 class BitcoinApi implements AbstractBitcoinApi {
-  private rawMempoolCache: IBitcoinApi.RawMempool | null = null;
-  private rawMempoolCacheFetch: Promise<IBitcoinApi.RawMempool> | null = null;
-  private rawMempoolCacheRetryAt = 0;
+  private readonly prevouts = new PrevoutReads<IEsploraApi.Vout>({
+    whole: /** @asyncUnsafe */ async txid => {
+      const transaction: IBitcoinApi.Transaction = await this.bitcoindClient.getRawTransaction(txid, 2);
+      return transaction.vin.map(vin => ({ txid: vin.txid, vout: vin.vout, prevout: vin.prevout?.scriptPubKey ? this.convertVout(vin.prevout) : null }));
+    },
+    outputs: /** @asyncUnsafe */ async txid => mempool.getMempool()[txid]?.vout
+      ?? ((await this.bitcoindClient.getRawTransaction(txid, true)) as IBitcoinApi.Transaction).vout.map(vout => this.convertVout(vout)),
+  });
   // Fee entries that arrived in the same batch as the transaction being converted.
   private batchedMempoolEntries = new Map<string, IBitcoinApi.MempoolEntry>();
   protected bitcoindClient: any;
@@ -140,44 +152,87 @@ class BitcoinApi implements AbstractBitcoinApi {
 
   /**
    * Unconfirmed transactions with their fee, one request per 25 transactions
-   * instead of two requests per transaction. The transport fails a whole batch
-   * on any error, so a batch holding a transaction that has just left the
-   * mempool yields nothing here; the caller reads what is missing one by one.
+   * instead of two requests per transaction. A transaction that has just left
+   * the mempool is reported as departed and costs its batch nothing. Whatever
+   * is neither returned nor departed was not answered for.
    *
    * @asyncUnsafe
    */
-  async $getMempoolTransactionsBatched(txids: string[]): Promise<IEsploraApi.Transaction[]> {
+  async $getMempoolTransactionsBatched(txids: string[]): Promise<BatchedMempoolRead> {
+    const read: BatchedMempoolRead = { transactions: [], departed: [], failedBatches: 0, slowestMs: 0 };
     const batches: string[][] = [];
     for (let i = 0; i < txids.length; i += 25) {
       batches.push(txids.slice(i, i + 25));
     }
     /** @asyncUnsafe */
-    const read = async (batch: string[]): Promise<IEsploraApi.Transaction[]> => {
-      const answers = await this.bitcoindClient.rpc.call(batch.flatMap(txid => [
-        { method: 'getrawtransaction', params: [txid, true] },
-        { method: 'getmempoolentry', params: [txid] },
-      ]), []);
+    const readBatch = async (batch: string[]): Promise<{ transactions: IEsploraApi.Transaction[]; departed: string[] }> => {
+      const started = Date.now();
+      let answers: { result?: any; code?: number }[];
+      try {
+        answers = await this.bitcoindClient.rpc.call(batch.flatMap(txid => [
+          { method: 'getrawtransaction', params: [txid, true] },
+          { method: 'getmempoolentry', params: [txid] },
+        ]), [], { settled: true });
+      } finally {
+        read.slowestMs = Math.max(read.slowestMs, Date.now() - started);
+      }
       const transactions: IEsploraApi.Transaction[] = [];
+      const departed: string[] = [];
       for (const [index, txid] of batch.entries()) {
-        this.batchedMempoolEntries.set(txid, answers[index * 2 + 1]);
+        const raw = answers[index * 2];
+        const entry = answers[index * 2 + 1];
+        if (entry.code === -5) {
+          departed.push(txid);
+          continue;
+        }
+        if (!raw.result || !entry.result) {
+          continue;
+        }
+        this.batchedMempoolEntries.set(txid, entry.result);
         try {
-          transactions.push(await this.$convertTransaction(answers[index * 2], false));
+          transactions.push(await this.$convertTransaction(raw.result, false));
+        } catch (e) {
+          logger.debug(`Mempool transaction ${txid} could not be converted: ` + (e instanceof Error ? e.message : e));
         } finally {
           this.batchedMempoolEntries.delete(txid);
         }
       }
-      return transactions;
+      return { transactions, departed };
     };
-    const transactions: IEsploraApi.Transaction[] = [];
-    // Twelve batches at a time stays inside the bulk RPC socket pool.
-    for (let i = 0; i < batches.length; i += 12) {
-      for (const result of await Promise.allSettled(batches.slice(i, i + 12).map(read))) {
+    // Each batch starts as soon as a socket frees up, so a slow one holds back only itself.
+    // More than the pool has would spend their deadline waiting for a socket.
+    const limiter = pLimit(Math.min(12, rpcPoolLimits(config.CORE_RPC).bulk));
+    /** @asyncUnsafe */
+    const readAll = async (groups: string[][]): Promise<{ failed: string[][]; reason?: unknown }> => {
+      const failed: string[][] = [];
+      let reason: unknown;
+      for (const [index, result] of (await Promise.allSettled(groups.map(group => limiter(() => readBatch(group))))).entries()) {
         if (result.status === 'fulfilled') {
-          transactions.push(...result.value);
+          read.transactions.push(...result.value.transactions);
+          read.departed.push(...result.value.departed);
+        } else {
+          failed.push(groups[index]);
+          reason = result.reason;
         }
       }
+      return { failed, reason };
+    };
+    const { failed, reason } = await readAll(batches);
+    read.failedBatches = failed.length;
+    // A node that answered none of them is overloaded or away. Asking again for each
+    // transaction would only add to that, so the poll fails and starts over later.
+    if (failed.length > 1 && failed.length === batches.length) {
+      throw reason;
     }
-    return transactions;
+    // One stalled batch used to cost up to fifty more requests, one or two per transaction.
+    const smaller: string[][] = [];
+    for (const batch of failed) {
+      for (let i = 0; i < batch.length; i += 5) {
+        smaller.push(batch.slice(i, i + 5));
+      }
+    }
+    await readAll(smaller);
+    return read;
   }
 
   $getAllMempoolTransactions(lastTxid?: string, max_txs?: number): Promise<IEsploraApi.Transaction[]> {
@@ -249,8 +304,8 @@ class BitcoinApi implements AbstractBitcoinApi {
    *
    * @asyncUnsafe
    */
-  async $getTxsForBlockWithoutPrevouts(hash: string): Promise<IEsploraApi.Transaction[]> {
-    const verboseBlock: IBitcoinApi.VerboseBlock = await this.bitcoindClient.getBlock(hash, 2);
+  async $getTxsForBlockWithoutPrevouts(hash: string, received?: IBitcoinApi.VerboseBlock): Promise<IEsploraApi.Transaction[]> {
+    const verboseBlock: IBitcoinApi.VerboseBlock = received ?? await this.bitcoindClient.getBlock(hash, 2);
     if (!verboseBlock || verboseBlock.hash !== hash || !Array.isArray(verboseBlock.tx) || verboseBlock.confirmations === -1) {
       throw new Error('Block ' + hash + ' is not an active-chain block with transactions');
     }
@@ -265,6 +320,80 @@ class BitcoinApi implements AbstractBitcoinApi {
       transactions.push(converted);
     }
     return transactions;
+  }
+
+  private verboseBlocks = new Map<string, { at: number; block: Promise<IBitcoinApi.VerboseBlock> }>();
+  private verboseBlockReads?: ReturnType<typeof pLimit>;
+
+  /**
+   * One page of a block's transactions, with every spent output, from a single
+   * read of the block. Core keeps the outputs a block spent beside the block,
+   * so verbosity 3 costs one sequential read. The per-transaction path looks
+   * up each input's transaction on its own, which on a busy disk took longer
+   * than the gateway waits. The last few blocks stay in memory because the
+   * reader who opens one page usually opens the next.
+   *
+   * @asyncUnsafe
+   */
+  async $getBlockTransactionPage(hash: string, start: number, count: number): Promise<IEsploraApi.Transaction[]> {
+    const block = await this.$getVerboseBlock(hash);
+    const status = { confirmed: true, block_height: block.height, block_hash: hash, block_time: block.time };
+    const page: IEsploraApi.Transaction[] = [];
+    for (const tx of block.tx.slice(start, start + count)) {
+      const converted = await this.$convertTransaction(tx, false, false, false, status);
+      converted.vin.forEach((vin, index) => {
+        if (vin.is_coinbase) {
+          return;
+        }
+        const spent = tx.vin[index].prevout;
+        if (!spent?.scriptPubKey || typeof spent.value !== 'number') {
+          throw new Error('Block ' + hash + ' is missing the outputs it spent');
+        }
+        vin.prevout = this.convertVout(spent);
+        transactionUtils.addInnerScriptsToVin(vin);
+      });
+      if (!converted.vin[0].is_coinbase) {
+        converted.fee = converted.vin.reduce((sum, vin) => sum + (vin.prevout?.value ?? 0), 0)
+          - converted.vout.reduce((sum, vout) => sum + vout.value, 0);
+      }
+      page.push(converted);
+    }
+    return page;
+  }
+
+  private $getVerboseBlock(hash: string): Promise<IBitcoinApi.VerboseBlock> {
+    const held = this.verboseBlocks.get(hash);
+    if (held && Date.now() - held.at < 300_000) {
+      return held.block;
+    }
+    this.verboseBlockReads ??= pLimit(2);
+    const block = this.verboseBlockReads(() => this.bitcoindClient.getBlock(hash, 3)).then((read: IBitcoinApi.VerboseBlock) => {
+      if (!read || read.hash !== hash || !Array.isArray(read.tx) || !(read.confirmations > 0)) {
+        throw new Error('Block ' + hash + ' is not an active-chain block with transactions');
+      }
+      return read;
+    });
+    this.verboseBlocks.delete(hash);
+    this.verboseBlocks.set(hash, { at: Date.now(), block });
+    block.catch(() => {
+      if (this.verboseBlocks.get(hash)?.block === block) {
+        this.verboseBlocks.delete(hash);
+      }
+    });
+    while (this.verboseBlocks.size > 3) {
+      this.verboseBlocks.delete(this.verboseBlocks.keys().next().value as string);
+    }
+    return block;
+  }
+
+  private convertVout(vout: Pick<IBitcoinApi.Vout, 'value' | 'scriptPubKey'>): IEsploraApi.Vout {
+    return {
+      value: Math.round(vout.value * 100000000),
+      scriptpubkey: vout.scriptPubKey.hex,
+      scriptpubkey_address: vout.scriptPubKey.address || vout.scriptPubKey.addresses?.[0] || '',
+      scriptpubkey_asm: vout.scriptPubKey.asm ? transactionUtils.convertScriptSigAsm(vout.scriptPubKey.hex) : '',
+      scriptpubkey_type: this.translateScriptPubKeyType(vout.scriptPubKey.type),
+    };
   }
 
   $getRawBlock(hash: string): Promise<Buffer> {
@@ -461,16 +590,7 @@ class BitcoinApi implements AbstractBitcoinApi {
       status: blockStatus ?? { confirmed: false },
     };
 
-    esploraTransaction.vout = transaction.vout.map((vout) => {
-      return {
-        value: Math.round(vout.value * 100000000),
-        scriptpubkey: vout.scriptPubKey.hex,
-        scriptpubkey_address: vout.scriptPubKey && vout.scriptPubKey.address ? vout.scriptPubKey.address
-          : vout.scriptPubKey.addresses ? vout.scriptPubKey.addresses[0] : '',
-        scriptpubkey_asm: vout.scriptPubKey.asm ? transactionUtils.convertScriptSigAsm(vout.scriptPubKey.hex) : '',
-        scriptpubkey_type: this.translateScriptPubKeyType(vout.scriptPubKey.type),
-      };
-    });
+    esploraTransaction.vout = transaction.vout.map((vout) => this.convertVout(vout));
 
     esploraTransaction.vin = transaction.vin.map((vin) => {
       return {
@@ -509,13 +629,11 @@ class BitcoinApi implements AbstractBitcoinApi {
     }
 
     if (addPrevout) {
-      try {
-        esploraTransaction = await this.$calculateFeeFromInputs(esploraTransaction, false, lazyPrevouts);
-      } catch (e) {
-        if (!allowMissingPrevouts) {
-          throw e;
-        }
-      }
+      esploraTransaction = await this.$calculateFeeFromInputs(esploraTransaction, lazyPrevouts, {
+        // Only for one transaction on its own: for every one of a block, this would read the block each time.
+        confirmed: !blockStatus && !lazyPrevouts && !!transaction.confirmations && transaction.confirmations > 0,
+        allowMissing: allowMissingPrevouts,
+      });
     } else if (!transaction.confirmations && !esploraTransaction.status.confirmed) {
       esploraTransaction = await this.$appendMempoolFeeData(esploraTransaction);
     }
@@ -554,42 +672,21 @@ class BitcoinApi implements AbstractBitcoinApi {
       transaction.fee = Math.round(batchedEntry.fees.base * 100000000);
       return transaction;
     }
-    let mempoolEntry: IBitcoinApi.MempoolEntry;
-    if (!mempool.isInSync() && !this.rawMempoolCache && Date.now() >= this.rawMempoolCacheRetryAt) {
-      if (!this.rawMempoolCacheFetch) {
-        this.rawMempoolCacheFetch = this.$getRawMempoolVerbose().then(value => {
-          this.rawMempoolCache = value;
-          return value;
-        }).catch(error => {
-          this.rawMempoolCacheRetryAt = Date.now() + 30_000;
-          throw error;
-        }).finally(() => { this.rawMempoolCacheFetch = null; });
-      }
-      try { await this.rawMempoolCacheFetch; }
-      catch { /* The exact per-transaction read below must still succeed. */ }
-    }
-    if (this.rawMempoolCache && this.rawMempoolCache[transaction.txid]) {
-      mempoolEntry = this.rawMempoolCache[transaction.txid];
-    } else {
-      mempoolEntry = await this.$getMempoolEntry(transaction.txid);
-    }
+    // One small read each. With details, the whole mempool is tens of megabytes for a node that is already busy.
+    const mempoolEntry = await this.$getMempoolEntry(transaction.txid);
     transaction.fee = Math.round(mempoolEntry.fees.base * 100000000);
     return transaction;
   }
 
   /** @asyncUnsafe */
   protected async $addPrevouts(transaction: TransactionExtended): Promise<TransactionExtended> {
-    let addedPrevouts = false;
-    for (const vin of transaction.vin) {
-      if (vin.prevout) {
-        continue;
-      }
-      const innerTx = await this.$getRawTransaction(vin.txid, false, false);
-      vin.prevout = innerTx.vout[vin.vout];
+    const missing = transaction.vin.filter(vin => !vin.prevout);
+    const outputs = missing.length ? await this.prevouts.read(transaction.txid, missing) : [];
+    missing.forEach((vin, index) => {
+      vin.prevout = outputs[index];
       transactionUtils.addInnerScriptsToVin(vin);
-      addedPrevouts = true;
-    }
-    if (addedPrevouts) {
+    });
+    if (missing.length) {
       // re-calculate transaction flags now that we have full prevout data
       transaction.flags = undefined; // clear existing flags to force full classification
       transaction.flags = Common.getTransactionFlags(transaction, transaction.status?.block_height ?? blocks.getCurrentBlockHeight());
@@ -654,33 +751,27 @@ class BitcoinApi implements AbstractBitcoinApi {
     return this.bitcoindClient.getMempoolEntry(txid);
   }
 
-  private $getRawMempoolVerbose(): Promise<IBitcoinApi.RawMempool> {
-    return this.bitcoindClient.getRawMemPool(true);
-  }
-
 
   /** @asyncUnsafe */
-  private async $calculateFeeFromInputs(transaction: IEsploraApi.Transaction, addPrevout: boolean, lazyPrevouts: boolean): Promise<IEsploraApi.Transaction> {
+  private async $calculateFeeFromInputs(transaction: IEsploraApi.Transaction, lazyPrevouts: boolean, options: { confirmed: boolean; allowMissing: boolean }): Promise<IEsploraApi.Transaction> {
     if (transaction.vin[0].is_coinbase) {
       transaction.fee = 0;
       return transaction;
     }
-    let totalIn = 0;
-
-    for (let i = 0; i < transaction.vin.length; i++) {
-      if (lazyPrevouts && i > 12) {
-        transaction.vin[i].lazy = true;
-        continue;
+    const shown = lazyPrevouts ? transaction.vin.slice(0, LAZY_INPUTS) : transaction.vin;
+    const outputs = await this.prevouts.read(transaction.txid, shown, options);
+    shown.forEach((vin, index) => {
+      if (outputs[index]) {
+        vin.prevout = outputs[index];
+        transactionUtils.addInnerScriptsToVin(vin);
       }
-      const innerTx = await this.$getRawTransaction(transaction.vin[i].txid, false, false);
-      transaction.vin[i].prevout = innerTx.vout[transaction.vin[i].vout];
-      transactionUtils.addInnerScriptsToVin(transaction.vin[i]);
-      totalIn += innerTx.vout[transaction.vin[i].vout].value;
-    }
-    if (lazyPrevouts && transaction.vin.length > 12) {
+    });
+    transaction.vin.slice(shown.length).forEach(vin => { vin.lazy = true; });
+    if (shown.length < transaction.vin.length) {
       transaction.fee = -1;
-    } else {
-      const totalOut = transaction.vout.reduce((p, output) => p + output.value, 0);
+    } else if (outputs.every(output => output)) {
+      const totalIn = outputs.reduce((sum, output) => sum + output!.value, 0);
+      const totalOut = transaction.vout.reduce((sum, output) => sum + output.value, 0);
       transaction.fee = parseFloat((totalIn - totalOut).toFixed(8));
     }
     return transaction;

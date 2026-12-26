@@ -5,11 +5,14 @@ interface IndexedUtxo { tx_hash: string; tx_pos: number; height: number; value: 
 type CoreRead = (method: string, params: unknown[], signal: AbortSignal) => Promise<any>;
 
 /** Fetch only the shared block headers, with bounded work and a total deadline. */
-export async function readElectrumUtxoMetadata(rows: IndexedUtxo[], core: CoreRead, budgetMs = 15000): Promise<IEsploraApi.UTXO[]> {
+export async function readElectrumUtxoMetadata(rows: IndexedUtxo[], core: CoreRead, budgetMs = 15000, caller?: AbortSignal): Promise<IEsploraApi.UTXO[]> {
   if (!Array.isArray(rows) || rows.some(row => !Number.isSafeInteger(row?.height) || row.height < 0)) throw new Error('Invalid indexed UTXO height');
   if (utxoListProblems(rows.map(row => ({ txid: row.tx_hash, vout: row.tx_pos, value: row.value, status: { confirmed: false } }))).length) throw new Error('Electrum returned an invalid UTXO contract');
   const controller = new AbortController(), signal = controller.signal;
-  const active = () => { if (signal.aborted) throw new Error('UTXO metadata deadline exceeded'); };
+  const late = (): Error => Object.assign(new Error('UTXO metadata deadline exceeded'), { code: 'ETIMEDOUT' });
+  let expired = false;
+  // Also ended by the failure of another row, which is not a timeout.
+  const active = () => { if (signal.aborted) throw expired ? late() : new Error('UTXO metadata read was ended'); };
   const result: IEsploraApi.UTXO[] = new Array(rows.length);
   const headers = new Map<number, Promise<{ hash: string; time: number }>>();
   let next = 0, timer: ReturnType<typeof setTimeout>;
@@ -44,11 +47,13 @@ export async function readElectrumUtxoMetadata(rows: IndexedUtxo[], core: CoreRe
         : { confirmed: false } };
     }
   };
+  const leave = (): void => controller.abort();
+  if (caller?.aborted) { leave(); } else { caller?.addEventListener('abort', leave, { once: true }); }
   try {
     await Promise.race([Promise.all(Array.from({ length: Math.min(4, rows.length) }, worker)), new Promise<never>((_, reject) => {
-      timer = setTimeout(() => { controller.abort(); reject(new Error('UTXO metadata deadline exceeded')); }, budgetMs);
+      timer = setTimeout(() => { expired = true; reject(late()); controller.abort(); }, budgetMs);
     })]);
     if (utxoListProblems(result).length) throw new Error('Electrum returned an invalid UTXO contract');
     return result;
-  } finally { clearTimeout(timer!); controller.abort(); }
+  } finally { clearTimeout(timer!); caller?.removeEventListener('abort', leave); controller.abort(); }
 }

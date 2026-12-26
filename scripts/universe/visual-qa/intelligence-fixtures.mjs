@@ -126,17 +126,21 @@ export const intelligenceFixtures = {
   },
 
   // 4. Relay Observatory
+  // The shape relay-collector.service.ts answers with: one node of our own,
+  // and null for everything a single node cannot know.
   'GET /api/v1/intelligence/relay/overview': {
-    fleet_size: 4,
-    median_network_latency_ms: 142,
-    bip324_adoption_percent: 68.5,
-    active_policy_divergences_count: 2,
-    sensor_regions: [
-      { region: 'us-east', status: 'healthy', latency_ms: 32, node_version: 'Bitcoin Core 28.0' },
-      { region: 'eu-central', status: 'healthy', latency_ms: 88, node_version: 'Bitcoin Core 28.0' },
-      { region: 'ap-southeast', status: 'healthy', latency_ms: 194, node_version: 'Bitcoin Core 28.0' },
-      { region: 'sa-east', status: 'healthy', latency_ms: 154, node_version: 'Bitcoin Core 28.0' },
-    ],
+    network: 'mainnet',
+    scope: 'Sample data. One node of our own.',
+    fleet_size: 1,
+    online_sensors: 1,
+    median_network_latency_ms: null,
+    bip324_adoption_percent: 68.42,
+    active_policy_divergences_count: null,
+    source: { observed_at_utc: '2026-09-04T00:00:00.000Z', age_ms: 1200 },
+    collection: { status: 'collecting', retained_transactions: 4810, dropped_events: 0, clock_regressions: 0 },
+    transport: { network: 'mainnet', total_peers: 42, bip324_peers: 26, legacy_peers: 12, known_transport_peers: 38, unknown_transport_peers: 4, bip324_percent: 68.42 },
+    sensors: [{ id: 'owned-node', network: 'mainnet', name: 'Owned Bitcoin Core node', region: null, client_version: '/Satoshi:28.0.0/', full_rbf: true, min_relay_feerate: 1 }],
+    recent_propagation_sample: [],
   },
   // The relay page opens a server-sent event stream; the fixture answers
   // with the connected frame the backend writes first.

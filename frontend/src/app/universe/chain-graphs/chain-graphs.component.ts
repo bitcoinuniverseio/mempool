@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { SeoService } from '@app/services/seo.service';
 import {
@@ -42,6 +42,7 @@ export class ChainGraphsComponent implements OnInit {
   readonly chain: Exclude<ExplorerChain, 'bitcoin'>;
   readonly profile: ChainProfile;
   readonly navGroups: readonly GraphNavGroup[];
+  @ViewChild('strip') private strip?: ElementRef<HTMLElement>;
 
   constructor(
     router: Router,
@@ -62,6 +63,20 @@ export class ChainGraphsComponent implements OnInit {
     this.seo.setDescription(
       $localize`:@@universe.graphs.meta:${this.profile.name}:CHAIN: mempool and mining history charts, from Bitcoin Universe's own collector.`
     );
+  }
+
+  /** On a phone the row scrolls, so bring the open chart's own chip into view. */
+  showActive(active: boolean): void {
+    if (!active || typeof window === 'undefined') {
+      return;
+    }
+    setTimeout(() => {
+      const row = this.strip?.nativeElement;
+      const chip = row?.querySelector<HTMLElement>('a.active');
+      if (row && chip) {
+        row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+      }
+    });
   }
 
   private buildNav(): readonly GraphNavGroup[] {

@@ -13,23 +13,10 @@ import { describe, expect, it } from 'vitest';
 import {
   DOCS_SECTIONS,
   docsSectionsFor,
+  resolveDocsSection,
 } from '@app/universe/chain-docs/chain-docs-content';
 
-const REQUIRED_BOTH = [
-  'overview',
-  'dashboard',
-  'timeline',
-  'candidate-blocks',
-  'fees',
-  'mempool',
-  'lookups',
-  'mining',
-  'pool-attribution',
-  'charts',
-  'freshness',
-  'api',
-  'versions',
-] as const;
+const REQUIRED_BOTH = ['explore', 'payments', 'fees', 'mining', 'api'] as const;
 
 const template = readFileSync(
   new URL('./chain-docs.component.html', import.meta.url),
@@ -39,7 +26,7 @@ const template = readFileSync(
 /** Anchor ids as the template declares them, in document order. */
 function templateSectionIds(): string[] {
   return [
-    ...template.matchAll(/<section class="panel docs-section" id="([a-z-]+)"/g),
+    ...template.matchAll(/<section class="docs-section" id="([a-z-]+)"/g),
   ].map((match) => match[1]);
 }
 
@@ -58,6 +45,15 @@ describe('docs section manifest', () => {
     expect(docsSectionsFor('dogecoin').map((s) => s.id)).not.toContain(
       'privacy'
     );
+  });
+
+  it('still answers links to the sections the longer page had', () => {
+    expect(resolveDocsSection('dogecoin', 'candidate-blocks')).toBe('payments');
+    expect(resolveDocsSection('zcash', 'pool-attribution')).toBe('mining');
+    expect(resolveDocsSection('zcash', 'privacy')).toBe('privacy');
+    expect(resolveDocsSection('dogecoin', 'privacy')).toBeNull();
+    expect(resolveDocsSection('dogecoin', 'nothing')).toBeNull();
+    expect(resolveDocsSection('dogecoin', null)).toBeNull();
   });
 
   it('has no duplicate ids and a title for every section', () => {
@@ -85,7 +81,7 @@ describe('docs template anchors', () => {
 
   it('gives every section a heading', () => {
     // Each anchor opens with its h2 before any other section starts.
-    const sections = template.split('<section class="panel docs-section"');
+    const sections = template.split('<section class="docs-section"');
     for (const chunk of sections.slice(1)) {
       const body = chunk.split('</section>')[0];
       expect(body).toContain('<h2');
@@ -94,7 +90,7 @@ describe('docs template anchors', () => {
 
   it('gates the privacy section to zcash', () => {
     const match = template.match(
-      /<section class="panel docs-section" id="privacy"[^>]*>/
+      /<section class="docs-section" id="privacy"[^>]*>/
     );
     expect(match).not.toBeNull();
     expect(match![0]).toContain(`*ngIf="chain === 'zcash'"`);

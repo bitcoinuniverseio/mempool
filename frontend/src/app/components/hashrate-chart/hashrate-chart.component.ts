@@ -255,7 +255,7 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
     if (data.hashrates.length === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`:@@23555386d8af1ff73f297e89dd4af3f4689fb9dd:Indexing blocks`,
@@ -316,7 +316,7 @@ export class HashrateChartComponent implements OnInit, OnDestroy {
           const date = new Date(ticks[0].data[0]).toLocaleDateString(this.locale, { year: 'numeric', month: 'short', day: 'numeric' });
 
           return `
-            <b style="color: white; margin-left: 2px">${date}</b><br>
+            <b style="color: var(--u-text-primary); margin-left: 2px">${date}</b><br>
             <span>${difficultyString}</span>
             <span>${hashrateString}</span>
             <span>${hashrateStringMA}</span>

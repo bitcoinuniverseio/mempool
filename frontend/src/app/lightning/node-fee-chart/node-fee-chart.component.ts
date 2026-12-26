@@ -116,7 +116,7 @@ export class NodeFeeChartComponent implements OnInit {
     if (sum === 0) {
       title = {
         textStyle: {
-          color: 'grey',
+          color: chartChrome().label,
           fontSize: 15
         },
         text: $localize`No data to display yet. Try again later.`,
@@ -150,13 +150,13 @@ export class NodeFeeChartComponent implements OnInit {
         borderColor: chartChrome().markBorder,
         formatter: (ticks): string => {
           return `
-            <b style="color: white; margin-left: 2px">${ticks[0].data.label}</b><br>
+            <b style="color: var(--u-text-primary); margin-left: 2px">${ticks[0].data.label}</b><br>
             <br>
-            <b style="color: white; margin-left: 2px">${ticks[0].marker} Outgoing</b><br>
+            <b style="color: var(--u-text-primary); margin-left: 2px">${ticks[0].marker} Outgoing</b><br>
             <span>Capacity: ${this.amountShortenerPipe.transform(ticks[0].data.capacity, 2, undefined, true)} sats</span><br>
             <span>Channels: ${ticks[0].data.count}</span><br>
             <br>
-            <b style="color: white; margin-left: 2px">${ticks[1].marker} Incoming</b><br>
+            <b style="color: var(--u-text-primary); margin-left: 2px">${ticks[1].marker} Incoming</b><br>
             <span>Capacity: ${this.amountShortenerPipe.transform(ticks[1].data.capacity, 2, undefined, true)} sats</span><br>
             <span>Channels: ${ticks[1].data.count}</span><br>
           `;

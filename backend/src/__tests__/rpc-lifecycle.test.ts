@@ -48,16 +48,17 @@ describe('RPC complete lifecycle', () => {
       await expect(client.call('getblockheader',['opaque'])).rejects.toMatchObject({code:-5,rpcMethod:'getblockheader',message:'Block not found'});
     });
   });  it('cancels an active request once and recovers on a following call', async () => {
-    let first=true;
+    // Abort only once the server has the request. Aborted earlier, the following call would be taken for the first.
+    let first=true,arrived=():void=>undefined;const active=new Promise<void>(resolve=>{arrived=resolve;});
     await serve((req,res)=>{
       let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{
-        if(first){first=false;res.writeHead(200);res.write('{');return;}
+        if(first){first=false;res.writeHead(200);res.write('{');arrived();return;}
         res.end(JSON.stringify({id:JSON.parse(body).id,result:7,error:null}));
       });
     },async client=>{
       const controller=new AbortController();
       const pending=client.call('getblockcount',[],{signal:controller.signal});
-      setTimeout(()=>controller.abort(),10);
+      void active.then(()=>controller.abort());
       await expect(pending).rejects.toMatchObject({code:'EABORTED'});
       await expect(client.call('getblockcount',[])).resolves.toBe(7);
     });

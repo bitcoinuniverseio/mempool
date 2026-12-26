@@ -57,6 +57,7 @@ describe('actual Clock controller/template with Angular route history', () => {
     TestBed.inject(Location)[direction]();
     await completed; await harness.fixture.whenStable(); harness.detectChanges();
   }
+  // Compiles everything on first use: over 3.3 s on the shared CI runner against the 5 s default.
   it('replaces the offered block alias while preserving Signet/query/fragment and forward entries', async () => {
     const harness = await setup(); const router = TestBed.inject(Router);
     await navigate(harness, '/signet/clock/block/0?stats=false#clock');
@@ -67,7 +68,7 @@ describe('actual Clock controller/template with Angular route history', () => {
     await history(harness, 'back'); expect(router.url).toBe('/signet');
     await history(harness, 'forward'); expect(router.url).toBe('/signet/clock/mined/0?stats=false#clock');
     await history(harness, 'forward'); expect(router.url).toBe('/tail');
-  });
+  }, 30_000);
   it.each(['-1', 'not-a-number', '1.5', '1suffix', '9007199254740992'])('normalizes invalid index %s to safe zero without retaining a bad history entry', async index => {
     const harness = await setup();
     await navigate(harness, '/signet/clock/mined/' + index);
@@ -75,6 +76,7 @@ describe('actual Clock controller/template with Angular route history', () => {
     expect((harness.routeDebugElement.componentInstance as RoutedClock).blockIndex).toBe(0);
     await history(harness, 'back'); expect(TestBed.inject(Router).url).toBe('/signet');
   });
+  // Compiles everything on first use: over 3.3 s on the shared CI runner against the 5 s default.
   it('retains supported indices and states positive out-of-window requests without inventing block zero', async () => {
     const harness = await setup();
     await navigate(harness, '/signet/clock/mined/15');
@@ -95,5 +97,5 @@ describe('actual Clock controller/template with Angular route history', () => {
     (harness.routeDebugElement.componentInstance as RoutedClock).stateService.env.MEMPOOL_BLOCKS_AMOUNT = 12;
     await navigate(harness, '/signet/clock/mempool/11');
     expect((harness.routeNativeElement.querySelector('app-mempool-block-overview') as unknown as { index: number }).index).toBe(11);
-  });
+  }, 30_000);
 });

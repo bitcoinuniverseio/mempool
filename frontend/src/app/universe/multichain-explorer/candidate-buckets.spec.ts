@@ -102,7 +102,7 @@ describe('readCandidateBuckets', () => {
       'ZEC'
     );
     expect(reading!.semanticsNotice).toContain('Unordered');
-    expect(reading!.cubes[0].tierLabel).toBe('Fee not readable');
+    expect(reading!.cubes[0].tierLabel).toBe('Fee unknown');
     expect(reading!.cubes[0].tierTone).toBe('neutral');
   });
 

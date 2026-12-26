@@ -10,15 +10,17 @@ const payload = 'literal-$(printf INJECTED)-`printf INJECTED`-"; printf INJECTED
 
 test('all browser jobs consume one sealed frontend instead of rebuilding on cache misses', () => {
   const source = workflow('universe-ci');
-  const browserJobs = source.slice(source.indexOf('  visual:'));
+  const browserJobs = source.slice(source.indexOf('\n  routes:\n'));
+  // The route slices, the visual matrix, the mobile job and the other engines.
+  assert.notEqual(source.indexOf('\n  routes:\n'), -1);
   assert.doesNotMatch(browserJobs, /npm run build:universe|actions\/cache\/restore/);
   // The build travels through the runner host's local store, not Actions
   // artifact storage, whose free-plan quota is full.
   assert.doesNotMatch(source, /actions\/(upload|download)-artifact@[^\n]*\n\s+with:\n\s+name: universe-frontend-/);
   const store = /STORE: \/opt\/actions-runner\/_local-artifacts\/\$\{\{ github\.repository \}\}\/\$\{\{ github\.run_id \}\}\/universe-frontend-\$\{\{ github\.sha \}\}/g;
-  assert.equal((source.match(store) || []).length, 4);
-  assert.equal((browserJobs.match(store) || []).length, 3);
-  assert.equal((browserJobs.match(/frontend-ci-artifact\.mjs verify/g) || []).length, 3);
+  assert.equal((source.match(store) || []).length, 5);
+  assert.equal((browserJobs.match(store) || []).length, 4);
+  assert.equal((browserJobs.match(/frontend-ci-artifact\.mjs verify/g) || []).length, 4);
   assert.equal((source.match(/frontend-ci-artifact\.mjs seal/g) || []).length, 1);
   assert.match(source.slice(source.indexOf('  mobile-engines:')), /- \/opt\/actions-runner\/_local-artifacts:\/opt\/actions-runner\/_local-artifacts/);
   const engines = source.slice(source.indexOf('  mobile-engines:'));
@@ -41,6 +43,18 @@ test('focused Firefox regression shares the established container launch environ
   // Firefox as root with the container's pwuser-owned inherited home.
   const misplaced = source.replace('          UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test address-portfolio-target.ci.test.mjs', '      - name: Misplaced regression\n        run: UNIVERSE_GATEWAY_BASE=http://127.0.0.1:$GATEWAY_PORT UNIVERSE_BROWSER_ENGINE=firefox node --test address-portfolio-target.ci.test.mjs');
   assert.throws(() => validate(misplaced));
+});
+
+test('no other job of the run can end while the container job is running', () => {
+  const source = workflow('universe-ci');
+  const names = [...source.slice(source.indexOf('\njobs:\n')).matchAll(/^  ([A-Za-z_][\w-]*):$/gm)].map(match => match[1]);
+  const job = name => source.slice(source.indexOf(`\n  ${name}:\n`)).slice(1).split(/\n  [A-Za-z_][\w-]*:\n/)[0];
+  const needs = name => (job(name).match(/^    needs: \[?([^\]\n]+)/m)?.[1] ?? '').split(',').map(item => item.trim()).filter(Boolean);
+  const before = (name, seen = new Set()) => { for (const need of needs(name)) { if (!seen.has(need)) { seen.add(need); before(need, seen); } } return seen; };
+  assert.deepEqual(names.filter(name => /^    container:/m.test(job(name))), ['mobile-engines']);
+  const waited = before('mobile-engines');
+  assert.deepEqual(names.filter(name => name !== 'mobile-engines' && !waited.has(name)), []);
+  assert.match(job('mobile-engines'), /if: \$\{\{ !cancelled\(\) && needs\.frontend\.result == 'success' \}\}/);
 });
 
 test('smoke origin remains one literal argument in every actual smoke command', () => {

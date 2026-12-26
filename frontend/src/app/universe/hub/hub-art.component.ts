@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { orbHue } from './universe-hub.service';
+import { ArtSize, sizedArt } from './art-size';
 
 /**
  * Artwork with a graceful fallback. A soft sheen holds the place while real
@@ -20,8 +21,8 @@ const MISSING_ART = new Set<string>();
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="art" [class.loaded]="loaded" [class.waiting]="!loaded && !failed" [class.pixel]="pixel" [style.--orb-hue]="hue">
-      <span class="orb" *ngIf="failed" aria-hidden="true">{{ glyph }}</span>
+    <span class="art" data-clip-ok [class.loaded]="loaded" [class.waiting]="!loaded && !failed && !retrying" [class.whole]="whole" [class.pixel]="pixel" [style.--orb-hue]="hue">
+      <span class="orb" *ngIf="failed || retrying" aria-hidden="true">{{ glyph }}</span>
       <img *ngIf="current && !failed" [src]="current" [attr.alt]="alt" [attr.loading]="eager ? 'eager' : 'lazy'"
         decoding="async" (load)="onLoad($event)" (error)="onError()" draggable="false">
     </span>
@@ -53,6 +54,8 @@ const MISSING_ART = new Set<string>();
       transform: scale(1.03);
     }
     .loaded img { opacity: 1; transform: scale(1); }
+    /* Very tall or wide art shows whole instead of losing its head or edges. */
+    .whole img { object-fit: contain; }
     .pixel img { image-rendering: pixelated; }
     @media (prefers-reduced-motion: reduce) { img { transition: none; transform: none; } .art.waiting { animation: none; } }
   `],
@@ -64,6 +67,8 @@ export class HubArtComponent implements OnChanges, OnDestroy {
   @Input() eager = false;
   @Input() pixelated = false;
   @Input() alt = '';
+  /** How large it is drawn. The server sends a copy cut to fit. */
+  @Input() size: ArtSize = 'medium';
 
   loaded = false;
   /** The source being shown: `src`, or `src` tagged for a retry after a failed read. */
@@ -71,6 +76,10 @@ export class HubArtComponent implements OnChanges, OnDestroy {
   private attempts = 0;
   private retryTimer?: ReturnType<typeof setTimeout>;
   pixel = false;
+  /** Far from square: shown whole rather than cropped. */
+  whole = false;
+  /** A first read failed. The orb stands in while the next tries run quietly. */
+  retrying = false;
   failed = false;
   hue = 300;
   glyph = '';
@@ -81,9 +90,11 @@ export class HubArtComponent implements OnChanges, OnDestroy {
     this.clearRetry();
     this.attempts = 0;
     this.loaded = false;
+    this.retrying = false;
+    this.whole = false;
     // Art that failed every try earlier in this visit is not asked for again.
     this.failed = !this.src || MISSING_ART.has(this.src);
-    this.current = this.failed ? null : this.src;
+    this.current = this.failed ? null : sizedArt(this.src, this.size);
     this.hue = orbHue(this.name || this.symbol || '?');
     const clean = (this.name || '').replace(/[^A-Za-z0-9]/g, '');
     this.glyph = this.symbol && this.symbol.length <= 3 ? this.symbol : (clean.charAt(0) || '?').toUpperCase();
@@ -93,20 +104,24 @@ export class HubArtComponent implements OnChanges, OnDestroy {
     const img = event?.target as HTMLImageElement | undefined;
     // Small sources are pixel art: scale them up crisp, never blurred.
     this.pixel = this.pixelated || (!!img && img.naturalWidth > 0 && img.naturalWidth <= 160);
+    const ratio = img && img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 1;
+    this.whole = ratio > 1.5 || ratio < 0.67;
+    this.retrying = false;
     this.loaded = true;
     this.cd.markForCheck();
   }
 
   /**
    * A busy moment upstream can fail one read of art that is really there. Try
-   * twice more, a little later each time, before settling on the orb; the
-   * sheen keeps showing meanwhile.
+   * twice more, a little later each time. The orb stands in from the first
+   * miss, so a row never looks empty while it waits.
    */
   onError(): void {
     this.loaded = false;
     if (this.src && this.attempts < 2) {
       this.attempts++;
-      const src = this.src;
+      this.retrying = true;
+      const src = sizedArt(this.src, this.size) as string;
       const tag = (src.includes('?') ? '&' : '?') + 'retry=' + this.attempts;
       this.current = null;
       this.clearRetry();
@@ -118,6 +133,7 @@ export class HubArtComponent implements OnChanges, OnDestroy {
       return;
     }
     if (this.src) { MISSING_ART.add(this.src); }
+    this.retrying = false;
     this.failed = true;
     this.cd.markForCheck();
   }

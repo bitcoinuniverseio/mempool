@@ -54,7 +54,7 @@
   display: inline-flex;
   font-weight: 700;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--u-space-3);
   text-decoration: none;
   transition: background var(--u-duration-fast) ease;
@@ -245,9 +245,14 @@
 
   > * { scroll-snap-align: start; }
 
+  // Placeholders hold nothing to reach, so they do not scroll.
+  &.pending { overflow-x: hidden; }
+
   @media (min-width: 640px) { grid-auto-columns: minmax(180px, 30%); }
   @media (min-width: 992px) { grid-auto-columns: calc((100% - 4 * var(--u-space-4)) / 5); margin: 0; padding: 6px 0 var(--u-space-3); }
 }
+
+.rail-wrap.fits .rail-btn { display: none; }
 
 .rail-btn {
   align-items: center;
@@ -296,6 +301,13 @@
   text-decoration: none;
   transition: border-color var(--u-duration-fast) ease, transform var(--u-duration-fast) ease, box-shadow var(--u-duration-fast) ease;
 
+  @media (max-width: 575px) {
+    gap: 12px;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+
+    .rank { display: none; }
+  }
+
   &:hover, &:focus-visible {
     border-color: var(--u-brand-border);
     box-shadow: var(--u-shadow-md);
@@ -326,6 +338,16 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    // On a phone a long name takes a second line instead of losing its end.
+    @media (max-width: 575px) {
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      display: -webkit-box;
+      font-size: 15px;
+      line-height: 1.2;
+      white-space: normal;
+    }
   }
 
   .t-sub {
@@ -409,6 +431,8 @@
   padding: 0 20px;
   text-decoration: none;
   transition: background var(--u-duration-fast) ease, transform var(--u-duration-fast) ease;
+
+  svg { flex: none; }
 
   &:hover, &:focus-visible { background: var(--u-brand-hover); color: var(--u-brand-contrast); text-decoration: none; transform: translateY(-1px); }
 

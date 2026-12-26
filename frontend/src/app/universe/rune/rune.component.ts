@@ -23,6 +23,24 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 import { HubArtComponent } from '@app/universe/hub/hub-art.component';
 import { HubToken, UniverseHubService, formatBtc, formatCount, formatSats, inscriptionArt } from '@app/universe/hub/universe-hub.service';
 
+/** A rune name without its spacers, the way the index names it. */
+const plainName = (name: string): string => (name || '').replace(/[•.\s]/g, '').toUpperCase();
+
+/**
+ * The rune named in the address. Token links were once encoded twice, and those
+ * addresses are still in people's bookmarks and messages, so 840000%3A3 is read
+ * as 840000:3. No rune name or id contains a percent sign.
+ */
+export function runeReference(value: string | null): string {
+  const reference = (value || '').trim();
+  if (!reference.includes('%')) { return reference; }
+  try {
+    return decodeURIComponent(reference).trim();
+  } catch {
+    return reference;
+  }
+}
+
 /**
  * One rune, with its mint terms and current progress stated exactly as the
  * authority reports them.
@@ -43,6 +61,8 @@ export class RuneComponent implements OnInit, OnDestroy {
   state$: Observable<AssetViewState<OrdRuneView>>;
   /** The rune's market row, when the hub ranks it; null otherwise. */
   market$: Observable<HubToken | null> = of(null);
+  /** The same row found by the name in the address, so the page has a face before the index answers. */
+  known$: Observable<HubToken | null> = of(null);
 
   readonly shorten = shortenIdentifier;
   readonly statusMessage = assetStatusMessage;
@@ -73,7 +93,7 @@ export class RuneComponent implements OnInit, OnDestroy {
     type Context = { reference: string; network: ExplorerNetwork | null };
     const equal = (previous: Context, current: Context): boolean => previous.reference === current.reference && previous.network === current.network;
     const contexts$ = assetRouteContext$(combineLatest([
-      this.route.paramMap.pipe(map(params => (params.get('reference') || '').trim()), distinctUntilChanged()),
+      this.route.paramMap.pipe(map(params => runeReference(params.get('reference'))), distinctUntilChanged()),
       defer(() => this.api.selectedNetwork$()).pipe(catchError(() => of(null))),
     ]).pipe(
       map(([reference, network]): Context => ({ reference, network })), distinctUntilChanged(equal),
@@ -96,6 +116,16 @@ export class RuneComponent implements OnInit, OnDestroy {
       distinctUntilChanged(),
       switchMap(id => !id || !this.hub ? of(null) : this.hub.runes$().pipe(
         map(rows => rows?.find(row => row.id === id) ?? null),
+        catchError(() => of(null)),
+      )),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+
+    this.known$ = this.route.paramMap.pipe(
+      map(params => runeReference(params.get('reference'))),
+      distinctUntilChanged(),
+      switchMap(reference => !reference || !this.hub ? of(null) : this.hub.runes$().pipe(
+        map(rows => rows?.find(row => row.id === reference || plainName(row.name) === plainName(reference)) ?? null),
         catchError(() => of(null)),
       )),
       shareReplay({ bufferSize: 1, refCount: true }),

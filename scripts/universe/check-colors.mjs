@@ -34,6 +34,25 @@ const SCANNED_EXTENSIONS = new Set(['.scss', '.css', '.html', '.ts', '.js', '.mj
 const ALLOWLIST = [
   {
     paths: [
+      'frontend/src/app/universe/chain-dashboard/chain-mining.component.scss',
+      'frontend/src/app/universe/chain-graphs/chain-pools-ranking.component.scss',
+    ],
+    reason:
+      'Mining pool logo plates. The official logos are drawn for white, so the plate ' +
+      'stays white in both themes, and the letter that stands in for a missing logo ' +
+      'keeps one dark ink on it (12:1).',
+    owner: 'Universe Explorer branding',
+  },
+  {
+    paths: ['frontend/src/app/universe/multichain-explorer/multichain-explorer.component.scss'],
+    reason:
+      'Two fixed grounds. An address QR code is black on white in every theme so a ' +
+      'camera can read it, and a protocol logo sits on the dark plate its light mark ' +
+      'was drawn for, with one light ink for the letter tile (15:1).',
+    owner: 'Universe Explorer branding',
+  },
+  {
+    paths: [
       'frontend/src/app/universe/protocol-badge/protocol-badge.component.scss',
       'frontend/src/app/universe/protocol-detail/protocol-detail.component.scss',
       'frontend/src/app/universe/protocol-directory/protocol-directory.component.scss',
@@ -130,6 +149,7 @@ const ALLOWLIST = [
       'frontend/src/app/universe/inscription/inscription.component.scss',
       'frontend/src/app/universe/trail/trail.component.scss',
       'frontend/src/app/universe/art/',
+      'frontend/src/app/universe/chain-showcase/',
     ],
     reason:
       'Collections, tokens and protocols showcase, and the rune and inscription banners, the chain trail and ' +
@@ -139,6 +159,16 @@ const ALLOWLIST = [
       'on those stages is white or near-white over a dark scrim. The verified badge ' +
       'keeps the blue people recognise.',
     owner: 'Universe Explorer collections and tokens',
+  },
+  {
+    paths: ['frontend/src/app/universe/chain-dashboard/chain-dashboard.component.scss'],
+    values: ['#fff', 'rgba(2'],
+    reason:
+      'The Zcash and Dogecoin live bar (latest block, typical fee, waiting) is projected ' +
+      'into the chain showcase stage, which stays dark in every theme like the hub stage. ' +
+      'Its text is white or white at 66% or more over that dark stage, and its glass ' +
+      'panels are translucent white on the same backdrop.',
+    owner: 'Universe Explorer chain surfaces',
   },
   {
     paths: ['frontend/src/app/components/start/start.component.scss'],

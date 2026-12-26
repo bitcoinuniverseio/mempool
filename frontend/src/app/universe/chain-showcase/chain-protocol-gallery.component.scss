@@ -1,0 +1,22 @@
+:host { display: block; }
+
+.gallery {
+  display: grid;
+  gap: var(--u-space-7);
+}
+
+.pg-title {
+  font-size: var(--u-text-xl);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--u-space-3);
+}
+
+.c-card.still { cursor: default; }
+
+.cs-source { margin-top: var(--u-space-3); }
+
+.soon-title {
+  font-size: var(--u-text-xl);
+  font-weight: 800;
+}

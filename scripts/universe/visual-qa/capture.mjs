@@ -29,7 +29,8 @@
  *   node capture.mjs --out=<dir>          where to write
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, statfsSync, writeFileSync } from 'node:fs';
+import { availableParallelism, freemem, loadavg, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
@@ -468,6 +469,7 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
   const router = new FixtureRouter({ routeId, scenarioId, state });
   context._fixtureRouter = router;
   context._unmatchedFixtureErrors = [];
+  const down = state === 'chain-down' || (ALL_OVERRIDES[state] ?? {})['**']?.hang;
 
   await context.route('**/api/**', async (route) => {
     const req = route.request();
@@ -485,6 +487,13 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
 
     if (handled.action === 'hang') {
       return; // never fulfil: hold loading state
+    }
+
+    // The page's own fallback: it asks for the socket's first answer over HTTP
+    // when the socket is late, which a slow runner is enough to cause. It gets
+    // the same data the socket sends, and fails where the socket is down.
+    if (method === 'GET' && url.pathname.endsWith('/api/v1/init-data')) {
+      return route.fulfill(down ? { status: 503, json: { error: 'unavailable' } } : { json: socketState(state) });
     }
 
     if (handled.action === 'fulfill') {
@@ -508,8 +517,6 @@ export async function installFixtures(context, state, routeId = 'unknown', scena
   // a screenshot with the socket cut is a screenshot of skeletons. Answer it
   // from the same fixtures instead: the client sends {action:'want'}, and one
   // push carries the whole initial state.
-  const overrides = ALL_OVERRIDES[state] ?? {};
-  const down = state === 'chain-down' || overrides['**']?.hang;
   await context.routeWebSocket('**/api/v1/ws', (ws) => {
     if (down) return; // connected but silent: the reconnecting and loading states
     const push = () => ws.send(JSON.stringify(socketState(state)));
@@ -753,6 +760,7 @@ async function run() {
           page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
           const label = `${route.id}__${state}__${theme}__${viewport.id}`;
+          const startedAt = Date.now();
           try {
             await page.goto(BASE + route.path, { waitUntil: 'domcontentloaded', timeout: 45_000 });
             await page.waitForTimeout(state === 'loading' ? 1_200 : 2_600);
@@ -901,7 +909,7 @@ async function run() {
               progress = { spinners: [], skeletons: 0, charts: [], statusPanels: [], loadingAnnouncements: [], textLength: 0, error: String(e).slice(0, 200) };
             }
 
-            await page.screenshot({ path: join(OUT, `${label}.png`), fullPage: Boolean(args.fullPage) });
+            await page.screenshot({ path: join(OUT, `${label}.png`), fullPage: Boolean(args.fullPage), timeout: 120_000 });
             shots++;
 
             const unmatchedFixtures = [...(context._unmatchedFixtureErrors || [])];
@@ -925,6 +933,17 @@ async function run() {
               );
               process.exit(2);
             }
+            // A screenshot that never comes back leaves no picture to look at.
+            // Say whether the page or the machine had stopped. Still a failure.
+            if (/page\.screenshot: Timeout/.test(String(error))) {
+              const answers = await Promise.race([
+                page.evaluate(() => true).catch(() => false),
+                new Promise((done) => setTimeout(() => done(false), 5_000)),
+              ]);
+              const temp = statfsSync(tmpdir());
+              console.log(`${label} froze: the page ${answers ? 'still answers' : 'does not answer'}; load ${loadavg()[0].toFixed(0)} on ${availableParallelism()} cores, `
+                + `${(freemem() / 2 ** 30).toFixed(1)} GiB memory free, ${((temp.bavail * temp.bsize) / 2 ** 30).toFixed(1)} GiB temp space free`);
+            }
             const unmatchedFixtures = [...(context._unmatchedFixtureErrors || [])];
             findings.push({
               route: route.id, routeName: route.name, state, theme, viewport: viewport.id,
@@ -933,6 +952,9 @@ async function run() {
             });
           } finally {
             await page.close().catch(() => undefined);
+            // One line a page, so a run that is cut off shows whether it was
+            // slow or stuck, and where.
+            console.log(`${new Date().toISOString().slice(11, 19)} ${label} ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);
           }
         }
         await context.close().catch(() => undefined);

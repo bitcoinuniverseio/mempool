@@ -46,7 +46,7 @@
     margin-top: 0px;
   }
   .btn-sm {
-    font-size: 9px;
+    font-size: 13px;
     @media (min-width: 830px) {
       font-size: 14px;
     }
@@ -357,6 +357,8 @@
     position: static;
     margin: 0 !important;
     flex: none;
+    height: 24px;
+    width: 24px;
   }
   .form-check-label {
     margin: 0;

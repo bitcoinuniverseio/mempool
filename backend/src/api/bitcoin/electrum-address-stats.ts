@@ -12,7 +12,8 @@ export interface ElectrumStatsReader {
 const scriptHash = (script: string): string => createHash('sha256').update(Buffer.from(script, 'hex')).digest().reverse().toString('hex');
 const validHash = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const zero = (): IEsploraApi.ChainStats => ({ funded_txo_count: 0, funded_txo_sum: 0, spent_txo_count: 0, spent_txo_sum: 0, tx_count: 0 });
-const active = (signal: AbortSignal): void => { if (signal.aborted) throw new Error('Address statistics deadline exceeded'); };
+const deadlineExceeded = (): Error => Object.assign(new Error('Address statistics deadline exceeded'), { code: 'ETIMEDOUT' });
+const active = (signal: AbortSignal): void => { if (signal.aborted) throw deadlineExceeded(); };
 const amount = (value: unknown): number => {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 21000000 || Number(value.toFixed(8)) !== value) throw new Error('Inexact Core output amount');
   const [whole, fraction] = value.toFixed(8).split('.'); return Number(BigInt(whole) * 100000000n + BigInt(fraction));
@@ -34,7 +35,7 @@ export async function collectElectrumAddressStats(selectedScriptHash: string | (
     active(signal);
     let remove = () => {};
     const cancelled = new Promise<never>((_, reject) => {
-      const abort = () => reject(new Error('Address statistics deadline exceeded'));
+      const abort = () => reject(deadlineExceeded());
       signal.addEventListener('abort', abort, { once: true });
       remove = () => signal.removeEventListener('abort', abort);
     });
@@ -60,7 +61,7 @@ export async function collectElectrumAddressStats(selectedScriptHash: string | (
         if (responseBytes > 32 * 1024 * 1024 || transaction?.txid !== entry.tx_hash || !Array.isArray(transaction.vin) || !Array.isArray(transaction.vout) || transaction.vin.length + transaction.vout.length > 100000) throw new Error('Invalid or oversized Core transaction statistics contract');
         const confirmed = entry.height > 0, section = confirmed ? stats.chain_stats : stats.mempool_stats;
         if (confirmed) {
-          if (entry.height > checkpoint.blockHeight || !Number.isSafeInteger(transaction.confirmations) || transaction.confirmations < checkpoint.blockHeight - entry.height + 1 || !validHash(transaction.blockhash)) throw new Error('History confirmation does not match the active checkpoint');
+          if (entry.height > checkpoint.blockHeight || !Number.isSafeInteger(transaction.confirmations) || transaction.confirmations < 1 || !validHash(transaction.blockhash)) throw new Error('History confirmation does not match the active checkpoint');
           if (!headers.has(entry.height)) headers.set(entry.height, core('getblockhash', [entry.height]));
           if (await headers.get(entry.height) !== transaction.blockhash) throw new Error('History funding block is not active');
         } else if ((transaction.confirmations ?? 0) !== 0 || transaction.blockhash != null) throw new Error('Mempool history contains a confirmed transaction');

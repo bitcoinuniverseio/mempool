@@ -9,7 +9,7 @@ import { TransactionExtended } from '../mempool.interfaces';
 import { Common } from './common';
 import rbfCache from './rbf-cache';
 import { TaskDrain } from './task-drain';
-import { RbfSnapshotError, rbfRestoreState } from './rbf-snapshot';
+import { isTransientDiskError, RbfSnapshotError, rbfRestoreState } from './rbf-snapshot';
 import { RbfRawBackingCandidate } from './rbf-raw-backing';
 import { RbfGenerationPublisher } from './rbf-generation';
 import { readRbfHistoryManifest } from './rbf-history-manifest';
@@ -177,11 +177,15 @@ class DiskCache {
     }
   }
 
-  /** @asyncSafe */
-  $loadMempoolCache(): Promise<void> { return this.work.track(this.loadMempoolCache()); }
+  /**
+   * With historyInBackground it returns as soon as the mempool and blocks are there. The history of
+   * replaced transactions follows; until then rbfRestoreState says that it is still being restored.
+   * @asyncSafe
+   */
+  $loadMempoolCache(historyInBackground = false): Promise<void> { return this.work.track(this.loadMempoolCache(historyInBackground)); }
 
   /** @asyncSafe */
-  private async loadMempoolCache(): Promise<void> {
+  private async loadMempoolCache(historyInBackground: boolean): Promise<void> {
     if (!config.MEMPOOL.CACHE_ENABLED) {
       return;
     }
@@ -245,18 +249,35 @@ class DiskCache {
       logger.warn('Failed to parse mempoool and blocks cache. Skipping. Reason: ' + (e instanceof Error ? e.message : e));
     }
 
+    if (!historyInBackground) { await this.restoreHistory(memPool.getMempool(), memPool.getSpendMap()); return; }
+    rbfCache.holdChanges();
+    // The history is matched with the mempool of this moment. What happens from now on is held and applied after it.
+    this.work.track(this.restoreHistoryLater({ ...memPool.getMempool() }, new Map(memPool.getSpendMap()))).catch(() => undefined);
+  }
+
+  /** @asyncUnsafe restoreHistory records every outcome in rbfRestoreState, so nothing is left to reject. */
+  private async restoreHistoryLater(mempool: ReturnType<typeof memPool.getMempool>, spendMap: ReturnType<typeof memPool.getSpendMap>): Promise<void> {
+    const start = Date.now();
+    // The first response should not wait for the index, which is read in one piece.
+    await new Promise<void>(resolve => { setImmediate(resolve); });
+    await this.restoreHistory(mempool, spendMap);
+    logger.info(`Restoring replaced transactions in the background ended after ${Date.now() - start} ms: ${rbfRestoreState.diagnostic().status}`);
+  }
+
+  /** @asyncSafe Every outcome is recorded in rbfRestoreState. */
+  private async restoreHistory(mempool: ReturnType<typeof memPool.getMempool>, spendMap: ReturnType<typeof memPool.getSpendMap>): Promise<void> {
     try {
       const manifest = readRbfHistoryManifest(config.MEMPOOL.CACHE_DIR, config.MEMPOOL.NETWORK);
       let restored = false;
       if (manifest) {
-        restored = await rbfCache.loadManifest(config.MEMPOOL.CACHE_DIR, manifest, memPool.getMempool(), memPool.getSpendMap());
+        restored = await rbfCache.loadManifest(config.MEMPOOL.CACHE_DIR, manifest, mempool, spendMap);
       } else {
         let exists = true;
         try { await fsPromises.lstat(DiskCache.RBF_FILE_NAME); }
         catch (e: any) { if (e?.code === 'ENOENT') { exists = false; } else { throw e; } }
         if (!exists) {
           if (fs.existsSync(config.MEMPOOL.CACHE_DIR)) { await rbfCache.configureBodyPersistence(config.MEMPOOL.CACHE_DIR); }
-          rbfRestoreState.completeRestore('no-file'); return;
+          rbfRestoreState.completeRestore('no-file'); rbfCache.applyHeldChanges(); return;
         }
         // Constant-memory full legacy migration. The old 32MiB decoder remains bounded;
         // this separate streaming path validates the complete source before publication.
@@ -270,18 +291,24 @@ class DiskCache {
           restored = await rbfCache.load({
             txs: closure.internalProjection.txs.map(([, value]) => ({ value })), trees: closure.internalProjection.trees,
             expiring: closure.internalProjection.expiring.map(([key, value]) => ({ key, value })),
-            mempool: memPool.getMempool(), spendMap: memPool.getSpendMap(), backing: copied,
+            mempool, spendMap, backing: copied,
             backingFile: relative(config.MEMPOOL.CACHE_DIR, join(output.path, 'snapshot.json')).replace(/\\/g, '/'),
           });
           if (restored) { copied = undefined; } // Transfer only after successful complete cache qualification.
         } finally { await original.close(); if (copied) { await copied.close(); } }
       }
       if (!restored) { throw new RbfSnapshotError('snapshot-restore-failed'); }
-      await rbfCache.saveHistory(config.MEMPOOL.CACHE_DIR, config.MEMPOOL.NETWORK);
-      rbfRestoreState.completeRestore('restored');
+      try { await rbfCache.saveHistory(config.MEMPOOL.CACHE_DIR, config.MEMPOOL.NETWORK); }
+      catch (e) {
+        // Everything was read and verified, and its files are still there. Only the new index is due.
+        if (!isTransientDiskError(e)) { throw e; }
+        logger.warn('Restored RBF history, but the disk refused its new index for now: ' + (e as Error).message);
+      }
+      // In one step, so that nobody reads the history without what happened while it was being read.
+      rbfRestoreState.completeRestore('restored'); rbfCache.applyHeldChanges();
     } catch (e) {
       const reason = e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed';
-      rbfRestoreState.fail(reason);
+      rbfRestoreState.fail(reason); rbfCache.applyHeldChanges();
       logger.warn('RBF retained history unavailable; original snapshot preserved. Reason: ' + reason);
     }
   }

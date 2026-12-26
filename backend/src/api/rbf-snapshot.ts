@@ -7,6 +7,13 @@ export interface RbfSnapshot { txs: Array<[string, any]>; trees: any[]; expiring
 export class RbfSnapshotError extends Error {
   constructor(readonly code: RbfRestoreFailure) { super('RBF retained history is unavailable: ' + code); }
 }
+/** The bound on compact metadata, which releasing old history relieves whatever the disk does. */
+export class RbfMetadataFullError extends RbfSnapshotError { constructor() { super('snapshot-oversize'); } }
+/** The disk refused for now: full, out of descriptors or a failed transfer. Says nothing about the data. */
+const TRANSIENT_DISK_CODES = new Set(['EIO', 'ENOSPC', 'EDQUOT', 'EMFILE', 'ENFILE', 'EAGAIN', 'EBUSY']);
+export function isTransientDiskError(e: unknown): boolean {
+  return TRANSIENT_DISK_CODES.has((e as NodeJS.ErrnoException | undefined)?.code ?? '');
+}
 const invalid = (): never => { throw new RbfSnapshotError('snapshot-invalid'); };
 const record = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
@@ -103,6 +110,8 @@ class RbfRestoreState {
     this.phase = 'failed'; this.reason = reason;
   }
   get canQueuePersistence(): boolean { return this.phase === 'restoring' || this.phase === 'available'; }
+  /** Still being read. Unlike a failure, this passes. */
+  get pending(): boolean { return this.phase === 'restoring'; }
   get unavailable(): boolean { return this.phase !== 'available'; }
   diagnostic(): { schemaVersion: 'universe-rbf-history-availability-v1'; status: 'available' | 'unavailable'; reason: RbfRestoreFailure | 'rbf_restore_pending' | null } {
     return { schemaVersion: 'universe-rbf-history-availability-v1', status: this.unavailable ? 'unavailable' : 'available',

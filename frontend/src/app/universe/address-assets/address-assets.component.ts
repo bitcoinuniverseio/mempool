@@ -3,6 +3,7 @@ import {
   Component,
   Input,
   OnChanges,
+  Optional,
   SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -14,6 +15,7 @@ import {
   forkJoin,
   map,
   of,
+  shareReplay,
   startWith,
   switchMap,
 } from 'rxjs';
@@ -32,6 +34,10 @@ import {
   presentQuantity,
   shortenAssetId,
 } from '@app/universe/asset-summary/asset-summary.presentation';
+import { HubArtComponent } from '@app/universe/hub/hub-art.component';
+import { UniverseHubService, inscriptionArt } from '@app/universe/hub/universe-hub.service';
+import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
+import { protocolName } from '@app/universe/asset-inventory/asset-inventory.view';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 /**
@@ -81,6 +87,11 @@ export interface ProtocolHolding {
   readonly held: PresentedQuantity;
   /** The id of this row's disclosure region, for aria-controls. */
   readonly detailsId: string;
+  /** One inscription, shown by its picture instead of an amount. */
+  readonly isArt: boolean;
+  readonly art: string | null;
+  readonly logo: string | null;
+  readonly protocolLabel: string;
 }
 
 export interface AddressAssetsState {
@@ -128,7 +139,7 @@ export interface AddressAssetsState {
 @Component({
   selector: 'app-universe-address-assets',
   standalone: true,
-  imports: [RelativeUrlPipe, CommonModule, RouterModule],
+  imports: [RelativeUrlPipe, CommonModule, RouterModule, HubArtComponent],
   templateUrl: './address-assets.component.html',
   styleUrls: ['./address-assets.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -181,7 +192,28 @@ export class AddressAssetsComponent implements OnChanges {
 
   private readonly retry$ = new BehaviorSubject<number>(0);
 
-  constructor(private api: UniverseApiService) {}
+  /** Rune pictures by plain name. Read only when a rune is on the page. */
+  readonly runeArt$: Observable<ReadonlyMap<string, string>>;
+
+  constructor(
+    private api: UniverseApiService,
+    @Optional() hub?: UniverseHubService
+  ) {
+    this.runeArt$ = (hub?.runes$() ?? of(null)).pipe(
+      map((rows) => new Map((rows ?? []).flatMap((row) => (row.image ? [[plainRune(row.name), row.image] as const] : [])))),
+      catchError(() => of(new Map<string, string>())),
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+  }
+
+  readonly plainRune = plainRune;
+
+  /** Art opens the inscription, a rune its own page, anything else its protocol. */
+  holdingRoute(holding: ProtocolHolding): readonly [string, string] {
+    if (holding.isArt) {return ['/inscription', holding.assetId];}
+    if (holding.protocolId === 'runes') {return ['/rune', plainRune(holding.displayName)];}
+    return ['/protocols', holding.protocolId];
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes.utxos && !changes.sourceState) {
@@ -371,10 +403,21 @@ interface HoldingAccumulator {
   outpoints: string[];
 }
 
+/** A rune name without its spacers. */
+function plainRune(name: string): string {
+  return (name || '').replace(/[•.\s]/g, '').toUpperCase();
+}
+
 /** Everything the view needs for one holding, derived from the accumulator. */
 function present(holding: ProtocolHolding): ProtocolHolding {
+  const isArt = /^[0-9a-f]{64}i\d+$/.test(holding.assetId) && holding.assetKind !== 'fungible';
   return {
     ...holding,
+    isArt,
+    art: isArt ? inscriptionArt(holding.assetId) : null,
+    logo: protocolLogo(holding.protocolId)?.src ?? null,
+    protocolLabel: protocolName(holding.protocolId),
+    displayName: isArt && holding.displayName === holding.assetId ? shortenAssetId(holding.assetId, 8) : holding.displayName,
     initials: initialsFor(holding.ticker ?? '', holding.displayName, holding.protocolId),
     shortAssetId: shortenAssetId(holding.assetId, 8),
     held: presentQuantity(holding.quantityAtomic, holding.decimals, holding.quantityKnown),
@@ -469,6 +512,10 @@ export function summarise(
       shortAssetId: '',
       held: presentQuantity(null, null),
       detailsId: '',
+      isArt: false,
+      art: null,
+      logo: null,
+      protocolLabel: '',
     })
   );
 

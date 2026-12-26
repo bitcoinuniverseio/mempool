@@ -84,6 +84,21 @@ describe('Owned-chain proof binding', () => {
     await expect(new SpvProofReader(source({ getblockheader: () => { throw Error(); } })).verify(request())).rejects.toMatchObject({ code: 'unavailable-proof-block', status: 503 });
     expect((await new SpvProofReader(source({ getblockheader: () => ({ confirmations: -1 }) })).verify(request())).is_valid).toBe(false);
   });
+  it('verifies an older block whose header the relay kept, and counts confirmations from the current tip', async () => {
+    const grown = { ...fixture.chain, blocks: fixture.chain.blocks + 40 };
+    const result: any = await new SpvProofReader(source({ getblockchaininfo: () => grown })).verify(request());
+    expect(result).toMatchObject({ is_valid: true, confirmations: grown.blocks - fixture.header.height + 1 });
+    expect(result.confirmations).toBeGreaterThan(fixture.header.confirmations);
+  });
+  it('refuses a header with more confirmations than the tip allows', async () => {
+    const header = { ...fixture.header, confirmations: fixture.chain.blocks - fixture.header.height + 2 };
+    await expect(new SpvProofReader(source({ getblockheader: (params: any[]) => params[1] ? header : fixture.proof_hex.slice(0, 160) })).verify(request())).rejects.toMatchObject({ code: 'invalid-proof-source' });
+  });
+  it('does not take a kept header as proof that the block is still in the active chain', async () => {
+    const grown = { ...fixture.chain, blocks: fixture.chain.blocks + 40 };
+    const reader = new SpvProofReader(source({ getblockchaininfo: () => grown, getblockhash: (params: any[]) => params[0] === 0 ? fixture.genesis : 'ff'.repeat(32) }));
+    expect((await reader.verify(request())).is_valid).toBe(false);
+  });
   it('refuses a wrong genesis, IBD source, changed checkpoint or inconsistent raw header', async () => {
     for (const overrides of [
       { getblockhash: () => 'ff'.repeat(32) },

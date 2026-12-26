@@ -4,9 +4,9 @@ import { WebsocketResponse } from '@interfaces/websocket.interface';
 import { StateService } from '@app/services/state.service';
 import { RbfTree } from '@interfaces/node-api.interface';
 import { Transaction } from '@interfaces/electrs.interface';
-import { firstValueFrom, Subscription } from 'rxjs';
+import { firstValueFrom, Subscription, timer } from 'rxjs';
 import { ApiService } from '@app/services/api.service';
-import { take, timeout } from 'rxjs/operators';
+import { switchMap, take, timeout } from 'rxjs/operators';
 import { TransferState, makeStateKey } from '@angular/core';
 import { CacheService } from '@app/services/cache.service';
 import { uncompressDeltaChange, uncompressTx } from '@app/shared/common.utils';
@@ -17,6 +17,7 @@ import { websocketResponseMatchesScope } from './websocket-response-scope';
 const OFFLINE_RETRY_AFTER_MS = 2000;
 const OFFLINE_PING_CHECK_AFTER_MS = 30000;
 const EXPECT_PING_RESPONSE_AFTER_MS = 5000;
+const LIVE_PRICE_EVERY_MS = 300_000;
 
 const initData = makeStateKey('/api/v1/init-data');
 
@@ -52,6 +53,7 @@ export class WebsocketService {
   private retryTimeout: number;
   private httpFallbackTimeout: number;
   private httpFallbackSub: Subscription | null = null;
+  private livePriceSub: Subscription | null = null;
   private subscription: Subscription;
   private network = '';
   private contextGeneration = 0;
@@ -363,6 +365,29 @@ export class WebsocketService {
     this.lastWant = JSON.stringify(data);
   }
 
+  /**
+   * A backend whose own price feed is off sends -1 for every currency. On
+   * mainnet the dollar price then comes from our market service instead, so
+   * amounts keep a current value rather than an old one or none.
+   */
+  private acceptConversions(conversions: Record<string, number>): void {
+    if (conversions.USD > 0 || this.network !== '' || !this.stateService.isBrowser) {
+      this.livePriceSub?.unsubscribe();
+      this.livePriceSub = null;
+      this.stateService.conversions$.next(conversions);
+      return;
+    }
+    if (this.livePriceSub) { return; }
+    this.stateService.conversions$.next(conversions);
+    this.livePriceSub = timer(0, LIVE_PRICE_EVERY_MS).pipe(
+      switchMap(() => this.apiService.getLiveBitcoinPrice$()),
+    ).subscribe(price => {
+      if (price && this.network === '') {
+        this.stateService.conversions$.next({ ...conversions, ...price });
+      }
+    });
+  }
+
   private stopHttpFallback(): void {
     clearTimeout(this.httpFallbackTimeout);
     this.httpFallbackSub?.unsubscribe();
@@ -485,7 +510,7 @@ export class WebsocketService {
     }
 
     if (response.conversions) {
-      this.stateService.conversions$.next(response.conversions);
+      this.acceptConversions(response.conversions);
     }
 
     const rbfAllowed = this.stateService.rbfHistoryState?.acceptMarker(response.rbfHistoryAvailability) ?? true;

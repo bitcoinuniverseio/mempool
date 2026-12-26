@@ -6,8 +6,8 @@ import { IEsploraApi } from './bitcoin/esplora-api.interface';
 import { RbfTxMetadata, RbfMetadataInput } from './rbf-metadata';
 import { RbfBodyStore } from './rbf-body-store';
 import { RbfRawBackingCandidate } from './rbf-raw-backing';
-import { RbfHistoryManifest, readRbfHistoryProtectedFiles, writeRbfHistoryManifest } from './rbf-history-manifest';
-import { validateRbfSnapshot, RbfSnapshotError } from './rbf-snapshot';
+import { RbfHistoryManifest, writeRbfHistoryManifest } from './rbf-history-manifest';
+import { isTransientDiskError, validateRbfSnapshot, RbfMetadataFullError, RbfSnapshotError } from './rbf-snapshot';
 import redisCache from './redis-cache';
 import { rbfRestoreState } from './rbf-snapshot';
 
@@ -15,6 +15,12 @@ import { rbfRestoreState } from './rbf-snapshot';
 export const RBF_CHECK_CONCURRENCY = 8;
 export const RBF_CHECK_ATTEMPTS = 3;
 export const RBF_CHECK_RETRY_MS = 1000;
+/** Pauses for a node that does not answer while the server already runs: an hour in all, then the history is given up. */
+export const RBF_NODE_WAITS_MS = [1, 2, 4, 8, 15, 15, 15].map(minutes => minutes * 60_000);
+/** So many reads in a row without an answer mean the node, not a transaction. */
+export const RBF_NODE_SILENT_READS = 16;
+/** Changes held in memory while the history is being restored. A busy hour has about half as many. */
+export const RBF_HELD_CHANGES_MAX = 150_000;
 
 /** @asyncSafe */
 function pauseBeforeRetry(ms: number): Promise<void> {
@@ -86,10 +92,22 @@ export class RbfCache {
   private txs: Map<string, RbfTxMetadata> = new Map();
   private bodies = new RbfBodyStore();
   private metadataBytes = 0;
-  private version = 0;
   private savingHistory: Promise<void> | null = null;
+  private nextHistory: Promise<void> | null = null;
+  private savingBodies = false;
+  /** Saves the disk refused in a row, and when the next one in the background is due. */
+  private refusedSaves = 0;
+  private nextSaveAt = 0;
+  /** An index the disk refused, and when the next try is due. */
+  private unpublished: { root: string; network: string; due: number } | null = null;
+  private refusedIndexes = 0;
   private expiring: Map<string, number> = new Map();
   private cacheQueue: CacheEvent[] = [];
+  /** What the mempool and blocks changed while the saved history is still being read, in that order. */
+  private held: (() => void)[] | null = null;
+  /** Replacements the listeners already heard of while the changes were held. */
+  private announced: Set<string> = new Set();
+  private stopping = false;
 
   private evictionCount = 0;
   private staleCount = 0;
@@ -116,7 +134,6 @@ export class RbfCache {
   }
 
   private addTx(txid: string, tx: MempoolTransactionExtended | RbfTxMetadata): void {
-    this.version++;
     const metadata = tx instanceof RbfTxMetadata ? tx : new RbfTxMetadata(tx);
     if (!this.txs.has(txid)) { this.metadataBytes += metadata.budgetBytes; }
     this.txs.set(txid, metadata);
@@ -124,33 +141,28 @@ export class RbfCache {
   }
 
   private addTree(txid: string, tree: RbfTree): void {
-    this.version++;
     this.rbfTrees.set(txid, tree);
     if (!rbfRestoreState.unavailable) { this.dirtyTrees.add(txid); }
     this.queueCacheEvent({ op: CacheOp.Add, type: 'tree', txid });
   }
 
   private addExpiration(txid: string, expiry: number): void {
-    this.version++;
     this.expiring.set(txid, expiry);
     this.queueCacheEvent({ op: CacheOp.Add, type: 'exp', txid, value: expiry });
   }
 
   private removeTx(txid: string): void {
-    this.version++;
     this.metadataBytes -= this.txs.get(txid)?.budgetBytes || 0;
     this.txs.delete(txid); this.bodies.remove(txid);
     this.queueCacheEvent({ op: CacheOp.Remove, type: 'tx', txid });
   }
 
   private removeTree(txid: string): void {
-    this.version++;
     this.rbfTrees.delete(txid);
     this.queueCacheEvent({ op: CacheOp.Remove, type: 'tree', txid });
   }
 
   private removeExpiration(txid: string): void {
-    this.version++;
     this.expiring.delete(txid);
     this.queueCacheEvent({ op: CacheOp.Remove, type: 'exp', txid });
   }
@@ -162,6 +174,49 @@ export class RbfCache {
 
 
   public add(replaced: Array<MempoolTransactionExtended | RbfTxMetadata>, newTxExtended: MempoolTransactionExtended): void {
+    if (this.held && newTxExtended && replaced?.length) {
+      newTxExtended.replacement = true;
+      // Listeners match against the mempool of this moment, so they are told now and not again later.
+      for (const tx of replaced) { this.announce(tx.txid, newTxExtended.txid); }
+      this.hold(() => this.record(replaced, newTxExtended));
+      return;
+    }
+    this.record(replaced, newTxExtended);
+  }
+
+  /**
+   * The saved history takes minutes from a busy disk, and the server does not wait for it. Until
+   * applyHeldChanges(), changes are only remembered, so the history is read as it was saved.
+   */
+  public holdChanges(): void { this.held ??= []; }
+
+  /** The list cannot grow without end: once it is full, the history is given up and the list applied. */
+  private hold(change: () => void): void {
+    this.held!.push(change);
+    if (this.held!.length < RBF_HELD_CHANGES_MAX || this.stopping) { return; }
+    logger.warn(`Giving up the saved replaced transactions until the next start: ${this.held!.length} changes arrived before they were restored`);
+    this.stopRestore();
+  }
+
+  /** Applies them in their order. Called in the moment the history is ready, or known to be lost. */
+  public applyHeldChanges(): void {
+    const held = this.held; this.held = null;
+    for (const change of held ?? []) { change(); }
+    this.announced.clear();
+  }
+
+  private announce(replaced: string, replacement: string): void {
+    if (this.announced.has(replaced)) { return; }
+    if (this.held) { this.announced.add(replaced); }
+    for (const listener of this.replacementListeners) {
+      try { listener(replaced, replacement); } catch (e) { logger.debug('rbf replacement listener failed: ' + (e instanceof Error ? e.message : e)); }
+    }
+  }
+
+  /** For shutdown: an unfinished read of the history gives up, and its files stay as they are. */
+  public stopRestore(): void { this.stopping = true; }
+
+  private record(replaced: Array<MempoolTransactionExtended | RbfTxMetadata>, newTxExtended: MempoolTransactionExtended): void {
     if ( !newTxExtended
       || !replaced?.length
       || this.txs.has(newTxExtended.txid)
@@ -175,7 +230,7 @@ export class RbfCache {
       this.admit(() => {
         const incoming = [newTxExtended, ...replaced.filter(tx => !this.txs.has(tx.txid))];
         const metadata = incoming.map(tx => tx instanceof RbfTxMetadata ? tx : new RbfTxMetadata(tx));
-        if (this.metadataBytes + metadata.reduce((bytes, tx) => bytes + tx.budgetBytes, 0) > 16 * 1024 * 1024) { throw new RbfSnapshotError('snapshot-oversize'); }
+        if (this.metadataBytes + metadata.reduce((bytes, tx) => bytes + tx.budgetBytes, 0) > 16 * 1024 * 1024) { throw new RbfMetadataFullError(); }
         this.bodies.captureBatch(incoming.filter((tx): tx is MempoolTransactionExtended => !(tx instanceof RbfTxMetadata)));
       });
     } catch (e) {
@@ -204,9 +259,7 @@ export class RbfCache {
         continue;
       }
       this.replacedBy.set(replacedTx.txid, newTx.txid);
-      for (const listener of this.replacementListeners) {
-        try { listener(replacedTx.txid, newTx.txid); } catch (e) { logger.debug('rbf replacement listener failed: ' + (e instanceof Error ? e.message : e)); }
-      }
+      this.announce(replacedTx.txid, newTx.txid);
       if (this.treeMap.has(replacedTx.txid)) {
         const treeId = this.treeMap.get(replacedTx.txid);
         if (treeId) {
@@ -244,6 +297,7 @@ export class RbfCache {
   }
 
   public mined(txid): void {
+    if (this.held) { this.hold(() => this.mined(txid)); return; }
     if (!this.txs.has(txid)) {
       return;
     }
@@ -262,6 +316,11 @@ export class RbfCache {
 
   // flag a transaction as removed from the mempool
   public evict(txid: string, fast: boolean = false): void {
+    if (this.held) { this.hold(() => this.expire(txid, fast)); return; }
+    this.expire(txid, fast);
+  }
+
+  private expire(txid: string, fast: boolean = false): void {
     this.evictionCount++;
     if (this.txs.has(txid) && (fast || !this.expiring.has(txid))) {
       const expiryTime = fast ? Date.now() + (1000 * 60 * 10) : Date.now() + (1000 * 86400); // 24 hours
@@ -315,66 +374,91 @@ export class RbfCache {
   public async closeBodies(): Promise<void> { if (this.savingHistory) { await this.savingHistory; } await this.bodies.close(); }
 
   public freezeLiveBody(tx: MempoolTransactionExtended): void {
+    if (this.held) { this.hold(() => this.freezeLiveBody(tx)); return; }
     if (!this.txs.has(tx.txid)) { return; }
     try {
       this.admit(() => {
         const previous = this.txs.get(tx.txid); if (!previous) { return; }
         const current = new RbfTxMetadata(tx);
         const proposed = this.metadataBytes + current.budgetBytes - previous.budgetBytes;
-        if (proposed > 16 * 1024 * 1024) { throw new RbfSnapshotError('snapshot-oversize'); }
+        if (proposed > 16 * 1024 * 1024) { throw new RbfMetadataFullError(); }
         if (this.bodies.freezeLive(tx)) {
           this.metadataBytes = proposed; this.txs.set(tx.txid, current);
         }
       });
     }
     catch (e) { if (!RbfCache.isOversize(e)) { rbfRestoreState.fail(e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed'); } }
-    this.version++;
   }
 
-  /** @asyncUnsafe Only complete immutable body references are published; ordinary growth retries next save. */
+  /** One save at a time. Asked for during another, it follows that one, so that it holds what was there when it was asked for.
+   * @asyncUnsafe Only complete immutable body references are published; a disk that refused for now is retried in the background. */
   public saveHistory(root: string, network: string): Promise<void> {
-    if (this.savingHistory) { return this.savingHistory; }
-    const job = this.persistHistory(root, network);
-    // The previous manifest stays current on growth; only a non-retention failure marks history unavailable.
-    this.savingHistory = job.catch(e => { if (!RbfCache.isOversize(e)) { rbfRestoreState.fail(e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed'); } throw e; })
-      .finally(() => { this.savingHistory = null; }); return this.savingHistory;
+    if (this.savingHistory) {
+      this.nextHistory ??= this.savingHistory.catch(() => undefined).then(() => { this.nextHistory = null; return this.saveHistory(root, network); });
+      return this.nextHistory;
+    }
+    return this.startHistorySave(root, network, true);
+  }
+
+  /** @asyncUnsafe */
+  private startHistorySave(root: string, network: string, refresh: boolean): Promise<void> {
+    // The previous manifest stays current while the disk refuses; any other failure marks history unavailable.
+    this.savingHistory = this.persistHistory(root, network, refresh).then(() => { this.unpublished = null; this.refusedIndexes = 0; }, e => {
+      if (isTransientDiskError(e)) {
+        this.unpublished = { root, network, due: RbfCache.nextTry(this.refusedIndexes++) };
+      } else if (!RbfCache.isOversize(e)) { RbfCache.failHistory(e); }
+      throw e;
+    }).finally(() => { this.savingHistory = null; });
+    return this.savingHistory;
   }
 
   /** @asyncUnsafe The old pointer survives failure; original legacy file is never overwritten. */
-  private async persistHistory(root: string, network: string): Promise<void> {
-    this.admit(() => {
-      const updates = this.bodies.liveInputs().map(input => [input.txid, new RbfTxMetadata(input)] as const);
-      const proposed = updates.reduce((bytes, [id, current]) => bytes + current.budgetBytes - (this.txs.get(id)?.budgetBytes || 0), this.metadataBytes);
-      if (proposed > 16 * 1024 * 1024) { throw new RbfSnapshotError('snapshot-oversize'); }
-      this.bodies.refreshLive();
-      for (const [id, current] of updates) { this.txs.set(id, current); }
-      this.metadataBytes = proposed;
-    });
-    const version = this.version, metadata = Array.from(this.txs.entries());
+  private async persistHistory(root: string, network: string, refresh: boolean): Promise<void> {
+    await this.bodies.configure(root);
+    while (this.bodies.busy) { await this.bodies.settled(); }
+    // No await from here until persist() has taken the bodies. The index then describes this moment,
+    // also when the cache goes on changing during a slow write, as a busy mempool always does.
+    if (refresh) {
+      this.admit(() => {
+        const growth = (current: RbfTxMetadata): number => current.budgetBytes - (this.txs.get(current.txid)?.budgetBytes || 0);
+        const proposed = this.bodies.liveInputs().reduce((bytes, input) => bytes + growth(new RbfTxMetadata(input)), this.metadataBytes);
+        if (proposed > 16 * 1024 * 1024) { throw new RbfMetadataFullError(); }
+        // Each body together with its metadata: a restart rejects an index in which they differ.
+        this.bodies.refreshLive(input => {
+          const current = new RbfTxMetadata(input);
+          this.metadataBytes += growth(current); this.txs.set(input.txid, current);
+        });
+      });
+    }
+    const metadata = Array.from(this.txs.entries());
     const trees = Array.from(this.rbfTrees.values(), tree => this.exportTree(tree));
     const expiring = Array.from(this.expiring.entries());
-    await this.bodies.configure(root); await this.bodies.flush();
-    // A busy mempool changes the cache during almost every save. Reclaim unreferenced segments
-    // anyway, or they accumulate to the owned-segment bound and history becomes unavailable.
-    if (this.version !== version) { this.bodies.maintainSegments(readRbfHistoryProtectedFiles(root, network)); return; }
-    const bodies = this.bodies.references(metadata.map(([id]) => id));
+    const bodies = await this.bodies.persist(metadata.map(([id]) => id));
     if (bodies.some(body => !body.file && !body.sourceFile)) { throw new Error('RBF complete body persistence unavailable'); }
+    await this.bodies.syncSegments(bodies);
     const protectedFiles = await writeRbfHistoryManifest(root, { schemaVersion: 'mempool-rbf-history-v2', network, metadata, bodies, trees, expiring });
+    // Nothing is reclaimed during a write, and on a slow disk one is nearly always running.
+    while (this.bodies.busy) { await this.bodies.settled(); }
     this.bodies.maintainSegments(protectedFiles);
   }
 
   /** @asyncSafe Manifest/body correspondence and original graph guards run before native qualification. */
   public async loadManifest(root: string, manifest: RbfHistoryManifest, mempool: any, spendMap: any): Promise<boolean> {
     try {
+      const asked = Date.now();
       await this.bodies.configure(root);
-      const inputs = await this.bodies.loadReferences(manifest.bodies, manifest.network);
+      const inputs = await this.bodies.loadReferences(manifest.bodies, manifest.network, () => this.stopping);
+      logger.info(`Read ${inputs.length} saved replaced transactions in ${Date.now() - asked} ms`);
       const metadata = inputs.map(input => new RbfTxMetadata(input));
       if (JSON.stringify(metadata.map(tx => [tx.txid, tx])) !== JSON.stringify(manifest.metadata)) { throw new Error('RBF manifest metadata mismatch'); }
       validateRbfSnapshot({ network: manifest.network, rbfCacheSchemaVersion: 1,
         rbf: { txs: inputs.map(input => [input.txid, input]), trees: manifest.trees, expiring: manifest.expiring } }, manifest.network);
       return this.load({ txs: inputs.map(value => ({ value })), trees: manifest.trees,
         expiring: manifest.expiring.map(([key, value]) => ({ key, value })), mempool, spendMap, bodiesLoaded: true });
-    } catch { return false; }
+    } catch (e) {
+      logger.err('The saved replaced transactions cannot be used: ' + (e instanceof Error ? e.message : e));
+      return false;
+    }
   }
 
   public getRbfTree(txId: string): RbfTree | void {
@@ -462,7 +546,10 @@ export class RbfCache {
     for (;;) {
       try { return work(); }
       catch (e) {
-        if (!(e instanceof RbfSnapshotError) || e.code !== 'snapshot-oversize' || !this.releaseOldest()) { throw e; }
+        if (!RbfCache.isOversize(e)) { throw e; }
+        // While the disk refuses saves, memory fills with unsaved bodies. Releasing saved history would not make room.
+        if (this.refusedSaves && !(e instanceof RbfMetadataFullError)) { throw e; }
+        if (!this.releaseOldest()) { throw e; }
       }
     }
   }
@@ -524,7 +611,6 @@ export class RbfCache {
   }
 
   private setTreeMined(tree: RbfTree, txid: string): void {
-    this.version++;
     if (tree.tx.txid === txid) {
       tree.tx.mined = true;
     } else {
@@ -534,6 +620,34 @@ export class RbfCache {
     }
   }
 
+  /** Writes new replacement bodies without holding the caller. A save already running keeps
+   * going, and whatever arrived meanwhile stays in memory for the next one. */
+  public saveInBackground(): void {
+    if (this.savingBodies) { return; }
+    this.savingBodies = true;
+    const done = (): void => { this.savingBodies = false; };
+    this.saveDue().then(done, done);
+  }
+
+  /** Writes new bodies, and starts an index the disk refused earlier without waiting for it. After a
+   * refusal each of them pauses for 5 seconds, then twice as long every time, up to a minute.
+   * @asyncSafe */
+  public async saveDue(): Promise<void> {
+    if (Date.now() >= this.nextSaveAt) {
+      try { await this.updateCache(); }
+      catch (e) { logger.err(`Saving replacement history failed: ${e instanceof Error ? e.message : e}`); }
+    }
+    if (this.unpublished && Date.now() >= this.unpublished.due && !this.savingHistory && !rbfRestoreState.unavailable) {
+      // Without refreshing live bodies: a retry must not write more to a disk that is already struggling.
+      this.startHistorySave(this.unpublished.root, this.unpublished.network, false)
+        .catch(e => { logger.err(`Saving the replacement history index failed: ${e instanceof Error ? e.message : e}`); });
+    }
+  }
+
+  private static nextTry(before: number): number { return Date.now() + Math.min(60_000, 5_000 * 2 ** Math.min(before, 4)); }
+
+  private static failHistory(e: unknown): void { rbfRestoreState.fail(e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed'); }
+
   /** @asyncUnsafe Callers own failure; immutable body data is retained and historical publication fails closed. */
   public async updateCache(): Promise<void> {
     try {
@@ -542,6 +656,7 @@ export class RbfCache {
       return;
     }
     await this.bodies.flush();
+    this.refusedSaves = 0; this.nextSaveAt = 0;
     if (!config.REDIS.ENABLED) { this.cacheQueue = []; return; }
     // Update the Redis cache by replaying queued events
     for (const e of this.cacheQueue) {
@@ -565,7 +680,10 @@ export class RbfCache {
       }
     }
     this.cacheQueue = [];
-    } catch (e) { rbfRestoreState.fail(e instanceof RbfSnapshotError ? e.code : 'snapshot-restore-failed'); throw e; }
+    } catch (e) {
+      if (isTransientDiskError(e)) { this.nextSaveAt = RbfCache.nextTry(this.refusedSaves++); } else { RbfCache.failHistory(e); }
+      throw e;
+    }
   }
 
   public dump(): any {
@@ -592,7 +710,7 @@ export class RbfCache {
           this.addTree(tree.tx.txid, tree);
           this.updateTreeMap(tree.tx.txid, tree);
           if (tree.mined) {
-            this.evict(tree.tx.txid);
+            this.expire(tree.tx.txid);
           }
         }
       }
@@ -624,10 +742,12 @@ export class RbfCache {
         }
       }
       for (const { replacedBy, replaces } of Object.values(conflicts)) {
-        this.add([...replaces.values()], replacedBy);
+        this.record([...replaces.values()], replacedBy);
       }
 
+      const asked = Date.now();
       await this.checkTrees();
+      logger.info(`Checked the saved replaced transactions with the node in ${Date.now() - asked} ms`);
       logger.debug(`loaded ${txs.length} txs, ${trees.length} trees into rbf cache, ${expiring.length} due to expire, ${this.staleCount} were stale`);
       this.cleanup();
       return true;
@@ -734,13 +854,13 @@ export class RbfCache {
           if (tree) {
             this.setTreeMined(tree, tx.txid);
             tree.mined = true;
-            this.evict(tx.txid, false);
+            this.expire(tx.txid, false);
           }
         }
       }
     };
 
-    let failedReads = false;
+    let failedReads = false, unanswered: string[] = [];
     if (config.MEMPOOL.BACKEND === 'esplora') {
       let processedCount = 0;
       const sliceLength = Math.ceil(config.ESPLORA.BATCH_QUERY_BASE_SIZE / 40);
@@ -762,10 +882,13 @@ export class RbfCache {
       // unexpired transactions read sequentially through the Core RPC tunnel
       // held the whole API down for about half an hour on every restart. The
       // pool stays well inside the shared RPC budget.
-      let next = 0;
+      // While the server already runs, a node that is away for a moment is waited for instead.
+      const patient = this.held !== null;
+      let next = 0, silent = 0, asking = txids;
       const worker = async (): Promise<void> => {
-        while (next < txids.length) {
-          const txid = txids[next++];
+        while (next < asking.length && !(patient && silent >= RBF_NODE_SILENT_READS)) {
+          if (this.stopping) { failedReads = true; return; }
+          const txid = asking[next++];
           // Restore runs while the node is still busy catching up after a restart, so one
           // timed out read must not discard the whole retained history. A read that keeps
           // failing after the bounded retries still refuses the restore, as before.
@@ -773,14 +896,15 @@ export class RbfCache {
             try {
               // Process each bounded worker result immediately; do not retain all full responses.
               processTxs([await bitcoinApi.$getRawTransaction(txid, false, false)], [txid]);
+              silent = 0;
               break;
             } catch (err) {
               // This path is Core RPC, including Electrum's inherited transaction reader.
               // HTTP404 is an endpoint failure; only Core's structured TX-notfound is absence.
               const failure = err as { code?: unknown; rpcMethod?: unknown } | null;
-              if (failure?.code === -5 && failure.rpcMethod === 'getrawtransaction') { break; }
+              if (failure?.code === -5 && failure.rpcMethod === 'getrawtransaction') { silent = 0; break; }
               if (attempt === RBF_CHECK_ATTEMPTS - 1) {
-                failedReads = true;
+                unanswered.push(txid); silent++;
                 logger.warn(`rbf restore could not check ${txid} after ${RBF_CHECK_ATTEMPTS} attempts: ${failure?.code ?? (err instanceof Error ? err.message : 'unknown')}`);
                 break;
               }
@@ -789,8 +913,17 @@ export class RbfCache {
           }
         }
       };
-      const completed = await Promise.allSettled(Array.from({ length: Math.min(RBF_CHECK_CONCURRENCY, txids.length) }, () => worker()));
-      if (completed.some(result => result.status === 'rejected')) { failedReads = true; }
+      for (let round = 0; ; round++) {
+        const completed = await Promise.allSettled(Array.from({ length: Math.min(RBF_CHECK_CONCURRENCY, asking.length) }, () => worker()));
+        if (completed.some(result => result.status === 'rejected')) { failedReads = true; }
+        // Only what has no answer yet is asked again; what happened to the others since then is among the held changes.
+        asking = [...unanswered, ...asking.slice(next)]; next = 0; silent = 0; unanswered = [];
+        if (failedReads || !asking.length) { break; }
+        if (!patient || round >= RBF_NODE_WAITS_MS.length) { failedReads = true; break; }
+        logger.warn(`The node left ${asking.length} of ${txids.length} saved replaced transactions unanswered; asking again in ${RBF_NODE_WAITS_MS[round]} ms`);
+        const until = Date.now() + RBF_NODE_WAITS_MS[round];
+        while (!this.stopping && Date.now() < until) { await pauseBeforeRetry(Math.min(500, until - Date.now())); }
+      }
     }
 
     // Every worker has completed. Unknown source failures cannot schedule missing expiry.
@@ -798,7 +931,7 @@ export class RbfCache {
     // evict transactions genuinely absent from the qualified Core response
     for (const txid of txids) {
       if (!found[txid]) {
-        this.evict(txid, false);
+        this.expire(txid, false);
       }
     }
   }

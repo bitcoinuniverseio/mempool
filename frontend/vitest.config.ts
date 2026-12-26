@@ -70,6 +70,11 @@ export default defineConfig({
    */
   test: {
     maxWorkers: 2,
+    // A shared runner at five times its load needs more than the default five
+    // seconds for real work, such as compiling a contract. A test that hangs
+    // still fails.
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
     environment: 'node',
     globals: true,
     setupFiles: ['./src/universe-test-setup.ts'],

@@ -85,6 +85,8 @@ const GUIDES: ReadonlyArray<readonly [string, FeatureGuide]> = [
   ['mempool/rbf', { summary: 'Payments replaced with a higher fee.', steps: [s('send', 'Payment sent'), s('gauge', 'Fee raised'), s('check', 'New one confirms')], links: [FEES, BLOCKS] }],
   ['rbf', { summary: 'Payments replaced with a higher fee.', steps: [s('send', 'Payment sent'), s('gauge', 'Fee raised'), s('check', 'New one confirms')], links: [FEES, BLOCKS] }],
   ['mempool', { summary: 'Payments waiting for a block.', steps: [s('send', 'Payment sent'), s('clock', 'Waits in line'), s('cube', 'Mined in a block')], links: [FEES, BLOCKS] }],
+  ['tools/simplicity', { summary: 'Contracts you can prove before you run them.', steps: [s('file', 'Write a program'), s('check', 'Prove what it does'), s('lock', 'Lock coins with it')], links: [{ label: 'Overview', path: '/liquid/simplicity' }, BLOCKS] }],
+  ['simplicity', { summary: 'Contracts you can prove before you run them.', steps: [s('file', 'Write a program'), s('check', 'Prove what it does'), s('lock', 'Lock coins with it')], links: [{ label: 'Try it', path: '/tools/simplicity' }, BLOCKS] }],
   ['tools', { summary: 'Build and check Bitcoin scripts and payments.', steps: [s('file', 'Paste or build'), s('search', 'We check it'), s('check', 'Ready to use')], links: [BLOCKS, FEES] }],
   ['wildkin', { summary: 'Digital creatures recorded on Bitcoin.', steps: [s('sparkle', 'A creature'), s('users', 'Its family'), s('cube', 'Kept on-chain')], links: [{ label: 'Tokens and art', path: '/protocols' }, BLOCKS] }],
 ];

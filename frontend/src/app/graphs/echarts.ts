@@ -49,9 +49,15 @@ export function fitChartToElement(dom: HTMLElement, chart: ReturnType<ChartInit>
   observer.observe(dom);
 }
 
+/**
+ * Legends sit above the plot. ECharts 6 moved its default to the bottom, which
+ * drew them across the zoom slider on every chart that has one.
+ */
+const CHART_DEFAULTS = { legend: { top: 0, bottom: null } };
+
 export const fittedEcharts = {
   init: ((dom: HTMLElement, theme?: string | object | null, opts?: Parameters<ChartInit>[2]) => {
-    const chart = echarts.init(dom, theme, opts);
+    const chart = echarts.init(dom, theme ?? CHART_DEFAULTS, opts);
     fitChartToElement(dom, chart);
     return chart;
   }) as ChartInit,

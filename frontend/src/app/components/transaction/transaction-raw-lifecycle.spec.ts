@@ -34,7 +34,7 @@ describe('raw transaction async lifecycle', () => {
     c.apiService = { postTransaction$: vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(retry) };
     c.postTx(); c.postTx(); expect(c.apiService.postTransaction$).toHaveBeenCalledOnce();
     first.error({ error: 'controlled transport unavailable' });
-    expect(c.errorBroadcast).toContain('controlled transport unavailable'); expect(c.isLoadingBroadcast).toBe(false);
+    expect(c.broadcastOutcome).toMatchObject({ kind: 'unknown', txids: ['original'] }); expect(c.isLoadingBroadcast).toBe(false);
     expect(c.transaction.txid).toBe('original'); expect(c.router.navigate).not.toHaveBeenCalled();
     c.postTx(); c.ngOnDestroy(); expect(retry.observed).toBe(false);
     c.postTx(); expect(c.apiService.postTransaction$).toHaveBeenCalledTimes(2);

@@ -75,7 +75,7 @@ import { WatchOnlyDiscoveryService } from '../data/watch-only-discovery.service'
         min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--u-border-strong);
         background: var(--u-surface-sunken); color: var(--u-text-primary); font-weight: 500; font-size: 13px; cursor: pointer;
       }
-      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      .discovery-actions button:disabled { background: var(--u-surface-hover); border-color: transparent; color: var(--u-text-muted); cursor: not-allowed; }
       .discovery-source summary { cursor: pointer; font-size: 12.5px; color: var(--u-brand); }
       .discovery-busy { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
       .discovery-message { margin: 8px 0 0; font-size: 13px; color: var(--u-text-secondary); }

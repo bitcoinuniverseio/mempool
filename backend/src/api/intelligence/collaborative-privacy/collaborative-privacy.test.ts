@@ -16,6 +16,8 @@ describe('CollaborativePrivacyService', () => {
     const res = collaborativePrivacyService.listProtocols();
     const ids = res.protocols.map((p) => p.protocol_id);
     expect(ids).toEqual(['wabisabi', 'joinmarket', 'whirlpool_archival']);
+    const joinMarket = res.protocols.find(protocol => protocol.protocol_id === 'joinmarket');
+    expect(joinMarket).toMatchObject({ maintenance: 'archived', warning: expect.stringMatching(/Do not send Payjoins.*lose all the coins/) });
     for (const protocol of res.protocols) {
       expect(protocol).not.toHaveProperty('health_status');
       expect(protocol).not.toHaveProperty('coordinator_signature');

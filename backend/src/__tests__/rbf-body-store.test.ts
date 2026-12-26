@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { RbfBodyStore } from '../api/rbf-body-store';
+import { RBF_SEGMENT_READERS, RbfBodyStore } from '../api/rbf-body-store';
 const id = (n: number): string => n.toString(16).padStart(64, '0');
 const body = (n: number): any => ({ txid: id(n), weight: 400, vin: [{ sequence: 1 }], vout: [{ value: 3 }],
   witness: 'x'.repeat(200_000), extra: { preserve: true } });
@@ -58,6 +58,43 @@ describe('complete body store with bounded immutable segment ownership', () => {
     await store.loadReferences(refs, 'signet'); store.remove(id(0));
     store.maintainSegments(new Set([file])); expect(fs.existsSync(join(directory, file))).toBe(true);
     store.maintainSegments(new Set()); expect(fs.existsSync(join(directory, file))).toBe(false);
+  });
+  describe('reading the saved history', () => {
+    const full = (n: number, witness = ''): any => ({ txid: id(n), fee: n, time: 1, weight: 400, vin: [{ sequence: 1, txid: id(9999), vout: n }], vout: [{ value: 3 }], witness });
+    let open = 0, most = 0, mostLarge = 0, closed = 0;
+    /** A disk that needs 10 ms for each file, and a count of the files open at once. */
+    const slowDisk = (): void => {
+      open = most = mostLarge = closed = 0; const real = fs.promises.open;
+      jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: any[]) => {
+        await new Promise(resolve => setTimeout(resolve, 10));
+        const handle = await (real as any)(...args); const large = (await handle.stat()).size > 256 * 1024;
+        most = Math.max(most, ++open); if (large) { mostLarge = Math.max(mostLarge, open); }
+        const close = handle.close.bind(handle); handle.close = async (): Promise<void> => { open--; closed++; await close(); };
+        return handle;
+      });
+    };
+    const saved = async (bodies: any[]): Promise<ReturnType<RbfBodyStore['references']>> => {
+      store.captureBatch(bodies, false); await store.configure(directory); await store.flush();
+      const refs = store.references(bodies.map(({ txid }) => txid)); await store.close(); store = new RbfBodyStore(); await store.configure(directory); return refs;
+    };
+    it('reads a few files at a time and keeps the order of the index', async () => {
+      const refs = await saved(Array.from({ length: 200 }, (_, n) => full(199 - n))); slowDisk();
+      const inputs = await store.loadReferences(refs, 'signet');
+      expect(most).toBe(RBF_SEGMENT_READERS);
+      expect(inputs.map(({ txid }) => txid)).toEqual(refs.map(({ txid }) => txid));
+      expect(store.references(refs.map(({ txid }) => txid))).toEqual(refs);
+    });
+    it('reads large bodies one at a time', async () => {
+      const refs = await saved([full(0), full(1, 'x'.repeat(300_000)), full(2), full(3, 'x'.repeat(300_000))]); slowDisk();
+      expect((await store.loadReferences(refs, 'signet')).map(({ txid }) => txid)).toEqual([0, 1, 2, 3].map(id)); expect(mostLarge).toBe(1);
+    });
+    it('refuses the whole history for one changed file, takes nothing over and leaves no file open', async () => {
+      const refs = await saved(Array.from({ length: 40 }, (_, n) => full(n))), path = join(directory, refs[20].file!);
+      const text = fs.readFileSync(path, 'utf8'); fs.chmodSync(path, 0o600); fs.writeFileSync(path, text.replace('"value":3', '"value":4')); slowDisk();
+      await expect(store.loadReferences(refs, 'signet')).rejects.toThrow('snapshot-'); expect(open).toBe(0); expect(store.count).toBe(0);
+      // The other files are still read: the log says how many are damaged, not only that one is.
+      expect(closed).toBe(40);
+    });
   });
   it('refuses deletion when an owner-created obsolete pathname has been replaced', async () => {
     store.captureBatch([body(0)], false); await store.configure(directory); await store.flush();
@@ -116,8 +153,8 @@ describe('complete body store with bounded immutable segment ownership', () => {
     const captured = JSON.parse(Buffer.concat(bytes).toString()); expect(captured.extra.version).toBe(1); expect(captured.newField).toBeUndefined();
     expect(JSON.parse(await read(store, id(0))).extra.version).toBe(2);
   });
-  it('retains actual fsync and descriptor cleanup failures without publishing or releasing failed ownership', async () => {
-    const primary = new Error('fixture native segment fsync failure');
+  it('retains actual write and descriptor cleanup failures without publishing or releasing failed ownership', async () => {
+    const primary = new Error('fixture native segment write failure');
     const cleanup = new Error('fixture cleanup failure after actual descriptor close');
     const originalOpen = fs.promises.open.bind(fs.promises);
     const unrelated = join(directory, 'unowned'); fs.writeFileSync(unrelated, 'preserve');
@@ -125,7 +162,7 @@ describe('complete body store with bounded immutable segment ownership', () => {
     jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
       const handle = await originalOpen(...args);
       if (String(args[0]).includes('rbf-body-') && args[1] === 'wx') {
-        jest.spyOn(handle, 'sync').mockRejectedValue(primary);
+        jest.spyOn(handle, 'write').mockRejectedValue(primary);
         const close = handle.close.bind(handle);
         jest.spyOn(handle, 'close').mockImplementation(async () => { await close(); throw cleanup; });
       }
@@ -139,5 +176,33 @@ describe('complete body store with bounded immutable segment ownership', () => {
     expect(store.retainedEncodedBytes).toBeGreaterThan(200_000);
     expect(fs.readFileSync(unrelated, 'utf8')).toBe('preserve');
   });
-
+  describe('puts segments on the disk only before an index names them', () => {
+    let synced: string[], failure: Error | undefined;
+    beforeEach(async () => {
+      synced = []; failure = undefined;
+      const originalOpen = fs.promises.open.bind(fs.promises);
+      jest.spyOn(fs.promises, 'open').mockImplementation(async (...args: Parameters<typeof fs.promises.open>) => {
+        const handle = await originalOpen(...args), sync = handle.sync.bind(handle);
+        jest.spyOn(handle, 'sync').mockImplementation(async () => { if (failure) { throw failure; } await sync(); synced.push(String(args[0])); });
+        return handle;
+      });
+      store.captureBatch(Array.from({ length: 30 }, (_, n) => body(n)), false);
+      await store.configure(directory); await store.flush();
+    });
+    it('writes without a sync, then syncs each named segment once', async () => {
+      expect(synced).toEqual([]); expect(store.retainedEncodedBytes).toBe(0);
+      const refs = store.references([id(3), id(4)]);
+      await store.syncSegments(refs); await store.syncSegments(refs);
+      expect(synced).toEqual(refs.map(ref => join(directory, ref.file!)));
+    });
+    it('keeps a failed sync final, so no index can name the segment', async () => {
+      failure = new Error('fixture native segment fsync failure');
+      const refs = store.references([id(3)]);
+      await expect(store.syncSegments(refs)).rejects.toBe(failure);
+      failure = undefined;
+      await expect(store.syncSegments(refs)).rejects.toThrow('fsync failure');
+      expect(() => store.captureBatch([body(40)], false)).toThrow('snapshot-restore-failed');
+      await expect(store.close()).rejects.toThrow('fsync failure');
+    });
+  });
 });

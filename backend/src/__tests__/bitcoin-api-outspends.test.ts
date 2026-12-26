@@ -1,4 +1,5 @@
 import { isolatedBackend, defaultMock } from '../../test-support/isolated-backend-helper';
+import * as prevoutReads from '../api/bitcoin/prevout-reads';
 import * as outspendSource from '../api/bitcoin/outspend-source';
 
 const SOURCE = 'aa'.repeat(32);
@@ -36,6 +37,7 @@ function fixture(options: { http?: (path: string) => Promise<any>; rpc?: Rpc; re
   const axios = { __esModule: true, default: { create: () => ({ get: (url: string) => get(url.replace(/^https?:\/\/[^/]+/, '')) }) } };
   const config = defaultMock({ ESPLORA: { REST_API_URL: options.restUrl ?? 'http://127.0.0.1:3000', UNIX_SOCKET_PATH: null, REQUEST_TIMEOUT: 1000 } });
   const Api = isolatedBackend('api/bitcoin/bitcoin-api.ts', {
+    './prevout-reads': prevoutReads,
     '../mempool': defaultMock({ getMempool: () => ({}) }),
     '../../config': config,
     'axios': axios,

@@ -1,3 +1,4 @@
+import { humanizeFieldName } from '@app/universe/field-label';
 import { healthServiceSummary, nodeHealthLabel, observationCurrent, observationFresh, readHealth } from './chain-health';
 /**
  * Presentation model for the Dogecoin and Zcash explorer pages.
@@ -281,50 +282,7 @@ export function formatUnixTimestamp(
 // Field naming
 // ---------------------------------------------------------------------------
 
-/**
- * Words the generic sentence-case rule would get wrong. Everything else is
- * derived, so a field the overlay adds later still reads as English without
- * anyone having to add it here first.
- */
-const KNOWN_WORDS: Record<string, string> = {
-  txid: 'transaction id',
-  txids: 'transaction ids',
-  utxos: 'unspent outputs',
-  vout: 'output index',
-  vin: 'input index',
-  drc20: 'DRC-20',
-  zrc20: 'ZRC-20',
-  id: 'ID',
-  ids: 'IDs',
-  hash: 'hash',
-  ipfs: 'IPFS',
-  json: 'JSON',
-  url: 'URL',
-  uri: 'URI',
-  zip317: 'ZIP-317',
-};
-
-/**
- * An API field name as a reader should see it. The `Atomic` suffix the
- * contract uses to mark exact-string transport is a wire detail, not a label,
- * so it is dropped here and the exactness is carried by the value instead.
- */
-export function humanizeFieldName(key: string): string {
-  const withoutSuffix = key.replace(/Atomic$/, '').replace(/Decimal$/, '');
-  const words = withoutSuffix
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/[_-]+/g, ' ')
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => KNOWN_WORDS[word] ?? word);
-  if (!words.length) {
-    return key;
-  }
-  const sentence = words.join(' ');
-  return sentence.charAt(0).toUpperCase() + sentence.slice(1);
-}
+export { humanizeFieldName };
 
 /**
  * Fields that carry an amount of the chain's own coin, and may therefore be
@@ -1450,15 +1408,15 @@ const LIFECYCLE_TONE: Record<string, EvidenceTone> = {
 };
 
 const LIFECYCLE_LABEL: Record<string, string> = {
-  confirmed: $localize`:@@universe.chain.tx-confirmed:Confirmed in a block`,
-  observed: $localize`:@@universe.chain.tx-observed:Seen in the pending set`,
-  pending: $localize`:@@universe.chain.tx-pending:Waiting for a block`,
-  replaced: $localize`:@@universe.chain.tx-replaced:Replaced by another transaction`,
-  conflicted: $localize`:@@universe.chain.tx-conflicted:Conflicts with a confirmed transaction`,
-  evicted: $localize`:@@universe.chain.tx-evicted:Dropped from the pending set`,
-  expired: $localize`:@@universe.chain.tx-expired:Expired before confirming`,
-  reorged: $localize`:@@universe.chain.tx-reorged:Removed by a chain reorganisation`,
-  'unknown-removal': $localize`:@@universe.chain.tx-removed:Removed for a reason the node did not state`,
+  confirmed: $localize`:@@universe.chain.tx-confirmed:Confirmed`,
+  observed: $localize`:@@universe.chain.tx-observed:Waiting`,
+  pending: $localize`:@@universe.chain.tx-pending:Waiting`,
+  replaced: $localize`:@@universe.chain.tx-replaced:Replaced`,
+  conflicted: $localize`:@@universe.chain.tx-conflicted:Conflict`,
+  evicted: $localize`:@@universe.chain.tx-evicted:Dropped`,
+  expired: $localize`:@@universe.chain.tx-expired:Expired`,
+  reorged: $localize`:@@universe.chain.tx-reorged:Undone`,
+  'unknown-removal': $localize`:@@universe.chain.tx-removed:Removed`,
 };
 
 const PROTOCOL_STATE_TONE: Record<string, EvidenceTone> = {
@@ -2010,6 +1968,20 @@ export interface AddressHoldingsReading {
   readonly checkpointHeight: ExactNumber | null;
 }
 
+function tickFromAssetId(assetId: string): string | null {
+  const hex = /^(?:zord|zecscriptions):((?:[0-9a-f]{2}){1,32})$/.exec(assetId)?.[1];
+  if (!hex) {
+    return null;
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(
+      Uint8Array.from(hex.match(/../g) ?? [], (pair) => parseInt(pair, 16))
+    );
+  } catch {
+    return null;
+  }
+}
+
 function holdingRow(
   entry: Record<string, unknown>,
   profile: ChainProfile
@@ -2031,17 +2003,19 @@ function holdingRow(
     asset.decimals <= 77
       ? asset.decimals
       : 0;
+  // A ZRC-20 id is "indexer:hex of the ticker". The page and its link want the ticker.
+  const tick = tickFromAssetId(assetId);
   return {
     protocolId,
     protocolLabel: tab?.label ?? humanizeFieldName(protocolId),
-    name: text(asset.displayName) ?? assetId,
+    name: tick?.toUpperCase() ?? text(asset.displayName) ?? assetId,
     assetId,
     ticker: text(asset.ticker),
     quantity: formatAtomicAmount(text(entry.quantityAtomic), decimals),
     utxoCount: formatExactInteger(text(entry.utxoCountAtomic)),
     available: formatAtomicAmount(text(entry.availableAtomic), decimals),
     transferable: formatAtomicAmount(text(entry.transferableAtomic), decimals),
-    link: tab ? ['/', profile.chain, 'protocols', tab.id, assetId] : null,
+    link: tab ? ['/', profile.chain, 'protocols', tab.id, tick ?? assetId] : null,
   };
 }
 

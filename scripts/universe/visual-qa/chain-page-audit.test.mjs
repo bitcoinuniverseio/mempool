@@ -60,37 +60,17 @@ function envelope(overrides = {}) {
 function seenPage(overrides = {}) {
   return {
     primary: [
-      'DOGECOIN DASHBOARD',
-      'CHAIN Degraded CHAIN TIP Block 6,352,650 BEHIND TIP Not stated',
-      'Why Dogecoin is not ready',
-      'This chain targets a block every 60 seconds. A target is not an arrival time, so no countdown is shown.',
-      'What it costs to get into the next few blocks, in DOGE per kilobyte.',
-      'Open the mining dashboard',
-      'Open pending transactions',
-      'Open protocols',
+      'Everything built on Dogecoin.',
+      'LATEST BLOCK 6,352,650 3 seconds ago TYPICAL FEE 0.01 DOGE/kB WAITING 214 payments',
+      'Track any Dogecoin wallet.',
     ].join('\n'),
-    disclosure:
-      'What this explorer can answer about Dogecoin ' +
-      'Questions this chain can answer Projected blocks Not offered ' +
-      `Where these readings came from Pending snapshot ${SNAPSHOT} Overlay release bea93c1ec`,
-    rail: [
-      { label: 'CHAIN', value: 'Degraded' },
-      { label: 'CHAIN TIP', value: 'Block 6,352,650' },
-      { label: 'BEHIND TIP', value: 'Not stated' },
-      { label: 'LAST OBSERVED', value: '3 seconds ago' },
-      { label: 'PENDING COVERAGE', value: 'Complete' },
+    figures: [
+      { label: 'LATEST BLOCK', value: '6,352,650' },
+      { label: 'TYPICAL FEE', value: '0.01' },
+      { label: 'WAITING', value: '214' },
     ],
-    headings: ['DOGECOIN DASHBOARD', 'Why Dogecoin is not ready'],
-    notReadyReasons: [
-      "The node that serves this chain's own blocks and transactions did not answer.",
-      'The source of confirmed history did not answer, so history older than the pending set cannot be read.',
-      'At least one protocol indexer this chain needs is not answering, so protocol history cannot be read.',
-    ],
-    coverage: [
-      { label: 'Confirmed history', state: 'Unavailable' },
-      { label: 'Address history', state: 'Unavailable' },
-      { label: 'Protocol history', state: 'Unavailable' },
-    ],
+    notices: [],
+    headings: ['Everything built on Dogecoin.', 'Track any Dogecoin wallet.'],
     entries: [
       { href: '/dogecoin/mining', title: 'Open the mining dashboard' },
       { href: '/dogecoin/mempool', title: 'Open pending transactions' },
@@ -123,27 +103,37 @@ test('a truthfully degraded chain passes', () => {
   assert.ok(result.notes.length > 5);
 });
 
-test('a ready chain with no fault panel passes', () => {
-  const result = audit(
-    {
-      ready: true,
-      coverage: {
-        confirmedHistory: 'complete',
-        addressHistory: 'complete',
-        protocolHistory: 'complete',
-      },
-      degradedReasons: [],
-    },
-    {
-      notReadyReasons: [],
-      coverage: [
-        { label: 'Confirmed history', state: 'Complete' },
-        { label: 'Address history', state: 'Complete' },
-        { label: 'Protocol history', state: 'Complete' },
-      ],
-    },
-  );
-  assert.deepEqual(result.failures, []);
+test('a ready chain passes', () => {
+  assert.deepEqual(audit({ ready: true, degradedReasons: [] }).failures, []);
+});
+
+test('a chain with no latest block has to say so', () => {
+  const figures = seenPage().figures.map((figure) => ({ ...figure, value: '\u2013' }));
+  assert.ok(saidSomethingAbout(audit({}, { figures }), 'has no latest block and the page does not say so'));
+  assert.deepEqual(audit({}, { figures, notices: ['Blocks unavailable.'] }).failures, []);
+});
+
+test('a ready chain that shows no latest block is detected', () => {
+  const figures = [{ label: 'LATEST BLOCK', value: '\u2013' }, ...seenPage().figures.slice(1)];
+  const result = audit({ ready: true }, { figures, notices: ['Blocks unavailable.'] });
+  assert.ok(saidSomethingAbout(result, 'reports itself ready and the page shows no latest block'));
+});
+
+test('a raw reason code printed instead of words is detected', () => {
+  const result = audit({}, { notices: ['base-chain-authority-unavailable'] });
+  assert.ok(saidSomethingAbout(result, 'prints the reason code'));
+});
+
+test('a figure that lost its label is detected', () => {
+  const figures = seenPage().figures.map((figure) => ({ ...figure, label: '' }));
+  assert.ok(saidSomethingAbout(audit({}, { figures }), 'value with no label'));
+});
+
+test('an empty scan is a failure rather than a pass', () => {
+  // A selector change that matches nothing must not read as a clean page.
+  const result = audit({}, { figures: [], entries: [], headings: [] });
+  assert.ok(saidSomethingAbout(result, 'shows 0 live figure(s)'));
+  assert.ok(saidSomethingAbout(result, 'no next action(s)'));
 });
 
 test('the dashboard this one replaced is detected', () => {
@@ -155,12 +145,7 @@ test('the dashboard this one replaced is detected', () => {
 
 test('a raw snapshot identifier restored to the primary interface is detected', () => {
   const result = audit({}, { primary: `${seenPage().primary}\nsnapshot ${SNAPSHOT}` });
-  assert.ok(saidSomethingAbout(result, 'whole snapshot identifier is in the primary interface'));
-});
-
-test('a snapshot identifier that is nowhere at all is detected', () => {
-  const result = audit({}, { disclosure: 'Where these readings came from' });
-  assert.ok(saidSomethingAbout(result, 'dropped rather than filed'));
+  assert.ok(saidSomethingAbout(result, 'whole snapshot identifier is on the page'));
 });
 
 test('a release the overlay could not name is detected', () => {
@@ -178,70 +163,21 @@ test('a malformed release identifier is detected', () => {
   assert.ok(saidSomethingAbout(audit({ release: { sha: 'HEAD' } }), 'which is not a commit'));
 });
 
-test('a chain that is not ready and does not say why is detected', () => {
-  assert.ok(saidSomethingAbout(audit({}, { notReadyReasons: [] }), 'gives no explanation'));
-});
-
-test('a raw reason code printed instead of an explanation is detected', () => {
-  const result = audit({}, { notReadyReasons: ['base-chain-authority-unavailable'] });
-  assert.ok(saidSomethingAbout(result, 'gives no explanation'));
-});
-
-test('a ready chain still showing a fault panel is detected', () => {
-  const result = audit({ ready: true }, {});
-  assert.ok(saidSomethingAbout(result, 'ready while the page still shows a fault explanation'));
-});
-
-test('an unavailable history reported as nothing at all is detected', () => {
-  const result = audit(
-    {},
-    {
-      coverage: [
-        { label: 'Confirmed history', state: 'Complete' },
-        { label: 'Address history', state: 'Complete' },
-        { label: 'Protocol history', state: 'Complete' },
-      ],
-    },
-  );
-  assert.ok(saidSomethingAbout(result, 'address history is unavailable and the page does not say so'));
-});
-
 test('the wrong chain rendered under the right route is detected', () => {
   const result = audit(
     {},
     {
-      headings: ['ZCASH OVERVIEW'],
-      primary: seenPage().primary.replace('DOGECOIN', 'ZCASH') + '\nZcash',
+      headings: ['Everything built on Zcash.'],
+      primary: seenPage().primary.replaceAll('Dogecoin', 'Zcash'),
     },
   );
   assert.ok(saidSomethingAbout(result, 'does not name Dogecoin'));
   assert.ok(saidSomethingAbout(result, 'mentions Zcash in its own content'));
 });
 
-test('a status rail that lost its labels is detected', () => {
-  const result = audit(
-    {},
-    { rail: seenPage().rail.map((reading) => ({ label: '', value: reading.value })) },
-  );
-  assert.ok(saidSomethingAbout(result, 'value with no label'));
-});
-
-test('an empty scan is a failure rather than a pass', () => {
-  // A selector change that matches nothing must not read as a clean page.
-  const result = audit({}, { rail: [], coverage: [], entries: [], headings: [] });
-  assert.ok(saidSomethingAbout(result, 'status rail has 0 readings'));
-  assert.ok(saidSomethingAbout(result, 'history coverage dimensions'));
-  assert.ok(saidSomethingAbout(result, 'next action(s)'));
-});
-
 test('the phrases of the dashboard this replaced are detected', () => {
   const result = audit({}, { primary: `${seenPage().primary}\nWhat is happening now` });
   assert.ok(saidSomethingAbout(result, 'What is happening now'));
-});
-
-test('losing what makes this chain itself is detected', () => {
-  const result = audit({}, { primary: seenPage().primary.replace('per kilobyte', 'per byte') });
-  assert.ok(saidSomethingAbout(result, 'fee-unit'));
 });
 
 test('a next action pointing at another chain is detected', () => {
@@ -273,26 +209,6 @@ test('a bare link with no visible text is detected', () => {
     },
   );
   assert.ok(saidSomethingAbout(result, 'no visible text'));
-});
-
-test('a chain truth set in different capitals still counts', () => {
-  // The lens heads its filter "Shielded" and stylesheets set labels in
-  // capitals; the words are there, so their case must not fail the page.
-  const result = audit({}, { primary: seenPage().primary.replace('per kilobyte', 'Per Kilobyte') });
-  assert.ok(!saidSomethingAbout(result, 'fee-unit'));
-});
-
-test('a page that hides that projected blocks are not offered is detected', () => {
-  const result = audit(
-    {},
-    { disclosure: `Where these readings came from Pending snapshot ${SNAPSHOT}` },
-  );
-  assert.ok(saidSomethingAbout(result, 'offers no projected blocks'));
-});
-
-test('the drawer stating projected blocks are not offered satisfies the disclosure', () => {
-  // The base fixture says it only in the drawer, the way the dashboard does.
-  assert.ok(!saidSomethingAbout(audit(), 'projected blocks'));
 });
 
 test('sideways scroll, console errors and third-party requests are detected', () => {
