@@ -1504,3 +1504,10 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Wallet's Stamps layout run follows in the browser from 15:00 UTC at the latest.
 - **14:54 UTC, Inscribe's small payment fix withdrawn from the decision:** `46f3cc906` fails in Firefox and WebKit, because the page does not move to the warning. Correction written; build and a three-engine run follow. It goes back to Codex only when all steps are green in all three.
 - **Three small server fixes joined for #272:** `integrate/page-data-1226` `8d00d2620` (light template overview, refused node template, block headers read once for `/data`). 70 tests, types and all 22 documentation steps pass on the joined state. None of it is in tonight's backend release; a second backend release follows #272.
+
+### 26 December, 14:57 UTC: CI runs have disappeared from GitHub
+
+- In seven of eight repositories nothing older than 25 December, about 13:30 UTC, is listed any more; Inscribe has no run on main left, among them two that were to be kept (51501702589, 51311412348). Not deleted by this session. Who or what removed them is open.
+- Logs and artifacts are kept for 1 day, and 1 day is also the maximum allowed (read for inscribe, mempool, backend-apis), so it is set above the repositories. That fits the storage quota that was used up. It does not explain for certain why the runs themselves are gone.
+- Saved with checksums in `S/out/ci-evidence`: details, job list and logs of the release run 51915796768 (all green) and of backend-apis main 51957304496, plus the list of all runs still present at 14:57 UTC. A watch reports further losses.
+- Inscribe: the website-only payment fix now goes through its own pull request on the live commit with green CI and a merge; no exception without CI. An approved script for a website-only update is still missing.
