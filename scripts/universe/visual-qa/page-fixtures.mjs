@@ -5,9 +5,13 @@
  * payment and one recorded next block, which are public chain facts. It only
  * ever answers inside the review browser.
  */
+import { fixtures } from './fixtures.mjs';
+
 const A = 'a'.repeat(64), B = 'b'.repeat(64), C = 'c'.repeat(64);
 const OWNER = 'bc1p' + 'q'.repeat(58);
 const PAYMENT = 'f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16';
+/** The payment the other samples already use. */
+const WAITING = '9f4a1c7e5b2d8036a1f4c9e7b3d5081a2c6e4f9b7d3a1c58e26f0b4d9a7c3e15';
 const DBTC = '0x7304a271349E3bC007C1D8841B5E6584d866DcCB', DBTC_ID = 'eip155:56:' + DBTC.toLowerCase();
 const RECEIPT = '0x' + 'cd'.repeat(32), HOLDER = '0x' + 'ab'.repeat(20);
 
@@ -51,6 +55,28 @@ export const pageRoutes = [
   { id: 'tool-calculator', path: '/tools/calculator', name: 'Calculator' },
   { id: 'tool-payment', path: '/tools/payment', name: 'Payment request' },
   { id: 'tool-payment-name', path: '/tools/payment/bip353', name: 'Pay a name' },
+  { id: 'tool-payment-link', path: '/tools/payment/bip21', name: 'Payment link' },
+  { id: 'utreexo', path: '/utreexo', name: 'Coin set proof' },
+  { id: 'fee-boost', path: `/tx/${WAITING}/bump`, name: 'Speed up a payment' },
+  { id: 'our-node', path: '/node', name: 'Our node' },
+  { id: 'our-node-ask', path: '/node/rpc', name: 'Ask our node' },
+  { id: 'node-view', path: '/network/nodes', name: 'What our node sees' },
+  { id: 'node-rules', path: '/network/policy', name: 'What our node accepts' },
+  { id: 'node-spread', path: '/network/propagation', name: 'When our node saw a payment' },
+  { id: 'live', path: '/live', name: 'Live view' },
+  { id: 'rgb', path: '/rgb', name: 'RGB' },
+  { id: 'rgb-check', path: '/rgb/validate', name: 'RGB check' },
+  { id: 'zcash-key', path: '/zcash/privacy/workspace', name: 'Zcash viewing key' },
+  { id: 'liquid-unblind', path: '/liquid/unblind', name: 'Liquid amounts' },
+  { id: 'privacy-lab', path: '/labs/privacy', name: 'Privacy check' },
+  { id: 'privacy-lab-payment', path: `/labs/privacy/${PAYMENT}`, name: 'Privacy of one payment' },
+  { id: 'mining-lab', path: '/labs/mining', name: 'Mining lab' },
+  { id: 'mining-lab-bitcoin', path: '/labs/mining/bitcoin', name: 'Mining lab, Bitcoin' },
+  { id: 'mining-lab-dogecoin', path: '/labs/mining/dogecoin', name: 'Mining lab, Dogecoin' },
+  { id: 'mining-lab-reorgs', path: '/labs/mining/reorgs', name: 'Mining lab, replaced blocks' },
+  { id: 'share', path: '/share', name: 'Shared into the app' },
+  { id: 'privacy-policy', path: '/privacy-policy', name: 'Privacy' },
+  { id: 'terms', path: '/terms-of-service', name: 'Terms' },
   { id: 'offline', path: '/offline', name: 'Offline' },
   { id: 'agents', path: '/agents', name: 'Agents' },
   { id: 'system-status', path: '/system-status', name: 'System status' },
@@ -81,6 +107,7 @@ const dbtc = {
 const step = (kind, logIndex, amountAtomic) => ({ kind, logIndex, amountAtomic, transactionHash: RECEIPT, blockHeightAtomic: '139887955', from: HOLDER, to: HOLDER });
 
 const blockHash = 'ab'.repeat(32);
+const ready = (data) => ({ state: 'ready', data, reason: null });
 const arrival = (name, deltaFromFirstMs) => ({ nodeId: name, nodeName: name, arrivedAt: 1, deltaFromFirstMs, accepted: true, presence: 'present', completePoll: true, previousCompletePollUtc: null });
 
 export const pageFixtures = {
@@ -116,6 +143,27 @@ export const pageFixtures = {
     scriptTypes: [{ scriptType: 'p2wpkh', count: 120, totalAmountSats: '600', percentage: '60' }, { scriptType: 'p2tr', count: 60, totalAmountSats: '100', percentage: '10' }, { scriptType: 'p2pkh', count: 20, totalAmountSats: '300', percentage: '30' }],
   },
   '/api/v1/utxo-set/protocols': { ordinalsBearingCount: 41000000, runesBearingCount: 12000000, stampsBearingCount: 300000, multiProtocolCount: 0, pureBitcoinCount: 126700000 },
+
+  '/api/blocks': fixtures['/api/v1/blocks'],
+  '/api/v1/utreexo/roots': { blockHeight: 981600, numLeaves: 180000000, forestRows: 28, roots: [blockHash, 'cd'.repeat(32), 'ef'.repeat(32)] },
+
+  [`/api/v1/mempool/bump/${WAITING}`]: {
+    txid: WAITING, currentFeeSats: 1000, currentFeerate: 5, targetFeerate: 20, alreadyAtTarget: false, outputsToCheckForAssets: [0],
+    rbf: { available: true, unavailableReason: null, requiredFeeSats: 4000, additionalFeeSats: 3000, resultingFeerate: 20, evictedTxids: [], evictedFeeSats: 1000, boundByReplacementRules: false, largestOutputSats: 100000, outputAfterBumpSats: 97000, outputWouldBecomeDust: false },
+    cpfp: { available: true, unavailableReason: null, spendOutputIndex: 0, spendValueSats: 100000, childVsize: 110, requiredChildFeeSats: 5200, changeSats: 94800, changeIsDust: false, resultingPackageFeerate: 20 },
+  },
+  '/api/v1/node/overview': {
+    observedAt: '2026-12-26T01:00:00Z',
+    chain: ready({ chain: 'main', blocks: 981600, headers: 981600, initialBlockDownload: false, verificationProgress: 1, pruned: false, sizeOnDiskBytes: 760000000000, difficulty: 1.4e14, blocksBehindHeaders: 0 }),
+    indexes: ready([{ name: 'txindex', synced: true, bestBlockHeight: 981600 }]),
+    mempool: ready({ transactionCount: 91302, virtualSize: 48000000, usageBytes: 240000000, maxMempoolBytes: 300000000, minRelayFeeSatPerVb: 0.1, incrementalRelayFeeSatPerVb: 0.1, mempoolMinFeeSatPerVb: 0.1, fullReplacementEnabled: true, fullReplacementReported: true }),
+    network: ready({ version: 290000, subversion: '/Satoshi:29.0.0/', protocolVersion: 70016, connections: 84, connectionsIn: 74, connectionsOut: 10, reachable: ['ipv4', 'onion'], relayFeeSatPerVb: 0.1 }),
+    peers: ready({ total: 84, byNetwork: [{ network: 'ipv4', inbound: 60, outbound: 8, relaying: 66 }, { network: 'onion', inbound: 14, outbound: 2, relaying: 16 }], versions: [{ subversion: '/Satoshi:29.0.0/', count: 40 }, { subversion: '/Satoshi:28.1.0/', count: 44 }], oldestConnectionSeconds: 864000 }),
+  },
+  '/api/v1/node/rpc/catalog': { note: 'Sample', methods: [
+    { name: 'getblockcount', category: 'chain', summary: 'The newest block number.', params: [], immutable: false, redacted: false, redactionNote: null },
+    { name: 'getblockhash', category: 'chain', summary: 'The ID of one block.', params: [{ name: 'height', type: 'integer', required: true, description: 'Block number' }], immutable: true, redacted: false, redactionNote: null },
+  ] },
 
   // Connected, with nothing to list yet.
   '/api/v1/ark/operators': { operators: [], total: 0 },

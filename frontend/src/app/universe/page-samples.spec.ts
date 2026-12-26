@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { of, firstValueFrom, filter } from 'rxjs';
+import { checkedUtxoEvidence } from './utxo-set/utxo-evidence';
 import { UniverseHubService } from './hub/universe-hub.service';
 import { readArkBatchPage } from './ark/ark-native-view';
 import { checkedToken, liveEvidence } from './absp/absp';
@@ -19,6 +20,9 @@ describe('samples of the page check', () => {
     const dbtc = idOf('absp-dbtc'), token = at(`/api/v1/universe/absp/tokens/${dbtc}`);
     expect(checkedToken(token.token, dbtc).symbol).toBe('DBTC');
     expect(liveEvidence(at(`/api/v1/universe/absp/transactions/${idOf('absp-receipt')}`).evidence).state).toBe('live');
+    for (const path of ['utxo-set/checkpoints', 'utxo-set/distribution', 'utxo-set/protocols', 'utreexo/roots']) {
+      expect(checkedUtxoEvidence('/api/v1/' + path, at('/api/v1/' + path), 'mainnet').value).toBeTruthy();
+    }
     const payment = idOf('payment-map');
     expect(readGraphTransaction(at(`/api/tx/${payment}`), payment)).toBeTruthy();
     expect(readGraphPackage(at(`/api/v1/mempool/packages/${payment}`), payment)).toEqual([payment]);
