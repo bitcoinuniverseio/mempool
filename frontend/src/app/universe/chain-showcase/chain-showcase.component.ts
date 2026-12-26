@@ -27,8 +27,8 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
     name: 'Zcash',
     coin: 'ZEC',
     logo: '/resources/universe/chains/zcash.png',
-    title: 'Everything built on Zcash.',
-    lede: 'Collections, tokens and art, live.',
+    title: $localize`:@@mempool.show.zcash-title:Everything built on\u00a0Zcash.`,
+    lede: $localize`:@@mempool.show.lede:Collections, tokens and art, live.`,
     accent: '#f4b728',
     accentRgb: '244, 183, 40',
     accentSoft: '#fbe3a6',
@@ -42,14 +42,14 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
       { kind: 'tokens', label: 'ZRC-20', logo: '/resources/universe/protocols/zrc20.svg' },
       { kind: 'runes', label: 'ZRunes', logo: '/resources/universe/protocols/zrunes.svg' },
     ],
-    artTitle: 'Fresh on chain',
+    artTitle: $localize`:@@mempool.show.fresh:Fresh on chain`,
   },
   dogecoin: {
     name: 'Dogecoin',
     coin: 'DOGE',
     logo: '/resources/universe/chains/dogecoin.png',
-    title: 'Everything built on Dogecoin.',
-    lede: 'Collections, tokens and art, live.',
+    title: $localize`:@@mempool.show.doge-title:Everything built on\u00a0Dogecoin.`,
+    lede: $localize`:@@mempool.show.lede:Collections, tokens and art, live.`,
     accent: '#d9b23b',
     accentRgb: '217, 178, 59',
     accentSoft: '#f3e2a4',
@@ -63,7 +63,7 @@ const LOOKS: Record<ShowcaseChain, ChainLook> = {
     tokenTabs: [
       { kind: 'tokens', label: 'DRC-20', logo: '/resources/universe/protocols/drc20.svg' },
     ],
-    artTitle: 'Just traded',
+    artTitle: $localize`:@@mempool.show.traded:Just traded`,
   },
 };
 

@@ -21262,6 +21262,22 @@
         <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> items</source>
         <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 件</target>
       </trans-unit>
+      <trans-unit id="mempool.show.zcash-title" datatype="html">
+        <source>Everything built on Zcash.</source>
+        <target>Zcash 上的一切。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.doge-title" datatype="html">
+        <source>Everything built on Dogecoin.</source>
+        <target>Dogecoin 上的一切。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.lede" datatype="html">
+        <source>Collections, tokens and art, live.</source>
+        <target>系列、代币与艺术，实时呈现。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.traded" datatype="html">
+        <source>Just traded</source>
+        <target>刚刚成交</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

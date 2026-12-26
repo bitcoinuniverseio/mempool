@@ -21261,6 +21261,22 @@
         <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> items</source>
         <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> itens</target>
       </trans-unit>
+      <trans-unit id="mempool.show.zcash-title" datatype="html">
+        <source>Everything built on Zcash.</source>
+        <target>Tudo o que foi criado no Zcash.</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.doge-title" datatype="html">
+        <source>Everything built on Dogecoin.</source>
+        <target>Tudo o que foi criado no Dogecoin.</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.lede" datatype="html">
+        <source>Collections, tokens and art, live.</source>
+        <target>Coleções, tokens e arte, ao vivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.traded" datatype="html">
+        <source>Just traded</source>
+        <target>Recém-negociadas</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
