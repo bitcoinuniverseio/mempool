@@ -1686,3 +1686,8 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **StampDEX main is green:** a80a81b6, run 51993483591, 6 of 6 jobs on the first attempt (1,796 browser tests, 4,656 unit and 215 API tests). Not rolled out: Codex wants the follow-up and private mint checks first.
 - **Inscribe #888:** 9c2c9e443 withdrawn before the full CI, because /runes jumps by about 230 px after "Try again". New commit follows and needs Codex's yes.
 - **Mezcal holder count (Indexers):** the live index counts holders with zero balance (token 1:0: 6,687, right 1,129). Checked: the Explorer does not read or show that number.
+- **New order from the user (26 December, 20:12 UTC):** all Universe apps and shared indexers, Explorer first. Other lanes are taken over only after their writer has ended. StampDEX has handed over (`stampdex-handoff-2020.md`), Core is writing its handover, Inscribe is still active with #888.
+- **Four more false answers fixed in mempool PR #277 (16e4d492d, not live):** `mining/reward-stats` refuses bad counts and does not count over gaps, fee rates below 1 sat/vB keep their decimals, the CPFP rate uses the unrounded size, and Bitcoin-only routes refuse `?chain=dogecoin` or `zcash` instead of answering with Bitcoin data.
+- **Full CI of Inscribe #888:** 9c2c9e443 is the valid version again, run 52003306082 since 20:20 UTC. Explorer #277 is next.
+- **Output batch with a freshness contract (backend-apis PR #327):** callers can name `requiredProtocols` and `maxLagBlocks`; each output then says per protocol whether it was answered completely. Data part of rank 2 of 24 December. CI running, not live.
+- **QA of 24 December read again in production (20:30 UTC), see `qa-explorer-bitcoinuniverse-2026-12-17.md`.**
