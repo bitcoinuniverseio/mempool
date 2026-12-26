@@ -1,7 +1,8 @@
 # Proposal: expiry of the Explorer's web statistics
 
-**A proposal, not a rule.** Nothing is deleted, no duration is decided, and the
-privacy page must not name one. This is separate from the log archives, whose
+**Decided on 26 December 2026: not now.** No part of the statistics expires, no
+duration changes, and the restricted records stay. This text keeps what was found,
+for a later decision. The privacy page must not name a duration. This is separate from the log archives, whose
 rule of seven days after the month is approved for the dry run only.
 
 ## Which rules exist already
@@ -14,7 +15,7 @@ rule of seven days after the month is approved for the dry run only.
 | Hostinger, system journal | 7 days, with a size cap | another log |
 | cPanel | deletes no statistics by itself; none found | no duration |
 | Inscribe's privacy page | logs are "typically rotated on a defined schedule", no number | another app |
-| StampDEX's privacy page | server logs "typically up to 90 days" | another app; whether it is true was not checked |
+| StampDEX's privacy page | server logs "typically up to 90 days" | another app; unverified, an open question that Codex follows up. Not evidence for the Explorer, and nothing about it follows from the Explorer |
 | Zordinals' privacy work | asks for an approved duration per kind of data and warns against inventing one | another app, same principle |
 
 **Result: no existing rule sets a duration for these statistics.** The owner has
@@ -38,7 +39,7 @@ AWStats, two files per month and host (bytes):
 | Webalizer | reports and pictures per month | `webalizer.current` (31,986,071 bytes on the main host), `webalizer.hist`, `dns_cache.db` |
 | Analog | none; a report is named only by its month, such as `9.html` | `cache` (187,519,207 bytes on the main host), pictures |
 
-## Proposal
+## Proposal, not adopted
 
 1. **AWStats and Webalizer reports:** the same rule as the archives, seven days
    after the month. Reason: they are made from the same log, so keeping them
