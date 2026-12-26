@@ -307,11 +307,14 @@
   > .pending { pointer-events: none; }
 }
 
-// The two lines of text under a card, at the size and distance of `.c-card`.
 .skel.line {
-  border-radius: var(--u-radius-sm);
+  height: 16px;
+  margin-top: 10px;
+  width: 70%;
 
-  &.name { font-size: var(--u-text-base); margin-top: 10px; width: 70%; }
+  // The two lines of text under a card, at the size and distance of `.c-card`.
+  &.name, &.meta { border-radius: var(--u-radius-sm); height: auto; }
+  &.name { font-size: var(--u-text-base); }
   &.meta { font-size: var(--u-text-sm); margin-top: 2px; width: 45%; }
 }
 
