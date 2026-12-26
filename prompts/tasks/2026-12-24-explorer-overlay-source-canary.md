@@ -1285,3 +1285,14 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Release now `de7c9f28b3673bbae0d350ad1808513dd6468d9c`, tree `d7bdcf6ee6795d86abd192f8b46278c0578fa34a`, the same by trial merge into develop and main. All 22 docs steps passed locally in 55 s.
   - Exactly one run for both pull requests: **51915796768**. At the start: load 21, 14 GB above the disk floor, only Inscribe's old run on the runners. Inscribe, StampDEX and Core design told to stop.
 - **New QA audit of the dev site** (`2026-12-26-qa-audit-explorer.md`, status pending, no owner; eight new findings, four known): taken by this session for data and logic, to be checked against the release after the start of the run.
+- **QA audit of 26 December, checked on the live site and in the release (07:32 UTC, read only).** The audit looked at the old dev site (`a31ab6c`).
+  - **01, replacements page says unavailable although the data came:** live answers `/api/v1/replacements` with 200. In the code the page also refuses good data when the WebSocket has not confirmed the history; on dev the WebSocket is missing (known D01). To do: show the data that came, marked as not live. After the release.
+  - **02, documented routes answer 404:** also on live (`txid/0`, block `status`, `raw`, `outspend/0`, `merkleblock-proof`), relay overview 503. The first four are in the waiting release. `merkleblock-proof` and address `txs/chain`, `txs/mempool` are missing there too: build them or take them out of the documentation.
+  - **03, fee bump offers less than is already paid:** the presets are fixed numbers in the code, not checked against the present fee rate. Confirmed in the code, for this session. The read itself answered on live, after 9.7 s.
+  - **04, no fiat prices:** also on live (`time` 0, every price -1). Prices come from outside services only, and the privacy page says none are called. Needs Codex.
+  - **05, wrong certificate once; dev part of D06, D08:** hosting of the dev site, not to be changed now. Live sends all five security headers.
+  - **06, Zcash NU8 not recognised:** the branch is known in #243, which waits after the release.
+  - **07, Dogecoin fee as raw number:** the words are not in the release's code any more, so probably already changed; to be seen on a real page after the frontend release. Empty shells on slow answers: open.
+  - **08, `agent.json`:** 404 as a web page on live too. `llms.txt` answers. Open, small.
+  - The two product experiments are proposals; nothing decided.
+- Slots at 07:33 UTC: Inscribe, Core design and StampDEX (last small test until 07:47 at the latest) hold still. Stamps freeze moved to 12:00 UTC. All four Electrs requests still read at 07:30; host 2 about 30 %; Ord level at 981659.
