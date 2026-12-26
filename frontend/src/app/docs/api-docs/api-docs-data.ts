@@ -7885,7 +7885,7 @@ export const restApiDocsData = [
     fragment: 'get-mempool',
     title: 'GET Mempool',
     description: {
-      default: 'Returns current mempool backlog statistics.'
+      default: 'Returns current mempool backlog statistics. <code>fee_histogram</code> lists waiting vbytes by fee rate, highest first, as pairs of the lowest rate in the group and its vbytes. It is empty while the mempool is still loading.'
     },
     urlString: '/mempool',
     showConditions: bitcoinNetworks.concat(liquidNetworks),

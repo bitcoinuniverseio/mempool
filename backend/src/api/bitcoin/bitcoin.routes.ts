@@ -6,6 +6,7 @@ import websocketHandler from '../websocket-handler';
 import mempool from '../mempool';
 import feeApi from '../fee-api';
 import mempoolBlocks from '../mempool-blocks';
+import { FeeHistogramCache } from '../fee-histogram';
 import bitcoinApi, { bitcoinCoreApi } from './bitcoin-api-factory';
 import { Common } from '../common';
 import backendInfo from '../backend-info';
@@ -42,6 +43,7 @@ const TXID_REGEX = /^[a-f0-9]{64}$/i;
 const BLOCK_HASH_REGEX = /^[a-f0-9]{64}$/i;
 const ADDRESS_REGEX = /^[a-z0-9]{2,120}$/i;
 const SCRIPT_HASH_REGEX = /^[a-f0-9]{64}$/i;
+const mempoolFeeHistogram = new FeeHistogramCache();
 
 /** Cancel optional native address reads on disconnect; completed responses are harmless. */
 let confirmedIndex: ConfirmedReads | null | undefined;
@@ -1039,8 +1041,8 @@ class BitcoinRoutes {
     res.json({
       count: info.size,
       vsize: info.bytes,
-      total_fee: info.total_fee * 1e8,
-      fee_histogram: []
+      total_fee: Math.round(info.total_fee * 1e8),
+      fee_histogram: mempoolFeeHistogram.get(mempool),
     });
   }
 
