@@ -740,6 +740,16 @@ export function loadHubCache(file, now = Date.now) {
 
 const HUB_SAVE_EVERY_MS = 5 * 60_000;
 
+/**
+ * Only the installed gateway, the one with a state folder, reads ahead. Every
+ * test gateway once asked the live hub for all covers at its start, about a
+ * hundred at a time. UNIVERSE_GATEWAY_WARM_HUB=1 or 0 decides it by hand.
+ */
+export function hubWarmWanted(env = process.env) {
+  if (env.UNIVERSE_GATEWAY_WARM_TIP === '0' || env.UNIVERSE_GATEWAY_WARM_HUB === '0') return false;
+  return env.UNIVERSE_GATEWAY_WARM_HUB === '1' || Boolean(env.STATE_DIRECTORY);
+}
+
 /** Seeds the home page's reads and keeps every wanted read warm; with a file, survives restarts. */
 export function startHubWarm(now = Date.now, file = null) {
   loadHubCache(file, now);
@@ -2271,5 +2281,5 @@ if (process.env.UNIVERSE_GATEWAY_NO_LISTEN !== '1') {
   routeMapFor(ROOT);
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_ART !== '0') art.warm();
   if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_SHOWCASE !== '0') showcase.warm();
-  if (process.env.UNIVERSE_GATEWAY_WARM_TIP !== '0' && process.env.UNIVERSE_GATEWAY_WARM_HUB !== '0') startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
+  if (hubWarmWanted()) startHubWarm(Date.now, process.env.STATE_DIRECTORY ? join(process.env.STATE_DIRECTORY.split(':')[0], 'hub-cache.json') : null);
 }
