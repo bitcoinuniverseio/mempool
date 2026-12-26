@@ -1215,4 +1215,4 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   run().catch((e) => { console.error(e); process.exit(1); });
 }
 
-export { VIEWPORTS, TOUCH_FLOOR, FIELD_FLOOR, mobileProbe, mobileBrowserLaunchOptions };
+export { VIEWPORTS, TOUCH_FLOOR, FIELD_FLOOR, focusWalk, mobileProbe, mobileBrowserLaunchOptions };
