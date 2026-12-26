@@ -1422,3 +1422,4 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - Still open before a period can be published: the statistics, the snapshots, and an approved deleting step.
 - Inscribe run 50803982510 ended red at 09:14 UTC: six browser parts, 151 failed and 1,219 passed, and an upload step. Passed on to Inscribe; not rerun, cause not known yet.
 - Inscribe's five cancelled runs checked on GitHub: each has a newer waiting run of the same branch and workflow, all from pull requests.
+- Inscribe on run 50803982510 (from logs and source, not yet from a browser): about 30 different tests, nearly all repeated on five browser setups, mostly looking for texts that have changed since 21 December. The refused connections to port 3001 are expected there, and the upload failed on the storage limit. All ten files are in its next browser run (644 tests, Chromium only); Firefox and WebKit follow in CI.
