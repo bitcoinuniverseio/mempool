@@ -211,5 +211,6 @@
   font-weight: var(--u-weight-semibold);
   cursor: pointer;
   transition: transform 0.15s ease;
+  @media (pointer: coarse), (max-width: 991.98px) { min-height: var(--u-touch-target); }
   &:hover, &:focus-visible { transform: translateY(-1px); }
 }

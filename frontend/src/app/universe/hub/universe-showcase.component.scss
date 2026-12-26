@@ -531,5 +531,6 @@
   gap: var(--u-space-2);
 
   .btn-hub { min-height: 40px; padding: 0 16px; }
+  @media (pointer: coarse), (max-width: 991.98px) { .btn-hub { min-height: var(--u-touch-target); } }
   .btn-hub.ghost { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

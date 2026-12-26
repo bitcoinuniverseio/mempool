@@ -99,7 +99,7 @@ dd a + a { margin-left: var(--u-space-3); }
 .warnings svg { color: var(--u-state-pending); flex-shrink: 0; margin-top: 0.1em; }
 
 .check { align-items: center; display: flex; flex-wrap: wrap; gap: var(--u-space-2) var(--u-space-3); margin: 0 0 var(--u-space-3); }
-.check a { align-items: center; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-pill); display: inline-flex; min-height: 2.5rem; padding: 0 var(--u-space-4); text-decoration: none; }
+.check a { align-items: center; border: 1px solid var(--u-border-strong); border-radius: var(--u-radius-pill); display: inline-flex; min-height: var(--u-touch-target); padding: 0 var(--u-space-4); text-decoration: none; }
 
 .quiet { color: var(--u-text-secondary); font-size: var(--u-text-sm); margin: 0; }
 .error { color: var(--u-state-unavailable); }

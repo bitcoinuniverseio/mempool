@@ -58,7 +58,7 @@
     <div class="aw-rows" *ngIf="!gallery && (!compact || summary.etchings.length)">
       <div class="aw-row" *ngIf="summary.etchings.length">
         <h3><img [src]="logos.runes.src" [ngClass]="'u-logo-tile-' + logos.runes.tile" alt="" width="18" height="18">New runes</h3>
-        <div class="coin-rail">
+        <div class="coin-rail u-edge-fade" data-scroll-region>
           <a class="coin" *ngFor="let e of summary.etchings; trackBy: trackTx" [routerLink]="['/tx', e.txid]" [attr.title]="e.name">
             <span class="face" [style.--h]="hue(e.name)" aria-hidden="true"><span class="glyph">{{ e.symbol || initial(e.name) }}</span><i class="new">New</i></span>
             <span class="coin-name">{{ e.name }}</span>
@@ -68,7 +68,7 @@
 
       <div class="aw-row" *ngIf="!compact && mints.length">
         <h3><img [src]="logos.runes.src" [ngClass]="'u-logo-tile-' + logos.runes.tile" alt="" width="18" height="18">Most minted</h3>
-        <div class="coin-rail">
+        <div class="coin-rail u-edge-fade" data-scroll-region>
           <a class="coin" *ngFor="let m of mints; let i = index; trackBy: trackId" [routerLink]="['/rune', m.id]" [attr.title]="m.name">
             <span class="face" [style.--h]="hue(m.name)" aria-hidden="true"><span class="glyph">{{ m.symbol || initial(m.name) }}</span><i class="rank">{{ i + 1 }}</i></span>
             <span class="coin-name">{{ m.name }}</span>
@@ -79,7 +79,7 @@
 
       <div class="aw-row" *ngIf="!compact && summary.tokens.length">
         <h3><img [src]="logos.brc20.src" [ngClass]="'u-logo-tile-' + logos.brc20.tile" alt="" width="18" height="18">Token moves</h3>
-        <div class="coin-rail">
+        <div class="coin-rail u-edge-fade" data-scroll-region>
           <a class="coin" *ngFor="let t of summary.tokens; trackBy: trackId" [routerLink]="['/inscription', t.id]" [attr.title]="t.tick">
             <span class="face tick-face" [style.--h]="hue(t.tick)" aria-hidden="true">
               <span class="glyph">{{ initial(t.tick) }}</span>
@@ -93,7 +93,7 @@
 
       <div class="aw-row" *ngIf="!compact && labels.length">
         <h3><img [src]="logos.bitmap.src" [ngClass]="'u-logo-tile-' + logos.bitmap.tile" alt="" width="18" height="18">Bitmap and names</h3>
-        <div class="coin-rail">
+        <div class="coin-rail u-edge-fade" data-scroll-region>
           <a class="coin" *ngFor="let l of labels; trackBy: trackId" [routerLink]="['/inscription', l.id]" [attr.title]="l.label">
             <span class="face logo-face" aria-hidden="true">
               <img [src]="(l.protocol === 'bitmap' ? logos.bitmap : logos.names).src" [class.pixel]="l.protocol === 'bitmap'" alt="" width="52" height="52">
