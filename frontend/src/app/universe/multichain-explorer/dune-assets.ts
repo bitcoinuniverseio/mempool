@@ -81,6 +81,10 @@ export interface DuneAssetReading {
   /** Whether the terms allow a mint in the next block. Null when unstated. */
   readonly mintable: boolean | null;
   readonly figures: readonly DuneFigure[];
+  /** The one number the page leads with, the few beside it, and the rest, folded away. */
+  readonly main: readonly DuneFigure[];
+  readonly tiles: readonly DuneFigure[];
+  readonly rest: readonly DuneFigure[];
   /**
    * Fields this build carries no kind for. Named, so a figure that is in
    * the response and not on the page is visible as an omission rather than
@@ -91,6 +95,24 @@ export interface DuneAssetReading {
 
 function text(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+const DUNE_TILES = ['mintsAtomic', 'premineAtomic', 'burnedAtomic'];
+
+function duneLabel(key: string): string {
+  switch (key) {
+    case 'supplyAtomic': return $localize`:@@universe.dune.supply:Supply`;
+    case 'premineAtomic': return $localize`:@@universe.dune.premine:Made at launch`;
+    case 'mintsAtomic': return $localize`:@@universe.dune.mints:Mints`;
+    case 'burnedAtomic': return $localize`:@@universe.dune.burned:Burned`;
+    case 'numberAtomic': return $localize`:@@universe.dune.number:Number`;
+    case 'etchedHeightAtomic': return $localize`:@@universe.dune.block:Created in block`;
+    default: return humanizeFieldName(key.replace(/Atomic$/, ''));
+  }
+}
+
+function pick(figures: readonly DuneFigure[], keys: readonly string[]): DuneFigure[] {
+  return keys.map((key) => figures.find((figure) => figure.key === key)).filter((figure): figure is DuneFigure => !!figure);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -128,7 +150,7 @@ export function readDuneAsset(item: unknown): DuneAssetReading | null {
     const precision = kind === 'amount' ? divisibility : 0;
     figures.push({
       key,
-      label: humanizeFieldName(key.replace(/Atomic$/, '')),
+      label: duneLabel(key),
       kind,
       value: precision === null ? null : formatAtomicAmount(text(value), precision),
     });
@@ -144,6 +166,9 @@ export function readDuneAsset(item: unknown): DuneAssetReading | null {
     etchedAt: formatUnixTimestamp(text(item.etchedTimestampAtomic)),
     mintable: typeof item.mintable === 'boolean' ? item.mintable : null,
     figures,
+    main: pick(figures, ['supplyAtomic']),
+    tiles: pick(figures, DUNE_TILES),
+    rest: figures.filter((figure) => figure.key !== 'supplyAtomic' && !DUNE_TILES.includes(figure.key)),
     unreadFields: unread,
   };
 }

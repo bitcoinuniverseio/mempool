@@ -853,6 +853,8 @@ a.holding-name { text-decoration: none; }
   i { background: var(--u-brand); border-radius: inherit; display: block; height: 100%; }
 }
 
+.dune-wide { grid-column: 1 / -1; margin: 0; }
+
 .token-tiles {
   display: grid;
   gap: var(--u-space-3);

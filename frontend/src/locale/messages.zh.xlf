@@ -14738,6 +14738,54 @@
         <source>Mining</source>
         <target>挖矿</target>
       </trans-unit>
+      <trans-unit id="universe.chain.dune-card" datatype="html">
+        <source>Token</source>
+        <target>代币</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-closed" datatype="html">
+        <source>Minting is closed</source>
+        <target>铸造已关闭</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-no-amounts" datatype="html">
+        <source>We could not read this token's decimals, so amounts are hidden.</source>
+        <target>无法读取此代币的小数位，因此不显示数量。</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-not-shown" datatype="html">
+        <source>not shown</source>
+        <target>未显示</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-ref" datatype="html">
+        <source>ID</source>
+        <target>ID</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-made-at" datatype="html">
+        <source>Created</source>
+        <target>创建时间</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.supply" datatype="html">
+        <source>Supply</source>
+        <target>供应量</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.premine" datatype="html">
+        <source>Made at launch</source>
+        <target>发行时创建</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.mints" datatype="html">
+        <source>Mints</source>
+        <target>铸造次数</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.burned" datatype="html">
+        <source>Burned</source>
+        <target>已销毁</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.number" datatype="html">
+        <source>Number</source>
+        <target>编号</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.block" datatype="html">
+        <source>Created in block</source>
+        <target>创建于区块</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

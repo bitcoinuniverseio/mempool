@@ -41,6 +41,13 @@ describe('a dune, read under its own divisibility', () => {
     expect(figure('etchedHeightAtomic')?.value?.display).toBe('5,084,000');
   });
 
+  it('leads with the supply, puts three numbers beside it and folds the rest away', () => {
+    const reading = readDuneAsset(DUNE)!;
+    expect(reading.main.map((f) => f.label)).toEqual(['Supply']);
+    expect(reading.tiles.map((f) => f.label)).toEqual(['Mints', 'Made at launch', 'Burned']);
+    expect(reading.main.length + reading.tiles.length + reading.rest.length).toBe(reading.figures.length);
+  });
+
   it('states the divisibility once and keeps the glyph as sent', () => {
     const reading = readDuneAsset(DUNE);
     expect(reading?.divisibility).toBe(8);

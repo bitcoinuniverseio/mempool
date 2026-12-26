@@ -14738,6 +14738,54 @@
         <source>Mining</source>
         <target>Minería</target>
       </trans-unit>
+      <trans-unit id="universe.chain.dune-card" datatype="html">
+        <source>Token</source>
+        <target>Token</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-closed" datatype="html">
+        <source>Minting is closed</source>
+        <target>Acuñación cerrada</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-no-amounts" datatype="html">
+        <source>We could not read this token's decimals, so amounts are hidden.</source>
+        <target>No pudimos leer los decimales de este token, así que ocultamos las cantidades.</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-not-shown" datatype="html">
+        <source>not shown</source>
+        <target>no se muestra</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-ref" datatype="html">
+        <source>ID</source>
+        <target>ID</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.dune-made-at" datatype="html">
+        <source>Created</source>
+        <target>Creado</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.supply" datatype="html">
+        <source>Supply</source>
+        <target>Suministro</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.premine" datatype="html">
+        <source>Made at launch</source>
+        <target>Creado al inicio</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.mints" datatype="html">
+        <source>Mints</source>
+        <target>Acuñaciones</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.burned" datatype="html">
+        <source>Burned</source>
+        <target>Quemado</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.number" datatype="html">
+        <source>Number</source>
+        <target>Número</target>
+      </trans-unit>
+      <trans-unit id="universe.dune.block" datatype="html">
+        <source>Created in block</source>
+        <target>Creado en el bloque</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -22,7 +22,7 @@
 
   <header class="title-block">
     <img class="chain-logo" [class.on-tile]="titleLogo().includes('/protocols/')" [src]="titleLogo()" alt="" width="40" height="40">
-    <h1>{{ vm.runeCard?.name ?? (vm.block?.height ? 'Block ' + vm.block.height.display : pageTitleText()) }}</h1>
+    <h1>{{ vm.runeCard?.name ?? vm.duneAsset?.dune ?? (vm.block?.height ? 'Block ' + vm.block.height.display : pageTitleText()) }}</h1>
     <span class="txid" *ngIf="reference && !activeProtocolId()">
       <span class="identifier" [attr.title]="vm.block?.hash || reference">{{ short(vm.block?.hash || reference, 10) }}</span>
       <app-clipboard [button]="true" class="copy" [text]="vm.block?.hash || reference" ariaLabel="Copy"></app-clipboard>
@@ -553,53 +553,53 @@
   <!-- ------------------------------------------------------------------ -->
   <!-- One dune, whose quantities shift by its own divisibility            -->
   <!-- ------------------------------------------------------------------ -->
-  <section class="panel ruleset-ledger dune-detail" *ngIf="vm.duneAsset as dune" aria-labelledby="dune-heading">
-    <h2 id="dune-heading">
-      {{ dune.dune }}
-      <span class="dune-symbol" *ngIf="dune.symbol">{{ dune.symbol }}</span>
-    </h2>
-    <dl class="facts ruleset-context">
-      <div>
-        <dt i18n="universe.chain.dune-id">Dune</dt>
-        <dd class="identifier">{{ dune.duneId }}</dd>
-      </div>
-      <div *ngIf="dune.divisibilityExact">
-        <dt i18n="universe.chain.dune-divisibility">Divisibility</dt>
-        <dd [attr.title]="dune.divisibilityExact">
-          {{ dune.divisibilityExact }}
-        </dd>
-      </div>
-      <div *ngIf="dune.etchingTxid">
-        <dt i18n="universe.chain.dune-etching">Etched in</dt>
-        <dd><a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'tx', dune.etchingTxid]">{{ short(dune.etchingTxid) }}</a></dd>
-      </div>
-      <div *ngIf="dune.etchedAt">
-        <dt i18n="universe.chain.dune-etched-at">Etched</dt>
-        <dd [attr.title]="dune.etchedAt.exact">{{ dune.etchedAt.display }}</dd>
-      </div>
-      <div *ngIf="dune.mintable !== null">
-        <dt i18n="universe.chain.dune-mintable">Minting</dt>
-        <dd>
-          <span class="universe-chip" [ngClass]="dune.mintable ? 'state-proven' : 'state-neutral'">
-            <ng-container *ngIf="dune.mintable; else notMintable" i18n="universe.chain.dune-mintable-open">Open in the next block</ng-container>
-            <ng-template #notMintable><ng-container i18n="universe.chain.dune-mintable-closed">Not open</ng-container></ng-template>
-          </span>
-        </dd>
-      </div>
-    </dl>
-
-    <p class="notice failure" *ngIf="dune.divisibility === null" i18n="universe.chain.dune-no-divisibility">This dune's divisibility could not be read, so amounts are hidden.</p>
-
-    <dl class="facts">
-      <div *ngFor="let figure of dune.figures; trackBy: trackByKey">
+  <section class="panel token-card dune-detail" *ngIf="vm.duneAsset as dune" aria-label="Token" i18n-aria-label="@@universe.chain.dune-card">
+    <span class="token-hero"><app-hub-art [src]="null" [name]="dune.dune" [symbol]="dune.symbol"></app-hub-art></span>
+    <div class="token-mint">
+      <ng-container *ngFor="let figure of dune.main; trackBy: trackByKey">
+        <span class="secondary">{{ figure.label }}</span>
+        <strong [attr.title]="figure.value?.exact"><ng-container *ngIf="figure.value; else duneNoFigure">{{ figure.value.display }}</ng-container></strong>
+      </ng-container>
+      <span *ngIf="dune.mintable !== null">
+        <span class="universe-chip" [ngClass]="dune.mintable ? 'state-proven' : 'state-neutral'">
+          <ng-container *ngIf="dune.mintable; else notMintable" i18n="universe.chain.dune-open">Open to mint</ng-container>
+          <ng-template #notMintable><ng-container i18n="@@universe.chain.dune-closed">Minting is closed</ng-container></ng-template>
+        </span>
+      </span>
+    </div>
+    <p class="notice failure dune-wide" *ngIf="dune.divisibility === null" i18n="@@universe.chain.dune-no-amounts">We could not read this token's decimals, so amounts are hidden.</p>
+    <dl class="token-tiles">
+      <div *ngFor="let figure of dune.tiles; trackBy: trackByKey">
         <dt>{{ figure.label }}</dt>
-        <dd [class.secondary]="!figure.value" [attr.title]="figure.value?.exact">
-          <ng-container *ngIf="figure.value; else duneNoFigure">{{ figure.value.display }}</ng-container>
-          <ng-template #duneNoFigure><ng-container i18n="universe.chain.dune-not-shown">not shown</ng-container></ng-template>
-        </dd>
+        <dd [class.secondary]="!figure.value" [attr.title]="figure.value?.exact"><ng-container *ngIf="figure.value; else duneNoFigure">{{ figure.value.display }}</ng-container></dd>
       </div>
     </dl>
-
+    <ng-template #duneNoFigure><ng-container i18n="@@universe.chain.dune-not-shown">not shown</ng-container></ng-template>
+    <details class="ruleset-ledger dune-wide">
+      <summary i18n="shared.details">Details</summary>
+      <dl class="facts">
+        <div>
+          <dt i18n="@@universe.chain.dune-ref">ID</dt>
+          <dd class="identifier">{{ dune.duneId }}</dd>
+        </div>
+        <div *ngIf="dune.etchedAt">
+          <dt i18n="@@universe.chain.dune-made-at">Created</dt>
+          <dd [attr.title]="dune.etchedAt.exact">{{ dune.etchedAt.display }}</dd>
+        </div>
+        <div *ngIf="dune.etchingTxid">
+          <dt i18n="universe.chain.dune-made-in">Created in</dt>
+          <dd><a class="identifier" [routerLink]="['/' | relativeUrl, chain, 'tx', dune.etchingTxid]">{{ short(dune.etchingTxid) }}</a></dd>
+        </div>
+        <div *ngIf="dune.divisibilityExact">
+          <dt i18n="universe.chain.dune-decimals">Decimals</dt>
+          <dd [attr.title]="dune.divisibilityExact">{{ dune.divisibilityExact }}</dd>
+        </div>
+        <div *ngFor="let figure of dune.rest; trackBy: trackByKey">
+          <dt>{{ figure.label }}</dt>
+          <dd [attr.title]="figure.value?.exact">{{ figure.value?.display }}</dd>
+        </div>
+      </dl>
+    </details>
   </section>
 
   <!-- ------------------------------------------------------------------ -->
