@@ -1232,3 +1232,10 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Roles, permissions and signed requests to the apps exist in the shared contract `admin-control`; it already knows the app `explorer`. The control center is in Inscribe. There a role belongs to a session, and a session without a role counts as the highest one.
   - A code search in the organization found nothing that reads the "Universe App Admin Panel PIN" named in the shared rules. A code search covers default branches only.
   - **Missing, sent to Codex:** which identity counts as the verified one, how the Explorer's server checks it, and under which configuration name the PIN is provided. Until then `/admin` would stay closed.
+- **Live backend slow and close to its memory limit (06:16 to 06:20 UTC, 26 December), read only, nothing changed:**
+  - At 06:16:47 the node page gave no answer within 20 s; the connection itself was up. Repeats: 3.7 s, over 20 s, 18.2 s, later 3.9 to 11.6 s. Fees took 3.3 to 6.7 s, the tip 0.5 to 5.5 s. The overlay, a separate process, answered in 0.4 to 0.7 s.
+  - Directly on host 2 the backend was just as slow (node page 10.0 and 17.7 s, tip 1.4 and 4.5 s), so the time is lost in the backend, not at the entrance.
+  - Its main thread used 88 to 91 % of a core and four V8 helper threads about 69 % each. That fits heavy memory cleaning; not proven.
+  - Heap warnings (above 80 % of 8.19 GB) since 01:24 UTC: 2, 12, 10, 19, 9 per hour from 01:00 to 05:59, then 9 by 06:19. Highest 83.67 %, in the hour from 04:00. No steady rise since 02:00. None in seven ten-minute samples from 24 December 06:00 to 26 December 00:00.
+  - The first memory watcher never reported this: its time "-5 min -10 sec" is not accepted by journalctl, so it always counted 0. Earlier "no heap warning" statements from it do not count. The new one was tested against the live log and reports a restart, 88 %, or three failed readings.
+  - The waiting release contains "Answer the node page in time while the node is slow" (`dcc5b57e9`). No change aimed at memory use was found by commit title.
