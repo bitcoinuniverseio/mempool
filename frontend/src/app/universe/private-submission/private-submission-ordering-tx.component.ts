@@ -5,6 +5,6 @@ import { SubmissionEvidenceComponent } from './submission-evidence.component';
   standalone: true,
   imports: [SubmissionEvidenceComponent],
   template:
-    '<app-submission-evidence view="tx" title="Where it landed"></app-submission-evidence>',
+    '<app-submission-evidence view="tx" title="Where it landed" i18n-title="@@mempool.stuck.t-landed"></app-submission-evidence>',
 })
 export class PrivateSubmissionOrderingTxComponent {}

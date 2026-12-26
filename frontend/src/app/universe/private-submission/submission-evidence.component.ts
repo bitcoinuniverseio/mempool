@@ -30,17 +30,17 @@ const statusOf = (e: any): number | null =>
 
 /** Plain-language labels for the typed ordering states the backend emits. */
 export const ORDERING_STATE_LABELS: Record<OrderingEvidenceState, string> = {
-  publicly_observed_before_inclusion: 'We saw it waiting before it was mined.',
-  not_observed_by_our_sensors: 'We never saw it waiting.',
-  observed_only_in_template: 'Our block preview had it, but our waiting list check missed it.',
-  provider_receipt_precedes_inclusion: 'A service gave a receipt before it was mined.',
-  included_without_public_observation: 'We first saw it inside the block.',
-  ordering_changed_between_template_and_block: 'It landed in a different place than we expected.',
-  dependency_required_order: 'It comes after a payment it depends on.',
-  fee_consistent_order: 'Its place fits its fee.',
-  protocol_sensitive_order: 'Its place matters to a token or app.',
-  insufficient_coverage: 'We saw too little of this block to say.',
-  unknown: 'Not known.',
+  publicly_observed_before_inclusion: $localize`:@@mempool.stuck.s-seen:We saw it waiting before it was mined.`,
+  not_observed_by_our_sensors: $localize`:@@mempool.stuck.s-unseen:We never saw it waiting.`,
+  observed_only_in_template: $localize`:@@mempool.stuck.s-preview:Our block preview had it, but our waiting list check missed it.`,
+  provider_receipt_precedes_inclusion: $localize`:@@mempool.stuck.s-receipt:A service gave a receipt before it was mined.`,
+  included_without_public_observation: $localize`:@@mempool.stuck.s-first:We first saw it inside the block.`,
+  ordering_changed_between_template_and_block: $localize`:@@mempool.stuck.s-moved:It landed in a different place than we expected.`,
+  dependency_required_order: $localize`:@@mempool.stuck.s-linked:It comes after a payment it depends on.`,
+  fee_consistent_order: $localize`:@@mempool.stuck.s-fits:Its place fits its fee.`,
+  protocol_sensitive_order: $localize`:@@mempool.stuck.s-matters:Its place matters to a token or app.`,
+  insufficient_coverage: $localize`:@@mempool.stuck.s-little:We saw too little of this block to say.`,
+  unknown: $localize`:@@mempool.stuck.s-unknown:Not known.`,
 };
 
 const asFindings = (block: any): OrderingFindings => ({
@@ -68,7 +68,35 @@ const asFindings = (block: any): OrderingFindings => ({
 })
 export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
   @Input() view = 'overview';
-  @Input() title = 'Is my payment stuck?';
+  @Input() title = $localize`:@@mempool.stuck.title:Is my payment stuck?`;
+  /** Words the template chooses between. */
+  readonly say = {
+    line: $localize`:@@mempool.stuck.line:Payments wait in line for the next block.`,
+    notHere: $localize`:@@mempool.stuck.not-here:It is not waiting here`,
+    cantCheck: $localize`:@@mempool.stuck.cant-check:Could not check it right now`,
+    notId: $localize`:@@mempool.stuck.not-id:That is not a payment ID`,
+    slow: $localize`:@@mempool.stuck.slow:Still loading. This can take a minute.`,
+    noRecord: $localize`:@@mempool.stuck.no-record:We have no record of this one.`,
+    hidden: $localize`:@@mempool.stuck.hidden-path:Send it through a hidden path.`,
+    notOpen: $localize`:@@mempool.stuck.not-open:Not open yet. You can send it the normal way.`,
+    sendPrivately: $localize`:@@mempool.stuck.send-privately:Send privately`,
+    send: $localize`:@@mempool.stuck.send:Send a payment`,
+    notProbed: $localize`:@@mempool.stuck.not-probed:not probed yet`,
+    reached: $localize`:@@mempool.stuck.reached:reached`,
+    notReached: $localize`:@@mempool.stuck.not-reached:not reached`,
+    yes: $localize`:@@mempool.stuck.yes:Yes`,
+    no: $localize`:@@mempool.stuck.no:No`,
+    never: $localize`:@@mempool.stuck.never:Never`,
+    notSaid: $localize`:@@mempool.stuck.not-said:Not said`,
+    none: $localize`:@@mempool.stuck.none:None`,
+    payment: $localize`:@@mempool.stuck.payment:payment`,
+    payments: $localize`:@@mempool.stuck.payments:payments`,
+    noPreview: $localize`:@@mempool.stuck.no-preview:None for this block`,
+    recorded: $localize`:@@mempool.stuck.recorded:Recorded`,
+    notKnown: $localize`:@@mempool.stuck.not-known:Not known`,
+    loading: $localize`:@@mempool.common.loading:Loading…`,
+    off: $localize`:@@mempool.common.off:Not available right now.`,
+  };
   /**
    * loading; data; or error with the backend's typed stage and HTTP status,
    * so a 404 (transaction-not-observed, block-not-observed,
@@ -185,13 +213,13 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
   }
   get place(): string {
     const at = this.diagnosis?.package?.projected_block_index;
-    if (!Number.isInteger(at) || at < 0) return 'It is waiting';
-    return at === 0 ? 'In line for the next block' : `About ${at + 1} blocks away`;
+    if (!Number.isInteger(at) || at < 0) return $localize`:@@mempool.stuck.waiting:It is waiting`;
+    return at === 0 ? $localize`:@@mempool.stuck.in-line:In line for the next block` : $localize`:@@mempool.stuck.away:About ${at + 1}:blocks: blocks away`;
   }
   /** What miners see, with the fee of related payments, when we know it. */
   get paying(): string {
     const rate = this.diagnosis?.package?.effective_feerate_sats_vb ?? this.diagnosis?.feerate_sats_vb;
-    return typeof rate === 'number' && Number.isFinite(rate) ? rate.toLocaleString('en-US', { maximumFractionDigits: 2 }) : 'an unknown number of';
+    return typeof rate === 'number' && Number.isFinite(rate) ? rate.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '';
   }
   clear(): void {
     this.asked = null;

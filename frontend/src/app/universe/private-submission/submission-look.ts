@@ -9,7 +9,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Sending pages">
+    <nav class="nav nav-pills" aria-label="Sending pages" i18n-aria-label="@@mempool.stuck.pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -22,8 +22,8 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 export class SubmissionHeadComponent {
   @Input() heading = '';
   readonly tabs = [
-    { name: 'My payment', path: '/mempool/submission' }, { name: 'Speed up', path: '/mempool/accelerators' }, { name: 'Receipts', path: '/mempool/receipts' },
-    { name: 'Send privately', path: '/mempool/private-broadcast' }, { name: 'Block order', path: '/intelligence/ordering' },
+    { name: $localize`:@@mempool.stuck.tab-mine:My payment`, path: '/mempool/submission' }, { name: $localize`:@@mempool.stuck.tab-speed:Speed up`, path: '/mempool/accelerators' }, { name: $localize`:@@mempool.stuck.tab-receipts:Receipts`, path: '/mempool/receipts' },
+    { name: $localize`:@@mempool.stuck.send-privately:Send privately`, path: '/mempool/private-broadcast' }, { name: $localize`:@@mempool.stuck.t-order:Block order`, path: '/intelligence/ordering' },
   ];
 }
 

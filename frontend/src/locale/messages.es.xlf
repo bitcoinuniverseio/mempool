@@ -17838,6 +17838,426 @@
         <source>Added by them</source>
         <target>Añadido por la otra parte</target>
       </trans-unit>
+      <trans-unit id="mempool.stuck.next" datatype="html">
+        <source>Next</source>
+        <target>Próximo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.pays" datatype="html">
+        <source>It pays <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> sat/vB.</source>
+        <target>Paga <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> sat/vB.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no-rate" datatype="html">
+        <source>We do not know its fee.</source>
+        <target>No conocemos su comisión.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.speed" datatype="html">
+        <source>To speed it up:</source>
+        <target>Para acelerarlo:</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.raise" datatype="html">
+        <source>raise the fee in your wallet.</source>
+        <target>sube la comisión en tu cartera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.spend" datatype="html">
+        <source>spend the change, or let the receiver spend it, with a higher fee.</source>
+        <target>gasta el cambio, o que lo gaste quien recibe, con una comisión mayor.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.paste" datatype="html">
+        <source>Paste it here</source>
+        <target>Pégalo aquí</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no-blocks" datatype="html">
+        <source>No blocks recorded yet.</source>
+        <target>Aún no hay bloques registrados.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.line" datatype="html">
+        <source>Payments wait in line for the next block.</source>
+        <target>Los pagos hacen fila para el próximo bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-here" datatype="html">
+        <source>It is not waiting here</source>
+        <target>No está esperando aquí</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.cant-check" datatype="html">
+        <source>Could not check it right now</source>
+        <target>No se pudo comprobar ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-id" datatype="html">
+        <source>That is not a payment ID</source>
+        <target>Eso no es un ID de pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.slow" datatype="html">
+        <source>Still loading. This can take a minute.</source>
+        <target>Sigue cargando. Puede tardar un minuto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no-record" datatype="html">
+        <source>We have no record of this one.</source>
+        <target>No tenemos registro de esto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.hidden-path" datatype="html">
+        <source>Send it through a hidden path.</source>
+        <target>Envíalo por una ruta oculta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-open" datatype="html">
+        <source>Not open yet. You can send it the normal way.</source>
+        <target>Aún no disponible. Puedes enviarlo de la forma normal.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.send-privately" datatype="html">
+        <source>Send privately</source>
+        <target>Enviar en privado</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.send" datatype="html">
+        <source>Send a payment</source>
+        <target>Enviar un pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-probed" datatype="html">
+        <source>not probed yet</source>
+        <target>aún sin probar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.reached" datatype="html">
+        <source>reached</source>
+        <target>alcanzado</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-reached" datatype="html">
+        <source>not reached</source>
+        <target>no alcanzado</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.yes" datatype="html">
+        <source>Yes</source>
+        <target>Sí</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no" datatype="html">
+        <source>No</source>
+        <target>No</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.never" datatype="html">
+        <source>Never</source>
+        <target>Nunca</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-said" datatype="html">
+        <source>Not said</source>
+        <target>No lo indica</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.none" datatype="html">
+        <source>None</source>
+        <target>Ninguno</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.payment" datatype="html">
+        <source>payment</source>
+        <target>pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.payments" datatype="html">
+        <source>payments</source>
+        <target>pagos</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no-preview" datatype="html">
+        <source>None for this block</source>
+        <target>Ninguna para este bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.recorded" datatype="html">
+        <source>Recorded</source>
+        <target>Registrada</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-known" datatype="html">
+        <source>Not known</source>
+        <target>Desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.checking" datatype="html">
+        <source>Checking…</source>
+        <target>Comprobando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.open" datatype="html">
+        <source>Open payment</source>
+        <target>Abrir el pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.maybe-block" datatype="html">
+        <source>It may already be in a block.</source>
+        <target>Puede que ya esté en un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.look-up" datatype="html">
+        <source>Look it up</source>
+        <target>Buscarlo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.id" datatype="html">
+        <source>Payment ID</source>
+        <target>ID del pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.hide" datatype="html">
+        <source>Hide where a payment comes from</source>
+        <target>Oculta de dónde sale un pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.running" datatype="html">
+        <source>Running</source>
+        <target>En marcha</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.last-check" datatype="html">
+        <source>Last check</source>
+        <target>Última comprobación</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.as-reported" datatype="html">
+        <source>As reported by the provider. We have not checked it.</source>
+        <target>Según el proveedor. No lo hemos comprobado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.lowest" datatype="html">
+        <source>Lowest fee</source>
+        <target>Comisión mínima</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.biggest" datatype="html">
+        <source>Biggest payment</source>
+        <target>Pago máximo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.pay-with" datatype="html">
+        <source>Pay with</source>
+        <target>Se paga con</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.miners" datatype="html">
+        <source>Miners it names</source>
+        <target>Mineros que nombra</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.networks" datatype="html">
+        <source>Networks</source>
+        <target>Redes</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.check-receipt" datatype="html">
+        <source>Check a receipt</source>
+        <target>Comprobar un recibo</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.expected-place" datatype="html">
+        <source>Place we expected</source>
+        <target>Puesto que esperábamos</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.block-place" datatype="html">
+        <source>Place in the block</source>
+        <target>Puesto en el bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.rate-paid" datatype="html">
+        <source>sat/vB paid</source>
+        <target>sat/vB pagados</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.open-it" datatype="html">
+        <source>Open the payment</source>
+        <target>Abrir el pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.block" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.own-node" datatype="html">
+        <source>Seen from our own node only.</source>
+        <target>Visto solo desde nuestro propio nodo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.block-title" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.open-block" datatype="html">
+        <source>Open the block</source>
+        <target>Abrir el bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.preview" datatype="html">
+        <source>Our preview</source>
+        <target>Nuestra previsión</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.seen-from" datatype="html">
+        <source>Seen from</source>
+        <target>Visto desde</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.watching" datatype="html">
+        <source>Nodes watching</source>
+        <target>Nodos observando</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-seen" datatype="html">
+        <source>We saw it waiting before it was mined.</source>
+        <target>Lo vimos esperando antes de minarse.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-unseen" datatype="html">
+        <source>We never saw it waiting.</source>
+        <target>Nunca lo vimos esperando.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-preview" datatype="html">
+        <source>Our block preview had it, but our waiting list check missed it.</source>
+        <target>Nuestra previsión del bloque lo tenía, pero no lo vimos en la fila.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-receipt" datatype="html">
+        <source>A service gave a receipt before it was mined.</source>
+        <target>Un servicio dio un recibo antes de minarse.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-first" datatype="html">
+        <source>We first saw it inside the block.</source>
+        <target>Lo vimos por primera vez dentro del bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-moved" datatype="html">
+        <source>It landed in a different place than we expected.</source>
+        <target>Quedó en un puesto distinto del que esperábamos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-linked" datatype="html">
+        <source>It comes after a payment it depends on.</source>
+        <target>Va después de un pago del que depende.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-fits" datatype="html">
+        <source>Its place fits its fee.</source>
+        <target>Su puesto corresponde a su comisión.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-matters" datatype="html">
+        <source>Its place matters to a token or app.</source>
+        <target>Su puesto importa a un token o una app.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-little" datatype="html">
+        <source>We saw too little of this block to say.</source>
+        <target>Vimos muy poco de este bloque para saberlo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-unknown" datatype="html">
+        <source>Not known.</source>
+        <target>No se sabe.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.waiting" datatype="html">
+        <source>It is waiting</source>
+        <target>Está esperando</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.in-line" datatype="html">
+        <source>In line for the next block</source>
+        <target>En la fila para el próximo bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.away" datatype="html">
+        <source>About <x id="blocks" equiv-text="blocks"/> blocks away</source>
+        <target>A unos <x id="blocks" equiv-text="blocks"/> bloques</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.title" datatype="html">
+        <source>Is my payment stuck?</source>
+        <target>¿Está atascado mi pago?</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.t-order" datatype="html">
+        <source>Block order</source>
+        <target>Orden del bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.t-landed" datatype="html">
+        <source>Where it landed</source>
+        <target>Dónde quedó</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.t-accelerator" datatype="html">
+        <source>Accelerator</source>
+        <target>Acelerador</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.tab-mine" datatype="html">
+        <source>My payment</source>
+        <target>Mi pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.tab-speed" datatype="html">
+        <source>Speed up</source>
+        <target>Acelerar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.tab-receipts" datatype="html">
+        <source>Receipts</source>
+        <target>Recibos</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.pages" datatype="html">
+        <source>Sending pages</source>
+        <target>Páginas de envío</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.show" datatype="html">
+        <source>Show</source>
+        <target>Mostrar</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.expected" datatype="html">
+        <source>Expected</source>
+        <target>Previsto</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.mined" datatype="html">
+        <source>Mined</source>
+        <target>Minado</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.count" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> payments</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> pagos</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.without-preview" datatype="html">
+        <source>, no preview</source>
+        <target>, sin previsión</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.payment-id" datatype="html">
+        <source>Payment <x id="id" equiv-text="id"/></source>
+        <target>Pago <x id="id" equiv-text="id"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.common.show-more" datatype="html">
+        <source>Show more</source>
+        <target>Ver más</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.row-block" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloque <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.nothing" datatype="html">
+        <source>Nothing unusual found.</source>
+        <target>No se encontró nada raro.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.blocks-checked" datatype="html">
+        <source>Blocks checked</source>
+        <target>Bloques comprobados</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.first-200" datatype="html">
+        <source>The first 200 findings per block, against our own node's preview. Other nodes may have seen more.</source>
+        <target>Los primeros 200 resultados por bloque, frente a la previsión de nuestro nodo. Otros nodos pueden haber visto más.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-moved" datatype="html">
+        <source>Moved</source>
+        <target>Movidos</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-moved" datatype="html">
+        <source>Mined in a different place than we expected.</source>
+        <target>Minados en un puesto distinto del esperado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-new" datatype="html">
+        <source>Surprise</source>
+        <target>Sorpresa</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-new" datatype="html">
+        <source>We first saw these inside the block.</source>
+        <target>Los vimos por primera vez dentro del bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-preview" datatype="html">
+        <source>Preview only</source>
+        <target>Solo en la previsión</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-preview" datatype="html">
+        <source>In our block preview, but missed by our waiting list check.</source>
+        <target>Estaban en nuestra previsión, pero no los vimos en la fila.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-linked" datatype="html">
+        <source>Linked</source>
+        <target>Vinculados</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-linked" datatype="html">
+        <source>Placed after the payment they depend on.</source>
+        <target>Van después del pago del que dependen.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-seen" datatype="html">
+        <source>Seen waiting</source>
+        <target>Vistos esperando</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-seen" datatype="html">
+        <source>We saw these waiting before they were mined.</source>
+        <target>Los vimos esperando antes de minarse.</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-mined" datatype="html">
+        <source>Mined at place <x id="place" equiv-text="place"/> of <x id="total" equiv-text="total"/></source>
+        <target>Minado en el puesto <x id="place" equiv-text="place"/> de <x id="total" equiv-text="total"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-moved" datatype="html">
+        <source>Expected at place <x id="expected" equiv-text="expected"/>, mined at place <x id="place" equiv-text="place"/> of <x id="total" equiv-text="total"/></source>
+        <target>Previsto en el puesto <x id="expected" equiv-text="expected"/>, minado en el <x id="place" equiv-text="place"/> de <x id="total" equiv-text="total"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-place" datatype="html">
+        <source>Place <x id="place" equiv-text="place"/> of <x id="total" equiv-text="total"/></source>
+        <target>Puesto <x id="place" equiv-text="place"/> de <x id="total" equiv-text="total"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-up" datatype="html">
+        <source>Moved up <x id="places" equiv-text="places"/></source>
+        <target>Subió <x id="places" equiv-text="places"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-back" datatype="html">
+        <source>Moved back <x id="places" equiv-text="places"/></source>
+        <target>Bajó <x id="places" equiv-text="places"/></target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

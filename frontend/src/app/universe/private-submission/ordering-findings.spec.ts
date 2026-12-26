@@ -23,13 +23,13 @@ const make = (findings: any[]): OrderingFindingsComponent => {
 describe('transaction order picture', () => {
   it('counts places from 1 and says which way a payment moved', () => {
     const c = make([finding(1), finding(2, { block_position: 400 })]);
-    expect(c.shown.map(r => [r.mined, r.expected, r.label])).toEqual([[13, 350, 'Up 337 places'], [401, 350, 'Back 51 places']]);
+    expect(c.shown.map(r => [r.mined, r.expected, r.label])).toEqual([[13, 350, 'Moved up 337'], [401, 350, 'Moved back 51']]);
     expect(c.spoken(c.shown[0])).toBe('Expected at place 350, mined at place 13 of 3,602');
   });
 
   it('puts the biggest move first', () => {
     const c = make([finding(1, { block_position: 348 }), finding(2, { block_position: 3000 }), finding(3)]);
-    expect(c.shown.map(r => r.label)).toEqual(['Back 2,651 places', 'Up 337 places', 'Up 1 place']);
+    expect(c.shown.map(r => r.label)).toEqual(['Moved back 2,651', 'Moved up 337', 'Moved up 1']);
   });
 
   it('never invents an expected place', () => {

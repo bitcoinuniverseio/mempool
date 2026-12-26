@@ -42,11 +42,11 @@ export interface OrderingRow {
 })
 export class OrderingFindingsComponent {
   readonly kinds: { id: Kind; label: string; hint: string }[] = [
-    { id: 'moved', label: 'Moved', hint: 'Mined in a different place than we expected.' },
-    { id: 'new', label: 'Surprise', hint: 'We first saw these inside the block.' },
-    { id: 'preview', label: 'Preview only', hint: 'In our block preview, but missed by our waiting list check.' },
-    { id: 'linked', label: 'Linked', hint: 'Placed after the payment they depend on.' },
-    { id: 'seen', label: 'Seen waiting', hint: 'We saw these waiting before they were mined.' },
+    { id: 'moved', label: $localize`:@@mempool.stuck.k-moved:Moved`, hint: $localize`:@@mempool.stuck.h-moved:Mined in a different place than we expected.` },
+    { id: 'new', label: $localize`:@@mempool.stuck.k-new:Surprise`, hint: $localize`:@@mempool.stuck.h-new:We first saw these inside the block.` },
+    { id: 'preview', label: $localize`:@@mempool.stuck.k-preview:Preview only`, hint: $localize`:@@mempool.stuck.h-preview:In our block preview, but missed by our waiting list check.` },
+    { id: 'linked', label: $localize`:@@mempool.stuck.k-linked:Linked`, hint: $localize`:@@mempool.stuck.h-linked:Placed after the payment they depend on.` },
+    { id: 'seen', label: $localize`:@@mempool.stuck.k-seen:Seen waiting`, hint: $localize`:@@mempool.stuck.h-seen:We saw these waiting before they were mined.` },
   ];
   kind: Kind = 'moved';
   shown: OrderingRow[] = [];
@@ -79,11 +79,13 @@ export class OrderingFindingsComponent {
   trackRow(_: number, row: OrderingRow): string { return row.hash + row.txid; }
 
   /** The picture in words, for a reader who cannot see it. */
+  paymentLabel(id: string): string { return $localize`:@@mempool.stuck.payment-id:Payment ${id}:id:`; }
+
   spoken(row: OrderingRow): string {
     const total = row.total.toLocaleString();
     return row.expected === null
-      ? `Mined at place ${row.mined.toLocaleString()} of ${total}`
-      : `Expected at place ${row.expected.toLocaleString()}, mined at place ${row.mined.toLocaleString()} of ${total}`;
+      ? $localize`:@@mempool.stuck.a-mined:Mined at place ${row.mined.toLocaleString()}:place: of ${total}:total:`
+      : $localize`:@@mempool.stuck.a-moved:Expected at place ${row.expected.toLocaleString()}:expected:, mined at place ${row.mined.toLocaleString()}:place: of ${total}:total:`;
   }
 
   private show(): void {
@@ -107,9 +109,10 @@ export class OrderingFindingsComponent {
 
   private label(mined: number, expected: number | null, total: number): string {
     if (this.kind !== 'moved' || expected === null || expected === mined) {
-      return `Place ${mined.toLocaleString()} of ${total.toLocaleString()}`;
+      return $localize`:@@mempool.stuck.a-place:Place ${mined.toLocaleString()}:place: of ${total.toLocaleString()}:total:`;
     }
     const places = Math.abs(mined - expected);
-    return `${mined < expected ? 'Up' : 'Back'} ${places.toLocaleString()} ${places === 1 ? 'place' : 'places'}`;
+    const by = places.toLocaleString();
+    return mined < expected ? $localize`:@@mempool.stuck.a-up:Moved up ${by}:places:` : $localize`:@@mempool.stuck.a-back:Moved back ${by}:places:`;
   }
 }

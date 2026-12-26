@@ -17838,6 +17838,426 @@
         <source>Added by them</source>
         <target>对方加入</target>
       </trans-unit>
+      <trans-unit id="mempool.stuck.next" datatype="html">
+        <source>Next</source>
+        <target>下一个</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.pays" datatype="html">
+        <source>It pays <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> sat/vB.</source>
+        <target>它支付 <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> sat/vB。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no-rate" datatype="html">
+        <source>We do not know its fee.</source>
+        <target>我们不知道它的手续费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.speed" datatype="html">
+        <source>To speed it up:</source>
+        <target>想要加速：</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.raise" datatype="html">
+        <source>raise the fee in your wallet.</source>
+        <target>在钱包中提高手续费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.spend" datatype="html">
+        <source>spend the change, or let the receiver spend it, with a higher fee.</source>
+        <target>用更高的手续费花费找零，或让收款人花费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.paste" datatype="html">
+        <source>Paste it here</source>
+        <target>粘贴到此处</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no-blocks" datatype="html">
+        <source>No blocks recorded yet.</source>
+        <target>尚无区块记录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.line" datatype="html">
+        <source>Payments wait in line for the next block.</source>
+        <target>付款正在排队等待下一个区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-here" datatype="html">
+        <source>It is not waiting here</source>
+        <target>它不在等待队列中</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.cant-check" datatype="html">
+        <source>Could not check it right now</source>
+        <target>目前无法检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-id" datatype="html">
+        <source>That is not a payment ID</source>
+        <target>这不是付款 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.slow" datatype="html">
+        <source>Still loading. This can take a minute.</source>
+        <target>仍在加载，可能需要一分钟。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no-record" datatype="html">
+        <source>We have no record of this one.</source>
+        <target>我们没有相关记录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.hidden-path" datatype="html">
+        <source>Send it through a hidden path.</source>
+        <target>通过隐藏路径发送。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-open" datatype="html">
+        <source>Not open yet. You can send it the normal way.</source>
+        <target>尚未开放，您可以按正常方式发送。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.send-privately" datatype="html">
+        <source>Send privately</source>
+        <target>私密发送</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.send" datatype="html">
+        <source>Send a payment</source>
+        <target>发送付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-probed" datatype="html">
+        <source>not probed yet</source>
+        <target>尚未探测</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.reached" datatype="html">
+        <source>reached</source>
+        <target>可连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-reached" datatype="html">
+        <source>not reached</source>
+        <target>无法连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.yes" datatype="html">
+        <source>Yes</source>
+        <target>是</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no" datatype="html">
+        <source>No</source>
+        <target>否</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.never" datatype="html">
+        <source>Never</source>
+        <target>从未</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-said" datatype="html">
+        <source>Not said</source>
+        <target>未说明</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.none" datatype="html">
+        <source>None</source>
+        <target>无</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.payment" datatype="html">
+        <source>payment</source>
+        <target>笔付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.payments" datatype="html">
+        <source>payments</source>
+        <target>笔付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.no-preview" datatype="html">
+        <source>None for this block</source>
+        <target>此区块没有</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.recorded" datatype="html">
+        <source>Recorded</source>
+        <target>已记录</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.not-known" datatype="html">
+        <source>Not known</source>
+        <target>未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.checking" datatype="html">
+        <source>Checking…</source>
+        <target>正在检查…</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.open" datatype="html">
+        <source>Open payment</source>
+        <target>打开付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.maybe-block" datatype="html">
+        <source>It may already be in a block.</source>
+        <target>它可能已经进入区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.look-up" datatype="html">
+        <source>Look it up</source>
+        <target>查询</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.id" datatype="html">
+        <source>Payment ID</source>
+        <target>付款 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.hide" datatype="html">
+        <source>Hide where a payment comes from</source>
+        <target>隐藏付款来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.running" datatype="html">
+        <source>Running</source>
+        <target>运行中</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.last-check" datatype="html">
+        <source>Last check</source>
+        <target>上次检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.as-reported" datatype="html">
+        <source>As reported by the provider. We have not checked it.</source>
+        <target>由服务商提供，我们未核实。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.lowest" datatype="html">
+        <source>Lowest fee</source>
+        <target>最低手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.biggest" datatype="html">
+        <source>Biggest payment</source>
+        <target>最大付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.pay-with" datatype="html">
+        <source>Pay with</source>
+        <target>支付方式</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.miners" datatype="html">
+        <source>Miners it names</source>
+        <target>其列出的矿工</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.networks" datatype="html">
+        <source>Networks</source>
+        <target>网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.check-receipt" datatype="html">
+        <source>Check a receipt</source>
+        <target>检查收据</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.expected-place" datatype="html">
+        <source>Place we expected</source>
+        <target>预计位置</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.block-place" datatype="html">
+        <source>Place in the block</source>
+        <target>区块中的位置</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.rate-paid" datatype="html">
+        <source>sat/vB paid</source>
+        <target>sat/vB 已支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.open-it" datatype="html">
+        <source>Open the payment</source>
+        <target>打开付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.block" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.own-node" datatype="html">
+        <source>Seen from our own node only.</source>
+        <target>仅来自我们自己的节点。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.block-title" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.open-block" datatype="html">
+        <source>Open the block</source>
+        <target>打开区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.preview" datatype="html">
+        <source>Our preview</source>
+        <target>我们的预览</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.seen-from" datatype="html">
+        <source>Seen from</source>
+        <target>观察来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.watching" datatype="html">
+        <source>Nodes watching</source>
+        <target>观察节点数</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-seen" datatype="html">
+        <source>We saw it waiting before it was mined.</source>
+        <target>我们在它被挖出前就看到它在等待。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-unseen" datatype="html">
+        <source>We never saw it waiting.</source>
+        <target>我们从未看到它在等待。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-preview" datatype="html">
+        <source>Our block preview had it, but our waiting list check missed it.</source>
+        <target>我们的区块预览中有它，但等待队列检查漏掉了。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-receipt" datatype="html">
+        <source>A service gave a receipt before it was mined.</source>
+        <target>有服务在它被挖出前出具了收据。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-first" datatype="html">
+        <source>We first saw it inside the block.</source>
+        <target>我们首次在区块中看到它。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-moved" datatype="html">
+        <source>It landed in a different place than we expected.</source>
+        <target>它的位置与我们预计的不同。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-linked" datatype="html">
+        <source>It comes after a payment it depends on.</source>
+        <target>它排在其所依赖的付款之后。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-fits" datatype="html">
+        <source>Its place fits its fee.</source>
+        <target>它的位置与手续费相符。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-matters" datatype="html">
+        <source>Its place matters to a token or app.</source>
+        <target>它的位置对某个代币或应用很重要。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-little" datatype="html">
+        <source>We saw too little of this block to say.</source>
+        <target>我们对此区块了解太少，无法判断。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.s-unknown" datatype="html">
+        <source>Not known.</source>
+        <target>未知。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.waiting" datatype="html">
+        <source>It is waiting</source>
+        <target>正在等待</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.in-line" datatype="html">
+        <source>In line for the next block</source>
+        <target>排在下一个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.away" datatype="html">
+        <source>About <x id="blocks" equiv-text="blocks"/> blocks away</source>
+        <target>大约还有 <x id="blocks" equiv-text="blocks"/> 个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.title" datatype="html">
+        <source>Is my payment stuck?</source>
+        <target>我的付款卡住了吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.t-order" datatype="html">
+        <source>Block order</source>
+        <target>区块顺序</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.t-landed" datatype="html">
+        <source>Where it landed</source>
+        <target>它的位置</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.t-accelerator" datatype="html">
+        <source>Accelerator</source>
+        <target>加速服务</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.tab-mine" datatype="html">
+        <source>My payment</source>
+        <target>我的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.tab-speed" datatype="html">
+        <source>Speed up</source>
+        <target>加速</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.tab-receipts" datatype="html">
+        <source>Receipts</source>
+        <target>收据</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.pages" datatype="html">
+        <source>Sending pages</source>
+        <target>发送相关页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.show" datatype="html">
+        <source>Show</source>
+        <target>显示</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.expected" datatype="html">
+        <source>Expected</source>
+        <target>预计</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.mined" datatype="html">
+        <source>Mined</source>
+        <target>实际</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.count" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> payments</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 笔付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.without-preview" datatype="html">
+        <source>, no preview</source>
+        <target>，无预览</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.payment-id" datatype="html">
+        <source>Payment <x id="id" equiv-text="id"/></source>
+        <target>付款 <x id="id" equiv-text="id"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.common.show-more" datatype="html">
+        <source>Show more</source>
+        <target>显示更多</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.row-block" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.nothing" datatype="html">
+        <source>Nothing unusual found.</source>
+        <target>未发现异常。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.blocks-checked" datatype="html">
+        <source>Blocks checked</source>
+        <target>已检查的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.first-200" datatype="html">
+        <source>The first 200 findings per block, against our own node's preview. Other nodes may have seen more.</source>
+        <target>每个区块的前 200 条结果，与我们节点的预览对比。其他节点可能看到更多。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-moved" datatype="html">
+        <source>Moved</source>
+        <target>位置变动</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-moved" datatype="html">
+        <source>Mined in a different place than we expected.</source>
+        <target>实际位置与预计不同。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-new" datatype="html">
+        <source>Surprise</source>
+        <target>意外</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-new" datatype="html">
+        <source>We first saw these inside the block.</source>
+        <target>我们首次在区块中看到它们。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-preview" datatype="html">
+        <source>Preview only</source>
+        <target>仅在预览中</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-preview" datatype="html">
+        <source>In our block preview, but missed by our waiting list check.</source>
+        <target>在我们的区块预览中，但等待队列检查漏掉了。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-linked" datatype="html">
+        <source>Linked</source>
+        <target>关联</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-linked" datatype="html">
+        <source>Placed after the payment they depend on.</source>
+        <target>排在其所依赖的付款之后。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.k-seen" datatype="html">
+        <source>Seen waiting</source>
+        <target>已见等待</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.h-seen" datatype="html">
+        <source>We saw these waiting before they were mined.</source>
+        <target>我们在它们被挖出前就看到它们在等待。</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-mined" datatype="html">
+        <source>Mined at place <x id="place" equiv-text="place"/> of <x id="total" equiv-text="total"/></source>
+        <target>实际位置 <x id="place" equiv-text="place"/> / <x id="total" equiv-text="total"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-moved" datatype="html">
+        <source>Expected at place <x id="expected" equiv-text="expected"/>, mined at place <x id="place" equiv-text="place"/> of <x id="total" equiv-text="total"/></source>
+        <target>预计位置 <x id="expected" equiv-text="expected"/>，实际位置 <x id="place" equiv-text="place"/> / <x id="total" equiv-text="total"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-place" datatype="html">
+        <source>Place <x id="place" equiv-text="place"/> of <x id="total" equiv-text="total"/></source>
+        <target>位置 <x id="place" equiv-text="place"/> / <x id="total" equiv-text="total"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-up" datatype="html">
+        <source>Moved up <x id="places" equiv-text="places"/></source>
+        <target>上升 <x id="places" equiv-text="places"/> 位</target>
+      </trans-unit>
+      <trans-unit id="mempool.stuck.a-back" datatype="html">
+        <source>Moved back <x id="places" equiv-text="places"/></source>
+        <target>下降 <x id="places" equiv-text="places"/> 位</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
