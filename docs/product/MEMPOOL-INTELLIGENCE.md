@@ -150,8 +150,29 @@ chain only, so it cannot say which outputs carry an inscription, a rune or
 anything else. Naming a subset would imply it can, so it names all of them and
 links each to its outpoint page.
 
-The planner builds nothing and signs nothing. It produces the numbers a wallet
-needs and stops.
+The planner on the server builds nothing and signs nothing. It produces the
+numbers a wallet needs and stops.
+
+**The check for assets** happens in the browser (`bump-safety.ts`). The outputs
+of an unconfirmed transaction are in no index yet, so the coins it spends are
+checked, together with what its own bytes can create. There are three results.
+`holds-asset` names what was found. `not-fully-checked` says that an index was
+late, behind or silent, that a coin had no answer, or that the transaction has
+a data output or reveals an inscription. `plain` needs a complete and fresh
+answer from every index for every coin, and it names the protocols checked.
+Nothing is said about any other protocol.
+
+**The unsigned file** is a PSBT that is also built in the browser
+(`bump-psbt.ts`), with no key and no signature. A replacement keeps every
+output, their order, the version and the lock time, and takes the extra fee
+from the one output the reader names. That output is never picked for them,
+because the largest one is often the person being paid. A child spends one
+output back to its own script. Anything other than `plain` needs a yes from
+the reader first. An asset or a late index never closes the route: the reader
+decides. The file is refused when the plan no longer fits the transaction, when
+an output would fall below the dust line, when an input is spent through a
+script, and when an input from before SegWit comes without its earlier
+transaction, because no wallet could sign that safely.
 
 ## Freshness
 
