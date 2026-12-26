@@ -19121,6 +19121,266 @@
         <source><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>%<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> full</source>
         <target><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>%<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> cheio</target>
       </trans-unit>
+      <trans-unit id="mempool.will-it.yes" datatype="html">
+        <source>Our node would take it</source>
+        <target>Nosso nó aceitaria</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.no" datatype="html">
+        <source>Our node would refuse it</source>
+        <target>Nosso nó recusaria</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.unsure" datatype="html">
+        <source>We could not tell</source>
+        <target>Não foi possível saber</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.y" datatype="html">
+        <source>Yes</source>
+        <target>Sim</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.n" datatype="html">
+        <source>No</source>
+        <target>Não</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.bad" datatype="html">
+        <source>This is not a valid transaction. Copy it again.</source>
+        <target>Esta não é uma transação válida. Copie de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.count" datatype="html">
+        <source>Paste 1 to 25 transactions in hex.</source>
+        <target>Cole de 1 a 25 transações em hex.</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.mismatch" datatype="html">
+        <source>The response does not match. Try again.</source>
+        <target>A resposta não confere. Tente de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.failed" datatype="html">
+        <source>Could not check these transactions.</source>
+        <target>Não foi possível verificar estas transações.</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.title" datatype="html">
+        <source>Will it confirm?</source>
+        <target>Vai confirmar?</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.lead" datatype="html">
+        <source>Test a payment before you send it.</source>
+        <target>Teste um pagamento antes de enviar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.signed" datatype="html">
+        <source>Signed transaction</source>
+        <target>Transação assinada</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.sample" datatype="html">
+        <source>Sample data</source>
+        <target>Dados de exemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.try" datatype="html">
+        <source>Try an example</source>
+        <target>Testar um exemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.only-test" datatype="html">
+        <source>Our node only tests it. Nothing is sent.</source>
+        <target>Nosso nó só testa. Nada é enviado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.off-title" datatype="html">
+        <source>We cannot test payments yet</source>
+        <target>Ainda não podemos testar pagamentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.off-sent" datatype="html">
+        <source>Already sent it? See where it is.</source>
+        <target>Já enviou? Veja onde está.</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.stuck" datatype="html">
+        <source>Is my payment stuck?</source>
+        <target>Meu pagamento está travado?</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.rate" datatype="html">
+        <source>Fee rate</source>
+        <target>Taxa por vB</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.fee" datatype="html">
+        <source>Fee</source>
+        <target>Taxa</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.ahead" datatype="html">
+        <source>About <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocks ahead of it. Not a promise.</source>
+        <target>Cerca de <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocos à frente. Não é uma promessa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.all" datatype="html">
+        <source>All results</source>
+        <target>Todos os resultados</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.id" datatype="html">
+        <source>Payment ID</source>
+        <target>ID do pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.accepted" datatype="html">
+        <source>Accepted</source>
+        <target>Aceita</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.rules" datatype="html">
+        <source>Follows the rules</source>
+        <target>Segue as regras</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.relay" datatype="html">
+        <source>Passed on by nodes</source>
+        <target>Repassada pelos nós</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.size" datatype="html">
+        <source>Size</source>
+        <target>Tamanho</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.waiting" datatype="html">
+        <source>Payments waiting</source>
+        <target>Pagamentos na fila</target>
+      </trans-unit>
+      <trans-unit id="mempool.will-it.more" datatype="html">
+        <source>Paying more</source>
+        <target>Pagam mais</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.what" datatype="html">
+        <source>What to check</source>
+        <target>O que verificar</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.payment" datatype="html">
+        <source>A payment</source>
+        <target>Um pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.signed" datatype="html">
+        <source>A signed message</source>
+        <target>Uma mensagem assinada</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.place" datatype="html">
+        <source>Payment <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target>Pagamento <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.real.paste-all" datatype="html">
+        <source>Or paste everything here</source>
+        <target>Ou cole tudo aqui</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.id-long" datatype="html">
+        <source>A payment ID has 64 letters and numbers.</source>
+        <target>Um ID de pagamento tem 64 letras e números.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.enter" datatype="html">
+        <source>Enter a lowercase transaction ID, block hash and proof.</source>
+        <target>Digite o ID da transação em minúsculas, o hash do bloco e a prova.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.busy" datatype="html">
+        <source>Checking…</source>
+        <target>Verificando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.newest" datatype="html">
+        <source>The newest block.</source>
+        <target>O bloco mais novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.on-top-one" datatype="html">
+        <source>block on top since.</source>
+        <target>bloco por cima desde então.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.on-top" datatype="html">
+        <source>blocks on top since.</source>
+        <target>blocos por cima desde então.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.signed-it" datatype="html">
+        <source>This address signed it</source>
+        <target>Este endereço assinou</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.no-match" datatype="html">
+        <source>It does not match</source>
+        <target>Não confere</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.unchanged" datatype="html">
+        <source>Not a letter has changed.</source>
+        <target>Nenhuma letra mudou.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.different" datatype="html">
+        <source>The message, address or signature is different.</source>
+        <target>A mensagem, o endereço ou a assinatura é diferente.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.empty" datatype="html">
+        <source>(empty message)</source>
+        <target>(mensagem vazia)</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.title" datatype="html">
+        <source>Is it real?</source>
+        <target>É de verdade?</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.id" datatype="html">
+        <source>Payment ID or link</source>
+        <target>ID ou link do pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.saved" datatype="html">
+        <source>I have a saved proof</source>
+        <target>Tenho uma prova salva</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.proof" datatype="html">
+        <source>Proof</source>
+        <target>Prova</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.check-proof" datatype="html">
+        <source>Check proof</source>
+        <target>Verificar a prova</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.not-yet" datatype="html">
+        <source>Not in a block yet</source>
+        <target>Ainda não está em um bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.waiting" datatype="html">
+        <source>It is still waiting.</source>
+        <target>Ainda está esperando.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.none" datatype="html">
+        <source>No such payment</source>
+        <target>Esse pagamento não existe</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.check-id" datatype="html">
+        <source>Check the ID and the network.</source>
+        <target>Confira o ID e a rede.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.could-not" datatype="html">
+        <source>Could not check it</source>
+        <target>Não foi possível verificar</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.in-block" datatype="html">
+        <source>In this block</source>
+        <target>Neste bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.invalid" datatype="html">
+        <source>Not valid</source>
+        <target>Não é válida</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.proof-no" datatype="html">
+        <source>This proof does not match the payment.</source>
+        <target>Esta prova não corresponde ao pagamento.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.open" datatype="html">
+        <source>Open payment</source>
+        <target>Abrir o pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.save" datatype="html">
+        <source>Save proof</source>
+        <target>Salvar a prova</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.bits" datatype="html">
+        <source>The proof has unused bits set. They are ignored.</source>
+        <target>A prova tem bits não usados ativados. Eles são ignorados.</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.message" datatype="html">
+        <source>Message</source>
+        <target>Mensagem</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.address" datatype="html">
+        <source>Address</source>
+        <target>Endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.signature" datatype="html">
+        <source>Signature</source>
+        <target>Assinatura</target>
+      </trans-unit>
+      <trans-unit id="mempool.real.no-space" datatype="html">
+        <source>Try without the extra space</source>
+        <target>Tentar sem o espaço extra</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

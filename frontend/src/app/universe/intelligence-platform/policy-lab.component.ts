@@ -3,6 +3,10 @@ import { StateService } from '@app/services/state.service';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { PageStateComponent } from '@app/universe/page-state/page-state.component';
+import { sourceOff } from '@app/universe/page-state/source-off';
 import { IntelligenceApiService } from './intelligence-api.service';
 import { failureText } from '@app/universe/page-state/failure-text';
 
@@ -11,212 +15,120 @@ const SAMPLE_TRANSACTIONS = '020000000101010101010101010101010101010101010101010
 @Component({
   selector: 'app-policy-lab',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe, PageStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="intelligence-page container-xl">
-      <header class="page-header">
-        <div class="title-row">
-          <h1>Will it confirm?</h1>
-        </div>
-        <p class="subtitle">
-          Test transactions against our node's relay rules.
-        </p>
-      </header>
+    <div class="container-xl will">
+      <h1 i18n="@@mempool.will-it.title">Will it confirm?</h1>
+      <p class="lead" i18n="@@mempool.will-it.lead">Test a payment before you send it.</p>
 
-      <section class="card input-section mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h2 class="h5 mb-0">Transactions (hex) <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h2>
-          <button class="btn btn-sm btn-outline-secondary" (click)="loadSample()">Try an example</button>
+      <section class="box">
+        <label for="will-raw" i18n="@@mempool.will-it.signed">Signed transaction</label>
+        <textarea id="will-raw" class="form-control" rows="4" spellcheck="false" autocomplete="off" [(ngModel)]="rawTransactionsInput" (ngModelChange)="invalidate()" placeholder="02000000…"></textarea>
+        <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.will-it.sample">Sample data</span>
+        <div class="go">
+          <button type="button" class="btn btn-primary" [disabled]="loading || !rawTransactionsInput.trim()" (click)="evaluate()" i18n="@@mempool.common.check">Check</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="!rawTransactionsInput" (click)="loadSample()" i18n="@@mempool.will-it.try">Try an example</button>
         </div>
-        <div class="card-body">
-          <textarea
-            class="form-control font-monospace"
-            rows="5"
-            [(ngModel)]="rawTransactionsInput" (ngModelChange)="invalidate()"
-            placeholder="One per line"
-            aria-label="Raw transactions"
-          ></textarea>
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
-            <span class="text-muted small">Sent to our node for checking. Never broadcast.</span>
-            <button class="btn btn-primary" [disabled]="loading || !rawTransactionsInput.trim()" (click)="evaluate()">
-              {{ loading ? 'Checking…' : 'Check' }}
-            </button>
-          </div>
-        </div>
+        <p class="quiet" i18n="@@mempool.will-it.only-test">Our node only tests it. Nothing is sent.</p>
       </section>
 
-      <!-- Loading State -->
-      <div *ngIf="loading" class="card p-4 text-center mb-4" role="status">
-        <div class="spinner-border text-primary mx-auto" role="status"></div>
-        <p class="mt-2 text-muted mb-0">Loading…</p>
-      </div>
+      <app-page-state [loading]="loading" [error]="null"></app-page-state>
 
-      <!-- Initial Empty State -->
-      <div *ngIf="!evaluationResult && !loading && !errorMessage" class="card p-4 text-center text-muted mb-4">
-        <p class="mb-0">Paste transactions or try an example.</p>
-      </div>
+      <section *ngIf="off" class="box middle" role="status">
+        <h2 i18n="@@mempool.will-it.off-title">We cannot test payments yet</h2>
+        <p i18n="@@mempool.will-it.off-sent">Already sent it? See where it is.</p>
+        <a class="btn btn-primary" [routerLink]="'/mempool/submission' | relativeUrl" i18n="@@mempool.will-it.stuck">Is my payment stuck?</a>
+      </section>
+      <p *ngIf="errorMessage && !off" class="box middle" role="alert">{{ errorMessage }}</p>
 
-      <!-- Error State -->
-      <div *ngIf="errorMessage" class="alert alert-danger mb-4" role="alert">
-        {{ errorMessage }}
-      </div>
+      <ng-container *ngIf="evaluationResult && !loading">
+        <section class="box middle verdict" role="status" [class.yes]="allowed === true" [class.no]="allowed === false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path [attr.d]="allowed === true ? 'm7.500 12.500 3 3 6-7' : allowed === false ? 'm8.500 8.500 7 7M15.500 8.500l-7 7' : 'M12 7v6M12 16.500v.500'" /></svg>
+          <h2>{{ allowed === true ? say.yes : allowed === false ? say.no : say.unsure }}</h2>
+          <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.will-it.sample">Sample data</span>
+          <ul class="facts">
+            <li><b>{{ report.package_feerate_sats_vb == null ? say.unknown : (report.package_feerate_sats_vb | number:'1.0-2') + ' sat/vB' }}</b><span i18n="@@mempool.will-it.rate">Fee rate</span></li>
+            <li><b>{{ report.total_fees_sats == null ? say.unknown : (report.total_fees_sats | number) + ' sats' }}</b><span i18n="@@mempool.will-it.fee">Fee</span></li>
+          </ul>
+          <ng-container *ngIf="blocksAhead !== null">
+            <div class="queue" aria-hidden="true"><i *ngFor="let block of ahead"></i><b></b></div>
+            <p i18n="@@mempool.will-it.ahead">About {{ blocksAhead | number:'1.0-1' }} blocks ahead of it. Not a promise.</p>
+          </ng-container>
+        </section>
 
-      <!-- Results Grid -->
-      <div *ngIf="evaluationResult && !loading" class="results-grid">
-        <!-- Summary Banner -->
-        <div class="card mb-4" [ngClass]="evaluationResult.package_report?.overall_allowed === true ? 'border-success' : 'border-warning'">
-          <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <div>
-              <span class="badge" [ngClass]="evaluationResult.package_report?.overall_allowed === true ? 'badge-success' : 'badge-danger'">
-                {{ evaluationResult.package_report?.overall_allowed === true ? 'Accepted' : evaluationResult.package_report?.overall_allowed === false ? 'Rejected' : 'Unknown' }}
-              </span>
-              <h3 class="mt-2 mb-0">Package {{ evaluationResult.package_report?.package_id }} <span *ngIf="isSample" class="u-sample-badge">Sample data</span></h3>
-            </div>
-            <div class="metrics-row d-flex flex-wrap gap-4">
-              <div>
-                <div class="text-muted small">Fee rate</div>
-                <div class="h5 mb-0 text-primary">{{ evaluationResult.package_report?.package_feerate_sats_vb == null ? 'Unknown' : (evaluationResult.package_report?.package_feerate_sats_vb | number:'1.0-1') }} sat/vB</div>
-              </div>
-              <div>
-                <div class="text-muted small">Fees</div>
-                <div class="h5 mb-0">{{ evaluationResult.package_report?.total_fees_sats === null ? 'Unknown' : (evaluationResult.package_report?.total_fees_sats | number) }} sats</div>
-              </div>
-              <div>
-                <div class="text-muted small">Size</div>
-                <div class="h5 mb-0">{{ evaluationResult.package_report?.total_vsize | number }} vB</div>
-              </div>
-              <div>
-                <div class="text-muted small">Members</div>
-                <div class="h5 mb-0">{{ evaluationResult.package_report?.members?.length }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <section class="box" *ngFor="let reason of evaluationResult.explanations">
+          <h2>{{ reason.plain_language_reason }}</h2>
+          <ul class="fixes" *ngIf="reason.remediations?.length"><li *ngFor="let fix of reason.remediations"><b>{{ fix.title }}</b><span>{{ fix.description }}</span><span class="quiet">{{ fix.tradeoffs }}</span></li></ul>
+          <details><summary i18n="@@mempool.common.details">Details</summary><p>{{ reason.reject_code }}, {{ reason.scope }}. {{ reason.technical_details }}</p></details>
+        </section>
 
-        <!-- Explanations & Remediation -->
-        <div *ngIf="evaluationResult.explanations?.length > 0" class="card mb-4 border-warning">
-          <div class="card-header bg-warning-subtle">
-            <h3 class="h5 mb-0">Why and how to fix</h3>
-          </div>
-          <div class="card-body">
-            <div *ngFor="let expl of evaluationResult.explanations" class="mb-3 pb-3 border-bottom">
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="badge badge-outline-warning">{{ expl.reject_code }}</span>
-                <span class="text-muted small">Scope: {{ expl.scope }}</span>
-              </div>
-              <p class="lead mt-2 mb-1">{{ expl.plain_language_reason }}</p>
-              <p class="text-muted small mb-3">{{ expl.technical_details }}</p>
-
-              <div *ngIf="expl.remediations?.length > 0" class="remediations-list">
-                <h4 class="text-uppercase small text-muted">Options</h4>
-                <div *ngFor="let rem of expl.remediations" class="remediation-item p-2 rounded bg-dark-subtle mb-2">
-                  <div class="d-flex justify-content-between">
-                    <strong>{{ rem.title }}</strong>
-                  </div>
-                  <div class="small mt-1">{{ rem.description }}</div>
-                  <div class="small text-muted mt-1"><em>Trade-offs: {{ rem.tradeoffs }}</em></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div *ngIf="evaluationResult.forecast as forecast" class="card mb-4">
-          <div class="card-header"><h3 class="h5">Queue position</h3></div>
-          <div class="card-body">
-            <p>{{ forecast.scope }}</p><p *ngIf="forecast.unavailable_reason">{{ forecast.unavailable_reason }}</p>
-            <p>Transactions waiting: {{ forecast.observed_transactions ?? 'Unknown' }}. Paying more ahead: {{ forecast.observed_vsize_ahead ?? 'Unknown' }} vB.</p>
-            <p>About {{ forecast.queue_capacity_blocks ?? 'Unknown' }} blocks ahead. Not a promise.</p>
-          </div>
-        </div>
-        <p class="small">{{ evaluationResult.package_report?.scope }}</p>
-        <!-- Package Members Table -->
-        <div class="card mb-4">
-          <div class="card-header">
-            <h3 class="h5 mb-0">Each transaction</h3>
-          </div>
-          <div class="table-responsive" tabindex="0">
-            <table class="table table-hover mb-0">
-              <thead>
-                <tr>
-                  <th scope="col">Transaction</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Size</th>
-                  <th scope="col">Fee</th>
-                  <th scope="col">Fee rate</th>
-                  <th scope="col">Valid</th>
-                  <th scope="col">Relay</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let member of evaluationResult.package_report?.members">
-                  <td class="font-monospace small">{{ member.txid | slice:0:16 }}...</td>
-                  <td>
-                    <span class="badge" [ngClass]="member.allowed === true ? 'badge-success' : 'badge-danger'">
-                      {{ member.allowed === true ? 'Accepted' : member.allowed === false ? 'Rejected' : 'Unknown' }}
-                    </span>
-                  </td>
-                  <td>{{ member.vsize }} vB</td>
-                  <td>{{ member.fee_sats === null ? 'Unknown' : (member.fee_sats | number) }} sats</td>
-                  <td>{{ member.effective_feerate == null ? 'Unknown' : (member.effective_feerate | number:'1.0-1') }} sat/vB</td>
-                  <td>
-                    <span class="badge" [ngClass]="member.consensus_valid === true ? 'badge-success' : 'badge-secondary'">
-                      {{ member.consensus_valid === true ? 'Yes' : member.consensus_valid === false ? 'No' : 'Unknown' }}
-                    </span>
-                  </td>
-                  <td>
-                    <span class="badge" [ngClass]="member.relay_valid === true ? 'badge-success' : 'badge-secondary'">
-                      {{ member.relay_valid === true ? 'Allowed' : member.relay_valid === false ? 'Rejected' : 'Unknown' }}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+        <details class="box more">
+          <summary i18n="@@mempool.will-it.all">All results</summary>
+          <dl *ngFor="let member of report.members" class="each">
+            <dt i18n="@@mempool.will-it.id">Payment ID</dt><dd>{{ member.txid }}</dd>
+            <dt i18n="@@mempool.will-it.accepted">Accepted</dt><dd>{{ yes(member.allowed) }}</dd>
+            <dt i18n="@@mempool.will-it.rules">Follows the rules</dt><dd>{{ yes(member.consensus_valid) }}</dd>
+            <dt i18n="@@mempool.will-it.relay">Passed on by nodes</dt><dd>{{ yes(member.relay_valid) }}</dd>
+            <dt i18n="@@mempool.will-it.size">Size</dt><dd>{{ member.vsize == null ? say.unknown : (member.vsize | number) + ' vB' }}</dd>
+            <dt i18n="@@mempool.will-it.fee">Fee</dt><dd>{{ member.fee_sats == null ? say.unknown : (member.fee_sats | number) + ' sats' }}</dd>
+            <dt i18n="@@mempool.will-it.rate">Fee rate</dt><dd>{{ member.effective_feerate == null ? say.unknown : (member.effective_feerate | number:'1.0-2') + ' sat/vB' }}</dd>
+          </dl>
+          <dl *ngIf="evaluationResult.forecast as forecast">
+            <dt i18n="@@mempool.will-it.waiting">Payments waiting</dt><dd>{{ forecast.observed_transactions == null ? say.unknown : (forecast.observed_transactions | number) }}</dd>
+            <dt i18n="@@mempool.will-it.more">Paying more</dt><dd>{{ forecast.observed_vsize_ahead == null ? say.unknown : (forecast.observed_vsize_ahead | number) + ' vB' }}</dd>
+          </dl>
+          <p class="quiet" *ngIf="evaluationResult.forecast?.scope">{{ evaluationResult.forecast.scope }} {{ evaluationResult.forecast.unavailable_reason }}</p>
+          <p class="quiet">{{ report.scope }} {{ report.package_id }}</p>
+        </details>
+      </ng-container>
     </div>
   `,
   styles: [`
-    .intelligence-page {
-      padding-top: 2rem;
-      padding-bottom: 4rem;
-    }
-    .page-header {
-      margin-bottom: 2rem;
-    }
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-    .font-monospace {
-      font-family: var(--font-family-monospace, monospace);
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.35em 0.65em;
-      font-size: 0.75em;
-      font-weight: 700;
-      line-height: 1;
-      text-align: center;
-      white-space: nowrap;
-      vertical-align: baseline;
-      border-radius: 0.25rem;
-    }
-    .badge-primary { background-color: var(--u-brand); color: var(--u-brand-contrast); }
-    .badge-success { background-color: var(--u-state-proven-surface); color: var(--u-state-proven); }
-    .badge-warning { background-color: var(--u-state-pending-surface); color: var(--u-state-pending); }
-    .badge-danger { background-color: var(--u-state-unavailable-surface); color: var(--u-state-unavailable); }
-    .badge-secondary { background-color: var(--u-surface-sunken); color: var(--u-text-secondary); }
-    .badge-outline-warning { border: 1px solid var(--u-state-pending); color: var(--u-state-pending); }
-    .bg-dark-subtle { background-color: var(--bs-dark-bg-subtle, rgba(255,255,255,0.05)); }
+    .will { color: var(--u-text-primary); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin: 0 auto; max-width: 760px; padding-bottom: 48px; padding-top: 24px; }
+    h1, .lead { margin: 0; text-align: center; }
+    .lead { color: var(--u-text-secondary); font-size: 1.1rem; }
+    h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    p { margin: 0; overflow-wrap: anywhere; }
+    .box { background: var(--u-surface-raised); border: 1px solid var(--u-border); border-radius: var(--u-radius-lg); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
+    .middle { justify-items: center; text-align: center; }
+    label { font-weight: 600; margin: 0; }
+    textarea { font-family: var(--font-family-monospace, monospace); }
+    .u-sample-badge { justify-self: start; }
+    .middle .u-sample-badge { justify-self: center; }
+    .go { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+    .btn { align-items: center; display: inline-flex; justify-content: center; min-height: 48px; }
+    .quiet { color: var(--u-text-secondary); }
+    .verdict > svg { color: var(--u-text-secondary); fill: none; height: 72px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 72px; }
+    .verdict.yes > svg { color: var(--u-state-proven); }
+    .verdict.no > svg { color: var(--u-state-unavailable); }
+    .facts { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; list-style: none; margin: 0; padding: 0; width: 100%; }
+    .facts li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; padding: 12px 8px; }
+    .facts span { color: var(--u-text-secondary); }
+    .queue { display: flex; gap: 8px; justify-content: center; }
+    .queue i, .queue b { border: 2px solid var(--u-border-strong); border-radius: 9px; height: 40px; width: 40px; }
+    .queue b { background: var(--u-brand); border-color: var(--u-brand); }
+    .fixes { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
+    .fixes li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); display: grid; gap: 4px; padding: 14px; }
+    summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
+    .more { display: block; padding: 6px 16px; }
+    dl { display: grid; gap: 4px 16px; grid-template-columns: auto minmax(0, 1fr); margin: 8px 0 16px; }
+    dt { color: var(--u-text-secondary); font-weight: 400; }
+    dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
+    .each { border-bottom: 1px solid var(--u-border); padding-bottom: 12px; }
   `],
 })
 export class PolicyLabComponent implements OnInit, OnDestroy {
   rawTransactionsInput = ''; loading = false; errorMessage: string | null = null; evaluationResult: any = null; nodeProfile: any = null;
+  /** Our node may not run this test at all. Another try would not change that. */
+  off = false;
+  readonly say = { yes: $localize`:@@mempool.will-it.yes:Our node would take it`, no: $localize`:@@mempool.will-it.no:Our node would refuse it`, unsure: $localize`:@@mempool.will-it.unsure:We could not tell`, unknown: $localize`:@@mempool.common.unknown:Unknown`, y: $localize`:@@mempool.will-it.y:Yes`, n: $localize`:@@mempool.will-it.n:No` };
+  get report(): any { return this.evaluationResult?.package_report ?? {}; }
+  get allowed(): boolean | null { return typeof this.report.overall_allowed === 'boolean' ? this.report.overall_allowed : null; }
+  get blocksAhead(): number | null { const n = this.evaluationResult?.forecast?.queue_capacity_blocks; return this.allowed !== false && typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null; }
+  /** One square for each block in front, at most five. */
+  get ahead(): number[] { return Array.from({ length: Math.min(5, Math.ceil(this.blocksAhead ?? 0)) }, (_, i) => i); }
+  yes(value: unknown): string { return value === true ? this.say.y : value === false ? this.say.n : this.say.unknown; }
   private attempt = 0; private destroyed = false; private request?: Subscription; private profileRequest?: Subscription; private networkRequest?: Subscription;
   constructor(private api: IntelligenceApiService, private cdr: ChangeDetectorRef, private state: StateService) {}
   private get network(): string { return this.state.network || this.state.env?.ROOT_NETWORK || 'mainnet'; }
@@ -228,14 +140,14 @@ export class PolicyLabComponent implements OnInit, OnDestroy {
     this.profileRequest?.unsubscribe(); const network = this.network;
     this.profileRequest = this.api.getNodeProfiles$().subscribe({next: value => { if (!this.destroyed && this.network === network) this.nodeProfile = value?.profiles?.find((profile: any) => profile.network === network) ?? null; this.cdr.markForCheck(); },error:()=>{this.nodeProfile=null;this.cdr.markForCheck();}});
   }
-  invalidate(): void { this.attempt++; this.request?.unsubscribe(); this.evaluationResult=null;this.errorMessage=null;this.loading=false;this.cdr.markForCheck(); }
+  invalidate(): void { this.attempt++; this.request?.unsubscribe(); this.evaluationResult=null;this.errorMessage=null;this.off=false;this.loading=false;this.cdr.markForCheck(); }
   ngOnDestroy(): void { this.destroyed=true;this.attempt++;this.request?.unsubscribe();this.profileRequest?.unsubscribe();this.networkRequest?.unsubscribe(); }
   get isSample(): boolean { return (this.rawTransactionsInput || '').trim() === SAMPLE_TRANSACTIONS; }
   loadSample(): void { this.invalidate(); this.rawTransactionsInput=SAMPLE_TRANSACTIONS;this.cdr.markForCheck(); }
   async evaluate(): Promise<void> {
     this.invalidate(); const source=this.rawTransactionsInput,network=this.network,attempt=this.attempt;
     const rawTxs=source.split(/[\n,]+/).map(value=>value.trim().toLowerCase()).filter(Boolean);
-    if(!rawTxs.length||rawTxs.length>25||rawTxs.some(raw=>raw.length%2!==0||!/^[0-9a-f]+$/.test(raw))||rawTxs.reduce((n,raw)=>n+raw.length,0)>8000000){this.errorMessage='Paste 1 to 25 transactions in hex.';return;}
+    if(!rawTxs.length||rawTxs.length>25||rawTxs.some(raw=>raw.length%2!==0||!/^[0-9a-f]+$/.test(raw))||rawTxs.reduce((n,raw)=>n+raw.length,0)>8000000){this.errorMessage=$localize`:@@mempool.will-it.count:Paste 1 to 25 transactions in hex.`;return;}
     this.loading=true;this.cdr.markForCheck();
     try {
       const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rawTxs.join(':')));
@@ -244,10 +156,10 @@ export class PolicyLabComponent implements OnInit, OnDestroy {
       this.request=this.api.evaluatePackage$(rawTxs).subscribe({next:res=>{
         if(this.destroyed||attempt!==this.attempt||source!==this.rawTransactionsInput||network!==this.network)return;
         const report=res?.package_report;
-        if(!report||report.input_hash!==expected||report.network!==network||!Array.isArray(report.members)||report.members.length!==rawTxs.length){this.errorMessage='The response does not match. Try again.';this.evaluationResult=null;}
+        if(!report||report.input_hash!==expected||report.network!==network||!Array.isArray(report.members)||report.members.length!==rawTxs.length){this.errorMessage=$localize`:@@mempool.will-it.mismatch:The response does not match. Try again.`;this.evaluationResult=null;}
         else this.evaluationResult=res;
         this.loading=false;this.cdr.markForCheck();
-      },error:error=>{if(this.destroyed||attempt!==this.attempt)return;this.evaluationResult=null;this.errorMessage=failureText(error,'This is not a valid transaction. Copy it again.');this.loading=false;this.cdr.markForCheck();}});
-    } catch { if(attempt===this.attempt){this.loading=false;this.errorMessage='Could not check these transactions.';this.cdr.markForCheck();} }
+      },error:error=>{if(this.destroyed||attempt!==this.attempt)return;this.evaluationResult=null;this.off=sourceOff(error);this.errorMessage=failureText(error,$localize`:@@mempool.will-it.bad:This is not a valid transaction. Copy it again.`);this.loading=false;this.cdr.markForCheck();}});
+    } catch { if(attempt===this.attempt){this.loading=false;this.errorMessage=$localize`:@@mempool.will-it.failed:Could not check these transactions.`;this.cdr.markForCheck();} }
   }
 }

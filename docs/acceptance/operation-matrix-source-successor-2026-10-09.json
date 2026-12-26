@@ -3290,9 +3290,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
-      "sha256": "597bffa0c933d96202686a9f82cf1930ce2aab1bcb45f01771fd0abf71ede503",
+      "sha256": "93c5a84720988843ab28e867c16966d33bc77380a11f67a4739912376029c967",
       "sha256Encoding": "utf8-lf",
-      "bytes": 14109
+      "bytes": 13994
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/protocol-explorer.component.ts",
@@ -3338,9 +3338,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-      "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
+      "sha256": "3056a61875a647a2f564e6dcbc58b5cc45c01f290fb601511bbf3a7e286257fb",
       "sha256Encoding": "utf8-lf",
-      "bytes": 19551
+      "bytes": 21493
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/watchlists.component.ts",
@@ -7629,7 +7629,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
-          "sha256": "597bffa0c933d96202686a9f82cf1930ce2aab1bcb45f01771fd0abf71ede503",
+          "sha256": "93c5a84720988843ab28e867c16966d33bc77380a11f67a4739912376029c967",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -7965,7 +7965,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
+          "sha256": "3056a61875a647a2f564e6dcbc58b5cc45c01f290fb601511bbf3a7e286257fb",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -53053,7 +53053,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
-          "sha256": "597bffa0c933d96202686a9f82cf1930ce2aab1bcb45f01771fd0abf71ede503",
+          "sha256": "93c5a84720988843ab28e867c16966d33bc77380a11f67a4739912376029c967",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -53158,7 +53158,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/policy-lab.component.ts",
-          "sha256": "597bffa0c933d96202686a9f82cf1930ce2aab1bcb45f01771fd0abf71ede503",
+          "sha256": "93c5a84720988843ab28e867c16966d33bc77380a11f67a4739912376029c967",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -54604,7 +54604,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
+          "sha256": "3056a61875a647a2f564e6dcbc58b5cc45c01f290fb601511bbf3a7e286257fb",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -54737,7 +54737,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
+          "sha256": "3056a61875a647a2f564e6dcbc58b5cc45c01f290fb601511bbf3a7e286257fb",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -54870,7 +54870,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
+          "sha256": "3056a61875a647a2f564e6dcbc58b5cc45c01f290fb601511bbf3a7e286257fb",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55003,7 +55003,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
+          "sha256": "3056a61875a647a2f564e6dcbc58b5cc45c01f290fb601511bbf3a7e286257fb",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55136,7 +55136,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
+          "sha256": "3056a61875a647a2f564e6dcbc58b5cc45c01f290fb601511bbf3a7e286257fb",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55269,7 +55269,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/verify-proof.component.ts",
-          "sha256": "d32f3682554b583a9a0b58dca4b2717cf68ed65437fd60ec8a7435d62556d72e",
+          "sha256": "3056a61875a647a2f564e6dcbc58b5cc45c01f290fb601511bbf3a7e286257fb",
           "sha256Encoding": "utf8-lf"
         }
       ],
