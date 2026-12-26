@@ -3548,9 +3548,9 @@
     },
     {
       "path": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
-      "sha256": "13ebb44feccba35c3db99f635ab4310be270535efe3a15cf5a3a8adeb37d6bc8",
+      "sha256": "1e0336b5ce5ea91b2a6fecf9e6c355795d615db247c4647464a7e522d64a1114",
       "sha256Encoding": "utf8-lf",
-      "bytes": 44190
+      "bytes": 44070
     },
     {
       "path": "frontend/src/app/universe/multichain-explorer/multichain-explorer.module.ts",
@@ -23216,7 +23216,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
-          "sha256": "13ebb44feccba35c3db99f635ab4310be270535efe3a15cf5a3a8adeb37d6bc8",
+          "sha256": "1e0336b5ce5ea91b2a6fecf9e6c355795d615db247c4647464a7e522d64a1114",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -80398,7 +80398,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/multichain-explorer/multichain-explorer.component.ts",
-          "sha256": "13ebb44feccba35c3db99f635ab4310be270535efe3a15cf5a3a8adeb37d6bc8",
+          "sha256": "1e0336b5ce5ea91b2a6fecf9e6c355795d615db247c4647464a7e522d64a1114",
           "sha256Encoding": "utf8-lf"
         }
       ],

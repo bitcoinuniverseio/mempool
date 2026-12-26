@@ -1,5 +1,6 @@
 import { ChainLensComponent } from '@app/universe/chain-dashboard/chain-lens.component';
 import { BlockAssetsComponent } from '@app/universe/block-assets/block-assets.component';
+import { shortAmount } from '@app/universe/multichain-explorer/short-amount';
 import { ChainProtocolGalleryComponent, galleryKind } from '@app/universe/chain-showcase/chain-protocol-gallery.component';
 import { ChainShowcaseService, ShowcaseArt } from '@app/universe/chain-showcase/chain-showcase.service';
 import { SharedModule } from '@app/shared/shared.module';
@@ -668,10 +669,7 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
   cellText(figure: RulesetFigure): string {
     const { amount, word } = figure.readings[0];
     if (!amount) { return word ?? '?'; }
-    const value = Number(amount.display.replace(/,/g, ''));
-    return Number.isFinite(value) && value >= 1e6
-      ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
-      : amount.display;
+    return shortAmount(amount.display);
   }
 
   /** The exact amount, or each indexer's count when they do not match. */
