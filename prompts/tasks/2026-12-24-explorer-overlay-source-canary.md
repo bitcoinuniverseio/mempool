@@ -1423,3 +1423,13 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - Inscribe run 50803982510 ended red at 09:14 UTC: six browser parts, 151 failed and 1,219 passed, and an upload step. Passed on to Inscribe; not rerun, cause not known yet.
 - Inscribe's five cancelled runs checked on GitHub: each has a newer waiting run of the same branch and workflow, all from pull requests.
 - Inscribe on run 50803982510 (from logs and source, not yet from a browser): about 30 different tests, nearly all repeated on five browser setups, mostly looking for texts that have changed since 21 December. The refused connections to port 3001 are expected there, and the upload failed on the storage limit. All ten files are in its next browser run (644 tests, Chromium only); Firefox and WebKit follow in CI.
+
+### 26 December, 12:50 UTC: statistics opt-out, archive expiry with holds, memory forecast
+
+- Codex: prepare a reversible AWStats opt-out for the Explorer hosts only, and the expiry seven days after the month with holds and sizes, as a dry run. No deletion, no setting changes, existing records stay.
+- Prepared on `feat/legal-from-inventory` (`807cf8070`): `docs/operations/statistics-opt-out.md`, `docs/operations/log-archive-expiry.md`, `log-archive-holds.json` and two tools that only print. 12 tests and 22 docs steps passed. Nothing was changed on the server.
+- **Opt-out:** cPanel keeps the choice per site, but follows it only for accounts named in the server-wide `/etc/stats.conf`. Ours is not named, so one approved line is needed there. The other 44 sites of the account keep their setting. Log archive and traffic metering do not depend on the statistics.
+- **All three programs** hold addresses since August 2026, not only AWStats: 157 files, 253,563,718 bytes for both hosts.
+- **Expiry:** with 7 days a line is at most 39 days old. Everything is on hold until deleting is approved. Seen from 9 January 2027: four archives, 55,304,313 bytes, all held.
+- **Memory of the live backend:** the floor rose from 3,071 MB at 08:53 to 3,556 MB at 12:44 UTC, faster than assumed. New forecast for the crash level: 27 December, about 08:00 to 14:00 UTC, instead of 28 December. No warnings so far; the conditions for the one restart are not met.
+- Blocks 938,530 to 938,900 on host 1: nothing of ours was found reading them. Requests that name only a transaction or an address cannot be ruled out.
