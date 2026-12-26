@@ -1265,3 +1265,7 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Not visible from here: a tunnel or proxy on Hostinger to this port. Asked Codex to check; until then it stays up.
   - Unit file saved on host 2, root only, identical copy: `/var/lib/universe-explorer/rollback-20261226-ux-gw-cand`.
 - Slots: Bitmap design done at 06:37 UTC (16 tests passed, push waits for the all-clear); Inscribe design has the browser again for about 30 minutes.
+- **CI runners, 06:55 UTC, while waiting for the Firefox fix:**
+  - Inscribe run 50803982510 (created 21 December 12:47, pull request already merged) waited five days for free runners; two browser jobs run since 06:46:46. Found by Inscribe, not started by a session today. It already has one failed job. Codex decides if it disturbs the next full run; nothing was cancelled.
+  - bitmap-universe run 51911480814 (#498, started 06:49:23): one job done, "journeys (mobile)" runs since 06:55:20.
+  - Slot for one heavy job: Inscribe feature, one build on 6 of 32 CPUs and then one browser worker; stops within a minute when the full run starts. StampDEX: a small private-chain run, at most 20 minutes.
