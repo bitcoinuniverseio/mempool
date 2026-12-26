@@ -16546,6 +16546,14 @@
         <source>not stated</source>
         <target>未说明</target>
       </trans-unit>
+      <trans-unit id="mempool.bump.speeds-loading" datatype="html">
+        <source>Loading speeds</source>
+        <target>正在加载速度</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speeds-late" datatype="html">
+        <source>No live speeds right now. Type your own.</source>
+        <target>暂无实时速度，请输入您自己的费率。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -13,6 +13,10 @@
       <button type="button" class="speed" *ngFor="let speed of speeds; trackBy: trackBySpeed" [attr.aria-pressed]="target === speed.rate" (click)="choose(speed.rate)">
         <span>{{ speed.label }}</span><strong>{{ speed.rate }}</strong><small>sat/vB, {{ speed.hint }}</small>
       </button>
+      <ng-container *ngIf="!speeds.length && !speedsLate">
+        <div class="speed pending" aria-hidden="true" *ngFor="let speed of expected; trackBy: trackBySpeed"><span>{{ speed.label }}</span><i></i><small>{{ speed.hint }}</small></div>
+        <span class="visually-hidden" role="status" i18n="mempool.bump.speeds-loading">Loading speeds</span>
+      </ng-container>
       <div class="speed own" [class.chosen]="target !== null && !isSpeedRate(target)">
         <label for="bump-target">Your own</label>
         <span><input id="bump-target" name="target" type="text" inputmode="decimal" placeholder="sat/vB" autocomplete="off" [(ngModel)]="targetInput" (ngModelChange)="clearPlan()">
@@ -20,6 +24,8 @@
       </div>
     </fieldset>
   </form>
+
+  <p class="quiet" role="status" *ngIf="!speeds.length && speedsLate && target === null && !error" i18n="mempool.bump.speeds-late">No live speeds right now. Type your own.</p>
 
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
   <div class="answer waiting" *ngIf="loading && !estimate" role="status" aria-busy="true"><span class="badge-mark turning" aria-hidden="true"></span><h2 i18n="mempool.bump.loading">Checking…</h2></div>

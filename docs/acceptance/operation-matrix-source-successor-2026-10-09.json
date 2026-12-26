@@ -3458,9 +3458,9 @@
     },
     {
       "path": "frontend/src/app/universe/mempool-intelligence/bump.component.ts",
-      "sha256": "88d5d1602b735e21974676818e5e44e8dce2a8a7fad0da088583a4c8d329ef40",
+      "sha256": "15234099f087234a96a5567b03691fcc298d94ee3377992c35a56debad3e4d6b",
       "sha256Encoding": "utf8-lf",
-      "bytes": 11596
+      "bytes": 12064
     },
     {
       "path": "frontend/src/app/universe/mempool-intelligence/cluster-detail.component.ts",
@@ -15899,7 +15899,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/mempool-intelligence/bump.component.ts",
-          "sha256": "88d5d1602b735e21974676818e5e44e8dce2a8a7fad0da088583a4c8d329ef40",
+          "sha256": "15234099f087234a96a5567b03691fcc298d94ee3377992c35a56debad3e4d6b",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -64295,7 +64295,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/mempool-intelligence/bump.component.ts",
-          "sha256": "88d5d1602b735e21974676818e5e44e8dce2a8a7fad0da088583a4c8d329ef40",
+          "sha256": "15234099f087234a96a5567b03691fcc298d94ee3377992c35a56debad3e4d6b",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -64400,7 +64400,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/mempool-intelligence/bump.component.ts",
-          "sha256": "88d5d1602b735e21974676818e5e44e8dce2a8a7fad0da088583a4c8d329ef40",
+          "sha256": "15234099f087234a96a5567b03691fcc298d94ee3377992c35a56debad3e4d6b",
           "sha256Encoding": "utf8-lf"
         }
       ],

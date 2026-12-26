@@ -24,6 +24,15 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 /** How long the full price check may take before the simple answer is shown. */
 export const ESTIMATE_AFTER_MS = 2500;
 
+/** How long the three speeds may take before the page points to typing one. */
+export const SPEEDS_LATE_MS = 8000;
+
+const SPEEDS = [
+  { key: 'next', label: $localize`:@@mempool.bump.speed-next:Next block`, hint: $localize`:@@mempool.bump.speed-next-hint:about 10 min` },
+  { key: 'half', label: $localize`:@@mempool.bump.speed-half:Soon`, hint: $localize`:@@mempool.bump.speed-half-hint:about 30 min` },
+  { key: 'hour', label: $localize`:@@mempool.bump.speed-hour:Within an hour`, hint: $localize`:@@mempool.bump.speed-hour-hint:about 1 hour` },
+];
+
 /**
  * What it would cost to make an unconfirmed transaction confirm sooner.
  *
@@ -56,6 +65,10 @@ export class BumpComponent implements OnInit, OnDestroy {
   readonly presets = TARGET_PRESETS;
   /** Live rates for three familiar speeds; the fastest is picked for you on arrival. */
   speeds: { key: string; label: string; hint: string; rate: number }[] = [];
+  /** The same three speeds by name, shown while their rates are on the way. */
+  readonly expected = SPEEDS;
+  speedsLate = false;
+  private lateTimer: ReturnType<typeof setTimeout> | null = null;
   /**
    * When the full plan cannot be priced, the transaction's own size and fee
    * still answer the main question: is it already fast enough, and roughly
@@ -90,17 +103,14 @@ export class BumpComponent implements OnInit, OnDestroy {
       this.txid = params.get('txid') ?? '';
       this.readQueryTarget(query.get('targetFeerate'));
     });
+    this.lateTimer = setTimeout(() => { this.speedsLate = true; this.cd.markForCheck(); }, SPEEDS_LATE_MS);
     const fees$: Observable<Recommendedfees | null> = this.network.recommendedFees$ ?? of(null);
     this.feesSubscription = fees$.pipe(filter((fees): fees is Recommendedfees => !!fees)).subscribe(fees => {
-      const speeds = [
-        { key: 'next', label: $localize`:@@mempool.bump.speed-next:Next block`, hint: $localize`:@@mempool.bump.speed-next-hint:about 10 min`, rate: fees.fastestFee },
-        { key: 'half', label: $localize`:@@mempool.bump.speed-half:Soon`, hint: $localize`:@@mempool.bump.speed-half-hint:about 30 min`, rate: fees.halfHourFee },
-        { key: 'hour', label: $localize`:@@mempool.bump.speed-hour:Within an hour`, hint: $localize`:@@mempool.bump.speed-hour-hint:about 1 hour`, rate: fees.hourFee },
-      ];
+      const rates = [fees.fastestFee, fees.halfHourFee, fees.hourFee];
       const seen = new Set<number>();
       // When the mempool is quiet the three speeds share one rate; show it once.
-      this.speeds = speeds
-        .map(speed => ({ ...speed, rate: Math.min(MAX_TARGET, Math.max(1, Math.ceil(Number(speed.rate) || 1))) }))
+      this.speeds = SPEEDS
+        .map((speed, i) => ({ ...speed, rate: Math.min(MAX_TARGET, Math.max(1, Math.ceil(Number(rates[i]) || 1))) }))
         .filter(speed => !seen.has(speed.rate) && !!seen.add(speed.rate));
       this.followNextBlock();
       this.cd.markForCheck();
@@ -125,6 +135,7 @@ export class BumpComponent implements OnInit, OnDestroy {
     this.routeSubscription?.unsubscribe();
     this.planSubscription?.unsubscribe();
     this.feesSubscription?.unsubscribe();
+    if (this.lateTimer !== null) { clearTimeout(this.lateTimer); }
     this.dropEstimate();
   }
 

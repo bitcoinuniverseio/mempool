@@ -16546,6 +16546,14 @@
         <source>not stated</source>
         <target>sin indicar</target>
       </trans-unit>
+      <trans-unit id="mempool.bump.speeds-loading" datatype="html">
+        <source>Loading speeds</source>
+        <target>Cargando velocidades</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speeds-late" datatype="html">
+        <source>No live speeds right now. Type your own.</source>
+        <target>No hay velocidades en vivo ahora. Escribe la tuya.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

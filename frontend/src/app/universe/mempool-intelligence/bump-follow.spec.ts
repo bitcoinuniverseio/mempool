@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BehaviorSubject, NEVER, Observable, of, Subject } from 'rxjs';
 import { convertToParamMap } from '@angular/router';
-import { BumpComponent, ESTIMATE_AFTER_MS } from './bump.component';
+import { BumpComponent, ESTIMATE_AFTER_MS, SPEEDS_LATE_MS } from './bump.component';
 
 /** The page with a router that puts the chosen rate back in the address, as the real one does. */
 function open(address: Record<string, string> = {}, plan$: Observable<unknown> = NEVER, tx$: Observable<unknown> = NEVER) {
@@ -60,5 +60,22 @@ describe('a price check that takes long', () => {
     vi.advanceTimersByTime(ESTIMATE_AFTER_MS); plan$.error(new Error('503'));
     expect(page.estimate?.extraSats).toBe(594); expect(page.error).toBeNull(); page.ngOnDestroy();
     const left = open({ targetFeerate: '9' }, NEVER, of(paid)).page; left.ngOnDestroy(); vi.advanceTimersByTime(ESTIMATE_AFTER_MS * 2); expect(left.estimate).toBeNull();
+  });
+});
+
+describe('speeds that are slow to arrive', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('names the three speeds at once, and points to typing one only when they stay away', () => {
+    vi.useFakeTimers(); const { page, fees } = open();
+    expect(page.expected.map(speed => speed.key)).toEqual(['next', 'half', 'hour']); expect(page.speeds).toEqual([]);
+    vi.advanceTimersByTime(SPEEDS_LATE_MS - 1); expect(page.speedsLate).toBe(false);
+    vi.advanceTimersByTime(1); expect(page.speedsLate).toBe(true);
+    fees(5); expect(page.speeds.map(speed => speed.rate)).toEqual([5, 1]); expect(page.target).toBe(5); page.ngOnDestroy();
+  });
+
+  it('leaves no timer behind on a page that was left', () => {
+    vi.useFakeTimers(); const { page } = open(); page.ngOnDestroy();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
