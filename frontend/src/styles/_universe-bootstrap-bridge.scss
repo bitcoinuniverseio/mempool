@@ -249,6 +249,18 @@
     min-height: 2.5rem;
   }
 
+  // Bootstrap's own arrow is a white picture from the old dark build. On the
+  // light page it was invisible, and a choice looked like a box to type in.
+  // This one is drawn from the tokens.
+  .custom-select:not([multiple], [size]) {
+    background-image: linear-gradient(45deg, transparent 50%, var(--u-text-secondary) 50%), linear-gradient(135deg, var(--u-text-secondary) 50%, transparent 50%);
+    background-position: right 1.0625rem center, right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 0.3125rem 0.3125rem;
+    padding-right: 2rem;
+    text-overflow: ellipsis;
+  }
+
   .input-group-text {
     background-color: var(--u-surface-sunken) !important;
     border: 1px solid var(--u-border-strong) !important;
