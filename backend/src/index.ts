@@ -860,9 +860,12 @@ class Server {
       },
       drainDatabase,
       flushHistory: /** @asyncUnsafe The shutdown owner catches and holds on failure. */ async () => {
-        await Promise.all([track('time machine history', timeMachineService.closeHistory()), track('event bus', eventBus.drain()), track('fractal runtime', closeFractalRuntime())]);
+        // The mempool is saved whatever these say, a refusal among them is reported afterwards.
+        const others = await Promise.allSettled([track('time machine history', timeMachineService.closeHistory()), track('event bus', eventBus.drain()), track('fractal runtime', closeFractalRuntime())]);
         await track('disk cache save', diskCache.$saveCacheToDisk(true));
         await track('disk cache', diskCache.drain());
+        const refused = others.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+        if (refused) throw refused.reason;
       },
       releaseResources: /** @asyncUnsafe The shutdown owner catches and holds on failure. */ async () => {
         await drainDatabase();
