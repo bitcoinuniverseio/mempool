@@ -16554,6 +16554,234 @@
         <source>No live speeds right now. Type your own.</source>
         <target>暂无实时速度，请输入您自己的费率。</target>
       </trans-unit>
+      <trans-unit id="mempool.bump.nav" datatype="html">
+        <source>Transaction</source>
+        <target>交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.linked" datatype="html">
+        <source>Linked payments</source>
+        <target>关联付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.own" datatype="html">
+        <source>Your own</source>
+        <target>自定</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.go" datatype="html">
+        <source>Check this rate</source>
+        <target>检查此费率</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.fast" datatype="html">
+        <source>Already fast enough</source>
+        <target>已经足够快</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.slow" datatype="html">
+        <source>Needs a higher fee</source>
+        <target>需要更高的手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.fast-text" datatype="html">
+        <source>No need to pay more.</source>
+        <target>无需多付。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.slow-text" datatype="html">
+        <source>It will be slower than this speed.</source>
+        <target>会比此速度慢。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.lane" datatype="html">
+        <source>It pays <x id="rate" equiv-text="rate"/> sat/vB. This speed needs <x id="target" equiv-text="target"/> sat/vB.</source>
+        <target>当前支付 <x id="rate" equiv-text="rate"/> sat/vB，此速度需要 <x id="target" equiv-text="target"/> sat/vB。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.needed" datatype="html">
+        <source>needed</source>
+        <target>所需</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.yours" datatype="html">
+        <source>yours</source>
+        <target>当前</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.sent" datatype="html">
+        <source>You sent it</source>
+        <target>您是付款人</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.again" datatype="html">
+        <source>Spend it again</source>
+        <target>再次花费</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.about" datatype="html">
+        <source>about</source>
+        <target>约</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.tap" datatype="html">
+        <source>Tap "Speed up" or "Bump fee" in your wallet.</source>
+        <target>在钱包中点按“加速”或“Bump fee”。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.onward" datatype="html">
+        <source>Send its coins on with a higher fee.</source>
+        <target>用更高的手续费转出这些币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.estimate" datatype="html">
+        <source>An estimate. Your wallet sets the exact fee.</source>
+        <target>仅为估算，确切手续费由您的钱包决定。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.anyway" datatype="html">
+        <source>Speed it up anyway</source>
+        <target>仍要加速</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.cheapest" datatype="html">
+        <source>Cheapest</source>
+        <target>最便宜</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.receiving" datatype="html">
+        <source>You are receiving it</source>
+        <target>您是收款人</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.sats-fee" datatype="html">
+        <source>sats fee</source>
+        <target>聪手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.to-self" datatype="html">
+        <source>Send the coins to yourself with this fee.</source>
+        <target>以此手续费将币发送给自己。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-total" datatype="html">
+        <source>New total fee</source>
+        <target>新的总手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-rate" datatype="html">
+        <source>New rate</source>
+        <target>新费率</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-biggest" datatype="html">
+        <source>Biggest output</source>
+        <target>最大输出</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-cancels" datatype="html">
+        <source>Cancels</source>
+        <target>取消</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-coin" datatype="html">
+        <source>Coin to spend</source>
+        <target>要花费的币</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-value" datatype="html">
+        <source>Its value</source>
+        <target>金额</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-keep" datatype="html">
+        <source>You keep</source>
+        <target>您保留</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-size" datatype="html">
+        <source>Assumed size</source>
+        <target>预计大小</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-combined" datatype="html">
+        <source>Combined rate</source>
+        <target>合并费率</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.holding" datatype="html">
+        <source>Holding art or tokens?</source>
+        <target>持有艺术品或代币？</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.check-first" datatype="html">
+        <source>Check first:</source>
+        <target>请先检查：</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.output" datatype="html">
+        <source>Output</source>
+        <target>输出</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.nothing-sent" datatype="html">
+        <source>Nothing is sent from here. A higher fee helps, but no fee guarantees a block.</source>
+        <target>此处不会发送任何内容。更高的手续费有帮助，但无法保证进入区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.details" datatype="html">
+        <source>Details</source>
+        <target>详情</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.not-possible" datatype="html">
+        <source>Not possible</source>
+        <target>不可行</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.heading" datatype="html">
+        <source>Speed up</source>
+        <target>加速</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.title" datatype="html">
+        <source>Speed up</source>
+        <target>加速</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.target-legend" datatype="html">
+        <source>How soon</source>
+        <target>多快</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.loading" datatype="html">
+        <source>Checking…</source>
+        <target>正在检查…</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-next-hint" datatype="html">
+        <source>about 10 min</source>
+        <target>约 10 分钟</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-half" datatype="html">
+        <source>Soon</source>
+        <target>较快</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-half-hint" datatype="html">
+        <source>about 30 min</source>
+        <target>约 30 分钟</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-hour" datatype="html">
+        <source>Within an hour</source>
+        <target>一小时内</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-hour-hint" datatype="html">
+        <source>about 1 hour</source>
+        <target>约 1 小时</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.bad-txid" datatype="html">
+        <source>Enter a complete transaction ID.</source>
+        <target>请输入完整的交易 ID。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.unavailable" datatype="html">
+        <source>Not available right now.</source>
+        <target>暂不可用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.bad-target" datatype="html">
+        <source>Type a number from 1 up.</source>
+        <target>请输入不小于 1 的数字。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.bad-typed" datatype="html">
+        <source>Type a number from 1 to <x id="max" equiv-text="max"/>.</source>
+        <target>请输入 1 到 <x id="max" equiv-text="max"/> 之间的数字。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.failed" datatype="html">
+        <source>We could not price this payment.</source>
+        <target>无法为此付款估价。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.unknown" datatype="html">
+        <source>unknown</source>
+        <target>未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.unknown2" datatype="html">
+        <source>unknown</source>
+        <target>未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.warn-rbf-dust" datatype="html">
+        <source>Too little would be left after this fee: <x id="left" equiv-text="left"/> sats.</source>
+        <target>支付此手续费后所剩过少：<x id="left" equiv-text="left"/> 聪。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.warn-child-dust" datatype="html">
+        <source>These coins cannot cover that fee alone: <x id="left" equiv-text="left"/> sats would be left. Add another coin.</source>
+        <target>仅靠这些币不足以支付该手续费：只会剩下 <x id="left" equiv-text="left"/> 聪。请再添加一枚币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.warn-evict" datatype="html">
+        <source>This cancels <x id="count" equiv-text="count"/> payments that spend from it. They must be made again.</source>
+        <target>这会取消 <x id="count" equiv-text="count"/> 笔依赖它的付款，需要重新发起。</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.warn-bound" datatype="html">
+        <source>This is the lowest price for a replacement. A slower speed costs the same.</source>
+        <target>这是替换的最低价格，选择更慢的速度价格相同。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

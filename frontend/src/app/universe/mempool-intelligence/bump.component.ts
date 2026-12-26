@@ -149,7 +149,7 @@ export class BumpComponent implements OnInit, OnDestroy {
       this.plan = null;
       this.recommendation = null;
       this.warnings = [];
-      this.error = raw ? $localize`:@@mempool.bump.bad-target:That is not a fee rate this page can plan for.` : null;
+      this.error = raw ? $localize`:@@mempool.bump.bad-target:Type a number from 1 up.` : null;
       this.cd.markForCheck();
       return;
     }
@@ -178,7 +178,7 @@ export class BumpComponent implements OnInit, OnDestroy {
     this.clearPlan();
     const parsed = readTarget(this.targetInput);
     if (parsed === null) {
-      this.error = $localize`:@@mempool.bump.bad-typed:Enter a fee rate between 1 and ${this.maxTarget} satoshis per virtual byte.`;
+      this.error = $localize`:@@mempool.bump.bad-typed:Type a number from 1 to ${this.maxTarget}:max:.`;
       return;
     }
     this.choose(parsed);
@@ -187,7 +187,7 @@ export class BumpComponent implements OnInit, OnDestroy {
   private load(): void {
     this.clearPlan();
     if (!this.txid || this.target === null) { return; }
-    if(!/^[0-9a-f]{64}$/i.test(this.txid)){this.error='Enter a complete transaction ID.';return;}
+    if(!/^[0-9a-f]{64}$/i.test(this.txid)){this.error=$localize`:@@mempool.bump.bad-txid:Enter a complete transaction ID.`;return;}
     this.loading = true;
     this.error = null;
     this.planSubscription?.unsubscribe();
@@ -197,7 +197,7 @@ export class BumpComponent implements OnInit, OnDestroy {
       next: (plan) => {
         if(!plan || plan.txid!==this.txid || plan.targetFeerate!==this.target || typeof plan.alreadyAtTarget!=='boolean' ||
           typeof plan.rbf?.available!=='boolean' || typeof plan.cpfp?.available!=='boolean' || !Array.isArray(plan.rbf.evictedTxids)) {
-          this.loading=false;this.error='Not available right now.';this.cd.markForCheck();return;
+          this.loading=false;this.error=$localize`:@@mempool.bump.unavailable:Not available right now.`;this.cd.markForCheck();return;
         }
         this.dropEstimate();
         this.plan = plan;
@@ -211,7 +211,7 @@ export class BumpComponent implements OnInit, OnDestroy {
         this.plan = null;
         this.recommendation = null;
         this.warnings = [];
-        this.error = $localize`:@@mempool.bump.failed:No plan could be built for that transaction.`;
+        this.error = $localize`:@@mempool.bump.failed:We could not price this payment.`;
         if (!this.estimate) { this.loadEstimate(); } else { this.error = null; }
         this.cd.markForCheck();
       },
@@ -254,6 +254,10 @@ export class BumpComponent implements OnInit, OnDestroy {
     if (rate === undefined || target === null) { return null; }
     const fast = this.plan ? this.plan.alreadyAtTarget : this.estimate!.extraSats === 0;
     return { fast, rate, target, ...laneSpots(rate, target) };
+  }
+
+  laneLabel(rate: number, target: number): string {
+    return $localize`:@@mempool.bump.lane:It pays ${this.plain(rate)}:rate: sat/vB. This speed needs ${this.plain(target)}:target: sat/vB.`;
   }
 
   sats(value: number | null): string {

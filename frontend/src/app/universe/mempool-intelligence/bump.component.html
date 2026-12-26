@@ -1,104 +1,104 @@
 <div class="container-xl speedup">
   <header>
-    <h1 i18n="mempool.bump.heading">Speed up</h1>
-    <nav aria-label="Transaction">
+    <h1 i18n="@@mempool.bump.heading">Speed up</h1>
+    <nav aria-label="Transaction" i18n-aria-label="@@mempool.bump.nav">
       <a [routerLink]="['/tx' | relativeUrl, txid]"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>{{ short(txid) }}</a>
-      <a [routerLink]="['/tx' | relativeUrl, txid, 'package']">Linked payments</a>
+      <a [routerLink]="['/tx' | relativeUrl, txid, 'package']" i18n="@@mempool.bump.linked">Linked payments</a>
     </nav>
   </header>
 
   <form (ngSubmit)="submitTyped()" novalidate>
     <fieldset>
-      <legend class="visually-hidden" i18n="mempool.bump.target-legend">How soon</legend>
+      <legend class="visually-hidden" i18n="@@mempool.bump.target-legend">How soon</legend>
       <button type="button" class="speed" *ngFor="let speed of speeds; trackBy: trackBySpeed" [attr.aria-pressed]="target === speed.rate" (click)="choose(speed.rate)">
         <span>{{ speed.label }}</span><strong>{{ speed.rate }}</strong><small>sat/vB, {{ speed.hint }}</small>
       </button>
       <ng-container *ngIf="!speeds.length && !speedsLate">
         <div class="speed pending" aria-hidden="true" *ngFor="let speed of expected; trackBy: trackBySpeed"><span>{{ speed.label }}</span><i></i><small>{{ speed.hint }}</small></div>
-        <span class="visually-hidden" role="status" i18n="mempool.bump.speeds-loading">Loading speeds</span>
+        <span class="visually-hidden" role="status" i18n="@@mempool.bump.speeds-loading">Loading speeds</span>
       </ng-container>
       <div class="speed own" [class.chosen]="target !== null && !isSpeedRate(target)">
-        <label for="bump-target">Your own</label>
+        <label for="bump-target" i18n="@@mempool.bump.own">Your own</label>
         <span><input id="bump-target" name="target" type="text" inputmode="decimal" placeholder="sat/vB" autocomplete="off" [(ngModel)]="targetInput" (ngModelChange)="clearPlan()">
-        <button type="submit" class="go" aria-label="Check this rate"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button></span>
+        <button type="submit" class="go" aria-label="Check this rate" i18n-aria-label="@@mempool.bump.go"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button></span>
       </div>
     </fieldset>
   </form>
 
-  <p class="quiet" role="status" *ngIf="!speeds.length && speedsLate && target === null && !error" i18n="mempool.bump.speeds-late">No live speeds right now. Type your own.</p>
+  <p class="quiet" role="status" *ngIf="!speeds.length && speedsLate && target === null && !error" i18n="@@mempool.bump.speeds-late">No live speeds right now. Type your own.</p>
 
   <p class="error" role="alert" *ngIf="error">{{ error }}</p>
-  <div class="answer waiting" *ngIf="loading && !estimate" role="status" aria-busy="true"><span class="badge-mark turning" aria-hidden="true"></span><h2 i18n="mempool.bump.loading">Checking…</h2></div>
+  <div class="answer waiting" *ngIf="loading && !estimate" role="status" aria-busy="true"><span class="badge-mark turning" aria-hidden="true"></span><h2 i18n="@@mempool.bump.loading">Checking…</h2></div>
 
   <section *ngIf="state as s" class="answer" [ngClass]="s.fast ? 'good' : 'slow'" role="status">
     <span class="badge-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path [attr.d]="s.fast ? 'M5 12l5 5L20 7' : 'M12 6v6l4 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'" /></svg></span>
     <div>
-      <h2>{{ s.fast ? 'Already fast enough' : 'Needs a higher fee' }}</h2>
-      <p>{{ s.fast ? 'No need to pay more.' : 'It will be slower than this speed.' }}</p>
+      <h2 *ngIf="s.fast; else slowHead" i18n="@@mempool.bump.fast">Already fast enough</h2><ng-template #slowHead><h2 i18n="@@mempool.bump.slow">Needs a higher fee</h2></ng-template>
+      <p *ngIf="s.fast; else slowText" i18n="@@mempool.bump.fast-text">No need to pay more.</p><ng-template #slowText><p i18n="@@mempool.bump.slow-text">It will be slower than this speed.</p></ng-template>
     </div>
-    <div class="lane" role="img" [attr.aria-label]="'It pays ' + plain(s.rate) + ' sat/vB. This speed needs ' + plain(s.target) + ' sat/vB.'">
+    <div class="lane" role="img" [attr.aria-label]="laneLabel(s.rate, s.target)">
       <span class="road"><i [style.width.%]="s.at"></i></span>
-      <span class="goal" [style.left.%]="s.goalAt"><b>{{ plain(s.target) }}</b><small>needed</small></span>
-      <span class="you" [style.left.%]="s.at"><b>{{ plain(s.rate) }}</b><small>yours</small></span>
+      <span class="goal" [style.left.%]="s.goalAt"><b>{{ plain(s.target) }}</b><small i18n="@@mempool.bump.needed">needed</small></span>
+      <span class="you" [style.left.%]="s.at"><b>{{ plain(s.rate) }}</b><small i18n="@@mempool.bump.yours">yours</small></span>
     </div>
   </section>
 
   <section class="ways" *ngIf="estimate && estimate.extraSats > 0">
     <article>
-      <h3>{{ estimate.replaceable ? 'You sent it' : 'Spend it again' }}</h3>
-      <p class="price"><small>about</small> +{{ estimate.extraSats | number }} <small>sats</small></p>
-      <p>{{ estimate.replaceable ? 'Tap "Speed up" or "Bump fee" in your wallet.' : 'Send its coins on with a higher fee.' }}</p>
-      <p class="quiet">An estimate. Your wallet sets the exact fee.</p>
+      <h3 *ngIf="estimate.replaceable; else again" i18n="@@mempool.bump.sent">You sent it</h3><ng-template #again><h3 i18n="@@mempool.bump.again">Spend it again</h3></ng-template>
+      <p class="price"><small i18n="@@mempool.bump.about">about</small> +{{ estimate.extraSats | number }} <small>sats</small></p>
+      <p *ngIf="estimate.replaceable; else onward" i18n="@@mempool.bump.tap">Tap "Speed up" or "Bump fee" in your wallet.</p><ng-template #onward><p i18n="@@mempool.bump.onward">Send its coins on with a higher fee.</p></ng-template>
+      <p class="quiet" i18n="@@mempool.bump.estimate">An estimate. Your wallet sets the exact fee.</p>
     </article>
   </section>
 
   <ng-container *ngIf="plan as p">
     <details *ngIf="p.alreadyAtTarget; else routes" class="anyway">
-      <summary>Speed it up anyway</summary>
+      <summary i18n="@@mempool.bump.anyway">Speed it up anyway</summary>
       <ng-container *ngTemplateOutlet="routes"></ng-container>
     </details>
 
     <ng-template #routes>
       <div class="ways">
         <article [class.shut]="!p.rbf.available">
-          <span class="best" *ngIf="recommendation?.route === 'replace' && p.cpfp.available">Cheapest</span>
+          <span class="best" *ngIf="recommendation?.route === 'replace' && p.cpfp.available" i18n="@@mempool.bump.cheapest">Cheapest</span>
           <svg class="art" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z" /></svg>
-          <h3>You sent it</h3>
+          <h3 i18n="@@mempool.bump.sent">You sent it</h3>
           <ng-container *ngIf="p.rbf.available; else noReplace">
             <p class="price">+{{ sats(p.rbf.additionalFeeSats) }} <small>sats</small></p>
-            <p>Tap "Speed up" or "Bump fee" in your wallet.</p>
+            <p i18n="@@mempool.bump.tap">Tap "Speed up" or "Bump fee" in your wallet.</p>
             <details>
-              <summary>Details</summary>
+              <summary i18n="@@mempool.bump.details">Details</summary>
               <dl>
-                <div><dt>New total fee</dt><dd>{{ sats(p.rbf.requiredFeeSats) }} sats</dd></div>
-                <div><dt>New rate</dt><dd>{{ rate(p.rbf.resultingFeerate) }} sat/vB</dd></div>
-                <div *ngIf="p.rbf.largestOutputSats !== null"><dt>Biggest output</dt><dd>{{ sats(p.rbf.largestOutputSats) }} to {{ sats(p.rbf.outputAfterBumpSats) }} sats</dd></div>
-                <div *ngIf="p.rbf.evictedTxids.length"><dt>Cancels</dt><dd><a *ngFor="let evicted of p.rbf.evictedTxids; trackBy: trackByIndex" [routerLink]="['/tx' | relativeUrl, evicted]">{{ short(evicted) }}</a></dd></div>
+                <div><dt i18n="@@mempool.bump.dt-total">New total fee</dt><dd>{{ sats(p.rbf.requiredFeeSats) }} sats</dd></div>
+                <div><dt i18n="@@mempool.bump.dt-rate">New rate</dt><dd>{{ rate(p.rbf.resultingFeerate) }} sat/vB</dd></div>
+                <div *ngIf="p.rbf.largestOutputSats !== null"><dt i18n="@@mempool.bump.dt-biggest">Biggest output</dt><dd>{{ sats(p.rbf.largestOutputSats) }} to {{ sats(p.rbf.outputAfterBumpSats) }} sats</dd></div>
+                <div *ngIf="p.rbf.evictedTxids.length"><dt i18n="@@mempool.bump.dt-cancels">Cancels</dt><dd><a *ngFor="let evicted of p.rbf.evictedTxids; trackBy: trackByIndex" [routerLink]="['/tx' | relativeUrl, evicted]">{{ short(evicted) }}</a></dd></div>
               </dl>
             </details>
           </ng-container>
-          <ng-template #noReplace><p class="price none">Not possible</p><p>{{ p.rbf.unavailableReason }}</p></ng-template>
+          <ng-template #noReplace><p class="price none" i18n="@@mempool.bump.not-possible">Not possible</p><p>{{ p.rbf.unavailableReason }}</p></ng-template>
         </article>
 
         <article [class.shut]="!p.cpfp.available">
-          <span class="best" *ngIf="recommendation?.route === 'child' && p.rbf.available">Cheapest</span>
+          <span class="best" *ngIf="recommendation?.route === 'child' && p.rbf.available" i18n="@@mempool.bump.cheapest">Cheapest</span>
           <svg class="art" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>
-          <h3>You are receiving it</h3>
+          <h3 i18n="@@mempool.bump.receiving">You are receiving it</h3>
           <ng-container *ngIf="p.cpfp.available; else noChild">
-            <p class="price">{{ sats(p.cpfp.requiredChildFeeSats) }} <small>sats fee</small></p>
-            <p>Send the coins to yourself with this fee.</p>
+            <p class="price">{{ sats(p.cpfp.requiredChildFeeSats) }} <small i18n="@@mempool.bump.sats-fee">sats fee</small></p>
+            <p i18n="@@mempool.bump.to-self">Send the coins to yourself with this fee.</p>
             <details>
-              <summary>Details</summary>
+              <summary i18n="@@mempool.bump.details">Details</summary>
               <dl>
-                <div><dt>Coin to spend</dt><dd><a [routerLink]="['/outpoint' | relativeUrl, txid, p.cpfp.spendOutputIndex]">{{ short(txid) }}:{{ p.cpfp.spendOutputIndex }}</a></dd></div>
-                <div><dt>Its value</dt><dd>{{ sats(p.cpfp.spendValueSats) }} sats</dd></div>
-                <div><dt>You keep</dt><dd>{{ sats(p.cpfp.changeSats) }} sats</dd></div>
-                <div><dt>Assumed size</dt><dd>{{ vsize(p.cpfp.childVsize) }} vB</dd></div>
-                <div><dt>Combined rate</dt><dd>{{ rate(p.cpfp.resultingPackageFeerate) }} sat/vB</dd></div>
+                <div><dt i18n="@@mempool.bump.dt-coin">Coin to spend</dt><dd><a [routerLink]="['/outpoint' | relativeUrl, txid, p.cpfp.spendOutputIndex]">{{ short(txid) }}:{{ p.cpfp.spendOutputIndex }}</a></dd></div>
+                <div><dt i18n="@@mempool.bump.dt-value">Its value</dt><dd>{{ sats(p.cpfp.spendValueSats) }} sats</dd></div>
+                <div><dt i18n="@@mempool.bump.dt-keep">You keep</dt><dd>{{ sats(p.cpfp.changeSats) }} sats</dd></div>
+                <div><dt i18n="@@mempool.bump.dt-size">Assumed size</dt><dd>{{ vsize(p.cpfp.childVsize) }} vB</dd></div>
+                <div><dt i18n="@@mempool.bump.dt-combined">Combined rate</dt><dd>{{ rate(p.cpfp.resultingPackageFeerate) }} sat/vB</dd></div>
               </dl>
             </details>
           </ng-container>
-          <ng-template #noChild><p class="price none">Not possible</p><p>{{ p.cpfp.unavailableReason }}</p></ng-template>
+          <ng-template #noChild><p class="price none" i18n="@@mempool.bump.not-possible">Not possible</p><p>{{ p.cpfp.unavailableReason }}</p></ng-template>
         </article>
       </div>
 
@@ -108,18 +108,18 @@
 
       <div class="check" *ngIf="p.outputsToCheckForAssets as outputs">
         <ng-container *ngIf="outputs.length">
-          <span><strong>Holding art or tokens?</strong> Check first:</span>
+          <span><strong i18n="@@mempool.bump.holding">Holding art or tokens?</strong> <ng-container i18n="@@mempool.bump.check-first">Check first:</ng-container></span>
           <ng-container *ngTemplateOutlet="links; context: { $implicit: outputs.slice(0, 4) }"></ng-container>
           <details *ngIf="outputs.length > 4">
-            <summary>{{ outputs.length - 4 }} more</summary>
+            <summary>+{{ outputs.length - 4 }}</summary>
             <div class="check"><ng-container *ngTemplateOutlet="links; context: { $implicit: outputs.slice(4) }"></ng-container></div>
           </details>
         </ng-container>
       </div>
       <ng-template #links let-indexes>
-        <a *ngFor="let index of indexes; trackBy: trackByIndex" [routerLink]="['/outpoint' | relativeUrl, txid, index]">Output {{ index }}</a>
+        <a *ngFor="let index of indexes; trackBy: trackByIndex" [routerLink]="['/outpoint' | relativeUrl, txid, index]"><ng-container i18n="@@mempool.bump.output">Output</ng-container> {{ index }}</a>
       </ng-template>
-      <p class="quiet">Nothing is sent from here. A higher fee helps, but no fee guarantees a block.</p>
+      <p class="quiet" i18n="@@mempool.bump.nothing-sent">Nothing is sent from here. A higher fee helps, but no fee guarantees a block.</p>
     </ng-template>
   </ng-container>
 </div>

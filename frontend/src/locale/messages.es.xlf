@@ -16554,6 +16554,234 @@
         <source>No live speeds right now. Type your own.</source>
         <target>No hay velocidades en vivo ahora. Escribe la tuya.</target>
       </trans-unit>
+      <trans-unit id="mempool.bump.nav" datatype="html">
+        <source>Transaction</source>
+        <target>Transacción</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.linked" datatype="html">
+        <source>Linked payments</source>
+        <target>Pagos vinculados</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.own" datatype="html">
+        <source>Your own</source>
+        <target>La tuya</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.go" datatype="html">
+        <source>Check this rate</source>
+        <target>Comprobar esta tarifa</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.fast" datatype="html">
+        <source>Already fast enough</source>
+        <target>Ya es lo bastante rápida</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.slow" datatype="html">
+        <source>Needs a higher fee</source>
+        <target>Necesita una comisión mayor</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.fast-text" datatype="html">
+        <source>No need to pay more.</source>
+        <target>No hace falta pagar más.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.slow-text" datatype="html">
+        <source>It will be slower than this speed.</source>
+        <target>Será más lenta que esta velocidad.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.lane" datatype="html">
+        <source>It pays <x id="rate" equiv-text="rate"/> sat/vB. This speed needs <x id="target" equiv-text="target"/> sat/vB.</source>
+        <target>Paga <x id="rate" equiv-text="rate"/> sat/vB. Esta velocidad necesita <x id="target" equiv-text="target"/> sat/vB.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.needed" datatype="html">
+        <source>needed</source>
+        <target>necesaria</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.yours" datatype="html">
+        <source>yours</source>
+        <target>la tuya</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.sent" datatype="html">
+        <source>You sent it</source>
+        <target>Tú lo enviaste</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.again" datatype="html">
+        <source>Spend it again</source>
+        <target>Gástalo de nuevo</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.about" datatype="html">
+        <source>about</source>
+        <target>unos</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.tap" datatype="html">
+        <source>Tap "Speed up" or "Bump fee" in your wallet.</source>
+        <target>Toca "Acelerar" o "Bump fee" en tu cartera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.onward" datatype="html">
+        <source>Send its coins on with a higher fee.</source>
+        <target>Reenvía sus monedas con una comisión mayor.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.estimate" datatype="html">
+        <source>An estimate. Your wallet sets the exact fee.</source>
+        <target>Es una estimación. Tu cartera fija la comisión exacta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.anyway" datatype="html">
+        <source>Speed it up anyway</source>
+        <target>Acelerar de todos modos</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.cheapest" datatype="html">
+        <source>Cheapest</source>
+        <target>Más barato</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.receiving" datatype="html">
+        <source>You are receiving it</source>
+        <target>Tú lo recibes</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.sats-fee" datatype="html">
+        <source>sats fee</source>
+        <target>sats de comisión</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.to-self" datatype="html">
+        <source>Send the coins to yourself with this fee.</source>
+        <target>Envíate las monedas con esta comisión.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-total" datatype="html">
+        <source>New total fee</source>
+        <target>Nueva comisión total</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-rate" datatype="html">
+        <source>New rate</source>
+        <target>Nueva tarifa</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-biggest" datatype="html">
+        <source>Biggest output</source>
+        <target>Salida mayor</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-cancels" datatype="html">
+        <source>Cancels</source>
+        <target>Cancela</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-coin" datatype="html">
+        <source>Coin to spend</source>
+        <target>Moneda a gastar</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-value" datatype="html">
+        <source>Its value</source>
+        <target>Su valor</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-keep" datatype="html">
+        <source>You keep</source>
+        <target>Te quedan</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-size" datatype="html">
+        <source>Assumed size</source>
+        <target>Tamaño supuesto</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.dt-combined" datatype="html">
+        <source>Combined rate</source>
+        <target>Tarifa combinada</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.holding" datatype="html">
+        <source>Holding art or tokens?</source>
+        <target>¿Guarda arte o tokens?</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.check-first" datatype="html">
+        <source>Check first:</source>
+        <target>Compruébalo antes:</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.output" datatype="html">
+        <source>Output</source>
+        <target>Salida</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.nothing-sent" datatype="html">
+        <source>Nothing is sent from here. A higher fee helps, but no fee guarantees a block.</source>
+        <target>Desde aquí no se envía nada. Una comisión mayor ayuda, pero ninguna garantiza un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.details" datatype="html">
+        <source>Details</source>
+        <target>Detalles</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.not-possible" datatype="html">
+        <source>Not possible</source>
+        <target>No es posible</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.heading" datatype="html">
+        <source>Speed up</source>
+        <target>Acelerar</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.title" datatype="html">
+        <source>Speed up</source>
+        <target>Acelerar</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.target-legend" datatype="html">
+        <source>How soon</source>
+        <target>Qué tan rápido</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.loading" datatype="html">
+        <source>Checking…</source>
+        <target>Comprobando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-next-hint" datatype="html">
+        <source>about 10 min</source>
+        <target>unos 10 min</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-half" datatype="html">
+        <source>Soon</source>
+        <target>Pronto</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-half-hint" datatype="html">
+        <source>about 30 min</source>
+        <target>unos 30 min</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-hour" datatype="html">
+        <source>Within an hour</source>
+        <target>En una hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.speed-hour-hint" datatype="html">
+        <source>about 1 hour</source>
+        <target>alrededor de 1 hora</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.bad-txid" datatype="html">
+        <source>Enter a complete transaction ID.</source>
+        <target>Escribe un ID de transacción completo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.unavailable" datatype="html">
+        <source>Not available right now.</source>
+        <target>No disponible ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.bad-target" datatype="html">
+        <source>Type a number from 1 up.</source>
+        <target>Escribe un número a partir de 1.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.bad-typed" datatype="html">
+        <source>Type a number from 1 to <x id="max" equiv-text="max"/>.</source>
+        <target>Escribe un número de 1 a <x id="max" equiv-text="max"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.failed" datatype="html">
+        <source>We could not price this payment.</source>
+        <target>No pudimos calcular el precio de este pago.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.unknown" datatype="html">
+        <source>unknown</source>
+        <target>desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.unknown2" datatype="html">
+        <source>unknown</source>
+        <target>desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.warn-rbf-dust" datatype="html">
+        <source>Too little would be left after this fee: <x id="left" equiv-text="left"/> sats.</source>
+        <target>Quedaría muy poco tras esta comisión: <x id="left" equiv-text="left"/> sats.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.warn-child-dust" datatype="html">
+        <source>These coins cannot cover that fee alone: <x id="left" equiv-text="left"/> sats would be left. Add another coin.</source>
+        <target>Estas monedas no cubren solas esa comisión: quedarían <x id="left" equiv-text="left"/> sats. Añade otra moneda.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.warn-evict" datatype="html">
+        <source>This cancels <x id="count" equiv-text="count"/> payments that spend from it. They must be made again.</source>
+        <target>Esto cancela <x id="count" equiv-text="count"/> pagos que gastan de él. Habrá que hacerlos de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.bump.warn-bound" datatype="html">
+        <source>This is the lowest price for a replacement. A slower speed costs the same.</source>
+        <target>Es el precio mínimo para reemplazarlo. Una velocidad menor cuesta lo mismo.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

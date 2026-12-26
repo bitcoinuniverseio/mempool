@@ -45,7 +45,7 @@ describe('Fee bump planner route, input and network lifecycle',()=>{
  });
  it('invalid query or edited target cannot be overwritten by an old plan',()=>{
   const {page,query,reads}=bump();query.next(convertToParamMap({targetFeerate:'invalid'}));reads[0].next(plan);expect(page.plan).toBeNull();expect(page.loading).toBe(false);
-  query.next(convertToParamMap({targetFeerate:'20'}));page.targetInput='invalid';page.submitTyped();reads[1].next(plan);expect(page.plan).toBeNull();expect(page.error).toContain('Enter a fee rate');page.ngOnDestroy();
+  query.next(convertToParamMap({targetFeerate:'20'}));page.targetInput='invalid';page.submitTyped();reads[1].next(plan);expect(page.plan).toBeNull();expect(page.error).toBe('Type a number from 1 to 10000.');page.ngOnDestroy();
  });
  it('unsubscribes query and network listeners at destroy',()=>{
   const {page,params,query,network}=bump();page.ngOnDestroy();expect(params.observed).toBe(false);expect(query.observed).toBe(false);expect(network.networkChanged$.observed).toBe(false);

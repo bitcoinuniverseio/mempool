@@ -120,16 +120,16 @@ export function laneSpots(rate: number, target: number): { at: number; goalAt: n
 export function warningsFor(plan: BumpPlan): string[] {
   const warnings: string[] = [];
   if (plan.rbf.available && plan.rbf.outputWouldBecomeDust) {
-    warnings.push($localize`:@@mempool.bump.warn-rbf-dust:Taking the extra fee from the largest output would leave ${sats(plan.rbf.outputAfterBumpSats)} satoshis, which is below the dust line. A node would refuse the result.`);
+    warnings.push($localize`:@@mempool.bump.warn-rbf-dust:Too little would be left after this fee: ${sats(plan.rbf.outputAfterBumpSats)}:left: sats.`);
   }
   if (plan.cpfp.available && plan.cpfp.changeIsDust) {
-    warnings.push($localize`:@@mempool.bump.warn-child-dust:A child paying that fee would have ${sats(plan.cpfp.changeSats)} satoshis left, which is below the dust line. It would need a second input.`);
+    warnings.push($localize`:@@mempool.bump.warn-child-dust:These coins cannot cover that fee alone: ${sats(plan.cpfp.changeSats)}:left: sats would be left. Add another coin.`);
   }
   if (plan.rbf.available && plan.rbf.evictedTxids.length) {
-    warnings.push($localize`:@@mempool.bump.warn-evict:Replacing this removes ${plan.rbf.evictedTxids.length} transactions that spend from it. They would have to be made again.`);
+    warnings.push($localize`:@@mempool.bump.warn-evict:This cancels ${plan.rbf.evictedTxids.length}:count: payments that spend from it. They must be made again.`);
   }
   if (plan.rbf.available && plan.rbf.boundByReplacementRules) {
-    warnings.push($localize`:@@mempool.bump.warn-bound:The replacement rules set this price, not the rate you asked for. Asking for a lower rate would not make it cheaper.`);
+    warnings.push($localize`:@@mempool.bump.warn-bound:This is the lowest price for a replacement. A slower speed costs the same.`);
   }
   return warnings;
 }
