@@ -33,6 +33,11 @@ describe('block prices', () => {
     });
   }
 
+  it('shows no price for an old block when nothing near it is stored, and leaves a new one to the live price', async () => {
+    expect((await firstValueFrom(service([]).getBlockPrice$(now - 40 * DAY, true, 'USD')))?.price.USD).toBe(0);
+    expect(await firstValueFrom(service([]).getBlockPrice$(now - 600, true, 'USD'))).toBeUndefined();
+  });
+
   it('keeps one answer per time asked for in bulk', async () => {
     const prices = await firstValueFrom(service(stopped).getPriceByBulk$([now - 117 * DAY, now - 40 * DAY, now - 600], 'USD'));
     expect(prices.map(price => price?.price.USD)).toEqual([79167, 0, undefined]);
