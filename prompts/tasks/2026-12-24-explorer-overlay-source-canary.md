@@ -1528,3 +1528,11 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **Node template:** the user approved `getblocktemplate` for our private reads; active with the next relay restart that is needed anyway. The relay may repeat an answer for a minute; `integrate/server-1226` `2d8e23a1c` never shows a template of an earlier block as current and asks again after 61 s. 44 tests.
 - World builds: rounds at 15:10 (five) and 15:20 UTC (two) despite the hold. The 15:10 round came over SSH from another machine (login session 42252). #523 and #524 are drafts.
 - `perf/backend-unit-tests` travels with my server branch; its full proof is the CI run after #272.
+
+### 26 December, 15:24 UTC: backend switch moves to about midnight UTC or later
+
+- Indexers' new estimate for the end of the two long Electrs reads: 21:00 to 23:45 UTC, more likely the second half (block 971,375 at 15:19 UTC, 21 blocks a minute, about 10,300 left). After it: 15 minutes below 10% and 40 minutes' notice. The gate stays as it is.
+- Memory of the live backend (PID 1237839 since 07:54:06 UTC): lowest value 2,999 MB (08:53) to 3,730 MB (15:15). Crash level by the pace of the last 3, 4 and 8 hours: 27 December 18:40, 10:50 and 16:20 UTC. No 80% warning so far.
+- **Asked Codex:** permission in advance for the one graceful restart at a quiet time if the reads haven't ended by 04:00 UTC, without waiting for the warnings. Cost: about 3 to 4 minutes without reads. Not approved yet.
+- No large address reads against live Electrs before the switch; address pages stay closed to crawlers.
+- `integrate/server-1226` is at `9eeb7f8f4` with the faster test setup: 281 suites found, types of all tests clean, 151 related tests and 22 documentation steps pass.
