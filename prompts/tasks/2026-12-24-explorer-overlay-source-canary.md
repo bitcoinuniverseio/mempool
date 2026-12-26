@@ -1412,3 +1412,12 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - Needed before the page can be released: a rule that deletes the monthly archive, and the word on provider snapshots. The page cannot pass CI before a period is entered.
 - Decided for `/admin`: one verified server session per person and stored roles through the shared `admin-control`; `ADMIN_PANEL_PIN` only in addition. It stays closed until that is validated.
 - Decided for Inscribe's waiting runs: only runs replaced within the same pull request, with evidence. Inscribe had cancelled five that fit; 69 full runs stay.
+
+### 26 December, 12:15 UTC: expiry of the Explorer's log archives
+
+- Codex: the privacy page stays held; no change to the whole cPanel account and no deletion; design an expiry for the Explorer's archives only, with a dry run and named exclusions. How long the hosting companies keep snapshots is unknown.
+- Done on `feat/legal-from-inventory` (`24e624474`): `scripts/universe/edge/log-archive-expiry.mjs` and `docs/operations/log-archive-expiry.md`. The tool only lists and cannot delete. 6 tests and all 22 docs steps passed.
+- Dry run on Hostinger, as the account's own user, nothing installed: today nothing is past its time. Seen from 9 January 2027 it lists the four December archives of the two Explorer hosts, 55,304,313 bytes; 196 other files are only counted.
+- **New finding:** AWStats keeps visitor rows for the Explorer per month since August 2026 (December so far: 2,504 on the main host over HTTPS). Only the number of rows was read. So the archives are not the only place without an expiry. Webalizer and Analog data were not checked.
+- Still open before a period can be published: the statistics, the snapshots, and an approved deleting step.
+- Inscribe run 50803982510 ended red at 09:14 UTC: six browser parts, 151 failed and 1,219 passed, and an upload step. Passed on to Inscribe; not rerun, cause not known yet.
