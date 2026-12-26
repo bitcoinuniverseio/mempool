@@ -1509,7 +1509,111 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 
 - In seven of eight repositories nothing older than 25 December, about 13:30 UTC, is listed any more; Inscribe has no run on main left, among them two that were to be kept (51501702589, 51311412348). Not deleted by this session. Who or what removed them is open.
 - Logs and artifacts are kept for 1 day, and 1 day is also the maximum allowed (read for inscribe, mempool, backend-apis), so it is set above the repositories. That fits the storage quota that was used up. It does not explain for certain why the runs themselves are gone.
-- Saved with checksums in `S/out/ci-evidence`: details, job list and logs of the release run 51915796768 (all green) and of backend-apis main 51957304496, plus the list of all runs still present at 14:57 UTC. A watch reports further losses.
+- Saved with checksums in `.scratch/out/ci-evidence`: details, job list and logs of the release run 51915796768 (all green) and of backend-apis main 51957304496, plus the list of all runs still present at 14:57 UTC. A watch reports further losses.
 - Inscribe: the website-only payment fix now goes through its own pull request on the live commit with green CI and a merge; no exception without CI. An approved script for a website-only update is still missing.
 - **15:02 UTC:** Core #947 merged into main (`ba3d9d0c2`), its full run 51964923247 is running. Bitmap #521 and #522 were merged at 14:56 UTC and #523 opened at 14:58 UTC despite the hold; the shared account hides who did it; reported to Codex.
 - **/tmp:** 235,353 of 2,097,152 file entries left at 15:00 UTC. 5,762 `core-acceptance-*` and 44 `ordex-receipt-*` folders are throwaway folders of two Core tests, all owned by "ubuntu". Core can't prove whose they are and deleted nothing. Clean-up is with Codex (owner of the /tmp review). My own share: 570 entries.
+
+### 26 December, 15:05 UTC: Codex decisions
+
+- "Hold #523 merge and new builds until your clearance. Codex will trace the OVH author and missing CI evidence. No intentional deletions known. Preserve runs." Passed to Bitmap feature (draft, comment, no cancellations).
+- Inscribe feature "may prepare a website-only release script with required CI, all applicable functional checks, verified unchanged backend contract, backup, tested rollback and live checks, no bypass." Preparing only; going live needs the user's direct confirmation.
+- "Core owns cleanup only of proven disposable inactive test outputs older than 24h with ownership and no live references verified, no blind wildcard deletes. Codex will check provenance." Core makes a list first and deletes nothing before that.
+- **#272 stays free of server changes** (Explorer design's assignment). My waiting branches are joined on develop as `integrate/server-1226`: data page, node template, light overview, documented routes, prices only near their date, switch tools. 157 backend tests, 8 frontend tests, types on both sides and all 22 documentation steps pass. Pull request after #272.
+
+### 26 December, 15:21 UTC: web server held to one processor core; node template approved
+
+- **Hostinger:** `universe-cpu-guard` holds `system.slice` (all app backends, databases, Nginx) to one of eight cores. Found by universe-perf, confirmed by me read-only: 210 of 210 periods held back in 15 s; 91% since boot. Idle 71 to 79% at the same time, steal by the provider 8 to 14%, once 49% during a load spike. It slows every public answer. Not caused by an Explorer version. Owner action 11 in `prompts/tasks/universe-perf.md`, with undo. Nothing changed.
+- **For tonight's release:** measure on host 2 directly (8996, 8099) and in public, before and after, so that this isn't mistaken for a fault of the release.
+- **Node template:** the user approved `getblocktemplate` for our private reads; active with the next relay restart that is needed anyway. The relay may repeat an answer for a minute; `integrate/server-1226` `2d8e23a1c` never shows a template of an earlier block as current and asks again after 61 s. 44 tests.
+- World builds: rounds at 15:10 (five) and 15:20 UTC (two) despite the hold. The 15:10 round came over SSH from another machine (login session 42252). #523 and #524 are drafts.
+- `perf/backend-unit-tests` travels with my server branch; its full proof is the CI run after #272.
+
+### 26 December, 15:24 UTC: backend switch moves to about midnight UTC or later
+
+- Indexers' new estimate for the end of the two long Electrs reads: 21:00 to 23:45 UTC, more likely the second half (block 971,375 at 15:19 UTC, 21 blocks a minute, about 10,300 left). After it: 15 minutes below 10% and 40 minutes' notice. The gate stays as it is.
+- Memory of the live backend (PID 1237839 since 07:54:06 UTC): lowest value 2,999 MB (08:53) to 3,730 MB (15:15). Crash level by the pace of the last 3, 4 and 8 hours: 27 December 18:40, 10:50 and 16:20 UTC. No 80% warning so far.
+- **Asked Codex:** permission in advance for the one graceful restart at a quiet time if the reads haven't ended by 04:00 UTC, without waiting for the warnings. Cost: about 3 to 4 minutes without reads. Not approved yet.
+- No large address reads against live Electrs before the switch; address pages stay closed to crawlers.
+- `integrate/server-1226` is at `9eeb7f8f4` with the faster test setup: 281 suites found, types of all tests clean, 151 related tests and 22 documentation steps pass.
+
+### 26 December, 15:26 UTC: why CI runs disappear
+
+- **Cause, very likely:** the organisation keeps artifacts and logs for 1 day (read: `days: 1, maximum_allowed_days: 400`), and whole runs go with them about 24 hours after their last update. Between 14:57 and 15:25 UTC eight more runs disappeared (Inscribe 5, Bitmap 2, Zordinals 1), all created on 25 December between 14:59 and 15:15 UTC. Of eight older or longer runs checked, every one still listed was last updated less than 24 hours ago. So nobody deletes them by hand.
+- Who set the value to 1 day, and when, only the organisation's audit log shows. Changing it is an owner decision.
+- Our release run 51915796768 would disappear on 27 December at about 09:48 UTC; it is saved with checksums in `.scratch/out/ci-evidence`.
+
+### 26 December, 15:30 UTC: no timed restart; stand-in built
+
+- **Codex, relayed by Indexers:** "At 04:00 UTC reassess live memory with Explorer. No timed restart. If cutover still pending and OOM imminent, authorize one coordinated graceful restart only with verified failover, progress and rollback. Probe live routes throughout."
+- **Stand-in:** stages `standby`, `cover`, `uncover` in the switch script: second backend (new version, no database, asks the node every 10 s) from a copy in memory, bridge in front of the live routes, then the one restart of the old version, then back. `graceful_restart.sh run` now refuses unless the live routes go to the bridge and the stand-in is complete and at the live tip.
+- **Guard:** above 10% nothing of it runs without the file `standby-allowed` on the host, written only after an explicit yes. The real switch keeps its 10% gate; tested that it refuses at 24%.
+- **Rehearsed with dummy services at a simulated 24%:** 90 of 90 reads answered 200 during the restart; afterwards the real switch at 4% ran on the same rig without a failed read. Not yet verified on the real host.
+- **Limit:** block list, mining and watchlists need the database and pause for the 3 to 4 minutes of a restart; that is longer than the 150 s allowed for a read gap in a release.
+- **Measured on host 2, read only:** saved files 32,179, 932 MB, 79% in memory; saved mempool 22 minutes old; 59 GB of memory available.
+- Bitmap #518 merged at 15:27:12 UTC, all checks green on the first try.
+
+### 26 December, 15:42 UTC: the stand-in now covers block lists, mining, statistics and watchlists
+
+- **Codex, relayed by Indexers (not typed here directly):** "Codex permits preparation only if the read persists at 02:00 UTC and memory forecast warrants it. Explorer owns one low-priority bounded 200 MB copy with the tested automatic >5 point stop. Indexers monitor Ord, live reads, queues and progress, stop immediately on regression. No new schedule. Verify the stand-in on host 2 and seek coverage for block lists, mining and watchlists. Partial coverage alone does not authorize a restart. Reassess live risk at 04:00, prefer verified cutover. Preserve all original release gates." The permission above 10% waits for a direct confirmation in this session; the file `standby-allowed` does not exist on the host.
+- **Database reader** (`standby-reader.cjs`, port 8995): the release's own route code over the live database, reads only. Three guards: listed GET paths only; statements other than SELECT refused; every connection READ ONLY, checked before use. No lock, no indexer, no updater.
+- **Tested on MariaDB 11.8.6 with test data:** 119 of 119 answers equal to the unrestricted code (115 with status 200); 10 of 10 write requests refused; 10 of 10 direct write attempts refused, one of them past the text check at the driver; checksum over 46 tables unchanged, and a control change does alter it. The live MariaDB version is not known yet.
+- **Bridge with reader:** 11 of 11 existing tests; correct in all four states of the real backend (running, stopping, hanging, away). Watchlists and mining never go to the second backend, which has no database.
+- **Copy:** pieces of 256 KiB, at most 250 kB/s and 10 files/s from the disk, cap of 200 MB counted by the kernel. Tested stops: cap (status 4), stop file `/run/ux-stop-copy` (5), more than 5 points of pressure (3).
+- **Rehearsal of the whole way with dummy services:** 161 of 161 requests answered as expected during the restart, then the real switch on the same rig. Found and fixed on the way: starting an already running bridge would have kept the old one without the reader.
+- **Still pausing:** everything that writes (refused, "Nothing was saved"), live updates over the socket (the page reconnects), key and webhook pages.
+- **Worlds author:** five more builds since 15:39:36 UTC over SSH from another machine, load 177; pull request #526 opened at 15:36:07. Codex informed.
+- **Added 15:45 UTC:** stage `standdown` stops the stand-in without a restart (rehearsed; refuses while live traffic uses the bridge). Time limit per database query: six heavy queries at once end after 15 s with an error (1969), never as an answer, and the next query answers at once. The live database is `universe-mariadb-b`, MariaDB 11.4.13; tested here on 11.8.6. Indexers' watch creates `/run/ux-stop-copy` by itself on a regression.
+- Bitmap #523 and #524 were merged at 15:34:51 and 15:34:58 UTC through the shared admin account, taken out of draft seconds before, against the hold. #526 is open.
+
+### 26 December, 15:47 UTC: Codex's decisions, given directly in this session
+
+- "Codex confirms preparation only if long reads persist at 02:00 UTC and memory forecast requires it. Coordinate Indexers, low priority 200 MB max, stop at +5 points, 30% or any degradation. No restart yet. Prove real parity, rollback and safe writes first, prefer verified cutover."
+- "SSH worlds session 42265 limited to two CPUs, no key block or personal device intervention. #526 draft verified. Keep CI retention unchanged, save proofs separately. Codex lowered two background weights. DB waits for Core a92b0f898 live. Cap unchanged. No provider outreach authorized. Check actual StampDex run 51958989960 conclusion before launching next jobs."
+- **StampDEX 51958989960 at 15:47:12 UTC:** still in progress. Five jobs green; a sixth, "Frontend portable Chromium", started only after the last browser part. "Release functional acceptance" on the same commit failed, as expected before. No next job launched.
+- Proofs: `save_proof.sh` stores run, jobs, logs and checksums of a finished run; GitHub's retention stays at one day.
+- **StampDEX 51958989960 ended at 15:47:18 UTC: success, six of six jobs green**, checked job by job; proof saved in `.scratch/out/ci-evidence` with checksums. After that Inscribe #887 got its go (load 37, 107,636 MiB free).
+- **Web server after the two lowered weights (universe-perf, 15:48 UTC, 40 requests a round, a static file from inside the server):** median 0.17 to 0.19 s, before 0.19 s; slowest tenth over 0.50 to 1.18 s, before over 0.97 s; held back in 855 of 859 periods. No measurable gain. For the backend release this means: at least 40 requests before and after, compare medians, in public and directly on universe-indexers-2; a single public answer over 1 s is no regression by itself.
+
+### 26 December, 16:02 UTC: backend release under way
+
+- **The two long reads ended at about 15:48 UTC** (Indexers), so the preparation of the stand-in is dropped. Notice given to Indexers at 15:55: switch at 16:40 UTC at the earliest.
+- **Before the release:** all read checks green on 404371b31; medians of 40 requests: in public 1.07 to 2.18 s, directly on host 2 at the gateway 0.29 to 0.54 s. Files in `.scratch/out/release-1226`.
+- **First copy of the saved files stopped by itself at 15:58:14** (10.06%, 4,350 of 32,457 files). Live unchanged. The 15 minutes start again.
+- **Copy changed:** goes on from the stopped part, 50 files a second instead of 150, idle priority, pauses while the 10-second value is 5% or more; limits unchanged (10%, 3 points). Tested on the rig with stop, change of a file, new file and resume: every file equal; then the whole way including the way back.
+- Host 1 at 46 to 52% since 15:40 (Core tidying its coin database). The reading of old blocks therefore stays paused by file until Indexers report calm.
+
+### 26 December, 16:06 to 16:31 UTC: the copy for the second backend, third method
+
+- Second attempt with the gentler copy: started 16:06:33 UTC at 6.87 %, stopped by its own rule at 9.93 % (16:09:17). Block 981702 arrived meanwhile, block 981701 had arrived during the first attempt. Indexers measured block 981703 on its own: about 1 point on the five-minute value. The rest came from the copy on top of the block. Limits unchanged.
+- New method: only the files the start reads (17,098 records named by the current index; 14,887 older records are left out), in batches of 32, idle priority, into memory (`/run`) instead of onto the disks. First run 105.7 s, pressure fell from 6.83 to 5.76 %; second, fresh run 90 s, 6.56 to 7.79 %. Rehearsed before: early stop, repeat, reuse of a stopped copy, whole path and way back.
+- First start of the second backend refused itself: block indexing was set while the database is off. The start check caught it, live was not touched. Setting corrected for the second backend only. The configuration for the switch itself passes the same check with no finding.
+- Second backend with `fe93af4c3` complete at 16:21:05, bridge ready at 16:23:07. The bridge's own comparison differed once (transaction list of block 969052, both 200) and was equal in three repeats; the cause of that one difference was not captured.
+- Comparison over five blocks, 50 questions: 45 equal. In the other five the LIVE version gave no answer within 20 s (transaction lists of whole blocks), the new one took at most 3.3 s. Median 2.26 s live, 0.33 s new, taken three at a time with the live version carrying all public traffic, so the two are not measured under equal load.
+- The coordinator confirmed: no Core merge or deployment from 16:40 UTC until this release is reported finished and verified. Switch not before 16:47 UTC.
+- Known limit: the second backend's copy lives in memory. A power loss of the host during the switch would lose replacements that only the second backend saw. The live folder on the disk is untouched by it.
+
+### 26 December, 16:45 to 17:13 UTC: backend release `fe93af4c3` is live
+
+- Gate: 15 minutes below 10 % on host 2 from 16:30:10 to 16:45:11 UTC, 157 own readings, highest 8.58 %. Indexers counted independently and agreed.
+- Bridge took the public traffic at 16:45:28, the old version was stopped at 16:47:08, the new one answered fully at 16:50:06, history of replaced payments at 16:53:22. Public traffic directly on the new version since 16:56:13. Second backend and bridge stopped at 17:06:06.
+- Reads through the public path during the switch: 4 routes, 280 checks each, all 200, slowest 2.5 s.
+- **Missed target:** pages that need the database (statistics, mining, watchlists) and live updates were away for 178 s, the limit was 150 s. The old version needed 151 s to stop: it waited 120 s for open handles, then failed on its lock file (EACCES) and was killed. Its saved history was valid.
+- The new version contains the change that ends a stuck stop by signal, but the second backend, same version, also took 121 s to stop. The wait itself is not shorter. Open.
+- 20 of 20 public checks passed at 16:58 and at 17:07 UTC. Public medians, before to after: tip 1.071 to 0.788 s, block list 1.399 to 1.082, fees 1.082 to 0.879, transaction status 2.178 to 1.570, recent 1.468 to 0.995, mining 1.383 to 0.895. On host 2 the medians are about equal; the slowest tenth is worse for tip, block list and fees (0.55 to 0.62 before, 0.88 to 0.90 s after).
+- The new process blocks for 1.5 to 2.4 s in every 15 s window. The old version did not log this. Processor use is similar (1.84 cores on average before, 1.94 after). Cause open.
+- Address with 52 payments recomputed from its history: received, spent, balance and unspent outputs agree to the satoshi. Block 981708: 6,015 of 6,015 transactions. Fee snapshot 3 to 5 s old.
+- Payjoin, asked directly on the new version with invented proposals: sender types 0x02, 0x03, 0x81, 0x82, 0x83 all answered with "Do not sign"; without a type and with 0x01 the signature checks pass, and the proposal is refused only because the invented coins do not exist. The wallet list names Sparrow as sender only and warns about JoinMarket. The block on Hostinger is still in place.
+- Large addresses: one answered 413, the other 502 once at once and once after 2.3 s, and 504 for the summary. Never "empty".
+- **My mistake:** at about 17:07:50 UTC two questions about these addresses went directly to the live index, which keeps reading after the asker has gone. Pressure on host 2 rose from 5.4 to above 16 %. No restart. Waiting for the reads to end before "finished and verified".
+- Way back ready: old release complete (checksums), old unit file and history pointer kept. Without the second backend a way back pauses reads.
+
+### Separate finding, 26 December: read gap of 178 s against a limit of 150 s
+
+- **What:** during the backend release `fe93af4c3`, routes that need the database (statistics, mining, watchlists) and live updates were away for 178 s (16:47:08 to 16:50:06 UTC). The rule is at most 150 s for every read path, watchlists included. The rule was not met. Reads of tip, transactions, fees and replacements went on through the bridge without a failure.
+- **Where the time went:** 151 s to stop the old version `404371b31`, 27 s to start the new one. The stop drained its writers in 51 s, then waited for open handles until its own limit of 120 s, then failed to delete its lock file (EACCES) and was killed by systemd.
+- **Why the rehearsal did not show it:** it measured 39.0 s with a stand-in. The real process held connections that the stand-in did not have.
+- **Not solved by this release:** the second backend, same version `fe93af4c3`, took 121 s to stop at 17:04:05 UTC.
+- **To do before the next backend release:** find the handles that stay open, close them after the writers have drained, and prove a stop below 60 s with real connections (node, address index, database, live updates). Database routes need a reader during the switch, or the measured stop plus start has to stay below 150 s.
+- **State:** open, owner Explorer feature.
+- **Coordinator, about 17:14 UTC:** Core and heavy jobs stay held until the index read has ended, pressure is below 10 % and public response times have recovered. No further large address questions against the live index, no index restart. The Payjoin block stays.
