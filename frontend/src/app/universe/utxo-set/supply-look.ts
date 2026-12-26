@@ -15,7 +15,8 @@ export const SUPPLY_STYLES = `
     .quiet { color: var(--u-text-secondary); margin: 12px auto 0; max-width: 760px; text-align: center; }
     .from { margin: 8px 0 0; overflow-wrap: anywhere; }
     summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; justify-content: center; min-height: 44px; }
-    details:not([open]) > :not(summary) { display: none; }
+    /* Phones and tablets only: a desktop browser searches folded text and opens it. */
+    @media (max-width: 991.98px) { details:not([open]) > :not(summary) { display: none; } }
     dl { margin: 8px 0 0; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { margin: 0 0 12px; overflow-wrap: anywhere; }

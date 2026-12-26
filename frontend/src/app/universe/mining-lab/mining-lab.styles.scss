@@ -82,6 +82,9 @@
   resize: vertical;
   width: 100%;
 
+  // Below 16px an iPhone zooms the page in and leaves it there.
+  @media (pointer: coarse), (max-width: 991.98px) { font-size: var(--u-text-field); }
+
   &:focus-visible {
     outline: 2px solid var(--u-focus-ring);
     outline-offset: var(--u-focus-ring-offset, 2px);
