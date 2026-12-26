@@ -24,6 +24,7 @@ const few = (chain) => ({ ...full(chain), tokens: full(chain).tokens.slice(0, 3)
 const ANSWERS = [
   ['it comes', (chain) => ({ json: full(chain) }), '#showcase-collections .cs-card-wrap'],
   ['it comes with few tokens', (chain) => ({ json: few(chain) }), '#showcase-tokens .all-tokens'],
+  ['there is nothing', (chain) => ({ json: { ...full(chain), collections: [], tokens: [], art: [] } }), '#showcase-tokens .hub-state[role="status"]'],
   ['it fails', () => ({ status: 503, json: {} }), '#showcase-tokens [role="alert"]'],
 ];
 

@@ -29,8 +29,8 @@ export const kindOf = (p: Pick<ReserveProvider, 'category'>): string => KINDS[p.
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Reserves pages">
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/intelligence/reserves' | relativeUrl">Companies</a>
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check a proof</a>
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/intelligence/reserves' | relativeUrl">Companies</a>
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/intelligence/reserves/verify' | relativeUrl">Check a proof</a>
     </nav>
   `,
   styles: [`

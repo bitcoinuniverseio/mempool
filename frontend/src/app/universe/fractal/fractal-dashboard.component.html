@@ -24,7 +24,7 @@
       <p class="mid note" role="alert" *ngIf="vm.blockFailure">What is in it: not available right now.</p>
       <details><summary>Details</summary><dl>
         <dt>Block hash</dt><dd>{{ tip.hash }}</dd>
-        <ng-container *ngIf="vm.latestBlock as b"><dt>Size</dt><dd>{{ b.size }} bytes</dd><dt>Difficulty</dt><dd>{{ b.difficulty }}</dd><dt>Miner</dt><dd>{{ b.miner || 'Unknown' }}</dd></ng-container>
+        <ng-container *ngIf="vm.latestBlock as b"><dt>Size</dt><dd>{{ b.size / 1e6 | number:'1.0-2' }} MB</dd><dt>Difficulty</dt><dd>{{ b.difficulty | number }}</dd><dt>Miner</dt><dd>{{ b.miner || 'Unknown' }}</dd></ng-container>
         <ng-container *ngIf="vm.mempool as m"><dt>Tokens waiting</dt><dd>CAT-20 pending: {{ m.pendingCat20TxCount === null ? 'Unknown' : m.pendingCat20TxCount }}</dd></ng-container>
         <dt>Seen</dt><dd>{{ tip.observation.observedAt | date:'medium' }}</dd>
       </dl></details>

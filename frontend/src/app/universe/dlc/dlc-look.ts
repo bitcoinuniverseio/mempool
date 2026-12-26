@@ -31,7 +31,7 @@ export function payouts(contract: any): Payout[] {
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Contract pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/contracts/dlc' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/contracts/dlc' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`

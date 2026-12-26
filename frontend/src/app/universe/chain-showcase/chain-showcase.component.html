@@ -206,42 +206,42 @@
     </div>
   </section>
 
-  <!-- Fresh art -->
-  <ng-container *ngIf="data$ | async as data; else artPending">
-    <section class="block" aria-labelledby="cs-art" *ngIf="data.art.length">
-      <div class="hub-head">
-        <div class="hub-title-row">
-          <h2 id="cs-art">{{ look.artTitle }}</h2>
-          <span class="cs-live" aria-hidden="true"></span>
-        </div>
-      </div>
-      <ul class="cs-art-grid">
-        <li *ngFor="let a of data.art.slice(0, artSkeleton.length); let i = index; trackBy: trackId">
-          <a class="cs-art" [routerLink]="inscriptionLink(a)" [attr.aria-label]="artLabel(a)">
-            <app-hub-art [src]="a.image" [name]="artLabel(a)" [eager]="i < 6"></app-hub-art>
-            <span class="cs-art-cap" *ngIf="a.label || a.price">
-              <span class="cs-art-name">{{ artLabel(a) }}</span>
-              <span class="cs-art-price" *ngIf="a.price">{{ coin(a.price) }} {{ look.coin }}</span>
-            </span>
-          </a>
-        </li>
-      </ul>
-    </section>
-  </ng-container>
-  <ng-template #artPending>
-    <section class="block" aria-labelledby="cs-art">
-      <div class="hub-head">
-        <div class="hub-title-row"><h2 id="cs-art">{{ look.artTitle }}</h2><span class="cs-live" aria-hidden="true" *ngIf="(data$ | async) === undefined"></span></div>
-      </div>
-      <div class="list-place">
-        <div class="cs-art-grid pending" [class.still]="(data$ | async) === null" aria-hidden="true"><span *ngFor="let s of artSkeleton" class="skel"></span></div>
+  <!-- Fresh art. One section from the start: what waits, what comes and what is
+       said when nothing comes share one place, so nothing below moves. -->
+  <section class="block" aria-labelledby="cs-art">
+    <div class="hub-head">
+      <div class="hub-title-row"><h2 id="cs-art">{{ look.artTitle }}</h2><span class="cs-live" aria-hidden="true" *ngIf="(data$ | async) !== null"></span></div>
+    </div>
+    <div class="list-place">
+      <ng-container *ngIf="data$ | async as data; else artPending">
+        <ul class="cs-art-grid" *ngIf="data.art.length; else artEmpty">
+          <li *ngFor="let a of data.art.slice(0, artSkeleton.length); let i = index; trackBy: trackId">
+            <a class="cs-art" [routerLink]="inscriptionLink(a)" [attr.aria-label]="artLabel(a)">
+              <app-hub-art [src]="a.image" [name]="artLabel(a)" [eager]="i < 6"></app-hub-art>
+              <span class="cs-art-cap" *ngIf="a.label || a.price">
+                <span class="cs-art-name">{{ artLabel(a) }}</span>
+                <span class="cs-art-price" *ngIf="a.price">{{ coin(a.price) }} {{ look.coin }}</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </ng-container>
+      <ng-template #artPending>
+        <ng-container *ngTemplateOutlet="artPlaces; context: { still: (data$ | async) === null }"></ng-container>
         <div class="hub-state" role="alert" *ngIf="(data$ | async) === null">
           <p>Artwork is not loading right now.</p>
           <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
         </div>
-      </div>
-    </section>
-  </ng-template>
+      </ng-template>
+      <ng-template #artEmpty>
+        <ng-container *ngTemplateOutlet="artPlaces; context: { still: true }"></ng-container>
+        <div class="hub-state" role="status"><p>No artwork yet.</p></div>
+      </ng-template>
+      <ng-template #artPlaces let-still="still">
+        <div class="cs-art-grid pending" [class.still]="still" aria-hidden="true"><span *ngFor="let s of artSkeleton" class="skel"></span></div>
+      </ng-template>
+    </div>
+  </section>
 
   <!-- Protocols -->
   <section class="block" aria-labelledby="cs-protocols">

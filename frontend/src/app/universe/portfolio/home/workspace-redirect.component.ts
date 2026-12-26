@@ -76,7 +76,7 @@ export class WorkspaceRedirectComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.store.migrated()) {
-      void this.redirect().catch(() => this.errorSignal.set('Migration is saved. Opening the portfolio failed; retry opening it.'));
+      void this.redirect().catch(() => this.errorSignal.set('Your list is safe in the portfolio, but it did not open. Try again.'));
       return;
     }
     if (!this.store.isUnlocked()) {
@@ -105,14 +105,14 @@ export class WorkspaceRedirectComponent implements OnInit {
     } catch {
       this.errorSignal.set(
         this.store.migrated()
-          ? 'Migration is saved. Opening the portfolio failed; retry opening it.'
-          : 'The migration did not complete. Reload the vault before retrying. Your old watchlist is retained.',
+          ? 'Your list is safe in the portfolio, but it did not open. Try again.'
+          : 'That did not work. Your old list is still here. Reload the page and try again.',
       );
     } finally { this.pending.set(false); }
   }
 
   protected skip(): void {
-    if (!this.pending()) void this.redirect().catch(() => this.errorSignal.set('Opening the portfolio failed. Please retry.'));
+    if (!this.pending()) void this.redirect().catch(() => this.errorSignal.set('The portfolio did not open. Try again.'));
   }
 
   private async redirect(): Promise<void> {

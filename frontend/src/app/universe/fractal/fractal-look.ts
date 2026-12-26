@@ -45,7 +45,7 @@ export const stateSays = (state: string | null): string => state === null ? 'Unk
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Fractal pages">
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/fractal' | relativeUrl">Blocks</a>
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/fractal' | relativeUrl">Blocks</a>
       <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/fractal/cat20' | relativeUrl">Tokens</a>
     </nav>
   `,

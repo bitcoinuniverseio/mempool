@@ -35,7 +35,7 @@ export const canOf = (nuts: number[] | null | undefined): { name: string; yes: b
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Ecash pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/ecash' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/ecash' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`

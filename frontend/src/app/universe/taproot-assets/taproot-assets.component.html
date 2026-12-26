@@ -47,7 +47,7 @@
           <button type="submit" class="btn btn-primary" [disabled]="proof.kind === 'loading' || !proofData || !proofAssetId.trim()">{{ proof.kind === 'loading' ? 'Checking…' : 'Check' }}</button>
           <div *ngIf="proof.kind !== 'idle' && proof.kind !== 'loading'" role="status">
             <h3 class="state" [class.good]="proof.kind === 'valid'" [class.bad]="proof.kind === 'invalid'">{{ proof.kind === 'valid' ? '✓ The token is real' : proof.kind === 'invalid' ? '✕ The proof is not valid' : 'Not available right now.' }}</h3>
-            <p *ngIf="proof.kind === 'invalid'">{{ proof.message }}</p>
+            <p *ngIf="proof.kind === 'invalid' && proof.message">{{ proof.message }}</p>
             <details *ngIf="proof.result"><summary>Details</summary><app-fact-list [record]="proof.result"></app-fact-list></details>
           </div>
         </ng-container>

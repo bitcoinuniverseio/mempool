@@ -12,8 +12,8 @@
           <div class="cube" aria-hidden="true"><i *ngIf="b.full !== null" [style.height.%]="b.full"></i><img src="/resources/universe/chains/bitcoin.svg" alt="" width="56" height="56"></div>
           <p class="big" *ngIf="b.full !== null">{{ b.full }}% full</p>
           <ng-container *ngIf="b.waiting !== null">
-            <span class="bar" aria-hidden="true"><i [style.width.%]="b.waiting ? b.payments / b.waiting * 100 : 0"></i></span>
             <p><b>{{ b.payments | number }}</b> of {{ b.waiting | number }} waiting payments fit</p>
+            <span class="bar" aria-hidden="true"><i [style.width.%]="b.waiting ? b.payments / b.waiting * 100 : 0"></i></span>
           </ng-container>
           <p *ngIf="b.waiting === null"><b>{{ b.payments | number }}</b> payments</p>
           <p *ngIf="b.fees !== null">The miner earns <b>{{ b.fees }} BTC</b> in fees</p>

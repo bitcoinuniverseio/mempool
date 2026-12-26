@@ -34,7 +34,7 @@ export function compareFile(hash: string, name: string, list: ListedFile[]): Fil
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Node safety pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/node/security' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/node/security' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`

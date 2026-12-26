@@ -7,7 +7,7 @@ import { classifyLoadFailure, loadFailureMessage } from '@app/shared/load-state'
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
-import { atomicToDisplay } from '../portfolio/shared/exact';
+import { formatAtomicAmount } from '../universe-evidence';
 import { PageStateComponent } from '../page-state/page-state.component';
 import { sourceOff } from '../page-state/source-off';
 import { about, bridgeState, disputeSays, whoYouTrust } from './bridge-look';
@@ -92,6 +92,6 @@ export class L2ObservatoryComponent implements OnInit, OnDestroy {
 
   lockedReserve(value: unknown): string {
     if (typeof value !== 'string' || !/^(0|[1-9][0-9]{0,19})$/.test(value) || BigInt(value) > 18446744073709551615n) { return 'Not reported'; }
-    return atomicToDisplay(value, 8) + ' BTC';
+    return formatAtomicAmount(value, 8) + ' BTC';
   }
 }

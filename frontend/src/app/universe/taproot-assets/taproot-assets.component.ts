@@ -130,7 +130,7 @@ export class TaprootAssetsComponent implements OnInit, OnDestroy {
     const generation = this.generation, network = this.api.network;
     const selectedNetwork = network || 'mainnet';
     const binary = atob(proof);
-    if (btoa(binary) !== proof) { this.proofState.next({kind:'invalid',message:'The proof is not valid base64.'}); return; }
+    if (btoa(binary) !== proof) { this.proofState.next({kind:'invalid',message:'This file is not a proof.'}); return; }
     const proofHash = bytesToHex(sha256(Uint8Array.from(binary, character => character.charCodeAt(0))));
     this.proofState.next({kind:'loading'});
     this.proofRequest = this.api.verifyTaprootProof$(id, proof).subscribe({
@@ -147,12 +147,12 @@ export class TaprootAssetsComponent implements OnInit, OnDestroy {
             Number.isSafeInteger(anchor?.block_height) && anchor.block_height >= 0) {
           this.proofState.next({kind:'valid',result,message:'The owned verifier checked this proof and its Bitcoin block anchor.'});
         } else if (result?.valid === false && ['invalid-proof','asset-mismatch','anchor-mismatch','invalid-input'].includes(result.stage)) {
-          this.proofState.next({kind:'invalid',message:'The proof did not check out.'});
+          this.proofState.next({kind:'invalid'});
         } else this.proofState.next({kind:'unavailable',message:'No complete, matching proof verdict is available.'});
       },
       error: error => {
         if (generation !== this.generation || this.api.network !== network) return;
-        this.proofState.next({kind:error?.status===400?'invalid':'unavailable',message:error?.status===400?'The proof did not check out.':'Not available right now.'});
+        this.proofState.next({kind:error?.status===400?'invalid':'unavailable',message:error?.status===400?undefined:'Not available right now.'});
       },
     });
   }

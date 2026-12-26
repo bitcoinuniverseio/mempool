@@ -2,7 +2,7 @@
 
 h1 { margin: 0; }
 
-.lead { color: var(--u-text-secondary); font-size: var(--u-text-lg); margin: var(--u-space-2) 0 var(--u-space-6); }
+.lead { color: var(--u-text-secondary); font-size: var(--u-text-lg); font-weight: var(--u-weight-normal); margin: var(--u-space-2) 0 var(--u-space-6); }
 
 .cards { display: grid; gap: var(--u-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); list-style: none; margin: 0 0 var(--u-space-6); padding: 0; }
 

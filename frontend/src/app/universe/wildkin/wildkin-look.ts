@@ -14,10 +14,11 @@ export const WILDKIN_STYLES = `
   .btn, .btn:hover { text-decoration: none; }
   .go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; }
   .go .btn { flex: 1 1 200px; max-width: 300px; }
-  .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); list-style: none; margin: 0; padding: 0; text-align: center; width: 100%; }
-  .tiles li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); overflow-wrap: anywhere; padding: 14px 8px; }
+  .tiles { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); list-style: none; margin: 0; padding: 0; text-align: center; width: 100%; }
+  .tiles li { background: var(--u-surface-inset); border-radius: var(--u-radius-md); overflow-wrap: anywhere; padding: 14px 4px; }
   .tiles b { display: block; font-size: 1.25rem; }
   .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); list-style: none; margin: 16px 0 0; padding: 0; }
+  .cards:first-child { margin-top: 0; }
   .item { align-items: center; background: var(--u-surface-inset); border-radius: var(--u-radius-md); color: var(--u-text-primary); display: flex; gap: 12px; min-height: 72px; padding: 12px; text-decoration: none; }
   .item > span:last-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
   .face { align-items: center; background: var(--u-brand-subtle); border-radius: 50%; display: inline-flex; flex: none; font-size: 1.2rem; font-weight: 700; height: 48px; justify-content: center; width: 48px; }
@@ -37,7 +38,7 @@ export const generationSays = (generation: number): string => generation === 0 ?
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Wildkin pages">
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/wildkin' | relativeUrl">Start</a>
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/wildkin' | relativeUrl">Start</a>
       <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/wildkin/creatures' | relativeUrl">Creatures</a>
       <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/wildkin/bloodlines' | relativeUrl">Families</a>
     </nav>

@@ -32,6 +32,10 @@
   .text-info { color: var(--u-state-pending) !important; }
   .text-danger { color: var(--u-state-unavailable) !important; }
 
+  // Bootstrap paints anything with the class "mark" like a yellow marker pen.
+  // Our icons and logos carry that class and must not sit on a bright square.
+  .mark:not(mark) { background-color: transparent; padding: 0; }
+
   // Inline code and keyboard keys. Bootstrap ships a pink that lands at
   // 3.5:1 on this page ground, which is under the floor for body text.
   // Inline code reads as text, so it takes text ink on a sunken chip rather

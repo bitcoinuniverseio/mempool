@@ -35,7 +35,7 @@ export function shareSays(s: Pick<MiningShare, 'is_valid' | 'states'>): { text: 
   template: `
     <h1>{{ heading }}</h1>
     <nav class="nav nav-pills" aria-label="Mining pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/mining/decentralized' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/mining/decentralized' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`

@@ -13,7 +13,7 @@ export const sats = (n: number): string => n.toLocaleString('en-US') + ' sats';
   template: `
     <div class="title"><img src="/resources/universe/brands/lightning.png" width="44" height="44" alt=""><h1>{{ heading }}</h1></div>
     <nav class="nav nav-pills" aria-label="Lightning pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="'/lightning/' + tab.path | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/lightning/' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`

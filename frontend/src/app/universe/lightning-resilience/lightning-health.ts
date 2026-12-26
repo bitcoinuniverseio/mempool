@@ -12,7 +12,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   template: `
     <header><img src="/resources/universe/brands/lightning.png" alt="" width="48" height="48"><h1>{{ title }}</h1></header>
     <nav class="nav nav-pills" aria-label="Lightning health pages">
-      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="('/lightning/resilience' + tab.path) | relativeUrl">{{ tab.name }}</a>
+      <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="('/lightning/resilience' + tab.path) | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
   styles: [`

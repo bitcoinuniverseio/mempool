@@ -33,7 +33,7 @@ export function regionWord(region: string): string { return REGION[region] ?? re
     <div class="container-xl py-4">
       <h1>{{ heading }}</h1>
       <nav class="nav nav-pills" aria-label="Block relay pages">
-        <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" [routerLink]="tab.path | relativeUrl">{{ tab.name }}</a>
+        <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="tab.path | relativeUrl">{{ tab.name }}</a>
       </nav>
       <app-page-state [loading]="loading" [error]="!off && error" (retry)="retry.emit()"></app-page-state>
       <section *ngIf="off" class="off">
