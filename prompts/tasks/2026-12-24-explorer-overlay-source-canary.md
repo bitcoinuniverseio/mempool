@@ -1574,3 +1574,11 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Proofs: `save_proof.sh` stores run, jobs, logs and checksums of a finished run; GitHub's retention stays at one day.
 - **StampDEX 51958989960 ended at 15:47:18 UTC: success, six of six jobs green**, checked job by job; proof saved in `.scratch/out/ci-evidence` with checksums. After that Inscribe #887 got its go (load 37, 107,636 MiB free).
 - **Web server after the two lowered weights (universe-perf, 15:48 UTC, 40 requests a round, a static file from inside the server):** median 0.17 to 0.19 s, before 0.19 s; slowest tenth over 0.50 to 1.18 s, before over 0.97 s; held back in 855 of 859 periods. No measurable gain. For the backend release this means: at least 40 requests before and after, compare medians, in public and directly on universe-indexers-2; a single public answer over 1 s is no regression by itself.
+
+### 26 December, 16:02 UTC: backend release under way
+
+- **The two long reads ended at about 15:48 UTC** (Indexers), so the preparation of the stand-in is dropped. Notice given to Indexers at 15:55: switch at 16:40 UTC at the earliest.
+- **Before the release:** all read checks green on 404371b31; medians of 40 requests: in public 1.07 to 2.18 s, directly on host 2 at the gateway 0.29 to 0.54 s. Files in `.scratch/out/release-1226`.
+- **First copy of the saved files stopped by itself at 15:58:14** (10.06%, 4,350 of 32,457 files). Live unchanged. The 15 minutes start again.
+- **Copy changed:** goes on from the stopped part, 50 files a second instead of 150, idle priority, pauses while the 10-second value is 5% or more; limits unchanged (10%, 3 points). Tested on the rig with stop, change of a file, new file and resume: every file equal; then the whole way including the way back.
+- Host 1 at 46 to 52% since 15:40 (Core tidying its coin database). The reading of old blocks therefore stays paused by file until Indexers report calm.
