@@ -37,6 +37,7 @@ import {
   saveQuery,
 } from './command-history';
 import { isEditable, nextIndex, shouldOpen, type ListKey } from './command-keyboard';
+import { mayBecomeKeyMaterial } from '@app/shared/secret-detection';
 
 /**
  * The command center.
@@ -153,7 +154,8 @@ export class CommandPaletteComponent {
     this.queryText$.pipe(
       switchMap(text=>{
         const parsed=parseCommandQuery(text), revision=this.revision;
-        if(!parsed.text || looksSecretLike(text) || looksSecretLike(parsed.text)) return of(null);
+        // A phrase or key that is still being typed stays in the browser too.
+        if(!parsed.text || mayBecomeKeyMaterial(text) || mayBecomeKeyMaterial(parsed.text)) return of(null);
         const chain=this.activeChain,all=this.allChains();
         return timer(250).pipe(switchMap(()=>this.universeApi.search$(parsed.text,chain,all)),catchError(()=>of(null)),map(response=>revision===this.revision?response:null));
       }),
