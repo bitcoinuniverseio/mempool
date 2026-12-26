@@ -3872,15 +3872,15 @@
     },
     {
       "path": "frontend/src/app/universe/portfolio/home/workspace-redirect.component.ts",
-      "sha256": "bf4fd2f5cbf7e69efc190665d5fe0cf74453484d34d995562f486e26a6a832ec",
+      "sha256": "6e5eadfbe5854d2edc665829094f6187de04466aa8a09c04a562b5d2f4963d62",
       "sha256Encoding": "utf8-lf",
-      "bytes": 5140
+      "bytes": 6612
     },
     {
       "path": "frontend/src/app/universe/portfolio/insights/insights.component.ts",
-      "sha256": "d51097e05c09515022ee94f8f4092539d8fe9eb5cfe44b3f2d3330ae0ffeb8c0",
+      "sha256": "22df57d39c86ff4db79384ebd0fb38e3a615e0113ec1b090625777292b6b5850",
       "sha256Encoding": "utf8-lf",
-      "bytes": 4253
+      "bytes": 8123
     },
     {
       "path": "frontend/src/app/universe/portfolio/onboarding/onboarding.component.ts",
@@ -21687,7 +21687,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/home/workspace-redirect.component.ts",
-          "sha256": "bf4fd2f5cbf7e69efc190665d5fe0cf74453484d34d995562f486e26a6a832ec",
+          "sha256": "6e5eadfbe5854d2edc665829094f6187de04466aa8a09c04a562b5d2f4963d62",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -22126,7 +22126,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/portfolio/insights/insights.component.ts",
-          "sha256": "d51097e05c09515022ee94f8f4092539d8fe9eb5cfe44b3f2d3330ae0ffeb8c0",
+          "sha256": "22df57d39c86ff4db79384ebd0fb38e3a615e0113ec1b090625777292b6b5850",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -76355,7 +76355,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/home/workspace-redirect.component.ts",
-          "sha256": "bf4fd2f5cbf7e69efc190665d5fe0cf74453484d34d995562f486e26a6a832ec",
+          "sha256": "6e5eadfbe5854d2edc665829094f6187de04466aa8a09c04a562b5d2f4963d62",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -76456,7 +76456,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/home/workspace-redirect.component.ts",
-          "sha256": "bf4fd2f5cbf7e69efc190665d5fe0cf74453484d34d995562f486e26a6a832ec",
+          "sha256": "6e5eadfbe5854d2edc665829094f6187de04466aa8a09c04a562b5d2f4963d62",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -77926,7 +77926,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/insights/insights.component.ts",
-          "sha256": "d51097e05c09515022ee94f8f4092539d8fe9eb5cfe44b3f2d3330ae0ffeb8c0",
+          "sha256": "22df57d39c86ff4db79384ebd0fb38e3a615e0113ec1b090625777292b6b5850",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -78003,7 +78003,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/portfolio/insights/insights.component.ts",
-          "sha256": "d51097e05c09515022ee94f8f4092539d8fe9eb5cfe44b3f2d3330ae0ffeb8c0",
+          "sha256": "22df57d39c86ff4db79384ebd0fb38e3a615e0113ec1b090625777292b6b5850",
           "sha256Encoding": "utf8-lf"
         }
       ],

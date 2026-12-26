@@ -49,6 +49,8 @@ describe('offered insight dismissal and restoration', () => {
     const insights=fixture.componentInstance.insights();
     expect(insights).toHaveLength(1); expect(insights[0]).toMatchObject({ruleId:'sources.degraded',createdAt:'2026-10-04T00:00:00Z',evidenceRefs:['authority:bitcoin:signet:owned-index']});
     expect(fixture.nativeElement.textContent).not.toContain('No encrypted backup exists');
-    expect(fixture.nativeElement.textContent).toContain('backup history');
+    // What was not checked is said, never turned into a finding.
+    expect(fixture.nativeElement.textContent).toContain('Not checked here: small coins and backups');
+    expect(fixture.nativeElement.textContent).toContain('You may hold more than the total shows');
   });
 });
