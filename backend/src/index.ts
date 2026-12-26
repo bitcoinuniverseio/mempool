@@ -7,6 +7,7 @@ import bitcoinApi, { bitcoinCoreApi } from './api/bitcoin/bitcoin-api-factory';
 import cluster from 'cluster';
 import DB from './database';
 import config from './config';
+import { refuseOtherChains } from './api/bitcoin-only';
 import blocks from './api/blocks';
 import memPool from './api/mempool';
 import { MainLoopWatchdog } from './api/main-loop-watchdog';
@@ -273,6 +274,7 @@ class Server {
         res.setHeader('Access-Control-Expose-Headers', 'X-Total-Count,X-Mempool-Auth');
         next();
       })
+      .use(refuseOtherChains)
       .use('/internal/admin/v1', adminAdapterJsonParser())
       // Bootstrap operator jobs reuse the admin adapter signature, which is
       // computed over the raw body: the raw bytes must be captured before the

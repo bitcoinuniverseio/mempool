@@ -102,9 +102,12 @@ export function getSameBlockRelatives(tx: MempoolTransactionExtended, transactio
  * @param tx
  */
 export function convertToGraphTx(tx: MempoolTransactionExtended, spendMap?: Map<string, MempoolTransactionExtended | string>): GraphTx {
+  // The same unrounded size as `adjustedVsize`. Rounded up, one transaction
+  // had two effective rates, depending on whether its relatives were read.
+  const vsize = Math.max((tx.sigops || 0) * 5, tx.weight / 4);
   return {
     txid: tx.txid,
-    vsize: Math.max(tx.sigops * 5, Math.ceil(tx.weight / 4)),
+    vsize,
     weight: tx.weight,
     fees: {
       base: tx.fee || 0,
@@ -114,7 +117,7 @@ export function convertToGraphTx(tx: MempoolTransactionExtended, spendMap?: Map<
     spentby: spendMap ? (tx.vout.map((vout, index) => { const spend = spendMap.get(`${tx.txid}:${index}`); return (spend?.['txid'] || spend); }).filter(spent => spent) as string[]) : [],
 
     ancestorcount: 1,
-    ancestorsize: Math.max(tx.sigops * 5, Math.ceil(tx.weight / 4)),
+    ancestorsize: vsize,
     ancestors: new Map<string, GraphTx>(),
     ancestorRate: 0,
     individualRate: 0,
