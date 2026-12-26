@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, firstValueFrom, takeUntil, timeout } from 'rxjs';
 import { PortfolioVaultService } from '../stores/vault.service';
 
@@ -41,6 +41,15 @@ function base64(bytes: Uint8Array): string {
 
 function capability(): string {
   return base64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Why the last share action failed, in words that say what to do. */
+export function shareFailureCopy(error: unknown): string {
+  const status = error instanceof HttpErrorResponse ? error.status : null;
+  if (status === 503) { return 'Share links are not available right now. Reports that were not uploaded stay saved here. Retry the upload later, or discard them.'; }
+  if (status === 429) { return 'Too many share links are being created right now. Retry in a minute.'; }
+  if (status === 404 || status === 410) { return 'This share has ended. Create a new link instead.'; }
+  return 'The share could not be updated. Check your connection and that the vault is unlocked, then retry. Pending uploads remain saved.';
 }
 
 /** Owner secrets are saved in the encrypted vault; only the revoke capability reaches the API. */
@@ -143,6 +152,24 @@ export class PortfolioShareService {
     }));
     this.assertSession(version);
     await this.vault.put(RECORD_TYPE, this.recordId(shareId), { ...share, state: 'revoked' });
+    this.assertSession(version);
+  }
+
+  /**
+   * Removes a share whose upload was never confirmed. Its link was never shown,
+   * so nobody can read a copy that may have arrived, and that copy expires.
+   */
+  async discard(shareId: string, portfolioId: string): Promise<void> {
+    const version = this.vault.sessionRevision;
+    const share = await this.owned(shareId, portfolioId, version);
+    if (share.state !== 'pending') {throw new Error('Only a pending share can be discarded.');}
+    try {
+      await this.request(this.http.delete(`${API}/${encodeURIComponent(shareId)}`, {
+        headers: { Authorization: `Bearer ${share.request.ownerToken}` },
+      }));
+    } catch { /* It usually never arrived. */ }
+    this.assertSession(version);
+    await this.vault.deleteRecord(this.recordId(shareId));
     this.assertSession(version);
   }
 
