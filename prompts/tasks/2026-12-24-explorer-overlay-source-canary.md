@@ -1302,3 +1302,4 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Not changed: the exchange rates in that answer also date from 28 August.
   - Missing source tracked in finding 04 of `2026-12-26-qa-audit-explorer.md` on that branch.
 - Design wrote both later points of the review as code in #272 (Dogecoin and Zcash pages, empty list of collections), browser proof after the run.
+- **Short standstill on live, 07:45:29 to about 07:46:40 UTC, over by itself:** the node page and then twice the block lookup for 969052 gave no answer within 20 s; the connections were up. At 07:46:47 all answered again (lookup 6.3 s in public, 5.6 s at the backend), fees 503 because of block 981661. Same process 2843913, main thread 86 %, highest heap since 05:00 84.84 % (07:42:00), memory 8.04 GB. Host 2 pressure rose for a short time: 40.0 % over 60 s, 33.4 % over 300 s. No sustained outage, no restart.
