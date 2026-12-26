@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { Transaction } from '@interfaces/electrs.interface';
+import { StateService } from '@app/services/state.service';
 import { protocolLogo } from '@app/universe/protocol-badge/protocol-badge.component';
 import { TxArt, shortRuneName } from '@app/universe/art/onchain-art.service';
 
@@ -71,7 +73,9 @@ export function txLeadOf(art: TxArt | null | undefined): TxLead | null {
 export interface DeterministicTxExplanation {
   headline: string;
   /** Short facts for the visual card: amount, status and counts. */
-  amountBtc: string;
+  amount: string;
+  /** The unit the reader has chosen for amounts. */
+  unit: 'BTC' | 'sats';
   kind: 'reward' | 'confirmed' | 'pending';
   inputs: number;
   outputs: number;
@@ -92,6 +96,7 @@ export function buildDeterministicTxExplanation(
   tx: Transaction | null | undefined,
   chainTipHeight?: number | null,
   fastestFee?: number | null,
+  unit: 'BTC' | 'sats' = 'BTC',
 ): DeterministicTxExplanation | null {
   if (!tx || !tx.txid) return null;
 
@@ -105,7 +110,7 @@ export function buildDeterministicTxExplanation(
   const inputCount = Array.isArray(tx.vin) ? tx.vin.length : 0;
   const outputCount = Array.isArray(tx.vout) ? tx.vout.length : 0;
   const totalOutSats = (tx.vout || []).reduce((sum, out) => sum + (Number.isSafeInteger(out?.value) ? out.value : 0), 0);
-  const totalOutBtc = formatSatsToBtcString(totalOutSats);
+  const amount = unit === 'sats' ? totalOutSats.toLocaleString() : formatSatsToBtcString(totalOutSats);
 
   const scriptTypes = Array.from(new Set((tx.vout || [])
     .map((o) => formatScriptTypeLabel(o?.scriptpubkey_type))
@@ -119,10 +124,10 @@ export function buildDeterministicTxExplanation(
     : null;
 
   const headline = isCoinbase
-    ? `New coins: a block reward of ${totalOutBtc} BTC.`
+    ? `New coins: a block reward of ${amount} ${unit}.`
     : confirmed
-      ? `Moved ${totalOutBtc} BTC from ${inputCount} ${inputCount === 1 ? 'source' : 'sources'} to ${outputCount} ${outputCount === 1 ? 'destination' : 'destinations'}. Confirmed.`
-      : `Moving ${totalOutBtc} BTC from ${inputCount} ${inputCount === 1 ? 'source' : 'sources'} to ${outputCount} ${outputCount === 1 ? 'destination' : 'destinations'}. Waiting for a block.`;
+      ? `Moved ${amount} ${unit} from ${inputCount} ${inputCount === 1 ? 'source' : 'sources'} to ${outputCount} ${outputCount === 1 ? 'destination' : 'destinations'}. Confirmed.`
+      : `Moving ${amount} ${unit} from ${inputCount} ${inputCount === 1 ? 'source' : 'sources'} to ${outputCount} ${outputCount === 1 ? 'destination' : 'destinations'}. Waiting for a block.`;
 
   const bullets: string[] = [];
 
@@ -160,7 +165,8 @@ export function buildDeterministicTxExplanation(
   const plainText = [headline, ...bullets.map((b) => `- ${b}`), evidenceNote].join('\n');
   return {
     headline, bullets, evidenceNote, plainText,
-    amountBtc: totalOutBtc,
+    amount,
+    unit,
     kind: isCoinbase ? 'reward' : confirmed ? 'confirmed' : 'pending',
     inputs: inputCount,
     outputs: outputCount,
@@ -326,7 +332,7 @@ function formatScriptTypeLabel(raw?: string): string {
             <p class="txh-kicker">{{ l.kicker }}</p>
             <p class="txh-amount txh-title" [attr.title]="l.full || l.title">{{ l.title }}</p>
           </ng-container>
-          <ng-template #amountLead><p class="txh-amount">{{ exp.amountBtc }}<small>BTC</small></p></ng-template>
+          <ng-template #amountLead><p class="txh-amount">{{ exp.amount }}<small>{{ exp.unit }}</small></p></ng-template>
           <span class="txh-status" [ngClass]="exp.kind">
             <svg *ngIf="exp.kind !== 'pending'" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
             <span *ngIf="exp.kind === 'pending'" class="dot" aria-hidden="true"></span>
@@ -348,7 +354,7 @@ function formatScriptTypeLabel(raw?: string): string {
       <div class="txh-facts" [class.four]="!!lead">
         <div class="txh-fact" *ngIf="lead">
           <img src="/resources/universe/chains/bitcoin.svg" alt="" width="18" height="18">
-          <div><b>{{ exp.amountBtc }}</b><span>BTC</span></div>
+          <div><b>{{ exp.amount }}</b><span>{{ exp.unit }}</span></div>
         </div>
         <div class="txh-fact">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l7 7-7 7"/><path d="M3 12h18"/></svg>
@@ -378,8 +384,10 @@ export class TxExplainerComponent {
   lead: TxLead | null = null;
   copied = false;
 
+  private readonly amountMode = toSignal(inject(StateService).viewAmountMode$);
+
   get explanation(): DeterministicTxExplanation | null {
-    return buildDeterministicTxExplanation(this.tx, this.chainTipHeight, this.fastestFee);
+    return buildDeterministicTxExplanation(this.tx, this.chainTipHeight, this.fastestFee, this.amountMode() === 'sats' ? 'sats' : 'BTC');
   }
 
   copy(text: string): void {

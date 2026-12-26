@@ -21,7 +21,7 @@ import { manualPositionError, manualPositionValue, type ManualPositionDraft } fr
           <tbody>@for (entry of entries(); track entry.id) {
             <tr><td>{{ entry.name }}</td><td>{{ entry.kind }}</td><td>{{ hidden() ? mask : entry.quantity }}</td>
               <td>{{ hidden() ? mask : value(entry) }} {{ hidden() ? '' : entry.quoteCurrency }}</td><td>{{ entry.effectiveAt.slice(0, 10) }}</td>
-              <td class="actions"><button type="button" (click)="edit(entry)" [disabled]="busy() || hidden()">Edit</button><button type="button" (click)="remove(entry.id)" [disabled]="busy()">Remove</button></td></tr>
+              <td class="actions"><button type="button" (click)="edit(entry)" [disabled]="busy() || hidden()">Edit</button><button type="button" (click)="remove(entry.id)" [disabled]="busy() || hidden()">Remove</button></td></tr>
           }</tbody>
         </table></div>
       }
@@ -40,9 +40,9 @@ import { manualPositionError, manualPositionValue, type ManualPositionDraft } fr
           </div>
         </form>
       </details>
-      } @else { <p class="soft">Show values to add or edit a manual position.</p> }
+      } @else { <p class="soft">Show values to add, edit or remove a manual position.</p> }
       @if (error()) { <p role="alert">{{ error() }}</p> }
-      @if (message()) { <p role="status">{{ message() }}</p> }
+      @if (message()) { <p role="status">{{ message() }}@if (removed()) { <button type="button" (click)="undoRemove()" [disabled]="busy()">Undo</button> }</p> }
     </section>
   `,
   styles: [`
@@ -91,7 +91,7 @@ export class ManualPositionsComponent {
   }
 
   reset(): void {
-    this.editing.set(''); this.draft = this.emptyDraft(); this.error.set(''); this.message.set('');
+    this.editing.set(''); this.draft = this.emptyDraft(); this.error.set(''); this.message.set(''); this.removed.set(null);
   }
 
   async save(): Promise<void> {
@@ -118,14 +118,36 @@ export class ManualPositionsComponent {
     finally { this.busy.set(false); }
   }
 
+  /** The position removed last, until the next change. */
+  readonly removed = signal<{ readonly portfolioId: string; readonly entry: LocalManualEntry; readonly index: number } | null>(null);
+
   async remove(id: string): Promise<void> {
     const portfolio = this.store.activePortfolio();
     if (!portfolio || this.busy()) { return; }
-    this.busy.set(true); this.error.set(''); this.message.set('');
+    const index = portfolio.manualEntries.findIndex(entry => entry.id === id);
+    if (index < 0) { return; }
+    this.busy.set(true); this.error.set(''); this.message.set(''); this.removed.set(null);
     try {
       await this.store.updatePortfolio(portfolio.id, current => ({ ...current, manualEntries: current.manualEntries.filter(entry => entry.id !== id) }));
-      if (this.store.activePortfolio()?.id === portfolio.id) { this.reset(); this.message.set('Manual position removed from this vault.'); }
+      if (this.store.activePortfolio()?.id === portfolio.id) {
+        this.reset(); this.message.set('Manual position removed. ');
+        this.removed.set({ portfolioId: portfolio.id, entry: portfolio.manualEntries[index], index });
+      }
     } catch { this.error.set('The position could not be removed. Unlock the vault and try again.'); }
+    finally { this.busy.set(false); }
+  }
+
+  async undoRemove(): Promise<void> {
+    const removed = this.removed();
+    if (!removed || this.busy() || this.store.activePortfolio()?.id !== removed.portfolioId) { return; }
+    this.busy.set(true); this.error.set('');
+    try {
+      await this.store.updatePortfolio(removed.portfolioId, current => ({ ...current,
+        manualEntries: current.manualEntries.some(entry => entry.id === removed.entry.id) ? current.manualEntries
+          : [...current.manualEntries.slice(0, removed.index), removed.entry, ...current.manualEntries.slice(removed.index)],
+      }));
+      this.removed.set(null); this.message.set('Manual position restored.');
+    } catch { this.error.set('The position could not be restored. Unlock the vault and try again.'); }
     finally { this.busy.set(false); }
   }
 

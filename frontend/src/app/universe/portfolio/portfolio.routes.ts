@@ -33,6 +33,9 @@ export const PORTFOLIO_ROUTES: Routes = [
       { path: 'sources', loadComponent: () => import('./sources/sources.component').then((m) => m.SourcesComponent) },
       { path: 'reports', loadComponent: () => import('./reports/report-builder.component').then((m) => m.ReportBuilderComponent) },
       { path: 'manage', redirectTo: '/portfolio/manage', pathMatch: 'full' },
+      { path: 'settings', redirectTo: '/portfolio/settings', pathMatch: 'full' },
+      // Without this an unknown section would be read as chain, network and address below.
+      { path: '**', redirectTo: 'overview' },
     ],
   },
   { path: 'share/:shareId', loadComponent: () => import('./share/share-view.component').then((m) => m.ShareViewComponent) },

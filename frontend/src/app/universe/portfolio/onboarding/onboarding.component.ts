@@ -26,7 +26,7 @@ import {
 } from '../shared/derivation';
 import type { LocalAccount, LocalPortfolio, ScriptKind } from '../stores/portfolio-model';
 import { foundCopy } from './found-copy';
-import { importCsv, importJson, type ImportEntry } from '../workspace/workspace-import';
+import { readAddressList, repeatedCopy, wrongLinesCopy } from './address-list';
 
 type EntryChoice =
   | 'ephemeral'
@@ -395,7 +395,6 @@ export class OnboardingComponent implements OnInit {
   readonly watchNetwork = signal<'mainnet' | 'testnet' | 'signet' | 'testnet4'>('mainnet');
 
   private portfolio: LocalPortfolio | null = null;
-  private importedEntries: ImportEntry[] = [];
   private material = '';
 
   ngOnInit(): void {
@@ -475,7 +474,6 @@ export class OnboardingComponent implements OnInit {
     this.rejection.set('');
     this.validation.set('');
     this.valid.set(false);
-    this.importedEntries = [];
     const text = value.trim();
     if (text.length === 0) return;
     const secret = looksSecretLike(text);
@@ -525,20 +523,12 @@ export class OnboardingComponent implements OnInit {
       );
       return;
     }
-    const imported = this.parseList(text);
-    const addresses = imported.entries.map((entry) => entry.address);
-    const unknown = imported.entries.filter((entry) => {
-      const context = addressContext(entry.address);
-      return !context || (entry.chain && entry.chain !== context.chain) || (entry.network && entry.network !== context.network);
-    });
-    if (addresses.length === 0 || unknown.length > 0 || imported.rejected > 0) {
-      this.rejection.set(
-        $localize`:@@universe.portfolio.onboarding.addresses-bad:One or more lines is not a Bitcoin, Dogecoin or Zcash address.`,
-      );
+    const list = readAddressList(text, addressContext);
+    if (list.entries.length === 0 || list.wrongLines.length > 0) {
+      this.rejection.set(wrongLinesCopy(list.wrongLines));
       return;
     }
-    this.importedEntries = imported.entries;
-    this.validation.set(foundCopy(addresses.map((address) => addressContext(address)?.chain ?? '')));
+    this.validation.set(foundCopy(list.entries.map((entry) => entry.chain)) + repeatedCopy(list.repeated));
     this.valid.set(true);
   }
 
@@ -568,40 +558,6 @@ export class OnboardingComponent implements OnInit {
   protected selectEphemeralContext(context: string): void {
     this.ephemeralContext.set(context);
     this.validateMaterial(this.material);
-  }
-
-  /**
-   * Parses a pasted list through the workspace importers, so an address
-   * list with labels, groups, CSV headers, or JSON shape carries its
-   * labels into the new portfolio. Plain whitespace lists still work.
-   */
-  private parseList(text: string): { entries: ImportEntry[]; rejected: number } {
-    if (/^[[{]/.test(text)) {
-      const asJson = importJson(text);
-      if (asJson.entries.length > 0 || asJson.rejections.length > 0) {
-        return { entries: asJson.entries, rejected: asJson.rejections.length };
-      }
-    }
-    const rows = text
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
-    const looksTabular =
-      rows.length > 0 &&
-      rows.every((line) => line.split(',').length >= 2 || !line.includes(','));
-    if (looksTabular && rows.some((line) => line.includes(','))) {
-      const asCsv = importCsv(text);
-      if (asCsv.entries.length > 0) {
-        return { entries: asCsv.entries, rejected: asCsv.rejections.length };
-      }
-    }
-    return {
-      entries: rows.map((line) => {
-        const address = line.split(/[\s,;]+/)[0] ?? line;
-        return { chain: '', network: '', address, label: '', group: '' };
-      }),
-      rejected: 0,
-    };
   }
 
   protected async save(): Promise<void> {
@@ -652,16 +608,14 @@ export class OnboardingComponent implements OnInit {
           });
         }
       } else {
-        const imported = this.parseList(material);
-        for (const entry of imported.entries) {
-          const match = addressContext(entry.address);
-          if (match === null) continue;
+        const list = readAddressList(material, addressContext).entries;
+        for (const entry of list) {
           accounts.push({
             id: crypto.randomUUID(),
             name: entry.label.length > 0 ? entry.label : entry.address.slice(0, 12) + '…',
-            chain: entry.chain.length > 0 ? entry.chain : match.chain,
-            network: entry.network.length > 0 ? entry.network : match.network,
-            kind: imported.entries.length > 1 ? 'addresses' : 'address',
+            chain: entry.chain,
+            network: entry.network,
+            kind: list.length > 1 ? 'addresses' : 'address',
             addresses: [entry.address],
             tags: [],
             createdAt: now,

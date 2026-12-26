@@ -59,6 +59,24 @@ describe('manual positions editor', () => {
     expect(activePortfolio()!.manualEntries.map(entry => entry.name)).toEqual(['Unpriced liability']);
   });
 
+  it('puts a removed position back where it was, once, and offers no removal while values are hidden', async () => {
+    const { view, component, activePortfolio, valuesHidden } = fixture();
+    for (const name of ['one', 'two', 'three']) {
+      component.draft = { name, kind: 'asset', quantity: '1', unitPrice: '', quoteCurrency: '', effectiveAt: '2026-09-06' };
+      await component.save();
+    }
+    const before = activePortfolio()!.manualEntries;
+    await component.remove(before[1].id); view.detectChanges();
+    const undo = Array.from(view.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(button => button.textContent === 'Undo')!;
+    undo.click(); undo.click(); await view.whenStable(); view.detectChanges();
+    expect(activePortfolio()!.manualEntries).toEqual(before);
+    expect(view.nativeElement.textContent).not.toContain('Undo');
+    await component.remove(before[0].id);
+    valuesHidden.set(true); view.detectChanges();
+    expect(component.removed()).toBeNull();
+    expect((Array.from(view.nativeElement.querySelectorAll('tbody button')) as HTMLButtonElement[]).every(button => button.disabled)).toBe(true);
+  });
+
   it('keeps stored entries and the editable draft when persistence fails', async () => {
     const { component, activePortfolio, updatePortfolio } = fixture();
     updatePortfolio.mockRejectedValueOnce(new Error('QuotaExceededError'));

@@ -42,7 +42,7 @@ describe('portfolio report sharing controls', () => {
     const shares = {
       unlocked: vi.fn(() => true), list: vi.fn(async () => []), create: vi.fn(async () => 'share-id'),
       link: vi.fn(async () => 'https://example.test/portfolio/share/share-id#key=fragment-secret'),
-      retry: vi.fn(async () => undefined), revoke: vi.fn(async () => undefined),
+      retry: vi.fn(async () => undefined), revoke: vi.fn(async () => undefined), discard: vi.fn(async () => undefined),
     };
     TestBed.configureTestingModule({ providers: [
       { provide: ActivatedRoute, useValue: { pathFromRoot: [{ paramMap: routeParams }] } },
@@ -99,6 +99,17 @@ describe('portfolio report sharing controls', () => {
     expect(shares.retry).toHaveBeenCalledWith('pending-share', 'owner-one');
     expect(shares.list).toHaveBeenCalledWith('owner-one');
     expect(component.shareLink()).toContain('#key=fragment-secret');
+  });
+
+  it('offers to discard an upload that failed, not to revoke it', async () => {
+    const { view, component, shares } = fixture();
+    component.savedShares.set([{ shareId: 'pending-share', state: 'pending', createdAt: '2026-09-05T12:00:00.000Z', expiresAt: '2026-09-06T12:00:00.000Z' }]);
+    view.detectChanges();
+    const labels = Array.from(view.nativeElement.querySelectorAll('.saved-share button') as NodeListOf<HTMLButtonElement>);
+    expect(labels.map(button => button.textContent)).toEqual(['Retry upload', 'Discard']);
+    labels[1].click(); await view.whenStable();
+    expect(shares.discard).toHaveBeenCalledWith('pending-share', 'owner-one');
+    expect(shares.revoke).not.toHaveBeenCalled();
   });
 
   it('downloads exact separate manual rows, escaping user labels and preserving unpriced entries', async () => {
