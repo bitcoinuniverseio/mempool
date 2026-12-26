@@ -18970,6 +18970,158 @@
         <source>Read the rules</source>
         <target>阅读规则</target>
       </trans-unit>
+      <trans-unit id="mempool.next-block.live" datatype="html">
+        <source>Live</source>
+        <target>实时</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.last" datatype="html">
+        <source>Last seen</source>
+        <target>最近更新</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.guess" datatype="html">
+        <source>Mempool estimate</source>
+        <target>内存池估算</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.source" datatype="html">
+        <source>Source</source>
+        <target>来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.just-now" datatype="html">
+        <source>just now</source>
+        <target>刚刚</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.min" datatype="html">
+        <source><x id="count" equiv-text="count"/> min ago</source>
+        <target><x id="count" equiv-text="count"/> 分钟前</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.h" datatype="html">
+        <source><x id="count" equiv-text="count"/> h ago</source>
+        <target><x id="count" equiv-text="count"/> 小时前</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.d" datatype="html">
+        <source><x id="count" equiv-text="count"/> d ago</source>
+        <target><x id="count" equiv-text="count"/> 天前</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.pick-two" datatype="html">
+        <source>Pick two different templates.</source>
+        <target>请选择两个不同的模板。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.other-block" datatype="html">
+        <source>These templates build on different blocks.</source>
+        <target>这两个模板基于不同的区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.busy" datatype="html">
+        <source>Comparing…</source>
+        <target>比较中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.compare" datatype="html">
+        <source>Compare</source>
+        <target>比较</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.loading" datatype="html">
+        <source>Loading the next block…</source>
+        <target>正在加载下一个区块…</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.wait" datatype="html">
+        <source>This can take half a minute.</source>
+        <target>可能需要半分钟。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.sources" datatype="html">
+        <source>Sources</source>
+        <target>来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.title" datatype="html">
+        <source>Next block</source>
+        <target>下一个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.height" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.in-fees" datatype="html">
+        <source>in fees</source>
+        <target>手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.decides" datatype="html">
+        <source>Our best guess. The miner decides.</source>
+        <target>这是我们的估算，最终由矿工决定。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.hours" datatype="html">
+        <source>Loading the last hours…</source>
+        <target>正在加载最近几小时…</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.build" datatype="html">
+        <source>Watch the fees build up</source>
+        <target>查看手续费如何累积</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.slide" datatype="html">
+        <source>Slide to go back in time. Fees drop when a block is found.</source>
+        <target>滑动可回看。找到区块后手续费会下降。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.none" datatype="html">
+        <source>No next block to show yet.</source>
+        <target>暂无下一个区块可显示。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.moments" datatype="html">
+        <source>Compare two moments</source>
+        <target>比较两个时刻</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.numbers" datatype="html">
+        <source>All numbers</source>
+        <target>全部数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.chain-off" datatype="html">
+        <source>Chain details are not available right now.</source>
+        <target>链信息暂不可用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.moment-a" datatype="html">
+        <source>Moment A</source>
+        <target>时刻 A</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.moment-b" datatype="html">
+        <source>Moment B</source>
+        <target>时刻 B</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.no-recent" datatype="html">
+        <source>No recent template.</source>
+        <target>暂无最新模板。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.both" datatype="html">
+        <source>In both</source>
+        <target>两者共有</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.of-payments" datatype="html">
+        <source>of the payments</source>
+        <target>的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.partial" datatype="html">
+        <source>Only part of each template could be checked here.</source>
+        <target>此处只能检查每个模板的一部分。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.fee-diff" datatype="html">
+        <source>Fee difference</source>
+        <target>手续费差额</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.b-a" datatype="html">
+        <source>B minus A</source>
+        <target>B 减 A</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.weight-diff" datatype="html">
+        <source>Weight difference</source>
+        <target>重量差额</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.chains" datatype="html">
+        <source>These may come from different chains, so the fees cannot be compared.</source>
+        <target>它们可能来自不同的链，因此无法比较手续费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.txs" datatype="html">
+        <source><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> payments</source>
+        <target><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> 笔付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.full" datatype="html">
+        <source><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>%<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> full</source>
+        <target>已满 <x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>%<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/></target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

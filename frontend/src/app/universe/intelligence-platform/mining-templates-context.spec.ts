@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ReplaySubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, ReplaySubject, Subject, of } from 'rxjs';
 import { MiningTemplatesComponent } from './mining-templates.component';
 
 function fixture() {
@@ -132,4 +132,18 @@ describe('Mining templates observed identity and weight boundaries', () => {
     overview.next(value); expect(page.overview).toBeNull(); page.ngOnDestroy();
   });
 
+  it('shows the next block from the live feed while the history is still loading', () => {
+    const networkChanged$ = new Subject<string>(), mempoolBlocks$ = new ReplaySubject<any>(1), chainTip$ = new ReplaySubject<number>(1), connectionState$ = new BehaviorSubject<number>(2);
+    const queue = [{ blockSize: 1, blockVSize: 500_000, nTx: 12, totalFees: 34, medianFee: 1, feeRange: [], index: 0 }];
+    const state: any = { network: '', env: { ROOT_NETWORK: 'mainnet' }, networkChanged$, mempoolBlocks$, chainTip$, connectionState$ }, want = vi.fn();
+    const page: any = new (MiningTemplatesComponent as any)({ getTemplateOverview$: () => new Subject() }, { markForCheck: () => {} }, state, { want });
+    page.ngOnInit(); expect(want).toHaveBeenCalledWith(['blocks', 'mempool-blocks']); expect(page.live).toBeNull();
+    chainTip$.next(100); mempoolBlocks$.next(queue);
+    expect(page.live).toEqual({ height: 101, fees: 34, txs: 12, full: 50 }); expect(page.loadingOverview).toBe(true);
+    connectionState$.next(0); expect(page.live).toBeNull(); connectionState$.next(2); expect(page.live).not.toBeNull();
+    // Another network: the old queue must not be shown under its name.
+    state.network = 'signet'; networkChanged$.next('signet'); expect(page.live).toBeNull(); chainTip$.next(7); expect(page.live).toBeNull();
+    mempoolBlocks$.next([...queue]); expect(page.live.height).toBe(8);
+    page.ngOnDestroy(); expect(mempoolBlocks$.observed).toBe(false);
+  });
 });

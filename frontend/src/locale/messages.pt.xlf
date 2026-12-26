@@ -18969,6 +18969,158 @@
         <source>Read the rules</source>
         <target>Ler as regras</target>
       </trans-unit>
+      <trans-unit id="mempool.next-block.live" datatype="html">
+        <source>Live</source>
+        <target>Ao vivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.last" datatype="html">
+        <source>Last seen</source>
+        <target>Visto pela última vez</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.guess" datatype="html">
+        <source>Mempool estimate</source>
+        <target>Estimativa da mempool</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.source" datatype="html">
+        <source>Source</source>
+        <target>Fonte</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.just-now" datatype="html">
+        <source>just now</source>
+        <target>agora mesmo</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.min" datatype="html">
+        <source><x id="count" equiv-text="count"/> min ago</source>
+        <target>há <x id="count" equiv-text="count"/> min</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.h" datatype="html">
+        <source><x id="count" equiv-text="count"/> h ago</source>
+        <target>há <x id="count" equiv-text="count"/> h</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.d" datatype="html">
+        <source><x id="count" equiv-text="count"/> d ago</source>
+        <target>há <x id="count" equiv-text="count"/> d</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.pick-two" datatype="html">
+        <source>Pick two different templates.</source>
+        <target>Escolha dois modelos diferentes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.other-block" datatype="html">
+        <source>These templates build on different blocks.</source>
+        <target>Estes modelos partem de blocos diferentes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.busy" datatype="html">
+        <source>Comparing…</source>
+        <target>Comparando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.compare" datatype="html">
+        <source>Compare</source>
+        <target>Comparar</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.loading" datatype="html">
+        <source>Loading the next block…</source>
+        <target>Carregando o próximo bloco…</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.wait" datatype="html">
+        <source>This can take half a minute.</source>
+        <target>Pode levar meio minuto.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.sources" datatype="html">
+        <source>Sources</source>
+        <target>Fontes</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.title" datatype="html">
+        <source>Next block</source>
+        <target>Próximo bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.height" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.in-fees" datatype="html">
+        <source>in fees</source>
+        <target>em taxas</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.decides" datatype="html">
+        <source>Our best guess. The miner decides.</source>
+        <target>É a nossa melhor estimativa. Quem decide é o minerador.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.hours" datatype="html">
+        <source>Loading the last hours…</source>
+        <target>Carregando as últimas horas…</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.build" datatype="html">
+        <source>Watch the fees build up</source>
+        <target>Veja as taxas subirem</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.slide" datatype="html">
+        <source>Slide to go back in time. Fees drop when a block is found.</source>
+        <target>Deslize para voltar no tempo. As taxas caem quando um bloco é encontrado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.none" datatype="html">
+        <source>No next block to show yet.</source>
+        <target>Ainda não há próximo bloco para mostrar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.moments" datatype="html">
+        <source>Compare two moments</source>
+        <target>Comparar dois momentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.numbers" datatype="html">
+        <source>All numbers</source>
+        <target>Todos os números</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.chain-off" datatype="html">
+        <source>Chain details are not available right now.</source>
+        <target>Os dados da rede não estão disponíveis agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.moment-a" datatype="html">
+        <source>Moment A</source>
+        <target>Momento A</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.moment-b" datatype="html">
+        <source>Moment B</source>
+        <target>Momento B</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.no-recent" datatype="html">
+        <source>No recent template.</source>
+        <target>Nenhum modelo recente.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.both" datatype="html">
+        <source>In both</source>
+        <target>Nos dois</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.of-payments" datatype="html">
+        <source>of the payments</source>
+        <target>dos pagamentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.partial" datatype="html">
+        <source>Only part of each template could be checked here.</source>
+        <target>Aqui só foi possível verificar parte de cada modelo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.fee-diff" datatype="html">
+        <source>Fee difference</source>
+        <target>Diferença de taxas</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.b-a" datatype="html">
+        <source>B minus A</source>
+        <target>B menos A</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.weight-diff" datatype="html">
+        <source>Weight difference</source>
+        <target>Diferença de peso</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.chains" datatype="html">
+        <source>These may come from different chains, so the fees cannot be compared.</source>
+        <target>Podem ser de redes diferentes, então as taxas não podem ser comparadas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.txs" datatype="html">
+        <source><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> payments</source>
+        <target><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/><x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> pagamentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.next-block.full" datatype="html">
+        <source><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>%<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> full</source>
+        <target><x id="START_BOLD_TEXT" ctype="x-b" equiv-text="&lt;b&gt;"/><x id="INTERPOLATION" equiv-text="INTERPOLATION"/>%<x id="CLOSE_BOLD_TEXT" ctype="x-b" equiv-text="&lt;/b&gt;"/> cheio</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

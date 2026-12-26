@@ -1,9 +1,11 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Optional } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Inject, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable, Subscription, combineLatest, map, of, take, timeout } from 'rxjs';
 import { IntelligenceApiService } from './intelligence-api.service';
 import { StateService } from '@app/services/state.service';
+import { WebsocketService } from '@app/services/websocket.service';
+import { LiveNextBlock, liveNextBlock } from './live-next-block';
 import { atomicToDisplay } from '../portfolio/shared/exact';
 import { BlockFrame, BlockRun, framesOf, runsOf } from './mining-template-frames';
 import { capturedTemplateContext, observedUtc, sameTemplateContext, templateWeight, validTemplateContext } from './mining-template-observation';
@@ -21,54 +23,68 @@ const COMPARE_WAIT_MS = 30_000;
   template: `
     <div class="intelligence-page container-xl">
       <header class="nb-head">
-        <h1>Next block</h1>
-        <button type="button" class="nb-refresh" aria-label="Refresh" [disabled]="loadingOverview" (click)="refresh()">
+        <h1 i18n="@@mempool.next-block.title">Next block</h1>
+        <button type="button" class="nb-refresh" aria-label="Refresh" i18n-aria-label="@@mempool.common.refresh" [disabled]="loadingOverview" (click)="refresh()">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6" /></svg>
         </button>
       </header>
 
-      <div class="nb-card nb-wait" *ngIf="!overview && loadingOverview" role="status"><span>Loading the next block…<br><small>This can take half a minute.</small></span></div>
-      <div *ngIf="overviewError" role="alert" class="nb-card nb-wait">{{ overviewError }}</div>
+      <!-- The live feed knows the next block at once. The history behind it can take a while. -->
+      <section class="nb-card" *ngIf="!frame && live as now">
+        <div class="nb-now">
+          <div class="nb-block" [class.alt]="now.height !== null && now.height % 2" aria-hidden="true"><i [style.height.%]="now.full"></i><img src="/resources/bitcoin-logo.png" alt="" width="56" height="56"></div>
+          <div class="nb-facts">
+            <p class="nb-when"><span class="nb-dot on" aria-hidden="true"></span>{{ say.live }}</p>
+            <h2 *ngIf="now.height !== null" i18n="@@mempool.next-block.height">Block {{ now.height | number }}</h2>
+            <p class="nb-fees">{{ formatFees(now.fees) }} <small i18n="@@mempool.next-block.in-fees">in fees</small></p>
+            <p class="nb-more"><span i18n="@@mempool.next-block.txs"><b>{{ now.txs | number }}</b> payments</span><span i18n="@@mempool.next-block.full"><b>{{ now.full }}%</b> full</span></p>
+            <p class="nb-more" i18n="@@mempool.next-block.decides">Our best guess. The miner decides.</p>
+          </div>
+        </div>
+        <p class="nb-hint" *ngIf="loadingOverview" role="status" i18n="@@mempool.next-block.hours">Loading the last hours…</p>
+      </section>
+      <div class="nb-card nb-wait" *ngIf="!overview && loadingOverview && !live" role="status"><span><span i18n="@@mempool.next-block.loading">Loading the next block…</span><br><small i18n="@@mempool.next-block.wait">This can take half a minute.</small></span></div>
+      <div *ngIf="overviewError && !live" role="alert" class="nb-card nb-wait">{{ overviewError }}</div>
 
       <section class="nb-card" *ngIf="frame as f">
         <div class="nb-now">
           <div class="nb-block" [class.alt]="f.height % 2" aria-hidden="true"><i [style.height.%]="f.full ?? 0"></i><img src="/resources/bitcoin-logo.png" alt="" width="56" height="56"></div>
           <div class="nb-facts">
-            <p class="nb-when"><span class="nb-dot" [class.on]="frameLive" aria-hidden="true"></span>{{ picked === frames.length - 1 ? (frameLive ? 'Live' : 'Last seen') + ', ' : '' }}{{ ago(f.seen) }}</p>
-            <h2>Block {{ f.height | number }}</h2>
-            <p class="nb-fees">{{ formatFees(f.fees) }} <small>in fees</small></p>
-            <p class="nb-more"><span><b>{{ f.txs | number }}</b> payments</span><span *ngIf="f.full !== null"><b>{{ f.full }}%</b> full</span></p>
-            <p class="nb-more" *ngIf="estimated">Our best guess. The miner decides.</p>
+            <p class="nb-when"><span class="nb-dot" [class.on]="frameLive" aria-hidden="true"></span>{{ picked === frames.length - 1 ? (frameLive ? say.live : say.last) + ', ' : '' }}{{ ago(f.seen) }}</p>
+            <h2 i18n="@@mempool.next-block.height">Block {{ f.height | number }}</h2>
+            <p class="nb-fees">{{ formatFees(f.fees) }} <small i18n="@@mempool.next-block.in-fees">in fees</small></p>
+            <p class="nb-more"><span i18n="@@mempool.next-block.txs"><b>{{ f.txs | number }}</b> payments</span><span *ngIf="f.full !== null" i18n="@@mempool.next-block.full"><b>{{ f.full }}%</b> full</span></p>
+            <p *ngIf="estimated" class="nb-more" i18n="@@mempool.next-block.decides">Our best guess. The miner decides.</p>
           </div>
         </div>
 
-        <div class="nb-pick" *ngIf="chartSources.length > 1" role="group" aria-label="Source">
-          <button type="button" *ngFor="let s of chartSources" [attr.aria-pressed]="s.source_id === chartSource" (click)="showSource(s.source_id)">{{ s.source_type === 'core_gbt' ? 'Bitcoin Core' : 'Mempool estimate' }}</button>
+        <div class="nb-pick" *ngIf="chartSources.length > 1" role="group" aria-label="Source" i18n-aria-label="@@mempool.next-block.source">
+          <button type="button" *ngFor="let s of chartSources" [attr.aria-pressed]="s.source_id === chartSource" (click)="showSource(s.source_id)">{{ s.source_type === 'core_gbt' ? say.core : say.guess }}</button>
         </div>
 
         <div class="nb-chart" *ngIf="frames.length > 1" [style.--n]="frames.length">
-          <h3 id="nb-chart-title">Watch the fees build up</h3>
+          <h3 id="nb-chart-title" i18n="@@mempool.next-block.build">Watch the fees build up</h3>
           <div class="nb-bars">
             <i *ngFor="let bar of frames; let n = index" aria-hidden="true" [class.alt]="bar.height % 2" [class.on]="n === picked" [style.height.%]="bar.bar"></i>
             <input type="range" min="0" [max]="frames.length - 1" step="1" [value]="picked" (input)="pick($event)" aria-labelledby="nb-chart-title"
               [attr.aria-valuetext]="ago(f.seen) + ', block ' + f.height + ', ' + formatFees(f.fees)">
           </div>
           <div class="nb-runs" aria-hidden="true"><span *ngFor="let run of runs; let last = last" [style.flex-grow]="run.count" [class.alt]="run.height % 2">{{ run.count * (last ? 8 : 5) >= frames.length ? (run.height | number) : '' }}</span></div>
-          <p class="nb-hint">Slide to go back in time. Fees drop when a block is found.</p>
+          <p class="nb-hint" i18n="@@mempool.next-block.slide">Slide to go back in time. Fees drop when a block is found.</p>
         </div>
       </section>
-      <div class="nb-card nb-wait" *ngIf="overview && !frame">No next block to show yet.</div>
+      <div class="nb-card nb-wait" *ngIf="overview && !frame && !live" i18n="@@mempool.next-block.none">No next block to show yet.</div>
 
-      <details class="nb-fold" *ngIf="overview"><summary>Compare two moments</summary>
+      <details class="nb-fold" *ngIf="overview"><summary i18n="@@mempool.next-block.moments">Compare two moments</summary>
         <ng-container *ngTemplateOutlet="compare"></ng-container>
       </details>
-      <details class="nb-fold" *ngIf="overview"><summary>All numbers</summary>
+      <details class="nb-fold" *ngIf="overview"><summary i18n="@@mempool.next-block.numbers">All numbers</summary>
         <ng-container *ngTemplateOutlet="numbers"></ng-container>
       </details>
-      <details class="nb-fold" *ngIf="overview"><summary>Sources <span class="badge" [ngClass]="activeSourceCount > 0 ? 'badge-success' : 'badge-secondary'">{{ activeSourceCount }} of {{ overview.sources.length }} live</span></summary>
+      <details class="nb-fold" *ngIf="overview"><summary><span i18n="@@mempool.next-block.sources">Sources</span> <span class="badge" [ngClass]="activeSourceCount > 0 ? 'badge-success' : 'badge-secondary'">{{ activeSourceCount }} of {{ overview.sources.length }} live</span></summary>
       <p>Network: {{ network }}.</p>
       <p class="text-break" *ngIf="overview.current_observation_context as context">Observed genesis: {{ context.genesis_hash }}; block one: {{ context.block_one_hash }}; checkpoint: {{ context.checkpoint.height }} / {{ context.checkpoint.block_hash }}. Signet challenge: {{ context.signet_challenge || 'Not applicable' }}.</p>
-      <p *ngIf="!overview.current_observation_context">Chain details are not available right now.</p>
+      <p *ngIf="!overview.current_observation_context" i18n="@@mempool.next-block.chain-off">Chain details are not available right now.</p>
       <!-- Sources Status Grid -->
       <section *ngIf="overview?.sources" class="row g-3 mb-4">
         <div *ngFor="let source of overview.sources" class="col-md-4">
@@ -80,16 +96,16 @@ const COMPARE_WAIT_MS = 30_000;
             <h5 class="mt-2 mb-1">{{ source.name }}</h5>
             <div *ngIf="source.software_version && source.software_version !== 'unknown until first template'" class="small text-muted mt-2">{{ source.software_version }}</div>
             <div class="small text-muted" [attr.title]="source.last_template_at || null">{{ source.last_template_at ? 'Updated ' + ago(source.last_template_at) : stopped(source) ? 'Not available right now.' : 'Not collected yet' }}</div>
-            <p *ngIf="source.last_error && source.last_template_at" class="small text-muted">No recent template.</p>
+            <p *ngIf="source.last_error && source.last_template_at" class="small text-muted" i18n="@@mempool.next-block.no-recent">No recent template.</p>
           </div>
         </div>
       </section>
       </details>
 
       <ng-template #compare>
-          <div class="tmpl-pick"><div><label for="templateA" class="form-label">Moment A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }}, block {{ t.height }}{{ chartSources.length > 1 ? ', ' + (t.source_type === 'core_gbt' ? 'Core' : 'estimate') : '' }}</option></select></div>
-          <div><label for="templateB" class="form-label">Moment B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }}, block {{ t.height }}{{ chartSources.length > 1 ? ', ' + (t.source_type === 'core_gbt' ? 'Core' : 'estimate') : '' }}</option></select></div></div>
-          <button type="button" class="btn btn-primary mt-3 mb-3" [disabled]="loadingDiff || overview.latest_templates.length < 2" (click)="compareActiveTemplates()">{{ loadingDiff ? 'Comparing…' : 'Compare' }}</button>
+          <div class="tmpl-pick"><div><label for="templateA" class="form-label" i18n="@@mempool.next-block.moment-a">Moment A</label><select id="templateA" class="form-select" [(ngModel)]="selectedTemplateA" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }}, block {{ t.height }}{{ chartSources.length > 1 ? ', ' + (t.source_type === 'core_gbt' ? 'Core' : 'estimate') : '' }}</option></select></div>
+          <div><label for="templateB" class="form-label" i18n="@@mempool.next-block.moment-b">Moment B</label><select id="templateB" class="form-select" [(ngModel)]="selectedTemplateB" (ngModelChange)="invalidateDiff()"><option *ngFor="let t of overview.latest_templates" [value]="t.template_id">{{ clock(t.observed_at_utc) }}, block {{ t.height }}{{ chartSources.length > 1 ? ', ' + (t.source_type === 'core_gbt' ? 'Core' : 'estimate') : '' }}</option></select></div></div>
+          <button type="button" class="btn btn-primary mt-3 mb-3" [disabled]="loadingDiff || overview.latest_templates.length < 2" (click)="compareActiveTemplates()">{{ loadingDiff ? say.busy : say.compare }}</button>
           <p *ngIf="diffError" role="alert">{{ diffError }}</p>
           <ng-container *ngTemplateOutlet="differences"></ng-container>
       </ng-template>
@@ -145,28 +161,28 @@ const COMPARE_WAIT_MS = 30_000;
           <div class="row text-center g-3 mb-3">
             <div class="col-md-4">
               <div class="p-3 rounded bg-dark-subtle h-100">
-                <div class="small text-muted">In both</div>
+                <div class="small text-muted" i18n="@@mempool.next-block.both">In both</div>
                 <div class="h3 my-1 text-primary">{{ (activeDiff.similarity_score * 100).toFixed(1) }}%</div>
-                <div class="small text-muted">of the payments</div>
-                <p *ngIf="diffMembershipPartial">Only part of each template could be checked here.</p>
+                <div class="small text-muted" i18n="@@mempool.next-block.of-payments">of the payments</div>
+                <p *ngIf="diffMembershipPartial" i18n="@@mempool.next-block.partial">Only part of each template could be checked here.</p>
               </div>
             </div>
             <div class="col-md-4">
               <div class="p-3 rounded bg-dark-subtle h-100">
-                <div class="small text-muted">Fee difference</div>
+                <div class="small text-muted" i18n="@@mempool.next-block.fee-diff">Fee difference</div>
                 <div class="h3 my-1">{{ activeDiff.fee_delta_sats === null ? 'Unknown' : (activeDiff.fee_delta_sats | number) + ' sats' }}</div>
-                <div class="small text-muted">B minus A</div>
+                <div class="small text-muted" i18n="@@mempool.next-block.b-a">B minus A</div>
               </div>
             </div>
             <div class="col-md-4" *ngIf="activeDiff.weight_delta !== null">
               <div class="p-3 rounded bg-dark-subtle h-100">
-                <div class="small text-muted">Weight difference</div>
+                <div class="small text-muted" i18n="@@mempool.next-block.weight-diff">Weight difference</div>
                 <div class="h3 my-1">{{ (activeDiff.weight_delta | number) + ' WU' }}</div>
-                <div class="small text-muted">B minus A</div>
+                <div class="small text-muted" i18n="@@mempool.next-block.b-a">B minus A</div>
               </div>
             </div>
           </div>
-          <p class="mb-0" *ngIf="activeDiff.comparison_context !== 'same-observed-context'">These may come from different chains, so the fees cannot be compared.</p>
+          <p class="mb-0" *ngIf="activeDiff.comparison_context !== 'same-observed-context'" i18n="@@mempool.next-block.chains">These may come from different chains, so the fees cannot be compared.</p>
         </div>
       </section>
       </ng-template>
@@ -237,8 +253,15 @@ const COMPARE_WAIT_MS = 30_000;
 })
 export class MiningTemplatesComponent implements OnInit, OnDestroy {
   overview: any = null;
+  /** Words the template chooses between. */
+  readonly say = { live: $localize`:@@mempool.next-block.live:Live`, last: $localize`:@@mempool.next-block.last:Last seen`, core: 'Bitcoin Core', guess: $localize`:@@mempool.next-block.guess:Mempool estimate`, busy: $localize`:@@mempool.next-block.busy:Comparing…`, compare: $localize`:@@mempool.next-block.compare:Compare` };
   loadingOverview = false;
   overviewError: string | null = null;
+  /** The queue of the network that was left. It must not be shown under the new one. */
+  private left: unknown = null;
+  private queue: unknown = null;
+  /** What the live feed says the next block looks like, null while it is silent. */
+  live: LiveNextBlock | null = null;
 
   /** The moments drawn in the chart, oldest first, and the one shown large. */
   frames: BlockFrame[] = [];
@@ -251,10 +274,11 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
 
   diffMembershipPartial = false;
   selectedTemplateA = ''; selectedTemplateB = ''; diffError: string | null = null;
-  private overviewRead?: Subscription; private diffRead?: Subscription; private networkRead?: Subscription;
+  private overviewRead?: Subscription; private diffRead?: Subscription; private networkRead?: Subscription; private liveRead?: Subscription;
   private revision = 0; private destroyed = false;
 
-  constructor(private api: IntelligenceApiService, private cdr: ChangeDetectorRef, @Optional() private state: StateService = null) {}
+  constructor(private api: IntelligenceApiService, private cdr: ChangeDetectorRef, @Optional() private state: StateService = null,
+    @Optional() @Inject(WebsocketService) private feed: WebsocketService = null) {}
   get network(): string { return this.state?.network || this.state?.env?.ROOT_NETWORK || 'mainnet'; }
   get activeSourceCount(): number { return this.overview?.sources?.filter((s: any) => s.status === 'active').length ?? 0; }
   get frame(): BlockFrame | null { return this.overview ? this.frames[this.picked] ?? null : null; }
@@ -279,10 +303,10 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
     const at = Date.parse(String(value || ''));
     if (!Number.isFinite(at)) { return 'Not reported'; }
     const s = Math.max(0, Math.round((now - at) / 1000));
-    if (s < 60) { return 'just now'; }
-    if (s < 3600) { return `${Math.floor(s / 60)} min ago`; }
-    if (s < 86400) { return `${Math.floor(s / 3600)} h ago`; }
-    return `${Math.floor(s / 86400)} d ago`;
+    if (s < 60) { return $localize`:@@mempool.next-block.just-now:just now`; }
+    if (s < 3600) { return $localize`:@@mempool.next-block.min:${Math.floor(s / 60)}:count: min ago`; }
+    if (s < 86400) { return $localize`:@@mempool.next-block.h:${Math.floor(s / 3600)}:count: h ago`; }
+    return $localize`:@@mempool.next-block.d:${Math.floor(s / 86400)}:count: d ago`;
   }
 
   clock(value: string | null | undefined): string {
@@ -295,8 +319,15 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     let context = this.network;
     this.refresh();
+    this.feed?.want(['blocks', 'mempool-blocks']);
+    if (this.state?.mempoolBlocks$ && this.state.chainTip$) {
+      this.liveRead = combineLatest([this.state.mempoolBlocks$, this.state.chainTip$, this.state.connectionState$]).subscribe(([blocks, tip, connection]) => {
+        this.queue = blocks;
+        this.live = connection === 2 && blocks !== this.left ? liveNextBlock(blocks, tip) : null; this.cdr.markForCheck();
+      });
+    }
     this.networkRead = this.state?.networkChanged$.subscribe(() => {
-      if (this.network !== context) { context = this.network; this.refresh(); }
+      if (this.network !== context) { context = this.network; this.live = null; this.left = this.queue; this.refresh(); }
     });
   }
   invalidateDiff(): void { this.revision++; this.diffRead?.unsubscribe(); this.activeDiff = null; this.diffMembershipPartial = false; this.loadingDiff = false; this.diffError = null; this.cdr.markForCheck(); }
@@ -308,24 +339,24 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
     this.overviewRead = this.api.getTemplateOverview$().pipe(timeout(OVERVIEW_WAIT_MS)).subscribe({ next: res => {
       if (this.destroyed || revision !== this.revision || network !== this.network) { return; }
       this.loadingOverview = false;
-      if (!validOverview(res, network)) { this.overviewError = 'Not available right now.'; this.cdr.markForCheck(); return; }
+      if (!validOverview(res, network)) { this.overviewError = $localize`:@@mempool.common.off:Not available right now.`; this.cdr.markForCheck(); return; }
       this.overview = res; this.selectedTemplateA = res.latest_templates[0]?.template_id ?? ''; this.selectedTemplateB = res.latest_templates[1]?.template_id ?? '';
       const sources = this.chartSources; this.showSource((sources.find((s: any) => s.status === 'active') ?? sources[0])?.source_id ?? '');
-    }, error: () => { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.loadingOverview = false; this.overviewError = 'Not available right now.'; this.cdr.markForCheck(); } });
+    }, error: () => { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.loadingOverview = false; this.overviewError = $localize`:@@mempool.common.off:Not available right now.`; this.cdr.markForCheck(); } });
   }
   compareActiveTemplates(): void {
     if (this.destroyed || this.loadingDiff || !this.overview) { return; }
     this.invalidateDiff(); const revision = this.revision, network = this.network;
     const a = this.overview.latest_templates.find((t: any) => t.template_id === this.selectedTemplateA), b = this.overview.latest_templates.find((t: any) => t.template_id === this.selectedTemplateB);
-    if (!a || !b || a.template_id === b.template_id) { this.diffError = 'Pick two different templates.'; return; }
-    if (a.height !== b.height || a.prev_block_hash !== b.prev_block_hash) { this.diffError = 'These templates build on different blocks.'; return; }
+    if (!a || !b || a.template_id === b.template_id) { this.diffError = $localize`:@@mempool.next-block.pick-two:Pick two different templates.`; return; }
+    if (a.height !== b.height || a.prev_block_hash !== b.prev_block_hash) { this.diffError = $localize`:@@mempool.next-block.other-block:These templates build on different blocks.`; return; }
     this.loadingDiff = true;
     this.diffRead = combineLatest([this.whole$(a), this.whole$(b), this.api.diffTemplates$(a.template_id, b.template_id)]).pipe(take(1), timeout(COMPARE_WAIT_MS)).subscribe({ next: ([fullA, fullB, diff]) => {
       if (this.destroyed || revision !== this.revision || network !== this.network || a.template_id !== this.selectedTemplateA || b.template_id !== this.selectedTemplateB) { return; }
       this.loadingDiff = false;
-      if (!validDiff(diff, fullA, fullB)) { this.diffError = 'Not available right now.'; this.cdr.markForCheck(); return; }
+      if (!validDiff(diff, fullA, fullB)) { this.diffError = $localize`:@@mempool.common.off:Not available right now.`; this.cdr.markForCheck(); return; }
       this.diffMembershipPartial = fullA.tx_count > fullA.txids.length || fullB.tx_count > fullB.txids.length; this.activeDiff = diff; this.cdr.markForCheck();
-    }, error: () => { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.loadingDiff = false; this.diffError = 'Not available right now.'; this.cdr.markForCheck(); } });
+    }, error: () => { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.loadingDiff = false; this.diffError = $localize`:@@mempool.common.off:Not available right now.`; this.cdr.markForCheck(); } });
   }
   /** The template with its transactions, fetched only when the overview left them out. */
   private whole$(template: any): Observable<any> {
@@ -335,7 +366,7 @@ export class MiningTemplatesComponent implements OnInit, OnDestroy {
       return { ...template, txids: full.txids };
     }));
   }
-  ngOnDestroy(): void { this.destroyed = true; this.overviewRead?.unsubscribe(); this.networkRead?.unsubscribe(); this.invalidateDiff(); }
+  ngOnDestroy(): void { this.destroyed = true; this.overviewRead?.unsubscribe(); this.networkRead?.unsubscribe(); this.liveRead?.unsubscribe(); this.invalidateDiff(); }
 }
 
 function integer(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0; }
