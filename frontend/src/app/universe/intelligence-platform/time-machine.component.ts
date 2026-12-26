@@ -45,7 +45,7 @@ export function validHistoryCoverage(value: any, network: string): boolean {
 
 /** The service sorts fees from 0, 5, 10, 20 and 50, but its names start at 1, 6, 11 and 21. */
 const FEE_RANGES: Record<string, string> = {
-  '1-5 sat/vB': 'Under 5', '6-10 sat/vB': '5 to 10', '11-20 sat/vB': '10 to 20', '21-50 sat/vB': '20 to 50', '50+ sat/vB': '50 and up',
+  '1-5 sat/vB': $localize`:@@mempool.time.under:Under 5`, '6-10 sat/vB': $localize`:@@mempool.time.range-5:5 to 10`, '11-20 sat/vB': $localize`:@@mempool.time.range-10:10 to 20`, '21-50 sat/vB': $localize`:@@mempool.time.range-20:20 to 50`, '50+ sat/vB': $localize`:@@mempool.time.over:50 and up`,
 };
 
 @Component({
@@ -55,79 +55,79 @@ const FEE_RANGES: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="intelligence-page container-xl machine">
-      <h1>Time machine</h1>
+      <h1 i18n="@@mempool.time.title">Time machine</h1>
 
-      <div class="card notice" *ngIf="coverageError" role="alert"><p>{{ coverageError }}</p><button type="button" class="btn btn-outline-secondary" (click)="reload()">Retry</button></div>
-      <p *ngIf="!coverage && !coverageError" role="status">Loading…</p>
-      <p *ngIf="coverage?.total_checkpoints === 0">Nothing saved yet. The first moment comes with the next block.</p>
+      <div class="card notice" *ngIf="coverageError" role="alert"><p>{{ coverageError }}</p><button type="button" class="btn btn-outline-secondary" (click)="reload()" i18n="@@mempool.common.retry">Retry</button></div>
+      <p *ngIf="!coverage && !coverageError" role="status" i18n="@@mempool.common.loading">Loading…</p>
+      <p *ngIf="coverage?.total_checkpoints === 0" i18n="@@mempool.time.nothing">Nothing saved yet. The first moment comes with the next block.</p>
 
       <section class="card" *ngIf="coverage?.total_checkpoints > 0">
         <div class="moment">
-          <button type="button" class="step" aria-label="One block earlier" [disabled]="position <= coverage.earliest_checkpoint_height" (click)="step(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+          <button type="button" class="step" aria-label="One block earlier" i18n-aria-label="@@mempool.time.earlier" [disabled]="position <= coverage.earliest_checkpoint_height" (click)="step(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
           <div aria-live="polite">
             <p class="when">{{ moment }}</p>
-            <p class="soft">{{ currentState ? (currentState.target_timestamp_utc | date:'d MMM y, HH:mm':'UTC') + ' UTC' : loading ? 'Going there…' : 'What was waiting then?' }}</p>
+            <p class="soft">{{ currentState ? (currentState.target_timestamp_utc | date:'d MMM y, HH:mm':'UTC') + ' UTC' : loading ? say.going : say.what }}</p>
           </div>
-          <button type="button" class="step" aria-label="One block later" [disabled]="position >= coverage.latest_checkpoint_height" (click)="step(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+          <button type="button" class="step" aria-label="One block later" i18n-aria-label="@@mempool.time.later" [disabled]="position >= coverage.latest_checkpoint_height" (click)="step(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
         </div>
-        <input class="line" type="range" aria-label="Block" step="1" [min]="coverage.earliest_checkpoint_height" [max]="coverage.latest_checkpoint_height" [value]="position" [style.--done]="progress" (input)="drag($event)" />
+        <input class="line" type="range" aria-label="Block" i18n-aria-label="@@mempool.time.block" step="1" [min]="coverage.earliest_checkpoint_height" [max]="coverage.latest_checkpoint_height" [value]="position" [style.--done]="progress" (input)="drag($event)" />
         <div class="ends"><span>{{ coverage.earliest_checkpoint_height | number }}</span><span>{{ coverage.latest_checkpoint_height | number }}</span></div>
         <div class="jumps">
-          <button type="button" class="btn btn-primary" *ngIf="!currentState && !loading && !replayError" (click)="goTo(position)">Show</button>
+          <button type="button" class="btn btn-primary" *ngIf="!currentState && !loading && !replayError" (click)="goTo(position)" i18n="@@mempool.time.show">Show</button>
           <button type="button" class="btn btn-outline-secondary" *ngFor="let jump of jumps" (click)="goTo(jump.height)">{{ jump.name }}</button>
         </div>
 
         <details>
-          <summary>Exact block or time</summary>
+          <summary i18n="@@mempool.time.exact">Exact block or time</summary>
           <form class="exact" (ngSubmit)="runReplay()">
-            <label for="targetHeight"><span>Block</span><input id="targetHeight" name="targetHeight" type="number" min="0" [ngModel]="targetHeight" (ngModelChange)="targetHeight = $event; targetTimestamp = ''; invalidate()" /></label>
-            <label for="targetTimestamp"><span>Or time (UTC)</span><input id="targetTimestamp" name="targetTimestamp" type="datetime-local" step="1" [ngModel]="targetTimestamp.slice(0, 19)" (ngModelChange)="pickTime($event)" /></label>
-            <button type="submit" class="btn btn-outline-secondary" [disabled]="loading || (targetHeight == null && !targetTimestamp.trim())">Go</button>
+            <label for="targetHeight"><span i18n="@@mempool.time.block">Block</span><input id="targetHeight" name="targetHeight" type="number" min="0" [ngModel]="targetHeight" (ngModelChange)="targetHeight = $event; targetTimestamp = ''; invalidate()" /></label>
+            <label for="targetTimestamp"><span i18n="@@mempool.time.or-time">Or time (UTC)</span><input id="targetTimestamp" name="targetTimestamp" type="datetime-local" step="1" [ngModel]="targetTimestamp.slice(0, 19)" (ngModelChange)="pickTime($event)" /></label>
+            <button type="submit" class="btn btn-outline-secondary" [disabled]="loading || (targetHeight == null && !targetTimestamp.trim())" i18n="@@mempool.time.go">Go</button>
           </form>
         </details>
-        <p class="soft" *ngIf="!coverage.persistence.enabled || coverage.persistence.error" role="status">History is not being saved right now.</p>
+        <p class="soft" *ngIf="!coverage.persistence.enabled || coverage.persistence.error" role="status" i18n="@@mempool.time.not-saving">History is not being saved right now.</p>
       </section>
 
       <div class="card notice" *ngIf="replayError" role="alert"><p>{{ replayError }}</p></div>
 
       <ng-container *ngIf="currentState as was">
         <section class="card">
-          <h2>{{ was.projected_blocks_count | number }} {{ was.projected_blocks_count === 1 ? 'block' : 'blocks' }} waiting</h2>
+          <h2>{{ was.projected_blocks_count | number }} {{ was.projected_blocks_count === 1 ? say.one : say.many }}</h2>
           <div class="blocks" aria-hidden="true"><i *ngFor="let b of waiting(was.projected_blocks_count); let first = first" [class.next]="first"></i><b *ngIf="was.projected_blocks_count > 40">+{{ was.projected_blocks_count - 40 | number }}</b></div>
-          <p class="soft" *ngIf="was.coverage_status !== 'complete'">Some of this moment was not recorded.</p>
+          <p class="soft" *ngIf="was.coverage_status !== 'complete'" i18n="@@mempool.time.partial">Some of this moment was not recorded.</p>
           <dl class="facts">
-            <div><dt>Transactions</dt><dd>{{ was.total_transactions | number }}</dd></div>
-            <div><dt>Typical fee</dt><dd>{{ was.median_feerate_sats_vb | number:'1.0-2' }} <small>sat/vB</small></dd></div>
-            <div><dt>Fees waiting</dt><dd>{{ formatFees(was.total_fees_sats) }}</dd></div>
+            <div><dt i18n="@@mempool.time.transactions">Transactions</dt><dd>{{ was.total_transactions | number }}</dd></div>
+            <div><dt i18n="@@mempool.time.typical">Typical fee</dt><dd>{{ was.median_feerate_sats_vb | number:'1.0-2' }} <small>sat/vB</small></dd></div>
+            <div><dt i18n="@@mempool.time.waiting">Fees waiting</dt><dd>{{ formatFees(was.total_fees_sats) }}</dd></div>
           </dl>
         </section>
 
         <section class="card" *ngIf="was.fee_distribution?.length && was.total_transactions">
-          <h2>Fees offered <small class="soft">sat/vB</small></h2>
+          <h2><span i18n="@@mempool.time.offered">Fees offered</span> <small class="soft">sat/vB</small></h2>
           <ul class="fees">
             <li *ngFor="let h of was.fee_distribution"><span>{{ range(h.feerate_bucket) }}</span><span class="track" aria-hidden="true"><i *ngIf="h.count" [style.width.%]="h.count * 100 / was.total_transactions"></i></span><strong>{{ h.count | number }}</strong></li>
           </ul>
         </section>
 
         <details class="card">
-          <summary>Details</summary>
+          <summary i18n="@@mempool.common.details">Details</summary>
           <dl class="more">
-            <dt>Size</dt><dd>{{ formatWeight(was.total_weight) }}</dd>
-            <dt>Block hash</dt><dd>{{ was.checkpoint_block_hash }}</dd>
-            <dt>Fingerprint</dt><dd>{{ was.state_hash }}</dd>
+            <dt i18n="@@mempool.time.size">Size</dt><dd>{{ formatWeight(was.total_weight) }}</dd>
+            <dt i18n="@@mempool.time.hash">Block hash</dt><dd>{{ was.checkpoint_block_hash }}</dd>
+            <dt i18n="@@mempool.time.print">Fingerprint</dt><dd>{{ was.state_hash }}</dd>
           </dl>
           <div class="jumps">
-            <button type="button" class="btn btn-outline-secondary" [disabled]="exporting" (click)="exportData('json')">Download JSON</button>
-            <button type="button" class="btn btn-outline-secondary" [disabled]="exporting" (click)="exportData('parquet')">Download Parquet</button>
+            <button type="button" class="btn btn-outline-secondary" [disabled]="exporting" (click)="exportData('json')" i18n="@@mempool.time.json">Download JSON</button>
+            <button type="button" class="btn btn-outline-secondary" [disabled]="exporting" (click)="exportData('parquet')" i18n="@@mempool.time.parquet">Download Parquet</button>
           </div>
           <p *ngIf="exportError" role="alert">{{ exportError }}</p>
         </details>
       </ng-container>
 
       <details class="card" *ngIf="gaps.length">
-        <summary>Times not recorded ({{ gaps.length | number }})</summary>
+        <summary i18n="@@mempool.time.gaps">Times not recorded ({{ gaps.length | number }})</summary>
         <ul class="gaps"><li *ngFor="let gap of gaps.slice(0, 20)">{{ gap.start_utc | date:'d MMM, HH:mm':'UTC' }} to {{ gap.end_utc | date:'d MMM, HH:mm':'UTC' }}</li></ul>
-        <p class="soft" *ngIf="gaps.length > 20">Newest 20 shown. UTC.</p>
+        <p class="soft" *ngIf="gaps.length > 20" i18n="@@mempool.time.newest">Newest 20 shown. UTC.</p>
       </details>
     </div>
   `,
@@ -179,6 +179,13 @@ const FEE_RANGES: Record<string, string> = {
   `],
 })
 export class TimeMachineComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly say = {
+    going: $localize`:@@mempool.time.going:Going there…`,
+    what: $localize`:@@mempool.time.what:What was waiting then?`,
+    one: $localize`:@@mempool.time.one:block waiting`,
+    many: $localize`:@@mempool.time.many:blocks waiting`,
+  };
   coverage: any = null;
   coverageError: string | null = null;
   currentState: any = null;
@@ -218,18 +225,18 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
     this.coverageRead = this.api.getTimeMachineCoverage$().subscribe({
         next: (res) => {
           if (this.destroyed || this.network !== network) { return; }
-          if (!validHistoryCoverage(res, network)) { this.coverageError = 'Not available right now.'; this.cdr.markForCheck(); return; }
+          if (!validHistoryCoverage(res, network)) { this.coverageError = $localize`:@@mempool.common.off:Not available right now.`; this.cdr.markForCheck(); return; }
           this.coverage = res;
           this.gaps = res.coverage_gaps.filter((gap: any) => Date.parse(gap.end_utc) > Date.parse(res.observing_since_utc)).reverse();
           const latest = res.latest_checkpoint_height, first = res.earliest_checkpoint_height;
-          this.jumps = [{ name: 'Latest', back: 0 }, { name: '10 blocks back', back: 10 }, { name: '100 blocks back', back: 100 }]
+          this.jumps = [{ name: $localize`:@@mempool.time.latest:Latest`, back: 0 }, { name: $localize`:@@mempool.time.back-10:10 blocks back`, back: 10 }, { name: $localize`:@@mempool.time.back-100:100 blocks back`, back: 100 }]
             .filter(jump => latest !== null && latest - jump.back >= first).map(jump => ({ name: jump.name, height: latest - jump.back }));
           this.cdr.markForCheck();
         },
         error: () => {
           if (this.destroyed || this.network !== network) { return; }
           this.coverage = null;
-          this.coverageError = 'Not available right now.';
+          this.coverageError = $localize`:@@mempool.common.off:Not available right now.`;
           this.cdr.markForCheck();
         },
       });
@@ -249,7 +256,7 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
   }
   get moment(): string {
     if (this.targetTimestamp && !this.currentState) { return this.targetTimestamp.slice(0, 16).replace('T', ' '); }
-    return 'Block ' + (this.currentState?.target_block_height ?? this.targetHeight ?? this.position).toLocaleString('en-US');
+    return $localize`:@@mempool.time.block:Block` + ' ' + (this.currentState?.target_block_height ?? this.targetHeight ?? this.position).toLocaleString('en-US');
   }
   waiting(count: number): number[] { return Array.from({ length: Math.min(40, count) }, (_, i) => i); }
   range(label: string): string { return FEE_RANGES[label] ?? label; }
@@ -281,12 +288,12 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
   }
 
   formatFees(value: unknown): string {
-    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) { return 'Not reported'; }
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) { return $localize`:@@mempool.time.not-reported:Not reported`; }
     return atomicToDisplay(String(value), 8) + ' BTC';
   }
 
   formatWeight(value: unknown): string {
-    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) { return 'Not reported'; }
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) { return $localize`:@@mempool.time.not-reported:Not reported`; }
     return atomicToDisplay(String(value), 6) + ' MWU';
   }
 
@@ -301,7 +308,7 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
     this.invalidate(); const height = this.targetHeight, timestamp = this.targetTimestamp.trim(), revision = this.revision, network = this.network;
     if (height == null && !timestamp) { return; }
     if ((height != null && timestamp) || (height != null && (!Number.isSafeInteger(height) || height < 0)) || (timestamp && !validHistoryUtc(timestamp))) {
-      this.replayError = 'Enter a block number or a UTC time.'; return;
+      this.replayError = $localize`:@@mempool.time.enter:Enter a block number or a UTC time.`; return;
     }
     this.loading = true;
     this.replayError = null;
@@ -311,7 +318,7 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
         next: (res) => {
           if (this.destroyed || revision !== this.revision || network !== this.network || height !== this.targetHeight || timestamp !== this.targetTimestamp.trim()) { return; }
           if (!validHistorySummary(res, network) || (height != null && res.target_block_height !== height) || (timestamp && Date.parse(res.target_timestamp_utc) !== Date.parse(timestamp))) {
-            this.replayError = 'Not available right now.'; this.loading = false; this.cdr.markForCheck(); return;
+            this.replayError = $localize`:@@mempool.common.off:Not available right now.`; this.loading = false; this.cdr.markForCheck(); return;
           }
           this.currentState = res;
           this.loading = false;
@@ -319,7 +326,7 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
         },
         error: (error: any) => {
           if (this.destroyed || revision !== this.revision || network !== this.network) { return; }
-          this.replayError = error?.status === 404 ? 'This moment was not saved. Try one next to it.' : 'Not available right now.';
+          this.replayError = error?.status === 404 ? $localize`:@@mempool.time.not-saved:This moment was not saved. Try one next to it.` : $localize`:@@mempool.common.off:Not available right now.`;
           this.loading = false;
           this.cdr.markForCheck();
         },
@@ -328,7 +335,7 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
 
   exportData(format: string): void {
     if (!this.currentState || !['json', 'parquet'].includes(format) || this.exporting || !this.state?.isBrowser) { return; }
-    if (format === 'parquet' && !this.parquet) { this.exportError = 'Download not available right now.'; this.cdr.markForCheck(); return; }
+    if (format === 'parquet' && !this.parquet) { this.exportError = $localize`:@@mempool.time.no-download:Download not available right now.`; this.cdr.markForCheck(); return; }
     const hash = this.currentState.state_hash, revision = this.revision, network = this.network;
     // The producer may cache another replay summary under the same membership hash.
     const capturedSummary = JSON.stringify(sortedHistoryState(this.currentState));
@@ -339,19 +346,19 @@ export class TimeMachineComponent implements OnInit, OnDestroy {
     );
     this.exportRead = request.subscribe({next: async result => {
       if (this.destroyed || revision !== this.revision || network !== this.network || this.currentState?.state_hash !== hash) { return; }
-      if (result?.format !== format || result?.state?.state_hash !== hash || JSON.stringify(sortedHistoryState(result.state)) !== capturedSummary || !Array.isArray(result.txids) || result.txids.length !== transactionCount || new Set(result.txids).size !== transactionCount || result.txids.some((id: unknown) => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) || format === 'parquet' && !(result.parquetBytes instanceof ArrayBuffer)) { this.exporting = false; this.exportError = 'Download not available right now.'; this.cdr.markForCheck(); return; }
+      if (result?.format !== format || result?.state?.state_hash !== hash || JSON.stringify(sortedHistoryState(result.state)) !== capturedSummary || !Array.isArray(result.txids) || result.txids.length !== transactionCount || new Set(result.txids).size !== transactionCount || result.txids.some((id: unknown) => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) || format === 'parquet' && !(result.parquetBytes instanceof ArrayBuffer)) { this.exporting = false; this.exportError = $localize`:@@mempool.time.no-download:Download not available right now.`; this.cdr.markForCheck(); return; }
       try {
         const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(checkpointHash + ':' + [...result.txids].sort().join(','))));
         if (this.destroyed || revision !== this.revision || network !== this.network || this.currentState?.state_hash !== hash) { return; }
         this.exporting = false;
-        if (Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') !== hash) { this.exportError = 'Download not available right now.'; this.cdr.markForCheck(); return; }
+        if (Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') !== hash) { this.exportError = $localize`:@@mempool.time.no-download:Download not available right now.`; this.cdr.markForCheck(); return; }
         const blob = format === 'json' ? new Blob([JSON.stringify(result, null, 2)], {type: 'application/json'}) : new Blob([result.parquetBytes], {type: 'application/vnd.apache.parquet'});
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a'); link.href = url; link.download = 'mempool-state-' + hash + '.' + format;
         try { link.click(); } finally { URL.revokeObjectURL(url); }
-      } catch { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.exporting = false; this.exportError = 'Download not available right now.'; }
+      } catch { if (this.destroyed || revision !== this.revision || network !== this.network) { return; } this.exporting = false; this.exportError = $localize`:@@mempool.time.no-download:Download not available right now.`; }
       this.cdr.markForCheck();
-    }, error: () => { if (revision === this.revision && !this.destroyed && network === this.network) { this.exporting = false; this.exportError = 'Download not available right now.'; this.cdr.markForCheck(); } }});
+    }, error: () => { if (revision === this.revision && !this.destroyed && network === this.network) { this.exporting = false; this.exportError = $localize`:@@mempool.time.no-download:Download not available right now.`; this.cdr.markForCheck(); } }});
   }
 
   ngOnDestroy(): void {

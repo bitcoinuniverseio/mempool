@@ -3308,9 +3308,9 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/relay-observatory.component.ts",
-      "sha256": "807b9da4501ae47366c1f31c142c604e5f402039bab0be8cae80218fc3a2df8b",
+      "sha256": "4c4ae69c7d63820524034748de59fd9c5a4ba8a6bc9dc800b9c4db468bc66a74",
       "sha256Encoding": "utf8-lf",
-      "bytes": 23627
+      "bytes": 25639
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/script-workbench.component.ts",
@@ -3320,15 +3320,15 @@
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-      "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
+      "sha256": "ba9ca29316a2889ead24c3c1fb2ef296de5859a0330213c17bd0125f211fc115",
       "sha256Encoding": "utf8-lf",
-      "bytes": 25650
+      "bytes": 27480
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/transaction-graph.component.ts",
-      "sha256": "ee128fe96f7a87aed7e16b5aee1634dbf75df58b825ce2fbaa4e9a64ec8af045",
+      "sha256": "36f717c2a968c6738b69683ab93e9b95c1f55342423aa5ce81a5669160d5a92e",
       "sha256Encoding": "utf8-lf",
-      "bytes": 17745
+      "bytes": 19993
     },
     {
       "path": "frontend/src/app/universe/intelligence-platform/utxo-intelligence.component.ts",
@@ -8073,7 +8073,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/relay-observatory.component.ts",
-          "sha256": "807b9da4501ae47366c1f31c142c604e5f402039bab0be8cae80218fc3a2df8b",
+          "sha256": "4c4ae69c7d63820524034748de59fd9c5a4ba8a6bc9dc800b9c4db468bc66a74",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -8177,7 +8177,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
+          "sha256": "ba9ca29316a2889ead24c3c1fb2ef296de5859a0330213c17bd0125f211fc115",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -8391,7 +8391,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/intelligence-platform/transaction-graph.component.ts",
-          "sha256": "ee128fe96f7a87aed7e16b5aee1634dbf75df58b825ce2fbaa4e9a64ec8af045",
+          "sha256": "36f717c2a968c6738b69683ab93e9b95c1f55342423aa5ce81a5669160d5a92e",
           "sha256Encoding": "utf8-lf"
         }
       },
@@ -55402,7 +55402,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/relay-observatory.component.ts",
-          "sha256": "807b9da4501ae47366c1f31c142c604e5f402039bab0be8cae80218fc3a2df8b",
+          "sha256": "4c4ae69c7d63820524034748de59fd9c5a4ba8a6bc9dc800b9c4db468bc66a74",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55539,7 +55539,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/relay-observatory.component.ts",
-          "sha256": "807b9da4501ae47366c1f31c142c604e5f402039bab0be8cae80218fc3a2df8b",
+          "sha256": "4c4ae69c7d63820524034748de59fd9c5a4ba8a6bc9dc800b9c4db468bc66a74",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55676,7 +55676,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
+          "sha256": "ba9ca29316a2889ead24c3c1fb2ef296de5859a0330213c17bd0125f211fc115",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55789,7 +55789,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
+          "sha256": "ba9ca29316a2889ead24c3c1fb2ef296de5859a0330213c17bd0125f211fc115",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -55902,7 +55902,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
+          "sha256": "ba9ca29316a2889ead24c3c1fb2ef296de5859a0330213c17bd0125f211fc115",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -56015,7 +56015,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/time-machine.component.ts",
-          "sha256": "b632c10d571477f01a921b47d67a19ee165455cdf5995d077719a10700542f19",
+          "sha256": "ba9ca29316a2889ead24c3c1fb2ef296de5859a0330213c17bd0125f211fc115",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -56237,7 +56237,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/transaction-graph.component.ts",
-          "sha256": "ee128fe96f7a87aed7e16b5aee1634dbf75df58b825ce2fbaa4e9a64ec8af045",
+          "sha256": "36f717c2a968c6738b69683ab93e9b95c1f55342423aa5ce81a5669160d5a92e",
           "sha256Encoding": "utf8-lf"
         }
       ],
@@ -56330,7 +56330,7 @@
         },
         {
           "artifact": "frontend/src/app/universe/intelligence-platform/transaction-graph.component.ts",
-          "sha256": "ee128fe96f7a87aed7e16b5aee1634dbf75df58b825ce2fbaa4e9a64ec8af045",
+          "sha256": "36f717c2a968c6738b69683ab93e9b95c1f55342423aa5ce81a5669160d5a92e",
           "sha256Encoding": "utf8-lf"
         }
       ],

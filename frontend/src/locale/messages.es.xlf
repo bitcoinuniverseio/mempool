@@ -19382,6 +19382,490 @@
         <source>Try without the extra space</source>
         <target>Probar sin el espacio de más</target>
       </trans-unit>
+      <trans-unit id="mempool.follow.following" datatype="html">
+        <source>Following…</source>
+        <target>Siguiendo…</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.go" datatype="html">
+        <source>Follow</source>
+        <target>Seguir</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.from" datatype="html">
+        <source>Came from</source>
+        <target>Vino de</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.to" datatype="html">
+        <source>Went to</source>
+        <target>Fue a</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.address" datatype="html">
+        <source>Address</source>
+        <target>Dirección</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.payment" datatype="html">
+        <source>Payment</source>
+        <target>Pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.more" datatype="html">
+        <source>more</source>
+        <target>más</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.block" datatype="html">
+        <source>Block</source>
+        <target>Bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.waiting" datatype="html">
+        <source>Waiting for a block</source>
+        <target>Esperando un bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.no-block" datatype="html">
+        <source>Block unknown</source>
+        <target>Bloque desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.in-btc" datatype="html">
+        <source>Amounts in BTC.</source>
+        <target>Importes en BTC.</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.tap" datatype="html">
+        <source>Tap one to go on. Links do not show who owns coins.</source>
+        <target>Toca uno para seguir. Los enlaces no muestran de quién son las monedas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.looking" datatype="html">
+        <source>Looking…</source>
+        <target>Buscando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.find" datatype="html">
+        <source>Find link</source>
+        <target>Buscar enlace</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.linked" datatype="html">
+        <source>They are linked</source>
+        <target>Están enlazados</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.not-linked" datatype="html">
+        <source>No link found</source>
+        <target>Sin enlace</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.hint" datatype="html">
+        <source>Transaction ID or address</source>
+        <target>ID de transacción o dirección</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.flow" datatype="html">
+        <source>Where the coins came from and went</source>
+        <target>De dónde vinieron y a dónde fueron las monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.map" datatype="html">
+        <source>Map of payments</source>
+        <target>Mapa de pagos</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.first" datatype="html">
+        <source>See Bitcoin's first payment</source>
+        <target>Ver el primer pago de Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.bad" datatype="html">
+        <source>Enter a valid transaction ID or address.</source>
+        <target>Escribe un ID de transacción o una dirección válidos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.bad-two" datatype="html">
+        <source>Enter two valid transaction IDs.</source>
+        <target>Escribe dos ID de transacción válidos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.start" datatype="html">
+        <source>Start</source>
+        <target>Inicio</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.title" datatype="html">
+        <source>Follow the money</source>
+        <target>Sigue el dinero</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.what" datatype="html">
+        <source>Transaction or address</source>
+        <target>Transacción o dirección</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.options" datatype="html">
+        <source>Options</source>
+        <target>Opciones</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.show" datatype="html">
+        <source>Show</source>
+        <target>Mostrar</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.both" datatype="html">
+        <source>Both ways</source>
+        <target>En ambos sentidos</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.up" datatype="html">
+        <source>Where it came from</source>
+        <target>De dónde vino</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.down" datatype="html">
+        <source>Where it went</source>
+        <target>A dónde fue</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.steps" datatype="html">
+        <source>Steps</source>
+        <target>Pasos</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.following-coins" datatype="html">
+        <source>Following the coins</source>
+        <target>Siguiendo las monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.open" datatype="html">
+        <source>Open</source>
+        <target>Abrir</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.this" datatype="html">
+        <source>Follow this</source>
+        <target>Seguir este</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.smaller" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> smaller ones, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> BTC together. They are listed in Details.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> más pequeños, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> BTC en total. Están en Detalles.</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.part" datatype="html">
+        <source>Showing part of the results.</source>
+        <target>Se muestra parte de los resultados.</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.two" datatype="html">
+        <source>Are two payments linked?</source>
+        <target>¿Están enlazados dos pagos?</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.tx-from" datatype="html">
+        <source>From transaction</source>
+        <target>Desde la transacción</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.tx-to" datatype="html">
+        <source>To transaction</source>
+        <target>Hasta la transacción</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.early" datatype="html">
+        <source>Search stopped early.</source>
+        <target>La búsqueda se detuvo antes de terminar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.mixed" datatype="html">
+        <source>Mixed coins cannot be told apart, so the exact amount is unknown.</source>
+        <target>Las monedas mezcladas no se distinguen, así que el importe exacto se desconoce.</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.up-to" datatype="html">
+        <source>Up to <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> moved.</source>
+        <target>Se movieron hasta <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.going" datatype="html">
+        <source>Going there…</source>
+        <target>Yendo allí…</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.what" datatype="html">
+        <source>What was waiting then?</source>
+        <target>¿Qué esperaba entonces?</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.one" datatype="html">
+        <source>block waiting</source>
+        <target>bloque en espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.many" datatype="html">
+        <source>blocks waiting</source>
+        <target>bloques en espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.earlier" datatype="html">
+        <source>One block earlier</source>
+        <target>Un bloque antes</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.later" datatype="html">
+        <source>One block later</source>
+        <target>Un bloque después</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.block" datatype="html">
+        <source>Block</source>
+        <target>Bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.offered" datatype="html">
+        <source>Fees offered</source>
+        <target>Comisiones ofrecidas</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.latest" datatype="html">
+        <source>Latest</source>
+        <target>Último</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.back-10" datatype="html">
+        <source>10 blocks back</source>
+        <target>10 bloques atrás</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.back-100" datatype="html">
+        <source>100 blocks back</source>
+        <target>100 bloques atrás</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.not-reported" datatype="html">
+        <source>Not reported</source>
+        <target>Sin datos</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.enter" datatype="html">
+        <source>Enter a block number or a UTC time.</source>
+        <target>Escribe un número de bloque o una hora UTC.</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.not-saved" datatype="html">
+        <source>This moment was not saved. Try one next to it.</source>
+        <target>Este momento no se guardó. Prueba uno cercano.</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.no-download" datatype="html">
+        <source>Download not available right now.</source>
+        <target>Descarga no disponible ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.under" datatype="html">
+        <source>Under 5</source>
+        <target>Menos de 5</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.over" datatype="html">
+        <source>50 and up</source>
+        <target>50 o más</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.range-5" datatype="html">
+        <source>5 to 10</source>
+        <target>5 a 10</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.range-10" datatype="html">
+        <source>10 to 20</source>
+        <target>10 a 20</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.range-20" datatype="html">
+        <source>20 to 50</source>
+        <target>20 a 50</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.title" datatype="html">
+        <source>Time machine</source>
+        <target>Máquina del tiempo</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.nothing" datatype="html">
+        <source>Nothing saved yet. The first moment comes with the next block.</source>
+        <target>Aún no hay nada guardado. El primer momento llega con el próximo bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.show" datatype="html">
+        <source>Show</source>
+        <target>Mostrar</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.exact" datatype="html">
+        <source>Exact block or time</source>
+        <target>Bloque u hora exactos</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.or-time" datatype="html">
+        <source>Or time (UTC)</source>
+        <target>U hora (UTC)</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.go" datatype="html">
+        <source>Go</source>
+        <target>Ir</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.not-saving" datatype="html">
+        <source>History is not being saved right now.</source>
+        <target>El historial no se está guardando ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.partial" datatype="html">
+        <source>Some of this moment was not recorded.</source>
+        <target>Parte de este momento no se registró.</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.transactions" datatype="html">
+        <source>Transactions</source>
+        <target>Transacciones</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.typical" datatype="html">
+        <source>Typical fee</source>
+        <target>Comisión típica</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.waiting" datatype="html">
+        <source>Fees waiting</source>
+        <target>Comisiones en espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.size" datatype="html">
+        <source>Size</source>
+        <target>Tamaño</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.hash" datatype="html">
+        <source>Block hash</source>
+        <target>Hash del bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.print" datatype="html">
+        <source>Fingerprint</source>
+        <target>Huella</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.json" datatype="html">
+        <source>Download JSON</source>
+        <target>Descargar JSON</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.parquet" datatype="html">
+        <source>Download Parquet</source>
+        <target>Descargar Parquet</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.gaps" datatype="html">
+        <source>Times not recorded (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>)</source>
+        <target>Momentos no registrados (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>)</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.newest" datatype="html">
+        <source>Newest 20 shown. UTC.</source>
+        <target>Se muestran los 20 más recientes. UTC.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.yes" datatype="html">
+        <source>Yes, it is in our mempool</source>
+        <target>Sí, está en nuestra mempool</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.gone" datatype="html">
+        <source>Left our mempool</source>
+        <target>Salió de nuestra mempool</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.arrived" datatype="html">
+        <source>Arrived</source>
+        <target>Llegó</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.left" datatype="html">
+        <source>Left</source>
+        <target>Salió</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.resume" datatype="html">
+        <source>Resume</source>
+        <target>Continuar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.pause" datatype="html">
+        <source>Pause</source>
+        <target>Pausar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.next" datatype="html">
+        <source>Waiting for the next one…</source>
+        <target>Esperando la siguiente…</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.nothing" datatype="html">
+        <source>Nothing to show right now.</source>
+        <target>Nada que mostrar ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.link" datatype="html">
+        <source>connection</source>
+        <target>conexión</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.links" datatype="html">
+        <source>connections</source>
+        <target>conexiones</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.unknown" datatype="html">
+        <source>Not known</source>
+        <target>Desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.always" datatype="html">
+        <source>Always</source>
+        <target>Siempre</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.allowed" datatype="html">
+        <source>If the sender allowed it</source>
+        <target>Si quien envía lo permitió</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.id" datatype="html">
+        <source>Transaction ID</source>
+        <target>ID de transacción</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.encrypted" datatype="html">
+        <source>encrypted</source>
+        <target>cifradas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.not-encrypted" datatype="html">
+        <source>not encrypted</source>
+        <target>sin cifrar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.not-known" datatype="html">
+        <source>not known</source>
+        <target>desconocidas</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.paused" datatype="html">
+        <source>Paused</source>
+        <target>En pausa</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.delayed" datatype="html">
+        <source>Delayed</source>
+        <target>Con retraso</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.not-live" datatype="html">
+        <source>Not live</source>
+        <target>Sin directo</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.connecting" datatype="html">
+        <source>Connecting</source>
+        <target>Conectando</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.live" datatype="html">
+        <source>Live</source>
+        <target>En directo</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.reconnecting" datatype="html">
+        <source>Reconnecting</source>
+        <target>Reconectando</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.try-again" datatype="html">
+        <source>Try again</source>
+        <target>Reintentar</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.title" datatype="html">
+        <source>Has it reached our node?</source>
+        <target>¿Llegó a nuestro nodo?</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.recent" datatype="html">
+        <source>Try a recent one</source>
+        <target>Probar una reciente</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.mistyped" datatype="html">
+        <source>Check the ID. It should be 64 letters and numbers.</source>
+        <target>Revisa el ID. Debe tener 64 letras y números.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.unseen" datatype="html">
+        <source>Our node has not seen it</source>
+        <target>Nuestro nodo no la ha visto</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.maybe" datatype="html">
+        <source>It may still have been sent, or be in a block already.</source>
+        <target>Puede que se haya enviado o que ya esté en un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.cannot" datatype="html">
+        <source>We can’t check right now</source>
+        <target>No podemos comprobarlo ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.nothing-said" datatype="html">
+        <source>This says nothing about your transaction.</source>
+        <target>Esto no dice nada sobre tu transacción.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.again" datatype="html">
+        <source>Check again</source>
+        <target>Comprobar otra vez</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.open" datatype="html">
+        <source>Open transaction</source>
+        <target>Abrir transacción</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.reason" datatype="html">
+        <source>Reason: Unknown. It may be in a block.</source>
+        <target>Motivo: desconocido. Puede estar en un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.older" datatype="html">
+        <source>Older steps are gone</source>
+        <target>Los pasos anteriores ya no están</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.passing" datatype="html">
+        <source>Passing through</source>
+        <target>Pasando ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.quiet" datatype="html">
+        <source>Nothing new has reached us for a while. The delay is on our side.</source>
+        <target>Hace un rato que no nos llega nada. El retraso es nuestro.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.missing" datatype="html">
+        <source>Some may be missing.</source>
+        <target>Puede faltar alguna.</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.node" datatype="html">
+        <source>Our node</source>
+        <target>Nuestro nodo</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.lowest" datatype="html">
+        <source>Lowest fee it accepts</source>
+        <target>Comisión mínima que acepta</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.raise" datatype="html">
+        <source>Fee can be raised later</source>
+        <target>La comisión se puede subir después</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

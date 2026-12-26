@@ -52,26 +52,26 @@ export function peerDots(transport: any): PeerDot[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl rl-page">
-      <h1>Has it reached our node?</h1>
+      <h1 i18n="@@mempool.reached.title">Has it reached our node?</h1>
 
       <form class="rl-ask" (ngSubmit)="searchTx()">
-        <input id="relay-txid" name="txid" type="text" placeholder="Transaction ID" aria-label="Transaction ID" autocomplete="off" autocapitalize="off" spellcheck="false"
+        <input id="relay-txid" name="txid" type="text" placeholder="Transaction ID" i18n-placeholder="@@mempool.reached.id" aria-label="Transaction ID" i18n-aria-label="@@mempool.reached.id" autocomplete="off" autocapitalize="off" spellcheck="false"
           [ngModel]="searchTxid" (ngModelChange)="editTxid($event)" (paste)="pasted($event)" [attr.aria-invalid]="searchError === 'mistyped' || null" [attr.aria-describedby]="searchError === 'mistyped' ? 'rl-hint' : null">
-        <button type="submit" class="rl-button main" [disabled]="loadingSearch || !searchTxid.trim()">Check</button>
-        <button type="button" class="rl-button" *ngIf="overview?.recent_propagation_sample?.length && !searchTxid" (click)="loadSampleTx()">Try a recent one</button>
+        <button type="submit" class="rl-button main" [disabled]="loadingSearch || !searchTxid.trim()" i18n="@@mempool.common.check">Check</button>
+        <button type="button" class="rl-button" *ngIf="overview?.recent_propagation_sample?.length && !searchTxid" (click)="loadSampleTx()" i18n="@@mempool.reached.recent">Try a recent one</button>
       </form>
-      <p class="rl-hint" id="rl-hint" role="alert" *ngIf="searchError === 'mistyped'">Check the ID. It should be 64 letters and numbers.</p>
+      <p class="rl-hint" id="rl-hint" role="alert" *ngIf="searchError === 'mistyped'" i18n="@@mempool.reached.mistyped">Check the ID. It should be 64 letters and numbers.</p>
 
       <div aria-live="polite">
-        <p class="rl-card rl-row" *ngIf="loadingSearch"><span class="rl-spin" aria-hidden="true"></span>Checking…</p>
+        <p class="rl-card rl-row" *ngIf="loadingSearch"><span class="rl-spin" aria-hidden="true"></span><span i18n="@@mempool.real.busy">Checking…</span></p>
 
         <section class="rl-card rl-answer" *ngIf="searchError === 'unseen' || searchError === 'unavailable'">
           <span class="rl-badge" aria-hidden="true">?</span>
-          <div *ngIf="searchError === 'unseen'"><h2>Our node has not seen it</h2><p>It may still have been sent, or be in a block already.</p></div>
-          <div *ngIf="searchError === 'unavailable'"><h2>We can’t check right now</h2><p>This says nothing about your transaction.</p></div>
+          <div *ngIf="searchError === 'unseen'"><h2 i18n="@@mempool.reached.unseen">Our node has not seen it</h2><p i18n="@@mempool.reached.maybe">It may still have been sent, or be in a block already.</p></div>
+          <div *ngIf="searchError === 'unavailable'"><h2 i18n="@@mempool.reached.cannot">We can’t check right now</h2><p i18n="@@mempool.reached.nothing-said">This says nothing about your transaction.</p></div>
           <span class="rl-actions">
-            <button type="button" class="rl-button" (click)="searchTx()">Check again</button>
-            <a class="rl-button" [routerLink]="['/tx' | relativeUrl, searchTxid.trim()]">Open transaction</a>
+            <button type="button" class="rl-button" (click)="searchTx()" i18n="@@mempool.reached.again">Check again</button>
+            <a class="rl-button" [routerLink]="['/tx' | relativeUrl, searchTxid.trim()]" i18n="@@mempool.reached.open">Open transaction</a>
           </span>
         </section>
 
@@ -79,14 +79,14 @@ export function peerDots(transport: any): PeerDot[] {
           <div class="rl-answer">
             <span class="rl-badge" [class.here]="latest?.present" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="latest?.present ? 'M5 13l5 5L19 7' : 'M5 12h13M12 6l6 6-6 6'" /></svg></span>
             <div>
-              <h2>{{ latest?.present ? 'Yes, it is in our mempool' : 'Left our mempool' }}</h2>
-              <p *ngIf="latest && !latest.present">Reason: Unknown. It may be in a block.</p>
+              <h2>{{ latest?.present ? say.yes : say.gone }}</h2>
+              <p *ngIf="latest && !latest.present" i18n="@@mempool.reached.reason">Reason: Unknown. It may be in a block.</p>
             </div>
-            <span class="rl-actions"><a class="rl-button" *ngIf="seen.txid" [routerLink]="['/tx' | relativeUrl, seen.txid]">Open transaction</a></span>
+            <span class="rl-actions"><a class="rl-button" *ngIf="seen.txid" [routerLink]="['/tx' | relativeUrl, seen.txid]" i18n="@@mempool.reached.open">Open transaction</a></span>
           </div>
           <ol class="rl-steps">
-            <li *ngIf="seen.retention?.events_pruned" class="gap">Older steps are gone</li>
-            <li *ngFor="let step of steps" [class.here]="step.present"><b>{{ step.present ? 'Arrived' : 'Left' }}</b><time [attr.datetime]="step.at">{{ step.at | date: 'd MMM, HH:mm:ss' }}</time></li>
+            <li *ngIf="seen.retention?.events_pruned" class="gap" i18n="@@mempool.reached.older">Older steps are gone</li>
+            <li *ngFor="let step of steps" [class.here]="step.present"><b>{{ step.present ? say.arrived : say.left }}</b><time [attr.datetime]="step.at">{{ step.at | date: 'd MMM, HH:mm:ss' }}</time></li>
           </ol>
         </section>
       </div>
@@ -94,44 +94,44 @@ export function peerDots(transport: any): PeerDot[] {
       <div class="rl-columns">
         <section class="rl-card" aria-labelledby="rl-live">
           <div class="rl-top">
-            <h2 id="rl-live">Passing through</h2>
+            <h2 id="rl-live" i18n="@@mempool.reached.passing">Passing through</h2>
             <span class="rl-state" role="status"><i [class.on]="stream === 'open' && !paused && !quiet" aria-hidden="true"></i>{{ streamWord }}</span>
-            <button type="button" class="rl-button" *ngIf="paused || (sightings.length && stream === 'open')" (click)="pause()">{{ paused ? 'Resume' : 'Pause' }}</button>
+            <button type="button" class="rl-button" *ngIf="paused || (sightings.length && stream === 'open')" (click)="pause()">{{ paused ? say.resume : say.pause }}</button>
           </div>
           <ul class="rl-list" *ngIf="shown.length; else none">
             <li *ngFor="let tx of shown; trackBy: keyOf">
               <button type="button" (click)="inspectEvent(tx.txid)">
                 <svg [class.here]="tx.present" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="tx.present ? 'M12 4v14M6 12l6 6 6-6' : 'M12 20V6M6 12l6-6 6 6'" /></svg>
-                <span class="rl-what"><b>{{ tx.present ? 'Arrived' : 'Left' }}</b><span class="rl-id">{{ tx.txid | slice: 0:6 }}…{{ tx.txid | slice: -6 }}</span></span>
+                <span class="rl-what"><b>{{ tx.present ? say.arrived : say.left }}</b><span class="rl-id">{{ tx.txid | slice: 0:6 }}…{{ tx.txid | slice: -6 }}</span></span>
                 <time [attr.datetime]="tx.at">{{ tx.at | date: 'HH:mm:ss' }}</time>
               </button>
             </li>
           </ul>
-          <ng-template #none><p class="rl-quiet" *ngIf="!quiet">{{ stream === 'open' || stream === 'connecting' ? 'Waiting for the next one…' : 'Nothing to show right now.' }}</p></ng-template>
-          <p class="rl-quiet" *ngIf="quiet; else gap">Nothing new has reached us for a while. The delay is on our side.</p>
-          <ng-template #gap><p class="rl-quiet" *ngIf="gaps">Some may be missing.</p></ng-template>
+          <ng-template #none><p class="rl-quiet" *ngIf="!quiet">{{ stream === 'open' || stream === 'connecting' ? say.next : say.nothing }}</p></ng-template>
+          <p class="rl-quiet" *ngIf="quiet; else gap" i18n="@@mempool.reached.quiet">Nothing new has reached us for a while. The delay is on our side.</p>
+          <ng-template #gap><p class="rl-quiet" *ngIf="gaps" i18n="@@mempool.reached.missing">Some may be missing.</p></ng-template>
         </section>
 
         <section class="rl-card" aria-labelledby="rl-node">
-          <h2 id="rl-node">Our node</h2>
-          <div class="rl-quiet rl-center" *ngIf="loadingOverview" role="status"><span class="rl-spin" aria-hidden="true"></span>Loading…</div>
-          <div class="rl-quiet rl-center" *ngIf="overviewError"><img src="/resources/universe/chains/bitcoin.svg" alt="" width="56" height="56"><span role="alert">Not available right now.</span><button type="button" class="rl-button" (click)="refreshAll()">Try again</button></div>
+          <h2 id="rl-node" i18n="@@mempool.reached.node">Our node</h2>
+          <div class="rl-quiet rl-center" *ngIf="loadingOverview" role="status"><span class="rl-spin" aria-hidden="true"></span><span i18n="@@mempool.common.loading">Loading…</span></div>
+          <div class="rl-quiet rl-center" *ngIf="overviewError"><img src="/resources/universe/chains/bitcoin.svg" alt="" width="56" height="56"><span role="alert" i18n="@@mempool.common.off">Not available right now.</span><button type="button" class="rl-button" (click)="refreshAll()" i18n="@@mempool.common.try-again">Try again</button></div>
           <ng-container *ngIf="overview?.transport as peers">
             <svg class="rl-peers" [attr.viewBox]="-reach + ' ' + -reach + ' ' + 2 * reach + ' ' + 2 * reach" aria-hidden="true" focusable="false">
               <line *ngFor="let dot of dots" [attr.x2]="dot.x" [attr.y2]="dot.y" />
               <circle *ngFor="let dot of dots" [attr.class]="dot.kind" [attr.cx]="dot.x" [attr.cy]="dot.y" r="5" />
               <image href="/resources/universe/chains/bitcoin.svg" x="-28" y="-28" width="56" height="56" />
             </svg>
-            <p class="rl-count" *ngIf="countOnly && peers.total_peers != null"><b>{{ peers.total_peers }}</b> {{ peers.total_peers === 1 ? 'connection' : 'connections' }}</p>
+            <p class="rl-count" *ngIf="countOnly && peers.total_peers != null"><b>{{ peers.total_peers }}</b> {{ peers.total_peers === 1 ? say.link : say.links }}</p>
             <ul class="rl-key" *ngIf="!countOnly">
-              <li><i class="private" aria-hidden="true"></i><b>{{ peers.bip324_peers ?? '?' }}</b> encrypted</li>
-              <li><i class="open" aria-hidden="true"></i><b>{{ peers.legacy_peers ?? '?' }}</b> not encrypted</li>
-              <li *ngIf="peers.unknown_transport_peers"><i class="unknown" aria-hidden="true"></i><b>{{ peers.unknown_transport_peers }}</b> not known</li>
+              <li><i class="private" aria-hidden="true"></i><b>{{ peers.bip324_peers ?? '?' }}</b> <span i18n="@@mempool.reached.encrypted">encrypted</span></li>
+              <li><i class="open" aria-hidden="true"></i><b>{{ peers.legacy_peers ?? '?' }}</b> <span i18n="@@mempool.reached.not-encrypted">not encrypted</span></li>
+              <li *ngIf="peers.unknown_transport_peers"><i class="unknown" aria-hidden="true"></i><b>{{ peers.unknown_transport_peers }}</b> <span i18n="@@mempool.reached.not-known">not known</span></li>
             </ul>
           </ng-container>
           <dl class="rl-facts" *ngFor="let node of overview?.sensors">
-            <div><dt>Lowest fee it accepts</dt><dd>{{ node.min_relay_feerate == null ? 'Not known' : (node.min_relay_feerate | number: '1.0-2') + ' sat/vB' }}</dd></div>
-            <div><dt>Fee can be raised later</dt><dd>{{ node.full_rbf == null ? 'Not known' : node.full_rbf ? 'Always' : 'If the sender allowed it' }}</dd></div>
+            <div><dt i18n="@@mempool.reached.lowest">Lowest fee it accepts</dt><dd>{{ node.min_relay_feerate == null ? say.unknown : (node.min_relay_feerate | number: '1.0-2') + ' sat/vB' }}</dd></div>
+            <div><dt i18n="@@mempool.reached.raise">Fee can be raised later</dt><dd>{{ node.full_rbf == null ? say.unknown : node.full_rbf ? say.always : say.allowed }}</dd></div>
           </dl>
         </section>
       </div>
@@ -208,6 +208,22 @@ export function peerDots(transport: any): PeerDot[] {
   `],
 })
 export class RelayObservatoryComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly say = {
+    yes: $localize`:@@mempool.reached.yes:Yes, it is in our mempool`,
+    gone: $localize`:@@mempool.reached.gone:Left our mempool`,
+    arrived: $localize`:@@mempool.reached.arrived:Arrived`,
+    left: $localize`:@@mempool.reached.left:Left`,
+    resume: $localize`:@@mempool.reached.resume:Resume`,
+    pause: $localize`:@@mempool.reached.pause:Pause`,
+    next: $localize`:@@mempool.reached.next:Waiting for the next one…`,
+    nothing: $localize`:@@mempool.reached.nothing:Nothing to show right now.`,
+    link: $localize`:@@mempool.reached.link:connection`,
+    links: $localize`:@@mempool.reached.links:connections`,
+    unknown: $localize`:@@mempool.reached.unknown:Not known`,
+    always: $localize`:@@mempool.reached.always:Always`,
+    allowed: $localize`:@@mempool.reached.allowed:If the sender allowed it`,
+  };
   overview: any = null;
   overviewError = false;
   loadingOverview = false;
@@ -367,9 +383,9 @@ export class RelayObservatoryComponent implements OnInit, OnDestroy {
     return this.missed || (!!collection && (collection.status !== 'observing' || collection.dropped_events > 0));
   }
   get streamWord(): string {
-    if (this.paused) { return 'Paused'; }
-    if (this.quiet) { return 'Delayed'; }
-    return { off: 'Not live', connecting: 'Connecting', open: 'Live', lost: 'Reconnecting' }[this.stream];
+    if (this.paused) { return $localize`:@@mempool.reached.paused:Paused`; }
+    if (this.quiet) { return $localize`:@@mempool.reached.delayed:Delayed`; }
+    return { off: $localize`:@@mempool.reached.not-live:Not live`, connecting: $localize`:@@mempool.reached.connecting:Connecting`, open: $localize`:@@mempool.reached.live:Live`, lost: $localize`:@@mempool.reached.reconnecting:Reconnecting` }[this.stream];
   }
   keyOf(_: number, tx: Sighting): string { return tx.txid + tx.at + tx.present; }
 }

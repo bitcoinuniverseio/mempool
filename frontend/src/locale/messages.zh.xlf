@@ -19382,6 +19382,490 @@
         <source>Try without the extra space</source>
         <target>去掉多余空格再试</target>
       </trans-unit>
+      <trans-unit id="mempool.follow.following" datatype="html">
+        <source>Following…</source>
+        <target>追踪中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.go" datatype="html">
+        <source>Follow</source>
+        <target>追踪</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.from" datatype="html">
+        <source>Came from</source>
+        <target>来自</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.to" datatype="html">
+        <source>Went to</source>
+        <target>去往</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.address" datatype="html">
+        <source>Address</source>
+        <target>地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.payment" datatype="html">
+        <source>Payment</source>
+        <target>付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.more" datatype="html">
+        <source>more</source>
+        <target>个更多</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.block" datatype="html">
+        <source>Block</source>
+        <target>区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.waiting" datatype="html">
+        <source>Waiting for a block</source>
+        <target>等待进入区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.no-block" datatype="html">
+        <source>Block unknown</source>
+        <target>区块未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.in-btc" datatype="html">
+        <source>Amounts in BTC.</source>
+        <target>金额单位为 BTC。</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.tap" datatype="html">
+        <source>Tap one to go on. Links do not show who owns coins.</source>
+        <target>点按一项继续。连线并不表明币归谁所有。</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.looking" datatype="html">
+        <source>Looking…</source>
+        <target>查找中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.find" datatype="html">
+        <source>Find link</source>
+        <target>查找关联</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.linked" datatype="html">
+        <source>They are linked</source>
+        <target>它们有关联</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.not-linked" datatype="html">
+        <source>No link found</source>
+        <target>未找到关联</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.hint" datatype="html">
+        <source>Transaction ID or address</source>
+        <target>交易 ID 或地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.flow" datatype="html">
+        <source>Where the coins came from and went</source>
+        <target>币的来源与去向</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.map" datatype="html">
+        <source>Map of payments</source>
+        <target>付款关系图</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.first" datatype="html">
+        <source>See Bitcoin's first payment</source>
+        <target>查看比特币的第一笔付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.bad" datatype="html">
+        <source>Enter a valid transaction ID or address.</source>
+        <target>请输入有效的交易 ID 或地址。</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.bad-two" datatype="html">
+        <source>Enter two valid transaction IDs.</source>
+        <target>请输入两个有效的交易 ID。</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.start" datatype="html">
+        <source>Start</source>
+        <target>起点</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.title" datatype="html">
+        <source>Follow the money</source>
+        <target>追踪资金</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.what" datatype="html">
+        <source>Transaction or address</source>
+        <target>交易或地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.options" datatype="html">
+        <source>Options</source>
+        <target>选项</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.show" datatype="html">
+        <source>Show</source>
+        <target>显示</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.both" datatype="html">
+        <source>Both ways</source>
+        <target>双向</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.up" datatype="html">
+        <source>Where it came from</source>
+        <target>来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.down" datatype="html">
+        <source>Where it went</source>
+        <target>去向</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.steps" datatype="html">
+        <source>Steps</source>
+        <target>步数</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.following-coins" datatype="html">
+        <source>Following the coins</source>
+        <target>正在追踪这些币</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.open" datatype="html">
+        <source>Open</source>
+        <target>打开</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.this" datatype="html">
+        <source>Follow this</source>
+        <target>追踪此项</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.smaller" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> smaller ones, <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> BTC together. They are listed in Details.</source>
+        <target>另有 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 笔较小的，共 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> BTC，列在“详情”中。</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.part" datatype="html">
+        <source>Showing part of the results.</source>
+        <target>仅显示部分结果。</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.two" datatype="html">
+        <source>Are two payments linked?</source>
+        <target>两笔付款有关联吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.tx-from" datatype="html">
+        <source>From transaction</source>
+        <target>起始交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.tx-to" datatype="html">
+        <source>To transaction</source>
+        <target>目标交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.early" datatype="html">
+        <source>Search stopped early.</source>
+        <target>搜索提前停止。</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.mixed" datatype="html">
+        <source>Mixed coins cannot be told apart, so the exact amount is unknown.</source>
+        <target>混合的币无法区分，因此确切金额未知。</target>
+      </trans-unit>
+      <trans-unit id="mempool.follow.up-to" datatype="html">
+        <source>Up to <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> moved.</source>
+        <target>最多转移了 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.going" datatype="html">
+        <source>Going there…</source>
+        <target>正在前往…</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.what" datatype="html">
+        <source>What was waiting then?</source>
+        <target>当时有什么在等待？</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.one" datatype="html">
+        <source>block waiting</source>
+        <target>个区块等待中</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.many" datatype="html">
+        <source>blocks waiting</source>
+        <target>个区块等待中</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.earlier" datatype="html">
+        <source>One block earlier</source>
+        <target>前一个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.later" datatype="html">
+        <source>One block later</source>
+        <target>后一个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.block" datatype="html">
+        <source>Block</source>
+        <target>区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.offered" datatype="html">
+        <source>Fees offered</source>
+        <target>所出费率</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.latest" datatype="html">
+        <source>Latest</source>
+        <target>最新</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.back-10" datatype="html">
+        <source>10 blocks back</source>
+        <target>10 个区块前</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.back-100" datatype="html">
+        <source>100 blocks back</source>
+        <target>100 个区块前</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.not-reported" datatype="html">
+        <source>Not reported</source>
+        <target>未提供</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.enter" datatype="html">
+        <source>Enter a block number or a UTC time.</source>
+        <target>请输入区块高度或 UTC 时间。</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.not-saved" datatype="html">
+        <source>This moment was not saved. Try one next to it.</source>
+        <target>这一时刻未保存，请试试相邻的时刻。</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.no-download" datatype="html">
+        <source>Download not available right now.</source>
+        <target>暂时无法下载。</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.under" datatype="html">
+        <source>Under 5</source>
+        <target>低于 5</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.over" datatype="html">
+        <source>50 and up</source>
+        <target>50 及以上</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.range-5" datatype="html">
+        <source>5 to 10</source>
+        <target>5 至 10</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.range-10" datatype="html">
+        <source>10 to 20</source>
+        <target>10 至 20</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.range-20" datatype="html">
+        <source>20 to 50</source>
+        <target>20 至 50</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.title" datatype="html">
+        <source>Time machine</source>
+        <target>时光机</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.nothing" datatype="html">
+        <source>Nothing saved yet. The first moment comes with the next block.</source>
+        <target>尚无保存的内容，第一个时刻将随下一个区块到来。</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.show" datatype="html">
+        <source>Show</source>
+        <target>显示</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.exact" datatype="html">
+        <source>Exact block or time</source>
+        <target>精确区块或时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.or-time" datatype="html">
+        <source>Or time (UTC)</source>
+        <target>或时间 (UTC)</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.go" datatype="html">
+        <source>Go</source>
+        <target>前往</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.not-saving" datatype="html">
+        <source>History is not being saved right now.</source>
+        <target>目前没有保存历史记录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.partial" datatype="html">
+        <source>Some of this moment was not recorded.</source>
+        <target>这一时刻有部分内容未记录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.transactions" datatype="html">
+        <source>Transactions</source>
+        <target>交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.typical" datatype="html">
+        <source>Typical fee</source>
+        <target>典型费率</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.waiting" datatype="html">
+        <source>Fees waiting</source>
+        <target>等待中的手续费</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.size" datatype="html">
+        <source>Size</source>
+        <target>大小</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.hash" datatype="html">
+        <source>Block hash</source>
+        <target>区块哈希</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.print" datatype="html">
+        <source>Fingerprint</source>
+        <target>指纹</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.json" datatype="html">
+        <source>Download JSON</source>
+        <target>下载 JSON</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.parquet" datatype="html">
+        <source>Download Parquet</source>
+        <target>下载 Parquet</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.gaps" datatype="html">
+        <source>Times not recorded (<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>)</source>
+        <target>未记录的时段（<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>）</target>
+      </trans-unit>
+      <trans-unit id="mempool.time.newest" datatype="html">
+        <source>Newest 20 shown. UTC.</source>
+        <target>仅显示最新 20 条，UTC 时间。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.yes" datatype="html">
+        <source>Yes, it is in our mempool</source>
+        <target>是的，它在我们的内存池中</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.gone" datatype="html">
+        <source>Left our mempool</source>
+        <target>已离开我们的内存池</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.arrived" datatype="html">
+        <source>Arrived</source>
+        <target>到达</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.left" datatype="html">
+        <source>Left</source>
+        <target>离开</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.resume" datatype="html">
+        <source>Resume</source>
+        <target>继续</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.pause" datatype="html">
+        <source>Pause</source>
+        <target>暂停</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.next" datatype="html">
+        <source>Waiting for the next one…</source>
+        <target>等待下一笔…</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.nothing" datatype="html">
+        <source>Nothing to show right now.</source>
+        <target>暂无内容。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.link" datatype="html">
+        <source>connection</source>
+        <target>个连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.links" datatype="html">
+        <source>connections</source>
+        <target>个连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.unknown" datatype="html">
+        <source>Not known</source>
+        <target>未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.always" datatype="html">
+        <source>Always</source>
+        <target>始终可以</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.allowed" datatype="html">
+        <source>If the sender allowed it</source>
+        <target>需付款人事先允许</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.id" datatype="html">
+        <source>Transaction ID</source>
+        <target>交易 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.encrypted" datatype="html">
+        <source>encrypted</source>
+        <target>已加密</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.not-encrypted" datatype="html">
+        <source>not encrypted</source>
+        <target>未加密</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.not-known" datatype="html">
+        <source>not known</source>
+        <target>未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.paused" datatype="html">
+        <source>Paused</source>
+        <target>已暂停</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.delayed" datatype="html">
+        <source>Delayed</source>
+        <target>有延迟</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.not-live" datatype="html">
+        <source>Not live</source>
+        <target>未实时</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.connecting" datatype="html">
+        <source>Connecting</source>
+        <target>连接中</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.live" datatype="html">
+        <source>Live</source>
+        <target>实时</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.reconnecting" datatype="html">
+        <source>Reconnecting</source>
+        <target>重新连接中</target>
+      </trans-unit>
+      <trans-unit id="mempool.common.try-again" datatype="html">
+        <source>Try again</source>
+        <target>重试</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.title" datatype="html">
+        <source>Has it reached our node?</source>
+        <target>它到达我们的节点了吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.recent" datatype="html">
+        <source>Try a recent one</source>
+        <target>试试最近的一笔</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.mistyped" datatype="html">
+        <source>Check the ID. It should be 64 letters and numbers.</source>
+        <target>请检查 ID，应为 64 位字母和数字。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.unseen" datatype="html">
+        <source>Our node has not seen it</source>
+        <target>我们的节点未见过它</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.maybe" datatype="html">
+        <source>It may still have been sent, or be in a block already.</source>
+        <target>它可能已经发出，或已在区块中。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.cannot" datatype="html">
+        <source>We can’t check right now</source>
+        <target>暂时无法检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.nothing-said" datatype="html">
+        <source>This says nothing about your transaction.</source>
+        <target>这并不说明你的交易有问题。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.again" datatype="html">
+        <source>Check again</source>
+        <target>再次检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.open" datatype="html">
+        <source>Open transaction</source>
+        <target>查看交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.reason" datatype="html">
+        <source>Reason: Unknown. It may be in a block.</source>
+        <target>原因未知，可能已在区块中。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.older" datatype="html">
+        <source>Older steps are gone</source>
+        <target>更早的步骤已不可用</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.passing" datatype="html">
+        <source>Passing through</source>
+        <target>正在经过</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.quiet" datatype="html">
+        <source>Nothing new has reached us for a while. The delay is on our side.</source>
+        <target>已有一段时间没有新内容到达，延迟在我们这边。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.missing" datatype="html">
+        <source>Some may be missing.</source>
+        <target>可能有遗漏。</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.node" datatype="html">
+        <source>Our node</source>
+        <target>我们的节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.lowest" datatype="html">
+        <source>Lowest fee it accepts</source>
+        <target>接受的最低费率</target>
+      </trans-unit>
+      <trans-unit id="mempool.reached.raise" datatype="html">
+        <source>Fee can be raised later</source>
+        <target>之后可提高手续费</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
