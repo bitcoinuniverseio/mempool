@@ -44,6 +44,7 @@ import { ROUTES, installFixtures } from './capture.mjs';
 import { readArgs, selectIds } from './qa-args.mjs';
 import { afterLostBrowser } from './lost-browser.mjs';
 import { allowPlainHttp } from './plain-http.mjs';
+import { waitUntilSettled, watchRequests } from './page-settle.mjs';
 import { handleStrayErrors, namedAfterCrash } from './stray-errors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -1017,9 +1018,15 @@ async function run() {
             // budget. That is the harness, not the product, and it runs after three
             // WebKit shards have had the machine. A page that genuinely never loads
             // still fails, because it fails twice.
-            page = await gotoWithOneRetry(page, BASE + route.path);
-            page.on('request', watchReloads);
-            await page.waitForTimeout(2_400);
+            // On the context, because the retry below may change tabs.
+            const requests = watchRequests(context);
+            try {
+              page = await gotoWithOneRetry(page, BASE + route.path);
+              page.on('request', watchReloads);
+              await waitUntilSettled(page, requests);
+            } finally {
+              requests.stop();
+            }
             // On a busy machine that can still be the loading placeholders, and
             // measuring those says nothing about the page. This only ever waits
             // longer: a page still loading afterwards is measured as it stands,
