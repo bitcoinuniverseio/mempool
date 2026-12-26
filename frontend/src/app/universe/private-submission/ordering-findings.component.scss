@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.kinds button, .more {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-pill);
+  color: var(--u-text-primary);
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+.kinds button.on { background: var(--u-brand-subtle); border-color: var(--u-brand); }
+.kinds button:focus-visible, .more:focus-visible { outline: 2px solid var(--u-brand); outline-offset: 2px; }
+
+.hint { color: var(--u-text-secondary); margin: 16px 0 8px; }
+.key { color: var(--u-text-secondary); display: flex; font-size: 14px; gap: 16px; margin: 0 0 12px; }
+.key span { align-items: center; display: inline-flex; gap: 8px; }
+
+.dot { border-radius: 50%; box-sizing: border-box; display: inline-block; height: 14px; width: 14px; }
+.dot.mined { background: var(--u-brand); }
+.dot.expected { background: var(--u-surface-raised); border: 2px solid var(--u-text-secondary); }
+
+.rows { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); list-style: none; margin: 0; padding: 0; }
+
+.rows li {
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 6px;
+}
+
+.top, .links { align-items: center; display: flex; gap: 12px; justify-content: space-between; }
+.top span, .places { color: var(--u-text-secondary); font-variant-numeric: tabular-nums; }
+
+// One block from its first payment to its last.
+.block {
+  background: var(--u-surface-sunken);
+  border-radius: 999px;
+  height: 8px;
+  margin: 16px 7px 12px;
+  position: relative;
+
+  .dot { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+  .dot.mined { box-shadow: 0 0 0 2px var(--u-surface-raised); }
+}
+
+.span { background: var(--u-brand); height: 2px; opacity: 0.6; position: absolute; top: 3px; }
+.places { font-size: 14px; margin: 0; }
+.links { margin-top: auto; }
+.links a { align-items: center; display: inline-flex; min-height: 44px; }
+.links .tx { font-family: monospace; }
+.more { margin-top: 16px; }
+
+.checked {
+  margin-top: 24px;
+
+  summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-top: 10px; }
+  p { color: var(--u-text-secondary); }
+  ul { display: grid; gap: 0 24px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); list-style: none; padding: 0; }
+  li { align-items: center; display: flex; gap: 12px; justify-content: space-between; min-height: 44px; }
+  li span { color: var(--u-text-secondary); }
+}

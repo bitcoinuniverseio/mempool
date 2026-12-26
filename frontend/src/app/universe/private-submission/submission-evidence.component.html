@@ -5,8 +5,11 @@
       link[1]
     }}</a>
   </nav>
-  <p *ngIf="vm.loading" role="status">Loading…</p>
-  <p *ngIf="vm.error" role="status" class="text-muted">Not available right now.</p>
+  <p *ngIf="vm.loading" role="status">{{ slow ? 'Still loading. This can take a minute.' : 'Loading…' }}</p>
+  <div *ngIf="vm.error">
+    <p role="status" class="text-muted">Not available right now.</p>
+    <button type="button" class="btn btn-primary" (click)="load()">Retry</button>
+  </div>
   <section *ngIf="vm.data as data">
     <ng-container *ngIf="view === 'overview'">
       <h2>Private relay</h2>
@@ -71,42 +74,8 @@
         No blocks recorded yet.
       </p>
       <ng-container *ngIf="data.state === 'observed'">
-        <p>
-          {{ data.retention.retained_blocks }} of the last {{ data.retention.blocks }} blocks retained on {{ data.network }}.
-        </p>
-        <table class="table table-sm" *ngIf="data.coverage?.length">
-          <thead><tr><th>Block</th><th>Height</th><th>Template coverage</th><th>Transactions</th><th>Findings</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let c of data.coverage">
-              <td class="font-monospace"><a [routerLink]="['/intelligence/ordering/block' | relativeUrl, c.block_hash]">{{ c.block_hash.slice(0, 16) }}…</a></td>
-              <td>{{ c.height }}</td>
-              <td>{{ c.template_coverage }}</td>
-              <td>{{ c.transactions }}</td>
-              <td>{{ c.findings }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <article *ngFor="let row of data.findings" class="card p-3 mb-3">
-          <a
-            [routerLink]="['/intelligence/ordering/tx' | relativeUrl, row.txid]"
-            >{{ row.txid }}</a
-          >
-          <p>
-            Evidence: <strong>{{ display(row.evidence_state) }}</strong> ({{ orderingLabel(row.evidence_state) }}) · Confidence:
-            {{ display(row.confidence_rating) }}
-          </p>
-          <p>
-            Observed block position: {{ display(row.block_position) }} · Fee:
-            {{ display(row.fee_sats_vb) }} sat/vB
-            <span *ngIf="row.template_coverage"> · Template coverage: {{ row.template_coverage }}</span>
-          </p>
-          <details><summary>Details</summary><app-fact-list [record]="row"></app-fact-list></details>
-        </article>
-        <p *ngIf="data.findings.length === 0">
-          Nothing unusual found.
-        </p>
+        <app-ordering-findings [data]="data"></app-ordering-findings>
       </ng-container>
-      <p class="small">{{ data.scope }}</p>
     </ng-container>
     <p *ngIf="view === 'provider'" class="small text-muted">
       As reported by the provider.

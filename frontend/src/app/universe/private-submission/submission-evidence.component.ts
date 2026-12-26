@@ -17,6 +17,7 @@ import {
   PrivateSubmissionApiService,
 } from './private-submission.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
+import { OrderingFindingsComponent } from './ordering-findings.component';
 import { rawTransactionId, validProvider } from './submission-validation';
 const failure = (e: any) =>
   e?.error?.error || e?.message || 'Owned submission evidence unavailable.';
@@ -43,7 +44,7 @@ export const ORDERING_STATE_LABELS: Record<OrderingEvidenceState, string> = {
 @Component({
   selector: 'app-submission-evidence',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe, FactListComponent],
+  imports: [CommonModule, FormsModule, RouterModule, RelativeUrlPipe, FactListComponent, OrderingFindingsComponent],
   templateUrl: './submission-evidence.component.html',
   styles: [
     'nav{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}',
@@ -65,6 +66,8 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
   diagnosisStage: string | null = null;
   diagnosisStatus: number | null = null;
   diagnosing = false;
+  slow = false;
+  private waiting?: ReturnType<typeof setTimeout>;
   private sub?: Subscription;
   private request?: Subscription;
   links = [
@@ -82,6 +85,10 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
     @Inject(ChangeDetectorRef) private cdr: ChangeDetectorRef
   ) {}
   ngOnInit(): void {
+    this.load();
+  }
+  load(): void {
+    this.sub?.unsubscribe();
     this.sub = combineLatest([this.api.network$, this.route.paramMap])
       .pipe(
         switchMap(([, p]) => {
@@ -135,6 +142,7 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
       )
       .subscribe((v) => {
         this.vm = v;
+        this.wait(v.loading);
         this.cdr.markForCheck();
       });
   }
@@ -146,6 +154,14 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
   }
   orderingLabel(state: unknown): string {
     return (typeof state === 'string' && (this.orderingLabels as Record<string, string>)[state]) || 'Unknown.';
+  }
+  /** A long wait says so, so it does not look stuck. */
+  private wait(loading: boolean): void {
+    clearTimeout(this.waiting);
+    this.slow = false;
+    if (loading) {
+      this.waiting = setTimeout(() => { this.slow = true; this.cdr.markForCheck(); }, 8000);
+    }
   }
   clear(): void {
     this.request?.unsubscribe();
@@ -198,6 +214,7 @@ export class SubmissionEvidenceComponent implements OnInit, OnDestroy {
         : String(v);
   }
   ngOnDestroy(): void {
+    clearTimeout(this.waiting);
     this.clear();
     this.sub?.unsubscribe();
   }
