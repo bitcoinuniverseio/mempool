@@ -1670,3 +1670,9 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **Decided (Codex, 19:30 UTC): the five-minute late-payment checks of Forked Felines stay**, and so do the Explorer's confirming reads. Reopen only with a measured effect (`codex-felines-1930.md`).
 - **Effect of the crawler limit (18:57 to 19:09 against 19:17:30 to 19:31 UTC).** Whole blocks from the node 74 to 28 a minute, 109 to 44 MB a minute; backend 187% to 156% of a core. The longest stall per 15 s stayed: typically 2.18 to 2.07 s, highest 3.2 and 3.3 s. **Correction:** the crawler is a cause of the load, but not the main cause of the stalls. That is the step after each mempool change, halved in #277 (not live). Other visitors: 1,787 requests, none refused.
 - **Stamps:** image complete on host 2 at 19:31 UTC, SHA-256 equal, mounted read-only. Import at about 19:48 at the earliest, after 15 calm minutes.
+- **What raises host 2's disk pressure (19:48 UTC, Codex's question from 19:42).**
+  - Blocks: 17:55 to 19:43 UTC the 5-minute value was 6.4% on average with no block in the last 10 minutes, 7.5% with one, 9.7% with two, 13.6% with three or more (14 of 14 readings over 8%).
+  - Our overlay writes 10 to 16 MB every 30 seconds (Dogecoin waiting transactions, `multichain.sqlite`); single writes took up to 33 s this evening. In 15-second windows with such a write the pressure was 19.0%, without 14.2% (8 each, interim).
+  - Fix as backend-apis PR #326 (an unchanged transaction every five minutes instead of on every poll). Not live; its effect is not measured.
+- **Memory on the build server:** /tmp lies in memory and holds 50 of 63 GB, swap is full. A first figure of mine for a hanging Wallet test (17.6 GB) was wrong, right is 0.66 GB with swap. Owners of old jobs are being asked; nothing was ended.
+- **Inscribe #888:** 9c2c9e443 approved by Codex for the full CI after StampDEX main.
