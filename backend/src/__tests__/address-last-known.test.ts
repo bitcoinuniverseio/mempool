@@ -161,7 +161,7 @@ describe('when it refuses to answer', () => {
     expect([await left, await stayed]).toEqual(['address-query-timeout', 'answered']);
     expect(index.asked.filter(path => path === '/blocks/tip/height')).toHaveLength(1);
   });
-  it.each(['https://127.0.0.1:3001', 'http://mempool.space', 'http://user:pass@127.0.0.1:3001', 'http://127.0.0.1:3001/api'])('accepts only an operated loopback index, not %s', url => {
+  it.each(['https://127.0.0.1:3001', 'http://index.example.invalid', 'http://user:pass@127.0.0.1:3001', 'http://127.0.0.1:3001/api'])('accepts only an operated loopback index, not %s', url => {
     expect(() => new OperatedIndex(url, 'mainnet', () => known)).toThrow();
   });
 });

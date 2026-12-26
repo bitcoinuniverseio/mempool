@@ -801,7 +801,7 @@ class BitcoinRoutes {
     const height = readUnsignedInteger(req.params.height);
     if (height === null) { handleError(req, res, 400, 'Invalid block height'); return; }
     try {
-      const answer = await BitcoinRoutes.blockHashes.read(height, confirmedReads());
+      const answer = await BitcoinRoutes.blockHashes.read(height, operatedIndexReaders()?.confirmed ?? null);
       if (answer.proven) { res.setHeader('X-Universe-Source', 'confirmed-index'); }
       res.send(answer.value);
     } catch (e) {
