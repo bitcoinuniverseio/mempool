@@ -107,7 +107,7 @@ export class DeveloperPlatformComponent implements OnInit, OnDestroy {
 
   private failure(err: any, _fallback: string): string {
     if (err?.status === 401) { return 'Key not accepted. Forget it and use a valid key.'; }
-    return 'Not available right now.';
+    return $localize`:@@mempool.common.off:Not available right now.`;
   }
 
   refresh(): void {

@@ -140,7 +140,7 @@ export class BootstrapOverviewComponent implements OnInit, OnDestroy {
                   this.off = sourceOff(err);
                   this.overview = null;
                   this.error =
-                    'Not available right now.';
+                    $localize`:@@mempool.common.off:Not available right now.`;
                   return of(null);
                 })
               )
@@ -156,7 +156,7 @@ export class BootstrapOverviewComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         },
         error: (err) => {
-          this.error = 'Not available right now.';
+          this.error = $localize`:@@mempool.common.off:Not available right now.`;
           this.loading = false;
           this.cdr.markForCheck();
         },

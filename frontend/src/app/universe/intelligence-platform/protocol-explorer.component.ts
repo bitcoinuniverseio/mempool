@@ -240,7 +240,7 @@ export class ProtocolExplorerComponent implements OnInit, OnDestroy {
     const show = (): void => {
       this.findings = findingsInTransaction(tx, art ?? null);
       this.decoding = tx === undefined || art === undefined;
-      if (!this.decoding && tx === null && !this.findings.length) { fail('Not available right now.', true); return; }
+      if (!this.decoding && tx === null && !this.findings.length) { fail($localize`:@@mempool.common.off:Not available right now.`, true); return; }
       this.decoded = !this.decoding;
       this.partial = this.decoded && (tx === null || art === null);
       this.cdr.markForCheck();
@@ -291,7 +291,7 @@ export class ProtocolExplorerComponent implements OnInit, OnDestroy {
         },
         error: () => {
           if (this.destroyed || version !== this.decodeVersion) return;
-          this.decodeError = 'Not available right now.';
+          this.decodeError = $localize`:@@mempool.common.off:Not available right now.`;
           this.decoding = false;
           this.cdr.markForCheck();
         },

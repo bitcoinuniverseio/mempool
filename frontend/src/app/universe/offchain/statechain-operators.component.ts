@@ -54,7 +54,7 @@ export class StatechainOperatorsComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       },
       error: (err) => {
-        this.error = 'Not available right now.';
+        this.error = $localize`:@@mempool.common.off:Not available right now.`;
         this.loading = false;
         this.cdr.markForCheck();
       },

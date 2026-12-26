@@ -96,10 +96,10 @@ export class DlcOracleDetailComponent implements OnInit, OnDestroy {
       this.loading=true;this.cdr.markForCheck();
       this.request=this.dlcApi.getOracleById$(id).subscribe({next:data=>{
         this.loading=false;
-        if(!data||data.oracle_id!==id){this.error='Not available right now.';}
+        if(!data||data.oracle_id!==id){this.error=$localize`:@@mempool.common.off:Not available right now.`;}
         else this.oracle=data;
         this.cdr.markForCheck();
-      },error:err=>{this.off=sourceOff(err);this.loading=false;this.error='Not available right now.';this.cdr.markForCheck();}});
+      },error:err=>{this.off=sourceOff(err);this.loading=false;this.error=$localize`:@@mempool.common.off:Not available right now.`;this.cdr.markForCheck();}});
     });
   }
   ngOnDestroy(): void {this.sub?.unsubscribe();this.request?.unsubscribe();this.oracle=null;this.loading=false;}

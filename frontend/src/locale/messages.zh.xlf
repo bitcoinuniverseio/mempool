@@ -21278,6 +21278,646 @@
         <source>Just traded</source>
         <target>刚刚成交</target>
       </trans-unit>
+      <trans-unit id="mempool.silent.k-paste" datatype="html">
+        <source>Paste your silent address first.</source>
+        <target>请先粘贴你的静默地址。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-typo" datatype="html">
+        <source>Your address has a typo. Copy it again.</source>
+        <target>地址有误，请重新复制。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-not" datatype="html">
+        <source>This is not a silent address. It should start with sp1.</source>
+        <target>这不是静默地址，应以 sp1 开头。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-real" datatype="html">
+        <source>This address is for real bitcoin, not for this test network.</source>
+        <target>此地址用于真实比特币，而非此测试网络。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-test" datatype="html">
+        <source>This address is for test coins.</source>
+        <target>此地址用于测试币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-kind" datatype="html">
+        <source>This kind of silent address is not supported yet.</source>
+        <target>暂不支持此类静默地址。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-scan" datatype="html">
+        <source>This is not a scan key. It has 64 letters and numbers.</source>
+        <target>这不是扫描密钥，它有 64 位字母和数字。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-scan2" datatype="html">
+        <source>This is not a scan key. Copy it again.</source>
+        <target>这不是扫描密钥，请重新复制。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-other" datatype="html">
+        <source>This scan key belongs to another address.</source>
+        <target>此扫描密钥属于另一个地址。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.pay-1" datatype="html">
+        <source>Payment 1</source>
+        <target>付款 1</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.pay-2" datatype="html">
+        <source>Payment 2</source>
+        <target>付款 2</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.pay-3" datatype="html">
+        <source>Payment 3</source>
+        <target>付款 3</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.picture" datatype="html">
+        <source>One address turns into a new one for each payment</source>
+        <target>一个地址会为每笔付款变成新地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.caption" datatype="html">
+        <source>Each payment gets its own new address. Only the owner can link them.</source>
+        <target>每笔付款都有新的地址，只有所有者能将它们关联。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-plain" datatype="html">
+        <source>This is an ordinary address</source>
+        <target>这是普通地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-plain2" datatype="html">
+        <source>It is not a silent one. Everyone can see what it receives.</source>
+        <target>它不是静默地址，所有人都能看到它的收款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-down" datatype="html">
+        <source>Could not check it</source>
+        <target>无法检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-down2" datatype="html">
+        <source>Try again before you pay.</source>
+        <target>付款前请重试。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-not-here" datatype="html">
+        <source>Do not pay it here</source>
+        <target>不要在此付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-real" datatype="html">
+        <source>This looks like a real Bitcoin address. You are on a test network.</source>
+        <target>这像是真实的比特币地址，而你在测试网络上。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-testish" datatype="html">
+        <source>This looks like a test address. Real coins would not arrive.</source>
+        <target>这像是测试地址，真实的币不会到账。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-dont" datatype="html">
+        <source>Do not pay it</source>
+        <target>不要付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-link" datatype="html">
+        <source>This payment link is broken. Ask for a new one.</source>
+        <target>此付款链接已损坏，请索取新的。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-letter" datatype="html">
+        <source>A letter is wrong or missing. Copy it again.</source>
+        <target>有字母错误或缺失，请重新复制。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-sp1" datatype="html">
+        <source>This is not a silent address. They start with sp1.</source>
+        <target>这不是静默地址，静默地址以 sp1 开头。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.person" datatype="html">
+        <source>Make sure it came from the right person.</source>
+        <target>请确认它来自正确的人。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.test-only" datatype="html">
+        <source>A test address. Test coins only.</source>
+        <target>测试地址，仅限测试币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.asks" datatype="html">
+        <source> Asks for <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> BTC.</source>
+        <target> 请求 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> BTC。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.can-i" datatype="html">
+        <source>Can I pay this address?</source>
+        <target>能向此地址付款吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.about" datatype="html">
+        <source>About silent payments</source>
+        <target>关于静默支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.sample" datatype="html">
+        <source>Sample data</source>
+        <target>示例数据</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.try" datatype="html">
+        <source>Try an example</source>
+        <target>试试示例</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.address-label" datatype="html">
+        <source>Silent address or payment link</source>
+        <target>静默地址或付款链接</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.open-address" datatype="html">
+        <source>Open this address</source>
+        <target>打开此地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.no-typos" datatype="html">
+        <source>No typos</source>
+        <target>没有拼写错误</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.network" datatype="html">
+        <source>Network</source>
+        <target>网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.scan-does" datatype="html">
+        <source>Scan key, finds payments</source>
+        <target>扫描密钥，用于查找付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.spend-does" datatype="html">
+        <source>Spend key, spends them</source>
+        <target>花费密钥，用于花费</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newer-one" datatype="html">
+        <source>newer block</source>
+        <target>个较新的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newer-many" datatype="html">
+        <source>newer blocks</source>
+        <target>个较新的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.up-to" datatype="html">
+        <source>Up to block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>截至区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.searchable" datatype="html">
+        <source>Searchable</source>
+        <target>可搜索</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.blocks" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocks</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.not-yet" datatype="html">
+        <source>Not yet</source>
+        <target>尚未</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.find" datatype="html">
+        <source>Find my payments</source>
+        <target>查找我的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.coverage" datatype="html">
+        <source>Blocks you can search</source>
+        <target>可搜索的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.no-blocks" datatype="html">
+        <source>No blocks yet</source>
+        <target>暂无区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newest" datatype="html">
+        <source>Newest</source>
+        <target>最新</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.block" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.sends" datatype="html">
+        <source>Sends</source>
+        <target>可发送</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.sends-not" datatype="html">
+        <source>Cannot send</source>
+        <target>不能发送</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.gets" datatype="html">
+        <source>Receives</source>
+        <target>可接收</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.gets-not" datatype="html">
+        <source>Cannot receive</source>
+        <target>不能接收</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.tools" datatype="html">
+        <source>Silent payment tools</source>
+        <target>静默支付工具</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.search-to" datatype="html">
+        <source>Searchable up to block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>可搜索至区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.source" datatype="html">
+        <source>Source</source>
+        <target>来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.title" datatype="html">
+        <source>Silent payments</source>
+        <target>静默支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.before-sign" datatype="html">
+        <source>Check before you sign</source>
+        <target>签名前先检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.can-i2" datatype="html">
+        <source>Catches typos before you pay.</source>
+        <target>付款前发现拼写错误。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.find2" datatype="html">
+        <source>Your key stays on this device.</source>
+        <target>密钥不会离开此设备。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.sign2" datatype="html">
+        <source>Is it a silent payment?</source>
+        <target>是静默支付吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.wallets" datatype="html">
+        <source>Wallets</source>
+        <target>钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-bad" datatype="html">
+        <source>This is not a valid PSBT.</source>
+        <target>这不是有效的 PSBT。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-both" datatype="html">
+        <source>Spends a silent payment and pays a silent address</source>
+        <target>花费一笔静默支付，并向静默地址付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-pays" datatype="html">
+        <source>Pays a silent address</source>
+        <target>向静默地址付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-spends" datatype="html">
+        <source>Spends a silent payment</source>
+        <target>花费一笔静默支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-none" datatype="html">
+        <source>No silent payment in here</source>
+        <target>这里没有静默支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-big" datatype="html">
+        <source>This file is too big.</source>
+        <target>此文件太大。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.from" datatype="html">
+        <source>From</source>
+        <target>从</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.to" datatype="html">
+        <source>To</source>
+        <target>到</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-label" datatype="html">
+        <source>PSBT from your wallet</source>
+        <target>钱包中的 PSBT</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-note" datatype="html">
+        <source>Our server reads it. Use one you have not signed yet.</source>
+        <target>我们的服务器会读取它，请使用尚未签名的。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-not-checked" datatype="html">
+        <source>Amounts and signatures are not checked here.</source>
+        <target>此处不检查金额和签名。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.searching" datatype="html">
+        <source>Searching</source>
+        <target>搜索中</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.none-in" datatype="html">
+        <source>No payments in these blocks</source>
+        <target>这些区块中没有付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.choose-which" datatype="html">
+        <source>Choose which blocks to search.</source>
+        <target>请选择要搜索的区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.labels-range" datatype="html">
+        <source>Labels must be between 0 and 100.</source>
+        <target>标签须在 0 至 100 之间。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.check-both" datatype="html">
+        <source>Check your address and scan key.</source>
+        <target>请检查地址和扫描密钥。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.replaced" datatype="html">
+        <source>A block was replaced while searching. Search again.</source>
+        <target>搜索时有区块被替换，请重新搜索。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.searched-one" datatype="html">
+        <source>block searched.</source>
+        <target>个区块已搜索。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.searched" datatype="html">
+        <source>blocks searched.</source>
+        <target>个区块已搜索。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.spent" datatype="html">
+        <source>Some may be spent already.</source>
+        <target>其中一些可能已被花费。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.stays" datatype="html">
+        <source>Stays on this device. It finds payments and cannot spend them. Never paste your seed.</source>
+        <target>不会离开此设备。它能查找付款但不能花费。切勿粘贴助记词。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newer" datatype="html">
+        <source>Newer payments are not here yet.</source>
+        <target>更新的付款尚未收录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.stopped" datatype="html">
+        <source>Stopped at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. The rest is not searched yet.</source>
+        <target>已停在区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>，其余尚未搜索。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.found-one" datatype="html">
+        <source>1 payment found</source>
+        <target>找到 1 笔付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.found" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> payments found</source>
+        <target>找到 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 笔付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.most" datatype="html">
+        <source>Search at most <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocks at a time.</source>
+        <target>每次最多搜索 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个区块。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newest-here" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> is the newest one here.</source>
+        <target>此处最新的是区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.your" datatype="html">
+        <source>Your silent address</source>
+        <target>你的静默地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.scan-key" datatype="html">
+        <source>Scan key</source>
+        <target>扫描密钥</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.how-many" datatype="html">
+        <source>How many blocks?</source>
+        <target>多少个区块？</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.choose" datatype="html">
+        <source>Choose blocks</source>
+        <target>选择区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.from-block" datatype="html">
+        <source>From</source>
+        <target>从</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.to-block" datatype="html">
+        <source>To</source>
+        <target>到</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.labels" datatype="html">
+        <source>Labels</source>
+        <target>标签</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.search" datatype="html">
+        <source>Search</source>
+        <target>搜索</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.earlier" datatype="html">
+        <source>Search earlier blocks</source>
+        <target>搜索更早的区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.pages" datatype="html">
+        <source>Lightning payment pages</source>
+        <target>闪电付款页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-all" datatype="html">
+        <source>All</source>
+        <target>全部</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-address" datatype="html">
+        <source>My address</source>
+        <target>我的地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-app" datatype="html">
+        <source>Connect an app</source>
+        <target>连接应用</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-code" datatype="html">
+        <source>One code</source>
+        <target>一个二维码</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-zaps" datatype="html">
+        <source>Zaps</source>
+        <target>打赏</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-link" datatype="html">
+        <source>Payment link</source>
+        <target>付款链接</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-link2" datatype="html">
+        <source>See who it pays, and how much</source>
+        <target>查看付给谁、付多少</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-wallet" datatype="html">
+        <source>Wallet connection</source>
+        <target>钱包连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-wallet2" datatype="html">
+        <source>Check a link before an app can spend</source>
+        <target>在应用可花费前检查链接</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-payjoin2" datatype="html">
+        <source>Check a private payment link</source>
+        <target>检查私密付款链接</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-silent" datatype="html">
+        <source>Silent payments</source>
+        <target>静默支付</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-silent2" datatype="html">
+        <source>One address, a fresh one each time</source>
+        <target>一个地址，每次都是新的</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-address" datatype="html">
+        <source>Lightning address</source>
+        <target>闪电地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-address2" datatype="html">
+        <source>How you@site gets paid</source>
+        <target>you@site 如何收款</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.payments" datatype="html">
+        <source>Payments</source>
+        <target>付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.before" datatype="html">
+        <source>Check it before you pay.</source>
+        <target>付款前先检查。</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.apps" datatype="html">
+        <source>Wallets and apps</source>
+        <target>钱包与应用</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.l-title" datatype="html">
+        <source>Get paid with your address</source>
+        <target>用你的地址收款</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.qr" datatype="html">
+        <source>QR code to pay</source>
+        <target>付款二维码：</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.copy-address" datatype="html">
+        <source>Copy address</source>
+        <target>复制地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.l-yours" datatype="html">
+        <source>Your Lightning address</source>
+        <target>你的闪电地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.l-save" datatype="html">
+        <source>Save picture</source>
+        <target>保存图片</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.l-note" datatype="html">
+        <source>Anyone can scan it with a Lightning wallet. We did not check that the address exists.</source>
+        <target>任何人都可用闪电钱包扫描。我们没有检查该地址是否存在。</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-title" datatype="html">
+        <source>One code, three uses</source>
+        <target>一个二维码，三种用途</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-pay" datatype="html">
+        <source>Pay</source>
+        <target>付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-collect" datatype="html">
+        <source>Collect money</source>
+        <target>收款</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-login" datatype="html">
+        <source>Log in</source>
+        <target>登录</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-get" datatype="html">
+        <source>Collect</source>
+        <target>收款</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-address" datatype="html">
+        <source>Address</source>
+        <target>地址</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.sites" datatype="html">
+        <source>Sites</source>
+        <target>网站</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-none" datatype="html">
+        <source>Nothing seen</source>
+        <target>未发现</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-scan" datatype="html">
+        <source>Scan it with a Lightning wallet. The wallet shows you which one it is.</source>
+        <target>用闪电钱包扫描，钱包会显示它的用途。</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-make" datatype="html">
+        <source>Make my own code</source>
+        <target>制作我的二维码</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-title" datatype="html">
+        <source>What an app can ask</source>
+        <target>应用可以请求什么</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-make" datatype="html">
+        <source>Make a bill</source>
+        <target>创建账单</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-paid" datatype="html">
+        <source>Bill paid?</source>
+        <target>账单已付？</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-balance" datatype="html">
+        <source>Your balance</source>
+        <target>你的余额</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-your-limit" datatype="html">
+        <source>Your limit</source>
+        <target>你的限额</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-payments" datatype="html">
+        <source>Your payments</source>
+        <target>你的付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-bill" datatype="html">
+        <source>Pay a bill</source>
+        <target>支付账单</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-decides" datatype="html">
+        <source>Your wallet decides.</source>
+        <target>由你的钱包决定。</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-limit" datatype="html">
+        <source>Set a limit there before you connect.</source>
+        <target>连接前请在钱包中设置限额。</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-can" datatype="html">
+        <source>It can spend</source>
+        <target>可以花费</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-cannot" datatype="html">
+        <source>It cannot spend</source>
+        <target>不能花费</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.check-connection" datatype="html">
+        <source>Check a connection</source>
+        <target>检查连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-title" datatype="html">
+        <source>Let an app pay for you</source>
+        <target>让应用替你付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.online" datatype="html">
+        <source>Online</source>
+        <target>在线</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.unreached" datatype="html">
+        <source>Not reached</source>
+        <target>无法连接</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-picture" datatype="html">
+        <source>An app asks, your wallet checks your limit, then pays.</source>
+        <target>应用发起请求，钱包核对限额后付款。</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.relays" datatype="html">
+        <source>Relays</source>
+        <target>中继</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-asks" datatype="html">
+        <source>App asks</source>
+        <target>应用请求</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-limit" datatype="html">
+        <source>Your limit</source>
+        <target>你的限额</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-pays" datatype="html">
+        <source>Wallet pays</source>
+        <target>钱包付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-what" datatype="html">
+        <source>What can an app ask?</source>
+        <target>应用能请求什么？</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-title" datatype="html">
+        <source>Check a zap</source>
+        <target>检查打赏</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-fits" datatype="html">
+        <source>The bill was made for this zap</source>
+        <target>账单是为此打赏创建的</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-fits-not" datatype="html">
+        <source>The bill was not made for this zap</source>
+        <target>账单不是为此打赏创建的</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-picture" datatype="html">
+        <source>A post, a Lightning tip and its receipt.</source>
+        <target>一篇帖子、一笔闪电打赏及其收据。</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-hash" datatype="html">
+        <source>Description hash</source>
+        <target>描述哈希</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-request" datatype="html">
+        <source>Zap request</source>
+        <target>打赏请求</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-code" datatype="html">
+        <source>Code in the bill</source>
+        <target>账单中的代码</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

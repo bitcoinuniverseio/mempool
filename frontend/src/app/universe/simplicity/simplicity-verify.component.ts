@@ -92,7 +92,7 @@ export class SimplicityVerifyComponent implements OnDestroy {
     catch { this.verifying = false; this.result = { verified: false, proof_state: 'proof_failed', unanswered: true, message: 'Could not read this JSON.' }; return; }
     this.request = this.simplicityApi.verifyFormalProof$(pkg).subscribe({
       next: (res) => { if (generation !== this.generation) return; this.result = res; this.verifying = false; this.cdr.markForCheck(); },
-      error: (err) => { if (generation !== this.generation) return; this.verifying = false; this.result = { verified: false, proof_state: err.error?.stage || 'proof_failed', unanswered: true, message: err.error?.error || 'Not available right now.' }; this.cdr.markForCheck(); },
+      error: (err) => { if (generation !== this.generation) return; this.verifying = false; this.result = { verified: false, proof_state: err.error?.stage || 'proof_failed', unanswered: true, message: err.error?.error || $localize`:@@mempool.common.off:Not available right now.` }; this.cdr.markForCheck(); },
     });
   }
   ngOnDestroy(): void { this.edited(); }

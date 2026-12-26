@@ -117,7 +117,7 @@ export class ConsensusProposalDetailComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = err?.status === 404 ? 'Proposal not found.' : 'Not available right now.';
+          this.error = err?.status === 404 ? 'Proposal not found.' : $localize`:@@mempool.common.off:Not available right now.`;
           this.failed = err?.status !== 404;
           this.loading = false;
           this.cd.markForCheck();

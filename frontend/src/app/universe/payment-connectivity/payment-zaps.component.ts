@@ -12,24 +12,24 @@ import { CONNECT_STYLES, ConnectHeadComponent } from './connect-look';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-connect-head heading="Check a zap"></app-connect-head>
+      <app-connect-head heading="Check a zap" i18n-heading="@@mempool.connect.z-title"></app-connect-head>
       <section class="panel" aria-live="polite">
-        <svg class="picture" viewBox="0 0 300 110" role="img" aria-label="A post, a Lightning tip and its receipt.">
+        <svg class="picture" viewBox="0 0 300 110" role="img" aria-label="A post, a Lightning tip and its receipt." i18n-aria-label="@@mempool.connect.z-picture">
           <rect x="14" y="20" width="76" height="70" rx="12" /><path d="M28 42h48M28 56h48M28 70h26" />
           <path class="hot" d="M104 55h26M170 55h26" /><path class="hot fill" d="M156 25 138 58h13l-3 27 18-34h-13z" />
           <path d="M212 20h62v70l-10-7-10 7-11-7-10 7-11-7-10 7zM226 42h34M226 56h34" />
         </svg>
-        <span *ngIf="sampleLoaded" class="u-sample-badge">Sample data</span>
-        <h2 *ngIf="verifying">Checking…</h2>
-        <h2 *ngIf="report" [class.good]="report.is_valid_zap === true" [class.bad]="report.is_valid_zap !== true">{{ report.is_valid_zap === true ? 'The bill was made for this zap' : 'The bill was not made for this zap' }}</h2>
+        <span *ngIf="sampleLoaded" class="u-sample-badge" i18n="@@mempool.silent.sample">Sample data</span>
+        <h2 *ngIf="verifying" i18n="@@mempool.real.busy">Checking…</h2>
+        <h2 *ngIf="report" [class.good]="report.is_valid_zap === true" [class.bad]="report.is_valid_zap !== true">{{ report.is_valid_zap === true ? words.fits : words.fitsNot }}</h2>
         <div *ngIf="error" role="alert"><h2>{{ error }}</h2></div>
         <form (ngSubmit)="verifyZap()">
-          <label for="payment-zaps-request">Zap request</label>
+          <label for="payment-zaps-request" i18n="@@mempool.connect.z-request">Zap request</label>
           <textarea id="payment-zaps-request" name="request" class="form-control" rows="4" spellcheck="false" autocomplete="off" [(ngModel)]="zapRequestJson" (ngModelChange)="edited()"></textarea>
-          <label for="payment-zaps-description-hash">Code in the bill</label>
-          <input type="text" class="form-control" id="payment-zaps-description-hash" name="hash" spellcheck="false" autocomplete="off" placeholder="Description hash" [(ngModel)]="descriptionHash" (ngModelChange)="edited()">
-          <button class="btn btn-primary" type="submit" [disabled]="verifying || !zapRequestJson.trim() || !descriptionHash.trim()">Check</button>
-          <button *ngIf="!zapRequestJson" class="btn btn-outline-secondary" type="button" (click)="loadSample()">Try an example</button>
+          <label for="payment-zaps-description-hash" i18n="@@mempool.connect.z-code">Code in the bill</label>
+          <input type="text" class="form-control" id="payment-zaps-description-hash" name="hash" spellcheck="false" autocomplete="off" placeholder="Description hash" i18n-placeholder="@@mempool.connect.z-hash" [(ngModel)]="descriptionHash" (ngModelChange)="edited()">
+          <button class="btn btn-primary" type="submit" [disabled]="verifying || !zapRequestJson.trim() || !descriptionHash.trim()" i18n="@@mempool.common.check">Check</button>
+          <button *ngIf="!zapRequestJson" class="btn btn-outline-secondary" type="button" (click)="loadSample()" i18n="@@mempool.silent.try">Try an example</button>
         </form>
       </section>
     </div>
@@ -42,6 +42,11 @@ import { CONNECT_STYLES, ConnectHeadComponent } from './connect-look';
   `],
 })
 export class PaymentZapsComponent {
+  /** Words the template chooses between. */
+  readonly words = {
+    fits: $localize`:@@mempool.connect.z-fits:The bill was made for this zap`,
+    fitsNot: $localize`:@@mempool.connect.z-fits-not:The bill was not made for this zap`,
+  };
   zapRequestJson = '';
   descriptionHash = '';
   verifying = false;

@@ -105,7 +105,7 @@ export class PackageSimulatorComponent implements OnInit, OnDestroy {
         if (!simulation || typeof simulation.accepted!=='boolean' || !Array.isArray(simulation.transactions) || simulation.transactions.length!==expected.size ||
           new Set(simulation.transactions.map(tx=>tx?.txid)).size!==expected.size || simulation.transactions.some(tx=>!tx||!expected.has(tx.txid)||typeof tx.allowed!=='boolean') ||
           simulation.accepted&&simulation.transactions.some(tx=>tx.allowed!==true)) {
-          this.running=false;this.requestError='Not available right now.';this.cd.markForCheck();return;
+          this.running=false;this.requestError=$localize`:@@mempool.common.off:Not available right now.`;this.cd.markForCheck();return;
         }
         this.simulation = simulation;
         this.headline = headlineFor(simulation);

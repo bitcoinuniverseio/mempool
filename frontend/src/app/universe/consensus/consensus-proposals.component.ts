@@ -134,7 +134,7 @@ export class ConsensusProposalsComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: (err) => {
-          this.error = 'Not available right now.';
+          this.error = $localize`:@@mempool.common.off:Not available right now.`;
           this.loading = false;
           this.cd.markForCheck();
         },

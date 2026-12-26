@@ -67,7 +67,7 @@ export class DlcEventDetailComponent implements OnInit, OnDestroy {
       this.loading=true;this.cdr.markForCheck();
       this.request=this.dlcApi.getEventById$(id).subscribe({next:data=>{
         this.loading=false;
-        if(!data||data.event_id!==id){this.error='Not available right now.';}
+        if(!data||data.event_id!==id){this.error=$localize`:@@mempool.common.off:Not available right now.`;}
         else {
           this.event=data;
           this.request=this.dlcApi.getEventAnswers$(id).subscribe({next:list=>{
@@ -75,7 +75,7 @@ export class DlcEventDetailComponent implements OnInit, OnDestroy {
           },error:()=>{this.answers=null;this.cdr.markForCheck();}});
         }
         this.cdr.markForCheck();
-      },error: err => { this.off = sourceOff(err);this.loading=false;this.error='Not available right now.';this.cdr.markForCheck();}});
+      },error: err => { this.off = sourceOff(err);this.loading=false;this.error=$localize`:@@mempool.common.off:Not available right now.`;this.cdr.markForCheck();}});
     });
   }
   ngOnDestroy(): void {this.sub?.unsubscribe();this.request?.unsubscribe();this.event=null;this.loading=false;}

@@ -5,5 +5,5 @@
  */
 export function failureText(error: unknown, refused: string): string {
   const status = (error as { status?: number } | null)?.status;
-  return status === 400 || status === 422 ? refused : 'Not available right now.';
+  return status === 400 || status === 422 ? refused : $localize`:@@mempool.common.off:Not available right now.`;
 }

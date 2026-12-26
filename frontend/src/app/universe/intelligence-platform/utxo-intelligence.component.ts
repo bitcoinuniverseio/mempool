@@ -108,7 +108,7 @@ export class UtxoIntelligenceComponent implements OnInit,OnDestroy {
   for(const [key,path] of [['overview','overview'],['cohorts','cohorts'],['thresholds','economic-thresholds'],['reconciliation','reconciliation'],['transitions','spend-transitions']]){this.subscriptions.push(this.api.watch$('/api/v1/intelligence/utxo/'+path).subscribe(s=>{this.show(key,s);this.cdr.markForCheck();}));}
  }
  private show(key:string,answer:UtxoEvidence):void{
-  const s:UtxoEvidence=answer.kind==='available'&&tooOld(answer.value,this.tip)?{kind:'unavailable',value:null,message:'Not available right now.'}:answer;
+  const s:UtxoEvidence=answer.kind==='available'&&tooOld(answer.value,this.tip)?{kind:'unavailable',value:null,message:$localize`:@@mempool.common.off:Not available right now.`}:answer;
   this.states[key]=s;
   switch(key){
    case 'overview':this.overview=s.value;this.loading=s.kind==='loading';this.loadError=s.kind==='unavailable'?s.message:null;break;

@@ -8,7 +8,7 @@ import { failureText } from '@app/universe/page-state/failure-text';
 import { SILENT_PAYMENT_SAMPLE_PSBT } from './silent-payments-samples';
 import { SilentPaymentPsbtResult, SilentPaymentsApiService } from './silent-payments.service';
 
-const BAD = 'This is not a valid PSBT.';
+const BAD = $localize`:@@mempool.silent.p-bad:This is not a valid PSBT.`;
 
 @Component({
   selector: 'app-silent-payments-psbt',
@@ -17,32 +17,32 @@ const BAD = 'This is not a valid PSBT.';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl silent">
-      <div class="top"><h1>Check before you sign</h1><a [routerLink]="api.path('/payments/silent')">About silent payments</a></div>
+      <div class="top"><h1 i18n="@@mempool.silent.before-sign">Check before you sign</h1><a [routerLink]="api.path('/payments/silent')" i18n="@@mempool.silent.about">About silent payments</a></div>
 
       <form class="card" (ngSubmit)="inspect()">
-        <div class="head"><label for="psbtInput">PSBT from your wallet</label>
-          <label class="pick">Choose file<input class="visually-hidden" type="file" accept=".psbt,.txt" (change)="take($event)"></label></div>
+        <div class="head"><label for="psbtInput" i18n="@@mempool.silent.p-label">PSBT from your wallet</label>
+          <label class="pick"><span i18n="@@mempool.ark.pick">Choose file</span><input class="visually-hidden" type="file" accept=".psbt,.txt" (change)="take($event)"></label></div>
         <textarea id="psbtInput" name="rawPsbt" rows="4" maxlength="2796300" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="cHNidP..." aria-describedby="psbt-note" [(ngModel)]="rawPsbt" (ngModelChange)="resetResult()"></textarea>
-        <p id="psbt-note" class="note">Our server reads it. Use one you have not signed yet.</p>
+        <p id="psbt-note" class="note" i18n="@@mempool.silent.p-note">Our server reads it. Use one you have not signed yet.</p>
         <div class="go">
-          <button type="submit" class="btn btn-primary" [disabled]="inspecting || !rawPsbt.trim()">{{ inspecting ? 'Checking' : 'Check' }}</button>
-          <button type="button" class="btn btn-outline-secondary" (click)="loadDemoPsbt()">Try an example</button>
+          <button type="submit" class="btn btn-primary" [disabled]="inspecting || !rawPsbt.trim()">{{ inspecting ? words.busy : words.check }}</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="loadDemoPsbt()" i18n="@@mempool.silent.try">Try an example</button>
         </div>
       </form>
 
       <p *ngIf="errorMessage" class="card problem" role="alert">{{ errorMessage }}</p>
 
       <section *ngIf="result" class="card" aria-live="polite">
-        <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+        <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.silent.sample">Sample data</span>
         <h2>{{ headline }}</h2>
         <svg *ngIf="result.bip375_present || result.bip376_present" class="flow" viewBox="0 0 320 96" aria-hidden="true">
           <path class="way" d="M88 40h48M184 40h48" />
           <g [class.on]="result.bip376_present"><rect x="16" y="8" width="72" height="64" rx="10" /><path *ngIf="result.bip376_present" d="M43 38v-6a9 9 0 0 1 18 0v6M39 38h26v18H39z" /></g>
           <image href="/resources/universe/chains/bitcoin.svg" x="140" y="20" width="40" height="40" />
           <g [class.on]="result.bip375_present"><rect x="232" y="8" width="72" height="64" rx="10" /><path *ngIf="result.bip375_present" d="M259 38v-6a9 9 0 0 1 18 0v6M255 38h26v18h-26z" /></g>
-          <text x="52" y="91">From</text><text x="268" y="91">To</text>
+          <text x="52" y="91" i18n="@@mempool.silent.from">From</text><text x="268" y="91" i18n="@@mempool.silent.to">To</text>
         </svg>
-        <p>Amounts and signatures are not checked here.</p>
+        <p i18n="@@mempool.silent.p-not-checked">Amounts and signatures are not checked here.</p>
       </section>
     </div>
   `,
@@ -73,6 +73,11 @@ const BAD = 'This is not a valid PSBT.';
   `],
 })
 export class SilentPaymentsPsbtComponent implements OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    busy: $localize`:@@mempool.real.busy:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+  };
   rawPsbt = '';
   inspecting = false;
   errorMessage: string | null = null;
@@ -88,8 +93,8 @@ export class SilentPaymentsPsbtComponent implements OnDestroy {
   get isSample(): boolean { return this.rawPsbt.trim() === SILENT_PAYMENT_SAMPLE_PSBT; }
   get headline(): string {
     const pays = this.result?.bip375_present, spends = this.result?.bip376_present;
-    if (pays && spends) { return 'Spends a silent payment and pays a silent address'; }
-    return pays ? 'Pays a silent address' : spends ? 'Spends a silent payment' : 'No silent payment in here';
+    if (pays && spends) { return $localize`:@@mempool.silent.p-both:Spends a silent payment and pays a silent address`; }
+    return pays ? $localize`:@@mempool.silent.p-pays:Pays a silent address` : spends ? $localize`:@@mempool.silent.p-spends:Spends a silent payment` : $localize`:@@mempool.silent.p-none:No silent payment in here`;
   }
 
   resetResult(): void { this.request?.unsubscribe(); this.result = null; this.errorMessage = null; this.inspecting = false; }
@@ -100,7 +105,7 @@ export class SilentPaymentsPsbtComponent implements OnDestroy {
     input.value = '';
     if (!file) { return; }
     this.resetResult();
-    if (file.size > 2_800_000) { this.errorMessage = 'This file is too big.'; this.cd.markForCheck(); return; }
+    if (file.size > 2_800_000) { this.errorMessage = $localize`:@@mempool.silent.p-big:This file is too big.`; this.cd.markForCheck(); return; }
     let text = '';
     for (const byte of new Uint8Array(await file.arrayBuffer())) { text += String.fromCharCode(byte); }
     this.rawPsbt = text.startsWith('psbt\xff') ? btoa(text) : text.trim();

@@ -133,11 +133,11 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
     if(this.destroyed||!this.hasKey)return;this.webhooks=[];this.webhookError=null;
     this.track('webhooks',this.api.getWebhooks$(), {
       next: (res) => {
-        if(!Array.isArray(res?.webhooks)){this.webhookError='Not available right now.';this.webhooks=[];}else this.webhooks=res.webhooks.filter((w:any)=>w.active===true);
+        if(!Array.isArray(res?.webhooks)){this.webhookError=$localize`:@@mempool.common.off:Not available right now.`;this.webhooks=[];}else this.webhooks=res.webhooks.filter((w:any)=>w.active===true);
         for (const wl of this.watchlists) { this.ruleWebhook[wl.watchlist_id] ||= this.webhooks[0]?.webhook_id || ''; }
         this.cdr.markForCheck();
       },
-      error: () => { this.webhookError='Not available right now.';this.webhooks = []; this.cdr.markForCheck(); },
+      error: () => { this.webhookError=$localize`:@@mempool.common.off:Not available right now.`;this.webhooks = []; this.cdr.markForCheck(); },
     });
   }
 
@@ -151,7 +151,7 @@ export class WatchlistsComponent implements OnInit, OnDestroy {
 
   private failure(err: any, _fallback: string): string {
     if (err?.status === 401) { return 'Key not accepted. Use a valid key from the developer page.'; }
-    return 'Not available right now.';
+    return $localize`:@@mempool.common.off:Not available right now.`;
   }
 
   load(): void {

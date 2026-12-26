@@ -69,7 +69,7 @@ export class ReservesSnapshotDetailComponent implements OnInit, OnDestroy {
         if (!id || id.length > 256) { this.error = 'Snapshot not found.'; return of(null); }
         return this.reservesApi.getSnapshotById(id).pipe(
           map(value => { if (value?.snapshot_id !== id) throw new Error('Mismatched snapshot'); return value; }),
-          catchError(() => { this.error = 'Not available right now.'; return of(null); }),
+          catchError(() => { this.error = $localize`:@@mempool.common.off:Not available right now.`; return of(null); }),
         );
       }),
     ).subscribe(value => { this.snapshot = value; this.loading = false; this.cd.markForCheck(); });

@@ -17,16 +17,16 @@ export function lightningAddress(typed: string): { name: string; host: string } 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-connect-head heading="Get paid with your address"></app-connect-head>
+      <app-connect-head heading="Get paid with your address" i18n-heading="@@mempool.connect.l-title"></app-connect-head>
       <section class="panel">
-        <div class="code" [class.empty]="!address"><canvas #code [hidden]="!address" role="img" [attr.aria-label]="address ? 'QR code to pay ' + whole : null"></canvas><img *ngIf="!address" src="/resources/universe/brands/lightning.png" alt="" width="96" height="96"></div>
+        <div class="code" [class.empty]="!address"><canvas #code [hidden]="!address" role="img" [attr.aria-label]="address ? words.qr + ' ' + whole : null"></canvas><img *ngIf="!address" src="/resources/universe/brands/lightning.png" alt="" width="96" height="96"></div>
         <h2 *ngIf="address" aria-live="polite">{{ whole }}</h2>
         <div class="field">
-          <label for="lightning-address">Your Lightning address</label>
+          <label for="lightning-address" i18n="@@mempool.connect.l-yours">Your Lightning address</label>
           <input id="lightning-address" name="address" class="form-control" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="you@wallet.com" [ngModel]="typed" (ngModelChange)="type($event)" [attr.aria-invalid]="typed.trim().length > 3 && !address ? true : null">
         </div>
-        <div class="go" *ngIf="address"><button type="button" class="btn btn-primary" (click)="save()">Save picture</button><button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? 'Copied' : 'Copy address' }}</button></div>
-        <p *ngIf="address">Anyone can scan it with a Lightning wallet. We did not check that the address exists.</p>
+        <div class="go" *ngIf="address"><button type="button" class="btn btn-primary" (click)="save()" i18n="@@mempool.connect.l-save">Save picture</button><button type="button" class="btn btn-outline-primary" (click)="copy()">{{ copied ? words.copied : words.copy }}</button></div>
+        <p *ngIf="address" i18n="@@mempool.connect.l-note">Anyone can scan it with a Lightning wallet. We did not check that the address exists.</p>
       </section>
     </div>
   `,
@@ -41,6 +41,12 @@ export function lightningAddress(typed: string): { name: string; host: string } 
   `],
 })
 export class PaymentLightningAddressComponent {
+  /** Words the template chooses between. */
+  readonly words = {
+    qr: $localize`:@@mempool.connect.qr:QR code to pay`,
+    copy: $localize`:@@mempool.connect.copy-address:Copy address`,
+    copied: $localize`:@@mempool.common.copied:Copied`,
+  };
   @ViewChild('code') code?: ElementRef<HTMLCanvasElement>;
   typed = '';
   copied = false;

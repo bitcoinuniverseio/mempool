@@ -70,7 +70,7 @@ export class DecentralizedMiningOverviewComponent implements OnInit, OnDestroy {
     this.error = null;
     this.sub = this.miningApi.getPoolWeek$().subscribe({
       next: week => { this.read(week); this.loading = false; this.cdr.markForCheck(); },
-      error: () => { this.error = 'Not available right now.'; this.loading = false; this.cdr.markForCheck(); },
+      error: () => { this.error = $localize`:@@mempool.common.off:Not available right now.`; this.loading = false; this.cdr.markForCheck(); },
     });
   }
 

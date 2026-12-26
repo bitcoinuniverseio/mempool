@@ -49,7 +49,7 @@ export class MultipartyCompatibilityComponent implements OnInit, OnDestroy {
     this.untested = false;
     this.sub = this.multipartyApi.getCompatibility$().subscribe({
       next: () => {
-        this.error = 'Not available right now.';
+        this.error = $localize`:@@mempool.common.off:Not available right now.`;
         this.loading = false;
         this.cdr.markForCheck();
       },

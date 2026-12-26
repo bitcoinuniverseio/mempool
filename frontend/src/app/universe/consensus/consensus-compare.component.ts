@@ -169,7 +169,7 @@ export class ConsensusCompareComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: () => {
-          this.error = 'Not available right now.';
+          this.error = $localize`:@@mempool.common.off:Not available right now.`;
           this.loading = false;
           this.cd.markForCheck();
         },

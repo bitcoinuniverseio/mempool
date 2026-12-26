@@ -14,16 +14,16 @@ import { SilentPaymentsApiService } from './silent-payments.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl silent">
-      <div class="top"><h1>Can I pay this address?</h1><a [routerLink]="api.path('/payments/silent')">About silent payments</a></div>
+      <div class="top"><h1 i18n="@@mempool.silent.can-i">Can I pay this address?</h1><a [routerLink]="api.path('/payments/silent')" i18n="@@mempool.silent.about">About silent payments</a></div>
 
       <form class="card" (ngSubmit)="validate()">
-        <label for="addressInput">Silent address or payment link</label>
+        <label for="addressInput" i18n="@@mempool.silent.address-label">Silent address or payment link</label>
         <textarea id="addressInput" name="rawInput" rows="4" maxlength="4096" spellcheck="false" autocomplete="off" placeholder="sp1..." [ngModel]="rawInput" (ngModelChange)="typed($event)"></textarea>
-        <span *ngIf="isSample" class="u-sample-badge">Sample data</span>
+        <span *ngIf="isSample" class="u-sample-badge" i18n="@@mempool.silent.sample">Sample data</span>
         <div class="go">
-          <button type="submit" class="btn btn-primary" [disabled]="validating || !rawInput.trim()">{{ validating ? 'Checking…' : 'Check' }}</button>
-          <button type="button" class="btn btn-outline-secondary" *ngIf="!rawInput" (click)="loadDemoAddress()">Try an example</button>
-          <button type="button" class="btn btn-outline-secondary" *ngIf="rawInput" (click)="typed('')">Clear</button>
+          <button type="submit" class="btn btn-primary" [disabled]="validating || !rawInput.trim()">{{ validating ? words.busy : words.check }}</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="!rawInput" (click)="loadDemoAddress()" i18n="@@mempool.silent.try">Try an example</button>
+          <button type="button" class="btn btn-outline-secondary" *ngIf="rawInput" (click)="typed('')" i18n="@@mempool.common.clear">Clear</button>
         </div>
       </form>
 
@@ -32,17 +32,17 @@ import { SilentPaymentsApiService } from './silent-payments.service';
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path [attr.d]="say.kind === 'bad' ? 'm8.500 8.500 7 7M15.500 8.500l-7 7' : 'M12 7v6M12 16.500v.500'" /></svg>
           <div><h2>{{ say.title }}</h2><p>{{ say.text }}</p></div>
         </div>
-        <div class="go" *ngIf="ordinary"><a class="btn btn-outline-secondary" [routerLink]="api.path('/address/' + ordinary)">Open this address</a></div>
-        <div class="go" *ngIf="say.kind === 'down'"><button type="button" class="btn btn-outline-secondary" (click)="validate()">Retry</button></div>
+        <div class="go" *ngIf="ordinary"><a class="btn btn-outline-secondary" [routerLink]="api.path('/address/' + ordinary)" i18n="@@mempool.silent.open-address">Open this address</a></div>
+        <div class="go" *ngIf="say.kind === 'down'"><button type="button" class="btn btn-outline-secondary" (click)="validate()" i18n="@@mempool.common.retry">Retry</button></div>
       </section>
 
       <section class="card" *ngIf="result as good" role="status">
         <div class="verdict yes">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.500 12.500 3 3 6-7" /></svg>
-          <div><h2>No typos</h2><p>{{ good.network === 'mainnet' ? 'Make sure it came from the right person.' : 'A test address. Test coins only.' }}<ng-container *ngIf="amount"> Asks for {{ amount }} BTC.</ng-container></p></div>
+          <div><h2 i18n="@@mempool.silent.no-typos">No typos</h2><p>{{ good.network === 'mainnet' ? words.person : words.test }}<ng-container *ngIf="amount" i18n="@@mempool.silent.asks"> Asks for {{ amount }} BTC.</ng-container></p></div>
         </div>
         <app-silent-picture />
-        <details><summary>Details</summary><dl><dt>Network</dt><dd>{{ good.network }}</dd><dt>Scan key, finds payments</dt><dd>{{ good.scan_pubkey }}</dd><dt>Spend key, spends them</dt><dd>{{ good.spend_pubkey }}</dd></dl></details>
+        <details><summary i18n="@@mempool.common.details">Details</summary><dl><dt i18n="@@mempool.silent.network">Network</dt><dd>{{ good.network }}</dd><dt i18n="@@mempool.silent.scan-does">Scan key, finds payments</dt><dd>{{ good.scan_pubkey }}</dd><dt i18n="@@mempool.silent.spend-does">Spend key, spends them</dt><dd>{{ good.spend_pubkey }}</dd></dl></details>
       </section>
     </div>
   `,
@@ -70,6 +70,13 @@ import { SilentPaymentsApiService } from './silent-payments.service';
   `],
 })
 export class SilentPaymentsAddressComponent implements OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    person: $localize`:@@mempool.silent.person:Make sure it came from the right person.`,
+    test: $localize`:@@mempool.silent.test-only:A test address. Test coins only.`,
+    busy: $localize`:@@mempool.real.busy:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+  };
   private request?: Subscription;
   private networkSub: Subscription;
   ngOnDestroy(): void { this.request?.unsubscribe(); this.networkSub.unsubscribe(); }
@@ -109,7 +116,7 @@ export class SilentPaymentsAddressComponent implements OnDestroy {
     const plain = text.replace(/^bitcoin:/i, '').split('?')[0];
     if (!/[?&]t?sp=/i.test(text) && /^(?:(?:bc1|tb1|bcrt1)[a-z0-9]{20,}|[123mn][1-9A-HJ-NP-Za-km-z]{25,34})$/i.test(plain)) {
       this.ordinary = plain;
-      this.answer = { kind: 'other', title: 'This is an ordinary address', text: 'It is not a silent one. Everyone can see what it receives.' };
+      this.answer = { kind: 'other', title: $localize`:@@mempool.silent.a-plain:This is an ordinary address`, text: $localize`:@@mempool.silent.a-plain2:It is not a silent one. Everyone can see what it receives.` };
       return;
     }
     const amount = text.match(/[?&]amount=(\d{1,8}(?:\.\d{1,8})?)(?:&|$)/i)?.[1] ?? '';
@@ -122,7 +129,7 @@ export class SilentPaymentsAddressComponent implements OnDestroy {
       },
       error: err => {
         // The server refuses a wrong address with 400. That is an answer, not an outage.
-        if (err?.status === 400) { this.refuse(text); } else { this.answer = { kind: 'down', title: 'Could not check it', text: 'Try again before you pay.' }; }
+        if (err?.status === 400) { this.refuse(text); } else { this.answer = { kind: 'down', title: $localize`:@@mempool.silent.a-down:Could not check it`, text: $localize`:@@mempool.silent.a-down2:Try again before you pay.` }; }
         this.validating = false;
         this.cd.markForCheck();
       },
@@ -132,7 +139,7 @@ export class SilentPaymentsAddressComponent implements OnDestroy {
   private refuse(text: string): void {
     const kind = text.match(/(?:^|[^a-z0-9])(t?sp)1q/i)?.[1].toLowerCase(), test = this.api.network !== 'mainnet';
     this.answer = kind && (kind === 'tsp') !== test
-      ? { kind: 'bad', title: 'Do not pay it here', text: test ? 'This looks like a real Bitcoin address. You are on a test network.' : 'This looks like a test address. Real coins would not arrive.' }
-      : { kind: 'bad', title: 'Do not pay it', text: /^bitcoin:/i.test(text) ? 'This payment link is broken. Ask for a new one.' : kind ? 'A letter is wrong or missing. Copy it again.' : 'This is not a silent address. They start with sp1.' };
+      ? { kind: 'bad', title: $localize`:@@mempool.silent.a-not-here:Do not pay it here`, text: test ? $localize`:@@mempool.silent.a-real:This looks like a real Bitcoin address. You are on a test network.` : $localize`:@@mempool.silent.a-testish:This looks like a test address. Real coins would not arrive.` }
+      : { kind: 'bad', title: $localize`:@@mempool.silent.a-dont:Do not pay it`, text: /^bitcoin:/i.test(text) ? $localize`:@@mempool.silent.a-link:This payment link is broken. Ask for a new one.` : kind ? $localize`:@@mempool.silent.a-letter:A letter is wrong or missing. Copy it again.` : $localize`:@@mempool.silent.a-sp1:This is not a silent address. They start with sp1.` };
   }
 }

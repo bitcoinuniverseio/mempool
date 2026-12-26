@@ -267,7 +267,7 @@ export class PrivateSubmissionBroadcastComponent implements OnInit, OnDestroy {
       this.capabilityRequest = this.api.getCapabilities$().subscribe({
         next: (c) => {
           if (!validCapabilities(c)) {
-            this.capabilityError = 'Not available right now.';
+            this.capabilityError = $localize`:@@mempool.common.off:Not available right now.`;
             return;
           }
           this.capabilities = c;

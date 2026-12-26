@@ -14,32 +14,32 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl silent">
-      <div class="top"><h1>Blocks you can search</h1><a [routerLink]="api.path('/payments/silent')">About silent payments</a></div>
+      <div class="top"><h1 i18n="@@mempool.silent.coverage">Blocks you can search</h1><a [routerLink]="api.path('/payments/silent')" i18n="@@mempool.silent.about">About silent payments</a></div>
 
       <app-page-state [loading]="loading" [error]="error" (retry)="again.next()"></app-page-state>
 
       <ng-container *ngIf="!loading && overview">
         <section class="card">
           <ng-container *ngIf="latest !== null; else none">
-            <h2>Up to block {{ latest | number }}</h2>
+            <h2 i18n="@@mempool.silent.up-to">Up to block {{ latest | number }}</h2>
             <p *ngIf="overview.last_updated">{{ overview.last_updated | date: 'longDate' }}</p>
             <ng-container *ngIf="newer > 0">
               <div class="bar" aria-hidden="true"><i [style.flex-grow]="overview.total_indexed_blocks || 1"></i><b [style.flex-grow]="newer"></b></div>
               <dl>
-                <div><dt><i class="dot" aria-hidden="true"></i>Searchable</dt><dd>{{ overview.total_indexed_blocks | number }} blocks</dd></div>
-                <div><dt><b class="dot" aria-hidden="true"></b>Not yet</dt><dd>{{ newer | number }} newer {{ newer === 1 ? 'block' : 'blocks' }}</dd></div>
+                <div><dt><i class="dot" aria-hidden="true"></i><span i18n="@@mempool.silent.searchable">Searchable</span></dt><dd i18n="@@mempool.silent.blocks">{{ overview.total_indexed_blocks | number }} blocks</dd></div>
+                <div><dt><b class="dot" aria-hidden="true"></b><span i18n="@@mempool.silent.not-yet">Not yet</span></dt><dd>{{ newer | number }} {{ newer === 1 ? words.one : words.many }}</dd></div>
               </dl>
             </ng-container>
-            <div class="go"><a class="btn btn-primary" [routerLink]="api.path('/payments/silent/scan')">Find my payments</a></div>
+            <div class="go"><a class="btn btn-primary" [routerLink]="api.path('/payments/silent/scan')" i18n="@@mempool.silent.find">Find my payments</a></div>
           </ng-container>
-          <ng-template #none><h2>No blocks yet</h2></ng-template>
+          <ng-template #none><h2 i18n="@@mempool.silent.no-blocks">No blocks yet</h2></ng-template>
         </section>
 
         <section class="card" *ngIf="overview.recent_manifests.length">
-          <h2>Newest</h2>
+          <h2 i18n="@@mempool.silent.newest">Newest</h2>
           <ul><li *ngFor="let block of overview.recent_manifests | slice:0:4"><a [routerLink]="api.path('/block/' + block.block_hash)">
             <img src="/resources/universe/chains/bitcoin.svg" alt="" width="40" height="40">
-            <strong>Block {{ block.height | number }}</strong>
+            <strong i18n="@@mempool.silent.block">Block {{ block.height | number }}</strong>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
           </a></li></ul>
         </section>
@@ -74,6 +74,11 @@ import { PageStateComponent } from '@app/universe/page-state/page-state.componen
   `],
 })
 export class SilentPaymentsCoverageComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    one: $localize`:@@mempool.silent.newer-one:newer block`,
+    many: $localize`:@@mempool.silent.newer-many:newer blocks`,
+  };
   overview: SilentPaymentCoverageOverview | null = null;
   loading = true;
   error: string | null = null;
@@ -92,7 +97,7 @@ export class SilentPaymentsCoverageComponent implements OnInit, OnDestroy {
     this.sub.add(merge(this.api.networkChanges$, this.again).pipe(startWith(null), switchMap(() => {
       this.loading = true; this.overview = null; this.error = null; this.cd.markForCheck();
       return this.api.getCoverage$().pipe(catchError(() => {
-        this.error = 'Not available right now.'; this.loading = false; this.cd.markForCheck(); return EMPTY;
+        this.error = $localize`:@@mempool.common.off:Not available right now.`; this.loading = false; this.cd.markForCheck(); return EMPTY;
       }));
     })).subscribe(data => { this.overview = data; this.loading = false; this.cd.markForCheck(); }));
   }

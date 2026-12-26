@@ -28,7 +28,7 @@ export class UtxoSetComponent implements OnInit,OnDestroy {
  checkpointBtc(value:unknown):string{return typeof value==='string'&&/^(0|[1-9][0-9]{0,15})$/.test(value)&&BigInt(value)<=2100000000000000n?atomicToDisplay(value,8):'Not reported';}
  ngOnInit(){this.subscription=combineLatest([this.api.watch$('/api/v1/utxo-set/checkpoints'),this.api.watch$('/api/v1/utxo-set/distribution'),this.api.watch$('/api/v1/utxo-set/protocols'),this.api.watch$('/api/v1/utreexo/roots'),(this.network?.chainTip$??of(0)).pipe(startWith(0),distinctUntilChanged())]).subscribe(([...answers])=>{
   const tip=answers.pop() as number;
-  const parts=(answers as UtxoEvidence[]).map(p=>p.kind==='available'&&tooOld(p.value,tip)?{kind:'unavailable' as const,value:null,message:'Not available right now.'}:p),[checkpoints,distribution,protocol,utreexo]=parts,labels=['Checkpoints','Groups','Protocols','Utreexo'];const unavailable=parts.flatMap((p,i)=>p.kind==='unavailable'?[labels[i]+': '+p.message]:[]);
+  const parts=(answers as UtxoEvidence[]).map(p=>p.kind==='available'&&tooOld(p.value,tip)?{kind:'unavailable' as const,value:null,message:$localize`:@@mempool.common.off:Not available right now.`}:p),[checkpoints,distribution,protocol,utreexo]=parts,labels=['Checkpoints','Groups','Protocols','Utreexo'];const unavailable=parts.flatMap((p,i)=>p.kind==='unavailable'?[labels[i]+': '+p.message]:[]);
   if(parts.every(p=>p.kind==='unavailable')){this.state.next({kind:'error',message:unavailable.join(' '),unavailable});return;}
   if(parts.every(p=>p.kind==='loading')){this.state.next({kind:'loading'});return;}
   const disclosures=parts.flatMap((p,i)=>p.kind==='available'&&p.message?[labels[i]+': '+p.message]:[]);

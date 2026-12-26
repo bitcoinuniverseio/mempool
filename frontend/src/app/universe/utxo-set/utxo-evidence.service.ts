@@ -20,6 +20,6 @@ export class UtxoEvidenceService {
     const result=checkedUtxoEvidence(path,value,network);
     return {kind:'available' as const,value:result.value as T,message:result.disclosure};
    }));
-  }).pipe(catchError(()=>of({kind:'unavailable' as const,value:null,message:'Not available right now.'})),empty?startWith({kind:'loading' as const,value:null,message:null}):identity)));
+  }).pipe(catchError(()=>of({kind:'unavailable' as const,value:null,message:$localize`:@@mempool.common.off:Not available right now.`})),empty?startWith({kind:'loading' as const,value:null,message:null}):identity)));
  }
 }

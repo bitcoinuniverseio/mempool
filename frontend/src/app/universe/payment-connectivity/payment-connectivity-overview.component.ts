@@ -13,11 +13,11 @@ const BRANDS = '/resources/universe/brands/';
  * LNURL list need sources that are not connected yet; add them once they are.
  */
 export const PAYMENT_TOOLS: readonly { name: string; does: string; path: string; logo?: string; icon?: string }[] = [
-  { name: 'Payment link', does: 'See who it pays, and how much', path: '/tools/payment', logo: '/resources/universe/chains/bitcoin.svg' },
-  { name: 'Wallet connection', does: 'Check a link before an app can spend', path: '/payments/nwc/inspect', icon: 'M9 15l6-6M8 12l-2 2a3 3 0 0 0 4 4l2-2M16 12l2-2a3 3 0 0 0-4-4l-2 2' },
-  { name: 'Payjoin', does: 'Check a private payment link', path: '/payments/payjoin/analyze', logo: BRANDS + 'payjoin.png' },
-  { name: 'Silent payments', does: 'One address, a fresh one each time', path: '/payments/silent', logo: BRANDS + 'silent-payments.jpg' },
-  { name: 'Lightning address', does: 'How you@site gets paid', path: '/payments/lightning-address', logo: BRANDS + 'lightning.png' },
+  { name: $localize`:@@mempool.connect.o-link:Payment link`, does: $localize`:@@mempool.connect.o-link2:See who it pays, and how much`, path: '/tools/payment', logo: '/resources/universe/chains/bitcoin.svg' },
+  { name: $localize`:@@mempool.connect.o-wallet:Wallet connection`, does: $localize`:@@mempool.connect.o-wallet2:Check a link before an app can spend`, path: '/payments/nwc/inspect', icon: 'M9 15l6-6M8 12l-2 2a3 3 0 0 0 4 4l2-2M16 12l2-2a3 3 0 0 0-4-4l-2 2' },
+  { name: 'Payjoin', does: $localize`:@@mempool.connect.o-payjoin2:Check a private payment link`, path: '/payments/payjoin/analyze', logo: BRANDS + 'payjoin.png' },
+  { name: $localize`:@@mempool.connect.o-silent:Silent payments`, does: $localize`:@@mempool.connect.o-silent2:One address, a fresh one each time`, path: '/payments/silent', logo: BRANDS + 'silent-payments.jpg' },
+  { name: $localize`:@@mempool.connect.o-address:Lightning address`, does: $localize`:@@mempool.connect.o-address2:How you@site gets paid`, path: '/payments/lightning-address', logo: BRANDS + 'lightning.png' },
 ];
 
 @Component({
@@ -27,8 +27,8 @@ export const PAYMENT_TOOLS: readonly { name: string; does: string; path: string;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl pay-home">
-      <h1>Payments</h1>
-      <p class="lede">Check it before you pay.</p>
+      <h1 i18n="@@mempool.connect.payments">Payments</h1>
+      <p class="lede" i18n="@@mempool.connect.before">Check it before you pay.</p>
 
       <ul class="tools">
         <li *ngFor="let tool of tools">
@@ -44,7 +44,7 @@ export const PAYMENT_TOOLS: readonly { name: string; does: string; path: string;
       </ul>
 
       <section *ngIf="overview?.products?.length" aria-labelledby="pay-apps">
-        <h2 id="pay-apps">Wallets and apps</h2>
+        <h2 id="pay-apps" i18n="@@mempool.connect.apps">Wallets and apps</h2>
         <ul class="apps">
           <li *ngFor="let p of overview.products">
             <strong>{{ p.name }}</strong>

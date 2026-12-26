@@ -52,8 +52,8 @@ export class BootstrapSnapshotsComponent implements OnInit, OnDestroy {
       this.request?.unsubscribe();this.snapshots=[];this.error=null;this.off=false;this.loading=true;this.cdr.markForCheck();
 
       this.request = this.bootstrapApi.getSnapshots$().subscribe({
-        next: data => {if (!(Array.isArray(data) && data.every(s => (s as any).network === this.bootstrapApi.network))) {this.error='Not available right now.';} else {this.snapshots=data;}this.loading=false;this.cdr.markForCheck();},
-        error: err => {this.off=sourceOff(err);this.error='Not available right now.';this.loading=false;this.cdr.markForCheck();}
+        next: data => {if (!(Array.isArray(data) && data.every(s => (s as any).network === this.bootstrapApi.network))) {this.error=$localize`:@@mempool.common.off:Not available right now.`;} else {this.snapshots=data;}this.loading=false;this.cdr.markForCheck();},
+        error: err => {this.off=sourceOff(err);this.error=$localize`:@@mempool.common.off:Not available right now.`;this.loading=false;this.cdr.markForCheck();}
       });
     });
   }

@@ -9,7 +9,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Lightning payment pages">
+    <nav class="nav nav-pills" aria-label="Lightning payment pages" i18n-aria-label="@@mempool.connect.pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: tab.path ? 'subset' : 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/payments' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -21,7 +21,7 @@ import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pip
 })
 export class ConnectHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'All', path: '' }, { name: 'My address', path: '/lightning-address' }, { name: 'Connect an app', path: '/nwc' }, { name: 'One code', path: '/lnurl' }, { name: 'Zaps', path: '/zaps' }];
+  readonly tabs = [{ name: $localize`:@@mempool.connect.t-all:All`, path: '' }, { name: $localize`:@@mempool.connect.t-address:My address`, path: '/lightning-address' }, { name: $localize`:@@mempool.connect.t-app:Connect an app`, path: '/nwc' }, { name: $localize`:@@mempool.connect.t-code:One code`, path: '/lnurl' }, { name: $localize`:@@mempool.connect.t-zaps:Zaps`, path: '/zaps' }];
 }
 
 export const CONNECT_STYLES = `

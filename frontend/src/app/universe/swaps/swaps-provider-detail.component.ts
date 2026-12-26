@@ -56,7 +56,7 @@ export class SwapsProviderDetailComponent implements OnInit, OnDestroy {
       const id = params.get('providerId');
       if (!id) { this.error = 'No provider in this link.'; return of(null); }
       return this.api.getProviderById$(id, network).pipe(catchError(err => {
-        this.error = err?.status === 404 ? 'Provider not found.' : 'Not available right now.';
+        this.error = err?.status === 404 ? 'Provider not found.' : $localize`:@@mempool.common.off:Not available right now.`;
         return of(null);
       }));
     })).subscribe(p => {

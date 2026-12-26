@@ -145,7 +145,7 @@ describe('finding my own payments',()=>{
   it('keeps payments already found when the search is cut short, and never says there were none',async()=>{
     const f=fixture();let asked=0;const {component}=page(f,{getCoverage$:()=>of({latest_indexed_height:20,last_updated:null}),getBlockManifest$:()=>asked++?throwError(()=>({status:503})):of(f.manifest)});
     component.startHeight=12;component.endHeight=14;component.spendPubkey=f.spend;component.scanKey=f.scan;await component.startScan();
-    expect(component.scanComplete).toBe(false);expect(component.detectedOutputs.length).toBe(2);expect(component.errorMessage).toBe('The search stopped at block 13. The rest is not searched yet.');expect(component.scanKey).toBe('');component.ngOnDestroy();
+    expect(component.scanComplete).toBe(false);expect(component.detectedOutputs.length).toBe(2);expect(component.errorMessage).toBe('Stopped at block 13. The rest is not searched yet.');expect(component.scanKey).toBe('');component.ngOnDestroy();
   });
   it('drops everything when a block was replaced',async()=>{
     const f=fixture();let asked=0;const {component}=page(f,{getBlockManifest$:()=>of(asked++?{...f.manifest,block_hash:'09'.repeat(32)}:f.manifest)});

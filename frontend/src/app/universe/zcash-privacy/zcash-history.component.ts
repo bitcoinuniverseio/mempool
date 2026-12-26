@@ -42,7 +42,7 @@ export class ZcashHistoryComponent implements OnInit, OnDestroy {
     this.view.next({...this.view.value, pending: true, error: undefined});
     this.request = defer(() => this.api.getZcashPrivacyHistory$()).pipe(timeout(20000), take(1), tap(raw => {
       const history = checkedZcashHistory(raw, network, prior); this.view.next({pending: false, history});
-    }), catchError(error => { this.view.next({...this.view.value, pending: false, error: 'Not available right now.'}); return of(null); }),
+    }), catchError(error => { this.view.next({...this.view.value, pending: false, error: $localize`:@@mempool.common.off:Not available right now.`}); return of(null); }),
     finalize(() => { if (!this.destroyed && this.view.value.pending) this.view.next({...this.view.value, pending: false}); })).subscribe();
   }
   ngOnDestroy(): void { this.destroyed = true; this.context?.unsubscribe(); this.request?.unsubscribe(); this.view.complete(); }

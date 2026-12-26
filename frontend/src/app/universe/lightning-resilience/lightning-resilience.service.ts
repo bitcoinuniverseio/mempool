@@ -20,7 +20,7 @@ export class LightningResilienceApiService {
   const fresh=this.networkChanged$.pipe(map(()=>true));
   const changes=this.state.isBrowser?merge(fresh,interval(15000).pipe(map(()=>false))):fresh;
   return changes.pipe(startWith(true),switchMap(clear=>{
-   const answer=load().pipe(map(value=>({value,error:null as string|null,loading:false})),catchError(()=>of({value:empty,error:'Not available right now.',loading:false})));
+   const answer=load().pipe(map(value=>({value,error:null as string|null,loading:false})),catchError(()=>of({value:empty,error:$localize`:@@mempool.common.off:Not available right now.`,loading:false})));
    return clear?answer.pipe(startWith({value:empty,error:null,loading:true})):answer;
   }));
  }

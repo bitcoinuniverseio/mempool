@@ -71,7 +71,7 @@ export class ReservesProviderDetailComponent implements OnInit, OnDestroy {
             if (value.provider?.provider_id !== id || !Array.isArray(value.snapshots) || value.snapshots.some(snapshot => snapshot.provider_id !== id)) throw new Error('Mismatched provider evidence');
             return value;
           }),
-          catchError(() => { this.error = 'Not available right now.'; return of(null); }),
+          catchError(() => { this.error = $localize`:@@mempool.common.off:Not available right now.`; return of(null); }),
         );
       }),
     ).subscribe(value => {

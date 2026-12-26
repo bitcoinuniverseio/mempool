@@ -151,12 +151,12 @@ export class PayjoinPlaygroundComponent implements OnDestroy {
         if (generation !== this.generation) return;
         this.starting = false;
         if (this.validSession(value)) this.session = value;
-        else this.errorMessage = 'Not available right now.';
+        else this.errorMessage = $localize`:@@mempool.common.off:Not available right now.`;
         this.cd.markForCheck();
       },
       error: () => {
         if (generation !== this.generation) return;
-        this.errorMessage = 'Not available right now.';
+        this.errorMessage = $localize`:@@mempool.common.off:Not available right now.`;
         this.starting = false;
         this.cd.markForCheck();
       },
@@ -174,12 +174,12 @@ export class PayjoinPlaygroundComponent implements OnDestroy {
         if (generation !== this.generation) return;
         this.advancing = false;
         if (this.validSession(value) && value.session_id === sessionId) this.session = value;
-        else this.errorMessage = 'Not available right now.';
+        else this.errorMessage = $localize`:@@mempool.common.off:Not available right now.`;
         this.cd.markForCheck();
       },
       error: () => {
         if (generation !== this.generation) return;
-        this.errorMessage = 'Not available right now.';
+        this.errorMessage = $localize`:@@mempool.common.off:Not available right now.`;
         this.advancing = false;
         this.cd.markForCheck();
       },

@@ -152,7 +152,7 @@ export class TaprootAssetsComponent implements OnInit, OnDestroy {
       },
       error: error => {
         if (generation !== this.generation || this.api.network !== network) return;
-        this.proofState.next({kind:error?.status===400?'invalid':'unavailable',message:error?.status===400?undefined:'Not available right now.'});
+        this.proofState.next({kind:error?.status===400?'invalid':'unavailable',message:error?.status===400?undefined:$localize`:@@mempool.common.off:Not available right now.`});
       },
     });
   }

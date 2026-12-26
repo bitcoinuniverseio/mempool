@@ -85,7 +85,7 @@ export class CollaborativePrivacyRoundDetailComponent implements OnInit, OnDestr
     this.request = this.api.getRound$(wanted).subscribe({
       next: (res) => {
         this.loading = false;
-        if (!res || res.round_id !== wanted || res.network !== network) { this.loadError = 'Not available right now.'; return; }
+        if (!res || res.round_id !== wanted || res.network !== network) { this.loadError = $localize`:@@mempool.common.off:Not available right now.`; return; }
         this.round = res;
       },
       error: (err) => { this.loading = false; this.off = sourceOff(err); this.loadError = loadFailureMessage(classifyLoadFailure(err)); },

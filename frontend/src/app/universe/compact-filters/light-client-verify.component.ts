@@ -100,7 +100,7 @@ export class LightClientVerifyComponent implements OnInit, OnDestroy {
       next: (count) => { this.checked += count; this.cdr.markForCheck(); },
       error: (err) => {
         const stage = err?.error?.stage;
-        this.failed(cameWrong(err) ? wrong : stage === 'invalid-filter-height' ? 'One of these blocks does not exist yet.' : stage === 'invalid-filter-checkpoint' ? 'We only have filters for Bitcoin itself so far.' : 'Not available right now.');
+        this.failed(cameWrong(err) ? wrong : stage === 'invalid-filter-height' ? 'One of these blocks does not exist yet.' : stage === 'invalid-filter-checkpoint' ? 'We only have filters for Bitcoin itself so far.' : $localize`:@@mempool.common.off:Not available right now.`);
       },
       complete: () => { this.localHeaders = this.checked; this.verifying = false; this.cdr.markForCheck(); },
     });

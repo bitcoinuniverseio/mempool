@@ -112,7 +112,7 @@ export class BootstrapVerifyComponent implements OnInit, OnDestroy {
   failureTitle(failure: BootstrapVerifyFailure): string {
     switch (failure.kind) {
       case 'not-found': return failure.stage === 'snapshot-not-in-catalogue' ? 'We have no snapshot at that block.' : 'We lost this check. Start it again.';
-      case 'unavailable': return this.off ? 'We cannot check snapshots yet.' : 'Not available right now.';
+      case 'unavailable': return this.off ? 'We cannot check snapshots yet.' : $localize`:@@mempool.common.off:Not available right now.`;
       case 'rejected': return failure.httpStatus === null ? failure.message : 'We could not use what you typed. Check it.';
       default: return 'That did not work. Try again.';
     }

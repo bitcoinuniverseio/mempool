@@ -176,7 +176,7 @@ export class QueryStudioComponent implements OnInit, OnDestroy {
   failureTitle(failure: QueryFailure): string {
     switch (failure.kind) {
       case 'grammar': return 'This query cannot run.';
-      case 'engine': return 'Not available right now.';
+      case 'engine': return $localize`:@@mempool.common.off:Not available right now.`;
       case 'deadline': return 'This took too long. Ask for less.';
       default: return 'That did not work.';
     }

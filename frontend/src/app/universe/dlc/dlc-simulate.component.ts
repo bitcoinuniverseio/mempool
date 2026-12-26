@@ -80,13 +80,13 @@ export class DlcSimulateComponent implements OnInit, OnDestroy {
           this.closingTxid = rawTransactionId(result.closing_tx_hex);
           this.result = result;
         } catch {
-          this.fundingTxid = null;this.closingTxid = null;this.error = 'Not available right now.';
+          this.fundingTxid = null;this.closingTxid = null;this.error = $localize`:@@mempool.common.off:Not available right now.`;
         }
         this.cdr.markForCheck();
       },
       error: error => {
         this.simulating = false;
-        this.error = sourceOff(error) ? 'We cannot run this test yet.' : 'Not available right now.';
+        this.error = sourceOff(error) ? 'We cannot run this test yet.' : $localize`:@@mempool.common.off:Not available right now.`;
         this.cdr.markForCheck();
       },
     });

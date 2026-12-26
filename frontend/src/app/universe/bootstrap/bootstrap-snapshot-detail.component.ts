@@ -68,8 +68,8 @@ export class BootstrapSnapshotDetailComponent implements OnInit, OnDestroy {
       this.request?.unsubscribe();this.snapshot=null;this.copied=false;this.error=null;this.off=false;this.loading=true;this.cdr.markForCheck();
       const reference = this.route.snapshot.paramMap.get('heightOrHash') || '';
       this.request = this.bootstrapApi.getSnapshotByHeightOrHash$(reference).subscribe({
-        next: data => {if (!(data && (data as any).network === this.bootstrapApi.network && (String(data.height) === reference || data.block_hash === reference))) {this.error='Not available right now.';} else {this.snapshot=data;}this.loading=false;this.cdr.markForCheck();},
-        error: err => {this.off=sourceOff(err);this.error='Not available right now.';this.loading=false;this.cdr.markForCheck();}
+        next: data => {if (!(data && (data as any).network === this.bootstrapApi.network && (String(data.height) === reference || data.block_hash === reference))) {this.error=$localize`:@@mempool.common.off:Not available right now.`;} else {this.snapshot=data;}this.loading=false;this.cdr.markForCheck();},
+        error: err => {this.off=sourceOff(err);this.error=$localize`:@@mempool.common.off:Not available right now.`;this.loading=false;this.cdr.markForCheck();}
       });
     });
   }

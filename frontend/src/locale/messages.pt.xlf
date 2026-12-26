@@ -21277,6 +21277,646 @@
         <source>Just traded</source>
         <target>Recém-negociadas</target>
       </trans-unit>
+      <trans-unit id="mempool.silent.k-paste" datatype="html">
+        <source>Paste your silent address first.</source>
+        <target>Cole seu endereço silencioso primeiro.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-typo" datatype="html">
+        <source>Your address has a typo. Copy it again.</source>
+        <target>Seu endereço tem um erro. Copie de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-not" datatype="html">
+        <source>This is not a silent address. It should start with sp1.</source>
+        <target>Isto não é um endereço silencioso. Deve começar com sp1.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-real" datatype="html">
+        <source>This address is for real bitcoin, not for this test network.</source>
+        <target>Este endereço é para bitcoin real, não para esta rede de teste.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-test" datatype="html">
+        <source>This address is for test coins.</source>
+        <target>Este endereço é para moedas de teste.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-kind" datatype="html">
+        <source>This kind of silent address is not supported yet.</source>
+        <target>Este tipo de endereço silencioso ainda não é compatível.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-scan" datatype="html">
+        <source>This is not a scan key. It has 64 letters and numbers.</source>
+        <target>Isto não é uma chave de busca. Ela tem 64 letras e números.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-scan2" datatype="html">
+        <source>This is not a scan key. Copy it again.</source>
+        <target>Isto não é uma chave de busca. Copie de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.k-other" datatype="html">
+        <source>This scan key belongs to another address.</source>
+        <target>Esta chave de busca é de outro endereço.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.pay-1" datatype="html">
+        <source>Payment 1</source>
+        <target>Pagamento 1</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.pay-2" datatype="html">
+        <source>Payment 2</source>
+        <target>Pagamento 2</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.pay-3" datatype="html">
+        <source>Payment 3</source>
+        <target>Pagamento 3</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.picture" datatype="html">
+        <source>One address turns into a new one for each payment</source>
+        <target>Um endereço vira um novo a cada pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.caption" datatype="html">
+        <source>Each payment gets its own new address. Only the owner can link them.</source>
+        <target>Cada pagamento recebe um endereço novo. Só quem o possui pode ligá-los.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-plain" datatype="html">
+        <source>This is an ordinary address</source>
+        <target>É um endereço comum</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-plain2" datatype="html">
+        <source>It is not a silent one. Everyone can see what it receives.</source>
+        <target>Não é silencioso. Todos podem ver o que recebe.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-down" datatype="html">
+        <source>Could not check it</source>
+        <target>Não foi possível verificar</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-down2" datatype="html">
+        <source>Try again before you pay.</source>
+        <target>Tente de novo antes de pagar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-not-here" datatype="html">
+        <source>Do not pay it here</source>
+        <target>Não pague aqui</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-real" datatype="html">
+        <source>This looks like a real Bitcoin address. You are on a test network.</source>
+        <target>Parece um endereço real de Bitcoin. Você está em uma rede de teste.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-testish" datatype="html">
+        <source>This looks like a test address. Real coins would not arrive.</source>
+        <target>Parece um endereço de teste. Moedas reais não chegariam.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-dont" datatype="html">
+        <source>Do not pay it</source>
+        <target>Não pague</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-link" datatype="html">
+        <source>This payment link is broken. Ask for a new one.</source>
+        <target>Este link de pagamento está quebrado. Peça outro.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-letter" datatype="html">
+        <source>A letter is wrong or missing. Copy it again.</source>
+        <target>Uma letra está errada ou faltando. Copie de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.a-sp1" datatype="html">
+        <source>This is not a silent address. They start with sp1.</source>
+        <target>Não é um endereço silencioso. Eles começam com sp1.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.person" datatype="html">
+        <source>Make sure it came from the right person.</source>
+        <target>Confirme que veio da pessoa certa.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.test-only" datatype="html">
+        <source>A test address. Test coins only.</source>
+        <target>Endereço de teste. Só moedas de teste.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.asks" datatype="html">
+        <source> Asks for <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> BTC.</source>
+        <target> Pede <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> BTC.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.can-i" datatype="html">
+        <source>Can I pay this address?</source>
+        <target>Posso pagar para este endereço?</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.about" datatype="html">
+        <source>About silent payments</source>
+        <target>Sobre pagamentos silenciosos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.sample" datatype="html">
+        <source>Sample data</source>
+        <target>Dados de exemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.try" datatype="html">
+        <source>Try an example</source>
+        <target>Testar um exemplo</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.address-label" datatype="html">
+        <source>Silent address or payment link</source>
+        <target>Endereço silencioso ou link de pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.open-address" datatype="html">
+        <source>Open this address</source>
+        <target>Abrir este endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.no-typos" datatype="html">
+        <source>No typos</source>
+        <target>Sem erros</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.network" datatype="html">
+        <source>Network</source>
+        <target>Rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.scan-does" datatype="html">
+        <source>Scan key, finds payments</source>
+        <target>Chave de busca, acha pagamentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.spend-does" datatype="html">
+        <source>Spend key, spends them</source>
+        <target>Chave de gasto, gasta-os</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newer-one" datatype="html">
+        <source>newer block</source>
+        <target>bloco mais novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newer-many" datatype="html">
+        <source>newer blocks</source>
+        <target>blocos mais novos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.up-to" datatype="html">
+        <source>Up to block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Até o bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.searchable" datatype="html">
+        <source>Searchable</source>
+        <target>Pesquisável</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.blocks" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocks</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.not-yet" datatype="html">
+        <source>Not yet</source>
+        <target>Ainda não</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.find" datatype="html">
+        <source>Find my payments</source>
+        <target>Achar meus pagamentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.coverage" datatype="html">
+        <source>Blocks you can search</source>
+        <target>Blocos que você pode buscar</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.no-blocks" datatype="html">
+        <source>No blocks yet</source>
+        <target>Nenhum bloco ainda</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newest" datatype="html">
+        <source>Newest</source>
+        <target>Mais recentes</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.block" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.sends" datatype="html">
+        <source>Sends</source>
+        <target>Envia</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.sends-not" datatype="html">
+        <source>Cannot send</source>
+        <target>Não envia</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.gets" datatype="html">
+        <source>Receives</source>
+        <target>Recebe</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.gets-not" datatype="html">
+        <source>Cannot receive</source>
+        <target>Não recebe</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.tools" datatype="html">
+        <source>Silent payment tools</source>
+        <target>Ferramentas de pagamentos silenciosos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.search-to" datatype="html">
+        <source>Searchable up to block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Pesquisável até o bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.source" datatype="html">
+        <source>Source</source>
+        <target>Fonte</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.title" datatype="html">
+        <source>Silent payments</source>
+        <target>Pagamentos silenciosos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.before-sign" datatype="html">
+        <source>Check before you sign</source>
+        <target>Confira antes de assinar</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.can-i2" datatype="html">
+        <source>Catches typos before you pay.</source>
+        <target>Pega erros antes de pagar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.find2" datatype="html">
+        <source>Your key stays on this device.</source>
+        <target>Sua chave fica neste aparelho.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.sign2" datatype="html">
+        <source>Is it a silent payment?</source>
+        <target>É um pagamento silencioso?</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.wallets" datatype="html">
+        <source>Wallets</source>
+        <target>Carteiras</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-bad" datatype="html">
+        <source>This is not a valid PSBT.</source>
+        <target>Este PSBT não é válido.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-both" datatype="html">
+        <source>Spends a silent payment and pays a silent address</source>
+        <target>Gasta um pagamento silencioso e paga um endereço silencioso</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-pays" datatype="html">
+        <source>Pays a silent address</source>
+        <target>Paga um endereço silencioso</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-spends" datatype="html">
+        <source>Spends a silent payment</source>
+        <target>Gasta um pagamento silencioso</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-none" datatype="html">
+        <source>No silent payment in here</source>
+        <target>Nenhum pagamento silencioso aqui</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-big" datatype="html">
+        <source>This file is too big.</source>
+        <target>Este arquivo é grande demais.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.from" datatype="html">
+        <source>From</source>
+        <target>De</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.to" datatype="html">
+        <source>To</source>
+        <target>Para</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-label" datatype="html">
+        <source>PSBT from your wallet</source>
+        <target>PSBT da sua carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-note" datatype="html">
+        <source>Our server reads it. Use one you have not signed yet.</source>
+        <target>Nosso servidor o lê. Use um que você ainda não assinou.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.p-not-checked" datatype="html">
+        <source>Amounts and signatures are not checked here.</source>
+        <target>Valores e assinaturas não são verificados aqui.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.searching" datatype="html">
+        <source>Searching</source>
+        <target>Buscando</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.none-in" datatype="html">
+        <source>No payments in these blocks</source>
+        <target>Nenhum pagamento nestes blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.choose-which" datatype="html">
+        <source>Choose which blocks to search.</source>
+        <target>Escolha quais blocos buscar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.labels-range" datatype="html">
+        <source>Labels must be between 0 and 100.</source>
+        <target>Os rótulos devem estar entre 0 e 100.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.check-both" datatype="html">
+        <source>Check your address and scan key.</source>
+        <target>Confira seu endereço e sua chave de busca.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.replaced" datatype="html">
+        <source>A block was replaced while searching. Search again.</source>
+        <target>Um bloco foi trocado durante a busca. Busque de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.searched-one" datatype="html">
+        <source>block searched.</source>
+        <target>bloco pesquisado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.searched" datatype="html">
+        <source>blocks searched.</source>
+        <target>blocos pesquisados.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.spent" datatype="html">
+        <source>Some may be spent already.</source>
+        <target>Alguns podem já ter sido gastos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.stays" datatype="html">
+        <source>Stays on this device. It finds payments and cannot spend them. Never paste your seed.</source>
+        <target>Fica neste aparelho. Acha pagamentos e não pode gastá-los. Nunca cole sua semente.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newer" datatype="html">
+        <source>Newer payments are not here yet.</source>
+        <target>Pagamentos mais novos ainda não estão aqui.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.stopped" datatype="html">
+        <source>Stopped at block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. The rest is not searched yet.</source>
+        <target>Parou no bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. O resto ainda não foi pesquisado.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.found-one" datatype="html">
+        <source>1 payment found</source>
+        <target>1 pagamento encontrado</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.found" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> payments found</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> pagamentos encontrados</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.most" datatype="html">
+        <source>Search at most <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocks at a time.</source>
+        <target>Busque no máximo <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> blocos por vez.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.newest-here" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> is the newest one here.</source>
+        <target>O bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> é o mais novo aqui.</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.your" datatype="html">
+        <source>Your silent address</source>
+        <target>Seu endereço silencioso</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.scan-key" datatype="html">
+        <source>Scan key</source>
+        <target>Chave de busca</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.how-many" datatype="html">
+        <source>How many blocks?</source>
+        <target>Quantos blocos?</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.choose" datatype="html">
+        <source>Choose blocks</source>
+        <target>Escolher blocos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.from-block" datatype="html">
+        <source>From</source>
+        <target>De</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.to-block" datatype="html">
+        <source>To</source>
+        <target>Até</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.labels" datatype="html">
+        <source>Labels</source>
+        <target>Rótulos</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.search" datatype="html">
+        <source>Search</source>
+        <target>Buscar</target>
+      </trans-unit>
+      <trans-unit id="mempool.silent.earlier" datatype="html">
+        <source>Search earlier blocks</source>
+        <target>Buscar blocos anteriores</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.pages" datatype="html">
+        <source>Lightning payment pages</source>
+        <target>Páginas de pagamentos Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-all" datatype="html">
+        <source>All</source>
+        <target>Tudo</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-address" datatype="html">
+        <source>My address</source>
+        <target>Meu endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-app" datatype="html">
+        <source>Connect an app</source>
+        <target>Conectar um app</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-code" datatype="html">
+        <source>One code</source>
+        <target>Um código</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.t-zaps" datatype="html">
+        <source>Zaps</source>
+        <target>Zaps</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-link" datatype="html">
+        <source>Payment link</source>
+        <target>Link de pagamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-link2" datatype="html">
+        <source>See who it pays, and how much</source>
+        <target>Veja quem recebe e quanto</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-wallet" datatype="html">
+        <source>Wallet connection</source>
+        <target>Conexão da carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-wallet2" datatype="html">
+        <source>Check a link before an app can spend</source>
+        <target>Confira o link antes que um app gaste</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-payjoin2" datatype="html">
+        <source>Check a private payment link</source>
+        <target>Confira um link de pagamento privado</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-silent" datatype="html">
+        <source>Silent payments</source>
+        <target>Pagamentos silenciosos</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-silent2" datatype="html">
+        <source>One address, a fresh one each time</source>
+        <target>Um endereço, um novo a cada vez</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-address" datatype="html">
+        <source>Lightning address</source>
+        <target>Endereço Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.o-address2" datatype="html">
+        <source>How you@site gets paid</source>
+        <target>Como voce@site recebe</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.payments" datatype="html">
+        <source>Payments</source>
+        <target>Pagamentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.before" datatype="html">
+        <source>Check it before you pay.</source>
+        <target>Confira antes de pagar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.apps" datatype="html">
+        <source>Wallets and apps</source>
+        <target>Carteiras e apps</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.l-title" datatype="html">
+        <source>Get paid with your address</source>
+        <target>Receba com seu endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.qr" datatype="html">
+        <source>QR code to pay</source>
+        <target>Código QR para pagar</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.copy-address" datatype="html">
+        <source>Copy address</source>
+        <target>Copiar endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.l-yours" datatype="html">
+        <source>Your Lightning address</source>
+        <target>Seu endereço Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.l-save" datatype="html">
+        <source>Save picture</source>
+        <target>Salvar imagem</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.l-note" datatype="html">
+        <source>Anyone can scan it with a Lightning wallet. We did not check that the address exists.</source>
+        <target>Qualquer um pode escanear com uma carteira Lightning. Não verificamos se o endereço existe.</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-title" datatype="html">
+        <source>One code, three uses</source>
+        <target>Um código, três usos</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-pay" datatype="html">
+        <source>Pay</source>
+        <target>Pagar</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-collect" datatype="html">
+        <source>Collect money</source>
+        <target>Receber dinheiro</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-login" datatype="html">
+        <source>Log in</source>
+        <target>Entrar</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-get" datatype="html">
+        <source>Collect</source>
+        <target>Receber</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-address" datatype="html">
+        <source>Address</source>
+        <target>Endereço</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.sites" datatype="html">
+        <source>Sites</source>
+        <target>Sites</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-none" datatype="html">
+        <source>Nothing seen</source>
+        <target>Nada visto</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-scan" datatype="html">
+        <source>Scan it with a Lightning wallet. The wallet shows you which one it is.</source>
+        <target>Escaneie com uma carteira Lightning. A carteira mostra qual é.</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.u-make" datatype="html">
+        <source>Make my own code</source>
+        <target>Criar meu código</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-title" datatype="html">
+        <source>What an app can ask</source>
+        <target>O que um app pode pedir</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-make" datatype="html">
+        <source>Make a bill</source>
+        <target>Criar uma cobrança</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-paid" datatype="html">
+        <source>Bill paid?</source>
+        <target>Cobrança paga?</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-balance" datatype="html">
+        <source>Your balance</source>
+        <target>Seu saldo</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-your-limit" datatype="html">
+        <source>Your limit</source>
+        <target>Seu limite</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-payments" datatype="html">
+        <source>Your payments</source>
+        <target>Seus pagamentos</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-bill" datatype="html">
+        <source>Pay a bill</source>
+        <target>Pagar uma cobrança</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-decides" datatype="html">
+        <source>Your wallet decides.</source>
+        <target>Sua carteira decide.</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-limit" datatype="html">
+        <source>Set a limit there before you connect.</source>
+        <target>Defina um limite lá antes de conectar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-can" datatype="html">
+        <source>It can spend</source>
+        <target>Pode gastar</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.c-cannot" datatype="html">
+        <source>It cannot spend</source>
+        <target>Não pode gastar</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.check-connection" datatype="html">
+        <source>Check a connection</source>
+        <target>Verificar uma conexão</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-title" datatype="html">
+        <source>Let an app pay for you</source>
+        <target>Deixe um app pagar por você</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.online" datatype="html">
+        <source>Online</source>
+        <target>Online</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.unreached" datatype="html">
+        <source>Not reached</source>
+        <target>Sem resposta</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-picture" datatype="html">
+        <source>An app asks, your wallet checks your limit, then pays.</source>
+        <target>Um app pede, sua carteira confere seu limite e paga.</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.relays" datatype="html">
+        <source>Relays</source>
+        <target>Relays</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-asks" datatype="html">
+        <source>App asks</source>
+        <target>O app pede</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-limit" datatype="html">
+        <source>Your limit</source>
+        <target>Seu limite</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-pays" datatype="html">
+        <source>Wallet pays</source>
+        <target>A carteira paga</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.n-what" datatype="html">
+        <source>What can an app ask?</source>
+        <target>O que um app pode pedir?</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-title" datatype="html">
+        <source>Check a zap</source>
+        <target>Verificar um zap</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-fits" datatype="html">
+        <source>The bill was made for this zap</source>
+        <target>A cobrança foi feita para este zap</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-fits-not" datatype="html">
+        <source>The bill was not made for this zap</source>
+        <target>A cobrança não foi feita para este zap</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-picture" datatype="html">
+        <source>A post, a Lightning tip and its receipt.</source>
+        <target>Uma postagem, uma gorjeta Lightning e seu recibo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-hash" datatype="html">
+        <source>Description hash</source>
+        <target>Hash da descrição</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-request" datatype="html">
+        <source>Zap request</source>
+        <target>Pedido de zap</target>
+      </trans-unit>
+      <trans-unit id="mempool.connect.z-code" datatype="html">
+        <source>Code in the bill</source>
+        <target>Código na cobrança</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

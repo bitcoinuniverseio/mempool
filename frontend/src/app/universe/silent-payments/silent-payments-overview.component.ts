@@ -13,20 +13,20 @@ import { SilentPictureComponent } from './silent-picture.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl silent">
-      <h1>Silent payments</h1>
+      <h1 i18n="@@mempool.silent.title">Silent payments</h1>
       <app-silent-picture />
 
-      <nav aria-label="Silent payment tools">
-        <a [routerLink]="api.path('/payments/silent/address')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6zM9 12l2 2 4-4.500" /></svg><strong>Can I pay this address?</strong><span>Catches typos before you pay.</span></a>
-        <a [routerLink]="api.path('/payments/silent/scan')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 16l5 5M10.500 18a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15z" /></svg><strong>Find my payments</strong><span>Your key stays on this device.</span></a>
-        <a [routerLink]="api.path('/payments/silent/psbt')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4" /></svg><strong>Check before you sign</strong><span>Is it a silent payment?</span></a>
+      <nav aria-label="Silent payment tools" i18n-aria-label="@@mempool.silent.tools">
+        <a [routerLink]="api.path('/payments/silent/address')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6zM9 12l2 2 4-4.500" /></svg><strong i18n="@@mempool.silent.can-i">Can I pay this address?</strong><span i18n="@@mempool.silent.can-i2">Catches typos before you pay.</span></a>
+        <a [routerLink]="api.path('/payments/silent/scan')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 16l5 5M10.500 18a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15z" /></svg><strong i18n="@@mempool.silent.find">Find my payments</strong><span i18n="@@mempool.silent.find2">Your key stays on this device.</span></a>
+        <a [routerLink]="api.path('/payments/silent/psbt')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4" /></svg><strong i18n="@@mempool.silent.before-sign">Check before you sign</strong><span i18n="@@mempool.silent.sign2">Is it a silent payment?</span></a>
       </nav>
 
-      <p class="reach" *ngIf="!loading && overview?.latest_indexed_height as latest"><a [routerLink]="api.path('/payments/silent/coverage')">Searchable up to block {{ latest | number }}<ng-container *ngIf="overview.last_updated">, {{ overview.last_updated | date: 'longDate' }}</ng-container></a></p>
+      <p class="reach" *ngIf="!loading && overview?.latest_indexed_height as latest"><a [routerLink]="api.path('/payments/silent/coverage')"><ng-container i18n="@@mempool.silent.search-to">Searchable up to block {{ latest | number }}</ng-container><ng-container *ngIf="overview.last_updated">, {{ overview.last_updated | date: 'longDate' }}</ng-container></a></p>
 
       <section *ngIf="!loading && overview?.support_claims?.length">
-        <h2>Wallets</h2>
-        <ul><li *ngFor="let claim of overview.support_claims"><strong>{{ claim.name }}</strong><span>{{ claim.send_supported ? 'Sends' : 'Cannot send' }}</span><span>{{ claim.receive_supported ? 'Receives' : 'Cannot receive' }}</span><a [href]="claim.evidence_url" target="_blank" rel="noopener noreferrer">Source<span class="visually-hidden"> for {{ claim.name }}</span></a></li></ul>
+        <h2 i18n="@@mempool.silent.wallets">Wallets</h2>
+        <ul><li *ngFor="let claim of overview.support_claims"><strong>{{ claim.name }}</strong><span>{{ claim.send_supported ? words.sends : words.sendsNot }}</span><span>{{ claim.receive_supported ? words.gets : words.getsNot }}</span><a [href]="claim.evidence_url" target="_blank" rel="noopener noreferrer"><span i18n="@@mempool.silent.source">Source</span><span class="visually-hidden"> {{ claim.name }}</span></a></li></ul>
       </section>
     </div>
   `,
@@ -49,6 +49,13 @@ import { SilentPictureComponent } from './silent-picture.component';
   `],
 })
 export class SilentPaymentsOverviewComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    sends: $localize`:@@mempool.silent.sends:Sends`,
+    sendsNot: $localize`:@@mempool.silent.sends-not:Cannot send`,
+    gets: $localize`:@@mempool.silent.gets:Receives`,
+    getsNot: $localize`:@@mempool.silent.gets-not:Cannot receive`,
+  };
   overview: SilentPaymentCoverageOverview | null = null;
   loading = true;
   error: string | null = null;
@@ -64,7 +71,7 @@ export class SilentPaymentsOverviewComponent implements OnInit, OnDestroy {
       this.api.networkChanges$.pipe(startWith(this.api.network), distinctUntilChanged(), switchMap(() => {
         this.loading = true; this.overview = null; this.error = null;
         return this.api.getCoverage$().pipe(catchError(err => {
-          this.error = 'Not available right now.';
+          this.error = $localize`:@@mempool.common.off:Not available right now.`;
           this.loading = false; this.cd.markForCheck(); return EMPTY;
         }));
       })).subscribe({
@@ -74,7 +81,7 @@ export class SilentPaymentsOverviewComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         },
         error: err => {
-          this.error = 'Not available right now.';
+          this.error = $localize`:@@mempool.common.off:Not available right now.`;
           this.loading = false;
           this.cd.markForCheck();
         },
