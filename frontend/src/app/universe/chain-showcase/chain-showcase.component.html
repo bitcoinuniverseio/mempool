@@ -7,27 +7,27 @@
       <div class="stage-actions">
         <a class="btn-hub" [routerLink]="[]" fragment="showcase-collections" (click)="scrollTo('showcase-collections'); $event.preventDefault()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          Collections
+          <span i18n="@@mempool.show.collections">Collections</span>
         </a>
         <a class="btn-hub glass" [routerLink]="[]" fragment="showcase-tokens" (click)="scrollTo('showcase-tokens'); $event.preventDefault()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M15.5 9.5a6 6 0 1 1-6 6"/></svg>
-          Tokens
+          <span i18n="@@mempool.show.tokens">Tokens</span>
         </a>
         <a class="btn-hub glass" [routerLink]="['/' + chain, 'protocols']">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>
-          Protocols
+          <span i18n="@@mempool.show.protocols" i18n="@@mempool.show.protocols">Protocols</span>
         </a>
       </div>
       <ul class="stage-stats" *ngIf="data$ | async as data">
-        <li *ngIf="data.stats.collections"><b>{{ count(data.stats.collections) }}</b> collections</li>
-        <li *ngIf="data.stats.tokens"><b>{{ count(data.stats.tokens) }}</b> tokens</li>
-        <li *ngIf="data.stats.inscriptions"><b>{{ count(data.stats.inscriptions) }}</b> inscriptions</li>
+        <li *ngIf="data.stats.collections"><b>{{ count(data.stats.collections) }}</b> <span i18n="@@mempool.show.n-collections">collections</span></li>
+        <li *ngIf="data.stats.tokens"><b>{{ count(data.stats.tokens) }}</b> <span i18n="@@mempool.show.n-tokens">tokens</span></li>
+        <li *ngIf="data.stats.inscriptions"><b>{{ count(data.stats.inscriptions) }}</b> <span i18n="@@mempool.show.n-inscriptions">inscriptions</span></li>
       </ul>
       <!-- Live block, fee and pending numbers from the dashboard. -->
       <ng-content></ng-content>
     </div>
 
-    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="group" [attr.aria-label]="look.name + ' protocols and collections'">
+    <div class="orbit" data-clip-ok *ngIf="orbit$ | async as orbit" role="group" [attr.aria-label]="look.name">
       <div class="ring ring-outer" aria-hidden="true"></div>
       <div class="ring ring-inner" aria-hidden="true"></div>
       <div class="core chain-core" aria-hidden="true">
@@ -53,7 +53,7 @@
             </span>
           </a>
           <a *ngIf="!item.link" class="sat sat-art" [style.--i]="i" [href]="item.href" target="_blank" rel="noopener noreferrer"
-            [attr.aria-label]="item.label + ' (opens in a new tab)'">
+            [attr.aria-label]="item.label + say.newTab">
             <span class="sat-body">
               <app-hub-art [src]="item.image" [name]="item.label" [eager]="true"></app-hub-art>
               <span class="sat-label">{{ item.label }}</span>
@@ -69,15 +69,15 @@
   <!-- Collections -->
   <section class="block" id="showcase-collections" aria-labelledby="cs-collections">
     <div class="hub-head">
-      <div class="hub-title-row"><h2 id="cs-collections">Top collections</h2></div>
-      <a class="see-all" [routerLink]="['/' + chain, 'protocols', chain === 'zcash' ? 'zerdinals' : 'doginals']">See all
+      <div class="hub-title-row"><h2 id="cs-collections" i18n="@@mempool.show.top-collections">Top collections</h2></div>
+      <a class="see-all" [routerLink]="['/' + chain, 'protocols', chain === 'zcash' ? 'zerdinals' : 'doginals']"><span i18n="@@mempool.show.see-all">See all</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>
     <div class="rail-place">
       <ng-container *ngIf="data$ | async as data; else collectionsPending">
         <div class="rail-wrap" *ngIf="data.collections.length; else collectionsEmpty">
-          <button type="button" class="rail-btn prev" (click)="scrollRail(-1)" aria-label="Scroll back">
+          <button type="button" class="rail-btn prev" (click)="scrollRail(-1)" aria-label="Scroll back" i18n-aria-label="@@mempool.show.back">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
           </button>
           <div class="rail" data-scroll-region #rail role="list">
@@ -89,8 +89,8 @@
                 </span>
                 <span class="c-name"><span>{{ c.name }}</span></span>
                 <span class="c-meta">
-                  <ng-container *ngIf="c.owners; else mintedMeta">{{ count(c.owners) }} owners<ng-container *ngIf="!c.change7d"> · {{ count(c.supply) }} items</ng-container></ng-container>
-                  <ng-template #mintedMeta>{{ count(c.minted) }} of {{ count(c.supply) }} minted</ng-template>
+                  <ng-container *ngIf="c.owners; else mintedMeta"><ng-container i18n="@@mempool.show.owners">{{ count(c.owners) }} owners</ng-container><ng-container *ngIf="!c.change7d"> · <ng-container i18n="@@mempool.show.items">{{ count(c.supply) }} items</ng-container></ng-container></ng-container>
+                  <ng-template #mintedMeta><ng-container i18n="@@mempool.show.of-minted">{{ count(c.minted) }} of {{ count(c.supply) }} minted</ng-container></ng-template>
                   <ng-container *ngIf="c.change7d">
                     · <span [class.up]="c.change7d > 0" [class.down]="c.change7d < 0">{{ percent(c.change7d) }}</span>
                   </ng-container>
@@ -101,13 +101,13 @@
                 <ng-container *ngTemplateOutlet="cardBody"></ng-container>
               </a>
               <ng-template #cardExternal>
-                <a class="c-card" [href]="collectionHref(c)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="c.name + ' (opens in a new tab)'">
+                <a class="c-card" [href]="collectionHref(c)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="c.name + say.newTab">
                   <ng-container *ngTemplateOutlet="cardBody"></ng-container>
                 </a>
               </ng-template>
             </div>
           </div>
-          <button type="button" class="rail-btn next" (click)="scrollRail(1)" aria-label="Scroll forward">
+          <button type="button" class="rail-btn next" (click)="scrollRail(1)" aria-label="Scroll forward" i18n-aria-label="@@mempool.show.forward">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
         </div>
@@ -117,13 +117,13 @@
       <ng-template #collectionsPending>
         <ng-container *ngTemplateOutlet="cardPlaces; context: { still: (data$ | async) === null }"></ng-container>
         <div class="hub-state" role="alert" *ngIf="(data$ | async) === null">
-          <p>Collections are not loading right now.</p>
-          <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
+          <p i18n="@@mempool.show.collections-off">Collections are not loading right now.</p>
+          <button type="button" class="btn-hub ghost" (click)="retry()" i18n="@@mempool.common.try-again">Try again</button>
         </div>
       </ng-template>
       <ng-template #collectionsEmpty>
         <ng-container *ngTemplateOutlet="cardPlaces; context: { still: true }"></ng-container>
-        <div class="hub-state" role="status"><p>No collections yet.</p></div>
+        <div class="hub-state" role="status"><p i18n="@@mempool.show.no-collections">No collections yet.</p></div>
       </ng-template>
       <ng-template #cardPlaces let-still="still">
         <div class="rail pending" [class.still]="still" data-clip-ok aria-hidden="true">
@@ -134,8 +134,8 @@
     <p class="cs-source">
       <ng-container *ngIf="data$ | async as data">
         <ng-container *ngIf="!data.source.ownNode">
-          Floors and owners from <a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a>.
-          <ng-container *ngIf="data.source.artFromOwnNode">Artwork read from our own node.</ng-container>
+          <span i18n="@@mempool.show.floors-from">Floors and owners from</span> <a [href]="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }}</a>.
+          <ng-container *ngIf="data.source.artFromOwnNode" i18n="@@mempool.show.own-art">Artwork read from our own node.</ng-container>
         </ng-container>
       </ng-container>
     </p>
@@ -144,12 +144,12 @@
   <!-- Tokens -->
   <section class="block" id="showcase-tokens" aria-labelledby="cs-tokens" *ngIf="tokens$ | async as tokens">
     <div class="hub-head">
-      <div class="hub-title-row"><h2 id="cs-tokens">Top tokens</h2></div>
-      <a class="see-all" [routerLink]="tokensLink(tokens.kind)">See all
+      <div class="hub-title-row"><h2 id="cs-tokens" i18n="@@mempool.show.top-tokens">Top tokens</h2></div>
+      <a class="see-all" [routerLink]="tokensLink(tokens.kind)"><span i18n="@@mempool.show.see-all">See all</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>
-    <div class="chips token-tabs" role="tablist" aria-label="Token type" *ngIf="look.tokenTabs.length > 1">
+    <div class="chips token-tabs" role="tablist" aria-label="Token type" i18n-aria-label="@@mempool.show.token-type" *ngIf="look.tokenTabs.length > 1">
       <button *ngFor="let t of look.tokenTabs" type="button" role="tab" class="chip" [class.active]="t.kind === tokens.kind"
         [attr.aria-selected]="t.kind === tokens.kind" (click)="selectTab(t.kind)">
         <img [src]="t.logo" alt="" width="20" height="20">{{ t.label }}
@@ -163,7 +163,7 @@
           <span class="t-art"><app-hub-art [src]="t.image || null" [name]="t.tick" [symbol]="t.symbol || null"></app-hub-art></span>
           <span class="t-main">
             <span class="t-name">{{ t.tick }}</span>
-            <span class="t-sub">{{ count(t.holders) }} holders</span>
+            <span class="t-sub" i18n="@@mempool.show.holders">{{ count(t.holders) }} holders</span>
           </span>
           <span class="t-num" *ngIf="t.price; else progressNum">
             {{ coin(t.price) }} {{ look.coin }}
@@ -171,7 +171,7 @@
           </span>
           <ng-template #progressNum>
             <span class="t-num">
-              {{ (t.progress ?? 0) * 100 | number:'1.0-0' }}% <small class="minted">minted</small>
+              {{ (t.progress ?? 0) * 100 | number:'1.0-0' }}% <small class="minted" i18n="@@mempool.show.minted">minted</small>
               <span class="bar" aria-hidden="true"><i [style.width.%]="(t.progress ?? 0) * 100"></i></span>
             </span>
           </ng-template>
@@ -180,7 +180,7 @@
           <ng-container *ngTemplateOutlet="rowBody"></ng-container>
         </a>
         <ng-template #rowExternal>
-          <a class="t-row" [href]="tokenHref(t)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t.tick + ' (opens in a new tab)'">
+          <a class="t-row" [href]="tokenHref(t)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t.tick + say.newTab">
             <ng-container *ngTemplateOutlet="rowBody"></ng-container>
           </a>
         </ng-template>
@@ -189,7 +189,7 @@
       <a *ngIf="tokens.rows.length < rowSkeleton.length" class="all-tokens" [routerLink]="tokensLink(tokens.kind)"
         [class.full-wide]="wideRoom(tokens.rows.length) === 0"
         [style.--room]="rowSkeleton.length - tokens.rows.length" [style.--room-wide]="wideRoom(tokens.rows.length)">
-        <span class="go">See all tokens
+        <span class="go"><span i18n="@@mempool.show.all-tokens">See all tokens</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </span>
       </a>
@@ -199,8 +199,8 @@
         <span *ngFor="let s of rowSkeleton" class="skel"></span>
       </div>
       <div class="hub-state" [attr.role]="tokens.rows ? 'status' : 'alert'" *ngIf="tokens.rows !== undefined">
-        <p>{{ tokens.rows ? 'No tokens yet.' : 'Tokens are not loading right now.' }}</p>
-        <button type="button" class="btn-hub ghost" *ngIf="!tokens.rows" (click)="retry()">Try again</button>
+        <p>{{ tokens.rows ? say.noTokens : say.tokensOff }}</p>
+        <button type="button" class="btn-hub ghost" *ngIf="!tokens.rows" (click)="retry()" i18n="@@mempool.common.try-again">Try again</button>
       </div>
     </ng-template>
     </div>
@@ -229,13 +229,13 @@
       <ng-template #artPending>
         <ng-container *ngTemplateOutlet="artPlaces; context: { still: (data$ | async) === null }"></ng-container>
         <div class="hub-state" role="alert" *ngIf="(data$ | async) === null">
-          <p>Artwork is not loading right now.</p>
-          <button type="button" class="btn-hub ghost" (click)="retry()">Try again</button>
+          <p i18n="@@mempool.show.art-off">Artwork is not loading right now.</p>
+          <button type="button" class="btn-hub ghost" (click)="retry()" i18n="@@mempool.common.try-again">Try again</button>
         </div>
       </ng-template>
       <ng-template #artEmpty>
         <ng-container *ngTemplateOutlet="artPlaces; context: { still: true }"></ng-container>
-        <div class="hub-state" role="status"><p>No artwork yet.</p></div>
+        <div class="hub-state" role="status"><p i18n="@@mempool.show.no-art">No artwork yet.</p></div>
       </ng-template>
       <ng-template #artPlaces let-still="still">
         <div class="cs-art-grid pending" [class.still]="still" aria-hidden="true"><span *ngFor="let s of artSkeleton" class="skel"></span></div>
@@ -246,8 +246,8 @@
   <!-- Protocols -->
   <section class="block" aria-labelledby="cs-protocols">
     <div class="hub-head">
-      <div class="hub-title-row"><h2 id="cs-protocols">Protocols</h2></div>
-      <a class="see-all" [routerLink]="['/' + chain, 'protocols']">See all
+      <div class="hub-title-row"><h2 id="cs-protocols" i18n="@@mempool.show.protocols">Protocols</h2></div>
+      <a class="see-all" [routerLink]="['/' + chain, 'protocols']"><span i18n="@@mempool.show.see-all">See all</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>

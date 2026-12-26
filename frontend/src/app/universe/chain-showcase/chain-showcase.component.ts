@@ -101,6 +101,12 @@ const TOKEN_ROWS = 10;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
+  /** Words the template chooses between. */
+  readonly say = {
+    noTokens: $localize`:@@mempool.show.no-tokens:No tokens yet.`,
+    tokensOff: $localize`:@@mempool.show.tokens-off:Tokens are not loading right now.`,
+    newTab: $localize`:@@mempool.show.new-tab: (opens a new tab)`,
+  };
   @Input({ required: true }) chain!: ShowcaseChain;
   @Input() part: 'all' | 'stage' | 'sections' = 'all';
   @ViewChild('rail') rail?: ElementRef<HTMLElement>;
@@ -223,7 +229,7 @@ export class ChainShowcaseComponent implements OnChanges, AfterViewChecked {
   artLabel(a: ShowcaseArt): string {
     if (a.label) {return a.label;}
     if (a.number !== null && a.number !== undefined) {return `#${this.count(a.number)}`;}
-    return a.height ? `Block ${this.count(a.height)}` : 'Inscription';
+    return a.height ? $localize`:@@mempool.show.block:Block ${this.count(a.height)}:INTERPOLATION:` : $localize`:@@mempool.show.inscription:Inscription`;
   }
 
   count(value: number | null | undefined): string {

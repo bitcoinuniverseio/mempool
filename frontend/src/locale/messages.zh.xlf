@@ -21022,6 +21022,246 @@
         <source>The Ark provider says so. We have not checked it.</source>
         <target>这是 Ark 服务商的说法，我们未作核实。</target>
       </trans-unit>
+      <trans-unit id="mempool.show.still-loading" datatype="html">
+        <source>Still loading. This can take a minute.</source>
+        <target>仍在加载，可能需要一分钟。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.lost" datatype="html">
+        <source>This page did not open</source>
+        <target>此页面未能打开</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.connection" datatype="html">
+        <source>Check your connection.</source>
+        <target>请检查网络连接。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.collections" datatype="html">
+        <source>Collections</source>
+        <target>收藏系列</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.tokens" datatype="html">
+        <source>Tokens</source>
+        <target>代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.protocols" datatype="html">
+        <source>Protocols</source>
+        <target>协议</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.see-all" datatype="html">
+        <source>See all</source>
+        <target>查看全部</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.all-tokens" datatype="html">
+        <source>See all tokens</source>
+        <target>查看全部代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.n-collections" datatype="html">
+        <source>collections</source>
+        <target>个系列</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.n-tokens" datatype="html">
+        <source>tokens</source>
+        <target>个代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.n-inscriptions" datatype="html">
+        <source>inscriptions</source>
+        <target>个铭文</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.token-type" datatype="html">
+        <source>Token type</source>
+        <target>代币类型</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.back" datatype="html">
+        <source>Scroll back</source>
+        <target>向前滚动</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.forward" datatype="html">
+        <source>Scroll forward</source>
+        <target>向后滚动</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.no-tokens" datatype="html">
+        <source>No tokens yet.</source>
+        <target>暂无代币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.tokens-off" datatype="html">
+        <source>Tokens are not loading right now.</source>
+        <target>代币暂时无法加载。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.new-tab" datatype="html">
+        <source> (opens a new tab)</source>
+        <target>（在新标签页打开）</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.floors-from" datatype="html">
+        <source>Floors and owners from</source>
+        <target>地板价与持有者数据来自</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.own-art" datatype="html">
+        <source>Artwork read from our own node.</source>
+        <target>图像读取自我们自己的节点。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.block" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.show.inscription" datatype="html">
+        <source>Inscription</source>
+        <target>铭文</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.top-collections" datatype="html">
+        <source>Top collections</source>
+        <target>热门系列</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.collections-off" datatype="html">
+        <source>Collections are not loading right now.</source>
+        <target>收藏系列暂时无法加载。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.no-collections" datatype="html">
+        <source>No collections yet.</source>
+        <target>暂无收藏系列。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.top-tokens" datatype="html">
+        <source>Top tokens</source>
+        <target>热门代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.minted" datatype="html">
+        <source>minted</source>
+        <target>已铸造</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.art-off" datatype="html">
+        <source>Artwork is not loading right now.</source>
+        <target>图像暂时无法加载。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.no-art" datatype="html">
+        <source>No artwork yet.</source>
+        <target>暂无图像。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.owners" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> owners</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 位持有者</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.of-minted" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> minted</source>
+        <target>已铸造 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> / <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.show.prices-from" datatype="html">
+        <source>Prices and owners from</source>
+        <target>价格与持有者数据来自</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.top-of" datatype="html">
+        <source>Top <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target>前 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 名，共 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.show.price-from" datatype="html">
+        <source>prices from</source>
+        <target>价格来自</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.see-doginals" datatype="html">
+        <source>See Doginals</source>
+        <target>查看 Doginals</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.holders" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> holders</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 位持有者</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.not-yet" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> is not available yet</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 暂未提供</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.off" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> is not loading right now.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 暂时无法加载。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.find-collection" datatype="html">
+        <source>Find a collection</source>
+        <target>查找收藏系列</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.sort" datatype="html">
+        <source>Sort collections</source>
+        <target>排序</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.no-match" datatype="html">
+        <source>No collection matches “<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>”.</source>
+        <target>没有与“<x id="INTERPOLATION" equiv-text="INTERPOLATION"/>”匹配的系列。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.show-all" datatype="html">
+        <source>Show all</source>
+        <target>显示全部</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.fresh" datatype="html">
+        <source>Fresh on chain</source>
+        <target>链上新鲜事</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.l-images" datatype="html">
+        <source>Images</source>
+        <target>图像</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.l-runes" datatype="html">
+        <source>Rune moves</source>
+        <target>符文动态</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.l-names" datatype="html">
+        <source>Names</source>
+        <target>名称</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.l-text" datatype="html">
+        <source>Text</source>
+        <target>文本</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.none-block" datatype="html">
+        <source>No inscriptions or runes in this block.</source>
+        <target>此区块中没有铭文或符文。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.none-recent" datatype="html">
+        <source>No inscriptions or runes in recent blocks.</source>
+        <target>近期区块中没有铭文或符文。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.w-block" datatype="html">
+        <source>block</source>
+        <target>区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.activity" datatype="html">
+        <source>Activity</source>
+        <target>动态</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.new-runes" datatype="html">
+        <source>New runes</source>
+        <target>新符文</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.most-minted" datatype="html">
+        <source>Most minted</source>
+        <target>铸造最多</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.token-moves" datatype="html">
+        <source>Token moves</source>
+        <target>代币动态</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.bitmap-names" datatype="html">
+        <source>Bitmap and names</source>
+        <target>Bitmap 与名称</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.loading-art" datatype="html">
+        <source>Loading fresh artwork</source>
+        <target>正在加载新图像</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.fresh-off" datatype="html">
+        <source>Fresh artwork is not loading right now.</source>
+        <target>新图像暂时无法加载。</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.more" datatype="html">
+        <source>Show <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> more</source>
+        <target>再显示 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 个</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.mints" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> mints</source>
+        <target>铸造 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 次</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.new" datatype="html">
+        <source>New</source>
+        <target>新</target>
+      </trans-unit>
+      <trans-unit id="mempool.show.items" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> items</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 件</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

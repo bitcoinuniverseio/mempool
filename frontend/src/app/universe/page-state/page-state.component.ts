@@ -18,12 +18,12 @@ export const SLOW_AFTER_MS = 8000;
   template: `
     <div *ngIf="loading" class="state">
       <div class="spinner-border text-primary" aria-hidden="true"></div>
-      <p role="status">{{ slow ? 'Still loading. This can take a minute.' : 'Loading…' }}</p>
+      <p role="status">{{ slow ? say.slow : say.loading }}</p>
     </div>
     <div *ngIf="error && !loading" class="state">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34a9 9 0 0 1 1 -18a12 12 0 0 1 22 4a7.500 7.500 0 0 1 -2 14M24 26v8M24 40v.1" /></svg>
       <p role="alert">{{ error }}</p>
-      <button type="button" class="btn btn-primary" (click)="again()">Retry</button>
+      <button type="button" class="btn btn-primary" (click)="again()" i18n="@@mempool.common.retry">Retry</button>
     </div>
   `,
   styles: [`
@@ -38,6 +38,7 @@ export class PageStateComponent implements OnDestroy {
   @Input() error: string | null | undefined | false = null;
   @Output() readonly retry = new EventEmitter<void>();
   slow = false;
+  readonly say = { slow: $localize`:@@mempool.show.still-loading:Still loading. This can take a minute.`, loading: $localize`:@@mempool.common.loading:Loading…` };
   private busy = false;
   private timer?: ReturnType<typeof setTimeout>;
 

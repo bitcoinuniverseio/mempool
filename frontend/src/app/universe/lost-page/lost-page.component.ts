@@ -13,9 +13,9 @@ import { LostPageService } from './lost-page.service';
   template: `
     <section *ngIf="page.lost$ | async as url" role="alert">
       <svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 18a40 40 0 0 1 52 0M15 28a26 26 0 0 1 34 0M24 37a13 13 0 0 1 16 0M32 44v.1M10 4l44 40" /></svg>
-      <h2>This page did not open</h2>
-      <p>Check your connection.</p>
-      <button type="button" class="btn btn-primary" (click)="page.open(url)">Try again</button>
+      <h2 i18n="@@mempool.show.lost">This page did not open</h2>
+      <p i18n="@@mempool.show.connection">Check your connection.</p>
+      <button type="button" class="btn btn-primary" (click)="page.open(url)" i18n="@@mempool.common.try-again">Try again</button>
     </section>
   `,
   styles: [`
