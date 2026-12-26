@@ -6,20 +6,15 @@
   display: block;
 }
 
-// The one notice on this product that qualifies every other number on the
-// page. It used to print the partial-evidence hue as text directly on the page
-// surface, which on the light theme was pale yellow on white at 1.5:1. It now
-// sits on its own tinted surface with a border and a shape, so the warning is
-// carried by three signals rather than by a colour.
+// Its own tinted surface, a border and a clock: never carried by colour alone.
 .chain-sync-notice:not(:empty) {
-  align-items: flex-start;
+  align-items: center;
   background: var(--universe-state-partial-surface);
   border: 1px solid var(--universe-state-partial-border);
   border-radius: var(--u-radius-md);
   color: var(--u-text-primary);
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--u-space-2) var(--u-space-4);
+  gap: var(--u-space-3);
   line-height: var(--u-leading-snug);
   padding: var(--u-space-3) var(--u-space-4);
 }
@@ -27,96 +22,13 @@
 .mark {
   color: var(--universe-state-partial);
   flex: none;
-  height: 1.25rem;
-  position: relative;
-  top: 1px;
-  width: 1.25rem;
 }
 
 .body {
-  flex: 1 1 18rem;
+  font-size: var(--u-text-base);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
   min-width: 0;
 }
 
-.title {
-  display: block;
-  font-size: var(--u-text-base);
-  font-weight: var(--u-weight-semibold);
-}
-
-.detail {
-  color: var(--u-text-secondary);
-  font-size: var(--u-text-sm);
-  margin: var(--u-space-1) 0 0;
-}
-
-// Heights and gaps are the numbers a reader came for, so they take the primary
-// ink and the data face rather than being folded into the sentence around them.
-.figure {
-  color: var(--u-text-primary);
-  font-family: var(--u-font-data);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--u-weight-semibold);
-}
-
-.meter {
-  align-items: center;
-  display: flex;
-  gap: var(--u-space-2);
-  margin-top: var(--u-space-2);
-}
-
-.track {
-  background: var(--u-surface-inset);
-  border: 1px solid var(--universe-state-partial-border);
-  border-radius: var(--u-radius-pill);
-  flex: 1 1 10rem;
-  height: 8px;
-  max-width: 22rem;
-  overflow: hidden;
-}
-
-.fill {
-  background: var(--universe-state-partial);
-  height: 100%;
-  transition: width var(--u-duration-slow) var(--u-ease-out);
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-// The reading stays beside the track rather than on top of it: no single ink
-// clears contrast against both the filled and the empty half of a bar.
-.reading {
-  color: var(--u-text-secondary);
-  flex: none;
-  font-size: var(--u-text-xs);
-
-  b {
-    color: var(--u-text-primary);
-    font-family: var(--u-font-data);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-.status-link {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  color: var(--u-brand);
-  display: inline-flex;
-  flex: none;
-  font-size: var(--u-text-sm);
-  font-weight: var(--u-weight-medium);
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: var(--u-space-2);
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--u-brand-hover);
-    text-decoration: underline;
-  }
-}
+strong { font-weight: var(--u-weight-semibold); }

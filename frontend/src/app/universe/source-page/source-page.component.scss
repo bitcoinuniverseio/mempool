@@ -1,71 +1,34 @@
-.source-page {
-  max-width: 720px;
-  padding-top: 2rem;
-  padding-bottom: 3rem;
+.source-page { padding-block: var(--u-space-6); text-align: center; }
 
-  h1 {
-    font-size: 1.6rem;
-    margin-bottom: 1rem;
-  }
+h1 { margin: 0; }
 
-  h2 {
-    font-size: 1.15rem;
-    margin-top: 1.5rem;
-  }
+.lead { color: var(--u-text-secondary); font-size: var(--u-text-lg); margin: var(--u-space-2) 0 var(--u-space-6); }
 
-  // Fixed layout, so the table cannot be wider than the column it sits in.
-  //
-  // Without it the widths below are suggestions the browser is free to ignore
-  // when a cell's content will not fit, and the content here is repository
-  // URLs and commit hashes with no space in them: the table came out ten
-  // pixels wider than a phone held sideways, and `.page-shell` clipped the
-  // difference away. Fixed layout plus a break rule means the value column
-  // takes whatever is left and wraps inside it.
-  .source-table {
-    table-layout: fixed;
-  }
+.cards { display: grid; gap: var(--u-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); list-style: none; margin: 0 0 var(--u-space-6); padding: 0; }
 
-  .source-table td:first-child {
-    width: 12rem;
-    opacity: 0.7;
-  }
+.cards a {
+  align-items: center;
+  background: var(--u-surface-raised);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-radius-lg);
+  color: var(--u-text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--u-space-2);
+  height: 100%;
+  padding: var(--u-space-6) var(--u-space-4);
+  text-decoration: none;
 
-  // Repository URLs and licence names. A URL has no space in it, so without
-  // this it decides how wide the table is and the page shell cuts off whatever
-  // did not fit. It applies at every width because a phone held sideways is
-  // not a desktop: the same URL ran 10 pixels past the edge there too.
-  .source-table td {
-    overflow-wrap: anywhere;
-    // These cells are sentences and URLs, not figures, and the global
-    // `tr { white-space: nowrap }` is written for figures. It kept a licence
-    // description on one line and pushed it 134 pixels past the edge of a
-    // phone held sideways, where the width-keyed override does not reach:
-    // landscape is 844 wide and the override stops at 768.
-    white-space: normal;
-  }
-
-  // On a phone a 12rem label column leaves under a hundred pixels for a value,
-  // and the values here are repository URLs and licence names. They pushed 384
-  // pixels past the right edge of a 320px screen, where the page shell clipped
-  // them away. The label goes above its value instead, both wrap, and a URL
-  // breaks wherever it has to rather than deciding the width of the page.
-  @media (max-width: 575.98px) {
-    .source-table td:first-child {
-      width: 40%;
-    }
-  }
-
-  .trademark-note {
-    margin-top: 2rem;
-    font-size: 0.85rem;
-    opacity: 0.7;
-  }
+  &:hover { border-color: var(--u-brand); }
+  &:focus-visible { outline: 3px solid var(--u-focus-ring); outline-offset: 2px; }
 }
 
-// Several of these cells put a link in the middle of a sentence: the upstream
-// repository beside its release and commit, for instance. A link inside a run
-// of text has to be identifiable without colour, so it carries a rule as well.
-.source-table td a {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
+svg { background: var(--u-brand-subtle); border-radius: 50%; color: var(--u-brand); fill: none; height: 56px; padding: 14px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 56px; }
+
+strong { font-size: var(--u-text-lg); }
+
+span, .note { color: var(--u-text-secondary); font-size: var(--u-text-base); }
+
+code { color: inherit; font-family: var(--u-font-data); font-size: inherit; }
+
+.note { margin: var(--u-space-2) 0 0; }

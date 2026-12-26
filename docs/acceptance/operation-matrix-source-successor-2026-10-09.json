@@ -4178,9 +4178,9 @@
     },
     {
       "path": "frontend/src/app/universe/source-page/source-page.component.ts",
-      "sha256": "67d0551f3e649d5d4bcebf5e2a68fdbb83669f9d5d30eadd1af7a33cba7c4aa3",
+      "sha256": "0b719675df07406c4420672053e2205f997a026e8742bdf3494ff7c5a68c1876",
       "sha256Encoding": "utf8-lf",
-      "bytes": 1384
+      "bytes": 1422
     },
     {
       "path": "frontend/src/app/universe/stratum-v2/stratum-v2.component.ts",
@@ -15205,7 +15205,7 @@
         "status": "NOT TESTED",
         "currentSource": {
           "artifact": "frontend/src/app/universe/source-page/source-page.component.ts",
-          "sha256": "67d0551f3e649d5d4bcebf5e2a68fdbb83669f9d5d30eadd1af7a33cba7c4aa3",
+          "sha256": "0b719675df07406c4420672053e2205f997a026e8742bdf3494ff7c5a68c1876",
           "sha256Encoding": "utf8-lf"
         }
       },

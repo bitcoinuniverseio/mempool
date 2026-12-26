@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, of, shareReplay } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
 import { UniverseApiService } from '@app/universe/universe-api.service';
 import { BackendInfo } from '@app/universe/universe.types';
@@ -24,7 +24,7 @@ const FORK_REPOSITORY = 'https://github.com/bitcoinuniverseio/mempool';
 export class SourcePageComponent implements OnInit {
   upstream = UPSTREAM_BASE;
   forkRepository = FORK_REPOSITORY;
-  backendInfo$: Observable<BackendInfo | null>;
+  readonly backendInfo$: Observable<BackendInfo | null>;
 
   constructor(
     private universeApiService: UniverseApiService,
@@ -32,7 +32,7 @@ export class SourcePageComponent implements OnInit {
   ) {
     this.backendInfo$ = this.universeApiService
       .getBackendInfo$()
-      .pipe(catchError(() => of(null)));
+      .pipe(catchError(() => of(null)), shareReplay(1));
   }
 
   ngOnInit(): void {

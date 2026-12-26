@@ -1,14 +1,12 @@
 <div class="chain-sync-notice" role="status" *ngIf="(notice$ | async) as notice">
   <ng-container *ngIf="notice.show">
-    <svg class="mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-      <path d="M10 1.6 19 18H1L10 1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-      <path d="M10 7.4v4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-      <circle cx="10" cy="14.9" r="1.05" fill="currentColor" />
+    <svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" />
     </svg>
-    <div class="body">
-      <strong class="title">{{ notice.title }}</strong>
-      <p class="detail">{{ notice.detail }}</p>
-    </div>
-    <button class="status-link" type="button" (click)="health.retry()">Refresh status</button>
+    <p class="body">
+      <strong *ngIf="notice.block; else noBlock">{{ name(notice.chain) }} blocks here end at {{ notice.block }}.</strong>
+      <ng-template #noBlock><strong>The newest {{ name(notice.chain) }} blocks are still coming in.</strong></ng-template>
+      <span *ngIf="notice.behind"> {{ notice.behind }} newer {{ notice.behind === '1' ? 'one is' : 'ones are' }} on the way.</span>
+    </p>
   </ng-container>
 </div>
