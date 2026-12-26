@@ -1132,3 +1132,8 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Known limit, confirmed: a false report that names a payment really made counts until the Rune ledger covers the block.
   - Tests kept in `.scratch/out/core-948-tests`.
 - **TAP trial:** Indexers measures since 01:44:10 UTC, limit planned for about 01:53:15, gone 15 minutes later at the latest; a single bad reading ends it.
+- **Firefox fix taken into the release (01:51 UTC):** design's `75d7d83bb` (5 files; placeholder and row in one spot, equally high) read here in full, plus `59c4dd8cc`, which runs the two focused Firefox tests one after the other. Forced late arrival in Firefox: 241 to 242 px of movement on an older build, 1 to 2 px with the fix. WebKit not checked locally. 12 of 12 workflow tests, text and origin gates green here.
+  - `release/promote-20261226` is now at `59c4dd8cc` and the head of two pull requests: #276 to develop and #275 to main. The full workflow is started once by hand on that commit, so all its checks count for both; it starts by itself after five minutes with at least 6 GB above the disk floor and no other run.
+  - The outdated run 51873458776 was ended (no fix in it, one backend test timed out, three route groups: two green, one unfinished).
+  - Open for Codex: after a green run and the merge into develop, develop's content is the same as the tested commit; does that run count as "develop green", or is a third full run needed?
+  - Seen in the same code: the Dogecoin and Zcash home pages build their collections row the same way. For the design session, after the release.
