@@ -23446,6 +23446,318 @@
         <source>Enough for everyone? Not proven</source>
         <target>够所有人吗？未证明</target>
       </trans-unit>
+      <trans-unit id="mempool.offer.pages" datatype="html">
+        <source>Pages</source>
+        <target>页面</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.tokens" datatype="html">
+        <source>Tokens</source>
+        <target>代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.read-offer" datatype="html">
+        <source>Read an offer</source>
+        <target>读取报价</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.you-choose" datatype="html">
+        <source>You choose</source>
+        <target>由你决定</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.has-ended" datatype="html">
+        <source>This offer has ended</source>
+        <target>此报价已结束</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.other-net" datatype="html">
+        <source>This offer is for another network</source>
+        <target>此报价属于其他网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.too-old" datatype="html">
+        <source>Your wallet may be too old for this offer</source>
+        <target>你的钱包可能太旧，不支持此报价</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.is-open" datatype="html">
+        <source>This offer is open</source>
+        <target>此报价有效</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.i-invoice" datatype="html">
+        <source>This is an invoice, for one payment. An offer starts with lno1.</source>
+        <target>这是单次付款的发票，报价以 lno1 开头。</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.i-lnurl" datatype="html">
+        <source>This is an LNURL. An offer starts with lno1.</source>
+        <target>这是 LNURL，报价以 lno1 开头。</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.i-address" datatype="html">
+        <source>This is a Lightning address. An offer starts with lno1.</source>
+        <target>这是闪电地址，报价以 lno1 开头。</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.i-part" datatype="html">
+        <source>This is not a whole offer. Copy it again.</source>
+        <target>报价不完整，请重新复制。</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-open" datatype="html">
+        <source>Open</source>
+        <target>有效</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-off" datatype="html">
+        <source>Switched off</source>
+        <target>已关闭</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-used" datatype="html">
+        <source>Used up</source>
+        <target>已用完</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-ended" datatype="html">
+        <source>Ended</source>
+        <target>已结束</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-net" datatype="html">
+        <source>For another network</source>
+        <target>属于其他网络</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-newer" datatype="html">
+        <source>Needs a newer wallet</source>
+        <target>需要更新的钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.one-each" datatype="html">
+        <source>One each time</source>
+        <target>每次一个</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.any" datatype="html">
+        <source>As many as you like</source>
+        <target>数量不限</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.up-to" datatype="html">
+        <source>Up to <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>最多 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.never" datatype="html">
+        <source>Never</source>
+        <target>永不</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.yes" datatype="html">
+        <source>Yes</source>
+        <target>是</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.no" datatype="html">
+        <source>No</source>
+        <target>否</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.changed" datatype="html">
+        <source>The list has changed.</source>
+        <target>列表已更改。</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.more-off" datatype="html">
+        <source>More offers are not loading right now.</source>
+        <target>暂时无法加载更多报价。</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.load-again" datatype="html">
+        <source>Load it again</source>
+        <target>重新加载</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.not-offered" datatype="html">
+        <source>not offered</source>
+        <target>未提供</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.title" datatype="html">
+        <source>Lightning offers</source>
+        <target>闪电报价</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.qr" datatype="html">
+        <source>QR code of this offer</source>
+        <target>此报价的二维码</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.rates" datatype="html">
+        <source>Buy <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> · Sell <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target>买入 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> · 卖出 <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.until" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>截至 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.from" datatype="html">
+        <source>from</source>
+        <target>来自</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.own-words" datatype="html">
+        <source>(their own words)</source>
+        <target>（对方自述）</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.before" datatype="html">
+        <source>See what you pay for, before you pay</source>
+        <target>付款前先看清内容</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.code" datatype="html">
+        <source>An offer is a code you can pay again and again.</source>
+        <target>报价是可反复付款的代码。</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.paste" datatype="html">
+        <source>Paste an offer</source>
+        <target>粘贴报价</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.read" datatype="html">
+        <source>Read</source>
+        <target>读取</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.on-device" datatype="html">
+        <source>It is read on your device.</source>
+        <target>在你的设备上读取。</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.scan" datatype="html">
+        <source>Scan it with a Lightning wallet</source>
+        <target>用闪电钱包扫描</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.open-wallet" datatype="html">
+        <source>Open wallet</source>
+        <target>打开钱包</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.ends" datatype="html">
+        <source>Ends</source>
+        <target>结束</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.how-many" datatype="html">
+        <source>How many</source>
+        <target>数量</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.hides" datatype="html">
+        <source>Hides who gets paid</source>
+        <target>隐藏收款方</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.id" datatype="html">
+        <source>Offer ID</source>
+        <target>报价 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.open-offers" datatype="html">
+        <source>Open offers</source>
+        <target>有效报价</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.where" datatype="html">
+        <source>Where this comes from</source>
+        <target>数据来源</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.node" datatype="html">
+        <source>Node</source>
+        <target>节点</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.block" datatype="html">
+        <source>Block</source>
+        <target>区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.seen" datatype="html">
+        <source>Seen</source>
+        <target>看到时间</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.exchange" datatype="html">
+        <source>Exchange rates</source>
+        <target>汇率</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.bad-size" datatype="html">
+        <source>This file is empty or too big for a proof.</source>
+        <target>此文件为空或过大。</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.need-both" datatype="html">
+        <source>Enter the 64-character token ID and choose its proof file.</source>
+        <target>请输入 64 位代币 ID 并选择证明文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.no-proof" datatype="html">
+        <source>This file is not a proof.</source>
+        <target>此文件不是证明。</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.off" datatype="html">
+        <source>The tokens are not loading right now.</source>
+        <target>代币暂时无法加载。</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.split-money" datatype="html">
+        <source>Can be split, like money</source>
+        <target>可以像钱一样拆分</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.split" datatype="html">
+        <source>Can be split</source>
+        <target>可拆分</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.unique" datatype="html">
+        <source>One of a kind</source>
+        <target>独一无二</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.w-token" datatype="html">
+        <source>token</source>
+        <target>个代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.w-tokens" datatype="html">
+        <source>tokens</source>
+        <target>个代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.another" datatype="html">
+        <source>Choose another file</source>
+        <target>选择其他文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.choose" datatype="html">
+        <source>Choose file</source>
+        <target>选择文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.real" datatype="html">
+        <source>The token is real</source>
+        <target>代币是真的</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.invalid" datatype="html">
+        <source>The proof is not valid</source>
+        <target>证明无效</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.file" datatype="html">
+        <source>Proof file</source>
+        <target>证明文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.added" datatype="html">
+        <source>File added</source>
+        <target>已添加文件</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.made" datatype="html">
+        <source>Tokens made on Bitcoin, sent over Lightning</source>
+        <target>在比特币上创建，通过闪电网络发送的代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.see" datatype="html">
+        <source>See tokens on Bitcoin</source>
+        <target>查看比特币上的代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.made-in" datatype="html">
+        <source>Made in block</source>
+        <target>创建于区块</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.payment" datatype="html">
+        <source>Bitcoin payment</source>
+        <target>比特币付款</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.token-id" datatype="html">
+        <source>Token ID</source>
+        <target>代币 ID</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.group" datatype="html">
+        <source>Group</source>
+        <target>组</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.first" datatype="html">
+        <source>First output</source>
+        <target>首个输出</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.none" datatype="html">
+        <source>None yet.</source>
+        <target>暂无。</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.groups" datatype="html">
+        <source>Groups</source>
+        <target>组</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.is-real" datatype="html">
+        <source>Is this token real?</source>
+        <target>这个代币是真的吗？</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.check-it" datatype="html">
+        <source>Check the proof file you got with it.</source>
+        <target>检查随附的证明文件。</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.server" datatype="html">
+        <source>The file is sent to our server to be checked.</source>
+        <target>文件会发送到我们的服务器检查。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

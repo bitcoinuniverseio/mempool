@@ -32,9 +32,9 @@ export const ASSET_STYLES = `
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Pages">
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/taproot-assets' | relativeUrl">Tokens</a>
-      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/lightning/offers' | relativeUrl">Read an offer</a>
+    <nav class="nav nav-pills" aria-label="Pages" i18n-aria-label="@@mempool.offer.pages">
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/taproot-assets' | relativeUrl" i18n="@@mempool.offer.tokens">Tokens</a>
+      <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLink]="'/lightning/offers' | relativeUrl" i18n="@@mempool.offer.read-offer">Read an offer</a>
     </nav>
   `,
   styles: [`

@@ -55,6 +55,23 @@ interface TaprootViewModel {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaprootAssetsComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    off: $localize`:@@mempool.asset.off:The tokens are not loading right now.`,
+    split: $localize`:@@mempool.asset.split-money:Can be split, like money`,
+    canSplit: $localize`:@@mempool.asset.split:Can be split`,
+    unique: $localize`:@@mempool.asset.unique:One of a kind`,
+    token: $localize`:@@mempool.asset.w-token:token`,
+    tokens: $localize`:@@mempool.asset.w-tokens:tokens`,
+    another: $localize`:@@mempool.asset.another:Choose another file`,
+    choose: $localize`:@@mempool.asset.choose:Choose file`,
+    real: $localize`:@@mempool.asset.real:The token is real`,
+    invalid: $localize`:@@mempool.asset.invalid:The proof is not valid`,
+    busy: $localize`:@@mempool.real.busy:Checking…`,
+    check: $localize`:@@mempool.common.check:Check`,
+    unavailable: $localize`:@@mempool.common.off:Not available right now.`,
+    unknown: $localize`:@@mempool.nodes.unknown:Not known`,
+  };
   private readonly state = new BehaviorSubject<TaprootViewModel>({ kind: 'loading' });
   readonly vm$: Observable<TaprootViewModel> = this.state.asObservable();
   private readonly again = new BehaviorSubject<void>(undefined);
@@ -74,14 +91,14 @@ export class TaprootAssetsComponent implements OnInit, OnDestroy {
     this.seo.setTitle('Taproot Assets');
   }
 
-  amount(a: TaprootAssetItem): string { return formatAtomicAmount(a.totalAmountAtomic) || 'Not known'; }
+  amount(a: TaprootAssetItem): string { return formatAtomicAmount(a.totalAmountAtomic) || $localize`:@@mempool.nodes.unknown:Not known`; }
   retry(): void { this.again.next(); }
   /** The file as text, which is how the server takes it. */
   async readFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement, file = input.files?.[0]; input.value = '';
     if (!file) { return; }
     this.invalidateProof(); this.proofData = ''; const generation = this.generation;
-    if (!file.size || file.size > 786432) { this.proofState.next({ kind: 'invalid', message: 'This file is empty or too big for a proof.' }); return; }
+    if (!file.size || file.size > 786432) { this.proofState.next({ kind: 'invalid', message: $localize`:@@mempool.asset.bad-size:This file is empty or too big for a proof.` }); return; }
     const bytes = new Uint8Array(await file.arrayBuffer()); let text = '';
     for (let i = 0; i < bytes.length; i += 8192) { text += String.fromCharCode(...bytes.subarray(i, i + 8192)); }
     if (generation === this.generation) { this.proofData = btoa(text); this.proofState.next({ kind: 'idle' }); }
@@ -125,12 +142,12 @@ export class TaprootAssetsComponent implements OnInit, OnDestroy {
     this.invalidateProof();
     const id = this.proofAssetId.trim().toLowerCase(), proof = this.proofData.replace(/[ \t\r\n]/g, '');
     if (!/^[0-9a-f]{64}$/.test(id) || !proof || this.proofData.length > 1048576 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(proof)) {
-      this.proofState.next({kind:'invalid',message:'Enter the 64-character token ID and choose its proof file.'}); return;
+      this.proofState.next({kind:'invalid',message:$localize`:@@mempool.asset.need-both:Enter the 64-character token ID and choose its proof file.`}); return;
     }
     const generation = this.generation, network = this.api.network;
     const selectedNetwork = network || 'mainnet';
     const binary = atob(proof);
-    if (btoa(binary) !== proof) { this.proofState.next({kind:'invalid',message:'This file is not a proof.'}); return; }
+    if (btoa(binary) !== proof) { this.proofState.next({kind:'invalid',message:$localize`:@@mempool.asset.no-proof:This file is not a proof.`}); return; }
     const proofHash = bytesToHex(sha256(Uint8Array.from(binary, character => character.charCodeAt(0))));
     this.proofState.next({kind:'loading'});
     this.proofRequest = this.api.verifyTaprootProof$(id, proof).subscribe({

@@ -23445,6 +23445,318 @@
         <source>Enough for everyone? Not proven</source>
         <target>Dá para todos? Não provado</target>
       </trans-unit>
+      <trans-unit id="mempool.offer.pages" datatype="html">
+        <source>Pages</source>
+        <target>Páginas</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.tokens" datatype="html">
+        <source>Tokens</source>
+        <target>Tokens</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.read-offer" datatype="html">
+        <source>Read an offer</source>
+        <target>Ler uma oferta</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.you-choose" datatype="html">
+        <source>You choose</source>
+        <target>Você escolhe</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.has-ended" datatype="html">
+        <source>This offer has ended</source>
+        <target>Esta oferta terminou</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.other-net" datatype="html">
+        <source>This offer is for another network</source>
+        <target>Esta oferta é para outra rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.too-old" datatype="html">
+        <source>Your wallet may be too old for this offer</source>
+        <target>Sua carteira pode ser antiga demais para esta oferta</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.is-open" datatype="html">
+        <source>This offer is open</source>
+        <target>Esta oferta está aberta</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.i-invoice" datatype="html">
+        <source>This is an invoice, for one payment. An offer starts with lno1.</source>
+        <target>Isto é uma fatura, para um só pagamento. Uma oferta começa com lno1.</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.i-lnurl" datatype="html">
+        <source>This is an LNURL. An offer starts with lno1.</source>
+        <target>Isto é um LNURL. Uma oferta começa com lno1.</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.i-address" datatype="html">
+        <source>This is a Lightning address. An offer starts with lno1.</source>
+        <target>Isto é um endereço Lightning. Uma oferta começa com lno1.</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.i-part" datatype="html">
+        <source>This is not a whole offer. Copy it again.</source>
+        <target>Esta oferta não está completa. Copie de novo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-open" datatype="html">
+        <source>Open</source>
+        <target>Aberta</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-off" datatype="html">
+        <source>Switched off</source>
+        <target>Desativada</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-used" datatype="html">
+        <source>Used up</source>
+        <target>Já usada</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-ended" datatype="html">
+        <source>Ended</source>
+        <target>Terminada</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-net" datatype="html">
+        <source>For another network</source>
+        <target>Para outra rede</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.l-newer" datatype="html">
+        <source>Needs a newer wallet</source>
+        <target>Precisa de uma carteira mais nova</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.one-each" datatype="html">
+        <source>One each time</source>
+        <target>Uma por vez</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.any" datatype="html">
+        <source>As many as you like</source>
+        <target>Quantas quiser</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.up-to" datatype="html">
+        <source>Up to <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Até <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.never" datatype="html">
+        <source>Never</source>
+        <target>Nunca</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.yes" datatype="html">
+        <source>Yes</source>
+        <target>Sim</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.no" datatype="html">
+        <source>No</source>
+        <target>Não</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.changed" datatype="html">
+        <source>The list has changed.</source>
+        <target>A lista mudou.</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.more-off" datatype="html">
+        <source>More offers are not loading right now.</source>
+        <target>Mais ofertas não estão carregando agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.load-again" datatype="html">
+        <source>Load it again</source>
+        <target>Carregar de novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.not-offered" datatype="html">
+        <source>not offered</source>
+        <target>não oferecido</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.title" datatype="html">
+        <source>Lightning offers</source>
+        <target>Ofertas Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.qr" datatype="html">
+        <source>QR code of this offer</source>
+        <target>Código QR desta oferta</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.rates" datatype="html">
+        <source>Buy <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> · Sell <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target>Comprar <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> · Vender <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.until" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Até <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.from" datatype="html">
+        <source>from</source>
+        <target>de</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.own-words" datatype="html">
+        <source>(their own words)</source>
+        <target>(nas próprias palavras)</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.before" datatype="html">
+        <source>See what you pay for, before you pay</source>
+        <target>Veja o que está pagando antes de pagar</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.code" datatype="html">
+        <source>An offer is a code you can pay again and again.</source>
+        <target>Uma oferta é um código que você pode pagar várias vezes.</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.paste" datatype="html">
+        <source>Paste an offer</source>
+        <target>Cole uma oferta</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.read" datatype="html">
+        <source>Read</source>
+        <target>Ler</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.on-device" datatype="html">
+        <source>It is read on your device.</source>
+        <target>É lida no seu aparelho.</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.scan" datatype="html">
+        <source>Scan it with a Lightning wallet</source>
+        <target>Escaneie com uma carteira Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.open-wallet" datatype="html">
+        <source>Open wallet</source>
+        <target>Abrir a carteira</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.ends" datatype="html">
+        <source>Ends</source>
+        <target>Termina</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.how-many" datatype="html">
+        <source>How many</source>
+        <target>Quantas</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.hides" datatype="html">
+        <source>Hides who gets paid</source>
+        <target>Oculta quem recebe</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.id" datatype="html">
+        <source>Offer ID</source>
+        <target>ID da oferta</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.open-offers" datatype="html">
+        <source>Open offers</source>
+        <target>Ofertas abertas</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.where" datatype="html">
+        <source>Where this comes from</source>
+        <target>De onde vem</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.node" datatype="html">
+        <source>Node</source>
+        <target>Nó</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.block" datatype="html">
+        <source>Block</source>
+        <target>Bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.seen" datatype="html">
+        <source>Seen</source>
+        <target>Visto</target>
+      </trans-unit>
+      <trans-unit id="mempool.offer.exchange" datatype="html">
+        <source>Exchange rates</source>
+        <target>Taxas de câmbio</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.bad-size" datatype="html">
+        <source>This file is empty or too big for a proof.</source>
+        <target>Este arquivo está vazio ou é grande demais.</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.need-both" datatype="html">
+        <source>Enter the 64-character token ID and choose its proof file.</source>
+        <target>Digite o ID do token de 64 caracteres e escolha o arquivo de prova.</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.no-proof" datatype="html">
+        <source>This file is not a proof.</source>
+        <target>Este arquivo não é uma prova.</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.off" datatype="html">
+        <source>The tokens are not loading right now.</source>
+        <target>Os tokens não estão carregando agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.split-money" datatype="html">
+        <source>Can be split, like money</source>
+        <target>Pode ser dividido, como dinheiro</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.split" datatype="html">
+        <source>Can be split</source>
+        <target>Pode ser dividido</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.unique" datatype="html">
+        <source>One of a kind</source>
+        <target>Único</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.w-token" datatype="html">
+        <source>token</source>
+        <target>token</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.w-tokens" datatype="html">
+        <source>tokens</source>
+        <target>tokens</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.another" datatype="html">
+        <source>Choose another file</source>
+        <target>Escolher outro arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.choose" datatype="html">
+        <source>Choose file</source>
+        <target>Escolher arquivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.real" datatype="html">
+        <source>The token is real</source>
+        <target>O token é autêntico</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.invalid" datatype="html">
+        <source>The proof is not valid</source>
+        <target>A prova não é válida</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.file" datatype="html">
+        <source>Proof file</source>
+        <target>Arquivo de prova</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.added" datatype="html">
+        <source>File added</source>
+        <target>Arquivo adicionado</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.made" datatype="html">
+        <source>Tokens made on Bitcoin, sent over Lightning</source>
+        <target>Tokens criados no Bitcoin, enviados pela Lightning</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.see" datatype="html">
+        <source>See tokens on Bitcoin</source>
+        <target>Ver tokens no Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.made-in" datatype="html">
+        <source>Made in block</source>
+        <target>Criado no bloco</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.payment" datatype="html">
+        <source>Bitcoin payment</source>
+        <target>Pagamento Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.token-id" datatype="html">
+        <source>Token ID</source>
+        <target>ID do token</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.group" datatype="html">
+        <source>Group</source>
+        <target>Grupo</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.first" datatype="html">
+        <source>First output</source>
+        <target>Primeira saída</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.none" datatype="html">
+        <source>None yet.</source>
+        <target>Nenhum ainda.</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.groups" datatype="html">
+        <source>Groups</source>
+        <target>Grupos</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.is-real" datatype="html">
+        <source>Is this token real?</source>
+        <target>Este token é autêntico?</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.check-it" datatype="html">
+        <source>Check the proof file you got with it.</source>
+        <target>Verifique o arquivo de prova que você recebeu.</target>
+      </trans-unit>
+      <trans-unit id="mempool.asset.server" datatype="html">
+        <source>The file is sent to our server to be checked.</source>
+        <target>O arquivo é enviado ao nosso servidor para verificação.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

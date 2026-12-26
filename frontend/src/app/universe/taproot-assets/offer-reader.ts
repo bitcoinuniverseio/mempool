@@ -103,7 +103,7 @@ export function readOffer(pasted: string): ReadOffer | null {
 
 /** What it costs, in words. Cents of a currency we do not know stay a plain number. */
 export function priceOf(o: Pick<ReadOffer, 'amount' | 'currency'>): string {
-  if (o.amount === null) { return 'You choose'; }
+  if (o.amount === null) { return $localize`:@@mempool.offer.you-choose:You choose`; }
   if (o.currency) {
     try {
       const digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: o.currency }).resolvedOptions().maximumFractionDigits ?? 2;
@@ -116,16 +116,16 @@ export function priceOf(o: Pick<ReadOffer, 'amount' | 'currency'>): string {
 
 /** Can it be paid? The one thing to know first. */
 export function offerSays(o: ReadOffer, network: string, now: number): { good: boolean; says: string } {
-  if (o.endsAt !== null && o.endsAt <= now) { return { good: false, says: 'This offer has ended' }; }
-  if (!o.chains.includes(CHAINS[network || 'mainnet'])) { return { good: false, says: 'This offer is for another network' }; }
-  return o.newer ? { good: false, says: 'Your wallet may be too old for this offer' } : { good: true, says: 'This offer is open' };
+  if (o.endsAt !== null && o.endsAt <= now) { return { good: false, says: $localize`:@@mempool.offer.has-ended:This offer has ended` }; }
+  if (!o.chains.includes(CHAINS[network || 'mainnet'])) { return { good: false, says: $localize`:@@mempool.offer.other-net:This offer is for another network` }; }
+  return o.newer ? { good: false, says: $localize`:@@mempool.offer.too-old:Your wallet may be too old for this offer` } : { good: true, says: $localize`:@@mempool.offer.is-open:This offer is open` };
 }
 
 /** What someone pasted when it is not an offer, so we can say where it belongs. */
 export function insteadOfOffer(pasted: string): string {
   const t = pasted.trim().toLowerCase().replace(/^lightning:/, '');
-  return /^ln(bc|tb)/.test(t) ? 'This is an invoice, for one payment. An offer starts with lno1.'
-    : /^lnurl1/.test(t) ? 'This is an LNURL. An offer starts with lno1.'
-      : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t) ? 'This is a Lightning address. An offer starts with lno1.'
-        : 'This is not a whole offer. Copy it again.';
+  return /^ln(bc|tb)/.test(t) ? $localize`:@@mempool.offer.i-invoice:This is an invoice, for one payment. An offer starts with lno1.`
+    : /^lnurl1/.test(t) ? $localize`:@@mempool.offer.i-lnurl:This is an LNURL. An offer starts with lno1.`
+      : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t) ? $localize`:@@mempool.offer.i-address:This is a Lightning address. An offer starts with lno1.`
+        : $localize`:@@mempool.offer.i-part:This is not a whole offer. Copy it again.`;
 }

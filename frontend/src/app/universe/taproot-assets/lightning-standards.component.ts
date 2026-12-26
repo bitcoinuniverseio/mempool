@@ -49,6 +49,21 @@ interface StandardsViewModel {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LightningStandardsComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly words = {
+    never: $localize`:@@mempool.offer.never:Never`,
+    yes: $localize`:@@mempool.offer.yes:Yes`,
+    no: $localize`:@@mempool.offer.no:No`,
+    changed: $localize`:@@mempool.offer.changed:The list has changed.`,
+    moreOff: $localize`:@@mempool.offer.more-off:More offers are not loading right now.`,
+    again: $localize`:@@mempool.offer.load-again:Load it again`,
+    notOffered: $localize`:@@mempool.offer.not-offered:not offered`,
+    copied: $localize`:@@mempool.common.copied:Copied`,
+    copy: $localize`:@@mempool.common.copy:Copy`,
+    loading: $localize`:@@mempool.common.loading:Loading…`,
+    more: $localize`:@@mempool.common.show-more:Show more`,
+    retry: $localize`:@@mempool.common.retry:Retry`,
+  };
   offerInput = '';
   decodedOffer: Bolt12DecodedOffer | null = null;
   decodeError: string | null = null;
@@ -63,9 +78,9 @@ export class LightningStandardsComponent implements OnInit, OnDestroy {
   says(o: ReadOffer): { good: boolean; says: string } { return offerSays(o, this.api.network || 'mainnet', Date.now()); }
   /** Said only when neither the device nor the server can read it. */
   get wrong(): string { return !this.decodeError || this.read || this.decoding ? '' : insteadOfOffer(this.offerInput); }
-  listedSays(o: Bolt12Offer): string { return ({ 'usable-unverified': 'Open', 'source-disabled': 'Switched off', 'already-used': 'Used up', expired: 'Ended', 'wrong-chain': 'For another network', 'unsupported-required-features': 'Needs a newer wallet' } as const)[o.validity]; }
-  many(most: bigint | null): string { return most === null ? 'One each time' : most === 0n ? 'As many as you like' : 'Up to ' + most; }
-  listedPrice(o: Bolt12Offer): string { const raw = o.currency !== undefined ? o.currencyAmountAtomic : o.amountMsat; return raw === undefined ? 'You choose' : /^\d+$/.test(String(raw)) ? priceOf({ amount: BigInt(raw), currency: o.currency ?? null }) : listedOfferAmount(o); }
+  listedSays(o: Bolt12Offer): string { return ({ 'usable-unverified': $localize`:@@mempool.offer.l-open:Open`, 'source-disabled': $localize`:@@mempool.offer.l-off:Switched off`, 'already-used': $localize`:@@mempool.offer.l-used:Used up`, expired: $localize`:@@mempool.offer.l-ended:Ended`, 'wrong-chain': $localize`:@@mempool.offer.l-net:For another network`, 'unsupported-required-features': $localize`:@@mempool.offer.l-newer:Needs a newer wallet` } as const)[o.validity]; }
+  many(most: bigint | null): string { return most === null ? $localize`:@@mempool.offer.one-each:One each time` : most === 0n ? $localize`:@@mempool.offer.any:As many as you like` : $localize`:@@mempool.offer.up-to:Up to ${most}:INTERPOLATION:`; }
+  listedPrice(o: Bolt12Offer): string { const raw = o.currency !== undefined ? o.currencyAmountAtomic : o.amountMsat; return raw === undefined ? $localize`:@@mempool.offer.you-choose:You choose` : /^\d+$/.test(String(raw)) ? priceOf({ amount: BigInt(raw), currency: o.currency ?? null }) : listedOfferAmount(o); }
   copy(text: string): void { navigator.clipboard?.writeText(text).then(() => { this.copied = true; this.cdr.markForCheck(); }, () => undefined); }
   private async draw(o: ReadOffer): Promise<void> {
     const revision = this.revision, url = o.text.length > 1500 ? '' : await QRCode.toDataURL(o.text.toUpperCase(), { errorCorrectionLevel: 'L', margin: 1, scale: 6 }).catch(() => '');

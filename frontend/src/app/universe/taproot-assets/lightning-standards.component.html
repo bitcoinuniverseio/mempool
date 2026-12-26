@@ -1,18 +1,18 @@
 <div class="container-xl page">
-  <app-assets-head heading="Lightning offers"></app-assets-head>
+  <app-assets-head heading="Lightning offers" i18n-heading="@@mempool.offer.title"></app-assets-head>
 
   <section class="card-box mid">
     <ng-container *ngIf="!read">
       <svg class="art" viewBox="-21 0 300 110" aria-hidden="true"><rect x="10" y="10" width="90" height="90" rx="12" /><path d="M24 24h22v22H24zM64 24h22v22H64zM24 64h22v22H24zM64 64h8v8h-8zM80 80h6v6h-6zM80 64h6M64 82v4" /><path class="hot" d="M114 55h62M168 47l9 8-9 8" /><rect x="190" y="6" width="58" height="98" rx="10" /><path class="hot" d="M206 56l9 9 17-19" /></svg>
-      <h2>See what you pay for, before you pay</h2>
-      <p>An offer is a code you can pay again and again.</p>
+      <h2 i18n="@@mempool.offer.before">See what you pay for, before you pay</h2>
+      <p i18n="@@mempool.offer.code">An offer is a code you can pay again and again.</p>
     </ng-container>
     <form class="ask" (ngSubmit)="decode()">
-      <label for="offerInput">Paste an offer</label>
+      <label for="offerInput" i18n="@@mempool.offer.paste">Paste an offer</label>
       <input id="offerInput" name="offer" type="text" class="form-control" [(ngModel)]="offerInput" (ngModelChange)="clearDecode()" maxlength="16384" placeholder="lno1…" autocomplete="off" autocapitalize="off" spellcheck="false" [attr.aria-invalid]="!!wrong" [attr.aria-describedby]="wrong ? 'offer-wrong' : null">
-      <button type="submit" class="btn btn-primary" [disabled]="!offerInput.trim()">Read</button>
+      <button type="submit" class="btn btn-primary" [disabled]="!offerInput.trim()" i18n="@@mempool.offer.read">Read</button>
       <p *ngIf="wrong" id="offer-wrong" role="alert"><b>{{ wrong }}</b></p>
-      <p class="quiet">It is read on your device.</p>
+      <p class="quiet" i18n="@@mempool.offer.on-device">It is read on your device.</p>
     </form>
   </section>
 
@@ -20,40 +20,40 @@
     <ng-container *ngIf="says(o) as s"><p class="state" [class.good]="s.good"><span aria-hidden="true">{{ s.good ? '✓' : '!' }}</span> {{ s.says }}</p></ng-container>
     <h2 class="price">{{ price(o) }}</h2>
     <p class="what" *ngIf="o.what">{{ o.what }}</p>
-    <p *ngIf="o.who">from <b>{{ o.who }}</b> <span class="quiet">(their own words)</span></p>
+    <p *ngIf="o.who"><ng-container i18n="@@mempool.offer.from">from</ng-container> <b>{{ o.who }}</b> <span class="quiet" i18n="@@mempool.offer.own-words">(their own words)</span></p>
     <ng-container *ngIf="says(o).good">
-      <img *ngIf="qr" class="qr" [src]="qr" width="232" height="232" alt="QR code of this offer">
-      <p *ngIf="qr">Scan it with a Lightning wallet</p>
-      <div class="go"><a class="btn btn-primary" [href]="'lightning:' + o.text">Open wallet</a><button type="button" class="btn btn-outline-primary" (click)="copy(o.text)">{{ copied ? 'Copied' : 'Copy' }}</button></div>
+      <img *ngIf="qr" class="qr" [src]="qr" width="232" height="232" alt="QR code of this offer" i18n-alt="@@mempool.offer.qr">
+      <p *ngIf="qr" i18n="@@mempool.offer.scan">Scan it with a Lightning wallet</p>
+      <div class="go"><a class="btn btn-primary" [href]="'lightning:' + o.text" i18n="@@mempool.offer.open-wallet">Open wallet</a><button type="button" class="btn btn-outline-primary" (click)="copy(o.text)">{{ copied ? words.copied : words.copy }}</button></div>
     </ng-container>
-    <details><summary>Details</summary>
+    <details><summary i18n="@@mempool.common.details">Details</summary>
       <dl>
-        <dt>Ends</dt><dd>{{ o.endsAt === null ? 'Never' : (o.endsAt | date:'medium') }}</dd>
-        <dt>How many</dt><dd>{{ many(o.most) }}</dd>
-        <dt>Hides who gets paid</dt><dd>{{ o.hidden ? 'Yes' : 'No' }}</dd>
-        <ng-container *ngIf="decodedOffer"><dt>Offer ID</dt><dd>{{ decodedOffer.offer_id }}</dd></ng-container>
+        <dt i18n="@@mempool.offer.ends">Ends</dt><dd>{{ o.endsAt === null ? words.never : (o.endsAt | date:'medium') }}</dd>
+        <dt i18n="@@mempool.offer.how-many">How many</dt><dd>{{ many(o.most) }}</dd>
+        <dt i18n="@@mempool.offer.hides">Hides who gets paid</dt><dd>{{ o.hidden ? words.yes : words.no }}</dd>
+        <ng-container *ngIf="decodedOffer"><dt i18n="@@mempool.offer.id">Offer ID</dt><dd>{{ decodedOffer.offer_id }}</dd></ng-container>
       </dl>
     </details>
   </section>
 
   <ng-container *ngIf="vm$ | async as vm">
     <section class="card-box" *ngIf="vm.offers?.length">
-      <h2>Open offers</h2>
+      <h2 i18n="@@mempool.offer.open-offers">Open offers</h2>
       <ul class="cards">
-        <li *ngFor="let o of vm.offers"><b>{{ o.description }}</b><span *ngIf="o.issuer">from {{ o.issuer }}</span><span>{{ listedPrice(o) }}</span><span class="quiet">{{ listedSays(o) }}</span></li>
+        <li *ngFor="let o of vm.offers"><b>{{ o.description }}</b><span *ngIf="o.issuer"><ng-container i18n="@@mempool.offer.from">from</ng-container> {{ o.issuer }}</span><span>{{ listedPrice(o) }}</span><span class="quiet">{{ listedSays(o) }}</span></li>
       </ul>
-      <p *ngIf="vm.offerPage as page" class="quiet more">{{ vm.offers?.length }} of {{ page.total }}</p>
-      <details *ngIf="vm.offerPage?.source as source"><summary>Where this comes from</summary><dl><dt>Node</dt><dd>{{ source.nodeId }}</dd><dt>Block</dt><dd>{{ source.checkpoint.height | number }}</dd><dt>Seen</dt><dd>{{ source.observedAt | date:'medium' }}</dd></dl></details>
-      <div class="go"><button type="button" class="btn btn-outline-primary" *ngIf="vm.offerPage?.nextCursor && !vm.restartRequired && !vm.offersError" [disabled]="vm.offersPending" (click)="moreOffers()">{{ vm.offersPending ? 'Loading…' : 'Show more' }}</button></div>
+      <p *ngIf="vm.offerPage as page" class="quiet more">{{ vm.offers?.length }} / {{ page.total }}</p>
+      <details *ngIf="vm.offerPage?.source as source"><summary i18n="@@mempool.offer.where">Where this comes from</summary><dl><dt i18n="@@mempool.offer.node">Node</dt><dd>{{ source.nodeId }}</dd><dt i18n="@@mempool.offer.block">Block</dt><dd>{{ source.checkpoint.height | number }}</dd><dt i18n="@@mempool.offer.seen">Seen</dt><dd>{{ source.observedAt | date:'medium' }}</dd></dl></details>
+      <div class="go"><button type="button" class="btn btn-outline-primary" *ngIf="vm.offerPage?.nextCursor && !vm.restartRequired && !vm.offersError" [disabled]="vm.offersPending" (click)="moreOffers()">{{ vm.offersPending ? words.loading : words.more }}</button></div>
     </section>
     <section class="card-box mid" *ngIf="vm.offersError && !offersOff && (vm.offers?.length || vm.restartRequired)" role="status">
-      <p>{{ vm.restartRequired ? 'The list has changed.' : 'More offers are not loading right now.' }}</p>
-      <button type="button" class="btn btn-outline-primary" [disabled]="vm.offersPending" (click)="vm.restartRequired ? restartOffers() : retryOffers()">{{ vm.restartRequired ? 'Load it again' : 'Retry' }}</button>
+      <p>{{ vm.restartRequired ? words.changed : words.moreOff }}</p>
+      <button type="button" class="btn btn-outline-primary" [disabled]="vm.offersPending" (click)="vm.restartRequired ? restartOffers() : retryOffers()">{{ vm.restartRequired ? words.again : words.retry }}</button>
     </section>
 
     <section class="card-box" *ngIf="vm.quotes?.length">
-      <h2>Exchange rates</h2>
-      <ul class="cards"><li *ngFor="let q of vm.quotes"><b>{{ q.baseAsset }} / {{ q.quoteAsset }}</b><span>Buy {{ q.askRate ?? 'not offered' }} · Sell {{ q.bidRate ?? 'not offered' }}</span><span class="quiet">Until {{ quoteExpiry(q.validUntil) }}</span></li></ul>
+      <h2 i18n="@@mempool.offer.exchange">Exchange rates</h2>
+      <ul class="cards"><li *ngFor="let q of vm.quotes"><b>{{ q.baseAsset }} / {{ q.quoteAsset }}</b><span i18n="@@mempool.offer.rates">Buy {{ q.askRate ?? words.notOffered }} · Sell {{ q.bidRate ?? words.notOffered }}</span><span class="quiet" i18n="@@mempool.offer.until">Until {{ quoteExpiry(q.validUntil) }}</span></li></ul>
     </section>
   </ng-container>
 </div>
