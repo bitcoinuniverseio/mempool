@@ -303,16 +303,73 @@
 
 .block + .block { margin-top: var(--u-space-7); }
 
-// The cards are drawn before their placeholder leaves, so for a moment both are
-// there. One above the other made the page taller for that moment: Firefox
-// scrolled up by the placeholder when it left, and the link in focus further
-// down ended behind the bottom bar. In one place, and equally high, nothing moves.
-.rail-place {
+// What comes late takes the exact place of its placeholder, and a message lies
+// on top of it. Otherwise the page gets shorter or taller above whatever
+// somebody is looking at: Firefox then scrolled by the height of what left and
+// not of what came, and the link in focus moved, once behind the bottom bar.
+.rail-place, .list-place {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  // Firefox measured its scroll against a placeholder that then left, and moved
+  // the page although nothing on it had moved.
+  overflow-anchor: none;
 
   > * { grid-area: 1 / 1; }
   > .pending { pointer-events: none; }
+
+  // Nothing is coming any more: no sheen, and quiet behind the message.
+  > .still { opacity: 0.55; }
+  > .still .skel { animation: none; background: var(--u-skeleton); }
+
+  > .hub-state {
+    align-self: center;
+    border-style: solid;
+    box-shadow: var(--u-shadow-md);
+    justify-self: center;
+    max-width: calc(100% - 2 * var(--u-space-4));
+    padding: var(--u-space-4) var(--u-space-5);
+    z-index: 1;
+  }
+}
+
+// Near the top of the long list, where it is seen at once.
+.list-place > .hub-state { align-self: start; margin-top: var(--u-space-5); }
+
+.list-place > .t-list {
+  align-content: start;
+  grid-auto-rows: minmax(72px, auto);
+  // On a phone a long name takes two lines. Every row has room for that.
+  @media (max-width: 575px) { grid-auto-rows: minmax(78px, auto); }
+
+  > .skel { border-radius: 16px; min-height: 72px; }
+  > app-token-row { display: grid; }
+}
+
+.all-tokens {
+  align-items: center;
+  background: var(--u-brand-subtle);
+  border-radius: 16px;
+  color: var(--u-text-primary);
+  display: flex;
+  flex-wrap: wrap;
+  font-weight: 750;
+  gap: var(--u-space-2) var(--u-space-4);
+  grid-column: 1 / -1;
+  grid-row: span var(--room);
+  justify-content: center;
+  padding: var(--u-space-2) var(--u-space-4);
+  text-decoration: none;
+
+  @media (min-width: 900px) {
+    grid-row: span var(--room-wide);
+
+    &.full-wide { display: none; }
+  }
+
+  &:hover, &:focus-visible { box-shadow: var(--u-shadow-md); color: var(--u-text-primary); text-decoration: none; }
+
+  img { border-radius: 50%; object-fit: contain; }
+  .go { align-items: center; display: inline-flex; gap: 6px; }
 }
 
 .skel.line {

@@ -16,6 +16,9 @@
 
 .cs-card-wrap { min-width: 0; }
 
+// A line of its own, as high as its placeholder.
+.c-card .c-meta { display: block; }
+
 .cs-progress {
   background: var(--u-surface-sunken);
   border-radius: var(--u-radius-pill);
@@ -31,6 +34,10 @@
   color: var(--u-text-muted);
   font-size: var(--u-text-sm);
   margin: var(--u-space-1) 0 0;
+  // Its line is there before the source is known, two of them on a phone.
+  min-height: 1.5em;
+
+  @media (max-width: 575px) { min-height: 3em; }
 
   a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 }
@@ -62,6 +69,8 @@
   @media (min-width: 992px) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   @media (min-width: 1280px) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
+
+.cs-art-grid > .skel { aspect-ratio: 1; border-radius: 14px; }
 
 .cs-art {
   aspect-ratio: 1;
