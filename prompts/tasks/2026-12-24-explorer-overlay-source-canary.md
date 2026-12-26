@@ -1650,3 +1650,8 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
   - Stop of the real build in a private copy with 60 open connections and 5 sockets: 11.3 s, exit 0. With a node that stops answering and a history file locked by a foreign process: 7.2 s, mempool saved. No database in this test, so the live value is still open.
   - Found on the way: a history file that cannot be opened ended the shutdown before the mempool was saved and held it for 120 s. Fixed (`fix/shutdown-unopened-history`). Live is not affected now: its lock belongs to the running process.
   - 106 test files that name a changed backend file pass; the native script checker was needed for one of them (24 of 24 with it). 22 gates, types and lint pass.
+- **Slow asset list for block 969052 (18:39 UTC, 21.4 s; summary 7.3 s).** Read in code and logs, not repeated on live.
+  - The live overlay (e5c1e6926) builds the list in the background, but first asks without a time limit whether the block is still in the chain. The pressure on host 2 peaked at 15.3% in that minute, so a slow chain answer is the likely cause; no log line proves it.
+  - The merged version (backend-apis #317, in package d2eb047b1, not in #301) limits this wait to 20 s, and to 2 s when the block was confirmed in the last 10 minutes; then it shows the block as last checked. A block nobody opened lately can therefore still take up to 20 s under pressure.
+- **StampDEX #335** is green on 11fedf46f (6 of 6 jobs, 1,796 browser cases). Merge allowed at 18:59 UTC on Codex's conditions: exact head, merge commit, no rollout on its own.
+- **CI order:** Wallet #623 stays directly after Core #964, Explorer #277 follows it. Inscribe #889 withdrawn; #888, then #887, which also holds the guard fix.
