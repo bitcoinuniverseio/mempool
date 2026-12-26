@@ -12,6 +12,9 @@ const GENESIS: Readonly<Record<string, string>> = {
   // Every custom Signet has the same genesis, so without the node none can be told apart.
 };
 const ANCHOR_TTL_MS = 5000;
+/** Two sources that contradict each other are never reported as one that is merely down or late. */
+export const disagrees = (message: string): Error => Object.assign(new Error(message), { code: 'EADDRESSSOURCE' });
+export const behind = (message: string): Error => Object.assign(new Error(message), { code: 'EADDRESSBEHIND' });
 /** How long whole transactions are left alone after the index failed to deliver one. */
 const BODY_PAUSE_MS = 10 * 60_000;
 const BODY_READS = 4;
@@ -44,13 +47,13 @@ export class OperatedIndex<Block extends HeldBlock = HeldBlock> {
   }
 
   /** @asyncUnsafe */
-  async text(path: string, signal: AbortSignal): Promise<string> {
-    const { data } = await this.connection.get<string>(this.origin + path, { signal, timeout: this.budgetMs });
+  async text(path: string, signal: AbortSignal, limitMs = this.budgetMs): Promise<string> {
+    const { data } = await this.connection.get<string>(this.origin + path, { signal, timeout: limitMs });
     return data.trim();
   }
 
   /** @asyncUnsafe */
-  async json(path: string, signal: AbortSignal): Promise<any> { return JSON.parse(await this.text(path, signal)); }
+  async json(path: string, signal: AbortSignal, limitMs = this.budgetMs): Promise<any> { return JSON.parse(await this.text(path, signal, limitMs)); }
 
   /**
    * Whole transactions only. An electrs in light mode stores none and asks the
@@ -103,13 +106,13 @@ export class OperatedIndex<Block extends HeldBlock = HeldBlock> {
   /** @asyncUnsafe */
   private async readAnchor(signal: AbortSignal): Promise<Block> {
     const held = this.blocks(), genesis = GENESIS[this.network];
-    if (!genesis || !held.length) { throw new Error('No verified chain to compare the index with'); }
+    if (!genesis || !held.length) { throw behind('No verified chain to compare the index with'); }
     const [tip, first] = await Promise.all([this.text('/blocks/tip/height', signal), this.text('/block-height/0', signal)]);
-    if (!/^(0|[1-9][0-9]{0,9})$/.test(tip) || first !== genesis) { throw new Error('The index follows another chain'); }
+    if (!/^(0|[1-9][0-9]{0,9})$/.test(tip) || first !== genesis) { throw disagrees('The index follows another chain'); }
     const height = Math.min(Number(tip), held[held.length - 1].height);
     const block = held.find(candidate => candidate.height === height);
-    if (!block) { throw new Error('The index is too far behind to be compared'); }
-    if (await this.text('/block-height/' + height, signal) !== block.id) { throw new Error('The index disagrees with the owned chain'); }
+    if (!block) { throw behind('The index is too far behind to be compared'); }
+    if (await this.text('/block-height/' + height, signal) !== block.id) { throw disagrees('The index disagrees with the owned chain'); }
     return block;
   }
 }

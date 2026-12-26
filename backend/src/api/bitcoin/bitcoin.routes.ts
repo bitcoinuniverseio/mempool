@@ -26,6 +26,7 @@ import { calculateMempoolTxCpfp } from '../cpfp';
 import { describeSendFailure, SendCall } from './send-outcome';
 import { handleError } from '../../utils/api';
 import { classifyAddressError, sendAddressError } from './address-errors';
+import { KnownBlock, LastKnownAddressReader } from './address-last-known';
 import { addressReadAdmission } from './address-read-admission';
 import poolsUpdater from '../../tasks/pools-updater';
 import chainTips from '../chain-tips';
@@ -46,19 +47,23 @@ const SCRIPT_HASH_REGEX = /^[a-f0-9]{64}$/i;
 const mempoolFeeHistogram = new FeeHistogramCache();
 
 /** Cancel optional native address reads on disconnect; completed responses are harmless. */
-let confirmedIndex: ConfirmedReads | null | undefined;
+type IndexReaders = { confirmed: ConfirmedReads; lastKnown: LastKnownAddressReader };
+let indexReaders: IndexReaders | null | undefined;
 /** Built on first use. A mistake in this optional setting must not stop the backend. */
-function confirmedReads(): ConfirmedReads | null {
-  if (confirmedIndex === undefined) {
-    confirmedIndex = null;
+function operatedIndexReaders(): IndexReaders | null {
+  if (indexReaders === undefined) {
+    indexReaders = null;
     try {
       const url = config.ELECTRUM.INDEX_HTTP_URL;
-      if (url) { confirmedIndex = new ConfirmedReads(new OperatedIndex(url, config.MEMPOOL.NETWORK, () => blocks.getBlocks())); }
+      if (url) {
+        const index = new OperatedIndex<KnownBlock>(url, config.MEMPOOL.NETWORK, () => blocks.getBlocks());
+        indexReaders = { confirmed: new ConfirmedReads(index), lastKnown: new LastKnownAddressReader(index) };
+      }
     } catch (e) {
-      logger.err('Confirmed reads from the index are off: ' + (e instanceof Error ? e.message : e));
+      logger.err('Reads from the index are off: ' + (e instanceof Error ? e.message : e));
     }
   }
-  return confirmedIndex;
+  return indexReaders;
 }
 
 function addressRequestSignal(req: Request, res: Response): { signal: AbortSignal; release: () => void } {
@@ -159,6 +164,8 @@ class BitcoinRoutes {
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/chain/:lastTxId?', this.getAddressChainTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/txs/mempool', this.getAddressMempoolTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/utxo', this.getAddressUtxo)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/last-known', this.getLastKnownAddress)
+          .get(config.MEMPOOL.API_URL_PREFIX + 'address/:address/last-known/txs', this.getLastKnownAddress)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash', this.getScriptHash)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/txs', this.getScriptHashTransactions)
           .get(config.MEMPOOL.API_URL_PREFIX + 'scripthash/:scripthash/utxo', this.getScriptHashUtxo)
@@ -343,7 +350,7 @@ class BitcoinRoutes {
 
   /** Marks an answer that came from the index, so that a check can tell the two apart. @asyncUnsafe */
   private static async $liveOrProven<T>(res: Response, live: () => Promise<T>, proven: (index: ConfirmedReads) => Promise<T>): Promise<T> {
-    const index = confirmedReads();
+    const index = operatedIndexReaders()?.confirmed ?? null;
     const answer = await liveOrProven(live, index && (() => proven(index)), BitcoinRoutes.isMissing);
     if (answer.proven) { res.setHeader('X-Universe-Source', 'confirmed-index'); }
     return answer.value;
@@ -898,6 +905,35 @@ class BitcoinRoutes {
       res.json(addressData);
     } catch (e) {
       sendAddressError(req, res, classifyAddressError(e));
+    } finally {
+      request.release();
+    }
+  }
+
+  /** Labelled fallback only. The live routes never answer with it, because their readers take an answer as current. */
+  private async getLastKnownAddress(req: Request, res: Response): Promise<void> {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!ADDRESS_REGEX.test(req.params.address)) {
+      sendAddressError(req, res, 'invalid-address');
+      return;
+    }
+    const reader = operatedIndexReaders()?.lastKnown;
+    if (!reader) {
+      sendAddressError(req, res, 'address-backend-unavailable', 'No last known address source is configured.');
+      return;
+    }
+    const request = addressRequestSignal(req, res);
+    try {
+      const cursor = typeof req.query.after_txid === 'string' ? req.query.after_txid : '';
+      res.json(await addressReadAdmission.run<object>(() => req.path.endsWith('/txs')
+        ? reader.history(req.params.address, cursor, request.signal)
+        : reader.summary(req.params.address, request.signal)));
+    } catch (e) {
+      if ((e as { code?: string } | null)?.code === 'EADDRESSCURSOR') {
+        handleError(req, res, 404, 'Transaction not found in this address history');
+      } else {
+        sendAddressError(req, res, classifyAddressError(e));
+      }
     } finally {
       request.release();
     }
