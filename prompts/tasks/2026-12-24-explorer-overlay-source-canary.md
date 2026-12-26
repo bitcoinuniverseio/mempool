@@ -1315,3 +1315,7 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - At the same pace the new process reaches the limit around 28 December, 14:00 UTC. One case only.
   - The four long Electrs requests still read at 07:58:32, so they do not depend on this backend.
 - **Full run 51915796768:** backend tests, frontend build, documentation checks and the first of three route jobs green by 07:57 UTC.
+- **Two corrections to the outage entry, 08:02 UTC, 26 December:**
+  - The 473 saved record files hold 472 different transactions. One is in the restored history, **471 are missing**. Changes that had not reached any file before the crash would come on top; their number is unknown.
+  - "Before any clean-up" suggested a danger that does not exist. The backend removes only record files that the running process wrote itself (`rbf-body-store.ts`, `maintainSegments`). Files left by an earlier process stay on purpose: about 28,700 files, 17,002 in use. They need a separate offline clean-up, not started. Whether they slow the start is not measured.
+- **Search for the memory growth, first step:** read in the live version, `batchedMempoolEntries` (emptied after each transaction), recently deleted transactions (last 10 rounds), block summaries, the event list and the history budget are all bounded. No cause found yet. The new process stood at 1.95 GB at 07:57:05, 2.46 GB at 07:58:54 and 2.78 GB at 08:01:17; one reading every five minutes from now on shows whether it levels off.
