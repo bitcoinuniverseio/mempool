@@ -15746,6 +15746,766 @@
         <source>Unlock</source>
         <target>Desbloquear</target>
       </trans-unit>
+      <trans-unit id="1340334955061f96253bb39f46afa7f17b01194e" datatype="html">
+        <source>Pulse</source>
+        <target>Pulso</target>
+      </trans-unit>
+      <trans-unit id="b291b231a79b48a009d28b892764124f0d54375d" datatype="html">
+        <source>Watching every new transaction</source>
+        <target>Mirando cada transacción nueva</target>
+      </trans-unit>
+      <trans-unit id="ff2c56cc6f75224f34317371b41996e60f12bd7c" datatype="html">
+        <source>Tokens, art and names appear here the moment they move.</source>
+        <target>Tokens, arte y nombres aparecen aquí en cuanto se mueven.</target>
+      </trans-unit>
+      <trans-unit id="c6e933f54a6a191dd745243de430a2edc820fe4c" datatype="html">
+        <source>Protocol mix</source>
+        <target>Mezcla de protocolos</target>
+      </trans-unit>
+      <trans-unit id="61b12f23148d3d26fea2b7e735cbb613aee666be" datatype="html">
+        <source>Waiting for transactions…</source>
+        <target>Esperando transacciones…</target>
+      </trans-unit>
+      <trans-unit id="19b562f0fb273184d5eb29354ba0b277ee2c8bf0" datatype="html">
+        <source>No assets seen yet.</source>
+        <target>Aún no se han visto activos.</target>
+      </trans-unit>
+      <trans-unit id="75d380ed1288c5500d8a671908f5336b4716a016" datatype="html">
+        <source>Tokens, art and names show up here as they move.</source>
+        <target>Tokens, arte y nombres aparecen aquí cuando se mueven.</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.utxo.confirmations" datatype="html">
+        <source>Confirmations</source>
+        <target>Confirmaciones</target>
+      </trans-unit>
+      <trans-unit id="c780ee8068c67f2cf28946214a09be6d81d1a5de" datatype="html">
+        <source>Block times and who found them</source>
+        <target>Tiempos de bloque y quién los encontró</target>
+      </trans-unit>
+      <trans-unit id="28b8fb551588b31ebb69a96d073a92f3c892ee82" datatype="html">
+        <source>Block times and mining proofs</source>
+        <target>Tiempos de bloque y pruebas de minería</target>
+      </trans-unit>
+      <trans-unit id="1f82acf980d80e1b78843d647f26dc3812f3e044" datatype="html">
+        <source>Blocks that lost the race</source>
+        <target>Bloques que perdieron la carrera</target>
+      </trans-unit>
+      <trans-unit id="0b0901877d837d3fda16ba161eb74368d1c75b7a" datatype="html">
+        <source>Ready</source>
+        <target>Listo</target>
+      </trans-unit>
+      <trans-unit id="a6fab73eb34aab4cc067aea55ef7acc95fd8df7e" datatype="html">
+        <source>No address</source>
+        <target>Sin dirección</target>
+      </trans-unit>
+      <trans-unit id="030b4423b92167200e39519599f9b863b4f7c62c" datatype="html">
+        <source>Actions</source>
+        <target>Acciones</target>
+      </trans-unit>
+      <trans-unit id="1d0d5c9a36e72bd9643ff1ede69736ae063d652b" datatype="html">
+        <source>Stop</source>
+        <target>Detener</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.ephemeral.state" datatype="html">
+        <source>State</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="897b7bef11ddb8ea73d20a9ce2318e691c984d76" datatype="html">
+        <source>Your key stays on this device. Only you see your payments.</source>
+        <target>Tu clave se queda en este dispositivo. Solo tú ves tus pagos.</target>
+      </trans-unit>
+      <trans-unit id="d2908ac64ea7b979b9666db27d4d1942cad69ccb" datatype="html">
+        <source>Your private Zcash payments</source>
+        <target>Tus pagos privados de Zcash</target>
+      </trans-unit>
+      <trans-unit id="fb4fb80e525298a882a9c1f8c2059f3544192d93" datatype="html">
+        <source>Your payments</source>
+        <target>Tus pagos</target>
+      </trans-unit>
+      <trans-unit id="cc7d2a3436b4675a8db7afce097325618dba0ff5" datatype="html">
+        <source>Viewing key</source>
+        <target>Clave de visualización</target>
+      </trans-unit>
+      <trans-unit id="24813b8a3e45f0b57136c18d003027262cfe2d1f" datatype="html">
+        <source>Options</source>
+        <target>Opciones</target>
+      </trans-unit>
+      <trans-unit id="ef9c770d4f650e37e62dce6272b3bdf1665019a0" datatype="html">
+        <source>Look in</source>
+        <target>Buscar en</target>
+      </trans-unit>
+      <trans-unit id="7815cd353f3de522582f8de35d7423e14b8f7c37" datatype="html">
+        <source>Key type</source>
+        <target>Tipo de clave</target>
+      </trans-unit>
+      <trans-unit id="2c7cd7912f61e528f6b38d4bc28733135931042b" datatype="html">
+        <source>Network</source>
+        <target>Red</target>
+      </trans-unit>
+      <trans-unit id="af0106c1d7d42727189f34c3b52b6b4c6f8cddd2" datatype="html">
+        <source>This looks like a key that can spend. Use a viewing key instead.</source>
+        <target>Parece una clave que puede gastar. Usa una clave de visualización.</target>
+      </trans-unit>
+      <trans-unit id="0878ecb343bbba691a50024265c10bd8a3eb9a84" datatype="html">
+        <source>From block</source>
+        <target>Desde el bloque</target>
+      </trans-unit>
+      <trans-unit id="8ce32189b61f7c292c871470b55d78a7a6690d17" datatype="html">
+        <source>How many (up to 10)</source>
+        <target>Cuántos (hasta 10)</target>
+      </trans-unit>
+      <trans-unit id="6048c79de6a1d80841d3baddf10d385fe526beb0" datatype="html">
+        <source>File contents (JSON)</source>
+        <target>Contenido del archivo (JSON)</target>
+      </trans-unit>
+      <trans-unit id="454510e911aed9179a662a38d570c92aa11eee43" datatype="html">
+        <source>Not your balance: spending isn't counted.</source>
+        <target>No es tu saldo: no se cuentan los gastos.</target>
+      </trans-unit>
+      <trans-unit id="3a661ddab7d452c03f900eab21965dc5c09e628a" datatype="html">
+        <source>No payments to you here</source>
+        <target>No hay pagos para ti aquí</target>
+      </trans-unit>
+      <trans-unit id="7b14164adb13b1ecc64e17a97dbecd2258872da3" datatype="html">
+        <source>Look in the next blocks</source>
+        <target>Buscar en los bloques siguientes</target>
+      </trans-unit>
+      <trans-unit id="b06a27a783124aec9fee2d7faf681426d8547ecc" datatype="html">
+        <source>Dogecoin block in hex</source>
+        <target>Bloque de Dogecoin en hex</target>
+      </trans-unit>
+      <trans-unit id="852c1bcfe0f1cc0d61ba98fea2d0a392b0cad3be" datatype="html">
+        <source>Dogecoin mining</source>
+        <target>Minería de Dogecoin</target>
+      </trans-unit>
+      <trans-unit id="21f67f1c7b36f731cbc84f872fe3c389a30bcd55" datatype="html">
+        <source>Check a block</source>
+        <target>Comprobar un bloque</target>
+      </trans-unit>
+      <trans-unit id="2860bf17373fd912055aed2d5f5caa20c6c0b82d" datatype="html">
+        <source> Paste a Dogecoin block (hex). Checked in your browser. </source>
+        <target> Pega un bloque de Dogecoin (hex). Se comprueba en tu navegador. </target>
+      </trans-unit>
+      <trans-unit id="25234c379ed8bacddf089c14ee8b604ef363d5dd" datatype="html">
+        <source>Check block</source>
+        <target>Comprobar bloque</target>
+      </trans-unit>
+      <trans-unit id="9ada716c149f1e9feb7871c2642c96bb844d0f15" datatype="html">
+        <source>No blocks to measure yet.</source>
+        <target>Aún no hay bloques que medir.</target>
+      </trans-unit>
+      <trans-unit id="1a1bb298cb62fbf94524b19db400bbcdd0ba345b" datatype="html">
+        <source>Time each recent block took, against a one minute target</source>
+        <target>Tiempo de cada bloque reciente frente al objetivo de un minuto</target>
+      </trans-unit>
+      <trans-unit id="3b85a3f96af9710b9a7684c5065bfbc2d3fb718a" datatype="html">
+        <source>Empty blocks</source>
+        <target>Bloques vacíos</target>
+      </trans-unit>
+      <trans-unit id="bec3847ad825284f03e7a8253209982516758b05" datatype="html">
+        <source> The text often names the pool. It is not verified. </source>
+        <target> El texto suele nombrar el pool. No está verificado. </target>
+      </trans-unit>
+      <trans-unit id="0f605cc93878228bda657390026248e136c089b1" datatype="html">
+        <source>Verified: the proof matches this block.</source>
+        <target>Verificado: la prueba coincide con este bloque.</target>
+      </trans-unit>
+      <trans-unit id="410c7021656e88758b70013364243f1de17a336b" datatype="html">
+        <source>A proof is there, but not for this block.</source>
+        <target>Hay una prueba, pero no es de este bloque.</target>
+      </trans-unit>
+      <trans-unit id="5aba7d32cd61be0d16d481429e6e4ff1fc46b7ef" datatype="html">
+        <source>No merge mining proof found.</source>
+        <target>No se encontró prueba de minería combinada.</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.nav-explore" datatype="html">
+        <source>Explore</source>
+        <target>Explorar</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.place-live" datatype="html">
+        <source>Live chain</source>
+        <target>Cadena en vivo</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.place-live-text" datatype="html">
+        <source>Blocks and fees as they happen</source>
+        <target>Bloques y comisiones al momento</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.place-waiting" datatype="html">
+        <source>Waiting payments</source>
+        <target>Pagos en espera</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.place-waiting-text" datatype="html">
+        <source>What the next blocks may hold</source>
+        <target>Lo que pueden incluir los próximos bloques</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.place-mining-text" datatype="html">
+        <source>Who finds the blocks</source>
+        <target>Quién encuentra los bloques</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.place-charts" datatype="html">
+        <source>Charts</source>
+        <target>Gráficos</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.place-charts-text" datatype="html">
+        <source>Fees, blocks and mining over time</source>
+        <target>Comisiones, bloques y minería en el tiempo</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.place-protocols" datatype="html">
+        <source>Tokens and collectibles</source>
+        <target>Tokens y coleccionables</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.place-protocols-text" datatype="html">
+        <source>Everything built on the chain</source>
+        <target>Todo lo construido sobre la cadena</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.api-status" datatype="html">
+        <source>Status</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.api-dashboard" datatype="html">
+        <source>Everything on the home page</source>
+        <target>Todo lo de la página principal</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.api-blocks" datatype="html">
+        <source>Latest blocks</source>
+        <target>Últimos bloques</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.api-mempool" datatype="html">
+        <source>Waiting payments</source>
+        <target>Pagos en espera</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.api-chart" datatype="html">
+        <source>Chart data</source>
+        <target>Datos de gráficos</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.api-output" datatype="html">
+        <source>Payment output</source>
+        <target>Salida de pago</target>
+      </trans-unit>
+      <trans-unit id="universe.docs.title" datatype="html">
+        <source><x id="CHAIN" equiv-text="CHAIN"/> guide</source>
+        <target>Guía de <x id="CHAIN" equiv-text="CHAIN"/></target>
+      </trans-unit>
+      <trans-unit id="universe.docs.meta" datatype="html">
+        <source>How <x id="CHAIN" equiv-text="CHAIN"/> payments, fees and mining work, plus the free API.</source>
+        <target>Cómo funcionan los pagos, las comisiones y la minería de <x id="CHAIN" equiv-text="CHAIN"/>, y la API gratuita.</target>
+      </trans-unit>
+      <trans-unit id="bc31a6a1c4e9e58170651f6c3621571cdb01b4b7" datatype="html">
+        <source>Guide sections</source>
+        <target>Secciones de la guía</target>
+      </trans-unit>
+      <trans-unit id="527af55b085d9559994b40033c9391f3c11e2774" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> guide</source>
+        <target>Guía de <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="c6d92909c738bb2594372e894b6c7dca7ef09a34" datatype="html">
+        <source>How a payment moves</source>
+        <target>Cómo viaja un pago</target>
+      </trans-unit>
+      <trans-unit id="42f5a908d637e4db4a4e20980fed601d623dca9d" datatype="html">
+        <source>A wallet signs it and shares it with the network.</source>
+        <target>Una cartera lo firma y lo comparte con la red.</target>
+      </trans-unit>
+      <trans-unit id="2e901932110bca2c26a18cc7ab11d11220d7fc2f" datatype="html">
+        <source>It queues until a miner picks it.</source>
+        <target>Espera en la cola hasta que un minero lo elige.</target>
+      </trans-unit>
+      <trans-unit id="3074c595470f39d07a1ca8f2778755e494bcd4da" datatype="html">
+        <source>In a block</source>
+        <target>En un bloque</target>
+      </trans-unit>
+      <trans-unit id="61280477b7cb9816b425f082d0143a10fb5ea314" datatype="html">
+        <source>Settled</source>
+        <target>Completado</target>
+      </trans-unit>
+      <trans-unit id="ce0cf0e9851b7a1bd40c715f52bc546a57df9411" datatype="html">
+        <source>Each block on top makes it harder to undo.</source>
+        <target>Cada bloque encima lo hace más difícil de deshacer.</target>
+      </trans-unit>
+      <trans-unit id="f6f6ed804c1a9fe0d2d287cb70efdc5619362fb5" datatype="html">
+        <source> A pool is named only when its own mark is in the block. Otherwise it shows as Unknown. </source>
+        <target> Un pool solo se nombra si su marca está en el bloque. Si no, aparece como desconocido. </target>
+      </trans-unit>
+      <trans-unit id="d808b3cbe13d781762cde060396d5055514cba92" datatype="html">
+        <source>Plain JSON over GET. Amounts are text, so no digit is lost.</source>
+        <target>JSON sencillo por GET. Los importes son texto, así no se pierde ningún dígito.</target>
+      </trans-unit>
+      <trans-unit id="a3d0e6d5bec4cfce3031f683ccef270c7f4f42ad" datatype="html">
+        <source>A new block lands about every minute.</source>
+        <target>Llega un bloque nuevo cada minuto, más o menos.</target>
+      </trans-unit>
+      <trans-unit id="4f02ddf5a14a920bc234de95d84a9c54d8c62e95" datatype="html">
+        <source>A new block lands about every 25 seconds.</source>
+        <target>Llega un bloque nuevo cada 25 segundos, más o menos.</target>
+      </trans-unit>
+      <trans-unit id="10b54e8ba8c14e765fa025ad3dc0de71d596066d" datatype="html">
+        <source>Priced by</source>
+        <target>Se cobra por</target>
+      </trans-unit>
+      <trans-unit id="72f8d970e0676cd9601bf7d393a23179b9da0cd5" datatype="html">
+        <source>Quoted in</source>
+        <target>Se expresa en</target>
+      </trans-unit>
+      <trans-unit id="8cf576139f53d2ca067a85eeb295a1039a2f6216" datatype="html">
+        <source>Koinu per kilobyte</source>
+        <target>Koinu por kilobyte</target>
+      </trans-unit>
+      <trans-unit id="26c1a1fdf5ac3c81d9a6cc3c542fd09a86f35d63" datatype="html">
+        <source>Actions, not size</source>
+        <target>Acciones, no tamaño</target>
+      </trans-unit>
+      <trans-unit id="6738513600221e66e0f89c58b2bca61824de1835" datatype="html">
+        <source>Each action</source>
+        <target>Cada acción</target>
+      </trans-unit>
+      <trans-unit id="16138da5a88715cfc2cf75c75ff6d8e8b3e79c3a" datatype="html">
+        <source>Typical payment</source>
+        <target>Pago típico</target>
+      </trans-unit>
+      <trans-unit id="8d1ab552b14377eb729cd947e327c845c044e1f5" datatype="html">
+        <source>Block time</source>
+        <target>Tiempo de bloque</target>
+      </trans-unit>
+      <trans-unit id="6f6e797a2fe92fb343b7bf66c81730b368522a33" datatype="html">
+        <source>Halves about every 4 years</source>
+        <target>Se reduce a la mitad cada 4 años, más o menos</target>
+      </trans-unit>
+      <trans-unit id="f2c036cf5cc819d64280b4a7445ff92d494fd354" datatype="html">
+        <source>25 seconds</source>
+        <target>25 segundos</target>
+      </trans-unit>
+      <trans-unit id="0a3c4433c09d64e18dcaefbe86e1c994a9f3f597" datatype="html">
+        <source> Litecoin miners can mine Dogecoin at the same time, with the same work. </source>
+        <target> Los mineros de Litecoin pueden minar Dogecoin a la vez, con el mismo trabajo. </target>
+      </trans-unit>
+      <trans-unit id="19e19149a804b414b47b33d80f1c67eb64ad0d1d" datatype="html">
+        <source>What a shielded payment shows</source>
+        <target>Lo que muestra un pago protegido</target>
+      </trans-unit>
+      <trans-unit id="3c4c080864b313cfdff5fdea6aae5da276246d99" datatype="html">
+        <source>Public</source>
+        <target>Público</target>
+      </trans-unit>
+      <trans-unit id="1e847245277d99c4a22179eada2e574d5c1748e2" datatype="html">
+        <source>Time and block</source>
+        <target>Hora y bloque</target>
+      </trans-unit>
+      <trans-unit id="0fd578c8077080194c34f8c847ee6b116aa64b64" datatype="html">
+        <source>Any transparent part</source>
+        <target>Cualquier parte transparente</target>
+      </trans-unit>
+      <trans-unit id="ddd8a4986d2d1717a274a5a0fbed04988a819e69" datatype="html">
+        <source>Private</source>
+        <target>Privado</target>
+      </trans-unit>
+      <trans-unit id="06ac97c57691e065a4ce7119df811e89279319b4" datatype="html">
+        <source>Sender</source>
+        <target>Remitente</target>
+      </trans-unit>
+      <trans-unit id="5a5d65ca62a35d5292fac9d7a4eb5e3c22c3ef67" datatype="html">
+        <source>Receiver</source>
+        <target>Destinatario</target>
+      </trans-unit>
+      <trans-unit id="b2d2c4d8de800a1876292070b30523b24530c9e3" datatype="html">
+        <source>Amount and memo</source>
+        <target>Importe y nota</target>
+      </trans-unit>
+      <trans-unit id="151a471514b0fc1e5ace400c20b14b793a874499" datatype="html">
+        <source>Bitcoin mining</source>
+        <target>Minería de Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="2120ec178c818afe912490d8e07bfef0ca2a29cd" datatype="html">
+        <source>Who found them</source>
+        <target>Quién los encontró</target>
+      </trans-unit>
+      <trans-unit id="b34b5053ad5d53795b2713e0821f7b33c553103d" datatype="html">
+        <source>Fastest</source>
+        <target>Más rápido</target>
+      </trans-unit>
+      <trans-unit id="e3fb903034c3817e2d609c30db7a7b717aa8d4ca" datatype="html">
+        <source>Slowest</source>
+        <target>Más lento</target>
+      </trans-unit>
+      <trans-unit id="a656b9b8c59e16d783e4957497d95643b2e8080c" datatype="html">
+        <source>No pool names found.</source>
+        <target>No se encontraron nombres de pools.</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.coverage-unknown" datatype="html">
+        <source>Not stated</source>
+        <target>Sin indicar</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.state-ready" datatype="html">
+        <source>Ready</source>
+        <target>Listo</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.state-unknown" datatype="html">
+        <source>Not stated</source>
+        <target>Sin indicar</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.coverage-confirmed" datatype="html">
+        <source>Confirmed history</source>
+        <target>Historial confirmado</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.coverage-address" datatype="html">
+        <source>Address history</source>
+        <target>Historial de direcciones</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.coverage-protocol" datatype="html">
+        <source>Protocol history</source>
+        <target>Historial de protocolos</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.read-address" datatype="html">
+        <source>Address history</source>
+        <target>Historial de direcciones</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.read-fees" datatype="html">
+        <source>Fee estimates</source>
+        <target>Estimaciones de comisión</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.read-projected" datatype="html">
+        <source>Projected blocks</source>
+        <target>Bloques previstos</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.read-unknown" datatype="html">
+        <source>Not stated</source>
+        <target>Sin indicar</target>
+      </trans-unit>
+      <trans-unit id="universe.fee.src-node" datatype="html">
+        <source>our node's own pending set</source>
+        <target>las transacciones pendientes de nuestro nodo</target>
+      </trans-unit>
+      <trans-unit id="universe.fee.src-reported" datatype="html">
+        <source>our node</source>
+        <target>nuestro nodo</target>
+      </trans-unit>
+      <trans-unit id="universe.fee.un-generic" datatype="html">
+        <source>no source could read this fee</source>
+        <target>ninguna fuente pudo leer esta comisión</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.tx-conflicted" datatype="html">
+        <source>Conflict</source>
+        <target>Conflicto</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.tx-reorged" datatype="html">
+        <source>Undone</source>
+        <target>Deshecho</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-rejected" datatype="html">
+        <source>Rejected by the protocol rules</source>
+        <target>Rechazado por las reglas del protocolo</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.action-unevaluated" datatype="html">
+        <source>Not yet evaluated</source>
+        <target>Aún sin evaluar</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.shielded-default-notice" datatype="html">
+        <source>Shielded senders, recipients, and amounts are not recorded in a form this explorer can read.</source>
+        <target>Los remitentes, destinatarios e importes protegidos no se guardan de forma que este explorador pueda leer.</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.sources.state" datatype="html">
+        <source>State</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="universe.reason.kind.fault" datatype="html">
+        <source>Problem: </source>
+        <target>Problema: </target>
+      </trans-unit>
+      <trans-unit id="universe.reason.kind.limit" datatype="html">
+        <source>Limit: </source>
+        <target>Límite: </target>
+      </trans-unit>
+      <trans-unit id="universe.health.service-details" datatype="html">
+        <source>Service details</source>
+        <target>Detalles del servicio</target>
+      </trans-unit>
+      <trans-unit id="universe.portfolio.holdings.col-state" datatype="html">
+        <source>State</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="universe.buckets.tier-paid" datatype="html">
+        <source>Standard fee</source>
+        <target>Comisión estándar</target>
+      </trans-unit>
+      <trans-unit id="universe.buckets.tier-unpaid" datatype="html">
+        <source>Below standard</source>
+        <target>Por debajo del estándar</target>
+      </trans-unit>
+      <trans-unit id="universe.buckets.tier-fee-unknown" datatype="html">
+        <source>Fee unknown</source>
+        <target>Comisión desconocida</target>
+      </trans-unit>
+      <trans-unit id="universe.buckets.tier-expiring" datatype="html">
+        <source>Expiring</source>
+        <target>Por vencer</target>
+      </trans-unit>
+      <trans-unit id="universe.buckets.fact-capacity" datatype="html">
+        <source>Block size limit</source>
+        <target>Tamaño máximo de bloque</target>
+      </trans-unit>
+      <trans-unit id="universe.buckets.fact-capacity-bytes" datatype="html">
+        <source><x id="SIZE" equiv-text="SIZE"/> bytes</source>
+        <target><x id="SIZE" equiv-text="SIZE"/> bytes</target>
+      </trans-unit>
+      <trans-unit id="universe.buckets.fact-relay-floor" datatype="html">
+        <source>Relay floor</source>
+        <target>Mínimo para retransmitir</target>
+      </trans-unit>
+      <trans-unit id="universe.buckets.semantics-ordered" datatype="html">
+        <source>Waiting, by fee. Not a block forecast.</source>
+        <target>En espera, por comisión. No es un pronóstico de bloque.</target>
+      </trans-unit>
+      <trans-unit id="universe.buckets.cadence" datatype="html">
+        <source>Target: one block every <x id="SECONDS" equiv-text="SECONDS"/> s.</source>
+        <target>Objetivo: un bloque cada <x id="SECONDS" equiv-text="SECONDS"/> s.</target>
+      </trans-unit>
+      <trans-unit id="universe.protoindex.state-ready" datatype="html">
+        <source>Answering</source>
+        <target>Responde</target>
+      </trans-unit>
+      <trans-unit id="universe.protoindex.state-unavailable" datatype="html">
+        <source>Not answering</source>
+        <target>No responde</target>
+      </trans-unit>
+      <trans-unit id="universe.protoindex.state-configured" datatype="html">
+        <source>Configured</source>
+        <target>Configurado</target>
+      </trans-unit>
+      <trans-unit id="universe.protoindex.release-blocked" datatype="html">
+        <source>Not yet verified</source>
+        <target>Aún sin verificar</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.page-mempool" datatype="html">
+        <source>pending transactions</source>
+        <target>transacciones pendientes</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.page-transaction" datatype="html">
+        <source>payment</source>
+        <target>pago</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.page-address" datatype="html">
+        <source>address</source>
+        <target>dirección</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.page-protocols" datatype="html">
+        <source>protocols</source>
+        <target>protocolos</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.page-protocol-list" datatype="html">
+        <source>protocol assets</source>
+        <target>activos de protocolo</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.page-protocol-holders" datatype="html">
+        <source>holders</source>
+        <target>titulares</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.page-protocol-events" datatype="html">
+        <source>events</source>
+        <target>eventos</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.title-mempool" datatype="html">
+        <source>Waiting on <x id="CHAIN" equiv-text="CHAIN"/></source>
+        <target>En espera en <x id="CHAIN" equiv-text="CHAIN"/></target>
+      </trans-unit>
+      <trans-unit id="universe.chain.ago-now" datatype="html">
+        <source>just now</source>
+        <target>ahora mismo</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.ago-months" datatype="html">
+        <source><x id="MONTHS" equiv-text="MONTHS"/> months ago</source>
+        <target>hace <x id="MONTHS" equiv-text="MONTHS"/> meses</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.ago-years" datatype="html">
+        <source><x id="YEARS" equiv-text="YEARS"/> years ago</source>
+        <target>hace <x id="YEARS" equiv-text="YEARS"/> años</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.error-behind" datatype="html">
+        <source>Not found. Our latest <x id="CHAIN" equiv-text="CHAIN"/> block is <x id="HEIGHT" equiv-text="HEIGHT"/>.</source>
+        <target>No encontrado. Nuestro último bloque de <x id="CHAIN" equiv-text="CHAIN"/> es <x id="HEIGHT" equiv-text="HEIGHT"/>.</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.error-not-found" datatype="html">
+        <source>We could not find this on <x id="CHAIN" equiv-text="CHAIN"/>.</source>
+        <target>No lo encontramos en <x id="CHAIN" equiv-text="CHAIN"/>.</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.error-network-unavailable" datatype="html">
+        <source><x id="CHAIN" equiv-text="CHAIN"/> <x id="NETWORK" equiv-text="NETWORK"/> is not available here.</source>
+        <target><x id="CHAIN" equiv-text="CHAIN"/> <x id="NETWORK" equiv-text="NETWORK"/> no está disponible aquí.</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.error-unavailable" datatype="html">
+        <source>Not available right now. Try again soon.</source>
+        <target>No disponible ahora. Inténtalo de nuevo pronto.</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.error-asset" datatype="html">
+        <source>We could not open this on <x id="CHAIN" equiv-text="CHAIN"/>.</source>
+        <target>No pudimos abrirlo en <x id="CHAIN" equiv-text="CHAIN"/>.</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.error-malformed" datatype="html">
+        <source>That does not look like a <x id="CHAIN" equiv-text="CHAIN"/> address, block or payment. Check it and try again.</source>
+        <target>No parece una dirección, un bloque o un pago de <x id="CHAIN" equiv-text="CHAIN"/>. Revísalo e inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="universe.chain.error-generic" datatype="html">
+        <source>This did not load. Check your connection and try again.</source>
+        <target>No se cargó. Revisa tu conexión e inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="4483f91c34e80caaf59f2b9c9a8c5c6b73e8907d" datatype="html">
+        <source>Protocol families</source>
+        <target>Familias de protocolos</target>
+      </trans-unit>
+      <trans-unit id="5eeaaa579b9e88c3221ee18c7e283b6fad865cbe" datatype="html">
+        <source> That page only exists on <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. This is <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/>. </source>
+        <target> Esa página solo existe en <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. Esto es <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/>. </target>
+      </trans-unit>
+      <trans-unit id="eb5a80c749cfc7f0c0445d8a33e56c2788bb5e06" datatype="html">
+        <source>Every waiting payment</source>
+        <target>Todos los pagos en espera</target>
+      </trans-unit>
+      <trans-unit id="5722af89bcfe1359e6f7738c72a5507d17a7b667" datatype="html">
+        <source>By fee</source>
+        <target>Por comisión</target>
+      </trans-unit>
+      <trans-unit id="10afe29f2c32a92e40a259d068e9c37762f12cfe" datatype="html">
+        <source>Private payment</source>
+        <target>Pago privado</target>
+      </trans-unit>
+      <trans-unit id="a6d8afda68d6b971d5bd883d701759d6d16f221b" datatype="html">
+        <source>Confirmations</source>
+        <target>Confirmaciones</target>
+      </trans-unit>
+      <trans-unit id="cb9b33ac6edb2a067b02125d9cb32dd5a73f71b0" datatype="html">
+        <source>May never confirm</source>
+        <target>Puede que nunca se confirme</target>
+      </trans-unit>
+      <trans-unit id="50d2178e2d7a60a555d1b1dfc9172d740bef08da" datatype="html">
+        <source>Replaced by</source>
+        <target>Reemplazado por</target>
+      </trans-unit>
+      <trans-unit id="f826e0dddd11e206683cfeda2da63865c9f08194" datatype="html">
+        <source>This payment ran out of time.</source>
+        <target>Este pago se quedó sin tiempo.</target>
+      </trans-unit>
+      <trans-unit id="f654b2e7cec1dc510c2e770df842ba81f3d5996b" datatype="html">
+        <source>Money moved</source>
+        <target>Dinero movido</target>
+      </trans-unit>
+      <trans-unit id="7ca739def280a91e617373f3043c38461aba9fee" datatype="html">
+        <source>Private funds</source>
+        <target>Fondos privados</target>
+      </trans-unit>
+      <trans-unit id="63a822c97618f04ffe8324cd0bf122f9fc43da52" datatype="html">
+        <source>Who paid, who received and how much stay private.</source>
+        <target>Quién pagó, quién recibió y cuánto sigue siendo privado.</target>
+      </trans-unit>
+      <trans-unit id="3508a64408472a46c7763ea591c18ac5f0bbd79f" datatype="html">
+        <source>Part of this payment is private.</source>
+        <target>Parte de este pago es privada.</target>
+      </trans-unit>
+      <trans-unit id="cee108a4a4810a98b04ec694879056fc86cb7139" datatype="html">
+        <source>Other blocks</source>
+        <target>Otros bloques</target>
+      </trans-unit>
+      <trans-unit id="1f3a5d28ba7f7f6417a774deaa30eed5855236d2" datatype="html">
+        <source>Art in this block</source>
+        <target>Arte en este bloque</target>
+      </trans-unit>
+      <trans-unit id="23fc72be13ca17e3a0fab0d0fd8b287a29333561" datatype="html">
+        <source>What this address holds is private.</source>
+        <target>Lo que tiene esta dirección es privado.</target>
+      </trans-unit>
+      <trans-unit id="1088bb2ab6081f503b2ef6060d7bb703b9fc3fad" datatype="html">
+        <source>We could not check for tokens right now.</source>
+        <target>No pudimos comprobar los tokens ahora.</target>
+      </trans-unit>
+      <trans-unit id="8914341b1282affed9218630f14655afb7856819" datatype="html">
+        <source>Output index</source>
+        <target>Número de salida</target>
+      </trans-unit>
+      <trans-unit id="873b72903b1858a9cd6c8967521030b4d7d1435b" datatype="html">
+        <source>State</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="fb5c57b4621085f8a6298165f01f8a7f74280e43" datatype="html">
+        <source>Unspent</source>
+        <target>Sin gastar</target>
+      </trans-unit>
+      <trans-unit id="81e4b9dda7fa23ac14268e4bf414703c6e6f463e" datatype="html">
+        <source>Amounts are not available for this token.</source>
+        <target>Las cantidades de este token no están disponibles.</target>
+      </trans-unit>
+      <trans-unit id="3c44cc7fd35476c9f26ecefb58160efcc6750a27" datatype="html">
+        <source>Compare indexers</source>
+        <target>Comparar indexadores</target>
+      </trans-unit>
+      <trans-unit id="870ec1640f2ac34524c05ed450dcad148eb295d2" datatype="html">
+        <source>Figure</source>
+        <target>Cifra</target>
+      </trans-unit>
+      <trans-unit id="860c9b93f47e87a4beab0799da354ac76122f1f7" datatype="html">
+        <source>Differs</source>
+        <target>Difiere</target>
+      </trans-unit>
+      <trans-unit id="e0edfe74d7c60df3cc7d9c44719a7429185366da" datatype="html">
+        <source>Not found by <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> no lo encontró.</target>
+      </trans-unit>
+      <trans-unit id="6aeb23f0ba906663ba8440626a2e32ddb8bbc50b" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="ca0f5c24edb3889951d8974cd6995d6b9bbcc413" datatype="html">
+        <source>Minting</source>
+        <target>Acuñación</target>
+      </trans-unit>
+      <trans-unit id="c20377095baeea5fbd00d55e576c39e4fee23d91" datatype="html">
+        <source>not shown</source>
+        <target>no se muestra</target>
+      </trans-unit>
+      <trans-unit id="1b0c79dd9eb8bf10d17d6c8b8c5f67e67714adec" datatype="html">
+        <source>First <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target>Primeros <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="711a50f8cce91ebfb36614abe4e25c400480c269" datatype="html">
+        <source>More details</source>
+        <target>Más detalles</target>
+      </trans-unit>
+      <trans-unit id="441da7a220fdca1757898f95314839627cffba2a" datatype="html">
+        <source>First seen</source>
+        <target>Visto por primera vez</target>
+      </trans-unit>
+      <trans-unit id="22bf815d718bc27b47117d5708e1370f51a01142" datatype="html">
+        <source>None right now.</source>
+        <target>Ninguno por ahora.</target>
+      </trans-unit>
+      <trans-unit id="4d90d9bd62dcd9ff427c73b33c8e1e39752a6756" datatype="html">
+        <source>Nothing found, but the full list could not be checked.</source>
+        <target>No se encontró nada, pero no se pudo revisar la lista completa.</target>
+      </trans-unit>
+      <trans-unit id="7e13f7853a5065e15d83f027e5fd0329f1acac6b" datatype="html">
+        <source>Nothing here yet.</source>
+        <target>Aún no hay nada aquí.</target>
+      </trans-unit>
+      <trans-unit id="b60fa2a466c5ffaf5a2d4dd8da5f7ee46b27c19f" datatype="html">
+        <source>List pages</source>
+        <target>Páginas de la lista</target>
+      </trans-unit>
+      <trans-unit id="6685eb40302d8ff5c627bb633da49bd380a4a23a" datatype="html">
+        <source>Page <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></source>
+        <target>Página <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/></target>
+      </trans-unit>
+      <trans-unit id="575e782fd27f2ee70a034a775efe9ad162472250" datatype="html">
+        <source>Previous page</source>
+        <target>Página anterior</target>
+      </trans-unit>
+      <trans-unit id="ce3cefb1cd0099aa5003dda16ec9eb21fd8ba789" datatype="html">
+        <source>Next page</source>
+        <target>Página siguiente</target>
+      </trans-unit>
+      <trans-unit id="24f6712735b6a31f5d34e127ba96c0295fd4d3bd" datatype="html">
+        <source>Raw data</source>
+        <target>Datos en bruto</target>
+      </trans-unit>
+      <trans-unit id="node.group.mempool" datatype="html">
+        <source>Waiting payments</source>
+        <target>Pagos en espera</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
