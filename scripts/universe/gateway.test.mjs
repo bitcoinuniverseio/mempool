@@ -16,6 +16,7 @@ const {
   serveHubData,
   hubPaused,
   hubWarmWanted,
+  warmWanted,
   hubRouteFor,
   mediaPathsIn,
   warmHubData,
@@ -784,6 +785,13 @@ test('hub data: a test gateway reads nothing ahead, the installed one does', () 
   assert.equal(hubWarmWanted({ UNIVERSE_GATEWAY_WARM_HUB: '1' }), true);
   assert.equal(hubWarmWanted({ STATE_DIRECTORY: '/var/lib/x', UNIVERSE_GATEWAY_WARM_HUB: '0' }), false);
   assert.equal(hubWarmWanted({ STATE_DIRECTORY: '/var/lib/x', UNIVERSE_GATEWAY_WARM_TIP: '0' }), false);
+  for (const kind of ['ART', 'SHOWCASE']) {
+    assert.equal(warmWanted(kind, {}), false);
+    assert.equal(warmWanted(kind, { STATE_DIRECTORY: '/var/lib/x' }), true);
+    assert.equal(warmWanted(kind, { [`UNIVERSE_GATEWAY_WARM_${kind}`]: '1' }), true);
+    assert.equal(warmWanted(kind, { STATE_DIRECTORY: '/var/lib/x', [`UNIVERSE_GATEWAY_WARM_${kind}`]: '0' }), false);
+    assert.equal(warmWanted(kind, { STATE_DIRECTORY: '/var/lib/x', UNIVERSE_GATEWAY_WARM_TIP: '0' }), false);
+  }
 });
 
 test('hub media: picture names with digits and dashes are read as they are', () => {
