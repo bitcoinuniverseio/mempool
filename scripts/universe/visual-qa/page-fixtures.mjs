@@ -147,10 +147,11 @@ export const pageFixtures = {
   '/api/blocks': fixtures['/api/v1/blocks'],
   '/api/v1/utreexo/roots': { blockHeight: 981600, numLeaves: 180000000, forestRows: 28, roots: [blockHash, 'cd'.repeat(32), 'ef'.repeat(32)] },
 
+  // For the first choice the page makes itself: the next block, at 14 sat/vB.
   [`/api/v1/mempool/bump/${WAITING}`]: {
-    txid: WAITING, currentFeeSats: 1000, currentFeerate: 5, targetFeerate: 20, alreadyAtTarget: false, outputsToCheckForAssets: [0],
-    rbf: { available: true, unavailableReason: null, requiredFeeSats: 4000, additionalFeeSats: 3000, resultingFeerate: 20, evictedTxids: [], evictedFeeSats: 1000, boundByReplacementRules: false, largestOutputSats: 100000, outputAfterBumpSats: 97000, outputWouldBecomeDust: false },
-    cpfp: { available: true, unavailableReason: null, spendOutputIndex: 0, spendValueSats: 100000, childVsize: 110, requiredChildFeeSats: 5200, changeSats: 94800, changeIsDust: false, resultingPackageFeerate: 20 },
+    txid: WAITING, currentFeeSats: 1000, currentFeerate: 5, targetFeerate: 14, alreadyAtTarget: false, outputsToCheckForAssets: [0],
+    rbf: { available: true, unavailableReason: null, requiredFeeSats: 2800, additionalFeeSats: 1800, resultingFeerate: 14, evictedTxids: [], evictedFeeSats: 1000, boundByReplacementRules: false, largestOutputSats: 100000, outputAfterBumpSats: 98200, outputWouldBecomeDust: false },
+    cpfp: { available: true, unavailableReason: null, spendOutputIndex: 0, spendValueSats: 100000, childVsize: 110, requiredChildFeeSats: 3340, changeSats: 96660, changeIsDust: false, resultingPackageFeerate: 14 },
   },
   '/api/v1/node/overview': {
     observedAt: '2026-12-26T01:00:00Z',

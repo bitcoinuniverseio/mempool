@@ -486,9 +486,9 @@ export class MultichainExplorerComponent implements OnInit, OnDestroy {
       // The list owns its rows, and its lede states the lens, the ruleset
       // names and the authority's total.
       ...(rulesetList ? ['items', 'rulesets', 'lens', 'total'] : []),
-      // The dune readings own their records; the checkpoint fields beside
-      // them stay, because nothing else on the page states them.
-      ...(duneAsset ? ['dune'] : []),
+      // The dune readings own their records. How far the index has read is
+      // under "Raw data", like on every other asset page.
+      ...(duneAsset ? ['dune', 'blockCountAtomic', 'blockHash', 'inventoryComplete'] : []),
       ...(duneList ? ['dunes', 'totalCountAtomic'] : []),
       // The protocol index owns the manifest rows and every authority record.
       ...(protocolIndex
