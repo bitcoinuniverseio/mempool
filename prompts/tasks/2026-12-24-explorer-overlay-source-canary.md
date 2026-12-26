@@ -1444,3 +1444,13 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - StampDEX #336: machine stopped twice (12:25 and 13:02 UTC), no test failed. Codex changed the machines at 13:09. Third attempt running.
 - Core #947: run 51952439216 red in one job, a test needs `dotenv` before the packages are installed. Passed on.
 - **Settled by Codex, 13:23 UTC:** no retention change and no expiry of any part of the statistics now; restricted records stay; no shared settings. StampDEX's 90-day statement is unverified and stays an open discrepancy until there is evidence from that site. It is not confirmed here, and nothing is concluded from the Explorer. Codex follows it up.
+
+### 26 December, 13:39 UTC: Dogecoin index on 8393 is old, Explorer does not read it
+
+- Indexers: port 8393 on host 2 answers "OK" but stands at Dogecoin block 5,626,925 of March 2025; the node is at 6,514,613. Cause: it kept the node's old session key since 12 December. A restart helps; it waits until after the backend switch and the Stamps import.
+- Checked: the live overlay and gateway settings do not name 8393, and no connection to it was open. Doginals, DRC-20, Dunes and DOGE TAP answer 503, so nothing old is shown as current. Other apps were not checked.
+- If the Explorer uses 8393 later: only with a block hash checked against our node, and with its height shown.
+- The long reads on host 2 end about 19:45 to 19:50 UTC by today's speed.
+- StampDEX #336: browser part 2 passed at 13:33 UTC after 21 minutes on the changed machines; part 3 running.
+- Core #947: second full run 51953974623 since 13:24 UTC. Bitmap develop red again since 13:21 UTC, repair in #519.
+- Build server: four Blender jobs of the worlds author since about 13:37 UTC, one-minute load up to 99, CPU pressure over five minutes about 28 to 31%.
