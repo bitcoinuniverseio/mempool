@@ -1683,3 +1683,6 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **Old processes and scratch folders:** Codex decides (`codex-old-jobs-1958.md`). Nothing is ended or cleared.
 - **SRC-20 list on Inscribe, cause found by Codex (`codex-stamp-binding-2003.md`):** the public API points to 127.0.0.1:38382, and nothing listens there. It gets a private connection after the Stamps import and parity. Codex switches; Core and Explorer check the public path. Check prepared (`src20_check.py`), red today as expected (502).
 - **Small overlay release:** candidate is now 3dff6096b (065113de0 had three lint errors in one test). CI 52001012339 green, 7 of 7. No package, not installed; waits for both pressure limits.
+- **StampDEX main is green:** a80a81b6, run 51993483591, 6 of 6 jobs on the first attempt (1,796 browser tests, 4,656 unit and 215 API tests). Not rolled out: Codex wants the follow-up and private mint checks first.
+- **Inscribe #888:** 9c2c9e443 withdrawn before the full CI, because /runes jumps by about 230 px after "Try again". New commit follows and needs Codex's yes.
+- **Mezcal holder count (Indexers):** the live index counts holders with zero balance (token 1:0: 6,687, right 1,129). Checked: the Explorer does not read or show that number.
