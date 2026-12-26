@@ -1751,7 +1751,7 @@ export const intelligenceFixtures = {
     operator_status: 'available',
     operator_reason: null,
     featured_snapshots: [
-      { snapshot_id: '840000', network: 'mainnet', height: 840000, block_hash: '0000000000000000000320283a032748cef8227873ff4872689bf23f1cda83a5', coins_count: 176948713, base_utxo_hash: null, sha256_checksum: 'abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890', file_size_bytes: 11450000000, release_version: '28.0', status: 'pinned_core', producer_id: 'sample', pinned_commitment: true, latest_verification_id: null, latest_verification_state: null },
+      { snapshot_id: '840000', network: 'mainnet', height: 840000, block_hash: '0000000000000000000320283a032748cef8227873ff4872689bf23f1cda83a5', coins_count: 176948713, base_utxo_hash: null, sha256_checksum: 'abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890', file_size_bytes: 9811160064, release_version: '28.0', status: 'pinned_core', producer_id: 'sample', pinned_commitment: true, latest_verification_id: null, latest_verification_state: null },
     ],
     observed_nodes: [
       { node_id: 'sample', client_version: '28.0', dual_chainstate_active: false, background_ibd_height: null, snapshot_chainstate_height: null, tip_height: 855000, sync_percent: 100, estimated_time_to_validation_completion_sec: null, current_phase: 'synced', observed_at: '2026-09-04T05:45:00Z' },
@@ -1798,7 +1798,7 @@ export const intelligenceFixtures = {
     coins_count: 182450000,
     txoutset_hash: '12345678abcdef',
     file_sha256: 'abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890',
-    file_size_bytes: 11450000000,
+    file_size_bytes: 9811160064,
     assumeutxo_parameter_source: 'Bitcoin Core 28.0 binary consensus table',
     verified: true,
   },

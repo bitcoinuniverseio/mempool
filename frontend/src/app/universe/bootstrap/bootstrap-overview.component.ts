@@ -10,6 +10,7 @@ import { RouterModule } from '@angular/router';
 import { Subscription, timer, of } from 'rxjs';
 import { switchMap, catchError } from 'rxjs/operators';
 import { BootstrapApiService, BootstrapOverview } from './bootstrap.service';
+import { gigabytes } from './snapshot-look';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 import { PageStateComponent } from '@app/universe/page-state/page-state.component';
 import { sourceOff } from '@app/universe/page-state/source-off';
@@ -48,7 +49,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
             <li *ngFor="let s of overview.featured_snapshots">
               <a [routerLink]="['/node/bootstrap/snapshot' | relativeUrl, s.height]">
                 <svg viewBox="0 0 24 24" aria-hidden="true" [class.good]="s.status === 'pinned_core'"><circle cx="12" cy="12" r="10" /><path [attr.d]="s.status === 'pinned_core' ? 'm7.500 12.500 3 3 6-7' : 'M8 12h8'" /></svg>
-                <span><b>Block {{ s.height | number }}</b>{{ s.status === 'pinned_core' ? 'Checked' : 'Not checked yet' }} · {{ s.file_size_bytes / 1073741824 | number:'1.1-1' }} GB</span>
+                <span><b>Block {{ s.height | number }}</b>{{ s.status === 'pinned_core' ? 'Checked' : 'Not checked yet' }} · {{ size(s.file_size_bytes) }}</span>
               </a>
             </li>
           </ul>
@@ -103,6 +104,7 @@ import { sourceOff } from '@app/universe/page-state/source-off';
   `],
 })
 export class BootstrapOverviewComponent implements OnInit, OnDestroy {
+  readonly size = gigabytes;
   readonly tabs = [
     { name: 'Start', path: '' }, { name: 'Snapshots', path: '/snapshots' }, { name: 'Check', path: '/verify' }, { name: 'Plan', path: '/planner' }, { name: 'Progress', path: '/chainstates' },
   ];

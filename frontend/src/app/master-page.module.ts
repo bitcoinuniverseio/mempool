@@ -274,8 +274,8 @@ export const masterPageRoutes: Routes = [
       },
       {
         path: 'lightning/rfq',
-        loadComponent: () => import('@app/universe/taproot-assets/lightning-standards.component').then(m => m.LightningStandardsComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'lightning/offers',
       },
       {
         path: 'ark',
@@ -1443,8 +1443,8 @@ loadChildren: () => import('@app/universe/portfolio/portfolio.routes').then(m =>
       },
       {
         path: 'intelligence/timestamps',
-        loadComponent: () => import('@app/universe/opentimestamps/opentimestamps-overview.component').then(m => m.OpenTimestampsOverviewComponent),
-        data: { networks: ['bitcoin'] },
+        pathMatch: 'full',
+        redirectTo: 'tools/timestamp',
       },
       {
         path: 'intelligence/timestamps/calendars',
