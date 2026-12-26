@@ -1333,3 +1333,9 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - Until the release the live process grows with every block. At the same pace the limit comes around 28 December, 14:00 UTC.
   - Counts kept in `out/dump-analysis-1226.txt`, no transaction data. The dump file is being overwritten and removed since 08:28:38, as decided. Two further crash files of other programs in that directory were not touched.
 - **Full run 51915796768, 08:26:55 UTC:** docs, backend tests, both frontend builds and all three route jobs green. The mobile job and the three visual jobs are running.
+- **The four long Electrs requests on host 2 are two, each running twice (measured by Indexers, 08:35 to 08:37 UTC, 26 December).** Both of a pair read the same places at the same time.
+  - Pair A: block 970,742, about 5.2 blocks per second, end about 09:15 UTC. Pair B: block 959,400, about 0.22 blocks per second, end between about 07:30 and 19:00 UTC on 27 December. Projections from a few minutes.
+  - Host 2, one-minute readings of the last six hours: full IO avg300 lowest 26.8 %, median 32.5 %, highest 42.9 %. The gate of 10 % is realistic on 27 December at the earliest, and not certain then. The live backend reaches its memory limit around 28 December, 14:00 UTC.
+  - The release shares a running read of an address among all who ask (`address-summary-reads.ts`), also when the first ones have given up. Limits: only within one backend, not across a restart, and a read is given up after 6 hours, which is shorter than pair B.
+  - The automatic start of today took 181 s until it answered and 233 s until fees, at 37 to 40 % pressure (73 s in rehearsal). That is above the 150 s allowed for a read gap, so a switch at this pressure needs the second backend as a bridge, as planned.
+  - Asked Codex: allow the backend release above 10 %. Until then the gate stands.
