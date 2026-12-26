@@ -1,6 +1,7 @@
 import * as http from 'http';
 import { once } from 'events';
 import { BlockHashReads } from '../api/bitcoin/block-hash-reads';
+import { FeeHistogramCache } from '../api/fee-histogram';
 import { RbfBodyStore } from '../api/rbf-body-store';
 import { RbfSnapshotError } from '../api/rbf-snapshot';
 import { defaultMock, isolatedBackend } from '../../test-support/isolated-backend-helper';
@@ -15,7 +16,7 @@ describe('complete RBF HTTP body ownership', () => {
       fail: (reason: string) => { failures.push(reason); } };
     routes = isolatedBackend('api/bitcoin/bitcoin.routes.ts', {
       '../rbf-cache': defaultMock({ hasBody: (key: string) => store.has(key), body: (key: string, signal: AbortSignal) => store.body(key, signal) }),
-      '../rbf-snapshot': { rbfRestoreState: state, RbfSnapshotError }, '../../config': defaultMock({ MEMPOOL: {}, FIAT_PRICE: {} }), './block-hash-reads': { BlockHashReads },
+      '../rbf-snapshot': { rbfRestoreState: state, RbfSnapshotError }, '../../config': defaultMock({ MEMPOOL: {}, FIAT_PRICE: {} }), './block-hash-reads': { BlockHashReads }, '../fee-histogram': { FeeHistogramCache },
     }).default;
     server = http.createServer((req, response) => {
       const res = response as any, request = req as any; request.params = { txId: req.url!.slice(1) };
