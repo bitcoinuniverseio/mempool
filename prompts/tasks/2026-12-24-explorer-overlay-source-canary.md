@@ -1607,3 +1607,13 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Large addresses: one answered 413, the other 502 once at once and once after 2.3 s, and 504 for the summary. Never "empty".
 - **My mistake:** at about 17:07:50 UTC two questions about these addresses went directly to the live index, which keeps reading after the asker has gone. Pressure on host 2 rose from 5.4 to above 16 %. No restart. Waiting for the reads to end before "finished and verified".
 - Way back ready: old release complete (checksums), old unit file and history pointer kept. Without the second backend a way back pauses reads.
+
+### Separate finding, 26 December: read gap of 178 s against a limit of 150 s
+
+- **What:** during the backend release `fe93af4c3`, routes that need the database (statistics, mining, watchlists) and live updates were away for 178 s (16:47:08 to 16:50:06 UTC). The rule is at most 150 s for every read path, watchlists included. The rule was not met. Reads of tip, transactions, fees and replacements went on through the bridge without a failure.
+- **Where the time went:** 151 s to stop the old version `404371b31`, 27 s to start the new one. The stop drained its writers in 51 s, then waited for open handles until its own limit of 120 s, then failed to delete its lock file (EACCES) and was killed by systemd.
+- **Why the rehearsal did not show it:** it measured 39.0 s with a stand-in. The real process held connections that the stand-in did not have.
+- **Not solved by this release:** the second backend, same version `fe93af4c3`, took 121 s to stop at 17:04:05 UTC.
+- **To do before the next backend release:** find the handles that stay open, close them after the writers have drained, and prove a stop below 60 s with real connections (node, address index, database, live updates). Database routes need a reader during the switch, or the measured stop plus start has to stay below 150 s.
+- **State:** open, owner Explorer feature.
+- **Coordinator, about 17:14 UTC:** Core and heavy jobs stay held until the index read has ended, pressure is below 10 % and public response times have recovered. No further large address questions against the live index, no index restart. The Payjoin block stays.
