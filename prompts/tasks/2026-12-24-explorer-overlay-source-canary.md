@@ -1454,3 +1454,13 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - StampDEX #336: browser part 2 passed at 13:33 UTC after 21 minutes on the changed machines; part 3 running.
 - Core #947: second full run 51953974623 since 13:24 UTC. Bitmap develop red again since 13:21 UTC, repair in #519.
 - Build server: four Blender jobs of the worlds author since about 13:37 UTC, one-minute load up to 99, CPU pressure over five minutes about 28 to 31%.
+
+### 26 December, 13:46 UTC: correction, the Explorer does read 8393
+
+- **The entry above is wrong on one point.** The live overlay does read port 8393; Indexers measured it. The address is in the long source list, which the first search did not cover.
+- Live today nothing old is shown as current: the index cannot read outputs, so addresses and transactions say "unavailable", and the status page shows 887,689 blocks of lag.
+- **Risk with its repair:** addresses would show March 2025 with complete evidence, and an output could be called proven empty. Fix: backend-apis #325 (`54a825793`) compares height and block hash with our own Dogecoin node before every such read. 22 new and 566 neighbouring tests pass.
+- Indexers confirmed on our node that block 5,626,925 has the hash the index reports.
+- **8393 is not restarted before #325 is live.** Order: backend switch, #301, then the overlay release with #325.
+- The index has DRC-20 and Dunes switched off. The status page already says so.
+- Core #947: backend and frontend tests green, eight route parts and the visual comparison running.
