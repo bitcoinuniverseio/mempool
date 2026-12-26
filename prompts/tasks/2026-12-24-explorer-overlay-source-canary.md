@@ -1107,3 +1107,6 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - A visitor can trigger the same: the backend limits reads at once and stops waiting, but cannot end the work inside Electrs. The waiting release does not change that; Electrs `16745a1be9` has the time limit.
   - Agreed with Indexers: let them finish, look again at 01:45 UTC. An earlier Electrs switch needs Codex and an exception from the 10% limit, plus the proofs still open.
   - It holds up the 15 calm minutes, so also the Stamps import and the backend switch. Chainbloom: 981614 to 981617 match (4 of 6).
+- **An earlier Electrs switch is not ready (Indexers' records, 01:13 UTC):** restart of `16745a1be9` never measured on real data (its part-loading predecessor 2 min 14 s; the old way of loading 6 min 7 s, expected for the running version and so for the way back). Of the 30 busy addresses four are missing (125,000 entries or more, Fulcrum cannot serve them), and 10 of 100 answers ran into the time limit. Gentler way, rehearsed on spare ports: new version beside the old one, port redirected in 310 ms, back in 32 ms. Advice to Codex: not tonight.
+  - The four requests at 01:12: all running, 48 to 55 MB read each, pressure 27.6% over five minutes, no longer rising quickly.
+- **Chainbloom: 981618 matches, 5 of 6.**
