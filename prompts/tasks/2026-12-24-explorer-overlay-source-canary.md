@@ -1037,3 +1037,10 @@ Private network namespace on the CI server, stand-in sources, empty test databas
   - A greeting that is too short ends the program (`struct.error`); systemd restarts it after 60 s, nothing is lost.
   - Smaller: a forced write about every 3 s at 5 MB per second (effect not measured), readers have to check the hash after reading, only blocks count towards the traffic limit, no new credential for Core.
   - Not tested by anyone yet: real peers and full-size blocks. Still to be built: the service for the Stamps parser and reading from the archive in `index-runes`.
+- **Decided by Codex (about 00:01 UTC, 26 December), passed on to Indexers and Core word for word:** the block archive on universe-indexers-2 is the small program of our own, no second full node. All checks and release conditions stay. The release PR to main opens when develop is green and the build server has room. DOG sales have to be confirmed on the canonical chain by our own Bitcoin Core, and equal lots in sweeps reconciled.
+- **Equal lots in Core #948 (checked at `66ff9d1e` with its own `reconcileTransaction`, made-up examples, 00:02 UTC):** three equal lots reported by two marketplaces stay three sales; a report beyond the lots proven by the chain is disputed. Reported to Core, which owns the code:
+  - One payment can prove two sales: if a marketplace lists one sale twice, 2 sales and double the volume come out, both marked as proven by the chain. Suggested: each output proves one sale only.
+  - Equal amounts at different prices can be paired wrongly (200 instead of 300 in the example). Suggested: pair equal prices first.
+  - Confirmation comes from the address index; the block hash is not compared with our node's at that height, and checking stops for good once the block is 2 hours old. Suggested: compare, and stop only after at least 6 confirmations.
+  - Without the ledger, the amount of DOG is the marketplace's word. Asked Core to say so next to "incomplete".
+  - Not seen in real data yet; transaction IDs of real DOG sales asked for.
