@@ -3,6 +3,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { StateService } from '@app/services/state.service';
 import { ExplorerChain, ExplorerNetwork } from '@app/universe/universe.types';
 import { resolveChainNetwork } from '@app/universe/chain-network';
+import { remembersRecent } from '@app/shared/privacy/browser-data';
 
 /**
  * Local personalization for the explorer.
@@ -236,7 +237,7 @@ export class UniverseLocalService {
 
   /** Records a visit. Most recent first, duplicates collapse to one entry. */
   recordVisit(entry: UniverseEntryInput): void {
-    if (!this.available()) {return;}
+    if (!this.available() || !remembersRecent()) {return;}
     const sanitized = this.newEntry(entry);
     if (!sanitized) {return;}
     const id = entryKey(sanitized);

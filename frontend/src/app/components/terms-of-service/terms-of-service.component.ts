@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { Env, StateService } from '@app/services/state.service';
 import { SeoService } from '@app/services/seo.service';
+import { LEGAL_CONTACT, LEGAL_OPERATOR, LEGAL_UPDATED } from '@app/shared/privacy/privacy-inventory';
 
 @Component({
   selector: 'app-terms-of-service',
@@ -9,15 +9,14 @@ import { SeoService } from '@app/services/seo.service';
   standalone: false,
 })
 export class TermsOfServiceComponent {
-  officialMempoolSpace = this.stateService.env.OFFICIAL_MEMPOOL_SPACE;
+  readonly operator = LEGAL_OPERATOR;
+  readonly contact = LEGAL_CONTACT;
+  readonly updated = LEGAL_UPDATED;
 
-  constructor(
-    private stateService: StateService,
-    private seoService: SeoService,
-  ) { }
+  constructor(private seoService: SeoService) { }
 
   ngOnInit(): void {
     this.seoService.setTitle('Terms of use');
-    this.seoService.setDescription('Universe Explorer is a free, read-only Bitcoin and protocol explorer, provided with no warranty and no advertising.');
+    this.seoService.setDescription('Universe Explorer is free and shows no advertising. What it promises, what it does not, and what stays your responsibility.');
   }
 }

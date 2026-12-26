@@ -1,15 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AsyncPipe, CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { BehaviorSubject, Observable, combineLatest, map } from 'rxjs';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { BehaviorSubject, Observable, combineLatest, distinctUntilChanged, filter, map, scan, startWith } from 'rxjs';
 import { PwaService } from './pwa.service';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 const INSTALL_DISMISS_KEY = 'universe.pwa.install-dismissed';
-const VISITS_KEY = 'universe.pwa.visits';
-const VISIT_SEEN_KEY = 'universe.pwa.visit-counted';
-/** The install offer waits for a returning visitor instead of greeting everyone. */
-export const INSTALL_AFTER_VISITS = 3;
+/** The install offer waits until somebody has looked around. Counted in memory: visits are not recorded. */
+export const INSTALL_AFTER_PAGES = 5;
 
 /**
  * What the interface says about this browser's own state.
@@ -48,36 +46,23 @@ export function bannerState(
 })
 export class ConnectivityBannerComponent {
   private readonly pwa = inject(PwaService);
-  private readonly installDismissed$ = new BehaviorSubject<boolean>(this.readDismissed() || this.countVisit() < INSTALL_AFTER_VISITS);
+  private readonly installDismissed$ = new BehaviorSubject<boolean>(this.readDismissed());
+  private readonly lookedAround$ = inject(Router).events.pipe(
+    filter(event => event instanceof NavigationEnd), scan(pages => pages + 1, 0), map(pages => pages >= INSTALL_AFTER_PAGES), startWith(false), distinctUntilChanged());
 
   readonly state$: Observable<BannerState> = combineLatest([
     this.pwa.offline$,
     this.pwa.updateReady$,
     this.pwa.installable$,
     this.installDismissed$,
-  ]).pipe(map(([offline, update, install, dismissed]) => bannerState(offline, update, install && !dismissed)));
+    this.lookedAround$,
+  ]).pipe(map(([offline, update, install, dismissed, lookedAround]) => bannerState(offline, update, install && !dismissed && lookedAround)));
 
   private readDismissed(): boolean {
     try {
       return typeof localStorage !== 'undefined' && localStorage.getItem(INSTALL_DISMISS_KEY) === '1';
     } catch {
       return false;
-    }
-  }
-
-  /** Counts one visit per browser session and returns the running total. */
-  private countVisit(): number {
-    try {
-      if (typeof localStorage === 'undefined' || typeof sessionStorage === 'undefined') {return 0;}
-      let visits = Number(localStorage.getItem(VISITS_KEY)) || 0;
-      if (!sessionStorage.getItem(VISIT_SEEN_KEY)) {
-        visits += 1;
-        localStorage.setItem(VISITS_KEY, String(visits));
-        sessionStorage.setItem(VISIT_SEEN_KEY, '1');
-      }
-      return visits;
-    } catch {
-      return 0;
     }
   }
 

@@ -1,3 +1,4 @@
+import { remembersRecent } from '@app/shared/privacy/browser-data';
 import { looksSecretLike } from './command-candidates';
 import { parseCommandQuery } from './command-query';
 const unsafeQuery=(value:string)=>looksSecretLike(value)||looksSecretLike(parseCommandQuery(value).text);
@@ -53,7 +54,7 @@ export function loadRecent(storage: Storage | null): StoredQuery[] {
 /** Records a query, newest first, collapsing repeats of the same query. */
 export function pushRecent(storage: Storage | null, query: string, at: number = Date.now()): StoredQuery[] {
   const trimmed = (query ?? '').trim();
-  if (!trimmed || unsafeQuery(trimmed)) { return loadRecent(storage); }
+  if (!trimmed || unsafeQuery(trimmed) || !remembersRecent(storage)) { return loadRecent(storage); }
   const rest = read(storage, RECENT_KEY).filter((entry) => entry.query !== trimmed);
   const next = [{ query: trimmed, at }, ...rest].slice(0, MAXIMUM_RECENT);
   write(storage, RECENT_KEY, next);

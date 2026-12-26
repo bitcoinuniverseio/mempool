@@ -34,7 +34,7 @@ export class LanguageService {
 
   setLanguage(language: string): void {
     try {
-      document.cookie = `lang=${language}; expires=Thu, 18 Dec 2050 12:00:00 UTC; path=/`;
+      document.cookie = `lang=${language}; max-age=31536000; path=/; SameSite=Lax`;
     } catch (e) { }
   }
 }

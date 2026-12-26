@@ -1,31 +1,36 @@
 <div class="container-xl legal-page">
   <h1 i18n="tos.title">Terms of use</h1>
-  <p class="updated" i18n="tos.updated">Last updated 6 December 2026.</p>
+  <p class="updated"><ng-container i18n="@@tos.updated-on">Last updated</ng-container> {{ updated | date:'longDate':'UTC' }}</p>
 
-  <h2 i18n="tos.what-this-is">What this is</h2>
-  <p i18n="tos.what-this-is-body">
-    A free, read-only explorer. We never ask for keys. No warranty.
-  </p>
+  <h2 i18n="@@tos.service">The service</h2>
+  <p><ng-container i18n="@@tos.service-body">{{ operator }} offers this explorer free of charge. It shows public blockchain data and can pass on a transaction you have already signed. It never asks for a seed phrase or a private key.</ng-container> <a [href]="'mailto:' + contact">{{ contact }}</a></p>
 
-  <h2 i18n="tos.accuracy">Accuracy</h2>
-  <p i18n="tos.accuracy-body">
-    Data comes from our own nodes. Nothing here is financial advice.
-  </p>
+  <h2 i18n="@@tos.data">Check before you act</h2>
+  <p i18n="@@tos.data-body">Data can be late, incomplete or wrong. A payment can still be replaced or drop out before it is confirmed. Fees and prices are estimates. Nothing here is financial, legal or tax advice, and showing a token is not a recommendation.</p>
 
-  <h2 i18n="tos.no-advice">What it will not tell you</h2>
-  <p i18n="tos.no-advice-body">
-    We show what transactions do, not why or who bought what.
-  </p>
+  <h2 i18n="@@tos.send">Sending transactions</h2>
+  <p i18n="@@tos.send-body">Check address, amount, fee and network in your wallet before you sign. A confirmed transaction cannot be undone, by us or by anybody else.</p>
 
-  <h2 i18n="tos.fair-use">Fair use of the API</h2>
-  <p i18n="tos.fair-use-body">
-    Please use the API fairly. Heavy traffic may be limited.
-  </p>
+  <h2 i18n="@@tos.use">Fair use</h2>
+  <p i18n="@@tos.use-body">Do not break the law with this service, attack it or overload it. We may limit heavy traffic. Third-party sites, wallets and pictures follow their own terms.</p>
+
+  <h2 i18n="@@tos.warranty">Warranty</h2>
+  <p i18n="@@tos.warranty-body">As far as the law allows, the service comes as it is and as available. We do not promise that it is free of faults, always reachable or fit for a particular purpose.</p>
+
+  <h2 i18n="@@tos.liability">Liability</h2>
+  <p i18n="@@tos.liability-body">As far as the law allows, we are not liable for indirect loss, lost profit or lost digital assets caused by software faults, outages, wrong or late data, mistakes in what you enter, third parties or the network. Our total liability is limited to 100 US dollars.</p>
+  <p i18n="@@tos.liability-limits">This does not limit liability for intent, gross negligence, death or injury, or anything else the law does not let us limit.</p>
+
+  <h2 i18n="@@tos.law">Law and disputes</h2>
+  <p i18n="@@tos.law-body">Please write to us first. The law at our place of business applies. As a consumer you keep every right the law of your country gives you, including going to court there.</p>
 
   <h2 i18n="tos.no-ads">No advertising</h2>
   <p i18n="tos.no-ads-body">
     No ads or paid placements. Rankings cannot be bought.
   </p>
+
+  <h2 i18n="@@tos.changes">Changes</h2>
+  <p i18n="@@tos.changes-body">We can change or end the service and these terms. New terms apply from the date above, never backwards. If one part is invalid, the rest stays in force.</p>
 
   <h2 i18n="tos.software">Software and licence</h2>
   <p i18n="tos.software-body">

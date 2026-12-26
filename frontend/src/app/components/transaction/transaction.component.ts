@@ -242,10 +242,9 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Accelerator referral code
     const fragmentsParams = new URLSearchParams(window.location.hash.slice(1));
-    this.referralCode = fragmentsParams.get('referralCode') ?? this.storageService.getValue('referralCode') ?? undefined;
+    this.referralCode = fragmentsParams.get('referralCode') ?? undefined;
     if (this.referralCode) {
-      this.storageService.setValue('referralCode', this.referralCode);
-      // Cleanup referralCode from url after storing it in localStorage to avoid re-use upon page reload
+      // It counts for this page only and is never stored.
       window.location.hash = window.location.hash.replace(`&referralCode=${this.referralCode}`, '').replace(`#referralCode=${this.referralCode}`, '');
     }
 

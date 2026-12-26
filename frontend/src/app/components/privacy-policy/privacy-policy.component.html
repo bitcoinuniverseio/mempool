@@ -1,41 +1,58 @@
 <div class="container-xl legal-page">
   <h1 i18n="privacy.title">Privacy</h1>
-  <p class="updated" i18n="privacy.updated">Last updated 6 December 2026.</p>
+  <p class="updated"><ng-container i18n="@@privacy.updated-on">Last updated</ng-container> {{ updated | date:'longDate':'UTC' }}</p>
 
-  <h2 i18n="privacy.what-we-collect">What this explorer collects</h2>
-  <p i18n="privacy.no-accounts">
-    No accounts, no sign-in, no tracking cookies, no third-party scripts.
-  </p>
+  <p i18n="@@privacy.short">No accounts, no ads, no trackers. We never sell or share personal data for advertising.</p>
 
-  <h2 i18n="privacy.searches">Searches and browsing</h2>
-  <p i18n="privacy.searches-body">
-    Your browser works out what you typed. Nobody else is asked.
-  </p>
-  <p i18n="privacy.searches-server">
-    Some searches go to our own server, and only ours.
-  </p>
-  <p i18n="privacy.searches-third-party">
-    No search is shared with anyone else or tied to you.
-  </p>
+  <h2 i18n="@@privacy.who">Who is responsible</h2>
+  <p><ng-container i18n="@@privacy.who-body">{{ operator }} runs explorer.bitcoinuniverse.io and is responsible for your data.</ng-container> <a [href]="'mailto:' + contact">{{ contact }}</a></p>
 
-  <h2 i18n="privacy.local-storage">What your browser stores</h2>
-  <p i18n="privacy.local-storage-body">
-    Saved items and settings stay in your browser unless you export them.
-  </p>
+  <h2 i18n="@@privacy.server">What reaches our server</h2>
+  <p i18n="@@privacy.server-body">Every page view sends your IP address, browser type, the time and the page or search you ask for. Addresses you look up or watch are sent too, so that we can read them for you.</p>
+  <p i18n="@@privacy.server-why">We use this to answer you, fix faults and stop abuse. The legal ground is our legitimate interest in running a safe service (GDPR Article 6(1)(f)).</p>
+  <p i18n="@@privacy.server-logs">Server logs are deleted once they are no longer needed for this. We build no profile and make no automated decisions about you.</p>
 
-  <h2 i18n="privacy.server-logs">Server logs</h2>
-  <p i18n="privacy.server-logs-body">
-    Short-lived server logs help fix faults and stop abuse. Never shared.
-  </p>
+  <h2 i18n="@@privacy.key">If you create an API key</h2>
+  <p i18n="@@privacy.key-body">Our server keeps the watchlists, addresses and webhooks you save with it, because you asked for that service (GDPR Article 6(1)(b)). Delete them there, or write to us.</p>
 
-  <h2 i18n="privacy.data-sources">Where the data comes from</h2>
-  <p i18n="privacy.data-sources-body">
-    All data comes from our own nodes. No outside services are called.
+  <h2 i18n="@@privacy.browser">What your browser stores</h2>
+  <p i18n="@@privacy.browser-body">This keeps the site the way you left it. Nothing here tracks you, and none of it is shared with anybody else.</p>
+  <div class="legal-table">
+    <table>
+      <thead><tr><th i18n="@@privacy.col-what">What</th><th i18n="@@privacy.col-when">When</th><th i18n="@@privacy.col-until">How long</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let item of stored"><td>{{ item.what }} <ng-container *ngIf="item.place === 'cookie'" i18n="@@privacy.is-cookie">(cookie)</ng-container></td><td>{{ item.when }}</td><td>{{ item.until }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    <label><input type="checkbox" [checked]="remembers" (change)="remember($any($event.target).checked)"> <ng-container i18n="@@privacy.remember">Remember pages and searches I opened</ng-container></label>
   </p>
+  <p *ngIf="!asking && !cleared"><button type="button" class="btn btn-secondary" (click)="asking = true" i18n="@@privacy.clear">Delete stored data</button></p>
+  <p *ngIf="asking">
+    <ng-container i18n="@@privacy.clear-ask">This removes settings, saved pages, watched addresses and your API key from this browser.</ng-container>
+    <button type="button" class="btn btn-danger" (click)="clear()" i18n="@@privacy.clear-yes">Delete</button>
+    <button type="button" class="btn btn-secondary" (click)="asking = false" i18n="@@privacy.clear-no">Keep</button>
+  </p>
+  <p *ngIf="cleared" role="status" i18n="@@privacy.cleared">Deleted. Your encrypted portfolio is still there. Delete it in the portfolio settings.</p>
 
-  <h2 i18n="privacy.self-host">Run it yourself</h2>
-  <p i18n="privacy.self-host-body">
-    The full source is public, so you can check it and host it.
-    See <a [routerLink]="['/source']">Source and licenses</a>.
-  </p>
+  <h2 i18n="@@privacy.outside">Who else is contacted</h2>
+  <p i18n="@@privacy.outside-body">Always by our server, never by your browser. Your IP address is not passed on.</p>
+  <div class="legal-table">
+    <table>
+      <thead><tr><th i18n="@@privacy.col-who">Who</th><th i18n="@@privacy.col-when-contact">When</th><th i18n="@@privacy.col-gets">What they get</th></tr></thead>
+      <tbody><tr *ngFor="let party of outside"><td>{{ party.who }}</td><td>{{ party.when }}</td><td>{{ party.gets }}</td></tr></tbody>
+    </table>
+  </div>
+  <p i18n="@@privacy.hosting">Companies that host our servers process this data for us. We hand over data when the law requires it.</p>
+
+  <h2 i18n="@@privacy.chain">Public blockchains</h2>
+  <p i18n="@@privacy.chain-body">Transactions, addresses and inscriptions are public. Nobody, including us, can delete them from a blockchain.</p>
+
+  <h2 i18n="@@privacy.rights">Your rights</h2>
+  <p i18n="@@privacy.rights-body">You can ask for a copy of your data, have it corrected, deleted, limited or moved, and object to its use. Write to us. You can also complain to the data protection authority where you live or work.</p>
+  <p i18n="@@privacy.rights-us">US state laws may give you the right to know, correct and delete, and to opt out of sale or sharing. We do neither, for everyone, whether or not your browser sends a Global Privacy Control signal.</p>
+
+  <h2 i18n="@@privacy.changes">Changes</h2>
+  <p><ng-container i18n="@@privacy.changes-body">The date above changes with this page. Earlier versions are in the public source.</ng-container> <a [routerLink]="['/source']" i18n="@@privacy.source">Source and licenses</a></p>
 </div>

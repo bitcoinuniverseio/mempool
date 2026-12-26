@@ -1,48 +1,53 @@
 import { Injectable } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 
+/** Ranges the charts start with. */
+const WINDOW_DEFAULTS: Readonly<Record<string, string>> = { graphWindowPreference: '2h', miningWindowPreference: '1w' };
+/** Stored by earlier versions without anybody asking for it. */
+export const RETIRED_KEYS = ['referralCode', 'universe.pwa.visits'];
+
+function defaultFor(key: string): string | undefined {
+  switch (key) {
+    case 'theme-preference': return 'default';
+    case 'audit-preference': return 'show';
+    // Time runs the other way in right-to-left languages.
+    case 'time-preference-ltr': return /^\/(ar|fa|he)(\/|$)/.test(window.location.pathname) ? 'true' : 'false';
+    default: return WINDOW_DEFAULTS[key];
+  }
+}
+
+function removeRetiredKeys(): void {
+  try { RETIRED_KEYS.forEach(key => localStorage.removeItem(key)); } catch { /* storage is off, so nothing is kept */ }
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class StorageService {
+  /** What a link like graphs#1w asks for. It counts for this visit only: opening a link is not a choice to remember. */
+  private readonly asked = new Map<string, string>();
+
   constructor(private router: Router, private route: ActivatedRoute) {
-    this.setDefaultValueIfNeeded('graphWindowPreference', '2h');
-    this.setDefaultValueIfNeeded('miningWindowPreference', '1w');
-  }
-
-  setDefaultValueIfNeeded(key: string, defaultValue: string) {
-    const graphWindowPreference: string = this.getValue(key);
-    const fragment = window.location.hash.replace('#', '');
-
-    if (graphWindowPreference === null) { // First visit to the explorer
-      if (window.location.pathname.includes('graphs') && key === 'graphWindowPreference' ||
-        window.location.pathname.includes('pools') && key === 'miningWindowPreference'
-      ) {
-        this.setValue(key, fragment ? fragment : defaultValue);
-      } else {
-        this.setValue(key, defaultValue);
-      }
-    } else if (window.location.pathname.includes('graphs') && key === 'graphWindowPreference' ||
-      window.location.pathname.includes('pools') && key === 'miningWindowPreference'
-    ) {
-      // Visit a different graphs#fragment from last visit
-      if (fragment !== null && graphWindowPreference !== fragment) {
-        this.setValue(key, fragment);
-      }
-    }
+    const span = window.location.hash.replace('#', '');
+    if (span && window.location.pathname.includes('graphs')) { this.asked.set('graphWindowPreference', span); }
+    if (span && window.location.pathname.includes('pools')) { this.asked.set('miningWindowPreference', span); }
+    removeRetiredKeys();
   }
 
   getValue(key: string): string {
     try {
-      return localStorage.getItem(key);
+      return this.asked.get(key) ?? localStorage.getItem(key) ?? WINDOW_DEFAULTS[key] ?? null;
     } catch (e) {
       console.log(e);
-      return '';
+      return WINDOW_DEFAULTS[key] ?? '';
     }
   }
 
+  /** Nothing is stored for somebody who changed nothing: a default is only written over an earlier choice. */
   setValue(key: string, value: any): void {
+    this.asked.delete(key);
     try {
+      if (localStorage.getItem(key) === null && String(value) === defaultFor(key)) { return; }
       localStorage.setItem(key, value);
     } catch (e) {
       console.log(e);
