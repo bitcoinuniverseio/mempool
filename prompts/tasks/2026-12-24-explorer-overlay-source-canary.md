@@ -1627,3 +1627,5 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - Memory of the new process: 2.65 GB at 16:53, 2.85 at 17:04, 3.37 at 17:30 UTC. Too early for a trend. To watch.
 - Way back: possible, old release and unit file kept, checksums right. It would pause all reads, because the second backend is stopped.
 - Still open: Payjoin block (evidence handed to the coordinator), pause file for old blocks (until Indexers reports host 1 calm), stop below 60 s, stalls.
+- **2 s stalls, first look (17:36 UTC, private copy, 62,680 waiting transactions that never change):** longest stall 0.42 s without changes, about 1.1 s in the start phase; one update takes about 0.1 s. The live value of 1.5 to 2.4 s is not reproduced. Live has about twice as many transactions, and they change all the time. Next: a stand-in node that adds and removes transactions, then a processor profile. Nothing was measured inside the live process.
+- **For the Core release:** `ba3d9d0c2` asks a second time after a timeout on an address unless `MEMPOOL_READ_ATTEMPTS=1` is set. With the live index that can mean two long reads for one question. Handed to the coordinator.
