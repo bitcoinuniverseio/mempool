@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, mkdir, symlink, readFile, stat, truncate } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { listFiles, prewarm, readPressure } from './prewarm.mjs';
@@ -55,4 +55,15 @@ test('small files in memory do not hide a large one that is missing', async () =
   await truncate(large, 400 * 4096); // Never written and never read, so no memory holds it, also where the folder is a memory disk.
   const out = execFileSync(process.execPath, [new URL('./prewarm.mjs', import.meta.url).pathname, '--check', root], { encoding: 'utf8' });
   const share = Number(/in memory: ([\d.]+)%/.exec(out)[1]); assert.ok(share < 50, out);
+});
+
+test('without fincore the reading still counts, and the check says it cannot tell', async () => {
+  const root = await folder(3); const tool = new URL('./prewarm.mjs', import.meta.url).pathname;
+  const start = args => spawnSync(process.execPath, [tool, ...args, root], { encoding: 'utf8', env: { PATH: root } });
+  const check = start(['--check']);
+  assert.equal(check.status, 4, check.stderr); assert.match(check.stdout, /in memory: unknown/);
+  // A machine under pressure right now stops the reading for its own reason.
+  const read = start(['--files-per-second=1000', '--max-rise=100']);
+  assert.ok(read.status === 0 || read.status === 3, read.stderr);
+  if (read.status === 0) assert.match(read.stdout, /"status":"done"[^]*in memory: unknown/);
 });
