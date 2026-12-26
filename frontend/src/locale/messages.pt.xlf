@@ -16781,6 +16781,470 @@
         <source>This is the lowest price for a replacement. A slower speed costs the same.</source>
         <target>É o preço mínimo para substituí-lo. Uma velocidade menor custa o mesmo.</target>
       </trans-unit>
+      <trans-unit id="mempool.absp.supply" datatype="html">
+        <source>Supply</source>
+        <target>Oferta</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.left" datatype="html">
+        <source>Left today</source>
+        <target>Restam hoje</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.burned" datatype="html">
+        <source>Burned</source>
+        <target>Queimados</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.record-read" datatype="html">
+        <source>From the launch record, last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. We can’t get today’s numbers right now.</source>
+        <target>Do registro de lançamento, última leitura: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. Não conseguimos obter os números de hoje agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.record-checked" datatype="html">
+        <source>From the launch record, checked <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. We can’t get today’s numbers right now.</source>
+        <target>Do registro de lançamento, verificado: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. Não conseguimos obter os números de hoje agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.all" datatype="html">
+        <source>All ABSP tokens</source>
+        <target>Todos os tokens ABSP</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.made-ring" datatype="html">
+        <source>made at launch</source>
+        <target>no início</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.made" datatype="html">
+        <source>Made at launch</source>
+        <target>Criados no início</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.holders" datatype="html">
+        <source>Holders</source>
+        <target>Detentores</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.price" datatype="html">
+        <source>Price</source>
+        <target>Preço</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.new-supply" datatype="html">
+        <source>New supply</source>
+        <target>Nova emissão</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.not-known-yet" datatype="html">
+        <source>Not known yet</source>
+        <target>Ainda não se sabe</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.checking" datatype="html">
+        <source>Checking for today’s numbers…</source>
+        <target>Buscando os números de hoje…</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.again" datatype="html">
+        <source>Try again</source>
+        <target>Tentar de novo</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.record" datatype="html">
+        <source>From the launch record, checked <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. Today’s numbers are not connected yet.</source>
+        <target>Do registro de lançamento, verificado: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. Os números de hoje ainda não estão conectados.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.up-to" datatype="html">
+        <source>Up to block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>Até o bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.contract" datatype="html">
+        <source>Contract, BNB Smart Chain</source>
+        <target>Contrato, BNB Smart Chain</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.launch-link" datatype="html">
+        <source>See its launch, block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Ver o lançamento, bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.launched" datatype="html">
+        <source>Launched in block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Lançado no bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.biggest" datatype="html">
+        <source>Biggest holders</source>
+        <target>Maiores detentores</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.loading" datatype="html">
+        <source>Loading…</source>
+        <target>Carregando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.off" datatype="html">
+        <source>Not available right now.</source>
+        <target>Indisponível agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.more" datatype="html">
+        <source>Show more</source>
+        <target>Ver mais</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.latest" datatype="html">
+        <source>Latest activity</source>
+        <target>Atividade recente</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.in-tx" datatype="html">
+        <source> in transaction <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target> na transação <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.block" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-amount" datatype="html">
+        <source>Amount not known</source>
+        <target>Quantidade desconhecida</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.which" datatype="html">
+        <source>Which one?</source>
+        <target>Qual deles?</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.several" datatype="html">
+        <source>Several tokens use this name. Match the address before you trade.</source>
+        <target>Vários tokens usam este nome. Compare o endereço antes de negociar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.kept" datatype="html">
+        <source>Last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. We can’t get an update right now.</source>
+        <target>Última leitura: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. Não conseguimos atualizar agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.more-names" datatype="html">
+        <source>There are more with this name. Search by address to be sure.</source>
+        <target>Há mais com este nome. Busque pelo endereço para ter certeza.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.token" datatype="html">
+        <source>ABSP token</source>
+        <target>Token ABSP</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.looking" datatype="html">
+        <source>Looking…</source>
+        <target>Procurando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.mistyped" datatype="html">
+        <source>Check the address. Something in it is mistyped.</source>
+        <target>Confira o endereço. Há algum erro de digitação.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.waiting" datatype="html">
+        <source>Only DBTC is ready so far. Other tokens are not connected yet.</source>
+        <target>Por enquanto só o DBTC está pronto. Os outros tokens ainda não estão conectados.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.see-dbtc" datatype="html">
+        <source>See DBTC</source>
+        <target>Ver DBTC</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.missing" datatype="html">
+        <source>This is not on our list of ABSP tokens.</source>
+        <target>Não está na nossa lista de tokens ABSP.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.unknown" datatype="html">
+        <source>We can’t look this one up right now.</source>
+        <target>Não conseguimos consultar este agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.ask" datatype="html">
+        <source>Name, address or transaction</source>
+        <target>Nome, endereço ou transação</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.ask-label" datatype="html">
+        <source>Token name, address or transaction</source>
+        <target>Nome do token, endereço ou transação</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.which-tokens" datatype="html">
+        <source>Which tokens</source>
+        <target>Quais tokens</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.tokens" datatype="html">
+        <source>ABSP tokens</source>
+        <target>Tokens ABSP</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.intro" datatype="html">
+        <source>DBTC and others, on BNB Smart Chain.</source>
+        <target>DBTC e outros, na BNB Smart Chain.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.find" datatype="html">
+        <source>Find</source>
+        <target>Buscar</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.not-out" datatype="html">
+        <source>Not out yet</source>
+        <target>Ainda não saiu</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.looking-more" datatype="html">
+        <source>Looking for more…</source>
+        <target>Procurando mais…</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.kept-some" datatype="html">
+        <source>Last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. We can’t get an update right now, so some may be missing.</source>
+        <target>Última leitura: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. Não conseguimos atualizar agora, então alguns podem faltar.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.maybe-more" datatype="html">
+        <source>There may be more. New tokens are not being picked up yet.</source>
+        <target>Pode haver mais. Tokens novos ainda não são incluídos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.block-on" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> on BNB Smart Chain</source>
+        <target>Bloco <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> na BNB Smart Chain</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.all-made" datatype="html">
+        <source>All of it was made here, once</source>
+        <target>Tudo foi criado aqui, uma única vez</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.from" datatype="html">
+        <source>From</source>
+        <target>De</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.to" datatype="html">
+        <source>To</source>
+        <target>Para</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.rest-off" datatype="html">
+        <source>The rest is not available right now.</source>
+        <target>O restante não está disponível agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.receipt" datatype="html">
+        <source>Receipt</source>
+        <target>Recibo</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.mistyped-tx" datatype="html">
+        <source>Check the transaction. Something in it is mistyped.</source>
+        <target>Confira a transação. Há algum erro de digitação.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.waiting-tx" datatype="html">
+        <source>Only DBTC’s launch receipt is ready so far. This says nothing about your transaction.</source>
+        <target>Por enquanto só o recibo de lançamento do DBTC está pronto. Isto não diz nada sobre a sua transação.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.check-now" datatype="html">
+        <source>Check now</source>
+        <target>Verificar agora</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.tx" datatype="html">
+        <source>Transaction</source>
+        <target>Transação</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.go" datatype="html">
+        <source>Go to</source>
+        <target>Ir para</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.market" datatype="html">
+        <source>Go to market</source>
+        <target>Ir ao mercado</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.inscribe" datatype="html">
+        <source>Create on Inscribe</source>
+        <target>Criar no Inscribe</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.home" datatype="html">
+        <source>Tokens on BNB Smart Chain</source>
+        <target>Tokens na BNB Smart Chain</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.on-bsc" datatype="html">
+        <source>On BNB Smart Chain</source>
+        <target>Na BNB Smart Chain</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.not-known" datatype="html">
+        <source>Not known</source>
+        <target>Desconhecido</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.open" datatype="html">
+        <source>More can be made</source>
+        <target>É possível criar mais</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.closed" datatype="html">
+        <source>Closed. No more can be made.</source>
+        <target>Encerrada. Não é possível criar mais.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.copy" datatype="html">
+        <source>Copy</source>
+        <target>Copiar</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.copied" datatype="html">
+        <source>Copied</source>
+        <target>Copiado</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.address-copied" datatype="html">
+        <source>Address copied</source>
+        <target>Endereço copiado</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.nobody" datatype="html">
+        <source>Nobody holds it.</source>
+        <target>Ninguém o possui.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-holders" datatype="html">
+        <source>We don’t have its holders yet.</source>
+        <target>Ainda não temos os detentores.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.only-pool" datatype="html">
+        <source>Only automatic pool updates.</source>
+        <target>Só atualizações automáticas do pool.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-activity" datatype="html">
+        <source>We have no record of its activity yet.</source>
+        <target>Ainda não temos registro da atividade.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.others-off" datatype="html">
+        <source>Other tokens can’t be listed right now.</source>
+        <target>Não conseguimos listar outros tokens agora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.none-known" datatype="html">
+        <source>None that we know of.</source>
+        <target>Nenhum que conheçamos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.none" datatype="html">
+        <source>None.</source>
+        <target>Nenhum.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.gone" datatype="html">
+        <source>Nobody. Gone for good.</source>
+        <target>Ninguém. Perdido para sempre.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.first-pool" datatype="html">
+        <source>The first part has only automatic pool updates.</source>
+        <target>A primeira parte só tem atualizações automáticas do pool.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.only-pool-here" datatype="html">
+        <source>Only automatic pool updates in this transaction.</source>
+        <target>Nesta transação só há atualizações automáticas do pool.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.rest" datatype="html">
+        <source>Show the rest</source>
+        <target>Ver o restante</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.from-record" datatype="html">
+        <source>From the launch record.</source>
+        <target>Do registro de lançamento.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.final" datatype="html">
+        <source>Final. It can’t be undone.</source>
+        <target>Definitiva. Não pode ser desfeita.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.recorded" datatype="html">
+        <source>Recorded in a block. We can’t say yet if it is final.</source>
+        <target>Registrada em um bloco. Ainda não sabemos se é definitiva.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-record" datatype="html">
+        <source>We have no DBTC record of this transaction.</source>
+        <target>Não temos registro DBTC desta transação.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.maybe-new" datatype="html">
+        <source>If it is new, this can take a minute. We keep checking.</source>
+        <target>Se for nova, pode levar um minuto. Continuamos verificando.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.maybe-other" datatype="html">
+        <source>It may be about another token.</source>
+        <target>Pode ser de outro token.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.cant-tell" datatype="html">
+        <source>We can’t look this one up right now. That does not mean it failed.</source>
+        <target>Não conseguimos consultar esta agora. Isso não significa que falhou.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.keep-checking" datatype="html">
+        <source>We keep checking.</source>
+        <target>Continuamos verificando.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.back" datatype="html">
+        <source>Back to <x id="name" equiv-text="name"/></source>
+        <target>Voltar para <x id="name" equiv-text="name"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-record-to" datatype="html">
+        <source>We have no DBTC record of this transaction up to block <x id="block" equiv-text="block"/>.</source>
+        <target>Não temos registro DBTC desta transação até o bloco <x id="block" equiv-text="block"/>.</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-created" datatype="html">
+        <source>Created</source>
+        <target>Criado</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-sent" datatype="html">
+        <source>Sent</source>
+        <target>Enviado</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-fee" datatype="html">
+        <source>Project fee</source>
+        <target>Taxa do projeto</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-burned" datatype="html">
+        <source>Burned</source>
+        <target>Queimado</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-approval" datatype="html">
+        <source>Spending allowed</source>
+        <target>Gasto autorizado</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-pool-in" datatype="html">
+        <source>Added to pool</source>
+        <target>Adicionado ao pool</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-pool-out" datatype="html">
+        <source>Taken from pool</source>
+        <target>Retirado do pool</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-traded" datatype="html">
+        <source>Traded</source>
+        <target>Negociado</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-sync" datatype="html">
+        <source>Pool updated</source>
+        <target>Pool atualizado</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-other" datatype="html">
+        <source>Other</source>
+        <target>Outro</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-launch" datatype="html">
+        <source>Launch</source>
+        <target>Lançamento</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-trade" datatype="html">
+        <source>Trade</source>
+        <target>Negociação</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-pool" datatype="html">
+        <source>Pool change</source>
+        <target>Mudança no pool</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-transfer" datatype="html">
+        <source>Transfer</source>
+        <target>Transferência</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-burn" datatype="html">
+        <source>Burn</source>
+        <target>Queima</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-approval" datatype="html">
+        <source>Approval</source>
+        <target>Autorização</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.under" datatype="html">
+        <source>under <x id="share" equiv-text="share"/></source>
+        <target>menos de <x id="share" equiv-text="share"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.v-out" datatype="html">
+        <source>Out now</source>
+        <target>Já disponíveis</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.v-coming" datatype="html">
+        <source>Coming</source>
+        <target>Em breve</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.v-retired" datatype="html">
+        <source>Retired</source>
+        <target>Aposentados</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.seo" datatype="html">
+        <source>ABSP tokens and DBTC</source>
+        <target>Tokens ABSP e DBTC</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.seo-receipt" datatype="html">
+        <source>ABSP receipt</source>
+        <target>Recibo ABSP</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.n-left" datatype="html">
+        <source>left today</source>
+        <target>restam hoje</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.n-burned" datatype="html">
+        <source>burned</source>
+        <target>queimados</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.n-holders" datatype="html">
+        <source>holders</source>
+        <target>detentores</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.n-price" datatype="html">
+        <source>price</source>
+        <target>preço</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

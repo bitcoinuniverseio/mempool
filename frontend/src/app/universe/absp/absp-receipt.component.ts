@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SeoService } from '@app/services/seo.service';
-import { AbspEvent, AbspReceipt, AbspToken, amount, DBTC, DBTC_LAUNCH, DBTC_LAUNCH_RECEIPT, height, isBookkeeping, isDbtc, movesToken, receiptTitle, referenceOf, searchedTo, short, Trouble, troubleOf, wordFor } from './absp';
+import { AbspEvent, AbspReceipt, AbspToken, amount, DBTC, DBTC_LAUNCH, DBTC_LAUNCH_RECEIPT, height, isBookkeeping, isDbtc, movesToken, receiptTitle, referenceOf, SAY, searchedTo, short, Trouble, troubleOf, wordFor } from './absp';
 import { AbspApiService } from './absp-api.service';
 import { AbspGoComponent } from './absp-go.component';
 import { AbspLogoComponent } from './absp-logo.component';
@@ -19,7 +19,7 @@ const AGAIN_MS = 20_000, AGAIN_TIMES = 15;
   styleUrls: ['./absp.scss'],
 })
 export class AbspReceiptComponent implements OnInit, OnDestroy {
-  readonly short = short; readonly height = height; readonly word = wordFor; readonly moves = movesToken;
+  readonly short = short; readonly say = SAY; readonly height = height; readonly word = wordFor; readonly moves = movesToken;
   hash = '';
   receipt: AbspReceipt | null = null;
   token: AbspToken | null = null;
@@ -47,7 +47,7 @@ export class AbspReceiptComponent implements OnInit, OnDestroy {
     clearTimeout(this.again);
     this.read.unsubscribe(); this.read = new Subscription();
     this.receipt = null; this.token = null; this.moreFailed = false; this.loading = false; this.checking = false;
-    this.seo.setTitle('ABSP receipt');
+    this.seo.setTitle($localize`:@@mempool.absp.seo-receipt:ABSP receipt`);
     if (referenceOf(this.hash).kind !== 'transaction') { this.trouble = 'mistyped'; this.cd.markForCheck(); return; }
     // The launch is a fixed record, so it needs no read.
     if (this.hash === DBTC_LAUNCH) { this.receipt = DBTC_LAUNCH_RECEIPT; this.token = DBTC; this.cd.markForCheck(); return; }

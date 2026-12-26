@@ -16782,6 +16782,470 @@
         <source>This is the lowest price for a replacement. A slower speed costs the same.</source>
         <target>这是替换的最低价格，选择更慢的速度价格相同。</target>
       </trans-unit>
+      <trans-unit id="mempool.absp.supply" datatype="html">
+        <source>Supply</source>
+        <target>供应量</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.left" datatype="html">
+        <source>Left today</source>
+        <target>当前剩余</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.burned" datatype="html">
+        <source>Burned</source>
+        <target>已销毁</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.record-read" datatype="html">
+        <source>From the launch record, last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. We can’t get today’s numbers right now.</source>
+        <target>来自发行记录，上次读取：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC。目前无法获取今天的数据。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.record-checked" datatype="html">
+        <source>From the launch record, checked <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. We can’t get today’s numbers right now.</source>
+        <target>来自发行记录，核对于 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>。目前无法获取今天的数据。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.all" datatype="html">
+        <source>All ABSP tokens</source>
+        <target>所有 ABSP 代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.made-ring" datatype="html">
+        <source>made at launch</source>
+        <target>首发总量</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.made" datatype="html">
+        <source>Made at launch</source>
+        <target>首发数量</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.holders" datatype="html">
+        <source>Holders</source>
+        <target>持有者</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.price" datatype="html">
+        <source>Price</source>
+        <target>价格</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.new-supply" datatype="html">
+        <source>New supply</source>
+        <target>新增供应</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.not-known-yet" datatype="html">
+        <source>Not known yet</source>
+        <target>尚未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.checking" datatype="html">
+        <source>Checking for today’s numbers…</source>
+        <target>正在获取今天的数据…</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.again" datatype="html">
+        <source>Try again</source>
+        <target>重试</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.record" datatype="html">
+        <source>From the launch record, checked <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. Today’s numbers are not connected yet.</source>
+        <target>来自发行记录，核对于 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>。今天的数据尚未接入。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.up-to" datatype="html">
+        <source>Up to block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>.</source>
+        <target>截至区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.contract" datatype="html">
+        <source>Contract, BNB Smart Chain</source>
+        <target>合约，BNB Smart Chain</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.launch-link" datatype="html">
+        <source>See its launch, block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>查看发行，区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.launched" datatype="html">
+        <source>Launched in block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>于区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> 发行</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.biggest" datatype="html">
+        <source>Biggest holders</source>
+        <target>最大持有者</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.loading" datatype="html">
+        <source>Loading…</source>
+        <target>加载中…</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.off" datatype="html">
+        <source>Not available right now.</source>
+        <target>暂不可用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.more" datatype="html">
+        <source>Show more</source>
+        <target>显示更多</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.latest" datatype="html">
+        <source>Latest activity</source>
+        <target>最新动态</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.in-tx" datatype="html">
+        <source> in transaction <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>，交易 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.block" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-amount" datatype="html">
+        <source>Amount not known</source>
+        <target>数量未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.which" datatype="html">
+        <source>Which one?</source>
+        <target>是哪一个？</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.several" datatype="html">
+        <source>Several tokens use this name. Match the address before you trade.</source>
+        <target>有多个代币使用此名称。交易前请核对地址。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.kept" datatype="html">
+        <source>Last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. We can’t get an update right now.</source>
+        <target>上次读取：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC。目前无法更新。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.more-names" datatype="html">
+        <source>There are more with this name. Search by address to be sure.</source>
+        <target>还有更多同名代币。请按地址搜索以确认。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.token" datatype="html">
+        <source>ABSP token</source>
+        <target>ABSP 代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.looking" datatype="html">
+        <source>Looking…</source>
+        <target>正在查找…</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.mistyped" datatype="html">
+        <source>Check the address. Something in it is mistyped.</source>
+        <target>请检查地址，其中有输入错误。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.waiting" datatype="html">
+        <source>Only DBTC is ready so far. Other tokens are not connected yet.</source>
+        <target>目前仅 DBTC 可用，其他代币尚未接入。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.see-dbtc" datatype="html">
+        <source>See DBTC</source>
+        <target>查看 DBTC</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.missing" datatype="html">
+        <source>This is not on our list of ABSP tokens.</source>
+        <target>它不在我们的 ABSP 代币列表中。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.unknown" datatype="html">
+        <source>We can’t look this one up right now.</source>
+        <target>目前无法查询此代币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.ask" datatype="html">
+        <source>Name, address or transaction</source>
+        <target>名称、地址或交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.ask-label" datatype="html">
+        <source>Token name, address or transaction</source>
+        <target>代币名称、地址或交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.which-tokens" datatype="html">
+        <source>Which tokens</source>
+        <target>哪些代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.tokens" datatype="html">
+        <source>ABSP tokens</source>
+        <target>ABSP 代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.intro" datatype="html">
+        <source>DBTC and others, on BNB Smart Chain.</source>
+        <target>BNB Smart Chain 上的 DBTC 等代币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.find" datatype="html">
+        <source>Find</source>
+        <target>查找</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.not-out" datatype="html">
+        <source>Not out yet</source>
+        <target>尚未发行</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.looking-more" datatype="html">
+        <source>Looking for more…</source>
+        <target>正在查找更多…</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.kept-some" datatype="html">
+        <source>Last read <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC. We can’t get an update right now, so some may be missing.</source>
+        <target>上次读取：<x id="INTERPOLATION" equiv-text="INTERPOLATION"/> UTC。目前无法更新，可能有遗漏。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.maybe-more" datatype="html">
+        <source>There may be more. New tokens are not being picked up yet.</source>
+        <target>可能还有更多，新代币暂未收录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.block-on" datatype="html">
+        <source>Block <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> on BNB Smart Chain</source>
+        <target>BNB Smart Chain 区块 <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.all-made" datatype="html">
+        <source>All of it was made here, once</source>
+        <target>全部在此一次性创建</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.from" datatype="html">
+        <source>From</source>
+        <target>从</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.to" datatype="html">
+        <source>To</source>
+        <target>到</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.rest-off" datatype="html">
+        <source>The rest is not available right now.</source>
+        <target>其余部分暂不可用。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.receipt" datatype="html">
+        <source>Receipt</source>
+        <target>收据</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.mistyped-tx" datatype="html">
+        <source>Check the transaction. Something in it is mistyped.</source>
+        <target>请检查交易，其中有输入错误。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.waiting-tx" datatype="html">
+        <source>Only DBTC’s launch receipt is ready so far. This says nothing about your transaction.</source>
+        <target>目前仅有 DBTC 的发行收据。这并不说明您的交易状态。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.check-now" datatype="html">
+        <source>Check now</source>
+        <target>立即检查</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.tx" datatype="html">
+        <source>Transaction</source>
+        <target>交易</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.go" datatype="html">
+        <source>Go to</source>
+        <target>前往</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.market" datatype="html">
+        <source>Go to market</source>
+        <target>前往市场</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.inscribe" datatype="html">
+        <source>Create on Inscribe</source>
+        <target>在 Inscribe 上创建</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.home" datatype="html">
+        <source>Tokens on BNB Smart Chain</source>
+        <target>BNB Smart Chain 上的代币</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.on-bsc" datatype="html">
+        <source>On BNB Smart Chain</source>
+        <target>在 BNB Smart Chain 上</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.not-known" datatype="html">
+        <source>Not known</source>
+        <target>未知</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.open" datatype="html">
+        <source>More can be made</source>
+        <target>可继续增发</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.closed" datatype="html">
+        <source>Closed. No more can be made.</source>
+        <target>已关闭，无法再增发。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.copy" datatype="html">
+        <source>Copy</source>
+        <target>复制</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.copied" datatype="html">
+        <source>Copied</source>
+        <target>已复制</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.address-copied" datatype="html">
+        <source>Address copied</source>
+        <target>地址已复制</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.nobody" datatype="html">
+        <source>Nobody holds it.</source>
+        <target>无人持有。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-holders" datatype="html">
+        <source>We don’t have its holders yet.</source>
+        <target>暂无持有者数据。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.only-pool" datatype="html">
+        <source>Only automatic pool updates.</source>
+        <target>只有资金池的自动更新。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-activity" datatype="html">
+        <source>We have no record of its activity yet.</source>
+        <target>暂无其动态记录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.others-off" datatype="html">
+        <source>Other tokens can’t be listed right now.</source>
+        <target>目前无法列出其他代币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.none-known" datatype="html">
+        <source>None that we know of.</source>
+        <target>目前没有已知的。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.none" datatype="html">
+        <source>None.</source>
+        <target>没有。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.gone" datatype="html">
+        <source>Nobody. Gone for good.</source>
+        <target>无人，已永久销毁。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.first-pool" datatype="html">
+        <source>The first part has only automatic pool updates.</source>
+        <target>第一部分只有资金池的自动更新。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.only-pool-here" datatype="html">
+        <source>Only automatic pool updates in this transaction.</source>
+        <target>此交易只有资金池的自动更新。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.rest" datatype="html">
+        <source>Show the rest</source>
+        <target>显示其余部分</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.from-record" datatype="html">
+        <source>From the launch record.</source>
+        <target>来自发行记录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.final" datatype="html">
+        <source>Final. It can’t be undone.</source>
+        <target>已最终确认，无法撤销。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.recorded" datatype="html">
+        <source>Recorded in a block. We can’t say yet if it is final.</source>
+        <target>已记入区块，尚无法确定是否最终确认。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-record" datatype="html">
+        <source>We have no DBTC record of this transaction.</source>
+        <target>我们没有此交易的 DBTC 记录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.maybe-new" datatype="html">
+        <source>If it is new, this can take a minute. We keep checking.</source>
+        <target>如果是新交易，可能需要一分钟。我们会继续检查。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.maybe-other" datatype="html">
+        <source>It may be about another token.</source>
+        <target>它可能属于其他代币。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.cant-tell" datatype="html">
+        <source>We can’t look this one up right now. That does not mean it failed.</source>
+        <target>目前无法查询，但这并不表示交易失败。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.keep-checking" datatype="html">
+        <source>We keep checking.</source>
+        <target>我们会继续检查。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.back" datatype="html">
+        <source>Back to <x id="name" equiv-text="name"/></source>
+        <target>返回 <x id="name" equiv-text="name"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.no-record-to" datatype="html">
+        <source>We have no DBTC record of this transaction up to block <x id="block" equiv-text="block"/>.</source>
+        <target>截至区块 <x id="block" equiv-text="block"/>，我们没有此交易的 DBTC 记录。</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-created" datatype="html">
+        <source>Created</source>
+        <target>创建</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-sent" datatype="html">
+        <source>Sent</source>
+        <target>转出</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-fee" datatype="html">
+        <source>Project fee</source>
+        <target>项目费用</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-burned" datatype="html">
+        <source>Burned</source>
+        <target>销毁</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-approval" datatype="html">
+        <source>Spending allowed</source>
+        <target>已授权花费</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-pool-in" datatype="html">
+        <source>Added to pool</source>
+        <target>加入资金池</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-pool-out" datatype="html">
+        <source>Taken from pool</source>
+        <target>移出资金池</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-traded" datatype="html">
+        <source>Traded</source>
+        <target>兑换</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-sync" datatype="html">
+        <source>Pool updated</source>
+        <target>资金池更新</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.k-other" datatype="html">
+        <source>Other</source>
+        <target>其他</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-launch" datatype="html">
+        <source>Launch</source>
+        <target>发行</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-trade" datatype="html">
+        <source>Trade</source>
+        <target>兑换</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-pool" datatype="html">
+        <source>Pool change</source>
+        <target>资金池变动</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-transfer" datatype="html">
+        <source>Transfer</source>
+        <target>转账</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-burn" datatype="html">
+        <source>Burn</source>
+        <target>销毁</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.t-approval" datatype="html">
+        <source>Approval</source>
+        <target>授权</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.under" datatype="html">
+        <source>under <x id="share" equiv-text="share"/></source>
+        <target>低于 <x id="share" equiv-text="share"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.v-out" datatype="html">
+        <source>Out now</source>
+        <target>已发行</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.v-coming" datatype="html">
+        <source>Coming</source>
+        <target>即将推出</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.v-retired" datatype="html">
+        <source>Retired</source>
+        <target>已退出</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.seo" datatype="html">
+        <source>ABSP tokens and DBTC</source>
+        <target>ABSP 代币与 DBTC</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.seo-receipt" datatype="html">
+        <source>ABSP receipt</source>
+        <target>ABSP 收据</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.n-left" datatype="html">
+        <source>left today</source>
+        <target>当前剩余</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.n-burned" datatype="html">
+        <source>burned</source>
+        <target>已销毁</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.n-holders" datatype="html">
+        <source>holders</source>
+        <target>持有者</target>
+      </trans-unit>
+      <trans-unit id="mempool.absp.n-price" datatype="html">
+        <source>price</source>
+        <target>价格</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
