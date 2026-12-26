@@ -133,8 +133,7 @@ import { ConsensusConformanceApiService } from './consensus-conformance.service'
         </button></ng-container
       >
       <ng-container *ngIf="mode === 'formal'"
-        ><p>{{ value.availability }}</p>
-        <p *ngIf="!value.formal_artifacts?.length">
+        ><p *ngIf="!value.formal_artifacts?.length">
           No proofs yet.
         </p>
         <article *ngFor="let artifact of value.formal_artifacts">
