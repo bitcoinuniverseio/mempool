@@ -1017,7 +1017,7 @@ export function mediaPathsIn(text, limit = MEDIA_WARM_PER_ANSWER) {
   const paths = new Set();
   for (const [, asset, inscription, etching] of text.matchAll(MEDIA_IN_DATA)) {
     if (etching && /^0+$/.test(etching)) continue;
-    paths.add(asset || `/ordinals/content/${inscription || `${etching}i0`}`);
+    paths.add(asset || (etching ? `/api/v1/art/etching/${etching}` : `/ordinals/content/${inscription}`));
     if (paths.size >= limit) break;
   }
   return [...paths];
@@ -1033,7 +1033,12 @@ export async function warmHubMedia(perPass = 160) {
     wanted.push(...mediaPathsIn(hit.body.toString('utf8'), key === HUB_CATALOG_PATH ? 400 : MEDIA_WARM_PER_ANSWER));
   }
   for (const key of mediaWarmed.keys()) if (!hubCache.has(key)) mediaWarmed.delete(key);
-  await Promise.allSettled(wanted.map((path) => hubMedia({ upstream: HUB, path }, { width: 480, background: true })));
+  await Promise.allSettled(wanted.map((path) => {
+    const own = artRouteFor(path);
+    return own
+      ? art.etchingImage(own.txid, 480, true)
+      : hubMedia({ upstream: HUB, path }, { width: 480, background: true });
+  }));
   return wanted.length;
 }
 

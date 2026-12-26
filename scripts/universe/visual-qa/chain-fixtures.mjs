@@ -1167,6 +1167,9 @@ function artFixtures() {
       rune: { kind: 'etch', name: 'UNIVERSE•SAMPLE•RUNE', symbol: 'U', id: '887412:1' },
     },
   };
+  // The picture of the sample rune in asset-fixtures.mjs, named by its etching.
+  entries['/api/v1/art/etching/2c6e0f4b8d2a6c0e4f8b2d6a0c4e8f2b6d0a4c8e2f6b0d4a8c2e6f0b4d8a2c6e'] =
+    { __entry: true, status: 200, contentType: 'image/png', response: solidPng(32, colours[1]) };
   images.forEach((image, i) => {
     entries[`/api/v1/art/content/${image.id}`] = { __entry: true, status: 200, contentType: 'image/png', response: solidPng(32, colours[i]) };
   });
