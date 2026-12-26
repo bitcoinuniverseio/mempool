@@ -459,12 +459,11 @@ class Mempool {
     if (this.mempoolProtection !== 1 && !nodeLoading) {
       this.mempoolProtection = 0;
       // Index object for faster search
-      const transactionsObject = {};
-      transactions.forEach((txId) => transactionsObject[txId] = true);
+      const inSnapshot = new Set(transactions);
 
       // Delete evicted transactions from mempool
       for (const tx in this.mempoolCache) {
-        if (!transactionsObject[tx]) {
+        if (!inSnapshot.has(tx)) {
           deletedTransactions.push(this.mempoolCache[tx]);
         }
       }

@@ -26,6 +26,12 @@ const MAX_OP_RETURN_RELAY = 83;
 const DEFAULT_PERMIT_BAREMULTISIG = true;
 const MAX_TX_LEGACY_SIGOPS = 2_500 * 4; // witness-adjusted sigops
 
+// The flags pass 32 bits, so a bit is read by division, without the slower BigInt.
+const CPFP_CHILD = Number(TransactionFlags.cpfp_child);
+const CPFP_PARENT = Number(TransactionFlags.cpfp_parent);
+const REPLACEMENT = Number(TransactionFlags.replacement);
+const hasFlag = (flags: number, bit: number): boolean => Math.floor(flags / bit) % 2 === 1;
+
 export class Common {
   static nativeAssetId = config.MEMPOOL.NETWORK === 'liquidtestnet' ?
     '144c654344aa716d6f3abcc1ca90e5641e4e2a7f633bc09fe3baf64585819a49'
@@ -608,6 +614,11 @@ export class Common {
   }
 
   static getTransactionFlags(tx: TransactionExtended, height?: number): number {
+    // Runs for every previewed transaction after every mempool change, mostly with nothing new.
+    if (tx.flags && hasFlag(tx.flags, CPFP_CHILD) === !!tx.ancestors?.length
+      && hasFlag(tx.flags, CPFP_PARENT) === !!tx.descendants?.length && hasFlag(tx.flags, REPLACEMENT) === !!tx.replacement) {
+      return tx.flags;
+    }
     let flags = tx.flags ? BigInt(tx.flags) : 0n;
 
     // Update variable flags (CPFP, RBF)
