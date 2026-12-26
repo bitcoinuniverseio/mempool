@@ -1,6 +1,7 @@
 # Expiry of the Explorer's log archives
 
-Status on 26 December 2026: a design with a tool that only lists. Nothing is
+Status on 26 December 2026: seven days after the end of the month is approved as
+the scope of the dry run, and only for that. Deleting is not approved. Nothing is
 deleted, nothing is scheduled and no server setting was changed.
 
 ## Why
@@ -70,7 +71,7 @@ ssh HOST "runuser -u ACCOUNT -- node --input-type=module - \
 
 | Place | Why it is left out | Effect on the period |
 | --- | --- | --- |
-| AWStats data of the Explorer hosts | made by the server's statistics program, not an archive | **holds visitor rows per month since August 2026, no expiry found** |
+| AWStats data of the Explorer hosts | made by the server's statistics program, not an archive; see `statistics-expiry-proposal.md` | **holds visitor rows per month since August 2026, no expiry found** |
 | Webalizer and Analog data | same, see `statistics-opt-out.md` | **hold addresses since August 2026 as well, no expiry found** |
 | `*.bkup` files | the server puts them there for a short time during its daily run; reported as `unrecognised` | none, unless a run breaks off and leaves them |
 | The log being written | the server moves it into the archive itself | about a day |

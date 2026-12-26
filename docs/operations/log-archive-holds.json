@@ -1,3 +1,3 @@
 [
-  { "scope": "all", "reason": "Deleting is not approved yet", "until": null }
+  { "scope": "all", "reason": "Seven days after the month is approved for the dry run only, not for deleting", "until": null }
 ]
