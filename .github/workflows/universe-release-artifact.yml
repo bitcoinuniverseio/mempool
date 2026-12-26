@@ -84,6 +84,9 @@ jobs:
       # The same gates the CI run applies to a build, applied to the build that
       # is about to be shipped. A green CI run on the same commit does not prove
       # this output is sound, because this is a different build.
+      - name: Every built component carries its own styles
+        run: node scripts/universe/check-component-styles.mjs frontend/src/app frontend/dist
+
       - name: Built bundle carries no upstream marks
         run: node scripts/universe/check-branding.mjs frontend/dist
 

@@ -100,6 +100,9 @@ jobs:
       - name: Wire enum exceptions retain the text gate's negative controls
         run: node --test scripts/universe/check-text.test.mjs
 
+      - name: Component style check tells a mixed-up build from a good one
+        run: node --test scripts/universe/check-component-styles.test.mjs
+
       - name: No raw interface colour outside the allowlist
         run: node scripts/universe/check-colors.mjs
 
@@ -345,6 +348,9 @@ jobs:
           NG_BUILD_MAX_WORKERS: '1'
           NODE_OPTIONS: --max-old-space-size=3072
         run: npm run build:universe
+
+      - name: Every built component carries its own styles
+        run: node scripts/universe/check-component-styles.mjs frontend/src/app frontend/dist
 
       - name: Built bundle carries no upstream marks
         run: node scripts/universe/check-branding.mjs frontend/dist
