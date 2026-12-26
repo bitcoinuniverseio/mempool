@@ -15,15 +15,15 @@ import { ARK_STYLES, ArkHeadComponent, ArkPictureComponent, waits } from './ark-
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-ark-head heading="Ark providers"></app-ark-head>
+      <app-ark-head heading="Ark providers" i18n-heading="@@mempool.ark.providers"></app-ark-head>
       <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
-      <section *ngIf="!loading && !loadError && !providers.length" class="panel"><app-ark-picture></app-ark-picture><div role="status"><h2>We do not list any provider yet</h2></div><a class="btn btn-primary" [routerLink]="'/ark/backups' | relativeUrl">Back up my coins</a></section>
+      <section *ngIf="!loading && !loadError && !providers.length" class="panel"><app-ark-picture></app-ark-picture><div role="status"><h2 i18n="@@mempool.ark.no-provider">We do not list any provider yet</h2></div><a class="btn btn-primary" [routerLink]="'/ark/backups' | relativeUrl" i18n="@@mempool.ark.back-coins">Back up my coins</a></section>
       <ul *ngIf="!loading" class="list">
         <li *ngFor="let p of providers">
           <h2>{{ p.name }}</h2>
-          <p [class.good]="p.observed_at && p.health_status === 'online'" [class.bad]="p.observed_at && p.health_status === 'offline'">{{ !p.observed_at ? 'Not checked' : health[p.health_status] || 'Not known' }}</p>
-          <ul class="facts"><li><span>Wait to leave alone</span><span>{{ waits(p.exit_delay_blocks) }}</span></li><li><span>Signed by the provider</span><span>{{ p.signature_verified === true && p.signer_trusted === true ? 'Yes' : 'Not confirmed' }}</span></li></ul>
-          <details><summary>Details</summary><dl class="more"><dt>ID</dt><dd>{{ p.provider_id }}</dd><dt>Network</dt><dd>{{ p.network }}</dd><dt>Format</dt><dd>{{ p.vpack_version || 'Not known' }}</dd></dl></details>
+          <p [class.good]="p.observed_at && p.health_status === 'online'" [class.bad]="p.observed_at && p.health_status === 'offline'">{{ !p.observed_at ? say.unchecked : health[p.health_status] || say.unknown }}</p>
+          <ul class="facts"><li><span i18n="@@mempool.ark.wait-alone">Wait to leave alone</span><span>{{ waits(p.exit_delay_blocks) }}</span></li><li><span i18n="@@mempool.ark.signed-provider">Signed by the provider</span><span>{{ p.signature_verified === true && p.signer_trusted === true ? say.yes : say.unconfirmed }}</span></li></ul>
+          <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><dt>ID</dt><dd>{{ p.provider_id }}</dd><dt i18n="@@mempool.ark.network">Network</dt><dd>{{ p.network }}</dd><dt i18n="@@mempool.ark.format">Format</dt><dd>{{ p.vpack_version || say.unknown }}</dd></dl></details>
         </li>
       </ul>
     </div>
@@ -34,8 +34,15 @@ import { ARK_STYLES, ArkHeadComponent, ArkPictureComponent, waits } from './ark-
   `],
 })
 export class ArkProvidersComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly say = {
+    unchecked: $localize`:@@mempool.ark.unchecked:Not checked`,
+    yes: $localize`:@@mempool.ark.yes:Yes`,
+    unconfirmed: $localize`:@@mempool.ark.unconfirmed:Not confirmed`,
+    unknown: $localize`:@@mempool.ark.unknown:Not known`,
+  };
   readonly waits = waits;
-  readonly health: Record<string, string> = { online: 'Answers now', degraded: 'Answers slowly', offline: 'Does not answer' };
+  readonly health: Record<string, string> = { online: $localize`:@@mempool.ark.answers:Answers now`, degraded: $localize`:@@mempool.ark.slowly:Answers slowly`, offline: $localize`:@@mempool.ark.silent:Does not answer` };
   public providers: any[] = [];
   public loading = true;
   private sub?: Subscription;
@@ -61,7 +68,7 @@ export class ArkProvidersComponent implements OnInit, OnDestroy {
       next: (data) => {
         const valid = Array.isArray(data) && data.every(p => p && typeof p.provider_id === 'string' && typeof p.name === 'string' && typeof p.network === 'string');
         this.providers = valid ? data : [];
-        if (!valid) { this.loading = false; this.loadError = 'Not available right now.'; this.cdr.markForCheck(); return; }
+        if (!valid) { this.loading = false; this.loadError = $localize`:@@mempool.common.off:Not available right now.`; this.cdr.markForCheck(); return; }
         this.loading = false;
         this.loadError = null;
         this.cdr.markForCheck();

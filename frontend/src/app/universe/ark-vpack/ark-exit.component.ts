@@ -11,12 +11,12 @@ import { ARK_STYLES, ArkHeadComponent, ArkPictureComponent } from './ark-look';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-ark-head heading="Get my bitcoin out"></app-ark-head>
+      <app-ark-head heading="Get my bitcoin out" i18n-heading="@@mempool.ark.get"></app-ark-head>
       <section class="panel">
         <app-ark-picture></app-ark-picture>
-        <app-ark-package-tool class="wide" operation="exit/plan" label="Make my plan"></app-ark-package-tool>
+        <app-ark-package-tool class="wide" operation="exit/plan" label="Make my plan" i18n-label="@@mempool.ark.make-plan"></app-ark-package-tool>
       </section>
-      <p class="other"><a [routerLink]="'/ark/exit/simulate' | relativeUrl">What does leaving cost?</a></p>
+      <p class="other"><a [routerLink]="'/ark/exit/simulate' | relativeUrl" i18n="@@mempool.ark.cost">What does leaving cost?</a></p>
     </div>
   `,
   styles: [ARK_STYLES, `

@@ -2,68 +2,68 @@
   <app-ark-head heading="Ark"></app-ark-head>
   <section class="start">
     <app-ark-picture></app-ark-picture>
-    <h2>Fast payments. Your way back stays open.</h2>
-    <p>If the Ark service goes away, you can still get your bitcoin.</p>
-    <div class="go"><a class="btn btn-primary" [routerLink]="'/ark/exit' | relativeUrl">Get my money out</a><a class="btn btn-outline-primary" [routerLink]="'/ark/backups' | relativeUrl">Make a backup</a></div>
+    <h2 i18n="@@mempool.ark.fast">Fast payments. Your way back stays open.</h2>
+    <p i18n="@@mempool.ark.goes-away">If the Ark service goes away, you can still get your bitcoin.</p>
+    <div class="go"><a class="btn btn-primary" [routerLink]="'/ark/exit' | relativeUrl" i18n="@@mempool.ark.get-out">Get my money out</a><a class="btn btn-outline-primary" [routerLink]="'/ark/backups' | relativeUrl" i18n="@@mempool.ark.make-backup">Make a backup</a></div>
   </section>
 
   <ng-container *ngIf="vm$ | async as vm">
-    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && 'The latest rounds are not available right now.'" (retry)="retry()"></app-page-state>
+    <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.kind === 'error' && !vm.off && say.error" (retry)="retry()"></app-page-state>
 
     <ng-container *ngIf="vm.kind === 'ready'">
-      <p *ngIf="vm.operatorFailure" class="text-muted" role="alert">Operator details are not available right now.</p>
-      <p *ngIf="vm.batchFailure" class="text-muted" role="alert">Batch rounds are not available right now.</p>
+      <p *ngIf="vm.operatorFailure" class="text-muted" role="alert" i18n="@@mempool.ark.no-operator">Operator details are not available right now.</p>
+      <p *ngIf="vm.batchFailure" class="text-muted" role="alert" i18n="@@mempool.ark.no-batches">Batch rounds are not available right now.</p>
       <!-- Operator Stats -->
       <div class="metrics-grid" *ngIf="vm.operators?.length">
         <div class="metric-card">
-          <span class="metric-label">Operator</span>
+          <span class="metric-label" i18n="@@mempool.ark.operator">Operator</span>
           <span class="metric-value" style="font-size: 1rem;">{{ vm.operators[0].name }}</span>
           <span class="metric-sub">{{ vm.operators[0].status | uppercase }}</span>
-          <span class="metric-sub" *ngIf="vm.operators[0].providerVersion">Provider version: {{ vm.operators[0].providerVersion }}</span>
-          <span class="metric-sub" *ngIf="vm.operators[0].sessionDurationSeconds !== undefined">Session duration: {{ vm.operators[0].sessionDurationSeconds }} seconds</span>
+          <span class="metric-sub" *ngIf="vm.operators[0].providerVersion" i18n="@@mempool.ark.version">Provider version: {{ vm.operators[0].providerVersion }}</span>
+          <span class="metric-sub" *ngIf="vm.operators[0].sessionDurationSeconds !== undefined" i18n="@@mempool.ark.session">Session duration: {{ vm.operators[0].sessionDurationSeconds }} seconds</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Active coins</span>
-          <span class="metric-value">{{ vm.operators[0].activeVtxoCount === null ? 'Unknown' : vm.operators[0].activeVtxoCount.toLocaleString() }}</span>
-          <span class="metric-sub">Cadence: {{ vm.operators[0].roundIntervalSec === null ? 'Unknown' : vm.operators[0].roundIntervalSec + ' seconds' }}</span>
+          <span class="metric-label" i18n="@@mempool.ark.active">Active coins</span>
+          <span class="metric-value">{{ vm.operators[0].activeVtxoCount === null ? say.unknown : vm.operators[0].activeVtxoCount.toLocaleString() }}</span>
+          <span class="metric-sub" i18n="@@mempool.ark.cadence">Cadence: {{ vm.operators[0].roundIntervalSec === null ? say.unknown : vm.operators[0].roundIntervalSec + ' ' + say.seconds }}</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Volume</span>
-          <span class="metric-value">{{ vm.operators[0].totalVolumeSats === null ? 'Unknown' : formatAtomicAmount(vm.operators[0].totalVolumeSats, 8) + ' BTC' }}</span>
+          <span class="metric-label" i18n="@@mempool.ark.volume">Volume</span>
+          <span class="metric-value">{{ vm.operators[0].totalVolumeSats === null ? say.unknown : formatAtomicAmount(vm.operators[0].totalVolumeSats, 8) + ' BTC' }}</span>
           <span class="metric-sub" *ngIf="vm.operators[0].totalVolumeSats !== null">{{ vm.operators[0].totalVolumeSats }} sats</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Latest round</span>
-          <span class="metric-value">{{ vm.operators[0].currentBatchHeight === null ? 'Unknown' : '#' + vm.operators[0].currentBatchHeight }}</span>
-          <span class="metric-sub">Reported by the operator</span>
+          <span class="metric-label" i18n="@@mempool.ark.latest">Latest round</span>
+          <span class="metric-value">{{ vm.operators[0].currentBatchHeight === null ? say.unknown : '#' + vm.operators[0].currentBatchHeight }}</span>
+          <span class="metric-sub" i18n="@@mempool.ark.reported">Reported by the operator</span>
         </div>
       </div>
 
       <!-- Batches Table -->
       <section class="panel" *ngIf="vm.batchPage as page">
-        <h2>Rounds</h2>
-                <p class="text-muted" *ngIf="page.nativeObservedCount">{{ page.observedCount }} completed of {{ page.nativeObservedCount }} found.</p>
-                <p *ngIf="!vm.batches?.length">No rounds in this time range.</p>
-        <div class="table-responsive" role="region" aria-label="Rounds" tabindex="0" *ngIf="vm.batches?.length">
+        <h2 i18n="@@mempool.ark.rounds">Rounds</h2>
+                <p class="text-muted" *ngIf="page.nativeObservedCount" i18n="@@mempool.ark.completed">{{ page.observedCount }} completed of {{ page.nativeObservedCount }} found.</p>
+                <p *ngIf="!vm.batches?.length" i18n="@@mempool.ark.none-in-range">No rounds in this time range.</p>
+        <div class="table-responsive" role="region" aria-label="Rounds" i18n-aria-label="@@mempool.ark.rounds" tabindex="0" *ngIf="vm.batches?.length">
         <table class="data-table rounds">
           <thead>
             <tr>
-              <th>Round</th>
-              <th>Payment</th>
-              <th>Fingerprint</th>
-              <th>Coins</th>
+              <th i18n="@@mempool.ark.round">Round</th>
+              <th i18n="@@mempool.ark.payment">Payment</th>
+              <th i18n="@@mempool.ark.print">Fingerprint</th>
+              <th i18n="@@mempool.ark.coins">Coins</th>
               <th>BTC</th>
-              <th>State</th>
+              <th i18n="@@mempool.ark.state">State</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let b of vm.batches">
-              <td class="mono" data-label="Round"><button class="btn btn-link p-0" (click)="readDetail(b)">{{ b.batchId }}</button></td>
-              <td class="mono" data-label="Payment"><a [routerLink]="['/tx' | relativeUrl, b.anchorTxid]">{{ b.anchorTxid.slice(0, 16) }}...</a></td>
-              <td class="mono" data-label="Fingerprint">{{ b.rootHash === null ? 'Unknown' : b.rootHash.slice(0, 16) + '...' }}</td>
-              <td data-label="Coins">{{ b.vtxoCount === null ? 'Unknown' : b.vtxoCount }}</td>
-              <td data-label="BTC">{{ b.totalAmountSats === null ? 'Unknown' : formatAtomicAmount(b.totalAmountSats, 8) }}</td>
-              <td data-label="State">{{ b.status === 'swept' ? 'Closed' : 'Done' }}</td>
+              <td class="mono" data-label="Round" i18n-data-label="@@mempool.ark.round"><button class="btn btn-link p-0" (click)="readDetail(b)">{{ b.batchId }}</button></td>
+              <td class="mono" data-label="Payment" i18n-data-label="@@mempool.ark.payment"><a [routerLink]="['/tx' | relativeUrl, b.anchorTxid]">{{ b.anchorTxid.slice(0, 16) }}...</a></td>
+              <td class="mono" data-label="Fingerprint" i18n-data-label="@@mempool.ark.print">{{ b.rootHash === null ? say.unknown : b.rootHash.slice(0, 16) + '...' }}</td>
+              <td data-label="Coins" i18n-data-label="@@mempool.ark.coins">{{ b.vtxoCount === null ? say.unknown : b.vtxoCount }}</td>
+              <td data-label="BTC">{{ b.totalAmountSats === null ? say.unknown : formatAtomicAmount(b.totalAmountSats, 8) }}</td>
+              <td data-label="State" i18n-data-label="@@mempool.ark.state">{{ b.status === 'swept' ? say.closed : say.done }}</td>
             </tr>
           </tbody>
         </table>
@@ -71,30 +71,30 @@
       </section>
       <ng-container *ngIf="detail$ | async as detail">
         <section class="panel" *ngIf="detail.kind !== 'idle'">
-          <h2>Round details</h2>
-          <p *ngIf="detail.kind === 'loading'" role="status">Loading…</p>
-          <p *ngIf="detail.message" role="alert">Not available right now. Select the round again.</p>
+          <h2 i18n="@@mempool.ark.round-details">Round details</h2>
+          <p *ngIf="detail.kind === 'loading'" role="status" i18n="@@mempool.common.loading">Loading…</p>
+          <p *ngIf="detail.message" role="alert" i18n="@@mempool.ark.select-again">Not available right now. Select the round again.</p>
           <ng-container *ngIf="detail.batch as batch">
-            <p class="mono">Round {{ batch.batchId }}. Payment: {{ batch.anchorTxid }}.</p>
-            <p>Root hash: {{ batch.rootHash === null ? 'Unknown' : batch.rootHash }}. Bitcoin confirmation: Unknown.</p>
-            <p>Coins: {{ batch.vtxoCount === null ? 'Unknown' : batch.vtxoCount }}.</p>
-            <p>Amount: {{ batch.totalAmountSats === null ? 'Unknown' : formatAtomicAmount(batch.totalAmountSats, 8) + ' BTC (' + batch.totalAmountSats + ' sats)' }}.</p>
-            <p>Expiry: {{ batch.expirationTimestamp === null ? 'Unknown' : (batch.expirationTimestamp * 1000 | date:'medium') }}.</p>
-            <details><summary>Where this comes from</summary><p class="mono">Source profile: {{ batch.source?.profileSha256 }}. Checkpoint: {{ batch.source?.anchor?.height }} / {{ batch.source?.anchor?.hash }} at {{ batch.source?.observedAt }}.</p></details>
+            <dl class="more"><dt i18n="@@mempool.ark.round">Round</dt><dd>{{ batch.batchId }}</dd><dt i18n="@@mempool.ark.payment">Payment</dt><dd>{{ batch.anchorTxid }}</dd>
+            <dt i18n="@@mempool.ark.print">Fingerprint</dt><dd>{{ batch.rootHash === null ? say.unknown : batch.rootHash }}</dd><dt i18n="@@mempool.ark.in-block">In a Bitcoin block</dt><dd>{{ say.unknown }}</dd>
+            <dt i18n="@@mempool.ark.coins">Coins</dt><dd>{{ batch.vtxoCount === null ? say.unknown : batch.vtxoCount }}</dd>
+            <dt i18n="@@mempool.ark.amount">Amount</dt><dd>{{ batch.totalAmountSats === null ? say.unknown : formatAtomicAmount(batch.totalAmountSats, 8) + ' BTC (' + batch.totalAmountSats + ' sats)' }}</dd>
+            <dt i18n="@@mempool.ark.expires">Expires</dt><dd>{{ batch.expirationTimestamp === null ? say.unknown : (batch.expirationTimestamp * 1000 | date:'medium') }}</dd></dl>
+            <details><summary i18n="@@mempool.ark.origin">Where this comes from</summary><p class="mono">Source profile: {{ batch.source?.profileSha256 }}. Checkpoint: {{ batch.source?.anchor?.height }} / {{ batch.source?.anchor?.hash }} at {{ batch.source?.observedAt }}.</p></details>
           </ng-container>
         </section>
       </ng-container>
       <app-ark-native-proof [operators]="vm.operators || []"></app-ark-native-proof>
     </ng-container>
     <details class="panel older" *ngIf="vm.kind === 'ready' || windowError" [open]="!!windowError">
-      <summary>Find older rounds</summary>
-      <label for="ark-round-after">From</label>
+      <summary i18n="@@mempool.ark.older">Find older rounds</summary>
+      <label for="ark-round-after" i18n="@@mempool.ark.from">From</label>
       <input id="ark-round-after" type="datetime-local" class="form-control" (change)="afterSeconds = seconds($any($event.target).value) || '0'">
-      <label for="ark-round-before">To</label>
+      <label for="ark-round-before" i18n="@@mempool.ark.until">To</label>
       <input id="ark-round-before" type="datetime-local" class="form-control" (change)="beforeSeconds = seconds($any($event.target).value)">
-      <label for="ark-round-limit">How many (1 to 100)</label>
+      <label for="ark-round-limit" i18n="@@mempool.ark.how-many">How many (1 to 100)</label>
       <input id="ark-round-limit" class="form-control" [(ngModel)]="windowLimit" [ngModelOptions]="{standalone:true}" type="number" min="1" max="100">
-      <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'">Show rounds</button>
+      <button class="btn btn-primary mt-2" (click)="loadWindow()" [disabled]="vm.kind === 'loading'" i18n="@@mempool.ark.show-rounds">Show rounds</button>
       <p *ngIf="windowError" role="alert">{{ windowError }}</p>
     </details>
   </ng-container>

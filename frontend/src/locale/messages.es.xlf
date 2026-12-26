@@ -20294,6 +20294,734 @@
         <source>We could not read this file. Try again.</source>
         <target>No pudimos leer este archivo. Inténtalo de nuevo.</target>
       </trans-unit>
+      <trans-unit id="mempool.ark.unknown" datatype="html">
+        <source>Not known</source>
+        <target>Desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-wait" datatype="html">
+        <source>No wait</source>
+        <target>Sin espera</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.t-start" datatype="html">
+        <source>Start</source>
+        <target>Inicio</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.t-safety" datatype="html">
+        <source>Safety</source>
+        <target>Seguridad</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.t-out" datatype="html">
+        <source>Get out</source>
+        <target>Salir</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.t-backup" datatype="html">
+        <source>Back up</source>
+        <target>Copia</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.t-check" datatype="html">
+        <source>Check a coin</source>
+        <target>Comprobar moneda</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.your-backup" datatype="html">
+        <source>Your Ark backup</source>
+        <target>Tu copia de Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.too-big" datatype="html">
+        <source>This file is too big.</source>
+        <target>Este archivo es demasiado grande.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.unread" datatype="html">
+        <source>Could not read this file.</source>
+        <target>No se pudo leer este archivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.pick" datatype="html">
+        <source>Choose file</source>
+        <target>Elegir archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.other-file" datatype="html">
+        <source>Choose another file</source>
+        <target>Elegir otro archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.paste-it" datatype="html">
+        <source>Paste it instead</source>
+        <target>Mejor pegarla</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.days" datatype="html">
+        <source>About <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> days</source>
+        <target>Unos <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> días</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.hours" datatype="html">
+        <source>About <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> hours</source>
+        <target>Unas <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> horas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.minutes" datatype="html">
+        <source>About <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> minutes</source>
+        <target>Unos <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> minutos</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.pages" datatype="html">
+        <source>Ark pages</source>
+        <target>Páginas de Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.paste" datatype="html">
+        <source>Paste your Ark backup</source>
+        <target>Pega tu copia de Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.added" datatype="html">
+        <source>Backup added</source>
+        <target>Copia añadida</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.cost-ark" datatype="html">
+        <source>What does leaving Ark cost?</source>
+        <target>¿Cuánto cuesta salir de Ark?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.show-cost" datatype="html">
+        <source>Show the cost</source>
+        <target>Ver el coste</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.get" datatype="html">
+        <source>Get my bitcoin out</source>
+        <target>Sacar mis bitcoins</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.make-plan" datatype="html">
+        <source>Make my plan</source>
+        <target>Hacer mi plan</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.cost" datatype="html">
+        <source>What does leaving cost?</source>
+        <target>¿Cuánto cuesta salir?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.way-out" datatype="html">
+        <source>Always keep a way out of Ark</source>
+        <target>Ten siempre una salida de Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.gone" datatype="html">
+        <source>Is your Ark provider gone?</source>
+        <target>¿Desapareció tu proveedor de Ark?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.before-expiry" datatype="html">
+        <source>Do it before your coins expire.</source>
+        <target>Hazlo antes de que tus monedas caduquen.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.back-coins" datatype="html">
+        <source>Back up my coins</source>
+        <target>Copia de mis monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.still" datatype="html">
+        <source>Is my coin still there?</source>
+        <target>¿Sigue ahí mi moneda?</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.see-cost" datatype="html">
+        <source>See the cost</source>
+        <target>Ver el coste</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.works" datatype="html">
+        <source>Works with</source>
+        <target>Funciona con</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.move-between" datatype="html">
+        <source>Move a backup between them</source>
+        <target>Mover una copia entre ellos</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.providers" datatype="html">
+        <source>Ark providers</source>
+        <target>Proveedores de Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.answers" datatype="html">
+        <source>Answers now</source>
+        <target>Responde ahora</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.slowly" datatype="html">
+        <source>Answers slowly</source>
+        <target>Responde despacio</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.silent" datatype="html">
+        <source>Does not answer</source>
+        <target>No responde</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.unchecked" datatype="html">
+        <source>Not checked</source>
+        <target>Sin comprobar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.yes" datatype="html">
+        <source>Yes</source>
+        <target>Sí</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.unconfirmed" datatype="html">
+        <source>Not confirmed</source>
+        <target>Sin confirmar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-provider" datatype="html">
+        <source>We do not list any provider yet</source>
+        <target>Aún no listamos ningún proveedor</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.wait-alone" datatype="html">
+        <source>Wait to leave alone</source>
+        <target>Espera para salir por tu cuenta</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.signed-provider" datatype="html">
+        <source>Signed by the provider</source>
+        <target>Firmado por el proveedor</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.network" datatype="html">
+        <source>Network</source>
+        <target>Red</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.format" datatype="html">
+        <source>Format</source>
+        <target>Formato</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.move" datatype="html">
+        <source>Move a backup to another wallet</source>
+        <target>Mover una copia a otra cartera</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.rebuild" datatype="html">
+        <source>Rebuild</source>
+        <target>Reconstruir</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.convert" datatype="html">
+        <source>Convert</source>
+        <target>Convertir</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.share" datatype="html">
+        <source>Make a shared file</source>
+        <target>Crear un archivo compartido</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.from-wallet" datatype="html">
+        <source>My backup is from</source>
+        <target>Mi copia es de</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.shared" datatype="html">
+        <source>A shared file</source>
+        <target>Un archivo compartido</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.want-for" datatype="html">
+        <source>I want it for</source>
+        <target>La quiero para</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.rebuild-parts" datatype="html">
+        <source>Rebuild a backup from its parts</source>
+        <target>Reconstruir una copia desde sus partes</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.n-unspent" datatype="html">
+        <source>This does not prove that the coin is yours or that you can leave Ark.</source>
+        <target>Esto no prueba que la moneda sea tuya ni que puedas salir de Ark.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.n-spent" datatype="html">
+        <source>This shows that it moved, not who moved it.</source>
+        <target>Esto muestra que se movió, no quién la movió.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.n-unknown" datatype="html">
+        <source>That does not mean it is gone. Check the ID and try again.</source>
+        <target>Eso no significa que haya desaparecido. Revisa el ID e inténtalo de nuevo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.n-output" datatype="html">
+        <source>Check the number after the colon.</source>
+        <target>Revisa el número después de los dos puntos.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.s-unspent" datatype="html">
+        <source>Yes, it is still there</source>
+        <target>Sí, sigue ahí</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.s-spent" datatype="html">
+        <source>No, it was already moved</source>
+        <target>No, ya se movió</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.s-unknown" datatype="html">
+        <source>We cannot find this coin</source>
+        <target>No encontramos esta moneda</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.s-output" datatype="html">
+        <source>That payment has no such coin</source>
+        <target>Ese pago no tiene esa moneda</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.bad-coin" datatype="html">
+        <source>This is not a coin ID. It is a long code, a colon and a number.</source>
+        <target>Esto no es un ID de moneda. Es un código largo, dos puntos y un número.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.fits" datatype="html">
+        <source>It fits your rule</source>
+        <target>Cumple tu regla</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.fits-not" datatype="html">
+        <source>It does not fit your rule</source>
+        <target>No cumple tu regla</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.shape" datatype="html">
+        <source>Code, colon, number</source>
+        <target>Código, dos puntos, número</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.coin-id" datatype="html">
+        <source>Coin ID from your Ark wallet</source>
+        <target>ID de la moneda en tu cartera Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.compare" datatype="html">
+        <source>Compare with an address rule</source>
+        <target>Comparar con una regla de dirección</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.rule" datatype="html">
+        <source>Rule from your wallet</source>
+        <target>Regla de tu cartera</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-block" datatype="html">
+        <source>It is not in a block yet.</source>
+        <target>Aún no está en un bloque.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.see-payment" datatype="html">
+        <source>See the payment</source>
+        <target>Ver el pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.on-top" datatype="html">
+        <source>Blocks on top</source>
+        <target>Bloques encima</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.at-block" datatype="html">
+        <source>Seen at block</source>
+        <target>Visto en el bloque</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.at" datatype="html">
+        <source>Seen at</source>
+        <target>Visto el</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.checked" datatype="html">
+        <source>What was checked</source>
+        <target>Qué se comprobó</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.note" datatype="html">
+        <source>Note</source>
+        <target>Nota</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.unsaved" datatype="html">
+        <source>Could not save this file.</source>
+        <target>No se pudo guardar este archivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.bad-backup" datatype="html">
+        <source>This is not an Ark backup.</source>
+        <target>Esto no es una copia de Ark.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.other-net" datatype="html">
+        <source>This backup is for a different network.</source>
+        <target>Esta copia es de otra red.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-plan" datatype="html">
+        <source>We cannot plan this yet. Look for Exit in your Ark wallet.</source>
+        <target>Aún no podemos planearlo. Busca Exit en tu cartera Ark.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.not-yet" datatype="html">
+        <source>We cannot do this yet.</source>
+        <target>Aún no podemos hacerlo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.of-today" datatype="html">
+        <source>the fee of today</source>
+        <target>la comisión de hoy</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.not-known-yet" datatype="html">
+        <source>Not known yet</source>
+        <target>Aún desconocido</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.converted" datatype="html">
+        <source>Converted</source>
+        <target>Convertida</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.rebuilt" datatype="html">
+        <source>Rebuilt</source>
+        <target>Reconstruida</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.send-here" datatype="html">
+        <source>Send it here</source>
+        <target>Enviar aquí</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.today" datatype="html">
+        <source>Today</source>
+        <target>Hoy</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.only-plan" datatype="html">
+        <source>This is only a plan.</source>
+        <target>Esto es solo un plan.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-promise" datatype="html">
+        <source>Nothing was sent. We cannot promise it works.</source>
+        <target>No se envió nada. No podemos prometer que funcione.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.your-address" datatype="html">
+        <source>Your Bitcoin address</source>
+        <target>Tu dirección de Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.fee-rate" datatype="html">
+        <source>Fee, in sats per byte</source>
+        <target>Comisión, en sats por byte</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.you-get" datatype="html">
+        <source>You would get</source>
+        <target>Recibirías</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.add-address" datatype="html">
+        <source>Add your Bitcoin address to see it.</source>
+        <target>Añade tu dirección de Bitcoin para verlo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.fee-coin" datatype="html">
+        <source>Fee from your coin</source>
+        <target>Comisión de tu moneda</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.fee-extra" datatype="html">
+        <source>Extra fee you add</source>
+        <target>Comisión extra que añades</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.sends" datatype="html">
+        <source>Payments to send</source>
+        <target>Pagos por enviar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.wait-last" datatype="html">
+        <source>Wait before the last one</source>
+        <target>Espera antes del último</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.save-last" datatype="html">
+        <source>Save the last payment to sign</source>
+        <target>Guardar el último pago para firmar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.save-file" datatype="html">
+        <source>Save the file</source>
+        <target>Guardar el archivo</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.unmoved" datatype="html">
+        <source>Your coins did not move. Keep your old backup too.</source>
+        <target>Tus monedas no se movieron. Guarda también la copia anterior.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.back-ark" datatype="html">
+        <source>Back up my Ark coins</source>
+        <target>Copia de mis monedas Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-match" datatype="html">
+        <source>Passwords do not match.</source>
+        <target>Las contraseñas no coinciden.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.is-locked" datatype="html">
+        <source>Locked. Check your downloads.</source>
+        <target>Bloqueada. Mira tus descargas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-lock" datatype="html">
+        <source>Could not lock the backup.</source>
+        <target>No se pudo bloquear la copia.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.is-open" datatype="html">
+        <source>Opened. Save it to use it.</source>
+        <target>Abierta. Guárdala para usarla.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-open" datatype="html">
+        <source>Could not open the backup.</source>
+        <target>No se pudo abrir la copia.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.locking" datatype="html">
+        <source>Locking…</source>
+        <target>Bloqueando…</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.lock-save" datatype="html">
+        <source>Lock and save</source>
+        <target>Bloquear y guardar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.opening" datatype="html">
+        <source>Opening…</source>
+        <target>Abriendo…</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.open" datatype="html">
+        <source>Open</source>
+        <target>Abrir</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.do-lock" datatype="html">
+        <source>Lock a backup</source>
+        <target>Bloquear una copia</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.do-open" datatype="html">
+        <source>Open a backup</source>
+        <target>Abrir una copia</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.from-ark" datatype="html">
+        <source>Backup from your Ark wallet</source>
+        <target>Copia de tu cartera Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.locked" datatype="html">
+        <source>Your locked backup</source>
+        <target>Tu copia bloqueada</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.password" datatype="html">
+        <source>Password</source>
+        <target>Contraseña</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.password-help" datatype="html">
+        <source>At least 12 characters. We cannot recover it.</source>
+        <target>Mínimo 12 caracteres. No podemos recuperarla.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.password-again" datatype="html">
+        <source>Same password again</source>
+        <target>Repite la contraseña</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.save-open" datatype="html">
+        <source>Save the open file</source>
+        <target>Guardar el archivo abierto</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.what-to-do" datatype="html">
+        <source>What to do</source>
+        <target>Qué hacer</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.backup" datatype="html">
+        <source>Backup</source>
+        <target>Copia</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.locked-backup" datatype="html">
+        <source>Locked backup</source>
+        <target>Copia bloqueada</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.stays" datatype="html">
+        <source>Nothing leaves this device.</source>
+        <target>Nada sale de este dispositivo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-big" datatype="html">
+        <source>This backup is too big.</source>
+        <target>Esta copia es demasiado grande.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-paste" datatype="html">
+        <source>Paste your backup first.</source>
+        <target>Pega primero tu copia.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-version" datatype="html">
+        <source>This is not an Ark backup we can read.</source>
+        <target>No podemos leer esta copia de Ark.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-damaged" datatype="html">
+        <source>This backup is damaged. Export it again from your wallet.</source>
+        <target>Esta copia está dañada. Expórtala de nuevo desde tu cartera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-net" datatype="html">
+        <source>This backup is for another network.</source>
+        <target>Esta copia es de otra red.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-short" datatype="html">
+        <source>Use a password of at least 12 characters.</source>
+        <target>Usa una contraseña de al menos 12 caracteres.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-lbig" datatype="html">
+        <source>This locked backup is too big.</source>
+        <target>Esta copia bloqueada es demasiado grande.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-lpaste" datatype="html">
+        <source>Paste your locked backup first.</source>
+        <target>Pega primero tu copia bloqueada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-lbad" datatype="html">
+        <source>This is not a locked backup.</source>
+        <target>Esto no es una copia bloqueada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-elsewhere" datatype="html">
+        <source>This locked backup was not made here.</source>
+        <target>Esta copia bloqueada no se hizo aquí.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-ldamaged" datatype="html">
+        <source>This locked backup is damaged.</source>
+        <target>Esta copia bloqueada está dañada.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.c-wrong" datatype="html">
+        <source>Wrong password, or the locked backup was changed.</source>
+        <target>Contraseña incorrecta, o la copia bloqueada cambió.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.refused" datatype="html">
+        <source>This backup was refused. Export it again from your wallet.</source>
+        <target>Esta copia fue rechazada. Expórtala de nuevo desde tu cartera.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-rounds-now" datatype="html">
+        <source>The latest rounds are not available right now.</source>
+        <target>Las últimas rondas no están disponibles ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.seconds" datatype="html">
+        <source>seconds</source>
+        <target>segundos</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.closed" datatype="html">
+        <source>Closed</source>
+        <target>Cerrada</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.done" datatype="html">
+        <source>Done</source>
+        <target>Lista</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.fast" datatype="html">
+        <source>Fast payments. Your way back stays open.</source>
+        <target>Pagos rápidos. Tu salida sigue abierta.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.goes-away" datatype="html">
+        <source>If the Ark service goes away, you can still get your bitcoin.</source>
+        <target>Si el servicio Ark desaparece, aún puedes recuperar tus bitcoins.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.get-out" datatype="html">
+        <source>Get my money out</source>
+        <target>Sacar mi dinero</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.make-backup" datatype="html">
+        <source>Make a backup</source>
+        <target>Hacer una copia</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-operator" datatype="html">
+        <source>Operator details are not available right now.</source>
+        <target>Los datos del operador no están disponibles ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.no-batches" datatype="html">
+        <source>Batch rounds are not available right now.</source>
+        <target>Las rondas no están disponibles ahora.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.operator" datatype="html">
+        <source>Operator</source>
+        <target>Operador</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.version" datatype="html">
+        <source>Provider version: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Versión del proveedor: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.session" datatype="html">
+        <source>Session duration: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> seconds</source>
+        <target>Duración de la sesión: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> segundos</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.active" datatype="html">
+        <source>Active coins</source>
+        <target>Monedas activas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.cadence" datatype="html">
+        <source>Cadence: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></source>
+        <target>Cada: <x id="INTERPOLATION" equiv-text="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.volume" datatype="html">
+        <source>Volume</source>
+        <target>Volumen</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.latest" datatype="html">
+        <source>Latest round</source>
+        <target>Última ronda</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.reported" datatype="html">
+        <source>Reported by the operator</source>
+        <target>Según el operador</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.rounds" datatype="html">
+        <source>Rounds</source>
+        <target>Rondas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.completed" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> completed of <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> found.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> completas de <x id="INTERPOLATION_1" equiv-text="INTERPOLATION_1"/> encontradas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.none-in-range" datatype="html">
+        <source>No rounds in this time range.</source>
+        <target>No hay rondas en este periodo.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.round" datatype="html">
+        <source>Round</source>
+        <target>Ronda</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.payment" datatype="html">
+        <source>Payment</source>
+        <target>Pago</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.print" datatype="html">
+        <source>Fingerprint</source>
+        <target>Huella</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.coins" datatype="html">
+        <source>Coins</source>
+        <target>Monedas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.state" datatype="html">
+        <source>State</source>
+        <target>Estado</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.in-block" datatype="html">
+        <source>In a Bitcoin block</source>
+        <target>En un bloque de Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.amount" datatype="html">
+        <source>Amount</source>
+        <target>Importe</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.expires" datatype="html">
+        <source>Expires</source>
+        <target>Caduca</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.round-details" datatype="html">
+        <source>Round details</source>
+        <target>Detalles de la ronda</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.select-again" datatype="html">
+        <source>Not available right now. Select the round again.</source>
+        <target>No disponible ahora. Elige la ronda otra vez.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.origin" datatype="html">
+        <source>Where this comes from</source>
+        <target>De dónde sale esto</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.older" datatype="html">
+        <source>Find older rounds</source>
+        <target>Buscar rondas anteriores</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.from" datatype="html">
+        <source>From</source>
+        <target>Desde</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.until" datatype="html">
+        <source>To</source>
+        <target>Hasta</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.how-many" datatype="html">
+        <source>How many (1 to 100)</source>
+        <target>Cuántas (1 a 100)</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.show-rounds" datatype="html">
+        <source>Show rounds</source>
+        <target>Ver rondas</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.bad-window" datatype="html">
+        <source>The start must be before the end, with 1 to 100 rounds.</source>
+        <target>El inicio debe ser anterior al final, con 1 a 100 rondas.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-ready" datatype="html">
+        <source>Ready to spend</source>
+        <target>Lista para gastar</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-settled" datatype="html">
+        <source>Settled on Bitcoin</source>
+        <target>Liquidada en Bitcoin</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-leaving" datatype="html">
+        <source>Leaving Ark</source>
+        <target>Saliendo de Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-expired" datatype="html">
+        <source>Expired</source>
+        <target>Caducada</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-bad" datatype="html">
+        <source>This coin ID is not valid.</source>
+        <target>Este ID de moneda no es válido.</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-title" datatype="html">
+        <source>Ark coin</source>
+        <target>Moneda Ark</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-exit" datatype="html">
+        <source>See it leave</source>
+        <target>Ver cómo sale</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-more" datatype="html">
+        <source>More</source>
+        <target>Más</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-coin" datatype="html">
+        <source>Coin</source>
+        <target>Moneda</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-expiry" datatype="html">
+        <source>Expiry (blocks)</source>
+        <target>Caducidad (bloques)</target>
+      </trans-unit>
+      <trans-unit id="mempool.ark.v-said" datatype="html">
+        <source>The Ark provider says so. We have not checked it.</source>
+        <target>Lo dice el proveedor de Ark. No lo hemos comprobado.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

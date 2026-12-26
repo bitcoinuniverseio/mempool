@@ -19,3 +19,6 @@
 }
 details summary { align-items: center; cursor: pointer; display: flex; min-height: 44px; }
 .mono { overflow-wrap: anywhere; }
+.more { margin: 8px 0; }
+.more dt { color: var(--u-text-secondary); font-weight: 400; }
+.more dd { margin: 0 0 12px; overflow-wrap: anywhere; }

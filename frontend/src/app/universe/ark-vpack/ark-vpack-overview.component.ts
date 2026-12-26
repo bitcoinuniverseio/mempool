@@ -15,25 +15,25 @@ import { ARK_STYLES, ArkHeadComponent, ArkPictureComponent } from './ark-look';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-xl py-4">
-      <app-ark-head heading="Always keep a way out of Ark"></app-ark-head>
+      <app-ark-head heading="Always keep a way out of Ark" i18n-heading="@@mempool.ark.way-out"></app-ark-head>
       <section class="panel">
         <app-ark-picture></app-ark-picture>
-        <h2>Is your Ark provider gone?</h2>
-        <a class="btn btn-primary" [routerLink]="'/ark/exit' | relativeUrl">Get my bitcoin out</a>
-        <p class="quiet">Do it before your coins expire.</p>
+        <h2 i18n="@@mempool.ark.gone">Is your Ark provider gone?</h2>
+        <a class="btn btn-primary" [routerLink]="'/ark/exit' | relativeUrl" i18n="@@mempool.ark.get">Get my bitcoin out</a>
+        <p class="quiet" i18n="@@mempool.ark.before-expiry">Do it before your coins expire.</p>
       </section>
       <ul class="ways">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg><b>Back up my coins</b><a class="btn btn-outline-primary" [routerLink]="'/ark/backups' | relativeUrl">Back up</a></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" /><path d="M15.500 15.500L21 21" /></svg><b>Is my coin still there?</b><a class="btn btn-outline-primary" [routerLink]="'/ark/vpack/verify' | relativeUrl">Check a coin</a></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.500" rx="7" ry="3" /><path d="M5 6.500v5.500c0 1.700 3.100 3 7 3s7-1.300 7-3V6.500M5 12v5.500c0 1.700 3.100 3 7 3s7-1.300 7-3V12" /></svg><b>What does leaving cost?</b><a class="btn btn-outline-primary" [routerLink]="'/ark/exit/simulate' | relativeUrl">See the cost</a></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg><b i18n="@@mempool.ark.back-coins">Back up my coins</b><a class="btn btn-outline-primary" [routerLink]="'/ark/backups' | relativeUrl" i18n="@@mempool.ark.t-backup">Back up</a></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" /><path d="M15.500 15.500L21 21" /></svg><b i18n="@@mempool.ark.still">Is my coin still there?</b><a class="btn btn-outline-primary" [routerLink]="'/ark/vpack/verify' | relativeUrl" i18n="@@mempool.ark.t-check">Check a coin</a></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.500" rx="7" ry="3" /><path d="M5 6.500v5.500c0 1.700 3.100 3 7 3s7-1.300 7-3V6.500M5 12v5.500c0 1.700 3.100 3 7 3s7-1.300 7-3V12" /></svg><b i18n="@@mempool.ark.cost">What does leaving cost?</b><a class="btn btn-outline-primary" [routerLink]="'/ark/exit/simulate' | relativeUrl" i18n="@@mempool.ark.see-cost">See the cost</a></li>
       </ul>
       <section class="panel">
-        <h2>Works with</h2>
+        <h2 i18n="@@mempool.ark.works">Works with</h2>
         <app-page-state [loading]="loading" [error]="loadError"></app-page-state>
         <ng-container *ngIf="!loading && overview">
           <ul class="wallets"><li *ngFor="let impl of overview.supported_implementations"><img *ngIf="impl.implementation_id === 'arkade'" src="/resources/universe/brands/arkade.png" width="56" height="56" alt=""><i *ngIf="impl.implementation_id !== 'arkade'" aria-hidden="true">{{ nameOf(impl).charAt(0) }}</i><b>{{ nameOf(impl) }}</b></li></ul>
-          <p><a [routerLink]="'/ark/vpack/translate' | relativeUrl">Move a backup between them</a></p>
-          <details><summary>Details</summary><dl class="more"><ng-container *ngFor="let impl of overview.supported_implementations"><dt>{{ impl.implementation_name }}</dt><dd>{{ impl.implementation_revision }}, reads {{ impl.supported_vpack_versions.join(', ') }}</dd></ng-container></dl><p><a [routerLink]="'/ark/providers' | relativeUrl">Ark providers</a></p></details>
+          <p><a [routerLink]="'/ark/vpack/translate' | relativeUrl" i18n="@@mempool.ark.move-between">Move a backup between them</a></p>
+          <details><summary i18n="@@mempool.common.details">Details</summary><dl class="more"><ng-container *ngFor="let impl of overview.supported_implementations"><dt>{{ impl.implementation_name }}</dt><dd>{{ impl.implementation_revision }}, reads {{ impl.supported_vpack_versions.join(', ') }}</dd></ng-container></dl><p><a [routerLink]="'/ark/providers' | relativeUrl" i18n="@@mempool.ark.providers">Ark providers</a></p></details>
         </ng-container>
       </section>
     </div>

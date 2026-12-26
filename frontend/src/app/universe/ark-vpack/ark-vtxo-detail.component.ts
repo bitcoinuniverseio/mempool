@@ -28,15 +28,15 @@ export function checkedVtxo(value: unknown, id: string, network: string): ArkVtx
   template: `
     <div class="container-xl py-4" *ngIf="vm$ | async as vm">
       <a class="back" [routerLink]="'/ark/vpack' | relativeUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Ark</a>
-      <h1>Ark coin</h1>
+      <h1 i18n="@@mempool.ark.v-title">Ark coin</h1>
       <app-page-state [loading]="vm.kind === 'loading'" [error]="vm.error" (retry)="again$.next()"></app-page-state>
       <article *ngIf="vm.value as v">
         <img src="/resources/universe/brands/arkade.png" alt="" width="72" height="72">
         <strong>{{ +v.amountSats | number }} sats</strong>
         <p class="state" [class.good]="v.status === 'spendable'" [class.bad]="v.status === 'expired'"><span aria-hidden="true"></span>{{ states[v.status] }}</p>
-        <a *ngIf="v.exitTxid" class="btn btn-primary" [routerLink]="['/tx/' | relativeUrl, v.exitTxid]">See it leave</a>
-        <details><summary>More</summary><dl><dt>Coin</dt><dd>{{ vm.id }}</dd><dt>Round</dt><dd>{{ v.batchId }}</dd><dt>Expiry (blocks)</dt><dd>{{ v.timelockExpiryBlocks | number }}</dd></dl></details>
-        <small>The Ark provider says so. We have not checked it.</small>
+        <a *ngIf="v.exitTxid" class="btn btn-primary" [routerLink]="['/tx/' | relativeUrl, v.exitTxid]" i18n="@@mempool.ark.v-exit">See it leave</a>
+        <details><summary i18n="@@mempool.ark.v-more">More</summary><dl><dt i18n="@@mempool.ark.v-coin">Coin</dt><dd>{{ vm.id }}</dd><dt i18n="@@mempool.ark.round">Round</dt><dd>{{ v.batchId }}</dd><dt i18n="@@mempool.ark.v-expiry">Expiry (blocks)</dt><dd>{{ v.timelockExpiryBlocks | number }}</dd></dl></details>
+        <p class="said" i18n="@@mempool.ark.v-said">The Ark provider says so. We have not checked it.</p>
       </article>
     </div>
   `,
@@ -61,21 +61,21 @@ export function checkedVtxo(value: unknown, id: string, network: string): ArkVtx
     dl { margin: 0; }
     dt { color: var(--u-text-secondary); font-weight: 400; }
     dd { overflow-wrap: anywhere; }
-    small { color: var(--u-text-secondary); font-size: 1rem; }
+    .said { color: var(--u-text-secondary); font-size: 1rem; }
   `],
 })
 export class ArkVtxoDetailComponent implements OnInit, OnDestroy {
   vm$: Observable<View>;
   readonly again$ = new Subject<void>();
-  readonly states: Record<string, string> = { spendable: 'Ready to spend', settled: 'Settled on Bitcoin', exiting: 'Leaving Ark', expired: 'Expired' };
+  readonly states: Record<string, string> = { spendable: $localize`:@@mempool.ark.v-ready:Ready to spend`, settled: $localize`:@@mempool.ark.v-settled:Settled on Bitcoin`, exiting: $localize`:@@mempool.ark.v-leaving:Leaving Ark`, expired: $localize`:@@mempool.ark.v-expired:Expired` };
   private readonly destroyed = new Subject<void>();
   constructor(private route: ActivatedRoute, private api: UniverseApiService, private state: StateService) {}
   ngOnInit(): void {
     this.vm$ = combineLatest([this.route.paramMap.pipe(map(p => p.get('vtxoId') || '')), this.state.networkChanged$.pipe(startWith(this.state.network),map(n => n || 'mainnet'),distinctUntilChanged()), this.again$.pipe(startWith(undefined))]).pipe(
       switchMap(([id, network]) => {
-        if (!id || id.length > 256 || /[\s\p{Cc}]/u.test(id)) return of<View>({kind:'error',id,network,error:'This coin ID is not valid.'});
+        if (!id || id.length > 256 || /[\s\p{Cc}]/u.test(id)) return of<View>({kind:'error',id,network,error:$localize`:@@mempool.ark.v-bad:This coin ID is not valid.`});
         return this.api.getArkVtxo$(id).pipe(map(value => ({kind:'ready',id,network,value:checkedVtxo(value,id,network)} as View)),
-          catchError(e => of<View>({kind:'error',id,network,error:'Not available right now.'})),
+          catchError(e => of<View>({kind:'error',id,network,error:$localize`:@@mempool.common.off:Not available right now.`})),
           startWith<View>({kind:'loading',id,network}));
       }), takeUntil(this.destroyed));
   }

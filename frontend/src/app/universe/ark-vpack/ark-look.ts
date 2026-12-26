@@ -5,14 +5,14 @@ import { RouterModule } from '@angular/router';
 import { RelativeUrlPipe } from '@app/shared/pipes/relative-url/relative-url.pipe';
 
 const known = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
-export const sats = (n: unknown): string => known(n) ? n.toLocaleString('en-US') + (n === 1 ? ' sat' : ' sats') : 'Not known';
+export const sats = (n: unknown): string => known(n) ? n.toLocaleString('en-US') + (n === 1 ? ' sat' : ' sats') : $localize`:@@mempool.ark.unknown:Not known`;
 
 /** Blocks as time. A block takes about ten minutes. */
 export function waits(blocks: unknown): string {
-  if (!known(blocks)) { return 'Not known'; }
-  if (blocks === 0) { return 'No wait'; }
+  if (!known(blocks)) { return $localize`:@@mempool.ark.unknown:Not known`; }
+  if (blocks === 0) { return $localize`:@@mempool.ark.no-wait:No wait`; }
   const minutes = blocks * 10, days = Math.round(minutes / 1440), hours = Math.round(minutes / 60);
-  return minutes >= 2160 ? 'About ' + days + ' days' : minutes >= 90 ? 'About ' + hours + ' hours' : 'About ' + minutes + ' minutes';
+  return minutes >= 2160 ? $localize`:@@mempool.ark.days:About ${days}:INTERPOLATION: days` : minutes >= 90 ? $localize`:@@mempool.ark.hours:About ${hours}:INTERPOLATION: hours` : $localize`:@@mempool.ark.minutes:About ${minutes}:INTERPOLATION: minutes`;
 }
 
 export interface ExitSummary { gets: number | null; fee: number | null; extra: number | null; sends: number | null; wait: string; psbt: string | null; }
@@ -41,7 +41,7 @@ export function saveFile(name: string, content: BlobPart, type = 'application/js
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ heading }}</h1>
-    <nav class="nav nav-pills" aria-label="Ark pages">
+    <nav class="nav nav-pills" aria-label="Ark pages" i18n-aria-label="@@mempool.ark.pages">
       <a *ngFor="let tab of tabs" class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }" [routerLink]="'/ark' + tab.path | relativeUrl">{{ tab.name }}</a>
     </nav>
   `,
@@ -53,7 +53,7 @@ export function saveFile(name: string, content: BlobPart, type = 'application/js
 })
 export class ArkHeadComponent {
   @Input() heading = '';
-  readonly tabs = [{ name: 'Start', path: '' }, { name: 'Safety', path: '/vpack' }, { name: 'Get out', path: '/exit' }, { name: 'Back up', path: '/backups' }, { name: 'Check a coin', path: '/vpack/verify' }];
+  readonly tabs = [{ name: $localize`:@@mempool.ark.t-start:Start`, path: '' }, { name: $localize`:@@mempool.ark.t-safety:Safety`, path: '/vpack' }, { name: $localize`:@@mempool.ark.t-out:Get out`, path: '/exit' }, { name: $localize`:@@mempool.ark.t-backup:Back up`, path: '/backups' }, { name: $localize`:@@mempool.ark.t-check:Check a coin`, path: '/vpack/verify' }];
 }
 
 /** From Ark, past a provider that is gone, back to Bitcoin. */
@@ -84,10 +84,10 @@ export class ArkPictureComponent {}
   template: `
     <b class="name" aria-hidden="true">{{ label }}</b>
     <input [id]="id" type="file" class="visually-hidden" [attr.aria-label]="label" accept=".json,application/json" (change)="read($event)">
-    <label class="btn btn-outline-primary pick" [for]="id">{{ text.trim() ? 'Choose another file' : 'Choose file' }}</label>
-    <p *ngIf="text.trim() && !error" class="added" role="status"><span aria-hidden="true">✓</span> Backup added</p>
+    <label class="btn btn-outline-primary pick" [for]="id">{{ text.trim() ? say.other : say.pick }}</label>
+    <p *ngIf="text.trim() && !error" class="added" role="status"><span aria-hidden="true">✓</span> <span i18n="@@mempool.ark.added">Backup added</span></p>
     <p *ngIf="error" role="alert"><b>{{ error }}</b></p>
-    <details><summary>Paste it instead</summary><textarea class="form-control" rows="5" aria-label="Paste your Ark backup" autocomplete="off" spellcheck="false" [ngModel]="text" (ngModelChange)="set($event)"></textarea></details>
+    <details><summary i18n="@@mempool.ark.paste-it">Paste it instead</summary><textarea class="form-control" rows="5" aria-label="Paste your Ark backup" i18n-aria-label="@@mempool.ark.paste" autocomplete="off" spellcheck="false" [ngModel]="text" (ngModelChange)="set($event)"></textarea></details>
   `,
   styles: [`
     :host { display: grid; gap: 8px; text-align: left; width: 100%; }
@@ -103,9 +103,14 @@ export class ArkPictureComponent {}
   `],
 })
 export class ArkFileComponent {
+  /** Words the template chooses between. */
+  readonly say = {
+    pick: $localize`:@@mempool.ark.pick:Choose file`,
+    other: $localize`:@@mempool.ark.other-file:Choose another file`,
+  };
   private static count = 0;
   readonly id = 'ark-file-' + ++ArkFileComponent.count;
-  @Input() label = 'Your Ark backup';
+  @Input() label = $localize`:@@mempool.ark.your-backup:Your Ark backup`;
   @Input() text = '';
   @Output() textChange = new EventEmitter<string>();
   error = '';
@@ -114,8 +119,8 @@ export class ArkFileComponent {
   async read(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement, file = input.files?.[0];
     if (!file) { return; }
-    if (file.size > 2_100_000) { this.set(''); this.error = 'This file is too big.'; input.value = ''; return; }
-    try { this.set(await file.text()); } catch { this.set(''); this.error = 'Could not read this file.'; }
+    if (file.size > 2_100_000) { this.set(''); this.error = $localize`:@@mempool.ark.too-big:This file is too big.`; input.value = ''; return; }
+    try { this.set(await file.text()); } catch { this.set(''); this.error = $localize`:@@mempool.ark.unread:Could not read this file.`; }
     this.cd.markForCheck();
   }
 }

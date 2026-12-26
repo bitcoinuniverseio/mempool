@@ -47,6 +47,14 @@ const sourceFailure = (error: unknown): string =>
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArkDashboardComponent implements OnInit, OnDestroy {
+  /** Words the template chooses between. */
+  readonly say = {
+    error: $localize`:@@mempool.ark.no-rounds-now:The latest rounds are not available right now.`,
+    seconds: $localize`:@@mempool.ark.seconds:seconds`,
+    closed: $localize`:@@mempool.ark.closed:Closed`,
+    done: $localize`:@@mempool.ark.done:Done`,
+    unknown: $localize`:@@mempool.common.unknown:Unknown`,
+  };
   protected readonly formatAtomicAmount = formatAtomicAmount;
   private readonly destroyed = new Subject<void>();
   private readonly refresh = new Subject<void>();
@@ -110,7 +118,7 @@ export class ArkDashboardComponent implements OnInit, OnDestroy {
   loadWindow(): void {
     if (this.closed || this.loading) {return;}
     try {this.window = arkWindow(this.afterSeconds, this.beforeSeconds, this.windowLimit); this.windowError = ''; this.refresh.next();}
-    catch (error) {this.windowError = error instanceof Error ? error.message : 'Invalid completed-round window.';}
+    catch {this.windowError = $localize`:@@mempool.ark.bad-window:The start must be before the end, with 1 to 100 rounds.`;}
   }
   retry(): void {if (!this.closed && !this.loading) {this.refresh.next();}}
   private clearDetail(): void {this.detailRevision++; this.detailRequest.unsubscribe(); this.detail.next({kind:'idle'});}
