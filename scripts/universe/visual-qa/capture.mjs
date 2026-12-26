@@ -42,6 +42,7 @@ import AxeBuilder from '@axe-core/playwright';
 import * as playwright from 'playwright';
 import { addressFixtures, detailFixtures, fixtures, sampleIds, stateOverrides } from './fixtures.mjs';
 import { chainFixtures, chainSampleIds, chainStateOverrides, chainStateScope } from './chain-fixtures.mjs';
+import { pageRoutes } from './page-fixtures.mjs';
 import { assetFixtures, assetSampleIds, savedStorageSeed } from './asset-fixtures.mjs';
 import { contrastProbe } from './contrast-probe.mjs';
 import { progressProbe } from './progress-probe.mjs';
@@ -406,6 +407,7 @@ export const ROUTES = [
     // a rule nobody sees again.
     overlayObscures: true,
   },
+  ...pageRoutes,
 ];
 
 const VIEWPORTS = [

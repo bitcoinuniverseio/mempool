@@ -3,6 +3,7 @@ import { chainFixtures, chainStateOverrides } from './chain-fixtures.mjs';
 import { assetFixtures } from './asset-fixtures.mjs';
 import { intelligenceFixtures } from './intelligence-fixtures.mjs';
 import { showcaseFixtures } from './showcase-fixtures.mjs';
+import { pageFixtures } from './page-fixtures.mjs';
 
 /** The transaction and block the address and detail fixtures share. */
 const SAMPLE_TXID = '9f4a1c7e5b2d8036a1f4c9e7b3d5081a2c6e4f9b7d3a1c58e26f0b4d9a7c3e15';
@@ -101,7 +102,7 @@ export class FixtureRouter {
 
     // 3. Chain fixtures. An `__entry` wrapper carries its own status and
     // content type, for the one non-JSON answer here (an inscription thumbnail).
-    for (const [path, data] of Object.entries(chainFixtures)) {
+    for (const [path, data] of [...Object.entries(chainFixtures), ...Object.entries(pageFixtures)]) {
       if (data && typeof data === 'object' && data.__entry === true) {
         this.register({ method: 'GET', path, status: data.status, contentType: data.contentType, response: data.response });
       } else {
