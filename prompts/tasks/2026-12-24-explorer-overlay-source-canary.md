@@ -1465,3 +1465,14 @@ Private network namespace on the CI server, stand-in sources, empty test databas
 - The index has DRC-20 and Dunes switched off. The status page already says so.
 - Core #947: backend and frontend tests green, eight route parts and the visual comparison running.
 - **backend-apis #325 merged** 13:54 UTC as `75fef0122fd7a41f008e5bfe3223cfbe251ea6c8` after all seven checks. Not live; it belongs to the overlay release after #301.
+
+### 26 December, 14:19 UTC: QA report R3 checked against the live site
+
+Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server side, live:
+
+- **Works on live, fails only on dev (Codex has the dev server):** sending to the MCP address, the live socket, the developer tools and the pool data.
+- **D04, real on live too:** `/api/v1/data/catalog` gave no data in 6 of 6 reads between 14:14 and 14:16 UTC, with a time limit error after up to 16 seconds. Cause in the code: 32 block headers read one after another on each snapshot, over the few busy connections to our node. That each call waits there is a conclusion from the times, not measured. Fix: `fix/data-headers-once` `32c9ca892`, each header is read once. 27 tests pass; two of the four new ones fail with the old code.
+- The descriptor check answers correctly but took between 0.8 and over 15 seconds. Probably the same busy connections. The backend release lowers that load; measure again after the switch.
+- Fiat prices stay unavailable by decision. `/api/v1/data/openapi.json` answers 404; no page of ours was found that links to it.
+- The rest is in the frontend and with Explorer design (#272).
+- StampDEX #336 merged as `3d64a7bbb` at 14:08 UTC, 1,578 browser tests passed. Run on main 51958989960 queued.
