@@ -14,6 +14,9 @@ const {
   localeRedirectFor,
   spaFallbackFor,
   serveHubData,
+  hubPaused,
+  hubRouteFor,
+  mediaPathsIn,
   warmHubData,
   clearHubDataCache,
   saveHubCache,
@@ -726,6 +729,60 @@ test('hub data: a read someone asked for is kept warm, then forgotten', async ()
     clearHubDataCache();
     await up.close();
   }
+});
+
+test('hub data: a hub that hangs is left alone, longer each time, and one answer ends it', async () => {
+  clearHubDataCache();
+  let failing = false;
+  const up = await hubUpstream((n) => (failing ? [503, '{}'] : [200, JSON.stringify({ n })]));
+  try {
+    const lists = [1, 2, 3, 4].map((x) => ({ upstream: up.upstream, path: `/shop/lists/${x}`, hub: 'data' }));
+    const other = { upstream: up.upstream, path: '/prices/now', hub: 'data' };
+    let clock = 5_000_000;
+    const now = () => clock;
+    for (const route of lists) await serveHubData({ method: 'GET' }, recorder(), route, now);
+    assert.equal(up.reads(), 4);
+
+    failing = true;
+    clock += 90_000;
+    await warmHubData(now);
+    assert.equal(up.reads(), 6, 'the pass ends after two failures, not after four');
+    assert.equal(hubPaused(lists[2], now), true);
+    assert.equal(hubPaused(other, now), false, 'another kind of read goes on');
+
+    const stale = recorder();
+    await serveHubData({ method: 'GET' }, stale, lists[0], now);
+    assert.equal(stale.status, 200, 'a visitor still gets the last copy');
+    assert.equal(stale.headers['x-hub-cache'], 'stale');
+    assert.equal(up.reads(), 6, 'and starts no read in the background');
+
+    clock += 61_000;
+    await warmHubData(now);
+    assert.equal(up.reads(), 7, 'one try after a minute');
+    clock += 61_000;
+    await warmHubData(now);
+    assert.equal(up.reads(), 7, 'the next pause is longer');
+
+    const fresh = { upstream: up.upstream, path: '/shop/lists/new', hub: 'data' };
+    failing = false;
+    const asked = recorder();
+    await serveHubData({ method: 'GET' }, asked, fresh, now);
+    assert.equal(asked.status, 200, 'a visitor without a copy is read for at once');
+    assert.equal(hubPaused(lists[0], now), false, 'one good answer ends the pause');
+    await warmHubData(now);
+    assert.equal(up.reads(), 12, 'and all four are fresh again');
+  } finally {
+    clearHubDataCache();
+    await up.close();
+  }
+});
+
+test('hub media: picture names with digits and dashes are read as they are', () => {
+  const key = 'a'.repeat(64);
+  const path = `/collection-media/assets/${key}/grid-1x`;
+  assert.deepEqual(mediaPathsIn(JSON.stringify({ url: `${path}?rev=${'b'.repeat(64)}` })), [`${path}?rev=${'b'.repeat(64)}`]);
+  assert.equal(hubRouteFor(`/hub${path}`, `/hub${path}`).path, path);
+  assert.equal(hubRouteFor(`/hub/collection-media/assets/${key}/-x`, `/hub/collection-media/assets/${key}/-x`).status, 404);
 });
 
 test('hub data: every catalog collection has its page reads pinned warm', async () => {

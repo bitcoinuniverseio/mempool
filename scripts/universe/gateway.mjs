@@ -438,7 +438,7 @@ const HUB_DATA_PATHS = [
   /^\/market\/prices$/,
 ];
 const HUB_MEDIA_PATHS = [
-  /^\/collection-media\/assets\/[0-9a-f]{64}\/[a-z]{1,20}$/,
+  /^\/collection-media\/assets\/[0-9a-f]{64}\/[a-z][a-z0-9-]{0,19}$/,
   /^\/universe-media\/v1\/objects\/[0-9a-f]{64}$/,
   /^\/ordinals\/content\/[0-9a-f]{64}i[0-9]{1,6}$/,
 ];
@@ -507,14 +507,54 @@ export const HUB_HOME_PATHS = [
   '/market/prices',
 ];
 
+/*
+ * A hub that stops answering must not be read on. A read given up here can go
+ * on there and hold what others wait for. After two failures in a row nothing
+ * is read ahead or refreshed for a minute, then for longer each time, up to a
+ * quarter of an hour. One good answer ends the pause. A visitor without a
+ * usable copy is still read for at once. Each kind of read has its own pause:
+ * the lists can hang while pictures of the same hub answer well.
+ */
+const HUB_PAUSE_AFTER = 2;
+const HUB_PAUSE_FIRST_MS = 60_000;
+const HUB_PAUSE_MAX_MS = 15 * 60_000;
+const hubHealth = new Map();
+const hubKind = (route) => new URL(route.upstream).host + route.path.split(/[/?]/, 3).join('/');
+
+/** Whether reads of this kind that nobody is waiting for should be left out for now. */
+export function hubPaused(route, now = Date.now) {
+  return now() < (hubHealth.get(hubKind(route))?.until ?? 0);
+}
+
+function hubAnswered(route, status, now = Date.now) {
+  const kind = hubKind(route);
+  if (status && status < 500 && status !== 429) {
+    hubHealth.delete(kind);
+    return;
+  }
+  // Several reads that fail together are one failure, not several.
+  if (hubPaused(route, now)) return;
+  const failures = (hubHealth.get(kind)?.failures ?? 0) + 1;
+  const steps = failures - HUB_PAUSE_AFTER;
+  hubHealth.set(kind, { failures, until: steps < 0 ? 0 : now() + Math.min(HUB_PAUSE_MAX_MS, HUB_PAUSE_FIRST_MS * 2 ** steps) });
+}
+
 async function fetchHubData(route, now) {
   const url = new URL(route.path, route.upstream);
-  const upstream = await fetch(url, {
-    headers: { accept: 'application/json', 'user-agent': 'universe-explorer-gateway' },
-    redirect: 'manual',
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-  });
-  const body = Buffer.from(await upstream.arrayBuffer());
+  let upstream;
+  let body;
+  try {
+    upstream = await fetch(url, {
+      headers: { accept: 'application/json', 'user-agent': 'universe-explorer-gateway' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+    body = Buffer.from(await upstream.arrayBuffer());
+  } catch (error) {
+    hubAnswered(route, 0, now);
+    throw error;
+  }
+  hubAnswered(route, upstream.status, now);
   return {
     status: upstream.status,
     type: upstream.headers.get('content-type') || 'application/json; charset=utf-8',
@@ -616,6 +656,7 @@ export async function warmHubData(now = Date.now) {
     }
     const hit = hubCache.get(key);
     if (hit && now() - hit.at < (want.route.freshMs ?? HUB_FRESH_MS)) continue;
+    if (hubPaused(want.route, now)) continue;
     try {
       await refreshHubData(want.route, now);
     } catch {
@@ -628,6 +669,7 @@ export async function warmHubData(now = Date.now) {
     if (budget <= 0) break;
     const hit = hubCache.get(key);
     if (hit && now() - hit.at < route.freshMs) continue;
+    if (hubPaused(route, now)) continue;
     budget--;
     try {
       await refreshHubData(route, now);
@@ -735,7 +777,7 @@ export async function serveHubData(request, response, route, now = Date.now) {
   if (hit && age < (route.staleMs ?? HUB_STALE_MS)) {
     entry = hit;
     state = age < (route.freshMs ?? HUB_FRESH_MS) ? 'fresh' : 'stale';
-    if (state === 'stale') refreshHubData(route, now).catch(() => {});
+    if (state === 'stale' && !hubPaused(route, now)) refreshHubData(route, now).catch(() => {});
   } else {
     try {
       entry = await refreshHubData(route, now);
@@ -841,6 +883,7 @@ export function clearHubDataCache() {
   hubWanted.clear();
   hubPinned.clear();
   hubPinnedFrom = null;
+  hubHealth.clear();
 }
 
 /**
@@ -954,9 +997,11 @@ export const art = createArtService({
 });
 
 /** One artwork from the hub. Three tries: a cold hub answers a burst with 503 for a moment. */
-async function readHubMedia(route) {
+async function readHubMedia(route, background = false) {
   let last = null;
-  for (const wait of [0, 700, 2000]) {
+  // A picture nobody waits for is asked for once; the next pass can try again.
+  for (const wait of background ? [0] : [0, 700, 2000]) {
+    if (background && hubPaused(route)) throw Object.assign(new Error('hub paused'), { status: 503 });
     if (wait) await new Promise((done) => setTimeout(done, wait));
     try {
       const upstream = await fetch(new URL(route.path, route.upstream), {
@@ -965,7 +1010,9 @@ async function readHubMedia(route) {
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       });
       if (upstream.status === 200) {
-        return { type: upstream.headers.get('content-type') || 'application/octet-stream', body: Buffer.from(await upstream.arrayBuffer()) };
+        const body = Buffer.from(await upstream.arrayBuffer());
+        hubAnswered(route, 200);
+        return { type: upstream.headers.get('content-type') || 'application/octet-stream', body };
       }
       await upstream.body?.cancel();
       last = Object.assign(new Error(`upstream ${upstream.status}`), { status: upstream.status === 410 ? 404 : upstream.status });
@@ -974,6 +1021,7 @@ async function readHubMedia(route) {
       last = error;
     }
   }
+  hubAnswered(route, last?.status ?? 0);
   throw last;
 }
 
@@ -983,13 +1031,13 @@ const HUB_INSCRIPTION = /^\/ordinals\/content\/(([0-9a-f]{64})i(\d{1,5}))$/;
 export function hubMedia(route, { width = null, background = false } = {}) {
   const inscription = HUB_INSCRIPTION.exec(route.path);
   if (!inscription) {
-    return mediaCache.get(`hub:${route.upstream.host}${route.path}`, () => readHubMedia(route), { width, background });
+    return mediaCache.get(`hub:${route.upstream.host}${route.path}`, () => readHubMedia(route, background), { width, background });
   }
   const [, id, txid, index] = inscription;
   return art.visibleContent(id, {
     width,
     background,
-    load: () => firstOf([() => art.inscriptionContent(txid, Number(index)), () => readHubMedia(route)]),
+    load: () => firstOf([() => art.inscriptionContent(txid, Number(index)), () => readHubMedia(route, background)]),
   });
 }
 
@@ -1016,7 +1064,7 @@ async function serveHubMedia(request, response, route) {
   }
 }
 
-const MEDIA_IN_DATA = /(\/collection-media\/assets\/[0-9a-f]{64}\/[a-z]{1,20}(?:\?rev=[0-9a-f]{64})?)|"(?:inscriptionId|inscription_id)":"([0-9a-f]{64}i\d{1,5})"|"etchingTxid":"([0-9a-f]{64})"/g;
+const MEDIA_IN_DATA = /(\/collection-media\/assets\/[0-9a-f]{64}\/[a-z][a-z0-9-]{0,19}(?:\?rev=[0-9a-f]{64})?)|"(?:inscriptionId|inscription_id)":"([0-9a-f]{64}i\d{1,5})"|"etchingTxid":"([0-9a-f]{64})"/g;
 const MEDIA_WARM_PER_ANSWER = 64;
 const mediaWarmed = new Map();
 
