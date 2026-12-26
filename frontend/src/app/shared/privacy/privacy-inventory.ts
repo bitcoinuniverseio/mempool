@@ -13,6 +13,12 @@
 export const LEGAL_UPDATED = '2026-12-26';
 export const LEGAL_OPERATOR = 'Bitcoin Universe';
 export const LEGAL_CONTACT = 'legal@bitcoinuniverse.io';
+/**
+ * How long a log line with a visitor's address can exist, archives and backups
+ * included. Null until every place was checked on the machines themselves; the
+ * spec keeps the page from being released before that.
+ */
+export const LOGS_DELETED_WITHIN: string | null = null;
 
 export interface StoredItem {
   id: string;

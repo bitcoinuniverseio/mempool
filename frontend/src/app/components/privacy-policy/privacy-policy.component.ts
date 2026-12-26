@@ -3,7 +3,7 @@ import { SeoService } from '@app/services/seo.service';
 import { PwaService } from '@app/universe/pwa/pwa.service';
 import { UniverseLocalService } from '@app/universe/universe-local.service';
 import { clearStoredData, remembersRecent } from '@app/shared/privacy/browser-data';
-import { LEGAL_CONTACT, LEGAL_OPERATOR, LEGAL_UPDATED, OUTSIDE_PARTIES, STORED_ITEMS } from '@app/shared/privacy/privacy-inventory';
+import { LEGAL_CONTACT, LEGAL_OPERATOR, LEGAL_UPDATED, LOGS_DELETED_WITHIN, OUTSIDE_PARTIES, STORED_ITEMS } from '@app/shared/privacy/privacy-inventory';
 
 @Component({
   selector: 'app-privacy-policy',
@@ -17,6 +17,7 @@ export class PrivacyPolicyComponent implements OnInit {
   readonly operator = LEGAL_OPERATOR;
   readonly contact = LEGAL_CONTACT;
   readonly updated = LEGAL_UPDATED;
+  readonly logsWithin = LOGS_DELETED_WITHIN;
   remembers = remembersRecent();
   asking = false;
   cleared = false;
