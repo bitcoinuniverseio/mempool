@@ -1552,3 +1552,14 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **Limit:** block list, mining and watchlists need the database and pause for the 3 to 4 minutes of a restart; that is longer than the 150 s allowed for a read gap in a release.
 - **Measured on host 2, read only:** saved files 32,179, 932 MB, 79% in memory; saved mempool 22 minutes old; 59 GB of memory available.
 - Bitmap #518 merged at 15:27:12 UTC, all checks green on the first try.
+
+### 26 December, 15:42 UTC: the stand-in now covers block lists, mining, statistics and watchlists
+
+- **Codex, relayed by Indexers (not typed here directly):** "Codex permits preparation only if the read persists at 02:00 UTC and memory forecast warrants it. Explorer owns one low-priority bounded 200 MB copy with the tested automatic >5 point stop. Indexers monitor Ord, live reads, queues and progress, stop immediately on regression. No new schedule. Verify the stand-in on host 2 and seek coverage for block lists, mining and watchlists. Partial coverage alone does not authorize a restart. Reassess live risk at 04:00, prefer verified cutover. Preserve all original release gates." The permission above 10% waits for a direct confirmation in this session; the file `standby-allowed` does not exist on the host.
+- **Database reader** (`standby-reader.cjs`, port 8995): the release's own route code over the live database, reads only. Three guards: listed GET paths only; statements other than SELECT refused; every connection READ ONLY, checked before use. No lock, no indexer, no updater.
+- **Tested on MariaDB 11.8.6 with test data:** 119 of 119 answers equal to the unrestricted code (115 with status 200); 10 of 10 write requests refused; 10 of 10 direct write attempts refused, one of them past the text check at the driver; checksum over 46 tables unchanged, and a control change does alter it. The live MariaDB version is not known yet.
+- **Bridge with reader:** 11 of 11 existing tests; correct in all four states of the real backend (running, stopping, hanging, away). Watchlists and mining never go to the second backend, which has no database.
+- **Copy:** pieces of 256 KiB, at most 250 kB/s and 10 files/s from the disk, cap of 200 MB counted by the kernel. Tested stops: cap (status 4), stop file `/run/ux-stop-copy` (5), more than 5 points of pressure (3).
+- **Rehearsal of the whole way with dummy services:** 161 of 161 requests answered as expected during the restart, then the real switch on the same rig. Found and fixed on the way: starting an already running bridge would have kept the old one without the reader.
+- **Still pausing:** everything that writes (refused, "Nothing was saved"), live updates over the socket (the page reconnects), key and webhook pages.
+- **Worlds author:** five more builds since 15:39:36 UTC over SSH from another machine, load 177; pull request #526 opened at 15:36:07. Codex informed.
