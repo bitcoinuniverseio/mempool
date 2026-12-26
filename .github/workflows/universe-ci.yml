@@ -281,8 +281,8 @@ jobs:
         working-directory: backend
         # Several suites launch native engines and local HTTP processes. Jest's
         # default worker count makes those tests time out when the shared
-        # runner is busy, while the same suites pass in one process.
-        run: npm run test:ci -- --runInBand --forceExit
+        # runner is busy. Two workers halve the time and pass on two cores.
+        run: npm run test:ci -- --maxWorkers=2 --forceExit
 
       # The failure that shipped was a configuration one: the migrations never
       # ran against the engine production uses, so nothing caught the syntax it
