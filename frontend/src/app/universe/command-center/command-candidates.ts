@@ -1,3 +1,4 @@
+import { isKeyMaterial } from '@app/shared/secret-detection';
 import { classifyUniverseQuery } from '@app/universe/universe-identifier';
 import { getRegex, Network } from '@app/shared/regex.utils';
 
@@ -71,33 +72,11 @@ const CHAIN_ADDRESS_PATH: Record<string, string> = {
 /**
  * True for text that must never reach a search backend.
  *
- * Key material has shapes: extended private keys name themselves, WIF keys
- * have their version bytes, BIP38 passphrases begin 6P, and a recovery
- * phrase is a run of twelve or more short lowercase words. None of these is
- * an explorer query. The honest answer is a local refusal, in words, with
- * nothing sent anywhere.
+ * None of these is an explorer query. The honest answer is a local refusal,
+ * in words, with nothing sent anywhere.
  */
 export function looksSecretLike(text: string): boolean {
-  const value = (text ?? '').trim();
-  if (!value) { return false; }
-
-  if (/\b(xprv|yprv|zprv|vprv|tprv|uprv|vprv|YPRV|ZPRV)[a-km-zA-HJ-NP-Z1-9]{20,}\b/.test(value)) {
-    return true;
-  }
-  // WIF: version byte 5, K, or L, then base58 check characters.
-  if (/\b[5KL][1-9A-HJ-NP-Za-km-z]{50,51}\b/.test(value)) {
-    return true;
-  }
-  // BIP38 encrypted keys.
-  if (/\b6P[1-9A-HJ-NP-Za-km-z]{40,60}\b/.test(value)) {
-    return true;
-  }
-  // A seed phrase: twelve or more space separated lowercase words.
-  const words = value.toLowerCase().split(/[\s,]+/).filter((word) => /^[a-z]{3,8}$/.test(word));
-  if (words.length >= 12 && words.length === value.trim().toLowerCase().split(/[\s,]+/).filter(Boolean).length) {
-    return true;
-  }
-  return false;
+  return isKeyMaterial(text);
 }
 
 /**
