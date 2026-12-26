@@ -1565,3 +1565,10 @@ Report `qa-product-discovery-20261226.md` (dev, build of 19 December). Server si
 - **Worlds author:** five more builds since 15:39:36 UTC over SSH from another machine, load 177; pull request #526 opened at 15:36:07. Codex informed.
 - **Added 15:45 UTC:** stage `standdown` stops the stand-in without a restart (rehearsed; refuses while live traffic uses the bridge). Time limit per database query: six heavy queries at once end after 15 s with an error (1969), never as an answer, and the next query answers at once. The live database is `universe-mariadb-b`, MariaDB 11.4.13; tested here on 11.8.6. Indexers' watch creates `/run/ux-stop-copy` by itself on a regression.
 - Bitmap #523 and #524 were merged at 15:34:51 and 15:34:58 UTC through the shared admin account, taken out of draft seconds before, against the hold. #526 is open.
+
+### 26 December, 15:47 UTC: Codex's decisions, given directly in this session
+
+- "Codex confirms preparation only if long reads persist at 02:00 UTC and memory forecast requires it. Coordinate Indexers, low priority 200 MB max, stop at +5 points, 30% or any degradation. No restart yet. Prove real parity, rollback and safe writes first, prefer verified cutover."
+- "SSH worlds session 42265 limited to two CPUs, no key block or personal device intervention. #526 draft verified. Keep CI retention unchanged, save proofs separately. Codex lowered two background weights. DB waits for Core a92b0f898 live. Cap unchanged. No provider outreach authorized. Check actual StampDex run 51958989960 conclusion before launching next jobs."
+- **StampDEX 51958989960 at 15:47:12 UTC:** still in progress. Five jobs green; a sixth, "Frontend portable Chromium", started only after the last browser part. "Release functional acceptance" on the same commit failed, as expected before. No next job launched.
+- Proofs: `save_proof.sh` stores run, jobs, logs and checksums of a finished run; GitHub's retention stays at one day.
